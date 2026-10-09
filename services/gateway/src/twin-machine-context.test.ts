@@ -70,4 +70,25 @@ describe("Twin machine context:fetch", () => {
     const forwarded = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as Request;
     expect(new URL(forwarded.url).pathname).toBe("/v1/tenants/tenant-founder/context:fetch");
   });
+
+  it("forwards a second tenant without cross-tenant header bleed", async () => {
+    const binding = {
+      fetch: vi.fn(async () => new Response(JSON.stringify({ contextId: "ctx-b", tenantId: "tenant-b" }))),
+    } as unknown as Fetcher;
+
+    const response = await routeTwinMachineContextFetch(
+      request({ auth: SECRET, tenantId: "tenant-b" }),
+      {
+        GATEWAY_CONNECTOR_AUTH_SECRET: SECRET,
+        TWIN_SERVICE_PRINCIPAL_ID: "svc:twin-orchestrator",
+        CONTEXT_FETCH_ASSERTION_SECRET: "context-secret-at-least-16",
+        CONTEXT_FETCH: binding,
+      }
+    );
+
+    expect(response.status).toBe(200);
+    const forwarded = (binding.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as Request;
+    expect(new URL(forwarded.url).pathname).toBe("/v1/tenants/tenant-b/context:fetch");
+    expect(forwarded.headers.get("x-tenant-id")).not.toBe("tenant-founder");
+  });
 });

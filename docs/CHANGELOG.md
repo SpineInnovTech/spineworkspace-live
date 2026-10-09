@@ -24,6 +24,15 @@ architecture decisions
 
 ### Security
 
+- **[SPINE-AUTH · SPINE-CTX · SPINE-GOV · SPINE-TWIN]** AUTH-01 live tenant acceptance (local + TEST-lane probes): multi-tenant One Access stamping on gateway context fetch, twin machine context, workbench capability JWT denial, discovery read-only (no connector execution hop), Twin act 503 when Govern/Hermes unbound (ACT never called). UAT scripts `auth-01-discovery-readonly-probe.ts` and dry-run without bearer record honest BLOCKED on test lane.
+
+  Proof: `pnpm exec vitest run services/gateway/src/context-fetch.test.ts services/gateway/src/twin-machine-context.test.ts services/gateway/src/platform-discovery.test.ts services/intelligence/src/think/twin-act-governed-http.integration.test.ts services/intelligence/src/think/twin-governed-act.test.ts --config vitest.config.ts` — pass
+  Proof: `cd services/gateway && pnpm exec vitest run src/workbench-capability-governed-tenant-denial.integration.test.ts` — 1/1 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — pass
+  Boundary: TEST-lane JWT matrix BLOCKED without UAT_BEARER; not Live-proven end-to-end; no deploy; OPS-01 unchanged until merged
+  Trace: SPINE-AUTH · SPINE-CTX · SPINE-GOV · SPINE-TWIN
+  Evidence: docs/evidence/2026-10-09/auth-01-live-tenant-acceptance.md
+
 - **[SPINE-SEC · SPINE-CTX]** SEC-01 fail-closed ranking origin: unknown, missing, malformed, and fabricated `generated_by` values classify as `uncertain` and never become `pipeline`. Only `pipeline` and `typescript_intelligence` score as deterministic authority. AI-only sets still cannot produce a primary rank. Ranking explanations drop policy-redacted field names and leaked evidence refs.
 
   Proof: `./node_modules/.bin/vitest run packages/projection-engine/src/resolvers/objective-chain-resolver.rank.test.ts packages/projection-engine/src/resolvers/objective-chain-resolver.reexport.test.ts packages/projection-engine/src/resolvers/objective-chain-resolver.test.ts packages/context-contracts/src/active-context.test.ts packages/context-contracts/src/context-invalidation.test.ts services/context-fetch/src/context-fetch.test.ts services/context-fetch/src/context-invalidation.query.test.ts services/context-fetch/src/migrations.integration.test.ts services/context-fetch/src/d1-context-fetch.integration.test.ts --config vitest.config.ts` — 116/116 pass
