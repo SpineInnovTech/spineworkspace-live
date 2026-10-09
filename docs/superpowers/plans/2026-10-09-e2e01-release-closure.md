@@ -53,7 +53,7 @@ contracts. Do not invent a new storage authority or rewrite merged MP-08 work.
 - [x] Identify the mismatch against the current TEST YAML and gateway.
 - [x] Set both TEST web Descope variables to the existing TEST project.
 - [x] Parse JSONC and YAML and verify server/browser/build/gateway parity.
-- [ ] Review the source change, record proof and commit using repository hooks.
+- [x] Review the source change, record proof and commit using repository hooks (merged through main in PR #404).
 - [ ] Deploy the TEST web build through its native pipeline after access is verified.
 - [ ] Exercise a fresh browser session against the deployed verifier; record trace IDs.
 
@@ -86,7 +86,8 @@ server-provisioned identity and workspace records.
 
 - [ ] Write a persistence slice plan from the current writer/ingress/durable pipeline contracts.
 - [ ] Reproduce failure after edge persistence; implement durable recovery and prove restart/deduplication.
-- [ ] Write a proposal slice plan and reproduce misleading/missing-evidence context cases.
+- [x] Write the keyword/evidence proposal slice plan and reproduce title-driven misleading proposals.
+- [ ] Review missing-context capability semantics independently of keyword inference.
 - [ ] Prove grounding and authoritative route denial through the existing resolver/governed path.
 - [ ] Define the production web slice from the accepted Cloudflare hosting ADR and current TEST configuration.
 - [ ] Resolve the paused production surface through the authorized hosting workflow.

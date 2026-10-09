@@ -183,3 +183,33 @@ describe("Twin proposal from assembled evidence", () => {
     expect(body.proposal.prepare_body).toMatchObject({ work: { id: WORK_ID }, action: { kind: "work.signal.verify" } });
   });
 });
+
+
+describe("deployment-named Work remains evidence-grounded", () => {
+  const work = {
+    ...manualWork,
+    name: "Production deployment renewal review",
+    data: JSON.stringify({ ...JSON.parse(manualWork.data), providers: ["github"] }),
+  };
+
+  it("uses the breached KPI and actual connected read route instead of title keywords", async () => {
+    const res = await propose({
+      DB: createDb({ work, sourceLinks: [noteLink], integrations: githubIntegration, connectedConnectors: ["github", "devin"] }),
+      assembleWorkContext: async () => bundle,
+    });
+    const body = await res!.json() as { proposal: Record<string, any> };
+    expect(body.proposal.action.kind).toBe("work.signal.verify");
+    expect(body.proposal.action.capabilities).toEqual(["repo.read", "repo.pr.read"]);
+    expect(body.proposal.action.params).toMatchObject({ evidence_ids: ["ev-usage-1", `src-${WORK_ID}-note`], kpi_ids: ["net_revenue_retention"], context_id: "ctx-7f1c" });
+    expect(body.proposal.executable).toBe(true);
+  });
+
+  it("does not manufacture deployment capabilities for an unconnected organization", async () => {
+    const res = await propose({ DB: createDb({ work, sourceLinks: [noteLink] }), assembleWorkContext: async () => bundle });
+    const body = await res!.json() as { proposal: Record<string, any> };
+    expect(body.proposal.action.capabilities).toEqual([]);
+    expect(body.proposal.executable).toBe(false);
+    expect(body.proposal.prepare_body).toBeNull();
+    expect(body.proposal.next_actions).toEqual(["connect_capability"]);
+  });
+});
