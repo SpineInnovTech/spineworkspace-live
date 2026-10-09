@@ -156,7 +156,13 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
     if (!session) {
       return result(403, { error: "CANVAS_SESSION_DENIED" });
     }
-    const requestOrigin = input.requestOrigin ?? "";
+    // Audience binding is mandatory on this boundary: without a caller origin
+    // the shared resolver would skip the hostname comparison, so an empty
+    // origin is a denial, not a pass.
+    if (typeof input.requestOrigin !== "string" || !input.requestOrigin) {
+      return result(403, { error: "CANVAS_AUDIENCE_REQUIRED" });
+    }
+    const requestOrigin = input.requestOrigin;
     const headers = new Headers({ "content-type": "application/json" });
     if (input.correlationId) headers.set("x-correlation-id", input.correlationId);
 
