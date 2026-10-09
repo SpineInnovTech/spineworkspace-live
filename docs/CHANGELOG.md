@@ -22,6 +22,11 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-OPS · SPINE-DOC]** Record successful dev/staging integration, the failed-to-start live verification run, and merge-message metadata corrections without rewriting published history.
+  Proof: session commit ancestry verified on dev and staging; documentation whitespace check passed
+  Boundary: main gate and live certification remain pending
+  Evidence: docs/evidence/2026-10-09/e2e01-merge-preparation.md
+
 - **[SPINE-OPS · SPINE-DOC]** Record E2E merge scope, local checks and the corrected whitespace result for the documentation-only main-to-dev synchronization.
   Proof: 14 web tests and 4 native helper tests passed; feature whitespace check passed; doctrine sync preserved two flagged existing Markdown hard breaks
   Boundary: source integration evidence only; no live certification or deployment

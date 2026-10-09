@@ -25,3 +25,21 @@ Before promotion, inspect current PR checks and use normal GitHub merge controls
 Record actual merge results separately; this document is not a claim that all
 lanes merged or that live verification passed. No administrator bypass or forced
 history rewrite is authorized by this evidence record.
+
+## Integration results
+
+PR #403 merged the feature work into dev at `496d924fe`; PR #401 was also
+recognized as merged because its commits were included. PR #400 was retargeted
+to the canonical dev-to-staging lane and merged at `f9bbf795b`.
+Ancestry checks confirmed every session commit is preserved on both lanes.
+
+The `merge(...)` subjects chosen for those two merge commits do not match the
+repository proof checker's allowed conventional prefixes, despite their proof
+footers. Historical records remain unchanged; follow-up merges use `chore(...)`
+and retain the evidence footer. This metadata correction does not alter runtime
+behavior or relax the checker.
+
+Main promotion PR #404 is prepared. Live Verification run 37904740325 on the
+staging revision ended in `startup_failure` with zero jobs and no logs. This is
+not passing verification. The green main-promotion gate needs a successful run
+or an explicit user waiver; provider/runtime certification remains separate.
