@@ -19,6 +19,8 @@ import { bearerFromRequestHeaders } from "@/lib/session";
 import {
   configuredGatewayOrigin,
   resolveGatewayFetcher,
+  resolveProjectionCanvasBinding,
+  type ProjectionCanvasBinding,
 } from "@/lib/server/gateway-transport";
 
 export type ActiveContextState = "available" | "not_requested" | "unavailable" | "malformed";
@@ -53,6 +55,8 @@ export interface ProjectionRouteLoaderInput {
   projectionId?: string;
   /** When the caller already resolved the profile (e.g. My Work entry), skip a second GET. */
   seedProfile?: ResolvedProjectionProfile;
+  /** Test seam: an explicit canvas binding wins over env discovery. */
+  canvas?: ProjectionCanvasBinding | null;
 }
 
 const forwardedSessionHeaders = ["authorization", "cookie", "x-correlation-id"] as const;
@@ -191,6 +195,23 @@ export async function loadMyWorkProjection(
     });
   }
   const headers = gatewayHeaders(input.requestHeaders);
+
+  // One governed canvas query answers the whole home view when bound.
+  const myWorkCanvas =
+    input.canvas !== undefined
+      ? input.canvas
+      : input.fetcher
+        ? null
+        : await resolveProjectionCanvasBinding();
+  if (myWorkCanvas) {
+    const canvasResult = await loadProjectionRouteCanvas(
+      myWorkCanvas,
+      headers,
+      undefined,
+      undefined
+    );
+    if (canvasResult) return canvasResult;
+  }
   const profileUrl = new URL("/api/v1/projections/profile", requestOrigin);
   let profileResponse: Response;
   try {
@@ -228,6 +249,104 @@ export async function loadMyWorkProjection(
   });
 }
 
+/**
+ * Consolidated canvas read — one governed RPC resolves session + authority
+ * once on the gateway and returns {profile, payload, activeContext} together.
+ * Returns null on transport failure so the caller degrades to the multi-read
+ * path; governed answers (401/403/404/5xx) are mapped, not retried.
+ */
+async function loadProjectionRouteCanvas(
+  canvas: ProjectionCanvasBinding,
+  headers: Headers,
+  projectionId: string | undefined,
+  gatewayViewPath: string | undefined
+): Promise<ProjectionRouteResult | null> {
+  const bearer = (headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  let result: { status: number; body: unknown };
+  try {
+    result = await canvas.query({
+      op: "canvas",
+      bearerToken: bearer,
+      requestOrigin: headers.get("x-request-origin") ?? undefined,
+      correlationId: headers.get("x-correlation-id") ?? undefined,
+      canvas: {
+        viewPath: gatewayViewPath || undefined,
+        projectionId,
+      },
+    });
+  } catch {
+    return null; // RPC plane failed — degrade to the multi-read path.
+  }
+
+  if (result.status !== 200) {
+    const response = new Response(null, { status: result.status });
+    return statusResult(response, "server projection canvas") ??
+      { status: "error", message: "The server projection canvas is unavailable." };
+  }
+
+  const body = result.body;
+  if (!isRecord(body)) {
+    return { status: "error", message: "The canvas returned an invalid envelope." };
+  }
+  const profileEnvelope = body.profile;
+  const profile = parseResolvedProjectionProfile(
+    isRecord(profileEnvelope) && "profile" in profileEnvelope
+      ? profileEnvelope.profile
+      : profileEnvelope
+  );
+  const view = profile?.selectedView ?? null;
+
+  if (
+    !profile ||
+    profile.status !== "configured" ||
+    !profile.projectionId ||
+    !view ||
+    (gatewayViewPath !== undefined && view.path !== gatewayViewPath)
+  ) {
+    return { status: "not_found", message: "The selected server Work view was not found." };
+  }
+  if (projectionId && profile.projectionId !== projectionId) {
+    return {
+      status: "forbidden",
+      message: "The requested projection does not match the resolved server authority.",
+    };
+  }
+
+  const payload = parseAuthorizedProjectionPayload(body.payload);
+  if (!payload) {
+    return { status: "error", message: "The canvas returned an invalid projection envelope." };
+  }
+  if (!authorityMatches(profile, payload)) {
+    return {
+      status: "forbidden",
+      message: "The composed projection does not match the resolved server authority.",
+    };
+  }
+
+  const canvasContextState =
+    body.activeContextState === "available" ||
+    body.activeContextState === "unavailable" ||
+    body.activeContextState === "not_requested"
+      ? body.activeContextState
+      : "not_requested";
+  let activeContext: ActiveContextBundle | null = null;
+  let activeContextState: ActiveContextState = canvasContextState;
+  if (canvasContextState === "available") {
+    activeContext = parseActiveContextBundle(body.activeContext);
+    activeContextState = activeContext ? "available" : "malformed";
+  }
+
+  return {
+    status: "ready",
+    profile,
+    view,
+    payload,
+    activeContext,
+    activeContextState,
+    authorityKey: authorityKey(profile, view),
+  };
+}
+
 export async function loadProjectionRoute({
   viewPath,
   requestHeaders,
@@ -235,6 +354,7 @@ export async function loadProjectionRoute({
   fetcher: inputFetcher,
   projectionId,
   seedProfile,
+  canvas: inputCanvas,
 }: ProjectionRouteLoaderInput): Promise<ProjectionRouteResult> {
   const requestOrigin = configuredGatewayOrigin(gatewayOrigin);
   if (!requestOrigin) {
@@ -249,6 +369,24 @@ export async function loadProjectionRoute({
   const gatewayViewPath = resolvedProjectionId && viewPath.startsWith(resolvedProjectionId + "/")
     ? viewPath.slice(resolvedProjectionId.length + 1)
     : viewPath;
+
+  // One governed canvas query answers the whole view when the binding exists —
+  // an explicit fetcher means a test/dev override, so stay on the multi-read path.
+  const canvasBinding =
+    inputCanvas !== undefined
+      ? inputCanvas
+      : inputFetcher
+        ? null
+        : await resolveProjectionCanvasBinding();
+  if (canvasBinding) {
+    const canvasResult = await loadProjectionRouteCanvas(
+      canvasBinding,
+      headers,
+      resolvedProjectionId,
+      gatewayViewPath
+    );
+    if (canvasResult) return canvasResult;
+  }
 
   let profile: ResolvedProjectionProfile | null = null;
   if (

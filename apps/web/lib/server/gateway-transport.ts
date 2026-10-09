@@ -59,16 +59,22 @@ export interface ProjectionCanvasQueryResult {
 
 export interface ProjectionCanvasBinding {
   query(input: {
-    op: "projections" | "context";
+    op: "projections" | "context" | "canvas";
     bearerToken: string;
     requestOrigin?: string;
     correlationId?: string;
     path?: string;
     body?: unknown;
+    canvas?: { viewPath?: string; projectionId?: string };
   }): Promise<ProjectionCanvasQueryResult>;
 }
 
-async function readProjectionCanvasBinding(): Promise<ProjectionCanvasBinding | null> {
+/**
+ * The PROJECTION_CANVAS service binding when the worker has it — the
+ * consolidated `op:"canvas"` read path calls this directly (one governed
+ * query per view load) instead of going through the Request-shaped fetcher.
+ */
+export async function resolveProjectionCanvasBinding(): Promise<ProjectionCanvasBinding | null> {
   try {
     const { getCloudflareContext } = await import("@opennextjs/cloudflare");
     const { env } = await getCloudflareContext({ async: true });
@@ -154,7 +160,7 @@ export function resetGatewayBindingProbeForTests(): void {}
 export async function resolveGatewayFetcher(explicit?: GatewayFetcher): Promise<GatewayFetcher> {
   if (explicit) return explicit;
   const [canvas, gateway] = await Promise.all([
-    readProjectionCanvasBinding(),
+    resolveProjectionCanvasBinding(),
     readGatewayBindingFromCloudflareContext(),
   ]);
   const fallback: GatewayFetcher = gateway ? createGatewayBindingFetcher(gateway) : fetch;
