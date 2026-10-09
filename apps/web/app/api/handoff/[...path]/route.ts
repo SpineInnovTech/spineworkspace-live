@@ -4,6 +4,7 @@
  *
  * Deliberately narrow: the Workbench may only
  *   POST  /api/handoff/prepare          — submit a Twin-returned prepare_body
+ *   POST  /api/handoff/{id}/approve     — approve/reject a write-class package
  *   GET   /api/handoff/pending          — list pending packages
  *   GET   /api/handoff/{id}/state       — follow the handoff state machine
  *
@@ -34,10 +35,10 @@ function allowedPath(method: string, segments: string[]): string | null {
   if (method === "POST" && joined === "prepare") return "/prepare";
   if (method === "GET" && joined === "pending") return "/pending";
   if (
-    method === "GET" &&
     segments.length === 2 &&
     UUID_SEGMENT.test(segments[0]) &&
-    segments[1] === "state"
+    ((method === "GET" && segments[1] === "state") ||
+      (method === "POST" && segments[1] === "approve"))
   ) {
     return `/${joined}`;
   }
