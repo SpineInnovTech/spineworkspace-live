@@ -85,6 +85,22 @@ describe("08.6 Full Context Ranker", () => {
     expect(result.contributions.some((item) => item.key === "work_priority_label")).toBe(false);
   });
 
+  it("ignores workDueDate without authorizedWork and scores entityDueDate instead", () => {
+    const asWorkDue = rank({
+      workDueDate: "2026-08-01T00:00:00.000Z",
+    });
+    expect(asWorkDue.rank).toBeUndefined();
+    expect(asWorkDue.contributions.some((item) => item.key === "due_date_urgency")).toBe(false);
+
+    const asEntityDue = rank({
+      entityDueDate: "2026-08-01T00:00:00.000Z",
+    });
+    expect(asEntityDue.rank).toBeDefined();
+    const due = asEntityDue.contributions.find((item) => item.key === "due_date_urgency");
+    expect(due?.detail).toBe("overdue");
+    expect(due?.authority).toBe("spine");
+  });
+
   it("combines goals, KPIs, due date, signals, relationships, evidence and freshness", () => {
     const result = rank({
       authorizedWork: true,

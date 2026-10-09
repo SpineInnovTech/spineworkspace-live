@@ -321,7 +321,9 @@ export function resolveReadSnapshotObjectiveChain(
   const priorityRank = computePriorityRank({
     objectivePriority: resolved.objectivePriority,
     kpis: kpiHealthFromAttributes(attributes),
-    workDueDate: typeof attributes.due_date === "string" ? attributes.due_date : undefined,
+    // G-12 overlay has no authorized Work root. Entity due_date is entityDueDate;
+    // workDueDate is ignored unless authorizedWork is true.
+    entityDueDate: typeof attributes.due_date === "string" ? attributes.due_date : undefined,
     now,
   });
 

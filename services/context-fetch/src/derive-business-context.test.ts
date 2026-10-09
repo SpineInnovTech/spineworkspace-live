@@ -109,4 +109,37 @@ describe("resolveReadSnapshotObjectiveChain", () => {
       objectivePriority: "critical",
     });
   });
+
+  it("scores entity due_date as entityDueDate when no authorized Work root is present", () => {
+    const now = new Date("2026-10-02T00:00:00.000Z");
+    const fields = {
+      canonicalType: "Account",
+      attributes: {
+        health_score: 78,
+        objective_id: "obj-a",
+        objective_label: "Maintain Customer Retention",
+        goal_id: "goal-a",
+        goal_label: "Average health score > 80",
+        objective_priority: "critical",
+      },
+    };
+
+    const withoutDue = resolveReadSnapshotObjectiveChain(fields, [], now);
+    const withDue = resolveReadSnapshotObjectiveChain(
+      {
+        ...fields,
+        attributes: {
+          ...fields.attributes,
+          due_date: "2026-10-01T00:00:00.000Z",
+        },
+      },
+      [],
+      now
+    );
+
+    expect(withoutDue?.priorityRank).toBe(2);
+    // Overdue entity due_date is a primary ranking input even without Work.
+    // Passing it as workDueDate would leave rank at 2; entityDueDate raises it to 1.
+    expect(withDue?.priorityRank).toBe(1);
+  });
 });
