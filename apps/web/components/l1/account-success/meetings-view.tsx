@@ -23,7 +23,7 @@ import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 type ViewMode = "agenda" | "list";
 
 const typeColors: Record<string, { bg: string; text: string; label: string }> = {
-  qbr: { bg: "rgba(61, 122, 80, 0.1)", text: "var(--iw-forest-mid)", label: "QBR" },
+  qbr: { bg: "color-mix(in srgb, var(--iw-success) 10%, transparent)", text: "var(--iw-forest-mid)", label: "QBR" },
   "check-in": { bg: "rgba(0, 200, 83, 0.1)", text: "var(--iw-success)", label: "Check-in" },
   onboarding: { bg: "rgba(94, 146, 119, 0.1)", text: "var(--iw-purple)", label: "Onboarding" },
   ebr: { bg: "rgba(255, 152, 0, 0.1)", text: "var(--iw-warning)", label: "EBR" },

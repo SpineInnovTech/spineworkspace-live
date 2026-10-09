@@ -787,9 +787,9 @@ function RevenueTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                           fontWeight: 600,
                           background:
                             a.renewalRiskLevel === "Critical"
-                              ? "rgba(239,68,68,0.1)"
+                              ? "color-mix(in srgb, var(--iw-danger) 10%, transparent)"
                               : a.renewalRiskLevel === "Medium"
-                                ? "rgba(245,158,11,0.1)"
+                                ? "color-mix(in srgb, var(--iw-warning) 10%, transparent)"
                                 : "rgba(34,197,94,0.1)",
                           color:
                             a.renewalRiskLevel === "Critical"
@@ -810,7 +810,7 @@ function RevenueTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                           background:
                             a.accountStatus === "Active"
                               ? "rgba(34,197,94,0.1)"
-                              : "rgba(239,68,68,0.1)",
+                              : "color-mix(in srgb, var(--iw-danger) 10%, transparent)",
                           color: a.accountStatus === "Active" ? "var(--iw-success)" : "var(--iw-danger)",
                         }}
                       >
@@ -930,10 +930,10 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
                           fontWeight: 600,
                           background:
                             t.priority === "Critical"
-                              ? "rgba(239,68,68,0.1)"
+                              ? "color-mix(in srgb, var(--iw-danger) 10%, transparent)"
                               : t.priority === "High"
-                                ? "rgba(245,158,11,0.1)"
-                                : "rgba(61,122,80,0.1)",
+                                ? "color-mix(in srgb, var(--iw-warning) 10%, transparent)"
+                                : "color-mix(in srgb, var(--iw-success) 10%, transparent)",
                           color:
                             t.priority === "Critical"
                               ? "var(--iw-danger)"

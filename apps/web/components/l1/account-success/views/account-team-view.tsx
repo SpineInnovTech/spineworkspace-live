@@ -73,7 +73,7 @@ const statusConfig = {
   },
   champion: {
     color: "var(--iw-signal-warning)",
-    bg: "rgba(245, 158, 11, 0.15)",
+    bg: "color-mix(in srgb, var(--iw-warning) 15%, transparent)",
     label: "Champion",
     icon: <Star size={10} />,
   },
@@ -168,7 +168,7 @@ export function AccountTeamView() {
               {member.notes && (
                 <div
                   className="rounded-lg px-3 py-1.5 mb-3"
-                  style={{ backgroundColor: "rgba(245, 158, 11, 0.15)" }}
+                  style={{ backgroundColor: "color-mix(in srgb, var(--iw-warning) 15%, transparent)" }}
                 >
                   <span
                     className="text-[10px] font-medium"
@@ -228,7 +228,7 @@ export function AccountTeamView() {
         style={{
           background:
             "linear-gradient(135deg, var(--iw-signal-info) 0%, var(--iw-success) 50%, #1a3a2a 100%)",
-          boxShadow: "0 4px 20px rgba(61, 122, 80, 0.2)",
+          boxShadow: "0 4px 20px color-mix(in srgb, var(--iw-success) 20%, transparent)",
         }}
       >
         <div className="p-6 text-white">

@@ -374,7 +374,7 @@ export function CSAtRiskView() {
                       <span
                         key={i}
                         className="px-2 py-0.5 rounded text-[10px] font-medium"
-                        style={{ backgroundColor: "rgba(239, 68, 68, 0.08)", color: "var(--iw-danger)" }}
+                        style={{ backgroundColor: "color-mix(in srgb, var(--iw-danger) 8%, transparent)", color: "var(--iw-danger)" }}
                       >
                         {reason}
                       </span>

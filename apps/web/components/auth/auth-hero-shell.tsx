@@ -64,7 +64,7 @@ export function AuthHeroShell({
           <div
             className="w-full max-w-md rounded-2xl border bg-card/80 p-6 backdrop-blur-sm"
             style={{
-              borderColor: "var(--iw-glass-border, rgba(37,99,235,0.10))",
+              borderColor: "var(--iw-glass-border, color-mix(in srgb, var(--iw-info) 10%, transparent))",
               boxShadow: "var(--iw-shadow-hero, 0 8px 30px rgba(30,124,232,0.10), 0 2px 8px rgba(10,37,64,0.06))",
             }}
           >

@@ -161,7 +161,7 @@ export function InsightsView() {
                 className="p-3 rounded-lg border border-border/50"
                 style={{
                   background:
-                    "linear-gradient(135deg, rgba(45, 90, 61,0.03), rgba(184, 148, 63,0.03))",
+                    "linear-gradient(135deg, color-mix(in srgb, var(--iw-success) 3%, transparent), color-mix(in srgb, var(--iw-primary) 3%, transparent))",
                 }}
               >
                 <div className="flex items-center gap-1.5 mb-1.5">
