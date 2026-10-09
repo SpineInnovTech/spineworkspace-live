@@ -365,7 +365,7 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
         />
         {!compact && (
           <div>
-            <p className="text-[15px] font-bold tracking-tight text-foreground">SpineWorkspace</p>
+            <p className="font-display text-[15px] font-semibold tracking-tight text-foreground">SpineWorkspace</p>
             <p className="text-[11px] text-muted-foreground">by SpineWorkspace</p>
           </div>
         )}

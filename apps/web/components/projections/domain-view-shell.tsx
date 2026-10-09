@@ -33,6 +33,7 @@ import {
 import { ProposalApprovalCard } from "@/components/context-actions/proposal-approval-card";
 import { assembleContextActionDecision } from "@/components/context-actions/use-context-actions";
 import { ProjectionTwinPane } from "@/components/projections/projection-twin-pane";
+import { KpiStrip, WorkContextRail } from "@/components/projections/work-context-rail";
 import { WorkEntityDetail } from "@/components/projections/work-entity-detail";
 import { FounderContextBrief } from "@/components/projections/founder-context-brief";
 import {
@@ -1451,12 +1452,25 @@ export function DomainViewShell({
     <ProjectionDataProvider payload={payload} projectionId={profile.projectionId}>
       <div className="flex min-h-full">
         <div className="min-w-0 flex-1 space-y-4 p-4 sm:p-6 lg:p-8">
-          <header className="space-y-1">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground">{view.label}</h1>
+          <header className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {payload.workbench.department} context
+            </p>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+                {view.label}
+              </h1>
             </div>
-            <p className="text-xs text-muted-foreground max-w-3xl">{view.description}</p>
+            <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+              {view.description}
+            </p>
+            <div
+              aria-hidden="true"
+              className="h-0.5 w-16 rounded-full bg-gradient-to-r from-[var(--iw-primary)] to-[var(--iw-ice)]"
+            />
           </header>
+
+          {activeContext ? <KpiStrip bundle={activeContext} /> : null}
 
           <div role="tablist" aria-label={`${view.label} modes`} className="flex gap-2 border-b">
             {(["view", "canvas", "execution"] as const).map((candidate, index, tabs) => (
@@ -1527,6 +1541,11 @@ export function DomainViewShell({
             {content}
           </section>
         </div>
+        <WorkContextRail
+          payload={payload}
+          activeContext={activeContext}
+          onApproveProposal={interactions?.onApproveProposal}
+        />
         {twinInvocation && <ProjectionTwinPane invocation={twinInvocation} onClose={closeTwin} />}
         {assignedInvocation && (
           <aside
