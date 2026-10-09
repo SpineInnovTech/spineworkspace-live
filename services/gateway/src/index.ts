@@ -2656,6 +2656,13 @@ const handler = {
       }
       return resolvedWorkspaceId;
     };
+    const workspaceUnresolvedResponse = () => new Response(
+      JSON.stringify({ error: "Workspace scope could not be resolved", code: "WORKSPACE_UNRESOLVED" }),
+      { status: 409, headers: {
+        "Content-Type": "application/json", "Cache-Control": "no-store",
+        "Access-Control-Allow-Origin": corsOrigin, "Access-Control-Allow-Credentials": "true", "Vary": "Origin",
+      } }
+    );
 
     // Universal entry decision (onboard | resume). Answered before the
     // no-tenant rejection: having no membership is a valid state.
@@ -2781,7 +2788,9 @@ const handler = {
     // Workspace scope is server-resolved (same rule as /workbench/actor). A
     // caller-supplied x-workspace-id is only a signal that scope is needed.
     if (request.headers.has("x-workspace-id") || profileTeamId || profileOrgId) {
-      enrichedHeaders.set("x-workspace-id", (await resolveWorkspaceScope()) || tenantId);
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      enrichedHeaders.set("x-workspace-id", workspaceId);
     }
 
     const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
@@ -2795,11 +2804,12 @@ const handler = {
         });
       }
       const actorWorkspaceId = await resolveWorkspaceScope();
+      if (!actorWorkspaceId) return workspaceUnresolvedResponse();
       return new Response(JSON.stringify({
         actor_id: user.id,
         actor_type: "human",
         tenant_id: tenantId,
-        workspace_id: actorWorkspaceId || tenantId,
+        workspace_id: actorWorkspaceId,
         roles: [profile?.role || "member"],
       }), {
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Access-Control-Allow-Origin": corsOrigin },
@@ -3036,9 +3046,11 @@ const handler = {
     }
 
     if (url.pathname.startsWith("/api/v1/workbench/template-instances")) {
+      const templateWorkspaceId = await resolveWorkspaceScope();
+      if (!templateWorkspaceId) return workspaceUnresolvedResponse();
       const templateResponse = await routeTemplateInstanceRequest(enrichedRequest, env, {
         tenantId,
-        workspaceId: profileTeamId || profileOrgId || tenantId,
+        workspaceId: templateWorkspaceId,
         userId: user.id,
         role: profile?.role || "member",
         policySnapshotId: "membership-v1",
@@ -3377,10 +3389,12 @@ const handler = {
       if (url.pathname.startsWith(prefix)) {
         let projectionContext: AuthenticatedProjectionContext | undefined;
         if (target === "INTERNAL_PROJECTIONS") {
+          const projectionWorkspaceId = await resolveWorkspaceScope();
+          if (!projectionWorkspaceId) return workspaceUnresolvedResponse();
           const resolution = await resolveAuthenticatedProjectionContext(
             {
               tenantId,
-              workspaceId: (await resolveWorkspaceScope()) || tenantId,
+              workspaceId: projectionWorkspaceId,
               principalId: user.id,
             },
             requestOrigin,

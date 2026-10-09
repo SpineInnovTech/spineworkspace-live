@@ -210,7 +210,7 @@ describe("Gateway", () => {
       expect(await response.json()).toEqual({ error: "Principal mismatch", code: "PRINCIPAL_MISMATCH" });
     });
 
-    it("derives human identity and role from the verified session, ignoring browser role headers", async () => {
+    it("refuses to invent workspace scope from session or browser headers", async () => {
       const response = await gateway.fetch(new Request("https://gateway.spineworkspace.com/api/v1/workbench/actor", {
         headers: {
           authorization: `Bearer ${validToken}`,
@@ -219,11 +219,9 @@ describe("Gateway", () => {
           "x-workspace-id": "forged-workspace",
         },
       }), createMockEnv(), createMockCtx());
-      expect(response.status).toBe(200);
+      expect(response.status).toBe(409);
       expect(response.headers.get("cache-control")).toBe("no-store");
-      expect(await response.json()).toEqual({
-        actor_id: "user-1", actor_type: "human", tenant_id: "t1", workspace_id: "t1", roles: ["member"],
-      });
+      expect(await response.json()).toMatchObject({ code: "WORKSPACE_UNRESOLVED" });
     });
 
     it("strips client trust headers and stamps x-actor-access from the verified member role", async () => {
@@ -238,7 +236,6 @@ describe("Gateway", () => {
           "x-iw-gateway-auth": "forged",
           "x-iw-context-assertion": "forged",
           "cf-worker": "forged",
-          "x-workspace-id": "forged-workspace",
         },
       }), env, createMockCtx());
       expect(response.status).toBe(200);
@@ -251,7 +248,7 @@ describe("Gateway", () => {
       expect(forwarded.headers.get("x-iw-gateway-auth")).toBeNull();
       expect(forwarded.headers.get("x-iw-context-assertion")).toBeNull();
       expect(forwarded.headers.get("cf-worker")).toBeNull();
-      expect(forwarded.headers.get("x-workspace-id")).toBe("t1");
+      expect(forwarded.headers.get("x-workspace-id")).toBeNull();
     });
 
     it("stamps admin access for a verified owner even when the client claims less", async () => {
@@ -351,7 +348,14 @@ describe("Gateway", () => {
             record();
             return Promise.resolve([]);
           },
-          prepare: () => {
+          prepare: (sql: string) => {
+            if (sql.includes("SELECT id FROM workspaces WHERE tenant_id")) {
+              return {
+                ...statement,
+                bind: () => ({ ...statement, first: async () => ({ id: "ws-t1" }) }),
+                first: async () => ({ id: "ws-t1" }),
+              };
+            }
             record();
             return statement;
           },
@@ -496,6 +500,16 @@ describe("Gateway", () => {
     it("uses in-process resolvers on test when service bindings are broken", async () => {
       const tracker = projectionEnv("sales.spineworkspace.com");
       tracker.env.ENVIRONMENT = "test";
+      // Inline resolvers consult runtime membership instead of the remote
+      // authority fixture. Supply that membership so this tests transport
+      // fallback rather than a missing-principal denial.
+      const prepare = tracker.env.DB.prepare;
+      tracker.env.DB.prepare = (sql: string) => {
+        if (sql.startsWith("SELECT role FROM tenant_users")) {
+          return { bind: () => ({ first: async () => ({ role: "member" }) }) };
+        }
+        return prepare(sql);
+      };
       tracker.env.PROJECTION_AUTHORITY = {
         fetch: vi.fn(async () => {
           throw new Error("service-registry loopback unavailable");

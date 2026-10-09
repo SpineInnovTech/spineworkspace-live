@@ -22,6 +22,16 @@ architecture decisions
 
 ## [Unreleased]
 
+### E2E-01 native release preparation
+
+- **[SPINE-AUTH · SPINE-SEC · SPINE-OPS]** Gateway workspace-scoped ingress now rejects unresolved runtime workspace identity instead of substituting the tenant ID. Cloudflare Workers Builds gets service-scoped validation commands, TEST publication through existing release checks, and inactive production version uploads. This advances generic signup/onboarding isolation and native deployment preparation.
+
+  Proof: native TEST builds — gateway 597 passed / 5 skipped; context-fetch 100 passed; pipeline 247 passed / 139 skipped; all three Wrangler dry-runs exited 0
+  Proof: `node --test scripts/cloudflare-workers-build.test.mjs` — 4 passed; gateway typecheck — 34 baseline errors, zero new diagnostics
+  Boundary: no live deployment or migration; Cloudflare tools/auth unavailable; E2E-01 and production readiness remain unproven
+  Trace: SPINE-AUTH · SPINE-SEC · SPINE-OPS
+  Evidence: docs/evidence/2026-10-09/e2e01-native-build-preparation.md
+
 ### Security
 
 - **[SPINE-OPS · SPINE-AUTH]** G-14 Class A verify on the vault Descope project: eight host keys including `devin` already carry `host_adapter`. No re-mint. Two TEST-lane sessions mint and are rejected by `gateway.test` with invalid audience. G-26, MCP-01, and T1–T3 stay NO-GO.
