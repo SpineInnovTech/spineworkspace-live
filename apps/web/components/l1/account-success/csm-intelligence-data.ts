@@ -346,15 +346,15 @@ export function healthColor(score: number): string {
 export function riskColor(level: string): string {
   switch (level) {
     case "Critical":
-      return "#ef4444";
+      return "var(--iw-danger)";
     case "High":
-      return "#b8943f";
+      return "var(--iw-primary)";
     case "Medium":
-      return "#b8943f";
+      return "var(--iw-primary)";
     case "Low":
-      return "#22c55e";
+      return "var(--iw-success)";
     default:
-      return "#6b665f";
+      return "var(--iw-text-muted)";
   }
 }
 
@@ -366,23 +366,23 @@ export function statusColor(status: string): string {
     case "Completed":
     case "Achieved":
     case "Done":
-      return "#22c55e";
+      return "var(--iw-success)";
     case "At Risk":
     case "Warning":
     case "Amber":
     case "Behind":
-      return "#b8943f";
+      return "var(--iw-primary)";
     case "Blocked":
     case "Critical":
     case "Declined":
     case "Overdue":
     case "Churned":
-      return "#ef4444";
+      return "var(--iw-danger)";
     case "In Progress":
     case "Mitigating":
-      return "#3d7a50";
+      return "var(--iw-success)";
     default:
-      return "#6b665f";
+      return "var(--iw-text-muted)";
   }
 }
 
@@ -442,7 +442,7 @@ export function getPriorityColor(priority: string): string {
       return "var(--iw-danger)";
     case "High":
     case "P2":
-      return "#b8943f";
+      return "var(--iw-primary)";
     case "Medium":
     case "P3":
       return "var(--iw-warning)";

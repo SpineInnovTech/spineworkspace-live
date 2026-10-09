@@ -189,7 +189,10 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
   const hasAnything = hosts.length > 0 || accounts.length > 0;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div
+      className="min-h-screen"
+      style={{ background: "var(--iw-bg-hero, linear-gradient(160deg,#EAF4FF 0%,#F7FBFF 55%,#FFFFFF 100%))" }}
+    >
       <div className="max-w-2xl mx-auto px-6 py-16 space-y-8">
         <PlatformBrandLink />
         {/* Header — different copy based on discovery results */}

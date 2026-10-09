@@ -92,7 +92,7 @@ const nodeTemplates: NodeTemplate[] = [
     type: "trigger",
     label: "Event Trigger",
     icon: Zap,
-    color: "#B8943F",
+    color: "var(--iw-primary)",
     bg: "rgba(255,152,0,0.15)",
     category: "triggers",
     description: "Start on event",
@@ -101,7 +101,7 @@ const nodeTemplates: NodeTemplate[] = [
     type: "webhook",
     label: "Webhook",
     icon: Webhook,
-    color: "#b8943f",
+    color: "var(--iw-primary)",
     bg: "rgba(94, 146, 119,0.15)",
     category: "triggers",
     description: "HTTP webhook",
@@ -110,7 +110,7 @@ const nodeTemplates: NodeTemplate[] = [
     type: "action",
     label: "Action Step",
     icon: Play,
-    color: "#3d7a50",
+    color: "var(--iw-success)",
     bg: "rgba(61, 122, 80,0.15)",
     category: "actions",
     description: "Execute action",
@@ -119,7 +119,7 @@ const nodeTemplates: NodeTemplate[] = [
     type: "email",
     label: "Send Email",
     icon: Mail,
-    color: "#d4ac5a",
+    color: "var(--iw-primary)",
     bg: "rgba(199, 159, 74,0.15)",
     category: "actions",
     description: "Send email",
@@ -128,7 +128,7 @@ const nodeTemplates: NodeTemplate[] = [
     type: "slack",
     label: "Slack Message",
     icon: MessageSquare,
-    color: "#3D7A50",
+    color: "var(--iw-success)",
     bg: "rgba(0,200,83,0.15)",
     category: "actions",
     description: "Post to Slack",
@@ -137,7 +137,7 @@ const nodeTemplates: NodeTemplate[] = [
     type: "api_call",
     label: "API Call",
     icon: Globe,
-    color: "#3d7a50",
+    color: "var(--iw-success)",
     bg: "rgba(45, 90, 61,0.15)",
     category: "integrations",
     description: "Call external API",
@@ -146,7 +146,7 @@ const nodeTemplates: NodeTemplate[] = [
     type: "transform",
     label: "Transform Data",
     icon: Code,
-    color: "#8A8580",
+    color: "var(--iw-text-muted)",
     bg: "rgba(158,158,158,0.15)",
     category: "actions",
     description: "Map & transform",
@@ -155,7 +155,7 @@ const nodeTemplates: NodeTemplate[] = [
     type: "condition",
     label: "Condition",
     icon: Split,
-    color: "#B8943F",
+    color: "var(--iw-primary)",
     bg: "rgba(255,152,0,0.15)",
     category: "logic",
     description: "If/else branch",
@@ -173,7 +173,7 @@ const nodeTemplates: NodeTemplate[] = [
     type: "loop",
     label: "Loop/Iterate",
     icon: Merge,
-    color: "#3d7a50",
+    color: "var(--iw-success)",
     bg: "rgba(61, 122, 80,0.15)",
     category: "logic",
     description: "Iterate over list",
@@ -182,7 +182,7 @@ const nodeTemplates: NodeTemplate[] = [
     type: "ai_agent",
     label: "AI Agent",
     icon: Bot,
-    color: "#b8943f",
+    color: "var(--iw-primary)",
     bg: "rgba(94, 146, 119,0.15)",
     category: "ai",
     description: "AI processing",
@@ -191,7 +191,7 @@ const nodeTemplates: NodeTemplate[] = [
     type: "approval",
     label: "Approval Gate",
     icon: Shield,
-    color: "#8B2020",
+    color: "var(--iw-danger)",
     bg: "rgba(244,67,54,0.15)",
     category: "logic",
     description: "Require approval",
@@ -200,7 +200,7 @@ const nodeTemplates: NodeTemplate[] = [
     type: "end",
     label: "End",
     icon: CheckCircle,
-    color: "#3D7A50",
+    color: "var(--iw-success)",
     bg: "rgba(0,200,83,0.15)",
     category: "logic",
     description: "Workflow end",
@@ -980,11 +980,11 @@ export function WorkflowCanvas() {
                             : "var(--secondary)",
                     color:
                       selectedNodeData.status === "success"
-                        ? "#3D7A50"
+                        ? "var(--iw-success)"
                         : selectedNodeData.status === "running"
-                          ? "#B8943F"
+                          ? "var(--iw-primary)"
                           : selectedNodeData.status === "error"
-                            ? "#8B2020"
+                            ? "var(--iw-danger)"
                             : "var(--muted-foreground)",
                   }}
                 >

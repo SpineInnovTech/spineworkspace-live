@@ -215,10 +215,10 @@ export function StrategicObjectivesView() {
                     fontWeight: 600,
                     color:
                       o.muleSoftRelevance === "High"
-                        ? "#22c55e"
+                        ? "var(--iw-success)"
                         : o.muleSoftRelevance === "Medium"
-                          ? "#b8943f"
-                          : "#6b665f",
+                          ? "var(--iw-primary)"
+                          : "var(--iw-text-muted)",
                   }}
                 >
                   {o.muleSoftRelevance}

@@ -79,13 +79,13 @@ function riskReasons(account: AccountMaster): string[] {
 function proposalRiskColor(severity: string): string {
   switch (severity) {
     case "critical":
-      return "#ef4444";
+      return "var(--iw-danger)";
     case "high":
-      return "#b8943f";
+      return "var(--iw-primary)";
     case "medium":
-      return "#b8943f";
+      return "var(--iw-primary)";
     default:
-      return "#6b665f";
+      return "var(--iw-text-muted)";
   }
 }
 
@@ -234,22 +234,22 @@ export function CSAtRiskView() {
           {
             label: "Total At-Risk",
             value: summary.total.toString(),
-            color: "#6b665f",
+            color: "var(--iw-text-muted)",
             icon: AlertTriangle,
           },
           {
             label: "Critical",
             value: summary.critical.toString(),
-            color: "#ef4444",
+            color: "var(--iw-danger)",
             icon: ShieldAlert,
           },
-          { label: "High", value: summary.high.toString(), color: "#b8943f", icon: TrendingDown },
-          { label: "Medium", value: summary.medium.toString(), color: "#b8943f", icon: HeartPulse },
-          { label: "Low", value: summary.low.toString(), color: "#22c55e", icon: HeartPulse },
+          { label: "High", value: summary.high.toString(), color: "var(--iw-primary)", icon: TrendingDown },
+          { label: "Medium", value: summary.medium.toString(), color: "var(--iw-primary)", icon: HeartPulse },
+          { label: "Low", value: summary.low.toString(), color: "var(--iw-success)", icon: HeartPulse },
           {
             label: "ARR at Risk",
             value: formatCurrency(summary.totalArr),
-            color: "#3d7a50",
+            color: "var(--iw-success)",
             icon: DollarSign,
           },
         ].map((card) => (
@@ -374,7 +374,7 @@ export function CSAtRiskView() {
                       <span
                         key={i}
                         className="px-2 py-0.5 rounded text-[10px] font-medium"
-                        style={{ backgroundColor: "rgba(239, 68, 68, 0.08)", color: "#8b2020" }}
+                        style={{ backgroundColor: "rgba(239, 68, 68, 0.08)", color: "var(--iw-danger)" }}
                       >
                         {reason}
                       </span>
@@ -430,10 +430,10 @@ export function CSAtRiskView() {
                         style={{
                           color:
                             account.healthScoreTrend3M === "Declining"
-                              ? "#ef4444"
+                              ? "var(--iw-danger)"
                               : account.healthScoreTrend3M === "Improving"
-                                ? "#22c55e"
-                                : "#6b665f",
+                                ? "var(--iw-success)"
+                                : "var(--iw-text-muted)",
                         }}
                       >
                         {account.healthScoreTrend3M}

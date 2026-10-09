@@ -15,11 +15,11 @@ interface EntityGridProps {
 }
 
 const typeColors = {
-  account: '#3B82F6',
+  account: 'var(--iw-info)',
   contact: '#8B5CF6',
   deal: '#10B981',
-  opportunity: '#F59E0B',
-  lead: '#EF4444',
+  opportunity: 'var(--iw-warning)',
+  lead: 'var(--iw-danger)',
   task: '#06B6D4',
   invoice: '#059669',
 }
@@ -86,7 +86,7 @@ interface EntityCardProps {
 function EntityCard({ entity, isSelected, onSelect, type }: EntityCardProps) {
   const data = entity.data as Record<string, unknown>
   const name = data.name || data.title || entity.id
-  const color = typeColors[type as keyof typeof typeColors] || '#6B7280'
+  const color = typeColors[type as keyof typeof typeColors] || 'var(--iw-text-muted)'
   const icon = typeIcons[type as keyof typeof typeIcons] || '📦'
 
   // Extract relevant fields based on type

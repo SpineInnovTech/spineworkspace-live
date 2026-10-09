@@ -178,7 +178,7 @@ export function HubHomeView() {
               <button
                 type="button"
                 onClick={() => router.push("/personal/goals")}
-                className="text-sm font-medium text-[#3d7a50] hover:text-[#5e9277]"
+                className="text-sm font-medium text-[var(--iw-success)] hover:text-[var(--iw-success)]"
               >
                 View all
               </button>

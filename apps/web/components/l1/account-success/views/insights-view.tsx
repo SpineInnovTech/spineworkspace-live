@@ -9,10 +9,10 @@ import { getAccountName, statusColor, type GeneratedInsight } from "../csm-intel
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 const insightStatusColors: Record<string, string> = {
-  New: "#3d7a50",
-  Acknowledged: "#b8943f",
-  Actioned: "#22c55e",
-  Dismissed: "#6b665f",
+  New: "var(--iw-success)",
+  Acknowledged: "var(--iw-primary)",
+  Actioned: "var(--iw-success)",
+  Dismissed: "var(--iw-text-muted)",
 };
 
 export function InsightsView() {
@@ -68,7 +68,7 @@ export function InsightsView() {
             className="px-2.5 py-1 rounded-lg flex items-center gap-1.5 text-[10px]"
             style={{
               background: "linear-gradient(135deg, #3d7a5020, #b8943f20)",
-              color: "#b8943f",
+              color: "var(--iw-primary)",
               fontWeight: 600,
             }}
           >
@@ -121,7 +121,7 @@ export function InsightsView() {
                     }}
                   >
                     {ins.status === "New" ? (
-                      <Sparkles className="w-4 h-4" style={{ color: "#b8943f" }} />
+                      <Sparkles className="w-4 h-4" style={{ color: "var(--iw-primary)" }} />
                     ) : ins.status === "Actioned" ? (
                       <CheckCircle2 className="w-4 h-4 text-iw-forest-bright" />
                     ) : ins.status === "Acknowledged" ? (
@@ -165,10 +165,10 @@ export function InsightsView() {
                 }}
               >
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <Lightbulb className="w-3.5 h-3.5" style={{ color: "#b8943f" }} />
+                  <Lightbulb className="w-3.5 h-3.5" style={{ color: "var(--iw-primary)" }} />
                   <span
                     className="text-[9px] uppercase tracking-wider"
-                    style={{ fontWeight: 600, color: "#b8943f" }}
+                    style={{ fontWeight: 600, color: "var(--iw-primary)" }}
                   >
                     Recommended Action
                   </span>

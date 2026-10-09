@@ -112,7 +112,7 @@ export function TwinSignalFeed({
 const TYPE_CONFIG = {
   risk: {
     icon: AlertCircle,
-    color: '#EF4444',
+    color: 'var(--iw-danger)',
     bg: 'bg-red-500/10',
     border: 'border-red-500/30',
   },
@@ -124,7 +124,7 @@ const TYPE_CONFIG = {
   },
   action: {
     icon: CheckCircle,
-    color: '#3B82F6',
+    color: 'var(--iw-info)',
     bg: 'bg-blue-500/10',
     border: 'border-blue-500/30',
   },

@@ -43,7 +43,7 @@ export function WorkspaceShellNew({ children }: WorkspaceShellNewProps) {
     <div className="min-h-screen bg-[var(--iw-bg-page)]">
       <header className="h-14 px-6 border-b border-[var(--iw-gray-200)] flex items-center justify-between bg-white">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#2d5a3d] to-[#c79f4a] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--iw-success)] to-[var(--iw-primary)] flex items-center justify-center">
             <Bot className="w-4 h-4 text-white" />
           </div>
           <span className="font-semibold text-[15px] text-[var(--iw-gray-800)]">L1 Workbench</span>

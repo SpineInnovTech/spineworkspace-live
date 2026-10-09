@@ -49,10 +49,10 @@ export function PipelineKanban() {
   const [selectedDeal, setSelectedDeal] = useState<any>(null);
 
   const stages = [
-    { id: "prospect", label: "Prospect", color: "#3d7a50" },
-    { id: "qualify", label: "Qualify", color: "#b8943f" },
-    { id: "proposal", label: "Proposal", color: "#B8943F" },
-    { id: "negotiate", label: "Negotiate", color: "#d4ac5a" },
+    { id: "prospect", label: "Prospect", color: "var(--iw-success)" },
+    { id: "qualify", label: "Qualify", color: "var(--iw-primary)" },
+    { id: "proposal", label: "Proposal", color: "var(--iw-primary)" },
+    { id: "negotiate", label: "Negotiate", color: "var(--iw-primary)" },
   ];
 
   return (
@@ -201,7 +201,7 @@ export function DealsView() {
             <span>Close Date</span>
           </div>
           {filtered.map((d: any) => {
-            const cfg = dealStageConfig[d.stage] || ({ label: d.stage, color: '#8a8580', order: 99 } as const);
+            const cfg = dealStageConfig[d.stage] || ({ label: d.stage, color: 'var(--iw-text-muted)', order: 99 } as const);
             return (
               <div
                 key={d.id}
@@ -217,7 +217,7 @@ export function DealsView() {
                 <span
                   className="text-[10px] px-2 py-0.5 rounded-full w-fit"
                   style={{
-                    backgroundColor: `${cfg.color || "#8a8580"}20`,
+                    backgroundColor: `${cfg.color || "var(--iw-text-muted)"}20`,
                     color: cfg.color,
                     fontWeight: 600,
                   }}
@@ -656,7 +656,7 @@ export function SalesAnalyticsView() {
 
 /* ─── Deal Drawer ─── */
 function DealDrawer({ deal, onClose }: { deal: any; onClose: () => void }) {
-  const cfg = dealStageConfig[deal.stage] || ({ label: deal.stage, color: '#8a8580', order: 99 } as const);
+  const cfg = dealStageConfig[deal.stage] || ({ label: deal.stage, color: 'var(--iw-text-muted)', order: 99 } as const);
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />

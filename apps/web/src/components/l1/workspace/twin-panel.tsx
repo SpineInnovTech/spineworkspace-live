@@ -115,7 +115,7 @@ export function TwinPanel({
       {/* Header */}
       <div className="h-14 border-b border-border flex items-center justify-between px-4 shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#2d5a3d] to-[#c79f4a] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--iw-success)] to-[var(--iw-primary)] flex items-center justify-center">
             <Bot className="w-4 h-4 text-white" />
           </div>
           <div>

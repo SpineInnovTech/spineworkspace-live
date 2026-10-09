@@ -37,10 +37,10 @@ export function SalesOpsDashboard() {
 
   // Pipeline Kanban stages
   const stages = [
-    { id: "prospect", label: "Prospect", color: "#3d7a50" },
-    { id: "qualify", label: "Qualify", color: "#b8943f" },
-    { id: "proposal", label: "Proposal", color: "#B8943F" },
-    { id: "negotiate", label: "Negotiate", color: "#d4ac5a" },
+    { id: "prospect", label: "Prospect", color: "var(--iw-success)" },
+    { id: "qualify", label: "Qualify", color: "var(--iw-primary)" },
+    { id: "proposal", label: "Proposal", color: "var(--iw-primary)" },
+    { id: "negotiate", label: "Negotiate", color: "var(--iw-primary)" },
   ];
 
   return (

@@ -71,7 +71,7 @@ const statusConfig = {
     color: "var(--iw-signal-warning)",
     bg: "rgba(245, 158, 11, 0.15)",
   },
-  review: { label: "Review", color: "#b8943f", bg: "rgba(184, 148, 63, 0.15)" },
+  review: { label: "Review", color: "var(--iw-primary)", bg: "rgba(184, 148, 63, 0.15)" },
   done: { label: "Done", color: "var(--iw-signal-success)", bg: "rgba(16, 185, 129, 0.15)" },
 };
 
@@ -83,7 +83,7 @@ const priorityConfig = {
   },
   high: { color: "var(--iw-signal-warning)", bg: "rgba(245, 158, 11, 0.15)", label: "High" },
   medium: { color: "var(--iw-signal-info)", bg: "rgba(61, 122, 80, 0.15)", label: "Medium" },
-  low: { color: "#8A8580", bg: "rgba(158, 158, 158, 0.15)", label: "Low" },
+  low: { color: "var(--iw-text-muted)", bg: "rgba(158, 158, 158, 0.15)", label: "Low" },
 };
 
 const categoryIcons: Record<string, React.ReactNode> = {
@@ -198,7 +198,7 @@ export function TasksCardsView() {
         className="rounded-2xl overflow-hidden"
         style={{
           background:
-            "linear-gradient(135deg, var(--iw-signal-info) 0%, #2d5a3d 50%, #1a3a2a 100%)",
+            "linear-gradient(135deg, var(--iw-signal-info) 0%, var(--iw-success) 50%, #1a3a2a 100%)",
           boxShadow: "0 4px 20px rgba(61, 122, 80, 0.2)",
         }}
       >
