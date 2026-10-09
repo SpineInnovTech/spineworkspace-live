@@ -22,6 +22,14 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-GOV · SPINE-EXEC]** Mount the missing human-approval seam for write-class handoff packages: `POST /api/v1/handoff/:id/approve` (PR #417). `PROPOSED→APPROVED` was a legal state transition no endpoint could fire, so write-class packages stalled at `PROPOSED` forever. Owner/admin-only (host actors and members denied), `decision:"rejected"`→CANCELLED, `governance_audit_log` row per decision. Web BFF forwards `POST /api/handoff/{id}/approve` (human surface; claim/outcome stay host-plane).
+  Proof: 19/19 host-execution tests (6 new); live TEST run approved package `ff48cbb7-…` PROPOSED→APPROVED→EXECUTING→COMPLETED with `reconciled:true` + evidence entity `ent_ev_ff48cbb7db914b3d`, closing the E2E-01 Gate B governed-execution chain at API level
+  Boundary: fresh-tenant UI still lacks a prepare entry point (no Work entity/Twin proposal); browser-side approve surface not yet wired into an Approvals UI
+
+- **[SPINE-OPS]** TEST deploy completed: `gateway-test` 7ea3b048 (redeployed with #417), `context-fetch-test` 02159aef, `spineworkspace-web-test` a29f154c (post proxy.ts fix), `workflow-test` 64bf4781, `pipeline-test` 7c52bc9a — all live on `*.test.spineworkspace.com`. D1 `integratewise-spine-test` migrations 0003–0006 + 102 (`org_memory.approved_content_hash`, fixes memory-promotion Approve) applied. Legacy integratewise-era workers deleted to free the 100-worker quota; 12 remain bound by `spine-mcp-gateway-prod`.
+  Proof: `/health` 200 on all TEST routes; 19/19 custom domains 200; D1 pragma confirms column; E2E-01 Gate A PASS (auth→onboarding→workbench→returning-user), Gate B chain proven via API
+  Boundary: Workers Builds pipelines + CircleCI disconnect are console-side only; x-correlation-id propagation absent (cf-ray only); Descope host keys still not configured
+
 - **[SPINE-OPS]** Synchronize `dev` with `main` at `fd2d34a0` (PR #412 merge of staging). Source merge is complete; dev carries zero divergence. Deployment and E2E certification remain the open release gates: provider access verification, Workers Builds cutover, TEST deploy, durable Work recovery, Twin/routing honesty, production hosting, gateway type-error backlog, MCP parity, continuity/observability, E2E-01, rollback + production activation.
   Proof: `git rev-list origin/dev..origin/main` = 0 after fast-forward
   Boundary: no deployment performed; live provider access unverified
