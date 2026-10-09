@@ -38,6 +38,13 @@ describe("parseContextAssemblyDashboard", () => {
   it("rejects a dashboard whose tenant does not match the caller", () => {
     expect(parseContextAssemblyDashboard({ tenantId: "tenant-b", traces: [trace] }, "tenant-a")).toBeNull();
   });
+
+  it("rejects a dashboard that omits traces or invalidations arrays", () => {
+    expect(parseContextAssemblyDashboard({ tenantId: "tenant-a" }, "tenant-a")).toBeNull();
+    expect(
+      parseContextAssemblyDashboard({ tenantId: "tenant-a", traces: [trace] }, "tenant-a")
+    ).toBeNull();
+  });
 });
 
 describe("parseContextAssemblyTrace", () => {

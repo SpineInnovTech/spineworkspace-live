@@ -88,13 +88,11 @@ export function parseContextAssemblyDashboard(
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const record = input as Record<string, unknown>;
   if (asString(record.tenantId) !== tenantId) return null;
-  const traces = Array.isArray(record.traces)
-    ? record.traces
-        .map(parseContextAssemblyTrace)
-        .filter((item): item is ContextAssemblyTrace => item !== null && item.tenantId === tenantId)
-    : [];
-  const invalidations = Array.isArray(record.invalidations)
-    ? record.invalidations.flatMap((item) => {
+  if (!Array.isArray(record.traces) || !Array.isArray(record.invalidations)) return null;
+  const traces = record.traces
+    .map(parseContextAssemblyTrace)
+    .filter((item): item is ContextAssemblyTrace => item !== null && item.tenantId === tenantId);
+  const invalidations = record.invalidations.flatMap((item) => {
         if (!item || typeof item !== "object" || Array.isArray(item)) return [];
         const row = item as Record<string, unknown>;
         const eventId = asString(row.eventId);
@@ -112,7 +110,6 @@ export function parseContextAssemblyDashboard(
             createdAt,
           } satisfies ContextInvalidationTrace,
         ];
-      })
-    : [];
+      });
   return { tenantId, traces, invalidations };
 }

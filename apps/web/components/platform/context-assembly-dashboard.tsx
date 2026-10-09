@@ -56,7 +56,11 @@ export function ContextAssemblyDashboard() {
     return <p className="text-sm text-muted-foreground">Loading context assembly traces…</p>;
   }
   if (state === "denied") {
-    return <p className="text-sm text-muted-foreground">Sign in to read context assembly traces.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        Platform read is required to view context assembly traces. No health metrics were substituted.
+      </p>
+    );
   }
   if (state === "error") {
     return (
@@ -87,7 +91,7 @@ export function ContextAssemblyDashboard() {
             {data.traces.map((trace) => (
               <li key={trace.fetchRunId} className="space-y-1 px-3 py-2">
                 <p>
-                  {trace.status} · {trace.latencyMs} ms · config {trace.configAuthority}
+                  {trace.status} · {trace.latencyMs} ms · {trace.startedAt} · config {trace.configAuthority}
                   {trace.configSha ? ` · ${trace.configSha.slice(0, 12)}` : " · unpinned"}
                 </p>
                 {trace.exclusions.length > 0 ? (

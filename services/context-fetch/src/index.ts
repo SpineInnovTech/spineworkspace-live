@@ -1996,23 +1996,15 @@ export default {
     }
     const trusted = await trustedIdentity(request, tenantId, assertionSecret, rawBody, env.DB);
     if (!trusted.identity) {
-      await recordTraceBestEffort(env, {
-        fetchRunId: crypto.randomUUID(),
-        tenantId,
-        principalId: "unauthenticated",
-        status: "auth_failure",
-        latencyMs: 0,
-        exclusions: [],
-        configSha: null,
-        configAuthority: "unknown",
-        authFailure: trusted.error,
-        startedAt: new Date().toISOString(),
-        completedAt: new Date().toISOString(),
-      });
+      // Unsigned / untrusted hops must not write into the URL tenant's
+      // context_fetch_runs — workers.dev remains reachable.
       return json({ error: trusted.error }, trusted.status ?? 401);
     }
 
     if (route === "context:traces") {
+      if (!trusted.identity.permissions.includes("platform:read")) {
+        return json({ error: "PLATFORM_READ_REQUIRED" }, 403);
+      }
       if (rawBody.trim()) {
         try {
           const payload = JSON.parse(rawBody) as unknown;

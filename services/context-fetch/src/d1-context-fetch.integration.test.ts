@@ -1886,9 +1886,18 @@ describe("Work-root assembly and config receipt", () => {
     );
     expect(unsigned.status).toBe(401);
 
-    const traces = await contextFetchWorker.fetch(
+    const memberTraces = await contextFetchWorker.fetch(
       await signedWorkerRequest(
         { path: "/v1/tenants/tenant-a/context:traces" },
+        { body: "{}", requestPath: "/v1/tenants/tenant-a/context:traces" }
+      ),
+      workerEnv
+    );
+    expect(memberTraces.status).toBe(403);
+
+    const traces = await contextFetchWorker.fetch(
+      await signedWorkerRequest(
+        { path: "/v1/tenants/tenant-a/context:traces", permissions: ["platform:read"] },
         { body: "{}", requestPath: "/v1/tenants/tenant-a/context:traces" }
       ),
       workerEnv
@@ -1901,13 +1910,16 @@ describe("Work-root assembly and config receipt", () => {
     expect(dashboard.tenantId).toBe("tenant-a");
     expect(dashboard.traces.every((row) => row.tenantId === "tenant-a")).toBe(true);
     expect(dashboard.traces.some((row) => row.fetchRunId === "run-b")).toBe(false);
-    expect(dashboard.traces.some((row) => row.status === "auth_failure")).toBe(true);
+    expect(dashboard.traces.some((row) => row.status === "auth_failure")).toBe(false);
     expect(dashboard.traces.some((row) => row.fetchRunId === "run-a")).toBe(true);
 
     const mismatchBody = JSON.stringify({ tenantId: "tenant-b" });
     const mismatch = await contextFetchWorker.fetch(
       await signedWorkerRequest(
-        { path: "/v1/tenants/tenant-a/context:traces" },
+        {
+          path: "/v1/tenants/tenant-a/context:traces",
+          permissions: ["platform:read"],
+        },
         { body: mismatchBody, requestPath: "/v1/tenants/tenant-a/context:traces" }
       ),
       workerEnv

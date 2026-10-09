@@ -57,13 +57,26 @@ describe("ContextAssemblyDashboard", () => {
     render(<ContextAssemblyDashboard />);
 
     await waitFor(() => {
-      expect(screen.getByText(/assembled · 18 ms/)).toBeTruthy();
+      expect(screen.getByText(/assembled · 18 ms · 2026-10-09T00:00:00.000Z/)).toBeTruthy();
     });
     expect(screen.getByText("Exclusions: work_root_unresolved")).toBeTruthy();
     expect(screen.getByText("approval")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/tenant-b/);
     expect(document.body.textContent).not.toMatch(/run-b/);
     expect(document.body.textContent).not.toMatch(/healthy/i);
+  });
+
+  it("does not fabricate metrics when platform:read is missing", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ error: "PLATFORM_READ_REQUIRED" }), { status: 403 }))
+    );
+    render(<ContextAssemblyDashboard />);
+    await waitFor(() => {
+      expect(screen.getByText(/Platform read is required/)).toBeTruthy();
+    });
+    expect(document.body.textContent).not.toMatch(/healthy/i);
+    expect(document.body.textContent).not.toMatch(/99\.98%/);
   });
 
   it("does not fabricate metrics when the gateway refuses", async () => {

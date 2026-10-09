@@ -31,6 +31,7 @@ const OWNER_PERMISSIONS = [
   "evidence:read",
   "capability:read",
   "entity360:degraded:read",
+  "platform:read",
 ] as const;
 
 const DIRECT_ACCESS_KEYS = new Set([
@@ -236,6 +237,9 @@ export async function routeContextTracesRequest(
   }
   if (!gatewayAssertion) {
     return json({ error: "CONTEXT_FETCH_AUTH_UNAVAILABLE" }, 503);
+  }
+  if (!oneAccess.permissions.includes("platform:read")) {
+    return json({ error: "PLATFORM_READ_REQUIRED" }, 403);
   }
 
   let input: unknown = {};

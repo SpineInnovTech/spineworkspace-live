@@ -150,6 +150,7 @@ describe("Gateway context-fetch boundary", () => {
       "evidence:read",
       "capability:read",
       "entity360:degraded:read",
+      "platform:read",
     ]);
   });
 
@@ -205,6 +206,29 @@ describe("Gateway context-fetch boundary", () => {
 });
 
 describe("Gateway context:traces boundary", () => {
+  const platformAccess: OneAccessContext = {
+    ...oneAccess,
+    roles: ["owner"],
+    permissions: ["context:read", "platform:read"],
+  };
+
+  it("rejects a member without platform:read before hopping", async () => {
+    const binding = { fetch: vi.fn(async () => new Response("unexpected")) } as unknown as Fetcher;
+    const response = await routeContextTracesRequest(
+      new Request("https://gateway.spineworkspace.com/api/v1/context:traces", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      }),
+      binding,
+      oneAccess,
+      ASSERTION_SECRET
+    );
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "PLATFORM_READ_REQUIRED" });
+    expect(binding.fetch).not.toHaveBeenCalled();
+  });
+
   it("rejects a browser tenant that conflicts with the One Access session", async () => {
     const binding = { fetch: vi.fn(async () => new Response("unexpected")) } as unknown as Fetcher;
     const response = await routeContextTracesRequest(
@@ -214,7 +238,7 @@ describe("Gateway context:traces boundary", () => {
         body: JSON.stringify({ tenantId: "tenant-attacker" }),
       }),
       binding,
-      oneAccess,
+      platformAccess,
       ASSERTION_SECRET
     );
     expect(response.status).toBe(403);
@@ -232,7 +256,7 @@ describe("Gateway context:traces boundary", () => {
         body: JSON.stringify({ tenantId: "tenant-a", principalId: "attacker" }),
       }),
       binding,
-      oneAccess,
+      platformAccess,
       ASSERTION_SECRET
     );
     expect(response.status).toBe(200);
