@@ -111,6 +111,9 @@ AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 # (dev) AI Gateway — was spineworkspace-ai-dev (non-existent); corrected to real gateway
 LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
+# Same compiled EffectiveConfig boot as env.test and env.prod. Unset authority stays legacy in code (G-26 fleet default is a separate activation).
+EFFECTIVE_CONFIG_AUTHORITY = "compiled"
+EFFECTIVE_CONFIG_USE_EMBEDDED = "true"
 ALLOWED_ORIGINS = "http://localhost:3099,http://localhost:5173,http://localhost:8786,https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com"
 
 # Descope — canonical identity authority. The project ID is a public identifier
