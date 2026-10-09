@@ -30,7 +30,7 @@ architecture decisions
   Proof: `pnpm exec vitest run --config apps/web/vitest.config.ts --dir apps/web apps/web/components/platform/context-assembly-dashboard.test.tsx apps/web/app/platform/[section]/context-dashboard.test.tsx` — 3/3 pass
   Proof: `pnpm exec vitest run services/context-fetch/src/context-fetch.test.ts services/context-fetch/src/migrations.integration.test.ts services/gateway/src/context-invalidate.test.ts packages/context-contracts/src/active-context.test.ts --config vitest.config.ts` — 33/33 pass
   Proof: `node scripts/check-architecture-boundaries.mjs` — all boundaries pass
-  Boundary: local proof only; not Live-proven; stacked on PR #390; no merge/deploy
+  Boundary: local proof only; not Live-proven; stacked on PR #390 as PR #391; no merge/deploy
   Trace: SPINE-CTX · SPINE-OPS · SPINE-UI
   Evidence: docs/evidence/2026-10-09/context-dashboard.md
   Evidence: docs/evidence/2026-10-09/mp-08-go-integration-cert.md

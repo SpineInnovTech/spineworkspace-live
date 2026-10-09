@@ -11,7 +11,7 @@ GO here means the Context-First MP-08 sequence is ready for founder merge author
 | 08.3 Work-root + 08.8 config SHA | `feat/close-code-gaps-tool-parity-assembly` | [#388](https://github.com/SpineInnovLabs/spineworkspace-live/pull/388) | Code |
 | 08.6 Full Ranker | `feat/08-6-work-context-ranker` | [#389](https://github.com/SpineInnovLabs/spineworkspace-live/pull/389) | Code |
 | 08.10 Invalidation Bus | `feat/08-10-context-invalidation-bus` | [#390](https://github.com/SpineInnovLabs/spineworkspace-live/pull/390) | Code |
-| 08.12 Context Dashboard | `feat/08-12-context-dashboard` | stacked on #390 | Code |
+| 08.12 Context Dashboard | `feat/08-12-context-dashboard` | [#391](https://github.com/SpineInnovLabs/spineworkspace-live/pull/391) | Code |
 
 Merge order after founder GO: #388 → `dev`, then rebase/retarget #389, #390, 08.12.
 

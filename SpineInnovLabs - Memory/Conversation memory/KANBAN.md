@@ -5,7 +5,7 @@
 - **PR #388** `feat/close-code-gaps-tool-parity-assembly` → `dev`: 08.3 Work-root + 08.8 config SHA receipt. **Do not merge** until founder review.
 - **PR #389** `feat/08-6-work-context-ranker` → #388 branch. 08.6 Full Context Ranker. Do not retarget to `dev` until #388 merges.
 - **PR #390** `feat/08-10-context-invalidation-bus` → #389 branch. 08.10 Invalidation Bus. Do not retarget until #389 merges.
-- **Branch** `feat/08-12-context-dashboard` → stacked on `feat/08-10-context-invalidation-bus`. 08.12 Context Dashboard (code+local proof).
+- **PR #391** `feat/08-12-context-dashboard` → #390 branch. 08.12 Context Dashboard. Do not retarget until #390 merges.
 - Remaining stash `wip-unrelated-29-tool-adr-envelope`: 29-tool / ContinuityEnvelope / ADR-2026-10-09-01..03. Not in these PRs.
 
 ## Next
