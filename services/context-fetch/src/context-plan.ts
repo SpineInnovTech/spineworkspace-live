@@ -146,6 +146,41 @@ function redactPath(value: unknown, path: string[], replacement: unknown = undef
   return redactPath(record[segment], remaining, replacement);
 }
 
+function rankingTextLeaks(value: string, redactedFields: string[]): boolean {
+  const haystack = value.toLowerCase();
+  return redactedFields.some((field) => {
+    const full = field.toLowerCase();
+    if (full && haystack.includes(full)) return true;
+    const leaf = field.split(".").filter(Boolean).at(-1)?.toLowerCase();
+    return Boolean(leaf && leaf.length >= 4 && haystack.includes(leaf));
+  });
+}
+
+function redactRankingExplanation(
+  ranking: ContextRanking,
+  redactedFields: string[]
+): ContextRanking {
+  if (!redactedFields.length) return ranking;
+  return {
+    ...ranking,
+    contributions: ranking.contributions.map((contribution) => ({
+      ...contribution,
+      detail: rankingTextLeaks(contribution.detail, redactedFields)
+        ? "[REDACTED]"
+        : contribution.detail,
+      evidenceRefs: contribution.evidenceRefs.filter(
+        (ref) => !rankingTextLeaks(ref, redactedFields)
+      ),
+    })),
+    conflicts: ranking.conflicts.map((conflict) => ({
+      ...conflict,
+      summary: rankingTextLeaks(conflict.summary, redactedFields)
+        ? "[REDACTED]"
+        : conflict.summary,
+    })),
+  };
+}
+
 function applyBundleRedaction(
   bundle: ActiveContextBundle,
   redactedFields: string[]
@@ -179,6 +214,9 @@ function applyBundleRedaction(
 
     // Existing view contracts express selection fields relative to `fields`.
     redactPath(result.selection.fields, path);
+  }
+  if (result.ranking) {
+    result.ranking = redactRankingExplanation(result.ranking, redactedFields);
   }
   return result;
 }

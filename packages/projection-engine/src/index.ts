@@ -11,6 +11,8 @@ export {
   resolveObjectiveChain,
   computePriorityRank,
   rankContext,
+  classifyRankingOrigin,
+  isTrustedRankingOrigin,
   RANKING_BUDGET,
   OBJECTIVE_CHAIN_EDGES,
 } from "./resolvers/objective-chain-resolver";

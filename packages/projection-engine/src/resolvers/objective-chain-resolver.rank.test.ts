@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   RANKING_BUDGET,
+  classifyRankingOrigin,
   computePriorityRank,
+  isTrustedRankingOrigin,
   rankContext,
   type PriorityRankingInput,
 } from "./objective-chain-resolver";
@@ -179,6 +181,77 @@ describe("08.6 Full Context Ranker", () => {
     });
     expect(result.rank).toBeUndefined();
     expect(result.missing).toContain("interpreted_signals_only");
+  });
+
+  it("classifies missing and fabricated generators as uncertain, never pipeline", () => {
+    expect(classifyRankingOrigin(undefined)).toBe("uncertain");
+    expect(classifyRankingOrigin("")).toBe("uncertain");
+    expect(classifyRankingOrigin("admin")).toBe("uncertain");
+    expect(classifyRankingOrigin("system")).toBe("uncertain");
+    expect(classifyRankingOrigin("trusted")).toBe("uncertain");
+    expect(classifyRankingOrigin({ generated_by: "pipeline" })).toBe("uncertain");
+    expect(classifyRankingOrigin("pipeline")).toBe("pipeline");
+    expect(classifyRankingOrigin("typescript_intelligence")).toBe("typescript_intelligence");
+    expect(classifyRankingOrigin("ai")).toBe("ai");
+    expect(isTrustedRankingOrigin("pipeline")).toBe(true);
+    expect(isTrustedRankingOrigin("typescript_intelligence")).toBe(true);
+    expect(isTrustedRankingOrigin("ai")).toBe(false);
+    expect(isTrustedRankingOrigin("uncertain")).toBe(false);
+  });
+
+  it("does not let unknown or missing provenance produce a deterministic rank", () => {
+    const missing = rank({
+      signals: [
+        { signalId: "sig-missing", type: "churn", severity: "critical", origin: "uncertain" },
+      ],
+    });
+    expect(missing.rank).toBeUndefined();
+    expect(missing.missing).toContain("signal_origin_uncertain");
+    expect(missing.contributions.some((item) => item.key === "signal_severity")).toBe(false);
+    expect(missing.conflicts.some((item) => item.code === "uncertain_signal_origin")).toBe(true);
+
+    const fabricated = rank({
+      signals: [
+        { signalId: "sig-fake", type: "churn", severity: "critical", origin: "uncertain" },
+      ],
+    });
+    expect(fabricated.rank).toBeUndefined();
+    expect(fabricated.missing).toContain("signal_origin_uncertain");
+  });
+
+  it("scores trusted signals and discloses untrusted origins in a mixed set", () => {
+    const result = rank({
+      signals: [
+        { signalId: "sig-pipe", type: "churn", severity: "high", origin: "pipeline" },
+        { signalId: "sig-fake", type: "churn", severity: "critical", origin: "uncertain" },
+        { signalId: "sig-ai", type: "risk", severity: "critical", origin: "ai" },
+      ],
+    });
+    expect(result.rank).toBeDefined();
+    expect(result.missing).toContain("signal_origin_uncertain");
+    const severity = result.contributions.find((item) => item.key === "signal_severity");
+    expect(severity?.points).toBe(12);
+    expect(severity?.evidenceRefs).toContain("signal:sig-pipe");
+    expect(severity?.evidenceRefs).not.toContain("signal:sig-fake");
+    expect(result.contributions.some((item) => item.key === "interpreted_signals")).toBe(true);
+  });
+
+  it("lets typescript_intelligence signals rank as trusted, not as AI", () => {
+    const result = rank({
+      signals: [
+        {
+          signalId: "sig-ts",
+          type: "churn",
+          severity: "high",
+          origin: "typescript_intelligence",
+        },
+      ],
+    });
+    expect(result.rank).toBeDefined();
+    expect(result.contributions.some((item) => item.key === "signal_severity")).toBe(true);
+    expect(result.contributions.some((item) => item.key === "interpreted_signals")).toBe(false);
+    expect(result.missing).not.toContain("interpreted_signals_only");
+    expect(result.missing).not.toContain("signal_origin_uncertain");
   });
 
   it("caps interpreted signals and preserves Work authority on conflict", () => {

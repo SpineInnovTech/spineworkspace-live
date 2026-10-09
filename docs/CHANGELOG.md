@@ -22,6 +22,26 @@ architecture decisions
 
 ## [Unreleased]
 
+### Security
+
+- **[SPINE-SEC · SPINE-CTX]** SEC-01 fail-closed ranking origin: unknown, missing, malformed, and fabricated `generated_by` values classify as `uncertain` and never become `pipeline`. Only `pipeline` and `typescript_intelligence` score as deterministic authority. AI-only sets still cannot produce a primary rank. Ranking explanations drop policy-redacted field names and leaked evidence refs.
+
+  Proof: `./node_modules/.bin/vitest run packages/projection-engine/src/resolvers/objective-chain-resolver.rank.test.ts packages/projection-engine/src/resolvers/objective-chain-resolver.reexport.test.ts packages/projection-engine/src/resolvers/objective-chain-resolver.test.ts packages/context-contracts/src/active-context.test.ts packages/context-contracts/src/context-invalidation.test.ts services/context-fetch/src/context-fetch.test.ts services/context-fetch/src/context-invalidation.query.test.ts services/context-fetch/src/migrations.integration.test.ts services/context-fetch/src/d1-context-fetch.integration.test.ts --config vitest.config.ts` — 116/116 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — all boundaries pass
+  Boundary: local proof only; not Live-proven; no merge/deploy; SEC-02, AUTH-01, OPS-01, CTX-02/03, G-26, MCP-01, T1–T3 unchanged
+  Trace: SPINE-SEC · SPINE-CTX · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-09/sec-01-ctx-01-fail-closed-origin-and-bounded-invalidation.md
+
+### Context
+
+- **[SPINE-CTX]** CTX-01 bounded invalidation: derived snapshot deletes are tenant/workspace/cause-scoped in SQL with `LIMIT 80` paging. Source events match `selected_spine_id`; Work/approval also match bundle `workId`. Entity 360 deletes by `anchor_spine_id` (or paged tenant-wide config only). Migration `0005_context_invalidation_indexes.sql` adds lookup indexes. Matcher remains a safety filter.
+
+  Proof: same 116/116 suite as SEC-01
+  Proof: `node scripts/check-architecture-boundaries.mjs` — all boundaries pass
+  Boundary: related-entity fan-out (CTX-02) and invalidation generations (CTX-03) are not this change; not Live-proven; no deploy
+  Trace: SPINE-CTX · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-09/sec-01-ctx-01-fail-closed-origin-and-bounded-invalidation.md
+
 ### Context
 
 - **[SPINE-CTX · SPINE-OPS · SPINE-UI]** Context Dashboard (08.12): Context Assembly records tenant-scoped traces (latency, exclusions, config version, misses, auth failures) into `context_fetch_runs`. Gateway `POST /api/v1/context:traces` hops with One Access identity. Platform Observability lists this tenant's traces and invalidation events. Fabricated runtime-health numbers are not rendered.

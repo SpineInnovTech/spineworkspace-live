@@ -412,6 +412,90 @@ describe("bounded context fetch", () => {
     ).toBe(true);
   });
 
+  it("does not let missing or fabricated signal origins determine rank", async () => {
+    const service = createContextFetchService(
+      ports(
+        snapshot({
+          signals: [
+            {
+              signalId: "sig-missing",
+              type: "churn",
+              severity: "critical",
+              origin: "uncertain",
+            },
+            {
+              signalId: "sig-fake",
+              type: "risk",
+              severity: "critical",
+              origin: "uncertain",
+            },
+          ],
+        })
+      )
+    );
+    const bundle = await service.fetch(identity, request);
+    expect(bundle.ranking?.rank).toBeUndefined();
+    expect(bundle.ranking?.missing).toContain("signal_origin_uncertain");
+    expect(bundle.ranking?.contributions.some((item) => item.key === "signal_severity")).toBe(
+      false
+    );
+  });
+
+  it("scores trusted pipeline signals and excludes untrusted origins from authority", async () => {
+    const service = createContextFetchService(
+      ports(
+        snapshot({
+          signals: [
+            {
+              signalId: "sig-pipe",
+              type: "renewal_risk",
+              severity: "high",
+              origin: "pipeline",
+              evidenceRefs: ["evidence-1"],
+            },
+            {
+              signalId: "sig-fake",
+              type: "renewal_risk",
+              severity: "critical",
+              origin: "uncertain",
+            },
+          ],
+        })
+      )
+    );
+    const bundle = await service.fetch(identity, request);
+    expect(bundle.ranking?.rank).toBeDefined();
+    expect(bundle.ranking?.missing).toContain("signal_origin_uncertain");
+    const severity = bundle.ranking?.contributions.find((item) => item.key === "signal_severity");
+    expect(severity?.evidenceRefs).toContain("signal:sig-pipe");
+    expect(severity?.evidenceRefs).not.toContain("signal:sig-fake");
+  });
+
+  it("redacts policy-protected field names from ranking explanations", async () => {
+    const service = createContextFetchService(
+      ports(
+        snapshot({
+          signals: [
+            {
+              signalId: "sig-pipe",
+              type: "renewal_risk",
+              severity: "high",
+              origin: "pipeline",
+              evidenceRefs: ["secret", "evidence-1"],
+            },
+          ],
+        })
+      )
+    );
+    const bundle = await service.fetch(identity, request);
+    const rankingJson = JSON.stringify(bundle.ranking);
+    expect(rankingJson).not.toContain("secret");
+    const severity = bundle.ranking?.contributions.find((item) => item.key === "signal_severity");
+    expect(severity?.evidenceRefs).toContain("evidence-1");
+    expect(severity?.evidenceRefs).not.toContain("secret");
+    expect(bundle.selection.fields).toEqual({ name: "Account One" });
+  });
+
   it("records explicit uncertainty when workId is requested but Work is unavailable", async () => {
     const service = createContextFetchService(ports());
     const bundle = await service.fetch(identity, {
