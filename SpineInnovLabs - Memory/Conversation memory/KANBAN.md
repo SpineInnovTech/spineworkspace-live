@@ -1,21 +1,19 @@
-# SpineInnovLabs continuity Kanban — 2026-10-09 (08.12 stacked on #390)
+# SpineInnovLabs continuity Kanban — 2026-10-09 (Wave 0 SEC-01 / CTX-01)
 
 ## Now
 
-- **PR #388** `feat/close-code-gaps-tool-parity-assembly` → `dev`: 08.3 Work-root + 08.8 config SHA receipt. **Do not merge** until founder review.
-- **PR #389** `feat/08-6-work-context-ranker` → #388 branch. 08.6 Full Context Ranker. Do not retarget to `dev` until #388 merges.
-- **PR #390** `feat/08-10-context-invalidation-bus` → #389 branch. 08.10 Invalidation Bus. Do not retarget until #389 merges.
-- **PR #391** `feat/08-12-context-dashboard` → #390 branch. 08.12 Context Dashboard. Do not retarget until #390 merges.
-- Remaining stash `wip-unrelated-29-tool-adr-envelope`: 29-tool / ContinuityEnvelope / ADR-2026-10-09-01..03. Not in these PRs.
+- **PR #392** `fix/context-ranking-origin-fail-closed` → `dev`: SEC-01 fail-closed ranking origin + scoped CTX-01 bounded invalidation. **Integrated locally** (116/116). Await founder merge review.
+- **MP-08** (#388–#391): **Merged** to `dev` at `01d2ee7d5`. Closed.
+- Stash `wip-mp08-inventory-docs`: local MP-08 integration notes — not on feature branches.
+- Stash `wip-unrelated-29-tool-adr-envelope`: 29-tool / ContinuityEnvelope / ADR — separate lane.
 
 ## Next
 
-1. Founder review of https://github.com/SpineInnovLabs/spineworkspace-live/pull/388 — NO-GO merge/deploy until accepted.
-2. Founder review of https://github.com/SpineInnovLabs/spineworkspace-live/pull/389.
-3. Founder review of https://github.com/SpineInnovLabs/spineworkspace-live/pull/390.
-4. Founder review of the 08.12 stacked PR. After #388 merges: rebase remaining stack onto `dev`.
-5. G-26 Compiled-as-default (independent). MCP 19→29 npm republish when instructed.
+1. Founder review https://github.com/SpineInnovLabs/spineworkspace-live/pull/392 → merge to `dev`.
+2. Wave 0 remainder (separate branches): **SEC-02** Twin bypass quarantine, **AUTH-01** live tenant acceptance, **OPS-01** G-14 rotation.
+3. Wave 1: CTX-02/03, CFG-01/02, WRK-01/02/03 after Wave 0 safety gates.
+4. G-26 fleet compiled default, MCP 19→29, T1–T3 — NO-GO until evidence gates close.
 
 ## Waiting
 
-- Founder PR review. Deploy-policy decision. Descope management reachability. Neon credential rotation (treat as exposed). T1–T3 remain NO-GO.
+- Founder PR #392 merge. Deploy unchanged. T1–T3, preview/prod, G-26 activation, MCP republication remain NO-GO.
