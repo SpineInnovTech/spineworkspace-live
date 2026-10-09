@@ -26,6 +26,18 @@ describe("CTX-01 bounded invalidation query", () => {
     expect(built.binds).toEqual(["tenant-a", "workspace-a", "account-a", 80]);
   });
 
+  it("fans source invalidation out across the invalidated entity set (CTX-02)", () => {
+    const event = parseContextInvalidationEvent({
+      tenantId: "tenant-a",
+      cause: "source",
+      entityId: "account-a",
+    });
+    if ("error" in event) throw new Error(event.error);
+    const built = buildInvalidationSnapshotQuery(event, new Set(["account-a", "account-neighbor"]));
+    expect(built.sql).toContain("selected_spine_id IN (?2, ?3)");
+    expect(built.binds).toEqual(["tenant-a", "account-a", "account-neighbor", 80]);
+  });
+
   it("scopes work invalidation through the bundle work id, not a tenant-wide scan", () => {
     const built = query({
       tenantId: "tenant-a",

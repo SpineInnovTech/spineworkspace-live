@@ -72,7 +72,11 @@ function makeD1(
         },
         async all<T>() {
           const { sql: execSql, params: execParams } = sqliteParamsForD1(sql, params);
-          return { results: db.prepare(execSql).all(...execParams) as T[], success: true, meta: {} };
+          return {
+            results: db.prepare(execSql).all(...execParams) as T[],
+            success: true,
+            meta: {},
+          };
         },
         async run() {
           if (options.failSql?.test(sql)) throw new Error("sensitive adapter write failure");
@@ -718,7 +722,9 @@ describe("D1 context authorization boundary", () => {
     expect(bundle.principal.workspaceId).toBe("workspace-a");
     expect(bundle.selection.fields.displayLabel).toBe("Account A");
     expect(
-      db.prepare("SELECT tenant_id, workspace_id, selected_spine_id FROM view_context_snapshots").get()
+      db
+        .prepare("SELECT tenant_id, workspace_id, selected_spine_id FROM view_context_snapshots")
+        .get()
     ).toEqual({
       tenant_id: "tenant-a",
       workspace_id: "workspace-a",
@@ -1674,11 +1680,7 @@ describe("Work-root assembly and config receipt", () => {
          title, severity, status, dimensions_json, origin_json, detected_at
        ) VALUES (?, 'tenant-a', ?, 'account-a', 'renewal_risk', 'risk', 'Renewal at risk',
          'high', 'open', '{}', ?, '2026-08-09T00:00:00.000Z')`
-    ).run(
-      "sig-renewal-1",
-      "signal-renewal-1",
-      JSON.stringify({ generated_by: "pipeline" })
-    );
+    ).run("sig-renewal-1", "signal-renewal-1", JSON.stringify({ generated_by: "pipeline" }));
 
     const sha = "d".repeat(64);
     const ports = createD1ContextFetchPorts({
@@ -1774,6 +1776,106 @@ describe("Work-root assembly and config receipt", () => {
       db.prepare("SELECT COUNT(*) AS count FROM work_items WHERE tenant_id = 'tenant-a'").get()
     ).toEqual(workBefore);
     await expect(ports.readLastFormedEntity360(plan())).resolves.toBeNull();
+  });
+
+  it("CTX-02: source invalidation fans out to relationship neighbors' snapshots", async () => {
+    const d1 = makeD1(db);
+    const ports = createD1ContextFetchPorts({ DB: d1 });
+    // account-neighbor is declared related to account-a; its derived snapshot
+    // embeds account-a and must be invalidated when account-a changes.
+    db.prepare(
+      `INSERT INTO entity_spine
+         (entity_spine_id, tenant_id, canonical_type, canonical_key, display_label,
+          lifecycle_state, attributes_json, source_summary_json, created_at, updated_at, deleted_at)
+       VALUES ('account-neighbor', 'tenant-a', 'account', 'account-neighbor', 'Neighbor',
+         'active', '{}', '{}', '2026-08-09T00:00:00.000Z', '2026-08-09T00:00:00.000Z', NULL)`
+    ).run();
+    db.prepare(
+      `INSERT INTO spine_relationships
+         (relationship_id, tenant_id, source_spine_id, target_spine_id, relationship_type,
+          relationship_data_json, provenance_json, valid_from, created_at, valid_to)
+       VALUES ('rel-neighbor', 'tenant-a', 'account-neighbor', 'account-a', 'related_to',
+         '{}', '{}', '2026-08-09T00:00:00.000Z', '2026-08-09T00:00:00.000Z', NULL)`
+    ).run();
+    await ports.persist({
+      ...formedBundle(),
+      contextId: "ctx-neighbor",
+      selection: { entityId: "account-neighbor", entityType: "account", fields: {} },
+      entity360: null,
+    });
+
+    const result = await applyContextInvalidation(d1, {
+      tenantId: "tenant-a",
+      cause: "source",
+      entityId: "account-a",
+    });
+
+    expect("error" in result).toBe(false);
+    if ("error" in result) return;
+    expect(result.deletedSnapshotIds).toContain("ctx-neighbor");
+  });
+
+  it("CTX-03: an invalidation during assembly prevents persisting a stale snapshot", async () => {
+    const d1 = makeD1(db);
+    const ports = createD1ContextFetchPorts({ DB: d1 });
+    const bundle = {
+      ...formedBundle(),
+      contextId: "ctx-stale",
+      assemblyIntent: { purpose: "context_assembly", workId: "work-renewal-1" },
+    };
+    // Assembly read sources at 2026-08-09T00:00:00Z; the invalidation landed after.
+    db.prepare(
+      `INSERT INTO context_invalidation_events (
+         event_id, tenant_id, workspace_id, cause, work_id, entity_id, principal_id,
+         config_sha, keys_json, deleted_snapshot_ids_json, deleted_entity360_anchors_json, created_at
+       ) VALUES (
+         'evt-during-assembly', 'tenant-a', NULL, 'source', NULL, 'account-a', NULL,
+         NULL, '[]', '[]', '[]', '2026-08-09T01:00:00.000Z'
+       )`
+    ).run();
+
+    await ports.persist(bundle);
+
+    expect(
+      db
+        .prepare(
+          "SELECT COUNT(*) AS count FROM view_context_snapshots WHERE context_id = 'ctx-stale'"
+        )
+        .get()
+    ).toEqual({ count: 0 });
+  });
+
+  it("CTX-03: a bundle assembled after the invalidation still persists", async () => {
+    const d1 = makeD1(db);
+    const ports = createD1ContextFetchPorts({ DB: d1 });
+    const bundle = {
+      ...formedBundle(),
+      contextId: "ctx-fresh",
+      assemblyIntent: { purpose: "context_assembly", workId: "work-renewal-1" },
+      receipt: {
+        ...formedBundle().receipt,
+        assembledAt: "2026-08-10T00:00:00.000Z",
+      },
+    };
+    db.prepare(
+      `INSERT INTO context_invalidation_events (
+         event_id, tenant_id, workspace_id, cause, work_id, entity_id, principal_id,
+         config_sha, keys_json, deleted_snapshot_ids_json, deleted_entity360_anchors_json, created_at
+       ) VALUES (
+         'evt-before-assembly', 'tenant-a', NULL, 'source', NULL, 'account-a', NULL,
+         NULL, '[]', '[]', '[]', '2026-08-09T01:00:00.000Z'
+       )`
+    ).run();
+
+    await ports.persist(bundle);
+
+    expect(
+      db
+        .prepare(
+          "SELECT COUNT(*) AS count FROM view_context_snapshots WHERE context_id = 'ctx-fresh'"
+        )
+        .get()
+    ).toEqual({ count: 1 });
   });
 
   it("keeps another workspace and another tenant's derived cache", async () => {

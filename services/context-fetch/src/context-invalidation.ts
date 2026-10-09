@@ -64,6 +64,12 @@ function snapshotTarget(tenantId: string, row: SnapshotRow): ContextCacheTarget 
 /** D1 bind-variable budget per statement (leave room for tenant_id). */
 const D1_IN_CHUNK = 80;
 
+/** Relationship-neighborhood cap for dependency-aware fan-out (CTX-02). */
+const INVALIDATION_FANOUT_LIMIT = 50;
+
+/** Rows per generation-guard read of the invalidation event log (CTX-03). */
+const INVALIDATION_PAGE_LIMIT = 200;
+
 function placeholders(count: number, start: number): string {
   return Array.from({ length: count }, (_, index) => `?${start + index}`).join(", ");
 }
@@ -81,7 +87,8 @@ function chunkIds(ids: string[]): string[][] {
  * never materializes the whole tenant snapshot table.
  */
 export function buildInvalidationSnapshotQuery(
-  event: ContextInvalidationEvent
+  event: ContextInvalidationEvent,
+  entityIds: ReadonlySet<string> = new Set()
 ): InvalidationQuery {
   const clauses = ["tenant_id = ?1"];
   const binds: unknown[] = [event.tenantId];
@@ -95,9 +102,16 @@ export function buildInvalidationSnapshotQuery(
 
   switch (event.cause) {
     case "source":
-      clauses.push(`selected_spine_id = ?${next}`);
-      binds.push(event.entityId);
-      next += 1;
+      if (entityIds.size > 1) {
+        const ids = [...entityIds].sort();
+        clauses.push(`selected_spine_id IN (${placeholders(ids.length, next)})`);
+        binds.push(...ids);
+        next += ids.length;
+      } else {
+        clauses.push(`selected_spine_id = ?${next}`);
+        binds.push(event.entityId);
+        next += 1;
+      }
       break;
     case "permission":
       clauses.push(`principal_id = ?${next}`);
@@ -113,7 +127,12 @@ export function buildInvalidationSnapshotQuery(
       break;
     case "approval": {
       const parts: string[] = [];
-      if (event.entityId) {
+      if (entityIds.size > 1) {
+        const ids = [...entityIds].sort();
+        parts.push(`selected_spine_id IN (${placeholders(ids.length, next)})`);
+        binds.push(...ids);
+        next += ids.length;
+      } else if (event.entityId) {
         parts.push(`selected_spine_id = ?${next}`);
         binds.push(event.entityId);
         next += 1;
@@ -141,6 +160,64 @@ export function buildInvalidationSnapshotQuery(
   };
 }
 
+/**
+ * CTX-02 — entity causes fan out through the declared relationship graph.
+ * A projection anchored on a neighbor embeds the changed entity, so its
+ * derived snapshot is stale too. Bounded by INVALIDATION_FANOUT_LIMIT.
+ */
+async function expandRelatedEntityIds(
+  db: D1Database,
+  tenantId: string,
+  entityIds: Set<string>
+): Promise<void> {
+  if (!entityIds.size) return;
+  const now = new Date().toISOString();
+  for (const chunk of chunkIds([...entityIds])) {
+    const inLen = chunk.length;
+    const page = await db
+      .prepare(
+        `SELECT DISTINCT neighbor FROM (
+           SELECT target_spine_id AS neighbor FROM spine_relationships
+            WHERE tenant_id = ?1 AND source_spine_id IN (${placeholders(inLen, 2)})
+              AND (valid_to IS NULL OR valid_to > ?${inLen + 2})
+           UNION
+           SELECT source_spine_id AS neighbor FROM spine_relationships
+            WHERE tenant_id = ?1 AND target_spine_id IN (${placeholders(inLen, inLen + 3)})
+              AND (valid_to IS NULL OR valid_to > ?${inLen * 2 + 3})
+         ) LIMIT ?${inLen * 2 + 4}`
+      )
+      .bind(tenantId, ...chunk, now, ...chunk, now, INVALIDATION_FANOUT_LIMIT)
+      .all<{ neighbor: string }>();
+    for (const row of page.results ?? []) {
+      if (row.neighbor) entityIds.add(row.neighbor);
+    }
+  }
+}
+
+/**
+ * matchesContextCacheTarget, extended for the CTX-02 fan-out set: entity
+ * causes match any invalidated entity, not only the event's anchor. All
+ * other causes delegate unchanged.
+ */
+function targetMatchesInvalidation(
+  event: ContextInvalidationEvent,
+  target: ContextCacheTarget,
+  entityIds: ReadonlySet<string>
+): boolean {
+  if (target.tenantId !== event.tenantId) return false;
+  if (event.workspaceId && target.workspaceId !== event.workspaceId) return false;
+  const targetEntity = target.entityId ?? null;
+  if (event.cause === "source") {
+    return targetEntity !== null && entityIds.has(targetEntity);
+  }
+  if (event.cause === "approval") {
+    const workMatch = Boolean(event.workId) && target.workId === event.workId;
+    const entityMatch = targetEntity !== null && entityIds.has(targetEntity);
+    return workMatch || entityMatch;
+  }
+  return matchesContextCacheTarget(event, target);
+}
+
 export async function applyContextInvalidation(
   db: D1Database,
   rawEvent: unknown,
@@ -161,14 +238,18 @@ export async function applyContextInvalidation(
   ) {
     entityIds.add(event.entityId);
   }
+  await expandRelatedEntityIds(db, event.tenantId, entityIds);
 
   while (true) {
-    const query = buildInvalidationSnapshotQuery(event);
-    const page = await db.prepare(query.sql).bind(...query.binds).all<SnapshotRow>();
+    const query = buildInvalidationSnapshotQuery(event, entityIds);
+    const page = await db
+      .prepare(query.sql)
+      .bind(...query.binds)
+      .all<SnapshotRow>();
     const rows = page.results ?? [];
     if (!rows.length) break;
     const matched = rows.filter((row) =>
-      matchesContextCacheTarget(event, snapshotTarget(event.tenantId, row))
+      targetMatchesInvalidation(event, snapshotTarget(event.tenantId, row), entityIds)
     );
     if (!matched.length) break;
     const ids = matched.map((row) => row.context_id);
@@ -273,4 +354,62 @@ export async function applyContextInvalidation(
     deletedEntity360Anchors: sortedAnchors,
     isolated: true,
   };
+}
+
+interface InvalidationEventRow {
+  workspace_id: string | null;
+  cause: string;
+  work_id: string | null;
+  entity_id: string | null;
+  principal_id: string | null;
+  config_sha: string | null;
+  created_at: string;
+}
+
+/**
+ * CTX-03 generation guard — an assembly that read its sources before a
+ * matching invalidation event must not persist a stale snapshot. Returns
+ * true when a recorded event at or after `assembledAt` matches the bundle's
+ * cache target. Paged over the tenant's event log (bounded per statement).
+ */
+export async function isTargetSupersededByInvalidation(
+  db: D1Database,
+  target: ContextCacheTarget,
+  assembledAt: string
+): Promise<boolean> {
+  const assembled = Date.parse(assembledAt);
+  if (!Number.isFinite(assembled)) return false;
+
+  let cursor = "";
+  while (true) {
+    const page = await db
+      .prepare(
+        `SELECT workspace_id, cause, work_id, entity_id, principal_id, config_sha, created_at
+           FROM context_invalidation_events
+          WHERE tenant_id = ?1 AND created_at >= ?2 AND created_at > ?3
+          ORDER BY created_at
+          LIMIT ?4`
+      )
+      // `>= assembledAt` counts an event at the exact assembly instant as
+      // superseding — read/write ordering at equal timestamps is unknowable.
+      .bind(target.tenantId, assembledAt, cursor, INVALIDATION_PAGE_LIMIT)
+      .all<InvalidationEventRow>();
+    const rows = page.results ?? [];
+    for (const row of rows) {
+      const event = parseContextInvalidationEvent({
+        tenantId: target.tenantId,
+        cause: row.cause,
+        workspaceId: row.workspace_id ?? undefined,
+        workId: row.work_id ?? undefined,
+        entityId: row.entity_id ?? undefined,
+        principalId: row.principal_id ?? undefined,
+        configSha: row.config_sha ?? undefined,
+        occurredAt: row.created_at,
+      });
+      if ("error" in event) continue;
+      if (matchesContextCacheTarget(event, target)) return true;
+    }
+    if (rows.length < INVALIDATION_PAGE_LIMIT) return false;
+    cursor = rows[rows.length - 1].created_at;
+  }
 }
