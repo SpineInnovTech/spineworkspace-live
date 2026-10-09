@@ -46,59 +46,56 @@ export interface SpineEntityReadRequest {
 
 export type SpineEntityReader = (request: SpineEntityReadRequest) => Promise<SpineEntityRow[]>;
 
-type PooledPgClient = {
-  client: Client;
-  ready: Promise<void>;
-};
+/**
+ * Bounds for one Spine round trip. Hyperdrive pools the upstream Neon
+ * connections, so each Worker request opens its own short-lived `pg` client.
+ * A stalled socket must surface as a thrown error the caller can degrade on,
+ * never as a pending promise the Workers runtime cancels as "code had hung".
+ */
+export const SPINE_PG_TIMEOUTS = {
+  connectMs: 5_000,
+  queryMs: 8_000,
+  endMs: 1_000,
+} as const;
 
-/** One connected `pg` client per Hyperdrive connection string per isolate. */
-const hyperdriveClientPool = new Map<string, PooledPgClient>();
-
-function isPgConnectionError(err: unknown): boolean {
-  if (!(err instanceof Error)) return false;
-  const code = (err as NodeJS.ErrnoException).code;
-  return (
-    /connection terminated|ECONNRESET|ECONNREFUSED|ETIMEDOUT|socket hang up/i.test(err.message) ||
-    code === "ECONNRESET" ||
-    code === "ECONNREFUSED" ||
-    code === "ETIMEDOUT"
-  );
-}
-
-async function evictPooledClient(connectionString: string): Promise<void> {
-  const entry = hyperdriveClientPool.get(connectionString);
-  hyperdriveClientPool.delete(connectionString);
-  if (entry) {
-    await entry.client.end().catch(() => undefined);
+export class SpinePgTimeoutError extends Error {
+  constructor(readonly phase: "connect" | "query") {
+    super(`spine_pg_${phase}_timeout`);
+    this.name = "SpinePgTimeoutError";
   }
 }
 
-/** Test-only: reset isolate pool between cases. */
-export async function resetHyperdriveClientPoolForTests(): Promise<void> {
-  const keys = [...hyperdriveClientPool.keys()];
-  await Promise.all(keys.map((key) => evictPooledClient(key)));
+function withTimeout<T>(promise: Promise<T>, ms: number, onTimeout: () => Error): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(onTimeout()), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => {
+    if (timer !== undefined) clearTimeout(timer);
+  });
 }
 
+/**
+ * Run `run` on a fresh, request-scoped `pg` client and always close it.
+ *
+ * Never cache a connected client at module scope: a Workers socket belongs to
+ * the request that opened it, and awaiting it from a later request hangs until
+ * the runtime cancels that request ("Worker threw exception", HTTP 500 HTML).
+ * Hyperdrive already provides the connection pool.
+ */
 async function withClient<T>(hyperdrive: HyperdriveLike, run: (client: Client) => Promise<T>): Promise<T> {
-  const connectionString = hyperdrive.connectionString;
-  let entry = hyperdriveClientPool.get(connectionString);
-  if (!entry) {
-    const client = new Client({ connectionString });
-    const ready = client.connect().catch(async (err) => {
-      await evictPooledClient(connectionString);
-      throw err;
-    });
-    entry = { client, ready };
-    hyperdriveClientPool.set(connectionString, entry);
-  }
-  await entry.ready;
+  const client = new Client({
+    connectionString: hyperdrive.connectionString,
+    connectionTimeoutMillis: SPINE_PG_TIMEOUTS.connectMs,
+    query_timeout: SPINE_PG_TIMEOUTS.queryMs,
+  });
   try {
-    return await run(entry.client);
-  } catch (err) {
-    if (isPgConnectionError(err)) {
-      await evictPooledClient(connectionString);
-    }
-    throw err;
+    await withTimeout(client.connect(), SPINE_PG_TIMEOUTS.connectMs, () => new SpinePgTimeoutError("connect"));
+    return await withTimeout(run(client), SPINE_PG_TIMEOUTS.queryMs, () => new SpinePgTimeoutError("query"));
+  } finally {
+    await withTimeout(client.end(), SPINE_PG_TIMEOUTS.endMs, () => new Error("spine_pg_end_timeout")).catch(
+      () => undefined
+    );
   }
 }
 
@@ -405,7 +402,7 @@ export async function writeCanonicalEntity(
 }
 
 /**
- * Pooled canonical writer bound to the Hyperdrive → Neon connection.
+ * Canonical writer bound to the Hyperdrive → Neon connection (request-scoped client).
  * Inject into governed write paths (host execution reconciliation, etc.).
  * Returns null-unusable-env semantics at call sites: no binding = fail closed.
  */
