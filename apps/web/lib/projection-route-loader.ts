@@ -75,6 +75,11 @@ function gatewayHeaders(incoming: Headers): Headers {
   if (!forwarded.has("x-correlation-id")) {
     forwarded.set("x-correlation-id", getCorrelationId());
   }
+  // Audience binding: the app origin the browser is on (canvas RPC consumes
+  // this; the REST path derives the same value from its Origin header).
+  const requestOrigin =
+    incoming.get("origin") ?? (incoming.get("host") ? `https://${incoming.get("host")}` : null);
+  if (requestOrigin) forwarded.set("x-request-origin", requestOrigin);
   return forwarded;
 }
 
