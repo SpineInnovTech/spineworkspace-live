@@ -22,7 +22,7 @@ function RouteState({
   return (
     <section role="status" aria-label={name} className="mx-auto flex min-h-[360px] max-w-3xl flex-col justify-center gap-5 px-6 py-12 sm:px-12">
       <div className="max-w-xl border-l-2 border-primary pl-6">
-        <h2 className="text-2xl font-semibold tracking-tight text-foreground">{name}</h2>
+        <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">{name}</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{message}</p>
       </div>
       {recovery !== "none" && (

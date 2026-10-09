@@ -4,9 +4,15 @@ import { Toaster } from "@/components/ui/sonner";
 import { DescopeAuthProvider } from "@/components/providers/descope-auth-provider";
 import "./globals.css";
 
-import { Inter } from "next/font/google";
+import { Inter, Fraunces, Atkinson_Hyperlegible } from "next/font/google";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const display = Fraunces({ subsets: ["latin"], variable: "--font-display" });
+const body = Atkinson_Hyperlegible({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-body",
+});
 
 export const metadata: Metadata = {
   title: "SpineWorkspace — The Self-Organizing Workspace | SpineWorkspace",
@@ -51,7 +57,11 @@ export default async function RootLayout({
     return (
       <ClerkProvider publishableKey={clerkKey}>
         <PlatformProvider>
-          <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
+          <html
+        lang="en"
+        className={`${inter.variable} ${display.variable} ${body.variable} bg-background`}
+        suppressHydrationWarning
+      >
             <body className="font-sans antialiased">
               <DescopeAuthProvider>{children}</DescopeAuthProvider>
               <Toaster />
@@ -65,7 +75,11 @@ export default async function RootLayout({
   // Canonical path: Descope identity context around every surface. When the
   // project id is unset the provider degrades to passthrough (preview mode).
   return (
-    <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
+    <html
+        lang="en"
+        className={`${inter.variable} ${display.variable} ${body.variable} bg-background`}
+        suppressHydrationWarning
+      >
       <body className="font-sans antialiased">
         <DescopeAuthProvider>{children}</DescopeAuthProvider>
         <Toaster />
