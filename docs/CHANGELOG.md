@@ -24,6 +24,15 @@ architecture decisions
 
 ### Context
 
+- **[SPINE-CTX · SPINE-PROJ]** Context Invalidation Bus (08.10): derived Active Context / Entity 360 snapshots are cached; source, permission, Work, approval, and config events delete only matching derived rows after tenant then workspace isolation. Work and other source tables are not deleted. Identical events produce identical cache keys. Gateway approval hops `context:invalidate` internally — the browser has no invalidate surface.
+
+  Proof: `pnpm exec vitest run packages/context-contracts/src/context-invalidation.test.ts services/context-fetch/src/d1-context-fetch.integration.test.ts services/context-fetch/src/migrations.integration.test.ts services/gateway/src/context-invalidate.test.ts --config vitest.config.ts` — 51/51 pass
+  Proof: `pnpm exec vitest run services/gateway/src/context-fetch.test.ts services/gateway/src/workbench-hermes-closure.test.ts services/context-fetch/src/context-fetch.test.ts --config vitest.config.ts` — 36/36 pass
+  Proof: `node scripts/check-architecture-boundaries.mjs` — all boundaries pass
+  Boundary: local proof only; not Live-proven; stacked on PR #389; no merge/deploy
+  Trace: SPINE-CTX · SPINE-PROJ
+  Evidence: docs/evidence/2026-10-09/context-invalidation-bus.md
+
 - **[SPINE-CTX · SPINE-WORK]** Full Context Ranker (08.6): Context Assembly stamps a deterministic `ranking` explanation on every bundle. Ranking is Work-root-first after tenant/workspace isolation; due date, Work.priority label, goals/KPIs, signals, relationships, evidence, and freshness are scored as disclosed inputs. `Work.priority` and `dueAt` stay source fields — they are never the presented rank. Interpreted (AI) signals are capped and cannot be the sole rank authority or silently replace Work. Missing, stale, and conflicting signals are explicit. Neighborhood expansion is budget-capped. Identical authorized inputs and the same pinned config SHA produce identical ranking JSON.
 
   Proof: `pnpm exec vitest run packages/projection-engine/src/resolvers/objective-chain-resolver.rank.test.ts packages/projection-engine/src/resolvers/objective-chain-resolver.reexport.test.ts packages/projection-engine/src/resolvers/objective-chain-resolver.test.ts packages/context-contracts/src/active-context.test.ts packages/context-contracts/src/conformance.test.ts services/context-fetch/src/context-fetch.test.ts services/context-fetch/src/derive-business-context.test.ts services/context-fetch/src/d1-context-fetch.integration.test.ts --config vitest.config.ts` — 102/102 pass

@@ -22,6 +22,7 @@ import type { AuthorizedContextFetchRequest, TrustedContextIdentity } from "./re
 import type { ContextPlan } from "./context-plan.js";
 import contextFetchWorker, {
   ContextMemoryDO,
+  applyContextInvalidation,
   createContextFetchService,
   createD1ContextFetchPorts,
   type Env as ContextFetchAdapterEnv,
@@ -305,7 +306,11 @@ function tamperAssertionAuthority(
 
 function setupDatabase(): InstanceType<typeof DatabaseSync> {
   const db = new DatabaseSync(":memory:");
-  for (const file of ["0001_tenant_linked_views.sql", "0002_active_context_operational.sql"]) {
+  for (const file of [
+    "0001_tenant_linked_views.sql",
+    "0002_active_context_operational.sql",
+    "0003_context_invalidation.sql",
+  ]) {
     db.exec(readFileSync(join(MIGRATIONS_DIR, file), "utf8"));
   }
   db.prepare(
@@ -1696,5 +1701,133 @@ describe("Work-root assembly and config receipt", () => {
     expect(JSON.stringify(first.ranking)).toBe(JSON.stringify(second.ranking));
     expect(first.ranking?.contributions.some((item) => item.key === "signal_severity")).toBe(true);
     expect(first.ranking?.contributions.some((item) => item.key === "due_date_urgency")).toBe(true);
+  });
+
+  it("invalidates derived snapshots on source change without deleting Work", async () => {
+    const d1 = makeD1(db);
+    const ports = createD1ContextFetchPorts({ DB: d1 });
+    const bundle = {
+      ...formedBundle(),
+      assemblyIntent: { purpose: "context_assembly", workId: "work-renewal-1" },
+      principal: { ...formedBundle().principal, workspaceId: "workspace-a" },
+    };
+    await ports.persist(bundle);
+    const workBefore = db
+      .prepare("SELECT COUNT(*) AS count FROM work_items WHERE tenant_id = 'tenant-a'")
+      .get() as { count: number };
+
+    const result = await applyContextInvalidation(d1, {
+      tenantId: "tenant-a",
+      cause: "source",
+      workspaceId: "workspace-a",
+      entityId: "account-a",
+    });
+
+    expect("error" in result).toBe(false);
+    if ("error" in result) return;
+    expect(result.deletedSnapshotIds).toContain("context-atomic");
+    expect(result.deletedEntity360Anchors).toContain("account-a");
+    expect(db.prepare("SELECT COUNT(*) AS count FROM view_context_snapshots").get()).toEqual({
+      count: 0,
+    });
+    expect(
+      db.prepare("SELECT COUNT(*) AS count FROM entity360_projection_snapshots").get()
+    ).toEqual({ count: 0 });
+    expect(
+      db.prepare("SELECT COUNT(*) AS count FROM work_items WHERE tenant_id = 'tenant-a'").get()
+    ).toEqual(workBefore);
+    await expect(ports.readLastFormedEntity360(plan())).resolves.toBeNull();
+  });
+
+  it("keeps another workspace and another tenant's derived cache", async () => {
+    const d1 = makeD1(db);
+    const ports = createD1ContextFetchPorts({ DB: d1 });
+    await ports.persist({
+      ...formedBundle(),
+      contextId: "ctx-a",
+      principal: { ...formedBundle().principal, workspaceId: "workspace-a" },
+      assemblyIntent: { purpose: "context_assembly", workId: "work-renewal-1" },
+    });
+    await ports.persist({
+      ...formedBundle(),
+      contextId: "ctx-b",
+      selection: { ...formedBundle().selection, entityId: "account-b" },
+      principal: {
+        ...formedBundle().principal,
+        principalId: "principal-b",
+        workspaceId: "workspace-b",
+      },
+      assemblyIntent: { purpose: "context_assembly", workId: "work-other" },
+      entity360: null,
+    });
+    db.prepare(
+      `INSERT INTO tenants (tenant_id, tenant_slug, legal_name, status, region, data_residency, created_at, updated_at)
+       VALUES ('tenant-b', 'tenant-b', 'Tenant B', 'active', 'auto', 'auto',
+               '2026-08-09T00:00:00.000Z', '2026-08-09T00:00:00.000Z')`
+    ).run();
+    db.prepare(
+      `INSERT INTO view_context_snapshots (
+         context_id, tenant_id, workspace_id, principal_id, source_view_id, target_view_id,
+         selected_spine_id, context_bundle_json, policy_snapshot_json, freshness_summary_json,
+         return_state_json, created_at, expires_at
+       ) VALUES (
+         'ctx-foreign', 'tenant-b', NULL, 'principal-x', 'accounts', NULL, NULL,
+         '{}', '{}', '{}', '{}', '2026-08-09T00:00:00.000Z', '2099-01-01T00:00:00.000Z'
+       )`
+    ).run();
+
+    await applyContextInvalidation(d1, {
+      tenantId: "tenant-a",
+      cause: "work",
+      workspaceId: "workspace-a",
+      workId: "work-renewal-1",
+    });
+
+    const remaining = db
+      .prepare("SELECT context_id FROM view_context_snapshots ORDER BY context_id")
+      .all() as Array<{ context_id: string }>;
+    expect(remaining.map((row) => row.context_id)).toEqual(["ctx-b", "ctx-foreign"]);
+  });
+
+  it("rejects a cross-tenant invalidate hop and accepts a signed tenant-scoped hop", async () => {
+    const ports = createD1ContextFetchPorts({ DB: makeD1(db) });
+    await ports.persist({
+      ...formedBundle(),
+      principal: { ...formedBundle().principal, workspaceId: "workspace-a" },
+    });
+    const workerEnv = {
+      DB: makeD1(db),
+      CONTEXT_FETCH_ASSERTION_SECRET: "context-only-secret",
+    } as unknown as ContextFetchAdapterEnv;
+
+    const mismatchBody = JSON.stringify({
+      tenantId: "tenant-b",
+      cause: "source",
+      entityId: "account-a",
+    });
+    const mismatch = await contextFetchWorker.fetch(
+      await signedWorkerRequest(
+        { path: "/v1/tenants/tenant-a/context:invalidate" },
+        { body: mismatchBody, requestPath: "/v1/tenants/tenant-a/context:invalidate" }
+      ),
+      workerEnv
+    );
+    expect(mismatch.status).toBe(403);
+
+    const okBody = JSON.stringify({
+      tenantId: "tenant-a",
+      cause: "permission",
+      principalId: "principal-a",
+    });
+    const ok = await contextFetchWorker.fetch(
+      await signedWorkerRequest(
+        { path: "/v1/tenants/tenant-a/context:invalidate" },
+        { body: okBody, requestPath: "/v1/tenants/tenant-a/context:invalidate" }
+      ),
+      workerEnv
+    );
+    expect(ok.status).toBe(200);
+    const payload = (await ok.json()) as { deletedSnapshotIds: string[] };
+    expect(payload.deletedSnapshotIds).toContain("context-atomic");
   });
 });
