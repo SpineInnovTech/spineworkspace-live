@@ -4026,3 +4026,12 @@ Weekly rollup of the 27 pull requests merged to `main` between
 - Housekeeping: deleted legacy workers `pipeline` (Jun-5) + `integratewise-spine` (Feb-10).
 - RESOLVED: worker quota freed by deleting 5 legacy workers (pipeline, integratewise-spine, integratewise-anthropic-mcp-prod, integratewise-perplexity-mcp-prod, ops-ai-bridge). `pipeline.test` custom domain live — /health 200 after edge propagation.
 - PENDING: Workers Builds pipelines (7→8) + CircleCI disconnect are dashboard-side; `mcp-pool-test`/`marketplace-installation-test` don't exist (gateway deploys approved with `--allow-wrangler-warnings` since live bindings already lack them).
+
+### 2026-10-09 — Step 11 continuity + observability proof (TEST)
+
+- **Observability (verified live)**: all TEST workers `observability.enabled`; logs enabled + persist on gateway-test, context-fetch-test, spineworkspace-web-test, workflow-test, pipeline-test. Traces enabled on gateway-test (0.1), context-fetch-test (1.0), workflow-test (0.1), pipeline-test (0.1); web-test traces disabled (OpenNext constraint).
+- **Cross-host handoff**: `handoff_packages` + `handoff_state_log` in TEST D1 (`integratewise-spine-test`); gateway `host-execution.ts` + `canonical-resolution.resolveHostExecutionRoutes` verified in code.
+- **Memory scopes**: `org_memory`, `personal_memory`, `memory_entries`, `memory_promotion_requests`, `memory_promotion_audit` present in TEST D1 — org vs personal scope separation structural.
+- **Persisted traces**: `context_fetch_runs` + `context_invalidation_events` in TEST D1 (0 rows pre-E2E — expected).
+- **Descope host keys**: `DESCOPE_HOST_KEY_*` present in Infisical `iw-providers` for 8 adapters (claude-code, claude-desktop, codex, cursor, devin, opencode, windsurf, zed); resolved via mcp-connector `requiredSecretRefs`. Correctness proven by E2E host-consent.
+- **Alerting**: Cloudflare-side alert policies not yet configured — flag for post-E2E.
