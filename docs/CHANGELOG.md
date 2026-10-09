@@ -22,6 +22,15 @@ architecture decisions
 
 ## [Unreleased]
 
+### Architecture alignment and TEST identity parity
+
+- **[SPINE-AUTH · SPINE-OPS · SPINE-DOC]** Reconcile the supplied architecture map with current source and branches, record the complete E2E gap backlog, and align TEST web Worker identity variables with the existing TEST YAML, browser build and gateway. This removes a deployment configuration mismatch on the fresh-user path.
+
+  Proof: JSONC/YAML browser/server/build/gateway identity parity passed; ranking 19 passed; MCP surface 6 passed; specialized Twin authority/dispatch 3 passed
+  Boundary: no deployment; production login still 402; live E2E-01 remains unproven; source recovery and proposal findings remain open
+  Trace: SPINE-AUTH · SPINE-OPS · SPINE-DOC
+  Evidence: docs/evidence/2026-10-09/e2e01-architecture-assessment.md
+
 ### Deployment access recovery preparation
 
 - **[SPINE-OPS · SPINE-SEC]** Retain the read-only Infisical MCP access diagnostic and setup instructions in the repository so cloud tasks can diagnose missing vault authentication without exposing credentials. The helper restricts tools, masks secret values and reports status metadata.
