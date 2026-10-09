@@ -22,6 +22,11 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-TWIN · SPINE-CAP]** Derive inferred Twin proposals from Work evidence and connected capabilities even when titles mention deployment/production. Explicit authored actions retain resolver and approval behavior.
+  Proof: two regressions reproduced before the fix; 13 focused proposal tests and 599 gateway tests passed, 5 skipped; independent review clean
+  Boundary: no deployment or E2E certification; 34 baseline type errors and missing-context/persistence findings remain open
+  Evidence: docs/evidence/2026-10-09/e2e01-evidence-proposals.md
+
 - **[SPINE-OPS]** Retire CircleCI repository configuration and helper scripts under the explicit user instruction; add a checked seven-worker Cloudflare Builds specification and a build-time drift guard. TEST follows dev; production uploads remain inactive.
   Proof: 15 focused tests passed; seven-worker binding and deployment-policy checks passed; shell syntax and whitespace checks passed
   Boundary: live native bindings, remote CircleCI disconnect, web build execution and E2E certification remain unverified
