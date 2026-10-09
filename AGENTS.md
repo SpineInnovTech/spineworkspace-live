@@ -31,6 +31,12 @@ Parent = Spine InnovLabs. Product = SpineWorkspace (`spineworkspace.com`).
 
 ---
 
+## E2E-first delivery priority (founder directive — 2026-10-09)
+
+Read and follow [`docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md`](docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md) before delivery, testing, deployment or credentials work. One complete, demonstrably working user journey has priority over **routine secret rotation, API-key churn and optional vault/infrastructure cleanup**. Only a verified compromised credential, a credential directly blocking that journey, or an immediate material security requirement justifies a minimal repair. Do not turn these exceptions into broad key-rotation projects. Preserve authorization and secret-safety boundaries.
+
+---
+
 ## Required reading order
 
 Before proposing or implementing anything that touches product behavior,
