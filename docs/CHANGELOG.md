@@ -24,6 +24,14 @@ architecture decisions
 
 ### Security
 
+- **[SPINE-OPS · SPINE-SEC]** OPS-01 G-14 rotation prep: checklist and post-rotation smoke scripts (env key presence + test-lane HTTP probes); prep doc reconciliation note; gap register G-14 hooks. No rotation performed.
+
+  Proof: `node scripts/ops/g14-pre-rotation-checklist.mjs` — exit 2 locally (expected without Class A env)
+  Proof: `GATEWAY_URL=https://gateway.test.spineworkspace.com node scripts/ops/g14-post-rotation-smoke.mjs` — health PASS
+  Boundary: founder Class A/B rotation and history purge not executed; Infisical inventory diff founder-only
+  Trace: SPINE-OPS · SPINE-SEC
+  Evidence: docs/evidence/2026-10-09/ops-01-g14-rotation.md
+
 - **[SPINE-AUTH · SPINE-CTX · SPINE-GOV · SPINE-TWIN]** AUTH-01 live tenant acceptance (local + TEST-lane probes): multi-tenant One Access stamping on gateway context fetch, twin machine context, workbench capability JWT denial, discovery read-only (no connector execution hop), Twin act 503 when Govern/Hermes unbound (ACT never called). UAT scripts `auth-01-discovery-readonly-probe.ts` and dry-run without bearer record honest BLOCKED on test lane.
 
   Proof: `pnpm exec vitest run services/gateway/src/context-fetch.test.ts services/gateway/src/twin-machine-context.test.ts services/gateway/src/platform-discovery.test.ts services/intelligence/src/think/twin-act-governed-http.integration.test.ts services/intelligence/src/think/twin-governed-act.test.ts --config vitest.config.ts` — pass

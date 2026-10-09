@@ -6,6 +6,13 @@ history purge, or credential invalidation has been performed. Execution
 is gated on: (a) G-13 Actions restored, (b) explicit founder approval of
 the destructive sections (§5, §6).
 
+**OPS-01 reconciliation (2026-10-09):** Class A/B key *names* in §1 remain the
+canonical checklist. Live Infisical inventory verification is **founder/Infisical
+MCP only** (agent runs `scripts/ops/g14-pre-rotation-checklist.mjs` for env
+presence, never vault values). Post-rotation smoke:
+`scripts/ops/g14-post-rotation-smoke.mjs`. Evidence:
+`docs/evidence/2026-10-09/ops-01-g14-rotation.md`.
+
 **Register scope (source:** `docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md` G-14**):**
 pending secret rotation + coordinated history-purge decision for the
 burned `DEFAULT_HS256_KEY` literal + re-mint of `DESCOPE_HOST_KEY_*`
