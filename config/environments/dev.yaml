@@ -9,6 +9,6 @@ features:
 
 identity:
   descope:
-    projectId: P3HJyxnAdfub8F7R5kDaaYWyJWTW
+    projectId: P3KImUawqbaEhUX8Ihoep2ojGTNt
     managementKey:
       secretRef: DESCOPE_MANAGEMENT_KEY

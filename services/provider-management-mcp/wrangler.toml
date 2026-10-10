@@ -20,13 +20,13 @@ head_sampling_rate = 1
 [[secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DescopeprojectId"
+secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
 
-vars = { DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW" }
+vars = { DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt" }
 
 # Dev environment
 [env.dev]
-vars = { ENVIRONMENT = "development", DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW" }
+vars = { ENVIRONMENT = "development", DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt" }
 
 [env.test]
 vars = { ENVIRONMENT = "test", DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt" }
@@ -34,9 +34,9 @@ vars = { ENVIRONMENT = "test", DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTN
 [[env.test.secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DESCOPE_MANAGEMENT_KEY"
+secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
 
 # Prod environment
 [env.prod]
-vars = { ENVIRONMENT = "production", DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW" }
+vars = { ENVIRONMENT = "production", DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt" }
 
