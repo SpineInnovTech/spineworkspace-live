@@ -34,6 +34,7 @@ Scope: marketing links already present in `SpineInnovLabs/spinemarketing/main`; 
 | Session exchange calls gateway workspace provision | **PASS (unit)** | `settleAuthenticatedEntry` posts `{}` to `/api/v1/onboarding/workspace` and keeps `/workspace/my-work` when the gateway returns 503 |
 | My Work host estate without onboarding gate | **PASS (unit)** | `HostEstatePanel` renders reported hosts only; empty and 401 states invent nothing |
 | Canvas D1 read of canonical Spine rows | **PASS (unit)** | entity-assembler 4/4: current `payload`/`source_connector` row maps into the view with provenance; legacy `source`+`data` still reads; query is tenant-scoped and `valid_until IS NULL` |
+| Account Success compose of that row | **PASS (unit)** | gateway `spine-canvas-read` 1/1: current tenant account only; `spine_read_path` `d1`; other tenant and `valid_until` row absent |
 | Live Descope session + dynamic tenant provision | **BLOCKED** | no live IdP session minted in agent env |
 | Connected-data E2E (managed provider) | **BLOCKED** | requires host-written managed connection |
 | Monorepo `apps/marketing/scripts/verify-auth-entry.mjs` | **PASS** | mirrors external contract for in-repo solutions |
