@@ -45,6 +45,13 @@ release certification.
 
 Evidence: [`docs/evidence/2026-10-07/test-env-e2e-gap-analysis.md`](evidence/2026-10-07/test-env-e2e-gap-analysis.md) · status: [`test-lane-certification-status.md`](evidence/2026-10-07/test-lane-certification-status.md)
 
+**2026-10-10 workbench/canvas update (dev `aa2100eff`):** Blueprint shell,
+governed `WorkbenchNavigationSummary`, authorized Personal/Team/Organization
+scope, Twin rail on the live governed-approve path, and post-auth entry
+alignment are **Integrated** on `dev` (revisions `e2ad7d7a0`–`aa2100eff`).
+TEST runtime proof is pending — no row above is promoted by this update.
+Ledger: [`docs/evidence/2026-10-10/workbench-canvas-blueprint-ledger.md`](evidence/2026-10-10/workbench-canvas-blueprint-ledger.md)
+
 ## Release control view — `58e3cb394` (6 October 2026)
 
 **Current go/no-go posture for continuity + goal progression:** **not
