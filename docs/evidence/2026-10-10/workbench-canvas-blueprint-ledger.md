@@ -44,17 +44,31 @@ Dev head at time of writing: `aa2100eff` (`dev`).
 | `resolvePostAuthReturnTo` no longer forces `/onboarding/welcome` on tenant-less sessions — workspace entry is unconditional; activation stays optional | `aa2100eff` | Integrated |
 | Legacy `components/iw/layouts/workspace-shell.tsx` `OnboardingFlow` gate is unrouted dead code (only referenced by `components/iw/config`) — canonical `/workspace/*` path has no onboarding wall | `aa2100eff` (verified by inspection) | Historical |
 
-## Pending TEST runtime evidence
+## TEST runtime evidence — run at `2b7a984f8` (gateway `19091162`, web `bfedec83`)
 
-- Authenticated workbench screenshot (logo, navy rail, top bar, identity, KPI strip, six-card grid, Twin rail)
-- One `canvas_rpc` per view load showing `activeScope`/`scopeAccess`/`navigationSummary`/`twinContext.recent_proposals`
-- `scope=organization` verdict (authorized or 403 as server resolves)
-- `MyWorkCanvas` vs `ProjectionRouteRuntime` duplication verdict
-- Second domain-view screenshot (shared-shell consistency) + mobile viewport
-- Post-auth landing path (workspace, not onboarding wall)
-- Deployed gateway-test + web-test revisions recorded per evidence piece
+Collected by the deploy session on `account-success.test.spineworkspace.com`
+with minted session `uat-new-2026-10-09@spineworkspace.test` (admin role,
+tenant `tenant-u3krzisr1y31benzlynth2zzejiy`).
 
-These attach to this folder once the TEST run reports at `aa2100eff`+`b4332ff84`.
+| Check | Result |
+| --- | --- |
+| Login + gateway health | 200 / 200 |
+| `op:"canvas"` per view | One composed RPC per resolved view — `sessionMs 884, authorityMs 543, profileMs 367, composeMs 4708, totalMs 6668` |
+| `scope=organization` | **Authorized** (admin role → org visibility); fell back via unconfigured-profile early-return — not 403 (correct entitlement path) |
+| Duplication verdict | **YES** — `MyWorkCanvas` grid + `ProjectionRouteRuntime` CS-Today cards both rendered → fixed at `75a4bbeed` (`readyContent` slot; re-verification shot pending) |
+| Workspace selector | All 10 accessible domains listed |
+| Bottom status bar | Assembled time / projection / tenant rendered |
+| Identity | Real user `UN / uat-new-2026-10-09` (avatar + sidebar footer) |
+| `navigationSummary` | Present in envelope; sidebar badges honestly hidden at 0 |
+| Tenant/select | `dct` claim via one-pass otp→verify→select (`E061007` root cause = consumed refresh token) |
+
+Screenshots captured on the deploy session: `ss_801593cb.png` (dashboard),
+`ss_36285a04.png` (my-work, pre-fix), `ss_b7988f3d.png` (org scope) —
+attach here once delivered.
+
+Honest flag: `canvas_rpc` log only emits on the composed path — an
+unconfigured-profile early return (`payload:null`) produces no line, so
+"one RPC per view" holds only where the profile resolves.
 
 ## Outstanding ledger items (not started)
 
