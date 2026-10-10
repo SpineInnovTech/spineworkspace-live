@@ -23,10 +23,14 @@ export default async function MyWorkPage({
     scope: requestedScope,
   });
   const requestedViewPath = result.status === "ready" ? result.view.path : "";
+  // Blueprint composition: authorized-ready → MyWorkCanvas is the surface;
+  // the runtime keeps authority states, nav-summary publishing, and the Twin
+  // rail. No duplicate domain dashboard on this route.
   return (
-    <>
-      {result.status === "ready" ? <MyWorkCanvas result={result} /> : null}
-      <ProjectionRouteRuntime result={result} requestedViewPath={requestedViewPath} />
-    </>
+    <ProjectionRouteRuntime
+      result={result}
+      requestedViewPath={requestedViewPath}
+      readyContent={result.status === "ready" ? <MyWorkCanvas result={result} /> : undefined}
+    />
   );
 }

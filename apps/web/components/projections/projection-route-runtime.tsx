@@ -4,7 +4,7 @@
 // Takes ProjectionRouteResult (view + authorized payload) → passes to DomainViewShell.
 // Part of the User path: Workbench resolves role-specific View → context:fetch → bundle → render.
 
-import { useLayoutEffect, useState, type ComponentType } from "react";
+import { useLayoutEffect, useState, type ComponentType, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { WorkRegionSlots } from "@/components/projections/work-region-slots";
 import { WorkContextRail } from "@/components/projections/work-context-rail";
@@ -89,10 +89,19 @@ export function ProjectionRouteRuntime({
   result,
   requestedViewPath,
   canvasBlocks,
+  readyContent,
 }: {
   result: ProjectionRouteResult;
   requestedViewPath?: string;
   canvasBlocks?: CanvasBlockDefinition[];
+  /**
+   * Optional surface rendered in place of WorkRegionSlots when the route is
+   * authorized-ready (e.g. MyWorkCanvas on /workspace/my-work). Authority
+   * states, nav-summary publishing, and the Twin rail stay in force — only
+   * the generic domain dashboard is suppressed, per the blueprint
+   * composition contract (no duplicate dashboards).
+   */
+  readyContent?: ReactNode;
 }) {
   // SSR cannot see Playwright window.__WORKBENCH_* globals. Computing QaView
   // during the first client render mismatches the server RouteState HTML and
@@ -144,15 +153,17 @@ export function ProjectionRouteRuntime({
       <PublishNavSummary summary={result.navigationSummary ?? null} />
       <div className="flex h-full min-h-0">
         <div className="flex min-w-0 flex-1 flex-col">
-          <WorkRegionSlots
-            authorityKey={result.authorityKey}
-            profile={result.profile}
-            view={result.view}
-            canvasBlocks={canvasBlocks}
-            authorizedPayload={result.payload}
-            activeContext={result.activeContext}
-            activeContextState={result.activeContextState}
-          />
+          {readyContent ?? (
+            <WorkRegionSlots
+              authorityKey={result.authorityKey}
+              profile={result.profile}
+              view={result.view}
+              canvasBlocks={canvasBlocks}
+              authorizedPayload={result.payload}
+              activeContext={result.activeContext}
+              activeContextState={result.activeContextState}
+            />
+          )}
         </div>
         {/* Twin rail — proposals, governed approve, business context,
             evidence, signals. Hidden below xl (self-managed). */}
