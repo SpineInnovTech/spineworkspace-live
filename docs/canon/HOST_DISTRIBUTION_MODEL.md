@@ -12,22 +12,30 @@ model.
 
 ## Distribution: Plugin Marketplace
 
-SpineWorkspace is packaged as a **plugin** published in the Plugin
-Marketplace. Activation flow:
+**Spine Network** is the one customer-visible MCP/plugin product, packaged for
+compatible host and MCP marketplaces. IW Spine Tools and IW Continuity Bridge
+are internal capability groups **within** Spine Network, not separately
+required marketplace installations. The 29 public semantic tools currently
+serve the remote MCP surface; governed cross-host continuity and ADK or
+orchestration operations may expand the public catalog only after certified
+boundary checks. See ADR-2026-10-10-01.
+
+Activation flow:
 
 ```text
-Plugin published in Plugin Marketplace
+Spine Network published in a supported host/MCP marketplace
   → user/admin installs the plugin
-  → deployment and provisioning happen in the backend
-  → tenant + user onboarding completes
-  → the workspace surfaces on top of the host environment
+  → the predeployed backend resolves or provisions a logical tenant
+  → One Auth verifies actor, consent, tenant, workspace and entitlements
+  → My Work appears in the host-supported UI or web Workbench
+  → HCE discovery and capability hydration continue in background
 ```
 
 ### User journeys (target)
 
 | Person | Entry | Backend | UI landing |
 | ------ | ----- | ------- | ---------- |
-| **New external user** | Plugin / marketplace install on a host | Warm or on-demand tenant + `MarketplaceInstallation` state machine (`services/marketplace-installation`) + Gateway workspace provision | `/onboarding/welcome` until ready, then `/workspace` on the host shell |
+| **New external user** | Spine Network install or marketing return from a host | One Auth + `MarketplaceInstallation` + authorized logical tenant provisioning | My Work once identity and membership are ready; discovery continues asynchronously |
 | **Returning customer** | Host auth (One Access session) | Session resolves tenant; skip provisioning | `/workspace` (or deep `next` link) |
 
 BFF entrypoints (browser never sends `tenantSlug` / `tenantId`):
