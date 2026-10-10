@@ -19,23 +19,27 @@ import { AuthHeroShell } from "@/components/auth/auth-hero-shell";
 function SignupContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const next = pickReturnFromSearchParams(searchParams) ?? "/onboarding";
+  const next = pickReturnFromSearchParams(searchParams) ?? "/workspace/my-work";
   const projectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
+  const entryDomain = searchParams.get("entry_domain");
+  const signInParams = new URLSearchParams({ next });
+  if (entryDomain && /^[a-z0-9-]{1,64}$/.test(entryDomain)) {
+    signInParams.set("entry_domain", entryDomain);
+  }
 
   useEffect(() => {
-    if (!projectId) {
-      router.replace(next.startsWith("/") ? next : "/onboarding");
+    if (!projectId && process.env.NODE_ENV !== "production") {
+      router.replace(next.startsWith("/") ? next : "/workspace/my-work");
     }
   }, [projectId, next, router]);
 
   if (!projectId) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <div className="flex items-center gap-3 text-muted-foreground">
-          <Loader2 className="w-5 h-5 animate-spin text-primary" />
-          <span className="text-sm">Redirecting to workspace setup…</span>
-        </div>
-      </div>
+      <AuthHeroShell caption="Spine Workspace identity service">
+        <p role="alert" className="text-sm text-muted-foreground">
+          Sign-in is temporarily unavailable. Please try again later.
+        </p>
+      </AuthHeroShell>
     );
   }
 
@@ -46,7 +50,7 @@ function SignupContent() {
         <div className="space-y-1">
           <h2 className="text-lg font-semibold text-foreground">Create your workspace account</h2>
           <p className="text-xs text-muted-foreground">
-            Your identity authority provisions the account and returns you to workspace setup.
+            Sign in to enter your authorized workspace. Connections and discovery continue after entry.
           </p>
         </div>
 
@@ -57,7 +61,7 @@ function SignupContent() {
         <div className="text-center text-xs text-muted-foreground space-y-2">
           <p>
             Already have an account?{" "}
-            <Link href="/login" className="text-primary hover:underline">
+            <Link href={`/login?${signInParams.toString()}`} className="text-primary hover:underline">
               Sign in
             </Link>
           </p>
