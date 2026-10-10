@@ -8,8 +8,8 @@
  * and ?next= parameters.
  *
  * Flow:
- *   Descope configured → Descope widget → /api/auth/session → onboarding → workspace
- *   Descope NOT configured → preview mode → redirect to onboarding
+ *   Descope configured → verified /api/auth/session → authorized workspace
+ *   Descope NOT configured → dev preview only; production fails closed
  *
  * The browser never supplies tenant identity. Tenant/workspace/role are
  * resolved server-side from the verified credential.
@@ -120,7 +120,9 @@ function LoginContent() {
 
   const resolvedNext =
     next ??
-    (entryDomain ? `/workspace/work/${entryDomain}/dashboard` : undefined);
+    (entryDomain && Object.hasOwn(DOMAIN_LABELS, entryDomain)
+      ? `/workspace/work/${entryDomain}/${entryDomain === "founderops" ? "company-overview" : "dashboard"}`
+      : "/workspace/my-work");
   const projectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
   const domainLabel = entryDomain
     ? DOMAIN_LABELS[entryDomain] ?? entryDomain
@@ -128,7 +130,7 @@ function LoginContent() {
 
   // Preview mode: skip Descope, go directly to onboarding
   useEffect(() => {
-    if (!projectId) {
+    if (!projectId && process.env.NODE_ENV !== "production") {
       const target = resolvedNext
         ? `/onboarding?next=${encodeURIComponent(resolvedNext)}`
         : "/onboarding";
@@ -138,12 +140,11 @@ function LoginContent() {
 
   if (!projectId) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <div className="flex items-center gap-3 text-muted-foreground">
-          <Loader2 className="w-5 h-5 animate-spin text-primary" />
-          <span className="text-sm">Redirecting to workspace setup…</span>
-        </div>
-      </div>
+      <AuthHeroShell caption="Spine Workspace identity service">
+        <p role="alert" className="text-sm text-muted-foreground">
+          Sign-in is temporarily unavailable. Please try again later.
+        </p>
+      </AuthHeroShell>
     );
   }
 
