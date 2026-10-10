@@ -25,15 +25,16 @@ Scope: marketing links already present in `SpineInnovLabs/spinemarketing/main`; 
 | Gate | Result | Evidence |
 |------|--------|----------|
 | `apps/web` marketing-entry + proxy + post-auth vitest | **PASS** | 55 tests (4 marketing-entry, 45 proxy, 4 gateway proxy, 2 post-auth) |
-| `apps/marketing` middleware + lens auth URL vitest | **PASS** | 43 tests; apex `/login`/`/signup` → `app.spineworkspace.com`; lens CTAs use `next` + `entry_domain` |
+| `apps/marketing` middleware + lens + workspace-entry vitest | **PASS** | 47 tests; `pnpm verify:auth-entry` (33 app-domain links for 15 public solutions + hubs) |
 | `services/gateway` projection canvas scope | **PASS** | 13/13 |
 | `packages/contracts` return-to normalization | **PASS** | return-to.test.ts |
 | `apps/web` eslint (changed auth/shell files) | **PASS** | marketing-entry, proxy, workspace-shell |
 | `apps/web` full `tsc --noEmit` | **FAIL (baseline)** | pre-existing errors in tasks-workbench, activate-handler, etc. — not introduced by this branch |
-| OpenNext TEST build (`build:cf:test`) | **NOT VERIFIED** | not run this session |
+| OpenNext TEST build (`build:cf:test`) | **PASS (local)** | `OpenNext build complete` in `/opt/cursor/artifacts/web-build-cf-test.log`; no deploy |
 | Live Descope session + dynamic tenant provision | **BLOCKED** | no live IdP session minted in agent env |
 | Connected-data E2E (managed provider) | **BLOCKED** | requires host-written managed connection |
-| External `spinemarketing` `verify-auth-entry.mjs` (88 links) | **NOT VERIFIED** | owned in separate repo; not re-run here |
+| Monorepo `apps/marketing/scripts/verify-auth-entry.mjs` | **PASS** | mirrors external contract for in-repo solutions |
+| External `spinemarketing` `verify-auth-entry.mjs` (88 links) | **NOT VERIFIED** | separate deploy; not re-run here |
 
 Monorepo marketing alignment (this session): `apps/marketing` lens and apex auth redirects now target `https://app.spineworkspace.com/login|signup` with `next` (and `entry_domain` on lens doors). Legacy `WorkspaceShell` no longer blocks on `OnboardingFlow` when projection is unset — redirects to `/workspace/my-work`.
 
