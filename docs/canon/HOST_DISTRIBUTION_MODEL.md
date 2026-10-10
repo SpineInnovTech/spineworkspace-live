@@ -48,7 +48,56 @@ BFF entrypoints (browser never sends `tenantSlug` / `tenantId`):
 - `POST /api/onboarding/start-workspace` / `provision-tenant` → Gateway `POST /api/v1/onboarding/workspace`
 - `POST /api/marketplace/installations` or `activate` with `channel` → Gateway installation state machine
 
-Installation channels in contract: `chatgpt`, `claude`, `perplexity`, `cloud`, plus connector directories (`github`, `notion`, `coda`, `mcp-directory`).
+Installation channels in contract: `chatgpt`, `claude`, `perplexity`, `cloud`, plus connector directories (`github`, `notion`, `coda`, `mcp-directory`). Dev-agent and IDE hosts (e.g. **Cursor**, **Devin**) typically enter via `mcp-directory` or host-specific plugin listings with the same One Access outcome. **Hermes** is the governed **execution runtime**, not a marketplace entry host — users do not “install Spine” through Hermes; Hermes runs approved actions after capability resolution.
+
+### User journey entries (founder 2026-10-10)
+
+Two front doors share the **same authentication plane** (One Access / Descope) and the **same post-auth spine** (tenant resolution → workspace → My Work on host or browser; HCE discovery async). They differ only in **where the user starts** and whether they read marketing copy before authenticating.
+
+**Authorized AI hosts and agent surfaces (examples):** ChatGPT, Claude, Perplexity, Cursor, Devin, and compatible MCP/plugin marketplaces. Each lists **Spine Network** artifacts separately where required: **IW Spine Tools (MCP)** and, when applicable, **IW Continuity Bridge** — not one merged tool.
+
+#### Entry 1 — Install-first (host marketplace)
+
+```text
+AI host marketplace / MCP directory
+  → user discovers Spine Network listing (MCP and/or Plugin)
+  → user clicks Install / Connect / Add
+  → OAuth / OIDC dance with SpineWorkspace Auth (One Access)
+       ├─ (A) Social login     (Google, Apple, … — consumer path)
+       ├─ (B) SSO / workforce  (Okta, Entra, Google Workspace, … — tenant IdP)
+       └─ (C) AI host identity (host-delegated OAuth / host session → mapped principal)
+  → consent + tenant/workspace binding (MarketplaceInstallation state machine)
+  → backend provision (warm tenant; no per-user app deploy)
+  → workspace surfaces on the **host** (chat + plugin UI)
+  → background: Flow D / HCE discovery → ConnectionBindings
+```
+
+#### Entry 2 — Explore-first (marketing, then signup)
+
+```text
+AI host marketplace / MCP directory (discovery only — user has not installed yet)
+  → user opens marketing site (spineworkspace.com) to understand the product
+  → user chooses Sign up / Sign in (lens door or app entry)
+  → same One Access authentication:
+       ├─ (A) Social login
+       ├─ (B) SSO / workforce
+       └─ (C) AI host identity (when returning from or linking a host)
+  → account + tenant provision (same Gateway paths as host lane)
+  → user may then install the host plugin/MCP **or** continue in browser Workbench
+  → same post-auth spine: My Work; discovery async on host after install
+```
+
+#### Convergence after authentication (both entries)
+
+| Step | Responsibility |
+| ---- | -------------- |
+| Identity | One Access resolves actor, tenant, workspace, roles (`29-UNIFIED-AUTHENTICATION-GRAPH.md`) |
+| Install state | `MarketplaceInstallation` when entry was host install; session-only when web-only signup |
+| First value | My Work / authorized projection — **not** blocked on connector completion |
+| Deep work | Browser Workbench (`apps/web`) optional escalation |
+| Execution | CapabilityIntent → Govern → **Hermes** (runtime — not an entry host) |
+
+**BFF / API touchpoints (unchanged):** `POST /api/auth/session`, marketplace installation routes above, `resolvePostAuthReturnTo` (workspace vs marketing onboarding — host lane should prefer workspace when installation is `active`).
 
 The product is not distributed as a standalone external agent stack. It runs
 **on top of the host-controlled environment** — deployed for ChatGPT, for
