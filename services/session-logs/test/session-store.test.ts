@@ -205,9 +205,9 @@ describe("API Handlers", () => {
 
       // Import dynamically to avoid circular dependencies
       const { handleHealthCheck } = await import("../src/handlers/session-handlers");
-      const response = await handleHealthCheck(request, mockEnv);
+      const response = await handleHealthCheck(request, mockEnv as never);
 
-      const data = await response.json();
+      const data = (await response.json()) as { status: string; environment: string };
 
       expect(data.status).toBe("healthy");
       expect(data.environment).toBe("test");

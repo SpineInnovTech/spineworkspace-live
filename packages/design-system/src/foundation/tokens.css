@@ -9,6 +9,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ds-base sits below the framework layers — same precedence as the
+   reserved `base` layer, but legal under Tailwind v3 consumers (which
+   reject `@layer base` without `@tailwind base`). */
+@layer ds-base, theme, base, components, utilities;
+
 :root {
   color-scheme: light;
 
@@ -248,7 +253,7 @@
   --radius-xl: calc(var(--radius) + 8px);
 }
 
-@layer base {
+@layer ds-base {
   * {
     border-color: var(--border);
   }

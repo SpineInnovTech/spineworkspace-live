@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Descope, getSessionToken } from "@descope/react-sdk";
+import dynamic from "next/dynamic";
+
+// @descope/react-sdk registers a web component at module scope (extends
+// HTMLElement), which crashes under SSR — load it client-only.
+const Descope = dynamic(() => import("@descope/react-sdk").then((m) => m.Descope), {
+  ssr: false,
+});
 import { Banner, Button, Panel } from "@spineworkspace/one-access-ui";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { CLIENT_APPS, type RedirectState } from "../lib/fixtures";
@@ -102,9 +108,10 @@ export function SignInFlow() {
             <div className="flex gap-2">
               <Button
                 className="flex-1"
-                onClick={() => {
+                onClick={async () => {
                   // Session token is what downstream services (MCP gateway,
                   // spine gateway) consume as a Bearer credential.
+                  const { getSessionToken } = await import("@descope/react-sdk");
                   const token = getSessionToken();
                   if (!token) {
                     setStep("error");
