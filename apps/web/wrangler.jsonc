@@ -68,11 +68,6 @@
         {
           "binding": "GATEWAY",
           "service": "gateway-test"
-        },
-        {
-          "binding": "PROJECTION_CANVAS",
-          "service": "gateway-test",
-          "entrypoint": "ProjectionCanvas"
         }
       ]
     },
@@ -118,11 +113,6 @@
         {
           "binding": "GATEWAY",
           "service": "spineworkspace-gateway"
-        },
-        {
-          "binding": "PROJECTION_CANVAS",
-          "service": "spineworkspace-gateway",
-          "entrypoint": "ProjectionCanvas"
         }
       ]
     }

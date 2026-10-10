@@ -350,13 +350,11 @@ EFFECTIVE_CONFIG_USE_EMBEDDED = "true"
 TWIN_SERVICE_PRINCIPAL_ID = "svc:twin-orchestrator"
 
 # --- Descope (session validation) ---
-# TEST-scoped Secrets Store entry — the shared DESCOPE_MANAGEMENT_KEY entry is
-# bound by env.prod and carries the prod key, so TEST binds its own lane secret
-# (comment in store: "TEST lane only").
+# Same Secrets Store name as dev/prod (operator uses one Infisical vault; lane = deploy target + D1).
 [[env.test.secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
+secret_name = "DESCOPE_MANAGEMENT_KEY"
 
 # Private assertion shared with mcp-connector — authenticates the
 # gateway-forwarded actor headers (host tools facade, continuity bridge).
