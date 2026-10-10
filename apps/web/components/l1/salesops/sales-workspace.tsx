@@ -26,7 +26,7 @@ export function DepartmentWorkspace({
   }
 
   const entities = useSpineEntitiesBatch([config.objectType]);
-  const rows: BusinessObject[] = entities.data?.[config.objectType] || [];
+  const rows = (entities.data?.[config.objectType] as unknown as BusinessObject[] | undefined) || [];
 
   const columns =
     config.views

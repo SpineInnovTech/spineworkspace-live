@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { createWorkflowEngineFromStep } from "@spineworkspace/cloudflare-adapters";
 import { DataCleanerAgent, EntityResolverAgent } from "./swarm/cleaner";
-import type { AgentTask, IntelligenceEnv } from "./types";
+import type { IntelligenceEnv } from "./types";
 
 describe("bulk-swarm WorkflowEngine regression", () => {
   it("swarm agents run through createWorkflowEngineFromStep (runStep, not step.do on agent)", async () => {
-    const stepDo = vi.fn(async (_name: string, fn: () => Promise<unknown>) => fn());
-    const workflow = createWorkflowEngineFromStep({ do: stepDo });
+    const stepDo = vi.fn(async <T>(_name: string, fn: () => Promise<T>): Promise<T> => fn());
+    const workflow = createWorkflowEngineFromStep({
+      do: stepDo as unknown as <T>(name: string, fn: () => Promise<T>) => Promise<T>,
+    });
 
     const env = {} as IntelligenceEnv;
     const cleaner = new DataCleanerAgent(env);

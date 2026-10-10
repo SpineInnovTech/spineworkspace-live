@@ -13,7 +13,7 @@ import {
 import type { CanonicalKPIRecord, CanonicalSignalRecord } from "./kpi-signal-writer";
 
 function makeNeonSql() {
-  const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
+  const handler = (_strings: TemplateStringsArray, ..._values: unknown[]) => {
     return Promise.resolve([] as any[]);
   };
   return handler as any;

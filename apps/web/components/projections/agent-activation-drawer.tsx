@@ -33,7 +33,7 @@ import {
   type AgentDefinition,
   type AgentExecutionResult,
 } from "@/lib/agents/agent-registry";
-import { fetchAgentContinuitySnapshot } from "@/lib/agents/agent-continuity-snapshot";
+import { fetchAgentContinuitySnapshot, type AgentContinuitySnapshot } from "@/lib/agents/agent-continuity-snapshot";
 import { isAgentPermittedForWorkSurface } from "@/lib/agents/domain-work-agent-binding";
 import { ROUTE_PROFILES } from "@/lib/agents/agent-runtime-inventory";
 import { openAIWorkbench } from "@/lib/twin-handoff";
@@ -82,7 +82,7 @@ export function AgentActivationDrawer({
   const [executionResult, setExecutionResult] = useState<AgentExecutionResult | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [continuitySnapshot, setContinuitySnapshot] = useState({
+  const [continuitySnapshot, setContinuitySnapshot] = useState<AgentContinuitySnapshot>({
     totalMemories: 0,
     signalsAvailable: 0,
     creamyComplete: false,
@@ -93,7 +93,7 @@ export function AgentActivationDrawer({
   const currentAgent = getAgentById(selectedAgentId) || primaryDomainTwin || availableAgents[0];
 
   useEffect(() => {
-    void fetchAgentContinuitySnapshot(domain).then(setContinuitySnapshot);
+    void fetchAgentContinuitySnapshot(domain).then((snapshot) => setContinuitySnapshot(snapshot));
   }, [domain]);
 
   const activationState = currentAgent

@@ -46,7 +46,7 @@ async function gatewayFetch<T>(path: string, options: RequestInit = {}): Promise
     if ((payload as { success?: boolean }).success === false) {
       throw new Error(
         typeof (payload as { error?: unknown }).error === "string"
-          ? (payload as { error: string }).error
+          ? (payload as unknown as { error: string }).error
           : "Gateway request failed"
       );
     }

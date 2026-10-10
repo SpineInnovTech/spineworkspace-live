@@ -10,7 +10,6 @@
  */
 
 import type {
-  CanonicalEntityEnvelope,
   SpineEvidenceRef,
   TimelineEvent,
   RootConcept,

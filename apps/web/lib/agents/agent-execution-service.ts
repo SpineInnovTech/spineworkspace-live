@@ -90,7 +90,7 @@ export async function executeAgentTask(
 
 export function validateAgentExecutionRequest(
   request: AgentExecutionRequest & { domainId?: string; viewId?: string }
-): { ok: true } | { ok: false; reasons: string[] } {
+): { ok: boolean; reasons?: string[] } {
   const agent = getAgentById(request.agentId);
   if (!agent) {
     return { ok: false, reasons: [`Unknown agent catalog id: ${request.agentId}`] };

@@ -224,9 +224,9 @@ function liveStateFromPayload(
       denied: false,
     },
     rawContext: {
-      kpis: Array.isArray(bc?.kpis) ? bc.kpis : [],
-      signals: Array.isArray(bc?.signals) ? bc.signals : [],
-      work: Array.isArray(bc?.work) ? bc.work : [],
+      kpis: (Array.isArray(bc?.kpis) ? bc.kpis : []) as unknown as SpineItem[],
+      signals: (Array.isArray(bc?.signals) ? bc.signals : []) as unknown as SpineItem[],
+      work: (Array.isArray(bc?.work) ? bc.work : []) as unknown as SpineItem[],
       connected: payload.degraded === false,
       domain,
     },
@@ -248,6 +248,7 @@ function bootFromInitial(initial?: HomeBusinessContextInitial): {
   }
   const scope = projectionScopeForSlug(initial.slug);
   const domain = scope.kind === "domain" ? scope.domain : undefined;
+  if (!("payload" in initial)) return null;
   const mapped = liveStateFromPayload(initial.payload, domain);
   return { loading: false, ...mapped };
 }
@@ -348,7 +349,8 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
     }
 
     // Handle denied/unavailable states
-    if (error?.status === 401 || error?.status === 403) {
+    const errStatus = (error as { status?: number } | undefined)?.status;
+    if (errStatus === 401 || errStatus === 403) {
       return {
         liveData: { ...EMPTY_LIVE, denied: true },
         rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
@@ -362,20 +364,22 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
     }
 
     // Map assembled route data to view state
-    if (!data?.businessContext) {
+    const bc = data?.data?.businessContext as
+      | { goals?: SpineItem[]; signals?: SpineItem[]; work?: SpineItem[]; kpis?: SpineItem[] }
+      | undefined;
+    if (!bc) {
       return {
         liveData: EMPTY_LIVE,
         rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
       };
     }
 
-    const bc = data.businessContext;
     return {
       liveData: {
         goals: Array.isArray(bc?.goals) ? bc.goals.map(mapGoal) : [],
         signals: Array.isArray(bc?.signals) ? bc.signals.map(mapSignal) : [],
         work: Array.isArray(bc?.work) ? bc.work.map(mapWork) : [],
-        source: data.source === "spine" ? "spine" : "empty",
+        source: data?.data?.source === "spine" ? "spine" : "empty",
         connected: data.degraded === false,
         denied: false,
       },

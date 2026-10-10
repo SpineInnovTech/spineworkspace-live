@@ -24,6 +24,10 @@
     "../../packages/coda-pack/infisical.ts",
     "../gateway/src/lib/jwt.ts",
     "../gateway/src/descope-auth.ts",
+    "../integration-management-mcp/src/capability-registry-store.ts",
+    "../../config/hosts/host-adapters.json",
+    "../../config/capabilities/capability-registry.json",
+    "../../config/capabilities/mcp-global.json",
     "test/**/*.ts"
   ],
   "exclude": ["**/*.test.ts", "node_modules", "dist"]

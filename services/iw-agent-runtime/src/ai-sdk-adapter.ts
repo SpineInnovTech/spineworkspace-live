@@ -58,6 +58,17 @@ export interface StreamOptions extends CompletionOptions {
   onFinish?: (text: string) => void;
 }
 
+/**
+ * Minimal chat-model contract the runtime depends on: a callable that takes a
+ * model id and returns an object able to generate text from a message list.
+ * Stub providers and real SDK-backed models both satisfy this shape.
+ */
+export interface AISDKChatModel {
+  generateText(input: { messages: ModelMessageLike[] }): Promise<{ text: string }>;
+}
+
+export type AISDKProvider = (modelId: string) => AISDKChatModel;
+
 // ─── Provider Factory ─────────────────────────────────────────────────────
 
 /**
@@ -138,11 +149,17 @@ export class AISDKAdapter {
           }
         : undefined,
       toolCalls: result.steps?.flatMap((step) =>
-        (step.toolCalls || []).map((tc) => ({
-          toolName: tc.toolName,
-          args: tc.args as Record<string, unknown>,
-          result: (step.toolResults || []).find((tr) => tr.toolCallId === tc.toolCallId)?.result,
-        }))
+        (step.toolCalls || []).map((tc) => {
+          const toolResults = (step.toolResults || []) as Array<{
+            toolCallId: string;
+            result?: unknown;
+          }>;
+          return {
+            toolName: tc.toolName,
+            args: tc.args as Record<string, unknown>,
+            result: toolResults.find((tr) => tr.toolCallId === tc.toolCallId)?.result,
+          };
+        })
       ),
       finishReason: result.finishReason,
       steps: result.steps?.length,

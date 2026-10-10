@@ -709,7 +709,8 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
   // Check if there's a bindable tool capability
   const { NeonCapabilityRegistryStore } =
     await import("../../integration-management-mcp/src/capability-registry-store");
-  const durableRegistry = new NeonCapabilityRegistryStore(sql as any);
+  const { neon } = await import("@neondatabase/serverless");
+  const durableRegistry = new NeonCapabilityRegistryStore(neon(c.env.DATABASE_URL) as any);
   const tools = await durableRegistry.listTools();
   const bindableTool = tools.find(
     (tool) =>
@@ -780,9 +781,9 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
   }
 
   if (!connectorRes.ok) {
-    const errorBody = (await connectorRes.json().catch(() => ({}))) as
-      | { error?: { code?: string; message?: string } }
-      | {};
+    const errorBody = (await connectorRes.json().catch(() => ({}))) as {
+      error?: { code?: string; message?: string };
+    };
     return c.json(
       {
         error: errorBody.error || {
@@ -794,7 +795,12 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
     );
   }
 
-  const connectorBody = await connectorRes.json().catch(() => ({}));
+  const connectorBody = (await connectorRes.json().catch(() => ({}))) as {
+    acknowledged?: boolean;
+    provider_reference?: unknown;
+    id?: unknown;
+    raw?: unknown;
+  };
 
   // Return the real provider response (not stub)
   return c.json({

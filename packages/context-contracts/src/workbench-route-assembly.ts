@@ -20,7 +20,9 @@ export interface WorkbenchRelationalStore {
 
 /** Cloudflare Worker service binding (Fetcher) — not a public URL. */
 export interface ServiceBindingFetcher {
-  fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
+  // `unknown` keeps this contract compilable for consumers without DOM lib;
+  // callers pass real Request/URL values at runtime.
+  fetch(input: unknown, init?: unknown): Promise<Response>;
 }
 
 export interface WorkbenchInternalBindings {
@@ -221,7 +223,7 @@ export interface AssembleWorkbenchRouteInput {
   store?: WorkbenchRelationalStore;
   bindings?: WorkbenchInternalBindings;
   /** Forwarded onto internal binding fetches only. */
-  sessionHeaders?: HeadersInit;
+  sessionHeaders?: unknown;
 }
 
 const TERMINAL_WORK = new Set(["completed", "verified", "cancelled"]);
@@ -364,11 +366,11 @@ export async function getGoalsForAccount(
 async function bindingJson(
   fetcher: ServiceBindingFetcher,
   path: string,
-  headers?: HeadersInit
+  headers?: unknown
 ): Promise<unknown> {
   const response = await fetcher.fetch(new Request(`https://internal${path}`), {
     method: "GET",
-    headers,
+    headers: headers as Record<string, string>,
   });
   if (!response.ok) throw new Error(`binding_${response.status}`);
   return response.json();

@@ -3,7 +3,6 @@ import type {
   CanonicalEntityEnvelope,
   RelationshipWrite,
   RootConcept,
-  RelationshipType,
   SpineEvidenceRef,
 } from "@spineworkspace/types";
 

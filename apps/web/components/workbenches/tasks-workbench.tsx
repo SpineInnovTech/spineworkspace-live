@@ -550,8 +550,9 @@ export function TasksWorkbench({
 
   // Derive tasks from assembled route data
   const tasks = useMemo(() => {
-    if (!data?.businessContext?.work) return [];
-    return data.businessContext.work.flatMap((row: SpineWorkRow) => {
+    const bc = data?.data?.businessContext as { work?: SpineWorkRow[] } | undefined;
+    if (!bc?.work) return [];
+    return bc.work.flatMap((row: SpineWorkRow) => {
       const task = mapWorkToTask(row);
       return task ? [task] : [];
     });
@@ -560,7 +561,8 @@ export function TasksWorkbench({
   // Compute load state from assembled route state
   const loadState = useMemo<"loading" | "ready" | "empty" | "denied" | "unavailable">(() => {
     if (loading) return "loading";
-    if (error?.status === 401 || error?.status === 403) return "denied";
+    const errStatus = (error as { status?: number } | undefined)?.status;
+    if (errStatus === 401 || errStatus === 403) return "denied";
     if (error || data?.degraded) return "unavailable";
     if (tasks.length === 0) return "empty";
     return "ready";

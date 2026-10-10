@@ -117,7 +117,7 @@ type NeonSqlFunction = (
 export class KPICanonicalWriter {
   constructor(
     private readonly neonSql: NeonSqlFunction,
-    private readonly d1?: D1Database
+    _d1?: D1Database
   ) {}
 
   /**
@@ -206,7 +206,7 @@ export class KPICanonicalWriter {
 export class SignalCanonicalWriter {
   constructor(
     private readonly neonSql: NeonSqlFunction,
-    private readonly d1?: D1Database
+    _d1?: D1Database
   ) {}
 
   /**

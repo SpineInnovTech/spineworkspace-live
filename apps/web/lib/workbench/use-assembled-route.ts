@@ -119,7 +119,7 @@ export function useAssembledRoute(
           );
         }
 
-        const assembled = await response.json();
+        const assembled = (await response.json()) as AssembledRouteData;
         if (!cancelled) {
           setData(assembled);
           setLoading(false);
@@ -194,7 +194,7 @@ export async function supportsAssembledRoutes(): Promise<boolean> {
   try {
     const response = await fetch("/bootstrap", { cache: "no-store" });
     if (!response.ok) return false;
-    const data = await response.json();
+    const data = (await response.json()) as { gatewayBound?: boolean };
     return data.gatewayBound === true;
   } catch {
     return false;

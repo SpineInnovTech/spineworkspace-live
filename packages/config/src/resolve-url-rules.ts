@@ -28,7 +28,7 @@ function truthyEnvValue(raw: string | undefined, allowed: string[]): boolean {
 
 export function resolveFlags(
   specs: Record<string, FlagSpec> | undefined,
-  env: NodeJS.ProcessEnv = process.env,
+  env: Record<string, string | undefined> = process.env,
 ): Record<string, boolean> {
   const out: Record<string, boolean> = {};
   if (!specs) return out;

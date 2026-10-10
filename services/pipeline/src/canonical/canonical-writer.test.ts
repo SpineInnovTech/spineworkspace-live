@@ -3,6 +3,7 @@ import {
   CanonicalSpineWriter,
   validateBoundaryGuard,
   type NeonSqlFunction,
+  type NeonSqlFunctionWithTransaction,
 } from "./canonical-writer";
 
 /**
@@ -25,7 +26,7 @@ function makeNeonSql(
   const executed: string[] = [];
   const transactionCalls: number[] = [];
 
-  const handler: NeonSqlFunction = (strings: TemplateStringsArray) => {
+  const handler: NeonSqlFunctionWithTransaction = (strings: TemplateStringsArray) => {
     const query = strings.join("?").trim().toUpperCase();
     executed.push(query);
 
