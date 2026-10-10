@@ -274,7 +274,8 @@ export async function loadMyWorkProjection(
       myWorkCanvas,
       headers,
       undefined,
-      undefined
+      undefined,
+      input.scope
     );
     if (canvasResult) return canvasResult;
   }
