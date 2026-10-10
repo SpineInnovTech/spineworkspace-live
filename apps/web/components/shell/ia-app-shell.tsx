@@ -15,6 +15,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { IASidebar } from "./ia-sidebar";
 import { TwinProvider } from "@/lib/twin-context";
 import { useDepartment } from "@/components/providers/department-provider";
+import { useAuthenticatedUser, userInitials } from "@/lib/hooks/use-authenticated-user";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Search, ChevronRight, ChevronDown, PanelLeftClose, PanelLeftOpen, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isTeleportOpen, setIsTeleportOpen] = useState(false);
   const { department, profile } = useDepartment();
+  const { user: authUser } = useAuthenticatedUser();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -172,10 +174,11 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
               </Button>
               <span
                 aria-hidden="true"
+                title={authUser?.name ?? authUser?.email ?? undefined}
                 className="flex size-8 items-center justify-center rounded-full bg-navy text-[11px] font-semibold text-white"
                 style={{ backgroundColor: "var(--iw-navy, #0A2540)" }}
               >
-                {(department?.name ?? "W").slice(0, 2).toUpperCase()}
+                {userInitials(authUser, "·")}
               </span>
             </div>
           </header>

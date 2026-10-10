@@ -39,6 +39,7 @@ import {
 } from "@spineworkspace/workbench-config";
 import { SpineLogo } from "@/components/brand/spine-logo";
 import { useDepartment } from "@/components/providers/department-provider";
+import { useAuthenticatedUser, userInitials } from "@/lib/hooks/use-authenticated-user";
 import { hasRuntimeDomainView } from "@/components/l1/domain-view-runtime-index";
 import { cn } from "@/lib/utils";
 import { resolvePlatformSurface } from "@/lib/platform/resolve-platform-nav";
@@ -345,6 +346,9 @@ function SystemSubsection({
 export function IASidebar({ compact = false, className }: { compact?: boolean; className?: string }) {
   const pathname = usePathname();
   const { department, profile, profileState } = useDepartment();
+  const { user: authUser } = useAuthenticatedUser();
+  const actorName = authUser?.name ?? authUser?.email ?? null;
+  const actorLabel = actorName ?? "Signed-out session";
 
   return (
     <div
@@ -491,9 +495,9 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
           <span
             aria-hidden="true"
             className="mx-auto flex size-8 items-center justify-center rounded-full bg-sidebar-accent text-[11px] font-semibold text-sidebar-accent-foreground"
-            title={department?.name ?? "Workspace"}
+            title={actorLabel}
           >
-            {(department?.name ?? "SW").slice(0, 2).toUpperCase()}
+            {userInitials(authUser, "·")}
           </span>
         ) : (
           <div className="flex items-center gap-3 rounded-lg px-2 py-3">
@@ -501,14 +505,14 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
               aria-hidden="true"
               className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-[12px] font-semibold text-sidebar-accent-foreground"
             >
-              {(department?.name ?? "SW").slice(0, 2).toUpperCase()}
+              {userInitials(authUser, "·")}
             </span>
             <div className="min-w-0">
               <p className="truncate text-[13px] font-semibold text-sidebar-accent-foreground">
-                {department?.name ?? "Workspace"}
+                {actorLabel}
               </p>
               <p className="truncate text-[11px] text-sidebar-foreground/70">
-                {profile?.projectionId ? `${profile.projectionId} projection` : "Personal workspace"}
+                {department?.name ?? (profile?.projectionId ? `${profile.projectionId} projection` : "Personal workspace")}
               </p>
             </div>
           </div>
