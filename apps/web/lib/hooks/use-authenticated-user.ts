@@ -27,12 +27,18 @@ export function useAuthenticatedUser(): {
     let cancelled = false;
     fetch("/api/auth/me", { credentials: "same-origin" })
       .then((res) => (res.ok ? res.json() : null))
-      .then((body) => {
+      .then((body: { authenticated?: boolean; user?: Record<string, unknown> } | null) => {
         if (cancelled || !body?.authenticated || !body.user) {
           if (!cancelled) setUser(null);
           return;
         }
-        const u = body.user;
+        const u = body.user as {
+          userId?: string | null;
+          email?: string | null;
+          name?: string | null;
+          tenantId?: string | null;
+          roles?: string[];
+        };
         setUser({
           userId: u.userId ?? null,
           email: u.email ?? null,
