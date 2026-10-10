@@ -98,3 +98,12 @@ unconfigured-profile early return (`payload:null`) produces no line, so
 - **Item 30 (partial)**: `projection-canvas-scope.test.ts` - 13 vitest cases
   covering membershipTeamIds/scopeFilter/applyWorkScope/mergePendingProposals/
   navigationSummaryFromWorkbench. All pass (`fefb82573`).
+
+
+- **Item 26 (nav count semantics)**: Verified by inspection -
+  `navigationSummaryFromWorkbench` derives pendingApprovals (proposals
+  status==pending), unreadNotifications (signals read!==true), openWork
+  (non-closed work entities) from the actor's own governed `wb` payload -
+  tenant/workspace-scoped by the canvas session, so actor filtering is by
+  construction. Refresh: recomputed per `op:"canvas"` response and republished
+  via `PublishNavSummary` on every view load - no stale-count path.
