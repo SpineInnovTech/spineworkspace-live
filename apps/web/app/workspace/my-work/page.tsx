@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { ProjectionRouteRuntime } from "@/components/projections/projection-route-runtime";
+import { MyWorkCanvas } from "@/components/projections/my-work-canvas";
 import { loadMyWorkProjection } from "@/lib/projection-route-loader";
 
 export default async function MyWorkPage({
@@ -17,5 +18,10 @@ export default async function MyWorkPage({
     projectionHint: projection ?? null,
   });
   const requestedViewPath = result.status === "ready" ? result.view.path : "";
-  return <ProjectionRouteRuntime result={result} requestedViewPath={requestedViewPath} />;
+  return (
+    <>
+      {result.status === "ready" ? <MyWorkCanvas result={result} /> : null}
+      <ProjectionRouteRuntime result={result} requestedViewPath={requestedViewPath} />
+    </>
+  );
 }
