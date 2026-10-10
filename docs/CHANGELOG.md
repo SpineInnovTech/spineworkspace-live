@@ -22,6 +22,10 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-DOC · SPINE-AUTH]** Host distribution: document two user journey entries (install-first vs explore-first) with shared One Access modalities (social, SSO, AI host); clarify Hermes as execution runtime not entry host.
+  Proof: docs-only; `Proof: n/a — journey map; no runtime behavior affected`
+  Trace: SPINE-DOC · SPINE-AUTH
+
 - **[SPINE-DOC]** Canon workover: founder unified ASCII map (host entry, HCE, workbench canvas, 16-stage Human–AI loop) landed as `docs/canonical/08-SPINEWORKSPACE-FULL-UNIFIED-ASCII-ARCHITECTURE-MAP.md`, subordinate to `00` and `07`. Reconciles naming (SpineWorkspace / Spine InnovLabs), non-gating Activation, public `iw-spine` MCP, E2E acceptance pointers; `07` companion index updated.
   Proof: docs-only change; `Proof: n/a — canonical narrative; no runtime behavior affected`
   Trace: SPINE-DOC
