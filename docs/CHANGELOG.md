@@ -22,6 +22,11 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-DOC · SPINE-CAP]** Spine Network MCP catalog model (`33`): five graphs (authority, business truth, context, work/capability, execution/continuity), 69 capability families as proposed contracts, four-class ratification gate; retires 114-tool service inventory as design target; links to 29 enforced tools.
+  Proof: docs-only; `Proof: n/a — catalog model; no new tools ratified`
+  Trace: SPINE-DOC · SPINE-CAP
+  Boundary: ratification matrix and npm 29-tool parity remain open.
+
 - **[SPINE-DOC · SPINE-AUTH]** Host distribution: document two user journey entries (install-first vs explore-first) with shared One Access modalities (social, SSO, AI host); clarify Hermes as execution runtime not entry host.
   Proof: docs-only; `Proof: n/a — journey map; no runtime behavior affected`
   Trace: SPINE-DOC · SPINE-AUTH

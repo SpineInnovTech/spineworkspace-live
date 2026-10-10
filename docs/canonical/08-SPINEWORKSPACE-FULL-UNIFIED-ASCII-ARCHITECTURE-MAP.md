@@ -631,3 +631,4 @@ END — ARCHITECTURAL TARGET, NOT A CLAIM OF COMPLETE RUNTIME CERTIFICATION.
 | [`docs/canon/FOUR-FLOWS-LINKING-AND-YAML-MAP.md`](../canon/FOUR-FLOWS-LINKING-AND-YAML-MAP.md) | YAML plane detail |
 | [`docs/canon/STEP-BY-STEP-OPERATING-MAP.md`](../canon/STEP-BY-STEP-OPERATING-MAP.md) | Steps 1–12 user/session narrative |
 | [`docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md`](../canon/E2E-FIRST-DELIVERY-DOCTRINE.md) | Prioritized acceptance journey |
+| [`33-SPINE-NETWORK-MCP-CATALOG-MODEL.md`](33-SPINE-NETWORK-MCP-CATALOG-MODEL.md) | Spine Network MCP five-graph catalog (proposed families) |

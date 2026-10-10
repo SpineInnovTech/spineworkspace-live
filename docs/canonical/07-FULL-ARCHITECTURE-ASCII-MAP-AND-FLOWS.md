@@ -475,6 +475,7 @@ Structural map only — see Phase-1 inventory and gap register for wire status.
 | [`docs/canon/CONFIGURATION-FABRIC-DOCTRINE.md`](../canon/CONFIGURATION-FABRIC-DOCTRINE.md) | Bootstrap vs Discovery fabrics |
 | [`docs/canon/RUNTIME_FLOWS.md`](../canon/RUNTIME_FLOWS.md) | Short product loop + pointers |
 | [`08-SPINEWORKSPACE-FULL-UNIFIED-ASCII-ARCHITECTURE-MAP.md`](08-SPINEWORKSPACE-FULL-UNIFIED-ASCII-ARCHITECTURE-MAP.md) | Host entry, HCE, canvas, 16-stage loop (extends this file) |
+| [`33-SPINE-NETWORK-MCP-CATALOG-MODEL.md`](33-SPINE-NETWORK-MCP-CATALOG-MODEL.md) | Five-graph MCP catalog model (69 families; 29 ratified today) |
 | [`04-CANONICAL-END-TO-END-SPECIFICATION.md`](04-CANONICAL-END-TO-END-SPECIFICATION.md) | End-to-end spec |
 | [`adr/ADR-2026-09-04-14-four-flow-durable-business-context-spine.md`](adr/ADR-2026-09-04-14-four-flow-durable-business-context-spine.md) | Four-flow ADR |
 | [`adr/ADR-2026-10-06-01-configuration-fabric-declarative-manifests.md`](adr/ADR-2026-10-06-01-configuration-fabric-declarative-manifests.md) | Configuration fabric ADR |
