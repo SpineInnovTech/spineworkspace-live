@@ -65,7 +65,12 @@ export interface ProjectionCanvasBinding {
     correlationId?: string;
     path?: string;
     body?: unknown;
-    canvas?: { viewPath?: string; projectionId?: string };
+    canvas?: {
+      viewPath?: string;
+      projectionId?: string;
+      /** Requested work scope — a hint; the gateway authorizes before scoping. */
+      scope?: { scope: "personal" | "team" | "organization"; teamId?: string };
+    };
   }): Promise<ProjectionCanvasQueryResult>;
 }
 

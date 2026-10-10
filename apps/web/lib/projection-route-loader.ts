@@ -36,12 +36,42 @@ export type ProjectionRouteResult =
       authorityKey: string;
       /** Governed nav counts composed inside the canvas authority scope. */
       navigationSummary?: WorkbenchNavigationSummary | null;
+      /** Server-echoed scope actually applied to this payload. */
+      activeScope?: WorkScope;
+      /** Echoed team when activeScope === "team". */
+      activeTeamId?: string;
+      /** Server-resolved scope availability — tabs render from this only. */
+      scopeAvailable?: WorkScopeAccess;
       /** Present on the consolidated RPC path — canvas.* timings + transport marker. */
       meta?: { transport?: string; timings?: Record<string, number>; correlationId?: string | null };
     }
   | { status: "forbidden"; message: string }
   | { status: "not_found"; message: string }
   | { status: "error"; message: string };
+
+export type WorkScope = "personal" | "team" | "organization";
+
+export interface RequestedWorkScope {
+  scope: WorkScope;
+  teamId?: string;
+}
+
+export interface WorkScopeAccess {
+  personal: true;
+  teamIds: string[];
+  organization: boolean;
+}
+
+function parseScopeAccess(value: unknown): WorkScopeAccess | undefined {
+  if (!isRecord(value)) return undefined;
+  return {
+    personal: true,
+    teamIds: Array.isArray(value.teamIds)
+      ? (value.teamIds as unknown[]).filter((t): t is string => typeof t === "string")
+      : [],
+    organization: value.organization === true,
+  };
+}
 
 export interface WorkbenchNavigationSummary {
   pendingApprovals: number;
@@ -82,6 +112,8 @@ export interface ProjectionRouteLoaderInput {
   seedProfile?: ResolvedProjectionProfile;
   /** Test seam: an explicit canvas binding wins over env discovery. */
   canvas?: ProjectionCanvasBinding | null;
+  /** Requested work scope — a hint; the gateway authorizes before scoping. */
+  scope?: RequestedWorkScope;
 }
 
 const forwardedSessionHeaders = ["authorization", "cookie", "x-correlation-id"] as const;
@@ -164,7 +196,11 @@ function authorityMatches(
   );
 }
 
-function authorityKey(profile: ResolvedProjectionProfile, view: ResolvedWorkView): string {
+function authorityKey(
+  profile: ResolvedProjectionProfile,
+  view: ResolvedWorkView,
+  scope?: RequestedWorkScope
+): string {
   return [
     profile.dimensions.tenantId,
     profile.dimensions.workspaceId,
@@ -175,6 +211,8 @@ function authorityKey(profile: ResolvedProjectionProfile, view: ResolvedWorkView
     view.kind,
     view.entity,
     profile.dimensions.policySnapshotId,
+    scope?.scope ?? "personal",
+    scope?.teamId ?? "",
   ].join(":");
 }
 
@@ -287,7 +325,8 @@ async function loadProjectionRouteCanvas(
   canvas: ProjectionCanvasBinding,
   headers: Headers,
   projectionId: string | undefined,
-  gatewayViewPath: string | undefined
+  gatewayViewPath: string | undefined,
+  scope?: RequestedWorkScope
 ): Promise<ProjectionRouteResult | null> {
   const bearer = (headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   let result: { status: number; body: unknown };
@@ -300,6 +339,7 @@ async function loadProjectionRouteCanvas(
       canvas: {
         viewPath: gatewayViewPath || undefined,
         projectionId,
+        scope,
       },
     });
   } catch {
@@ -376,8 +416,14 @@ async function loadProjectionRouteCanvas(
     payload,
     activeContext,
     activeContextState,
-    authorityKey: authorityKey(profile, view),
+    authorityKey: authorityKey(profile, view, scope),
     navigationSummary: parseWorkbenchNavigationSummary(body.navigationSummary),
+    activeScope:
+      body.activeScope === "team" || body.activeScope === "organization" || body.activeScope === "personal"
+        ? body.activeScope
+        : undefined,
+    activeTeamId: typeof body.activeTeamId === "string" ? body.activeTeamId : undefined,
+    scopeAvailable: parseScopeAccess(body.scopeAccess),
     meta,
   };
 }
@@ -390,6 +436,7 @@ export async function loadProjectionRoute({
   projectionId,
   seedProfile,
   canvas: inputCanvas,
+  scope: inputScope,
 }: ProjectionRouteLoaderInput): Promise<ProjectionRouteResult> {
   const requestOrigin = configuredGatewayOrigin(gatewayOrigin);
   if (!requestOrigin) {
@@ -419,7 +466,8 @@ export async function loadProjectionRoute({
       canvasBinding,
       headers,
       resolvedProjectionId,
-      gatewayViewPath
+      gatewayViewPath,
+      inputScope
     );
     if (canvasResult) return canvasResult;
   }

@@ -22,7 +22,11 @@ import { cn } from "@/lib/utils";
 
 type Ready = Extract<ProjectionRouteResult, { status: "ready" }>;
 
-const SCOPE_TABS = ["Personal", "Team", "Organization"] as const;
+const SCOPE_TABS = [
+  { id: "personal", label: "Personal" },
+  { id: "team", label: "Team" },
+  { id: "organization", label: "Organization" },
+] as const;
 
 function Card({
   title,
@@ -113,22 +117,49 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
         </div>
       </div>
 
-      {/* Scope tabs */}
+      {/* Scope tabs — rendered from server-resolved scopeAccess; unavailable
+          scopes are disabled, never silently swapped. */}
       <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5" role="tablist" aria-label="Work scope">
-        {SCOPE_TABS.map((tab, i) => (
-          <span
-            key={tab}
-            role="tab"
-            aria-selected={i === 0}
-            className={cn(
-              "rounded-md px-4 py-1.5 text-[13px] font-medium",
-              i === 0 ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
-            )}
-            title={i === 0 ? undefined : `${tab} scope — available when team and organization scopes are authorized`}
-          >
-            {tab}
-          </span>
-        ))}
+        {SCOPE_TABS.map((tab) => {
+          const active = (result.activeScope ?? "personal") === tab.id;
+          const available =
+            tab.id === "personal" ||
+            (tab.id === "team" ? (result.scopeAvailable?.teamIds.length ?? 0) > 0 : result.scopeAvailable?.organization === true);
+          if (!available) {
+            return (
+              <span
+                key={tab.id}
+                role="tab"
+                aria-selected="false"
+                aria-disabled="true"
+                title={tab.id === "team" ? "No verified team membership for this scope" : "Organization visibility is not granted to this actor"}
+                className="cursor-not-allowed rounded-md px-4 py-1.5 text-[13px] font-medium text-muted-foreground/50"
+              >
+                {tab.label}
+              </span>
+            );
+          }
+          const href =
+            tab.id === "personal"
+              ? "/workspace/my-work"
+              : tab.id === "team"
+                ? `/workspace/my-work?scope=team&team=${result.scopeAvailable?.teamIds[0]}`
+                : "/workspace/my-work?scope=organization";
+          return (
+            <Link
+              key={tab.id}
+              href={href}
+              role="tab"
+              aria-selected={active}
+              className={cn(
+                "rounded-md px-4 py-1.5 text-[13px] font-medium",
+                active ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
       </div>
 
       {/* KPI strip */}

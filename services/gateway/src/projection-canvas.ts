@@ -64,6 +64,92 @@ export interface ProjectionCanvasQuery {
     viewPath?: string;
     /** Authority-bound projection id when the route asserts one. */
     projectionId?: string;
+    /**
+     * Requested work scope — a hint, never a grant. The boundary verifies
+     * team membership / organizational entitlement before the scoped
+     * composition is returned; an unauthorized scope fails closed.
+     */
+    scope?: RequestedWorkScope;
+  };
+}
+
+export type WorkScope = "personal" | "team" | "organization";
+
+export interface RequestedWorkScope {
+  scope: WorkScope;
+  teamId?: string;
+}
+
+/** Server-resolved scope availability — the workbench renders tabs from this,
+ *  never from client-side role guesses. */
+export interface WorkScopeAccess {
+  personal: true;
+  /** Team ids this actor is a verified member of (empty = team unavailable). */
+  teamIds: string[];
+  /** Organization-wide visibility entitlement held by this actor. */
+  organization: boolean;
+}
+
+const ORG_SCOPE_ROLES = new Set(["admin", "founder", "owner", "executive"]);
+
+/** Team ids from the verified membership row's metadata (`team_id` or `team_ids`). */
+function membershipTeamIds(metadata: unknown): string[] {
+  if (!isRecord(metadata)) return [];
+  const single = typeof metadata.team_id === "string" ? metadata.team_id : null;
+  const list = Array.isArray(metadata.team_ids)
+    ? (metadata.team_ids as unknown[]).filter((t): t is string => typeof t === "string")
+    : [];
+  return [...new Set([...(single ? [single] : []), ...list])];
+}
+
+function scopeFilter(
+  entity: { metadata?: Record<string, unknown>; assignee?: string },
+  scope: RequestedWorkScope,
+  principalId: string
+): boolean {
+  const meta = entity.metadata ?? {};
+  const ownerId = typeof meta.owner_id === "string" ? meta.owner_id : undefined;
+  const teamId = typeof meta.team_id === "string" ? meta.team_id : undefined;
+  const visibility = typeof meta.visibility === "string" ? meta.visibility : undefined;
+  if (scope.scope === "personal") {
+    return ownerId === principalId || entity.assignee === principalId ||
+      (visibility === "private" && ownerId === principalId);
+  }
+  if (scope.scope === "team") {
+    return teamId === scope.teamId || (visibility === "team" && teamId === scope.teamId);
+  }
+  // organization: widest permitted context — private records stay restricted.
+  return !(visibility === "private" && ownerId !== principalId);
+}
+
+function applyWorkScope(
+  body: unknown,
+  scope: RequestedWorkScope,
+  principalId: string
+): unknown {
+  if (!isRecord(body) || !isRecord(body.workbench)) return body;
+  const wb = body.workbench;
+  const filterList = <T extends { metadata?: Record<string, unknown>; assignee?: string }>(
+    list: unknown
+  ): T[] => (Array.isArray(list) ? (list as T[]).filter((item) => scopeFilter(item, scope, principalId)) : []);
+  const entities: Record<string, unknown> = {};
+  if (isRecord(wb.entities)) {
+    for (const [type, list] of Object.entries(wb.entities)) {
+      entities[type] = filterList(list);
+    }
+  }
+  const twinContext = isRecord(wb.twinContext)
+    ? { ...wb.twinContext, entities: filterList(wb.twinContext.entities) }
+    : wb.twinContext;
+  return {
+    ...body,
+    workbench: {
+      ...wb,
+      entities,
+      tasks: filterList(wb.tasks),
+      signals: filterList(wb.signals),
+      twinContext,
+    },
   };
 }
 
@@ -325,6 +411,48 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
       typeof spec.projectionId === "string" && spec.projectionId
         ? spec.projectionId
         : undefined;
+    const requestedScope =
+      isRecord(spec.scope) &&
+      (spec.scope.scope === "personal" || spec.scope.scope === "team" || spec.scope.scope === "organization")
+        ? {
+            scope: spec.scope.scope as WorkScope,
+            teamId: typeof spec.scope.teamId === "string" ? spec.scope.teamId : undefined,
+          }
+        : ({ scope: "personal" } as RequestedWorkScope);
+
+    // Scope authorization — resolved against the verified membership row, never
+    // the client hint: team requires recorded membership on that team; org
+    // requires an explicit visibility entitlement. Fail closed.
+    const membershipRow = env.DB
+      ? await env.DB.prepare(
+          "SELECT metadata, role FROM tenant_users WHERE tenant_id = ? AND principal_id = ? AND status = 'active' LIMIT 1"
+        )
+          .bind(session.tenantId, session.principalId)
+          .first<{ metadata?: string; role?: string }>()
+          .catch(() => null)
+      : null;
+    let membershipMeta: unknown = null;
+    try {
+      membershipMeta = membershipRow?.metadata ? JSON.parse(membershipRow.metadata) : null;
+    } catch {
+      membershipMeta = null;
+    }
+    const memberRole = membershipRow?.role ?? session.role;
+    const teamIds = membershipTeamIds(membershipMeta);
+    const organization =
+      ORG_SCOPE_ROLES.has(String(memberRole).toLowerCase()) ||
+      (isRecord(membershipMeta) && membershipMeta.org_visibility === true);
+    const scopeAccess: WorkScopeAccess = { personal: true, teamIds, organization };
+
+    const scopePermitted =
+      requestedScope.scope === "personal" ||
+      (requestedScope.scope === "team" &&
+        typeof requestedScope.teamId === "string" &&
+        teamIds.includes(requestedScope.teamId)) ||
+      (requestedScope.scope === "organization" && organization);
+    if (!scopePermitted) {
+      return result(403, { error: "WORK_SCOPE_DENIED", scopeAccess });
+    }
 
     const projectionGet = async (path: string): Promise<ProjectionCanvasResult> =>
       jsonResult(
@@ -428,17 +556,24 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
           timings,
         })
       );
+      const scopedPayload =
+        requestedScope.scope === "personal"
+          ? composeResult.body
+          : applyWorkScope(composeResult.body, requestedScope, session.principalId);
       const navigationSummary = navigationSummaryFromWorkbench(
-        isRecord(composeResult.body) && isRecord(composeResult.body.workbench)
-          ? composeResult.body.workbench
+        isRecord(scopedPayload) && isRecord(scopedPayload.workbench)
+          ? (scopedPayload.workbench as Record<string, unknown>)
           : null
       );
       return result(200, {
         profile: profileResult.body,
-        payload: composeResult.body,
+        payload: scopedPayload,
         activeContext,
         activeContextState,
         navigationSummary,
+        activeScope: requestedScope.scope,
+        activeTeamId: requestedScope.scope === "team" ? requestedScope.teamId : undefined,
+        scopeAccess,
         meta: { transport: "canvas-rpc", timings, correlationId: base.correlationId ?? null },
       });
     };
