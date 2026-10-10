@@ -425,3 +425,96 @@ My conclusion is that your concern is valid: simply collecting tools from existi
 **The complete catalog must be derived from Spine Workspace's canonical business objects, their relationships, their authority bindings, and the actions permitted across their lifecycles.**
 
 That is the design basis I would use before ratifying any further tool additions.
+
+---
+
+## Consolidated 150-tool catalog (2026-10-10 refinement — supersedes the family grouping above)
+
+**Status:** candidate public contracts, not implemented claims. 29 ratified +
+121 proposed = 150 working public catalog. Only the 29 are an enforced MCP
+surface today (ADR-2026-09-27-02); registering any of the 121 on
+`mcp.spineworkspace.com` requires a new ADR. A host receives an authorized
+subset, not all 150. Aliases (`get_context_bundle`, `get_account_truth`,
+per-workspace readers) are folded — not extra names.
+
+### Already ratified (29 — live today)
+
+Continuity: `get_my_continuity`, `get_permitted_memory`, `get_context_continuity`
+Business context: `get_active_context`, `get_my_focus`, `get_context`,
+`get_changes`, `get_relevant_knowledge`, `get_evidence`, `get_business_context`
+Business graph: `get_related`, `get_history`, `get_entity_detail`
+Work: `get_commitments`, `get_decisions`, `get_work`
+Twin: `ask_twin`, `assign_twin`, `get_prepared_work`
+Capabilities/Execution: `get_available_actions`, `prepare_action`,
+`get_action_plan`
+Governance: `approve_action`
+Data fabric: `store_in_spine`
+Strategy: `get_goals`, `get_kpis`
+Signals: `get_signals`, `get_change_impact`, `get_impact_summary`
+
+### Proposed additions (121 — require new ADR to register)
+
+- Identity and authority (20): `get_tenant_context`, `list_my_tenants`,
+  `get_tenant_account_binding`, `list_tenant_accounts`, `list_my_workspaces`,
+  `get_workspace_binding`, `select_workspace`, `get_my_principal`,
+  `get_my_memberships`, `get_role_bindings`, `get_effective_permissions`,
+  `list_identity_authorities`, `request_enterprise_sso`, `list_auth_bindings`,
+  `get_auth_binding_status`, `request_additional_consent`, `get_host_bindings`,
+  `request_host_connection`, `get_connector_bindings`, `get_capability_bindings`
+- Strategy, goals, KPIs (8): `get_organization_context`, `get_objective_hierarchy`,
+  `get_goal_details`, `get_goal_kpi_work_chain`, `propose_goal_change`,
+  `get_kpi_definition`, `get_kpi_timeseries`, `get_kpi_lineage`
+- Accounts (10): `get_account_360`, `get_account_relationships`,
+  `get_account_health`, `get_account_source_records`, `get_account_field_lineage`,
+  `get_account_source_conflicts`, `propose_account_resolution`,
+  `get_account_risks`, `get_account_opportunities`, `get_account_goal_impact`
+- People (4): `get_people`, `get_team`, `get_account_contacts`,
+  `get_stakeholder_relationships`
+- Business graph (3): `search_business_entities`, `get_entity_history`,
+  `get_entity_relationships`
+- Truth and intelligence (9): `get_truth_lineage`, `get_field_provenance`,
+  `get_truth_conflicts`, `get_truth_context_lineage`,
+  `propose_truth_context_resolution`, `resolve_business_entities`,
+  `get_intelligence_links`, `propose_intelligence_link`, `get_risk_assessment`
+- Ingestion, source fetch, sync (11): `get_ingestion_sources`,
+  `request_ingestion`, `get_ingestion_status`, `get_ingestion_receipt`,
+  `fetch_source_record`, `fetch_source_changes`, `request_source_enrichment`,
+  `propose_entity_merge`, `get_sync_status`, `request_source_refresh`,
+  `prepare_source_writeback`
+- Context fetch and assembly (5): `request_context_fetch`,
+  `get_context_fetch_status`, `assemble_active_context`,
+  `get_context_assembly_trace`, `get_context_gaps`
+- Projections and canvas (6): `list_available_projections`, `get_projection`,
+  `refresh_projection`, `get_projection_provenance`, `get_canvas_view`,
+  `propose_projection_change`
+- Work (4): `get_work_detail`, `get_my_work_queue`, `get_work_dependencies`,
+  `propose_work_allocation`
+- Twin and agents (4): `list_agents`, `delegate_agent_task`,
+  `get_agent_task_status`, `delegate_capability`
+- Governance (6): `list_proposals`, `get_proposal`, `list_pending_approvals`,
+  `reject_action`, `get_applicable_policies`, `get_policy_decision`
+- Workflows, schedules, loop (9): `list_workflows`, `request_workflow_run`,
+  `get_workflow_run_status`, `propose_automation`, `list_schedules`,
+  `propose_schedule`, `get_loop_state`, `request_loop_step`,
+  `get_next_recommended_work`
+- Execution and reconciliation (7): `get_execution_status`,
+  `get_reconciliation_status`, `get_verified_outcome`, `get_source_readback`,
+  `get_audit_trail`, `get_correlation_chain`, `resume_work`
+- Continuity and memory (6): `create_checkpoint`, `list_checkpoints`,
+  `handoff_work`, `accept_handoff`, `search_memory`, `propose_memory`
+- Platform operations (9): `get_service_health`, `get_marketplace_installation`,
+  `request_integration_activation`, `get_usage_summary`,
+  `get_entitlement_status`, `get_notifications`, `prepare_communication`,
+  `search_documents`, `get_document_lineage`
+
+Invariants: tenant account / external provider account / business customer
+account stay separate resources; the caller cannot supply a tenant id to
+become that tenant; a missing goal or KPI returns no fabricated chain;
+proposed links are candidates, never overwrites; approval uses the
+authenticated principal, not a caller-supplied user id; loops propose the
+next step, never execute past governance; writeback always rides
+prepare_action/prepare_source_writeback -> Govern -> approval -> Hermes ->
+readback -> reconcile. Anything beyond 150 (a Salesforce-specific action, an
+industry object, a host plugin) is a dynamic capability returned by
+`get_available_actions` / `get_capability_bindings`, not a 151st permanent tool.
+
