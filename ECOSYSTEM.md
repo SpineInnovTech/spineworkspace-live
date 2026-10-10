@@ -95,6 +95,14 @@ SDK on DO (not Cloudflare Agents SDK).
 | `org-mem.bookofprojects-spineworkspace`    | Book of Projects front door                                                                                                                                                                 | React, TypeScript                           | ACTIVE            |
 | `spineworkspace-business-intelligence-hub` | Deprecated — superseded by `Business Intelligence`.                                                                                                                                         | —                                           | DEPRECATED        |
 
+**Ownership boundary (founder direction, 2026-10-10):** this repo
+(`spineworkspace-live`) owns the memory planes — operational memory, the
+operational database, agent memory — plus host adapters (ChatGPT/Claude/
+Perplexity ADKs) and everything internally manageable. The platform
+repository owns core concepts and the remaining applications.
+Synchronisation happens when operational memory transitions to canonical —
+both repos consume the same promoted record.
+
 ---
 
 ## Architecture in One View
