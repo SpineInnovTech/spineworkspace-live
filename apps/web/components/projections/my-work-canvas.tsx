@@ -84,7 +84,8 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
     day: "numeric",
   }).format(new Date());
 
-  const workItems = (wb.entities["work"] ?? wb.entities["work_item"] ?? []).slice(0, 5);
+  const allWorkItems = wb.entities["work"] ?? wb.entities["work_item"] ?? [];
+  const workItems = allWorkItems.slice(0, 5);
   const goalEntities = (wb.entities["goal"] ?? []).slice(0, 4);
   const timeline = [...wb.timeline]
     .sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp))
@@ -134,7 +135,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { label: "Approvals awaiting", value: approvalsPending, icon: ShieldCheck, href: "/workspace/approvals" },
-          { label: "Open work", value: workItems.length, icon: ListTodo, href: "/workspace/queue" },
+          { label: "Open work", value: allWorkItems.length, icon: ListTodo, href: "/workspace/queue" },
           { label: "Signals", value: wb.signals.length, icon: BellRing, href: "/workspace/inbox" },
           { label: "Entities in canvas", value: Object.values(wb.entities).reduce((n, arr) => n + arr.length, 0), icon: Layers3 },
         ].map((tile) => (
