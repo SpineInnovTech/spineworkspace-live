@@ -32,8 +32,8 @@ import {
 import { getHostLogo } from "@/lib/host-logos";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
 import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
-import { RoleStep } from "./steps";
-import type { Role } from "@/lib/data/types";
+import { IndustryStep, OrganizationStep, RoleStep } from "./steps";
+import type { Industry, Role } from "@/lib/data/types";
 
 interface DiscoveredHost {
   id: string;
@@ -74,6 +74,8 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
   const router = useRouter();
   const [discovery, setDiscovery] = useState<DiscoveryResult | null>(null);
   const [role, setRole] = useState<Role | null>(null);
+  const [industry, setIndustry] = useState<Industry | null>(null);
+  const [organization, setOrganization] = useState("");
   const [loading, setLoading] = useState(true);
   const [completing, setCompleting] = useState(false);
 
@@ -110,8 +112,10 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
     };
   }, []);
 
+  const profileComplete = Boolean(role && industry && organization.trim());
+
   const handleContinue = async () => {
-    if (!role) return;
+    if (!profileComplete) return;
     setCompleting(true);
     const destination = workspaceEntryPath(nextPath);
     try {
@@ -166,7 +170,12 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tenantId: startedBody.tenantId,
-          profile: role ? { role } : undefined,
+          profile:
+            role && industry && organization.trim()
+              ? { role, industry, organization: organization.trim() }
+              : role
+                ? { role }
+                : undefined,
           completed: true,
         }),
       });
@@ -347,9 +356,18 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
           </div>
         )}
 
-        {/* Role selection — required before the workspace launches; the
-            chosen role scopes which projections are provisioned. */}
-        <div className="space-y-3 pt-2">
+        {/* Work profile — required before the workspace launches.
+            Organization establishes the tenant binding; industry provides
+            business metadata; role scopes which projections are provisioned.
+            Joining an existing organization goes through its approval policy —
+            entering a name here never grants access by itself. */}
+        <div className="space-y-8 pt-2">
+          <OrganizationStep
+            tenant={organization}
+            onTenantChange={setOrganization}
+            isValid={organization.trim().length > 0}
+          />
+          <IndustryStep selectedIndustry={industry} onIndustrySelect={setIndustry} />
           <RoleStep selectedRole={role} onRoleSelect={setRole} />
         </div>
 
@@ -357,7 +375,7 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
         <div className="pt-4">
           <Button
             onClick={handleContinue}
-            disabled={completing || !role}
+            disabled={completing || !profileComplete}
             size="lg"
             className="gap-2"
           >
