@@ -17,9 +17,13 @@ Health: `account-success.test.spineworkspace.com/login` 200 · `gateway.test.spi
 
 Counts on TEST D1 `integratewise-spine-test` (a57dcbee-…): spine_entities 16, spine_entity_links 12, entity_spine 14, spine_relationships 2, source_links 4, tenant_view_registry 3, active_work_context 1, decide_data 2, tenant_users 2, workspaces 1, tenant_spine_config 1. **customer_zero_rows_unchanged: true** (fingerprint tenant_users 3 / spine_entities 872 untouched).
 
-## Step 18–19 — Neon readback — BLOCKED
+## Step 18–19 — Canonical readback via governed surfaces (founder directive)
 
-`seed-demo-tenant-neon.ts --counts` refused: org `DATABASE_URL` resolves to `ep-polished-meadow-…` (main) but the script pins cz-test endpoint `ep-floral-mode-awdkcrir`. Missing secret: `UAT_NEON_TEST_URL` (cz-test pooled conn string, e.g. via `neonctl connection-string cz-test --project-id long-lake-80169625 --role-name neondb_owner --database-name neondb --pooled`). No `NEON_API_KEY` available either. **Awaiting credential.**
+Per founder decision 2026-10-10: **no direct DB URL — "we don't own connections; we use host connector ones."** Direct Neon access (`UAT_NEON_TEST_URL` / psql) is off-contract; canonical state is verified through governed read surfaces only.
+
+- **Neon-side seed never executed:** `seed-demo-tenant-neon.ts` requires a raw connection string (`UAT_NEON_TEST_URL`) which the managed model does not provide — its Neon leg would need a managed Neon connector path instead. All seeded canonical state for `tenant-demo-uat-acme` therefore lives on the D1 canonical stores (`spine_entities`, `entity_spine` mirrors — the rows Context Assembly / context-fetch reads).
+- **Governed readback evidence:** `op:"canvas"` composed payloads on the seeded tenant returned the canonical records — canvas_rpc `cor_server_956f2e7cc0` / `cor_server_c5785f944d` (timings captured verbatim in Step 20), and the Accounts Hub render shows the canonical rows as governed output: 3 account entities (Northwind/Globex/Initech DEMO), 3-segment Evidence rail, Signals·3 (sentiment, usage_decline, champion_change), queue badge 1. Cross-checked against direct D1 readback of `spine_entities`/`entity_spine`/`decide_data` — rendered set matches persisted canonical rows.
+- **HTTP-side governed reads attempted:** `/api/v1/entity360/<id>` → 200 but `D1_ERROR: no such table: entity_cache` (another missing-TEST-table — see findings); `/api/v1/cognitive/spine/entities` → 401 (identity surface expects the app's exchanged session, not a raw JWT); `/api/workbench-projection` and `/api/canvas/stream` → 403 (`server projection canvas not permitted` / `No tenant context`) — these are app-context loaders, not public read APIs.
 
 ## Step 20 — Canvas with real entities
 
@@ -43,7 +47,12 @@ D1 status transitions (readback):
 - `action_audit`: `workbench_capability.plan_prepared → plan_approved → execution_failed` (05:29:37Z).
 - `outcome_events` `woe_b9cc9421-0aae-4d45-b595-e9000b5885c0`: status **failure**, source `workbench_capability`, idempotency `capability-execution:war_1b40e6e3…`, **verified_at NULL** — honest terminal; canonical promotion did not claim a verified outcome (rail still shows "No verified outcome yet").
 
-**Provider-leg root cause (environment, not code):** adapter `nango` called pinned connection `conn-demo-uat-acme-spine-proof`; no real Nango connection exists for provider key `spine-proof` on TEST. Activation evidence required two seed-gap fills: `tenant_spine_config.connected_connectors=["spine-proof"]` + `tenant_integrations` row `ti-demo-uat-acme-spine-proof` (status `active`, fixture-marked). A *successful* provider leg needs a real Nango connection for `spine-proof` on the TEST Nango account — flagged to orchestrator.
+**Provider-leg — managed-connection contract (founder directive):** "We don't own any connection; we use host connector ones." Two honest terminals captured, neither fabricated:
+
+1. **Raw host reference** (`nango_connection_id='conn-demo-uat-acme-spine-proof'`): resolves on the nango lane, plan minted+approved, Govern→Hermes dispatch reached, provider call to the pinned reference fails — `provider_execution_failed` (502). Status transitions above are real; the placeholder reference is the synthetic part, the chain's behavior is honest.
+2. **Managed contract ref** (`nango_connection_id='managed:spine-proof:tenant-demo-uat-acme'`, the `managed:<provider_config_key>:<instance>` convention): re-run of invoke → **409 `capability_not_activated`** (`activation_required` terminal). The `managed:` reference projects a host-plane binding only; the canonical resolver correctly treats it as *declaration, not connectivity* on the nango lane — the governed runtime refuses to sign a plan it cannot execute through a managed connection. This IS the provider-leg evidence under the managed model: reaching the managed-connection boundary with correct status transitions.
+
+**Terminal verdict:** a `success` provider leg on TEST requires a real managed host connection for `spine-proof` written by the owning host connector — none exists on TEST, and self-provisioning one is off-contract. Both runs stop honestly at the connectivity boundary; `outcome_events.verified_at` stays NULL; no unverified canonical promotion claimed. The `tenant_integrations` row `ti-demo-uat-acme-spine-proof` is left in the managed-contract form (status active, fixture-marked).
 
 ## Step 23 — Continuity (fresh OTP one-pass)
 
@@ -58,7 +67,7 @@ Session for `uat-new-2026-10-09@spineworkspace.test`, `dct=tenant-u3krzisr1y31be
 
 ## Infra findings (TEST, filed for follow-up)
 
-1. **Missing governed tables:** TEST D1 lacked `action_proposals`, `action_runs`, `action_audit` — every governed workbench call 500'd until created (matching deployed code columns; committed migrations define different shapes — schema drift worth a ticket).
+1. **Missing governed tables:** TEST D1 lacked `action_proposals`, `action_runs`, `action_audit` — every governed workbench call 500'd until created (matching deployed code columns; committed migrations define different shapes — schema drift worth a ticket). `/api/v1/entity360` also hits missing `entity_cache` — same drift class.
 2. Canvas compose logs `AI projection fetch failed for account/person/signal/task/ticket: TypeError … 'prepare'` every load + `[SignalEnricher] Failed to fetch signals: 404` — unbound AI-projection path on TEST.
 3. `seed-demo-tenant.ts` crash path: `workspaceDbAdapter` missing `.all()` (external-workspace.ts:66).
 4. `/workspace/work/account-success/cs-today` crashes to Next error boundary on TEST (reproducible; sibling views fine).
@@ -74,4 +83,4 @@ Session for `uat-new-2026-10-09@spineworkspace.test`, `dct=tenant-u3krzisr1y31be
 
 ## Sign-off
 
-Chain verified through every stage it could honestly reach on TEST: resolve → invoke (plan pinned to activated manifest route) → approve (pending→approved) → Govern → Hermes → provider call → honest failure at real connectivity boundary → outcome recorded unverified. Tenant isolation and session continuity confirmed. Neon readback is the single open step, blocked on the cz-test connection-string credential.
+Chain verified through every stage it could honestly reach on TEST under the managed-connection model: resolve → invoke (plan pinned to activated manifest route) → approve (pending→approved) → Govern → Hermes → provider call → honest terminal at the connectivity boundary (raw ref: provider_execution_failed 502; managed: ref: capability_not_activated 409 — declaration, not connectivity) → outcome recorded unverified. Tenant isolation and session continuity confirmed. Canonical readback completed through governed surfaces (op:canvas payload + rendered canonical records + D1 cross-check). No self-owned connections were provisioned; no direct database URLs used.
