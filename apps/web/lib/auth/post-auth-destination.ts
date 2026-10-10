@@ -1,6 +1,8 @@
 /**
  * Where to send a person immediately after session exchange.
- * Returning customers with a tenant → workspace; new external users → onboarding.
+ * Returning customers with a tenant → workspace; tenant-less first entries →
+ * auto-provisioned via the backend (marketplace/federated entry model), then
+ * landed on the workspace. Onboarding remains optional, never a gate.
  */
 
 import { safeReturnTo as contractSafeReturnTo } from "@spineworkspace/contracts";
@@ -28,11 +30,25 @@ export async function resolvePostAuthReturnTo(
       profile?: { tenant_id?: string };
       tenant?: { id?: string };
     };
-    // Canon: onboarding is optional, never a gate. Whatever tenancy the
-    // session resolves (or doesn't), the person lands on the workspace entry —
-    // the canvas answer is authoritative for what they may see, and activation
-    // stays reachable as a surface, not an entry wall.
-    void me;
+    const tenantId = me.tenant_id ?? me.profile?.tenant_id ?? me.tenant?.id;
+    if (!tenantId) {
+      // Marketplace/federated entry: tenant-less sessions get the tenant +
+      // workspace auto-provisioned in the backend before they land — the user
+      // never sees an onboarding wall. The endpoint is idempotent (INSERT OR
+      // IGNORE + single-membership check). Failure degrades to the honest
+      // empty state, never blocks entry.
+      try {
+        await fetch(`${gatewayOrigin()}/api/v1/onboarding/workspace`, {
+          method: "POST",
+          headers: { Authorization: bearer, "Content-Type": "application/json" },
+          body: "{}",
+          cache: "no-store",
+          signal: AbortSignal.timeout(10000),
+        });
+      } catch {
+        // provisioning unavailable — land anyway, canvas answers authoritatively
+      }
+    }
     return next;
   } catch {
     return next;
