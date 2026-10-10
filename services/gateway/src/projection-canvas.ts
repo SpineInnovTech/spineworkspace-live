@@ -103,8 +103,7 @@ async function pendingGovernedProposals(
 ): Promise<Record<string, unknown>[]> {
   if (!env.DB) return [];
   const res = await env.DB.prepare(
-    `SELECT id, action_type, summary, proposed_by, agent_id, status, created_at,
-            payload, target_entity_type, target_entity_id
+    `SELECT id, action_type, parameters, priority, status, created_at
        FROM action_proposals
       WHERE tenant_id = ? AND status = 'pending'
       ORDER BY created_at DESC LIMIT 10`
@@ -113,40 +112,47 @@ async function pendingGovernedProposals(
     .all<{
       id: string;
       action_type: string | null;
-      summary: string | null;
-      proposed_by: string | null;
-      agent_id: string | null;
+      parameters: string | null;
+      priority: string | null;
       status: string;
       created_at: string | null;
-      payload: string | null;
-      target_entity_type: string | null;
-      target_entity_id: string | null;
     }>()
     .catch(() => null);
   if (!res) return [];
   return res.results.map((row) => {
-    let payloadMeta: Record<string, unknown> = {};
+    // parameters = StoredCapabilityPlan JSON: {execution:{capabilityId,
+    // activeContext:{entityId,entityType,...}, request, preparedBy, expiresAt},
+    // signature}. action_type = `workbench.capability.{capabilityId}`.
+    let execution: Record<string, unknown> = {};
     try {
-      payloadMeta = row.payload ? JSON.parse(row.payload) : {};
+      const stored = row.parameters ? (JSON.parse(row.parameters) as Record<string, unknown>) : {};
+      execution = isRecord(stored.execution) ? stored.execution : {};
     } catch {
-      payloadMeta = {};
+      execution = {};
     }
-    const summary = typeof row.summary === "string" ? row.summary : "";
+    const capabilityId =
+      typeof execution.capabilityId === "string"
+        ? execution.capabilityId
+        : (row.action_type ?? "").replace(/^workbench\.capability\./, "");
+    const activeCtx = isRecord(execution.activeContext) ? execution.activeContext : {};
+    const title = capabilityId
+      ? capabilityId.replace(/[_.-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+      : "Prepared action";
     return {
       id: row.id,
       type: row.action_type ?? "action",
-      title: summary.length > 90 ? `${summary.slice(0, 90)}…` : summary || "Prepared action",
-      description: summary,
+      title: title.length > 90 ? `${title.slice(0, 90)}…` : title,
+      description: row.action_type ?? "",
       status: "pending",
-      created_by: row.agent_id ?? row.proposed_by ?? "twin",
+      created_by: typeof execution.preparedBy === "string" ? execution.preparedBy : "twin",
       created_at: row.created_at ?? "",
-      expires_at: "",
-      owner: { kind: "selection", id: row.target_entity_id ?? "" },
-      entity_id: row.target_entity_id ?? "",
-      entity_type: row.target_entity_type ?? "",
-      capability_id: typeof payloadMeta.capability_id === "string" ? payloadMeta.capability_id : "",
+      expires_at: typeof execution.expiresAt === "string" ? execution.expiresAt : "",
+      owner: { kind: "selection", id: typeof activeCtx.entityId === "string" ? activeCtx.entityId : "" },
+      entity_id: typeof activeCtx.entityId === "string" ? activeCtx.entityId : "",
+      entity_type: typeof activeCtx.entityType === "string" ? activeCtx.entityType : "",
+      capability_id: capabilityId,
       action_id: row.id,
-      metadata: { action_type: row.action_type ?? "", governed: true },
+      metadata: { action_type: row.action_type ?? "", governed: true, priority: row.priority ?? "" },
     };
   });
 }
