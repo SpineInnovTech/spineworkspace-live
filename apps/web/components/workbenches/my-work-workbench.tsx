@@ -81,10 +81,15 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
 
   // Map assembled route response to WorkItem[] format
   const liveWork = useMemo(() => {
-    if (!data?.businessContext?.work) return null;
+    const payload = data?.data;
+    const ctxWork =
+      payload?.work ??
+      (payload?.businessContext as { work?: unknown[] } | undefined)?.work;
+    const ctx = ctxWork as Array<Record<string, unknown>> | undefined;
+    if (!ctx) return null;
 
-    return data.businessContext.work.map((w) => {
-      const d = w.data ?? {};
+    return ctx.map((w) => {
+      const d = (w.data ?? {}) as Record<string, unknown>;
       const wt = String(d.work_type ?? "");
       const st = String(d.status ?? w.status ?? "");
       const pr = String(d.priority ?? "medium");
@@ -105,7 +110,7 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
         : [];
 
       return {
-        id: w.id,
+        id: String(w.id ?? ""),
         kind: /approval|review/.test(wt) || st === "waiting_approval"
           ? ("approval" as const)
           : /queue/.test(wt)
@@ -113,8 +118,8 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
             : wt === "deadline" || /renewal|milestone/.test(wt)
               ? ("deadline" as const)
               : ("task" as const),
-        title: w.name ?? "Work",
-        description: d.objective ?? d.next_action ?? "",
+        title: String(w.name ?? "Work"),
+        description: String(d.objective ?? d.next_action ?? ""),
         priority: pr === "urgent" ? ("critical" as const) : (["high", "medium", "low"].includes(pr) ? pr : "medium"),
         status: st === "in_progress" || st === "active" ? ("in_progress" as const)
           : st === "blocked" ? ("blocked" as const)
@@ -134,7 +139,8 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
   // Determine load state from hook response
   const loadState = useMemo<"loading" | "ready" | "empty" | "denied" | "unavailable">(() => {
     if (loading) return "loading";
-    if (error?.status === 401 || error?.status === 403) return "denied";
+    const status = (error as { status?: number } | null)?.status;
+    if (status === 401 || status === 403) return "denied";
     if (error || data?.degraded) return "unavailable";
     if (!liveWork || liveWork.length === 0) return "empty";
     return "ready";
