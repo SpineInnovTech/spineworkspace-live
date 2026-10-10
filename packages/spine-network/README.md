@@ -74,7 +74,7 @@ iw-spine-network --gateway-url https://gateway.spineworkspace.com --api-key YOUR
 
 ## Available Tools
 
-The public inventory is frozen at exactly 19 semantic tools:
+The public inventory is frozen at exactly 29 semantic tools:
 
 1. `get_my_continuity`
 2. `get_active_context`
@@ -95,6 +95,16 @@ The public inventory is frozen at exactly 19 semantic tools:
 17. `get_action_plan`
 18. `approve_action`
 19. `store_in_spine`
+20. `get_goals`
+21. `get_kpis`
+22. `get_signals`
+23. `get_work`
+24. `get_evidence`
+25. `get_business_context`
+26. `get_context_continuity`
+27. `get_entity_detail`
+28. `get_change_impact`
+29. `get_impact_summary`
 
 Focused UI resources attach to these tools without adding more tools. Clients
 without MCP App UI support receive meaningful text/JSON.
