@@ -22,6 +22,18 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH]** Session exchange now asks the gateway to provision a workspace from the verified principal and still returns My Work when that call fails (2026-10-10). The browser does not supply a tenant id, and onboarding is not an entry gate.
+  Proof: `pnpm --filter @spineworkspace/web test lib/auth/post-auth-destination.test.ts` — 4/4 pass
+  Boundary: live Descope session and TEST deploy not exercised here
+  Trace: SPINE-AUTH
+  Evidence: docs/evidence/2026-10-10/marketing-domain-entry-auth-closure.md
+
+- **[SPINE-AUTH · SPINE-UI]** Monorepo marketing solution pages now emit canonical `app.spineworkspace.com` signup/login URLs with per-solution `next` and `entry_domain` via `apps/marketing/lib/workspace-entry.ts` plus `verify:auth-entry` guard (2026-10-10).
+  Proof: `pnpm --filter @spineworkspace/marketing test` — 47/47 pass; `pnpm --filter @spineworkspace/marketing verify:auth-entry` — pass
+  Boundary: external spinemarketing 88-link inventory not re-run; no TEST deploy
+  Trace: SPINE-AUTH
+  Evidence: docs/evidence/2026-10-10/marketing-domain-entry-auth-closure.md
+
 - **[SPINE-AUTH · SPINE-UI]** Align monorepo marketing auth CTAs with the app-domain contract and stop legacy shell onboarding from blocking My Work entry hints (2026-10-10). Lens doors and apex marketing `/login`/`/signup` redirects now target `app.spineworkspace.com` with `next` and `entry_domain`; legacy `WorkspaceShell` redirects to `/workspace/my-work` instead of rendering `OnboardingFlow` when no role projection is loaded.
   Proof: `pnpm --filter @spineworkspace/marketing test` — 43/43 pass; `pnpm --filter @spineworkspace/web test lib/auth/marketing-entry.test.ts proxy.test.ts` — 53/53 pass; `services/gateway` projection-canvas-scope — 13/13 pass; `packages/contracts` return-to — 6/6 pass
   Boundary: live Descope tenant provision, TEST OpenNext build, external spinemarketing 88-link verifier, and connected-data E2E remain unverified or blocked

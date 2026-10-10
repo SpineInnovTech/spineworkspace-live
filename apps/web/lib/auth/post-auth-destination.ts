@@ -1,11 +1,12 @@
 /**
  * Where to send a person immediately after session exchange.
- * Returning customers with a tenant → workspace; new external users → onboarding.
+ * Onboarding is not a gate. The destination is the requested workspace path
+ * (default `/workspace/my-work`). Tenant creation is a separate gateway call.
  */
 
 import { safeReturnTo as contractSafeReturnTo } from "@spineworkspace/contracts";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
-import { gatewayOrigin } from "@/lib/marketplace/gateway-bff";
+import { ensureGatewayTenant, gatewayOrigin } from "@/lib/marketplace/gateway-bff";
 
 export function safeReturnTo(value: string | undefined | null): string {
   return contractSafeReturnTo(value, "/workspace");
@@ -37,4 +38,39 @@ export async function resolvePostAuthReturnTo(
   } catch {
     return next;
   }
+}
+
+export interface SessionWorkspaceResult {
+  ok: boolean;
+  tenantId: string | null;
+  created: boolean;
+  error?: string;
+}
+
+/**
+ * Land on the workspace path and ask the gateway to provision a tenant from
+ * the verified principal. A provision failure does not change the destination.
+ */
+export async function settleAuthenticatedEntry(
+  bearer: string,
+  requested?: string | null
+): Promise<{ returnTo: string; workspace: SessionWorkspaceResult }> {
+  const [returnTo, workspace] = await Promise.all([
+    resolvePostAuthReturnTo(bearer, requested),
+    ensureGatewayTenant(bearer).catch(() => ({
+      ok: false as const,
+      status: 503,
+      error: "workspace_unavailable",
+    })),
+  ]);
+  if (!workspace.ok) {
+    return {
+      returnTo,
+      workspace: { ok: false, tenantId: null, created: false, error: workspace.error },
+    };
+  }
+  return {
+    returnTo,
+    workspace: { ok: true, tenantId: workspace.tenantId, created: workspace.created },
+  };
 }

@@ -70,6 +70,7 @@ export async function ensureGatewayTenant(bearer: string): Promise<
   });
   const body = (await response.json().catch(() => null)) as {
     tenant_id?: string;
+    created?: boolean;
     error?: string;
   } | null;
   if (!response.ok || !body?.tenant_id) {
@@ -82,7 +83,7 @@ export async function ensureGatewayTenant(bearer: string): Promise<
   return {
     ok: true,
     tenantId: body.tenant_id,
-    created: response.status === 201,
+    created: typeof body.created === "boolean" ? body.created : response.status === 201,
   };
 }
 

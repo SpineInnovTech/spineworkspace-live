@@ -8,7 +8,7 @@
  * httpOnly `iw_session` cookie. Tenant/user/role are never accepted from the
  * client — the Gateway resolves them from the credential on every call.
  *
- *   POST { credential, returnTo? } → { authenticated, userId, returnTo }
+ *   POST { credential, returnTo? } → { authenticated, userId, returnTo, workspace }
  *   DELETE → clears the session cookie
  *   GET    → { authenticated: boolean } (presence check, not validation)
  */
@@ -16,7 +16,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSdk } from "@descope/nextjs-sdk/server";
 import { PLATFORM_SESSION_COOKIE, readCookieValue } from "@/lib/session";
-import { resolvePostAuthReturnTo } from "@/lib/auth/post-auth-destination";
+import { settleAuthenticatedEntry } from "@/lib/auth/post-auth-destination";
 
 export const dynamic = "force-dynamic";
 
@@ -97,12 +97,13 @@ export async function POST(request: NextRequest) {
     : DEFAULT_COOKIE_AGE_SECONDS;
 
   const bearer = credential.startsWith("Bearer ") ? credential : `Bearer ${credential}`;
-  const returnTo = await resolvePostAuthReturnTo(bearer, body.returnTo);
+  const settled = await settleAuthenticatedEntry(bearer, body.returnTo);
 
   const response = NextResponse.json({
     authenticated: true,
     userId: validated.userId,
-    returnTo,
+    returnTo: settled.returnTo,
+    workspace: settled.workspace,
   });
   response.cookies.set(PLATFORM_SESSION_COOKIE, credential, {
     httpOnly: true,
