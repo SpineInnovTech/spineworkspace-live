@@ -187,9 +187,11 @@ export async function descopeCallbackHealth(env: Env): Promise<Response> {
       return jsonResponse({ error: "Descope not configured" }, 500);
     }
 
-    const healthResponse = await fetch("https://api.descope.com/v1/mgmt/tenant", {
+    const healthResponse = await fetch("https://api.descope.com/v1/mgmt/tenant/all", {
       method: "GET",
-      headers: { Authorization: `Bearer ${descopeManagementKey}` },
+      headers: {
+        Authorization: `Bearer ${env.DESCOPE_PROJECT_ID}:${descopeManagementKey}`,
+      },
     });
 
     if (!healthResponse.ok) {

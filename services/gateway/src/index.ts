@@ -585,7 +585,7 @@ function loopbackResolverFetcher(
   return asServiceFetcher(exported);
 }
 
-function projectionAuthorityPorts(
+export function projectionAuthorityPorts(
   env: Env,
   requestOrigin?: string,
   ctx?: ExecutionContext
@@ -3629,6 +3629,8 @@ async function loadActiveWorkContext(
  * - ProjectionAuthorityGrant requires real server-side membership resolution
  * - Unknown tenant → bootstrap metadata, NOT permissive default
  */
+export { ProjectionCanvas } from "./projection-canvas";
+
 export class AuthorityResolver extends WorkerEntrypoint<Env> {
   async fetch(request: Request): Promise<Response> {
     const env = this.env;
