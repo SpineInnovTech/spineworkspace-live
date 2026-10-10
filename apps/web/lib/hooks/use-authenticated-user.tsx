@@ -19,6 +19,8 @@ export interface AuthenticatedUser {
   name: string | null;
   tenantId: string | null;
   roles: string[];
+  /** Role-derived domain ids the session may open (gateway re-authorizes). */
+  accessibleDomains: string[];
 }
 
 export type AuthUserStatus = "loading" | "authenticated" | "unauthenticated" | "unavailable";
@@ -54,6 +56,9 @@ export function AuthenticatedUserProvider({ children }: { children: ReactNode })
             name: (u.name as string) ?? null,
             tenantId: (u.tenantId as string) ?? null,
             roles: Array.isArray(u.roles) ? (u.roles as string[]) : [],
+            accessibleDomains: Array.isArray(u.accessibleDomains)
+              ? (u.accessibleDomains as string[])
+              : [],
           },
           status: "authenticated",
         });

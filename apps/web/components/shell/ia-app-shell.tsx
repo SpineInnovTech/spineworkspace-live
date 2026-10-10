@@ -20,7 +20,7 @@ import {
   useAuthenticatedUser,
   userInitials,
 } from "@/lib/hooks/use-authenticated-user";
-import { WorkbenchNavSummaryProvider } from "@/lib/hooks/use-nav-summary";
+import { WorkbenchNavSummaryProvider, useWorkbenchNavSummary } from "@/lib/hooks/use-nav-summary";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Search, ChevronRight, ChevronDown, PanelLeftClose, PanelLeftOpen, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -32,6 +32,97 @@ import { COMMON_NAV_ITEMS } from "@spineworkspace/workbench-config";
 interface IAAppShellProps {
   children: React.ReactNode;
   collapsedByDefault?: boolean;
+}
+
+function domainLabel(slug: string): string {
+  return slug.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+}
+
+/**
+ * Top-bar workspace/domain selector (blueprint). Options come from the
+ * authenticated session's `accessibleDomains` — every target re-authorizes
+ * server-side on the next canvas load, so switching is navigation, never a
+ * client-trusted grant. With one or zero domains it renders the static chip.
+ */
+function WorkspaceSelector() {
+  const { user } = useAuthenticatedUser();
+  const { department, profile } = useDepartment();
+  const router = useRouter();
+  const domains = user?.accessibleDomains ?? [];
+  const current = profile?.projectionId ?? department?.slug ?? null;
+
+  if (domains.length <= 1) {
+    return (
+      <span className="hidden items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-[13px] font-medium md:flex">
+        <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-primary/15 text-[9px] font-bold text-primary">
+          {(department?.name ?? "W").slice(0, 1).toUpperCase()}
+        </span>
+        <span className="max-w-32 truncate">{department?.name ?? "Workspace"}</span>
+      </span>
+    );
+  }
+
+  return (
+    <label className="hidden items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-[13px] font-medium md:flex">
+      <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-primary/15 text-[9px] font-bold text-primary">
+        {(department?.name ?? current ?? "W").slice(0, 1).toUpperCase()}
+      </span>
+      <span className="sr-only">Switch workspace domain</span>
+      <select
+        aria-label="Switch workspace domain"
+        className="max-w-36 cursor-pointer appearance-none bg-transparent text-[13px] font-medium focus-visible:outline-none"
+        value={current && domains.includes(current) ? current : ""}
+        onChange={(event) => {
+          const domain = event.target.value;
+          if (domain && domain !== current) router.push(`/workspace/work/${domain}/dashboard`);
+        }}
+      >
+        {current && !domains.includes(current) ? (
+          <option value={current}>{domainLabel(current)}</option>
+        ) : null}
+        {domains.map((domain) => (
+          <option key={domain} value={domain}>
+            {domainLabel(domain)}
+          </option>
+        ))}
+      </select>
+      <ChevronDown aria-hidden="true" className="size-3.5 text-muted-foreground" />
+    </label>
+  );
+}
+
+/**
+ * Bottom status strip (blueprint "optional status bar"). Shows only governed
+ * state that actually exists — context freshness from the canvas summary,
+ * the resolved projection, the session tenant — never fabricated sync state.
+ */
+function WorkbenchStatusBar() {
+  const navSummary = useWorkbenchNavSummary();
+  const { profile } = useDepartment();
+  const { user, status } = useAuthenticatedUser();
+  const parts: string[] = [];
+  if (navSummary?.asOf) {
+    const composed = new Date(navSummary.asOf);
+    parts.push(
+      Number.isNaN(composed.getTime())
+        ? "Context assembled"
+        : `Context assembled ${composed.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`
+    );
+  }
+  if (profile?.projectionId) parts.push(`Projection: ${profile.projectionId}`);
+  if (status === "unavailable") parts.push("Identity lookup unavailable");
+  else if (user?.tenantId) parts.push(`Tenant: ${user.tenantId.slice(0, 18)}…`);
+  if (parts.length === 0) return null;
+  return (
+    <footer
+      aria-label="Workbench status"
+      className="flex h-7 shrink-0 items-center gap-4 border-t border-border bg-card px-4 text-[11px] text-muted-foreground md:px-6"
+    >
+      {parts.map((part) => (
+        <span key={part} className="truncate">{part}</span>
+      ))}
+    </footer>
+  );
 }
 
 function TopBarAvatar() {
@@ -175,13 +266,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
 
             {/* Workspace selector + notifications + avatar (blueprint top bar) */}
             <div className="flex items-center gap-2.5">
-              <span className="hidden items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-[13px] font-medium md:flex">
-                <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-primary/15 text-[9px] font-bold text-primary">
-                  {(department?.name ?? "W").slice(0, 1).toUpperCase()}
-                </span>
-                <span className="max-w-32 truncate">{department?.name ?? "Workspace"}</span>
-                <ChevronDown aria-hidden="true" className="size-3.5 text-muted-foreground" />
-              </span>
+              <WorkspaceSelector />
               <Button
                 variant="ghost"
                 size="icon"
@@ -200,6 +285,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
           <div className="flex-1 flex flex-col overflow-hidden">
             <main id="workspace-content" tabIndex={-1} className="min-w-0 flex-1 overflow-auto outline-none">{children}</main>
             {controls.length > 0 ? <WorkspaceOODABar /> : null}
+            <WorkbenchStatusBar />
           </div>
         </div>
 
