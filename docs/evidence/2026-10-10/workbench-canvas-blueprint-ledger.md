@@ -28,6 +28,7 @@ Dev head at time of writing: `aa2100eff` (`dev`).
 | Functional workspace selector (top bar, `/api/auth/me` `accessibleDomains`, server re-authorizes each target) | `f7b095a97` | Integrated |
 | Bottom status bar (canvas `asOf`, resolved projection, session tenant, honest identity-unavailable) | `f7b095a97` | Integrated |
 | `RequestedWorkScope {scope, teamId?}` as hint; server-verified team membership + org entitlement; `403 WORK_SCOPE_DENIED` fail-closed; `activeScope`/`activeTeamId`/`scopeAccess` echoed; `authorityKey` scope-scoped | `2b7a984f8` | Integrated |
+| Scope hint forwarded on the my-work canvas path (`loadMyWorkProjection` was dropping `input.scope` — Team/Org tabs silently stayed personal) | `1cbe05cf5` | Integrated |
 
 ## Governed loop (P0.3 trace-delta)
 
@@ -55,7 +56,7 @@ tenant `tenant-u3krzisr1y31benzlynth2zzejiy`).
 | Login + gateway health | 200 / 200 |
 | `op:"canvas"` per view | One composed RPC per resolved view — `sessionMs 884, authorityMs 543, profileMs 367, composeMs 4708, totalMs 6668` |
 | `scope=organization` | **Authorized** (admin role → org visibility); fell back via unconfigured-profile early-return — not 403 (correct entitlement path) |
-| Duplication verdict | **YES** — `MyWorkCanvas` grid + `ProjectionRouteRuntime` CS-Today cards both rendered → fixed at `75a4bbeed` (`readyContent` slot; re-verification shot pending) |
+| Duplication verdict | **YES** — `MyWorkCanvas` grid + `ProjectionRouteRuntime` CS-Today cards both rendered → fixed at `75a4bbeed` (`readyContent` slot) → post-fix shot at `75a4bbeed` confirms **single dashboard, no dup** |
 | Workspace selector | All 10 accessible domains listed |
 | Bottom status bar | Assembled time / projection / tenant rendered |
 | Identity | Real user `UN / uat-new-2026-10-09` (avatar + sidebar footer) |
