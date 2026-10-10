@@ -27,7 +27,7 @@ architecture decisions
   Trace: SPINE-DOC
   Boundary: wire status remains in `07` §16; no deployment.
 
-- **[SPINE-DOC · SPINE-ECO]** Host distribution model: marketplace-primary entry (founder 2026-10-10). Plugin/MCP marketplaces ship IW Spine Tools + IW Continuity Bridge; host lane lands workspace UI on the host after federated auth with background HCE; marketing/browser Workbench is secondary escalation path.
+- **[SPINE-DOC · SPINE-ECO]** Host distribution model: marketplace-primary entry (founder 2026-10-10). Two **separate** published surfaces (Spine Tools MCP vs Continuity Bridge), not one merged continuity tool; host lane lands workspace UI on the host after federated auth with background HCE; marketing/browser Workbench is secondary escalation path.
   Proof: docs-only change; `Proof: n/a — operating map; no runtime behavior affected`
   Trace: SPINE-DOC · SPINE-ECO
   Boundary: `marketplace-installation` E2E and host plugin packages still unproven live.
