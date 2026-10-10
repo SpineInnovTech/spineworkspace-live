@@ -32,6 +32,8 @@ import {
 import { getHostLogo } from "@/lib/host-logos";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
 import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
+import { RoleStep } from "./steps";
+import type { Role } from "@/lib/data/types";
 
 interface DiscoveredHost {
   id: string;
@@ -71,6 +73,7 @@ interface DiscoverOnboardingProps {
 export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
   const router = useRouter();
   const [discovery, setDiscovery] = useState<DiscoveryResult | null>(null);
+  const [role, setRole] = useState<Role | null>(null);
   const [loading, setLoading] = useState(true);
   const [completing, setCompleting] = useState(false);
 
@@ -108,6 +111,7 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
   }, []);
 
   const handleContinue = async () => {
+    if (!role) return;
     setCompleting(true);
     const destination = workspaceEntryPath(nextPath);
     try {
@@ -160,7 +164,11 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
       await fetch("/api/onboarding/state", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tenantId: startedBody.tenantId, completed: true }),
+        body: JSON.stringify({
+          tenantId: startedBody.tenantId,
+          profile: role ? { role } : undefined,
+          completed: true,
+        }),
       });
     } catch {
       setCompleting(false);
@@ -339,11 +347,17 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
           </div>
         )}
 
+        {/* Role selection — required before the workspace launches; the
+            chosen role scopes which projections are provisioned. */}
+        <div className="space-y-3 pt-2">
+          <RoleStep selectedRole={role} onRoleSelect={setRole} />
+        </div>
+
         {/* Continue */}
         <div className="pt-4">
           <Button
             onClick={handleContinue}
-            disabled={completing}
+            disabled={completing || !role}
             size="lg"
             className="gap-2"
           >

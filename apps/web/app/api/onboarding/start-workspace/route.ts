@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 export const runtime = "nodejs";
 
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
   }
   const next = workspaceEntryPath(request.nextUrl.searchParams.get("next"));
   try {
-    const response = await fetch(`${gatewayOrigin()}/api/v1/onboarding/workspace`, {
+    const response = await (await resolveGatewayFetcher())(`${gatewayOrigin()}/api/v1/onboarding/workspace`, {
       method: "POST",
       headers: {
         Authorization: bearer,

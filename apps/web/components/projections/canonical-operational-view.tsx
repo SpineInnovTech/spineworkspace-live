@@ -40,7 +40,7 @@ const DERIVED_COLUMN_EXCLUDE = new Set([
 ]);
 
 export interface CanonicalOperationalViewProps {
-  _view: ResolvedDomainView;
+  view: ResolvedDomainView;
   entities: AuthorizedSpineEntity[];
   signals: AuthorizedSignal[];
   readiness?: WorkbenchReadiness;

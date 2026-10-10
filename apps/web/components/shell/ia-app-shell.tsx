@@ -25,7 +25,6 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, Search, ChevronRight, ChevronDown, PanelLeftClose, PanelLeftOpen, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TeleportSwitcher } from "./teleport-switcher";
-import { WorkspaceOODABar } from "./workspace-ooda-bar";
 import { openAIWorkbench } from "@/lib/twin-handoff";
 import { COMMON_NAV_ITEMS } from "@spineworkspace/workbench-config";
 
@@ -284,7 +283,6 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
           {/* Content Area */}
           <div className="flex-1 flex flex-col overflow-hidden">
             <main id="workspace-content" tabIndex={-1} className="min-w-0 flex-1 overflow-auto outline-none">{children}</main>
-            {controls.length > 0 ? <WorkspaceOODABar /> : null}
             <WorkbenchStatusBar />
           </div>
         </div>
