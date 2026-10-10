@@ -151,7 +151,7 @@ async function pendingGovernedProposals(
   });
 }
 
-function mergePendingProposals(
+export function mergePendingProposals(
   body: unknown,
   proposals: Record<string, unknown>[]
 ): unknown {
@@ -168,7 +168,7 @@ function mergePendingProposals(
 }
 
 /** Team ids from the verified membership row's metadata (`team_id` or `team_ids`). */
-function membershipTeamIds(metadata: unknown): string[] {
+export function membershipTeamIds(metadata: unknown): string[] {
   if (!isRecord(metadata)) return [];
   const single = typeof metadata.team_id === "string" ? metadata.team_id : null;
   const list = Array.isArray(metadata.team_ids)
@@ -177,7 +177,7 @@ function membershipTeamIds(metadata: unknown): string[] {
   return [...new Set([...(single ? [single] : []), ...list])];
 }
 
-function scopeFilter(
+export function scopeFilter(
   entity: { metadata?: Record<string, unknown>; assignee?: string },
   scope: RequestedWorkScope,
   principalId: string
@@ -197,7 +197,7 @@ function scopeFilter(
   return !(visibility === "private" && ownerId !== principalId);
 }
 
-function applyWorkScope(
+export function applyWorkScope(
   body: unknown,
   scope: RequestedWorkScope,
   principalId: string
@@ -256,7 +256,7 @@ const CLOSED_WORK_STATES = new Set([
   "resolved",
 ]);
 
-function navigationSummaryFromWorkbench(wb: Record<string, unknown> | null): WorkbenchNavigationSummary | null {
+export function navigationSummaryFromWorkbench(wb: Record<string, unknown> | null): WorkbenchNavigationSummary | null {
   if (!wb) return null;
   const twinContext = isRecord(wb.twinContext) ? wb.twinContext : null;
   const proposals = Array.isArray(twinContext?.recent_proposals)
