@@ -44,13 +44,10 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { clearSession } from "@/lib/spineworkspace/auth";
-import { ChevronsUpDown, CircleHelp, LayoutDashboard, LogOut, Moon, Monitor, SlidersHorizontal, Sun } from "lucide-react";
+import { ChevronsUpDown, CircleHelp, LayoutDashboard, LogOut, SlidersHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useDepartment } from "@/components/providers/department-provider";
 import { useAuthenticatedUser, userInitials } from "@/lib/hooks/use-authenticated-user";
@@ -372,20 +369,6 @@ function SystemSubsection({
 
 /* ─── Main sidebar ───────────────────────────────────────────────── */
 
-type ThemeChoice = "light" | "dark" | "system";
-
-function applyTheme(choice: ThemeChoice) {
-  const root = document.documentElement;
-  const dark =
-    choice === "dark" || (choice === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  root.classList.toggle("dark", dark);
-  try {
-    localStorage.setItem("iw-theme", choice);
-  } catch {
-    /* storage unavailable */
-  }
-}
-
 export function IASidebar({ compact = false, className }: { compact?: boolean; className?: string }) {
   const pathname = usePathname();
   const { department, profile, profileState } = useDepartment();
@@ -606,26 +589,6 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
               <SlidersHorizontal className="mr-2 size-4" aria-hidden="true" />
               My Settings
             </DropdownMenuItem>
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
-                <Sun className="mr-2 size-4" aria-hidden="true" />
-                Appearance
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
-                <DropdownMenuItem onSelect={() => applyTheme("light")}>
-                  <Sun className="mr-2 size-4" aria-hidden="true" />
-                  Light
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => applyTheme("dark")}>
-                  <Moon className="mr-2 size-4" aria-hidden="true" />
-                  Dark
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => applyTheme("system")}>
-                  <Monitor className="mr-2 size-4" aria-hidden="true" />
-                  System
-                </DropdownMenuItem>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
             <DropdownMenuItem onSelect={() => router.push("/workspace/personal")}>
               <CircleHelp className="mr-2 size-4" aria-hidden="true" />
               Help

@@ -1,6 +1,5 @@
 import type React from "react";
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { Toaster } from "@/components/ui/sonner";
 import { DescopeAuthProvider } from "@/components/providers/descope-auth-provider";
 import "./globals.css";
@@ -42,10 +41,6 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// Applies the saved iw-theme preference before first paint so a chosen
-// light/dark/system appearance survives reloads without a flash.
-const THEME_BOOTSTRAP = `(function(){try{var c=localStorage.getItem("iw-theme")||"system";var d=c==="dark"||(c==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})();`;
-
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -60,10 +55,6 @@ export default async function RootLayout({
     const { PlatformProvider } = await import("@/lib/platform");
 
   
-// Applies the saved iw-theme preference before first paint so a chosen
-// light/dark/system appearance survives reloads without a flash.
-const THEME_BOOTSTRAP = `(function(){try{var c=localStorage.getItem("iw-theme")||"system";var d=c==="dark"||(c==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})();`;
-
   return (
       <ClerkProvider publishableKey={clerkKey}>
         <PlatformProvider>
@@ -72,7 +63,6 @@ const THEME_BOOTSTRAP = `(function(){try{var c=localStorage.getItem("iw-theme")|
         className={`${inter.variable} ${display.variable} ${body.variable} bg-background`}
         suppressHydrationWarning
       >
-            <Script id="iw-theme-bootstrap" strategy="beforeInteractive">{THEME_BOOTSTRAP}</Script>
             <body className="font-sans antialiased">
               <DescopeAuthProvider>{children}</DescopeAuthProvider>
               <Toaster />
@@ -91,7 +81,6 @@ const THEME_BOOTSTRAP = `(function(){try{var c=localStorage.getItem("iw-theme")|
         className={`${inter.variable} ${display.variable} ${body.variable} bg-background`}
         suppressHydrationWarning
       >
-      <Script id="iw-theme-bootstrap" strategy="beforeInteractive">{THEME_BOOTSTRAP}</Script>
       <body className="font-sans antialiased">
         <DescopeAuthProvider>{children}</DescopeAuthProvider>
         <Toaster />

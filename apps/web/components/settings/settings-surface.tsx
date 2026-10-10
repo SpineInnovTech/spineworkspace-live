@@ -12,31 +12,14 @@ import {
   Building2,
   Cable,
   Keyboard,
-  Monitor,
-  Moon,
   Search,
-  Sun,
+  SlidersHorizontal,
   UserRound,
   Users,
 } from "lucide-react";
 import { useDepartment } from "@/components/providers/department-provider";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import { cn } from "@/lib/utils";
-
-type ThemeChoice = "light" | "dark" | "system";
-
-function applyTheme(choice: ThemeChoice) {
-  const root = document.documentElement;
-  const dark =
-    choice === "dark" ||
-    (choice === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  root.classList.toggle("dark", dark);
-  try {
-    localStorage.setItem("iw-theme", choice);
-  } catch {
-    /* storage unavailable */
-  }
-}
 
 interface SettingsItem {
   id: string;
@@ -46,7 +29,7 @@ interface SettingsItem {
 }
 
 const SETTINGS_ITEMS: SettingsItem[] = [
-  { id: "preferences", label: "Preferences", icon: Sun, group: "Personal" },
+  { id: "preferences", label: "Preferences", icon: SlidersHorizontal, group: "Personal" },
   { id: "shortcuts", label: "Keyboard shortcuts", icon: Keyboard, group: "Personal" },
   { id: "personal-connections", label: "Connections", icon: Cable, group: "Personal" },
   { id: "org-general", label: "General", icon: Building2, group: "Organization" },
@@ -222,46 +205,9 @@ function Section({
 }
 
 function PreferencesSection() {
-  const [theme, setTheme] = useState<ThemeChoice>(() => {
-    if (typeof window === "undefined") return "system";
-    try {
-      return (localStorage.getItem("iw-theme") as ThemeChoice | null) ?? "system";
-    } catch {
-      return "system";
-    }
-  });
-
-  const choices: Array<{ id: ThemeChoice; label: string; icon: typeof Sun }> = [
-    { id: "light", label: "Light", icon: Sun },
-    { id: "dark", label: "Dark", icon: Moon },
-    { id: "system", label: "System", icon: Monitor },
-  ];
-
   return (
-    <Section title="Preferences" description="How the workbench looks on this device.">
-      <div>
-        <p className="mb-2 text-sm font-medium text-foreground">Appearance</p>
-        <div className="inline-flex rounded-lg border border-border p-1">
-          {choices.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => {
-                setTheme(id);
-                applyTheme(id);
-              }}
-              aria-pressed={theme === id}
-              className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
-                theme === id ? "bg-accent font-medium text-accent-foreground" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <Icon className="size-4" aria-hidden="true" />
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
+    <Section title="Preferences" description="Workspace preferences for this account.">
+      <EmptyPanel note="No workspace preferences are configurable yet." />
     </Section>
   );
 }
