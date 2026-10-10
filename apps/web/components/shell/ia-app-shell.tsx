@@ -20,6 +20,7 @@ import {
   useAuthenticatedUser,
   userInitials,
 } from "@/lib/hooks/use-authenticated-user";
+import { WorkbenchNavSummaryProvider } from "@/lib/hooks/use-nav-summary";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Search, ChevronRight, ChevronDown, PanelLeftClose, PanelLeftOpen, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -76,6 +77,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
 
   return (
     <AuthenticatedUserProvider>
+    <WorkbenchNavSummaryProvider>
     <TwinProvider
       twinState={twinState}
       placement={placement}
@@ -209,6 +211,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
         />
       </div>
     </TwinProvider>
+    </WorkbenchNavSummaryProvider>
     </AuthenticatedUserProvider>
   );
 }

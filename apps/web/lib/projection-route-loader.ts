@@ -34,12 +34,35 @@ export type ProjectionRouteResult =
       activeContext: ActiveContextBundle | null;
       activeContextState: ActiveContextState;
       authorityKey: string;
+      /** Governed nav counts composed inside the canvas authority scope. */
+      navigationSummary?: WorkbenchNavigationSummary | null;
       /** Present on the consolidated RPC path — canvas.* timings + transport marker. */
       meta?: { transport?: string; timings?: Record<string, number>; correlationId?: string | null };
     }
   | { status: "forbidden"; message: string }
   | { status: "not_found"; message: string }
   | { status: "error"; message: string };
+
+export interface WorkbenchNavigationSummary {
+  pendingApprovals: number;
+  unreadNotifications: number;
+  openWork: number;
+  asOf: string;
+}
+
+function parseWorkbenchNavigationSummary(value: unknown): WorkbenchNavigationSummary | null {
+  if (!isRecord(value)) return null;
+  const { pendingApprovals, unreadNotifications, openWork, asOf } = value;
+  if (
+    typeof pendingApprovals !== "number" ||
+    typeof unreadNotifications !== "number" ||
+    typeof openWork !== "number" ||
+    typeof asOf !== "string"
+  ) {
+    return null;
+  }
+  return { pendingApprovals, unreadNotifications, openWork, asOf };
+}
 
 export interface ProjectionRouteLoaderInput {
   viewPath: string;
@@ -354,6 +377,7 @@ async function loadProjectionRouteCanvas(
     activeContext,
     activeContextState,
     authorityKey: authorityKey(profile, view),
+    navigationSummary: parseWorkbenchNavigationSummary(body.navigationSummary),
     meta,
   };
 }

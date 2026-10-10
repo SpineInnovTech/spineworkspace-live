@@ -72,6 +72,51 @@ export interface ProjectionCanvasResult {
   body: unknown;
 }
 
+/**
+ * Governed navigation counts, resolved inside the same tenant/actor/workspace
+ * authority scope as the canvas itself — never a separate public endpoint.
+ * Definitions are explicit: pendingApprovals = Twin proposals still awaiting a
+ * human decision; unreadNotifications = signals not yet acknowledged
+ * (read === false); openWork = work entities not in a closed lifecycle state.
+ */
+export interface WorkbenchNavigationSummary {
+  pendingApprovals: number;
+  unreadNotifications: number;
+  openWork: number;
+  asOf: string;
+}
+
+const CLOSED_WORK_STATES = new Set([
+  "done",
+  "completed",
+  "closed",
+  "cancelled",
+  "canceled",
+  "resolved",
+]);
+
+function navigationSummaryFromWorkbench(wb: Record<string, unknown> | null): WorkbenchNavigationSummary | null {
+  if (!wb) return null;
+  const twinContext = isRecord(wb.twinContext) ? wb.twinContext : null;
+  const proposals = Array.isArray(twinContext?.recent_proposals)
+    ? (twinContext.recent_proposals as Array<{ status?: string }>)
+    : [];
+  const entities = isRecord(wb.entities) ? wb.entities : {};
+  const workEntities =
+    (Array.isArray(entities.work) ? entities.work : null) ??
+    (Array.isArray(entities.work_item) ? entities.work_item : null) ??
+    (Array.isArray(wb.tasks) ? wb.tasks : []);
+  const signals = Array.isArray(wb.signals) ? (wb.signals as Array<{ read?: boolean }>) : [];
+  return {
+    pendingApprovals: proposals.filter((p) => p?.status === "pending").length,
+    unreadNotifications: signals.filter((s) => s && s.read !== true).length,
+    openWork: (workEntities as Array<{ status?: string }>).filter(
+      (w) => !CLOSED_WORK_STATES.has(String(w?.status ?? "open").toLowerCase())
+    ).length,
+    asOf: typeof wb.composed_at === "string" ? wb.composed_at : new Date().toISOString(),
+  };
+}
+
 function result(status: number, body: unknown): ProjectionCanvasResult {
   return { status, body };
 }
@@ -383,11 +428,17 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
           timings,
         })
       );
+      const navigationSummary = navigationSummaryFromWorkbench(
+        isRecord(composeResult.body) && isRecord(composeResult.body.workbench)
+          ? composeResult.body.workbench
+          : null
+      );
       return result(200, {
         profile: profileResult.body,
         payload: composeResult.body,
         activeContext,
         activeContextState,
+        navigationSummary,
         meta: { transport: "canvas-rpc", timings, correlationId: base.correlationId ?? null },
       });
     };

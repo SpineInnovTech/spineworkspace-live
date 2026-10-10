@@ -40,6 +40,7 @@ import {
 import { SpineLogo } from "@/components/brand/spine-logo";
 import { useDepartment } from "@/components/providers/department-provider";
 import { useAuthenticatedUser, userInitials } from "@/lib/hooks/use-authenticated-user";
+import { useWorkbenchNavSummary } from "@/lib/hooks/use-nav-summary";
 import { hasRuntimeDomainView } from "@/components/l1/domain-view-runtime-index";
 import { cn } from "@/lib/utils";
 import { resolvePlatformSurface } from "@/lib/platform/resolve-platform-nav";
@@ -201,6 +202,7 @@ function ProfileLink({
   external = false,
   planned = false,
   inactiveBadge = "Planned",
+  badge,
 }: {
   href: string;
   label: string;
@@ -210,6 +212,8 @@ function ProfileLink({
   external?: boolean;
   planned?: boolean;
   inactiveBadge?: string;
+  /** Governed count from WorkbenchNavigationSummary — hidden when absent/0. */
+  badge?: number;
 }) {
   const destination = href.split("/").filter(Boolean).at(-1) ?? "";
   const Icon = IconProp ?? destinationIcons[destination] ?? (external ? Settings : FileText);
@@ -258,6 +262,17 @@ function ProfileLink({
     >
       <Icon aria-hidden="true" className="h-4 w-4 flex-shrink-0" />
       {!compact && <span className="truncate">{label}</span>}
+      {badge !== undefined && badge > 0 && (
+        <span
+          aria-label={`${badge} pending`}
+          className={cn(
+            "ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold leading-none text-primary-foreground",
+            compact && "absolute right-1 top-1 ml-0"
+          )}
+        >
+          {badge > 99 ? "99+" : badge}
+        </span>
+      )}
     </Link>
   );
 }
@@ -347,6 +362,14 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
   const pathname = usePathname();
   const { department, profile, profileState } = useDepartment();
   const { user: authUser, status: authStatus } = useAuthenticatedUser();
+  const navSummary = useWorkbenchNavSummary();
+  const badgeFor = (id: string): number | undefined => {
+    if (!navSummary) return undefined;
+    if (id === "approvals") return navSummary.pendingApprovals;
+    if (id === "notifications") return navSummary.unreadNotifications;
+    if (id === "queue") return navSummary.openWork;
+    return undefined;
+  };
   const actorName = authUser?.name ?? authUser?.email ?? null;
   const actorLabel =
     actorName ??
@@ -487,6 +510,7 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
                     active={pathname === item.href}
                     compact={compact}
                     planned={item.status === "planned"}
+                    badge={group.id === "my-work" ? badgeFor(item.id) : undefined}
                   />
                 ))}
               </NavigationSection>

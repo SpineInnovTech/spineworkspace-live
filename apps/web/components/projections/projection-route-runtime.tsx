@@ -9,6 +9,7 @@ import { WorkRegionSlots } from "@/components/projections/work-region-slots";
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 import type { CanvasBlockDefinition } from "@/lib/projection-registry/registry";
+import { PublishNavSummary } from "@/lib/hooks/use-nav-summary";
 
 function RouteState({
   name,
@@ -120,14 +121,18 @@ export function ProjectionRouteRuntime({
     return <RouteState name="Workspace view unavailable" message={result.message} recovery="retry" />;
   }
   return (
-    <WorkRegionSlots
-      authorityKey={result.authorityKey}
-      profile={result.profile}
-      view={result.view}
-      canvasBlocks={canvasBlocks}
-      authorizedPayload={result.payload}
-      activeContext={result.activeContext}
-      activeContextState={result.activeContextState}
-    />
+    <>
+      {/* Governed nav counts — published only when the canvas carried them. */}
+      <PublishNavSummary summary={result.navigationSummary ?? null} />
+      <WorkRegionSlots
+        authorityKey={result.authorityKey}
+        profile={result.profile}
+        view={result.view}
+        canvasBlocks={canvasBlocks}
+        authorizedPayload={result.payload}
+        activeContext={result.activeContext}
+        activeContextState={result.activeContextState}
+      />
+    </>
   );
 }
