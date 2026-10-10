@@ -490,12 +490,35 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
           </nav>
       </div>
 
-      {/* Footer */}
-      {!compact && (
-        <p className="mx-5 border-t border-sidebar-border py-4 text-xs text-muted-foreground">
-          Context you own. AI you rent.
-        </p>
-      )}
+      {/* Footer — signed-in identity card (blueprint) */}
+      <div className={cn("border-t border-sidebar-border", compact ? "px-2 py-3" : "mx-3 mb-3 mt-auto")}>
+        {compact ? (
+          <span
+            aria-hidden="true"
+            className="mx-auto flex size-8 items-center justify-center rounded-full bg-sidebar-accent text-[11px] font-semibold text-sidebar-accent-foreground"
+            title={department?.name ?? "Workspace"}
+          >
+            {(department?.name ?? "SW").slice(0, 2).toUpperCase()}
+          </span>
+        ) : (
+          <div className="flex items-center gap-3 rounded-lg px-2 py-3">
+            <span
+              aria-hidden="true"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-[12px] font-semibold text-sidebar-accent-foreground"
+            >
+              {(department?.name ?? "SW").slice(0, 2).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-[13px] font-semibold text-sidebar-accent-foreground">
+                {department?.name ?? "Workspace"}
+              </p>
+              <p className="truncate text-[11px] text-sidebar-foreground/70">
+                {profile?.projectionId ? `${profile.projectionId} projection` : "Personal workspace"}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

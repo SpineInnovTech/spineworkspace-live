@@ -11,12 +11,12 @@
 // surfaces; it is intentionally not rendered as a global destination.
 
 import { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { IASidebar } from "./ia-sidebar";
 import { TwinProvider } from "@/lib/twin-context";
 import { useDepartment } from "@/components/providers/department-provider";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Search, ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Menu, X, Search, ChevronRight, ChevronDown, PanelLeftClose, PanelLeftOpen, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TeleportSwitcher } from "./teleport-switcher";
 import { WorkspaceOODABar } from "./workspace-ooda-bar";
@@ -34,6 +34,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
   const [isTeleportOpen, setIsTeleportOpen] = useState(false);
   const { department, profile } = useDepartment();
   const pathname = usePathname();
+  const router = useRouter();
 
   const interactionPolicy = profile?.interactionPolicy;
   const twinState = interactionPolicy?.twinState ?? "silent";
@@ -148,6 +149,34 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
                   ⌘K
                 </kbd>
               </button>
+            </div>
+
+            {/* Workspace selector + notifications + avatar (blueprint top bar) */}
+            <div className="flex items-center gap-2.5">
+              <span className="hidden items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-[13px] font-medium md:flex">
+                <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-primary/15 text-[9px] font-bold text-primary">
+                  {(department?.name ?? "W").slice(0, 1).toUpperCase()}
+                </span>
+                <span className="max-w-32 truncate">{department?.name ?? "Workspace"}</span>
+                <ChevronDown aria-hidden="true" className="size-3.5 text-muted-foreground" />
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Notifications"
+                className="relative h-8 w-8"
+                onClick={() => router.push("/workspace/notifications")}
+              >
+                <Bell aria-hidden="true" className="size-4" />
+                <span aria-hidden="true" className="absolute right-1 top-1 size-2 rounded-full bg-primary" />
+              </Button>
+              <span
+                aria-hidden="true"
+                className="flex size-8 items-center justify-center rounded-full bg-navy text-[11px] font-semibold text-white"
+                style={{ backgroundColor: "var(--iw-navy, #0A2540)" }}
+              >
+                {(department?.name ?? "W").slice(0, 2).toUpperCase()}
+              </span>
             </div>
           </header>
 

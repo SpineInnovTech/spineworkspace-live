@@ -51,15 +51,15 @@
   --radius: 8px;
 
   /* Sidebar — ice-blue rail, white active pill, white work pane (founder spec) */
-  --sidebar: var(--iw-ice);                     /* #EAF4FF */
-  --sidebar-foreground: var(--iw-text-secondary);
+  --sidebar: var(--iw-navy, #0A2540);            /* navy rail (blueprint) */
+  --sidebar-foreground: rgba(255, 255, 255, 0.72);
   --sidebar-primary: var(--iw-primary);
   --sidebar-primary-foreground: var(--iw-primary-foreground);
-  --sidebar-accent: var(--iw-bg-card);          /* white active pill on ice */
-  --sidebar-accent-foreground: var(--iw-info-text); /* #1E40AF */
-  --sidebar-border: var(--iw-border);
+  --sidebar-accent: rgba(255, 255, 255, 0.10);   /* active pill on navy */
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: rgba(255, 255, 255, 0.10);
   --sidebar-ring: var(--iw-ring);
-  --sidebar-muted: color-mix(in srgb, var(--iw-primary) 6%, var(--iw-ice));
+  --sidebar-muted: rgba(255, 255, 255, 0.05);
 }
 
 /* Dark mode — references design system dark tokens */
