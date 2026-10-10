@@ -76,6 +76,7 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
   const [role, setRole] = useState<Role | null>(null);
   const [industry, setIndustry] = useState<Industry | null>(null);
   const [organization, setOrganization] = useState("");
+  const [accountContext, setAccountContext] = useState<"personal" | "organization" | null>(null);
   const [loading, setLoading] = useState(true);
   const [completing, setCompleting] = useState(false);
 
@@ -112,7 +113,10 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
     };
   }, []);
 
-  const profileComplete = Boolean(role && industry && organization.trim());
+  const profileComplete =
+    accountContext === "personal"
+      ? Boolean(role && industry)
+      : Boolean(role && industry && organization.trim());
 
   const handleContinue = async () => {
     if (!profileComplete) return;
@@ -171,10 +175,10 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
         body: JSON.stringify({
           tenantId: startedBody.tenantId,
           profile:
-            role && industry && organization.trim()
-              ? { role, industry, organization: organization.trim() }
-              : role
-                ? { role }
+            accountContext === "personal" && role && industry
+              ? { accountContext, role, industry }
+              : accountContext === "organization" && role && industry && organization.trim()
+                ? { accountContext, role, industry, organization: organization.trim() }
                 : undefined,
           completed: true,
         }),
@@ -362,11 +366,43 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
             Joining an existing organization goes through its approval policy —
             entering a name here never grants access by itself. */}
         <div className="space-y-8 pt-2">
-          <OrganizationStep
-            tenant={organization}
-            onTenantChange={setOrganization}
-            isValid={organization.trim().length > 0}
-          />
+          {/* Account context — personal workspace or organization tenant.
+              Organization context creates/claims a tenant binding; personal
+              keeps the user in their own workspace scope. */}
+          <div>
+            <h2 className="text-xl font-semibold text-foreground mb-2">How will you use SpineWorkspace?</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+              {([
+                { id: "personal" as const, name: "Personal", desc: "Your own workspace — no organization" },
+                { id: "organization" as const, name: "Organization", desc: "Join or create an organization workspace" },
+              ]).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setAccountContext(opt.id)}
+                  className={`rounded-lg border p-4 text-left transition-colors ${
+                    accountContext === opt.id
+                      ? "border-primary bg-primary/5"
+                      : "border-border hover:border-primary/50"
+                  }`}
+                >
+                  <p className="font-medium text-foreground">{opt.name}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{opt.desc}</p>
+                  {accountContext === opt.id && (
+                    <p className="mt-2 text-xs font-medium text-primary">Selected</p>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {accountContext === "organization" && (
+            <OrganizationStep
+              tenant={organization}
+              onTenantChange={setOrganization}
+              isValid={organization.trim().length > 0}
+            />
+          )}
           <IndustryStep selectedIndustry={industry} onIndustrySelect={setIndustry} />
           <RoleStep selectedRole={role} onRoleSelect={setRole} />
         </div>
