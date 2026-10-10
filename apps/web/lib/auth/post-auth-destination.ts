@@ -28,11 +28,12 @@ export async function resolvePostAuthReturnTo(
       profile?: { tenant_id?: string };
       tenant?: { id?: string };
     };
-    // Prefer top-level tenant_id (gateway buildMeResponse); accept nested shapes.
-    const tenantId = me.tenant_id ?? me.profile?.tenant_id ?? me.tenant?.id;
-    if (tenantId) return next;
-    const encoded = encodeURIComponent(next);
-    return `/onboarding/welcome?next=${encoded}`;
+    // Canon: onboarding is optional, never a gate. Whatever tenancy the
+    // session resolves (or doesn't), the person lands on the workspace entry —
+    // the canvas answer is authoritative for what they may see, and activation
+    // stays reachable as a surface, not an entry wall.
+    void me;
+    return next;
   } catch {
     return next;
   }
