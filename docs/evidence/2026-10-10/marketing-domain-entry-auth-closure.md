@@ -32,6 +32,7 @@ Scope: marketing links already present in `SpineInnovLabs/spinemarketing/main`; 
 | `apps/web` full `tsc --noEmit` | **FAIL (baseline)** | pre-existing errors in tasks-workbench, activate-handler, etc. — not introduced by this branch |
 | OpenNext TEST build (`build:cf:test`) | **PASS (local)** | `OpenNext build complete` in `/opt/cursor/artifacts/web-build-cf-test.log`; no deploy |
 | Session exchange calls gateway workspace provision | **PASS (unit)** | `settleAuthenticatedEntry` posts `{}` to `/api/v1/onboarding/workspace` and keeps `/workspace/my-work` when the gateway returns 503 |
+| My Work host estate without onboarding gate | **PASS (unit)** | `HostEstatePanel` renders reported hosts only; empty and 401 states invent nothing |
 | Live Descope session + dynamic tenant provision | **BLOCKED** | no live IdP session minted in agent env |
 | Connected-data E2E (managed provider) | **BLOCKED** | requires host-written managed connection |
 | Monorepo `apps/marketing/scripts/verify-auth-entry.mjs` | **PASS** | mirrors external contract for in-repo solutions |

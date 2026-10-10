@@ -22,6 +22,12 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-ECO · SPINE-UI]** My Work shows the governed host estate without an onboarding gate (2026-10-10). The panel reads `/api/onboarding/host-discovery` and stays empty when no host has reported.
+  Proof: `pnpm --filter @spineworkspace/web test components/projections/host-estate-panel.test.tsx` — 3/3 pass
+  Boundary: no live host self-report was submitted; discovery does not scan a machine
+  Trace: SPINE-ECO → SPINE-UI
+  Evidence: docs/evidence/2026-10-10/marketing-domain-entry-auth-closure.md
+
 - **[SPINE-AUTH]** Session exchange now asks the gateway to provision a workspace from the verified principal and still returns My Work when that call fails (2026-10-10). The browser does not supply a tenant id, and onboarding is not an entry gate.
   Proof: `pnpm --filter @spineworkspace/web test lib/auth/post-auth-destination.test.ts` — 4/4 pass
   Boundary: live Descope session and TEST deploy not exercised here
