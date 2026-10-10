@@ -161,7 +161,12 @@ export async function GET(request: Request) {
     }
   }
 
-  // No Descope configured — structurally valid JWT only
+  // No Descope configured — structurally valid JWT only. This path exists for
+  // local development where no IdP is reachable; in deployed environments an
+  // unverified decode can never serve as trusted identity.
+  if (process.env.NODE_ENV === "production" || process.env.CF_PAGES === "1" || process.env.WORKERS_CI === "1") {
+    return NextResponse.json({ authenticated: false, user: null });
+  }
   const claims = decodeJwtPayload(token);
   if (!claims) {
     return NextResponse.json({ authenticated: false, user: null });
