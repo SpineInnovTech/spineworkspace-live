@@ -92,6 +92,81 @@ export interface WorkScopeAccess {
 
 const ORG_SCOPE_ROLES = new Set(["admin", "founder", "owner", "executive"]);
 
+/** Pending governed action proposals → canvas `twinContext.recent_proposals`.
+ *  Same rows `POST /v1/workbench/capability-plans/:id/approve` transitions
+ *  pending→approved into Govern→Hermes — the rail never lists anything the
+ *  governed approve path cannot decide. Fail-open to []: a missing table or
+ *  read error yields no proposals, never fabricated ones. */
+async function pendingGovernedProposals(
+  env: Env,
+  tenantId: string
+): Promise<Record<string, unknown>[]> {
+  if (!env.DB) return [];
+  const res = await env.DB.prepare(
+    `SELECT id, action_type, summary, proposed_by, agent_id, status, created_at,
+            payload, target_entity_type, target_entity_id
+       FROM action_proposals
+      WHERE tenant_id = ? AND status = 'pending'
+      ORDER BY created_at DESC LIMIT 10`
+  )
+    .bind(tenantId)
+    .all<{
+      id: string;
+      action_type: string | null;
+      summary: string | null;
+      proposed_by: string | null;
+      agent_id: string | null;
+      status: string;
+      created_at: string | null;
+      payload: string | null;
+      target_entity_type: string | null;
+      target_entity_id: string | null;
+    }>()
+    .catch(() => null);
+  if (!res) return [];
+  return res.results.map((row) => {
+    let payloadMeta: Record<string, unknown> = {};
+    try {
+      payloadMeta = row.payload ? JSON.parse(row.payload) : {};
+    } catch {
+      payloadMeta = {};
+    }
+    const summary = typeof row.summary === "string" ? row.summary : "";
+    return {
+      id: row.id,
+      type: row.action_type ?? "action",
+      title: summary.length > 90 ? `${summary.slice(0, 90)}…` : summary || "Prepared action",
+      description: summary,
+      status: "pending",
+      created_by: row.agent_id ?? row.proposed_by ?? "twin",
+      created_at: row.created_at ?? "",
+      expires_at: "",
+      owner: { kind: "selection", id: row.target_entity_id ?? "" },
+      entity_id: row.target_entity_id ?? "",
+      entity_type: row.target_entity_type ?? "",
+      capability_id: typeof payloadMeta.capability_id === "string" ? payloadMeta.capability_id : "",
+      action_id: row.id,
+      metadata: { action_type: row.action_type ?? "", governed: true },
+    };
+  });
+}
+
+function mergePendingProposals(
+  body: unknown,
+  proposals: Record<string, unknown>[]
+): unknown {
+  if (!isRecord(body) || !isRecord(body.workbench) || proposals.length === 0) return body;
+  const wb = body.workbench;
+  const twinContext = isRecord(wb.twinContext) ? wb.twinContext : {};
+  return {
+    ...body,
+    workbench: {
+      ...wb,
+      twinContext: { ...twinContext, recent_proposals: proposals },
+    },
+  };
+}
+
 /** Team ids from the verified membership row's metadata (`team_id` or `team_ids`). */
 function membershipTeamIds(metadata: unknown): string[] {
   if (!isRecord(metadata)) return [];
@@ -556,10 +631,14 @@ export class ProjectionCanvas extends WorkerEntrypoint<Env> {
           timings,
         })
       );
+      const withProposals = mergePendingProposals(
+        composeResult.body,
+        await pendingGovernedProposals(env, session.tenantId)
+      );
       const scopedPayload =
         requestedScope.scope === "personal"
-          ? composeResult.body
-          : applyWorkScope(composeResult.body, requestedScope, session.principalId);
+          ? withProposals
+          : applyWorkScope(withProposals, requestedScope, session.principalId);
       const navigationSummary = navigationSummaryFromWorkbench(
         isRecord(scopedPayload) && isRecord(scopedPayload.workbench)
           ? (scopedPayload.workbench as Record<string, unknown>)

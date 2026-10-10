@@ -5,7 +5,10 @@
 // Part of the User path: Workbench resolves role-specific View → context:fetch → bundle → render.
 
 import { useLayoutEffect, useState, type ComponentType } from "react";
+import { useRouter } from "next/navigation";
 import { WorkRegionSlots } from "@/components/projections/work-region-slots";
+import { WorkContextRail } from "@/components/projections/work-context-rail";
+import { approveWorkbenchCapabilityPlan } from "@/lib/workbench/governed-capability-flow";
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 import type { CanvasBlockDefinition } from "@/lib/projection-registry/registry";
@@ -106,6 +109,8 @@ export function ProjectionRouteRuntime({
     setQaView(() => next);
   }, [result.status, requestedViewPath]);
 
+  const router = useRouter();
+
   // Loader messages surface verbatim: each failure mode carries its own
   // honest cause (unknown view vs authority mismatch vs Gateway outage).
   // Collapsing them into generic copy would hide the reason from the user.
@@ -120,19 +125,43 @@ export function ProjectionRouteRuntime({
     if (QaView) return <QaView />;
     return <RouteState name="Workspace view unavailable" message={result.message} recovery="retry" />;
   }
+  // Approve a pending governed action_proposals row — the ONLY approve path
+  // on the rail. It hits the capability-plans gate (pending→approved →
+  // Govern→Hermes), never a status-only flip.
+  const onApproveProposal = async (proposalId: string) => {
+    try {
+      await approveWorkbenchCapabilityPlan(proposalId);
+      router.refresh();
+    } catch {
+      // The governed endpoint reports its own denial; the rail keeps the
+      // pending proposal visible rather than pretending it was approved.
+    }
+  };
+
   return (
     <>
       {/* Governed nav counts — published only when the canvas carried them. */}
       <PublishNavSummary summary={result.navigationSummary ?? null} />
-      <WorkRegionSlots
-        authorityKey={result.authorityKey}
-        profile={result.profile}
-        view={result.view}
-        canvasBlocks={canvasBlocks}
-        authorizedPayload={result.payload}
-        activeContext={result.activeContext}
-        activeContextState={result.activeContextState}
-      />
+      <div className="flex h-full min-h-0">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <WorkRegionSlots
+            authorityKey={result.authorityKey}
+            profile={result.profile}
+            view={result.view}
+            canvasBlocks={canvasBlocks}
+            authorizedPayload={result.payload}
+            activeContext={result.activeContext}
+            activeContextState={result.activeContextState}
+          />
+        </div>
+        {/* Twin rail — proposals, governed approve, business context,
+            evidence, signals. Hidden below xl (self-managed). */}
+        <WorkContextRail
+          payload={result.payload}
+          activeContext={result.activeContext}
+          onApproveProposal={onApproveProposal}
+        />
+      </div>
     </>
   );
 }
