@@ -1,0 +1,27 @@
+{
+  "schema_version": "v1",
+  "id": "iw-spine",
+  "name": "SpineWorkspace",
+  "description": "SpineWorkspace — governed business context (IW Spine MCP) plus the actor's governed continuity memory (IW continuity tool). Connector descriptor for Perplexity-host environments that consume remote MCP connectors.",
+  "connector": {
+    "type": "mcp_remote",
+    "url": "https://mcp.spineworkspace.com/mcp",
+    "transport": "streamable-http",
+    "authentication": {
+      "type": "oauth",
+      "authorization_server": "https://mcp.spineworkspace.com/.well-known/oauth-authorization-server"
+    }
+  },
+  "surfaces": {
+    "iw_spine_mcp": "governed business-data verbs — spine.query, spine.search, entity.get, connectors.status, inbox.list, twin.ask",
+    "iw_continuity_tool": "actor's governed continuity memory — get_my_continuity, get_active_context, store_in_spine proposals"
+  },
+  "canonical_tools_manifest": "services/mcp-connector/server.json",
+  "entry": {
+    "model": "federated_auth_then_workspace",
+    "auto_provision": "POST https://api.spineworkspace.com/api/v1/onboarding/workspace (idempotent)",
+    "landing": "/workspace"
+  },
+  "contact_email": "platform@spineworkspace.com",
+  "legal_info_url": "https://spineworkspace.com/legal/terms"
+}
