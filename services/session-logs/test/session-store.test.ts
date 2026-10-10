@@ -186,6 +186,7 @@ describe("API Handlers", () => {
         SESSION_LOGS_DB: mockDb,
         SESSION_LOGS_R2: mockR2,
         SESSION_LOGS_KV: mockKv,
+        SPINE: { fetch: vi.fn().mockResolvedValue({ ok: true }) },
         ENVIRONMENT: "test",
         SERVICE_NAME: "session-logs",
       };

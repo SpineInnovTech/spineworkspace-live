@@ -106,7 +106,15 @@ function toCapability(c: SemanticCapability): Capability {
     required_scopes: [],
     evidence_expectations: c.evidence_requirements,
     policy_refs: c.policy_refs,
-    keywords: c.discovery_keywords ?? [],
+    keywords:
+      c.discovery_keywords && c.discovery_keywords.length > 0
+        ? c.discovery_keywords
+        : [
+            ...c.id.split("."),
+            ...(c.name ?? "").split(/[·\s]+/),
+          ]
+            .map((w) => w.trim().toLowerCase())
+            .filter((w) => w.length > 2),
     candidates: (c.candidate_routes ?? []).map((r, i) => ({
       kind:
         r.route_kind === "mcp_pool"
@@ -191,7 +199,22 @@ export async function discoverCapabilities(
           eligible,
         };
       }
-      // connector / host / iw_native — resolver decides at binding time
+      // connector / host / iw_native — resolver decides at binding time;
+      // when the provider names a configured server, surface its real state
+      const providerServer = INTEGRATIONS.get(cand.integration ?? cand.provider ?? "");
+      if (providerServer) {
+        const state = providerServer.state ?? "unregistered";
+        return {
+          kind: cand.kind,
+          provider: cand.provider,
+          integration: cand.integration ?? cand.provider,
+          priority: cand.priority,
+          lifecycle_state: state,
+          eligible:
+            eligibleStates.has(state) ||
+            (state === "degraded" && capability.access === "read"),
+        };
+      }
       return {
         kind: cand.kind,
         provider: cand.provider,

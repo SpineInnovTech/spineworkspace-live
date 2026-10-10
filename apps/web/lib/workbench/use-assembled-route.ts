@@ -114,9 +114,11 @@ export function useAssembledRoute(
         });
 
         if (!response.ok) {
-          throw new Error(
+          const failure = new Error(
             `Assembled route failed: ${response.status} ${response.statusText}`
-          );
+          ) as Error & { status?: number };
+          failure.status = response.status;
+          throw failure;
         }
 
         const assembled = (await response.json()) as AssembledRouteData;

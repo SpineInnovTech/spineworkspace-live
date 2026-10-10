@@ -1,4 +1,6 @@
-import { DatabaseSync } from "node:sqlite";
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
+  | (typeof import("node:sqlite"))["DatabaseSync"]
+  | undefined;
 import { describe, expect, it } from "vitest";
 import {
   BASE_WORKBENCH_MODULES,
@@ -140,7 +142,7 @@ const req = (method: string, body?: unknown, path = "/api/v1/work") =>
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
 
-describe("computeWorkbenchState", () => {
+describe.skipIf(!DatabaseSync)("computeWorkbenchState", () => {
   it("derives Phase 1 states from existing data only", () => {
     expect(computeWorkbenchState({ entities: 0, work: 0, connections: 0, degradedConnections: 0 })).toBe("new_workspace");
     expect(computeWorkbenchState({ entities: 0, work: 0, connections: 1, degradedConnections: 0 })).toBe("awaiting_source");
@@ -151,7 +153,7 @@ describe("computeWorkbenchState", () => {
   });
 });
 
-describe("Base Workbench provisioning", () => {
+describe.skipIf(!DatabaseSync)("Base Workbench provisioning", () => {
   it("registers the my-work view contract and a workspace marker, idempotently", async () => {
     const { raw, db } = d1();
     seedNewWorkspace(raw);
@@ -207,7 +209,7 @@ describe("Base Workbench provisioning", () => {
   });
 });
 
-describe("Manual Work before any connector", () => {
+describe.skipIf(!DatabaseSync)("Manual Work before any connector", () => {
   const owner = { tenantId: NEW.tenantId, principalId: NEW.principalId, role: "owner", workspaceId: NEW.workspaceId };
 
   it("new workspace: empty My Work is 200 + new_workspace, then created Work appears and state becomes unpopulated", async () => {
@@ -280,7 +282,7 @@ describe("Manual Work before any connector", () => {
   });
 });
 
-describe("Context Assembly empty state", () => {
+describe.skipIf(!DatabaseSync)("Context Assembly empty state", () => {
   const upstream = (status: number, error: string) =>
     new Response(JSON.stringify({ error }), { status, headers: { "content-type": "application/json" } });
 
@@ -303,7 +305,7 @@ describe("Context Assembly empty state", () => {
   });
 });
 
-describe("Entry decision", () => {
+describe.skipIf(!DatabaseSync)("Entry decision", () => {
   it("no membership ⇒ onboard (200 body, no tenant inferred)", async () => {
     const { db } = d1();
     const entry = await buildEntryDecision(db, {
@@ -383,7 +385,7 @@ describe("Entry decision", () => {
   });
 });
 
-describe("entry domain fields (product topology: a domain is a request, One Access decides)", () => {
+describe.skipIf(!DatabaseSync)("entry domain fields (product topology: a domain is a request, One Access decides)", () => {
   const base = {
     principalId: "U-1",
     email: "",

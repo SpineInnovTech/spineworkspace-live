@@ -65,7 +65,7 @@ export function bootstrapPayload(env: WorkbenchEnv, requestId: string) {
     session: null,
     workspace: null,
     capabilities: [] as string[],
-    rule: "Browser → Workbench Worker (one assembled route) → bindings / RelationalStoreAdapter",
+    rule: "Browser → Workbench Edge (one assembled route) → bindings / RelationalStoreAdapter",
   };
 }
 

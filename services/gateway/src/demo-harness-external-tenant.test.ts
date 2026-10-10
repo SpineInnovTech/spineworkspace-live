@@ -1,4 +1,6 @@
-import { DatabaseSync } from "node:sqlite";
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
+  | (typeof import("node:sqlite"))["DatabaseSync"]
+  | undefined;
 import { describe, expect, it, vi } from "vitest";
 import { DEMO_HARNESS_ISSUER, signDemoHarnessSegment } from "./demo-harness-auth";
 import gateway from "./index";
@@ -87,7 +89,7 @@ function call(path: string, token: string, method = "GET") {
   });
 }
 
-describe("demo harness: non-Customer-Zero identity → own tenant + workspace", () => {
+describe.skipIf(!DatabaseSync)("demo harness: non-Customer-Zero identity → own tenant + workspace", () => {
   it("onboards into its own tenant, and the actor carries the provisioned workspace id", async () => {
     const raw = new DatabaseSync(":memory:");
     raw.exec(DDL);

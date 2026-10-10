@@ -39,7 +39,7 @@ run_suite() {
 }
 
 # Vitest runs with cwd = apps/web so @testing-library/* resolves from web devDeps.
-WEB_CFG="--config vitest.config.ts"
+WEB_CFG="--config vitest.config.mts"
 
 run_suite "Customer Zero harness + failure modes" \
   $WEB_CFG \

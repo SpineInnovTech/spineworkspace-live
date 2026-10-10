@@ -1,4 +1,6 @@
-import { DatabaseSync } from "node:sqlite";
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
+  | (typeof import("node:sqlite"))["DatabaseSync"]
+  | undefined;
 import { describe, expect, it } from "vitest";
 import {
   CUSTOMER_ZERO_TENANT_ID,
@@ -60,7 +62,7 @@ function sqliteDb(): { raw: DatabaseSync; db: WorkspaceDb } {
   return { raw, db };
 }
 
-describe("provisionExternalWorkspace", () => {
+describe.skipIf(!DatabaseSync)("provisionExternalWorkspace", () => {
   it("creates tenant, owner membership, spine config and a primary workspace (live test D1 shape)", async () => {
     const { raw, db } = sqliteDb();
     const created = await provisionExternalWorkspace(db, {

@@ -108,7 +108,7 @@ describe("Workbench Edge BFF", () => {
     const env: WorkbenchEnv = {
       GATEWAY: {
         fetch: async (input: RequestInfo | URL) => {
-          const url = String(input);
+          const url = input instanceof Request ? input.url : String(input);
           gatewayCalls.push(url);
           return Response.json({
             profile: {

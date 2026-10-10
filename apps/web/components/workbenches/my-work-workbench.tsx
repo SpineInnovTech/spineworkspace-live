@@ -221,7 +221,7 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
           {(liveWork === null || loadState !== "ready" || workItems.length === 0) &&
             filtered.length === 0 && (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                {liveWork === null
+                {loadState === "loading"
                   ? "Loading work…"
                   : loadState === "denied"
                     ? "You are not permitted to read these work items."

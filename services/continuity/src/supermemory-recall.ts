@@ -19,7 +19,7 @@ export interface SupermemoryHistoricalHit {
 }
 
 export interface SupermemoryRecallOptions {
-  apiKey: string;
+  resolveApiKey: () => string | undefined;
   containerTag?: string;
   tenantId: string;
   userId?: string;
@@ -100,7 +100,7 @@ export async function searchSupermemoryHistorical(
   const response = await fetchImpl(`${SUPERMEMORY_API_BASE}/v3/search`, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${options.apiKey}`,
+      Authorization: `Bearer ${options.resolveApiKey()}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
@@ -165,7 +165,7 @@ export async function recallHistoricalContext(
 
   try {
     return await searchSupermemoryHistorical({
-      apiKey,
+      resolveApiKey: () => apiKey,
       containerTag: env.SUPERMEMORY_CONTAINER_TAG,
       tenantId,
       userId,

@@ -26,7 +26,7 @@ describe("MyWorkWorkbench", () => {
       new Response(
         JSON.stringify({
           degraded: false,
-          businessContext: {
+          data: { businessContext: {
             work: [
               {
                 id: "work-1",
@@ -53,7 +53,7 @@ describe("MyWorkWorkbench", () => {
                 data: { work_type: "deadline", priority: "low", objective: "Milestone due" },
               },
             ],
-          },
+          } },
         }),
         { status: 200, headers: { "Content-Type": "application/json" } }
       )
@@ -76,7 +76,7 @@ describe("MyWorkWorkbench", () => {
   });
 
   it("surfaces unavailable when the canonical read is degraded", async () => {
-    mockFetch(new Response(JSON.stringify({ degraded: true, businessContext: {} }), { status: 200 }));
+    mockFetch(new Response(JSON.stringify({ degraded: true, data: { businessContext: {} } }), { status: 200 }));
     render(<MyWorkWorkbench destination={destination} />);
     expect(
       await screen.findByText("Work projection unavailable — the canonical read did not complete.")
@@ -86,7 +86,7 @@ describe("MyWorkWorkbench", () => {
   it("renders an honest empty state when no work is reported", async () => {
     mockFetch(
       new Response(
-        JSON.stringify({ degraded: false, businessContext: { work: [] } }),
+        JSON.stringify({ degraded: false, data: { businessContext: { work: [] } } }),
         { status: 200, headers: { "Content-Type": "application/json" } }
       )
     );

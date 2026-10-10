@@ -1,4 +1,6 @@
-import { DatabaseSync } from "node:sqlite";
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
+  | (typeof import("node:sqlite"))["DatabaseSync"]
+  | undefined;
 import { describe, expect, it } from "vitest";
 import { getSpineEntities, routeWorkspaceSpineRequest } from "./workspace-spine";
 
@@ -46,7 +48,7 @@ function d1(): { raw: DatabaseSync; db: D1Database } {
 
 const T = "tenant-demo-uat-acme";
 
-describe("workspace-spine on the TEST lane D1 shape", () => {
+describe.skipIf(!DatabaseSync)("workspace-spine on the TEST lane D1 shape", () => {
   it("GET /workspace/profile does not 500 without tenant_users.department", async () => {
     const { raw, db } = d1();
     raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, metadata)

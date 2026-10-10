@@ -1,4 +1,6 @@
-import { DatabaseSync } from "node:sqlite";
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
+  | (typeof import("node:sqlite"))["DatabaseSync"]
+  | undefined;
 import { describe, expect, it, vi } from "vitest";
 import { DEMO_HARNESS_ISSUER, signDemoHarnessSegment } from "./demo-harness-auth";
 import gateway from "./index";
@@ -99,7 +101,7 @@ function call(path: string, bearer: string, method = "GET", body?: unknown, head
   });
 }
 
-describe("universal entry through the Gateway (fresh user)", () => {
+describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)", () => {
   it("onboard → Base Workbench → empty valid projection → manual Work → resume", async () => {
     const raw = new DatabaseSync(":memory:");
     raw.exec(DDL);

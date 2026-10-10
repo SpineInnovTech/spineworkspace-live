@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadContextAssemblyDashboard, recordContextAssemblyTrace } from "./context-assembly-trace";
 
-const { DatabaseSync } = process.getBuiltinModule("node:sqlite") as typeof import("node:sqlite");
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as typeof import("node:sqlite").DatabaseSync;
 const migrations = resolve(dirname(fileURLToPath(import.meta.url)), "../migrations");
 const read = (name: string) => readFileSync(resolve(migrations, name), "utf8");
 
@@ -70,7 +70,7 @@ const trace = {
   completedAt: "2026-10-09T06:00:00.042Z",
 };
 
-describe("context:traces over the shared spine D1", () => {
+describe.skipIf(!DatabaseSync)("context:traces over the shared spine D1", () => {
   it("reproduces the defect: without a unique tenants.tenant_id every trace insert fails", async () => {
     const db = sharedSpineD1();
     await expect(recordContextAssemblyTrace(d1(db), trace)).rejects.toThrow(/foreign key mismatch/i);

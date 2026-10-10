@@ -1,4 +1,6 @@
-import { DatabaseSync } from "node:sqlite";
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
+  | (typeof import("node:sqlite"))["DatabaseSync"]
+  | undefined;
 import { describe, expect, it } from "vitest";
 import { AuthorityResolver } from "./index";
 
@@ -80,7 +82,7 @@ async function resolveWith(db: unknown) {
   return resolver.fetch(resolveRequest());
 }
 
-describe("AuthorityResolver — deny by default, never auto-provision", () => {
+describe.skipIf(!DatabaseSync)("AuthorityResolver — deny by default, never auto-provision", () => {
   it("denies an unknown principal and creates no membership row", async () => {
     const { raw, db } = sqliteDb([]);
     const res = await resolveWith(db);

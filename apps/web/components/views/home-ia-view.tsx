@@ -329,11 +329,17 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
   const scope = resolvedSlug ? projectionScopeForSlug(resolvedSlug) : { kind: "unknown" as const };
   const domain = scope.kind === "domain" ? scope.domain : undefined;
 
-  // Fetch home Business Context via assembled route
-  const { data, loading: routeLoading, error } = useAssembledRoute({
-    route: "home",
-    hydration: "operational",
-  });
+  // Fetch home Business Context via assembled route — skipped when the
+  // server-initial payload already covers the resolved slug.
+  const skipFetch =
+    Boolean(boot) && (!resolvedSlug || resolvedSlug === initial?.slug);
+  const { data, loading: routeLoading, error } = useAssembledRoute(
+    {
+      route: "home",
+      hydration: "operational",
+    },
+    !skipFetch
+  );
 
   // Derive loading state from route loading or profile loading
   const loading = routeLoading || (profileState === "loading" && !clientSlug);
@@ -343,8 +349,8 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
     liveData: LiveDataState;
     rawContext: RawContextState;
   }>(() => {
-    // Use boot data if still loading and no data yet
-    if (loading && !data && boot) {
+    // Use boot data until a client fetch produces assembled data
+    if (!data && boot) {
       return { liveData: boot.liveData, rawContext: boot.rawContext };
     }
 
