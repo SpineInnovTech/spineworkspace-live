@@ -1,7 +1,7 @@
 {
   "name": "iw-spine-network",
   "version": "1.0.0",
-  "description": "Public IW-Spine-Network entry package for the 19 governed SpineWorkspace semantic tools",
+  "description": "Spine Network MCP client and marketplace distribution entry for Spine Workspace (npm client currently 19 tools; remote server catalog 29)",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
