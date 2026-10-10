@@ -22,6 +22,12 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-CTX · SPINE-PROJ]** `op:canvas` returns the current tenant Spine account after a fixture session, membership, and audience check, and omits other tenants and superseded versions (2026-10-10).
+  Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/spine-canvas-rpc.test.ts` — 1/1 pass
+  Boundary: the IdP client is a test double; no live Descope session and no Cloudflare TEST deploy
+  Trace: SPINE-CTX → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-10/marketing-domain-entry-auth-closure.md
+
 - **[SPINE-CTX · SPINE-PROJ]** Account Success compose returns the current tenant Spine account from the canonical D1 cache and omits other tenants and superseded versions (2026-10-10). This is the payload `op:canvas` returns after authority resolution.
   Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/spine-canvas-read.test.ts` — 1/1 pass
   Boundary: no live session, Neon write, or TEST `op:canvas` readback
