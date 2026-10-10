@@ -25,10 +25,18 @@ Plugin published in Plugin Marketplace
 
 ### User journeys (target)
 
+**Entry priority (founder direction 2026-10-10):** Host **plugin** and **MCP** marketplaces are the
+primary product entry. Listings ship **IW Spine Tools (MCP)** (`iw-spine` →
+`https://mcp.spineworkspace.com/mcp`) and **IW Continuity Bridge** (continuity /
+handoff; see ADR-2026-10-08-04) on each supported host marketplace. The marketing
+site is secondary — explain the product and optional browser sign-in, not the
+default install path.
+
 | Person | Entry | Backend | UI landing |
 | ------ | ----- | ------- | ---------- |
-| **New external user** | Plugin / marketplace install on a host | Warm or on-demand tenant + `MarketplaceInstallation` state machine (`services/marketplace-installation`) + Gateway workspace provision | `/onboarding/welcome` until ready, then `/workspace` on the host shell |
-| **Returning customer** | Host auth (One Access session) | Session resolves tenant; skip provisioning | `/workspace` (or deep `next` link) |
+| **New external user (host lane)** | Plugin or MCP marketplace install (ChatGPT, Claude, Perplexity, `cloud`, MCP directory) | Pre-deployed shared backend + warm/on-demand tenant; `MarketplaceInstallation` (`services/marketplace-installation`) + Gateway workspace provision; federated auth (host OAuth / social via One Access) | **Host shell first** — workspace UI on the host after install + auth; My Work without a connector-first wizard; HCE discovery in background |
+| **New external user (web lane)** | Marketing site → lens sign-in door | Same provisioning when account is created | Browser Workbench (`apps/web`) — escalation / deep work, not required for host entry |
+| **Returning customer** | Host auth (One Access session) or browser session | Session resolves tenant; skip provisioning | Host workspace UI or `/workspace` deep link |
 
 BFF entrypoints (browser never sends `tenantSlug` / `tenantId`):
 
