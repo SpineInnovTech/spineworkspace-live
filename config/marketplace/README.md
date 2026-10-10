@@ -17,8 +17,10 @@ continuity memory (get_my_continuity / get_active_context / store_in_spine
 proposals) on the same endpoint. The continuity verbs are capabilities inside
 the one tool — never a second plugin.
 
-Per-host manifests in this directory are publish descriptors — they point at
-the canonical surfaces; they never re-declare tool schemas. Entry model:
+Per-host manifests in this directory are publish descriptors — each lists the
+full 29 tools inside the one Spine Network MCP surface (names + descriptions
+mirrored from `services/mcp-connector/server.json`; input/output schemas stay
+canonical there, never re-declared). Entry model:
 federated auth on the host → post-auth auto-provisions the tenant
 (`POST /api/v1/onboarding/workspace`) → lands directly in the workspace.
 Onboarding happens in the backend; there is no entry gate.
