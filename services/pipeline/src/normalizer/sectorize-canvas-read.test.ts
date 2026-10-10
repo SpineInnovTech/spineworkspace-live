@@ -296,4 +296,97 @@ describe("sectorize canonical write → canvas read", () => {
       source_id: "001xx",
     });
   });
+
+  it("advances a Salesforce account from analyze through sectorize", async () => {
+    const rows: SpineRow[] = [];
+    const db = cacheDb(rows);
+    const pending: Array<Record<string, unknown>> = [];
+    const retried: string[] = [];
+    const queue = (bucket: unknown[]) => ({
+      async send(body: unknown) {
+        bucket.push(body);
+      },
+    });
+    const env = {
+      CACHE_DB: db,
+      CACHE: { async put() {} },
+      CANONICAL_SPINE_DB: db,
+      DATABASE_URL: "postgres://fixture.invalid/spine",
+      ENABLE_SIGNALS: "false",
+      PIPELINE_QUEUE: {
+        async send(body: Record<string, unknown>) {
+          pending.push(body);
+        },
+      },
+      INTELLIGENCE_QUEUE: queue([]),
+      ACCELERATOR_QUEUE: queue([]),
+    };
+
+    let message: Record<string, unknown> | undefined = {
+      stage: "analyze",
+      tenant_id: "tenant-from-principal",
+      source: "salesforce",
+      source_type: "crm",
+      payload: {
+        attributes: { type: "Account" },
+        Name: "Acme Corp",
+        Id: "001xx",
+      },
+      metadata: {
+        trace_id: "trace-analyze-to-sectorize",
+        attempt: 0,
+        received_at: "2026-10-10T00:00:00.000Z",
+        extracted_at: "2026-10-10T00:00:00.000Z",
+      },
+    };
+
+    const seenStages: string[] = [];
+    for (let step = 0; step < 9 && message; step++) {
+      seenStages.push(String(message.stage));
+      pending.length = 0;
+      await worker.queue(
+        {
+          messages: [
+            {
+              body: message,
+              ack() {},
+              retry() {
+                retried.push(String(message?.stage));
+              },
+            },
+          ],
+        } as never,
+        env as never
+      );
+      message = pending[0];
+    }
+
+    expect(retried).toEqual([]);
+    expect(seenStages).toEqual([
+      "analyze",
+      "classify",
+      "filter",
+      "refine",
+      "extract",
+      "validate",
+      "sanity",
+      "sectorize",
+    ]);
+    expect(pending).toEqual([]);
+
+    const assembler = new EntityAssembler({ DB: db });
+    const entities = await assembler.assemble({
+      tenant_id: "tenant-from-principal",
+      department: "sales",
+    } as never);
+
+    expect(entities).toHaveLength(1);
+    expect(entities[0]).toMatchObject({
+      entity_type: "Account",
+      tenant_id: "tenant-from-principal",
+      name: "Acme Corp",
+      source_tool: "salesforce",
+      source_id: "001xx",
+    });
+  });
 });

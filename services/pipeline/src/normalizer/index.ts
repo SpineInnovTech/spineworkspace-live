@@ -1843,6 +1843,11 @@ function detectEntityType(payload: Record<string, any>): string {
     return resolveEntityTypeAlias(explicit.trim());
   }
 
+  const providerType = payload.attributes?.type ?? payload.sobjectType ?? payload.sobject;
+  if (typeof providerType === "string" && providerType.trim().length > 0) {
+    return resolveEntityTypeAlias(providerType.trim());
+  }
+
   // Simple heuristic — returns CANONICAL types only
   if (payload.email && payload.firstname) return "contact";
   if (payload.dealname || payload.amount) return "opportunity"; // was "deal" — now canonical
@@ -1992,6 +1997,7 @@ function normalizeFields(payload: Record<string, any>, source: string): Record<s
   if (source === "salesforce") {
     if (payload.Name) normalized.name = payload.Name;
     if (payload.Amount) normalized.amount = payload.Amount;
+    if (payload.Id != null && normalized.id == null) normalized.id = payload.Id;
   }
 
   return normalized;

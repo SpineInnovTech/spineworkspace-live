@@ -22,6 +22,12 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-CTX · SPINE-PROJ]** A Salesforce account message now walks analyze through sectorize and lands on the canvas as that tenant's Account (2026-10-10). Provider object type `Account` is recognized before heuristics, and Salesforce `Id` is kept as the record id when the payload has no lowercase `id`.
+  Proof: `pnpm --filter @spineworkspace/pipeline exec vitest run src/normalizer/sectorize-canvas-read.test.ts` — 3/3 pass
+  Boundary: Neon is mocked; signals are off; no live Loader or Cloudflare TEST readback
+  Trace: SPINE-CTX → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-10/marketing-domain-entry-auth-closure.md
+
 - **[SPINE-CTX · SPINE-PROJ]** The normalizer queue's sectorize stage writes a tenant account into the D1 cache the canvas assembler reads (2026-10-10). The message carries `Name` and a source id; the returned view is that account only.
   Proof: `pnpm --filter @spineworkspace/pipeline exec vitest run src/normalizer/sectorize-canvas-read.test.ts` — 2/2 pass
   Boundary: Neon is mocked; signals are off; no live Loader or Cloudflare TEST readback
