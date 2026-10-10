@@ -489,9 +489,9 @@ After **`00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`** (then [`docs/canon/README.
 1. **This file** (`07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md`)
 2. [`08-SPINEWORKSPACE-FULL-UNIFIED-ASCII-ARCHITECTURE-MAP.md`](08-SPINEWORKSPACE-FULL-UNIFIED-ASCII-ARCHITECTURE-MAP.md) — host entry, HCE, 16-stage loop (optional depth after `07`)
 3. [`docs/canon/STEP-BY-STEP-OPERATING-MAP.md`](../canon/STEP-BY-STEP-OPERATING-MAP.md)
-3. [`docs/canon/CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md`](../canon/CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md)
-4. [`docs/canon/RUNTIME_FLOWS.md`](../canon/RUNTIME_FLOWS.md)
-5. Area-specific: `UI-DOCTRINE.md`, `SERVICE_AND_CAPABILITY_CATALOG.md`, contracts under `packages/`
+4. [`docs/canon/CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md`](../canon/CONFIGURATION-PLACEMENT-AND-BOOT-ORDER.md)
+5. [`docs/canon/RUNTIME_FLOWS.md`](../canon/RUNTIME_FLOWS.md)
+6. Area-specific: `UI-DOCTRINE.md`, `SERVICE_AND_CAPABILITY_CATALOG.md`, contracts under `packages/`
 
 ---
 
