@@ -20,9 +20,26 @@ Scope: marketing links already present in `SpineInnovLabs/spinemarketing/main`; 
 - Production proxy requires a session-presence guard even if Descope config is missing; onboarding cookie completion is not an entry gate.
 - Descope validation, server session exchange, One Access tenancy and Gateway/Projection Canvas authority are unchanged.
 
+## Local verification (2026-10-10, Cloud Agent)
+
+| Gate | Result | Evidence |
+|------|--------|----------|
+| `apps/web` marketing-entry + proxy + post-auth vitest | **PASS** | 55 tests (4 marketing-entry, 45 proxy, 4 gateway proxy, 2 post-auth) |
+| `apps/marketing` middleware + lens auth URL vitest | **PASS** | 43 tests; apex `/login`/`/signup` → `app.spineworkspace.com`; lens CTAs use `next` + `entry_domain` |
+| `services/gateway` projection canvas scope | **PASS** | 13/13 |
+| `packages/contracts` return-to normalization | **PASS** | return-to.test.ts |
+| `apps/web` eslint (changed auth/shell files) | **PASS** | marketing-entry, proxy, workspace-shell |
+| `apps/web` full `tsc --noEmit` | **FAIL (baseline)** | pre-existing errors in tasks-workbench, activate-handler, etc. — not introduced by this branch |
+| OpenNext TEST build (`build:cf:test`) | **NOT VERIFIED** | not run this session |
+| Live Descope session + dynamic tenant provision | **BLOCKED** | no live IdP session minted in agent env |
+| Connected-data E2E (managed provider) | **BLOCKED** | requires host-written managed connection |
+| External `spinemarketing` `verify-auth-entry.mjs` (88 links) | **NOT VERIFIED** | owned in separate repo; not re-run here |
+
+Monorepo marketing alignment (this session): `apps/marketing` lens and apex auth redirects now target `https://app.spineworkspace.com/login|signup` with `next` (and `entry_domain` on lens doors). Legacy `WorkspaceShell` no longer blocks on `OnboardingFlow` when projection is unset — redirects to `/workspace/my-work`.
+
 ## Separate runtime gates (not claimed here)
 
-1. Run Vitest on `apps/web/lib/auth/marketing-entry.test.ts`, lint, typecheck and build on the feature branch.
+1. Re-run full `apps/web` typecheck after unrelated backlog is cleared; run `build:cf:test` on TEST.
 2. Build TEST worker and record deployed SHA, screenshots, actual Descope/social/SSO provider availability, secure session cookie and real tenant membership.
 3. Verify login→My Work and permitted Account Success, Founder Operations, Sales, Finance destinations, including denied projection, new tenant provisioning/selection, logout/login and second-tenant DENY.
 4. Verify only authorized HCE discovery reports; no host private capability or IdP login is mistaken for connection delegation.

@@ -185,21 +185,50 @@ export function lensOrigin(hostLabel: string): string {
   return `https://${hostLabel}.spineworkspace.com`;
 }
 
-/** Post-auth entry: same tenant, lens selected in the app shell (host is non-authoritative hint). */
-export function lensAuthReturnUrl(hostLabel: string): string {
+/** Post-auth path (relative) after auth — hints only; One Access is authoritative. */
+const LENS_DEDICATED_WORK_ENTRY: Readonly<Partial<Record<string, string>>> = {
+  "account-success": "/workspace/work/account-success/dashboard",
+  "technical-account-success": "/workspace/work/technical-account-success/dashboard",
+  founderops: "/workspace/work/founderops/company-overview",
+};
+
+export function lensPostAuthNextPath(hostLabel: string): string {
+  const dedicated = LENS_DEDICATED_WORK_ENTRY[hostLabel];
+  if (dedicated) return dedicated;
   const lens = byHostLabel.get(hostLabel);
   const projection = lens?.projectionId ?? hostLabel;
   const params = new URLSearchParams({ projection });
-  return `${SPINE_WORKSPACE_APP}/workspace/my-work?${params.toString()}`;
+  return `/workspace/my-work?${params.toString()}`;
+}
+
+/** Post-auth entry: same tenant, lens selected in the app shell (host is non-authoritative hint). */
+export function lensAuthReturnUrl(hostLabel: string): string {
+  return `${SPINE_WORKSPACE_APP}${lensPostAuthNextPath(hostLabel)}`;
+}
+
+/** Canonical app-domain auth surface (`next` + optional `entry_domain`). */
+export function appAuthUrl(
+  target: "login" | "signup",
+  options?: { next?: string; entryDomain?: string | null },
+): string {
+  const params = new URLSearchParams();
+  const next = options?.next ?? "/workspace/my-work";
+  params.set("next", next);
+  if (options?.entryDomain) params.set("entry_domain", options.entryDomain);
+  return `${SPINE_WORKSPACE_APP}/${target}?${params.toString()}`;
 }
 
 export function lensSignInUrl(hostLabel: string): string {
-  const returnTo = encodeURIComponent(lensAuthReturnUrl(hostLabel));
-  return `${AUTH_ORIGIN}/login?return=${returnTo}`;
+  return appAuthUrl("login", {
+    next: lensPostAuthNextPath(hostLabel),
+    entryDomain: LENS_HOST_LABELS.has(hostLabel) ? hostLabel : null,
+  });
 }
 
 export function lensSignUpUrl(hostLabel: string): string {
-  const returnTo = encodeURIComponent(lensAuthReturnUrl(hostLabel));
-  return `${AUTH_ORIGIN}/signup?return=${returnTo}`;
+  return appAuthUrl("signup", {
+    next: lensPostAuthNextPath(hostLabel),
+    entryDomain: LENS_HOST_LABELS.has(hostLabel) ? hostLabel : null,
+  });
 }
 

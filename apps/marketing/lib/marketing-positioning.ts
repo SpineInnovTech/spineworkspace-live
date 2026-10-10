@@ -17,7 +17,7 @@ export const MARKETING_POSITIONING = {
     label: "Start Workspace Free",
   },
   signIn: {
-    href: "https://auth.spineworkspace.com",
+    href: "https://app.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work",
     label: "Sign in",
   },
   secondaryCta: {
