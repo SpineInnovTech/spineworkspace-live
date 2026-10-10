@@ -37,6 +37,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { SpineLogo } from '@/components/brand/spine-logo'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -246,11 +247,7 @@ function WorkspaceShellContent() {
       <Sidebar collapsible="offcanvas">
         <SidebarHeader>
           <div className="flex items-center gap-2 px-2 py-1.5">
-            <img
-              src="/spineworkspace-logomark-woven.svg"
-              alt="SpineWorkspace"
-              className="size-7 rounded-md"
-            />
+            <SpineLogo variant="on-dark" className="size-7 text-sidebar-foreground" />
             <div className="flex flex-col">
               <span className="text-sm font-semibold leading-none">SpineWorkspace</span>
               <span className="mt-0.5 text-xs text-muted-foreground">Workspace One</span>
@@ -329,11 +326,7 @@ function WorkspaceShellContent() {
 
           {/* Brand footer */}
           <div className="flex items-center gap-2 px-2 pt-2 border-t border-border/50">
-            <img
-              src="/spineworkspace-logomark-woven.svg"
-              alt="SpineWorkspace"
-              className="w-4 h-4 rounded opacity-50"
-            />
+            <SpineLogo variant="on-dark" className="size-4 text-sidebar-foreground/50" />
             <span className="text-[10px] text-muted-foreground/50">Powered by SpineWorkspace</span>
           </div>
         </SidebarFooter>

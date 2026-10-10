@@ -13,6 +13,7 @@
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Loader2 } from "lucide-react";
+import { SpineLogo } from "@/components/brand/spine-logo";
 import {
   resolveSurface,
   getWorkDomains,
@@ -39,7 +40,7 @@ function EntryHeader({ title, slug }: { title: string; slug: string }) {
     <header className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
       <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 shrink-0">
-          <img src="/spineworkspace-logomark-woven.svg" alt="SpineWorkspace" className="w-6 h-6 rounded" />
+          <SpineLogo variant="on-light" className="size-6 text-foreground" />
           <span className="font-semibold text-foreground text-sm tracking-tight">SpineWorkspace</span>
         </Link>
         <div className="flex items-center gap-3">
@@ -180,7 +181,7 @@ function DomainLanding({ landing, surface }: { landing: DomainLandingDefinition;
       <footer className="border-t border-border bg-muted/30">
         <div className="max-w-5xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <img src="/spineworkspace-logomark-woven.svg" alt="SpineWorkspace" className="w-5 h-5 rounded" />
+            <SpineLogo variant="on-light" className="size-5 text-foreground" />
             <span className="text-xs text-muted-foreground">© 2026 Spine InnovLabs</span>
           </div>
           <span className="text-xs text-muted-foreground">Context you own. AI you rent. Approval in between.</span>

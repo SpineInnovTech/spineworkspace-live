@@ -14,6 +14,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { SpineLogo } from "@/components/brand/spine-logo";
 import {
   ArrowRight,
   Check,
@@ -127,11 +128,7 @@ export function SpineSelfOrganizingLanding() {
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <img
-              src="/spineworkspace-logomark-woven.svg"
-              alt="SpineWorkspace"
-              className="w-7 h-7 rounded"
-            />
+            <SpineLogo variant="on-light" className="size-7 text-foreground" />
             <span className="font-semibold text-foreground tracking-tight text-sm">
               SpineWorkspace
             </span>
@@ -669,11 +666,7 @@ export function SpineSelfOrganizingLanding() {
         <div className="max-w-5xl mx-auto px-6 py-10">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
-              <img
-                src="/spineworkspace-logomark-woven.svg"
-                alt="SpineWorkspace"
-                className="w-5 h-5 rounded"
-              />
+              <SpineLogo variant="on-light" className="size-5 text-foreground" />
               <span className="text-xs text-muted-foreground">
                 © 2026 Spine InnovLabs
               </span>

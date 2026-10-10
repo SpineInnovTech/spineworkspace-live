@@ -37,6 +37,7 @@ import {
   type ShellGroupId,
   type ShellItem,
 } from "@spineworkspace/workbench-config";
+import { SpineLogo } from "@/components/brand/spine-logo";
 import { useDepartment } from "@/components/providers/department-provider";
 import { hasRuntimeDomainView } from "@/components/l1/domain-view-runtime-index";
 import { cn } from "@/lib/utils";
@@ -356,17 +357,11 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
     >
       {/* Logo */}
       <div className={cn("flex items-center gap-2.5 px-5 py-5", compact && "justify-center px-2")}>
-        <img
-          src="/spineworkspace-logomark-woven.svg"
-          alt="SpineWorkspace"
-          width={28}
-          height={28}
-          className="size-7 shrink-0 rounded"
-        />
+        <SpineLogo variant="on-dark" className="size-8 shrink-0 text-white" />
         {!compact && (
           <div>
-            <p className="font-display text-[15px] font-semibold tracking-tight text-foreground">SpineWorkspace</p>
-            <p className="text-[11px] text-muted-foreground">by SpineWorkspace</p>
+            <p className="font-display text-[15px] font-semibold tracking-tight text-white">SpineWorkspace</p>
+            <p className="text-[11px] text-white/60">by Spine InnovTech</p>
           </div>
         )}
       </div>
