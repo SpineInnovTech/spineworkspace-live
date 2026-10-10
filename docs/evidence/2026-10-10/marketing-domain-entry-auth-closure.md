@@ -38,6 +38,7 @@ Scope: marketing links already present in `SpineInnovLabs/spinemarketing/main`; 
 | `op:canvas` of that row | **PASS (fixture)** | gateway `spine-canvas-rpc` 1/1: session, membership, audience, then canvas payload contains Acme only. IdP client is a test double |
 | Pipeline account write → D1 cache name | **PASS (unit)** | canonical-writer 13/13: Salesforce `Name` is stored as the cache `name`, with tenant, source, and `valid_until` null |
 | Sectorize canonical write → canvas assembler | **PASS (unit)** | `sectorize-canvas-read` 1/1: `writeSectorizedCanonical` caches Acme for `tenant-from-principal`; assembler returns that row with salesforce/`001xx` and omits `tenant-other`. Neon client is a stub |
+| Sectorize queue stage → canvas assembler | **PASS (unit)** | same file 2/2: a `stage: "sectorize"` queue message acks, writes the account, and the assembler returns Acme only. `@neondatabase/serverless` is mocked; `ENABLE_SIGNALS` is false |
 | Live Descope session + dynamic tenant provision | **BLOCKED** | no live IdP session minted in agent env |
 | Connected-data E2E (managed provider) | **BLOCKED** | requires host-written managed connection |
 | Monorepo `apps/marketing/scripts/verify-auth-entry.mjs` | **PASS** | mirrors external contract for in-repo solutions |

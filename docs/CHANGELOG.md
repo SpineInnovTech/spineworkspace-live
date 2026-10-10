@@ -22,6 +22,12 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-CTX · SPINE-PROJ]** The normalizer queue's sectorize stage writes a tenant account into the D1 cache the canvas assembler reads (2026-10-10). The message carries `Name` and a source id; the returned view is that account only.
+  Proof: `pnpm --filter @spineworkspace/pipeline exec vitest run src/normalizer/sectorize-canvas-read.test.ts` — 2/2 pass
+  Boundary: Neon is mocked; signals are off; no live Loader or Cloudflare TEST readback
+  Trace: SPINE-CTX → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-10/marketing-domain-entry-auth-closure.md
+
 - **[SPINE-CTX · SPINE-PROJ]** Sectorize now writes the canonical account through the same function the canvas assembler reads back: tenant-scoped current row, source name, and source connector (2026-10-10).
   Proof: `pnpm --filter @spineworkspace/pipeline exec vitest run src/normalizer/sectorize-canvas-read.test.ts` — 1/1 pass
   Boundary: Neon is a stub; no live Loader, DATABASE_URL, or Cloudflare TEST readback

@@ -1,7 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { EntityAssembler } from "../../../../packages/projection-engine/src/assemblers/entity-assembler";
 import type { NeonSqlFunction } from "../canonical/canonical-writer";
-import { writeSectorizedCanonical } from "./index";
+import worker, { writeSectorizedCanonical } from "./index";
+
+vi.mock("@neondatabase/serverless", () => ({
+  neon: () => {
+    const handler = () => Promise.resolve([]);
+    (handler as { transaction?: unknown }).transaction = async (queries: unknown[]) => {
+      for (const query of queries) await query;
+      return [];
+    };
+    return handler;
+  },
+}));
 
 /**
  * Sectorize's canonical write is the ingestion seam the canvas reads.
@@ -207,5 +218,82 @@ describe("sectorize canonical write → canvas read", () => {
       source_id: "001xx",
     });
     expect(entities.some((entity: { name: string }) => entity.name === "Other Co")).toBe(false);
+  });
+
+  it("runs the sectorize queue stage into that same cache", async () => {
+    const rows: SpineRow[] = [];
+    const db = cacheDb(rows);
+    const acked: string[] = [];
+    const retried: string[] = [];
+    const intelligence: unknown[] = [];
+    const accelerator: unknown[] = [];
+    const queue = (bucket: unknown[]) => ({
+      async send(body: unknown) {
+        bucket.push(body);
+      },
+    });
+
+    await worker.queue(
+      {
+        messages: [
+          {
+            body: {
+              stage: "sectorize",
+              tenant_id: "tenant-from-principal",
+              source: "salesforce",
+              source_type: "crm",
+              payload: {
+                _entity_type: "account",
+                _sanity_passed: true,
+                Name: "Acme Corp",
+                id: "001xx",
+              },
+              metadata: {
+                trace_id: "trace-sectorize-queue",
+                attempt: 0,
+                received_at: "2026-10-10T00:00:00.000Z",
+                extracted_at: "2026-10-10T00:00:00.000Z",
+              },
+            },
+            ack() {
+              acked.push("ack");
+            },
+            retry() {
+              retried.push("retry");
+            },
+          },
+        ],
+      } as never,
+      {
+        CACHE_DB: db,
+        CACHE: { async put() {} },
+        CANONICAL_SPINE_DB: db,
+        DATABASE_URL: "postgres://fixture.invalid/spine",
+        ENABLE_SIGNALS: "false",
+        INTELLIGENCE_QUEUE: queue(intelligence),
+        ACCELERATOR_QUEUE: queue(accelerator),
+      } as never
+    );
+
+    expect(retried).toEqual([]);
+    expect(acked).toEqual(["ack"]);
+    expect(intelligence).toHaveLength(1);
+    expect(accelerator).toHaveLength(1);
+
+    const assembler = new EntityAssembler({ DB: db });
+    const entities = await assembler.assemble({
+      tenant_id: "tenant-from-principal",
+      department: "sales",
+    } as never);
+
+    expect(assembler.lastReadPath).toBe("d1");
+    expect(entities).toHaveLength(1);
+    expect(entities[0]).toMatchObject({
+      entity_type: "Account",
+      tenant_id: "tenant-from-principal",
+      name: "Acme Corp",
+      source_tool: "salesforce",
+      source_id: "001xx",
+    });
   });
 });
