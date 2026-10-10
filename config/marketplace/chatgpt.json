@@ -1,14 +1,10 @@
 {
   "schema_version": "v1",
-  "id": "iw-spine",
-  "name_for_human": "SpineWorkspace",
-  "name_for_model": "spineworkspace",
+  "id": "spine-network",
+  "name_for_human": "Spine Network",
+  "name_for_model": "spine_network",
   "description_for_human": "Query your business data — deals, accounts, tasks, meetings — from all your connected apps in one place. One connection. All Spine verbs.",
-  "description_for_model": "SpineWorkspace gives you Spine-native access to a tenant's canonical business data and the actor's governed continuity memory (IW continuity tool). Use spine.query to retrieve entities, spine.search for semantic search, entity.get for full record detail, memory.read for working context, memory.propose to queue a governed write (no direct writes — all go through HITL triage), inbox.list for pending approvals, connectors.status for connected systems, and twin.ask for grounded answers. All data is de-duplicated and governed regardless of source system.",
-  "surfaces": {
-    "iw_spine_mcp": "https://mcp.spineworkspace.com/mcp",
-    "iw_continuity_tool": "https://mcp.spineworkspace.com/mcp"
-  },
+  "description_for_model": "Spine Network MCP gives you Spine-native access to a tenant's canonical business data and the actor's governed continuity memory — one tool surface, no separate plugins. Use spine.query to retrieve entities, spine.search for semantic search, entity.get for full record detail, memory.read / get_my_continuity for working context and continuity, memory.propose / store_in_spine to queue a governed write (no direct writes — all go through HITL triage), inbox.list for pending approvals, connectors.status for connected systems, and twin.ask for grounded answers. All data is de-duplicated and governed regardless of source system.",
   "auth": {
     "type": "user_http",
     "authorization_type": "bearer",

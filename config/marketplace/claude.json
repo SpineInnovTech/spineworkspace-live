@@ -1,9 +1,9 @@
 {
   "$schema": "https://modelcontextprotocol.io/schemas/server.schema.json",
-  "id": "iw-spine",
-  "name": "io.github.spineworkspace/iw-spine",
+  "id": "spine-network",
+  "name": "io.github.spineworkspace/spine-network",
   "version": "1.0.0",
-  "description": "SpineWorkspace — governed business context (IW Spine MCP) plus the actor's governed continuity memory (IW continuity tool) over one remote MCP endpoint.",
+  "description": "Spine Network MCP — governed business context plus the actor's governed continuity memory, one remote MCP endpoint.",
   "vendor": "Spine InnovLabs",
   "homepage": "https://spineworkspace.com/mcp",
   "documentation": "https://docs.spineworkspace.com/mcp",
@@ -24,10 +24,7 @@
       }
     }
   ],
-  "surfaces": {
-    "iw_spine_mcp": "governed business-data verbs — spine.query, spine.search, entity.get, connectors.status, inbox.list, twin.ask",
-    "iw_continuity_tool": "actor's governed continuity memory — get_my_continuity, get_active_context, store_in_spine proposals"
-  },
+  "surface": "Spine Network MCP — single tool surface: spine.query, spine.search, entity.get, connectors.status, inbox.list, twin.ask (governed business verbs) + get_my_continuity, get_active_context, store_in_spine proposals (governed continuity)",
   "canonical_tools_manifest": "services/mcp-connector/server.json",
   "entry": {
     "model": "federated_auth_then_workspace",

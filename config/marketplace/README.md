@@ -1,4 +1,4 @@
-# Marketplace publish manifests — IW Spine MCP + IW continuity tool
+# Marketplace publish manifests — Spine Network MCP
 
 Canonical surfaces (do not duplicate):
 
@@ -10,12 +10,12 @@ Canonical surfaces (do not duplicate):
 - Install/activation plane: `POST /api/v1/marketplace/installations`,
   `…/activate` (gateway `ai-plugin-marketplace.ts`)
 
-Two product surfaces published under one endpoint:
-
-- **IW Spine MCP** — governed business-data verbs (spine.query/search,
-  entity.get, connectors.status, inbox.list, twin.ask).
-- **IW continuity tool** — the actor's governed continuity memory
-  (get_my_continuity / get_active_context / store_in_spine proposals).
+**Spine Network MCP** is the single published surface — one plugin, one name,
+no separate tools. It spans governed business-data verbs (spine.query/search,
+entity.get, connectors.status, inbox.list, twin.ask) and the actor's governed
+continuity memory (get_my_continuity / get_active_context / store_in_spine
+proposals) on the same endpoint. The continuity verbs are capabilities inside
+the one tool — never a second plugin.
 
 Per-host manifests in this directory are publish descriptors — they point at
 the canonical surfaces; they never re-declare tool schemas. Entry model:
