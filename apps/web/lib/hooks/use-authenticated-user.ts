@@ -1,12 +1,17 @@
 "use client";
 
 /**
- * useAuthenticatedUser — resolves the signed-in actor from /api/auth/me
- * (the Descope-backed session identity), for workbench chrome that must
- * display the real actor — never a mock or department stand-in.
+ * AuthenticatedUserProvider + useAuthenticatedUser — one shared fetch of
+ * /api/auth/me (the Descope-backed session identity) for every piece of
+ * workbench chrome that displays the real actor.
+ *
+ * Statuses are honest: "loading" while the request is in flight,
+ * "authenticated" with the user, "unauthenticated" when the session is
+ * definitively absent, and "unavailable" when the lookup itself failed —
+ * a transient error never renders as signed-out.
  */
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export interface AuthenticatedUser {
   userId: string | null;
@@ -16,49 +21,56 @@ export interface AuthenticatedUser {
   roles: string[];
 }
 
-export function useAuthenticatedUser(): {
+export type AuthUserStatus = "loading" | "authenticated" | "unauthenticated" | "unavailable";
+
+interface AuthUserState {
   user: AuthenticatedUser | null;
-  loading: boolean;
-} {
-  const [user, setUser] = useState<AuthenticatedUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  status: AuthUserStatus;
+}
+
+const AuthUserContext = createContext<AuthUserState>({ user: null, status: "loading" });
+
+export function AuthenticatedUserProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<AuthUserState>({ user: null, status: "loading" });
 
   useEffect(() => {
     let cancelled = false;
     fetch("/api/auth/me", { credentials: "same-origin" })
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (!res.ok) throw new Error(`auth/me ${res.status}`);
+        return res.json();
+      })
       .then((body: { authenticated?: boolean; user?: Record<string, unknown> } | null) => {
-        if (cancelled || !body?.authenticated || !body.user) {
-          if (!cancelled) setUser(null);
+        if (cancelled) return;
+        if (!body?.authenticated || !body.user) {
+          setState({ user: null, status: "unauthenticated" });
           return;
         }
-        const u = body.user as {
-          userId?: string | null;
-          email?: string | null;
-          name?: string | null;
-          tenantId?: string | null;
-          roles?: string[];
-        };
-        setUser({
-          userId: u.userId ?? null,
-          email: u.email ?? null,
-          name: u.name ?? null,
-          tenantId: u.tenantId ?? null,
-          roles: Array.isArray(u.roles) ? u.roles : [],
+        const u = body.user;
+        setState({
+          user: {
+            userId: (u.userId as string) ?? null,
+            email: (u.email as string) ?? null,
+            name: (u.name as string) ?? null,
+            tenantId: (u.tenantId as string) ?? null,
+            roles: Array.isArray(u.roles) ? (u.roles as string[]) : [],
+          },
+          status: "authenticated",
         });
       })
       .catch(() => {
-        if (!cancelled) setUser(null);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setState({ user: null, status: "unavailable" });
       });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  return { user, loading };
+  return <AuthUserContext.Provider value={state}>{children}</AuthUserContext.Provider>;
+}
+
+export function useAuthenticatedUser(): AuthUserState {
+  return useContext(AuthUserContext);
 }
 
 export function userInitials(user: AuthenticatedUser | null, fallback = "?"): string {

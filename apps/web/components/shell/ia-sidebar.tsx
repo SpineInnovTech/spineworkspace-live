@@ -346,9 +346,15 @@ function SystemSubsection({
 export function IASidebar({ compact = false, className }: { compact?: boolean; className?: string }) {
   const pathname = usePathname();
   const { department, profile, profileState } = useDepartment();
-  const { user: authUser } = useAuthenticatedUser();
+  const { user: authUser, status: authStatus } = useAuthenticatedUser();
   const actorName = authUser?.name ?? authUser?.email ?? null;
-  const actorLabel = actorName ?? "Signed-out session";
+  const actorLabel =
+    actorName ??
+    (authStatus === "loading"
+      ? "…"
+      : authStatus === "unavailable"
+        ? "Identity unavailable"
+        : "Signed-out session");
 
   return (
     <div
