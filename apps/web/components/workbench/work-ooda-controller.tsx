@@ -83,7 +83,7 @@ interface WorkOODAControllerProps {
 
 export function WorkOODAController({
   workId,
-  entityType = "work_item",
+  entityType: _entityType = "work_item",
   children,
 }: WorkOODAControllerProps) {
   const { data } = useHydrateProjection<{

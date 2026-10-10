@@ -101,7 +101,7 @@ const fetchProjectStats = async () => {
 };
 
 export function MetricsView() {
-  const { data: metrics, isLoading: metricsLoading } = useMetrics();
+  const { data: _metrics, isLoading: metricsLoading } = useMetrics();
   const { data: pipeline } = useSWR("pipeline-stats", fetchPipelineStats);
   const { data: revenue } = useSWR("revenue-stats", fetchRevenueStats);
   const { data: subscriptions } = useSWR("subscription-stats", fetchSubscriptionStats);

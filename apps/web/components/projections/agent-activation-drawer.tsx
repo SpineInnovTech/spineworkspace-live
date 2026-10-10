@@ -13,26 +13,19 @@ import {
   Play,
   CheckCircle2,
   AlertTriangle,
-  RotateCw,
-  Cpu,
-  Database,
-  ArrowRight,
-  Shield,
-  Layers,
-  ChevronRight,
-  Sliders,
+  RotateCw, 
+  Database, 
+  Shield,  
   Check,
   Workflow,
-  Zap,
-} from "lucide-react";
+  Zap} from "lucide-react";
 import {
   getAgentsForDomain,
   getAgentById,
   evaluateAgentActivationState,
   executeAgentTask,
   type AgentDefinition,
-  type AgentExecutionResult,
-} from "@/lib/agents/agent-registry";
+  type AgentExecutionResult} from "@/lib/agents/agent-registry";
 import { fetchAgentContinuitySnapshot, type AgentContinuitySnapshot } from "@/lib/agents/agent-continuity-snapshot";
 import { isAgentPermittedForWorkSurface } from "@/lib/agents/domain-work-agent-binding";
 import { ROUTE_PROFILES } from "@/lib/agents/agent-runtime-inventory";

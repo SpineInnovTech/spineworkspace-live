@@ -22,8 +22,6 @@ const STEPS = [
   { id: "complete", label: "Complete", description: "Welcome to your workspace" },
 ] as const;
 
-type StepId = (typeof STEPS)[number]["id"];
-
 interface OnboardingFlowProps {
   onComplete?: () => void;
 }
@@ -38,11 +36,10 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     notifications: true,
     onboardingComplete: false,
   });
-  const [spineInitialized, setSpineInitialized] = useState(false);
+  const [, setSpineInitialized] = useState(false);
 
   const currentStep = STEPS[currentStepIndex];
   const isFirst = currentStepIndex === 0;
-  const isLast = currentStepIndex === STEPS.length - 1;
 
   const updateData = useCallback((updates: Partial<OnboardingData>) => {
     setData((prev) => ({ ...prev, ...updates }));

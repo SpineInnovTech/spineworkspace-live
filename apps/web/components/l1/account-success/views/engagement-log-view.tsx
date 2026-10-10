@@ -3,8 +3,7 @@
  * Entity: Engagement_Log
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Search, MessageSquare, Calendar, Users } from "lucide-react";
+import { Search, MessageSquare, Calendar } from "lucide-react";
 import { getAccountName, type EngagementLog } from "../csm-intelligence-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 

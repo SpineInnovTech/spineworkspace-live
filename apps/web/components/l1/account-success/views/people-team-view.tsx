@@ -3,8 +3,7 @@
  * Entity: People_Team
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Search, Users, AlertTriangle } from "lucide-react";
+import { Search, AlertTriangle } from "lucide-react";
 import {
   formatCurrency,
   healthColor,

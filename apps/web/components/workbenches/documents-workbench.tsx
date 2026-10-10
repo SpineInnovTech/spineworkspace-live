@@ -7,7 +7,6 @@
 // No knowledge read is bound. The list stays empty until Spine evidence is wired.
 
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ProjectionShell } from "@/components/projections/projection-shell";
@@ -22,9 +21,7 @@ import {
   Download,
   Eye,
   MoreHorizontal,
-  Upload,
-  Filter,
-} from "lucide-react";
+  Upload} from "lucide-react";
 
 type DocType = "contract" | "spreadsheet" | "proposal" | "deck" | "image" | "report";
 
@@ -54,7 +51,7 @@ const TYPE_META: Record<DocType, { icon: typeof FileText; color: string }> = {
 
 const DOC_ITEMS: DocItem[] = [];
 
-export function DocumentsWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function DocumentsWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | DocType>("all");
 

@@ -7,8 +7,7 @@
 import type {
   CapabilityDefinition,
   CapabilityInvocation,
-  CapabilityStep,
-} from "../capability-registry/types";
+  CapabilityStep} from "../capability-registry/types";
 import { CapabilityState, HandlerType } from "../capability-registry/types";
 import type { AssembledContext } from "../capability-context/context-builder";
 
@@ -131,7 +130,7 @@ export class CapabilityEngine {
   private async executeStep(
     step: CapabilityStep,
     context: AssembledContext,
-    invocation: CapabilityInvocation
+    _invocation: CapabilityInvocation
   ): Promise<StepExecutionResult> {
     const startTime = Date.now();
 
@@ -166,7 +165,7 @@ export class CapabilityEngine {
           };
           break;
 
-        case HandlerType.HYBRID:
+        case HandlerType.HYBRID: {
           // AI then human
           const aiResult = await executeAIStep(step, context);
           result = {
@@ -175,6 +174,7 @@ export class CapabilityEngine {
             status: "pending_review",
           };
           break;
+        }
 
         default:
           result = {

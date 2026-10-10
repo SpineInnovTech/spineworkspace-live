@@ -2,28 +2,17 @@
  * Personal Domain Inner Views — Focus Timer, Knowledge Base, Bookmarks
  * Individual productivity, no team context needed.
  */
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Clock,
   Play,
   Pause,
   RotateCcw,
-  Coffee,
-  Target,
+  Coffee, 
   Search,
-  Plus,
-  Star,
-  ExternalLink,
-  Folder,
-  Hash,
-  FileText,
-  BookOpen,
-  Globe,
-  Link,
-  X,
-  ChevronRight,
-  Tags,
-} from "lucide-react";
+  Plus, 
+  ExternalLink, 
+  Folder} from "lucide-react";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 /* ═══════════ Focus Timer (Pomodoro) ═══════════ */

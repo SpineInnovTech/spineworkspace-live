@@ -2,7 +2,6 @@
  * CIO/CTO View — Technology dashboard
  */
 import React from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { Cpu, GitBranch, Shield, Zap, Activity, Server } from "lucide-react";
 

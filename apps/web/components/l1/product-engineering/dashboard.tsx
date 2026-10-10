@@ -9,8 +9,7 @@ import {
   TrendingUp,
   ArrowUpRight,
   ArrowDownRight,
-  Loader2,
-} from "lucide-react";
+  Loader2} from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -20,9 +19,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
+  ResponsiveContainer} from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
 
@@ -38,8 +35,8 @@ export function ProductDashboard() {
   }
 
   const summary = projection?.summary || {};
-  const sprints = projection?.sprints || [];
-  const bugs = projection?.bugs || [];
+  const _sprints = projection?.sprints || [];
+  const _bugs = projection?.bugs || [];
 
   const velocity = summary.velocity ?? 0;
   const openBugs = summary.openBugs ?? 0;

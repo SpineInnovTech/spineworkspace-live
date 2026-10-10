@@ -20,16 +20,12 @@ import {
   Check,
   ShieldCheck,
   Target,
-  TrendingUp,
-  Activity,
+  TrendingUp, 
   Zap,
   Lock,
-  RefreshCw,
-  Globe,
-  Users,
-  Database,
-  Eye,
-} from "lucide-react";
+  RefreshCw, 
+  Users, 
+  Eye} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /* ─── Role projection data ──────────────────────────────────────── */

@@ -1,4 +1,4 @@
-import { fetch as nodeFetch } from "node-fetch";
+
 
 /**
  * Advanced Coda Template Analyzer
@@ -478,8 +478,8 @@ export const TEMPLATE_OPERATIONAL_MAP: Record<string, CodaTemplate> = {
  * Fetch and analyze all Coda templates
  */
 export async function analyzeAllTemplates(
-  apiToken: string,
-  workspaceId?: string
+  _apiToken: string,
+  _workspaceId?: string
 ): Promise<TemplateAnalysis> {
   const analysis: TemplateAnalysis = {
     templates: Object.values(TEMPLATE_OPERATIONAL_MAP),

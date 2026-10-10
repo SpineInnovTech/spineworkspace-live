@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
         membership: data,
         message: `Membership created for ${body.userId} in tenant ${body.tenantId}`,
       });
-    } catch (fetchError) {
+    } catch (_fetchError) {
       // Gateway not reachable — this is expected in local dev
       // The membership will be auto-provisioned when the gateway is available
       return NextResponse.json({

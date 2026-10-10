@@ -2,9 +2,8 @@
  * COO View — Operations command center
  */
 import React from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
-import { Settings2, GitBranch, BarChart3, Zap, CheckCircle2, AlertTriangle } from "lucide-react";
+import { Settings2, GitBranch, BarChart3, Zap, CheckCircle2 } from "lucide-react";
 
 export function COOView() {
   const { data: batch } = useWorkspaceEntitiesBatch([

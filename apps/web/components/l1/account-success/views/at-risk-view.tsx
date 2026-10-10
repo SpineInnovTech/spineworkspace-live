@@ -6,7 +6,6 @@
  * actionable: view 360, contact CSM, or schedule engagement.
  */
 import { useState, useMemo } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import {
   AlertTriangle,
   TrendingDown,
@@ -29,7 +28,7 @@ import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 import { useProposals } from "@/hooks/use-proposals";
 import { useSignals } from "@/hooks/use-signals";
 import type { AccountMaster } from "../csm-intelligence-data";
-import { formatCurrency, healthColor, riskColor, getHealthLabel } from "../csm-intelligence-data";
+import { formatCurrency, healthColor, riskColor } from "../csm-intelligence-data";
 import type { ProposalOpsProjection } from "@spineworkspace/types";
 
 type RiskFilter = "all" | "critical" | "high" | "medium" | "low";
@@ -107,7 +106,7 @@ export function CSAtRiskView() {
     status: ["pending_review", "approved"],
     entity_type: "account",
   });
-  const { signals, isLoading: signalsLoading } = useSignals("account-success");
+  const { signals: _signals, isLoading: signalsLoading } = useSignals("account-success");
   const [search, setSearch] = useState("");
   const [riskFilter, setRiskFilter] = useState<RiskFilter>("all");
   const [sortBy, setSortBy] = useState<SortBy>("health");

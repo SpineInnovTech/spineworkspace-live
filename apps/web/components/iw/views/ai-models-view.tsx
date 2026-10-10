@@ -1,22 +1,10 @@
 'use client'
 
-import {
-  Brain,
-  BrainCog,
-  CheckCircle2,
-  Clock,
-  Code,
-  Gauge,
-  Globe,
-  Layers,
-  LayoutTemplate,
-  Lock,
-  MessageSquare,
-  Shield,
-  ShieldAlert,
-  Sparkles,
-  Zap,
-} from 'lucide-react'
+import { 
+  BrainCog, 
+  Gauge, 
+  Layers,   
+  Sparkles} from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -26,7 +14,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Progress } from '@/components/ui/progress'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PageHeader, DataTable, Stat, StatRow } from '@/components/iw/primitives'

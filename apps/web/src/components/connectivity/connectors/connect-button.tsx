@@ -35,7 +35,7 @@ export function ConnectButton({
   provider,
   displayName,
   connected = false,
-  onConnected,
+  _onConnected,
   onDisconnected,
   size = "default",
   className,

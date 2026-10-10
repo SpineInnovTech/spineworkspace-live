@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { EntityKanban } from "@/components/domain-views/workbench/entity-kanban";
 import { EntityList } from "@/components/domain-views/workbench/entity-list";
 import { useSpineEntitiesBatch } from "@/hooks/use-spine-entities";

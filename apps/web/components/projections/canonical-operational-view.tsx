@@ -10,14 +10,12 @@ import {
   Layers,
   Search,
   Tag,
-  Zap,
-} from "lucide-react";
+  Zap} from "lucide-react";
 import type {
   AuthorizedProjectionPayload,
   AuthorizedSignal,
   AuthorizedSpineEntity,
-  AuthorizedWorkbenchProvenance,
-} from "@/components/projections/domain-view-shell";
+  AuthorizedWorkbenchProvenance} from "@/components/projections/domain-view-shell";
 import type { ResolvedDomainView } from "@/components/projections/domain-view-shell";
 
 type WorkbenchReadiness = AuthorizedProjectionPayload["workbench"]["readiness"];
@@ -42,7 +40,7 @@ const DERIVED_COLUMN_EXCLUDE = new Set([
 ]);
 
 export interface CanonicalOperationalViewProps {
-  view: ResolvedDomainView;
+  _view: ResolvedDomainView;
   entities: AuthorizedSpineEntity[];
   signals: AuthorizedSignal[];
   readiness?: WorkbenchReadiness;
@@ -551,7 +549,7 @@ const READINESS_LABEL: Record<WorkbenchReadiness["overall_state"], string> = {
 };
 
 function DashboardView({
-  view,
+  view: _view,
   entities,
   signals,
   signalsByEntity,

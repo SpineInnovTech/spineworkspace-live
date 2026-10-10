@@ -7,6 +7,16 @@ import reactHooks from "eslint-plugin-react-hooks";
 
 export default defineConfig([
   {
+    ignores: [
+      "**/node_modules/**",
+      "**/.next/**",
+      "**/.open-next/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/next-env.d.ts",
+    ],
+  },
+  {
     files: ["**/*.{ts,tsx,js,jsx}"],
     languageOptions: {
       parser: tsParser,

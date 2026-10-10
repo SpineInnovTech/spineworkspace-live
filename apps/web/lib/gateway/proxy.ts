@@ -125,7 +125,7 @@ export async function gatewayFetch<T = unknown>(
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
     }
-  } catch {}
+  } catch { /* noop */ }
 
   const response = await fetch(url.toString(), {
     method: options.method || "GET",

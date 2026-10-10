@@ -11,8 +11,8 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 export function LifecycleView() {
   const [recentEvents, setRecentEvents] = useState<any[]>([]);
   const [dueRecurringEvents, setDueRecurringEvents] = useState<any[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string>('sales');
-  const [selectedDomain, setSelectedDomain] = useState<string>('founder');
+  const [_selectedCategory, setSelectedCategory] = useState<string>('sales');
+  const [_selectedDomain, _setSelectedDomain] = useState<string>('founder');
 
   useEffect(() => {
     // Get recent events

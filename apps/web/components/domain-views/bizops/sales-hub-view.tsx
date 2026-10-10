@@ -19,7 +19,7 @@ const STAGES: { id: DealStage; label: string }[] = [
 ];
 
 export function SalesHubView() {
-  const { data: deals, isLoading } = useWorkspaceEntities<Deal>("opportunity");
+  const { data: deals, isLoading: _isLoading } = useWorkspaceEntities<Deal>("opportunity");
   const [stageFilter, setStageFilter] = useState<"active" | "all">("active");
 
   const activeDeals = deals.filter((d) => !["won", "lost"].includes(d.stage));

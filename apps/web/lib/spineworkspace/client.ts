@@ -9,12 +9,10 @@ import type {
   Connector,
   IntegrationConnection,
   OnboardingState,
-  SyncJob,
-  ApiResponse,
+  SyncJob, 
   SpineEntity,
   Capability,
-  TenantConfig,
-} from "./types";
+  TenantConfig} from "./types";
 
 export class SpineWorkspaceClient {
   private baseUrl: string;

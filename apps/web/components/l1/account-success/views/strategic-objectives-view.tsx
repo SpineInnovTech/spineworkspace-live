@@ -3,8 +3,7 @@
  * Entity: Strategic_Objectives
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Search, Target, ArrowRight } from "lucide-react";
+import { Search, Target } from "lucide-react";
 import {
   getAccountName,
   formatCurrency,

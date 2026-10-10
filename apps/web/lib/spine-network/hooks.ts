@@ -139,7 +139,7 @@ export function useMemoryRead(
   request: MemoryReadRequest | null,
   options: { revalidate?: boolean } = {}
 ) {
-  const client = useSpineNetworkClient();
+  const _client = useSpineNetworkClient();
 
   const { data, isLoading, error, mutate } = useSWR<MemoryReadResponse>(
     request ? ["memory-read", JSON.stringify(request)] : null,
@@ -195,7 +195,7 @@ export function useInboxList(
   request: InboxListRequest | null,
   options: { revalidate?: boolean } = {}
 ) {
-  const client = useSpineNetworkClient();
+  const _client = useSpineNetworkClient();
 
   const { data, isLoading, error, mutate } = useSWR<InboxListResponse>(
     request ? ["inbox-list", JSON.stringify(request)] : null,
@@ -504,8 +504,6 @@ export function useNotificationsMarkRead() {
       try {
         const result = await client.notificationsMarkRead(request);
         return result;
-      } catch (err) {
-        throw err;
       } finally {
         setIsLoading(false);
       }

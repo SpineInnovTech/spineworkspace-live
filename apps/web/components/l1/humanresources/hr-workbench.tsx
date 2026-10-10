@@ -10,9 +10,8 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Activity, ArrowLeft, BriefcaseBusiness, CalendarDays, ChevronRight, Clock,
-  MapPin, Search, UserRound, UsersRound,
-} from "lucide-react";
-import { useEmployees, EMPLOYMENT_STATUS_LABELS, employmentBadgeClass, employeeName, employeeInitials, type EmployeeRecord, type EmploymentStatus } from "./hr-data";
+  MapPin, Search, UserRound, UsersRound} from "lucide-react";
+import { useEmployees, EMPLOYMENT_STATUS_LABELS, employmentBadgeClass, employeeName, employeeInitials,  type EmploymentStatus } from "./hr-data";
 import { useActiveContext } from "@/components/l1/workbench/active-context-provider";
 import { TwinPlacement } from "@/components/l1/workbench/twin-placement";
 

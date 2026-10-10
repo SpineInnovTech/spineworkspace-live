@@ -1,16 +1,15 @@
 "use client";
 
-import { ReactNode, useState, useEffect, Suspense } from "react";
-import { Card } from "@/components/ui/card";
+import { ReactNode, useState, Suspense } from "react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Save, Brain, Zap, CheckCircle2, X, ChevronDown, Loader } from "lucide-react";
+import { Save, Brain, Zap, CheckCircle2, ChevronDown, Loader } from "lucide-react";
 import { useWorkspaceDiscovery } from "@/lib/platform/hooks";
 import { ActionLedger } from "./action-ledger";
 import type { TwinSignal } from "@/lib/ai/twin/engine";
 
 // Lazy load the twin signals hook to prevent router initialization errors
 const TwinSignalsFeed = ({ isExpanded }: { isExpanded: boolean }) => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- intentional lazy require
   const { useTwinSignals } = require("@/lib/hooks/use-twin");
   const { signals, isLoading: signalsLoading } = useTwinSignals();
 
@@ -41,7 +40,7 @@ const TwinSignalsFeed = ({ isExpanded }: { isExpanded: boolean }) => {
   );
 };
 
-import type { WorkspaceDiscoveryResponse } from "@/lib/platform/types";
+import type {} from "@/lib/platform/types";
 
 interface WorkbenchShellProps {
   title?: string;
@@ -69,8 +68,8 @@ export function WorkbenchShell({
   const {
     data: workspace,
     error,
-    isLoading: loading,
-    refresh: refreshWorkspace,
+    isLoading: _loading,
+    refresh: _refreshWorkspace,
   } = useWorkspaceDiscovery();
   const [showTwinSignals, setShowTwinSignals] = useState(false);
   const displayTitle =

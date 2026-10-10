@@ -5,23 +5,19 @@
  *         benchmark reporting, data source management
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import {
   BarChart3,
   TrendingUp,
-  Brain,
-  Target,
+  Brain, 
   Database,
-  Activity,
-  CheckCircle2,
+  Activity, 
   AlertTriangle,
   ChevronDown,
   ChevronRight,
   RefreshCw,
-  LineChart,
-} from "lucide-react";
+  LineChart} from "lucide-react";
 
 const ENTITY_TYPES = [
   "kpi",
@@ -45,7 +41,7 @@ export function BusinessIntelligenceView() {
   const opsMetrics = batch.ops_metric ?? [];
   const insights = batch.generated_insight ?? [];
   const dataSources = batch.data_source ?? [];
-  const reports = batch.report ?? [];
+  const _reports = batch.report ?? [];
 
   const criticalInsights = insights.filter(
     (i: any) => i.severity === "critical" || i.severity === "high"

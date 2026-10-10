@@ -38,7 +38,7 @@ interface Deal {
   } | null
 }
 
-interface Client {
+interface _Client {
   id: string
   name: string
   company: string
@@ -92,7 +92,7 @@ export function SalesHubView() {
   const isLive = shouldRenderView(status)
   const isPreview = shouldShowPreview(status)
   const deals = data?.deals ?? []
-  const clients = data?.clients ?? []
+  const _clients = data?.clients ?? []
   const products = data?.products ?? []
   const leads = data?.leads ?? []
   const dealsLoading = status.state === "loading"

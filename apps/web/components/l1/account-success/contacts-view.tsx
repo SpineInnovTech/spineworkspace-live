@@ -10,12 +10,8 @@ import {
   Mail,
   Calendar,
   MessageSquare,
-  Phone,
-  ExternalLink,
-  X,
-  ChevronDown,
-  MoreHorizontal,
-} from "lucide-react";
+  Phone, 
+  X} from "lucide-react";
 import { getSentimentColor, type CSMContact } from "./csm-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 

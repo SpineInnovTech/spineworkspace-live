@@ -8,7 +8,7 @@ function enrichBaseView(
 ): ViewManifest {
   const donors = PROJECTION_DONORS[projection.id] ?? [];
   const isUnmatched = view.id === "opportunities" && projection.id === "sales";
-  let source =
+  const source =
     view.source ??
     donorView?.source ??
     (isUnmatched

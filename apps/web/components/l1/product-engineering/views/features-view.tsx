@@ -88,7 +88,7 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Users2,
 }
 
-function formatPrice(min: number, max: number, currency: string, model: string): string {
+function _formatPrice(min: number, max: number, currency: string, model: string): string {
   if (model === "free" || (min === 0 && max === 0)) return "Free"
   const symbol = currency === "USD" ? "$" : "₹"
   const formatNum = (n: number) => {

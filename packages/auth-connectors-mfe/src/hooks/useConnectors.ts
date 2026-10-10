@@ -5,7 +5,6 @@
 "use client";
 
 import { useAuthConnectors } from "../components/AuthConnectorsProvider";
-import type { ConnectorUI, ConnectorInstallation } from "../types";
 
 export function useConnectors() {
   const {

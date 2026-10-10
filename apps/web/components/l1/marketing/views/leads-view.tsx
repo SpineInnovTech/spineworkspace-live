@@ -1,12 +1,10 @@
 "use client"
 
-import { useState } from "react"
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Search, Filter, MoreHorizontal, Download, UserPlus, Mail, Phone, Calendar } from "lucide-react"
+import { Search, Filter, Download, UserPlus, Mail, Phone, Calendar } from "lucide-react"
 
 const leadsData = [
   { id: "LD-9021", name: "Sarah Jenkins", company: "Acme Corp", title: "VP of Engineering", email: "sarah.j@acmecorp.com", score: 94, status: "MQL", source: "Webinar - Q3 Cloud", lastTouch: "2h ago", owner: "Alex K." },

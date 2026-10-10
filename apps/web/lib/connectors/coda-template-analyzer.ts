@@ -222,7 +222,7 @@ class CodaTemplateAnalyzer {
   /**
    * Map template to departments
    */
-  private mapToDepartments(docName: string, tables: CodaTable[]): string[] {
+  private mapToDepartments(docName: string, _tables: CodaTable[]): string[] {
     const departments: string[] = [];
     const lowerName = docName.toLowerCase();
 
@@ -287,7 +287,7 @@ class CodaTemplateAnalyzer {
   /**
    * Align to workbenches
    */
-  private alignToWorkbenches(docName: string, tables: CodaTable[]): string[] {
+  private alignToWorkbenches(docName: string, _tables: CodaTable[]): string[] {
     const lowerName = docName.toLowerCase();
 
     const alignments: string[] = [];

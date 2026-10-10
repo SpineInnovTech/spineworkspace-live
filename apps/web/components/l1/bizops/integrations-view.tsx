@@ -23,8 +23,7 @@ import {
   Search,
   Plus,
   Settings,
-  RefreshCw,
-  ExternalLink,
+  RefreshCw, 
   CheckCircle,
   Clock,
   Database,
@@ -34,43 +33,35 @@ import {
   Zap,
   Shield,
   Brain,
-  ArrowRight,
-  ChevronRight,
+  ArrowRight, 
   X,
   AlertTriangle,
   Layers,
   GitBranch,
   Timer,
   Workflow,
-  Eye,
-  BarChart3,
+  Eye, 
   Cpu,
   CircleDot,
   Check,
-  Minus,
-  TrendingUp,
+  Minus, 
   Rocket,
   Boxes,
-  type LucideIcon,
-} from "lucide-react";
+  type LucideIcon} from "lucide-react";
 import {
   useSpine,
   useSpineMetadata,
   useSpineReadiness,
   useConnectedEcosystem,
   type ConnectedEcosystemIntegration,
-  type ConnectedEcosystemEstate,
-} from "@/components/l2/spine/spine-client";
+  type ConnectedEcosystemEstate} from "@/components/l2/spine/spine-client";
 import {
   WEB_CONNECTOR_CATALOG,
   WEB_ACCELERATOR_CATALOG,
   WEB_MCP_SERVERS,
   WEB_MCP_TOOLS,
-  CONNECTOR_DOMAINS,
-  CONNECTOR_CATEGORIES,
-  CONNECTOR_DEPARTMENTS,
-  type WebConnectorCatalogEntry,
-} from "./connector-catalog-web";
+  CONNECTOR_DOMAINS,  
+  type WebConnectorCatalogEntry} from "./connector-catalog-web";
 
 // ─── Types ───────────────────────────────────────────────────────────────
 
@@ -88,7 +79,7 @@ function formatNumber(n: number): string {
   return String(n);
 }
 
-function timeAgo(dateStr: string | null): string {
+function _timeAgo(dateStr: string | null): string {
   if (!dateStr) return "Never";
   const diff = Date.now() - new Date(dateStr).getTime();
   if (diff < 60_000) return "Just now";

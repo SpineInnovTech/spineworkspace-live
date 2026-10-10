@@ -4,7 +4,6 @@
  * Data: authenticated Gateway → canonical Neon Spine activity projection.
  */
 import { useState, useMemo } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import {
   useNeonSpineActivities,
   type SpineActivityStatus,

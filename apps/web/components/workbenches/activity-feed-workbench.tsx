@@ -16,13 +16,10 @@ import {
   TrendingUp,
   AlertTriangle,
   Shield,
-  User,
-  ArrowRight,
-  MessageSquare,
-  FileText,
+  User, 
+  MessageSquare, 
   RefreshCw,
-  Link2,
-} from "lucide-react";
+  Link2} from "lucide-react";
 
 type ActivityKind =
   | "entity_update"
@@ -58,7 +55,7 @@ const KIND_META: Record<ActivityKind, { icon: typeof Activity; label: string; co
 
 const ACTIVITY_ENTRIES: ActivityEntry[] = [];
 
-export function ActivityFeedWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function ActivityFeedWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [filter, setFilter] = useState<"all" | ActivityKind>("all");
 
   const filtered =

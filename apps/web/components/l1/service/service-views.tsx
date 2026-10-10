@@ -3,30 +3,19 @@
  * All data from Spine SSOT service projection.
  */
 import { useState, useMemo } from "react";
-import {
-  Ticket,
+import { 
   Users,
-  BookOpen,
-  BarChart3,
-  Star,
+  BookOpen, 
   Search,
-  Plus,
-  Clock,
-  CheckCircle,
-  AlertTriangle,
-  X,
-  ChevronRight,
-  ArrowUpRight,
-  Filter,
+  Plus,   
+  X, 
   TrendingUp,
   TrendingDown,
   ThumbsUp,
-  ThumbsDown,
-  MessageSquare,
-} from "lucide-react";
+  ThumbsDown} from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { formatCurrency, healthColor } from "../spine-projection";
+import { healthColor } from "../spine-projection";
 
 /* ═══════════ Ticket Queue ═══════════ */
 export function ServiceTicketsView() {

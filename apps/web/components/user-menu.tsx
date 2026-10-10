@@ -12,7 +12,7 @@ let ClerkUserButton: React.ComponentType<{ afterSignOutUrl?: string; appearance?
 if (hasClerk) {
   // Dynamic require so the module is only evaluated when Clerk is configured
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     ClerkUserButton = require("@clerk/nextjs").UserButton;
   } catch {
     ClerkUserButton = null;

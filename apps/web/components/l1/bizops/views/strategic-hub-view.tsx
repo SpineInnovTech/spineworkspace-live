@@ -4,8 +4,6 @@ import type React from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
 import { ProjectionStateView } from "@/components/projections/projection-state-view"
-import { PageHeader, StatRow, Stat } from "@/components/iw/primitives";
-import { cn } from "@/lib/utils";
 
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"

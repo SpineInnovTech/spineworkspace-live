@@ -3,7 +3,7 @@ import { generateText } from "ai";
 import { NextResponse } from "next/server";
 
 // Generate daily insights from all brainstorming sessions (run via cron)
-export async function POST(request: Request) {
+export async function POST(_request: Request) {
   try {
     const supabase = await createClient();
     const today = new Date().toISOString().split("T")[0];

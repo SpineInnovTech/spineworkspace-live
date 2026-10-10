@@ -21,7 +21,7 @@ import { useSpine } from "@/components/l2/spine/spine-client";
 import { useSpineEntitiesBatch } from "@/hooks/use-spine-entities";
 import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
 
-export function PersonalDashboard({ domain = "PERSONAL" }: { domain?: string } = {}) {
+export function PersonalDashboard({ domain: _domain = "PERSONAL" }: { domain?: string } = {}) {
   const spine = useSpine();
   // Batch to the main write path (_data tables populated by pipeline writeToEntityCache for task/calendar/document).
   // domain passed for scoping; use canonical "bookmark".

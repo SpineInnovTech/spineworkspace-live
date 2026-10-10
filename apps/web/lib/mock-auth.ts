@@ -33,11 +33,11 @@ export function isMockAuthEnabled() {
 }
 
 // Always return true - demo session always active
-export function isDemoSession(cookieHeader: string | null): boolean {
+export function isDemoSession(_cookieHeader: string | null): boolean {
   return true;
 }
 
 // All routes allowed - no restrictions
-export function isDemoRouteAllowed(pathname: string): { allowed: boolean; viewOnly: boolean } {
+export function isDemoRouteAllowed(_pathname: string): { allowed: boolean; viewOnly: boolean } {
   return { allowed: true, viewOnly: false };
 }

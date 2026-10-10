@@ -6,7 +6,6 @@
  * Spine SSOT infrastructure.
  */
 
-import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 
 export interface SpineState {
@@ -22,7 +21,6 @@ export function useSpine(): SpineState {
   let name = "Arya Kapoor";
   let email = "arya@spineworkspace.com";
   try {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
     const auth = useAuth();
     if (auth?.user) {
       name = auth.user.name;

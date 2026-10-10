@@ -14,7 +14,6 @@ import type { ProjectionDestination } from "@/lib/projections";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import { mapInboxList, type InboxSource, type InboxUrgency, type MappedInboxItem } from "@/lib/inbox-list";
 import { useInboxList } from "@/lib/spine-network/hooks";
-import { SpineNetworkError } from "@/lib/spine-network/client";
 import {
   Archive,
   ArrowRight,
@@ -38,8 +37,7 @@ import {
   Sparkles,
   Star,
   Tag,
-  X,
-} from "lucide-react";
+  X} from "lucide-react";
 
 type InboxItem = MappedInboxItem;
 
@@ -60,7 +58,7 @@ const INBOX_URGENCIES: InboxUrgency[] = ["urgent", "high", "normal", "low"];
 /** Narrow an MCP Pool inbox row into the UI shape. Unknown enum values fall
  * back honestly instead of being cast — a provider drift never renders a
  * fabricated source or urgency. */
-function toInboxItem(row: {
+function _toInboxItem(row: {
   id: string;
   source: string;
   sender: string;

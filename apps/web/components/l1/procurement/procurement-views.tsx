@@ -4,26 +4,12 @@
  */
 import { useState, useMemo } from "react";
 import {
-  Building2,
-  FileText,
-  ShoppingCart,
-  PieChart,
-  TrendingDown,
-  Search,
-  Filter,
-  Plus,
-  ChevronRight,
-  X,
-  Clock,
+  Building2,  
+  Search, 
+  Plus, 
+  X, 
   CheckCircle,
-  AlertTriangle,
-  Star,
-  MoreHorizontal,
-  ArrowUpRight,
-  ArrowDownRight,
-  Shield,
-  DollarSign,
-} from "lucide-react";
+  AlertTriangle} from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -31,9 +17,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
+  ResponsiveContainer} from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { formatCurrency } from "../spine-projection";
 
@@ -377,7 +361,7 @@ export function ContractsView() {
 export function SpendView() {
   const { data: proj } = useHydrateProjection<any>("procurement");
   const categories = proj?.spendCategories || proj?.spend_categories || [];
-  const summary = proj?.summary || {};
+  const _summary = proj?.summary || {};
 
   const totalBudget = categories.reduce((s: number, c: any) => s + (c.budget_allocated || 0), 0);
   const totalActual = categories.reduce((s: number, c: any) => s + (c.actual_spend || 0), 0);

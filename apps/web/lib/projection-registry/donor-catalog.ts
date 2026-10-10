@@ -386,7 +386,7 @@ const itAdmin = catalog(IW.itAdmin, [
   ["data-flow", "Data Flow", "canvas", "Data Flow", "Share2"],
 ] as const);
 
-const customerSuccess = catalog(IW.accountSuccess, [
+const _customerSuccess = catalog(IW.accountSuccess, [
   ["dashboard", "Customer Success Overview", "dashboard", "Customer Health", "LayoutDashboard"],
   ["accounts", "Accounts", "table", "Account", "Building2"],
   ["health", "Health Scores", "table", "Health Score", "Heart"],
@@ -437,7 +437,7 @@ const revops = catalog(IW.bizops, [
   ["territories", "Territories", "table", "Territory", "Map"],
 ] as const);
 
-const people = catalog(IW.bizops, [
+const _people = catalog(IW.bizops, [
   ["dashboard", "People Overview", "dashboard", "People", "LayoutDashboard"],
   ["hiring", "Hiring", "table", "Candidate", "UserPlus"],
   ["onboarding", "Onboarding", "table", "Onboarding", "UserCheck"],
@@ -448,7 +448,7 @@ const people = catalog(IW.bizops, [
   ["training", "Learning & Development", "table", "Course", "BookOpen"],
 ] as const);
 
-const projects = catalog(IW.service, [
+const _projects = catalog(IW.service, [
   ["dashboard", "Projects Overview", "dashboard", "Project", "LayoutDashboard"],
   ["projects", "Projects", "table", "Project", "FolderOpen"],
   ["tasks", "Tasks", "table", "Task", "CheckSquare"],
@@ -470,7 +470,7 @@ const legal = catalog(IW.bizops, [
   ["audits", "Legal Audits", "table", "Audit Record", "CheckSquare"],
 ] as const);
 
-const executive = catalog(IW.bizops, [
+const _executive = catalog(IW.bizops, [
   ["dashboard", "Executive Overview", "dashboard", "Company Health", "LayoutDashboard"],
   ["okrs", "OKRs", "table", "OKR", "Target"],
   ["board", "Board", "table", "Board Package", "Users"],
@@ -480,10 +480,10 @@ const executive = catalog(IW.bizops, [
 
 const byPath = (items: ViewManifest[]) => new Map(items.map((item) => [item.path, item]));
 
-const accountMap = byPath(accountSuccess);
-const bizopsMap = byPath(bizops);
-const productMap = byPath(productEngineering);
-const itMap = byPath(itAdmin);
+const _accountMap = byPath(accountSuccess);
+const _bizopsMap = byPath(bizops);
+const _productMap = byPath(productEngineering);
+const _itMap = byPath(itAdmin);
 
 function pick(source: ViewManifest[], paths: string[]) {
   const map = byPath(source);
@@ -516,7 +516,7 @@ const founderops = [
   view(ACCOUNT_APP, ["initiatives", "Initiatives", "board", "Initiative", "Target"]),
 ];
 
-const engineering: ViewManifest[] = [
+const _engineering: ViewManifest[] = [
   ...withSource(
     pick(productEngineering, [
       "dashboard",

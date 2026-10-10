@@ -114,23 +114,23 @@ export async function GET(
     }
 
     // Extract provider-specific data
-    let providerUserId: string | null = null;
-    let workspaceId: string | null = null;
-    let workspaceName: string | null = null;
+    let _providerUserId: string | null = null;
+    let _workspaceId: string | null = null;
+    let _workspaceName: string | null = null;
     let accessToken: string;
-    let refreshToken: string | null = null;
-    let expiresAt: Date | null = null;
+    let _refreshToken: string | null = null;
+    let _expiresAt: Date | null = null;
 
     if (provider === "slack") {
       accessToken = tokenData.access_token;
-      providerUserId = tokenData.authed_user?.id;
-      workspaceId = tokenData.team?.id;
-      workspaceName = tokenData.team?.name;
+      _providerUserId = tokenData.authed_user?.id;
+      _workspaceId = tokenData.team?.id;
+      _workspaceName = tokenData.team?.name;
     } else if (provider === "notion") {
       accessToken = tokenData.access_token;
-      providerUserId = tokenData.owner?.user?.id;
-      workspaceId = tokenData.workspace_id;
-      workspaceName = tokenData.workspace_name;
+      _providerUserId = tokenData.owner?.user?.id;
+      _workspaceId = tokenData.workspace_id;
+      _workspaceName = tokenData.workspace_name;
     } else if (provider === "github") {
       accessToken = tokenData.access_token;
       // Fetch user info
@@ -138,24 +138,24 @@ export async function GET(
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       const userData = (await userRes.json()) as any;
-      providerUserId = userData.id?.toString();
-      workspaceName = userData.login;
+      _providerUserId = userData.id?.toString();
+      _workspaceName = userData.login;
     } else if (provider === "google") {
       accessToken = tokenData.access_token;
-      refreshToken = tokenData.refresh_token;
+      _refreshToken = tokenData.refresh_token;
       if (tokenData.expires_in) {
-        expiresAt = new Date(Date.now() + tokenData.expires_in * 1000);
+        _expiresAt = new Date(Date.now() + tokenData.expires_in * 1000);
       }
       // Fetch user info
       const userRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       const userData = (await userRes.json()) as any;
-      providerUserId = userData.id;
-      workspaceName = userData.email;
+      _providerUserId = userData.id;
+      _workspaceName = userData.email;
     } else {
       accessToken = tokenData.access_token;
-      refreshToken = tokenData.refresh_token;
+      _refreshToken = tokenData.refresh_token;
     }
 
     // Store in database using tenant-scoped storage

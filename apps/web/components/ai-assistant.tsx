@@ -55,7 +55,7 @@ export function AIAssistant({ open, onOpenChange }: AIAssistantProps) {
         ...prev,
         { role: "assistant", content: data.response || "I couldn't process that request." },
       ]);
-    } catch (error) {
+    } catch (_error) {
       setMessages((prev) => [
         ...prev,
         { role: "assistant", content: "Sorry, I encountered an error. Please try again." },

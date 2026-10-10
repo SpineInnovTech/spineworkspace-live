@@ -1,7 +1,6 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { useActionLedger } from "@/lib/platform/hooks";
 import {
   deriveLedgerStage,

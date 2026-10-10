@@ -15,20 +15,12 @@ import {
   CheckCircle,
   AlertTriangle,
   Clock,
-  Zap,
-  MoreHorizontal,
-  Filter,
-  ArrowRight,
-  Copy,
-  Trash2,
+  Zap,  
+  Copy, 
   Eye,
-  Settings,
-  Bot,
-  ShieldCheck,
+  Settings,  
   RefreshCw,
-  X,
-  PenTool,
-} from "lucide-react";
+  X} from "lucide-react";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 interface Workflow {

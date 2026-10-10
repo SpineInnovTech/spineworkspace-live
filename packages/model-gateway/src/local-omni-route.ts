@@ -16,7 +16,6 @@ import type {
   OmniRouteResponse,
   RouteProfile,
 } from "./omni-route-adapter.js";
-import { DEFAULT_ROUTE_PROFILES } from "./omni-route-adapter.js";
 
 // ─── Profile → Local Model Mapping ──────────────────────────────────────────
 

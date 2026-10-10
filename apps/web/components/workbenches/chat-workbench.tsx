@@ -10,18 +10,14 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ProjectionDestination } from "@/lib/projections";
 import { ProjectionShell } from "@/components/projections/projection-shell";
-import {
-  Archive,
-  Check,
+import { 
   ChevronRight,
   Hash,
   Link2,
   MessageSquare,
   Pin,
   Send,
-  Sparkles,
-  X,
-} from "lucide-react";
+  Sparkles} from "lucide-react";
 
 interface ChatMessage {
   id: string;
@@ -50,7 +46,7 @@ interface ChatThread {
 
 const THREADS: ChatThread[] = [];
 
-export function ChatWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function ChatWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [reply, setReply] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);

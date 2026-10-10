@@ -14,7 +14,7 @@ export async function getAuthenticatedSupabaseClient() {
   const supabase = createClient();
 
   // Add user ID to request headers for RLS policies
-  const authenticatedClient = supabase.auth.setSession({
+  const _authenticatedClient = supabase.auth.setSession({
     access_token: userId,
     refresh_token: "",
   } as any);

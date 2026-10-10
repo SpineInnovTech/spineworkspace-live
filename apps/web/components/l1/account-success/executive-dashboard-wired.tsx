@@ -13,9 +13,7 @@ import {
   Clock,
   Sparkles,
   ArrowRight,
-  Lightbulb,
-  Loader2,
-} from "lucide-react";
+  Lightbulb} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,8 +38,7 @@ import {
   sortRenewals,
   sortTasks,
   SuccessSummaryData,
-  summarizeProof,
-} from "./success-projection-utils";
+  summarizeProof} from "./success-projection-utils";
 
 interface MetricCardProps {
   value: string;

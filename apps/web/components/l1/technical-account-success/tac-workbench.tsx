@@ -10,9 +10,8 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Activity, ArrowLeft, Building2, CheckCircle2, ChevronRight, Clock,
-  Cpu, HeartPulse, Search, Siren, TriangleAlert,
-} from "lucide-react";
-import { useTechnicalAccounts, HEALTH_BAND_LABELS, healthBadgeClass, type TechnicalAccountRecord, type HealthBand } from "./tac-data";
+  Cpu, HeartPulse, Search, Siren, TriangleAlert} from "lucide-react";
+import { useTechnicalAccounts, HEALTH_BAND_LABELS, healthBadgeClass,  type HealthBand } from "./tac-data";
 import { useActiveContext } from "@/components/l1/workbench/active-context-provider";
 import { TwinPlacement } from "@/components/l1/workbench/twin-placement";
 
