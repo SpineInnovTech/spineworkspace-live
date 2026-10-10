@@ -83,6 +83,8 @@ overrides:
   '@dotenvx/dotenvx@1.31.0': 1.75.1
   handlebars@<4.7.10: '>=4.7.10'
   handlebars@4.7.9: 4.7.10
+  proxy-addr@<2.0.8: '>=2.0.8'
+  proxy-addr@2.0.7: 2.0.8
 
 importers:
 
