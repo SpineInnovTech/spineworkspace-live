@@ -481,7 +481,12 @@ export function extractCanonicalFields(
   if (!mapping) return {};
 
   return {
-    name: (data.name as string) ?? (data.title as string) ?? null,
+    name:
+      (data.name as string) ??
+      (data.Name as string) ??
+      (data.title as string) ??
+      (data.Title as string) ??
+      null,
     status: (data.status as string) ?? "active",
     domain: (data.domain as string) ?? null,
     industry: (data.industry as string) ?? null,

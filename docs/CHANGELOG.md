@@ -22,6 +22,12 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-CTX · SPINE-PROJ]** A normalized account write now caches `Name` on the D1 edge row the canvas reads, and the view mapper accepts that source field when the canonical name column is empty (2026-10-10).
+  Proof: `pnpm --filter @spineworkspace/pipeline exec vitest run src/canonical/canonical-writer.test.ts` — 13/13 pass; `pnpm --filter @spineworkspace/projection-engine exec vitest run src/assemblers/entity-assembler.test.ts` — 5/5 pass
+  Boundary: Neon is still the canonical store; this does not prove a live Loader or TEST write
+  Trace: SPINE-CTX → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-10/marketing-domain-entry-auth-closure.md
+
 - **[SPINE-CTX · SPINE-PROJ]** `op:canvas` returns the current tenant Spine account after a fixture session, membership, and audience check, and omits other tenants and superseded versions (2026-10-10).
   Proof: `pnpm --filter @spineworkspace/gateway exec vitest run src/spine-canvas-rpc.test.ts` — 1/1 pass
   Boundary: the IdP client is a test double; no live Descope session and no Cloudflare TEST deploy

@@ -36,6 +36,7 @@ Scope: marketing links already present in `SpineInnovLabs/spinemarketing/main`; 
 | Canvas D1 read of canonical Spine rows | **PASS (unit)** | entity-assembler 4/4: current `payload`/`source_connector` row maps into the view with provenance; legacy `source`+`data` still reads; query is tenant-scoped and `valid_until IS NULL` |
 | Account Success compose of that row | **PASS (unit)** | gateway `spine-canvas-read` 1/1: current tenant account only; `spine_read_path` `d1`; other tenant and `valid_until` row absent |
 | `op:canvas` of that row | **PASS (fixture)** | gateway `spine-canvas-rpc` 1/1: session, membership, audience, then canvas payload contains Acme only. IdP client is a test double |
+| Pipeline account write → D1 cache name | **PASS (unit)** | canonical-writer 13/13: Salesforce `Name` is stored as the cache `name`, with tenant, source, and `valid_until` null |
 | Live Descope session + dynamic tenant provision | **BLOCKED** | no live IdP session minted in agent env |
 | Connected-data E2E (managed provider) | **BLOCKED** | requires host-written managed connection |
 | Monorepo `apps/marketing/scripts/verify-auth-entry.mjs` | **PASS** | mirrors external contract for in-repo solutions |

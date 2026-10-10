@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { EntityAssembler } from "./entity-assembler";
+import { mapSpineEntityToView } from "../types/index";
 
 const neonRow = {
   id: "row-1",
@@ -94,6 +95,31 @@ function d1With(columns: { name: string }[], rowsFor: (call: D1Call) => unknown[
 }
 
 describe("EntityAssembler — D1 spine read into the canvas", () => {
+  it("uses a source Name when the canonical name column is empty", () => {
+    const view = mapSpineEntityToView({
+      canonical_id: "acct-1",
+      entity_type: "Account",
+      tenant_id: "tenant-from-principal",
+      version: 1,
+      valid_from: 1,
+      valid_until: null,
+      payload: { Name: "Acme Corp", source_tool: "salesforce", source_id: "001xx" },
+      evidence_refs: [],
+      permissions: { readers: [], writers: [], deleters: [], capabilities: [] },
+      metadata: {
+        tags: [],
+        labels: {},
+        custom: {},
+        created_at: 1,
+        updated_at: 1,
+        created_by: "system",
+        updated_by: "system",
+      },
+    });
+    expect(view.name).toBe("Acme Corp");
+    expect(view.source_tool).toBe("salesforce");
+  });
+
   it("maps a current canonical pipeline row and ignores other tenants", async () => {
     const canonicalColumns = [
       "id",
