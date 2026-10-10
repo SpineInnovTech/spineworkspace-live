@@ -77,3 +77,24 @@ unconfigured-profile early return (`payload:null`) produces no line, so
 - Full governed chain: proposal → approval → Hermes → provider → readback → reconciliation (Gates 4–6)
 - Logout/login continuity; cross-tenant denial
 - Responsive verification beyond single mobile shot
+
+
+## Code-inspection verifications (no runtime re-proof required)
+
+- **Item 27 (rail cannot bypass Governance/Hermes)**: Verified - the only
+  approve path reachable from `WorkContextRail` is
+  `approveWorkbenchCapabilityPlan` -> `/api/v1/workbench/capability-plans/:id/approve`
+  which updates `action_proposals` pending->approved and routes into Govern->Hermes.
+  `approveTwinProposal` (`/api/v1/twin/proposals/:id/approve`, status-only flip)
+  exists in `gateway-client` + `use-gateway` but is invoked by **no component or
+  route** - dead on the live render path.
+- **Item 28 (identity failure handling)**: Verified by type + render -
+  `useAuthenticatedUser` exposes `loading`/`unauthenticated`/`authenticated`/`unavailable`;
+  shell renders "..." on loading, real identity on authenticated, "Identity lookup
+  unavailable" on unavailable; unauthenticated is a page-level auth gate.
+- **Item 29 (Canvas REST fallback)**: Verified - `x-canvas-transport: rest` is the
+  documented measurement hatch; governed decisions identical on both transports;
+  no parallel default projection path.
+- **Item 30 (partial)**: `projection-canvas-scope.test.ts` - 13 vitest cases
+  covering membershipTeamIds/scopeFilter/applyWorkScope/mergePendingProposals/
+  navigationSummaryFromWorkbench. All pass (`fefb82573`).
