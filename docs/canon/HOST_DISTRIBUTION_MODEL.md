@@ -26,11 +26,15 @@ Plugin published in Plugin Marketplace
 ### User journeys (target)
 
 **Entry priority (founder direction 2026-10-10):** Host **plugin** and **MCP** marketplaces are the
-primary product entry. Listings ship **IW Spine Tools (MCP)** (`iw-spine` →
-`https://mcp.spineworkspace.com/mcp`) and **IW Continuity Bridge** (continuity /
-handoff; see ADR-2026-10-08-04) on each supported host marketplace. The marketing
-site is secondary — explain the product and optional browser sign-in, not the
-default install path.
+primary product entry. Publish **two separate surfaces** (founder 2026-10-10) — not one merged
+“continuity tool” that subsumes Spine:
+
+| Surface | Role | Typical marketplace shape |
+| ------- | ---- | ------------------------- |
+| **IW Spine Tools (MCP)** | Governed semantic tools: context, Work, memory reads/writes, capabilities (`iw-spine` → `https://mcp.spineworkspace.com/mcp`) | MCP / plugin listing for the **tool server** face |
+| **IW Continuity Bridge** | Connectivity and communication: scoped handoffs, state relay, cross-host/session continuity (transport-agnostic: MCP, A2A, ACP, APIs, events — **not** “just another MCP server”) | Separate listing or host adapter where continuity/relay is exposed; shares One Access + Spine authority with Spine Tools |
+
+Both participate in **one logical entry** (One Access, same tenant/workspace) but remain **distinct products/interfaces** per ADR-2026-10-08-04. The marketing site is secondary — explain the product and optional browser sign-in, not the default install path.
 
 | Person | Entry | Backend | UI landing |
 | ------ | ----- | ------- | ---------- |

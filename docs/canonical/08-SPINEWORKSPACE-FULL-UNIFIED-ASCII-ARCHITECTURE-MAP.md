@@ -166,10 +166,11 @@ Host entry + Workbench + HCE + Universal Spine Fabric + governed work loop.
                  actor + tenant + workspace + roles
                    grants + purpose + consent
                                 |
-                     Unified Spine Tools +
-                       Continuity Bridge
-                                |
-                       SPINEWORKSPACE
+              IW Spine Tools (MCP)     IW Continuity Bridge
+              (capability tools)       (relay / handoff — not one bundle)
+                     \                    /
+                      \                  /
+                       ONE ACCESS + SPINEWORKSPACE
                                 |
                My Work immediately; discovery async (background)
 
