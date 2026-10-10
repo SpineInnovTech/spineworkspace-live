@@ -22,6 +22,12 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-CTX · SPINE-PROJ]** Sectorize now writes the canonical account through the same function the canvas assembler reads back: tenant-scoped current row, source name, and source connector (2026-10-10).
+  Proof: `pnpm --filter @spineworkspace/pipeline exec vitest run src/normalizer/sectorize-canvas-read.test.ts` — 1/1 pass
+  Boundary: Neon is a stub; no live Loader, DATABASE_URL, or Cloudflare TEST readback
+  Trace: SPINE-CTX → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-10/marketing-domain-entry-auth-closure.md
+
 - **[SPINE-CTX · SPINE-PROJ]** A normalized account write now caches `Name` on the D1 edge row the canvas reads, and the view mapper accepts that source field when the canonical name column is empty (2026-10-10).
   Proof: `pnpm --filter @spineworkspace/pipeline exec vitest run src/canonical/canonical-writer.test.ts` — 13/13 pass; `pnpm --filter @spineworkspace/projection-engine exec vitest run src/assemblers/entity-assembler.test.ts` — 5/5 pass
   Boundary: Neon is still the canonical store; this does not prove a live Loader or TEST write

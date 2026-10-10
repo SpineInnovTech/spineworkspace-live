@@ -49,6 +49,8 @@ import type { QuarantineReasonCode, RecordIdentity } from "@spineworkspace/types
 import {
   CanonicalSpineWriter,
   resolveDatabaseUrl,
+  type CanonicalWriteResult,
+  type NeonSqlFunction,
   type NormalizedRecord,
 } from "../canonical/canonical-writer";
 
@@ -1195,6 +1197,43 @@ function normalizePhone(value: any): string {
   return digits.length >= 7 ? digits.slice(-10) : "";
 }
 
+/** Record sectorize hands to the canonical writer. The canvas reads this D1 cache. */
+export interface SectorizedCanonicalInput {
+  tenantId: string;
+  entityType: string;
+  spineId: string;
+  payload: Record<string, any>;
+  source: string;
+  extractedAt?: string;
+  version?: number;
+  traceId: string;
+}
+
+export async function writeSectorizedCanonical(
+  input: SectorizedCanonicalInput,
+  neonSql: NeonSqlFunction,
+  d1?: D1Database
+): Promise<CanonicalWriteResult> {
+  const writer = new CanonicalSpineWriter(neonSql, d1);
+  const record: NormalizedRecord = {
+    id: input.spineId,
+    tenant_id: input.tenantId,
+    type: input.entityType,
+    data: input.payload,
+    source_tool: input.source,
+    source_id:
+      input.payload.id || input.payload.source_id || input.payload.external_id || input.spineId,
+    created_at: input.extractedAt,
+    updated_at: new Date().toISOString(),
+    version: input.version ?? 1,
+    field_sources: buildFieldSources(input.payload._lineage, input.source),
+  };
+  return writer.write(record, {
+    correlation_id: input.traceId,
+    create_relationships: true,
+  });
+}
+
 async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   const startedAt = Date.now();
   const traceId = msg.metadata.trace_id || crypto.randomUUID();
@@ -1213,7 +1252,13 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   const entities = [
     {
       entity_type: canonicalType,
-      name: spinePayload.name || spinePayload.title || spinePayload.email || "Unnamed",
+      name:
+        spinePayload.name ||
+        spinePayload.Name ||
+        spinePayload.title ||
+        spinePayload.Title ||
+        spinePayload.email ||
+        "Unnamed",
       source: msg.source,
       source_id:
         spinePayload.id ||
@@ -1318,26 +1363,20 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
         (await resolveDatabaseUrl(env)) as string
       );
 
-      const canonicalWriter = new CanonicalSpineWriter(neonSql, env.CANONICAL_SPINE_DB);
-
-      const canonicalRecord: NormalizedRecord = {
-        id: spineId,
-        tenant_id: msg.tenant_id,
-        type: entityType,
-        data: spinePayload,
-        source_tool: msg.source,
-        source_id: spinePayload.id || spinePayload.source_id || spinePayload.external_id || spineId,
-        created_at: msg.metadata.extracted_at,
-        updated_at: new Date().toISOString(),
-        version: Number(msg.payload.version || 1),
-        // Thread field-level provenance from _lineage metadata
-        field_sources: buildFieldSources(spinePayload._lineage, msg.source),
-      };
-
-      const canonicalResult = await canonicalWriter.write(canonicalRecord, {
-        correlation_id: traceId,
-        create_relationships: true,
-      });
+      const canonicalResult = await writeSectorizedCanonical(
+        {
+          tenantId: msg.tenant_id,
+          entityType,
+          spineId,
+          payload: spinePayload,
+          source: msg.source,
+          extractedAt: msg.metadata.extracted_at,
+          version: Number(msg.payload.version || 1),
+          traceId,
+        },
+        neonSql,
+        env.CANONICAL_SPINE_DB
+      );
 
       if (canonicalResult.success) {
         logEvent("canonical_spine_write_success", {
