@@ -242,81 +242,116 @@ export class EntityAssembler {
     }
 
     try {
-      // Build query based on requested entity types.
-      // spine_entities diverged across D1 databases: cache/prod carry
-      // `source` + `data`; test carries `source_tool` and no `data`.
-      // Introspect once so the read works against either shape.
+      // spine_entities diverged across D1 databases:
+      // - canonical pipeline cache: payload, source_connector, source_record_id, valid_until
+      // - workbench wiring table: source + data + metadata
+      // Introspect once so either shape reaches the canvas with provenance.
       const tableInfo = await this.env.DB.prepare(
         "PRAGMA table_info(spine_entities)"
       ).all();
       const columns = new Set(
         (tableInfo.results || []).map((c: { name: string }) => c.name)
       );
-      const sourceCol = columns.has("source_tool")
-        ? "source_tool"
-        : columns.has("source")
-          ? "source"
-          : "NULL";
-      const dataCol = columns.has("data") ? "data" : "NULL";
+      const asColumn = (names: string[], alias: string): string => {
+        for (const name of names) {
+          if (columns.has(name)) return `${name} AS ${alias}`;
+        }
+        return `NULL AS ${alias}`;
+      };
       const placeholders = entityTypes.map(() => "?").join(",");
+      const currentOnly = columns.has("valid_until") ? "AND valid_until IS NULL" : "";
       const query = `
-        SELECT id, entity_type, name, status, ${dataCol} AS data, metadata,
-               ${sourceCol} AS source_tool, source_id,
+        SELECT id,
+               ${columns.has("canonical_id") ? "canonical_id" : "id"} AS canonical_id,
+               entity_type, name, status,
+               ${asColumn(["data"], "data")},
+               ${asColumn(["payload"], "payload")},
+               ${asColumn(["metadata"], "metadata")},
+               ${asColumn(["source_tool", "source_connector", "source"], "source_tool")},
+               ${asColumn(["source_id", "source_record_id"], "source_id")},
+               ${asColumn(["evidence_refs"], "evidence_refs")},
                tenant_id, created_at, updated_at
         FROM spine_entities
-        WHERE tenant_id = ? AND entity_type IN (${placeholders})
+        WHERE tenant_id = ? AND lower(entity_type) IN (${placeholders})
+        ${currentOnly}
         ORDER BY updated_at DESC
         LIMIT ?
       `;
 
       const results = await this.env.DB.prepare(query)
-        .bind(tenant_id, ...entityTypes, limit)
+        .bind(tenant_id, ...entityTypes.map((type) => type.toLowerCase()), limit)
         .all();
+
+      const parseJson = (value: unknown): Record<string, unknown> => {
+        if (!value) return {};
+        if (typeof value === "string") {
+          try {
+            const parsed = JSON.parse(value);
+            return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+          } catch {
+            return {};
+          }
+        }
+        return typeof value === "object" && !Array.isArray(value)
+          ? (value as Record<string, unknown>)
+          : {};
+      };
 
       // Map D1 rows to canonical Spine Fabric entities
       const canonicalEntities: CanonicalEntityEnvelope[] = (results.results || []).map(
         (row: any) => {
-          const meta = row.metadata
-            ? typeof row.metadata === "string"
-              ? JSON.parse(row.metadata)
-              : row.metadata
-            : {};
-          const data = row.data
-            ? typeof row.data === "string"
-              ? JSON.parse(row.data)
-              : row.data
-            : {};
+          const meta = parseJson(row.metadata);
+          const data = parseJson(row.data);
+          const payloadBlob = parseJson(row.payload);
+          let evidenceRaw: unknown = meta.evidence_refs || [];
+          if (row.evidence_refs) {
+            if (typeof row.evidence_refs === "string") {
+              try {
+                evidenceRaw = JSON.parse(row.evidence_refs);
+              } catch {
+                evidenceRaw = [];
+              }
+            } else {
+              evidenceRaw = row.evidence_refs;
+            }
+          }
 
           return {
-            canonical_id: row.id,
+            canonical_id: row.canonical_id || row.id,
             entity_type: row.entity_type,
             tenant_id: row.tenant_id,
-            version: meta.version || 1,
+            version: (meta.version as number) || 1,
             valid_from: row.created_at,
             valid_until: null,
             payload: {
               ...meta,
               ...data,
-              name: row.name ?? data.name ?? meta.name,
-              status: row.status ?? data.status ?? meta.status,
-              source_tool: row.source_tool ?? data.source_tool ?? meta.source_tool,
-              source_id: row.source_id ?? data.source_id ?? meta.source_id,
+              ...payloadBlob,
+              name: row.name ?? payloadBlob.name ?? data.name ?? meta.name,
+              status: row.status ?? payloadBlob.status ?? data.status ?? meta.status,
+              source_tool:
+                row.source_tool ??
+                payloadBlob.source_tool ??
+                data.source_tool ??
+                meta.source_tool,
+              source_id:
+                row.source_id ?? payloadBlob.source_id ?? data.source_id ?? meta.source_id,
             },
-            evidence_refs: meta.evidence_refs || [],
-            permissions: meta.permissions || {
+            evidence_refs: Array.isArray(evidenceRaw) ? evidenceRaw : [],
+            permissions: (meta.permissions as CanonicalEntityEnvelope["permissions"]) || {
               readers: [],
               writers: [],
               deleters: [],
               capabilities: [],
             },
             metadata: {
-              tags: meta.tags || [],
-              labels: meta.labels || {},
-              custom: meta.custom || {},
+              tags: (meta.tags as string[]) || [],
+              labels: (meta.labels as Record<string, string>) || {},
+              custom: (meta.custom as Record<string, unknown>) || {},
               created_at: row.created_at,
               updated_at: row.updated_at,
-              created_by: meta.created_by || "system",
-              updated_by: meta.updated_by || "system",
+              created_by: (meta.created_by as string) || "system",
+              updated_by: (meta.updated_by as string) || "system",
             },
           };
         }

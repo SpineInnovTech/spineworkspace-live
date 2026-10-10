@@ -22,6 +22,12 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-CTX · SPINE-PROJ]** The canvas D1 read now returns current canonical Spine rows the pipeline writes (`payload`, `source_connector`, `source_record_id`, `valid_until IS NULL`) and still reads the legacy `source` + `data` table (2026-10-10). Entity type match is case-insensitive and tenant-scoped, so an ingested Account can appear on the workbench with provenance.
+  Proof: `pnpm --filter @spineworkspace/projection-engine exec vitest run src/assemblers/entity-assembler.test.ts` — 4/4 pass
+  Boundary: no live Loader → Normalizer → Neon write or `op:canvas` readback on TEST; public MCP surface unchanged (29 tools)
+  Trace: SPINE-CTX → SPINE-PROJ
+  Evidence: docs/evidence/2026-10-10/marketing-domain-entry-auth-closure.md
+
 - **[SPINE-ECO · SPINE-UI]** My Work shows the governed host estate without an onboarding gate (2026-10-10). The panel reads `/api/onboarding/host-discovery` and stays empty when no host has reported.
   Proof: `pnpm --filter @spineworkspace/web test components/projections/host-estate-panel.test.tsx` — 3/3 pass
   Boundary: no live host self-report was submitted; discovery does not scan a machine
