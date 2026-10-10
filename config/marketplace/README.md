@@ -20,7 +20,12 @@ the one tool — never a second plugin.
 Per-host manifests in this directory are publish descriptors — each lists the
 full 29 tools inside the one Spine Network MCP surface (names + descriptions
 mirrored from `services/mcp-connector/server.json`; input/output schemas stay
-canonical there, never re-declared). Entry model:
+canonical there, never re-declared).
+
+Roadmap: `spine-network-capability-inventory.md` is the proposed 69-family
+master catalog (candidate interfaces, not implemented claims). Families
+graduate into the live manifest only when the governed surface exists —
+published manifests always list exactly what the endpoint serves. Entry model:
 federated auth on the host → post-auth auto-provisions the tenant
 (`POST /api/v1/onboarding/workspace`) → lands directly in the workspace.
 Onboarding happens in the backend; there is no entry gate.
