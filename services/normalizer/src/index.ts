@@ -49,6 +49,8 @@ const ALL_OPERATIONAL_ENTITY_TYPES = [
   "revenue_transaction",
   "tam_account",
   "document",
+  "file",
+  "page",
   "engagement",
   "activity",
   "metric",
