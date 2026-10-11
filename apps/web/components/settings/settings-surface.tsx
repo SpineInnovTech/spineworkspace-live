@@ -7,6 +7,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useTheme } from "next-themes";
 import {
   ArrowLeft,
   Building2,
@@ -17,8 +18,8 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
-import { useDepartment } from "@/components/providers/department-provider";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
+import { APPEARANCE_OPTIONS } from "@/components/shell/account-menu";
 import { cn } from "@/lib/utils";
 
 interface SettingsItem {
@@ -38,23 +39,22 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 ];
 
 export function SettingsSurface() {
-  const { user } = useAuthenticatedUser();
-  const { department, profile } = useDepartment();
+  const { user, status, refreshIdentity } = useAuthenticatedUser();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState("preferences");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return SETTINGS_ITEMS;
-    return SETTINGS_ITEMS.filter((item) => item.label.toLowerCase().includes(q));
+    return SETTINGS_ITEMS.filter((item) => `${item.group} ${item.label}`.toLowerCase().includes(q));
   }, [query]);
 
   const groups = ["Personal", "Organization"] as const;
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="flex h-full min-h-0 flex-col md:flex-row">
       {/* Settings nav */}
-      <div className="flex w-64 shrink-0 flex-col border-r border-border">
+      <div className="flex w-full shrink-0 flex-col border-b border-border md:w-64 md:border-b-0 md:border-r">
         <div className="flex items-center gap-2 px-4 pt-4">
           <Link
             href="/workspace/home"
@@ -78,6 +78,7 @@ export function SettingsSurface() {
           </div>
         </div>
         <nav className="flex-1 overflow-y-auto px-2 py-4" aria-label="Settings sections">
+          {filtered.length === 0 ? <p role="status" className="px-2 text-sm text-muted-foreground">No settings match your search.</p> : null}
           {groups.map((group) => {
             const items = filtered.filter((item) => item.group === group);
             if (items.length === 0) return null;
@@ -111,24 +112,34 @@ export function SettingsSurface() {
       </div>
 
       {/* Content pane */}
-      <div className="min-w-0 flex-1 overflow-y-auto p-8">
+      <div className="min-w-0 flex-1 overflow-y-auto p-5 md:p-8">
+        {status === "unavailable" ? (
+          <div role="status" className="mb-6 flex max-w-xl items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm">
+            Identity is unavailable. Account details could not be loaded.
+            <button type="button" className="shrink-0 text-primary hover:underline" onClick={() => void refreshIdentity()}>Retry</button>
+          </div>
+        ) : null}
         {selected === "preferences" ? <PreferencesSection /> : null}
         {selected === "shortcuts" ? (
           <Section title="Keyboard shortcuts" description="Workspace navigation and command shortcuts.">
-            <EmptyPanel note="No custom keyboard shortcuts are configured yet." />
+            <dl className="flex items-center justify-between gap-4 rounded-lg border border-border px-4 py-3 text-sm">
+              <dt>Find a work view</dt>
+              <dd><kbd className="rounded border bg-accent px-2 py-1 text-xs">⌘ K / Ctrl K</kbd></dd>
+            </dl>
+            <p className="text-sm text-muted-foreground">Press the shortcut again or Escape to close the work-view picker.</p>
           </Section>
         ) : null}
         {selected === "personal-connections" || selected === "org-connections" ? (
           <Section
             title="Connections"
-            description="Tools and hosts connected to this workspace."
+            description={selected === "personal-connections" ? "Manage the connections available to you." : "Connections available within your organization's permissions."}
           >
             <p className="text-sm text-muted-foreground">
               Connections are managed from the{" "}
               <Link href="/workspace/ecosystem" className="text-primary underline-offset-4 hover:underline">
                 Connected Ecosystem
               </Link>{" "}
-              surface — host-managed bindings only, never stored credentials.
+              surface. It shows the sources and capabilities this account is authorized to use.
             </p>
           </Section>
         ) : null}
@@ -138,20 +149,21 @@ export function SettingsSurface() {
               <div>
                 <dt className="text-muted-foreground">Organization</dt>
                 <dd className="font-medium text-foreground">
-                  {department?.name ?? (profile?.projectionId ? `${profile.projectionId} projection` : "Personal workspace")}
+                  {status === "loading" ? "Loading organization…" : user?.tenantName ?? "Organization name unavailable"}
                 </dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Projection</dt>
-                <dd className="font-medium text-foreground">{profile?.projectionId ?? "—"}</dd>
+                <dt className="text-muted-foreground">Organization ID</dt>
+                <dd className="break-all font-medium text-foreground">{user?.tenantId ?? "Unavailable"}</dd>
               </div>
             </dl>
+            <p className="text-sm text-muted-foreground">Organization details are provided by your signed-in membership.</p>
           </Section>
         ) : null}
         {selected === "membership" ? (
           <Section
             title="Membership"
-            description="Members of this tenant. Membership changes go through the organization approval policy."
+            description="Your membership in this organization."
           >
             <div className="flex items-center gap-3 rounded-lg border border-border px-4 py-3">
               <span
@@ -166,16 +178,28 @@ export function SettingsSurface() {
               </span>
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-foreground">
-                  {user?.name ?? user?.email ?? "Signed-in user"}
+                  {user?.name ?? user?.email ?? (status === "loading" ? "Loading identity…" : "Identity unavailable")}
                 </p>
                 {user?.email ? (
                   <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                 ) : null}
               </div>
             </div>
+            <dl className="space-y-3 text-sm">
+              <div>
+                <dt className="text-muted-foreground">Membership role</dt>
+                <dd className="font-medium">{displayValue(user?.membershipRole)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Work role</dt>
+                <dd className="font-medium">{displayValue(user?.workProfile?.role)}</dd>
+                <dd className="mt-1">
+                  <Link href="/onboarding/welcome?next=/workspace/settings" className="text-primary underline-offset-4 hover:underline">Change work role</Link>
+                </dd>
+              </div>
+            </dl>
             <p className="mt-3 text-xs text-muted-foreground">
-              Inviting members or changing roles requires an organization administrator approval —
-              the members directory is resolved by the tenants service.
+              Organization administrators manage invitations and membership permissions. A work role determines your work views and does not grant administration access.
             </p>
           </Section>
         ) : null}
@@ -205,17 +229,28 @@ function Section({
 }
 
 function PreferencesSection() {
+  const { theme = "system", setTheme } = useTheme();
   return (
     <Section title="Preferences" description="Workspace preferences for this account.">
-      <EmptyPanel note="No workspace preferences are configurable yet." />
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border px-4 py-4">
+        <div>
+          <label htmlFor="settings-appearance" className="text-sm font-medium">Appearance</label>
+          <p className="mt-1 text-xs text-muted-foreground">Choose a theme for this browser.</p>
+        </div>
+        <select
+          id="settings-appearance"
+          value={theme}
+          onChange={(event) => setTheme(event.target.value)}
+          className="rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {APPEARANCE_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </div>
     </Section>
   );
 }
 
-function EmptyPanel({ note }: { note: string }) {
-  return (
-    <div className="rounded-lg border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
-      {note}
-    </div>
-  );
+function displayValue(value: string | null | undefined): string {
+  if (!value) return "Unavailable";
+  return value.split(/[-_\s]+/).map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 }

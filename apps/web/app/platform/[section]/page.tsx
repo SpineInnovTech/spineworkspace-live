@@ -71,7 +71,7 @@ import {
   usePlatformHealth,
   useTriggerSync,
 } from "@/lib/platform/hooks";
-import { PlatformClientError } from "@/lib/platform/client";
+import { ConnectorLookupState } from "@/components/platform/connector-lookup-state";
 import { resolvePlatformSection } from "@/lib/platform/section-routes";
 import { SectionLedger } from "@/components/shell/section-ledger";
 import { PLATFORM_SURFACE_BY_ID } from "@spineworkspace/workbench-config";
@@ -176,14 +176,11 @@ export default function PlatformDynamicPage() {
   const {
     connectors,
     error: connectorsError,
+    isLoading: connectorsLoading,
     mutate: mutateConnectors,
   } = usePlatformConnectors();
   const { isOnline: isGatewayOnline, isLoading: healthLoading } = usePlatformHealth();
   const { triggerSync } = useTriggerSync();
-
-  const connectorsDenied =
-    connectorsError instanceof PlatformClientError &&
-    (connectorsError.status === 401 || connectorsError.status === 403);
 
   const handleAction = async (item: { id: string; title: string; provider?: string }) => {
     if (sectionKey === "integration-manager" || sectionKey === "connector-marketplace") {
@@ -254,20 +251,23 @@ export default function PlatformDynamicPage() {
             ? `${continuityRuns.length} continuity runs for this tenant.`
             : "No continuity runs for this tenant.";
   const freshness =
-    connectorsDenied ? "Access denied — the gateway refused the connector list for this identity." :
     sectionKey === "memory-continuity"
       ? continuityFreshness
+      : sectionKey === "integration-manager"
+        ? connectors.length > 0
+          ? `${connectors.length} connections reported by the gateway.`
+          : "No connections reported by the gateway."
       : healthLoading
         ? "Checking whether the gateway is reachable."
         : isGatewayOnline
-          ? usingLiveConnectors
-            ? `${connectors.length} connections reported by the gateway.`
-            : sectionKey === "integration-manager"
-              ? "No connections reported by the gateway."
-              : "No live source is bound for this section."
+          ? "No live source is bound for this section."
           : "Gateway is not reachable. No catalog was substituted.";
 
   const surface = PLATFORM_SURFACE_BY_ID[sectionKey];
+
+  if (sectionKey === "integration-manager" && (connectorsError || connectorsLoading)) {
+    return <ConnectorLookupState title={config.title} error={connectorsError} onRetry={mutateConnectors} />;
+  }
 
   if (sectionKey === "connector-marketplace") {
     return (
@@ -401,11 +401,7 @@ export default function PlatformDynamicPage() {
         status: usingLiveConnectors || sectionKey === "memory-continuity" ? item.status : "Catalog",
         meta: usingLiveConnectors || sectionKey === "memory-continuity" ? item.meta : undefined,
       }))}
-      notice={
-        connectorsDenied
-          ? "You are not permitted to read the connector list for this tenant."
-          : notice
-      }
+      notice={notice}
       onInspect={(row) => {
         setNotice(`Inspection requested for ${row.title}.`);
         const item = filteredItems.find((candidate) => candidate.id === row.id);

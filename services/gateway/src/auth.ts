@@ -23,8 +23,15 @@ import type { Env } from "./index";
 import type { VerifiedPrincipal } from "./descope-auth";
 import { resolveIdentityProjectIdForRuntime } from "./effective-config-boot";
 import { resolveIdentityPrincipal } from "./identity-principal";
-import { SQL_TENANT_PRINCIPAL_MATCH, tenantMembershipRowId } from "@spineworkspace/types";
+import { tenantMembershipRowId } from "@spineworkspace/types";
 import { profileFromMembershipRows } from "./tenant-membership-profile";
+import { canonicalDomainIds, WORK_ROLE_OPTIONS, workProfileFromMetadata, workProfileHomePath, workRoleOption } from "@spineworkspace/workbench-config";
+import { roleGrantFor } from "./domain-grants";
+import { ensureVerifiedTenantMembership } from "./tenant-membership-sync";
+
+// A legacy row id can link a principal only while explicit authority is absent.
+const SQL_VERIFIED_PRINCIPAL_MATCH = "(principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))";
+const SQL_VERIFIED_TENANT_PRINCIPAL_MATCH = `tenant_id = ? AND ${SQL_VERIFIED_PRINCIPAL_MATCH}`;
 
 /**
  * Route /api/v1/auth/* requests to the appropriate auth handler.
@@ -356,17 +363,17 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
 
   const user = await tenantsDb
     .prepare(
-      `SELECT tu.id, tu.email, tu.name, tu.role, tu.status,
+      `SELECT tu.id, tu.email, tu.name, tu.role, tu.status, tu.metadata,
               t.id as tenant_id, t.name as tenant_name, t.slug, t.plan, t.settings
        FROM tenant_users tu
        JOIN tenants t ON t.id = tu.tenant_id
-       WHERE tu.tenant_id = ? AND (tu.principal_id = ? OR tu.id = ?)`
+       WHERE tu.tenant_id = ? AND (tu.principal_id = ? OR (tu.id = ? AND COALESCE(tu.principal_id, '') = '')) AND tu.status = 'active'`
     )
     .bind(tenant_id, userId, userId)
     .first();
 
   if (!user) {
-    return json({ error: "User not found" }, 404);
+    return json({ error: "membership_required" }, 403);
   }
 
   const tenantId = (user as any).tenant_id as string;
@@ -385,6 +392,7 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
         plan: (user as any).plan,
       },
       tenantId,
+      membershipMetadata: (user as { metadata?: unknown }).metadata ?? null,
     })
   );
 }
@@ -399,13 +407,22 @@ export function buildMeResponse(input: {
   tenant: { id: string; name?: string | null; slug?: string | null; plan?: string | null } | null;
   tenantId: string | null;
   needsTenantSelection?: boolean;
+  membershipMetadata?: unknown;
 }): Record<string, unknown> {
+  const membershipDomains = input.tenantId ? canonicalDomainIds(roleGrantFor(input.user.role).departments) : [];
+  const savedProfile = workProfileFromMetadata(input.membershipMetadata);
+  const workProfile = savedProfile && membershipDomains.includes(savedProfile.projectionId) ? savedProfile : null;
   return {
     user: input.user,
     tenant: input.tenant,
     tenant_id: input.tenantId,
     profile: { tenant_id: input.tenantId },
     needsTenantSelection: Boolean(input.needsTenantSelection),
+    work_profile: workProfile,
+    needs_work_profile: Boolean(input.tenantId && !workProfile),
+    allowed_domains: input.tenantId ? roleGrantFor(input.user.role, input.membershipMetadata ?? null).departments : [],
+    available_work_roles: WORK_ROLE_OPTIONS.filter((option) => membershipDomains.includes(option.projectionId)),
+    default_next: workProfile ? workProfileHomePath(workProfile) : "/onboarding/welcome",
   };
 }
 
@@ -431,27 +448,38 @@ async function meResponseFromDescope(
   }
 
   if (tenantsDb) {
-    const membershipQuery = `SELECT tu.id, tu.email, tu.name, tu.role, tu.tenant_id,
+    const membershipQuery = `SELECT tu.id, tu.email, tu.name, tu.role, tu.tenant_id, tu.metadata,
                 t.name as tenant_name, t.slug, t.plan
          FROM tenant_users tu
          LEFT JOIN tenants t ON t.id = tu.tenant_id
          WHERE tu.status = 'active' AND `;
-    let memberships =
-      (
-        await tenantsDb
-          .prepare(`${membershipQuery} (tu.principal_id = ? OR tu.id = ?)`)
-          .bind(principal.userId, principal.userId)
-          .all<Record<string, unknown>>()
-      ).results ?? [];
+    const loadMemberships = async () => (
+      await tenantsDb
+        .prepare(`${membershipQuery} (tu.principal_id = ? OR (tu.id = ? AND COALESCE(tu.principal_id, '') = ''))`)
+        .bind(principal.userId, principal.userId)
+        .all<Record<string, unknown>>()
+    ).results ?? [];
+    let memberships = await loadMemberships();
 
-    if (memberships.length === 0 && email) {
-      memberships =
-        (
-          await tenantsDb
-            .prepare(`${membershipQuery} tu.email = ?`)
-            .bind(email)
-            .all<Record<string, unknown>>()
-        ).results ?? [];
+    if (tenantId && !memberships.some((row) => row.tenant_id === tenantId)) {
+      // Public /auth/me runs before the Gateway's authenticated-request sync.
+      // A first login may project an IdP-verified selected membership only;
+      // request hints and email never create or relink tenant authority.
+      if (!principal.membershipTenantIds?.includes(tenantId)) {
+        return json({ error: "membership_required" }, 403);
+      }
+      const sync = await ensureVerifiedTenantMembership({ DB: tenantsDb }, {
+        tenantId, principalId: principal.userId, email, roles: principal.roles,
+      });
+      if (!sync.ok) {
+        const denied = sync.code === "MEMBERSHIP_INACTIVE" || sync.code === "MEMBERSHIP_PRINCIPAL_MISMATCH";
+        return json({ error: sync.code, message: sync.message }, denied ? 403 : 503);
+      }
+      // Return the stored membership and profile, never a claim-only response.
+      memberships = await loadMemberships();
+      if (!memberships.some((row) => row.tenant_id === tenantId)) {
+        return json({ error: "MEMBERSHIP_SYNC_FAILED", message: "membership_row_missing_after_write" }, 503);
+      }
     }
 
     const rows = memberships.map((row) => ({
@@ -499,26 +527,14 @@ async function meResponseFromDescope(
               }
             : null,
           tenantId: tenantId || null,
+          membershipMetadata: membership.metadata ?? null,
         })
       );
     }
 
-    if (tenantId) {
-      const tenant = await tenantsDb
-        .prepare(`SELECT id, name, slug, plan FROM tenants WHERE id = ? LIMIT 1`)
-        .bind(tenantId)
-        .first<{ id: string; name: string; slug: string; plan: string }>();
-      return json(
-        buildMeResponse({
-          user: { id: principal.userId, email, name, role },
-          tenant: tenant
-            ? { id: tenant.id, name: tenant.name, slug: tenant.slug, plan: tenant.plan }
-            : { id: tenantId, name: null, slug: null, plan: null },
-          tenantId,
-        })
-      );
-    }
+    if (tenantId) return json({ error: "membership_required" }, 403);
   }
+  if (!tenantsDb) return json({ error: "workspace_store_unavailable" }, 503);
 
   // Authenticated Descope user with no tenant yet → web sends them to onboarding.
   return json(
@@ -543,6 +559,12 @@ async function handleUpdate(request: Request, env: Env): Promise<Response> {
   }
 
   const token = authHeader.slice(7);
+  const body: unknown = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid JSON object" }, 400);
+  const patch = body as Record<string, unknown>;
+  if (Object.hasOwn(patch, "work_profile")) {
+    return updateWorkProfile(token, patch, env);
+  }
   const result = await verifyJWT(
     token,
     authIssuer(env),
@@ -558,20 +580,13 @@ async function handleUpdate(request: Request, env: Env): Promise<Response> {
 
   const { sub: userId, tenant_id } = result.payload;
 
-  let patch: Record<string, any>;
-  try {
-    patch = await request.json();
-  } catch {
-    patch = {};
-  }
-
   const db = getTenantsDb(env);
   if (!db) return json({ error: "Database not available" }, 503);
 
   // Merge incoming patch into existing metadata JSON.
   const existing = await db
     .prepare(
-      `SELECT metadata, department FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH}`
+      `SELECT metadata, department FROM tenant_users WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH}`
     )
     .bind(tenant_id, userId, userId)
     .first<{ metadata: string | null; department: string | null }>();
@@ -585,12 +600,12 @@ async function handleUpdate(request: Request, env: Env): Promise<Response> {
     }
   }
   const merged = { ...metadata, ...patch };
-  const department = patch.department || existing?.department || null;
+  const department = typeof patch.department === "string" ? patch.department : existing?.department || null;
 
   await db
     .prepare(
       `UPDATE tenant_users SET metadata = ?, department = ?, updated_at = datetime('now')
-       WHERE ${SQL_TENANT_PRINCIPAL_MATCH}`
+       WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH}`
     )
     .bind(JSON.stringify(merged), department, tenant_id, userId, userId)
     .run();
@@ -601,6 +616,69 @@ async function handleUpdate(request: Request, env: Env): Promise<Response> {
   delete safe.passwordHash;
   delete safe.password;
   return json({ success: true, metadata: safe });
+}
+
+/** A work role narrows presentation; it cannot mutate membership or privileges. */
+async function updateWorkProfile(token: string, patch: Record<string, unknown>, env: Env): Promise<Response> {
+  if (Object.keys(patch).some((key) => key !== "work_profile")) return json({ error: "work_profile_fields_invalid" }, 400);
+  const requested = patch.work_profile;
+  const option = requested && typeof requested === "object" && !Array.isArray(requested)
+    ? workRoleOption((requested as { role?: unknown }).role) : null;
+  if (!option) return json({ error: "work_role_invalid" }, 400);
+  const context = requested as Record<string, unknown>;
+  if (Object.keys(context).some((key) => !["role", "projectionId", "industry", "organization"].includes(key)) ||
+      (context.industry !== undefined && (typeof context.industry !== "string" || !context.industry.trim() || context.industry.length > 100)) ||
+      (context.organization !== undefined && (typeof context.organization !== "string" || !context.organization.trim() || context.organization.length > 200))) {
+    return json({ error: "work_profile_fields_invalid" }, 400);
+  }
+  const db = getTenantsDb(env);
+  if (!db) return json({ error: "workspace_store_unavailable" }, 503);
+  let principalId: string | undefined;
+  let selectedTenantId: string | null = null;
+  const principal = await resolveIdentityPrincipal(token, env);
+  if (principal) {
+    if (principal.needsTenantSelection) return json({ error: "tenant_selection_required" }, 409);
+    principalId = principal.userId;
+    selectedTenantId = principal.tenantId ?? null;
+  } else {
+    const verified = await verifyJWT(token, authIssuer(env), authAudience(env), undefined, env.OAUTH_HS256_SECRET,
+      { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID });
+    if (!verified.valid || !verified.payload) return json({ error: "authentication_required" }, 401);
+    principalId = typeof verified.payload.sub === "string" ? verified.payload.sub : undefined;
+    selectedTenantId = typeof verified.payload.tenant_id === "string" ? verified.payload.tenant_id : null;
+  }
+  if (!principalId) return json({ error: "authentication_required" }, 401);
+  const rows = (await db.prepare(`SELECT id, tenant_id, role, metadata FROM tenant_users
+    WHERE ${SQL_VERIFIED_PRINCIPAL_MATCH} AND status = 'active'`).bind(principalId, principalId)
+    .all<{ id: string; tenant_id: string; role: string; metadata?: string }>()).results ?? [];
+  if (selectedTenantId && !rows.some((row) => row.tenant_id === selectedTenantId)) {
+    return json({ error: "membership_required" }, 403);
+  }
+  const active = profileFromMembershipRows(rows, selectedTenantId);
+  if (active.needsTenantSelection) return json({ error: "tenant_selection_required" }, 409);
+  const membership = rows.find((row) => row.tenant_id === active.tenant_id);
+  if (!membership) return json({ error: "membership_required" }, 403);
+  const permitted = canonicalDomainIds(roleGrantFor(membership.role).departments);
+  if (!permitted.includes(option.projectionId)) return json({ error: "work_role_not_permitted" }, 403);
+  const workProfile = { role: option.role, projectionId: option.projectionId,
+    ...(typeof context.industry === "string" ? { industry: context.industry.trim() } : {}),
+    ...(typeof context.organization === "string" ? { organization: context.organization.trim() } : {}),
+  };
+  await db.prepare(`UPDATE tenant_users SET metadata = json_set(
+    CASE WHEN json_valid(metadata) THEN CASE WHEN json_type(metadata) = 'object' THEN metadata ELSE '{}' END ELSE '{}' END,
+    '$.work_profile', json(?)), updated_at = datetime('now')
+    WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active' AND role = ?`)
+    .bind(JSON.stringify(workProfile), membership.tenant_id, principalId, principalId, membership.role).run();
+  const confirmed = await db.prepare(`SELECT metadata, role FROM tenant_users
+    WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active'`)
+    .bind(membership.tenant_id, principalId, principalId).first<{ metadata?: string; role: string }>();
+  if (!confirmed || workProfileFromMetadata(confirmed.metadata)?.role !== option.role) {
+    return json({ error: "work_profile_not_saved" }, 503);
+  }
+  if (!canonicalDomainIds(roleGrantFor(confirmed.role).departments).includes(option.projectionId)) return json({ error: "work_role_not_permitted" }, 403);
+  return json({ success: true, work_profile: workProfile,
+    allowed_domains: roleGrantFor(confirmed.role, confirmed.metadata ?? null).departments,
+    default_next: workProfileHomePath(workProfile) });
 }
 
 // ============================================================================

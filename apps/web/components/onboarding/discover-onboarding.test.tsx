@@ -1,0 +1,88 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { DiscoverOnboarding } from "./discover-onboarding";
+const navigation = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => navigation }));
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
+const choices = { availableWorkRoles: ["sales-rep", "personal"], workProfile: null };
+function fillContext() {
+  fireEvent.change(screen.getByRole("textbox", { name: "Organization or personal workspace" }), { target: { value: "Example organization" } });
+  fireEvent.change(screen.getByRole("combobox", { name: "Industry" }), { target: { value: "saas" } });
+}
+describe("role-first onboarding", () => {
+  it("shows omitted report counts as unknown rather than claiming zero tools", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json(choices))
+      .mockResolvedValueOnce(Response.json({ workProfile: { role: "personal", projectionId: "personal" } }))
+      .mockResolvedValueOnce(Response.json({ hosts: [{ id: "grok", kind: "ai-agent", status: "discovered", mcpServers: null, skills: null, plugins: 2, agents: null }], externalAccounts: [] }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<DiscoverOnboarding />);
+    fireEvent.click(await screen.findByRole("radio", { name: "Personal Work" }));
+    fillContext(); fireEvent.click(screen.getByRole("button", { name: "Save role and explore connections" }));
+    await screen.findByText("2 plugins reported · Other tool counts are unknown.");
+    expect(screen.queryByText(/0 MCP servers/)).toBeNull();
+  });
+  it("lets an authorized user open shared Settings while a host report is still pending", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json(choices))
+      .mockResolvedValueOnce(Response.json({ workProfile: { role: "sales-rep", projectionId: "sales" } }))
+      .mockImplementationOnce(() => new Promise(() => {}));
+    vi.stubGlobal("fetch", fetcher);
+    render(<DiscoverOnboarding nextPath="/workspace/settings" />);
+    fireEvent.click(await screen.findByRole("radio", { name: "Sales Representative" }));
+    fillContext(); fireEvent.click(screen.getByRole("button", { name: "Save role and explore connections" }));
+    const continueButton = await screen.findByRole("button", { name: "Continue to workspace" });
+    expect((continueButton as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(continueButton);
+    expect(navigation.replace).toHaveBeenCalledWith("/workspace/settings");
+  });
+  it("does not discover or launch before the work profile is saved, then opens its role instead of a forbidden entry hint", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json(choices))
+      .mockResolvedValueOnce(Response.json({ tenantId: "dynamic", workProfile: { role: "sales-rep", projectionId: "sales", industry: "saas", organization: "Example organization" }, next: "/workspace/work/founderops/company-overview" }))
+      .mockResolvedValueOnce(Response.json({ hosts: [], externalAccounts: [] }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<DiscoverOnboarding nextPath="/workspace/work/founderops/company-overview" />);
+    await screen.findByRole("heading", { name: "Choose your work role" });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "Continue to workspace" })).toBeNull();
+    expect(screen.queryByRole("radio", { name: "Founder / Executive" })).toBeNull();
+    const save = screen.getByRole("button", { name: "Save role and explore connections" });
+    expect((save as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("radio", { name: "Sales Representative" }));
+    expect((save as HTMLButtonElement).disabled).toBe(true);
+    fillContext(); fireEvent.click(save);
+    await screen.findByText("No host reports yet");
+    expect(fetcher.mock.calls[1][0]).toBe("/api/onboarding/start-workspace");
+    expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({ role: "sales-rep", industry: "saas", organization: "Example organization" });
+    expect(fetcher.mock.calls[2][0]).toBe("/api/onboarding/host-discovery");
+    fireEvent.click(screen.getByRole("button", { name: "Continue to workspace" }));
+    expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard");
+  });
+  it("keeps a save failure on the role step and never starts discovery", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json(choices))
+      .mockResolvedValueOnce(Response.json({ error: "work_profile_not_saved" }, { status: 503 }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<DiscoverOnboarding />);
+    fireEvent.click(await screen.findByRole("radio", { name: "Sales Representative" }));
+    fillContext(); fireEvent.click(screen.getByRole("button", { name: "Save role and explore connections" }));
+    await screen.findByRole("alert");
+    expect(screen.queryByText("No host reports yet")).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(navigation.replace).not.toHaveBeenCalled();
+  });
+  it("distinguishes unreported registered hosts and an outage from successful connections", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json(choices))
+      .mockResolvedValueOnce(Response.json({ workProfile: { role: "personal", projectionId: "personal" } }))
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce(Response.json({ hosts: [{ id: "chatgpt", kind: "ai-agent", status: "declared", mcpServers: 0, plugins: 0, skills: 0, agents: 0 }], externalAccounts: [] }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<DiscoverOnboarding />);
+    fireEvent.click(await screen.findByRole("radio", { name: "Personal Work" }));
+    fillContext(); fireEvent.click(screen.getByRole("button", { name: "Save role and explore connections" }));
+    await screen.findByRole("alert");
+    expect(screen.queryByText("No host reports yet")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry discovery" }));
+    await screen.findByText("No host reports yet");
+    await screen.findByText("Not reported");
+    expect(screen.queryByText("Your environment is connected")).toBeNull();
+  });
+});

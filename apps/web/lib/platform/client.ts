@@ -105,6 +105,10 @@ export class PlatformClientError extends Error {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
 /**
  * SpineWorkspacePlatformClient
  *
@@ -197,24 +201,42 @@ export class SpineWorkspacePlatformClient {
         res.status
       );
     }
-    const body = (await res.json()) as {
-      fabric?: { data?: Array<{ id?: string; title?: string; description?: string; status?: string; kind?: string }> };
-    };
-    return (body.fabric?.data ?? []).flatMap((row) => {
-      if (typeof row.id !== "string" || typeof row.title !== "string") return [];
-      const provider = row.kind === "connector" || row.kind === "integration" ? row.title.split(" ")[0]?.toLowerCase() || row.id : row.id;
-      return [
-        {
-          id: row.id,
-          provider,
-          displayName: row.title,
-          status: normalizeConnectorStatus(row.status),
-          authType: "oauth2" as const,
-          summary: row.description,
-          createdAt: new Date(0).toISOString(),
-          tenantId: this.tenantId,
-        },
-      ];
+    const body: unknown = await res.json();
+    if (isRecord(body) && body.authorization === "denied") {
+      throw new PlatformClientError("identity_unavailable", 403);
+    }
+    const fabric = isRecord(body) && isRecord(body.fabric) ? body.fabric : null;
+    if (fabric?.status === "unavailable" || fabric?.status === "skipped") {
+      throw new PlatformClientError("Spine Fabric unavailable", 503);
+    }
+    if (
+      !isRecord(body) ||
+      body.contractVersion !== "workbench-route.v1" ||
+      body.authorization !== "ok" ||
+      !fabric ||
+      (fabric.status !== "ready" && fabric.status !== "empty") ||
+      !Array.isArray(fabric.data)
+    ) {
+      throw new PlatformClientError("Invalid Spine Fabric response", 502);
+    }
+    return fabric.data.map((row: unknown) => {
+      if (!isRecord(row) || typeof row.id !== "string" || typeof row.title !== "string") {
+        throw new PlatformClientError("Invalid Spine Fabric response", 502);
+      }
+      const provider =
+        row.kind === "connector" || row.kind === "integration"
+          ? row.title.split(" ")[0]?.toLowerCase() || row.id
+          : row.id;
+      return {
+        id: row.id,
+        provider,
+        displayName: row.title,
+        status: normalizeConnectorStatus(typeof row.status === "string" ? row.status : undefined),
+        authType: "oauth2" as const,
+        summary: typeof row.description === "string" ? row.description : undefined,
+        createdAt: new Date(0).toISOString(),
+        tenantId: this.tenantId,
+      };
     });
   }
 

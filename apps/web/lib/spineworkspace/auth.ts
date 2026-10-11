@@ -105,6 +105,22 @@ export function clearSession(): void {
   }
 }
 
+/** Clear the server session before discarding local identity or leaving Workbench. */
+export async function endSession(): Promise<void> {
+  const response = await fetch("/api/auth/session", {
+    method: "DELETE",
+    credentials: "same-origin",
+  });
+  if (!response.ok) throw new Error("Session logout failed");
+
+  if (typeof window !== "undefined") {
+    // These keys belong to the retired browser session; keep unrelated preferences.
+    for (const key of [STORAGE_KEY_TOKEN, "iw_auth_token", STORAGE_KEY_TENANT, STORAGE_KEY_USER]) {
+      localStorage.removeItem(key);
+    }
+  }
+}
+
 /**
  * Check if session is valid
  */

@@ -2,6 +2,7 @@ const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
   | (typeof import("node:sqlite"))["DatabaseSync"]
   | undefined;
 import { describe, expect, it } from "vitest";
+import type { DatabaseSync as SqliteDatabase } from "node:sqlite";
 import {
   BASE_WORKBENCH_MODULES,
   BASE_WORKBENCH_VERSION,
@@ -69,7 +70,8 @@ CREATE TABLE source_links (source_link_id TEXT PRIMARY KEY, tenant_id TEXT NOT N
 `;
 
 type Param = string | number | null;
-function d1(): { raw: DatabaseSync; db: EntryDb } {
+function d1(): { raw: SqliteDatabase; db: EntryDb } {
+  if (!DatabaseSync) throw new Error("node:sqlite is unavailable");
   const raw = new DatabaseSync(":memory:");
   raw.exec(DDL);
   // D1 accepts ?1-style and bare ? placeholders; node:sqlite needs one binding per ?N name.
@@ -119,14 +121,14 @@ const NEW = { tenantId: "tenant-u3new", workspaceId: "ws-tenant-u3new", principa
 const DEMO = { tenantId: "tenant-demo-uat-acme", workspaceId: "ws-tenant-demo-uat-acme", principalId: "U3KIod3J" };
 const NOW = "2026-10-06T03:00:00.000Z";
 
-function seedNewWorkspace(raw: DatabaseSync) {
+function seedNewWorkspace(raw: SqliteDatabase) {
   raw.prepare("INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role) VALUES (?, ?, ?, ?, ?, 'owner')").run(
     NEW.principalId, NEW.tenantId, NEW.principalId, "new@example.test", "new");
   raw.prepare("INSERT INTO workspaces (id, tenant_id, name, created_at, updated_at) VALUES (?, ?, 'Primary', ?, ?)").run(
     NEW.workspaceId, NEW.tenantId, NOW, NOW);
 }
 
-function seedDemo(raw: DatabaseSync) {
+function seedDemo(raw: SqliteDatabase) {
   raw.prepare("INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role) VALUES (?, ?, ?, ?, ?, 'owner')").run(
     DEMO.principalId, DEMO.tenantId, DEMO.principalId, "owner@demo-uat-acme.example", "Demo");
   raw.prepare("INSERT INTO spine_entities (id, tenant_id, entity_type, name, metadata) VALUES ('demo-uat-acme-acct-northwind', ?, 'account', 'Northwind Logistics (DEMO)', '{}')").run(DEMO.tenantId);
@@ -444,6 +446,14 @@ describe.skipIf(!DatabaseSync)("entry domain fields (product topology: a domain 
       requested_domain_permitted: false,
       allowed_domains: ["account-success", "personal"],
     });
+  });
+
+  it("a saved work role cannot widen the verified membership's domain grant", () => {
+    expect(entryDomainFields({
+      activeTenantId: "t", role: "member",
+      membershipMetadata: { work_profile: { role: "sales-rep" } },
+      requestedDomain: resolveRequestedDomain({ param: "sales" }),
+    })).toMatchObject({ allowed_domains: ["personal"], requested_domain_permitted: false });
   });
 
   it("internal-only domains are never permitted for customer tenants", () => {

@@ -5,6 +5,8 @@
  * Email domain is not a tenant. Customer Zero is not a fallback.
  */
 
+import { safeWorkspacePath } from "@spineworkspace/workbench-config";
+
 import {
   FORBIDDEN_TENANT_FALLBACKS,
   membershipTenantIdsFromClaims,
@@ -81,6 +83,5 @@ export function resolveSessionIdentity(claims: Record<string, unknown> | null): 
 }
 
 export function workspaceEntryPath(nextPath: string | null | undefined): string {
-  if (nextPath && nextPath.startsWith("/workspace") && !nextPath.startsWith("//")) return nextPath;
-  return "/workspace/my-work";
+  return safeWorkspacePath(nextPath) ?? "/workspace/my-work";
 }

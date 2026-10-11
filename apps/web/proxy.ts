@@ -4,6 +4,7 @@ import {
   PROJECTION_HINT_HEADER,
   STRIPPED_ENTRY_HEADERS,
   TENANT_SLUG_HINT_HEADER,
+  WORKSPACE_PATH_HEADER,
   parseEntryHostname,
 } from "./lib/entry-context";
 import {
@@ -21,7 +22,7 @@ import {
  *
  * Phase B (session guard):
  *   When identity is configured, guarded routes require a session credential.
- *   Onboarding is optional bench configuration — never a gate before My Work.
+ *   The server layout verifies the durable work profile before workspace entry.
  *   Production fails closed when the identity configuration is missing.
  *
  * Guarded: /workspace, /app, /inbox, /platform.
@@ -52,7 +53,7 @@ export async function proxy(request: NextRequest) {
   const entry = parseEntryHostname(host);
 
   /* --- Phase A: projection hints + subdomain rewrite --- */
-  let responseHeaders: Headers | undefined;
+  const responseHeaders = new Headers(request.headers);
 
   if (entry.kind === "invalid") {
     const target = request.nextUrl.clone();
@@ -72,7 +73,6 @@ export async function proxy(request: NextRequest) {
   const entryHeaders = [...STRIPPED_ENTRY_HEADERS, DOMAIN_REQUEST_HEADER, DOMAIN_CLASS_HEADER];
   const spoofed = entryHeaders.some((header) => request.headers.has(header));
   if (entry.projectionHint || requested.domainClass || spoofed) {
-    responseHeaders = new Headers(request.headers);
     for (const header of entryHeaders) responseHeaders.delete(header);
     if (entry.projectionHint) {
       responseHeaders.set("x-projection-id", entry.projectionHint);
@@ -84,6 +84,7 @@ export async function proxy(request: NextRequest) {
     if (requested.domain) responseHeaders.set(DOMAIN_REQUEST_HEADER, requested.domain);
     if (requested.domainClass) responseHeaders.set(DOMAIN_CLASS_HEADER, requested.domainClass);
   }
+  responseHeaders.set(WORKSPACE_PATH_HEADER, pathname + search);
 
   // Mirror the (non-authoritative) annotation on the response so the host →
   // domain/class tagging is observable at the edge. Never authority.
@@ -93,7 +94,7 @@ export async function proxy(request: NextRequest) {
     return response;
   };
 
-  /* --- Phase B: session guard (no onboarding gate) --- */
+  /* --- Phase B: credential presence guard; server verifies membership/profile. --- */
   if (isGuarded(pathname)) {
     // Session gate: when the identity authority is configured, guarded
     // surfaces require a session credential (iw_session platform cookie or

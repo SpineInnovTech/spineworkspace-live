@@ -12,7 +12,7 @@ vi.mock("@/lib/auth/post-auth-destination", async (original) => ({
 }));
 
 import { WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
-import { POST } from "./route";
+import { DELETE, GET, POST } from "./route";
 
 describe("platform session after workspace resolution", () => {
   let credential: string;
@@ -63,5 +63,51 @@ describe("platform session after workspace resolution", () => {
     expect(response.status).toBe(401);
     expect(dependencies.destination).not.toHaveBeenCalled();
     expect(response.headers.get("set-cookie")).toBeNull();
+  });
+});
+
+describe("platform session logout", () => {
+  beforeEach(() => vi.stubEnv("NODE_ENV", "production"));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("expires every current-host app credential and onboarding cookie at the root path", async () => {
+    const response = await DELETE();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+    expect(response.cookies.getAll().map((cookie) => cookie.name).sort()).toEqual(
+      ["iw_session", "DS", "DSR", "iw_onboarding"].sort()
+    );
+    for (const cookie of response.cookies.getAll()) {
+      expect(cookie.value).toBe("");
+      expect(cookie.maxAge).toBe(0);
+      expect(cookie.path).toBe("/");
+      expect(cookie.domain).toBeUndefined();
+      expect(cookie.secure).toBe(true);
+      expect(cookie.httpOnly).toBe(true);
+    }
+  });
+
+  it("leaves the current app unauthenticated after applying logout cookie expirations", async () => {
+    const jar = new Map([
+      ["iw_session", "fixture-app-session"],
+      ["DS", "fixture-sdk-session"],
+      ["DSR", "fixture-refresh"],
+      ["iw_onboarding", "fixture-progress"],
+    ]);
+    for (const cookie of (await DELETE()).cookies.getAll()) {
+      if (cookie.maxAge === 0 && cookie.path === "/" && !cookie.domain) jar.delete(cookie.name);
+    }
+    const response = await GET(new NextRequest("https://app.test.spineworkspace.com/api/auth/session", {
+      headers: { cookie: [...jar].map(([name, value]) => `${name}=${value}`).join("; ") },
+    }));
+    expect(await response.json()).toEqual({ authenticated: false });
+    expect(jar.size).toBe(0);
+  });
+
+  it("clears the same cookies over local HTTP development", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const response = await DELETE();
+    expect(response.cookies.getAll()).toHaveLength(4);
+    for (const cookie of response.cookies.getAll()) expect(cookie.secure).toBe(false);
   });
 });

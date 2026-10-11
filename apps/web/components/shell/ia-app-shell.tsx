@@ -13,12 +13,12 @@
 import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { IASidebar } from "./ia-sidebar";
+import { AccountMenu } from "./account-menu";
 import { TwinProvider } from "@/lib/twin-context";
 import { useDepartment } from "@/components/providers/department-provider";
 import {
   AuthenticatedUserProvider,
   useAuthenticatedUser,
-  userInitials,
 } from "@/lib/hooks/use-authenticated-user";
 import { WorkbenchNavSummaryProvider, useWorkbenchNavSummary } from "@/lib/hooks/use-nav-summary";
 import { Button } from "@/components/ui/button";
@@ -121,20 +121,6 @@ function WorkbenchStatusBar() {
         <span key={part} className="truncate">{part}</span>
       ))}
     </footer>
-  );
-}
-
-function TopBarAvatar() {
-  const { user, status } = useAuthenticatedUser();
-  return (
-    <span
-      aria-hidden="true"
-      title={user?.name ?? user?.email ?? (status === "unavailable" ? "Identity unavailable" : undefined)}
-      className="flex size-8 items-center justify-center rounded-full bg-navy text-[11px] font-semibold text-white"
-      style={{ backgroundColor: "var(--iw-navy, #0A2540)" }}
-    >
-      {status === "loading" ? "…" : userInitials(user, "·")}
-    </span>
   );
 }
 
@@ -276,7 +262,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
                 <Bell aria-hidden="true" className="size-4" />
                 <span aria-hidden="true" className="absolute right-1 top-1 size-2 rounded-full bg-primary" />
               </Button>
-              <TopBarAvatar />
+              <AccountMenu variant="avatar" />
             </div>
           </header>
 

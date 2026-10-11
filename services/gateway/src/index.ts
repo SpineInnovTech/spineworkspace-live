@@ -39,7 +39,7 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
-import { SQL_PRINCIPAL_MATCH, SQL_TENANT_PRINCIPAL_MATCH } from "@spineworkspace/types";
+import { SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import {
   findTenantPrimaryWorkspaceId,
   listPrincipalMemberships,
@@ -105,6 +105,7 @@ import {
   requestedDomainFromRequest,
   roleGrantFor,
 } from "./domain-grants";
+import { workProfileFromMetadata } from "@spineworkspace/workbench-config";
 import {
   applyCorsHeaders,
   corsPreflight,
@@ -133,6 +134,9 @@ function oauthVerifyKey(env: Env): JsonWebKey | undefined {
     return undefined;
   }
 }
+
+// Explicit principal authority takes precedence over historical membership ids.
+const SQL_VERIFIED_TENANT_PRINCIPAL_MATCH = "tenant_id = ? AND (principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))";
 
 export interface Env {
   // D1 Database (auth + tenant resolution)
@@ -2470,10 +2474,11 @@ const handler = {
             roles: descopePrincipal.roles,
           });
           if (!sync.ok) {
+            const denied = sync.code === "MEMBERSHIP_INACTIVE" || sync.code === "MEMBERSHIP_PRINCIPAL_MISMATCH";
             return new Response(
-              JSON.stringify({ error: sync.code, message: sync.message, retryable: true }),
+              JSON.stringify({ error: sync.code, message: sync.message, retryable: !denied }),
               {
-                status: 503,
+                status: denied ? 403 : 503,
                 headers: {
                   "Content-Type": "application/json",
                   "Access-Control-Allow-Origin": corsOrigin,
@@ -2796,6 +2801,24 @@ const handler = {
         });
       }
       const entryTenantId = tenantId || null;
+      const entryError = (error: string, status: number) => Response.json({ error }, {
+        status,
+        headers: {
+          "Cache-Control": "no-store",
+          "Access-Control-Allow-Origin": corsOrigin,
+          "Access-Control-Allow-Credentials": "true",
+          Vary: "Origin",
+        },
+      });
+      let entryMembership: { role: string; metadata?: string } | null = null;
+      if (entryTenantId) {
+        if (!env.DB) return entryError("workspace_store_unavailable", 503);
+        try {
+          entryMembership = await env.DB.prepare(`SELECT role, metadata FROM tenant_users WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active'`)
+            .bind(entryTenantId, user.id, user.id).first<{ role: string; metadata?: string }>();
+        } catch { return entryError("workspace_store_unavailable", 503); }
+        if (!entryMembership) return entryError("membership_required", 403);
+      }
       if (entryTenantId && resolvedHostAdapter == null) {
         // Idempotent backfill of the canonical tenant (memoised per isolate);
         // never delays or fails the entry decision.
@@ -2814,7 +2837,8 @@ const handler = {
           hostAdapter: resolvedHostAdapter ?? null,
           activeTenantId: entryTenantId,
           activeWorkspaceId: entryTenantId ? await resolveWorkspaceScope() : null,
-          role: entryTenantId ? profile?.role || "member" : null,
+          role: entryMembership?.role ?? null,
+          membershipMetadata: entryMembership?.metadata ?? null,
           // A subdomain/header/param only *requests* a projection (product topology).
           requestedDomain: requestedDomainFromRequest(request),
           internalCompany: isInternalCompanyTenant(env, entryTenantId),
@@ -3749,10 +3773,10 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
       // 3. Look up membership by principal in this tenant (many-to-many).
       let membership = await db
         .prepare(
-          `SELECT role FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH} AND status = 'active' LIMIT 1`
+          `SELECT role, metadata FROM tenant_users WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active' LIMIT 1`
         )
         .bind(tenantId, principalId, principalId)
-        .first<{ role: string }>();
+        .first<{ role: string; metadata?: string }>();
 
       if (!membership) {
         // Deny by default: no membership row is never auto-provisioned here.
@@ -3806,14 +3830,15 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
 
       // Role-based department and permission resolution (One Access grants;
       // shared with the entry response's allowed_domains).
-      const roleGrant = roleGrantFor(resolvedRole);
+      const roleGrant = roleGrantFor(resolvedRole, membership.metadata ?? null);
+      const workProfile = workProfileFromMetadata(membership.metadata);
 
       const effectiveCapabilities = [...roleGrant.departments.map((id) => `${id}.*`), "twin.*"];
       const industryId =
         existing?.industry && existing.industry !== "unknown" ? existing.industry : null;
 
       const grant = {
-        roleIds: [resolvedRole],
+        roleIds: [...new Set([resolvedRole, ...(workProfile ? [workProfile.role] : [])])],
         departmentIds: roleGrant.departments,
         industryId,
         policySnapshotId: "membership-v1",

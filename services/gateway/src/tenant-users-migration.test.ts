@@ -32,6 +32,7 @@ CREATE TABLE tenant_users (
 
 describe.skipIf(!DatabaseSync)("023 tenant_users principal membership", () => {
   it("keeps existing rows and then accepts the same principal in another tenant", () => {
+    if (!DatabaseSync) throw new Error("node:sqlite is unavailable");
     const raw = new DatabaseSync(":memory:");
     raw.exec(BEFORE);
     raw
