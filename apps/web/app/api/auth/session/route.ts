@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE() {
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(PLATFORM_SESSION_COOKIE, "", {
+  for (const name of [PLATFORM_SESSION_COOKIE, "DS", "DSR", "iw_onboarding"]) response.cookies.set(name, "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

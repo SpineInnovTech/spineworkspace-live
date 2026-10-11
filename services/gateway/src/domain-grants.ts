@@ -16,6 +16,7 @@ import {
   DOMAIN_REQUEST_PARAM,
   canonicalDomainIds,
   resolveRequestedDomain,
+  workProfileFromMetadata,
   type RequestedDomain,
 } from "@spineworkspace/workbench-config";
 
@@ -45,9 +46,18 @@ export const ROLE_GRANTS: Readonly<Record<string, RoleGrant>> = {
   member: { departments: ["account-success", "personal"], permissions: ["work:read"] },
 };
 
-export function roleGrantFor(role: string | null | undefined): RoleGrant {
+export function roleGrantFor(role: string | null | undefined, membershipMetadata?: unknown): RoleGrant {
   const grant = role && Object.hasOwn(ROLE_GRANTS, role) ? ROLE_GRANTS[role] : ROLE_GRANTS.member;
-  return { departments: [...grant.departments], permissions: [...grant.permissions] };
+  // The one-argument form describes membership authority for policy and role
+  // options. Runtime projection callers supply the durable membership metadata
+  // and narrow it to the chosen role; missing choice exposes Personal only.
+  if (membershipMetadata === undefined) {
+    return { departments: [...grant.departments], permissions: [...grant.permissions] };
+  }
+  const profile = workProfileFromMetadata(membershipMetadata);
+  const selected = profile ? [profile.projectionId, "personal"] : ["personal"];
+  const allowed = canonicalDomainIds(grant.departments);
+  return { departments: [...new Set(selected.filter((id) => allowed.includes(id)))], permissions: [...grant.permissions] };
 }
 
 /**
@@ -80,8 +90,8 @@ export function fieldPolicyForRole(_role: string | null | undefined): Membership
 }
 
 /** Canonical domain ids a role may project into (aliases collapsed). */
-export function allowedDomainsForRole(role: string | null | undefined): string[] {
-  return canonicalDomainIds(roleGrantFor(role).departments);
+export function allowedDomainsForRole(role: string | null | undefined, membershipMetadata?: unknown): string[] {
+  return canonicalDomainIds(roleGrantFor(role, membershipMetadata).departments);
 }
 
 function hostnameOf(origin: string | null): string | null {

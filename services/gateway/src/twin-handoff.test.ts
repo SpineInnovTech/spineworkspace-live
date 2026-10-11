@@ -31,6 +31,7 @@ CREATE TABLE twin_audit_events (id TEXT PRIMARY KEY, tenant_id TEXT, user_id TEX
 `;
 
 function sqliteDb(seed: { plan?: string; settings?: string; member?: { role: string; status: string } } = {}) {
+  if (!DatabaseSync) throw new Error("node:sqlite is unavailable");
   const raw = new DatabaseSync(":memory:");
   raw.exec(DDL);
   raw

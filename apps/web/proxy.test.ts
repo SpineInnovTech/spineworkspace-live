@@ -20,6 +20,12 @@ function requestFor(hostname: string) {
 }
 
 describe("SpineWorkspace edge topology", () => {
+  it("overwrites a browser-supplied request path with the actual URL", async () => {
+    const response = await proxy(new NextRequest("https://app.spineworkspace.com/workspace/settings?section=membership", {
+      headers: { host: "app.spineworkspace.com", cookie: "DS=fixture", "x-iw-request-path": "/admin" },
+    }));
+    expect(response.headers.get("x-middleware-request-x-iw-request-path")).toBe("/workspace/settings?section=membership");
+  });
   it.each(sharedHosts)(
     "recognizes shared owner %s without a workspace rewrite",
     async (hostname) => {

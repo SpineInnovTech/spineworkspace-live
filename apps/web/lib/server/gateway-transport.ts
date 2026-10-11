@@ -15,6 +15,7 @@ export function configuredGatewayOrigin(explicit?: string): string | null {
     explicit ??
     process.env.IW_GATEWAY_URL ??
     process.env.GATEWAY_URL ??
+    process.env.NEXT_PUBLIC_GATEWAY_URL ??
     process.env.NEXT_PUBLIC_IW_API_URL ??
     "";
   try {

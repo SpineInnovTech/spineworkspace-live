@@ -37,6 +37,7 @@ CREATE TABLE tenant_users (
 
 describe.skipIf(!DatabaseSync)("024 tenant_users live-shape membership rebuild", () => {
   it("preserves every row, backfills principal_id from id, and drops the global email unique", () => {
+    if (!DatabaseSync) throw new Error("node:sqlite is unavailable");
     const raw = new DatabaseSync(":memory:");
     raw.exec(LIVE_TEST_D1_DDL);
     const seed = raw.prepare(
@@ -92,6 +93,7 @@ describe.skipIf(!DatabaseSync)("024 tenant_users live-shape membership rebuild",
   });
 
   it("keeps name NOT NULL and resolves legacy rows through the gateway principal match", () => {
+    if (!DatabaseSync) throw new Error("node:sqlite is unavailable");
     const raw = new DatabaseSync(":memory:");
     raw.exec(LIVE_TEST_D1_DDL);
     raw.exec(migrationSql);

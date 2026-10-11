@@ -1,461 +1,156 @@
 "use client";
 
-/**
- * Onboarding: Discover — the single onboarding step.
- *
- * Explores the user's ALREADY CONNECTED environment.
- * Does NOT force new connections. Does NOT ask for identity
- * (Descope already provided it). Does NOT ask for organization/role
- * (resolved server-side from Descope tenant).
- *
- * Flow:
- *   Descope auth → automatic host discovery → show what's connected → workspace
- *
- * Design: honest states. Never celebrate when nothing was found.
- */
-
-import { startTransition, useEffect, useState } from "react";
+/** Identity → durable work profile → verified host reports → authorized workspace. */
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
+import { WORK_ROLE_OPTIONS, workProfileFromMetadata, workProfileEntryPath, type WorkProfile, type WorkRole } from "@spineworkspace/workbench-config";
 import { Button } from "@/components/ui/button";
-import {
-  Loader2,
-  CheckCircle,
-  Monitor,
-  Globe,
-  Database,
-  Plug,
-  Bot,
-  ArrowRight,
-  Terminal,
-} from "lucide-react";
-import { getHostLogo } from "@/lib/host-logos";
-import { workspaceEntryPath } from "@/lib/auth/session-identity";
+import { Badge } from "@/components/ui/badge";
 import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
-import { IndustryStep, OrganizationStep, RoleStep } from "./steps";
-import type { Industry, Role } from "@/lib/data/types";
+import { Loader2, ArrowRight, CheckCircle, Globe } from "lucide-react";
 
-interface DiscoveredHost {
-  id: string;
-  kind: string;
-  status: "discovered" | "declared" | "unavailable";
-  mcpServers: number;
-  skills: number;
-  plugins: number;
-  agents: number;
-  externalAccounts: string[];
+interface HostReport {
+  id: string; kind: string; status: "discovered" | "declared" | "unavailable";
+  mcpServers: number | null; skills: number | null; plugins: number | null; agents: number | null;
+}
+interface DiscoveryResult { hosts: HostReport[]; externalAccounts: { provider: string; account: string; hosts: string[] }[] }
+interface RoleResponse { availableWorkRoles?: WorkRole[]; workProfile?: WorkProfile | null; tenantName?: string | null }
+
+function hostSummary(host: HostReport): string {
+  const counts = [[host.mcpServers, "MCP servers"], [host.skills, "skills"], [host.plugins, "plugins"], [host.agents, "agents"]] as const;
+  const known = counts.filter(([count]) => typeof count === "number");
+  if (!known.length) return "Environment reported; tool counts are unavailable.";
+  return `${known.map(([count, label]) => `${count} ${label}`).join(" · ")} reported${known.length < counts.length ? " · Other tool counts are unknown." : ""}`;
 }
 
-interface ExternalAccount {
-  provider: string;
-  account: string;
-  hosts: string[];
-}
-
-interface DiscoveryResult {
-  hosts: DiscoveredHost[];
-  externalAccounts: ExternalAccount[];
-  observedAt: string;
-}
-
-const HOST_ICONS: Record<string, typeof Monitor> = {
-  "ai-agent": Bot,
-  cli: Terminal,
-  editor: Monitor,
-  repo: Database,
-  "shared-root": Globe,
-};
-
-interface DiscoverOnboardingProps {
-  nextPath?: string;
-}
-
-export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
+export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
   const router = useRouter();
-  const [discovery, setDiscovery] = useState<DiscoveryResult | null>(null);
-  const [role, setRole] = useState<Role | null>(null);
-  const [industry, setIndustry] = useState<Industry | null>(null);
+  const [choices, setChoices] = useState<WorkRole[]>([]);
+  const [role, setRole] = useState<WorkRole | null>(null);
+  const [industry, setIndustry] = useState("");
   const [organization, setOrganization] = useState("");
-  const [accountContext, setAccountContext] = useState<"personal" | "organization" | null>(null);
-  const [hostContext, setHostContext] = useState<"ai-host" | "enterprise-sso" | "workspace" | null>(null);
+  const [tenantName, setTenantName] = useState<string | null>(null);
+  const [savedProfile, setSavedProfile] = useState<WorkProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [completing, setCompleting] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [roleError, setRoleError] = useState<string | null>(null);
+  const [discovery, setDiscovery] = useState<DiscoveryResult | null>(null);
+  const [discovering, setDiscovering] = useState(false);
+  const [discoveryError, setDiscoveryError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function runDiscovery() {
-      try {
-        const res = await fetch("/api/onboarding/host-discovery", {
-          method: "GET",
-        });
-        if (!res.ok) throw new Error(`Discovery failed: ${res.status}`);
-        const data = (await res.json()) as DiscoveryResult;
-        if (!cancelled) setDiscovery(data);
-      } catch (err) {
-        console.error("Host discovery failed:", err);
-        if (!cancelled) {
-          setDiscovery({
-            hosts: [],
-            externalAccounts: [],
-            observedAt: new Date().toISOString(),
-          });
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    startTransition(() => {
-      void runDiscovery();
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const profileComplete =
-    accountContext === "personal"
-      ? Boolean(role && industry)
-      : Boolean(role && industry && organization.trim());
-
-  const handleContinue = async () => {
-    if (!profileComplete) return;
-    setCompleting(true);
-    const destination = workspaceEntryPath(nextPath);
+  const loadChoices = useCallback(async () => {
+    setLoading(true); setRoleError(null);
     try {
-      const started = await fetch(
-        `/api/onboarding/start-workspace?next=${encodeURIComponent(destination)}`,
-        { method: "POST" }
-      );
-      if (started.status === 401) {
-        router.replace(`/login?next=${encodeURIComponent("/onboarding/welcome")}`);
-        return;
-      }
-      const startedBody = (await started.json().catch(() => null)) as { tenantId?: string } | null;
-      if (!started.ok || !startedBody?.tenantId) {
-        setCompleting(false);
-        return;
-      }
+      const response = await fetch("/api/onboarding/start-workspace", { cache: "no-store" });
+      if (response.status === 401) { router.replace("/login?next=%2Fonboarding%2Fwelcome"); return; }
+      if (!response.ok) throw new Error("roles_unavailable");
+      const data = await response.json() as RoleResponse;
+      const permitted = WORK_ROLE_OPTIONS.filter((option) => data.availableWorkRoles?.includes(option.role));
+      if (!permitted.length) throw new Error("roles_unavailable");
+      setChoices(permitted.map((option) => option.role));
+      const existing = workProfileFromMetadata({ work_profile: data.workProfile });
+      setRole(existing?.role ?? null);
+      setIndustry(existing?.industry ?? "");
+      setOrganization(existing?.organization ?? data.tenantName ?? "");
+      setTenantName(data.tenantName ?? null);
+    } catch { setRoleError("We couldn't load your workspace membership. Retry or return to sign in."); }
+    finally { setLoading(false); }
+  }, [router]);
+  useEffect(() => { void loadChoices(); }, [loadChoices]);
 
-      // 2. Create tenant schema based on discovered hosts
-      if (discovery && discovery.hosts.length > 0) {
-        try {
-          const hostCapabilities = discovery.hosts.flatMap((h) => {
-            const caps: string[] = [];
-            if (h.mcpServers > 0) caps.push("mcp");
-            if (h.skills > 0) caps.push("skills");
-            if (h.plugins > 0) caps.push("plugins");
-            caps.push(h.kind);
-            return caps;
-          });
-
-          await fetch("/api/onboarding/schema", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              hosts: discovery.hosts.map((h) => ({
-                id: h.id,
-                kind: h.kind,
-                mcpServers: h.mcpServers,
-                skills: h.skills,
-              })),
-              externalAccounts: discovery.externalAccounts,
-              capabilities: [...new Set(hostCapabilities)],
-            }),
-          });
-        } catch {
-          // Best-effort — schema creation failure doesn't block onboarding
-        }
-      }
-
-      // 3. Mark onboarding as complete
-      await fetch("/api/onboarding/state", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tenantId: startedBody.tenantId,
-          profile:
-            accountContext === "personal" && role && industry
-              ? { accountContext, role, industry, hostContext }
-              : accountContext === "organization" && role && industry && organization.trim()
-                ? { accountContext, role, industry, organization: organization.trim(), hostContext }
-                : undefined,
-          completed: true,
-        }),
-      });
-    } catch {
-      setCompleting(false);
-      return;
-    }
-    router.replace(destination);
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center space-y-3">
-          <Loader2 className="w-6 h-6 animate-spin text-primary mx-auto" />
-          <p className="text-sm text-muted-foreground">
-            Discovering your connected environment…
-          </p>
-        </div>
-      </div>
-    );
+  async function explore() {
+    setDiscovering(true); setDiscoveryError(null); setDiscovery(null);
+    try {
+      const response = await fetch("/api/onboarding/host-discovery", { cache: "no-store" });
+      if (response.status === 401) { router.replace("/login?next=%2Fonboarding%2Fwelcome"); return; }
+      if (!response.ok) throw new Error("discovery_unavailable");
+      const data = await response.json() as DiscoveryResult;
+      if (!Array.isArray(data.hosts) || !Array.isArray(data.externalAccounts)) throw new Error("invalid_report");
+      setDiscovery(data);
+    } catch { setDiscoveryError("We couldn't load host reports. This does not tell us whether your host has connected tools."); }
+    finally { setDiscovering(false); }
   }
 
-  const hosts = discovery?.hosts ?? [];
-  const accounts = discovery?.externalAccounts ?? [];
-  const discoveredHosts = hosts.filter((h) => h.status === "discovered");
-  const declaredHosts = hosts.filter((h) => h.status === "declared");
-  const hasAnything = hosts.length > 0 || accounts.length > 0;
+  async function saveRole() {
+    if (!role || !industry.trim() || !organization.trim() || saving) return;
+    setSaving(true); setRoleError(null);
+    try {
+      const response = await fetch("/api/onboarding/start-workspace", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ role, industry: industry.trim(), organization: organization.trim() }),
+      });
+      if (response.status === 401) { router.replace("/login?next=%2Fonboarding%2Fwelcome"); return; }
+      const data = await response.json() as { workProfile?: WorkProfile };
+      const profile = workProfileFromMetadata({ work_profile: data.workProfile });
+      if (!response.ok || !profile || profile.role !== role) throw new Error("role_not_saved");
+      setSavedProfile(profile);
+      await explore();
+    } catch { setRoleError("Your work profile wasn't saved. Retry before continuing to the workspace."); }
+    finally { setSaving(false); }
+  }
 
+  const reported = discovery?.hosts.filter((host) => host.status === "discovered") ?? [];
   return (
-    <div
-      className="min-h-screen"
-      style={{ background: "var(--iw-bg-hero, linear-gradient(160deg,#EAF4FF 0%,#F7FBFF 55%,#FFFFFF 100%))" }}
-    >
-      <div className="max-w-2xl mx-auto px-6 py-16 space-y-8">
+    <main className="min-h-screen bg-[var(--iw-bg-hero,#EAF4FF)]">
+      <div className="mx-auto max-w-3xl space-y-8 px-5 py-12 sm:px-8">
         <PlatformBrandLink />
-        {/* Header — different copy based on discovery results */}
-        <div className="space-y-3">
-          {hasAnything ? (
-            <>
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-5 h-5 text-emerald-500" />
-                <h1 className="text-xl font-bold text-foreground">
-                  Your environment is connected
-                </h1>
+        <div className="rounded-2xl border border-border bg-background p-6 shadow-sm sm:p-8 space-y-6">
+          {!savedProfile ? <>
+            <header className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Set up your workspace</p>
+              <h1 className="text-2xl font-bold text-foreground">Choose your work role</h1>
+              <p className="text-sm text-muted-foreground">Your role shapes the Work views you see. Your organization’s permissions still decide what you can access.</p>
+              {tenantName ? <p className="text-sm">Current workspace: {tenantName}</p> : null}
+            </header>
+            {loading ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Loading your role options…</p> : null}
+            {roleError ? <div role="alert" className="space-y-2 text-sm text-destructive"><p>{roleError}</p><Button variant="outline" onClick={() => void loadChoices()}>Retry role options</Button><a className="ml-3 underline" href="/login?next=%2Fonboarding%2Fwelcome">Sign in</a></div> : null}
+            {!loading && choices.length > 0 ? <>
+              <fieldset className="grid gap-3 sm:grid-cols-2">
+                <legend className="mb-3 font-medium">Work role</legend>
+                {WORK_ROLE_OPTIONS.filter((option) => choices.includes(option.role)).map((option) => <label key={option.role} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-4 ${role === option.role ? "border-primary bg-primary/5" : "border-border"}`}>
+                  <input type="radio" name="work-role" value={option.role} checked={role === option.role} onChange={() => setRole(option.role)} disabled={saving} />
+                  <span className="text-sm font-medium">{option.label}</span>
+                </label>)}
+              </fieldset>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="space-y-2 text-sm font-medium">Organization or personal workspace
+                  <input className="block w-full rounded-lg border bg-background px-3 py-2" value={organization} onChange={(event) => setOrganization(event.target.value)} maxLength={200} disabled={saving} />
+                </label>
+                <label className="space-y-2 text-sm font-medium">Industry
+                  <select className="block w-full rounded-lg border bg-background px-3 py-2" value={industry} onChange={(event) => setIndustry(event.target.value)} disabled={saving}>
+                    <option value="">Choose your industry</option>
+                    {[["saas", "SaaS / Technology"], ["retail", "Retail / Commerce"], ["services", "Professional Services"], ["healthcare", "Healthcare"], ["fintech", "Financial Services"], ["manufacturing", "Manufacturing"], ["other", "Other / Personal"]].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </label>
               </div>
-              <p className="text-sm text-muted-foreground max-w-lg">
-                We found {hosts.length} host{hosts.length !== 1 ? "s" : ""}{" "}
-                and {accounts.length} account
-                {accounts.length !== 1 ? "s" : ""} already connected. No new
-                connections needed — SpineWorkspace works with what you already
-                have.
-              </p>
-            </>
-          ) : (
-            <>
-              <h1 className="text-xl font-bold text-foreground">
-                Nothing discovered yet
-              </h1>
-              <p className="text-sm text-muted-foreground max-w-lg">
-                We did not find any connected tools on this machine. The
-                workspace will show an honest empty state — never placeholder
-                data. You can connect tools later from the Connected Ecosystem.
-              </p>
-            </>
-          )}
-        </div>
-
-        {/* Discovered hosts */}
-        {discoveredHosts.length > 0 && (
-          <div className="space-y-2">
-            <h2 className="text-sm font-semibold text-foreground">
-              Discovered hosts
-            </h2>
-            {discoveredHosts.map((host) => {
-              const Icon = HOST_ICONS[host.kind] || Monitor;
-              const logo = getHostLogo(host.id);
-              return (
-                <div
-                  key={host.id}
-                  className="flex items-center gap-3 py-2 border-b border-border/50"
-                >
-                  {logo ? (
-                    <img
-                      src={logo.src}
-                      alt={logo.alt}
-                      className="w-5 h-5 rounded shrink-0"
-                    />
-                  ) : (
-                    <Icon className="w-4 h-4 text-muted-foreground shrink-0" />
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <span className="text-sm font-medium text-foreground">
-                      {host.id}
-                    </span>
-                    <span className="text-xs text-muted-foreground ml-2">
-                      {host.mcpServers > 0 && `${host.mcpServers} MCP`}
-                      {host.skills > 0 && ` · ${host.skills} skills`}
-                      {host.plugins > 0 && ` · ${host.plugins} plugins`}
-                    </span>
-                  </div>
-                  <Badge
-                    variant="secondary"
-                    className="text-emerald-600 bg-emerald-500/10 text-[10px]"
-                  >
-                    Active
-                  </Badge>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Declared hosts */}
-        {declaredHosts.length > 0 && (
-          <div className="space-y-2">
-            <h2 className="text-sm font-semibold text-foreground">
-              Configured but not detected
-            </h2>
-            {declaredHosts.map((host) => (
-              <div
-                key={host.id}
-                className="flex items-center gap-3 py-2 opacity-60 border-b border-border/50"
-              >
-                <Plug className="w-4 h-4 text-muted-foreground shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <span className="text-sm font-medium text-foreground">
-                    {host.id}
-                  </span>
-                </div>
-                <Badge variant="outline" className="text-[10px]">
-                  Not detected
-                </Badge>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* External accounts */}
-        {accounts.length > 0 && (
-          <div className="space-y-2">
-            <h2 className="text-sm font-semibold text-foreground">
-              External accounts
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Connected through your hosts. Credentials stay with the host.
-            </p>
-            {accounts.map((acct) => {
-              const logo = getHostLogo(acct.provider);
-              return (
-                <div
-                  key={`${acct.provider}-${acct.account}`}
-                  className="flex items-center gap-3 py-2 border-b border-border/50"
-                >
-                  {logo ? (
-                    <img
-                      src={logo.src}
-                      alt={logo.alt}
-                      className="w-5 h-5 rounded shrink-0"
-                    />
-                  ) : (
-                    <Globe className="w-4 h-4 text-muted-foreground shrink-0" />
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <span className="text-sm font-medium text-foreground">
-                      {acct.provider}
-                    </span>
-                    <span className="text-xs text-muted-foreground ml-2">
-                      {acct.account} · via {acct.hosts.join(", ")}
-                    </span>
-                  </div>
-                  <Badge variant="secondary" className="text-[10px]">
-                    Connected
-                  </Badge>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Work profile — required before the workspace launches.
-            Organization establishes the tenant binding; industry provides
-            business metadata; role scopes which projections are provisioned.
-            Joining an existing organization goes through its approval policy —
-            entering a name here never grants access by itself. */}
-        <div className="space-y-8 pt-2">
-          {/* Account context — personal workspace or organization tenant.
-              Organization context creates/claims a tenant binding; personal
-              keeps the user in their own workspace scope. */}
-          <div>
-            <h2 className="text-xl font-semibold text-foreground mb-2">How will you use SpineWorkspace?</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-              {([
-                { id: "personal" as const, name: "Personal", desc: "Your own workspace — no organization" },
-                { id: "organization" as const, name: "Organization", desc: "Join or create an organization workspace" },
-              ]).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setAccountContext(opt.id)}
-                  className={`rounded-lg border p-4 text-left transition-colors ${
-                    accountContext === opt.id
-                      ? "border-primary bg-primary/5"
-                      : "border-border hover:border-primary/50"
-                  }`}
-                >
-                  <p className="font-medium text-foreground">{opt.name}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{opt.desc}</p>
-                  {accountContext === opt.id && (
-                    <p className="mt-2 text-xs font-medium text-primary">Selected</p>
-                  )}
-                </button>
-              ))}
+              <p className="text-xs text-muted-foreground">These details describe your work. Entering an organization name does not join another tenant or change membership permissions.</p>
+              <Button size="lg" onClick={() => void saveRole()} disabled={saving || !role || !industry || !organization.trim()} className="gap-2">
+                {saving ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}Save role and explore connections
+              </Button>
+            </> : null}
+          </> : <>
+            <header className="space-y-2">
+              <p className="text-sm font-semibold text-primary">{WORK_ROLE_OPTIONS.find((option) => option.role === savedProfile.role)?.label} · profile saved</p>
+              <h1 className="text-2xl font-bold">{discovering ? "Loading host reports" : discoveryError ? "Host discovery unavailable" : reported.length > 0 ? "Reported host environments" : "No host reports yet"}</h1>
+              <p className="text-sm text-muted-foreground">A host reports the tools it can actually use. Signing in to SpineWorkspace does not expose all tools or credentials from your device or AI host.</p>
+            </header>
+            {discovering ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Checking reported environments…</p> : null}
+            {discoveryError ? <div role="alert" className="space-y-3"><p className="text-sm text-destructive">{discoveryError}</p><Button variant="outline" onClick={() => void explore()}>Retry discovery</Button></div> : null}
+            {!discovering && !discoveryError && reported.length === 0 ? <p className="text-sm text-muted-foreground">No verified host report is available for this workspace. You can enter your role’s workspace and add an authorized connection from Connected Ecosystem.</p> : null}
+            <ul className="space-y-3">
+              {discovery?.hosts.map((host) => <li key={host.id} className="flex items-start gap-3 rounded-lg border p-4">
+                {host.status === "discovered" ? <CheckCircle className="size-5 text-primary" /> : <Globe className="size-5 text-muted-foreground" />}
+                <div className="min-w-0 flex-1"><p className="font-medium">{host.id}</p><p className="text-xs text-muted-foreground">{host.status === "discovered" ? hostSummary(host) : "Tools remain unknown until this host submits an authorized report."}</p></div>
+                <Badge variant="secondary">{host.status === "discovered" ? "Reported" : host.status === "declared" ? "Not reported" : "Unavailable"}</Badge>
+              </li>)}
+            </ul>
+            <div className="flex flex-wrap gap-3">
+              <Button onClick={() => { router.replace(workProfileEntryPath(savedProfile, nextPath)); router.refresh(); }} className="gap-2">Continue to workspace<ArrowRight className="size-4" /></Button>
+              <Button variant="outline" disabled={discovering} onClick={() => { setSavedProfile(null); setDiscovery(null); }}>Change work role</Button>
             </div>
-          </div>
-
-          {accountContext === "organization" && (
-            <OrganizationStep
-              tenant={organization}
-              onTenantChange={setOrganization}
-              isValid={organization.trim().length > 0}
-            />
-          )}
-          <IndustryStep selectedIndustry={industry} onIndustrySelect={setIndustry} />
-          <RoleStep selectedRole={role} onRoleSelect={setRole} />
-
-          {/* Host environment — records where the user intends to work from.
-              The actual binding happens later through the real OAuth/federation
-              flows; this pick only shapes the first-workspace guidance. */}
-          <div>
-            <h2 className="text-xl font-semibold text-foreground mb-2">Where will you work from?</h2>
-            <p className="text-sm text-muted-foreground mb-4">
-              You can connect or change hosts later — this only sets your starting guidance.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {([
-                { id: "ai-host" as const, name: "AI host", desc: "ChatGPT, Claude, Perplexity, Cursor…" },
-                { id: "enterprise-sso" as const, name: "Enterprise SSO", desc: "Okta or your identity provider" },
-                { id: "workspace" as const, name: "Just the workspace", desc: "Work in SpineWorkspace directly" },
-              ]).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setHostContext(opt.id)}
-                  className={`rounded-lg border p-4 text-left transition-colors ${
-                    hostContext === opt.id
-                      ? "border-primary bg-primary/5"
-                      : "border-border hover:border-primary/50"
-                  }`}
-                >
-                  <p className="font-medium text-foreground text-sm">{opt.name}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{opt.desc}</p>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Continue */}
-        <div className="pt-4">
-          <Button
-            onClick={handleContinue}
-            disabled={completing || !profileComplete}
-            size="lg"
-            className="gap-2"
-          >
-            {completing ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <ArrowRight className="w-4 h-4" />
-            )}
-            {completing ? "Setting up workspace…" : "Continue to workspace"}
-          </Button>
+          </>}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

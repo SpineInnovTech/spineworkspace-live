@@ -1,49 +1,44 @@
-/**
- * Start a workspace for the signed-in person.
- * The tenant id is decided by the gateway from the session, not by the browser.
- */
-
+/** Save a work role within the caller's verified, active membership. */
 import { NextRequest, NextResponse } from "next/server";
+import { workProfileHomePath, workRoleOption } from "@spineworkspace/workbench-config";
 import { bearerFromRequestHeaders } from "@/lib/session";
-import { workspaceEntryPath } from "@/lib/auth/session-identity";
-import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
-
+import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
 export const runtime = "nodejs";
-
-function gatewayOrigin(): string {
-  return (
-    process.env.IW_GATEWAY_URL ||
-    process.env.GATEWAY_URL ||
-    process.env.NEXT_PUBLIC_IW_API_URL ||
-    "https://gateway.spineworkspace.com"
-  );
+export const dynamic = "force-dynamic";
+const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
+export async function GET(request: NextRequest) {
+  const identity = await readWorkspaceIdentity(request.headers);
+  if (!identity.user) return json({ error: identity.status === 401 ? "authentication_required" : "workspace_unavailable" }, identity.status);
+  const user = identity.user;
+  if (!user.tenantId || user.needsTenantSelection) return json({ error: user.needsTenantSelection ? "tenant_selection_required" : "membership_required" }, 409);
+  return json({ workProfile: user.workProfile, availableWorkRoles: user.availableWorkRoles, tenantName: user.tenantName });
 }
-
 export async function POST(request: NextRequest) {
   const bearer = bearerFromRequestHeaders(request.headers);
-  if (!bearer) {
-    return NextResponse.json({ error: "authentication_required" }, { status: 401 });
-  }
-  const next = workspaceEntryPath(request.nextUrl.searchParams.get("next"));
+  if (!bearer) return json({ error: "authentication_required" }, 401);
+  const origin = configuredGatewayOrigin();
+  if (!origin) return json({ error: "workspace_unavailable" }, 503);
+  let body: unknown;
+  try { body = await request.json(); } catch { return json({ error: "work_role_invalid" }, 400); }
+  if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some((key) => !["role", "industry", "organization"].includes(key))) return json({ error: "work_role_fields_invalid" }, 400);
+  const option = workRoleOption((body as { role?: unknown }).role);
+  if (!option) return json({ error: "work_role_invalid" }, 400);
   try {
-    const response = await (await resolveGatewayFetcher())(`${gatewayOrigin()}/api/v1/onboarding/workspace`, {
-      method: "POST",
-      headers: {
-        Authorization: bearer,
-        "Content-Type": "application/json",
-      },
-      body: "{}",
-      signal: AbortSignal.timeout(8000),
+    const response = await (await resolveGatewayFetcher())(`${origin}/api/v1/auth/update`, {
+      method: "PATCH", headers: { authorization: bearer, "content-type": "application/json" },
+      body: JSON.stringify({ work_profile: body }), cache: "no-store", signal: AbortSignal.timeout(8000),
     });
-    const body = (await response.json().catch(() => null)) as { tenant_id?: string; error?: string } | null;
-    if (!response.ok || !body?.tenant_id) {
-      return NextResponse.json(
-        { error: body?.error || "workspace_not_started", next },
-        { status: response.status || 502 }
-      );
+    if (!response.ok) {
+      const error = await response.json().catch(() => null) as { error?: string } | null;
+      return json({ error: error?.error || "work_profile_not_saved" }, response.status);
     }
-    return NextResponse.json({ tenantId: body.tenant_id, next }, { status: response.status });
-  } catch {
-    return NextResponse.json({ error: "workspace_unavailable", next }, { status: 503 });
-  }
+    const confirmed = await readWorkspaceIdentity(request.headers);
+    const user = confirmed.user;
+    const context = body as { industry?: unknown; organization?: unknown };
+    if (!user?.tenantId || user.needsTenantSelection || user.workProfile?.role !== option.role || !user.accessibleDomains.includes(option.projectionId) ||
+        (typeof context.industry === "string" && user.workProfile.industry !== context.industry.trim()) ||
+        (typeof context.organization === "string" && user.workProfile.organization !== context.organization.trim())) return json({ error: "work_profile_not_saved" }, confirmed.status === 401 || confirmed.status === 403 ? confirmed.status : 503);
+    return json({ tenantId: user.tenantId, workProfile: user.workProfile, next: workProfileHomePath(user.workProfile) });
+  } catch { return json({ error: "workspace_unavailable" }, 503); }
 }

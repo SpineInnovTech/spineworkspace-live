@@ -11,13 +11,19 @@
  * a transient error never renders as signed-out.
  */
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { mutate } from "swr";
+import { workProfileFromMetadata, type WorkProfile } from "@spineworkspace/workbench-config";
+import { publishRoutedDepartmentProfile } from "@/lib/department-profile-bridge";
 
 export interface AuthenticatedUser {
   userId: string | null;
   email: string | null;
   name: string | null;
   tenantId: string | null;
+  tenantName: string | null;
+  membershipRole: string | null;
+  workProfile: WorkProfile | null;
   roles: string[];
   /** Role-derived domain ids the session may open (gateway re-authorizes). */
   accessibleDomains: string[];
@@ -28,50 +34,58 @@ export type AuthUserStatus = "loading" | "authenticated" | "unauthenticated" | "
 interface AuthUserState {
   user: AuthenticatedUser | null;
   status: AuthUserStatus;
+  clearIdentity(): void;
+  refreshIdentity(): Promise<void>;
 }
 
-const AuthUserContext = createContext<AuthUserState>({ user: null, status: "loading" });
+const AuthUserContext = createContext<AuthUserState>({ user: null, status: "loading", clearIdentity: () => {}, refreshIdentity: async () => {} });
+const stringValue = (value: unknown) => typeof value === "string" && value.trim() ? value : null;
+const strings = (value: unknown) => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 
 export function AuthenticatedUserProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthUserState>({ user: null, status: "loading" });
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/auth/me", { credentials: "same-origin" })
-      .then((res) => {
-        if (!res.ok) throw new Error(`auth/me ${res.status}`);
-        return res.json();
-      })
-      .then((body: { authenticated?: boolean; user?: Record<string, unknown> } | null) => {
-        if (cancelled) return;
-        if (!body?.authenticated || !body.user) {
-          setState({ user: null, status: "unauthenticated" });
-          return;
-        }
-        const u = body.user;
-        setState({
-          user: {
-            userId: (u.userId as string) ?? null,
-            email: (u.email as string) ?? null,
-            name: (u.name as string) ?? null,
-            tenantId: (u.tenantId as string) ?? null,
-            roles: Array.isArray(u.roles) ? (u.roles as string[]) : [],
-            accessibleDomains: Array.isArray(u.accessibleDomains)
-              ? (u.accessibleDomains as string[])
-              : [],
-          },
-          status: "authenticated",
-        });
-      })
-      .catch(() => {
-        if (!cancelled) setState({ user: null, status: "unavailable" });
-      });
-    return () => {
-      cancelled = true;
-    };
+  const [state, setState] = useState<Pick<AuthUserState, "user" | "status">>({ user: null, status: "loading" });
+  const generation = useRef(0);
+  const clearIdentity = useCallback(() => {
+    generation.current += 1;
+    setState({ user: null, status: "unauthenticated" });
+    publishRoutedDepartmentProfile(null);
+    void mutate(() => true, undefined, { revalidate: false });
+  }, []);
+  const refreshIdentity = useCallback(async () => {
+    const current = ++generation.current;
+    setState({ user: null, status: "loading" });
+    try {
+      const response = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" });
+      if (current !== generation.current) return;
+      if (response.status === 401 || response.status === 403) {
+        setState({ user: null, status: "unauthenticated" });
+        return;
+      }
+      if (!response.ok) throw new Error("identity_unavailable");
+      const body = await response.json() as { authenticated?: boolean; user?: Record<string, unknown> } | null;
+      if (current !== generation.current) return;
+      if (!body?.authenticated || !body.user) {
+        setState({ user: null, status: "unauthenticated" });
+        return;
+      }
+      const u = body.user;
+      setState({ user: {
+        userId: stringValue(u.userId), email: stringValue(u.email), name: stringValue(u.name), tenantId: stringValue(u.tenantId),
+        tenantName: stringValue(u.tenantName), membershipRole: stringValue(u.membershipRole),
+        workProfile: workProfileFromMetadata({ work_profile: u.workProfile }),
+        roles: strings(u.roles), accessibleDomains: strings(u.accessibleDomains),
+      }, status: "authenticated" });
+    } catch {
+      if (current === generation.current) setState({ user: null, status: "unavailable" });
+    }
   }, []);
 
-  return <AuthUserContext.Provider value={state}>{children}</AuthUserContext.Provider>;
+  useEffect(() => {
+    void refreshIdentity();
+    return () => { generation.current += 1; };
+  }, [refreshIdentity]);
+
+  return <AuthUserContext.Provider value={{ ...state, clearIdentity, refreshIdentity }}>{children}</AuthUserContext.Provider>;
 }
 
 export function useAuthenticatedUser(): AuthUserState {

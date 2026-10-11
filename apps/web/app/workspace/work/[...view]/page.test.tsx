@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 
-import WorkViewPage from "./page";
+import { renderWorkViewPage as WorkViewPage } from "@/lib/workbench/work-view-page";
 
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {

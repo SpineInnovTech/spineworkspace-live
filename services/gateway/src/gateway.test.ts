@@ -578,8 +578,8 @@ describe("Gateway", () => {
       // fallback rather than a missing-principal denial.
       const prepare = tracker.env.DB.prepare;
       tracker.env.DB.prepare = (sql: string) => {
-        if (sql.startsWith("SELECT role FROM tenant_users")) {
-          return { bind: () => ({ first: async () => ({ role: "member" }) }) };
+        if (sql.startsWith("SELECT role, metadata FROM tenant_users")) {
+          return { bind: () => ({ first: async () => ({ role: "owner", metadata: JSON.stringify({ work_profile: { role: "sales-rep" } }) }) }) };
         }
         return prepare(sql);
       };

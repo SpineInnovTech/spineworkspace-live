@@ -1,25 +1,18 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { isAdmin } from "@/lib/admin-auth";
+import { headers } from "next/headers";
+import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
 import { AdminDashboardView } from "@/components/views/admin-dashboard-view";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login?redirect=/admin");
-  }
-
-  const isAdminUser = await isAdmin(user.email!);
-
-  if (!isAdminUser) {
-    redirect("/?error=unauthorized");
-  }
-
-  return <AdminDashboardView userEmail={user.email!} />;
+  // The parent layout admits verified active owner/admin memberships. This
+  // read supplies display metadata from the same identity authority.
+  const identity = await readWorkspaceIdentity(new Headers(await headers()));
+  const user = identity.status === 200 ? identity.user : null;
+  return <AdminDashboardView identity={user ? {
+    name: user.name,
+    email: user.email,
+    tenantName: user.tenantName,
+    membershipRole: user.membershipRole,
+  } : undefined} />;
 }

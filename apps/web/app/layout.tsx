@@ -1,5 +1,6 @@
 import type React from "react";
 import type { Metadata, Viewport } from "next";
+import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { DescopeAuthProvider } from "@/components/providers/descope-auth-provider";
 import "./globals.css";
@@ -64,8 +65,10 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
             <body className="font-sans antialiased">
-              <DescopeAuthProvider>{children}</DescopeAuthProvider>
-              <Toaster />
+              <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+                <DescopeAuthProvider>{children}</DescopeAuthProvider>
+                <Toaster />
+              </ThemeProvider>
             </body>
           </html>
         </PlatformProvider>
@@ -82,8 +85,10 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
       <body className="font-sans antialiased">
-        <DescopeAuthProvider>{children}</DescopeAuthProvider>
-        <Toaster />
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <DescopeAuthProvider>{children}</DescopeAuthProvider>
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

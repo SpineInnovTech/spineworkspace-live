@@ -98,7 +98,7 @@ function edgeStore() {
     role: "owner",
     status: "active",
     email: "owner@example.com",
-    metadata: JSON.stringify({ membership_source: "verified_identity" }),
+    metadata: JSON.stringify({ membership_source: "verified_identity", work_profile: { role: "cs-manager" } }),
   };
   const spineConfig = {
     tenant_id: TENANT,

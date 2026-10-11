@@ -38,19 +38,9 @@ import {
   type ShellItem,
 } from "@spineworkspace/workbench-config";
 import { SpineLogo } from "@/components/brand/spine-logo";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { clearSession } from "@/lib/spineworkspace/auth";
-import { ChevronsUpDown, CircleHelp, LayoutDashboard, LogOut, SlidersHorizontal } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { AccountMenu } from "./account-menu";
 import { useDepartment } from "@/components/providers/department-provider";
-import { useAuthenticatedUser, userInitials } from "@/lib/hooks/use-authenticated-user";
+import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import { useWorkbenchNavSummary } from "@/lib/hooks/use-nav-summary";
 import { hasRuntimeDomainView } from "@/components/l1/domain-view-runtime-index";
 import { cn } from "@/lib/utils";
@@ -373,7 +363,7 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
   const pathname = usePathname();
   const { department, profile, profileState } = useDepartment();
   const { user: authUser, status: authStatus } = useAuthenticatedUser();
-  const router = useRouter();
+  const canAdminister = authStatus === "authenticated" && (authUser?.membershipRole === "owner" || authUser?.membershipRole === "admin");
   const navSummary = useWorkbenchNavSummary();
   const badgeFor = (id: string): number | undefined => {
     if (!navSummary) return undefined;
@@ -382,14 +372,6 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
     if (id === "queue") return navSummary.openWork;
     return undefined;
   };
-  const actorName = authUser?.name ?? authUser?.email ?? null;
-  const actorLabel =
-    actorName ??
-    (authStatus === "loading"
-      ? "…"
-      : authStatus === "unavailable"
-        ? "Identity unavailable"
-        : "Signed-out session");
 
   return (
     <div
@@ -406,7 +388,7 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
         {!compact && (
           <div>
             <p className="font-display text-[15px] font-semibold tracking-tight text-white">SpineWorkspace</p>
-            <p className="text-[11px] text-white/60">by Spine InnovLabs</p>
+            <p className="text-[11px] text-white/60">by Spine InnovTech</p>
           </div>
         )}
       </div>
@@ -483,7 +465,7 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
             }
 
             if (group.sections) {
-              const items = group.id === "platform" ? PLATFORM_ITEMS : ADMIN_ITEMS;
+              const items = group.id === "platform" ? PLATFORM_ITEMS : canAdminister ? ADMIN_ITEMS : [];
               return (
                 <NavigationSection
                   key={`${group.id}:${pathname}`}
@@ -492,6 +474,9 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
                   compact={compact}
                   active={items.some((item) => pathname === item.href)}
                 >
+                  {group.id === "administration" && !canAdminister && !compact ? (
+                    <p className="px-3 py-2 text-xs text-muted-foreground">Organization administrator access required.</p>
+                  ) : null}
                   {group.sections.map((section) => (
                     <SystemSubsection
                       key={section.id}
@@ -533,79 +518,7 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
 
       {/* Footer — signed-in identity card with profile menu */}
       <div className={cn("border-t border-sidebar-border", compact ? "px-2 py-3" : "mx-3 mb-3 mt-auto")}>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            {compact ? (
-              <button
-                type="button"
-                aria-label={`Account menu — ${actorLabel}`}
-                title={actorLabel}
-                className="mx-auto flex size-8 items-center justify-center rounded-full bg-sidebar-accent text-[11px] font-semibold text-sidebar-accent-foreground transition-colors hover:bg-sidebar-accent/80"
-              >
-                {userInitials(authUser, "·")}
-              </button>
-            ) : (
-              <button
-                type="button"
-                aria-label={`Account menu — ${actorLabel}`}
-                className="flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left transition-colors hover:bg-sidebar-accent/40"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-[12px] font-semibold text-sidebar-accent-foreground"
-                >
-                  {userInitials(authUser, "·")}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-semibold text-sidebar-accent-foreground">
-                    {actorLabel}
-                  </p>
-                  <p className="truncate text-[11px] text-sidebar-foreground/70">
-                    {department?.name ?? (profile?.projectionId ? `${profile.projectionId} projection` : "Personal workspace")}
-                  </p>
-                </span>
-                <ChevronsUpDown className="size-3.5 shrink-0 text-sidebar-foreground/50" aria-hidden="true" />
-              </button>
-            )}
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            side={compact ? "right" : "top"}
-            align={compact ? "start" : "start"}
-            sideOffset={8}
-            className="w-60"
-          >
-            <DropdownMenuLabel className="flex flex-col gap-0.5">
-              <span className="truncate text-sm font-semibold">{actorLabel}</span>
-              {authUser?.email ? (
-                <span className="truncate text-xs font-normal text-muted-foreground">{authUser.email}</span>
-              ) : null}
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => router.push("/workspace/home")}>
-              <LayoutDashboard className="mr-2 size-4" aria-hidden="true" />
-              Dashboard
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => router.push("/workspace/settings")}>
-              <SlidersHorizontal className="mr-2 size-4" aria-hidden="true" />
-              My Settings
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => router.push("/workspace/personal")}>
-              <CircleHelp className="mr-2 size-4" aria-hidden="true" />
-              Help
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              variant="destructive"
-              onSelect={() => {
-                clearSession();
-                router.push("/login");
-              }}
-            >
-              <LogOut className="mr-2 size-4" aria-hidden="true" />
-              Log Out
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <AccountMenu compact={compact} />
       </div>
     </div>
   );

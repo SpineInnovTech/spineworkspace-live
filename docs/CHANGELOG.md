@@ -22,6 +22,11 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-UI · SPINE-SEC]** Require a durable, authorized work role before discovery or Workbench entry; save organization/personal-workspace context and industry without joining another tenant. Scope projections within verified membership permissions, synchronize a missing first-login membership only from verified IdP tenant authority, and prevent legacy row IDs or email from transferring principal authority. Add canonical profile menus, searchable personal/organization Settings, persistent appearance, SDK-aware logout, owner/admin server gating, and honest discovery/connector failures.
+  Proof: fresh local test/typecheck/build and fixture-UI evidence recorded in the linked evidence file; all 118 architecture components remain present.
+  Boundary: no live Descope or original Grok session is available; Fabric/source recovery, provider execution/readback, native exact-commit cloud deployment, and production acceptance remain unverified. No production app deploy or main promotion.
+  Evidence: docs/evidence/2026-10-11/profile-role-onboarding.md
+
 - **[SPINE-PROJ · SPINE-CTX]** Reconcile PR #437 Canvas read and host-estate additions against the newer verified-auth and host-push ingestion implementations. Preserve fail-closed tenant membership before cookie issuance, add current canonical D1 row handling and provider-style Name/Title extraction, and retain targeted tests.
   Proof: prior PR #437 focused test reports only; broad suite/typecheck and live provider readback must be re-run on the integrated revision.
   Boundary: no insecure session fallback or older normalizer replacement was accepted; no deployment or release certified.

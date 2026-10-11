@@ -30,7 +30,8 @@ CREATE TABLE tenant_users (
 );
 `;
 
-function sqliteDb(seedMemberships: Array<{ role: string; status: string }> = []) {
+function sqliteDb(seedMemberships: Array<{ role: string; status: string; metadata?: string }> = []) {
+  if (!DatabaseSync) throw new Error("node:sqlite is unavailable");
   const raw = new DatabaseSync(":memory:");
   raw.exec(DDL);
   const executed: string[] = [];
@@ -41,6 +42,7 @@ function sqliteDb(seedMemberships: Array<{ role: string; status: string }> = [])
          VALUES (?, 'tenant-x', 'principal-p', 'p@example.com', 'P', ?, ?, '{}', 'x', 'x')`
       )
       .run(`mem-${Math.random().toString(36).slice(2)}`, ...seedMemberships.flatMap((m) => [m.role, m.status]));
+    if (seedMemberships[0].metadata) raw.prepare("UPDATE tenant_users SET metadata = ?").run(seedMemberships[0].metadata);
   }
   const db = {
     __executed: executed,
@@ -83,6 +85,15 @@ async function resolveWith(db: unknown) {
 }
 
 describe.skipIf(!DatabaseSync)("AuthorityResolver — deny by default, never auto-provision", () => {
+  it("uses the saved work role to narrow the actual projection authority", async () => {
+    const { raw, db } = sqliteDb([{ role: "owner", status: "active", metadata: JSON.stringify({ work_profile: { role: "sales-rep" } }) }]);
+    const response = await resolveWith(db);
+    const grant = await response.json() as { departmentIds: string[]; roleIds: string[]; effectiveCapabilities: string[] };
+    expect(grant.departmentIds).toEqual(["sales", "personal"]);
+    expect(grant.roleIds).toContain("sales-rep");
+    expect(grant.effectiveCapabilities).not.toContain("finance.*");
+    raw.close();
+  });
   it("denies an unknown principal and creates no membership row", async () => {
     const { raw, db } = sqliteDb([]);
     const res = await resolveWith(db);
@@ -101,6 +112,17 @@ describe.skipIf(!DatabaseSync)("AuthorityResolver — deny by default, never aut
     expect(
       raw.prepare("SELECT status FROM tenant_users WHERE principal_id = 'principal-p'").get()
     ).toEqual({ status: "revoked" });
+  });
+
+  it("denies a legacy row id collision with another explicit membership principal", async () => {
+    const { raw, db } = sqliteDb([{ role: "owner", status: "active", metadata: JSON.stringify({ work_profile: { role: "sales-rep" } }) }]);
+    raw.prepare("UPDATE tenant_users SET id = 'principal-p', principal_id = 'different-principal'").run();
+    const before = raw.prepare("SELECT * FROM tenant_users").get();
+    const response = await resolveWith(db);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toBeNull();
+    expect(raw.prepare("SELECT * FROM tenant_users").get()).toEqual(before);
+    raw.close();
   });
 
   it("bootstraps tenant_spine_config metadata for an unknown tenant without granting authority", async () => {

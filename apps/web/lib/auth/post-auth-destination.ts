@@ -1,6 +1,6 @@
 /**
  * Where to send a person immediately after session exchange.
- * Verified membership → workspace; a new identity starts its workspace through
+ * Verified membership and saved work profile → workspace; a new identity starts its workspace through
  * the existing Gateway provisioner. No marketing hint supplies a tenant.
  */
 
@@ -21,6 +21,8 @@ interface GatewayIdentity {
   profile?: { tenant_id?: string | null };
   tenant?: { id?: string } | null;
   needsTenantSelection?: boolean;
+  needs_work_profile?: boolean;
+  work_profile?: { role?: string; projectionId?: string } | null;
 }
 
 function tenantFromIdentity(identity: GatewayIdentity): string | null {
@@ -37,6 +39,8 @@ export async function resolvePostAuthReturnTo(
   requested?: string | null
 ): Promise<string> {
   const next = workspaceEntryPath(safeReturnTo(requested));
+  const destination = (identity: GatewayIdentity) => identity.needs_work_profile || !identity.work_profile
+    ? `/onboarding/welcome?next=${encodeURIComponent(next)}` : next;
   try {
     const origin = configuredGatewayOrigin();
     if (!origin) throw new WorkspaceEntryError("workspace_unavailable", 503);
@@ -61,7 +65,7 @@ export async function resolvePostAuthReturnTo(
       return identity;
     };
     const identity = await readIdentity();
-    if (tenantFromIdentity(identity)) return next;
+    if (tenantFromIdentity(identity)) return destination(identity);
 
     // Identity was verified but has no membership. Gateway owns the creation
     // decision, IDs, and idempotency; neither the browser nor this BFF supplies
@@ -87,7 +91,7 @@ export async function resolvePostAuthReturnTo(
     }
     // Canvas remains authoritative for the requested projection. Tool setup
     // and discovery do not become prerequisites for an authorized workspace.
-    return next;
+    return destination(confirmed);
   } catch (error) {
     if (error instanceof WorkspaceEntryError) throw error;
     throw new WorkspaceEntryError("workspace_unavailable", 503);

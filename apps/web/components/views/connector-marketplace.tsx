@@ -31,6 +31,7 @@ import {
   useTriggerSync,
   usePlatformHealth} from "@/lib/platform/hooks";
 import { getConnectorLogo } from "@/lib/connectors/logos";
+import { ConnectorLookupState } from "@/components/platform/connector-lookup-state";
 import type { PlatformConnector, ConnectorStatus } from "@/lib/platform/client";
 
 // ── Connector catalog ─────────────────────────────────────────────────────────
@@ -1339,6 +1340,7 @@ export function ConnectorMarketplace() {
     connectors: platformConnectors,
     connectorsByProvider,
     isLoading: platformLoading,
+    error: platformError,
     mutate: refreshPlatform,
   } = usePlatformConnectors();
 
@@ -1400,6 +1402,10 @@ export function ConnectorMarketplace() {
   };
 
   const isRefreshing = platformLoading;
+
+  if (platformError || platformLoading) {
+    return <ConnectorLookupState title="Connector Marketplace" error={platformError} onRetry={refreshPlatform} />;
+  }
 
   return (
     <div className="flex flex-col h-full">

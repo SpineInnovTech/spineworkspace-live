@@ -2,8 +2,13 @@ const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
   | (typeof import("node:sqlite"))["DatabaseSync"]
   | undefined;
 import { describe, expect, it, vi } from "vitest";
+import type { DatabaseSync as SqliteDatabase } from "node:sqlite";
 import { DEMO_HARNESS_ISSUER, signDemoHarnessSegment } from "./demo-harness-auth";
+import { signJWT } from "./lib/jwt";
 import gateway from "./index";
+
+const identity = vi.hoisted(() => ({ resolve: vi.fn() }));
+vi.mock("./identity-principal", () => ({ resolveIdentityPrincipal: identity.resolve }));
 
 /**
  * Universal entry model through the real Gateway handler (store shape mirrors
@@ -55,7 +60,14 @@ CREATE TABLE source_links (source_link_id TEXT PRIMARY KEY, tenant_id TEXT NOT N
 `;
 
 type Param = string | number | null;
-function d1(raw: DatabaseSync) {
+function sqliteDb(): SqliteDatabase {
+  if (!DatabaseSync) throw new Error("node:sqlite is unavailable");
+  const raw = new DatabaseSync(":memory:");
+  raw.exec(DDL);
+  return raw;
+}
+
+function d1(raw: SqliteDatabase) {
   const statement = (sql: string, params: Param[]) => ({
     async first<T>() {
       return (raw.prepare(sql).get(...params) as T | undefined) ?? null;
@@ -82,7 +94,7 @@ async function token(sub: string, email: string): Promise<string> {
   const payload = enc({ iss: DEMO_HARNESS_ISSUER, sub, email, exp: Math.floor(Date.now() / 1000) + 600 });
   return `${header}.${payload}.${await signDemoHarnessSegment(SECRET, `${header}.${payload}`)}`;
 }
-function env(raw: DatabaseSync) {
+function env(raw: SqliteDatabase) {
   return {
     ENVIRONMENT: "test",
     DEMO_AUTH_SECRET: SECRET,
@@ -102,9 +114,166 @@ function call(path: string, bearer: string, method = "GET", body?: unknown, head
 }
 
 describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)", () => {
+  it("keeps a saved work profile across selected-tenant session refresh and auth/me", async () => {
+    const raw = sqliteDb();
+    const e = env(raw);
+    const principalId = "selected-sales-owner";
+    const email = "selected-sales-owner@example.test";
+    const demoBearer = await token(principalId, email);
+    const provisioned = await gateway.fetch(call("/api/v1/onboarding/workspace", demoBearer, "POST"), e, ctx);
+    const { tenant_id: tenantId } = await provisioned.json() as { tenant_id: string };
+    raw.prepare("UPDATE tenant_users SET metadata = ? WHERE principal_id = ?")
+      .run(JSON.stringify({ work_profile: { role: "sales-rep", projectionId: "sales" }, preference: "saved" }), principalId);
+    identity.resolve.mockResolvedValue({
+      userId: principalId, email, roles: ["member"], tenantId,
+      membershipTenantIds: [tenantId], needsTenantSelection: false,
+    });
+    const configured = { ...e, DESCOPE_PROJECT_ID: "fixture-project", DESCOPE_MANAGEMENT_KEY: "fixture-management" };
+
+    const entry = await gateway.fetch(call("/api/v1/entry?domain=sales", "verified-fixture"), configured, ctx);
+    expect(entry.status).toBe(200);
+    expect(await entry.json()).toMatchObject({ role: "owner", allowed_domains: ["sales", "personal"] });
+    const me = await gateway.fetch(call("/api/v1/auth/me", "verified-fixture"), configured, ctx);
+    expect(me.status).toBe(200);
+    expect(await me.json()).toMatchObject({
+      work_profile: { role: "sales-rep", projectionId: "sales" }, allowed_domains: ["sales", "personal"],
+    });
+    const saved = raw.prepare("SELECT role, metadata FROM tenant_users WHERE principal_id = ?").get(principalId) as { role: string; metadata: string };
+    expect(saved.role).toBe("owner");
+    expect(JSON.parse(saved.metadata)).toMatchObject({ work_profile: { role: "sales-rep" }, preference: "saved" });
+    raw.close();
+  });
+
+  it.each(["revoked", "suspended"])("denies a selected-tenant session for a %s membership without reactivating it", async (status) => {
+    const raw = sqliteDb();
+    const e = env(raw);
+    const principalId = `selected-${status}`;
+    const email = `${principalId}@example.test`;
+    const bearer = await token(principalId, email);
+    await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
+    raw.prepare("UPDATE tenant_users SET status = ? WHERE principal_id = ?").run(status, principalId);
+    const tenantId = `tenant-${principalId}`;
+    identity.resolve.mockResolvedValue({
+      userId: principalId, email, roles: ["owner"], tenantId,
+      membershipTenantIds: [tenantId], needsTenantSelection: false,
+    });
+    const response = await gateway.fetch(call("/api/v1/entry?domain=sales", "verified-fixture"), {
+      ...e, DESCOPE_PROJECT_ID: "fixture-project", DESCOPE_MANAGEMENT_KEY: "fixture-management",
+    }, ctx);
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: "MEMBERSHIP_INACTIVE", retryable: false });
+    expect(raw.prepare("SELECT status FROM tenant_users WHERE principal_id = ?").get(principalId)).toEqual({ status });
+    raw.close();
+  });
+
+  it("denies selected-tenant entry when an email belongs to a different membership principal", async () => {
+    const raw = sqliteDb();
+    const e = env(raw);
+    const email = "shared-address@example.test";
+    const bearer = await token("original-owner", email);
+    await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
+    const tenantId = "tenant-original-owner";
+    identity.resolve.mockResolvedValue({
+      userId: "different-principal", email, roles: ["member"], tenantId,
+      membershipTenantIds: [tenantId], needsTenantSelection: false,
+    });
+    const response = await gateway.fetch(call("/api/v1/entry?domain=sales", "verified-fixture"), {
+      ...e, DESCOPE_PROJECT_ID: "fixture-project", DESCOPE_MANAGEMENT_KEY: "fixture-management",
+    }, ctx);
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: "MEMBERSHIP_PRINCIPAL_MISMATCH", retryable: false });
+    expect(raw.prepare("SELECT principal_id, role FROM tenant_users WHERE tenant_id = ?").get(tenantId))
+      .toEqual({ principal_id: "original-owner", role: "owner" });
+    raw.close();
+  });
+
+  it("limits an owner's entry to the saved Sales work profile and Personal", async () => {
+    const raw = sqliteDb();
+    const e = env(raw);
+    const bearer = await token("sales-owner", "sales-owner@example.test");
+    await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
+    raw.prepare("UPDATE tenant_users SET metadata = ? WHERE principal_id = ?")
+      .run(JSON.stringify({ work_profile: { role: "sales-rep", projectionId: "finance" } }), "sales-owner");
+
+    const permitted = await gateway.fetch(call("/api/v1/entry?domain=sales", bearer), e, ctx);
+    expect(permitted.status).toBe(200);
+    expect(await permitted.json()).toMatchObject({
+      role: "owner", allowed_domains: ["sales", "personal"], requested_domain_permitted: true,
+    });
+    const otherDomain = await gateway.fetch(call("/api/v1/entry?domain=finance", bearer, "GET", undefined, {
+      "x-user-role": "owner", "x-iw-projection-hint": "finance",
+    }), e, ctx);
+    expect(await otherDomain.json()).toMatchObject({
+      allowed_domains: ["sales", "personal"], requested_domain_permitted: false,
+    });
+    raw.close();
+  });
+
+  it("exposes only Personal when an active owner has not chosen a work profile", async () => {
+    const raw = sqliteDb();
+    const e = env(raw);
+    const bearer = await token("unselected-owner", "unselected-owner@example.test");
+    await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
+
+    const response = await gateway.fetch(call("/api/v1/entry?domain=sales", bearer), e, ctx);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      role: "owner", allowed_domains: ["personal"], requested_domain_permitted: false,
+    });
+    raw.close();
+  });
+
+  it("denies entry to a revoked membership even when a signed session still names the tenant", async () => {
+    const raw = sqliteDb();
+    const e = { ...env(raw), OAUTH_HS256_SECRET: SECRET };
+    const principalId = "revoked-owner";
+    const tenantId = `tenant-${principalId}`;
+    const bearer = await token(principalId, "revoked-owner@example.test");
+    await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
+    raw.prepare("UPDATE tenant_users SET status = 'revoked', metadata = ? WHERE principal_id = ?")
+      .run(JSON.stringify({ work_profile: { role: "sales-rep" } }), principalId);
+    const staleSession = await signJWT({
+      iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com",
+      sub: principalId, email: "revoked-owner@example.test", tenant_id: tenantId,
+      role: "owner", scope: "", exp: Math.floor(Date.now() / 1000) + 600,
+    }, undefined, SECRET);
+
+    const response = await gateway.fetch(call("/api/v1/entry?domain=sales", staleSession, "GET", undefined, {
+      Origin: "http://localhost:3099",
+    }), e, ctx);
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: "membership_required" });
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("http://localhost:3099");
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(raw.prepare("SELECT status FROM tenant_users WHERE principal_id = ?").get(principalId))
+      .toMatchObject({ status: "revoked" });
+    raw.close();
+  });
+
+  it("denies signed-session entry when a legacy row id belongs to another explicit principal", async () => {
+    const raw = sqliteDb();
+    const e = { ...env(raw), OAUTH_HS256_SECRET: SECRET };
+    const principalId = "legacy-collision-owner";
+    const bearer = await token(principalId, "legacy-collision@example.test");
+    const provisioned = await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
+    const { tenant_id: tenantId } = await provisioned.json() as { tenant_id: string };
+    raw.prepare("UPDATE tenant_users SET id = ?, principal_id = ?, metadata = ?")
+      .run(principalId, "different-principal", JSON.stringify({ work_profile: { role: "sales-rep" } }));
+    const before = raw.prepare("SELECT * FROM tenant_users").get();
+    const signedSession = await signJWT({
+      iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com",
+      sub: principalId, email: "legacy-collision@example.test", tenant_id: tenantId,
+      role: "owner", scope: "", exp: Math.floor(Date.now() / 1000) + 600,
+    }, undefined, SECRET);
+    const response = await gateway.fetch(call("/api/v1/entry?domain=sales", signedSession), e, ctx);
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: "membership_required" });
+    expect(raw.prepare("SELECT * FROM tenant_users").get()).toEqual(before);
+    raw.close();
+  });
+
   it("onboard → Base Workbench → empty valid projection → manual Work → resume", async () => {
-    const raw = new DatabaseSync(":memory:");
-    raw.exec(DDL);
+    const raw = sqliteDb();
     const e = env(raw);
     const bearer = await token("fresh-user-1", "fresh1@example.test");
 
@@ -137,6 +306,9 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
       base_workbench: { provisioned: true },
     });
 
+    // Choose an authorized department before opening its projection.
+    raw.prepare("UPDATE tenant_users SET metadata = ? WHERE principal_id = ?")
+      .run(JSON.stringify({ work_profile: { role: "cs-manager" } }), "fresh-user-1");
     // Authorized view whose active-entity requirement is unmet → 200 + empty state.
     const profile = await gateway.fetch(call("/api/v1/projections/profile?view=accounts&projection=account-success", bearer), e, ctx);
     expect(profile.status).toBe(200);
@@ -176,8 +348,7 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
   });
 
   it("a member of another tenant never sees this tenant's Work", async () => {
-    const raw = new DatabaseSync(":memory:");
-    raw.exec(DDL);
+    const raw = sqliteDb();
     const e = env(raw);
     const a = await token("fresh-a", "a@example.test");
     const b = await token("fresh-b", "b@example.test");
@@ -189,8 +360,7 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
   });
 
   it("fails closed when workspace scope is missing instead of using the tenant id", async () => {
-    const raw = new DatabaseSync(":memory:");
-    raw.exec(DDL);
+    const raw = sqliteDb();
     const e = env(raw);
     const bearer = await token("missing-workspace", "missing@example.test");
     await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
@@ -214,8 +384,7 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
   });
 
   it("stamps the runtime workspace instead of accepting a forged workspace header", async () => {
-    const raw = new DatabaseSync(":memory:");
-    raw.exec(DDL);
+    const raw = sqliteDb();
     const e = env(raw);
     const bearer = await token("workspace-owner", "owner@example.test");
     const onboard = await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);

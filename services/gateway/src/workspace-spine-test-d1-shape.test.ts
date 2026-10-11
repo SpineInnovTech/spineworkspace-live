@@ -2,6 +2,7 @@ const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
   | (typeof import("node:sqlite"))["DatabaseSync"]
   | undefined;
 import { describe, expect, it } from "vitest";
+import type { DatabaseSync as SqliteDatabase } from "node:sqlite";
 import { getSpineEntities, routeWorkspaceSpineRequest } from "./workspace-spine";
 
 /**
@@ -27,7 +28,8 @@ CREATE TABLE spine_entities (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, entit
   source_id TEXT, created_at TEXT, updated_at TEXT, data TEXT, source TEXT);
 `;
 
-function d1(): { raw: DatabaseSync; db: D1Database } {
+function d1(): { raw: SqliteDatabase; db: D1Database } {
+  if (!DatabaseSync) throw new Error("node:sqlite is unavailable");
   const raw = new DatabaseSync(":memory:");
   raw.exec(TEST_D1_DDL);
   const stmt = (sql: string, params: Array<string | number | null> = []) => ({
