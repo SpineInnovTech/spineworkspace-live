@@ -28,6 +28,13 @@ import {
   type SyncOptions,
 } from "@spineworkspace/connectors";
 import { stampSpineReadAnchors } from "@spineworkspace/capability";
+import {
+  hostIngestionSignatureMatches,
+  hostPushEntityType,
+  ingestionCanonical,
+  parseHostPush,
+  stableSourceUuid,
+} from "./host-ingestion";
 
 /**
  * Hand a loader record to the normalizer. The queue is the only ingest.
@@ -1079,6 +1086,121 @@ app.post("/internal/background-sync", async (c) => {
  * records on PIPELINE_QUEUE. Returns { synced, queued, next_cursor }.
  * Spine Fabric is written by the normalizer, not this handler.
  */
+/**
+ * POST /api/v1/host-ingestion
+ *
+ * The connected host pushes a record it already read. The signature covers
+ * the tenant and source id. A provider token in the body is rejected.
+ * The tenant must already have a connection binding. The queue is the ingest.
+ */
+app.post("/api/v1/host-ingestion", async (c) => {
+  try {
+    const hmacBinding = (c.env as { HOST_INGESTION_HMAC?: string | { get(): Promise<string> } })
+      .HOST_INGESTION_HMAC;
+    const secret =
+      typeof hmacBinding === "string"
+        ? hmacBinding
+        : hmacBinding && typeof hmacBinding.get === "function"
+          ? await hmacBinding.get()
+          : "";
+    if (!secret) return c.json({ error: "host_ingestion_not_configured" }, 503);
+
+    const tenantId = c.req.header("x-tenant-id")?.trim() || "";
+    const timestamp = c.req.header("x-ingestion-timestamp")?.trim() || "";
+    const signature = c.req.header("x-ingestion-signature")?.trim() || "";
+    if (!tenantId || !timestamp || !signature) return c.json({ error: "unauthorized" }, 401);
+    const age = Math.abs(Date.now() - Number(timestamp));
+    if (!Number.isFinite(age) || age > 5 * 60 * 1000) {
+      return c.json({ error: "signature_expired" }, 401);
+    }
+
+    const raw = (await c.req.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!raw || typeof raw !== "object") return c.json({ error: "invalid_body" }, 400);
+    const parsed = parseHostPush(raw);
+    if (typeof parsed === "string") return c.json({ error: parsed }, 400);
+
+    const canonical = ingestionCanonical({
+      timestamp,
+      tenantId,
+      provider: parsed.provider,
+      sourceId: parsed.provider_object_id,
+    });
+    if (!(await hostIngestionSignatureMatches(secret, canonical, signature))) {
+      return c.json({ error: "unauthorized" }, 401);
+    }
+
+    const rawUrl = c.env.DATABASE_URL || c.env.FORTRESS_DATABASE_URL;
+    const databaseUrl =
+      typeof rawUrl === "string"
+        ? rawUrl
+        : rawUrl && typeof (rawUrl as { get?: () => Promise<string> }).get === "function"
+          ? await (rawUrl as { get(): Promise<string> }).get()
+          : "";
+    if (!databaseUrl) return c.json({ error: "binding_store_unavailable" }, 503);
+    const { neon } = await import("@neondatabase/serverless");
+    const sql = neon(databaseUrl);
+    const binding = await sql`
+      SELECT authorization_status FROM spine.connection_binding
+      WHERE tenant_id = ${tenantId} AND provider = ${parsed.provider}
+      LIMIT 1
+    `;
+    const status = String(binding[0]?.authorization_status || "");
+    if (!["connected", "authorized", "active"].includes(status)) {
+      return c.json({ error: "tenant_binding_denied" }, 403);
+    }
+
+    const idempotencyKey = `host-push:${tenantId}:${parsed.provider}:${parsed.provider_object_id}`;
+    const kv = (c.env as { MCP_IDEMPOTENCY?: KVNamespace }).MCP_IDEMPOTENCY;
+    if (kv) {
+      const prior = await kv.get(idempotencyKey);
+      if (prior) return c.json({ status: "idempotent_replay", trace_id: prior }, 200);
+    }
+
+    const sourceUuid = await stableSourceUuid(
+      tenantId,
+      parsed.provider,
+      parsed.provider_object_id
+    );
+    const traceId = crypto.randomUUID();
+    const now = new Date().toISOString();
+    await enqueuePipelineMessage(c.env, {
+      message_version: 1,
+      stage: "analyze",
+      source: parsed.provider,
+      source_type: "host_push",
+      tenant_id: tenantId,
+      payload: {
+        _entity_type: hostPushEntityType(parsed.provider),
+        _source_id: parsed.provider_object_id,
+        _tenant_id: tenantId,
+        id: sourceUuid,
+        source_id: parsed.provider_object_id,
+        title: parsed.title,
+        name: parsed.title,
+        body: parsed.body,
+        host: parsed.host,
+        credential_plane: "host",
+      },
+      metadata: {
+        trace_id: traceId,
+        attempt: 0,
+        received_at: now,
+        extracted_at: parsed.observed_at,
+        phase: "delta",
+      },
+    });
+    if (kv) await kv.put(idempotencyKey, traceId, { expirationTtl: 60 * 60 * 24 * 7 });
+    return c.json(
+      { status: "queued", trace_id: traceId, route: "loader → normalizer → spine" },
+      202
+    );
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[host-ingestion]", message);
+    return c.json({ error: "host_ingestion_failed" }, 500);
+  }
+});
+
 app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
   const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
   const provider = c.req.param("provider");
