@@ -38,9 +38,10 @@ import { buildOutboxEventStatement, markOutboxReady } from "./promotion-outbox";
 import type { SpineWriteEvent } from "../memory-promoter";
 
 /**
- * Entity types `spine.entities` accepts (sql-migrations/081). The workbench
- * read model is `spine.current_entities`. Types outside this set stay on
- * `spine_entities` only — they are not relabeled to force a platform page.
+ * Entity types `spine.entities` accepts (sql-migrations/081, widened by 104).
+ * The workbench read model is `spine.current_entities`. Tool rows whose
+ * canonical type is outside this set stay on `spine_entities` and the
+ * twin still reads them from that operational copy.
  */
 const FORTRESS_ENTITY_TYPES = new Set([
   "Organization",
@@ -59,6 +60,7 @@ const FORTRESS_ENTITY_TYPES = new Set([
   "Signal",
   "Memory",
   "Conversation",
+  "Meeting",
 ]);
 
 const FORTRESS_STATUSES = new Set(["draft", "active", "archived", "suppressed"]);

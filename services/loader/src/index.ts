@@ -1292,21 +1292,19 @@ async function processCreamyLayer(
     const syncResult = await universalSync(connector, connectorInstance, syncOpts);
 
     if (syncResult.entities.length > 0) {
-      // Schema-driven: only keep entities whose type is in the allowed list
-      extracted = syncResult.entities
-        .filter((e) => entityTypes.includes(e.entity_type))
-        .map((e) => ({
-          id: e.source_id,
-          entity_type: e.entity_type,
-          type: e.entity_type,
-          name: e.name,
-          source: e.source,
-          source_id: e.source_id,
-          data: e.data,
-        }));
+      // The adapter decides what this tool emits. A department schema list
+      // does not drop rows before the normalizer.
+      extracted = syncResult.entities.map((e) => ({
+        id: e.source_id,
+        entity_type: e.entity_type,
+        type: e.entity_type,
+        name: e.name,
+        source: e.source,
+        source_id: e.source_id,
+        data: e.data,
+      }));
       console.log(
-        `[Loader] Sync returned ${syncResult.entities.length} raw, ` +
-          `${extracted.length} after schema filter for ${connector}`
+        `[Loader] Sync returned ${syncResult.entities.length} records from ${connector}. Queuing all of them.`
       );
     } else {
       // No data from provider — this is legitimate (empty account, new setup).
@@ -1394,17 +1392,9 @@ async function processBackgroundSync(
   // Schema-driven: resolve entity types from schema config
   const entityTypes = await getSchemaEntityTypes(env, tenantId, connector);
   if (entityTypes.length === 0) {
-    console.warn(
-      `[Loader] No schema-defined entity types for ${connector} (tenant ${tenantId}). Skipping.`
+    console.log(
+      `[Loader] No schema entity list for ${connector} (tenant ${tenantId}). The adapter extract still enters the normalizer.`
     );
-    await sql`
-      UPDATE sync_jobs
-      SET status = 'completed',
-          completed_at = NOW(),
-          progress = ${JSON.stringify({ phase, percentage: 100, note: "No schema-defined entity types" })}
-      WHERE id = ${jobId}
-    `;
-    return;
   }
 
   // Update progress
@@ -1475,20 +1465,16 @@ async function processBackgroundSync(
   let records: Array<Record<string, any>> = [];
   try {
     const syncResult = await universalSync(connector, connectorInstance, syncOpts);
-    // Schema-driven filter
-    records = syncResult.entities
-      .filter((e) => entityTypes.includes(e.entity_type))
-      .map((e) => ({
-        id: e.source_id,
-        entity_type: e.entity_type,
-        name: e.name,
-        source: e.source,
-        source_id: e.source_id,
-        data: e.data,
-      }));
+    records = syncResult.entities.map((e) => ({
+      id: e.source_id,
+      entity_type: e.entity_type,
+      name: e.name,
+      source: e.source,
+      source_id: e.source_id,
+      data: e.data,
+    }));
     console.log(
-      `[Loader] Background sync ${phase} returned ${syncResult.entities.length} raw, ` +
-        `${records.length} after schema filter for ${connector}`
+      `[Loader] Background sync ${phase} returned ${syncResult.entities.length} records from ${connector}. Queuing all of them.`
     );
   } catch (syncErr) {
     console.error(`[Loader] Background sync adapter error for ${connector}:`, syncErr);
@@ -1601,9 +1587,8 @@ async function handleScheduled(env: LoaderEnv): Promise<void> {
       const schemaEntityTypes = await getSchemaEntityTypes(env, tenantId, provider);
       if (schemaEntityTypes.length === 0) {
         console.log(
-          `[Loader] Skipping ${provider} for tenant ${tenantId} — no schema-defined entity types`
+          `[Loader] No schema entity list for ${provider} (tenant ${tenantId}). Triggering the adapter extract anyway.`
         );
-        continue;
       }
 
       // Trigger creamy sync via CONNECTOR_SYNC
@@ -1618,7 +1603,7 @@ async function handleScheduled(env: LoaderEnv): Promise<void> {
             body: JSON.stringify({
               provider,
               phase: "creamy",
-              entities: schemaEntityTypes,
+              ...(schemaEntityTypes.length > 0 ? { entities: schemaEntityTypes } : {}),
             }),
           })
         );

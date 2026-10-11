@@ -14,8 +14,9 @@ function asString(value: unknown): string | undefined {
 }
 
 /**
- * Recent mail the normalizer published as Conversation in Spine Fabric.
- * These are evidence for the twin. They are not a second copy of Gmail.
+ * Recent tool rows the normalizer published into Spine Fabric.
+ * Mail, calendar, and every other adapter use this same read.
+ * These are evidence for the twin. They are not a second copy of the tool.
  */
 export function communicationsToEvidence(
   rows: unknown[],
@@ -26,15 +27,20 @@ export function communicationsToEvidence(
     if (!isRecord(raw)) continue;
     const id = asString(raw.canonical_id) ?? asString(raw.id);
     const data = isRecord(raw.data) ? raw.data : {};
+    const nested = isRecord(data.data) ? data.data : {};
+    const entityType = asString(raw.entity_type) ?? "entity";
     const summary =
       asString(data.summary) ??
+      asString(nested.summary) ??
       asString(data.subject) ??
+      asString(data.title) ??
       asString(data.preview) ??
+      asString(data.description) ??
       asString(raw.name);
     if (!id || !summary) continue;
     items.push({
       evidenceId: `fabric:${id}`,
-      sourceRef: `spine://conversation/${id}`,
+      sourceRef: `spine://entity/${entityType.toLowerCase()}/${id}`,
       observedAt,
       freshness: "recent",
       authority: "canonical",
@@ -54,7 +60,7 @@ export async function loadFabricCommunications(
   if (!spine || !tenantId) return [];
   try {
     const response = await spine.fetch(
-      "https://spine.internal/api/v1/spine/entities?type=Conversation",
+      "https://spine.internal/api/v1/spine/entities?limit=40",
       { headers: { "x-tenant-id": tenantId } }
     );
     if (!response.ok) return [];
