@@ -1,9 +1,11 @@
 /**
- * ChatGPT reaches Spine Network MCP as a custom connector until the
- * marketplace listing is published. An active marketplace installation
- * for channel "chatgpt" switches the same endpoint to a direct connection.
- * Neither mode lists ChatGPT's private tools or copies a credential.
+ * ChatGPT reaches Spine through the gateway custom connector. That host is
+ * not behind Cloudflare Access. The marketplace listing later uses the MCP
+ * host directly. Neither mode lists ChatGPT's private tools.
  */
+
+export const CHATGPT_CUSTOM_MCP_URL = "https://gateway.spineworkspace.com/mcp";
+export const CHATGPT_DIRECT_MCP_URL = "https://mcp.spineworkspace.com/mcp";
 
 export type ChatgptConnectionMode = "custom" | "direct";
 
@@ -12,29 +14,35 @@ export function chatgptConnectionMode(marketplaceStatus?: string | null): Chatgp
 }
 
 export function chatgptConnectorDescriptor(input: {
-  mcpUrl: string;
   marketplaceStatus?: string | null;
-}) {
+  customMcpUrl?: string;
+  directMcpUrl?: string;
+} = {}) {
   const connection = chatgptConnectionMode(input.marketplaceStatus);
+  const customMcpUrl = input.customMcpUrl || CHATGPT_CUSTOM_MCP_URL;
+  const directMcpUrl = input.directMcpUrl || CHATGPT_DIRECT_MCP_URL;
+  const mcpUrl = connection === "direct" ? directMcpUrl : customMcpUrl;
   return {
     host: "chatgpt",
     name: "Spine Network",
     connection,
-    mcp_url: input.mcpUrl,
+    mcp_url: mcpUrl,
     auth: "oauth2",
+    authorization_server: "https://auth.spineworkspace.com",
     marketplace: {
       channel: "chatgpt",
       status: connection === "direct" ? "published" : "unpublished",
       direct_when: "active",
+      direct_mcp_url: directMcpUrl,
     },
     custom_connector: {
       name: "Spine Network",
-      server_url: input.mcpUrl,
+      server_url: customMcpUrl,
       authentication: "oauth",
     },
     instructions:
       connection === "custom"
-        ? "Add this server URL as a ChatGPT custom connector. After the marketplace listing is published and the installation is active, use the direct connection instead of a second custom connector."
-        : "The ChatGPT marketplace installation is active. Use the direct connection. Do not add another custom connector.",
+        ? "Add the gateway server URL as a ChatGPT custom connector. Do not use mcp.spineworkspace.com; Cloudflare Access blocks that host. After the marketplace listing is published and the installation is active, use the direct MCP URL instead."
+        : "The ChatGPT marketplace installation is active. Use the direct MCP URL. Do not add another custom connector.",
   };
 }

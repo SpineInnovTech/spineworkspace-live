@@ -454,9 +454,7 @@ app.get("/health", (c) => {
 });
 
 app.get("/connectors/chatgpt", async (c) => {
-  const url = new URL(c.req.url);
-  const resource = resolveOAuthResource(url.hostname, c.env.OAUTH_RESOURCE);
-  const tenantId = url.searchParams.get("tenant_id");
+  const tenantId = new URL(c.req.url).searchParams.get("tenant_id");
   let marketplaceStatus: string | null = null;
   if (c.env.DB && tenantId) {
     try {
@@ -472,12 +470,7 @@ app.get("/connectors/chatgpt", async (c) => {
       marketplaceStatus = null;
     }
   }
-  return c.json(
-    chatgptConnectorDescriptor({
-      mcpUrl: `${resource}/mcp`,
-      marketplaceStatus,
-    })
-  );
+  return c.json(chatgptConnectorDescriptor({ marketplaceStatus }));
 });
 
 // MCP server configuration endpoint
@@ -491,7 +484,7 @@ app.get("/config/mcp-server", (c) => {
       auth: "oauth2",
       oauth_protected_resource: `${resource}/.well-known/oauth-protected-resource`,
       providers: ["claude", "chatgpt", "perplexity", "cursor"],
-      chatgpt: chatgptConnectorDescriptor({ mcpUrl: `${resource}/mcp` }),
+      chatgpt: chatgptConnectorDescriptor(),
       description: "A governed semantic continuity facade for authenticated work context.",
       purpose:
         "Continuity retrieval, bounded context exchange, governed preparation, and Spine promotion.",
