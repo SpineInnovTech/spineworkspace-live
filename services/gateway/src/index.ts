@@ -1436,6 +1436,24 @@ const handler = {
     const path = url.pathname;
     const hostname = url.hostname;
 
+    if (request.method === "POST" && path === "/api/v1/host-ingestion") {
+      if (!env.LOADER) {
+        return new Response(JSON.stringify({ error: "loader_unavailable" }), {
+          status: 503,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      const headers = new Headers(request.headers);
+      headers.set("x-forwarded-by", "spineworkspace-gateway");
+      return env.LOADER.fetch(
+        new Request("https://loader.internal/api/v1/host-ingestion", {
+          method: "POST",
+          headers,
+          body: request.body,
+        })
+      );
+    }
+
     // ── Public Connector Catalog (no auth required) ──────────────────────
     // Returns available connectors from Nango + AI providers for onboarding discovery.
     // This bypasses the auth gate entirely, so it must attach its own CORS headers —
