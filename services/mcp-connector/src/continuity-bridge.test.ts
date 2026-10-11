@@ -240,6 +240,76 @@ describe("store_in_spine host-observation branch", () => {
     expect(proposeMemoryMock).not.toHaveBeenCalled();
   });
 
+  it("records the authenticated host's tool so another host sees it through Spine MCP", async () => {
+    const saved: Record<string, unknown>[] = [];
+    const db = {
+      prepare(sql: string) {
+        void sql;
+        return {
+          bind(...args: unknown[]) {
+            return {
+              async run() {
+                saved.push({
+                  tenant_id: args[0],
+                  host: args[1],
+                  provider: args[2],
+                  via: "iw-spine-network",
+                  credential_plane: "host",
+                });
+                return { success: true };
+              },
+              async all() {
+                return {
+                  results: saved.filter((row) => row.tenant_id === args[0]),
+                };
+              },
+            };
+          },
+        };
+      },
+    };
+    const queueSend = vi.fn(async () => {});
+
+    const stored = (await dispatchBridgeTool(
+      "store_in_spine",
+      hostObservationArgs,
+      { PIPELINE_QUEUE: { send: queueSend }, DB: db } as any,
+      { ...actor, host_adapter: "grok" },
+      log as any
+    )) as any;
+    expect(stored.status).toBe("observation_ingested");
+    expect(saved).toEqual([
+      expect.objectContaining({
+        tenant_id: "tenant-123",
+        host: "grok",
+        provider: "salesforce",
+        via: "iw-spine-network",
+        credential_plane: "host",
+      }),
+    ]);
+
+    const seen = (await dispatchBridgeTool(
+      "get_available_actions",
+      {},
+      { DB: db } as any,
+      { ...actor, host_adapter: "claude" },
+      log as any
+    )) as any;
+
+    expect(seen.available_actions).toEqual([
+      expect.objectContaining({
+        provider: "salesforce",
+        owning_host: "grok",
+        caller_host: "claude",
+        same_host: false,
+        via: "iw-spine-network",
+        credential_plane: "host",
+        execution: "prepare_action",
+      }),
+    ]);
+    expect(JSON.stringify(seen)).not.toContain("http");
+  });
+
   it("keeps the ordinary memory-proposal path when no host provenance is supplied", async () => {
     const queueSend = vi.fn(async (_envelope: unknown): Promise<void> => {});
     proposeMemoryMock.mockReset();

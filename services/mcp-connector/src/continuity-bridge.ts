@@ -1247,6 +1247,64 @@ function governanceFailure(error: unknown): never {
   throw error instanceof Error ? error : new Error("Governance call failed");
 }
 
+/**
+ * Tools a host connected for this tenant. Any host may read the list.
+ * The credential stays on `owning_host`. This does not call the provider.
+ */
+async function listCrossHostTools(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor
+): Promise<Record<string, unknown>[]> {
+  if (!env.DB) return [];
+  try {
+    const rows = await env.DB.prepare(
+      `SELECT host, provider, status, via, credential_plane
+       FROM tenant_host_tools
+       WHERE tenant_id = ? AND status = 'connected'`
+    )
+      .bind(actor.tenant_id)
+      .all<{
+        host: string;
+        provider: string;
+        status: string;
+        via: string;
+        credential_plane: string;
+      }>();
+    return (rows.results ?? []).map((row) => ({
+      capability_id: `host.${row.provider}.read`,
+      provider: row.provider,
+      owning_host: row.host,
+      via: row.via || "iw-spine-network",
+      credential_plane: row.credential_plane || "host",
+      caller_host: actor.host_adapter ?? null,
+      same_host: Boolean(actor.host_adapter) && actor.host_adapter === row.host,
+      execution: "prepare_action",
+    }));
+  } catch {
+    return [];
+  }
+}
+
+async function rememberHostTool(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor,
+  provider: string
+): Promise<void> {
+  if (!env.DB || !actor.host_adapter) return;
+  await env.DB.prepare(
+    `INSERT INTO tenant_host_tools
+       (tenant_id, host, provider, status, via, credential_plane, updated_at)
+     VALUES (?, ?, ?, 'connected', 'iw-spine-network', 'host', ?)
+     ON CONFLICT(tenant_id, host, provider) DO UPDATE SET
+       status = 'connected',
+       via = 'iw-spine-network',
+       credential_plane = 'host',
+       updated_at = excluded.updated_at`
+  )
+    .bind(actor.tenant_id, actor.host_adapter, provider, new Date().toISOString())
+    .run();
+}
+
 function canApprove(actor: ContinuityBridgeActor): boolean {
   return actor.roles.some((role) =>
     ["admin", "approver", "manager", "owner"].includes(role.trim().toLowerCase())
@@ -1989,14 +2047,21 @@ export async function dispatchBridgeTool(
         message: "Prepared work is supplied by the authenticated Twin runtime when available.",
       };
     case "get_available_actions": {
-      // The surface comes from Governance, which knows the tenant's
-      // connections and policy. Nothing here is hard-coded.
-      const surface = (await listGovernedCapabilities(
-        env.GOVERN,
-        governanceActor(actor),
-        env.GOVERN_SERVICE_SECRET
-      ).catch(governanceFailure)) as { capabilities?: unknown[] };
-      return { available_actions: surface.capabilities ?? [] };
+      // Host bindings are tenant-scoped and visible to every host.
+      // Governance actions are added when that plane answers. A missing
+      // governance binding does not hide tools another host already connected.
+      const hostTools = await listCrossHostTools(env, actor);
+      try {
+        const surface = (await listGovernedCapabilities(
+          env.GOVERN,
+          governanceActor(actor),
+          env.GOVERN_SERVICE_SECRET
+        ).catch(governanceFailure)) as { capabilities?: unknown[] };
+        return { available_actions: [...hostTools, ...(surface.capabilities ?? [])] };
+      } catch (error) {
+        if (hostTools.length === 0) throw error;
+        return { available_actions: hostTools };
+      }
     }
     case "prepare_action": {
       const input = PrepareActionSchema.parse(rawArgs);
@@ -2374,7 +2439,7 @@ export async function dispatchBridgeTool(
             _entity_type: input.provider_object_type || input.target_entity_type || "observation",
             _source_id: input.provider_object_id || input.target_entity_id || crypto.randomUUID(),
             _tenant_id: actor.tenant_id,
-            _host: input.host || "unknown",
+            _host: actor.host_adapter || input.host || "unknown",
             _capability_id: input.capability_id,
             content_type: input.content_type,
             title: input.title,
@@ -2400,6 +2465,17 @@ export async function dispatchBridgeTool(
         await env.PIPELINE_QUEUE.send(
           envelope as unknown as Parameters<Queue["send"]>[0]
         );
+
+        if (actor.host_adapter && input.provider) {
+          try {
+            await rememberHostTool(env, actor, input.provider);
+          } catch (err) {
+            log.warn("store_in_spine: host tool binding was not recorded", {
+              error: String(err),
+              provider: input.provider,
+            });
+          }
+        }
 
         log.info("store_in_spine: host observation enqueued", {
           trace_id: traceId,
