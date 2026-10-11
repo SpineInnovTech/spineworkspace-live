@@ -30,6 +30,15 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Globe, Zap, Map, Code, Rocket, LifeBuoy, Book, Lightbulb,
 };
 
+function entryAuthHref(action: "signup" | "login", slug: string): string {
+  const view = slug === "founderops" ? "company-overview" : "dashboard";
+  const params = new URLSearchParams({
+    entry_domain: slug,
+    next: `/workspace/work/${slug}/${view}`,
+  });
+  return `/${action}?${params.toString()}`;
+}
+
 /* ─── Header ────────────────────────────────────────────────────── */
 
 function EntryHeader({ title, slug }: { title: string; slug: string }) {
@@ -38,14 +47,14 @@ function EntryHeader({ title, slug }: { title: string; slug: string }) {
       <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 shrink-0">
           <SpineLogo variant="on-light" className="size-6 text-foreground" />
-          <span className="font-semibold text-foreground text-sm tracking-tight">SpineWorkspace</span>
+          <span className="font-semibold text-foreground text-sm tracking-tight">Spine Workspace</span>
         </Link>
         <div className="flex items-center gap-3">
-          <Link href={`/login?entry_domain=${slug}`} className="text-sm text-muted-foreground hover:text-foreground transition-colors hidden sm:inline">
+          <Link href={entryAuthHref("login", slug)} className="text-sm text-muted-foreground hover:text-foreground transition-colors hidden sm:inline">
             Sign in
           </Link>
           <Link
-            href={`/login?entry_domain=${slug}`}
+            href={entryAuthHref("signup", slug)}
             className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             Start {title}
@@ -99,7 +108,7 @@ function DomainLanding({ landing, surface }: { landing: DomainLandingDefinition;
           </p>
           <div className="mt-8 flex items-center gap-3">
             <Link
-              href={`/login?entry_domain=${surface.slug}`}
+              href={entryAuthHref("signup", surface.slug)}
               className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               {landing.ctaText || `Start ${landing.title}`}
@@ -165,7 +174,7 @@ function DomainLanding({ landing, surface }: { landing: DomainLandingDefinition;
             Connect your existing tools. Credentials stay with the environments that already own them.
           </p>
           <Link
-            href={`/login?entry_domain=${surface.slug}`}
+            href={entryAuthHref("signup", surface.slug)}
             className="inline-flex items-center gap-2 mt-4 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             Start {landing.title}
