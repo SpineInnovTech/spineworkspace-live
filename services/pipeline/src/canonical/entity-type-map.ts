@@ -375,6 +375,16 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
     canonical_type: "Conversation",
     inherits_from: [],
   },
+  // Drive files and Notion pages. The adapters emit `file` (and Notion's
+  // classifier also knows `page`). Both are knowledge the twin can read.
+  file: {
+    canonical_type: "Knowledge",
+    inherits_from: [],
+  },
+  page: {
+    canonical_type: "Knowledge",
+    inherits_from: [],
+  },
 };
 
 // ─── Domain Resolution ──────────────────────────────────────────────────────

@@ -41,10 +41,15 @@ describe("entity-type-map — Work identity (G-20)", () => {
     expect(Array.isArray(mapping?.inherits_from)).toBe(true);
   });
 
-  it("maps mail and calendar objects onto fabric types the twin can read", () => {
+  it("maps mail, calendar, and document tools onto fabric types the twin can read", () => {
     expect(getCanonicalType("email")).toBe("Conversation");
     expect(getCanonicalType("event")).toBe("Meeting");
     expect(getCanonicalType("calendar_event")).toBe("Meeting");
+    expect(getCanonicalType("file")).toBe("Knowledge");
+    expect(getCanonicalType("page")).toBe("Knowledge");
+    expect(getCanonicalType("contact")).toBe("Person");
+    expect(getCanonicalType("account")).toBe("Account");
+    expect(getCanonicalType("deal")).toBe("Opportunity");
   });
 
   it("falls back to 'Asset' for unknown types (never throws)", () => {

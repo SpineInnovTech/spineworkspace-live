@@ -2329,14 +2329,26 @@ export function getOrganicCapabilities(department: string): OrganicCapability[] 
 }
 
 /** Check if entity type is allowed by schema (S3 Filter) */
-const FABRIC_COMMUNICATION_TYPES = new Set(["email", "calendar_event", "chat_message", "meeting"]);
+const FABRIC_TOOL_TYPES = new Set([
+  "email",
+  "calendar_event",
+  "chat_message",
+  "meeting",
+  "contact",
+  "account",
+  "company",
+  "deal",
+  "file",
+  "page",
+  "document",
+]);
 
 export function isEntityTypeAllowed(schema: ResolvedSchema, entityType: string): boolean {
   const normalized = entityType.toLowerCase();
   if (schema.entity_types.includes(normalized)) return true;
-  // Loader already extracted these. A department schema that never listed mail
-  // must not dead-letter the message before Spine Fabric.
-  return FABRIC_COMMUNICATION_TYPES.has(resolveEntityTypeAlias(normalized));
+  // Loader already extracted these. A department schema that never listed the
+  // tool must not dead-letter the row before Spine Fabric.
+  return FABRIC_TOOL_TYPES.has(resolveEntityTypeAlias(normalized));
 }
 
 /** Get priority fields for entity type (S5 Extract) */
