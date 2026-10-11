@@ -42,7 +42,7 @@ import {
 } from "@/components/workbench/dashboards";
 import type { HomeBusinessContextInitial } from "@/lib/server/load-home-business-context";
 import type { BusinessContextPayload } from "@/lib/spine/fetch-business-context";
-import { useAssembledRoute } from "@/lib/workbench/use-assembled-route";
+import { useAssembledRoute, readAssembledRows, assembledRouteDenied } from "@/lib/workbench/use-assembled-route";
 
 const DomainDashboard = dynamic(() =>
   import("@/components/workbench/dashboards").then((m) => ({ default: m.DomainDashboard }))
@@ -328,62 +328,105 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
   const scope = resolvedSlug ? projectionScopeForSlug(resolvedSlug) : { kind: "unknown" as const };
   const domain = scope.kind === "domain" ? scope.domain : undefined;
 
-  // Fetch home Business Context via assembled route
-  const { data, loading: routeLoading, error } = useAssembledRoute({
-    route: "home",
-    hydration: "operational",
-  });
+  // Client assembler overlays only slices it actually produced. When the
+  // server already handed Business Context, do not fire a second read —
+  // home's day-1 catalog is work-only and a 404 must not blank the page.
+  const { data, loading: routeLoading, error } = useAssembledRoute(
+    {
+      route: "home",
+      hydration: "operational",
+    },
+    !boot
+  );
 
-  // Derive loading state from route loading or profile loading
-  const loading = routeLoading || (profileState === "loading" && !clientSlug);
+  const loading = (routeLoading && !boot) || (profileState === "loading" && !clientSlug);
 
-  // Derive live data and raw context from assembled route data
   const { liveData, rawContext } = useMemo<{
     liveData: LiveDataState;
     rawContext: RawContextState;
   }>(() => {
-    // Use boot data if still loading and no data yet
     if (loading && !data && boot) {
       return { liveData: boot.liveData, rawContext: boot.rawContext };
     }
 
-    // Handle denied/unavailable states
-    if (error?.status === 401 || error?.status === 403) {
+    const denied = assembledRouteDenied(error, data);
+    if (denied && !boot?.liveData.goals.length && !boot?.liveData.signals.length && !boot?.liveData.work.length) {
       return {
         liveData: { ...EMPTY_LIVE, denied: true },
         rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
       };
     }
-    if (error || data?.degraded) {
-      return {
-        liveData: { ...EMPTY_LIVE, connected: false, denied: false },
-        rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
-      };
-    }
 
-    // Map assembled route data to view state
-    if (!data?.businessContext) {
+    // Fetch failed, or the route is not mounted (Next returns 404). Keep
+    // the server payload. Do not treat degraded as a wipe of that payload.
+    if ((error || !data) && boot) {
+      return { liveData: boot.liveData, rawContext: boot.rawContext };
+    }
+    if (error || !data) {
+      if (error) {
+        return {
+          liveData: { ...EMPTY_LIVE, connected: false, denied: false },
+          rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
+        };
+      }
       return {
         liveData: EMPTY_LIVE,
         rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
       };
     }
 
-    const bc = data.businessContext;
+    const goalsRead = readAssembledRows(data, "goals");
+    const signalsRead = readAssembledRows(data, "signals");
+    const workRead = readAssembledRows(data, "work");
+    const kpisRead = readAssembledRows(data, "kpis");
+    const anySlice = goalsRead.present || signalsRead.present || workRead.present || kpisRead.present;
+
+    if (!anySlice) {
+      if (boot) return { liveData: boot.liveData, rawContext: boot.rawContext };
+      return {
+        liveData: EMPTY_LIVE,
+        rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
+      };
+    }
+
+    const baseGoals = goalsRead.present
+      ? goalsRead.rows.map(mapGoal)
+      : boot?.liveData.goals ?? [];
+    const baseSignals = signalsRead.present
+      ? signalsRead.rows.map(mapSignal)
+      : boot?.liveData.signals ?? [];
+    const baseWork = workRead.present
+      ? workRead.rows.map(mapWork)
+      : boot?.liveData.work ?? [];
+    const connected =
+      data.degraded === true
+        ? false
+        : data.degraded === false
+          ? true
+          : boot?.liveData.connected ?? false;
+
+    const reported = baseGoals.length + baseSignals.length + baseWork.length;
+    const source: LiveDataState["source"] =
+      data.source === "spine" || (data.source !== "empty" && reported > 0)
+        ? "spine"
+        : reported > 0
+          ? boot?.liveData.source ?? "spine"
+          : "empty";
+
     return {
       liveData: {
-        goals: Array.isArray(bc?.goals) ? bc.goals.map(mapGoal) : [],
-        signals: Array.isArray(bc?.signals) ? bc.signals.map(mapSignal) : [],
-        work: Array.isArray(bc?.work) ? bc.work.map(mapWork) : [],
-        source: data.source === "spine" ? "spine" : "empty",
-        connected: data.degraded === false,
+        goals: baseGoals,
+        signals: baseSignals,
+        work: baseWork,
+        source,
+        connected,
         denied: false,
       },
       rawContext: {
-        kpis: Array.isArray(bc?.kpis) ? bc.kpis : [],
-        signals: Array.isArray(bc?.signals) ? bc.signals : [],
-        work: Array.isArray(bc?.work) ? bc.work : [],
-        connected: data.degraded === false,
+        kpis: kpisRead.present ? kpisRead.rows : boot?.rawContext.kpis ?? [],
+        signals: signalsRead.present ? signalsRead.rows : boot?.rawContext.signals ?? [],
+        work: workRead.present ? workRead.rows : boot?.rawContext.work ?? [],
+        connected,
         domain,
       },
     };
