@@ -27,7 +27,6 @@
  */
 
 import {
-  getCanonicalType,
   getTypeMapping,
   extractCanonicalFields,
   generateCanonicalId,
@@ -365,11 +364,21 @@ export class CanonicalSpineWriter {
             record_state: mappingResult.record_state,
           };
         }
+      } else if (!mapping) {
+        // No approved mapping. Keep the source type. Do not publish it as Asset.
+        return {
+          success: false,
+          canonical_id: "",
+          entity_type: record.type,
+          version: 0,
+          relationships_created: 0,
+          neon_written: false,
+          d1_written: false,
+          code: "UNMAPPED_TYPE",
+          error: `No canonical mapping for source type "${record.type}". Held unmapped; not classified as another entity.`,
+        };
       } else {
-        // Legacy path: hardcoded entity-type-map (pre-G-18). Raw fields the
-        // legacy map does not recognize are quarantined under _unmapped — they
-        // must not silently become canonical fields without mapping governance.
-        canonical_type = getCanonicalType(record.type);
+        canonical_type = mapping.canonical_type;
         const legacyFields = extractCanonicalFields(record.type, data);
         const raw = data as Record<string, unknown>;
         const unmapped: Record<string, unknown> = {};

@@ -461,11 +461,13 @@ export const ENTITY_TYPE_TO_DOMAIN: Record<string, string> = {
 // ─── Helper Functions ───────────────────────────────────────────────────────
 
 /**
- * Get the canonical entity type for a domain-specific type.
+ * Canonical type for a mapped source type.
+ * Unmapped source types return null. Callers must quarantine them.
+ * They must not be stored as Asset or any other canonical type.
  */
-export function getCanonicalType(entityType: string): EntityType {
+export function getCanonicalType(entityType: string): EntityType | null {
   const mapping = ENTITY_TYPE_MAP[entityType.toLowerCase()];
-  return mapping?.canonical_type ?? "Asset"; // Default to Asset for unknown types
+  return mapping?.canonical_type ?? null;
 }
 
 /**
