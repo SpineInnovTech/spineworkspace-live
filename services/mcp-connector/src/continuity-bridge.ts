@@ -21,7 +21,7 @@ import type {
   TwinTriggerAction,
   WorkbenchContinuityResponse,
 } from "@spineworkspace/types";
-import { workbenchSurfaceForEntity } from "@spineworkspace/types";
+import { projectHostConnector, workbenchSurfaceForEntity } from "@spineworkspace/types";
 import type { Bindings, Log } from "./handlers/tools";
 import { proposeMemory } from "./handlers/tools";
 import { adapterSecretRefs, isKnownAdapter, resolveSecretRefs } from "./infisical";
@@ -1248,8 +1248,9 @@ function governanceFailure(error: unknown): never {
 }
 
 /**
- * Tools a host connected for this tenant. Any host may read the list.
- * The credential stays on `owning_host`. This does not call the provider.
+ * Host-reported tools for this tenant. A row is a binding, not a route.
+ * Connected means the owning host attested it. Available, authorized, and
+ * executed stay false until a reachable host route and an outcome exist.
  */
 async function listCrossHostTools(
   env: ContinuityBridgeEnv,
@@ -1258,28 +1259,39 @@ async function listCrossHostTools(
   if (!env.DB) return [];
   try {
     const rows = await env.DB.prepare(
-      `SELECT host, provider, status, via, credential_plane
-       FROM tenant_host_tools
-       WHERE tenant_id = ? AND status = 'connected'`
+      `SELECT provider_config_key, status, metadata
+       FROM tenant_integrations
+       WHERE tenant_id = ?`
     )
       .bind(actor.tenant_id)
-      .all<{
-        host: string;
-        provider: string;
-        status: string;
-        via: string;
-        credential_plane: string;
-      }>();
-    return (rows.results ?? []).map((row) => ({
-      capability_id: `host.${row.provider}.read`,
-      provider: row.provider,
-      owning_host: row.host,
-      via: row.via || "iw-spine-network",
-      credential_plane: row.credential_plane || "host",
-      caller_host: actor.host_adapter ?? null,
-      same_host: Boolean(actor.host_adapter) && actor.host_adapter === row.host,
-      execution: "prepare_action",
-    }));
+      .all<{ provider_config_key: string; status: string; metadata: string }>();
+    return (rows.results ?? []).flatMap((row) => {
+      let metadata: Record<string, unknown> = {};
+      try {
+        metadata = JSON.parse(row.metadata || "{}");
+      } catch {
+        metadata = {};
+      }
+      const origin = String(metadata.origin || "");
+      if (origin !== "host_composed" && origin !== "host_delegated") return [];
+      const owningHost = String(metadata.host || "");
+      return [
+        {
+          capability_id: `host.${row.provider_config_key}.read`,
+          provider: row.provider_config_key,
+          owning_host: owningHost || null,
+          via: "iw-spine-network",
+          credential_plane: "host",
+          caller_host: actor.host_adapter ?? null,
+          same_host: Boolean(actor.host_adapter) && actor.host_adapter === owningHost,
+          connected: row.status === "active",
+          available: false,
+          authorized: false,
+          executed: false,
+          execution_route: null,
+        },
+      ];
+    });
   } catch {
     return [];
   }
@@ -1291,18 +1303,12 @@ async function rememberHostTool(
   provider: string
 ): Promise<void> {
   if (!env.DB || !actor.host_adapter) return;
-  await env.DB.prepare(
-    `INSERT INTO tenant_host_tools
-       (tenant_id, host, provider, status, via, credential_plane, updated_at)
-     VALUES (?, ?, ?, 'connected', 'iw-spine-network', 'host', ?)
-     ON CONFLICT(tenant_id, host, provider) DO UPDATE SET
-       status = 'connected',
-       via = 'iw-spine-network',
-       credential_plane = 'host',
-       updated_at = excluded.updated_at`
-  )
-    .bind(actor.tenant_id, actor.host_adapter, provider, new Date().toISOString())
-    .run();
+  await projectHostConnector(
+    env.DB,
+    { tenantId: actor.tenant_id, userId: actor.user_id },
+    { provider, status: "connected" },
+    { host: actor.host_adapter, origin: "host_composed" }
+  );
 }
 
 function canApprove(actor: ContinuityBridgeActor): boolean {
@@ -2038,6 +2044,18 @@ export async function dispatchBridgeTool(
     }
     case "prepare_action": {
       const input = PrepareActionSchema.parse(rawArgs);
+      // A host binding is not an execution route. Spine does not call the
+      // provider and does not borrow another host's credential.
+      if (input.capability_id.startsWith("host.")) {
+        return {
+          status: "not_executable",
+          capability_id: input.capability_id,
+          intent: input.intent,
+          reason_codes: ["no_reachable_host_route"],
+          message:
+            "This capability is only discovered. No reachable host route is authorized, so it was not invoked.",
+        };
+      }
       const active = await activeContextOrThrow(env, actor);
 
       const prepared = (await prepareGovernedAction(
