@@ -58,6 +58,8 @@ export interface PlatformConnector {
   syncStatus?: "idle" | "syncing" | "error";
   recordCount?: number;
   errorMessage?: string;
+  /** Projection sentence. Present when the row came from the tenant registry read. */
+  summary?: string;
   createdAt: string;
   tenantId: string;
 }
@@ -179,13 +181,38 @@ export class SpineWorkspacePlatformClient {
 
   // ── Connectors ──────────────────────────────────────────────────────────────
 
-  /** List all connectors for this tenant (legacy statuses normalized) */
+  /** Tenant integration registry. Does not substitute a connector catalog. */
   async listConnectors(): Promise<PlatformConnector[]> {
-    const res = await this.get<{ connectors: PlatformConnector[] }>("/connectors");
-    return (res.data?.connectors ?? []).map((c) => ({
-      ...c,
-      status: normalizeConnectorStatus(c.status),
-    }));
+    const res = await fetch(
+      `${this.proxyBase}/api/v1/workbench/platform-surface?section=integration-manager`,
+      { method: "GET", headers: this.headers(), credentials: "include" }
+    );
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new PlatformClientError(
+        err.error || `Platform GET integration-manager failed (${res.status})`,
+        res.status
+      );
+    }
+    const body = (await res.json()) as {
+      rows?: Array<{ id?: string; title?: string; description?: string; status?: string }>;
+    };
+    return (body.rows ?? []).flatMap((row) => {
+      if (typeof row.id !== "string" || typeof row.title !== "string") return [];
+      const provider = row.title.split(" ")[0]?.toLowerCase() || row.id;
+      return [
+        {
+          id: row.id,
+          provider,
+          displayName: row.title,
+          status: normalizeConnectorStatus(row.status),
+          authType: "oauth2" as const,
+          summary: row.description,
+          createdAt: new Date(0).toISOString(),
+          tenantId: this.tenantId,
+        },
+      ];
+    });
   }
 
   /** Get a single connector by ID */

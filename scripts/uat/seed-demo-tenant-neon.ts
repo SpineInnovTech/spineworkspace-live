@@ -265,12 +265,37 @@ export function buildNeonSeedSql(): string {
     out.push(entity(`${DEMO.prefix}acme-signal-${s.key}`, "Signal", s.name, { kind: "signal", account_id: acctId(s.account), severity: s.severity }));
   }
 
+  const continuityId = `${DEMO.prefix}acme-continuity-renewal`;
+  out.push(
+    upsert(
+      "spine.continuity_runs",
+      {
+        id: L(continuityId),
+        run_id: L(continuityId),
+        tenant_id: T,
+        work_id: L(WORK.id),
+        current_stage: "'reconciled'",
+        status: "'completed'",
+        trace_id: L(`${DEMO.prefix}acme-trace-renewal`),
+        correlation_id: L(`${DEMO.prefix}acme-corr-renewal`),
+        intent_source: "'uat_seed'",
+        intent_description: "'Renewal save continuity for Northwind (DEMO)'",
+        capability_id: "'salesforce.account.update'",
+        reconciliation_state: "'reconciled'",
+        metadata: J({ ...FIXTURE, title: "Renewal save continuity (DEMO)" }),
+        updated_at: "now()",
+      },
+      "run_id"
+    )
+  );
+
   assertDemoOnly(out);
   return out.join("\n");
 }
 
 export function buildNeonResetSql(): string {
   const out = [
+    `DELETE FROM spine.continuity_runs WHERE tenant_id = ${T};`,
     `DELETE FROM spine.entities WHERE tenant_id = ${T};`,
     `DELETE FROM spine.work_records WHERE tenant_id = ${T};`,
     `DELETE FROM spine.signal_records WHERE tenant_id = ${T};`,
