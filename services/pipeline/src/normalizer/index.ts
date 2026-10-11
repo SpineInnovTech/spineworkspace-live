@@ -51,6 +51,7 @@ import {
   resolveDatabaseUrl,
   type NormalizedRecord,
 } from "../canonical/canonical-writer";
+import { getCanonicalType } from "../canonical/entity-type-map";
 
 // NEW: Schema Accessor for S3, S5, S6 stages
 import {
@@ -404,6 +405,13 @@ export default {
           continue;
         }
 
+        if (payload.source_type === "host_push") {
+          await persistHostPush(payload, env);
+          await logPipelineStep(env, payload, "completed", Date.now() - startTime);
+          msg.ack();
+          continue;
+        }
+
         const result = await processStage(payload, env);
 
         if (result === null) {
@@ -460,6 +468,20 @@ export default {
       } catch (error) {
         const errMsg = error instanceof Error ? error.message : "Unknown error";
         console.error(`Pipeline ${payload.stage} failed:`, errMsg);
+        if (payload.source_type === "host_push") {
+          const db = env.D1 || env.CACHE_DB;
+          await db
+            ?.prepare(
+              `INSERT INTO worker_logs (script_name, timestamp, logs, exceptions) VALUES (?, datetime('now'), ?, ?)`
+            )
+            .bind(
+              "spineworkspace-pipeline",
+              JSON.stringify({ trace_id: payload.metadata?.trace_id, source: payload.source }),
+              JSON.stringify([{ message: errMsg }])
+            )
+            .run()
+            .catch(() => undefined);
+        }
 
         // Log failure
         await logPipelineStep(env, payload, "failed", Date.now() - startTime, errMsg);
@@ -479,6 +501,82 @@ export default {
     }
   },
 };
+
+/**
+ * Host-push records skip the schema filter. The source type is already
+ * mapped (email → Conversation, calendar_event → Meeting). The message is
+ * only acknowledged by the caller after this function returns.
+ */
+export async function persistHostPush(msg: PipelineMessage, env: Env): Promise<void> {
+  const sourceType = String(msg.payload._entity_type || msg.payload.entity_type || "").trim();
+  const canonicalType = getCanonicalType(sourceType);
+  if (!canonicalType) {
+    throw new Error(`host_push has no canonical mapping for "${sourceType}"`);
+  }
+  const sourceId = String(msg.payload._source_id || msg.payload.source_id || "").trim();
+  if (!msg.tenant_id || !sourceId) {
+    throw new Error("host_push is missing tenant_id or source_id");
+  }
+
+  const databaseUrl = await resolveDatabaseUrl(env);
+  if (!databaseUrl) {
+    throw new Error("host_push canonical store is not configured");
+  }
+
+  const name = String(msg.payload.title || msg.payload.name || sourceId);
+  const neonSql = (await import("@neondatabase/serverless")).neon(databaseUrl);
+  const writer = new CanonicalSpineWriter(neonSql, env.CANONICAL_SPINE_DB);
+  const written = await writer.write(
+    {
+      id: String(msg.payload.id || sourceId),
+      tenant_id: msg.tenant_id,
+      type: sourceType,
+      data: msg.payload,
+      source_tool: msg.source,
+      source_id: sourceId,
+      created_at: msg.metadata.extracted_at,
+      updated_at: new Date().toISOString(),
+      version: 1,
+    },
+    { correlation_id: msg.metadata.trace_id, create_relationships: false }
+  );
+  if (!written.success || !written.neon_written) {
+    throw new Error(written.error || "host_push canonical write failed");
+  }
+
+  const db = env.D1 || env.CACHE_DB;
+  if (!db) {
+    throw new Error("host_push operational store is not configured");
+  }
+  await db
+    .prepare(
+      `INSERT INTO spine_entities (
+         id, tenant_id, entity_type, name, source, source_id, status, data, metadata, created_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, datetime('now'), datetime('now'))
+       ON CONFLICT(tenant_id, source, source_id) DO UPDATE SET
+         entity_type = excluded.entity_type,
+         name = excluded.name,
+         data = excluded.data,
+         metadata = excluded.metadata,
+         updated_at = datetime('now')`
+    )
+    .bind(
+      written.canonical_id,
+      msg.tenant_id,
+      canonicalType,
+      name,
+      msg.source,
+      sourceId,
+      JSON.stringify({ title: name, body: msg.payload.body ?? null, host: msg.payload.host ?? null }),
+      JSON.stringify({
+        trace_id: msg.metadata.trace_id,
+        source_type: sourceType,
+        canonical_type: canonicalType,
+        credential_plane: "host",
+      })
+    )
+    .run();
+}
 
 /**
  * Dedicated Hermes execution-outcome path.
@@ -1800,6 +1898,7 @@ function isToolExtract(msg: PipelineMessage): boolean {
   return (
     sourceType.startsWith("loader_") ||
     sourceType === "connector_sync" ||
+    sourceType === "host_push" ||
     Boolean(msg.metadata?.loader_job_id)
   );
 }
