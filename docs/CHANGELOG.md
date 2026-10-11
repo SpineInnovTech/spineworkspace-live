@@ -22,6 +22,25 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-DOC · SPINE-CAP]** Spine Network MCP catalog model (`33`): five graphs (authority, business truth, context, work/capability, execution/continuity), 69 capability families as proposed contracts, four-class ratification gate; retires 114-tool service inventory as design target; links to 29 enforced tools.
+  Proof: docs-only; `Proof: n/a — catalog model; no new tools ratified`
+  Trace: SPINE-DOC · SPINE-CAP
+  Boundary: ratification matrix and npm 29-tool parity remain open.
+
+- **[SPINE-DOC · SPINE-AUTH]** Host distribution: document two user journey entries (install-first vs explore-first) with shared One Access modalities (social, SSO, AI host); clarify Hermes as execution runtime not entry host.
+  Proof: docs-only; `Proof: n/a — journey map; no runtime behavior affected`
+  Trace: SPINE-DOC · SPINE-AUTH
+
+- **[SPINE-DOC]** Canon workover: founder unified ASCII map (host entry, HCE, workbench canvas, 16-stage Human–AI loop) landed as `docs/canonical/08-SPINEWORKSPACE-FULL-UNIFIED-ASCII-ARCHITECTURE-MAP.md`, subordinate to `00` and `07`. Reconciles naming (SpineWorkspace / Spine InnovLabs), non-gating Activation, public `iw-spine` MCP, E2E acceptance pointers; `07` companion index updated.
+  Proof: docs-only change; `Proof: n/a — canonical narrative; no runtime behavior affected`
+  Trace: SPINE-DOC
+  Boundary: wire status remains in `07` §16; no deployment.
+
+- **[SPINE-DOC · SPINE-ECO]** Host distribution model: marketplace-primary entry (founder 2026-10-10). Two **separate** published surfaces (Spine Tools MCP vs Continuity Bridge), not one merged continuity tool; host lane lands workspace UI on the host after federated auth with background HCE; marketing/browser Workbench is secondary escalation path.
+  Proof: docs-only change; `Proof: n/a — operating map; no runtime behavior affected`
+  Trace: SPINE-DOC · SPINE-ECO
+  Boundary: `marketplace-installation` E2E and host plugin packages still unproven live.
+
 - **[SPINE-OPS]** Governed production activation on spineworkspace.com (2026-10-09): `spineworkspace-web` created and deployed for the first time (v2e998f6e, 21 custom domains incl. `app.spineworkspace.com` — resolving the "paused application": the hostname previously resolved to a disabled Vercel deployment returning 402 DEPLOYMENT_DISABLED); `spineworkspace-gateway` v4602eda4 (carries #417 approve endpoint); `spineworkspace-pipeline` v44fcbd9d; `spineworkspace-context-fetch` v17c2d867. Rollback proof verified bidirectionally on gateway-test before activation. Prod D1 healed to parity (0005/0006/102 applied directly; wrangler `d1 migrations apply` unusable — prod `d1_migrations` table has divergent file names and context-fetch `0003` fails on legacy schema). Six stale vercel-dns CNAMEs deleted so custom domains could attach; apex/www remain on the live Vercel marketing site pending an apps/marketing hosting decision. Config fixes shipped with this activation: context-fetch prod DO migration stanza removed (existing `ContextMemoryDO` predates sqlite classes — `new_sqlite_classes` cannot apply to an existing class, error 10074); release validator updated to accept canonical `spineworkspace-*` prod worker names (estate uses them; gateway env.prod already binds `spineworkspace-pipeline`).
 
 - **[SPINE-GOV · SPINE-EXEC]** Mount the missing human-approval seam for write-class handoff packages: `POST /api/v1/handoff/:id/approve` (PR #417). `PROPOSED→APPROVED` was a legal state transition no endpoint could fire, so write-class packages stalled at `PROPOSED` forever. Owner/admin-only (host actors and members denied), `decision:"rejected"`→CANCELLED, `governance_audit_log` row per decision. Web BFF forwards `POST /api/handoff/{id}/approve` (human surface; claim/outcome stay host-plane).
