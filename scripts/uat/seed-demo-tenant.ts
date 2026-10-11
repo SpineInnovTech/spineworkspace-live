@@ -104,22 +104,6 @@ export const KPI = { id: id("kpi-grr"), name: "Gross revenue retention (DEMO)", 
 export const WORK = { id: id("work-renewal-save"), name: "Renewal save plan: Northwind Logistics (DEMO)" };
 export const TASK = { id: id("task-exec-call"), name: "Book exec sponsor call with Northwind before renewal (DEMO)" };
 
-/** Providers the workbench runtime wiring can actually activate. Not a catalog. */
-export const DEMO_CONNECTED_PROVIDERS = ["salesforce", "slack"] as const;
-
-export const PLATFORM_FIXTURES = [
-  { key: "knowledge-renewal-brief", type: "knowledge", name: "Northwind renewal brief (DEMO)", summary: "Weekly active usage is down 41% and the executive champion has left. Renewal is in 21 days." },
-  { key: "model-workspace", type: "ai_model", name: "Workspace reasoning model (DEMO)", summary: "Bound for this tenant's workbench. Not a public model catalog." },
-  { key: "agent-renewal", type: "agent", name: "Renewal desk agent (DEMO)", summary: "Account-success actor for the Northwind renewal. Listed with AI Models." },
-  { key: "automation-digest", type: "automation", name: "Renewal risk digest (DEMO)", summary: "Daily digest of at-risk renewals for the demo workspace." },
-  { key: "pipeline-health", type: "pipeline", name: "Account health normalize (DEMO)", summary: "Normalize account health into Spine before the renewal view reads it." },
-  { key: "govern-renewal", type: "governance_decision", name: "Approve renewal save plan (DEMO)", summary: "Pending decision on the Northwind renewal save. Not yet approved." },
-  { key: "runtime-workbench", type: "runtime", name: "Workbench runtime binding (DEMO)", summary: "Runtime plane bound for this tenant. Automation and pipelines use it." },
-  { key: "mcp-spine", type: "mcp_server", name: "Spine MCP binding (DEMO)", summary: "MCP binding recorded for this tenant. The pool service is a separate read." },
-  { key: "continuity-renewal", type: "continuity", name: "Renewal save continuity (DEMO)", summary: "Continuity recorded in Spine for the Northwind renewal save." },
-  { key: "obs-assembly", type: "observability_signal", name: "Context assembly latency (DEMO)", summary: "Last context assembly for this tenant completed within the freshness window." },
-] as const;
-
 // ── SQL generation ───────────────────────────────────────────────────────────
 const L = sqlLiteral;
 const T = L(DEMO.tenantId);
@@ -226,7 +210,7 @@ export function buildDomainSql(tables: Set<string>, tenantColumns: Set<string>):
     `UPDATE workspaces SET name = 'Acme Demo Workspace (Seeded UAT)', settings = ${L(JSON.stringify({ ...FIXTURE, provisioned_by: "onboarding" }))}, updated_at = ${L(iso(now))} WHERE tenant_id = ${T} AND id = ${L(WS)};`
   );
   out.push(
-    `UPDATE tenant_spine_config SET domains = '["account-success"]', industry = 'saas', department = 'account-success', org_type = 'B2B SaaS', company_size = '50-200', user_type = 'account_success', connected_connectors = ${L(JSON.stringify(DEMO_CONNECTED_PROVIDERS))}, connector_configs = ${L(JSON.stringify(Object.fromEntries(DEMO_CONNECTED_PROVIDERS.map((provider) => [provider, { flowType: "A", ...FIXTURE }]))))}, twin_context = ${L(JSON.stringify({ ...FIXTURE, strategic_priorities: ["renewal retention"], business_context: { focus_domains: ["account-success"] } }))}, updated_at = ${L(iso(now))} WHERE tenant_id = ${T};`
+    `UPDATE tenant_spine_config SET domains = '["account-success"]', industry = 'saas', department = 'account-success', org_type = 'B2B SaaS', company_size = '50-200', user_type = 'account_success', twin_context = ${L(JSON.stringify({ ...FIXTURE, strategic_priorities: ["renewal retention"], business_context: { focus_domains: ["account-success"] } }))}, updated_at = ${L(iso(now))} WHERE tenant_id = ${T};`
   );
 
   // spine_entities: Work list / dashboard / MCP get_goals|get_kpis|get_work.
@@ -252,50 +236,6 @@ export function buildDomainSql(tables: Set<string>, tenantColumns: Set<string>):
   out.push(spineEntity({ id: KPI.id, type: "kpi", name: KPI.name, meta: { goal_id: GOAL.id, target_value: KPI.target, current_value: KPI.current, unit: KPI.unit, measured_at: iso(days(-1)) } }));
   out.push(spineEntity({ id: WORK.id, type: "work", name: WORK.name, status: "active", meta: { account_id: acctId(AT_RISK), goal_id: GOAL.id, kpi_id: KPI.id, owner_user_id: OWNER } }));
   out.push(spineEntity({ id: TASK.id, type: "task", name: TASK.name, status: "pending", meta: { account_id: acctId(AT_RISK), work_id: WORK.id, priority: "high", due_date: iso(days(5)).slice(0, 10) } }));
-
-  for (const fixture of PLATFORM_FIXTURES) {
-    out.push(spineEntity({
-      id: id(fixture.key),
-      type: fixture.type,
-      name: fixture.name,
-      meta: { summary: fixture.summary, owner_user_id: OWNER },
-    }));
-  }
-
-  if (tables.has("tenant_integrations")) {
-    for (const provider of DEMO_CONNECTED_PROVIDERS) {
-      out.push(upsert("tenant_integrations", {
-        id: id(`integration-${provider}`),
-        tenant_id: DEMO.tenantId,
-        provider_config_key: provider,
-        nango_connection_id: id(`conn-${provider}`),
-        status: "active",
-        created_by: OWNER,
-        workspace_id: WS,
-        metadata: JSON.stringify({ ...FIXTURE, displayName: `${provider} (DEMO)`, authType: "oauth2" }),
-        created_at: iso(now),
-        updated_at: iso(now),
-      }, ["tenant_id", "provider_config_key"]));
-    }
-  }
-  if (tables.has("tenant_connections")) {
-    for (const provider of DEMO_CONNECTED_PROVIDERS) {
-      out.push(upsert("tenant_connections", {
-        id: id(`fabric-${provider}`),
-        tenant_id: DEMO.tenantId,
-        workspace_id: WS,
-        connector_id: provider,
-        connection_type: "oauth",
-        provider,
-        granted_scopes: "[]",
-        status: "healthy",
-        owner_actor_id: OWNER,
-        last_checked_at: iso(now),
-        created_at: iso(now),
-        updated_at: iso(now),
-      }, ["id"]));
-    }
-  }
 
   for (const a of ACCOUNTS) out.push(link(renewalId(a), acctId(a), "renewal_of"));
   for (const s of SIGNALS) out.push(link(id(`signal-${s.key}`), acctId(s.account), "signal_for"));
@@ -385,7 +325,7 @@ export function buildDomainSql(tables: Set<string>, tenantColumns: Set<string>):
 }
 
 /** Rebind seeded owner + continuity rows to the live Descope principal (idempotent). */
-export function buildDescopeOwnerBindSql(): string {
+function buildDescopeOwnerBindSql(): string {
   const tid = sqlLiteral(DEMO.tenantId);
   const placeholder = sqlLiteral(DEMO.principalId);
   const descope = sqlLiteral(DEMO_OWNER_DESCOPE_PRINCIPAL);

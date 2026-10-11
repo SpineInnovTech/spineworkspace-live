@@ -181,25 +181,28 @@ export class SpineWorkspacePlatformClient {
 
   // ── Connectors ──────────────────────────────────────────────────────────────
 
-  /** Tenant integration registry. Does not substitute a connector catalog. */
+  /** Spine Fabric rows for this tenant. Does not call a tool API. */
   async listConnectors(): Promise<PlatformConnector[]> {
     const res = await fetch(
-      `${this.proxyBase}/api/v1/workbench/platform-surface?section=integration-manager`,
-      { method: "GET", headers: this.headers(), credentials: "include" }
+      "/_workbench/assembled-route?route=platform&section=integration-manager&hydration=operational",
+      { method: "GET", credentials: "include" }
     );
+    if (res.status === 401 || res.status === 403) {
+      throw new PlatformClientError("identity_unavailable", res.status);
+    }
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { error?: string };
       throw new PlatformClientError(
-        err.error || `Platform GET integration-manager failed (${res.status})`,
+        err.error || `Spine Fabric read failed (${res.status})`,
         res.status
       );
     }
     const body = (await res.json()) as {
-      rows?: Array<{ id?: string; title?: string; description?: string; status?: string }>;
+      fabric?: { data?: Array<{ id?: string; title?: string; description?: string; status?: string; kind?: string }> };
     };
-    return (body.rows ?? []).flatMap((row) => {
+    return (body.fabric?.data ?? []).flatMap((row) => {
       if (typeof row.id !== "string" || typeof row.title !== "string") return [];
-      const provider = row.title.split(" ")[0]?.toLowerCase() || row.id;
+      const provider = row.kind === "connector" || row.kind === "integration" ? row.title.split(" ")[0]?.toLowerCase() || row.id : row.id;
       return [
         {
           id: row.id,

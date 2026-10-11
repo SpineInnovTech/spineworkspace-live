@@ -75,7 +75,6 @@ import {
 } from "./workbench-capabilities";
 import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
 import { routeWorkbenchMcpPoolRequest } from "./workbench-mcp-pool";
-import { routePlatformSurfaceRequest } from "./platform-surface-projection";
 import { routeTemplateInstanceRequest } from "./template-instances";
 import { gatewayResolutionBoundary } from "./canonical-resolution";
 import { routeHostExecutionRequest } from "./host-execution";
@@ -3167,17 +3166,6 @@ const handler = {
         corsMcp.headers.set("Access-Control-Allow-Credentials", "true");
         corsMcp.headers.set("Vary", "Origin");
         return corsMcp;
-      }
-    }
-
-    if (url.pathname === "/api/v1/workbench/platform-surface") {
-      const surfaceResponse = await routePlatformSurfaceRequest(enrichedRequest, env.DB, tenantId);
-      if (surfaceResponse) {
-        const corsSurface = new Response(surfaceResponse.body, surfaceResponse);
-        corsSurface.headers.set("Access-Control-Allow-Origin", corsOrigin);
-        corsSurface.headers.set("Access-Control-Allow-Credentials", "true");
-        corsSurface.headers.set("Vary", "Origin");
-        return corsSurface;
       }
     }
 

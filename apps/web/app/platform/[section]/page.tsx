@@ -133,7 +133,7 @@ export default function PlatformDynamicPage() {
           return;
         }
         const spine = await fetch(
-          "/api/platform/api/v1/workbench/platform-surface?section=memory-continuity",
+          "/_workbench/assembled-route?route=platform&section=memory-continuity&hydration=operational",
           { credentials: "include" }
         );
         if (cancelled) return;
@@ -143,16 +143,18 @@ export default function PlatformDynamicPage() {
           return;
         }
         const body = (await spine.json()) as {
-          rows?: Array<{ id?: string; title?: string; description?: string; status?: string }>;
+          fabric?: {
+            data?: Array<{ id?: string; title?: string; description?: string; status?: string }>;
+          };
         };
         setContinuityRuns(
-          (body.rows ?? []).flatMap((row) =>
+          (body.fabric?.data ?? []).flatMap((row) =>
             typeof row.id === "string" && typeof row.title === "string"
               ? [
                   {
                     id: row.id,
                     title: row.title,
-                    description: row.description || "Recorded in Spine for this tenant.",
+                    description: row.description || "Recorded in Spine Fabric for this tenant.",
                     meta: row.status || "recorded",
                   },
                 ]

@@ -25,7 +25,7 @@ export function PlatformSurfacePanel({
   useEffect(() => {
     let cancelled = false;
     setState("loading");
-    const url = `/api/platform/api/v1/workbench/platform-surface?section=${encodeURIComponent(section)}`;
+    const url = `/_workbench/assembled-route?route=platform&section=${encodeURIComponent(section)}&hydration=operational`;
     fetch(url, { credentials: "include" })
       .then(async (response) => {
         if (cancelled) return;
@@ -39,8 +39,22 @@ export function PlatformSurfacePanel({
           setState("unavailable");
           return;
         }
-        const body = (await response.json()) as { rows?: PlatformSurfaceRowView[] };
-        const next = Array.isArray(body.rows) ? body.rows : [];
+        const body = (await response.json()) as {
+          authorization?: string;
+          fabric?: { status?: string; data?: PlatformSurfaceRowView[] };
+        };
+        if (body.authorization === "denied") {
+          setRows([]);
+          setState("denied");
+          return;
+        }
+        const slice = body.fabric;
+        if (!slice || slice.status === "unavailable") {
+          setRows([]);
+          setState("unavailable");
+          return;
+        }
+        const next = Array.isArray(slice.data) ? slice.data : [];
         setRows(next);
         setState(next.length > 0 ? "ready" : "empty");
       })

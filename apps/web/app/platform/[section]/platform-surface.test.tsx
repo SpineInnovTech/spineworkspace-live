@@ -29,19 +29,19 @@ describe("platform surface projection", () => {
       "fetch",
       vi.fn(async () =>
         Response.json({
-          version: "platform-surface.v1",
-          section: "knowledge",
-          tenantId: "tenant-demo-uat-acme",
-          status: "ready",
-          rows: [
-            {
-              id: "know-1",
-              title: "Northwind renewal brief (DEMO)",
-              description: "Usage down 41%.",
-              status: "active",
-              kind: "knowledge",
-            },
-          ],
+          authorization: "ok",
+          fabric: {
+            status: "ready",
+            data: [
+              {
+                id: "know-1",
+                title: "Northwind renewal brief (DEMO)",
+                description: "Usage down 41%.",
+                status: "active",
+                kind: "knowledge",
+              },
+            ],
+          },
         })
       )
     );

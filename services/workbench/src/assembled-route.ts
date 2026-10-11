@@ -8,6 +8,7 @@ import {
   ACCOUNT_360_REQUIREMENTS,
   assembleWorkbenchRoute,
   MY_WORK_DAY1_REQUIREMENTS,
+  PLATFORM_FABRIC_REQUIREMENTS,
   type HydrationLevel,
   type RouteDataRequirements,
   type RouteRequirementMaturity,
@@ -26,6 +27,7 @@ const FORWARDED = ["authorization", "cookie", "x-correlation-id"] as const;
 
 export function requirementsForRoute(routeId: string): RouteDataRequirements {
   if (routeId === "account-360" || routeId === "account360") return ACCOUNT_360_REQUIREMENTS;
+  if (routeId === "platform") return PLATFORM_FABRIC_REQUIREMENTS;
   return MY_WORK_DAY1_REQUIREMENTS;
 }
 
@@ -90,6 +92,7 @@ export async function resolveIdentityViaGatewayBinding(
     entityId: url.searchParams.get("entity")?.trim() || dimensionString(dimensions.activeEntityId),
     projectionId: dimensionString(profile.projectionId),
     routeId: url.searchParams.get("route")?.trim() || "my-work",
+    section: url.searchParams.get("section")?.trim() || undefined,
   };
 }
 
