@@ -71,6 +71,19 @@ Claude, for Perplexity, or other authorized hosts. Each host deployment is
 the same governed product; the host is the surrounding environment, not the
 authority.
 
+## Two-host Spine Network federation — connection is a prerequisite, not authority
+
+**Acceptance gap, 2026-10-11:** [Issue #440](https://github.com/SpineInnovLabs/spineworkspace-live/issues/440) records the reported Grok ↔ ChatGPT gap. This section is the intended contract, **not proof that ChatGPT or Grok has an installed Spine Network integration**.
+
+- To participate as **two Spine Network clients** in the same business-context/continuity network, **each host must have its own functioning Spine Network installation or permitted client connection**, complete One Auth, resolve the same authorized tenant/workspace, and possess the required context/memory scopes.
+- An upstream host may share *permitted promoted business context* with downstream host users who are independently authorized to read it. Spine Fabric is the shared context authority. This does **not** grant one host the ability to inspect or call private native tools belonging to the other host.
+- **Cross-host tool/capability delegation is an additional boundary**: the owning host must expose a sanctioned API, handoff, MCP or agent-to-agent capability; Spine must register a healthy, granted `ConnectionBinding` with provenance, task scope and policy. The active route then follows existing Govern/Hermes execution and independent readback/reconciliation.
+- If a target host is missing Spine Network, surface `spine_network_not_connected`; if not authorized, `not_authorized`; if accepted data has not reached canonical Spine, `context_not_promoted`; if a private tool was not explicitly delegated, `capability_not_delegated`. Do not substitute an empty Workbench for a connection/promotion error.
+- One host can still ingest and project its authorized records into the web Workbench **without** a second host. Two-host installation is required for a two-client continuity handshake, **not for basic authorized host-to-Workbench ingestion**.
+- Host support varies. The ChatGPT custom MCP descriptor exists in `services/mcp-connector/src/chatgpt-connector.ts`; the current declarative host adapter registry lacks a Grok session adapter. Do not infer live connector installation, Grok connector access, cross-host delegation or marketplace publication from source files.
+
+**Proof:** same real Work/context IDs can be read with authorized scope from Grok-origin and ChatGPT clients; original host-produced Gmail/Calendar records are independently committed to Neon/D1 and visible in the Workbench; negative cross-tenant/revoked/private-host-tool attempts fail; any delegated action has a real host route, approval when needed, and source readback. A Gateway 202 or MCP `tools/list` alone does not complete this proof.
+
 ## One UI over the host's connected ecosystem
 
 When the host is connected to N applications, the workspace exposes all N
