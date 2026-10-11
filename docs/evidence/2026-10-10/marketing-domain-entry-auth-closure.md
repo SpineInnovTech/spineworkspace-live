@@ -18,7 +18,7 @@ Scope: marketing links already present in `SpineInnovLabs/spinemarketing/main`; 
 - Login preserves the requested destination and a valid `entry_domain`, with Founder Operations fallback targeting `company-overview`.
 - No Descope project: both pages show an unavailable-identity state; neither redirects into onboarding or creates a fake logged-in session.
 - Production proxy requires a session-presence guard even if Descope config is missing; onboarding cookie completion is not an entry gate.
-- Descope validation, server session exchange, One Access tenancy and Gateway/Projection Canvas authority are unchanged.
+- Descope credential validation and Gateway/Projection Canvas authority remain authoritative. Session exchange now provisions a verified identity without membership through the existing Gateway onboarding endpoint, then confirms the returned membership before issuing the app cookie. No tenant is supplied by the browser or bound in configuration.
 
 ## Local verification (2026-10-10, Cloud Agent)
 
@@ -53,3 +53,13 @@ This change does **not** create, cut over, or claim a Cloudflare Pages deploymen
 ## Product doctrine
 
 Marketing and marketplace both converge on One Auth and the **same** Spine Workspace. Entry host/marketing links do not grant tenancy, projection scope, host tools, external provider credentials or canonical write authority. Discovery is asynchronous after authentication. IW Spine Tools MCP and IW Continuity Bridge remain separate interfaces sharing authority.
+
+## Validation update (2026-10-11)
+
+- New identities call `POST /api/v1/onboarding/workspace` with an empty body. The server re-reads `/api/v1/auth/me` and requires the same principal and provisioned membership before setting `iw_session`. Existing memberships do not create another tenant; multiple memberships stop with `tenant_selection_required`.
+- Sign-in performs one automatic session exchange per credential. Denial and tenant-selection errors stop; temporary failures offer an explicit Retry. No identity substitution or automatic provisioning loop.
+- 81 focused auth tests passed; scoped ESLint and whitespace checks passed. Cloudflare TEST OpenNext build completed. Its existing configuration skips TypeScript build errors: this is not a typecheck pass.
+- Full web suite: 1,541 passed, 37 failed of 1,578 tests; two additional integration suites failed to load. Failures include projection/router mocks, memory/workbench fixtures, binding coverage, canonical work creation and Twin. Whole-app typecheck also fails outside the changed auth files. Release readiness is not claimed.
+- Local real provisioning implementation with generated principals proved two distinct dynamic tenants, idempotent provisioning, membership separation and revoked-membership exclusion. This was an in-memory database proof, not real Descope authentication or cloud tenant creation.
+- Fresh marketing HTTP checks verified header and body auth destinations on all 22 entry pages and HTTP 200 on 30 app auth URLs. No authenticated browser/Fabric readback was proven.
+- No app production deployment, Pages migration or DNS changes. Existing PR branch retained remote marketing changes through `427af9b5`.
