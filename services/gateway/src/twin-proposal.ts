@@ -198,6 +198,48 @@ export async function loadEdgeWorkContext(
   } catch {
     // source_links absent on this plane — no evidence, not an error.
   }
+  try {
+    const mail = await db
+      .prepare(
+        `SELECT canonical_id, name, payload, source_connector
+           FROM spine_entities
+          WHERE tenant_id = ? AND entity_type = 'Conversation' AND valid_until IS NULL
+          ORDER BY updated_at DESC LIMIT 20`
+      )
+      .bind(tenantId)
+      .all<{
+        canonical_id?: string;
+        name?: string;
+        payload?: string;
+        source_connector?: string;
+      }>();
+    for (const row of mail.results ?? []) {
+      const id = row.canonical_id?.trim();
+      if (!id) continue;
+      let summary = row.name?.trim() || "";
+      if (row.payload) {
+        try {
+          const parsed = JSON.parse(row.payload) as {
+            subject?: string;
+            preview?: string;
+            summary?: string;
+          };
+          summary = parsed.summary || parsed.subject || parsed.preview || summary;
+        } catch {
+          // payload is not the mail body — the name is still evidence
+        }
+      }
+      if (!summary) continue;
+      ctx.evidence.push({
+        id: `fabric:${id}`,
+        sourceRef: `spine://conversation/${id}`,
+        summary,
+        authority: "canonical",
+      });
+    }
+  } catch {
+    // Conversation rows are absent until the normalizer publishes mail.
+  }
   for (const id of asArray(data.related_entity_ids)) if (typeof id === "string") ctx.entities.push({ id });
   for (const id of asArray(data.related_kpi_ids)) if (typeof id === "string") ctx.kpis.push({ id, label: id });
   for (const key of ["resolves_signal_id", "source_signal_id"] as const) {
