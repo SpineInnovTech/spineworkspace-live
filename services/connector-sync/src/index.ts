@@ -165,6 +165,7 @@ type ProviderType =
   | "zendesk"
   | "tableau"
   | "google-drive"
+  | "google-calendar"
   // CS/Support connectors
   | "zoho-crm"
   | "freshdesk"
@@ -247,9 +248,9 @@ function getFullSyncDelayMs(env: Bindings): number {
 }
 
 /**
- * PROVIDER_ENTITY_MAP — defines what entity types each provider CAN provide.
- * This is the CAPABILITY map, not the extraction list.
- * Actual extraction is the intersection of this map with tenant_spine_config.
+ * PROVIDER_ENTITY_MAP — the objects each adapter actually emits.
+ * A department schema that never lists those objects does not skip the tool.
+ * The loader still queues every row the adapter returns.
  */
 const PROVIDER_ENTITY_MAP: Record<ProviderType, string[]> = {
   hubspot: ["contact", "account", "deal"],
@@ -265,8 +266,9 @@ const PROVIDER_ENTITY_MAP: Record<ProviderType, string[]> = {
   pipedrive: ["contact", "account", "deal"],
   freshsales: ["contact", "account", "deal"],
   close: ["contact", "account", "deal"],
-  gmail: ["interaction_event"],
-  outlook: ["interaction_event"],
+  gmail: ["email"],
+  outlook: ["email"],
+  "google-calendar": ["event"],
   intercom: ["contact"],
   slack: ["audience"],
   notion: ["file"],
@@ -331,14 +333,15 @@ async function resolveSchemaEntityTypes(
 
     // Check connector-specific config first
     const connectorConfig = connectorConfigs[provider];
-    if (connectorConfig?.entityTypes && connectorConfig.entityTypes.length > 0) {
-      // Intersect with provider capabilities
-      return connectorConfig.entityTypes.filter((t: string) => providerCapabilities.includes(t));
-    }
-
-    // Fallback to tenant-level allowed types, intersected with provider capabilities
-    if (allowedEntityTypes.length > 0) {
-      return allowedEntityTypes.filter((t: string) => providerCapabilities.includes(t));
+    const requested =
+      connectorConfig?.entityTypes && connectorConfig.entityTypes.length > 0
+        ? connectorConfig.entityTypes
+        : allowedEntityTypes;
+    if (requested.length > 0) {
+      const listed = requested.filter((t: string) => providerCapabilities.includes(t));
+      // Department lists often never name a tool's objects. An empty
+      // intersection must not skip the tool. The adapter still runs.
+      return listed.length > 0 ? listed : providerCapabilities;
     }
 
     // Schema exists but has no entity types configured

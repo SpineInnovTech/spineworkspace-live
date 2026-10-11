@@ -354,6 +354,10 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
     canonical_type: "Meeting",
     inherits_from: [],
   },
+  calendar_event: {
+    canonical_type: "Meeting",
+    inherits_from: [],
+  },
   note: {
     canonical_type: "Knowledge",
     inherits_from: [],

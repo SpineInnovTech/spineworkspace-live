@@ -258,6 +258,19 @@ describe("G-22: canonical record/version/timeline + outbox atomicity", () => {
     expect(still.success).toBe(true);
     expect(still.neon_written).toBe(true);
   });
+
+  it("promotes a calendar event as Meeting, the same write as any mapped tool", async () => {
+    const { sql, executed } = makeNeonSql();
+    const result = await new CanonicalSpineWriter(sql).write({
+      ...baseRecord,
+      type: "event",
+      source_tool: "google-calendar",
+      data: { name: "QBR", summary: "Thursday 10:00" },
+    });
+    expect(result.success).toBe(true);
+    expect(result.entity_type).toBe("Meeting");
+    expect(executed.some((query) => query.includes("SPINE.WRITE_ENTITY"))).toBe(true);
+  });
 });
 
 describe("Truth gate: mapping conflicts and legacy quarantine", () => {
