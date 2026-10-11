@@ -30,13 +30,14 @@ export function validateBindings(manifest) {
       ? `pnpm --filter @spineworkspace/web build:cf:${environment}`
       : `bash scripts/cloudflare-workers-build.sh ${service} ${environment} build`;
     const expectedDeploy = service === "web"
-      ? `pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy --env ${environment}`
+      ? `pnpm --filter @spineworkspace/web exec opennextjs-cloudflare ${environment === "prod" ? "upload" : "deploy"} --env ${environment}`
       : `bash scripts/cloudflare-workers-build.sh ${service} ${environment} ${environment === "prod" ? "upload" : "deploy"}`;
     if (buildCommand !== expectedBuild) errors.push(`${worker}: service-scoped build command required`);
     if (deployCommand !== expectedDeploy) errors.push(`${worker}: explicit TEST or inactive production command required`);
-    for (const required of ["packages/**", "config/**", "pnpm-lock.yaml", "pnpm-workspace.yaml", "package.json", ".npmrc", ".node-version", "scripts/**", ".circleci/**"]) {
+    for (const required of ["packages/**", "config/**", "pnpm-lock.yaml", "pnpm-workspace.yaml", "package.json", ".npmrc", ".node-version", "scripts/**"]) {
       if (!Array.isArray(pathIncludes) || !pathIncludes.includes(required)) errors.push(`${worker}: missing trigger ${required}`);
     }
+    if (pathIncludes?.includes(".circleci/**")) errors.push(`${worker}: retired CircleCI trigger is not allowed`);
     const ownPath = service === "web" ? "apps/web/**" : `services/${service}/**`;
     if (!pathIncludes?.includes(ownPath)) errors.push(`${worker}: missing service trigger`);
   }

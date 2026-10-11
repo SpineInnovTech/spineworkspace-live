@@ -15,6 +15,19 @@ test("production binding cannot activate a version on push", () => {
   value.bindings.find(binding => binding.environment === "prod").deployCommand = "pnpm exec wrangler deploy --env prod";
   assert.ok(validateBindings(value).some(error => error.includes("inactive production")));
 });
+test("production web must upload an inactive version, not activate traffic", () => {
+  const value = manifest();
+  value.bindings.find(binding => binding.service === "web" && binding.environment === "prod").deployCommand =
+    "pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy --env prod";
+  assert.ok(validateBindings(value).some(error => error.includes("inactive production")));
+});
+
+test("retired CircleCI paths must not trigger native builds", () => {
+  const value = manifest();
+  value.bindings[0].pathIncludes.push(".circleci/**");
+  assert.ok(validateBindings(value).some(error => error.includes("retired CircleCI trigger")));
+});
+
 test("production cannot follow an unreviewed feature branch", () => {
   const value = manifest();
   value.bindings.find(binding => binding.environment === "prod").branch = "dev";
