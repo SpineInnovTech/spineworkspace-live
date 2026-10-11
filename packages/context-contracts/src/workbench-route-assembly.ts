@@ -30,6 +30,8 @@ export interface WorkbenchInternalBindings {
   CONTEXT?: ServiceBindingFetcher;
   CAPABILITY?: ServiceBindingFetcher;
   CONTINUITY?: ServiceBindingFetcher;
+  /** Present when the web host uses one Gateway binding as transport. */
+  GATEWAY?: ServiceBindingFetcher;
 }
 
 export type HydrationLevel = "instant" | "operational" | "deep";
@@ -43,6 +45,8 @@ export interface RouteDataRequirements {
   work?: boolean;
   continuity?: boolean;
   capabilities?: boolean;
+  /** Operational Spine Fabric rows already written by the normalizer. */
+  fabric?: boolean;
 }
 
 export type RouteRequirementMaturity = "day1" | "gradual";
@@ -71,6 +75,28 @@ export const ACCOUNT_360_MATURITY: RouteRequirementMaturity = "gradual";
 /** Day 1 assembled route: owner-scoped open Work when the read plane exists. */
 export const MY_WORK_DAY1_REQUIREMENTS: RouteDataRequirements = {
   work: true,
+};
+
+/** Platform pages read Spine Fabric only. Tool APIs are not a projection source. */
+export const PLATFORM_FABRIC_REQUIREMENTS: RouteDataRequirements = {
+  fabric: true,
+};
+
+/** Entity types the normalizer may have published for a platform section. */
+export const PLATFORM_FABRIC_ENTITY_TYPES: Record<string, readonly string[]> = {
+  "integration-manager": ["integration", "connector"],
+  "connector-marketplace": ["connector"],
+  "capability-manager": ["capability", "Capability"],
+  "mcp-pool": ["mcp_server"],
+  "ai-models": ["ai_model", "agent"],
+  agents: ["agent"],
+  knowledge: ["knowledge", "Knowledge"],
+  "memory-continuity": ["continuity", "Memory", "Conversation"],
+  runtime: ["runtime"],
+  automation: ["automation"],
+  pipelines: ["pipeline"],
+  governance: ["governance_decision", "Decision", "Policy"],
+  observability: ["observability_signal", "Signal"],
 };
 
 /** Broader My Work catalog; signals/capabilities join when their tools exist. */
@@ -105,6 +131,7 @@ function sliceHasTools(key: RouteRequirementKey, availability: SliceToolAvailabi
   if (key === "capabilities") return availability.capability;
   if (key === "continuity") return availability.continuity || availability.context;
   if (key === "goals") return availability.store;
+  if (key === "fabric") return availability.store || availability.spine;
   return availability.store || availability.spine;
 }
 
@@ -170,6 +197,8 @@ export interface WorkbenchRouteIdentity {
   entityId?: string;
   projectionId?: string;
   routeId: string;
+  /** Platform section whose Spine Fabric entity types should be read. */
+  section?: string;
 }
 
 export interface AssembledOpenWork {
@@ -209,6 +238,7 @@ export interface AssembledWorkbenchRoute {
   capabilities: AssembledSlice<Record<string, unknown>[]>;
   continuity: AssembledSlice<Record<string, unknown> | null>;
   entity: AssembledSlice<Record<string, unknown> | null>;
+  fabric: AssembledSlice<Record<string, unknown>[]>;
   /** Set for account-360 routes — governs whether the 360 name is legitimate. */
   projectionCoverage?: ProjectionCoverageEvaluation;
   timingsMs: Record<string, number>;
@@ -246,6 +276,7 @@ export function requirementsForHydration(
       kpis: base.kpis,
       signals: base.signals,
       work: base.work,
+      fabric: base.fabric,
     };
   }
   return { ...base };
@@ -363,6 +394,38 @@ export async function getGoalsForAccount(
   );
 }
 
+export async function getFabricEntities(
+  store: WorkbenchRelationalStore,
+  tenantId: string,
+  entityTypes: readonly string[]
+): Promise<Record<string, unknown>[]> {
+  if (entityTypes.length === 0) return [];
+  const placeholders = entityTypes.map((_, index) => `$${index + 2}`).join(", ");
+  return store.query<Record<string, unknown>>(
+    `SELECT canonical_id, entity_type, name, status, domain, data
+     FROM spine.current_entities
+     WHERE tenant_id = $1 AND entity_type IN (${placeholders})
+     ORDER BY valid_from DESC
+     LIMIT 50`,
+    [tenantId, ...entityTypes]
+  );
+}
+
+export function mapFabricRow(row: Record<string, unknown>): Record<string, unknown> | null {
+  const id = asString(row.canonical_id ?? row.id);
+  const title = asString(row.name ?? row.title);
+  if (!id || !title) return null;
+  const data = isRecord(row.data) ? row.data : {};
+  const summary = asString(data.summary ?? data.description ?? row.domain);
+  return {
+    id,
+    title,
+    description: summary || "Recorded in Spine Fabric for this tenant.",
+    status: asString(row.status) || "recorded",
+    kind: asString(row.entity_type) || "entity",
+  };
+}
+
 async function bindingJson(
   fetcher: ServiceBindingFetcher,
   path: string,
@@ -465,8 +528,9 @@ export async function assembleWorkbenchRoute(
   const goals = emptySlice<Record<string, unknown>[]>([], !requirements.goals);
   const capabilities = emptySlice<Record<string, unknown>[]>([], !requirements.capabilities);
   const continuity = emptySlice<Record<string, unknown> | null>(null, !requirements.continuity);
+  const fabric = emptySlice<Record<string, unknown>[]>([], !requirements.fabric);
 
-  const slices = { account, entity, kpis, signals, work, goals, capabilities, continuity };
+  const slices = { account, entity, kpis, signals, work, goals, capabilities, continuity, fabric };
   const tasks: Promise<void>[] = [];
 
   const runSlice = (key: string, enabled: boolean | undefined, fn: () => Promise<void>) => {
@@ -599,6 +663,42 @@ export async function assembleWorkbenchRoute(
     };
   });
 
+  runSlice("fabric", requirements.fabric, async () => {
+    try {
+      const types = PLATFORM_FABRIC_ENTITY_TYPES[input.identity.section || ""] ?? [];
+      if (types.length === 0) {
+        slices.fabric = { status: "empty", data: [] };
+        return;
+      }
+      if (store) {
+        const rows = (await getFabricEntities(store, input.identity.tenantId, types))
+          .map(mapFabricRow)
+          .filter((row): row is Record<string, unknown> => row !== null);
+        slices.fabric = fromRows(rows, false);
+        return;
+      }
+      if (spine) {
+        const merged: Record<string, unknown>[] = [];
+        for (const entityType of types) {
+          const payload = await bindingJson(
+            spine,
+            `/api/v1/spine/entities?type=${encodeURIComponent(entityType)}`,
+            input.sessionHeaders
+          );
+          for (const row of jsonRows(payload)) {
+            const mapped = mapFabricRow(row);
+            if (mapped) merged.push(mapped);
+          }
+        }
+        slices.fabric = fromRows(merged, false);
+        return;
+      }
+      slices.fabric = { status: "unavailable", data: [] };
+    } catch {
+      slices.fabric = { status: "unavailable", data: [] };
+    }
+  });
+
   const wallStarted = Date.now();
   const results = await Promise.allSettled(tasks);
   timingsMs.wall = Date.now() - wallStarted;
@@ -671,6 +771,7 @@ function deniedRoute(
     capabilities: emptySlice([], true),
     continuity: emptySlice(null, true),
     entity: emptySlice(null, true),
+    fabric: emptySlice([], true),
     timingsMs,
   };
 }

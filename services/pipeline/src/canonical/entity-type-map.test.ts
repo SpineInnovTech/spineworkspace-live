@@ -41,6 +41,11 @@ describe("entity-type-map — Work identity (G-20)", () => {
     expect(Array.isArray(mapping?.inherits_from)).toBe(true);
   });
 
+  it("maps gmail email to Conversation so the twin can read it from Spine Fabric", () => {
+    expect(getCanonicalType("email")).toBe("Conversation");
+    expect(getTypeMapping("email")?.canonical_type).toBe("Conversation");
+  });
+
   it("falls back to 'Asset' for unknown types (never throws)", () => {
     expect(getCanonicalType("totally_unknown_type")).toBe("Asset");
   });

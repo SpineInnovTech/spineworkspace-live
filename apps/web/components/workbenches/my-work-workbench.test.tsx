@@ -94,4 +94,35 @@ describe("MyWorkWorkbench", () => {
     expect(await screen.findByText("No open work reported.")).toBeTruthy();
     await waitFor(() => expect(screen.queryByText("Loading work…")).toBeNull());
   });
+
+  it("renders assembled v1 work slices without a businessContext envelope", async () => {
+    mockFetch(
+      new Response(
+        JSON.stringify({
+          contractVersion: "workbench-route.v1",
+          authorization: "ok",
+          degraded: false,
+          work: {
+            status: "ready",
+            data: [
+              {
+                workId: "work-9",
+                workType: "task",
+                title: "Confirm renewal owner",
+                objective: "Name the owner",
+                status: "in_progress",
+                priority: "high",
+                dueAt: null,
+                relatedEntityIds: [],
+              },
+            ],
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      )
+    );
+    render(<MyWorkWorkbench destination={destination} />);
+    expect(await screen.findByText("Confirm renewal owner")).toBeTruthy();
+    expect(screen.getByText("Name the owner")).toBeTruthy();
+  });
 });

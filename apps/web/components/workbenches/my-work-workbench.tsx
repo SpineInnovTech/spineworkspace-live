@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import type { ProjectionDestination } from "@/lib/projections";
-import { useAssembledRoute } from "@/lib/workbench/use-assembled-route";
+import { useAssembledRoute, readAssembledRows, assembledRouteDenied, assembledRouteDegraded } from "@/lib/workbench/use-assembled-route";
 import {
   CheckCircle2,
   Clock,
@@ -81,15 +81,11 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
 
   // Map assembled route response to WorkItem[] format
   const liveWork = useMemo(() => {
-    const payload = data?.data;
-    const ctxWork =
-      payload?.work ??
-      (payload?.businessContext as { work?: unknown[] } | undefined)?.work;
-    const ctx = ctxWork as Array<Record<string, unknown>> | undefined;
-    if (!ctx) return null;
+    const work = readAssembledRows(data, "work");
+    if (!work.present) return null;
 
-    return ctx.map((w) => {
-      const d = (w.data ?? {}) as Record<string, unknown>;
+    return work.rows.map((w) => {
+      const d = w.data ?? {};
       const wt = String(d.work_type ?? "");
       const st = String(d.status ?? w.status ?? "");
       const pr = String(d.priority ?? "medium");
@@ -136,15 +132,17 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
     });
   }, [data]);
 
-  // Determine load state from hook response
   const loadState = useMemo<"loading" | "ready" | "empty" | "denied" | "unavailable">(() => {
     if (loading) return "loading";
-    const status = (error as { status?: number } | null)?.status;
-    if (status === 401 || status === 403) return "denied";
-    if (error || data?.degraded) return "unavailable";
-    if (!liveWork || liveWork.length === 0) return "empty";
+    if (assembledRouteDenied(error, data)) return "denied";
+    const work = readAssembledRows(data, "work");
+    if (error || work.status === "unavailable") return "unavailable";
+    // A 200 with degraded and no readable work is unavailable. Degraded with
+    // ready rows still renders those rows.
+    if (assembledRouteDegraded(data) && !work.present) return "unavailable";
+    if (!work.present || work.rows.length === 0) return "empty";
     return "ready";
-  }, [loading, error, data, liveWork]);
+  }, [loading, error, data]);
 
   const workItems = liveWork ?? [];
 
@@ -218,7 +216,7 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
           {/* Global state keys off the complete queue: loading, denied,
               unavailable, or a genuinely empty queue. A filter miss on a
               non-empty queue falls through to the category-specific message below. */}
-          {(liveWork === null || loadState !== "ready" || workItems.length === 0) &&
+          {(loadState !== "ready" || workItems.length === 0) &&
             filtered.length === 0 && (
               <p className="py-8 text-center text-sm text-muted-foreground">
                 {loadState === "loading"

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { WorkbenchMcpPoolEvidence } from "@spineworkspace/contracts";
+import { PlatformSurfacePanel } from "@/components/platform/platform-surface-panel";
 
 export function McpPoolPanel() {
   const [data, setData] = useState<WorkbenchMcpPoolEvidence | null>(null);
@@ -39,10 +40,16 @@ export function McpPoolPanel() {
   }
   if (state === "error" || !data) {
     return (
-      <p className="text-sm text-muted-foreground">
-        MCP pool evidence is unavailable. Invocation requires a governed capability plan — not direct
-        browser tool calls.
-      </p>
+      <div className="space-y-3">
+        <p className="text-sm text-muted-foreground">
+          The MCP pool service did not respond. Invocation still requires a governed capability
+          plan — not a browser tool call.
+        </p>
+        <PlatformSurfacePanel
+          section="mcp-pool"
+          empty="No MCP bindings are recorded for this tenant."
+        />
+      </div>
     );
   }
 
@@ -55,7 +62,10 @@ export function McpPoolPanel() {
       <section>
         <h3 className="mb-2 text-sm font-semibold">Registered services</h3>
         {data.services.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No services reported.</p>
+          <PlatformSurfacePanel
+            section="mcp-pool"
+            empty="No services reported by the pool, and no MCP bindings are recorded for this tenant."
+          />
         ) : (
           <ul className="divide-y rounded-md border text-sm">
             {data.services.map((s) => (

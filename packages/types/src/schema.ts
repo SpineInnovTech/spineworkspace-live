@@ -2186,6 +2186,38 @@ export const DEFAULT_FIELD_POLICIES: Record<string, EntityFieldPolicy> = {
     searchable: ["subject", "account_name", "contact_name", "type"],
     ai_readable: ["type", "subject", "sentiment_score", "outcome", "account_name", "occurred_at"],
   },
+
+  // Mail the loader extracted. Not a marketing sequence.
+  email: {
+    required_fields: ["name", "source_id"],
+    allowed_fields: [
+      "name",
+      "source_id",
+      "external_id",
+      "subject",
+      "sender_name",
+      "sender_email",
+      "recipient_emails",
+      "preview",
+      "body",
+      "folder",
+      "thread_id",
+      "received_at",
+      "source",
+      "data",
+    ],
+    canonical_mapping: {
+      subject: "name",
+      id: "source_id",
+    },
+    sensitivity: {
+      body: "internal",
+      preview: "internal",
+      sender_email: "pii",
+    },
+    searchable: ["name", "subject", "sender_email", "preview"],
+    ai_readable: ["name", "subject", "sender_name", "preview", "received_at", "folder"],
+  },
 };
 
 /**
@@ -2297,8 +2329,14 @@ export function getOrganicCapabilities(department: string): OrganicCapability[] 
 }
 
 /** Check if entity type is allowed by schema (S3 Filter) */
+const FABRIC_COMMUNICATION_TYPES = new Set(["email", "calendar_event", "chat_message", "meeting"]);
+
 export function isEntityTypeAllowed(schema: ResolvedSchema, entityType: string): boolean {
-  return schema.entity_types.includes(entityType.toLowerCase());
+  const normalized = entityType.toLowerCase();
+  if (schema.entity_types.includes(normalized)) return true;
+  // Loader already extracted these. A department schema that never listed mail
+  // must not dead-letter the message before Spine Fabric.
+  return FABRIC_COMMUNICATION_TYPES.has(resolveEntityTypeAlias(normalized));
 }
 
 /** Get priority fields for entity type (S5 Extract) */

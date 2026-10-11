@@ -32,16 +32,34 @@ export const PLATFORM_SURFACE_BY_ID: Record<string, PlatformSurfaceBinding> = {
     href: "/platform/memory-continuity",
     readinessKey: "continuity-runs",
   },
-  "ai-models": { mode: "control_plane", controlPlanePath: "/agents" },
-  knowledge: { mode: "control_plane", controlPlanePath: "/admin/brain" },
+  "ai-models": {
+    mode: "embedded",
+    href: "/platform/ai-models",
+    readinessKey: "platform-surface",
+  },
+  knowledge: {
+    mode: "embedded",
+    href: "/platform/knowledge",
+    readinessKey: "platform-surface",
+  },
   automation: {
-    mode: "planned",
-    reason: "Automation runs are not bound to a Workbench BFF in this release.",
+    mode: "embedded",
+    href: "/platform/automation",
+    readinessKey: "platform-surface",
   },
   pipelines: {
-    mode: "planned",
-    reason: "Pipeline orchestration is not bound to a Workbench BFF in this release.",
+    mode: "embedded",
+    href: "/platform/pipelines",
+    readinessKey: "platform-surface",
   },
-  governance: { mode: "control_plane", controlPlanePath: "/governance" },
-  observability: { mode: "control_plane", controlPlanePath: "/environment" },
+  governance: {
+    mode: "embedded",
+    href: "/platform/governance",
+    readinessKey: "platform-surface",
+  },
+  observability: {
+    mode: "embedded",
+    href: "/platform/observability",
+    readinessKey: "platform-surface",
+  },
 };

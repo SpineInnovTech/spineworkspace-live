@@ -58,6 +58,8 @@ export interface PlatformConnector {
   syncStatus?: "idle" | "syncing" | "error";
   recordCount?: number;
   errorMessage?: string;
+  /** Projection sentence. Present when the row came from the tenant registry read. */
+  summary?: string;
   createdAt: string;
   tenantId: string;
 }
@@ -179,13 +181,41 @@ export class SpineWorkspacePlatformClient {
 
   // ── Connectors ──────────────────────────────────────────────────────────────
 
-  /** List all connectors for this tenant (legacy statuses normalized) */
+  /** Spine Fabric rows for this tenant. Does not call a tool API. */
   async listConnectors(): Promise<PlatformConnector[]> {
-    const res = await this.get<{ connectors: PlatformConnector[] }>("/connectors");
-    return (res.data?.connectors ?? []).map((c) => ({
-      ...c,
-      status: normalizeConnectorStatus(c.status),
-    }));
+    const res = await fetch(
+      "/_workbench/assembled-route?route=platform&section=integration-manager&hydration=operational",
+      { method: "GET", credentials: "include" }
+    );
+    if (res.status === 401 || res.status === 403) {
+      throw new PlatformClientError("identity_unavailable", res.status);
+    }
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new PlatformClientError(
+        err.error || `Spine Fabric read failed (${res.status})`,
+        res.status
+      );
+    }
+    const body = (await res.json()) as {
+      fabric?: { data?: Array<{ id?: string; title?: string; description?: string; status?: string; kind?: string }> };
+    };
+    return (body.fabric?.data ?? []).flatMap((row) => {
+      if (typeof row.id !== "string" || typeof row.title !== "string") return [];
+      const provider = row.kind === "connector" || row.kind === "integration" ? row.title.split(" ")[0]?.toLowerCase() || row.id : row.id;
+      return [
+        {
+          id: row.id,
+          provider,
+          displayName: row.title,
+          status: normalizeConnectorStatus(row.status),
+          authType: "oauth2" as const,
+          summary: row.description,
+          createdAt: new Date(0).toISOString(),
+          tenantId: this.tenantId,
+        },
+      ];
+    });
   }
 
   /** Get a single connector by ID */

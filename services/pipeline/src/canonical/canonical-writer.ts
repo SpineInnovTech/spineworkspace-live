@@ -38,6 +38,32 @@ import { buildOutboxEventStatement, markOutboxReady } from "./promotion-outbox";
 import type { SpineWriteEvent } from "../memory-promoter";
 
 /**
+ * Entity types `spine.entities` accepts (sql-migrations/081). The workbench
+ * read model is `spine.current_entities`. Types outside this set stay on
+ * `spine_entities` only — they are not relabeled to force a platform page.
+ */
+const FORTRESS_ENTITY_TYPES = new Set([
+  "Organization",
+  "Workspace",
+  "Person",
+  "Team",
+  "Process",
+  "Project",
+  "Objective",
+  "Outcome",
+  "Asset",
+  "Knowledge",
+  "Decision",
+  "Policy",
+  "Capability",
+  "Signal",
+  "Memory",
+  "Conversation",
+]);
+
+const FORTRESS_STATUSES = new Set(["draft", "active", "archived", "suppressed"]);
+
+/**
  * G-18: Classifier that maps a (provider, providerObjectName) pair to its
  * ProviderObjectClass. Supplied by the connector registry
  * (ConnectorRegistry.classifyProviderObject) so the writer no longer assumes
@@ -483,6 +509,45 @@ export class CanonicalSpineWriter {
 
       await this.executeNeonTransaction(neonQueries);
       neon_written = true;
+
+      // Read model for the workbench. Explicit mappings only — the Asset
+      // fallback for an unknown provider object is not promoted.
+      if (
+        (mappingResult?.has_mapping || getTypeMapping(record.type)) &&
+        FORTRESS_ENTITY_TYPES.has(canonical_type)
+      ) {
+        const fortressStatus = FORTRESS_STATUSES.has(String(statusVal))
+          ? String(statusVal)
+          : "active";
+        try {
+          await this.neonSql`
+            SELECT spine.write_entity(
+              ${record.tenant_id},
+              ${canonical_id},
+              ${canonical_type},
+              ${(nameVal as string | null) ?? record.source_id ?? record.id},
+              ${fortressStatus},
+              ${domainVal},
+              ${industryVal},
+              ${"{}"}::jsonb,
+              ${JSON.stringify(data)}::jsonb,
+              ${JSON.stringify({ source_record_id: record.source_id ?? null })}::jsonb,
+              ${JSON.stringify({
+                source: record.source_tool ?? null,
+                source_id: record.source_id ?? null,
+              })}::jsonb,
+              ${"pipeline"},
+              ${record.id},
+              ${correlation_id ?? null}
+            )
+          `;
+        } catch (promoteErr) {
+          console.warn(
+            "[CanonicalSpineWriter] spine.current_entities promotion skipped:",
+            promoteErr
+          );
+        }
+      }
 
       if (outbox_id && this.d1) {
         await markOutboxReady(this.d1 as unknown as D1Database, outbox_id);

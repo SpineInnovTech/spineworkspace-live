@@ -230,6 +230,35 @@ describe("G-22: canonical record/version/timeline + outbox atomicity", () => {
     expect(result.outbox_id).toBeUndefined();
     expect(transactionCalls).toEqual([2]);
   });
+
+  it("promotes an explicitly mapped fortress type into spine.current_entities and ignores promotion failure", async () => {
+    const { sql, executed } = makeNeonSql();
+    const writer = new CanonicalSpineWriter(sql);
+    const result = await writer.write({
+      ...baseRecord,
+      type: "document",
+      data: { name: "Activation doctrine", summary: "How the workbench is fed." },
+    });
+    expect(result.success).toBe(true);
+    expect(result.neon_written).toBe(true);
+    expect(executed.some((query) => query.includes("SPINE.WRITE_ENTITY"))).toBe(true);
+
+    const failing = makeNeonSql();
+    const original = failing.sql;
+    const wrapped: NeonSqlFunction = (strings, ...values) => {
+      const query = strings.join("?").trim().toUpperCase();
+      if (query.includes("SPINE.WRITE_ENTITY")) return Promise.reject(new Error("fortress missing"));
+      return original(strings, ...values);
+    };
+    wrapped.transaction = original.transaction;
+    const still = await new CanonicalSpineWriter(wrapped).write({
+      ...baseRecord,
+      type: "document",
+      data: { name: "Activation doctrine" },
+    });
+    expect(still.success).toBe(true);
+    expect(still.neon_written).toBe(true);
+  });
 });
 
 describe("Truth gate: mapping conflicts and legacy quarantine", () => {

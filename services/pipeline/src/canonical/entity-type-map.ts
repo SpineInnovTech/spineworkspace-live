@@ -54,6 +54,7 @@ type EntityType =
   | "Capability"
   | "Workspace"
   | "Asset"
+  | "Conversation"
   | "Objective"
   | "Outcome";
 
@@ -365,6 +366,11 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
     canonical_type: "Knowledge",
     inherits_from: [],
   },
+  // Gmail and other mail connectors. Fortress read model is Conversation.
+  email: {
+    canonical_type: "Conversation",
+    inherits_from: [],
+  },
 };
 
 // ─── Domain Resolution ──────────────────────────────────────────────────────
@@ -481,7 +487,7 @@ export function extractCanonicalFields(
   if (!mapping) return {};
 
   return {
-    name: (data.name as string) ?? (data.title as string) ?? null,
+    name: (data.name as string) ?? (data.title as string) ?? (data.subject as string) ?? null,
     status: (data.status as string) ?? "active",
     domain: (data.domain as string) ?? null,
     industry: (data.industry as string) ?? null,

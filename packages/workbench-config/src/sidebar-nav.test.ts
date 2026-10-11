@@ -45,14 +45,19 @@ describe("sidebar-nav", () => {
     expect(byId["connector-marketplace"]).toBeNull();
     expect(byId["mcp-pool"]).toBeNull();
     expect(PLATFORM_NAV_ITEMS.some((i) => i.id === "activation-hub")).toBe(false);
-    expect(byId["governance"]).toBe("/governance");
-    expect(byId["ai-models"]).toBe("/agents");
+    expect(byId["governance"]).toBeNull();
+    expect(byId["ai-models"]).toBeNull();
+    expect(byId.knowledge).toBeNull();
+    expect(byId.automation).toBeNull();
+    expect(byId.observability).toBeNull();
   });
 
-  it("declares embedded vs planned platform surfaces", () => {
+  it("embeds platform surfaces that read the tenant projection", () => {
     expect(PLATFORM_SURFACE_BY_ID["activation-hub"].mode).toBe("embedded");
-    const automation = PLATFORM_NAV_ITEMS.find((i) => i.id === "automation");
-    expect(automation?.surface.mode).toBe("planned");
+    for (const id of ["ai-models", "knowledge", "automation", "pipelines", "governance", "observability"] as const) {
+      expect(PLATFORM_SURFACE_BY_ID[id].mode).toBe("embedded");
+      expect(PLATFORM_NAV_ITEMS.find((item) => item.id === id)?.href).toBe(`/platform/${id}`);
+    }
   });
 
   it("uses the founder common labels on every host", () => {

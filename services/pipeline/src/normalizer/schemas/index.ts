@@ -56,6 +56,21 @@ export const schemas: Record<string, object> = {
   environment_health: strategicObjectiveSchema,
   usage_dimension: strategicObjectiveSchema,
   task: strategicObjectiveSchema,
+  email: {
+    $id: "https://spineworkspace.io/schemas/email.json",
+    title: "Mail",
+    description: "A message extracted by the loader. The normalizer writes it to Spine Fabric.",
+    type: "object",
+    required: ["name", "source_id"],
+    properties: {
+      name: { type: "string" },
+      source_id: { type: "string" },
+      subject: { type: "string" },
+      sender_email: { type: "string" },
+      preview: { type: "string" },
+      body: { type: "string" },
+    },
+  },
 };
 
 // Available types

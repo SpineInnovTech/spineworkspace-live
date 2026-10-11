@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import type { ProjectionDestination } from "@/lib/projections";
 import type { TaskUiStatus } from "@/lib/spine-work-status";
 import { ProjectionShell } from "@/components/projections/projection-shell";
-import { useAssembledRoute } from "@/lib/workbench/use-assembled-route";
+import { useAssembledRoute, readAssembledRows, assembledRouteDenied, assembledRouteDegraded } from "@/lib/workbench/use-assembled-route";
 import {
   AlertCircle,  
   Calendar,
@@ -545,21 +545,21 @@ export function TasksWorkbench({
 
   // Derive tasks from assembled route data
   const tasks = useMemo(() => {
-    const bc = data?.data?.businessContext as { work?: SpineWorkRow[] } | undefined;
-    if (!bc?.work) return [];
-    return bc.work.flatMap((row: SpineWorkRow) => {
+    const work = readAssembledRows(data, "work");
+    if (!work.present) return [];
+    return work.rows.flatMap((row) => {
       const task = mapWorkToTask(row);
       return task ? [task] : [];
     });
   }, [data]);
 
-  // Compute load state from assembled route state
   const loadState = useMemo<"loading" | "ready" | "empty" | "denied" | "unavailable">(() => {
     if (loading) return "loading";
-    const errStatus = (error as { status?: number } | undefined)?.status;
-    if (errStatus === 401 || errStatus === 403) return "denied";
-    if (error || data?.degraded) return "unavailable";
-    if (tasks.length === 0) return "empty";
+    if (assembledRouteDenied(error, data)) return "denied";
+    const work = readAssembledRows(data, "work");
+    if (error || work.status === "unavailable") return "unavailable";
+    if (assembledRouteDegraded(data) && !work.present) return "unavailable";
+    if (!work.present || tasks.length === 0) return "empty";
     return "ready";
   }, [loading, error, data, tasks]);
 

@@ -35,6 +35,7 @@ import {
   approvedOrgMemoryToMemoryItems,
   fetchApprovedOrgMemoryFromPipeline,
 } from "./pipeline-approved-memory.js";
+import { loadFabricCommunications } from "./fabric-communications.js";
 import type {
   Entity360FormationAssessment,
   Entity360FormationInput,
@@ -1596,6 +1597,11 @@ export function createD1ContextFetchPorts(
             };
           })
         : [];
+      if (plan.scopes.includes("evidence")) {
+        evidenceItems.push(
+          ...(await loadFabricCommunications(env.SPINE, plan.tenantId, now.toISOString()))
+        );
+      }
       const knowledgeLinks = allLinks.filter((link) => link.source_layer === "knowledge");
       const knowledge: KnowledgeContext = plan.scopes.includes("knowledge")
         ? {
