@@ -616,6 +616,8 @@ async function handleListIntegrations(env: Env, auth: AuthContext): Promise<Resp
     const metadata = safeParseJson(row.metadata);
     const origin = String(metadata.origin || "");
     const hostReported = origin === "host_composed" || origin === "host_delegated";
+    const connected = row.status === "active";
+    const ownerHere = Boolean(auth.hostAdapter) && auth.hostAdapter === metadata.host;
     return {
       id: row.id,
       provider: row.provider_config_key,
@@ -628,9 +630,9 @@ async function handleListIntegrations(env: Env, auth: AuthContext): Promise<Resp
         ? {
             owning_host: metadata.host ?? null,
             via: "iw-spine-network",
-            connected: row.status === "active",
-            available: false,
-            authorized: false,
+            connected,
+            available: connected && ownerHere,
+            authorized: connected && ownerHere,
             executed: false,
           }
         : {}),
