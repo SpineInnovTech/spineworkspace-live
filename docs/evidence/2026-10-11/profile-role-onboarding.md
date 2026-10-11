@@ -35,3 +35,9 @@ The user confirms no authenticated Descope TEST browser session or original Grok
 No production app deployment, main merge, DNS/hosting migration, or native build-account connection was changed. PR434 was already merged; this work belongs on a new feature PR into dev. PR439 remains the existing dev-to-main promotion and is not activated by these local checks.
 
 The broader federation/wiring gap already has GitHub issue440. No Linear connector is callable in this environment, so no Linear issue update is claimed.
+
+## Descope management binding follow-up
+
+The user subsequently added `DESCOPE_MANAGEMENT_KEY` through Codex network secrets. The saved binding and runtime variable are present and scoped to `api.descope.com` and `app.descope.com`; no value was logged or copied. Read-only SDK requests for the configured project's user, projects, and flows returned HTTP 403 with an HTML Cloudflare “Attention Required” response. The public signing-key endpoint returned the same 403, so this is not evidence of an invalid management key or a missing test user. Project/provider configuration and user membership could not be read. No management sign-in, impersonation, password change, provider grant, or outbound message was performed. The authenticated Descope and original Grok session prerequisites remain open.
+
+Sanitized HTTP evidence: [descope-management-access.json](descope-management-access.json). The environment draft preserves the existing secret binding and documents this access limitation.
