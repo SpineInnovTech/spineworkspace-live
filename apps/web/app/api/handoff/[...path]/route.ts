@@ -19,6 +19,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 export const dynamic = "force-dynamic";
 
@@ -56,7 +57,7 @@ async function proxy(request: NextRequest, segments: string[]): Promise<NextResp
   }
 
   try {
-    const response = await fetch(`${GATEWAY_URL}/api/v1/handoff${path}`, {
+    const response = await (await resolveGatewayFetcher())(`${GATEWAY_URL}/api/v1/handoff${path}`, {
       method: request.method,
       headers: {
         Authorization: bearer,

@@ -5,10 +5,7 @@
  * All data from Spine SSOT marketing projection.
  */
 import { useState, useMemo } from "react";
-import {
-  Megaphone,
-  Users,
-  BarChart3,
+import {  
   Mail,
   Share2,
   FileText,
@@ -16,16 +13,10 @@ import {
   Search,
   Plus,
   TrendingUp,
-  TrendingDown,
-  Target,
-  DollarSign,
-  MousePointerClick,
-  Eye,
+  TrendingDown, 
   FormInput,
   CheckCircle,
-  MoreHorizontal,
-} from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+  MoreHorizontal} from "lucide-react";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 import { formatCurrency, healthColor } from "../spine-projection";
 

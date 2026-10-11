@@ -13,11 +13,8 @@ import {
   TrendingUp,
   TrendingDown,
   Clock,
-  ArrowUpRight,
-  AlertTriangle,
-  CheckCircle,
-  Loader2,
-} from "lucide-react";
+  ArrowUpRight, 
+  Loader2} from "lucide-react";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 import { ProvenanceBadge } from "@/components/l2/spine/readiness-bar";
 

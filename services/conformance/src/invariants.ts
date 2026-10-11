@@ -87,7 +87,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     statement:
       "A model with unknown or absent capability metadata is excluded from candidate selection. Unknown is never treated as satisfying a requirement.",
     canon: "confidence must never grant authority. Authority comes from Governance.",
-    source: "docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md",
+    source: "docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md",
     clause: "§ 18.2 Business Context Spine Schema",
     authority: "verified",
     severity: "stop-ship",
@@ -120,7 +120,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     statement:
       "Catalog, capability and routing failures are surfaced. No empty catch swallows a resolution error into a silent fallback.",
     canon: "The system must not silently choose a value where tenant policy requires resolution.",
-    source: "docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md",
+    source: "docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md",
     clause: "§ 57 Conflict States",
     authority: "verified",
     severity: "stop-ship",
@@ -131,7 +131,7 @@ export const INVARIANTS: Record<string, Invariant> = {
       "Credential redaction is enabled before any request or response artifact is persisted to disk.",
     canon:
       "Provider credentials remain managed connection artifacts. One Auth supplies the shared organisational authority context around them.",
-    source: "docs/canonical/00-SPINEWORKSPACE-SPINEWORKSPACE-CANON.md",
+    source: "docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md",
     clause: "§ 8 One Auth — Ecosystem Entry",
     authority: "verified",
     severity: "stop-ship",

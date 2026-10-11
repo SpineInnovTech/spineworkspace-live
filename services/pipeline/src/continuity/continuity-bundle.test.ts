@@ -25,7 +25,7 @@ function makeNeonSql(
     commitmentRows ?? [],
     kpiRows ?? [],
   ];
-  const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
+  const handler = (_strings: TemplateStringsArray, ..._values: unknown[]) => {
     const result = allRows[callCount] ?? [];
     callCount++;
     return Promise.resolve(result as any[]);

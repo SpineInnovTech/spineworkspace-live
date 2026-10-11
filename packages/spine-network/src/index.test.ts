@@ -30,6 +30,16 @@ const TOOL_CALLS: Array<{ name: string; args: Record<string, unknown> }> = [
     name: "store_in_spine",
     args: { content_type: "decision", title: "Renewal owner", body: "Assign to Maya" },
   },
+  { name: "get_goals", args: { limit: 10 } },
+  { name: "get_kpis", args: { limit: 10 } },
+  { name: "get_signals", args: { status: "active", limit: 10 } },
+  { name: "get_work", args: { status: "active", limit: 10 } },
+  { name: "get_evidence", args: { entity_id: "acct_123", limit: 10 } },
+  { name: "get_business_context", args: { limit_per_class: 10 } },
+  { name: "get_context_continuity", args: { limit: 10 } },
+  { name: "get_entity_detail", args: { entity_id: "acct_123" } },
+  { name: "get_change_impact", args: { entity_id: "acct_123" } },
+  { name: "get_impact_summary", args: { window_hours: 24, limit: 10 } },
 ];
 
 async function connectClient() {
@@ -52,14 +62,14 @@ afterEach(() => {
 });
 
 describe("IW-Spine-Network public entry contract", () => {
-  it("publishes exactly the frozen 19 tools with marketplace permission annotations", async () => {
+  it("publishes exactly the frozen 29 tools with marketplace permission annotations", async () => {
     const { client, server } = await connectClient();
 
     try {
       const { tools } = await client.listTools();
 
       expect(tools.map((tool) => tool.name)).toEqual(TOOL_CALLS.map((tool) => tool.name));
-      expect(tools).toHaveLength(19);
+      expect(tools).toHaveLength(29);
       for (const tool of tools) {
         expect(tool.annotations?.title).toEqual(expect.any(String));
         expect(tool.annotations?.readOnlyHint).toEqual(expect.any(Boolean));
@@ -99,7 +109,7 @@ describe("IW-Spine-Network public entry contract", () => {
         });
       }
 
-      expect(requests).toHaveLength(19);
+      expect(requests).toHaveLength(29);
       for (const [index, request] of requests.entries()) {
         const tool = TOOL_CALLS[index];
         expect(request.method).toBe("POST");

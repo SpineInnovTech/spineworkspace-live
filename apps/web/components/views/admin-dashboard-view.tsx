@@ -12,8 +12,8 @@ interface AdminDashboardViewProps {
   userEmail: string;
 }
 
-export function AdminDashboardView({ userEmail }: AdminDashboardViewProps) {
-  const [stats, setStats] = useState({
+export function AdminDashboardView({ userEmail: _userEmail }: AdminDashboardViewProps) {
+  const [stats, _setStats] = useState({
     totalUsers: 156,
     activeUsers: 142,
     totalIntegrations: 12,

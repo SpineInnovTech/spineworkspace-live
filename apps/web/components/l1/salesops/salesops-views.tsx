@@ -3,32 +3,13 @@
  * All data from Spine SSOT sales projection.
  */
 import { useState, useMemo } from "react";
-import {
-  DollarSign,
-  Users,
-  Phone,
-  Mail,
-  Calendar,
-  TrendingUp,
+import {   
   Clock,
-  Search,
-  Filter,
-  Plus,
-  ChevronRight,
-  MoreHorizontal,
-  X,
-  ExternalLink,
-  MessageSquare,
-  ArrowUpRight,
-  Star,
-  CheckCircle,
-  Circle,
+  Search, 
+  Plus,  
+  X,  
   Play,
-  Pause,
-  Zap,
-  BarChart3,
-  Eye,
-} from "lucide-react";
+  Pause} from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -36,9 +17,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
+  ResponsiveContainer} from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { formatCurrency, dealStageConfig, activityTypeConfig } from "../spine-projection";
 

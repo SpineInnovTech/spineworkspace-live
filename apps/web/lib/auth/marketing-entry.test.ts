@@ -18,6 +18,11 @@ describe("marketing domain auth entry", () => {
       .toBe("/workspace/work/founderops/company-overview");
   });
 
+  it("keeps the founder alias on its registered company overview view", () => {
+    expect(resolveMarketingAuthEntry(new URLSearchParams("entry_domain=founder")).next)
+      .toBe("/workspace/work/founder/company-overview");
+  });
+
   it("sends industry pages without a registered domain to My Work", () => {
     expect(resolveMarketingAuthEntry(new URLSearchParams("next=%2Fworkspace%2Fmy-work")).next)
       .toBe("/workspace/my-work");

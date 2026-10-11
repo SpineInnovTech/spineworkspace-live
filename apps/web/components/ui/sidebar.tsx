@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const SIDEBAR_WIDTH = "16rem";
-const SIDEBAR_WIDTH_MOBILE = "18rem";
+const _SIDEBAR_WIDTH_MOBILE = "18rem";
 const SIDEBAR_WIDTH_ICON = "3rem";
-const SIDEBAR_KEYBOARD_SHORTCUT = "b";
+const _SIDEBAR_KEYBOARD_SHORTCUT = "b";
 
 type SidebarContext = {
   state: "expanded" | "collapsed";
@@ -55,7 +55,7 @@ export const SidebarProvider = React.forwardRef<
   ) => {
     const [openState, setOpenState] = React.useState(defaultOpen);
     const [openMobile, setOpenMobile] = React.useState(false);
-    const [isMobile, setIsMobile] = React.useState(false);
+    const [isMobile, _setIsMobile] = React.useState(false);
 
     const open = openProp ?? openState;
     const setOpen = React.useCallback(
@@ -128,7 +128,7 @@ export const Sidebar = React.forwardRef<
     {
       side = "left",
       variant = "sidebar",
-      collapsible = "offcanvas",
+      collapsible: _collapsible = "offcanvas",
       className,
       children,
       ...props

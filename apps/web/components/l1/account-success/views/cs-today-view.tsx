@@ -4,24 +4,19 @@
  * L2: useL2Insights(CUSTOMER_SUCCESS, cs-today) + useL2Recommendations + dismiss functionality.
  */
 import { useState, useMemo } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useRouter } from "next/navigation";
 import {
-  Users,
-  TrendingUp,
+  Users, 
   AlertTriangle,
   CheckCircle,
-  Calendar,
-  Activity,
+  Calendar, 
   Heart,
   Zap,
   X,
   ThumbsUp,
   Loader2,
   RefreshCw,
-  ClipboardList,
-  Sparkles,
-} from "lucide-react";
+  ClipboardList} from "lucide-react";
 import { useAuth } from "@/components/core/auth/auth-provider";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,8 +24,7 @@ import {
   useL2Insights,
   useL2DismissInsight,
   useL2Recommendations,
-  useL2Decide,
-} from "@/hooks/use-l2";
+  useL2Decide} from "@/hooks/use-l2";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { PendingApprovalsCard } from "@/components/_deprecated/l2-removed/approvals/pending-approvals-card";
 import { ApprovalModal } from "@/components/_deprecated/l2-removed/approvals/approval-modal";
@@ -42,8 +36,7 @@ import type {
   AccountMaster,
   TaskItem,
   TechnicalRisk,
-  EngagementLog,
-} from "../csm-intelligence-data";
+  EngagementLog} from "../csm-intelligence-data";
 
 /** Map L2 recommendation to PendingApproval shape for the card/modal. */
 function recToApproval(rec: L2Recommendation): PendingApproval {
@@ -141,7 +134,7 @@ export function CSTodayView() {
   const l2Ctx = auth.user?.id
     ? { userId: auth.user.id, domain: "CUSTOMER_SUCCESS", viewId: "cs-today" }
     : null;
-  const { data: insights = [], isLoading } = useL2Insights(l2Ctx);
+  const { data: insights = [], isLoading: _isLoading } = useL2Insights(l2Ctx);
   const dismissMutation = useL2DismissInsight(l2Ctx);
 
   // HITL approval queue — pending recommendations from the Cognitive Layer
@@ -182,7 +175,7 @@ export function CSTodayView() {
   ]);
   const accounts = (batch.account_master ?? []) as AccountMaster[];
   const tasks = (batch.task_item ?? []) as TaskItem[];
-  const risks = (batch.risk ?? []) as TechnicalRisk[];
+  const _risks = (batch.risk ?? []) as TechnicalRisk[];
   const engagements = (batch.engagement_log ?? []) as EngagementLog[];
 
   const today = new Date().toLocaleDateString("en-US", {

@@ -275,7 +275,7 @@ const handlers: Record<string, CapabilityHandler> = {
     if (!task) {
       return { success: false, error: `Task "${parsed.data.id}" not found` };
     }
-    await store.markRunning(parsed.data.id);
+    await store.markRunning(parsed.data.id, task.tenantId);
     await store.logExecution({
       taskId: parsed.data.id,
       tenantId: task.tenantId,
@@ -302,7 +302,7 @@ const handlers: Record<string, CapabilityHandler> = {
     if (!task) {
       return { success: false, error: `Task "${parsed.data.id}" not found` };
     }
-    await store.markRunning(parsed.data.id);
+    await store.markRunning(parsed.data.id, task.tenantId);
     await store.logExecution({
       taskId: parsed.data.id,
       tenantId: task.tenantId,
@@ -391,7 +391,11 @@ const handlers: Record<string, CapabilityHandler> = {
     if (!parsed.success) {
       return { success: false, error: `Validation error: ${parsed.error.message}` };
     }
-    await store.markCompleted(parsed.data.id);
+    const task = await store.get(parsed.data.id);
+    if (!task) {
+      return { success: false, error: `Task "${parsed.data.id}" not found` };
+    }
+    await store.markCompleted(parsed.data.id, task.tenantId);
     return { success: true, data: { completed: true } };
   },
 
@@ -400,7 +404,11 @@ const handlers: Record<string, CapabilityHandler> = {
     if (!parsed.success) {
       return { success: false, error: `Validation error: ${parsed.error.message}` };
     }
-    await store.markFailed(parsed.data.id, parsed.data.error);
+    const task = await store.get(parsed.data.id);
+    if (!task) {
+      return { success: false, error: `Task "${parsed.data.id}" not found` };
+    }
+    await store.markFailed(parsed.data.id, task.tenantId, parsed.data.error);
     return { success: true, data: { failed: true } };
   },
 

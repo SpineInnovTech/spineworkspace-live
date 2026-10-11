@@ -6,11 +6,9 @@
  *             Strategic Objectives, Stakeholder Outcomes, Initiatives
  */
 import { useState, useMemo } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import {
   TrendingUp,
-  TrendingDown,
-  Users,
+  TrendingDown, 
   Layers,
   Activity,
   Zap,
@@ -23,8 +21,7 @@ import {
   Heart,
   Wifi,
   BarChart3,
-  Sparkles,
-} from "lucide-react";
+  Sparkles} from "lucide-react";
 import {
   formatCurrency,
   formatNumber,
@@ -35,8 +32,7 @@ import {
   type PlatformHealthMetric,
   type StrategicObjective,
   type StakeholderOutcome,
-  type Initiative,
-} from "../csm-intelligence-data";
+  type Initiative} from "../csm-intelligence-data";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 
 // ─── Derived aggregations ────────────────────────────────────────────────────

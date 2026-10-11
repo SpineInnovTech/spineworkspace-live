@@ -50,7 +50,7 @@ interface ClientDetailProjection {
   projects?: any[]
 }
 
-export function ClientDetailView({ clientId }: ClientDetailViewProps) {
+export function ClientDetailView({ clientId: _clientId }: ClientDetailViewProps) {
   const { data, status } = useHydrateProjection<ClientDetailProjection>()
   const isLive = shouldRenderView(status)
   const isPreview = shouldShowPreview(status)

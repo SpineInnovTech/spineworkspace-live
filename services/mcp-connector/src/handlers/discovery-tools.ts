@@ -61,8 +61,79 @@ interface McpServerEntry {
   notes?: string;
 }
 
-const CAPABILITIES = capabilityRegistry.capabilities as unknown as Capability[];
-const DEFAULTS = capabilityRegistry.defaults as { lifecycle_eligible: string[] };
+// ── Semantic-registry adapter ────────────────────────────────────────────────
+// capability-registry.json now stores `semantic_capabilities` (semantic_intent,
+// default_policy, candidate_routes). Adapt entries into the consumed shape.
+
+interface SemanticRoute {
+  route_kind?: string;
+  source_kind?: string;
+  integration_id?: string;
+  provider?: string;
+  tool_binding?: string;
+  activation?: string;
+}
+
+interface SemanticCapability {
+  id: string;
+  domain: string;
+  name?: string;
+  description?: string;
+  semantic_intent?: string;
+  discovery_keywords?: string[];
+  default_policy?: {
+    effect_class?: string;
+    risk_class?: string;
+    reversibility?: string;
+    requires_approval?: boolean;
+  };
+  evidence_requirements?: string[];
+  policy_refs?: string[];
+  candidate_routes?: SemanticRoute[];
+}
+
+function toCapability(c: SemanticCapability): Capability {
+  return {
+    id: c.id,
+    domain: c.domain,
+    name: c.name ?? c.id,
+    description: c.description ?? "",
+    semantic_intent: c.semantic_intent ?? "",
+    access: c.default_policy?.effect_class === "read" ? "read" : "write",
+    risk_class: c.default_policy?.risk_class ?? "unknown",
+    reversibility: c.default_policy?.reversibility ?? "unknown",
+    approval_required: c.default_policy?.requires_approval ?? false,
+    required_scopes: [],
+    evidence_expectations: c.evidence_requirements,
+    policy_refs: c.policy_refs,
+    keywords:
+      c.discovery_keywords && c.discovery_keywords.length > 0
+        ? c.discovery_keywords
+        : [
+            ...c.id.split("."),
+            ...(c.name ?? "").split(/[·\s]+/),
+          ]
+            .map((w) => w.trim().toLowerCase())
+            .filter((w) => w.length > 2),
+    candidates: (c.candidate_routes ?? []).map((r, i) => ({
+      kind:
+        r.route_kind === "mcp_pool"
+          ? "mcp_pool"
+          : r.route_kind === "connector"
+            ? "connector"
+            : "iw_native",
+      integration: r.integration_id,
+      provider: r.provider ?? r.source_kind,
+      priority: i + 1,
+    })),
+  };
+}
+
+const CAPABILITIES = (capabilityRegistry.semantic_capabilities as unknown as SemanticCapability[]).map(
+  toCapability
+);
+/** Server lifecycle states that count as eligible for instant activation. */
+const DEFAULTS = { lifecycle_eligible: ["available"] };
 const INTEGRATIONS = new Map(
   (mcpGlobal.servers as unknown as McpServerEntry[]).map((s) => [s.id, s])
 );
@@ -128,7 +199,22 @@ export async function discoverCapabilities(
           eligible,
         };
       }
-      // connector / host / iw_native — resolver decides at binding time
+      // connector / host / iw_native — resolver decides at binding time;
+      // when the provider names a configured server, surface its real state
+      const providerServer = INTEGRATIONS.get(cand.integration ?? cand.provider ?? "");
+      if (providerServer) {
+        const state = providerServer.state ?? "unregistered";
+        return {
+          kind: cand.kind,
+          provider: cand.provider,
+          integration: cand.integration ?? cand.provider,
+          priority: cand.priority,
+          lifecycle_state: state,
+          eligible:
+            eligibleStates.has(state) ||
+            (state === "degraded" && capability.access === "read"),
+        };
+      }
       return {
         kind: cand.kind,
         provider: cand.provider,

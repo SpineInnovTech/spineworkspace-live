@@ -48,7 +48,7 @@ head_sampling_rate = 0.1
 [[secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DESCOPE_MANAGEMENT_KEY"
+secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
 # HMAC key for edge-signed JWTs — env-bound, never a source literal.
 [[env.prod.secrets_store_secrets]]
 binding = "OAUTH_HS256_SECRET"
@@ -119,7 +119,7 @@ ALLOWED_ORIGINS = "http://localhost:3099,http://localhost:5173,http://localhost:
 # Descope — canonical identity authority. The project ID is a public identifier
 # (also shipped to browsers as NEXT_PUBLIC_DESCOPE_PROJECT_ID); the management
 # key is bound from the Secrets Store above.
-DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
+DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 
 # Service bindings to sibling Workers (dev instances)
 [[services]]
@@ -587,7 +587,7 @@ ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com
 
 # Descope — canonical identity authority. Public project identifier;
 # management key bound from the Secrets Store below.
-DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
+DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 EFFECTIVE_CONFIG_AUTHORITY = "compiled"
 EFFECTIVE_CONFIG_USE_EMBEDDED = "true"
 TWIN_SERVICE_PRINCIPAL_ID = "svc:twin-orchestrator"
@@ -615,7 +615,7 @@ id = "61b606441e3946b59c8861154a315573"
 [[env.prod.secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DESCOPE_MANAGEMENT_KEY"
+secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
 [[env.prod.secrets_store_secrets]]
 binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"

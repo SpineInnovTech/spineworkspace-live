@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -10,37 +9,26 @@ import { Skeleton } from "@/components/ui/skeleton"
 import {
   TrendingUp,
   CheckCircle,
-  FileText,
-  Mail,
+  FileText, 
   Calendar,
   CheckSquare,
   FolderOpen,
-  Clock,
-  MoreHorizontal,
-  Plus,
-  ChevronLeft,
-  ChevronRight,
-  Inbox,
-  Send,
-  Archive,
-  Star,
-  HardDrive,
+  Clock, 
+  Plus,  
   File,
   ImageIcon,
   FileSpreadsheet,
   Presentation,
-  Brain,
-  Zap,
+  Brain, 
   Target,
   Users,
-  ArrowRight,
-} from "lucide-react"
+  ArrowRight} from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTasks, useCalendarEvents, useEmails, useDriveFiles, useActivities, useMetrics } from "@/lib/hooks/use-data"
 import Link from "next/link"
 import { CognitiveTwinChat } from "@/components/cognitive-twin-chat"
 
-function getFileIcon(type: string) {
+function _getFileIcon(type: string) {
   switch (type) {
     case "spreadsheet":
       return FileSpreadsheet
@@ -88,14 +76,14 @@ function formatRelativeTime(dateStr: string) {
 export function TodayView() {
   const { data: tasks, mutate: mutateTasks } = useTasks()
   const { data: calendarEvents } = useCalendarEvents()
-  const { data: emails } = useEmails("inbox")
-  const { data: driveFiles } = useDriveFiles()
+  const { data: _emails } = useEmails("inbox")
+  const { data: _driveFiles } = useDriveFiles()
   const { data: activities } = useActivities(5)
   const { data: metricsRaw } = useMetrics()
   const metrics = Array.isArray(metricsRaw) ? metricsRaw : []
 
-  const [selectedDate, setSelectedDate] = useState(new Date())
-  const [emailTab, setEmailTab] = useState<"inbox" | "sent" | "archive">("inbox")
+  const [_selectedDate, _setSelectedDate] = useState(new Date())
+  const [_emailTab, _setEmailTab] = useState<"inbox" | "sent" | "archive">("inbox")
 
   const kpiCards = useMemo(() => {
     const getMetricValue = (name: string) => {

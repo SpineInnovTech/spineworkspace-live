@@ -23,7 +23,7 @@ export function IQHubView() {
   const insights = data?.brainstorm_insights ?? []
   const dailyInsights = data?.daily_insights?.[0] ?? null
   const [selectedSession, setSelectedSession] = useState<any | null>(null)
-  const loading = status.state === "loading"
+  const _loading = status.state === "loading"
 
   if (!isLive && !isPreview) {
     return <ProjectionStateView state={status.state} message={status.message} />

@@ -10,7 +10,7 @@ import { useWorkspaceEntities } from "@/lib/hooks/use-workspace-entities";
 import { formatCurrency, healthColor, type Client } from "./bizops-data";
 
 export function ClientsView() {
-  const { data: clients, isLoading } = useWorkspaceEntities<Client>("account");
+  const { data: clients, isLoading: _isLoading } = useWorkspaceEntities<Client>("account");
   const [search, setSearch] = useState("");
   const [healthFilter, setHealthFilter] = useState<"all" | "healthy" | "at-risk" | "critical">(
     "all"

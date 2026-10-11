@@ -7,12 +7,12 @@
 import React from "react";
 import { useAuthOnboarding } from "./AuthOnboardingProvider";
 import { LoginForm } from "./LoginForm";
-import { iwTokens, cssVars } from "../lib/design-tokens";
+import { cssVars } from "../lib/design-tokens";
 
 interface AuthGuardProps {
   children: React.ReactNode;
   fallback?: React.ReactNode;
-  onAuthSuccess?: (user: any) => void;
+  onAuthSuccess?: (user: unknown) => void;
 }
 
 export function AuthGuard({ children, fallback, onAuthSuccess }: AuthGuardProps) {

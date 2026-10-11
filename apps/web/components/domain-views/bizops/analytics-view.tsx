@@ -5,16 +5,14 @@
  * Cross-domain aggregation from Spine SSOT bizops projection.
  */
 import { useState } from "react";
-import {
-  BarChart3,
+import { 
   TrendingUp,
   TrendingDown,
   Download,
   Plug,
   Users,
   DollarSign,
-  Activity,
-} from "lucide-react";
+  Activity} from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -27,10 +25,9 @@ import {
   ResponsiveContainer,
   PieChart,
   Pie,
-  Cell,
-} from "recharts";
+  Cell} from "recharts";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import { formatCurrency, healthColor } from "../spine-projection";
+import { formatCurrency } from "../spine-projection";
 
 export function OpsAnalyticsView() {
   const { data: proj } = useHydrateProjection<any>("bizops");

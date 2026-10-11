@@ -1,18 +1,17 @@
 "use client"
 
 import { useState } from "react"
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { 
-  Server, Monitor, Laptop, Smartphone, Search, Filter, ShieldAlert, 
-  CheckCircle2, RefreshCw, AlertCircle, HardDrive, Wifi, Activity
+  Server,   Search,  ShieldAlert, 
+  CheckCircle2, RefreshCw,  Activity
 } from "lucide-react"
 
 export function SystemsView() {
-  const [search, setSearch] = useState("");
+  const [_search, _setSearch] = useState("");
 
   const fleets = [
     { type: "macOS Devices", count: 842, compliant: 810, vulnerable: 32 },

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ async function proxy(request: NextRequest, path: string, init?: RequestInit) {
     return NextResponse.json({ error: "authentication_required" }, { status: 401 });
   }
 
-  const response = await fetch(`${GATEWAY_URL}${path}`, {
+  const response = await (await resolveGatewayFetcher())(`${GATEWAY_URL}${path}`, {
     ...init,
     headers: {
       Authorization: bearer,

@@ -3,21 +3,10 @@ import {
   type SpineEmail,
   type SpineChatMessage,
   type SpineCalendarEvent,
-  type SpineTask,
-  type SpineMetric,
-  type SpineLead,
   type SpineDealRecord,
   type SpineCampaignRecord,
   type SpineRevenueTransaction,
-  type SpineClient,
-  type SpineProject,
-  type SpineSubscription,
-  type SpineBrainstormSession,
-  type SpineWebsiteVisitor,
-  type SpineToolRegistration,
-  type SpineBusinessGoal,
   type SpineRoiTracking,
-  type SpineConnector,
 } from "./operational-business-schema.js";
 
 describe("Operational Business Schema (Real Ground Truth Models)", () => {

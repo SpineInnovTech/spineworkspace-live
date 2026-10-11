@@ -2,7 +2,7 @@
  * Marketing — Attribution View
  * Data from Spine SSOT marketing projection.
  */
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Target, TrendingUp, DollarSign, Users, ArrowRight } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";

@@ -7,28 +7,23 @@
 import { useState, useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { ProjectionDestination } from "@/lib/projections";
 import type { TaskUiStatus } from "@/lib/spine-work-status";
 import { ProjectionShell } from "@/components/projections/projection-shell";
-import { useAssembledRoute } from "@/lib/workbench/use-assembled-route";
+import { useAssembledRoute, readAssembledRows, assembledRouteDenied, assembledRouteDegraded } from "@/lib/workbench/use-assembled-route";
 import {
-  AlertCircle,
-  ArrowRight,
+  AlertCircle,  
   Calendar,
   Check,
-  ChevronRight,
-  Circle,
+  ChevronRight, 
   Filter,
   Flag,
   Link2,
   MoreHorizontal,
   Plus,
-  Sparkles,
-  User,
-  X,
-} from "lucide-react";
+  Sparkles, 
+  X} from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -148,7 +143,7 @@ const PRIORITY_META: Record<TaskPriority, { label: string; className: string }> 
   low: { label: "Low", className: "bg-muted text-muted-foreground border-border" },
 };
 
-const STATUS_ORDER: TaskStatus[] = ["in_progress", "todo", "review", "blocked", "done"];
+const _STATUS_ORDER: TaskStatus[] = ["in_progress", "todo", "review", "blocked", "done"];
 const BOARD_COLUMNS: { status: TaskStatus; label: string }[] = [
   { status: "todo", label: "To Do" },
   { status: "in_progress", label: "In Progress" },
@@ -528,7 +523,7 @@ function TaskDetailPanel({
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export function TasksWorkbench({
-  destination,
+  destination: _destination,
   initialView = "table",
 }: {
   destination: ProjectionDestination;
@@ -550,19 +545,21 @@ export function TasksWorkbench({
 
   // Derive tasks from assembled route data
   const tasks = useMemo(() => {
-    if (!data?.businessContext?.work) return [];
-    return data.businessContext.work.flatMap((row: SpineWorkRow) => {
+    const work = readAssembledRows(data, "work");
+    if (!work.present) return [];
+    return work.rows.flatMap((row) => {
       const task = mapWorkToTask(row);
       return task ? [task] : [];
     });
   }, [data]);
 
-  // Compute load state from assembled route state
   const loadState = useMemo<"loading" | "ready" | "empty" | "denied" | "unavailable">(() => {
     if (loading) return "loading";
-    if (error?.status === 401 || error?.status === 403) return "denied";
-    if (error || data?.degraded) return "unavailable";
-    if (tasks.length === 0) return "empty";
+    if (assembledRouteDenied(error, data)) return "denied";
+    const work = readAssembledRows(data, "work");
+    if (error || work.status === "unavailable") return "unavailable";
+    if (assembledRouteDegraded(data) && !work.present) return "unavailable";
+    if (!work.present || tasks.length === 0) return "empty";
     return "ready";
   }, [loading, error, data, tasks]);
 

@@ -3,7 +3,6 @@
  * Entity: Platform_Capabilities
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Search, Layers } from "lucide-react";
 import {
   getAccountName,

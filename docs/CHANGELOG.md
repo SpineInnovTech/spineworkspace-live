@@ -22,6 +22,11 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-OPS]** Reconcile PR434 with dev while retaining confirmed dynamic membership and immediate My Work entry; correct founder alias to company-overview. Repair an optional-token test-fixture annotation without weakening its assertion.
+  Proof: 85 auth/workbench checks, 56 host contracts, 8 omni-router tests, 13 dependency builds and scoped lint passed.
+  Boundary: 12 broad-suite failures, two whole-app type errors, live OAuth/Fabric recovery and combined host projection remain open; no production deploy.
+  Evidence: docs/evidence/2026-10-11/pr434-dev-reconciliation.md
+
 - **[SPINE-AUTH]** Provision new verified identities through Gateway before establishing the workspace session; confirm membership readback, preserve requested domain, and stop automatic sign-in retries on failure. No fixed tenant or browser-supplied membership.
   Proof: 81 focused tests, scoped lint, Cloudflare TEST build; local dynamic provisioning/isolation proof.
   Boundary: full suite and whole-app typecheck still fail; live Descope and connected-source/Fabric journey unverified.
@@ -3722,6 +3727,154 @@ architecture decisions
   - Proof: no `.expo` tree under `apps/mobile/` on `main`.
   - Boundary: consolidated record.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #181).
+
+## [2026-10-09] — Weekly digest (Oct 2 – Oct 9)
+
+Weekly digest of the 54 pull requests whose changes landed on `main`
+between 2026-10-02 and 2026-10-09, grouped by change type. The
+three-lane branching discipline (introduced this week) routes work
+through `dev`/`staging` promotion trains (e.g. #292–#412); each change
+is listed once under its content PR. One line per change; the full
+evidence-oriented entries each PR wrote on landing live under
+[Unreleased] above.
+
+### Breaking changes
+
+- **[SPINE-OPS]** CircleCI repository configuration and helper scripts
+  retired under explicit instruction; replaced by a checked
+  seven-worker Cloudflare Builds specification plus a build-time drift
+  guard. Production uploads remain inactive. (#409)
+
+### Features
+
+- **[SPINE-WORK · SPINE-GOV]** Domain Work runtime, governed agents,
+  and spine wiring. (#300)
+- **[SPINE-OPS]** Infrastructure substrate ports, Cloudflare adapter
+  vertical slice, and R23 composition boundary. (#306)
+- **[SPINE-CTX]** Multi-subdomain domain estate bound (work / common /
+  internal). (#285)
+- **[SPINE-UI · SPINE-GOV]** Recent Cursor workbench and
+  governed-execution branches integrated. (#290)
+- **[SPINE-AUTH · SPINE-VERIFY]** Seeded UAT demo tenant on the TEST
+  lane plus any-user Work path fixes. (#320)
+- **[SPINE-UI]** Universal entry Phase 1 — "no data" is a valid state
+  on the fresh-user path. (#322)
+- **[SPINE-UI]** Topology A: canonical workbench shell — web sidebar +
+  gateway Base Workbench v2. (#323)
+- **[SPINE-WORK · SPINE-PROJ]** Topology B: Work as projection packages
+  with relocated items. (#324)
+- **[SPINE-AUTH · SPINE-PROJ]** Topology C: domain resolution is a
+  projection request; One Access decides. (#325)
+- **[SPINE-CTX]** Topology D: canonical SpineWorkspace domain map
+  (work / common / internal). (#326)
+- **[SPINE-UI · SPINE-OPS]** `apps/web` hosted on Cloudflare Workers
+  test lane (`spineworkspace-web-test`). (#327)
+- **[SPINE-OPS]** URL-P2-A infrastructure/config inventory and fabric
+  gates. (#343)
+- **[SPINE-OPS]** G-24 relational store factories plus contract suite.
+  (#351)
+- **[SPINE-OPS]** First G-24 relational-store runtime consumer and R24
+  boundary. (#354)
+- **[SPINE-AUTH · SPINE-SEC]** SpineInnovLabs identity locked;
+  membership-first tenants. (#362)
+- **[SPINE-AUTH · SPINE-OPS]** Reviewed E2E-01 source promoted to main —
+  tenant users/principal membership, store token authority, telemetry
+  environment. (#404)
+
+### Bug fixes
+
+- **[SPINE-OPS]** `descope-mcp` and `spreadsheet-importer` test-node
+  failures resolved (CI). (#297)
+- **[SPINE-OPS]** Infisical webhook secret export, Chunk validate
+  config, and Datadog redaction fixed. (#303)
+- **[SPINE-WORK · SPINE-AUTH]** Work authorization ordered before
+  upstream calls; staging outcome hardening. (#305)
+- **[SPINE-OPS]** Bootstrap registers gateway and pages deploy
+  components. (#309)
+- **[SPINE-OPS]** `release:check` test lane aligned with live
+  mcp/intelligence bindings. (#310)
+- **[SPINE-CTX · SPINE-OPS]** Context-fetch test-lane isolation —
+  `release:check` remediation part 2. (#311)
+- **[SPINE-AUTH · SPINE-WORK]** UAT B1–B3 any-user login→Work path:
+  schema alignment + `auth/me` via Descope. (#316)
+- **[SPINE-OPS]** Missing `env.test` bindings trimmed for
+  `deploy:gateway:test`. (#318)
+- **[SPINE-CTX]** Canonical Business Context reads wired and demo
+  tenant seeded into Neon test. (#328)
+- **[SPINE-UI · SPINE-SEC]** Denied-domain sidebar state; unauthenticated
+  `/api/docs` routes removed. (#329)
+- **[SPINE-OPS]** Marketing release-closure evidence and canonical
+  URL-estate convergence. (#330)
+- **[SPINE-VERIFY · SPINE-OPS]** Local certification gates closed and
+  TEST revision capture added. (#359)
+- **[SPINE-OPS]** Platform config made Worker-deploy safe. (#360)
+- **[SPINE-OPS]** Runtime URL binding contract closed for strict deploy
+  boot. (#364)
+- **[SPINE-AUTH · SPINE-OPS]** TEST pinned to the prod vault and
+  compiled EffectiveConfig. (#368)
+- **[SPINE-AUTH]** Every tenant bound through the same runtime fabric.
+  (#371)
+- **[SPINE-TWIN]** Inferred Twin proposals grounded in Work evidence —
+  no more keyword-driven deployment proposals for unconnected tenants.
+  (#410)
+
+### Improvements
+
+- **[SPINE-SEC]** `tinypool >=2.1.2` floor — CVE-2026-104848 +
+  GHSA-85c8-ppgw-ccpr. (#283)
+- **[SPINE-SEC]** `fast-uri >=3.1.6` + `http-cache-semantics >=4.3.0`
+  floors — CVE-2026-75975/76172/93748. (#291)
+- **[SPINE-OPS]** CircleCI test gate plus manual dev/test/prod release
+  pipelines. (#294)
+- **[SPINE-OPS]** CircleCI deploy settings configured. (#298)
+- **[SPINE-OPS]** Deploy markers configuration added. (#299)
+- **[SPINE-OPS]** Datadog release validation and Chunk sidecar
+  bootstrap wired into CI. (#302)
+- **[SPINE-DOC · SPINE-OPS]** CircleCI validate live proof recorded;
+  Chunk lint command fixed. (#304)
+- **[SPINE-VERIFY]** UAT-0 Gate 2 evidence: worker reclaim + test-lane
+  provision. (#312)
+- **[SPINE-VERIFY]** UAT-0 Gate 3 evidence: runtime revision ledger.
+  (#313)
+- **[SPINE-VERIFY]** UAT-0 Gate 4 evidence: Customer Zero workspace
+  identity — BLOCKED. (#314)
+- **[SPINE-VERIFY]** UAT-0 Gate 5 evidence: principals +
+  identity→workspace→Work access path — PARTIAL. (#315)
+- **[SPINE-VERIFY]** UAT-0 evidence: host-connected discovery path —
+  discover/schema/triage/Work MISSING on test lane. (#317)
+- **[SPINE-VERIFY]** UAT-0 Gate 6 evidence: Work/goal/KPI spine read
+  path — MISSING. (#319)
+- **[SPINE-AUTH]** Test lane and hosts moved to Descope project
+  `P3KImUawqbaEhUX8Ihoep2ojGTNt` (setup checklist + bootstrap). (#321)
+- **[SPINE-SEC]** `modern-tar >=0.7.7` and `dotenvx >=1.61.6` floors;
+  stale `next@16.3.6` peer rewired. (#332)
+- **[SPINE-DOC]** ADR: three adapter planes + G-24 store contracts.
+  (#345)
+- **[SPINE-OPS]** G-24 Neon HTTP vs wire relational-store parity proof.
+  (#357)
+- **[SPINE-SEC]** `handlebars >=4.7.10` floor — CVE-2026-106444/106445/ 106446. (#358)
+- **[SPINE-VERIFY]** UAT certification cycle disposition recorded.
+  (#363)
+- **[SPINE-SEC]** `pg` 8.20.0 → 8.23.0 bump — AIKIDO-2026-836981
+  prototype pollution. (#367)
+
+### Landed directly on `main` (no PR)
+
+- CircleCI deploy track pushed direct: gate + release pipelines,
+  deploy markers, rollback pipeline, API bootstrap workflows, and
+  config restores — subsequently retired by (#409).
+- Three-lane branching discipline (`main`/`staging`/`dev`) introduced,
+  plus branch-guard `gh --jq` fixes — the promotion-train model this
+  digest is grouped under.
+- `feat`: Supermemory onboarding — five integrations across five
+  services.
+- `dev` merge: workbench live governed verifier, `spine.proof.echo`
+  canary, and governed-path codebase proof.
+- `build(cursor)`: cloud-agent environment definition and CF token
+  wiring for `mcp-env`.
+- Canon/doctrine: Spine InnovLabs parent-company hierarchy, E2E-first
+  delivery doctrine, cursor continuity checkpoint, and the CircleCI
+  deploy-environment manifest.
 
 ## [2026-10-02] — Weekly digest (Sep 25 – Oct 2)
 

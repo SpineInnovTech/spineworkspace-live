@@ -5,7 +5,7 @@ import { createCodaConnector, STRATEGIC_DOC_CATEGORIES } from "@/lib/connectors/
  * POST /api/integrations/coda/sync
  * Syncs SpineWorkspace strategic documentation from Coda into Spine
  */
-export async function POST(request: NextRequest) {
+export async function POST(_request: NextRequest) {
   try {
     const codaToken = process.env.CODA_API_TOKEN;
 

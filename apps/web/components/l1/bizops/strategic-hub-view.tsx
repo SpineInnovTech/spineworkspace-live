@@ -10,13 +10,10 @@ import {
   TrendingUp,
   CheckCircle,
   AlertTriangle,
-  Clock,
-  DollarSign,
-  Zap,
+  Clock, 
   Heart,
   Compass,
-  Loader2,
-} from "lucide-react";
+  Loader2} from "lucide-react";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 import { formatCurrency, type StrategicGoal, type ROIMapping } from "./bizops-data";
 

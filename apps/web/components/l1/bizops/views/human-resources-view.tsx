@@ -5,7 +5,6 @@
  *         performance reviews, team utilization
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import {
@@ -13,16 +12,12 @@ import {
   UserPlus,
   GraduationCap,
   Star,
-  BarChart3,
-  CheckCircle2,
-  AlertTriangle,
+  BarChart3,  
   Clock,
   ChevronDown,
   ChevronRight,
-  RefreshCw,
-  TrendingUp,
-  Briefcase,
-} from "lucide-react";
+  RefreshCw, 
+  Briefcase} from "lucide-react";
 
 const ENTITY_TYPES = [
   "employee",

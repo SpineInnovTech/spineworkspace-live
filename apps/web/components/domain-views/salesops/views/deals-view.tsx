@@ -6,26 +6,21 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Search,
   Filter,
   Plus,
   FileText,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  TrendingUp,
-  Building2,
-  User,
-  Calendar,
-  DollarSign,
+  CheckCircle2, 
+  AlertCircle, 
+  Building2, 
+  Calendar, 
   Activity,
-  GitBranch,
-} from "lucide-react";
+  GitBranch} from "lucide-react";
 
 export function DealsView() {
-  const { data: proj, loading } = useHydrateProjection<any>("salesops");
+  const { data: _proj, loading: _loading } = useHydrateProjection<any>("salesops");
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState("all");
 

@@ -21,6 +21,8 @@ describe("resolvePlatformSection", () => {
     expect(resolvePlatformSection("capabilities")).toBe("capability-manager");
     expect(resolvePlatformSection("mcp")).toBe("mcp-pool");
     expect(resolvePlatformSection("models")).toBe("ai-models");
+    expect(resolvePlatformSection("agents")).toBe("ai-models");
+    expect(resolvePlatformSection("runtime")).toBe("runtime");
     expect(resolvePlatformSection("memory")).toBe("memory-continuity");
     expect(resolvePlatformSection("knowledge")).toBe("knowledge");
     expect(resolvePlatformSection("pipelines")).toBe("pipelines");
@@ -30,6 +32,7 @@ describe("resolvePlatformSection", () => {
 
   it("uses connector-marketplace as canonical (product topology 2026-10-06)", () => {
     expect(PLATFORM_SECTIONS).toContain("connector-marketplace");
+    expect(PLATFORM_SECTIONS).toContain("runtime");
     expect(PLATFORM_SECTIONS).not.toContain("connected-ecosystem");
   });
 

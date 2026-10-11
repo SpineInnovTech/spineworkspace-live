@@ -5,23 +5,12 @@
  * All data from Spine SSOT finance projection.
  */
 import { useState, useMemo } from "react";
-import {
-  DollarSign,
+import { 
   TrendingUp,
   TrendingDown,
-  FileText,
-  PieChart,
-  Target,
+  FileText, 
   Search,
-  Plus,
-  X,
-  Clock,
-  CheckCircle,
-  AlertTriangle,
-  BarChart3,
-  ArrowUpRight,
-  ArrowDownRight,
-} from "lucide-react";
+  Plus} from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -31,8 +20,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   AreaChart,
-  Area,
-} from "recharts";
+  Area} from "recharts";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 import { formatCurrency } from "../spine-projection";
 

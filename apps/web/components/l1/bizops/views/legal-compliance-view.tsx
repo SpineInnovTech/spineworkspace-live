@@ -5,7 +5,6 @@
  *         regulatory requirements, policy management
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import {
@@ -13,15 +12,13 @@ import {
   FileText,
   Scale,
   Database,
-  Gavel,
-  CheckCircle2,
+  Gavel, 
   AlertTriangle,
   Clock,
   ChevronDown,
   ChevronRight,
   RefreshCw,
-  Landmark,
-} from "lucide-react";
+  Landmark} from "lucide-react";
 
 const ENTITY_TYPES = [
   "contract",
@@ -46,9 +43,9 @@ export function LegalComplianceView() {
   const certificates = batch.compliance_certificate ?? [];
   const policies = batch.policy ?? [];
   const regulations = batch.regulatory_requirement ?? [];
-  const ndas = batch.nda ?? [];
+  const _ndas = batch.nda ?? [];
   const dataGovernance = batch.data_governance_rule ?? [];
-  const ipFilings = batch.ip_filing ?? [];
+  const _ipFilings = batch.ip_filing ?? [];
 
   const activeContracts = contracts.filter(
     (c: any) => c.status === "active" || c.status === "signed"
@@ -60,7 +57,7 @@ export function LegalComplianceView() {
     thirtyDays.setDate(thirtyDays.getDate() + 30);
     return expiry <= thirtyDays && expiry >= new Date();
   });
-  const pendingCertificates = certificates.filter(
+  const _pendingCertificates = certificates.filter(
     (c: any) => c.status === "pending" || c.status === "in_progress"
   );
 

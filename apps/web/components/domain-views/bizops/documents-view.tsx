@@ -12,16 +12,14 @@ import {
   Search,
   Grid3x3,
   List,
-  Plus,
-  Clock,
+  Plus, 
   Eye,
   Lock,
   Users,
   Star,
   MoreHorizontal,
   Loader2,
-  Folder,
-} from "lucide-react";
+  Folder} from "lucide-react";
 import { useWorkspaceEntities } from "@/lib/hooks/use-workspace-entities";
 
 interface Document {

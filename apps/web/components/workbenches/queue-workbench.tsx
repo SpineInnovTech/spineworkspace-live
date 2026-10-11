@@ -271,8 +271,8 @@ export function QueueWorkbench({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
   const selected = items.find((i) => i.id === selectedId) ?? null;
-  const [mutationError, setMutationError] = useState<string | null>(null);
-  const [acceptPending, setAcceptPending] = useState(false);
+  const [mutationError, _setMutationError] = useState<string | null>(null);
+  const [_acceptPending, _setAcceptPending] = useState(false);
   const setItems = (_next: QueueItem[] | ((prev: QueueItem[]) => QueueItem[])) => {};
 
   const handleAccept = async (item: QueueItem) => {

@@ -47,5 +47,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }
 
-  return NextResponse.json({ ...result.data, tenantId: auth.tenantId }, { status: result.status });
+  return NextResponse.json({ ...((result.data as Record<string, unknown> | undefined) ?? {}), tenantId: auth.tenantId }, { status: result.status });
 }

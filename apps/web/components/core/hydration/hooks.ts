@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export interface FabricStatus {
   initialized: boolean;
@@ -30,7 +30,7 @@ export interface ProviderHealthDetail {
 }
 
 export function useFabricStatus(): FabricStatus {
-  const [status, setStatus] = useState<FabricStatus>({
+  const [status, _setStatus] = useState<FabricStatus>({
     initialized: true,
     activeProviders: ["spine-d1", "hermes-executor", "continuity-bridge"],
     configSource: "Cloudflare Workers KV",
@@ -45,7 +45,7 @@ export function useFabricStatus(): FabricStatus {
 }
 
 export function useFabricManifest(): FabricManifest | null {
-  const [manifest, setManifest] = useState<FabricManifest | null>({
+  const [manifest, _setManifest] = useState<FabricManifest | null>({
     slots: {
       "customer_success.accounts": {
         provider: "spine-d1",

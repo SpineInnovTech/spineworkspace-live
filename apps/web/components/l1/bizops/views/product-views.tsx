@@ -8,7 +8,6 @@
  *   - ComplianceVault, VendorGuard, PartnerBridge, GrowthDesk, HirePilot, FinPulse
  */
 import React from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { ProductView } from "@/components/l1/views/product-view";
 
 export function ComplianceVaultView() {

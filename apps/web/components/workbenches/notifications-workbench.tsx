@@ -14,8 +14,7 @@ import { ProjectionShell } from "@/components/projections/projection-shell";
 import { useSpineBusinessContext, type SpineRow } from "@/lib/spine-business-context";
 import {
   Archive,
-  Bell,
-  BellOff,
+  Bell, 
   Check,
   CheckCheck,
   ChevronRight,
@@ -23,8 +22,7 @@ import {
   Link2,
   RadioTower,
   Sparkles,
-  X,
-} from "lucide-react";
+  X} from "lucide-react";
 
 type NotifKind = "signal" | "approval" | "mention" | "status_change" | "system";
 type NotifPriority = "urgent" | "high" | "normal";
@@ -79,7 +77,7 @@ const PRIORITY_META: Record<NotifPriority, { className: string }> = {
   normal: { className: "bg-muted text-muted-foreground border-border" },
 };
 
-export function NotificationsWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function NotificationsWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const spine = useSpineBusinessContext(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
   const [readLocally, setReadLocally] = useState<Record<string, boolean>>({});

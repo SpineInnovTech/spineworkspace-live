@@ -61,17 +61,17 @@ function sampleResult(promotable = true): GovernedExecutionResult {
       },
     },
     complete: promotable,
-  } as GovernedExecutionResult;
+  } as unknown as GovernedExecutionResult;
 }
 
 describe("Hermes promotion handoff", () => {
   it("queues a retry when Pipeline returns 503", async () => {
     const pipelineFetch = vi.fn(async () => new Response("queue down", { status: 503 }));
-    const queueSend = vi.fn(async () => undefined);
+    const queueSend = vi.fn(async (_msg: unknown) => undefined);
 
     await promoteOutcome(sampleResult(), {
-      PIPELINE: { fetch: pipelineFetch } as Fetcher,
-      OUTCOMES_QUEUE: { send: queueSend } as Queue,
+      PIPELINE: { fetch: pipelineFetch } as unknown as Fetcher,
+      OUTCOMES_QUEUE: { send: queueSend } as unknown as Queue,
       SERVICE_SECRET,
     });
 
@@ -86,13 +86,13 @@ describe("Hermes promotion handoff", () => {
     const pipelineFetch = vi.fn(async () =>
       new Response(JSON.stringify({ promoted: false, reason: "not_reconciled" }), { status: 409 })
     );
-    const queueSend = vi.fn(async () => undefined);
+    const queueSend = vi.fn(async (_msg: unknown) => undefined);
     const metaPut = vi.fn(async () => undefined);
 
     const disposition = await processPromotionQueueMessage(message, {
-      PIPELINE: { fetch: pipelineFetch } as Fetcher,
-      OUTCOMES_QUEUE: { send: queueSend } as Queue,
-      EXECUTION_META: { put: metaPut } as KVNamespace,
+      PIPELINE: { fetch: pipelineFetch } as unknown as Fetcher,
+      OUTCOMES_QUEUE: { send: queueSend } as unknown as Queue,
+      EXECUTION_META: { put: metaPut } as unknown as KVNamespace,
       SERVICE_SECRET,
     });
 
@@ -106,7 +106,7 @@ describe("Hermes promotion handoff", () => {
     const outcome = await submitPromotionToPipeline(message, {
       PIPELINE: {
         fetch: vi.fn(async () => new Response(JSON.stringify({ queued: true }), { status: 202 })),
-      } as Fetcher,
+      } as unknown as Fetcher,
       SERVICE_SECRET,
     });
 
@@ -116,7 +116,7 @@ describe("Hermes promotion handoff", () => {
   it("skips promotion when the outcome is not promotable", async () => {
     const pipelineFetch = vi.fn(async () => new Response("ok", { status: 202 }));
     await promoteOutcome(sampleResult(false), {
-      PIPELINE: { fetch: pipelineFetch } as Fetcher,
+      PIPELINE: { fetch: pipelineFetch } as unknown as Fetcher,
       SERVICE_SECRET,
     });
     expect(pipelineFetch).not.toHaveBeenCalled();

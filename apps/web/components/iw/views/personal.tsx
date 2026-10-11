@@ -2,7 +2,6 @@
 
 import * as React from 'react'
 
-import { BrainstormingView as RealBrainstormingView } from './brainstorming'
 
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts'
 import { Archive, BookOpen, FileClock, Lightbulb, Lock, Plus, Search, ScrollText, Trash2 } from 'lucide-react'
@@ -16,8 +15,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  DialogTitle} from '@/components/ui/dialog'
 import { toast } from 'sonner'
 import { DEPT_MAP } from '@/components/iw/config/department-schema'
 import { useWorkspace, type Note, type Article } from '@/components/iw/state/workspace-store'
@@ -26,8 +24,7 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+  CardTitle} from '@/components/ui/card'
 import {
   ChartContainer,
   ChartTooltip,
@@ -42,8 +39,7 @@ import {
   PageHeader,
   Stat,
   StatRow,
-  StatusBadge,
-} from '@/components/iw/primitives'
+  StatusBadge} from '@/components/iw/primitives'
 
 /* ------------------------------ Notes ------------------------------ */
 
@@ -416,7 +412,7 @@ const spendConfig = {
   spend: { label: 'Spend ($)', color: 'var(--chart-1)' },
 } satisfies ChartConfig
 
-function FinanceManagerView() {
+function _FinanceManagerView() {
   return (
     <>
       <PageHeader

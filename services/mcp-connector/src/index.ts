@@ -35,6 +35,7 @@ import {
   type OAuthAuthServerEnv,
 } from "./lib/oauth-auth-server";
 import { oauthResourceMiddleware } from "./lib/oauth-middleware";
+import { chatgptConnectorDescriptor } from "./chatgpt-connector";
 import {
   resolveOAuthIssuer,
   resolveOAuthResource,
@@ -452,6 +453,26 @@ app.get("/health", (c) => {
   });
 });
 
+app.get("/connectors/chatgpt", async (c) => {
+  const tenantId = new URL(c.req.url).searchParams.get("tenant_id");
+  let marketplaceStatus: string | null = null;
+  if (c.env.DB && tenantId) {
+    try {
+      const row = await c.env.DB.prepare(
+        `SELECT status FROM marketplace_installations
+          WHERE tenant_id = ? AND channel = 'chatgpt'
+          ORDER BY updated_at DESC LIMIT 1`
+      )
+        .bind(tenantId)
+        .first<{ status?: string }>();
+      marketplaceStatus = row?.status ?? null;
+    } catch {
+      marketplaceStatus = null;
+    }
+  }
+  return c.json(chatgptConnectorDescriptor({ marketplaceStatus }));
+});
+
 // MCP server configuration endpoint
 app.get("/config/mcp-server", (c) => {
   const url = new URL(c.req.url);
@@ -463,6 +484,7 @@ app.get("/config/mcp-server", (c) => {
       auth: "oauth2",
       oauth_protected_resource: `${resource}/.well-known/oauth-protected-resource`,
       providers: ["claude", "chatgpt", "perplexity", "cursor"],
+      chatgpt: chatgptConnectorDescriptor(),
       description: "A governed semantic continuity facade for authenticated work context.",
       purpose:
         "Continuity retrieval, bounded context exchange, governed preparation, and Spine promotion.",

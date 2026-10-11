@@ -20,7 +20,6 @@
  * Data: Single batch RPC call for all 14 entity types + L2 cognitive overlay.
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { useAuth } from "@/components/core/auth/auth-provider";
@@ -37,14 +36,11 @@ import {
   Megaphone,
   FolderKanban,
   Activity,
-  BarChart3,
-  Layers,
-  UserCheck,
+  BarChart3,  
   ChevronDown,
   ChevronRight,
   RefreshCw,
-  AlertTriangle,
-} from "lucide-react";
+  AlertTriangle} from "lucide-react";
 
 // ---------------------------------------------------------------------------
 // All 14 BIZOPS entity types — one batch RPC call

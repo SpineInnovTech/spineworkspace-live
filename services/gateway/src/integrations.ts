@@ -612,15 +612,32 @@ async function handleListIntegrations(env: Env, auth: AuthContext): Promise<Resp
     .bind(auth.tenantId)
     .all();
 
-  const integrations = result.results.map((row: any) => ({
-    id: row.id,
-    provider: row.provider_config_key,
-    status: row.status,
-    created_by: row.created_by,
-    metadata: safeParseJson(row.metadata),
-    created_at: row.created_at,
-    updated_at: row.updated_at,
-  }));
+  const integrations = result.results.map((row: any) => {
+    const metadata = safeParseJson(row.metadata);
+    const origin = String(metadata.origin || "");
+    const hostReported = origin === "host_composed" || origin === "host_delegated";
+    const connected = row.status === "active";
+    const ownerHere = Boolean(auth.hostAdapter) && auth.hostAdapter === metadata.host;
+    return {
+      id: row.id,
+      provider: row.provider_config_key,
+      status: row.status,
+      created_by: row.created_by,
+      metadata,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      ...(hostReported
+        ? {
+            owning_host: metadata.host ?? null,
+            via: "iw-spine-network",
+            connected,
+            available: connected && ownerHere,
+            authorized: connected && ownerHere,
+            executed: false,
+          }
+        : {}),
+    };
+  });
 
   return json({ integrations });
 }

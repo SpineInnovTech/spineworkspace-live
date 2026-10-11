@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 
-import { ApprovalsView as RealApprovalsView } from './approvals'
 
 import {
   Archive,
@@ -11,8 +10,7 @@ import {
   FileText,
   Layers,
   Star,
-  X,
-} from 'lucide-react'
+  X} from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -24,8 +22,7 @@ import {
   EntityCard,
   FeedList,
   PageHeader,
-  StatusBadge,
-} from '@/components/iw/primitives'
+  StatusBadge} from '@/components/iw/primitives'
 import { cn } from '@/lib/utils'
 
 /* ------------------------------ Inbox ------------------------------ */

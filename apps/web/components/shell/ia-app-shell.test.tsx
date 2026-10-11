@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
 import type { ReactNode } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IAAppShell } from "./ia-app-shell";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/workspace/home" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/workspace/home", useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/components/providers/department-provider", () => ({
   useDepartment: () => ({ department: null, profile: null }),
 }));

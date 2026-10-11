@@ -112,6 +112,6 @@ export async function evaluatePreProposalGate(
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
-export function PreProposalGate({ context, onEvaluate, isLoading = false }: PreProposalGateProps) {
+export function PreProposalGate({ context: _context, onEvaluate: _onEvaluate, _isLoading = false }: PreProposalGateProps) {
   return null;
 }

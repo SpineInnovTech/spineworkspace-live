@@ -19,6 +19,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +50,7 @@ async function call(
   correlationId: string
 ): Promise<Record<string, unknown> | null> {
   try {
-    const res = await fetch(`${GATEWAY_URL}${path}`, {
+    const res = await (await resolveGatewayFetcher())(`${GATEWAY_URL}${path}`, {
       headers: {
         Authorization: bearer,
         "Content-Type": "application/json",

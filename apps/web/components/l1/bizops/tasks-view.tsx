@@ -6,8 +6,7 @@
  */
 import { useState, useMemo } from "react";
 import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
-import {
-  CheckSquare,
+import { 
   Plus,
   Search,
   List,
@@ -16,8 +15,7 @@ import {
   CheckCircle,
   Circle,
   Flag,
-  RefreshCw,
-} from "lucide-react";
+  RefreshCw} from "lucide-react";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 interface Task {

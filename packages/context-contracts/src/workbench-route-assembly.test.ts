@@ -13,6 +13,7 @@ import {
   getOpenWork,
   getSignalsForEntity,
   MY_WORK_REQUIREMENTS,
+  PLATFORM_FABRIC_REQUIREMENTS,
   requirementsForHydration,
   WORKBENCH_MUTATION_PATH,
   WORKBENCH_ROUTE_SLOS,
@@ -219,5 +220,103 @@ describe("Workbench route assembler (ADR-2026-10-07-02)", () => {
     await getSignalsForEntity(store, "tenant-a", "acct-1");
     await getOpenWork(store, "tenant-a", "user-1");
     expect(store.calls.every((call) => call.params[0] === "tenant-a")).toBe(true);
+  });
+
+  it("reads a platform section from Spine Fabric and does not call a tool API", async () => {
+    const calls: { sql: string; params: unknown[] }[] = [];
+    const store: WorkbenchRelationalStore = {
+      async query<T>(sql: string, params?: unknown[]) {
+        calls.push({ sql, params: params ?? [] });
+        if ((params ?? []).includes("knowledge")) {
+          return [
+            {
+              canonical_id: "know-1",
+              entity_type: "knowledge",
+              name: "Northwind renewal brief",
+              status: "active",
+              domain: "cs",
+              data: { summary: "Usage down 41%." },
+            },
+          ] as T[];
+        }
+        return [] as T[];
+      },
+    };
+    const assembled = await assembleWorkbenchRoute({
+      identity: { ...identity, routeId: "platform", section: "knowledge" },
+      requirements: PLATFORM_FABRIC_REQUIREMENTS,
+      hydration: "operational",
+      store,
+    });
+    expect(assembled.fabric.status).toBe("ready");
+    expect(assembled.fabric.data[0]).toMatchObject({
+      id: "know-1",
+      title: "Northwind renewal brief",
+      description: "Usage down 41%.",
+      status: "active",
+      kind: "knowledge",
+    });
+    expect(assembled.clientRestHydrationCalls).toBe(0);
+    expect(assembled.degraded).toBe(false);
+    expect(calls[0]?.sql).toContain("spine.current_entities");
+    expect(calls[0]?.params).toEqual(["tenant-a", "knowledge", "Knowledge"]);
+
+    const unknown = await assembleWorkbenchRoute({
+      identity: { ...identity, routeId: "platform", section: "not-a-section" },
+      requirements: PLATFORM_FABRIC_REQUIREMENTS,
+      store,
+    });
+    expect(unknown.fabric).toEqual({ status: "empty", data: [] });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("reads platform fabric through the Spine binding and stays unavailable when that binding fails", async () => {
+    const paths: string[] = [];
+    const assembled = await assembleWorkbenchRoute({
+      identity: { ...identity, routeId: "platform", section: "knowledge" },
+      requirements: PLATFORM_FABRIC_REQUIREMENTS,
+      bindings: {
+        SPINE: {
+          fetch: async (input) => {
+            const url = input instanceof Request ? input.url : String(input);
+            const type = new URL(url).searchParams.get("type");
+            paths.push(new URL(url).pathname + new URL(url).search);
+            expect(url.startsWith("https://internal")).toBe(true);
+            if (type !== "Knowledge") return Response.json({ data: [] });
+            return Response.json({
+              data: [
+                {
+                  canonical_id: "know-1",
+                  entity_type: "knowledge",
+                  name: "Northwind renewal brief",
+                  status: "active",
+                  data: { description: "Usage down 41%." },
+                },
+              ],
+            });
+          },
+        },
+      },
+    });
+    expect(paths).toEqual([
+      "/api/v1/spine/entities?type=knowledge",
+      "/api/v1/spine/entities?type=Knowledge",
+    ]);
+    expect(assembled.fabric.data[0]?.title).toBe("Northwind renewal brief");
+    expect(assembled.clientRestHydrationCalls).toBe(0);
+    expect(assembled.degraded).toBe(false);
+
+    const failed = await assembleWorkbenchRoute({
+      identity: { ...identity, routeId: "platform", section: "knowledge" },
+      requirements: PLATFORM_FABRIC_REQUIREMENTS,
+      bindings: {
+        SPINE: {
+          fetch: async () => new Response("no", { status: 503 }),
+        },
+      },
+    });
+    expect(failed.fabric).toEqual({ status: "unavailable", data: [] });
+    expect(failed.degraded).toBe(false);
+    expect(failed.clientRestHydrationCalls).toBe(0);
   });
 });

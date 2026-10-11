@@ -34,8 +34,13 @@ vi.mock("./spine/index", () => ({
 const sqlCalls: string[] = [];
 vi.mock("@neondatabase/serverless", () => ({
   neon: () => {
-    const handler = (strings: TemplateStringsArray, ..._values: unknown[]) => {
-      sqlCalls.push(strings.join("?").replace(/\s+/g, " ").trim());
+    const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
+      const sql = strings.join("?").replace(/\s+/g, " ").trim();
+      sqlCalls.push(sql);
+      // Readback verification (durable Work recovery): confirm the row exists.
+      if (/SELECT \w+_id FROM spine\.\w+_records/i.test(sql)) {
+        return Promise.resolve([{ work_id: String(values[0] ?? "row") }] as any[]);
+      }
       return Promise.resolve([] as any[]);
     };
     return handler as any;

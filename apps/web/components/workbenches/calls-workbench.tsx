@@ -16,15 +16,13 @@ import {
   Clock,
   Link2,
   Mic,
-  MicOff,
-  Phone,
+  MicOff, 
   PhoneIncoming,
   PhoneMissed,
   PhoneOutgoing,
   Sparkles,
   TrendingUp,
-  X,
-} from "lucide-react";
+  X} from "lucide-react";
 
 type CallDirection = "inbound" | "outbound" | "missed";
 type CallSentiment = "positive" | "neutral" | "negative";
@@ -166,7 +164,7 @@ function CallDetailPanel({ call, onClose }: { call: CallRecord; onClose: () => v
 
 const CALLS: CallRecord[] = [];
 
-export function CallsWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function CallsWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = CALLS.find((c) => c.id === selectedId) ?? null;
 

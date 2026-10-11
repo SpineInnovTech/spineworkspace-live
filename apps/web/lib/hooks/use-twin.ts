@@ -97,7 +97,7 @@ export function useTwinSignals() {
     mutate,
   } = useSWR<TwinSignal[]>(
     "/api/twin?action=signals",
-    async (url) => {
+    async (_url) => {
       const response = await fetch("/api/twin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

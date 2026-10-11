@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils"
 import { useTasks, useCalendarEvents, useEmails, useDriveFiles, useActivities, useMetrics } from "@/lib/hooks/use-data"
 import { WebhookSchedulerWidget } from "@/components/widgets/webhook-scheduler-widget"
 
-function getFileIcon(type: string) {
+function _getFileIcon(type: string) {
   switch (type) {
     case "spreadsheet":
       return FileSpreadsheet

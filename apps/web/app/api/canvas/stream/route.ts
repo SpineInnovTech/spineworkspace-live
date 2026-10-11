@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
         clearInterval(heartbeatInterval);
         try {
           controller.close();
-        } catch {}
+        } catch { /* noop */ }
       });
     },
   });

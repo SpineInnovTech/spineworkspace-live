@@ -9,7 +9,8 @@ export type PlatformReadinessKey =
   | "workbench-connectors"
   | "continuity-runs"
   | "workbench-mcp-pool"
-  | "workbench-capabilities";
+  | "workbench-capabilities"
+  | "platform-surface";
 
 export type PlatformSurfaceBinding =
   | { mode: "embedded"; href: string; readinessKey: PlatformReadinessKey }

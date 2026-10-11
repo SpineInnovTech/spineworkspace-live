@@ -42,7 +42,7 @@ import {
 } from "@/components/workbench/dashboards";
 import type { HomeBusinessContextInitial } from "@/lib/server/load-home-business-context";
 import type { BusinessContextPayload } from "@/lib/spine/fetch-business-context";
-import { useAssembledRoute } from "@/lib/workbench/use-assembled-route";
+import { useAssembledRoute, readAssembledRows, assembledRouteDenied } from "@/lib/workbench/use-assembled-route";
 
 const DomainDashboard = dynamic(() =>
   import("@/components/workbench/dashboards").then((m) => ({ default: m.DomainDashboard }))
@@ -224,9 +224,9 @@ function liveStateFromPayload(
       denied: false,
     },
     rawContext: {
-      kpis: Array.isArray(bc?.kpis) ? bc.kpis : [],
-      signals: Array.isArray(bc?.signals) ? bc.signals : [],
-      work: Array.isArray(bc?.work) ? bc.work : [],
+      kpis: (Array.isArray(bc?.kpis) ? bc.kpis : []) as unknown as SpineItem[],
+      signals: (Array.isArray(bc?.signals) ? bc.signals : []) as unknown as SpineItem[],
+      work: (Array.isArray(bc?.work) ? bc.work : []) as unknown as SpineItem[],
       connected: payload.degraded === false,
       domain,
     },
@@ -248,6 +248,7 @@ function bootFromInitial(initial?: HomeBusinessContextInitial): {
   }
   const scope = projectionScopeForSlug(initial.slug);
   const domain = scope.kind === "domain" ? scope.domain : undefined;
+  if (!("payload" in initial)) return null;
   const mapped = liveStateFromPayload(initial.payload, domain);
   return { loading: false, ...mapped };
 }
@@ -328,62 +329,95 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
   const scope = resolvedSlug ? projectionScopeForSlug(resolvedSlug) : { kind: "unknown" as const };
   const domain = scope.kind === "domain" ? scope.domain : undefined;
 
-  // Fetch home Business Context via assembled route
-  const { data, loading: routeLoading, error } = useAssembledRoute({
-    route: "home",
-    hydration: "operational",
-  });
+  // Server Business Context already covers this slug. Do not fire a second
+  // read that can blank the page. A different slug still fetches.
+  const skipFetch = Boolean(boot) && (!resolvedSlug || resolvedSlug === initial?.slug);
+  const { data, loading: routeLoading, error } = useAssembledRoute(
+    {
+      route: "home",
+      hydration: "operational",
+    },
+    !skipFetch
+  );
 
-  // Derive loading state from route loading or profile loading
-  const loading = routeLoading || (profileState === "loading" && !clientSlug);
+  const loading = (routeLoading && !boot) || (profileState === "loading" && !clientSlug);
 
-  // Derive live data and raw context from assembled route data
   const { liveData, rawContext } = useMemo<{
     liveData: LiveDataState;
     rawContext: RawContextState;
   }>(() => {
-    // Use boot data if still loading and no data yet
-    if (loading && !data && boot) {
+    if ((loading || !data) && boot) {
       return { liveData: boot.liveData, rawContext: boot.rawContext };
     }
 
-    // Handle denied/unavailable states
-    if (error?.status === 401 || error?.status === 403) {
+    const denied = assembledRouteDenied(error, data);
+    if (
+      denied &&
+      !boot?.liveData.goals.length &&
+      !boot?.liveData.signals.length &&
+      !boot?.liveData.work.length
+    ) {
       return {
         liveData: { ...EMPTY_LIVE, denied: true },
         rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
       };
     }
-    if (error || data?.degraded) {
+
+    if ((error || !data) && boot) {
+      return { liveData: boot.liveData, rawContext: boot.rawContext };
+    }
+    if (error || !data) {
       return {
-        liveData: { ...EMPTY_LIVE, connected: false, denied: false },
+        liveData: error ? { ...EMPTY_LIVE, connected: false, denied: false } : EMPTY_LIVE,
         rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
       };
     }
 
-    // Map assembled route data to view state
-    if (!data?.businessContext) {
+    const goalsRead = readAssembledRows(data, "goals");
+    const signalsRead = readAssembledRows(data, "signals");
+    const workRead = readAssembledRows(data, "work");
+    const kpisRead = readAssembledRows(data, "kpis");
+    const anySlice =
+      goalsRead.present || signalsRead.present || workRead.present || kpisRead.present;
+
+    if (!anySlice) {
+      if (boot) return { liveData: boot.liveData, rawContext: boot.rawContext };
       return {
         liveData: EMPTY_LIVE,
         rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
       };
     }
 
-    const bc = data.businessContext;
+    const baseGoals = goalsRead.present ? goalsRead.rows.map(mapGoal) : (boot?.liveData.goals ?? []);
+    const baseSignals = signalsRead.present
+      ? signalsRead.rows.map(mapSignal)
+      : (boot?.liveData.signals ?? []);
+    const baseWork = workRead.present ? workRead.rows.map(mapWork) : (boot?.liveData.work ?? []);
+    const connected =
+      data.degraded === true ? false : data.degraded === false ? true : (boot?.liveData.connected ?? false);
+
+    const reported = baseGoals.length + baseSignals.length + baseWork.length;
+    const source: LiveDataState["source"] =
+      data.source === "spine" || (data.source !== "empty" && reported > 0)
+        ? "spine"
+        : reported > 0
+          ? (boot?.liveData.source ?? "spine")
+          : "empty";
+
     return {
       liveData: {
-        goals: Array.isArray(bc?.goals) ? bc.goals.map(mapGoal) : [],
-        signals: Array.isArray(bc?.signals) ? bc.signals.map(mapSignal) : [],
-        work: Array.isArray(bc?.work) ? bc.work.map(mapWork) : [],
-        source: data.source === "spine" ? "spine" : "empty",
-        connected: data.degraded === false,
+        goals: baseGoals,
+        signals: baseSignals,
+        work: baseWork,
+        source,
+        connected,
         denied: false,
       },
       rawContext: {
-        kpis: Array.isArray(bc?.kpis) ? bc.kpis : [],
-        signals: Array.isArray(bc?.signals) ? bc.signals : [],
-        work: Array.isArray(bc?.work) ? bc.work : [],
-        connected: data.degraded === false,
+        kpis: kpisRead.present ? kpisRead.rows : (boot?.rawContext.kpis ?? []),
+        signals: signalsRead.present ? signalsRead.rows : (boot?.rawContext.signals ?? []),
+        work: workRead.present ? workRead.rows : (boot?.rawContext.work ?? []),
+        connected,
         domain,
       },
     };

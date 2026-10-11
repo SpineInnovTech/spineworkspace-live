@@ -162,6 +162,14 @@ const nextConfig = {
       { source: "/tenant-landing", destination: "/", permanent: true },
     ];
   },
+  async rewrites() {
+    return [
+      {
+        source: "/_workbench/assembled-route",
+        destination: "/api/workbench/assembled-route",
+      },
+    ];
+  },
 };
 
 export default nextConfig;

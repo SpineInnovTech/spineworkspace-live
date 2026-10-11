@@ -54,6 +54,7 @@ type EntityType =
   | "Capability"
   | "Workspace"
   | "Asset"
+  | "Conversation"
   | "Objective"
   | "Outcome";
 
@@ -353,6 +354,10 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
     canonical_type: "Meeting",
     inherits_from: [],
   },
+  calendar_event: {
+    canonical_type: "Meeting",
+    inherits_from: [],
+  },
   note: {
     canonical_type: "Knowledge",
     inherits_from: [],
@@ -362,6 +367,21 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
     inherits_from: [],
   },
   memory: {
+    canonical_type: "Knowledge",
+    inherits_from: [],
+  },
+  // Gmail and other mail connectors. Fortress read model is Conversation.
+  email: {
+    canonical_type: "Conversation",
+    inherits_from: [],
+  },
+  // Drive files and Notion pages. The adapters emit `file` (and Notion's
+  // classifier also knows `page`). Both are knowledge the twin can read.
+  file: {
+    canonical_type: "Knowledge",
+    inherits_from: [],
+  },
+  page: {
     canonical_type: "Knowledge",
     inherits_from: [],
   },
@@ -441,11 +461,13 @@ export const ENTITY_TYPE_TO_DOMAIN: Record<string, string> = {
 // ─── Helper Functions ───────────────────────────────────────────────────────
 
 /**
- * Get the canonical entity type for a domain-specific type.
+ * Canonical type for a mapped source type.
+ * Unmapped source types return null. Callers must quarantine them.
+ * They must not be stored as Asset or any other canonical type.
  */
-export function getCanonicalType(entityType: string): EntityType {
+export function getCanonicalType(entityType: string): EntityType | null {
   const mapping = ENTITY_TYPE_MAP[entityType.toLowerCase()];
-  return mapping?.canonical_type ?? "Asset"; // Default to Asset for unknown types
+  return mapping?.canonical_type ?? null;
 }
 
 /**
@@ -481,7 +503,7 @@ export function extractCanonicalFields(
   if (!mapping) return {};
 
   return {
-    name: (data.name as string) ?? (data.title as string) ?? null,
+    name: (data.name as string) ?? (data.title as string) ?? (data.subject as string) ?? null,
     status: (data.status as string) ?? "active",
     domain: (data.domain as string) ?? null,
     industry: (data.industry as string) ?? null,

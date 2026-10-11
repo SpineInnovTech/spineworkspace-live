@@ -36,10 +36,12 @@ head_sampling_rate = 0.1
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 # secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-[[secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
+# DATABASE_URL is a worker secret on the live consumer. A secrets-store
+# binding of the same name cannot be replaced with wrangler secret put.
+# [[secrets_store_secrets]]
+# binding = "DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DATABASE_URL"
 
 # ═══════════════════════════════════════════════
 # DEFAULT = DEV

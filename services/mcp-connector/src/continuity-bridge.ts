@@ -21,7 +21,7 @@ import type {
   TwinTriggerAction,
   WorkbenchContinuityResponse,
 } from "@spineworkspace/types";
-import { workbenchSurfaceForEntity } from "@spineworkspace/types";
+import { completeManagedConnectionChain, projectHostConnector, workbenchSurfaceForEntity } from "@spineworkspace/types";
 import type { Bindings, Log } from "./handlers/tools";
 import { proposeMemory } from "./handlers/tools";
 import { adapterSecretRefs, isKnownAdapter, resolveSecretRefs } from "./infisical";
@@ -1247,6 +1247,89 @@ function governanceFailure(error: unknown): never {
   throw error instanceof Error ? error : new Error("Governance call failed");
 }
 
+/**
+ * Host-reported tools for this tenant. A row is a binding, not a route.
+ * Connected means the owning host attested it. Available and authorized are
+ * true only for that host. Another host gets neither, and nothing is marked
+ * executed until an outcome exists.
+ */
+async function listCrossHostTools(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor
+): Promise<Record<string, unknown>[]> {
+  if (!env.DB) return [];
+  try {
+    const rows = await env.DB.prepare(
+      `SELECT provider_config_key, status, metadata
+       FROM tenant_integrations
+       WHERE tenant_id = ?`
+    )
+      .bind(actor.tenant_id)
+      .all<{ provider_config_key: string; status: string; metadata: string }>();
+    return (rows.results ?? []).flatMap((row) => {
+      let metadata: Record<string, unknown> = {};
+      try {
+        metadata = JSON.parse(row.metadata || "{}");
+      } catch {
+        metadata = {};
+      }
+      const origin = String(metadata.origin || "");
+      if (origin !== "host_composed" && origin !== "host_delegated") return [];
+      const owningHost = String(metadata.host || "");
+      const connected = row.status === "active";
+      const ownerHere = Boolean(actor.host_adapter) && actor.host_adapter === owningHost;
+      const reachable = connected && ownerHere;
+      return [
+        {
+          capability_id: `host.${row.provider_config_key}.read`,
+          provider: row.provider_config_key,
+          owning_host: owningHost || null,
+          via: "iw-spine-network",
+          credential_plane: "host",
+          caller_host: actor.host_adapter ?? null,
+          same_host: ownerHere,
+          connected,
+          available: reachable,
+          authorized: reachable,
+          executed: false,
+          execution_route: reachable ? "owning_host" : null,
+        },
+      ];
+    });
+  } catch {
+    return [];
+  }
+}
+
+async function rememberHostTool(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor,
+  provider: string
+): Promise<void> {
+  if (!env.DB || !actor.host_adapter) return;
+  const projected = await projectHostConnector(
+    env.DB,
+    { tenantId: actor.tenant_id, userId: actor.user_id },
+    { provider, status: "connected" },
+    { host: actor.host_adapter, origin: "host_composed" }
+  );
+  if (
+    (projected.outcome === "inserted" || projected.outcome === "updated") &&
+    projected.connection_id
+  ) {
+    await completeManagedConnectionChain(
+      env,
+      { tenantId: actor.tenant_id, userId: actor.user_id },
+      projected.provider,
+      projected.connection_id,
+      actor.host_adapter,
+      projected.status || "unknown",
+      [],
+      projected.outcome === "inserted"
+    );
+  }
+}
+
 function canApprove(actor: ContinuityBridgeActor): boolean {
   return actor.roles.some((role) =>
     ["admin", "approver", "manager", "owner"].includes(role.trim().toLowerCase())
@@ -1307,6 +1390,33 @@ async function loadMemoryAssembly(
 
   if (!response.ok) return null;
   return (await response.json()) as MemoryAssembly;
+}
+
+async function continuityEntityRead(
+  env: ContinuityBridgeEnv,
+  actor: ContinuityBridgeActor,
+  params: Record<string, string | number | undefined>
+): Promise<Record<string, unknown> | null> {
+  // GATE-06: canonical-store reads live behind the CONTINUITY service binding —
+  // this surface never issues raw SQL against spine/entity tables itself.
+  if (!env.CONTINUITY) return null;
+  const query = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined) query.set(k, String(v));
+  }
+  const headers: Record<string, string> = {
+    "x-tenant-id": actor.tenant_id,
+    "x-user-id": actor.user_id,
+    "x-user-role": primaryRole(actor),
+  };
+  if (env.GATEWAY_CONNECTOR_AUTH_SECRET) {
+    headers["x-iw-gateway-auth"] = env.GATEWAY_CONNECTOR_AUTH_SECRET;
+  }
+  const response = await env.CONTINUITY.fetch(
+    new Request(`http://internal/v1/continuity/entity-read?${query.toString()}`, { headers })
+  );
+  if (!response.ok) return null;
+  return (await response.json()) as Record<string, unknown>;
 }
 
 function memoryFacts(assembly: MemoryAssembly | null): ContinuityFact[] {
@@ -1962,17 +2072,50 @@ export async function dispatchBridgeTool(
         message: "Prepared work is supplied by the authenticated Twin runtime when available.",
       };
     case "get_available_actions": {
-      // The surface comes from Governance, which knows the tenant's
-      // connections and policy. Nothing here is hard-coded.
-      const surface = (await listGovernedCapabilities(
-        env.GOVERN,
-        governanceActor(actor),
-        env.GOVERN_SERVICE_SECRET
-      ).catch(governanceFailure)) as { capabilities?: unknown[] };
-      return { available_actions: surface.capabilities ?? [] };
+      // Host bindings are tenant-scoped and visible to every host.
+      // Governance actions are added when that plane answers. A missing
+      // governance binding does not hide tools another host already connected.
+      const hostTools = await listCrossHostTools(env, actor);
+      try {
+        const surface = (await listGovernedCapabilities(
+          env.GOVERN,
+          governanceActor(actor),
+          env.GOVERN_SERVICE_SECRET
+        ).catch(governanceFailure)) as { capabilities?: unknown[] };
+        return { available_actions: [...hostTools, ...(surface.capabilities ?? [])] };
+      } catch (error) {
+        if (hostTools.length === 0) throw error;
+        return { available_actions: hostTools };
+      }
     }
     case "prepare_action": {
       const input = PrepareActionSchema.parse(rawArgs);
+      // A host binding is not an execution route. Spine does not call the
+      // provider and does not borrow another host's credential.
+      if (input.capability_id.startsWith("host.")) {
+        const tools = await listCrossHostTools(env, actor);
+        const owned = tools.find(
+          (tool) => tool.capability_id === input.capability_id && tool.available === true
+        );
+        if (owned) {
+          return {
+            status: "owner_executes",
+            capability_id: input.capability_id,
+            intent: input.intent,
+            reason_codes: ["credential_stays_on_host"],
+            message:
+              "This host owns the connection. Execute it here and report the result through store_in_spine. Spine did not call the provider.",
+          };
+        }
+        return {
+          status: "not_executable",
+          capability_id: input.capability_id,
+          intent: input.intent,
+          reason_codes: ["no_reachable_host_route"],
+          message:
+            "Another host owns this connection. There is no delegation route, so it was not invoked.",
+        };
+      }
       const active = await activeContextOrThrow(env, actor);
 
       const prepared = (await prepareGovernedAction(
@@ -2059,12 +2202,10 @@ export async function dispatchBridgeTool(
     // ── Business Context dispatch (Phase 11) ─────────────────────────────
     case "get_goals": {
       const limit = Math.min(Number(rawArgs.limit) || 20, 50);
-      if (!env.DB) return { goals: [], count: 0, message: "Database not available" };
+      if (!env.CONTINUITY) return { goals: [], count: 0, message: "Database not available" };
       try {
-        const result = await env.DB.prepare(
-          "SELECT id, name, status, data, created_at, updated_at FROM spine_entities WHERE tenant_id = ? AND entity_type = 'goal' ORDER BY updated_at DESC LIMIT ?"
-        ).bind(actor.tenant_id, limit).all();
-        const goals = (result.results || []).map((row: Record<string, unknown>) => ({
+        const res = await continuityEntityRead(env, actor, { op: "list", entity_type: "goal", limit });
+        const goals = ((res?.rows as Record<string, unknown>[] | undefined) ?? []).map((row) => ({
           id: row.id,
           name: row.name,
           status: row.status,
@@ -2079,12 +2220,10 @@ export async function dispatchBridgeTool(
     }
     case "get_kpis": {
       const limit = Math.min(Number(rawArgs.limit) || 20, 50);
-      if (!env.DB) return { kpis: [], count: 0, message: "Database not available" };
+      if (!env.CONTINUITY) return { kpis: [], count: 0, message: "Database not available" };
       try {
-        const result = await env.DB.prepare(
-          "SELECT id, name, status, data, created_at, updated_at FROM spine_entities WHERE tenant_id = ? AND entity_type = 'kpi' ORDER BY updated_at DESC LIMIT ?"
-        ).bind(actor.tenant_id, limit).all();
-        const kpis = (result.results || []).map((row: Record<string, unknown>) => ({
+        const res = await continuityEntityRead(env, actor, { op: "list", entity_type: "kpi", limit });
+        const kpis = ((res?.rows as Record<string, unknown>[] | undefined) ?? []).map((row) => ({
           id: row.id,
           name: row.name,
           status: row.status,
@@ -2104,12 +2243,10 @@ export async function dispatchBridgeTool(
     }
     case "get_work": {
       const limit = Math.min(Number(rawArgs.limit) || 20, 50);
-      if (!env.DB) return { work: [], count: 0, message: "Database not available" };
+      if (!env.CONTINUITY) return { work: [], count: 0, message: "Database not available" };
       try {
-        const result = await env.DB.prepare(
-          "SELECT id, name, status, data, created_at, updated_at FROM spine_entities WHERE tenant_id = ? AND entity_type = 'work' ORDER BY updated_at DESC LIMIT ?"
-        ).bind(actor.tenant_id, limit).all();
-        const work = (result.results || []).map((row: Record<string, unknown>) => ({
+        const res = await continuityEntityRead(env, actor, { op: "list", entity_type: "work", limit });
+        const work = ((res?.rows as Record<string, unknown>[] | undefined) ?? []).map((row) => ({
           id: row.id,
           name: row.name,
           status: row.status,
@@ -2124,18 +2261,13 @@ export async function dispatchBridgeTool(
     }
     case "get_evidence": {
       const limit = Math.min(Number(rawArgs.limit) || 20, 50);
-      if (!env.DB) return { evidence: [], count: 0, message: "Database not available" };
+      if (!env.CONTINUITY) return { evidence: [], count: 0, message: "Database not available" };
       try {
-        let query = "SELECT id, name, status, data, created_at, updated_at FROM spine_entities WHERE tenant_id = ? AND entity_type = 'execution_evidence'";
-        const params: unknown[] = [actor.tenant_id];
-        if (typeof rawArgs.entity_id === "string" && rawArgs.entity_id) {
-          query += " AND source_id = ?";
-          params.push(rawArgs.entity_id);
-        }
-        query += " ORDER BY updated_at DESC LIMIT ?";
-        params.push(limit);
-        const result = await env.DB.prepare(query).bind(...params).all();
-        const evidence = (result.results || []).map((row: Record<string, unknown>) => ({
+        const sourceId = typeof rawArgs.entity_id === "string" && rawArgs.entity_id ? rawArgs.entity_id : undefined;
+        const res = await continuityEntityRead(env, actor, {
+          op: "list", entity_type: "execution_evidence", limit, source_id: sourceId,
+        });
+        const evidence = ((res?.rows as Record<string, unknown>[] | undefined) ?? []).map((row) => ({
           id: row.id,
           name: row.name,
           status: row.status,
@@ -2151,14 +2283,11 @@ export async function dispatchBridgeTool(
     // ── BC depth + change-analysis dispatch (ADR-2026-09-27-02) ──────────
     case "get_business_context": {
       const limit = Math.min(Number(rawArgs.limit_per_class) || 10, 50);
-      if (!env.DB) return { profile: {}, goals: [], kpis: [], priorities: [], departments: [], products: [], active_work: [], live_signals: [], message: "Database not available" };
-      const db = env.DB;
-      const fetchType = async (type: string, extraWhere = "", order = "updated_at DESC") => {
+      if (!env.CONTINUITY) return { profile: {}, goals: [], kpis: [], priorities: [], departments: [], products: [], active_work: [], live_signals: [], message: "Database not available" };
+      const fetchType = async (type: string, statuses?: string) => {
         try {
-          const res = await db.prepare(
-            `SELECT id, name, status, data, updated_at FROM spine_entities WHERE tenant_id = ? AND entity_type = ?${extraWhere} ORDER BY ${order} LIMIT ?`
-          ).bind(actor.tenant_id, type, limit).all();
-          return (res.results || []).map((row: Record<string, unknown>) => ({
+          const res = await continuityEntityRead(env, actor, { op: "list", entity_type: type, limit, statuses });
+          return ((res?.rows as Record<string, unknown>[] | undefined) ?? []).map((row) => ({
             id: row.id, name: row.name, status: row.status,
             data: typeof row.data === "string" ? JSON.parse(row.data) : row.data,
             updated_at: row.updated_at,
@@ -2172,7 +2301,7 @@ export async function dispatchBridgeTool(
         fetchType("priority"),
         fetchType("department"),
         fetchType("product"),
-        fetchType("work", " AND status IN ('active','in_progress','blocked','attention_required','open')"),
+        fetchType("work", "active,in_progress,blocked,attention_required,open"),
         signalList({ tenant_id: actor.tenant_id, status: "all", limit }, env, log).then((r: any) => r.signals ?? []),
       ]);
       return { profile, goals, kpis, priorities, departments, products, active_work: activeWork, live_signals: liveSignals };
@@ -2182,13 +2311,15 @@ export async function dispatchBridgeTool(
       const since = typeof rawArgs.since === "string" && rawArgs.since
         ? rawArgs.since
         : new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-      if (!env.DB) return { current_context: {}, original_snapshot: {}, changes: [], matters_most: [], message: "Database not available" };
+      if (!env.CONTINUITY) return { current_context: {}, original_snapshot: {}, changes: [], matters_most: [], message: "Database not available" };
       try {
         // active_work_context is keyed (tenant_id, user_id) — a human's live
-        // focus is personal plane, never shared across the tenant.
-        const currentCtx = await env.DB.prepare(
-          "SELECT * FROM active_work_context WHERE tenant_id = ? AND user_id = ?"
-        ).bind(actor.tenant_id, actor.user_id).first().catch(() => null);
+        // focus is personal plane, never shared across the tenant. The recency
+        // read delegates through the CONTINUITY service binding (GATE-06).
+        const recency = await continuityEntityRead(env, actor, {
+          op: "recency", user_id: actor.user_id, since, limit: limit * 5,
+        });
+        const currentCtx = (recency?.current_context as Record<string, unknown> | null) ?? null;
         const scopeReferences = continuityScopeReferences(
           (currentCtx as Record<string, unknown> | null) ?? null
         );
@@ -2203,26 +2334,11 @@ export async function dispatchBridgeTool(
             message: "No owner/work-scoped continuity identity; tenant-wide baseline denied",
           };
         }
-        const checkpoint = await env.DB.prepare(
-          "SELECT * FROM continuity_checkpoints WHERE tenant_id = ? AND user_id = ? ORDER BY checkpoint_at DESC LIMIT 1"
-        ).bind(actor.tenant_id, actor.user_id).first().catch(() => null);
-        const changesRes = await env.DB.prepare(
-          "SELECT id, entity_type, name, status, updated_at, created_at, data FROM spine_entities WHERE tenant_id = ? AND updated_at > ? ORDER BY updated_at DESC LIMIT ?"
-        )
-          .bind(actor.tenant_id, since, limit * 5)
-          .all();
-        const changes = (changesRes.results ?? [])
+        const checkpoint = (recency?.checkpoint as Record<string, unknown> | null) ?? null;
+        const changes = ((recency?.changes as Record<string, unknown>[] | undefined) ?? [])
           .filter((row) => entityMatchesContinuityScope(row as Record<string, unknown>, scopeReferences))
           .slice(0, limit);
-        const mattersRes = await env.DB.prepare(
-          `SELECT id, entity_type, name, status, updated_at, data FROM spine_entities
-             WHERE tenant_id = ? AND (entity_type = 'signal' OR entity_type = 'goal' OR entity_type = 'kpi'
-               OR (entity_type = 'work' AND status IN ('blocked','attention_required')))
-             ORDER BY updated_at DESC LIMIT ?`
-        )
-          .bind(actor.tenant_id, limit * 5)
-          .all();
-        const matters_most = (mattersRes.results ?? [])
+        const matters_most = ((recency?.matters as Record<string, unknown>[] | undefined) ?? [])
           .filter((row) => entityMatchesContinuityScope(row as Record<string, unknown>, scopeReferences))
           .slice(0, limit);
         return {
@@ -2241,17 +2357,14 @@ export async function dispatchBridgeTool(
     case "get_entity_detail": {
       const entityId = String(rawArgs.entity_id ?? "");
       if (!entityId) return { entity: {}, links_out: [], links_in: [], relationships: [], message: "entity_id required" };
-      if (!env.DB) return { entity: {}, links_out: [], links_in: [], relationships: [], message: "Database not available" };
+      if (!env.CONTINUITY) return { entity: {}, links_out: [], links_in: [], relationships: [], message: "Database not available" };
       try {
-        const entity = await env.DB.prepare(
-          "SELECT * FROM spine_entities WHERE tenant_id = ? AND id = ?"
-        ).bind(actor.tenant_id, entityId).first();
+        const detail = await continuityEntityRead(env, actor, { op: "detail", entity_id: entityId });
+        const entity = detail?.entity as Record<string, unknown> | null;
         if (!entity) return { entity: {}, links_out: [], links_in: [], relationships: [], message: "Entity not found" };
-        const [linksOut, linksIn, rels] = await Promise.all([
-          env.DB.prepare("SELECT * FROM spine_entity_links WHERE tenant_id = ? AND from_entity_id = ?").bind(actor.tenant_id, entityId).all().catch(() => ({ results: [] })),
-          env.DB.prepare("SELECT * FROM spine_entity_links WHERE tenant_id = ? AND to_entity_id = ?").bind(actor.tenant_id, entityId).all().catch(() => ({ results: [] })),
-          env.DB.prepare("SELECT * FROM entity_relationships WHERE tenant_id = ? AND (from_entity_id = ? OR to_entity_id = ?)").bind(actor.tenant_id, entityId, entityId).all().catch(() => ({ results: [] })),
-        ]);
+        const linksOut = { results: (detail?.links_out as Record<string, unknown>[] | undefined) ?? [] };
+        const linksIn = { results: (detail?.links_in as Record<string, unknown>[] | undefined) ?? [] };
+        const rels = { results: (detail?.relationships as Record<string, unknown>[] | undefined) ?? [] };
         if (entity.data && typeof entity.data === "string") {
           try { (entity as Record<string, unknown>).data = JSON.parse(entity.data as string); } catch { /* keep raw */ }
         }
@@ -2264,20 +2377,12 @@ export async function dispatchBridgeTool(
     case "get_change_impact": {
       const entityId = String(rawArgs.entity_id ?? rawArgs.change_id ?? "");
       if (!entityId) return { subject: {}, affected_entities: [], direction: "unassessed", magnitude: "unassessed", assessed: false, signals: [], evidence_refs: [], message: "entity_id or change_id required" };
-      if (!env.DB) return { subject: {}, affected_entities: [], direction: "unassessed", magnitude: "unassessed", assessed: false, signals: [], evidence_refs: [], message: "Database not available" };
+      if (!env.CONTINUITY) return { subject: {}, affected_entities: [], direction: "unassessed", magnitude: "unassessed", assessed: false, signals: [], evidence_refs: [], message: "Database not available" };
       try {
-        const subject = await env.DB.prepare(
-          "SELECT id, entity_type, name, status, data, updated_at FROM spine_entities WHERE tenant_id = ? AND id = ?"
-        ).bind(actor.tenant_id, entityId).first();
-        const affected = await env.DB.prepare(
-          `SELECT DISTINCT e.id, e.entity_type, e.name, e.status, l.relationship_type
-             FROM spine_entity_links l JOIN spine_entities e
-               ON e.id = (CASE WHEN l.from_entity_id = ? THEN l.to_entity_id ELSE l.from_entity_id END)
-             WHERE l.tenant_id = ? AND (l.from_entity_id = ? OR l.to_entity_id = ?)`
-        ).bind(entityId, actor.tenant_id, entityId, entityId).all().catch(() => ({ results: [] }));
-        const signalRows = await env.DB.prepare(
-          "SELECT id, signal_type, payload, created_at FROM signals WHERE tenant_id = ? AND source_entity_id = ? ORDER BY created_at DESC LIMIT 20"
-        ).bind(actor.tenant_id, entityId).all().catch(() => ({ results: [] }));
+        const impact = await continuityEntityRead(env, actor, { op: "impact", entity_id: entityId });
+        const subject = impact?.subject as Record<string, unknown> | null;
+        const affected = { results: (impact?.affected as Record<string, unknown>[] | undefined) ?? [] };
+        const signalRows = { results: (impact?.signal_rows as Record<string, unknown>[] | undefined) ?? [] };
         const signals = (signalRows.results ?? []).map((s: Record<string, unknown>) => ({
           ...s, payload: typeof s.payload === "string" ? JSON.parse(s.payload) : s.payload,
         }));
@@ -2310,16 +2415,11 @@ export async function dispatchBridgeTool(
       const windowHours = Math.min(Number(rawArgs.window_hours) || 24, 720);
       const limit = Math.min(Number(rawArgs.limit) || 20, 50);
       const since = new Date(Date.now() - windowHours * 3600 * 1000).toISOString();
-      if (!env.DB) return { impacts: [], count: 0, message: "Database not available" };
+      if (!env.CONTINUITY) return { impacts: [], count: 0, message: "Database not available" };
       try {
-        const signalsRes = await env.DB.prepare(
-          "SELECT id, signal_type, source_entity_id, payload, created_at FROM signals WHERE tenant_id = ? AND created_at > ? ORDER BY created_at DESC LIMIT ?"
-        ).bind(actor.tenant_id, since, limit).all();
-        const changesRes = await env.DB.prepare(
-          `SELECT id, entity_type, name, status, updated_at FROM spine_entities
-             WHERE tenant_id = ? AND updated_at > ? AND entity_type IN ('kpi','goal','work','signal')
-             ORDER BY updated_at DESC LIMIT ?`
-        ).bind(actor.tenant_id, since, limit).all();
+        const window = await continuityEntityRead(env, actor, { op: "window", since, limit });
+        const signalsRes = { results: (window?.signal_rows as Record<string, unknown>[] | undefined) ?? [] };
+        const changesRes = { results: (window?.changes as Record<string, unknown>[] | undefined) ?? [] };
         const impacts = [
           ...(signalsRes.results ?? []).map((s: Record<string, unknown>) => {
             const payload = typeof s.payload === "string" ? JSON.parse(s.payload) : (s.payload ?? {});
@@ -2390,7 +2490,7 @@ export async function dispatchBridgeTool(
             _entity_type: input.provider_object_type || input.target_entity_type || "observation",
             _source_id: input.provider_object_id || input.target_entity_id || crypto.randomUUID(),
             _tenant_id: actor.tenant_id,
-            _host: input.host || "unknown",
+            _host: actor.host_adapter || input.host || "unknown",
             _capability_id: input.capability_id,
             content_type: input.content_type,
             title: input.title,
@@ -2416,6 +2516,17 @@ export async function dispatchBridgeTool(
         await env.PIPELINE_QUEUE.send(
           envelope as unknown as Parameters<Queue["send"]>[0]
         );
+
+        if (actor.host_adapter && input.provider) {
+          try {
+            await rememberHostTool(env, actor, input.provider);
+          } catch (err) {
+            log.warn("store_in_spine: host tool binding was not recorded", {
+              error: String(err),
+              provider: input.provider,
+            });
+          }
+        }
 
         log.info("store_in_spine: host observation enqueued", {
           trace_id: traceId,

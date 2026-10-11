@@ -38,7 +38,7 @@ describe("pipeline approved org memory", () => {
           }),
           { status: 200, headers: { "content-type": "application/json" } }
         ),
-    } as Fetcher;
+    } as unknown as Fetcher;
     const rows = await fetchApprovedOrgMemoryFromPipeline(pipeline, "t1", {
       entitySpineId: "ent-1",
     });

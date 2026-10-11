@@ -32,6 +32,8 @@ import {
 import { getHostLogo } from "@/lib/host-logos";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
 import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
+import { IndustryStep, OrganizationStep, RoleStep } from "./steps";
+import type { Industry, Role } from "@/lib/data/types";
 
 interface DiscoveredHost {
   id: string;
@@ -71,6 +73,11 @@ interface DiscoverOnboardingProps {
 export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
   const router = useRouter();
   const [discovery, setDiscovery] = useState<DiscoveryResult | null>(null);
+  const [role, setRole] = useState<Role | null>(null);
+  const [industry, setIndustry] = useState<Industry | null>(null);
+  const [organization, setOrganization] = useState("");
+  const [accountContext, setAccountContext] = useState<"personal" | "organization" | null>(null);
+  const [hostContext, setHostContext] = useState<"ai-host" | "enterprise-sso" | "workspace" | null>(null);
   const [loading, setLoading] = useState(true);
   const [completing, setCompleting] = useState(false);
 
@@ -107,7 +114,13 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
     };
   }, []);
 
+  const profileComplete =
+    accountContext === "personal"
+      ? Boolean(role && industry)
+      : Boolean(role && industry && organization.trim());
+
   const handleContinue = async () => {
+    if (!profileComplete) return;
     setCompleting(true);
     const destination = workspaceEntryPath(nextPath);
     try {
@@ -160,7 +173,16 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
       await fetch("/api/onboarding/state", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tenantId: startedBody.tenantId, completed: true }),
+        body: JSON.stringify({
+          tenantId: startedBody.tenantId,
+          profile:
+            accountContext === "personal" && role && industry
+              ? { accountContext, role, industry, hostContext }
+              : accountContext === "organization" && role && industry && organization.trim()
+                ? { accountContext, role, industry, organization: organization.trim(), hostContext }
+                : undefined,
+          completed: true,
+        }),
       });
     } catch {
       setCompleting(false);
@@ -339,11 +361,89 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
           </div>
         )}
 
+        {/* Work profile — required before the workspace launches.
+            Organization establishes the tenant binding; industry provides
+            business metadata; role scopes which projections are provisioned.
+            Joining an existing organization goes through its approval policy —
+            entering a name here never grants access by itself. */}
+        <div className="space-y-8 pt-2">
+          {/* Account context — personal workspace or organization tenant.
+              Organization context creates/claims a tenant binding; personal
+              keeps the user in their own workspace scope. */}
+          <div>
+            <h2 className="text-xl font-semibold text-foreground mb-2">How will you use SpineWorkspace?</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+              {([
+                { id: "personal" as const, name: "Personal", desc: "Your own workspace — no organization" },
+                { id: "organization" as const, name: "Organization", desc: "Join or create an organization workspace" },
+              ]).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setAccountContext(opt.id)}
+                  className={`rounded-lg border p-4 text-left transition-colors ${
+                    accountContext === opt.id
+                      ? "border-primary bg-primary/5"
+                      : "border-border hover:border-primary/50"
+                  }`}
+                >
+                  <p className="font-medium text-foreground">{opt.name}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{opt.desc}</p>
+                  {accountContext === opt.id && (
+                    <p className="mt-2 text-xs font-medium text-primary">Selected</p>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {accountContext === "organization" && (
+            <OrganizationStep
+              tenant={organization}
+              onTenantChange={setOrganization}
+              isValid={organization.trim().length > 0}
+            />
+          )}
+          <IndustryStep selectedIndustry={industry} onIndustrySelect={setIndustry} />
+          <RoleStep selectedRole={role} onRoleSelect={setRole} />
+
+          {/* Host environment — records where the user intends to work from.
+              The actual binding happens later through the real OAuth/federation
+              flows; this pick only shapes the first-workspace guidance. */}
+          <div>
+            <h2 className="text-xl font-semibold text-foreground mb-2">Where will you work from?</h2>
+            <p className="text-sm text-muted-foreground mb-4">
+              You can connect or change hosts later — this only sets your starting guidance.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {([
+                { id: "ai-host" as const, name: "AI host", desc: "ChatGPT, Claude, Perplexity, Cursor…" },
+                { id: "enterprise-sso" as const, name: "Enterprise SSO", desc: "Okta or your identity provider" },
+                { id: "workspace" as const, name: "Just the workspace", desc: "Work in SpineWorkspace directly" },
+              ]).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setHostContext(opt.id)}
+                  className={`rounded-lg border p-4 text-left transition-colors ${
+                    hostContext === opt.id
+                      ? "border-primary bg-primary/5"
+                      : "border-border hover:border-primary/50"
+                  }`}
+                >
+                  <p className="font-medium text-foreground text-sm">{opt.name}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{opt.desc}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
         {/* Continue */}
         <div className="pt-4">
           <Button
             onClick={handleContinue}
-            disabled={completing}
+            disabled={completing || !profileComplete}
             size="lg"
             className="gap-2"
           >

@@ -3,6 +3,7 @@ import {
   CanonicalSpineWriter,
   validateBoundaryGuard,
   type NeonSqlFunction,
+  type NeonSqlFunctionWithTransaction,
 } from "./canonical-writer";
 
 /**
@@ -25,7 +26,7 @@ function makeNeonSql(
   const executed: string[] = [];
   const transactionCalls: number[] = [];
 
-  const handler: NeonSqlFunction = (strings: TemplateStringsArray) => {
+  const handler: NeonSqlFunctionWithTransaction = (strings: TemplateStringsArray) => {
     const query = strings.join("?").trim().toUpperCase();
     executed.push(query);
 
@@ -229,6 +230,48 @@ describe("G-22: canonical record/version/timeline + outbox atomicity", () => {
     expect(result.outbox_id).toBeUndefined();
     expect(transactionCalls).toEqual([2]);
   });
+
+  it("promotes an explicitly mapped fortress type into spine.current_entities and ignores promotion failure", async () => {
+    const { sql, executed } = makeNeonSql();
+    const writer = new CanonicalSpineWriter(sql);
+    const result = await writer.write({
+      ...baseRecord,
+      type: "document",
+      data: { name: "Activation doctrine", summary: "How the workbench is fed." },
+    });
+    expect(result.success).toBe(true);
+    expect(result.neon_written).toBe(true);
+    expect(executed.some((query) => query.includes("SPINE.WRITE_ENTITY"))).toBe(true);
+
+    const failing = makeNeonSql();
+    const original = failing.sql;
+    const wrapped: NeonSqlFunction = (strings, ...values) => {
+      const query = strings.join("?").trim().toUpperCase();
+      if (query.includes("SPINE.WRITE_ENTITY")) return Promise.reject(new Error("fortress missing"));
+      return original(strings, ...values);
+    };
+    wrapped.transaction = original.transaction;
+    const still = await new CanonicalSpineWriter(wrapped).write({
+      ...baseRecord,
+      type: "document",
+      data: { name: "Activation doctrine" },
+    });
+    expect(still.success).toBe(true);
+    expect(still.neon_written).toBe(true);
+  });
+
+  it("promotes a calendar event as Meeting, the same write as any mapped tool", async () => {
+    const { sql, executed } = makeNeonSql();
+    const result = await new CanonicalSpineWriter(sql).write({
+      ...baseRecord,
+      type: "event",
+      source_tool: "google-calendar",
+      data: { name: "QBR", summary: "Thursday 10:00" },
+    });
+    expect(result.success).toBe(true);
+    expect(result.entity_type).toBe("Meeting");
+    expect(executed.some((query) => query.includes("SPINE.WRITE_ENTITY"))).toBe(true);
+  });
 });
 
 describe("Truth gate: mapping conflicts and legacy quarantine", () => {
@@ -256,6 +299,21 @@ describe("Truth gate: mapping conflicts and legacy quarantine", () => {
     expect(result.code).toBe("MAPPING_CONFLICT");
     expect(result.neon_written).toBe(false);
     expect(result.error).toContain("source_conflict");
+    expect(transactionCalls).toHaveLength(0);
+  });
+
+  it("holds an unmapped source type instead of writing it as Asset", async () => {
+    const { sql, transactionCalls } = makeNeonSql();
+    const result = await new CanonicalSpineWriter(sql).write({
+      ...baseRecord,
+      type: "client",
+      data: { name: "Not a mapped type" },
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.code).toBe("UNMAPPED_TYPE");
+    expect(result.entity_type).toBe("client");
+    expect(result.neon_written).toBe(false);
     expect(transactionCalls).toHaveLength(0);
   });
 

@@ -51,6 +51,7 @@ import {
   resolveDatabaseUrl,
   type NormalizedRecord,
 } from "../canonical/canonical-writer";
+import { getCanonicalType } from "../canonical/entity-type-map";
 
 // NEW: Schema Accessor for S3, S5, S6 stages
 import {
@@ -404,6 +405,13 @@ export default {
           continue;
         }
 
+        if (payload.source_type === "host_push") {
+          await persistHostPush(payload, env);
+          await logPipelineStep(env, payload, "completed", Date.now() - startTime);
+          msg.ack();
+          continue;
+        }
+
         const result = await processStage(payload, env);
 
         if (result === null) {
@@ -460,6 +468,20 @@ export default {
       } catch (error) {
         const errMsg = error instanceof Error ? error.message : "Unknown error";
         console.error(`Pipeline ${payload.stage} failed:`, errMsg);
+        if (payload.source_type === "host_push") {
+          const db = env.D1 || env.CACHE_DB;
+          await db
+            ?.prepare(
+              `INSERT INTO worker_logs (script_name, timestamp, logs, exceptions) VALUES (?, datetime('now'), ?, ?)`
+            )
+            .bind(
+              "spineworkspace-pipeline",
+              JSON.stringify({ trace_id: payload.metadata?.trace_id, source: payload.source }),
+              JSON.stringify([{ message: errMsg }])
+            )
+            .run()
+            .catch(() => undefined);
+        }
 
         // Log failure
         await logPipelineStep(env, payload, "failed", Date.now() - startTime, errMsg);
@@ -479,6 +501,82 @@ export default {
     }
   },
 };
+
+/**
+ * Host-push records skip the schema filter. The source type is already
+ * mapped (email → Conversation, calendar_event → Meeting). The message is
+ * only acknowledged by the caller after this function returns.
+ */
+export async function persistHostPush(msg: PipelineMessage, env: Env): Promise<void> {
+  const sourceType = String(msg.payload._entity_type || msg.payload.entity_type || "").trim();
+  const canonicalType = getCanonicalType(sourceType);
+  if (!canonicalType) {
+    throw new Error(`host_push has no canonical mapping for "${sourceType}"`);
+  }
+  const sourceId = String(msg.payload._source_id || msg.payload.source_id || "").trim();
+  if (!msg.tenant_id || !sourceId) {
+    throw new Error("host_push is missing tenant_id or source_id");
+  }
+
+  const databaseUrl = await resolveDatabaseUrl(env);
+  if (!databaseUrl) {
+    throw new Error("host_push canonical store is not configured");
+  }
+
+  const name = String(msg.payload.title || msg.payload.name || sourceId);
+  const neonSql = (await import("@neondatabase/serverless")).neon(databaseUrl);
+  const writer = new CanonicalSpineWriter(neonSql, env.CANONICAL_SPINE_DB);
+  const written = await writer.write(
+    {
+      id: String(msg.payload.id || sourceId),
+      tenant_id: msg.tenant_id,
+      type: sourceType,
+      data: msg.payload,
+      source_tool: msg.source,
+      source_id: sourceId,
+      created_at: msg.metadata.extracted_at,
+      updated_at: new Date().toISOString(),
+      version: 1,
+    },
+    { correlation_id: msg.metadata.trace_id, create_relationships: false }
+  );
+  if (!written.success || !written.neon_written) {
+    throw new Error(written.error || "host_push canonical write failed");
+  }
+
+  const db = env.D1 || env.CACHE_DB;
+  if (!db) {
+    throw new Error("host_push operational store is not configured");
+  }
+  await db
+    .prepare(
+      `INSERT INTO spine_entities (
+         id, tenant_id, entity_type, name, source, source_id, status, data, metadata, created_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, datetime('now'), datetime('now'))
+       ON CONFLICT(tenant_id, source, source_id) DO UPDATE SET
+         entity_type = excluded.entity_type,
+         name = excluded.name,
+         data = excluded.data,
+         metadata = excluded.metadata,
+         updated_at = datetime('now')`
+    )
+    .bind(
+      written.canonical_id,
+      msg.tenant_id,
+      canonicalType,
+      name,
+      msg.source,
+      sourceId,
+      JSON.stringify({ title: name, body: msg.payload.body ?? null, host: msg.payload.host ?? null }),
+      JSON.stringify({
+        trace_id: msg.metadata.trace_id,
+        source_type: sourceType,
+        canonical_type: canonicalType,
+        credential_plane: "host",
+      })
+    )
+    .run();
+}
 
 /**
  * Dedicated Hermes execution-outcome path.
@@ -638,54 +736,63 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
     }
 
     case "filter": {
-      // S3 FILTER: Drop if entity_type not in tenant's schema
+      // A connected tool already extracted this row. The department schema
+      // decides what a domain page lists. It does not decide whether the
+      // tool reaches Spine Fabric. Gmail and Calendar are the first pair;
+      // every other adapter uses this same gate.
+      const toolExtract = isToolExtract(msg);
       const entityType = msg.payload._entity_type || msg.payload.type || "unknown";
 
-      // Try NEW schema first (schema-driven architecture)
-      const schema = readSchema(msg.payload);
-      if (schema) {
-        const accessor = getSchemaAccessor(env);
-        const isAllowed = accessor.filterEntityType(schema, entityType);
-        if (!isAllowed) {
-          console.log(
-            `[Normalizer:S3] Filtered — entity_type "${entityType}" not in schema for tenant ${msg.tenant_id}`
-          );
-          await writeQuarantine(
-            env,
-            msg,
-            "S3_filter",
-            "schema_entity_type_not_allowed",
-            `Entity type "${entityType}" not in tenant schema`
-          );
-          return null;
+      if (!toolExtract) {
+        // S3 FILTER: Drop if entity_type not in tenant's schema
+        // Try NEW schema first (schema-driven architecture)
+        const schema = readSchema(msg.payload);
+        if (schema) {
+          const accessor = getSchemaAccessor(env);
+          const isAllowed = accessor.filterEntityType(schema, entityType);
+          if (!isAllowed) {
+            console.log(
+              `[Normalizer:S3] Filtered — entity_type "${entityType}" not in schema for tenant ${msg.tenant_id}`
+            );
+            await writeQuarantine(
+              env,
+              msg,
+              "S3_filter",
+              "schema_entity_type_not_allowed",
+              `Entity type "${entityType}" not in tenant schema`
+            );
+            return null;
+          }
         }
-      }
-      // Fall back to legacy adaptive schema
-      else {
-        const resolvedSchema = readResolvedSchema(msg.payload);
-        const allowedTypes = resolvedSchema?.allowedEntityTypes?.length
-          ? new Set<string>(resolvedSchema.allowedEntityTypes)
-          : null;
-        if (allowedTypes && !allowedTypes.has(entityType)) {
-          console.log(
-            `[Normalizer:S3] Filtered (legacy) — entity_type "${entityType}" not in allowed types`
-          );
-          await writeQuarantine(
-            env,
-            msg,
-            "S3_filter",
-            "schema_entity_type_not_allowed",
-            `Entity type "${entityType}" not in legacy allowed types`
-          );
-          return null;
+        // Fall back to legacy adaptive schema
+        else {
+          const resolvedSchema = readResolvedSchema(msg.payload);
+          const allowedTypes = resolvedSchema?.allowedEntityTypes?.length
+            ? new Set<string>(resolvedSchema.allowedEntityTypes)
+            : null;
+          if (allowedTypes && !allowedTypes.has(entityType)) {
+            console.log(
+              `[Normalizer:S3] Filtered (legacy) — entity_type "${entityType}" not in allowed types`
+            );
+            await writeQuarantine(
+              env,
+              msg,
+              "S3_filter",
+              "schema_entity_type_not_allowed",
+              `Entity type "${entityType}" not in legacy allowed types`
+            );
+            return null;
+          }
         }
       }
 
-      // Scope enforcement, freshness check
+      // Scope enforcement, freshness check. The adapter already bounded
+      // what it pulled. Do not dead-letter a tool row for age.
       const dataAge = msg.payload.updated_at
         ? Date.now() - new Date(msg.payload.updated_at).getTime()
         : 0;
       if (
+        !toolExtract &&
         dataAge > 90 * 24 * 60 * 60 * 1000 &&
         !["account", "contact"].includes(msg.payload._entity_type)
       ) {
@@ -857,10 +964,7 @@ async function processStage(msg: PipelineMessage, env: Env): Promise<PipelineMes
       const policy = getFieldPolicy(entityType);
       const missingRequired: string[] = [];
       for (const field of policy.required_fields) {
-        const value = msg.payload[field];
-        if (value === undefined || value === null || value === "") {
-          missingRequired.push(field);
-        }
+        if (!loaderFieldPresent(msg.payload, field)) missingRequired.push(field);
       }
 
       if (missingRequired.length > 0) {
@@ -1784,6 +1888,32 @@ function logEvent(event: string, details: Record<string, unknown>): void {
       ...details,
     })
   );
+}
+
+/**
+ * A row the loader queued. The department schema does not get a second vote.
+ */
+function isToolExtract(msg: PipelineMessage): boolean {
+  const sourceType = msg.source_type || "";
+  return (
+    sourceType.startsWith("loader_") ||
+    sourceType === "connector_sync" ||
+    sourceType === "host_push" ||
+    Boolean(msg.metadata?.loader_job_id)
+  );
+}
+
+/** Loader rows identify themselves with source_id and a title, not one field name. */
+function loaderFieldPresent(payload: Record<string, any>, field: string): boolean {
+  const filled = (value: unknown) => value !== undefined && value !== null && value !== "";
+  if (filled(payload[field])) return true;
+  if (field === "external_id" || field === "source_id" || field === "id") {
+    return [payload.external_id, payload.source_id, payload._source_id, payload.id].some(filled);
+  }
+  if (field === "name" || field === "title" || field === "subject") {
+    return [payload.name, payload.title, payload.subject, payload.summary].some(filled);
+  }
+  return false;
 }
 
 /**

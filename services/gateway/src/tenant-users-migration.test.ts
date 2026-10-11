@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
+  | (typeof import("node:sqlite"))["DatabaseSync"]
+  | undefined;
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -28,7 +30,7 @@ CREATE TABLE tenant_users (
 );
 `;
 
-describe("023 tenant_users principal membership", () => {
+describe.skipIf(!DatabaseSync)("023 tenant_users principal membership", () => {
   it("keeps existing rows and then accepts the same principal in another tenant", () => {
     const raw = new DatabaseSync(":memory:");
     raw.exec(BEFORE);

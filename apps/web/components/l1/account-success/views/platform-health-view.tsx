@@ -3,7 +3,6 @@
  * Entity: Platform_Health_Metrics
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Search, TrendingUp, TrendingDown, Activity } from "lucide-react";
 import { getAccountName, statusColor, type PlatformHealthMetric } from "../csm-intelligence-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
@@ -109,7 +108,7 @@ export function PlatformHealthView() {
         {filtered.map((m) => {
           const pct =
             m.targetValue !== 0 ? Math.min(100, (m.currentValue / m.targetValue) * 100) : 0;
-          const isInverse = m.metricName.includes("Error") || m.metricName.includes("Threat"); // lower is better
+          const _isInverse = m.metricName.includes("Error") || m.metricName.includes("Threat"); // lower is better
           return (
             <div
               key={m.metricId}

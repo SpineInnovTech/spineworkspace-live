@@ -17,10 +17,8 @@ import type {
   SpineEntity,
   Signal,
   Capability,
-  AvailableAction,
-  Relationship,
-  TimelineEvent,
-} from "@spineworkspace/projection-engine";
+  AvailableAction, 
+  TimelineEvent} from "@spineworkspace/projection-engine";
 
 // ─── Table Adapter ──────────────────────────────────────────────────────────
 

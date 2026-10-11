@@ -2,17 +2,14 @@
 
 import { useMemo, useState } from 'react'
 import {
-  AlertTriangle,
-  Boxes,
+  AlertTriangle, 
   Briefcase,
   CheckCircle2,
   GitBranch,
   Loader2,
   RefreshCw,
   Search,
-  Shield,
-} from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+  Shield} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -21,8 +18,7 @@ import {
   PageHeader,
   Stat,
   StatRow,
-  StatusBadge,
-} from '@/components/iw/primitives'
+  StatusBadge} from '@/components/iw/primitives'
 import { useConnectedEcosystem } from '@/lib/platform/connected-ecosystem-client'
 import { EcosystemActivationBench } from '@/components/platform/ecosystem-activation-bench'
 import type { ConnectedEcosystemEstate } from '@spineworkspace/contracts'
@@ -383,8 +379,7 @@ export function ConnectedEcosystemView() {
                   </span>
                 ),
                 routes: <span className="tabular-nums text-xs">{b.routeCount}</span>,
-                status: <StatusBadge tone={bindingTone(b.status)}>{b.status}</StatusBadge>,
-              }))}
+                status: <StatusBadge tone={bindingTone(b.status)}>{b.status}</StatusBadge>}))}
           />
         </CardContent>
       </Card>

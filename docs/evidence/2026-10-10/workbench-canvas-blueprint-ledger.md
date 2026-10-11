@@ -98,3 +98,36 @@ unconfigured-profile early return (`payload:null`) produces no line, so
 - **Item 30 (partial)**: `projection-canvas-scope.test.ts` - 13 vitest cases
   covering membershipTeamIds/scopeFilter/applyWorkScope/mergePendingProposals/
   navigationSummaryFromWorkbench. All pass (`fefb82573`).
+
+
+- **Item 26 (nav count semantics)**: Verified by inspection -
+  `navigationSummaryFromWorkbench` derives pendingApprovals (proposals
+  status==pending), unreadNotifications (signals read!==true), openWork
+  (non-closed work entities) from the actor's own governed `wb` payload -
+  tenant/workspace-scoped by the canvas session, so actor filtering is by
+  construction. Refresh: recomputed per `op:"canvas"` response and republished
+  via `PublishNavSummary` on every view load - no stale-count path.
+
+
+
+## Canvas read-path audit (transcript claim check, 2026-10-10)
+
+Claim (Cursor session transcript): "the gateway op:canvas path still reads a
+hand-built row" and "the canvas read still tries Neon because the fixture
+leaves DATABASE_URL set."
+
+Verified on dev HEAD: **no hand-built row exists in the live read path.**
+`queryCanvas` composes via the governed path only — `profileGet("/profile")`
+-> `projectionGet("/compose/{projectionId}?view=...")` -> signed
+`POST /api/v1/context:fetch` (proxy with gateway assertion; no SQL in the
+gateway). Entity rows are real `spine_entities` (edge D1 read model per
+`host-execution.ts` EDGE_PROJECTION_WRITE) and `action_proposals` — proven
+live on TEST where the seeded tenant's 16 entities rendered 3 accounts.
+
+The "hand-built row" and DATABASE_URL leak were the **other session's own
+test fixture** — on dev the live integration tests already gate on
+`skipIf(!liveDatabaseUrl)` (`gateway-pipeline-spine-*-live*.test.ts`), which
+is the correct isolation pattern. No production code changes warranted.
+
+Residual (already flagged): Neon-side seed leg still needs a managed Neon
+connector path — tracked in `e2e-gates-4-6.md`.

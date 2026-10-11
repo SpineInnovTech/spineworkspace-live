@@ -39,7 +39,12 @@ class AnchorStatement implements D1StatementLike {
     return (row as T) ?? null;
   }
   async all<T>(): Promise<{ results?: T[] }> {
-    return { results: [] };
+    const [tenant_id, workspace_id] = this.bindings as string[];
+    return {
+      results: this.rows.filter(
+        (r) => r.tenant_id === tenant_id && r.workspace_id === workspace_id
+      ) as T[],
+    };
   }
   async run() {
     return { success: true };

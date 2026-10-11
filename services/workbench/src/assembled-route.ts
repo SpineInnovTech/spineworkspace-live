@@ -8,13 +8,14 @@ import {
   ACCOUNT_360_REQUIREMENTS,
   assembleWorkbenchRoute,
   MY_WORK_DAY1_REQUIREMENTS,
+  PLATFORM_FABRIC_REQUIREMENTS,
   type HydrationLevel,
   type RouteDataRequirements,
   type RouteRequirementMaturity,
   type WorkbenchInternalBindings,
   type WorkbenchRelationalStore,
   type WorkbenchRouteIdentity,
-} from "../../../packages/context-contracts/src/workbench-route-assembly.ts";
+} from "../../../packages/context-contracts/src/workbench-route-assembly";
 
 import type { WorkbenchEnv } from "./env.js";
 
@@ -26,6 +27,7 @@ const FORWARDED = ["authorization", "cookie", "x-correlation-id"] as const;
 
 export function requirementsForRoute(routeId: string): RouteDataRequirements {
   if (routeId === "account-360" || routeId === "account360") return ACCOUNT_360_REQUIREMENTS;
+  if (routeId === "platform") return PLATFORM_FABRIC_REQUIREMENTS;
   return MY_WORK_DAY1_REQUIREMENTS;
 }
 
@@ -76,7 +78,8 @@ export async function resolveIdentityViaGatewayBinding(
   }
   if (!upstream.ok) return { error: "identity_unavailable" };
   const body: unknown = await upstream.json().catch(() => null);
-  const profile = isRecord(body) && isRecord(body.profile) ? body.profile : body;
+  const profile =
+    isRecord(body) && isRecord(body.profile) ? body.profile : isRecord(body) ? body : {};
   const dimensions = isRecord(profile) && isRecord(profile.dimensions) ? profile.dimensions : {};
   const tenantId = dimensionString(dimensions.tenantId);
   const principalId = dimensionString(dimensions.principalId);
@@ -90,6 +93,7 @@ export async function resolveIdentityViaGatewayBinding(
     entityId: url.searchParams.get("entity")?.trim() || dimensionString(dimensions.activeEntityId),
     projectionId: dimensionString(profile.projectionId),
     routeId: url.searchParams.get("route")?.trim() || "my-work",
+    section: url.searchParams.get("section")?.trim() || undefined,
   };
 }
 

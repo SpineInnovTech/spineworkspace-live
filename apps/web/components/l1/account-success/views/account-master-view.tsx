@@ -3,23 +3,18 @@
  * Entity: Account_Master (16 fields visible, full detail on expand)
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import {
-  Search,
-  Filter,
+  Search, 
   ChevronDown,
-  ChevronUp,
-  ExternalLink,
+  ChevronUp, 
   TrendingUp,
   TrendingDown,
-  Minus,
-} from "lucide-react";
+  Minus} from "lucide-react";
 import {
   formatCurrency,
   healthColor,
   riskColor,
-  type AccountMaster,
-} from "../csm-intelligence-data";
+  type AccountMaster} from "../csm-intelligence-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 const trendIcon = (trend: string) => {

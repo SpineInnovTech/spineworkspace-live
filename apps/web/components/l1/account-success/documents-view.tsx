@@ -6,21 +6,15 @@ import { useState, useMemo } from "react";
 import {
   Search,
   Grid3x3,
-  List,
-  Plus,
+  List, 
   Download,
   Upload,
   FileText,
   File,
   FileSpreadsheet,
   Presentation,
-  Image,
-  Filter,
-  X,
-  ExternalLink,
-  MoreHorizontal,
-  FolderOpen,
-} from "lucide-react";
+  Image,   
+  FolderOpen} from "lucide-react";
 import { formatFileSize, type CSMDocument } from "./csm-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 

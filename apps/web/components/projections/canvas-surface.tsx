@@ -6,7 +6,7 @@
 
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import {
   BookOpen,
@@ -19,10 +19,8 @@ import {
   Users,
   AlertCircle,
   CheckCircle2,
-  Bot,
-  TableProperties,
-  LayoutGrid,
-} from "lucide-react";
+  Bot, 
+  LayoutGrid} from "lucide-react";
 import type { SelectedEntity } from "@/components/projections/projection-shell";
 import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
 

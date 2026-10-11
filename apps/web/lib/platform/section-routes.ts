@@ -20,6 +20,7 @@ export const PLATFORM_SECTIONS = [
   "pipelines",
   "governance",
   "observability",
+  "runtime",
 ] as const;
 
 export type PlatformSectionId = (typeof PLATFORM_SECTIONS)[number];
@@ -40,9 +41,11 @@ const ALIASES: Record<string, PlatformSectionId> = {
   "mcp-pool": "mcp-pool",
   models: "ai-models",
   "ai-models": "ai-models",
+  agents: "ai-models",
   knowledge: "knowledge",
   memory: "memory-continuity",
   "memory-continuity": "memory-continuity",
+  runtime: "runtime",
   automation: "automation",
   pipelines: "pipelines",
   governance: "governance",

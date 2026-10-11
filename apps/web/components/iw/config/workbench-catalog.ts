@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { DepartmentId } from './department-schema'
+export type { DepartmentId } from './department-schema'
 
 export type IndustryId =
   | 'SAAS_TECH'

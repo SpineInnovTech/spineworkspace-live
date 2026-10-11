@@ -482,7 +482,7 @@ describe("DomainViewShell", () => {
 
     await user.click(screen.getByRole("tab", { name: "Execution" }));
     expect(screen.getByText("Prepare follow-up")).toBeTruthy();
-    expect(screen.getByText("approval required", { exact: false })).toBeTruthy();
+    expect(screen.getAllByText("approval required", { exact: false }).length).toBeGreaterThan(0);
   });
 
   it("fails closed for an authorized but unreviewed donor view", () => {

@@ -36,6 +36,7 @@ import { resolveSessionPrincipal } from "@/lib/gateway/session-principal";
 import { createCanonicalWorkRecord } from "@/lib/spine/create-canonical-work-record";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +50,7 @@ async function loadBusinessContext(request: NextRequest, domain?: string) {
   const qs = domain ? `?domain=${encodeURIComponent(domain)}` : "";
   const origin = new URL(request.url).origin;
   try {
-    const res = await fetch(`${origin}/api/spine/business-context${qs}`, {
+    const res = await (await resolveGatewayFetcher())(`${origin}/api/spine/business-context${qs}`, {
       headers: {
         Authorization: request.headers.get("authorization") ?? "",
         cookie: request.headers.get("cookie") ?? "",
@@ -186,7 +187,7 @@ export async function POST(request: NextRequest) {
 
   if (!body.dryRun && workId && (runtime.twinFacing || agent.category === "domain-twin")) {
     try {
-      const proposeRes = await fetch(`${GATEWAY_URL}/api/v1/twin/propose`, {
+      const proposeRes = await (await resolveGatewayFetcher())(`${GATEWAY_URL}/api/v1/twin/propose`, {
         method: "POST",
         headers: {
           Authorization: bearer,
@@ -230,7 +231,7 @@ export async function POST(request: NextRequest) {
         };
 
         if (proposeBody.proposal.prepare_body && proposal.requiresApproval) {
-          const prepRes = await fetch(`${GATEWAY_URL}/api/v1/handoff/prepare`, {
+          const prepRes = await (await resolveGatewayFetcher())(`${GATEWAY_URL}/api/v1/handoff/prepare`, {
             method: "POST",
             headers: {
               Authorization: bearer,

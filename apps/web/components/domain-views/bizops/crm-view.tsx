@@ -12,10 +12,7 @@ import {
   Phone,
   Mail,
   Calendar,
-  MessageSquare,
-  TrendingUp,
-  Filter,
-} from "lucide-react";
+  MessageSquare} from "lucide-react";
 import { useWorkspaceEntities } from "@/lib/hooks/use-workspace-entities";
 import { formatCurrency, stageColor, type Lead, type LeadStage } from "./bizops-data";
 
@@ -35,7 +32,7 @@ const SOURCE_ICONS: Record<string, string> = {
   other: "📋",
 };
 
-const ACTIVITY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const _ACTIVITY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   call: Phone,
   email: Mail,
   meeting: Calendar,
@@ -43,7 +40,7 @@ const ACTIVITY_ICONS: Record<string, React.ComponentType<{ className?: string }>
 };
 
 export function CRMView() {
-  const { data: leads, isLoading } = useWorkspaceEntities<Lead>("contact");
+  const { data: leads, isLoading: _isLoading } = useWorkspaceEntities<Lead>("contact");
   const [view, setView] = useState<"kanban" | "list">("kanban");
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState<LeadStage | "all">("all");

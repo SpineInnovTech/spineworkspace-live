@@ -3,8 +3,7 @@
  * Entity: Value_Streams
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Search, ArrowDown, Clock, Zap, DollarSign } from "lucide-react";
+import { Search, ArrowDown, Clock, Zap } from "lucide-react";
 import {
   getAccountName,
   formatCurrency,

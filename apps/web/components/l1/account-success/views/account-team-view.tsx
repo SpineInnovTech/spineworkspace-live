@@ -3,7 +3,6 @@
  * Internal + Client team with engagement, champions, and contact info.
  */
 import { useMemo } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Users, Mail, Phone, Star, UserX, UserCheck, MessageSquare, Loader2 } from "lucide-react";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 import { type PeopleTeam } from "../csm-intelligence-data";

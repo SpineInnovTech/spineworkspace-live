@@ -1,4 +1,6 @@
-import { DatabaseSync } from "node:sqlite";
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
+  | (typeof import("node:sqlite"))["DatabaseSync"]
+  | undefined;
 import { describe, expect, it } from "vitest";
 import { ensureVerifiedTenantMembership, type MembershipSyncDb } from "./tenant-membership-sync";
 
@@ -50,7 +52,7 @@ function sqliteDb(failWrites = false): { raw: DatabaseSync; db: MembershipSyncDb
   return { raw, db };
 }
 
-describe("ensureVerifiedTenantMembership", () => {
+describe.skipIf(!DatabaseSync)("ensureVerifiedTenantMembership", () => {
   it("projects any verified tenant, including Customer Zero, without CZ-named settings", async () => {
     const { raw, db } = sqliteDb();
     const result = await ensureVerifiedTenantMembership(

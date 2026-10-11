@@ -46,8 +46,7 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+  CardTitle} from '@/components/ui/card'
 import {
   ChartContainer,
   ChartTooltip,
@@ -61,8 +60,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+  DropdownMenuTrigger} from '@/components/ui/dropdown-menu'
 import {
   Table,
   TableBody,
@@ -72,7 +70,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PageHeader, Stat, StatRow, StatusBadge } from '@/components/iw/primitives'
+import { PageHeader, StatusBadge } from '@/components/iw/primitives'
 import { HealthBar } from '@/components/iw/dialogs/entity-workspace'
 import {
   useWorkspace,
@@ -84,8 +82,7 @@ import {
   DEPT_MAP,
   TOOL_CATEGORY_COLORS,
   type DepartmentDef,
-  type DepartmentId,
-} from '@/components/iw/config/department-schema'
+  type DepartmentId} from '@/components/iw/config/department-schema'
 import {
   DEPARTMENT_L1_BRIDGES,
   DEPARTMENT_WORKBENCHES,
@@ -97,7 +94,7 @@ import { domainRouteManifest } from '@/components/l1/domain-route-manifest'
 import { cn } from '@/lib/utils'
 import { UnifiedDepartmentWork } from '@/components/iw/views/unified-department-work'
 
-function Icon({ className }: { name: string; className?: string }) {
+function _Icon({ className }: { name: string; className?: string }) {
   return <Circle className={className} aria-hidden="true" />
 }
 
@@ -133,7 +130,7 @@ function RoleSwitcher() {
   )
 }
 
-function RoleBanner({ dept }: { dept: DepartmentDef }) {
+function _RoleBanner({ dept }: { dept: DepartmentDef }) {
   const { role } = useWorkspace()
   const { projection } = useRoleProjection()
   const industry = projection ? INDUSTRY_MAP[projection.industry] : null
@@ -183,7 +180,7 @@ function RoleBanner({ dept }: { dept: DepartmentDef }) {
   )
 }
 
-function ToolStrip({ dept }: { dept: DepartmentDef }) {
+function _ToolStrip({ dept }: { dept: DepartmentDef }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
@@ -211,7 +208,7 @@ function ToolStrip({ dept }: { dept: DepartmentDef }) {
   )
 }
 
-function IndustryOverlayCard({ dept }: { dept: DepartmentDef }) {
+function _IndustryOverlayCard({ dept }: { dept: DepartmentDef }) {
   const { projection } = useRoleProjection()
   const industry = projection ? INDUSTRY_MAP[projection.industry] : null
 
@@ -260,7 +257,7 @@ function IndustryOverlayCard({ dept }: { dept: DepartmentDef }) {
   )
 }
 
-function L1CoverageCard({ dept }: { dept: DepartmentDef }) {
+function _L1CoverageCard({ dept }: { dept: DepartmentDef }) {
   const bridge = DEPARTMENT_L1_BRIDGES[dept.id]
   const l1ViewCount = bridge.domains.reduce(
     (total, domain) => total + (domainRouteManifest[domain]?.length ?? 0),
@@ -319,7 +316,7 @@ function L1CoverageCard({ dept }: { dept: DepartmentDef }) {
   )
 }
 
-function ProjectionAssetsCard({
+function _ProjectionAssetsCard({
   dept,
   departmentViews,
   departmentPages,
@@ -392,7 +389,7 @@ function ProjectionAssetsCard({
   )
 }
 
-function SharedInventoryCard({ dept }: { dept: DepartmentDef }) {
+function _SharedInventoryCard({ dept }: { dept: DepartmentDef }) {
   const inventory = React.useMemo(() => getProjectionInventory(dept.id), [dept.id])
 
   return (
@@ -474,7 +471,7 @@ function SharedInventoryCard({ dept }: { dept: DepartmentDef }) {
   )
 }
 
-function EntityTable({
+function _EntityTable({
   dept,
   departmentViews,
 }: {
@@ -568,7 +565,7 @@ const trendConfig = {
   secondary: { label: 'Secondary', color: 'var(--chart-1)' },
 } satisfies ChartConfig
 
-function TrendCard({ dept }: { dept: DepartmentDef }) {
+function _TrendCard({ dept }: { dept: DepartmentDef }) {
   return (
     <Card>
       <CardHeader>
@@ -602,7 +599,7 @@ function TrendCard({ dept }: { dept: DepartmentDef }) {
   )
 }
 
-function TwinCapabilitiesCard({ dept }: { dept: DepartmentDef }) {
+function _TwinCapabilitiesCard({ dept }: { dept: DepartmentDef }) {
   return (
     <Card>
       <CardHeader>
@@ -629,7 +626,7 @@ function formatFreshness(timestamp: number | null) {
   return `${Math.round(diffHours / 24)}d ago`
 }
 
-function ProjectionContractCard({
+function _ProjectionContractCard({
   dept,
   departmentViews,
   departmentPages,
@@ -699,8 +696,8 @@ export function ProjectedWorkbench({
   viewLabel?: string
 }) {
   const roleDepartment = useDepartment()
-  const { views, articles } = useWorkspace()
-  const { projection } = useRoleProjection()
+  const { views, articles: _articles } = useWorkspace()
+  const { projection: _projection } = useRoleProjection()
   const dept = departmentId ? DEPT_MAP[departmentId] : roleDepartment
   const [tab, setTab] = React.useState("database")
   const [selectedRow, setSelectedRow] = React.useState<string | null>(null)
@@ -711,7 +708,7 @@ export function ProjectedWorkbench({
   // Connect Twin Context
   const twinContext = useTwinContext?.() || null;
 
-  const departmentViews = React.useMemo(
+  const _departmentViews = React.useMemo(
     () => views.filter((view) => view.departmentId === dept.id),
     [dept.id, views],
   )

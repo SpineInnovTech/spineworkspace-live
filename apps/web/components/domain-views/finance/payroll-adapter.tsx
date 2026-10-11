@@ -3,8 +3,7 @@
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
-  AuthorizedWorkbenchProvenance,
-} from "@/components/projections/domain-view-shell";
+  AuthorizedWorkbenchProvenance} from "@/components/projections/domain-view-shell";
 
 import {
   ContinuityRail,
@@ -12,11 +11,9 @@ import {
   SignalPill,
   formatEntityCurrency,
   formatShortDate,
-  metadataDate,
-  metadataNumber,
+  metadataDate, 
   metadataText,
-  signalsForEntity,
-} from "./shared";
+  signalsForEntity} from "./shared";
 
 export interface PayrollAdapterProps {
   entities: AuthorizedSpineEntity[];

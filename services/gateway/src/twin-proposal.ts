@@ -198,6 +198,60 @@ export async function loadEdgeWorkContext(
   } catch {
     // source_links absent on this plane — no evidence, not an error.
   }
+  try {
+    const published = await db
+      .prepare(
+        `SELECT canonical_id, entity_type, name, payload, source_connector
+           FROM spine_entities
+          WHERE tenant_id = ? AND valid_until IS NULL
+          ORDER BY updated_at DESC LIMIT 40`
+      )
+      .bind(tenantId)
+      .all<{
+        canonical_id?: string;
+        entity_type?: string;
+        name?: string;
+        payload?: string;
+        source_connector?: string;
+      }>();
+    for (const row of published.results ?? []) {
+      const id = row.canonical_id?.trim();
+      if (!id) continue;
+      let summary = row.name?.trim() || "";
+      if (row.payload) {
+        try {
+          const parsed = JSON.parse(row.payload) as {
+            subject?: string;
+            title?: string;
+            preview?: string;
+            summary?: string;
+            description?: string;
+            name?: string;
+          };
+          summary =
+            parsed.summary ||
+            parsed.subject ||
+            parsed.title ||
+            parsed.preview ||
+            parsed.description ||
+            parsed.name ||
+            summary;
+        } catch {
+          // payload is not the tool body — the name is still evidence
+        }
+      }
+      if (!summary) continue;
+      const entityType = (row.entity_type || "entity").toLowerCase();
+      ctx.evidence.push({
+        id: `fabric:${id}`,
+        sourceRef: `spine://entity/${entityType}/${id}`,
+        summary,
+        authority: "canonical",
+      });
+    }
+  } catch {
+    // Fabric rows are absent until the normalizer publishes a tool extract.
+  }
   for (const id of asArray(data.related_entity_ids)) if (typeof id === "string") ctx.entities.push({ id });
   for (const id of asArray(data.related_kpi_ids)) if (typeof id === "string") ctx.kpis.push({ id, label: id });
   for (const key of ["resolves_signal_id", "source_signal_id"] as const) {

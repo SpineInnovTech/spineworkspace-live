@@ -7,7 +7,6 @@
  *         institutional knowledge base, onboarding guides
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/lib/hooks/use-workspace-entities";
 import {
   BookOpen,
@@ -16,13 +15,11 @@ import {
   Lightbulb,
   FolderOpen,
   Search,
-  CheckCircle2,
-  Clock,
+  CheckCircle2, 
   ChevronDown,
   ChevronRight,
   RefreshCw,
-  Tag,
-} from "lucide-react";
+  Tag} from "lucide-react";
 
 const ENTITY_TYPES = [
   "document",
@@ -52,7 +49,7 @@ export function KnowledgeManagementView() {
   const publishedArticles = articles.filter(
     (a: any) => a.status === "published" || a.status === "active"
   );
-  const draftDocs = documents.filter((d: any) => d.status === "draft" || d.status === "pending");
+  const _draftDocs = documents.filter((d: any) => d.status === "draft" || d.status === "pending");
 
   const allItems = [...documents, ...sops, ...training, ...articles, ...onboarding, ...playbooks];
 

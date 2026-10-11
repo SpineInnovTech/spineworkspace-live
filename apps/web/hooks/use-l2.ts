@@ -2,11 +2,11 @@
 
 import { useState, useCallback } from "react";
 
-export function useL2(context?: any, options?: any) {
+export function useL2(_context?: any, _options?: any) {
   return { data: null, isLoading: false, loading: false, error: null, refetch: async () => {} };
 }
 
-export function useL2Insights(context?: any, options?: any) {
+export function useL2Insights(_context?: any, _options?: any) {
   return {
     data: [] as any[],
     insights: [] as any[],
@@ -17,7 +17,7 @@ export function useL2Insights(context?: any, options?: any) {
   };
 }
 
-export function useL2Recommendations(context?: any, options?: any) {
+export function useL2Recommendations(_context?: any, _options?: any) {
   return {
     data: [] as any[],
     recommendations: [] as any[],
@@ -28,7 +28,7 @@ export function useL2Recommendations(context?: any, options?: any) {
   };
 }
 
-export function useL2Decisions(context?: any, options?: any) {
+export function useL2Decisions(_context?: any, _options?: any) {
   return {
     data: [] as any[],
     decisions: [] as any[],
@@ -39,7 +39,7 @@ export function useL2Decisions(context?: any, options?: any) {
   };
 }
 
-export function useL2Decide(context?: any) {
+export function useL2Decide(_context?: any) {
   return {
     decide: async (_payload: any) => {},
     mutateAsync: async (_payload: any) => {},
@@ -49,7 +49,7 @@ export function useL2Decide(context?: any) {
   };
 }
 
-export function useL2DismissInsight(context?: any) {
+export function useL2DismissInsight(_context?: any) {
   const [isPending, setIsPending] = useState(false);
 
   const dismissInsight = useCallback(async (_id?: string) => {

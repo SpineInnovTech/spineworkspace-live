@@ -70,6 +70,7 @@ export const PROVIDER_OBJECT_CLASS_MAP: Record<string, Record<string, ProviderOb
   },
   hubspot: {
     company: "BUSINESS_ENTITY",
+    account: "BUSINESS_ENTITY",
     contact: "IDENTITY",
     deal: "BUSINESS_ENTITY",
     ticket: "WORK_ITEM",
@@ -112,6 +113,7 @@ export const PROVIDER_OBJECT_CLASS_MAP: Record<string, Record<string, ProviderOb
   gmail: {
     message: "COMMUNICATION",
     thread: "COMMUNICATION",
+    email: "COMMUNICATION",
   },
   outlook: {
     message: "COMMUNICATION",
@@ -179,6 +181,7 @@ export const PROVIDER_OBJECT_CLASS_MAP: Record<string, Record<string, ProviderOb
   // ── Productivity / Documents ───────────────────────────────────────────────
   notion: {
     page: "DOCUMENT",
+    file: "DOCUMENT",
     database: "PLATFORM",
   },
   "google-drive": {

@@ -1,23 +1,17 @@
 "use client"
 
-import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { PageHeader, StatRow, Stat } from "@/components/iw/primitives"
-import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  AreaChart, Area, ComposedChart, Line
+import {  Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,  ComposedChart, Line
 } from "recharts"
 import { 
-  DollarSign, TrendingUp, TrendingDown, FileText, CheckCircle2, 
-  AlertCircle, Calendar, Download, RefreshCw, Layers
+  DollarSign, TrendingUp, TrendingDown, FileText,  Calendar,   Layers
 } from "lucide-react"
 
 export function FinanceDashboard() {
-  const { data: proj, loading } = useHydrateProjection<any>("finance");
+  const { data: _proj, loading: _loading } = useHydrateProjection<any>("finance");
 
   const revenueData = [
     { month: "Jan", arr: 3.2, mr: 0.28, target: 3.0 },

@@ -22,20 +22,15 @@ import {
   Globe,
   BookOpen,
   Database,
-  Loader2,
-  ChevronRight,
+  Loader2, 
   Plus,
   ShoppingBag,
   Headphones,
   Brain,
-  Megaphone,
-  Sparkles,
-} from "lucide-react";
+  Megaphone} from "lucide-react";
 import {
   AreaChart,
-  Area,
-  BarChart,
-  Bar,
+  Area, 
   XAxis,
   YAxis,
   CartesianGrid,
@@ -43,11 +38,10 @@ import {
   ResponsiveContainer,
   PieChart,
   Pie,
-  Cell,
-} from "recharts";
+  Cell} from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
-import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
+import { ReadinessBar} from "@/components/l2/spine/readiness-bar";
 import { useSpine } from "@/components/l2/spine/spine-client";
 import { useAuth } from "@/components/core/auth/auth-provider";
 import { useL2Recommendations, useL2Decide } from "@/hooks/use-l2";
@@ -61,8 +55,7 @@ import {
   type Client,
   type Deal,
   type BizMetric,
-  type AIBusinessInsight,
-} from "./bizops-data";
+  type AIBusinessInsight} from "./bizops-data";
 
 /** Map L2 recommendation to PendingApproval shape. */
 function recToApproval(rec: L2Recommendation): PendingApproval {
@@ -136,7 +129,7 @@ export function BizOpsDashboard() {
   const spine = useSpine();
   const clients = (batch.account ?? []) as Client[];
   const deals = (batch.opportunity ?? []) as Deal[];
-  const metrics = (batch.ops_metric ?? []) as BizMetric[];
+  const _metrics = (batch.ops_metric ?? []) as BizMetric[];
   const insights = (batch.generated_insight ?? []) as AIBusinessInsight[];
 
   // HITL approval queue

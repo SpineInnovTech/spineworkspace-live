@@ -5,27 +5,19 @@
 // Supports initiative, insight, decision, task, and entity node types.
 // From tools we extract context and business context — canvas visualizes that context spatially.
 
-import { useState, useRef, useEffect, useCallback, type MouseEvent } from "react";
+import { useState, useRef, useCallback, type MouseEvent } from "react";
 import {
   Sparkles,
   Plus,
   ZoomIn,
   ZoomOut,
-  Maximize2,
-  Move,
-  Brain,
-  CheckCircle2,
-  AlertCircle,
-  Database,
-  ArrowRight,
+  Maximize2, 
+  Brain, 
+  Database, 
   Send,
   Workflow,
-  ShieldCheck,
-  Tag,
-  Link2,
-  Trash2,
-  ChevronRight,
-} from "lucide-react";
+  ShieldCheck,  
+  Trash2} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -151,7 +143,7 @@ export function InteractiveCanvasSurface({
     }
   }, []);
 
-  const { isConnected: isStreamConnected, lastPing } = useCanvasStream(domain, handleStreamEvent);
+  const { isConnected: isStreamConnected, lastPing: _lastPing } = useCanvasStream(domain, handleStreamEvent);
 
   // Default Four-Button Handlers calling /api/twin
   const defaultStoreInSpine = async (node: CanvasNode) => {

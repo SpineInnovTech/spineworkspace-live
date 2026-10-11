@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
-import { Search, Mail, Send, Eye, MousePointer, AlertCircle, ArrowUpRight, TrendingUp, BarChart3, Clock, Users } from "lucide-react"
+import { Search, Mail, Send, Eye, MousePointer, AlertCircle, BarChart3, Clock, Users } from "lucide-react"
 
 const emailMetrics = [
   { label: "Total Sent", value: "1.2M", trend: "+12%", trendUp: true },
@@ -27,8 +27,8 @@ const recentBroadcasts = [
 ]
 
 export function MarketingEmailView() {
-  const { data: proj } = useHydrateProjection("marketing");
-  const [search, setSearch] = useState("");
+  const { data: _proj } = useHydrateProjection("marketing");
+  const [_search, _setSearch] = useState("");
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-background">

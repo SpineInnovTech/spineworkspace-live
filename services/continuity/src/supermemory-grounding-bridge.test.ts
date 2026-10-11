@@ -30,7 +30,7 @@ describe("supermemory-grounding-bridge", () => {
     });
 
     const result = await syncOrgMemoryGroundingToSupermemory(
-      { apiKey: "test-key", fetchImpl },
+      { resolveApiKey: () => "test-key", fetchImpl },
       "tenant-1",
       [
         {
@@ -68,7 +68,7 @@ describe("supermemory-grounding-bridge", () => {
     });
 
     const result = await syncOrgMemoryGroundingToSupermemory(
-      { apiKey: "test-key", fetchImpl },
+      { resolveApiKey: () => "test-key", fetchImpl },
       "tenant-1",
       [
         {
@@ -86,7 +86,7 @@ describe("supermemory-grounding-bridge", () => {
   it("skips updates without groundingState", async () => {
     const fetchImpl = vi.fn();
     const result = await syncOrgMemoryGroundingToSupermemory(
-      { apiKey: "test-key", fetchImpl },
+      { resolveApiKey: () => "test-key", fetchImpl },
       "tenant-1",
       [{ memoryId: "plain", contentJson: JSON.stringify({ topic: "no grounding" }) }]
     );

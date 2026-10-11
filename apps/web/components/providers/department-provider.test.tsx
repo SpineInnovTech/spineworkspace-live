@@ -18,6 +18,8 @@ const navigation = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({
   usePathname: () => navigation.pathname,
   useParams: () => ({ view: navigation.view }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), forward: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 const configuredProfile = {
@@ -145,7 +147,8 @@ function authorizedPayload(selectedProfile = configuredProfile): AuthorizedProje
     entity_type: "deal",
     name: "Server authorized deal",
     status: "open",
-    metadata: { stage: "review" },
+    stage: "qualify",
+    metadata: { stage: "qualify" },
     tenant_id: "tenant-1",
     created_at: "2026-08-09T07:00:00.000Z",
     updated_at: "2026-08-09T07:55:00.000Z",

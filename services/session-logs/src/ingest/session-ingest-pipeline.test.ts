@@ -26,7 +26,7 @@ describe("session-ingest-pipeline", () => {
   it("persistRawSession writes via ObjectStore port", async () => {
     const puts: string[] = [];
     const objectStore: ObjectStore = {
-      put: async (key) => {
+      put: async (key: string) => {
         puts.push(key);
         return { key };
       },

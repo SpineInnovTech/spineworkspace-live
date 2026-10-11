@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { toast } from "sonner";
 import {
   ArrowUpDown,
@@ -13,16 +13,10 @@ import {
   Pencil,
   Trash2,
   Link2,
-  Copy,
-  Download,
+  Copy, 
   Plus,
-  RefreshCw,
-  Loader2,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+  RefreshCw} from "lucide-react";
 
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -33,30 +27,26 @@ import {
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  TableRow} from "@/components/ui/table";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuShortcut,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
+  ContextMenuTrigger} from "@/components/ui/context-menu";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  SelectValue} from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import {
@@ -66,8 +56,7 @@ import {
   PaginationItem,
   PaginationLink,
   PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+  PaginationPrevious} from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSpineQuery, useRecordDelete } from "@/lib/spine-network/hooks";
 import type { SpineEntity } from "@/lib/types/spine";
@@ -163,7 +152,7 @@ export function EntityDataTable({
     for (const id of ids) {
       try {
         await remove({ entityType, entityId: id, reasoning: "Bulk delete from data table" });
-      } catch {}
+      } catch { /* noop */ }
     }
     toast.success(`Deleted ${ids.length} records`);
     setSelected(new Set());

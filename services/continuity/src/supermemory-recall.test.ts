@@ -37,7 +37,7 @@ describe("supermemory-recall", () => {
     );
 
     const result = await searchSupermemoryHistorical({
-      apiKey: "test-key",
+      resolveApiKey: () => "test-key",
       tenantId: "tenant-1",
       userId: "user-1",
       query: "renewal",

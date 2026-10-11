@@ -28,8 +28,67 @@ import {
   type SyncOptions,
 } from "@spineworkspace/connectors";
 import { stampSpineReadAnchors } from "@spineworkspace/capability";
+import {
+  hostIngestionSignatureMatches,
+  hostPushEntityType,
+  ingestionCanonical,
+  parseHostPush,
+  stableSourceUuid,
+} from "./host-ingestion";
 
-/** In-isolate store for spine.proof.echo canary records (no external side effect). */
+/**
+ * Hand a loader record to the normalizer. The queue is the only ingest.
+ * An MCP tool call is not a projection and must not stand in for it.
+ */
+export async function enqueuePipelineMessage(
+  env: LoaderEnv,
+  message: PipelineQueueMessage
+): Promise<void> {
+  if (!env.PIPELINE_QUEUE) {
+    throw new Error("pipeline_queue_unavailable");
+  }
+  await env.PIPELINE_QUEUE.send(message);
+}
+
+/** Tool rows enter the normalizer only through the pipeline queue. */
+async function enqueueExtracted(
+  env: LoaderEnv,
+  input: {
+    tenantId: string;
+    source: string;
+    sourceType: PipelineQueueMessage["source_type"];
+    records: Array<Record<string, unknown>>;
+    phase?: "creamy" | "delta" | "full";
+    jobId?: string;
+  }
+): Promise<number> {
+  const now = new Date().toISOString();
+  for (const record of input.records) {
+    const sourceId = String(record.source_id || record.id || crypto.randomUUID());
+    await enqueuePipelineMessage(env, {
+      message_version: 1,
+      stage: "analyze",
+      source: input.source,
+      source_type: input.sourceType,
+      tenant_id: input.tenantId,
+      payload: {
+        ...record,
+        _entity_type: String(record.entity_type || record.type || "unknown"),
+        _source_id: sourceId,
+        _tenant_id: input.tenantId,
+      },
+      metadata: {
+        trace_id: `loader-${input.jobId || input.source}-${crypto.randomUUID()}`,
+        attempt: 0,
+        received_at: now,
+        extracted_at: now,
+        loader_job_id: input.jobId,
+        phase: input.phase,
+      },
+    });
+  }
+  return input.records.length;
+}
 const spineProofEchoRecords = new Map<string, Record<string, unknown>>();
 
 function spineProofRecordKey(tenantId: string, anchor: string): string {
@@ -709,7 +768,8 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
   // Check if there's a bindable tool capability
   const { NeonCapabilityRegistryStore } =
     await import("../../integration-management-mcp/src/capability-registry-store");
-  const durableRegistry = new NeonCapabilityRegistryStore(sql as any);
+  const { neon } = await import("@neondatabase/serverless");
+  const durableRegistry = new NeonCapabilityRegistryStore(neon(c.env.DATABASE_URL) as any);
   const tools = await durableRegistry.listTools();
   const bindableTool = tools.find(
     (tool) =>
@@ -780,9 +840,9 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
   }
 
   if (!connectorRes.ok) {
-    const errorBody = (await connectorRes.json().catch(() => ({}))) as
-      | { error?: { code?: string; message?: string } }
-      | {};
+    const errorBody = (await connectorRes.json().catch(() => ({}))) as {
+      error?: { code?: string; message?: string };
+    };
     return c.json(
       {
         error: errorBody.error || {
@@ -794,7 +854,12 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
     );
   }
 
-  const connectorBody = await connectorRes.json().catch(() => ({}));
+  const connectorBody = (await connectorRes.json().catch(() => ({}))) as {
+    acknowledged?: boolean;
+    provider_reference?: unknown;
+    id?: unknown;
+    raw?: unknown;
+  };
 
   // Return the real provider response (not stub)
   return c.json({
@@ -1017,10 +1082,125 @@ app.post("/internal/background-sync", async (c) => {
  * On-demand provider sync entry — the surface connector-sync calls for
  * per-entity fetches. Resolves the tenant connection (token + metadata),
  * instantiates the registered provider adapter via createProviderConnector,
- * runs universalSync scoped to the entity type, edge-writes spine_entities,
- * and returns { synced, entities, next_cursor } so the caller can advance
- * its checkpoint only after this response.
+ * runs universalSync scoped to the entity type, and enqueues accepted
+ * records on PIPELINE_QUEUE. Returns { synced, queued, next_cursor }.
+ * Spine Fabric is written by the normalizer, not this handler.
  */
+/**
+ * POST /api/v1/host-ingestion
+ *
+ * The connected host pushes a record it already read. The signature covers
+ * the tenant and source id. A provider token in the body is rejected.
+ * The tenant must already have a connection binding. The queue is the ingest.
+ */
+app.post("/api/v1/host-ingestion", async (c) => {
+  try {
+    const hmacBinding = (c.env as { HOST_INGESTION_HMAC?: string | { get(): Promise<string> } })
+      .HOST_INGESTION_HMAC;
+    const secret =
+      typeof hmacBinding === "string"
+        ? hmacBinding
+        : hmacBinding && typeof hmacBinding.get === "function"
+          ? await hmacBinding.get()
+          : "";
+    if (!secret) return c.json({ error: "host_ingestion_not_configured" }, 503);
+
+    const tenantId = c.req.header("x-tenant-id")?.trim() || "";
+    const timestamp = c.req.header("x-ingestion-timestamp")?.trim() || "";
+    const signature = c.req.header("x-ingestion-signature")?.trim() || "";
+    if (!tenantId || !timestamp || !signature) return c.json({ error: "unauthorized" }, 401);
+    const age = Math.abs(Date.now() - Number(timestamp));
+    if (!Number.isFinite(age) || age > 5 * 60 * 1000) {
+      return c.json({ error: "signature_expired" }, 401);
+    }
+
+    const raw = (await c.req.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!raw || typeof raw !== "object") return c.json({ error: "invalid_body" }, 400);
+    const parsed = parseHostPush(raw);
+    if (typeof parsed === "string") return c.json({ error: parsed }, 400);
+
+    const canonical = ingestionCanonical({
+      timestamp,
+      tenantId,
+      provider: parsed.provider,
+      sourceId: parsed.provider_object_id,
+    });
+    if (!(await hostIngestionSignatureMatches(secret, canonical, signature))) {
+      return c.json({ error: "unauthorized" }, 401);
+    }
+
+    const rawUrl = c.env.DATABASE_URL || c.env.FORTRESS_DATABASE_URL;
+    const databaseUrl =
+      typeof rawUrl === "string"
+        ? rawUrl
+        : rawUrl && typeof (rawUrl as { get?: () => Promise<string> }).get === "function"
+          ? await (rawUrl as { get(): Promise<string> }).get()
+          : "";
+    if (!databaseUrl) return c.json({ error: "binding_store_unavailable" }, 503);
+    const { neon } = await import("@neondatabase/serverless");
+    const sql = neon(databaseUrl);
+    const binding = await sql`
+      SELECT authorization_status FROM spine.connection_binding
+      WHERE tenant_id = ${tenantId} AND provider = ${parsed.provider}
+      LIMIT 1
+    `;
+    const status = String(binding[0]?.authorization_status || "");
+    if (!["connected", "authorized", "active"].includes(status)) {
+      return c.json({ error: "tenant_binding_denied" }, 403);
+    }
+
+    const idempotencyKey = `host-push:${tenantId}:${parsed.provider}:${parsed.provider_object_id}`;
+    const kv = (c.env as { MCP_IDEMPOTENCY?: KVNamespace }).MCP_IDEMPOTENCY;
+    if (kv) {
+      const prior = await kv.get(idempotencyKey);
+      if (prior) return c.json({ status: "idempotent_replay", trace_id: prior }, 200);
+    }
+
+    const sourceUuid = await stableSourceUuid(
+      tenantId,
+      parsed.provider,
+      parsed.provider_object_id
+    );
+    const traceId = crypto.randomUUID();
+    const now = new Date().toISOString();
+    await enqueuePipelineMessage(c.env, {
+      message_version: 1,
+      stage: "analyze",
+      source: parsed.provider,
+      source_type: "host_push",
+      tenant_id: tenantId,
+      payload: {
+        _entity_type: hostPushEntityType(parsed.provider),
+        _source_id: parsed.provider_object_id,
+        _tenant_id: tenantId,
+        id: sourceUuid,
+        source_id: parsed.provider_object_id,
+        title: parsed.title,
+        name: parsed.title,
+        body: parsed.body,
+        host: parsed.host,
+        credential_plane: "host",
+      },
+      metadata: {
+        trace_id: traceId,
+        attempt: 0,
+        received_at: now,
+        extracted_at: parsed.observed_at,
+        phase: "delta",
+      },
+    });
+    if (kv) await kv.put(idempotencyKey, traceId, { expirationTtl: 60 * 60 * 24 * 7 });
+    return c.json(
+      { status: "queued", trace_id: traceId, route: "loader → normalizer → spine" },
+      202
+    );
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[host-ingestion]", message);
+    return c.json({ error: "host_ingestion_failed" }, 500);
+  }
+});
+
 app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
   const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
   const provider = c.req.param("provider");
@@ -1087,140 +1267,37 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
       limit: body.limit,
     });
 
-    // Canonical ingest — the same pipeline.ingest path creamy/background
-    // syncs use. The caller's checkpoint may only advance on records the
-    // pipeline accepted, so ingest precedes the edge projection write.
-    const mcp = (c.env as { MCP?: Fetcher }).MCP;
-    const accepted: typeof syncResult.entities = [];
-
+    // Queue is the only ingest. The normalizer writes Spine Fabric
+    // (Neon fortress + Cloudflare operational). This handler does not.
+    let queued = 0;
     if (syncResult.entities.length > 0) {
-      if (!mcp) {
-        return c.json(
-          { error: "pipeline_ingest_unavailable", correlation_id: correlationId },
-          503
-        );
-      }
-      let ingestFailed = 0;
-      for (const e of syncResult.entities) {
-        const pipelineMsg: PipelineQueueMessage = {
-          message_version: 1,
-          stage: "analyze",
+      try {
+        queued = await enqueueExtracted(c.env, {
+          tenantId,
           source: provider,
-          source_type: "connector_sync",
-          tenant_id: tenantId,
-          payload: {
+          sourceType: "connector_sync",
+          phase:
+            body.phase === "creamy" || body.phase === "delta" || body.phase === "full"
+              ? body.phase
+              : undefined,
+          records: syncResult.entities.map((e) => ({
             entity_type: e.entity_type,
             name: e.name,
             source: e.source,
             source_id: e.source_id,
             data: e.data,
-            _entity_type: e.entity_type,
-            _source_id: e.source_id || crypto.randomUUID(),
-            _tenant_id: tenantId,
-          },
-          metadata: {
-            trace_id: `loader-sync-${correlationId}-${crypto.randomUUID()}`,
-            attempt: 0,
-            received_at: new Date().toISOString(),
-            extracted_at: new Date().toISOString(),
-            phase:
-              body.phase === "creamy" || body.phase === "delta" || body.phase === "full"
-                ? body.phase
-                : undefined,
-            synced_at: new Date().toISOString(),
-          },
-        };
-        try {
-          const ingestResp = await mcp.fetch("http://internal/invoke", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              tool: "pipeline.ingest",
-              arguments: {
-                tenant_id: pipelineMsg.tenant_id,
-                source: pipelineMsg.source,
-                source_type: pipelineMsg.source_type,
-                payload: pipelineMsg,
-              },
-            }),
-          });
-          if (ingestResp.ok) {
-            accepted.push(e);
-          } else {
-            ingestFailed++;
-            console.error(
-              `[Loader] pipeline.ingest rejected ${provider}/${e.entity_type}:${e.source_id} — HTTP ${ingestResp.status}`
-            );
-          }
-        } catch (ingestErr) {
-          ingestFailed++;
-          console.error(`[Loader] pipeline.ingest failed for ${provider}:`, ingestErr);
-        }
-      }
-      // Any rejection means the caller must not advance its checkpoint.
-      if (ingestFailed > 0) {
-        return c.json(
-          {
-            error: "pipeline_ingest_partial_failure",
-            synced: accepted.length,
-            rejected: ingestFailed,
-            correlation_id: correlationId,
-          },
-          502
-        );
-      }
-    }
-
-    // Edge projection write — serving substrate downstream of canonical
-    // acceptance, same contract as creamy ingest. The spine_read_cache anchor
-    // only stamps when the projection actually materialized; a failed batch
-    // withholds freshness evidence so cache resolution stays honest.
-    const db = c.env.EDGE_DB;
-    if (db) {
-      let materialized = accepted.length === 0;
-      if (accepted.length > 0) {
-        const stmts = accepted.map((e) => {
-          const sid = e.source_id || crypto.randomUUID();
-          return db
-            .prepare(
-              `/* EDGE_PROJECTION_WRITE */
-               INSERT OR REPLACE INTO spine_entities
-               (id, tenant_id, entity_type, name, source, source_id, status, data, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, 'active', ?, datetime('now'))`
-            )
-            .bind(
-              sid,
-              tenantId,
-              e.entity_type,
-              e.name || e.source_id,
-              e.source || provider,
-              e.source_id,
-              JSON.stringify(e.data || {})
-            );
+          })),
         });
-        try {
-          await db.batch(stmts);
-          materialized = true;
-        } catch (err) {
-          console.warn(`[Loader] spine_entities write (non-fatal):`, err);
-        }
-      }
-      if (materialized) {
-        await stampSpineReadAnchors(db, {
-          tenantId,
-          workspaceId: tenantId,
-          entityTypes: [entityType],
-          complete: !syncResult.next_cursor,
-          producer: "loader:connector-sync",
-        }).catch((err: unknown) => {
-          console.warn(`[Loader] spine_read_cache anchor (non-fatal):`, err);
-        });
+      } catch (ingestErr) {
+        const message = ingestErr instanceof Error ? ingestErr.message : "pipeline_queue_unavailable";
+        console.error(`[Loader] queue ingest failed for ${provider}:`, ingestErr);
+        return c.json({ error: message, correlation_id: correlationId }, 503);
       }
     }
 
     return c.json({
-      synced: accepted.length,
-      entities: accepted,
+      synced: queued,
+      queued,
       next_cursor: syncResult.next_cursor,
       correlation_id: correlationId,
     });
@@ -1337,70 +1414,20 @@ async function processCreamyLayer(
     const syncResult = await universalSync(connector, connectorInstance, syncOpts);
 
     if (syncResult.entities.length > 0) {
-      // Schema-driven: only keep entities whose type is in the allowed list
-      extracted = syncResult.entities
-        .filter((e) => entityTypes.includes(e.entity_type))
-        .map((e) => ({
-          id: e.source_id,
-          entity_type: e.entity_type,
-          type: e.entity_type,
-          name: e.name,
-          source: e.source,
-          source_id: e.source_id,
-          data: e.data,
-        }));
+      // The adapter decides what this tool emits. A department schema list
+      // does not drop rows before the normalizer.
+      extracted = syncResult.entities.map((e) => ({
+        id: e.source_id,
+        entity_type: e.entity_type,
+        type: e.entity_type,
+        name: e.name,
+        source: e.source,
+        source_id: e.source_id,
+        data: e.data,
+      }));
       console.log(
-        `[Loader] Sync returned ${syncResult.entities.length} raw, ` +
-          `${extracted.length} after schema filter for ${connector}`
+        `[Loader] Sync returned ${syncResult.entities.length} records from ${connector}. Queuing all of them.`
       );
-
-      // EDGE_PROJECTION_WRITE: materialize an edge-serving snapshot to the flat
-      // spine_entities table (D1 = operational serving substrate, not canonical
-      // truth). This makes `spine.entity.list` (MCP / OpenAI clients) immediately
-      // see the data from real Nango connects, matching the surface used by
-      // ChatGPT-style tools/call.
-      // The canonical commit for these records travels the governed path:
-      // the full pipeline enqueues the same records for 8-stage enrichment +
-      // domain partitions → Neon spine_entities via canonical-writer.
-      if ((env as any).EDGE_DB && extracted.length > 0) {
-        const db = (env as any).EDGE_DB as any;
-        const stmts = extracted.map((rec: any) => {
-          const sid = rec.source_id || rec.id || crypto.randomUUID();
-          return db
-            .prepare(
-              `/* EDGE_PROJECTION_WRITE */
-               INSERT OR REPLACE INTO spine_entities
-               (id, tenant_id, entity_type, name, source, source_id, status, data, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, 'active', ?, datetime('now'))`
-            )
-            .bind(
-              sid,
-              job.tenantId,
-              rec.entity_type || rec.type || "unknown",
-              rec.name || rec.source_id,
-              rec.source || connector,
-              rec.source_id || rec.id,
-              JSON.stringify(rec.data || {})
-            );
-        });
-        try {
-          await db.batch(stmts);
-          console.log(
-            `[Loader] Wrote ${extracted.length} entities to D1 spine_entities for tenant ${job.tenantId}`
-          );
-          await stampSpineReadAnchors(db, {
-            tenantId: job.tenantId,
-            workspaceId: job.tenantId,
-            entityTypes,
-            complete: !syncResult.next_cursor,
-            producer: "loader:creamy",
-          }).catch((err: unknown) => {
-            console.warn(`[Loader] spine_read_cache anchor (non-fatal):`, err);
-          });
-        } catch (spineErr) {
-          console.warn(`[Loader] spine_entities write (non-fatal):`, spineErr);
-        }
-      }
     } else {
       // No data from provider — this is legitimate (empty account, new setup).
       // Do NOT generate placeholder records. The workspace shows "no data yet."
@@ -1435,47 +1462,25 @@ async function processCreamyLayer(
   job.progress.percentage = 100;
   await saveJob(env, job);
 
-  // Send extracted data to Pipeline queue for 8-stage processing
-  if (env.MCP && extracted.length > 0) {
-    for (const record of extracted) {
-      const pipelineMsg: PipelineQueueMessage = {
-        message_version: 1,
-        stage: "analyze", // Start at Stage 1 (S1)
+  // Hand extracted rows to the normalizer. Spine Fabric is written there.
+  if (extracted.length > 0) {
+    try {
+      const queued = await enqueueExtracted(env, {
+        tenantId: job.tenantId,
         source: connector,
-        source_type: "loader_creamy",
-        tenant_id: job.tenantId,
-        payload: {
-          ...record,
-          _entity_type: record.entity_type || entityTypes[0] || "unknown",
-          _source_id: record.id || record.source_id || crypto.randomUUID(),
-          _tenant_id: job.tenantId,
-        },
-        metadata: {
-          trace_id: `loader-${job.jobId}-${crypto.randomUUID()}`,
-          attempt: 0,
-          received_at: new Date().toISOString(),
-          extracted_at: new Date().toISOString(),
-          loader_job_id: job.jobId,
-          phase: "creamy",
-        },
-      };
-
-      await (env as any).MCP.fetch("http://internal/invoke", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tool: "pipeline.ingest",
-          arguments: {
-            tenant_id: pipelineMsg.tenant_id,
-            source: pipelineMsg.source,
-            source_type: pipelineMsg.source_type,
-            payload: pipelineMsg,
-          },
-        }),
+        sourceType: "loader_creamy",
+        phase: "creamy",
+        jobId: job.jobId,
+        records: extracted,
       });
+      console.log(`[Loader] Queued ${queued} records for the normalizer`);
+    } catch (queueErr) {
+      job.status = "failed";
+      job.error = queueErr instanceof Error ? queueErr.message : "pipeline_queue_unavailable";
+      await saveJob(env, job);
+      console.error(`[Loader] Queue ingest failed for job ${job.jobId}:`, job.error);
+      return;
     }
-
-    console.log(`[Loader] Sent ${extracted.length} records to pipeline for processing`);
   }
 
   // Mark job complete
@@ -1509,17 +1514,9 @@ async function processBackgroundSync(
   // Schema-driven: resolve entity types from schema config
   const entityTypes = await getSchemaEntityTypes(env, tenantId, connector);
   if (entityTypes.length === 0) {
-    console.warn(
-      `[Loader] No schema-defined entity types for ${connector} (tenant ${tenantId}). Skipping.`
+    console.log(
+      `[Loader] No schema entity list for ${connector} (tenant ${tenantId}). The adapter extract still enters the normalizer.`
     );
-    await sql`
-      UPDATE sync_jobs
-      SET status = 'completed',
-          completed_at = NOW(),
-          progress = ${JSON.stringify({ phase, percentage: 100, note: "No schema-defined entity types" })}
-      WHERE id = ${jobId}
-    `;
-    return;
   }
 
   // Update progress
@@ -1590,71 +1587,48 @@ async function processBackgroundSync(
   let records: Array<Record<string, any>> = [];
   try {
     const syncResult = await universalSync(connector, connectorInstance, syncOpts);
-    // Schema-driven filter
-    records = syncResult.entities
-      .filter((e) => entityTypes.includes(e.entity_type))
-      .map((e) => ({
-        id: e.source_id,
-        entity_type: e.entity_type,
-        name: e.name,
-        source: e.source,
-        source_id: e.source_id,
-        data: e.data,
-      }));
+    records = syncResult.entities.map((e) => ({
+      id: e.source_id,
+      entity_type: e.entity_type,
+      name: e.name,
+      source: e.source,
+      source_id: e.source_id,
+      data: e.data,
+    }));
     console.log(
-      `[Loader] Background sync ${phase} returned ${syncResult.entities.length} raw, ` +
-        `${records.length} after schema filter for ${connector}`
+      `[Loader] Background sync ${phase} returned ${syncResult.entities.length} records from ${connector}. Queuing all of them.`
     );
   } catch (syncErr) {
     console.error(`[Loader] Background sync adapter error for ${connector}:`, syncErr);
   }
 
-  // Send to pipeline
-  if (env.MCP && records.length > 0) {
-    // Normalize phase for contract: "needed" → "full" (they're semantically equivalent)
+  if (records.length > 0) {
     const normalizedPhase: "creamy" | "delta" | "full" =
       phase === "needed" ? "full" : phase === "delta" ? "delta" : "full";
     const sourceType: PipelineQueueMessage["source_type"] =
       normalizedPhase === "delta" ? "loader_delta" : "loader_full";
-
-    for (const record of records) {
-      const pipelineMsg: PipelineQueueMessage = {
-        message_version: 1,
-        stage: "analyze",
+    try {
+      const queued = await enqueueExtracted(env, {
+        tenantId,
         source: connector,
-        source_type: sourceType,
-        tenant_id: tenantId,
-        payload: {
-          ...record,
-          _entity_type: record.entity_type || "unknown",
-          _source_id: record.id || record.source_id || crypto.randomUUID(),
-          _tenant_id: tenantId,
-        },
-        metadata: {
-          trace_id: `loader-${jobId}-${crypto.randomUUID()}`,
-          attempt: 0,
-          received_at: new Date().toISOString(),
-          extracted_at: new Date().toISOString(),
-          loader_job_id: jobId,
-          phase: normalizedPhase,
-          synced_at: new Date().toISOString(),
-        },
-      };
-      await (env as any).MCP.fetch("http://internal/invoke", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tool: "pipeline.ingest",
-          arguments: {
-            tenant_id: pipelineMsg.tenant_id,
-            source: pipelineMsg.source,
-            source_type: pipelineMsg.source_type,
-            payload: pipelineMsg,
-          },
-        }),
+        sourceType,
+        phase: normalizedPhase,
+        jobId,
+        records,
       });
+      console.log(`[Loader] Queued ${queued} records from background sync`);
+    } catch (queueErr) {
+      const reason = queueErr instanceof Error ? queueErr.message : "pipeline_queue_unavailable";
+      console.error(`[Loader] Background queue ingest failed for ${connector}:`, reason);
+      await sql`
+        UPDATE sync_jobs
+        SET status = 'failed',
+            completed_at = NOW(),
+            progress = ${JSON.stringify({ phase, percentage: 0, error: reason })}
+        WHERE id = ${jobId}
+      `;
+      return;
     }
-    console.log(`[Loader] Sent ${records.length} records to pipeline from background sync`);
   }
 
   // Mark complete
@@ -1735,9 +1709,8 @@ async function handleScheduled(env: LoaderEnv): Promise<void> {
       const schemaEntityTypes = await getSchemaEntityTypes(env, tenantId, provider);
       if (schemaEntityTypes.length === 0) {
         console.log(
-          `[Loader] Skipping ${provider} for tenant ${tenantId} — no schema-defined entity types`
+          `[Loader] No schema entity list for ${provider} (tenant ${tenantId}). Triggering the adapter extract anyway.`
         );
-        continue;
       }
 
       // Trigger creamy sync via CONNECTOR_SYNC
@@ -1752,7 +1725,7 @@ async function handleScheduled(env: LoaderEnv): Promise<void> {
             body: JSON.stringify({
               provider,
               phase: "creamy",
-              entities: schemaEntityTypes,
+              ...(schemaEntityTypes.length > 0 ? { entities: schemaEntityTypes } : {}),
             }),
           })
         );

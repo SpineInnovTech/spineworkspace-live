@@ -22,7 +22,7 @@ export type SupermemoryGroundingMirror = (
 ) => Promise<void>;
 
 export interface SupermemoryGroundingMirrorOptions {
-  apiKey: string;
+  resolveApiKey: () => string | undefined;
   containerTag?: string;
   fetchImpl?: typeof fetch;
 }
@@ -103,7 +103,9 @@ export async function syncOrgMemoryGroundingToSupermemory(
     const metadata = buildGroundingMetadata(tenantId, update, groundingState);
 
     try {
-      const patched = await patchSupermemoryGroundingMetadata(fetchImpl, options.apiKey, customId, {
+      const bearer = options.resolveApiKey();
+      if (!bearer) return { synced, skipped, errors };
+      const patched = await patchSupermemoryGroundingMetadata(fetchImpl, bearer, customId, {
         containerTag,
         metadata,
       });
@@ -112,7 +114,7 @@ export async function syncOrgMemoryGroundingToSupermemory(
         continue;
       }
 
-      const created = await createSupermemoryGroundingDocument(fetchImpl, options.apiKey, {
+      const created = await createSupermemoryGroundingDocument(fetchImpl, bearer, {
         customId,
         containerTag,
         content: buildGroundingDocumentContent(tenantId, update.memoryId),
@@ -133,14 +135,14 @@ export async function syncOrgMemoryGroundingToSupermemory(
 
 async function patchSupermemoryGroundingMetadata(
   fetchImpl: typeof fetch,
-  apiKey: string,
+  bearer: string,
   customId: string,
   body: { containerTag: string; metadata: Record<string, string | number | boolean> }
 ): Promise<boolean> {
   const response = await fetchImpl(`${SUPERMEMORY_API_BASE}/v3/documents/${customId}`, {
     method: "PATCH",
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${bearer}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),
@@ -156,7 +158,7 @@ async function patchSupermemoryGroundingMetadata(
 
 async function createSupermemoryGroundingDocument(
   fetchImpl: typeof fetch,
-  apiKey: string,
+  bearer: string,
   body: {
     customId: string;
     containerTag: string;
@@ -167,7 +169,7 @@ async function createSupermemoryGroundingDocument(
   const response = await fetchImpl(`${SUPERMEMORY_API_BASE}/v3/documents`, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${bearer}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),
@@ -191,7 +193,7 @@ export function createSupermemoryGroundingMirror(
   return async (updates, tenantId) => {
     if (updates.length === 0) return;
     const result = await syncOrgMemoryGroundingToSupermemory(
-      { apiKey, containerTag },
+      { resolveApiKey: () => apiKey, containerTag },
       tenantId,
       updates
     );

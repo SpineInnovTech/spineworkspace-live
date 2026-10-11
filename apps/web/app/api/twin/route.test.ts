@@ -94,6 +94,7 @@ describe("Twin BFF authority and execution", () => {
         body: JSON.stringify({
           action: "analyze",
           prompt: "Review pipeline",
+          account_id: "acct-1",
           context: { tenantId: "attacker", userId: "attacker", department: "admin" },
         }),
       })
@@ -104,11 +105,23 @@ describe("Twin BFF authority and execution", () => {
       method: "POST",
       body: {
         query: "Review pipeline",
+        account_id: "acct-1",
         context: {
           tenantId: "tenant-1",
           userId: "user-1",
           department: "sales",
           role: "sales-rep",
+          spine_anchor: {
+            tenant_id: "tenant-1",
+            account_id: "acct-1",
+            entity_id: undefined,
+            entity_type: undefined,
+            kpi_id: undefined,
+            objective_id: undefined,
+            process_id: undefined,
+            signal_id: undefined,
+            work_id: undefined,
+          },
         },
       },
     });

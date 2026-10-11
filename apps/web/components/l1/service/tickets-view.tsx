@@ -1,16 +1,10 @@
 import { useState } from "react";
 import {
   Ticket,
-  Search,
-  Filter,
-  Clock,
-  AlertCircle,
-  CheckCircle,
+  Search,  
   Loader2,
-  MoreHorizontal,
-} from "lucide-react";
+  MoreHorizontal} from "lucide-react";
 import { useHydrateDomainTable } from "@/components/core/hydration/use-hydrate-projection";
-import { Badge } from "@/components/ui/badge";
 
 const STATUS_COLORS: Record<string, string> = {
   open: "bg-iw-slate/10 text-iw-slate",

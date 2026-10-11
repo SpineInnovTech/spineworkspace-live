@@ -15,17 +15,14 @@ import Link from "next/link";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { SpineLogo } from "@/components/brand/spine-logo";
 import {
-  resolveSurface,
-  getWorkDomains,
+  resolveSurface, 
   type DomainLandingDefinition,
-  type SurfaceDefinition,
-} from "@spineworkspace/workbench-config";
+  type SurfaceDefinition} from "@spineworkspace/workbench-config";
 
 import {
   HeartPulse, RefreshCw, TrendingUp, AlertTriangle, Users, Shield,
   DollarSign, Target, BarChart, Activity, FileText, Megaphone,
-  Globe, Zap, Map, Code, Rocket, LifeBuoy, Book, Lightbulb,
-} from "lucide-react";
+  Globe, Zap, Map, Code, Rocket, LifeBuoy, Book, Lightbulb} from "lucide-react";
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   HeartPulse, RefreshCw, TrendingUp, AlertTriangle, Users, Shield,

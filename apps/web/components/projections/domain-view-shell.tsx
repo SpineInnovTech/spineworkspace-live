@@ -12,8 +12,7 @@ import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import type {
   ResolvedBindingDescriptor,
   ResolvedProjectionProfile,
-  ResolvedWorkView,
-} from "@spineworkspace/workbench-config";
+  ResolvedWorkView} from "@spineworkspace/workbench-config";
 import type { CanvasBlockDefinition } from "@/lib/projection-registry/types";
 
 import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
@@ -28,8 +27,7 @@ import {
   type ContextActionDecisionInput,
   type ContextActionOwner,
   type ContextualTwinInvocation,
-  type FocusableActionInvoker,
-} from "@/components/context-actions/context-action-slot";
+  type FocusableActionInvoker} from "@/components/context-actions/context-action-slot";
 import { ProposalApprovalCard } from "@/components/context-actions/proposal-approval-card";
 import { assembleContextActionDecision } from "@/components/context-actions/use-context-actions";
 import { ProjectionTwinPane } from "@/components/projections/projection-twin-pane";
@@ -38,8 +36,7 @@ import { WorkEntityDetail } from "@/components/projections/work-entity-detail";
 import { FounderContextBrief } from "@/components/projections/founder-context-brief";
 import {
   InteractiveCanvasSurface,
-  type CanvasNode,
-} from "@/components/canvas/interactive-canvas-surface";
+  type CanvasNode} from "@/components/canvas/interactive-canvas-surface";
 
 export type ResolvedDomainView = ResolvedWorkView;
 
@@ -330,7 +327,7 @@ function actionForEntity(
   );
 }
 
-function objectiveFromAction(action: AuthorizedAction | undefined): string | undefined {
+function _objectiveFromAction(action: AuthorizedAction | undefined): string | undefined {
   const objective = action?.metadata?.objective;
   return typeof objective === "string" ? objective : undefined;
 }

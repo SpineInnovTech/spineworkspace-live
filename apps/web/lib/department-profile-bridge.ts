@@ -8,7 +8,6 @@ type BridgeStore = {
 };
 
 declare global {
-  // eslint-disable-next-line no-var
   var __iwDepartmentProfileBridge: BridgeStore | undefined;
 }
 

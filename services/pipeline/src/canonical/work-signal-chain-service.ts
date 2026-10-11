@@ -77,7 +77,10 @@ export class WorkSignalChainService {
     }
 
     // Preserve the canonical Work type on the link for downstream analytics.
-    const workType = getCanonicalType(work.work_type); // resolves to "Work"
+    const workType = getCanonicalType(work.work_type);
+    if (!workType) {
+      return { work: workResult, chainLinked: false, sourceSignalId };
+    }
     await this.chainWriter.linkSignalToWork(work.tenant_id, sourceSignalId, work.work_id, workType);
 
     return { work: workResult, chainLinked: true, sourceSignalId };

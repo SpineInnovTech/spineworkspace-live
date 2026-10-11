@@ -41,8 +41,19 @@ describe("entity-type-map — Work identity (G-20)", () => {
     expect(Array.isArray(mapping?.inherits_from)).toBe(true);
   });
 
-  it("falls back to 'Asset' for unknown types (never throws)", () => {
-    expect(getCanonicalType("totally_unknown_type")).toBe("Asset");
+  it("maps mail, calendar, and document tools onto fabric types the twin can read", () => {
+    expect(getCanonicalType("email")).toBe("Conversation");
+    expect(getCanonicalType("event")).toBe("Meeting");
+    expect(getCanonicalType("calendar_event")).toBe("Meeting");
+    expect(getCanonicalType("file")).toBe("Knowledge");
+    expect(getCanonicalType("page")).toBe("Knowledge");
+    expect(getCanonicalType("contact")).toBe("Person");
+    expect(getCanonicalType("account")).toBe("Account");
+    expect(getCanonicalType("deal")).toBe("Opportunity");
+  });
+
+  it("does not classify an unknown source type as Asset", () => {
+    expect(getCanonicalType("totally_unknown_type")).toBeNull();
   });
 
   it("keeps every work alias present in the map", () => {

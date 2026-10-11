@@ -5,7 +5,6 @@
  *         operational metrics, vendor management
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import {
   Settings,
@@ -13,15 +12,11 @@ import {
   Users,
   BarChart3,
   Building,
-  Activity,
-  CheckCircle2,
-  AlertTriangle,
-  Clock,
+  Activity, 
   ChevronDown,
   ChevronRight,
   RefreshCw,
-  TrendingUp,
-} from "lucide-react";
+  TrendingUp} from "lucide-react";
 
 const ENTITY_TYPES = [
   "workflow",

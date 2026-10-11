@@ -16,14 +16,7 @@ import type { SharedWorkbench } from "@spineworkspace/projection-engine";
 import {
   adaptWorkbench,
   type ViewKind,
-  type ViewDataMap,
-  type TableViewData,
-  type BoardViewData,
-  type DashboardViewData,
-  type CalendarViewData,
-  type FeedViewData,
-  type CanvasViewData,
-} from "@/lib/view-adapters";
+  type ViewDataMap} from "@/lib/view-adapters";
 
 // ─── Context ────────────────────────────────────────────────────────────────
 

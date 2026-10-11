@@ -6,12 +6,10 @@ import {
   Users,
   Plug,
   Activity,
-  AlertTriangle,
-  BarChart3,
+  AlertTriangle, 
   ArrowUpRight,
   ArrowDownRight,
-  Loader2,
-} from "lucide-react";
+  Loader2} from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -21,9 +19,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
+  ResponsiveContainer} from "recharts";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 import { ReadinessBar } from "@/components/domain-views/shared-views/readiness-bar";
 

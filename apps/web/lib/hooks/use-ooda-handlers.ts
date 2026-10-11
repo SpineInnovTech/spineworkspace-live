@@ -7,7 +7,7 @@ import {
   CapabilityFabricExecutor,
   createDefaultRegistry,
 } from "@/lib/core";
-import type { CapabilityDefinition, CapabilityInvocation, ExecutionPath } from "@/lib/core";
+import type { CapabilityInvocation } from "@/lib/core";
 
 /**
  * Hook for OODA button handlers

@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   });
 
   if (!created.ok) {
-    return NextResponse.json({ error: created.error }, { status: created.status });
+    return NextResponse.json({ error: created.error }, { status: typeof created.status === "number" ? created.status : 502 });
   }
 
   return NextResponse.json(

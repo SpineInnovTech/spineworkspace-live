@@ -15,10 +15,8 @@ import {
   Search,
   MoreVertical,
   CheckCircle,
-  XCircle,
-  Clock,
-  Activity,
-} from "lucide-react"
+  XCircle, 
+  Activity} from "lucide-react"
 import { cn } from "@/lib/utils"
 import { shouldRenderView } from "@/lib/projection-state"
 import { ProjectionStateView } from "@/components/projections/projection-state-view"
@@ -52,8 +50,7 @@ export function AdminView() {
       Admin: "bg-primary/10 text-primary dark:text-blue-400 border-primary/30",
       Manager: "bg-success/10 text-success dark:text-green-400 border-success/30",
       Member: "bg-muted text-muted-foreground border-border",
-      Viewer: "bg-warning/10 text-warning dark:text-amber-400 border-warning/30",
-    }
+      Viewer: "bg-warning/10 text-warning dark:text-amber-400 border-warning/30"}
     return variants[role] || variants.Member
   }
 

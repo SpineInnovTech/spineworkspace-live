@@ -27,7 +27,6 @@
  */
 
 import {
-  getCanonicalType,
   getTypeMapping,
   extractCanonicalFields,
   generateCanonicalId,
@@ -36,6 +35,36 @@ import type { MappingResolver } from "./mapping-resolver";
 import type { ProviderObjectClass } from "@spineworkspace/spine-schema";
 import { buildOutboxEventStatement, markOutboxReady } from "./promotion-outbox";
 import type { SpineWriteEvent } from "../memory-promoter";
+
+/**
+ * Entity types `spine.entities` accepts (sql-migrations/081, widened by 104 and 106).
+ * The workbench read model is `spine.current_entities`. Tool rows whose
+ * canonical type is outside this set stay on `spine_entities` and the
+ * twin still reads them from that operational copy.
+ */
+const FORTRESS_ENTITY_TYPES = new Set([
+  "Organization",
+  "Workspace",
+  "Person",
+  "Team",
+  "Process",
+  "Project",
+  "Objective",
+  "Outcome",
+  "Asset",
+  "Knowledge",
+  "Decision",
+  "Policy",
+  "Capability",
+  "Signal",
+  "Memory",
+  "Conversation",
+  "Meeting",
+  "Account",
+  "Opportunity",
+]);
+
+const FORTRESS_STATUSES = new Set(["draft", "active", "archived", "suppressed"]);
 
 /**
  * G-18: Classifier that maps a (provider, providerObjectName) pair to its
@@ -126,6 +155,14 @@ export type NeonSqlFunction = (
   ...values: unknown[]
 ) => PromiseLike<Record<string, unknown>[]>;
 
+/**
+ * The real neon() client also exposes `transaction()` — structurally declared
+ * here rather than on NeonSqlFunction so the driver type stays assignable.
+ */
+export type NeonSqlFunctionWithTransaction = NeonSqlFunction & {
+  transaction?: (batch: unknown[], options?: { isolationLevel?: string }) => Promise<unknown>;
+};
+
 // ─── Boundary Guard ─────────────────────────────────────────────────────────
 
 /**
@@ -209,9 +246,7 @@ export class CanonicalSpineWriter {
    */
   private async executeNeonTransaction(queries: unknown[]): Promise<void> {
     if (queries.length === 0) return;
-    const sql = this.neonSql as NeonSqlFunction & {
-      transaction?: (batch: unknown[], options?: { isolationLevel?: string }) => Promise<unknown>;
-    };
+    const sql = this.neonSql as NeonSqlFunctionWithTransaction;
     if (sql.transaction) {
       await sql.transaction(queries, { isolationLevel: "ReadCommitted" });
       return;
@@ -329,11 +364,21 @@ export class CanonicalSpineWriter {
             record_state: mappingResult.record_state,
           };
         }
+      } else if (!mapping) {
+        // No approved mapping. Keep the source type. Do not publish it as Asset.
+        return {
+          success: false,
+          canonical_id: "",
+          entity_type: record.type,
+          version: 0,
+          relationships_created: 0,
+          neon_written: false,
+          d1_written: false,
+          code: "UNMAPPED_TYPE",
+          error: `No canonical mapping for source type "${record.type}". Held unmapped; not classified as another entity.`,
+        };
       } else {
-        // Legacy path: hardcoded entity-type-map (pre-G-18). Raw fields the
-        // legacy map does not recognize are quarantined under _unmapped — they
-        // must not silently become canonical fields without mapping governance.
-        canonical_type = getCanonicalType(record.type);
+        canonical_type = mapping.canonical_type;
         const legacyFields = extractCanonicalFields(record.type, data);
         const raw = data as Record<string, unknown>;
         const unmapped: Record<string, unknown> = {};
@@ -477,6 +522,45 @@ export class CanonicalSpineWriter {
 
       await this.executeNeonTransaction(neonQueries);
       neon_written = true;
+
+      // Read model for the workbench. Explicit mappings only — the Asset
+      // fallback for an unknown provider object is not promoted.
+      if (
+        (mappingResult?.has_mapping || getTypeMapping(record.type)) &&
+        FORTRESS_ENTITY_TYPES.has(canonical_type)
+      ) {
+        const fortressStatus = FORTRESS_STATUSES.has(String(statusVal))
+          ? String(statusVal)
+          : "active";
+        try {
+          await this.neonSql`
+            SELECT spine.write_entity(
+              ${record.tenant_id},
+              ${canonical_id},
+              ${canonical_type},
+              ${(nameVal as string | null) ?? record.source_id ?? record.id},
+              ${fortressStatus},
+              ${domainVal},
+              ${industryVal},
+              ${"{}"}::jsonb,
+              ${JSON.stringify(data)}::jsonb,
+              ${JSON.stringify({ source_record_id: record.source_id ?? null })}::jsonb,
+              ${JSON.stringify({
+                source: record.source_tool ?? null,
+                source_id: record.source_id ?? null,
+              })}::jsonb,
+              ${"pipeline"},
+              ${record.id},
+              ${correlation_id ?? null}
+            )
+          `;
+        } catch (promoteErr) {
+          console.warn(
+            "[CanonicalSpineWriter] spine.current_entities promotion skipped:",
+            promoteErr
+          );
+        }
+      }
 
       if (outbox_id && this.d1) {
         await markOutboxReady(this.d1 as unknown as D1Database, outbox_id);

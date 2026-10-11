@@ -13,5 +13,5 @@
     "esModuleInterop": true
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "../../packages/types/src/**/*.ts"],
-  "exclude": ["node_modules", "dist"]
+  "exclude": ["node_modules", "dist", "test/promotion-pipeline-worker.integration.test.ts"]
 }

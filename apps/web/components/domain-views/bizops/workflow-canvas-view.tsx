@@ -1,42 +1,31 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef } from "react";
 import {
   Zap,
-  GitBranch,
-  Clock,
+  GitBranch, 
   Mail,
-  MessageSquare,
-  Filter,
-  Database,
+  MessageSquare,  
   CheckCircle,
   AlertTriangle,
   Bot,
-  Shield,
-  ArrowRight,
+  Shield, 
   Plus,
-  Trash2,
-  Settings,
+  Trash2, 
   Play,
   Save,
   Undo2,
   Redo2,
   ZoomIn,
   ZoomOut,
-  Maximize2,
-  GripVertical,
-  ChevronRight,
+  Maximize2, 
   X,
   Webhook,
   Timer,
   Split,
   Merge,
   Code,
-  Globe,
-  Upload,
-  Download,
-  Eye,
-} from "lucide-react";
+  Globe} from "lucide-react";
 
 // ========================================
 // Types

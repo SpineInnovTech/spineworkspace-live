@@ -4,20 +4,15 @@
  * Cross-functional daily overview for BizOps operators.
  * Metrics are pulled from real entity counts (not hardcoded).
  */
-import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import {
-  Briefcase,
-  GitBranch,
-  BarChart3,
+  Briefcase, 
   CheckCircle,
   Calendar,
   AlertTriangle,
   Zap,
   X,
   TrendingUp,
-  Activity,
-} from "lucide-react";
+  Activity} from "lucide-react";
 import { useAuth } from "@/components/core/auth/auth-provider";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -97,7 +92,7 @@ export function BizOpsTodayView() {
   const l2Ctx = auth.user?.id
     ? { userId: auth.user.id, domain: "BIZOPS", viewId: "bizops-today" }
     : null;
-  const { data: insights = [], isLoading } = useL2Insights(l2Ctx);
+  const { data: insights = [], isLoading: _isLoading } = useL2Insights(l2Ctx);
   const dismissMutation = useL2DismissInsight(l2Ctx);
 
   // Live entity counts — replaces hardcoded metrics

@@ -31,7 +31,8 @@ const PLATFORM_COPY: Record<string, PlatformSectionCopy> = {
   },
   "ai-models": {
     title: "AI Models",
-    description: "Model routing is not loaded from the intelligence plane on this page.",
+    description:
+      "Models and agents recorded for this tenant. Agents are the runtime actors on this page — not a separate catalog.",
   },
   "memory-continuity": {
     title: "Memory & Continuity",
@@ -39,19 +40,24 @@ const PLATFORM_COPY: Record<string, PlatformSectionCopy> = {
   },
   knowledge: {
     title: "Knowledge",
-    description: "Knowledge records are not loaded from Spine on this page.",
+    description: "Knowledge records stored for this tenant. This page does not invent documents.",
   },
   automation: {
     title: "Automation",
-    description: "Automation runs are not loaded from a live source on this page.",
+    description: "Automation definitions recorded for this tenant.",
   },
   pipelines: {
     title: "Pipelines",
-    description: "Pipeline runs are not loaded from a live source on this page.",
+    description: "Pipeline definitions recorded for this tenant.",
   },
   governance: {
     title: "Governance",
-    description: "Governance decisions are not loaded from Govern on this page.",
+    description: "Governance decisions recorded for this tenant.",
+  },
+  runtime: {
+    title: "Runtime",
+    description:
+      "Runtime bindings recorded for this tenant. Automation, Pipelines, Governance, and Observability are the surfaces that use them.",
   },
   observability: {
     title: "Observability",
@@ -74,6 +80,7 @@ import { ConnectedEcosystemView } from "@/components/iw/views/connected-ecosyste
 import { CapabilityManagerPanel } from "@/components/platform/capability-manager-panel";
 import { ContextAssemblyDashboard } from "@/components/platform/context-assembly-dashboard";
 import { McpPoolPanel } from "@/components/platform/mcp-pool-panel";
+import { PlatformSurfacePanel } from "@/components/platform/platform-surface-panel";
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "lucide-react";
 
@@ -119,7 +126,41 @@ export default function PlatformDynamicPage() {
           setContinuityState("unavailable");
           return;
         }
-        setContinuityRuns(mapContinuityRuns(await response.json()));
+        const mapped = mapContinuityRuns(await response.json());
+        if (mapped.length > 0) {
+          setContinuityRuns(mapped);
+          setContinuityState("ready");
+          return;
+        }
+        const spine = await fetch(
+          "/_workbench/assembled-route?route=platform&section=memory-continuity&hydration=operational",
+          { credentials: "include" }
+        );
+        if (cancelled) return;
+        if (!spine.ok) {
+          setContinuityRuns([]);
+          setContinuityState("ready");
+          return;
+        }
+        const body = (await spine.json()) as {
+          fabric?: {
+            data?: Array<{ id?: string; title?: string; description?: string; status?: string }>;
+          };
+        };
+        setContinuityRuns(
+          (body.fabric?.data ?? []).flatMap((row) =>
+            typeof row.id === "string" && typeof row.title === "string"
+              ? [
+                  {
+                    id: row.id,
+                    title: row.title,
+                    description: row.description || "Recorded in Spine Fabric for this tenant.",
+                    meta: row.status || "recorded",
+                  },
+                ]
+              : []
+          )
+        );
         setContinuityState("ready");
       })
       .catch(() => {
@@ -173,12 +214,14 @@ export default function PlatformDynamicPage() {
       ? connectors.map((c) => ({
           id: c.id,
           title: c.displayName || c.provider,
-          description: `Status: ${c.status} · Auth: ${c.authType} · Records: ${c.recordCount ?? 0}`,
+          description:
+            c.summary ||
+            `Status: ${c.status}${c.recordCount ? ` · Records: ${c.recordCount}` : ""}`,
           status: (c.status === "healthy" || c.status === "connected" ? "healthy" : "active") as
             | "healthy"
             | "active",
           meta: c.lastSyncAt ? `Synced ${new Date(c.lastSyncAt).toLocaleTimeString()}` : "Active",
-          tags: [c.authType.toUpperCase(), c.provider],
+          tags: [c.provider],
           provider: c.provider,
         }))
       : sectionKey === "memory-continuity"
@@ -267,9 +310,35 @@ export default function PlatformDynamicPage() {
 
   if (sectionKey === "observability") {
     return (
-      <div className="p-6">
+      <div className="p-6 space-y-8">
         <PlatformSectionHeader {...config} />
         <ContextAssemblyDashboard />
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold">Recorded signals</h2>
+          <PlatformSurfacePanel
+            section="observability"
+            empty="No observability signals are recorded for this tenant."
+          />
+        </section>
+      </div>
+    );
+  }
+
+  if (
+    sectionKey === "ai-models" ||
+    sectionKey === "knowledge" ||
+    sectionKey === "automation" ||
+    sectionKey === "pipelines" ||
+    sectionKey === "governance" ||
+    sectionKey === "runtime"
+  ) {
+    return (
+      <div className="p-6">
+        <PlatformSectionHeader {...config} />
+        <PlatformSurfacePanel
+          section={sectionKey === "ai-models" ? "ai-models" : sectionKey}
+          empty={`No ${config.title.toLowerCase()} records for this tenant.`}
+        />
       </div>
     );
   }

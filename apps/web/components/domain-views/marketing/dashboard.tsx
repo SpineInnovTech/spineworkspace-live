@@ -9,8 +9,7 @@ import {
   BarChart3,
   Loader2,
   ArrowUpRight,
-  ArrowDownRight,
-} from "lucide-react";
+  ArrowDownRight} from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -20,9 +19,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
+  ResponsiveContainer} from "recharts";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 import { ReadinessBar } from "@/components/domain-views/shared-views/readiness-bar";
 
@@ -39,7 +36,7 @@ export function MarketingDashboard() {
 
   const summary = projection?.summary || {};
   const campaigns = projection?.campaigns || [];
-  const leads = projection?.leads || [];
+  const _leads = projection?.leads || [];
 
   const mqls = summary.mqls ?? 0;
   const sqlConversionRate = summary.sqlConversionRate ?? 0;

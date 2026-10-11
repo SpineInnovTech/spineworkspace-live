@@ -30,7 +30,7 @@ describe("resolve-providers", () => {
       configRoot: findPlatformConfigRoot(),
     });
     const r = resolve(effective);
-    expect(r.infra.identity.projectId).toMatch(/^P3HJyxn/);
+    expect(r.infra.identity.projectId).toMatch(/^P3KImU/);
     expect(r.infra.vault.projectEnv).toBe("prod");
   });
 

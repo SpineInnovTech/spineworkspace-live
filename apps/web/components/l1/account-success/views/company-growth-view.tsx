@@ -6,7 +6,6 @@
  *             Initiatives, Insights, Capabilities, Platform Health
  */
 import { useState, useMemo } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import {
   TrendingUp,
   TrendingDown,
@@ -15,22 +14,16 @@ import {
   Globe,
   Shield,
   Clock,
-  CheckCircle,
-  AlertTriangle,
-  ArrowUpRight,
-  ArrowDownRight,
-  BarChart3,
-  PieChart,
-  Calendar,
+  CheckCircle, 
+  ArrowUpRight, 
+  BarChart3,  
   MessageSquare,
   Briefcase,
   Star,
   Building2,
-  Minus,
-} from "lucide-react";
+  Minus} from "lucide-react";
 import {
-  formatCurrency,
-  formatNumber,
+  formatCurrency, 
   getAccountName,
   type AccountMaster,
   type PeopleTeam,
@@ -41,8 +34,7 @@ import {
   type GeneratedInsight,
   type MuleSoftCapability,
   type PlatformHealthMetric,
-  type ValueStream,
-} from "../csm-intelligence-data";
+  type ValueStream} from "../csm-intelligence-data";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 
 // ─── Revenue & growth calculations ──────────────────────────────────────────

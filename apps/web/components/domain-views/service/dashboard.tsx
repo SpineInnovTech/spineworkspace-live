@@ -6,12 +6,10 @@ import {
   Ticket,
   Clock,
   Heart,
-  CheckCircle,
-  Target,
+  CheckCircle, 
   ArrowUpRight,
   ArrowDownRight,
-  Loader2,
-} from "lucide-react";
+  Loader2} from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -21,9 +19,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
+  ResponsiveContainer} from "recharts";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 import { ReadinessBar } from "@/components/domain-views/shared-views/readiness-bar";
 
@@ -39,7 +35,7 @@ export function ServiceDashboard() {
   }
 
   const summary = projection?.summary || {};
-  const tickets = projection?.tickets || [];
+  const _tickets = projection?.tickets || [];
 
   const openTickets = summary.openTickets ?? 0;
   const avgResponseTime = summary.avgResponseTime ?? 0;

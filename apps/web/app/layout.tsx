@@ -54,7 +54,8 @@ export default async function RootLayout({
     const { ClerkProvider } = await import("@clerk/nextjs");
     const { PlatformProvider } = await import("@/lib/platform");
 
-    return (
+  
+  return (
       <ClerkProvider publishableKey={clerkKey}>
         <PlatformProvider>
           <html

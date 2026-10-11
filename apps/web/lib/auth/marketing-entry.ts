@@ -9,7 +9,7 @@ const ENTRY_DOMAINS: Readonly<Record<string, string>> = {
   legal: "dashboard", operations: "dashboard", revops: "dashboard",
   productengineering: "dashboard", humanresources: "dashboard",
   "knowledge-management": "dashboard", personal: "dashboard",
-  founderops: "company-overview", founder: "dashboard",
+  founderops: "company-overview", founder: "company-overview",
   product: "dashboard", engineering: "dashboard",
   service: "dashboard", ops: "dashboard", businessops: "dashboard",
   "business-intelligence": "dashboard", campaigns: "dashboard",
