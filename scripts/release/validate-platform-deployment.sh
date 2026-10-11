@@ -466,20 +466,27 @@ for service in "${TARGET_SERVICES[@]}"; do
 done
 
 # --- Published manifest contract --------------------------------------------
-# Exactly 19 public tools; no internal topology in a public artifact.
+# The one Spine Network listing matches the currently ratified 29-tool MCP server surface; no internal tools.
 MANIFEST="marketplace/apps/iw-spine-network.json"
 if [[ -f "$MANIFEST" ]]; then
   if node -e '
     const m = require("./marketplace/apps/iw-spine-network.json");
     const errors = [];
-    if (!Array.isArray(m.tools) || m.tools.length !== 19) {
-      errors.push(`tools array must hold exactly 19 entries (found ${
+    if (!Array.isArray(m.tools) || m.tools.length !== 29) {
+      errors.push(`tools array must hold exactly 29 entries (found ${
         Array.isArray(m.tools) ? m.tools.length : "none"})`);
     }
     const claimed = /(\d+)-tool/.exec(m.description || "");
-    if (claimed && claimed[1] !== "19") {
-      errors.push(`description advertises ${claimed[1]} tools; the contract is 19`);
+    if (claimed && claimed[1] !== "29") {
+      errors.push(`description advertises ${claimed[1]} tools; the contract is 29`);
     }
+    const server = require("./services/mcp-connector/server.json");
+    const listed = m.tools.map((name) => name.replace(/^spineworkspace\./, ""));
+    const canonical = server.tools.map((tool) => tool.name);
+    if (listed.length !== new Set(listed).size || listed.join(",") !== canonical.join(",")) {
+      errors.push("marketplace tools must equal the canonical MCP server tool names and order");
+    }
+    if (m.name !== "Spine Network") errors.push("public listing must use Spine Network");
     const internal = /mcp-pool|mcp_pool|spineworkspace-(spine|live|pipeline|gateway)\b/;
     if (internal.test(JSON.stringify(m.ownership || {}))) {
       errors.push("ownership names an internal service; public manifests must not leak topology");

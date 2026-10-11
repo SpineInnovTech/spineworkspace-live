@@ -1,17 +1,21 @@
 {
   "id": "iw-spine-network",
-  "name": "IW Spine Network",
+  "name": "Spine Network",
   "kind": "plugin",
   "version": "1.0.0",
-  "publisher": "SpineWorkspace",
-  "description": "The SpineWorkspace activation plugin. Installs the 19-tool continuity network and onboards your team into a governed workspace with Digital Memory.",
+  "publisher": "Spine Workspace",
+  "description": "Spine Network is the single MCP/plugin entry into Spine Workspace: governed business context, Work, continuity, memory, Twin and actions. The current verified public surface contains 29 semantic tools; cross-host relay and delegated orchestration are added only after policy and runtime certification.",
   "icon": "spine",
-  "categories": ["continuity", "activation"],
+  "categories": [
+    "business-context",
+    "continuity",
+    "memory",
+    "capabilities",
+    "orchestration"
+  ],
   "capabilities": [
     "spine.activate",
-    "workspace.onboard",
-    "connector.bulk-activate",
-    "memory.bootstrap"
+    "workspace.onboard"
   ],
   "tools": [
     "spineworkspace.get_my_continuity",
@@ -32,12 +36,31 @@
     "spineworkspace.prepare_action",
     "spineworkspace.get_action_plan",
     "spineworkspace.approve_action",
-    "spineworkspace.store_in_spine"
+    "spineworkspace.store_in_spine",
+    "spineworkspace.get_goals",
+    "spineworkspace.get_kpis",
+    "spineworkspace.get_signals",
+    "spineworkspace.get_work",
+    "spineworkspace.get_evidence",
+    "spineworkspace.get_business_context",
+    "spineworkspace.get_context_continuity",
+    "spineworkspace.get_entity_detail",
+    "spineworkspace.get_change_impact",
+    "spineworkspace.get_impact_summary"
   ],
-  "triggers": [{ "event": "app.installed", "action": "onboarding.start" }],
-  "governance": { "requiresApproval": true, "auditActions": true },
+  "triggers": [
+    {
+      "event": "app.installed",
+      "action": "onboarding.start"
+    }
+  ],
+  "governance": {
+    "requiresApproval": true,
+    "auditActions": true
+  },
   "ownership": {
-    "credentials": "provider",
-    "metadata": "spineworkspace"
+    "credentials": "host_or_authorized_provider",
+    "metadata": "spineworkspace",
+    "authority": "One Access + governed Spine Fabric"
   }
 }
