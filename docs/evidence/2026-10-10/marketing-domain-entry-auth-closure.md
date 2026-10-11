@@ -63,3 +63,7 @@ Marketing and marketplace both converge on One Auth and the **same** Spine Works
 - Local real provisioning implementation with generated principals proved two distinct dynamic tenants, idempotent provisioning, membership separation and revoked-membership exclusion. This was an in-memory database proof, not real Descope authentication or cloud tenant creation.
 - Fresh marketing HTTP checks verified header and body auth destinations on all 22 entry pages and HTTP 200 on 30 app auth URLs. No authenticated browser/Fabric readback was proven.
 - No app production deployment, Pages migration or DNS changes. Existing PR branch retained remote marketing changes through `427af9b5`.
+
+### Targeted environment follow-up
+
+The two integration load failures were missing declared dependencies of services imported directly by Gateway tests. After frozen service dependency installation, both governed-hop integration suites passed all three tests. This targeted rerun does not change the earlier full-suite assertion failures. Hydrated Chromium checks on the built local app also confirmed signup/login cross-links preserve Account Success `next` and `entry_domain`.
