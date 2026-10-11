@@ -301,6 +301,21 @@ describe("Truth gate: mapping conflicts and legacy quarantine", () => {
     expect(transactionCalls).toHaveLength(0);
   });
 
+  it("holds an unmapped source type instead of writing it as Asset", async () => {
+    const { sql, transactionCalls } = makeNeonSql();
+    const result = await new CanonicalSpineWriter(sql).write({
+      ...baseRecord,
+      type: "client",
+      data: { name: "Not a mapped type" },
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.code).toBe("UNMAPPED_TYPE");
+    expect(result.entity_type).toBe("client");
+    expect(result.neon_written).toBe(false);
+    expect(transactionCalls).toHaveLength(0);
+  });
+
   it("quarantines unmapped legacy fields under _unmapped instead of spreading them", async () => {
     const { sql } = makeNeonSql();
     const seen: string[] = [];

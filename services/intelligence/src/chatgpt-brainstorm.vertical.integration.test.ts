@@ -407,7 +407,7 @@ integrationDescribe("ChatGPT host reference -> Brainstorming -> Triage -> MCP co
       {
         id: novel.candidate_id,
         tenant_id: tenantA,
-        type: "client", // maps to 'company' canonical entity type
+        type: "asset",
         data: {
           name: reference.title,
           status: "promoted",

@@ -52,8 +52,8 @@ describe("entity-type-map — Work identity (G-20)", () => {
     expect(getCanonicalType("deal")).toBe("Opportunity");
   });
 
-  it("falls back to 'Asset' for unknown types (never throws)", () => {
-    expect(getCanonicalType("totally_unknown_type")).toBe("Asset");
+  it("does not classify an unknown source type as Asset", () => {
+    expect(getCanonicalType("totally_unknown_type")).toBeNull();
   });
 
   it("keeps every work alias present in the map", () => {

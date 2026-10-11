@@ -92,9 +92,9 @@ describe("entity-type-map guard", () => {
     expect(getCanonicalType("work")).toBe("Work");
   });
 
-  it("keeps generic types resolving (backward compatible)", () => {
+  it("does not classify an unknown source type as Asset", () => {
     expect(getCanonicalType("account")).toBe("Account");
-    expect(getCanonicalType("unknown-domain-type")).toBe("Asset");
+    expect(getCanonicalType("unknown-domain-type")).toBeNull();
   });
 });
 
