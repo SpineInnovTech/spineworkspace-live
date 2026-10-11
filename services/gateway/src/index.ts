@@ -1688,6 +1688,57 @@ const handler = {
       "/app",
       "/oauth/",
     ];
+    // ChatGPT custom connector. mcp.spineworkspace.com is behind Cloudflare
+    // Access, so discovery and the MCP call use this gateway. OAuth stays on
+    // auth.spineworkspace.com. A marketplace install later uses the MCP host.
+    if (request.method === "GET" && path === "/.well-known/oauth-protected-resource") {
+      return applyCorsHeaders(
+        new Response(
+          JSON.stringify({
+            resource: "https://gateway.spineworkspace.com/mcp",
+            authorization_servers: ["https://auth.spineworkspace.com"],
+            scopes_supported: [
+              "continuity:read",
+              "continuity:think",
+              "continuity:write",
+              "continuity:approve",
+            ],
+          }),
+          { headers: { "Content-Type": "application/json" } }
+        ),
+        request,
+        allowedOrigins
+      );
+    }
+    if (request.method === "GET" && path === "/connectors/chatgpt") {
+      return applyCorsHeaders(
+        new Response(
+          JSON.stringify({
+            host: "chatgpt",
+            name: "Spine Network",
+            connection: "custom",
+            mcp_url: "https://gateway.spineworkspace.com/mcp",
+            auth: "oauth2",
+            authorization_server: "https://auth.spineworkspace.com",
+            marketplace: {
+              channel: "chatgpt",
+              status: "unpublished",
+              direct_when: "active",
+              direct_mcp_url: "https://mcp.spineworkspace.com/mcp",
+            },
+            custom_connector: {
+              name: "Spine Network",
+              server_url: "https://gateway.spineworkspace.com/mcp",
+              authentication: "oauth",
+            },
+          }),
+          { headers: { "Content-Type": "application/json" } }
+        ),
+        request,
+        allowedOrigins
+      );
+    }
+
     const isApiRoute = API_PREFIXES.some((prefix) => path.startsWith(prefix));
     if (!isApiRoute && path !== "/pricing" && path !== "/pricing/") {
       // Root path health check
@@ -2146,6 +2197,8 @@ const handler = {
             headers: {
               "Content-Type": "application/json",
               "Access-Control-Allow-Origin": corsOrigin,
+              "WWW-Authenticate":
+                'Bearer resource_metadata="https://gateway.spineworkspace.com/.well-known/oauth-protected-resource"',
             },
           }
         );
