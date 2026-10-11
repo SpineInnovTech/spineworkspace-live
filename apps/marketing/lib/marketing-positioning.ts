@@ -13,11 +13,11 @@ export const MARKETING_POSITIONING = {
     humansGovern: "Humans govern. AI helps. Spine preserves continuity.",
   },
   access: {
-    href: "https://spineworkspace.com",
+    href: "https://app.spineworkspace.com/signup?next=%2Fworkspace%2Fmy-work",
     label: "Start Workspace Free",
   },
   signIn: {
-    href: "https://auth.spineworkspace.com",
+    href: "https://app.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work",
     label: "Sign in",
   },
   secondaryCta: {

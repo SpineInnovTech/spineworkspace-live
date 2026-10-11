@@ -1,13 +1,32 @@
 /**
  * Where to send a person immediately after session exchange.
- * Returning customers with a tenant → workspace; tenant-less first entries →
- * auto-provisioned via the backend (marketplace/federated entry model), then
- * landed on the workspace. Onboarding remains optional, never a gate.
+ * Verified membership → workspace; a new identity starts its workspace through
+ * the existing Gateway provisioner. No marketing hint supplies a tenant.
  */
 
 import { safeReturnTo as contractSafeReturnTo } from "@spineworkspace/contracts";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
-import { gatewayOrigin } from "@/lib/marketplace/gateway-bff";
+import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+
+export class WorkspaceEntryError extends Error {
+  constructor(public readonly code: string, public readonly status: number) {
+    super(code);
+    this.name = "WorkspaceEntryError";
+  }
+}
+
+interface GatewayIdentity {
+  user?: { id?: string };
+  tenant_id?: string | null;
+  profile?: { tenant_id?: string | null };
+  tenant?: { id?: string } | null;
+  needsTenantSelection?: boolean;
+}
+
+function tenantFromIdentity(identity: GatewayIdentity): string | null {
+  const value = identity.tenant_id ?? identity.profile?.tenant_id ?? identity.tenant?.id;
+  return typeof value === "string" && value.trim() ? value : null;
+}
 
 export function safeReturnTo(value: string | undefined | null): string {
   return contractSafeReturnTo(value, "/workspace");
@@ -19,38 +38,58 @@ export async function resolvePostAuthReturnTo(
 ): Promise<string> {
   const next = workspaceEntryPath(safeReturnTo(requested));
   try {
-    const response = await fetch(`${gatewayOrigin()}/api/v1/auth/me`, {
-      headers: { Authorization: bearer },
-      cache: "no-store",
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) return next;
-    const me = (await response.json()) as {
-      tenant_id?: string;
-      profile?: { tenant_id?: string };
-      tenant?: { id?: string };
-    };
-    const tenantId = me.tenant_id ?? me.profile?.tenant_id ?? me.tenant?.id;
-    if (!tenantId) {
-      // Marketplace/federated entry: tenant-less sessions get the tenant +
-      // workspace auto-provisioned in the backend before they land — the user
-      // never sees an onboarding wall. The endpoint is idempotent (INSERT OR
-      // IGNORE + single-membership check). Failure degrades to the honest
-      // empty state, never blocks entry.
-      try {
-        await fetch(`${gatewayOrigin()}/api/v1/onboarding/workspace`, {
-          method: "POST",
-          headers: { Authorization: bearer, "Content-Type": "application/json" },
-          body: "{}",
-          cache: "no-store",
-          signal: AbortSignal.timeout(10000),
-        });
-      } catch {
-        // provisioning unavailable — land anyway, canvas answers authoritatively
+    const origin = configuredGatewayOrigin();
+    if (!origin) throw new WorkspaceEntryError("workspace_unavailable", 503);
+    const fetcher = await resolveGatewayFetcher();
+    const readIdentity = async (): Promise<GatewayIdentity> => {
+      const response = await fetcher(`${origin}/api/v1/auth/me`, {
+        headers: { Authorization: bearer },
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      });
+      if (response.status === 401 || response.status === 403) {
+        throw new WorkspaceEntryError("workspace_identity_rejected", response.status);
       }
+      if (!response.ok) throw new WorkspaceEntryError("workspace_unavailable", 503);
+      const identity = await response.json() as GatewayIdentity;
+      if (!identity || typeof identity.user?.id !== "string" || !identity.user.id.trim()) {
+        throw new WorkspaceEntryError("workspace_identity_unresolved", 503);
+      }
+      if (identity.needsTenantSelection) {
+        throw new WorkspaceEntryError("tenant_selection_required", 409);
+      }
+      return identity;
+    };
+    const identity = await readIdentity();
+    if (tenantFromIdentity(identity)) return next;
+
+    // Identity was verified but has no membership. Gateway owns the creation
+    // decision, IDs, and idempotency; neither the browser nor this BFF supplies
+    // a tenant, role, or domain entitlement.
+    const response = await fetcher(`${origin}/api/v1/onboarding/workspace`, {
+      method: "POST",
+      headers: { Authorization: bearer, "Content-Type": "application/json" },
+      body: "{}",
+      cache: "no-store",
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) {
+      const status = [401, 403, 409].includes(response.status) ? response.status : 503;
+      throw new WorkspaceEntryError("workspace_not_started", status);
     }
+    const provisioned = await response.json() as { tenant_id?: string };
+    if (typeof provisioned?.tenant_id !== "string" || !provisioned.tenant_id.trim()) {
+      throw new WorkspaceEntryError("workspace_membership_unresolved", 409);
+    }
+    const confirmed = await readIdentity();
+    if (confirmed.user?.id !== identity.user?.id || tenantFromIdentity(confirmed) !== provisioned.tenant_id) {
+      throw new WorkspaceEntryError("workspace_membership_unresolved", 409);
+    }
+    // Canvas remains authoritative for the requested projection. Tool setup
+    // and discovery do not become prerequisites for an authorized workspace.
     return next;
-  } catch {
-    return next;
+  } catch (error) {
+    if (error instanceof WorkspaceEntryError) throw error;
+    throw new WorkspaceEntryError("workspace_unavailable", 503);
   }
 }

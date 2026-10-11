@@ -16,7 +16,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSdk } from "@descope/nextjs-sdk/server";
 import { PLATFORM_SESSION_COOKIE, readCookieValue } from "@/lib/session";
-import { resolvePostAuthReturnTo } from "@/lib/auth/post-auth-destination";
+import { resolvePostAuthReturnTo, WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
 
 export const dynamic = "force-dynamic";
 
@@ -97,7 +97,14 @@ export async function POST(request: NextRequest) {
     : DEFAULT_COOKIE_AGE_SECONDS;
 
   const bearer = credential.startsWith("Bearer ") ? credential : `Bearer ${credential}`;
-  const returnTo = await resolvePostAuthReturnTo(bearer, body.returnTo);
+  let returnTo: string;
+  try {
+    returnTo = await resolvePostAuthReturnTo(bearer, body.returnTo);
+  } catch (error) {
+    const status = error instanceof WorkspaceEntryError ? error.status : 503;
+    const code = error instanceof WorkspaceEntryError ? error.code : "workspace_unavailable";
+    return NextResponse.json({ error: code }, { status });
+  }
 
   const response = NextResponse.json({
     authenticated: true,

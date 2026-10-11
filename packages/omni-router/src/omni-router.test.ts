@@ -102,7 +102,7 @@ describe("OmniRouter Engine and Registry", () => {
 
   it("refreshes invalid credentials before executing tool", async () => {
     let refreshCalled = false;
-    let executedWithToken = "";
+    let executedWithToken: string | undefined = "";
 
     class RefreshingExecutor extends BaseConnectorExecutor {
       protected provider = "auth_test";

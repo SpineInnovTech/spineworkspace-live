@@ -22,6 +22,22 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-OPS]** Reconcile PR434 with dev while retaining confirmed dynamic membership and immediate My Work entry; correct founder alias to company-overview. Repair an optional-token test-fixture annotation without weakening its assertion.
+  Proof: 85 auth/workbench checks, 56 host contracts, 8 omni-router tests, 13 dependency builds and scoped lint passed.
+  Boundary: 12 broad-suite failures, two whole-app type errors, live OAuth/Fabric recovery and combined host projection remain open; no production deploy.
+  Evidence: docs/evidence/2026-10-11/pr434-dev-reconciliation.md
+
+- **[SPINE-AUTH]** Provision new verified identities through Gateway before establishing the workspace session; confirm membership readback, preserve requested domain, and stop automatic sign-in retries on failure. No fixed tenant or browser-supplied membership.
+  Proof: 81 focused tests, scoped lint, Cloudflare TEST build; local dynamic provisioning/isolation proof.
+  Boundary: full suite and whole-app typecheck still fail; live Descope and connected-source/Fabric journey unverified.
+  Evidence: docs/evidence/2026-10-10/marketing-domain-entry-auth-closure.md
+
+- **[SPINE-AUTH · SPINE-UI]** Align monorepo marketing auth CTAs with the app-domain contract and stop legacy shell onboarding from blocking My Work entry hints (2026-10-10). Lens doors and apex marketing `/login`/`/signup` redirects now target `app.spineworkspace.com` with `next` and `entry_domain`; legacy `WorkspaceShell` redirects to `/workspace/my-work` instead of rendering `OnboardingFlow` when no role projection is loaded.
+  Proof: `pnpm --filter @spineworkspace/marketing test` — 43/43 pass; `pnpm --filter @spineworkspace/web test lib/auth/marketing-entry.test.ts proxy.test.ts` — 53/53 pass; `services/gateway` projection-canvas-scope — 13/13 pass; `packages/contracts` return-to — 6/6 pass
+  Boundary: live Descope tenant provision, TEST OpenNext build, external spinemarketing 88-link verifier, and connected-data E2E remain unverified or blocked
+  Trace: SPINE-AUTH → SPINE-UI
+  Evidence: docs/evidence/2026-10-10/marketing-domain-entry-auth-closure.md
+
 - **[SPINE-DOC · SPINE-CAP]** Spine Network MCP catalog model (`33`): five graphs (authority, business truth, context, work/capability, execution/continuity), 69 capability families as proposed contracts, four-class ratification gate; retires 114-tool service inventory as design target; links to 29 enforced tools.
   Proof: docs-only; `Proof: n/a — catalog model; no new tools ratified`
   Trace: SPINE-DOC · SPINE-CAP

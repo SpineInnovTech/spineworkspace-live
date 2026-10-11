@@ -27,7 +27,7 @@ describe("marketing site copy alignment", () => {
     const page = solutionFromTaxonomy("customer-success");
     expect(page).not.toBeNull();
     expect(page?.eyebrow).toMatch(/Work lens/i);
-    expect(page?.ctaHref).toBe("https://spineworkspace.com");
+    expect(page?.ctaHref).toContain("app.spineworkspace.com/signup");
   });
 
   it("customers page drops unverified statistics", () => {

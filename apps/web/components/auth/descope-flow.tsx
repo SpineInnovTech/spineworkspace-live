@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Descope } from "@descope/nextjs-sdk";
 import { useSession, getSessionToken } from "@descope/nextjs-sdk/client";
@@ -24,9 +24,16 @@ export function DescopeSignIn({ next, flowId = "sign-up-or-in" }: DescopeSignInP
   const { isAuthenticated, sessionToken } = useSession();
   const [error, setError] = useState<string | null>(null);
   const [completing, setCompleting] = useState(false);
+  const attempted = useRef<string | null>(null);
+  const inFlight = useRef(false);
+  const [retryable, setRetryable] = useState(false);
 
   const completeSession = useCallback(
     async (token: string) => {
+      if (inFlight.current) return;
+      inFlight.current = true;
+      attempted.current = token;
+      setRetryable(false);
       setCompleting(true);
       setError(null);
       try {
@@ -35,16 +42,24 @@ export function DescopeSignIn({ next, flowId = "sign-up-or-in" }: DescopeSignInP
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ credential: token, returnTo: next }),
         });
-        const data = (await res.json().catch(() => null)) as { returnTo?: string } | null;
+        const data = (await res.json().catch(() => null)) as { returnTo?: string; error?: string } | null;
         if (!res.ok) {
-          setError("Your identity was verified but the workspace session could not be established.");
+          setRetryable(res.status >= 500);
+          setError(data?.error === "tenant_selection_required"
+            ? "Please select an authorized workspace before continuing. Workspace selection is not available on this sign-in page."
+            : res.status === 401 || res.status === 403
+              ? "This identity cannot access the requested workspace. Please sign in with an authorized account."
+              : "The workspace session could not be established. Please try again later.");
           setCompleting(false);
           return;
         }
         router.replace(data?.returnTo || next || "/workspace");
       } catch {
+        setRetryable(true);
         setError("Could not reach the workspace session service.");
         setCompleting(false);
+      } finally {
+        inFlight.current = false;
       }
     },
     [next, router]
@@ -52,7 +67,7 @@ export function DescopeSignIn({ next, flowId = "sign-up-or-in" }: DescopeSignInP
 
   // Already-authenticated visitors are sent straight through.
   useEffect(() => {
-    if (isAuthenticated && sessionToken && !completing) {
+    if (isAuthenticated && sessionToken && !completing && attempted.current !== sessionToken) {
       void completeSession(sessionToken);
     }
   }, [isAuthenticated, sessionToken, completing, completeSession]);
@@ -64,6 +79,9 @@ export function DescopeSignIn({ next, flowId = "sign-up-or-in" }: DescopeSignInP
           <AlertCircle className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
           <p className="text-sm text-red-500">{error}</p>
         </div>
+      )}
+      {error && retryable && !completing && sessionToken && (
+        <button type="button" className="text-sm font-medium text-primary underline" onClick={() => void completeSession(sessionToken)}>Retry workspace entry</button>
       )}
       {completing ? (
         <div className="flex items-center justify-center gap-2 py-8 text-muted-foreground">

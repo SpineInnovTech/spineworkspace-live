@@ -9,7 +9,7 @@ import {
   Settings,
   UserRound,
 } from 'lucide-react'
-import { OnboardingFlow } from '@/components/iw/onboarding/onboarding-flow'
+import { useRouter } from 'next/navigation'
 import { TwinPanel } from '@/components/iw/panels/twin-panel'
 import {
   Sidebar,
@@ -25,7 +25,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger} from '@/components/ui/sidebar'
+  SidebarTrigger,
+} from '@/components/ui/sidebar'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,7 +43,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { buildIwNavSections} from '@/components/iw/config/nav'
+import { buildIwNavSections } from '@/components/iw/config/nav'
 import { HomeView } from '@/components/iw/views/home'
 import { MY_WORK_VIEWS } from '@/components/iw/views/my-work'
 import { COMMUNICATIONS_VIEWS } from '@/components/iw/views/communications'
@@ -53,7 +54,8 @@ import {
   buildWorkSidebarNavItems,
   defaultWorkNavItemId,
   parseWorkNavItemId,
-  resolveUnifiedWorkSurface} from '@/components/iw/config/work-surface-index'
+  resolveUnifiedWorkSurface,
+} from '@/components/iw/config/work-surface-index'
 import { PLATFORM_VIEWS } from '@/components/iw/views/platform'
 import { ADMIN_VIEWS } from '@/components/iw/views/admin'
 import { EntityWorkspace } from '@/components/iw/dialogs/entity-workspace'
@@ -93,6 +95,7 @@ export function WorkspaceShell() {
 }
 
 function WorkspaceShellContent() {
+  const router = useRouter()
   const { projection } = useRoleProjection()
   const { user, signOut } = useAuth()
   const {
@@ -226,13 +229,15 @@ function WorkspaceShellContent() {
     dispatch({ type: 'set-active-context', context: shellContext })
   }, [activeContext, dispatch, openEntity, shellContext])
 
+  useEffect(() => {
+    if (!projection) router.replace('/workspace/my-work')
+  }, [projection, router])
+
   if (!projection) {
     return (
-      <OnboardingFlow
-        onComplete={() => {
-          // Role projection set in OnboardingFlow — component re-renders on state update.
-        }}
-      />
+      <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">
+        Opening My Work…
+      </div>
     )
   }
 

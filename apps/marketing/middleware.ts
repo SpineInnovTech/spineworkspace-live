@@ -44,10 +44,10 @@ export function middleware(request: NextRequest) {
 
   if (isApex) {
     if (url.pathname === "/login" || url.pathname.startsWith("/login/")) {
-      return NextResponse.redirect(new URL(url.pathname + url.search, AUTH_ORIGIN), 302);
+      return NextResponse.redirect(new URL(url.pathname + url.search, SPINE_WORKSPACE_APP), 302);
     }
     if (url.pathname === "/signup" || url.pathname.startsWith("/signup/")) {
-      return NextResponse.redirect(new URL(url.pathname + url.search, AUTH_ORIGIN), 302);
+      return NextResponse.redirect(new URL(url.pathname + url.search, SPINE_WORKSPACE_APP), 302);
     }
     if (url.pathname !== "/") {
       return NextResponse.redirect(new URL("/", url), 302);
