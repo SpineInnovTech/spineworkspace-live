@@ -31,6 +31,15 @@ Scope: marketing links already present in `SpineInnovLabs/spinemarketing/main`; 
 | `apps/web` eslint (changed auth/shell files) | **PASS** | marketing-entry, proxy, workspace-shell |
 | `apps/web` full `tsc --noEmit` | **FAIL (baseline)** | pre-existing errors in tasks-workbench, activate-handler, etc. — not introduced by this branch |
 | OpenNext TEST build (`build:cf:test`) | **PASS (local)** | `OpenNext build complete` in `/opt/cursor/artifacts/web-build-cf-test.log`; no deploy |
+| Session exchange calls gateway workspace provision | **PASS (unit)** | `settleAuthenticatedEntry` posts `{}` to `/api/v1/onboarding/workspace` and keeps `/workspace/my-work` when the gateway returns 503 |
+| My Work host estate without onboarding gate | **PASS (unit)** | `HostEstatePanel` renders reported hosts only; empty and 401 states invent nothing |
+| Canvas D1 read of canonical Spine rows | **PASS (unit)** | entity-assembler 4/4: current `payload`/`source_connector` row maps into the view with provenance; legacy `source`+`data` still reads; query is tenant-scoped and `valid_until IS NULL` |
+| Account Success compose of that row | **PASS (unit)** | gateway `spine-canvas-read` 1/1: current tenant account only; `spine_read_path` `d1`; other tenant and `valid_until` row absent |
+| `op:canvas` of that row | **PASS (fixture)** | gateway `spine-canvas-rpc` 1/1: session, membership, audience, then canvas payload contains Acme only. IdP client is a test double |
+| Pipeline account write → D1 cache name | **PASS (unit)** | canonical-writer 13/13: Salesforce `Name` is stored as the cache `name`, with tenant, source, and `valid_until` null |
+| Sectorize canonical write → canvas assembler | **PASS (unit)** | `sectorize-canvas-read` 1/1: `writeSectorizedCanonical` caches Acme for `tenant-from-principal`; assembler returns that row with salesforce/`001xx` and omits `tenant-other`. Neon client is a stub |
+| Sectorize queue stage → canvas assembler | **PASS (unit)** | same file 2/2: a `stage: "sectorize"` queue message acks, writes the account, and the assembler returns Acme only. `@neondatabase/serverless` is mocked; `ENABLE_SIGNALS` is false |
+| Analyze → sectorize for a Salesforce account | **PASS (unit)** | same file 3/3: payload `{ attributes.type: Account, Name, Id }` advances all eight stages and the assembler returns Acme / `001xx` for `tenant-from-principal` |
 | Live Descope session + dynamic tenant provision | **BLOCKED** | no live IdP session minted in agent env |
 | Connected-data E2E (managed provider) | **BLOCKED** | requires host-written managed connection |
 | Monorepo `apps/marketing/scripts/verify-auth-entry.mjs` | **PASS** | mirrors external contract for in-repo solutions |

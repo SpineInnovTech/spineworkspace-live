@@ -66,7 +66,10 @@ function makeD1(opts?: {
 }) {
   const rows = new Map<string, { status: string; payload: string }>();
 
+  const spineInserts: unknown[][] = [];
+
   return {
+    spineInserts,
     prepare(sql: string) {
       let params: unknown[] = [];
       const api = {
@@ -82,6 +85,10 @@ function makeD1(opts?: {
             }
             const [id, , payload] = params as [string, string, string, string];
             rows.set(id, { status: "pending", payload });
+            return { meta: { changes: 1 } };
+          }
+          if (sql.includes("INSERT INTO spine_entities")) {
+            spineInserts.push(params);
             return { meta: { changes: 1 } };
           }
           if (sql.includes("pipeline_outbox_events") && sql.includes("status = 'ready'")) {
@@ -218,6 +225,47 @@ describe("G-22: canonical record/version/timeline + outbox atomicity", () => {
     for (const row of d1.rows.values()) {
       expect(row.status).toBe("pending");
     }
+  });
+
+  it("caches the current account on D1 with the source name the canvas reads", async () => {
+    const { sql } = makeNeonSql();
+    const d1 = makeD1();
+    const writer = new CanonicalSpineWriter(sql, d1);
+
+    const result = await writer.write(baseRecord);
+
+    expect(result.success).toBe(true);
+    expect(result.d1_written).toBe(true);
+    expect(d1.spineInserts).toHaveLength(1);
+    const [
+      ,
+      canonicalId,
+      entityType,
+      tenantId,
+      ,
+      name,
+      status,
+      ,
+      ,
+      ,
+      ,
+      ,
+      payload,
+      sourceConnector,
+      sourceRecordId,
+      ,
+      ,
+      validUntil,
+    ] = d1.spineInserts[0];
+    expect(canonicalId).toBe(result.canonical_id);
+    expect(entityType).toBe("Account");
+    expect(tenantId).toBe("tenant-g22");
+    expect(name).toBe("Acme Corp");
+    expect(status).toBe("active");
+    expect(JSON.parse(String(payload)).Name).toBe("Acme Corp");
+    expect(sourceConnector).toBe("salesforce");
+    expect(sourceRecordId).toBe("001xx");
+    expect(validUntil).toBeNull();
   });
 
   it("succeeds without outbox when D1 is not configured", async () => {

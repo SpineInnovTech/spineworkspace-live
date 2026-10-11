@@ -22,6 +22,10 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-PROJ · SPINE-CTX]** Reconcile PR #437 Canvas read and host-estate additions against the newer verified-auth and host-push ingestion implementations. Preserve fail-closed tenant membership before cookie issuance, add current canonical D1 row handling and provider-style Name/Title extraction, and retain targeted tests.
+  Proof: prior PR #437 focused test reports only; broad suite/typecheck and live provider readback must be re-run on the integrated revision.
+  Boundary: no insecure session fallback or older normalizer replacement was accepted; no deployment or release certified.
+
 - **[SPINE-AUTH · SPINE-OPS]** Reconcile PR434 with dev while retaining confirmed dynamic membership and immediate My Work entry; correct founder alias to company-overview. Repair an optional-token test-fixture annotation without weakening its assertion.
   Proof: 85 auth/workbench checks, 56 host contracts, 8 omni-router tests, 13 dependency builds and scoped lint passed.
   Boundary: 12 broad-suite failures, two whole-app type errors, live OAuth/Fabric recovery and combined host projection remain open; no production deploy.

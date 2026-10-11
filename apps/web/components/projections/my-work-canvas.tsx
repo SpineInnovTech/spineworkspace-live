@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 import { cn } from "@/lib/utils";
+import { HostEstatePanel } from "@/components/projections/host-estate-panel";
 
 type Ready = Extract<ProjectionRouteResult, { status: "ready" }>;
 
@@ -116,6 +117,8 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
           <p className="text-sm text-muted-foreground">{today}</p>
         </div>
       </div>
+
+      <HostEstatePanel />
 
       {/* Scope tabs — rendered from server-resolved scopeAccess; unavailable
           scopes are disabled, never silently swapped. */}
