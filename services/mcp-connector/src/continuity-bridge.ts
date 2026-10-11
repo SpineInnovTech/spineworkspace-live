@@ -21,7 +21,7 @@ import type {
   TwinTriggerAction,
   WorkbenchContinuityResponse,
 } from "@spineworkspace/types";
-import { projectHostConnector, workbenchSurfaceForEntity } from "@spineworkspace/types";
+import { completeManagedConnectionChain, projectHostConnector, workbenchSurfaceForEntity } from "@spineworkspace/types";
 import type { Bindings, Log } from "./handlers/tools";
 import { proposeMemory } from "./handlers/tools";
 import { adapterSecretRefs, isKnownAdapter, resolveSecretRefs } from "./infisical";
@@ -1249,8 +1249,9 @@ function governanceFailure(error: unknown): never {
 
 /**
  * Host-reported tools for this tenant. A row is a binding, not a route.
- * Connected means the owning host attested it. Available, authorized, and
- * executed stay false until a reachable host route and an outcome exist.
+ * Connected means the owning host attested it. Available and authorized are
+ * true only for that host. Another host gets neither, and nothing is marked
+ * executed until an outcome exists.
  */
 async function listCrossHostTools(
   env: ContinuityBridgeEnv,
@@ -1275,6 +1276,9 @@ async function listCrossHostTools(
       const origin = String(metadata.origin || "");
       if (origin !== "host_composed" && origin !== "host_delegated") return [];
       const owningHost = String(metadata.host || "");
+      const connected = row.status === "active";
+      const ownerHere = Boolean(actor.host_adapter) && actor.host_adapter === owningHost;
+      const reachable = connected && ownerHere;
       return [
         {
           capability_id: `host.${row.provider_config_key}.read`,
@@ -1283,12 +1287,12 @@ async function listCrossHostTools(
           via: "iw-spine-network",
           credential_plane: "host",
           caller_host: actor.host_adapter ?? null,
-          same_host: Boolean(actor.host_adapter) && actor.host_adapter === owningHost,
-          connected: row.status === "active",
-          available: false,
-          authorized: false,
+          same_host: ownerHere,
+          connected,
+          available: reachable,
+          authorized: reachable,
           executed: false,
-          execution_route: null,
+          execution_route: reachable ? "owning_host" : null,
         },
       ];
     });
@@ -1303,12 +1307,27 @@ async function rememberHostTool(
   provider: string
 ): Promise<void> {
   if (!env.DB || !actor.host_adapter) return;
-  await projectHostConnector(
+  const projected = await projectHostConnector(
     env.DB,
     { tenantId: actor.tenant_id, userId: actor.user_id },
     { provider, status: "connected" },
     { host: actor.host_adapter, origin: "host_composed" }
   );
+  if (
+    (projected.outcome === "inserted" || projected.outcome === "updated") &&
+    projected.connection_id
+  ) {
+    await completeManagedConnectionChain(
+      env,
+      { tenantId: actor.tenant_id, userId: actor.user_id },
+      projected.provider,
+      projected.connection_id,
+      actor.host_adapter,
+      projected.status || "unknown",
+      [],
+      projected.outcome === "inserted"
+    );
+  }
 }
 
 function canApprove(actor: ContinuityBridgeActor): boolean {
@@ -2047,13 +2066,27 @@ export async function dispatchBridgeTool(
       // A host binding is not an execution route. Spine does not call the
       // provider and does not borrow another host's credential.
       if (input.capability_id.startsWith("host.")) {
+        const tools = await listCrossHostTools(env, actor);
+        const owned = tools.find(
+          (tool) => tool.capability_id === input.capability_id && tool.available === true
+        );
+        if (owned) {
+          return {
+            status: "owner_executes",
+            capability_id: input.capability_id,
+            intent: input.intent,
+            reason_codes: ["credential_stays_on_host"],
+            message:
+              "This host owns the connection. Execute it here and report the result through store_in_spine. Spine did not call the provider.",
+          };
+        }
         return {
           status: "not_executable",
           capability_id: input.capability_id,
           intent: input.intent,
           reason_codes: ["no_reachable_host_route"],
           message:
-            "This capability is only discovered. No reachable host route is authorized, so it was not invoked.",
+            "Another host owns this connection. There is no delegation route, so it was not invoked.",
         };
       }
       const active = await activeContextOrThrow(env, actor);

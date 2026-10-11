@@ -309,6 +309,23 @@ describe("store_in_spine host-observation branch", () => {
     expect(JSON.stringify(seen)).not.toContain("http");
     expect(JSON.stringify(seen)).not.toContain("managed:");
 
+    const owned = (await dispatchBridgeTool(
+      "get_available_actions",
+      {},
+      { DB: db } as any,
+      { ...actor, host_adapter: "grok" },
+      log as any
+    )) as any;
+    expect(owned.available_actions[0]).toEqual(
+      expect.objectContaining({
+        same_host: true,
+        available: true,
+        authorized: true,
+        executed: false,
+        execution_route: "owning_host",
+      })
+    );
+
     const refused = (await dispatchBridgeTool(
       "prepare_action",
       { capability_id: "host.salesforce.read", intent: "read the latest mail" },
@@ -318,6 +335,16 @@ describe("store_in_spine host-observation branch", () => {
     )) as any;
     expect(refused.status).toBe("not_executable");
     expect(refused.reason_codes).toContain("no_reachable_host_route");
+
+    const owner = (await dispatchBridgeTool(
+      "prepare_action",
+      { capability_id: "host.salesforce.read", intent: "read the latest mail" },
+      { DB: db } as any,
+      { ...actor, host_adapter: "grok" },
+      log as any
+    )) as any;
+    expect(owner.status).toBe("owner_executes");
+    expect(owner.reason_codes).toContain("credential_stays_on_host");
   });
 
   it("keeps the ordinary memory-proposal path when no host provenance is supplied", async () => {
