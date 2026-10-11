@@ -112,6 +112,7 @@ export const PROVIDER_OBJECT_CLASS_MAP: Record<string, Record<string, ProviderOb
   gmail: {
     message: "COMMUNICATION",
     thread: "COMMUNICATION",
+    email: "COMMUNICATION",
   },
   outlook: {
     message: "COMMUNICATION",

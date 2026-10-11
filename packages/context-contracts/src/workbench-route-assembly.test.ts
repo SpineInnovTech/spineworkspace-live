@@ -259,7 +259,7 @@ describe("Workbench route assembler (ADR-2026-10-07-02)", () => {
     expect(assembled.clientRestHydrationCalls).toBe(0);
     expect(assembled.degraded).toBe(false);
     expect(calls[0]?.sql).toContain("spine.current_entities");
-    expect(calls[0]?.params).toEqual(["tenant-a", "knowledge"]);
+    expect(calls[0]?.params).toEqual(["tenant-a", "knowledge", "Knowledge"]);
 
     const unknown = await assembleWorkbenchRoute({
       identity: { ...identity, routeId: "platform", section: "not-a-section" },
@@ -279,8 +279,10 @@ describe("Workbench route assembler (ADR-2026-10-07-02)", () => {
         SPINE: {
           fetch: async (input) => {
             const url = input instanceof Request ? input.url : String(input);
+            const type = new URL(url).searchParams.get("type");
             paths.push(new URL(url).pathname + new URL(url).search);
             expect(url.startsWith("https://internal")).toBe(true);
+            if (type !== "Knowledge") return Response.json({ data: [] });
             return Response.json({
               data: [
                 {
@@ -296,7 +298,10 @@ describe("Workbench route assembler (ADR-2026-10-07-02)", () => {
         },
       },
     });
-    expect(paths).toEqual(["/api/v1/spine/entities?type=knowledge"]);
+    expect(paths).toEqual([
+      "/api/v1/spine/entities?type=knowledge",
+      "/api/v1/spine/entities?type=Knowledge",
+    ]);
     expect(assembled.fabric.data[0]?.title).toBe("Northwind renewal brief");
     expect(assembled.clientRestHydrationCalls).toBe(0);
     expect(assembled.degraded).toBe(false);

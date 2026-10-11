@@ -84,17 +84,17 @@ export const PLATFORM_FABRIC_REQUIREMENTS: RouteDataRequirements = {
 export const PLATFORM_FABRIC_ENTITY_TYPES: Record<string, readonly string[]> = {
   "integration-manager": ["integration", "connector"],
   "connector-marketplace": ["connector"],
-  "capability-manager": ["capability"],
+  "capability-manager": ["capability", "Capability"],
   "mcp-pool": ["mcp_server"],
   "ai-models": ["ai_model", "agent"],
   agents: ["agent"],
-  knowledge: ["knowledge"],
-  "memory-continuity": ["continuity"],
+  knowledge: ["knowledge", "Knowledge"],
+  "memory-continuity": ["continuity", "Memory", "Conversation"],
   runtime: ["runtime"],
   automation: ["automation"],
   pipelines: ["pipeline"],
-  governance: ["governance_decision"],
-  observability: ["observability_signal"],
+  governance: ["governance_decision", "Decision", "Policy"],
+  observability: ["observability_signal", "Signal"],
 };
 
 /** Broader My Work catalog; signals/capabilities join when their tools exist. */

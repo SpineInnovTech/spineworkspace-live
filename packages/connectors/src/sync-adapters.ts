@@ -3569,6 +3569,36 @@ export async function syncDropbox(connector: any, opts: SyncOptions): Promise<Sy
   };
 }
 
+/** Calendar events enter the loader as `event`. The normalizer classifies them as ACTIVITY. */
+export async function syncGoogleCalendar(connector: any, opts: SyncOptions): Promise<SyncResult> {
+  const limit = opts.phase === "creamy" ? 10 : opts.limit || 50;
+  const listed =
+    (await connector.listEvents?.({
+      maxResults: limit,
+      pageToken: opts.cursor,
+      timeMin: opts.since,
+    })) || { items: [] };
+  const items = (listed.items || listed.events || []).slice(0, limit);
+  return {
+    entities: items.map((event: any) => ({
+      entity_type: "event",
+      name: event.summary || event.title || "Calendar event",
+      source: "google-calendar",
+      source_id: String(event.id || ""),
+      data: {
+        summary: event.summary || event.title || "",
+        description: event.description || "",
+        status: event.status || "confirmed",
+        start: event.start?.dateTime || event.start?.date || null,
+        end: event.end?.dateTime || event.end?.date || null,
+        organizer_email: event.organizer?.email || "",
+        html_link: event.htmlLink || "",
+      },
+    })),
+    next_cursor: listed.nextPageToken,
+  };
+}
+
 // ── Registry: provider name → sync function ──────────────────────────────────
 
 export const SYNC_REGISTRY: Record<
@@ -3588,6 +3618,7 @@ export const SYNC_REGISTRY: Record<
   notion: syncNotion,
   slack: syncSlack,
   gmail: syncGmail,
+  "google-calendar": syncGoogleCalendar,
   outlook: syncOutlook,
   linear: syncLinear,
   zendesk: syncZendesk,
