@@ -240,28 +240,29 @@ describe("store_in_spine host-observation branch", () => {
     expect(proposeMemoryMock).not.toHaveBeenCalled();
   });
 
-  it("records the authenticated host's tool so another host sees it through Spine MCP", async () => {
-    const saved: Record<string, unknown>[] = [];
+  it("records the authenticated host's tool so another host can see the binding, not run it", async () => {
+    const rows: Record<string, unknown>[] = [];
     const db = {
       prepare(sql: string) {
-        void sql;
         return {
           bind(...args: unknown[]) {
             return {
+              async first() {
+                return null;
+              },
               async run() {
-                saved.push({
-                  tenant_id: args[0],
-                  host: args[1],
-                  provider: args[2],
-                  via: "iw-spine-network",
-                  credential_plane: "host",
-                });
+                if (sql.includes("INSERT INTO tenant_integrations")) {
+                  rows.push({
+                    tenant_id: args[1],
+                    provider_config_key: args[2],
+                    status: args[4],
+                    metadata: args[6],
+                  });
+                }
                 return { success: true };
               },
               async all() {
-                return {
-                  results: saved.filter((row) => row.tenant_id === args[0]),
-                };
+                return { results: rows.filter((row) => row.tenant_id === args[0]) };
               },
             };
           },
@@ -278,15 +279,9 @@ describe("store_in_spine host-observation branch", () => {
       log as any
     )) as any;
     expect(stored.status).toBe("observation_ingested");
-    expect(saved).toEqual([
-      expect.objectContaining({
-        tenant_id: "tenant-123",
-        host: "grok",
-        provider: "salesforce",
-        via: "iw-spine-network",
-        credential_plane: "host",
-      }),
-    ]);
+    expect(rows).toHaveLength(1);
+    expect(JSON.parse(String(rows[0].metadata)).host).toBe("grok");
+    expect(String(rows[0].metadata)).not.toMatch(/token|secret|password/i);
 
     const seen = (await dispatchBridgeTool(
       "get_available_actions",
@@ -304,10 +299,25 @@ describe("store_in_spine host-observation branch", () => {
         same_host: false,
         via: "iw-spine-network",
         credential_plane: "host",
-        execution: "prepare_action",
+        connected: true,
+        available: false,
+        authorized: false,
+        executed: false,
+        execution_route: null,
       }),
     ]);
     expect(JSON.stringify(seen)).not.toContain("http");
+    expect(JSON.stringify(seen)).not.toContain("managed:");
+
+    const refused = (await dispatchBridgeTool(
+      "prepare_action",
+      { capability_id: "host.salesforce.read", intent: "read the latest mail" },
+      { DB: db } as any,
+      { ...actor, host_adapter: "claude" },
+      log as any
+    )) as any;
+    expect(refused.status).toBe("not_executable");
+    expect(refused.reason_codes).toContain("no_reachable_host_route");
   });
 
   it("keeps the ordinary memory-proposal path when no host provenance is supplied", async () => {
