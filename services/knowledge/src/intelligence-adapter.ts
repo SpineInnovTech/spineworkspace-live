@@ -1,13 +1,16 @@
-// ── Configured intelligence route (OpenRouter/free by default) ──────────
-
-export async function callFreeIntelligence(
-  conversationText: string,
+/**
+ * Model provider adapter for knowledge-extraction intents.
+ * Transport/model implementation lives here; Triage uses a semantic intent,
+ * and never grants authority on the returned content.
+ */
+export async function completeStructuredText(
+  systemPrompt: string,
+  inputText: string,
   env: { OPENROUTER_API_KEY?: string }
-): Promise<TriageExtraction[]> {
+): Promise<string> {
   if (!env.OPENROUTER_API_KEY) {
-    throw new Error("MODEL_ROUTE_UNAVAILABLE: no configured triage model binding");
+    throw new Error("MODEL_ROUTE_UNAVAILABLE: no configured intelligence adapter");
   }
-  const userMessage = `Here is the conversation to analyze:\\n\\n${conversationText.slice(0, 8000)}`;
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -17,18 +20,15 @@ export async function callFreeIntelligence(
     body: JSON.stringify({
       model: "openrouter/free",
       messages: [
-        { role: "system", content: EXTRACTION_PROMPT },
-        { role: "user", content: userMessage },
+        { role: "system", content: systemPrompt },
+        { role: "user", content: inputText.slice(0, 8000) },
       ],
       max_tokens: 2000,
     }),
   });
   if (!response.ok) throw new Error(`MODEL_ROUTE_UNAVAILABLE: HTTP ${response.status}`);
   const data = await response.json() as {
-    choices?: Array<{ message?: {content?: string | null} }>;
+    choices?: Array<{ message?: { content?: string | null } }>;
   };
-  const content = data.choices?.[0]?.message?.content;
-  if (!content) return [];
-  return parseExtractions(content);
+  return data.choices?.[0]?.message?.content ?? "";
 }
-
