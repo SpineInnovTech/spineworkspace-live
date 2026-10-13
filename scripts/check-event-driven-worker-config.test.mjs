@@ -17,3 +17,7 @@ test("an explicitly empty cron list is permitted", () => {
 test("queue, HTTP and provider-event configurations pass", () => {
   assert.deepEqual(validateEventDrivenWorkerConfig('[[queues.consumers]]\nqueue = "sync-events"\n[vars]\nENVIRONMENT = "test"\n'), []);
 });
+
+test("JSONC cron schedule is rejected even without a TOML trigger", () => {
+  assert.equal(validateEventDrivenWorkerConfig('{\n  "triggers": {\n    "crons": ["0 * * * *"]\n  }\n}').length, 1);
+});
