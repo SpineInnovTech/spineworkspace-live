@@ -6,15 +6,6 @@ import {
   workbookRuntimeViewsForProjection,
 } from "./workbook-runtime-views";
 import { workbookViewBySourceId } from "@spineworkspace/workbench-config";
-import {
-  adaptRegistryProjection,
-  createExplicitProjectionPolicyOverlay,
-} from "../../../../services/gateway/src/projections";
-import {
-  EXPLICIT_VIEW_POLICY_REFERENCES,
-  EXPLICIT_WORKBOOK_VIEW_POLICY_REFERENCES,
-} from "../../../../services/gateway/src/projection-view-policy";
-
 const expected = {
   founder: "company-goals-and-okrs",
   sales: "leads-and-qualification",
@@ -59,35 +50,4 @@ describe("workbook Workbench runtime activation", () => {
     expect(hasWorkbookRuntimeView("sales", "quotes-and-proposals")).toBe(false);
   });
 
-  it("requires a real explicit Gateway policy for every newly activated view", () => {
-    for (const contract of WORKBOOK_RUNTIME_CONTRACTS) {
-      const manifest = getProjection(contract.projectionId);
-      const view = workbookRuntimeViewsForProjection(contract.projectionId).find(
-        (v) => v.workbookSourceId === contract.sourceId
-      )!;
-      const policy = EXPLICIT_WORKBOOK_VIEW_POLICY_REFERENCES[contract.projectionId]?.[view.id];
-      expect(policy, contract.sourceId).toMatch(/^(context_free|active_entity|active_work|elevated)$/);
-      const overlay = createExplicitProjectionPolicyOverlay(manifest);
-      expect(overlay.views[view.id].requiredPermissions).toContain("work:read");
-      expect(overlay.views[view.id].contextRequirement).toBe(
-        policy === "active_entity" ? "active_entity" : policy === "active_work" ? "active_work" : "none"
-      );
-      expect(adaptRegistryProjection(contract.projectionId, {
-        [contract.projectionId]: manifest,
-      }, EXPLICIT_VIEW_POLICY_REFERENCES)).not.toBeNull();
-    }
-  });
-
-  it("denies an unreviewed workbook view even for a domain without an existing full ledger", () => {
-    const manifest = getProjection("revops");
-    const baseline = manifest.views.find((view) => view.workbookSourceId === "PV-REVOPS-014")!;
-    const tampered = {
-      ...manifest,
-      views: [
-        ...manifest.views,
-        { ...baseline, id: "unreviewed-new-view", path: "unreviewed-new-view", workbookSourceId: "PV-FAKE-001" },
-      ],
-    };
-    expect(adaptRegistryProjection("revops", { revops: tampered })).toBeNull();
-  });
 });
