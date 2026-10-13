@@ -13,7 +13,7 @@ in the build image before invoking the commands. Keep credentials in Cloudflare'
 build settings; do not place them in repository files or build command arguments.
 
 Use `dev` for TEST builds and `main` for inactive production version uploads,
-following dev → staging → main. The complete eight-worker specification is
+following dev → staging → main. The initial eleven-worker specification is
 [`config/deployments/cloudflare-workers-builds.json`](../../config/deployments/cloudflare-workers-builds.json).
 It records dashboard settings; Cloudflare does not automatically import this file.
 Run `pnpm run check:cloudflare-build-bindings` to detect source drift.
@@ -80,3 +80,5 @@ but this repository inventory does not establish the corresponding live Workers 
 gateway in source. Live browser signup remains unverified.
 Canonical persistence recovery and Twin evidence/authority findings also remain
 open. This document is deployment preparation, not production readiness evidence.
+
+See [event-only, service-scoped Workers Builds](./cloudflare-event-driven-scoped-builds.md) for canonical watch paths, 11 prepared connections, legacy exclusions, Cloudflare path-filter exceptions and live audit prerequisites.
