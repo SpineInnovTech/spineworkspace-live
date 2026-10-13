@@ -105,6 +105,8 @@ export interface ViewManifest {
   description: string;
   group?: string;
   source?: DonorSource;
+  /** Source workbook row for a reviewed, activated read projection; never authority. */
+  workbookSourceId?: string;
   metrics?: ViewMetricDefinition[];
   fields?: ViewFieldDefinition[];
   actions?: ViewActionDefinition[];
