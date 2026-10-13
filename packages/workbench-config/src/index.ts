@@ -160,6 +160,23 @@ export type {
   WorkbenchShellManifest,
 } from "./workbench-shell";
 
+/** Exact workbook-defined Workbench views (metadata only; no authority grant). */
+export {
+  WORKBOOK_CATALOG_VIEWS,
+  WORKBOOK_CATALOG_TOTALS,
+  WORKBOOK_DOMAIN_PROJECTIONS,
+  workbookViewsForProjection,
+  workbookViewBySourceId,
+  workbookViewBySlug,
+  unimplementedWorkbookViewsForProjection,
+} from "./workbook-view-catalog";
+export type {
+  WorkbookDomainId,
+  WorkbookViewState,
+  WorkbookViewDefinition,
+  WorkbookViewClassification,
+} from "./workbook-view-catalog";
+
 /** Work as projection packages: Base + domain package + role/department + connectors + tenant config. */
 export {
   WORK_PACKAGES_VERSION,
