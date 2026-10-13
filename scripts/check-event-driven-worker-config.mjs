@@ -8,7 +8,7 @@ export function activeCronDeclarations(config) {
   return config.split(/\r?\n/).flatMap((line, index) => {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("//")) return [];
-    const m = line.match(/^\s*crons\s*=\s*(.*)$/);
+    const m = line.match(/^\s*["\']?crons["\']?\s*[:=]\s*(.*)$/);
     if (!m) return [];
     const value = m[1].replace(/\s+#.*$/, "").trim();
     return value === "[]" ? [] : [index + 1];
