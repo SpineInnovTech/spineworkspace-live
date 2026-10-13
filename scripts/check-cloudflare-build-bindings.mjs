@@ -37,17 +37,17 @@ export function validateBindings(manifest) {
     for (const required of ["pnpm-lock.yaml", "pnpm-workspace.yaml", "package.json", ".npmrc", ".node-version"]) {
       if (!Array.isArray(pathIncludes) || !pathIncludes.includes(required)) errors.push(`${worker}: missing trigger ${required}`);
     }
-    if (pathIncludes?.some(input => ["packages/**", "config/**", "scripts/**", "*"].includes(input))) {
+    if (pathIncludes?.some(input => ["packages/**", "config/**", "scripts/**", "packages/*", "config/*", "scripts/*", "*"].includes(input))) {
       errors.push(`${worker}: unrelated shared changes must not trigger every Worker`);
     }
-    if (!pathIncludes?.some(input => /^packages\/[a-z0-9-]+\/\*\*$/.test(input))) {
+    if (!pathIncludes?.some(input => /^packages\/[a-z0-9-]+\/\*$/.test(input))) {
       errors.push(`${worker}: missing scoped workspace dependency paths`);
     }
     if (worker.startsWith("integratewise-")) errors.push(`${worker}: legacy IntegrateWise Worker cannot join Spine Workspace builds`);
     if (binding.trigger !== "git_push_scoped_paths") errors.push(`${worker}: expected GitHub path-change events, not cron or all-push builds`);
     if (binding.runtimeTrigger !== "events_only") errors.push(`${worker}: runtime triggers must be event-driven`);
     if (pathIncludes?.includes(".circleci/**")) errors.push(`${worker}: retired CircleCI trigger is not allowed`);
-    const ownPath = service === "web" ? "apps/web/**" : `services/${service}/**`;
+    const ownPath = service === "web" ? "apps/web/*" : `services/${service}/*`;
     if (!pathIncludes?.includes(ownPath)) errors.push(`${worker}: missing service trigger`);
   }
   for (const missing of requiredBindings) errors.push(`Missing native build binding: ${missing}`);
@@ -83,7 +83,7 @@ export function workspaceDependencyPaths(root, service) {
       if (pkgName !== rootName) throw new Error(`Unresolved workspace package: ${pkgName}`);
       throw new Error(`Cannot locate package ${rootName}`);
     }
-    if (current.dir.startsWith("packages/")) found.add(`${current.dir}/**`);
+    if (current.dir.startsWith("packages/")) found.add(`${current.dir}/*`);
     for (const [dep, range] of Object.entries({
       ...current.pkg.dependencies,
       ...current.pkg.optionalDependencies,
