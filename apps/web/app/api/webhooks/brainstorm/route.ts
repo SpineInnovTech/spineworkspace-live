@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 
-// Webhook endpoint for receiving brainstorming data from webhooks.spineworkspace.online
+// Webhook endpoint for receiving brainstorming data from webhooks.spineworkspace.com
 export async function POST(request: Request) {
   try {
     const payload = (await request.json()) as any;
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
         context: content,
         participants: participants || [],
         session_type: session_type || "general",
-        source: "webhooks.spineworkspace.online",
+        source: "webhooks.spineworkspace.com",
         source_url,
         metadata: metadata || {},
         status: "active",

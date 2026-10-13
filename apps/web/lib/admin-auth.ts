@@ -9,7 +9,7 @@ export interface AdminUser {
   is_active: boolean;
 }
 
-const ADMIN_EMAILS = ["admin@spineworkspace.online", "demo@spineworkspace.online"];
+const ADMIN_EMAILS = ["admin@spineworkspace.com", "demo@spineworkspace.com"];
 
 export async function getAdminUser(email: string): Promise<AdminUser | null> {
   const supabase = await createClient();

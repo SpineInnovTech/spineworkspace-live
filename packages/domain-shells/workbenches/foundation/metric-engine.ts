@@ -5,6 +5,7 @@
  */
 
 import type { SpineRow, MetricDefinition, CanonicalField } from "./spine-types";
+import { evaluateArithmeticExpression } from "./safe-expression";
 
 export interface ComputedMetric {
   metric_id: string;
@@ -164,7 +165,13 @@ export class MetricEngine {
         expression = expression.replace(new RegExp(key, "g"), sum.toString());
       }
 
-      return eval(expression);
+      // Evaluate the substituted expression through a restricted arithmetic
+      // parser. This never invokes JavaScript: only numeric literals, the four
+      // operators, unary sign and parentheses are accepted. Anything else
+      // (including smuggled identifiers or function calls) throws, is caught
+      // below, and yields 0 — the same neutral value the previous error path
+      // returned, without the code-execution risk.
+      return evaluateArithmeticExpression(expression);
     } catch (error) {
       console.error("[MetricEngine] Formula evaluation failed:", formula, error);
       return 0;

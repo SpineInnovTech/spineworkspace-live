@@ -1,43 +1,28 @@
-// Mock authentication for development/demo purposes
-// No login required - always accessible
+// Mock / demonstration authentication — REMOVED.
+//
+// SECURITY (fail-closed, unconditional): Demo and mock authentication have been
+// removed from this codebase. Descope is the ONLY authentication path. There is
+// no environment variable, flag, or cookie that re-enables mock authentication:
+// every function in this module returns a denial for all inputs, in every
+// environment.
+//
+// This module remains only so legacy imports keep compiling — and keep failing
+// closed. Do not add an activation gate here again: authentication and session
+// identity are resolved exclusively by the Descope session/identity layer
+// (resolveSessionIdentity / membership resolution) and the Gateway's verified
+// authority boundary. A demo_session cookie grants nothing.
 
-export const MOCK_USER = {
-  id: "demo-user-001",
-  email: "demo@spineworkspace.online",
-  user_metadata: {
-    full_name: "Demo User",
-    avatar_url: null,
-  },
-  app_metadata: {},
-  aud: "authenticated",
-  created_at: "2024-01-01T00:00:00.000Z",
-};
-
-export const MOCK_SESSION = {
-  access_token: "demo-access-token",
-  refresh_token: "demo-refresh-token",
-  expires_in: 3600,
-  expires_at: Math.floor(Date.now() / 1000) + 3600,
-  token_type: "bearer",
-  user: MOCK_USER,
-};
-
-export const DEMO_CREDENTIALS = {
-  email: "demo@spineworkspace.online",
-  password: "demo123",
-};
-
-// Always return true - no auth required
-export function isMockAuthEnabled() {
-  return true;
+/** Always false — mock auth no longer exists. Kept for import compatibility. */
+export function isMockAuthEnabled(): boolean {
+  return false;
 }
 
-// Always return true - demo session always active
+/** Always false — a demo_session cookie confers no session, anywhere. */
 export function isDemoSession(_cookieHeader: string | null): boolean {
-  return true;
+  return false;
 }
 
-// All routes allowed - no restrictions
+/** Always denies — demo routes are not a supported surface. */
 export function isDemoRouteAllowed(_pathname: string): { allowed: boolean; viewOnly: boolean } {
-  return { allowed: true, viewOnly: false };
+  return { allowed: false, viewOnly: true };
 }

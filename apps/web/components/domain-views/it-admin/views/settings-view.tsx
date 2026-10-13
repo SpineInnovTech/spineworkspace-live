@@ -81,7 +81,7 @@ export function SettingsView() {
                   <Input
                     id="email"
                     type="email"
-                    defaultValue="demo@spineworkspace.online"
+                    defaultValue="demo@spineworkspace.com"
                     disabled
                   />
                 </div>

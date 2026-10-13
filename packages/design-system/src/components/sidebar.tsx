@@ -341,7 +341,7 @@ export function Sidebar({ onSearchClick: _onSearchClick, onAIClick }: SidebarPro
           </div>
           <div>
             <p className="text-sm font-medium text-sidebar-foreground">Demo User</p>
-            <p className="text-xs text-sidebar-foreground/60">demo@spineworkspace.online</p>
+            <p className="text-xs text-sidebar-foreground/60">demo@spineworkspace.com</p>
           </div>
         </Link>
       </div>

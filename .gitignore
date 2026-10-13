@@ -162,3 +162,8 @@ releases/
 # AI Runtime State — NEVER commit
 .iw/secrets.json
 .worktrees/
+
+# Crash artifacts (never commit core dumps)
+core
+core.*
+*.core
