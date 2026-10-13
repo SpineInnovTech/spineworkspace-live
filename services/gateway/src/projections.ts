@@ -31,6 +31,7 @@ import type { Env } from "./index";
 import { createHyperdriveKpiRecordReader, createHyperdriveSpineEntityReader } from "./spine-postgres";
 import {
   EXPLICIT_VIEW_POLICY_REFERENCES,
+  EXPLICIT_WORKBOOK_VIEW_POLICY_REFERENCES,
   type ExplicitViewPolicyReference,
 } from "./projection-view-policy";
 
@@ -454,11 +455,18 @@ export function createExplicitProjectionPolicyOverlay(
     (
       EXPLICIT_VIEW_POLICY_REFERENCES as Record<string, Record<string, ExplicitViewPolicyReference>>
     )[manifest.id] || {};
+  const workbookPolicies: Readonly<Record<string, ExplicitViewPolicyReference>> =
+    EXPLICIT_WORKBOOK_VIEW_POLICY_REFERENCES[manifest.id] ?? {};
   return {
     views: Object.fromEntries(
       (manifest.views || []).map((view) => [
         view.id,
-        policyFromExplicitReference(manifest, viewPolicies[view.id] || "context_free"),
+        policyFromExplicitReference(
+          manifest,
+          view.workbookSourceId
+            ? workbookPolicies[view.id] ?? "context_free"
+            : viewPolicies[view.id] || "context_free"
+        ),
       ])
     ),
   };
@@ -577,6 +585,18 @@ export function adaptRegistryProjection(
 ): ProjectionSourceManifest | null {
   const manifest = registry[projectionId] ?? null;
   if (!manifest) return null;
+  // Workbook-only additions must have a reviewed, explicit view policy even
+  // for domains that have no full legacy policy coverage ledger yet.
+  const workbookPolicies: Readonly<Record<string, ExplicitViewPolicyReference>> =
+    EXPLICIT_WORKBOOK_VIEW_POLICY_REFERENCES[projectionId] ?? {};
+  for (const view of manifest.views) {
+    if (view.workbookSourceId && !isExplicitPolicyReference(workbookPolicies[view.id])) {
+      return null;
+    }
+    if (view.workbookSourceId && !isDeclaredPolicyConsistent(view, workbookPolicies[view.id])) {
+      return null;
+    }
+  }
   if (coverage && coverage[projectionId]) {
     const views = manifest.views || [];
     const live = views.map((v) => v.id).sort();
