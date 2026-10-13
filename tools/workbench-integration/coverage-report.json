@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-13T04:15:50.510Z",
+  "generatedAt": "2026-10-13T04:31:50.125Z",
   "doctrine": "Implementation authority = repository registry + runtime contracts. Excel catalog is a planning checklist, not a build spec. No view is generated to satisfy a count.",
   "totals": {
     "catalogEntries": 411,
@@ -13,7 +13,8 @@
       "registered-only": 61,
       "implemented-unverified": 72,
       "alias": 18,
-      "planned": 247
+      "planned": 223,
+      "blocked": 24
     }
   },
   "registryTruth": {
@@ -32,7 +33,8 @@
       "classification": "shared-capability",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-EXECUTIVE-001",
@@ -45,7 +47,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-EXECUTIVE-002",
@@ -58,7 +61,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-EXECUTIVE-003",
@@ -71,7 +75,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-EXECUTIVE-004",
@@ -84,7 +89,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-EXECUTIVE-005",
@@ -97,7 +103,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-000",
@@ -110,7 +117,8 @@
       "classification": "shared-capability",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-001",
@@ -123,7 +131,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-002",
@@ -136,7 +145,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-003",
@@ -149,7 +159,8 @@
       "classification": "alias",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": "clients"
+      "aliasOf": "clients",
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-004",
@@ -162,7 +173,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-005",
@@ -175,7 +187,8 @@
       "classification": "alias",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": "pipeline"
+      "aliasOf": "pipeline",
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-006",
@@ -188,7 +201,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-007",
@@ -201,7 +215,8 @@
       "classification": "alias",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": "analytics"
+      "aliasOf": "analytics",
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-008",
@@ -214,7 +229,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-009",
@@ -227,7 +243,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-010",
@@ -240,7 +257,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-011",
@@ -253,7 +271,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-012",
@@ -266,7 +285,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-013",
@@ -279,7 +299,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SALES-014",
@@ -292,7 +313,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-000",
@@ -305,7 +327,8 @@
       "classification": "shared-capability",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-001",
@@ -318,7 +341,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-002",
@@ -331,7 +355,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-003",
@@ -344,7 +369,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-004",
@@ -357,7 +383,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-005",
@@ -370,7 +397,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-006",
@@ -383,7 +411,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-007",
@@ -396,7 +425,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-008",
@@ -409,7 +439,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-009",
@@ -422,7 +453,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-010",
@@ -435,7 +467,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-011",
@@ -448,7 +481,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-012",
@@ -461,7 +495,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-013",
@@ -474,7 +509,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-014",
@@ -487,7 +523,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-015",
@@ -500,7 +537,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-REVOPS-016",
@@ -513,7 +551,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-000",
@@ -526,7 +565,8 @@
       "classification": "shared-capability",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-001",
@@ -539,7 +579,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-002",
@@ -552,7 +593,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-003",
@@ -565,7 +607,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-004",
@@ -578,7 +621,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-005",
@@ -591,7 +635,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-006",
@@ -604,7 +649,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-007",
@@ -617,7 +663,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-008",
@@ -630,7 +677,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-009",
@@ -643,7 +691,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-010",
@@ -656,7 +705,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-011",
@@ -669,7 +719,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-012",
@@ -682,7 +733,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-013",
@@ -695,7 +747,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-014",
@@ -708,7 +761,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-015",
@@ -721,7 +775,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-016",
@@ -734,7 +789,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-017",
@@ -747,7 +803,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-018",
@@ -760,7 +817,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-019",
@@ -773,7 +831,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-020",
@@ -786,7 +845,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-021",
@@ -799,7 +859,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-CUSTOMER_SUCCESS-022",
@@ -812,7 +873,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SUPPORT-000",
@@ -825,7 +887,8 @@
       "classification": "shared-capability",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SUPPORT-001",
@@ -838,7 +901,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SUPPORT-002",
@@ -851,7 +915,8 @@
       "classification": "alias",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": "customers"
+      "aliasOf": "customers",
+      "blockedReason": null
     },
     {
       "entryId": "L1-SUPPORT-003",
@@ -864,7 +929,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SUPPORT-004",
@@ -877,7 +943,8 @@
       "classification": "alias",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": "escalations"
+      "aliasOf": "escalations",
+      "blockedReason": null
     },
     {
       "entryId": "L1-SUPPORT-005",
@@ -890,7 +957,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SUPPORT-006",
@@ -903,7 +971,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SUPPORT-007",
@@ -916,7 +985,8 @@
       "classification": "alias",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": "satisfaction"
+      "aliasOf": "satisfaction",
+      "blockedReason": null
     },
     {
       "entryId": "L1-SUPPORT-008",
@@ -929,7 +999,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SUPPORT-009",
@@ -942,7 +1013,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-SUPPORT-010",
@@ -955,7 +1027,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-000",
@@ -968,7 +1041,8 @@
       "classification": "shared-capability",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-001",
@@ -981,7 +1055,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-002",
@@ -994,7 +1069,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-003",
@@ -1007,7 +1083,8 @@
       "classification": "alias",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": "audiences"
+      "aliasOf": "audiences",
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-004",
@@ -1020,7 +1097,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-005",
@@ -1033,7 +1111,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-006",
@@ -1046,7 +1125,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-007",
@@ -1059,7 +1139,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-008",
@@ -1072,7 +1153,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-009",
@@ -1085,7 +1167,8 @@
       "classification": "alias",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": "email-studio"
+      "aliasOf": "email-studio",
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-010",
@@ -1098,7 +1181,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-011",
@@ -1111,7 +1195,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-012",
@@ -1124,7 +1209,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-013",
@@ -1137,7 +1223,8 @@
       "classification": "alias",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": "marketing-calendar"
+      "aliasOf": "marketing-calendar",
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-014",
@@ -1150,7 +1237,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-MARKETING-015",
@@ -1163,7 +1251,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-000",
@@ -1176,7 +1265,8 @@
       "classification": "shared-capability",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-001",
@@ -1189,7 +1279,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-002",
@@ -1202,7 +1293,8 @@
       "classification": "alias",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": "budget"
+      "aliasOf": "budget",
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-003",
@@ -1215,7 +1307,8 @@
       "classification": "alias",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": "reports"
+      "aliasOf": "reports",
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-004",
@@ -1228,7 +1321,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-005",
@@ -1241,7 +1335,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-006",
@@ -1254,7 +1349,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-007",
@@ -1267,7 +1363,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-008",
@@ -1280,7 +1377,8 @@
       "classification": "alias",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": "invoices"
+      "aliasOf": "invoices",
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-009",
@@ -1293,7 +1391,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-010",
@@ -1306,7 +1405,8 @@
       "classification": "alias",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": "expenses"
+      "aliasOf": "expenses",
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-011",
@@ -1319,7 +1419,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-012",
@@ -1332,7 +1433,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-013",
@@ -1345,7 +1447,8 @@
       "classification": "alias",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": "revenue"
+      "aliasOf": "revenue",
+      "blockedReason": null
     },
     {
       "entryId": "L1-FINANCE-014",
@@ -1358,7 +1461,8 @@
       "classification": "alias",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": "reports"
+      "aliasOf": "reports",
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-000",
@@ -1371,7 +1475,8 @@
       "classification": "shared-capability",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-001",
@@ -1384,7 +1489,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-002",
@@ -1397,7 +1503,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-003",
@@ -1410,7 +1517,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-004",
@@ -1423,7 +1531,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-005",
@@ -1436,7 +1545,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-006",
@@ -1449,7 +1559,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-007",
@@ -1462,7 +1573,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-008",
@@ -1475,7 +1587,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-009",
@@ -1488,7 +1601,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-010",
@@ -1501,7 +1615,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-011",
@@ -1514,7 +1629,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-012",
@@ -1527,7 +1643,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-013",
@@ -1540,7 +1657,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-014",
@@ -1553,7 +1671,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-015",
@@ -1566,7 +1685,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-016",
@@ -1579,7 +1699,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-017",
@@ -1592,7 +1713,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-018",
@@ -1605,7 +1727,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-019",
@@ -1618,7 +1741,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-020",
@@ -1631,7 +1755,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-021",
@@ -1644,7 +1769,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-022",
@@ -1657,7 +1783,8 @@
       "classification": "alias",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": "command-center"
+      "aliasOf": "command-center",
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-023",
@@ -1670,7 +1797,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-024",
@@ -1683,7 +1811,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-025",
@@ -1696,7 +1825,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-026",
@@ -1709,7 +1839,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-027",
@@ -1722,7 +1853,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-028",
@@ -1735,7 +1867,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-029",
@@ -1748,7 +1881,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-030",
@@ -1761,7 +1895,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-OPERATIONS-031",
@@ -1774,7 +1909,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-PRODUCT-000",
@@ -1787,7 +1923,8 @@
       "classification": "shared-capability",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-000",
@@ -1800,7 +1937,8 @@
       "classification": "shared-capability",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-001",
@@ -1813,7 +1951,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-002",
@@ -1826,7 +1965,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-003",
@@ -1839,7 +1979,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-004",
@@ -1852,7 +1993,8 @@
       "classification": "alias",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": "architecture"
+      "aliasOf": "architecture",
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-005",
@@ -1865,7 +2007,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-006",
@@ -1878,7 +2021,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-007",
@@ -1891,7 +2035,8 @@
       "classification": "alias",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": "releases"
+      "aliasOf": "releases",
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-008",
@@ -1904,7 +2049,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-009",
@@ -1917,7 +2063,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-010",
@@ -1930,7 +2077,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-011",
@@ -1943,7 +2091,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-012",
@@ -1956,7 +2105,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-013",
@@ -1969,7 +2119,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-014",
@@ -1982,7 +2133,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-015",
@@ -1995,7 +2147,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-016",
@@ -2008,7 +2161,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-017",
@@ -2021,7 +2175,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-ENGINEERING-018",
@@ -2034,7 +2189,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-PEOPLE-000",
@@ -2047,7 +2203,8 @@
       "classification": "shared-capability",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-PEOPLE-001",
@@ -2060,7 +2217,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-PEOPLE-002",
@@ -2073,7 +2231,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-PEOPLE-003",
@@ -2086,7 +2245,8 @@
       "classification": "registered-only",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-LEGAL-000",
@@ -2099,7 +2259,8 @@
       "classification": "shared-capability",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-LEGAL-001",
@@ -2112,7 +2273,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-LEGAL-002",
@@ -2125,7 +2287,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-LEGAL-003",
@@ -2138,7 +2301,8 @@
       "classification": "implemented-unverified",
       "componentPresent": true,
       "runtimeIndexPresent": true,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "L1-PLATFORM-000",
@@ -2151,7 +2315,8 @@
       "classification": "shared-capability",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-001",
@@ -2164,7 +2329,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-002",
@@ -2177,7 +2343,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-003",
@@ -2190,7 +2357,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-004",
@@ -2203,7 +2371,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-005",
@@ -2216,7 +2385,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-006",
@@ -2229,7 +2399,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-007",
@@ -2242,7 +2413,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-008",
@@ -2255,7 +2427,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-009",
@@ -2268,7 +2441,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-010",
@@ -2281,7 +2455,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-011",
@@ -2294,7 +2469,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-012",
@@ -2307,7 +2483,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-013",
@@ -2320,7 +2497,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-014",
@@ -2333,7 +2511,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-015",
@@ -2346,7 +2525,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-016",
@@ -2359,7 +2539,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-017",
@@ -2372,7 +2553,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-018",
@@ -2385,7 +2567,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-EXECUTIVE-019",
@@ -2398,7 +2581,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-001",
@@ -2411,7 +2595,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-002",
@@ -2424,7 +2609,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-003",
@@ -2437,7 +2623,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-004",
@@ -2450,7 +2637,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-005",
@@ -2463,7 +2651,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-006",
@@ -2476,7 +2665,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-007",
@@ -2489,7 +2679,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-008",
@@ -2502,7 +2693,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-009",
@@ -2515,7 +2707,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-010",
@@ -2528,7 +2721,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-011",
@@ -2541,7 +2735,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-012",
@@ -2554,7 +2749,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-013",
@@ -2567,7 +2763,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-014",
@@ -2580,7 +2777,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SALES-015",
@@ -2593,7 +2791,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-001",
@@ -2606,7 +2805,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-002",
@@ -2619,7 +2819,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-003",
@@ -2632,7 +2833,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-004",
@@ -2645,7 +2847,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-005",
@@ -2658,7 +2861,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-006",
@@ -2671,7 +2875,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-007",
@@ -2684,7 +2889,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-008",
@@ -2697,7 +2903,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-009",
@@ -2710,7 +2917,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-010",
@@ -2723,7 +2931,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-011",
@@ -2736,7 +2945,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-012",
@@ -2749,7 +2959,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-013",
@@ -2762,7 +2973,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-014",
@@ -2775,7 +2987,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-REVOPS-015",
@@ -2788,7 +3001,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-001",
@@ -2801,7 +3015,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-002",
@@ -2814,7 +3029,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-003",
@@ -2827,7 +3043,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-004",
@@ -2840,7 +3057,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-005",
@@ -2853,7 +3071,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-006",
@@ -2866,7 +3085,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-007",
@@ -2879,7 +3099,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-008",
@@ -2892,7 +3113,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-009",
@@ -2905,7 +3127,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-010",
@@ -2918,7 +3141,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-011",
@@ -2931,7 +3155,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-012",
@@ -2944,7 +3169,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-013",
@@ -2957,7 +3183,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-014",
@@ -2970,7 +3197,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-015",
@@ -2983,7 +3211,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-016",
@@ -2996,7 +3225,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-CUSTOMER_SUCCESS-017",
@@ -3009,7 +3239,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-001",
@@ -3022,7 +3253,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-002",
@@ -3035,7 +3267,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-003",
@@ -3048,7 +3281,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-004",
@@ -3061,7 +3295,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-005",
@@ -3074,7 +3309,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-006",
@@ -3087,7 +3323,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-007",
@@ -3100,7 +3337,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-008",
@@ -3113,7 +3351,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-009",
@@ -3126,7 +3365,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-010",
@@ -3139,7 +3379,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-011",
@@ -3152,7 +3393,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-012",
@@ -3165,7 +3407,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-013",
@@ -3178,7 +3421,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-014",
@@ -3191,7 +3435,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-015",
@@ -3204,7 +3449,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-SUPPORT-016",
@@ -3217,7 +3463,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-001",
@@ -3230,7 +3477,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-002",
@@ -3243,7 +3491,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-003",
@@ -3256,7 +3505,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-004",
@@ -3269,7 +3519,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-005",
@@ -3282,7 +3533,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-006",
@@ -3295,7 +3547,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-007",
@@ -3308,7 +3561,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-008",
@@ -3321,7 +3575,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-009",
@@ -3334,7 +3589,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-010",
@@ -3347,7 +3603,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-011",
@@ -3360,7 +3617,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-012",
@@ -3373,7 +3631,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-013",
@@ -3386,7 +3645,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-014",
@@ -3399,7 +3659,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-015",
@@ -3412,7 +3673,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-016",
@@ -3425,7 +3687,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-MARKETING-017",
@@ -3438,7 +3701,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-001",
@@ -3451,7 +3715,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-002",
@@ -3464,7 +3729,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-003",
@@ -3477,7 +3743,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-004",
@@ -3490,7 +3757,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-005",
@@ -3503,7 +3771,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-006",
@@ -3516,7 +3785,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-007",
@@ -3529,7 +3799,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-008",
@@ -3542,7 +3813,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-009",
@@ -3555,7 +3827,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-010",
@@ -3568,7 +3841,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-011",
@@ -3581,7 +3855,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-012",
@@ -3594,7 +3869,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-013",
@@ -3607,7 +3883,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-014",
@@ -3620,7 +3897,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-015",
@@ -3633,7 +3911,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-016",
@@ -3646,7 +3925,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-017",
@@ -3659,7 +3939,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-018",
@@ -3672,7 +3953,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-FINANCE-019",
@@ -3685,7 +3967,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-001",
@@ -3698,7 +3981,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-002",
@@ -3711,7 +3995,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-003",
@@ -3724,7 +4009,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-004",
@@ -3737,7 +4023,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-005",
@@ -3750,7 +4037,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-006",
@@ -3763,7 +4051,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-007",
@@ -3776,7 +4065,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-008",
@@ -3789,7 +4079,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-009",
@@ -3802,7 +4093,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-010",
@@ -3815,7 +4107,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-011",
@@ -3828,7 +4121,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-012",
@@ -3841,7 +4135,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-013",
@@ -3854,7 +4149,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-014",
@@ -3867,7 +4163,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-015",
@@ -3880,7 +4177,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-016",
@@ -3893,7 +4191,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-017",
@@ -3906,7 +4205,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-018",
@@ -3919,7 +4219,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-019",
@@ -3932,7 +4233,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-020",
@@ -3945,7 +4247,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-OPERATIONS-021",
@@ -3958,7 +4261,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PRODUCT-001",
@@ -3968,10 +4272,11 @@
       "slug": "product-today",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-002",
@@ -3981,10 +4286,11 @@
       "slug": "product-dashboard",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-003",
@@ -3994,10 +4300,11 @@
       "slug": "product-portfolio",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-004",
@@ -4007,10 +4314,11 @@
       "slug": "product-strategy",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-005",
@@ -4020,10 +4328,11 @@
       "slug": "product-roadmap",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-006",
@@ -4033,10 +4342,11 @@
       "slug": "product-discovery",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-007",
@@ -4046,10 +4356,11 @@
       "slug": "customer-insights",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-008",
@@ -4059,10 +4370,11 @@
       "slug": "product-feedback",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-009",
@@ -4072,10 +4384,11 @@
       "slug": "feature-requests",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-010",
@@ -4085,10 +4398,11 @@
       "slug": "requirements-and-prds",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-011",
@@ -4098,10 +4412,11 @@
       "slug": "feature-prioritization",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-012",
@@ -4111,10 +4426,11 @@
       "slug": "product-backlog",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-013",
@@ -4124,10 +4440,11 @@
       "slug": "release-planning",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-014",
@@ -4137,10 +4454,11 @@
       "slug": "product-analytics",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-015",
@@ -4150,10 +4468,11 @@
       "slug": "adoption-and-usage",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-016",
@@ -4163,10 +4482,11 @@
       "slug": "activation-and-onboarding",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-017",
@@ -4176,10 +4496,11 @@
       "slug": "user-experience",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-018",
@@ -4189,10 +4510,11 @@
       "slug": "experimentation",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-019",
@@ -4202,10 +4524,11 @@
       "slug": "product-kpis",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-020",
@@ -4215,10 +4538,11 @@
       "slug": "product-lifecycle",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-021",
@@ -4228,10 +4552,11 @@
       "slug": "competitive-analysis",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-022",
@@ -4241,10 +4566,11 @@
       "slug": "product-decisions",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-023",
@@ -4254,10 +4580,11 @@
       "slug": "product-opportunities",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-PRODUCT-024",
@@ -4267,10 +4594,11 @@
       "slug": "value-realization",
       "kind": "proposed",
       "status": "Proposed Domain View",
-      "classification": "planned",
+      "classification": "blocked",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": "Engineering fallback, no native Product L1 (Coverage Summary 'Important Exception'; Routing & Exceptions: 'Currently opens Engineering L1; NO native Product L1'). Must route via the product→product-engineering fallback until a product decision resolves the exception."
     },
     {
       "entryId": "PV-ENGINEERING-001",
@@ -4283,7 +4611,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-002",
@@ -4296,7 +4625,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-003",
@@ -4309,7 +4639,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-004",
@@ -4322,7 +4653,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-005",
@@ -4335,7 +4667,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-006",
@@ -4348,7 +4681,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-007",
@@ -4361,7 +4695,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-008",
@@ -4374,7 +4709,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-009",
@@ -4387,7 +4723,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-010",
@@ -4400,7 +4737,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-011",
@@ -4413,7 +4751,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-012",
@@ -4426,7 +4765,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-013",
@@ -4439,7 +4779,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-014",
@@ -4452,7 +4793,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-015",
@@ -4465,7 +4807,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-016",
@@ -4478,7 +4821,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-017",
@@ -4491,7 +4835,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-018",
@@ -4504,7 +4849,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-019",
@@ -4517,7 +4863,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-ENGINEERING-020",
@@ -4530,7 +4877,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-001",
@@ -4543,7 +4891,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-002",
@@ -4556,7 +4905,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-003",
@@ -4569,7 +4919,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-004",
@@ -4582,7 +4933,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-005",
@@ -4595,7 +4947,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-006",
@@ -4608,7 +4961,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-007",
@@ -4621,7 +4975,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-008",
@@ -4634,7 +4989,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-009",
@@ -4647,7 +5003,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-010",
@@ -4660,7 +5017,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-011",
@@ -4673,7 +5031,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-012",
@@ -4686,7 +5045,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-013",
@@ -4699,7 +5059,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-014",
@@ -4712,7 +5073,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-015",
@@ -4725,7 +5087,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-016",
@@ -4738,7 +5101,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-017",
@@ -4751,7 +5115,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-018",
@@ -4764,7 +5129,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-019",
@@ -4777,7 +5143,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PEOPLE-020",
@@ -4790,7 +5157,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-001",
@@ -4803,7 +5171,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-002",
@@ -4816,7 +5185,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-003",
@@ -4829,7 +5199,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-004",
@@ -4842,7 +5213,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-005",
@@ -4855,7 +5227,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-006",
@@ -4868,7 +5241,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-007",
@@ -4881,7 +5255,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-008",
@@ -4894,7 +5269,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-009",
@@ -4907,7 +5283,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-010",
@@ -4920,7 +5297,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-011",
@@ -4933,7 +5311,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-012",
@@ -4946,7 +5325,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-013",
@@ -4959,7 +5339,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-014",
@@ -4972,7 +5353,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-015",
@@ -4985,7 +5367,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-016",
@@ -4998,7 +5381,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-017",
@@ -5011,7 +5395,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-018",
@@ -5024,7 +5409,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-019",
@@ -5037,7 +5423,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-LEGAL-020",
@@ -5050,7 +5437,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-001",
@@ -5063,7 +5451,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-002",
@@ -5076,7 +5465,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-003",
@@ -5089,7 +5479,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-004",
@@ -5102,7 +5493,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-005",
@@ -5115,7 +5507,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-006",
@@ -5128,7 +5521,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-007",
@@ -5141,7 +5535,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-008",
@@ -5154,7 +5549,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-009",
@@ -5167,7 +5563,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-010",
@@ -5180,7 +5577,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-011",
@@ -5193,7 +5591,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-012",
@@ -5206,7 +5605,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-013",
@@ -5219,7 +5619,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-014",
@@ -5232,7 +5633,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-015",
@@ -5245,7 +5647,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-016",
@@ -5258,7 +5661,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-017",
@@ -5271,7 +5675,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-018",
@@ -5284,7 +5689,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-019",
@@ -5297,7 +5703,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-020",
@@ -5310,7 +5717,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-021",
@@ -5323,7 +5731,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-022",
@@ -5336,7 +5745,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-023",
@@ -5349,7 +5759,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     },
     {
       "entryId": "PV-PLATFORM-024",
@@ -5362,7 +5773,8 @@
       "classification": "planned",
       "componentPresent": false,
       "runtimeIndexPresent": false,
-      "aliasOf": null
+      "aliasOf": null,
+      "blockedReason": null
     }
   ]
 }

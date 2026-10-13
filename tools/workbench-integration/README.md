@@ -41,13 +41,30 @@ Outputs `coverage-report.json` + `coverage-report.md`.
 | Classification | Count | Meaning |
 |---|---|---|
 | shared-capability | 13 | shared "All Work" entry (one per domain; not in the 151) |
+| implemented-verified | 0 | component + positive runtime-proof evidence (live acceptance gate) |
 | implemented-unverified | 72 | a real component exists in the runtime registry |
 | registered-only | 61 | routing key known to the runtime index, no registered component |
 | alias | 18 | resolves to a canonical view via VIEW_ALIASES / domain alias |
-| planned | 247 | proposed candidate with no registry presence (**not generated**) |
+| blocked | 24 | documented product exception forbids the cataloged destination |
+| planned | 223 | proposed candidate with no registry presence (**not generated**) |
 
 Native L1 split: `72 + 61 + 18 = 151` ✓ (preserves the established baseline).
 Registry truth: 239 registered components across 25 domain keys.
+
+**Blocked** entries (PV-PRODUCT-001…024) are blocked by the workbook's own
+documented exception (Coverage Summary "Important Exception":
+*"Engineering fallback, no native Product L1"*; Routing & Exceptions:
+*"Currently opens Engineering L1; NO native Product L1"*). They are planning
+signals requiring a product decision — not pages to generate. The platform
+exception (*"Shared Platform & Admin groups, no native Work L1"*) does not block
+its rows because their destinations are the shared Platform/Administration menus
+the exception explicitly allows; the rule rejects any future Platform entry that
+proposes a native Work L1 destination.
+
+**"implemented-verified" is a gated category**: it requires positive runtime-proof
+evidence per the mandate ("Do not claim completion from component existence
+alone"). The workbook's Acceptance Tracker is entirely "Not Assessed", so zero
+entries qualify until the live acceptance gate runs.
 
 ## Fixtures
 
