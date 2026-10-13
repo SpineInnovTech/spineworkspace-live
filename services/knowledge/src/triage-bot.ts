@@ -5,7 +5,7 @@
  */
 
 import { neon } from "@neondatabase/serverless";
-import { callFreeIntelligence } from "./intelligence-adapter";
+import { completeStructuredText } from "./intelligence-adapter";
 
 interface TriageBotEnv {
   DB: D1Database;
@@ -88,7 +88,7 @@ export async function triageConversation(
   // Extract suggestions using the configured free intelligence route
   let extractions: TriageExtraction[] = [];
   try {
-    extractions = await callFreeIntelligence(conversationText, env);
+    extractions = parseExtractions(await completeStructuredText(EXTRACTION_PROMPT, conversationText, env));
   } catch (err) {
     console.error("[TriageBot] AI extraction failed:", err);
     return { extracted: 0, triageIds: [], slackNotified: false };
