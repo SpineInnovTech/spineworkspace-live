@@ -43,6 +43,7 @@ import { useDepartment } from "@/components/providers/department-provider";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import { useWorkbenchNavSummary } from "@/lib/hooks/use-nav-summary";
 import { hasRuntimeDomainView } from "@/components/l1/domain-view-runtime-index";
+import { hasWorkbookRuntimeView } from "@/lib/projection-registry/workbook-runtime-views";
 import { cn } from "@/lib/utils";
 import { resolvePlatformSurface } from "@/lib/platform/resolve-platform-nav";
 
@@ -178,8 +179,9 @@ export function workNavItems(profile: ResolvedProjectionProfile | null | undefin
   const renders = (viewId: string | undefined, href: string) => {
     const path = href.split("/").filter(Boolean).at(-1) ?? "";
     return Boolean(
-      (viewId && hasRuntimeDomainView(projectionId, viewId)) ||
-      hasRuntimeDomainView(projectionId, path)
+      (viewId && (hasRuntimeDomainView(projectionId, viewId) || hasWorkbookRuntimeView(projectionId, viewId))) ||
+      hasRuntimeDomainView(projectionId, path) ||
+      hasWorkbookRuntimeView(projectionId, path)
     );
   };
   return menu.items.flatMap((item): NavItem[] => {
