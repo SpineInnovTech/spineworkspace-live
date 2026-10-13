@@ -11,7 +11,8 @@ import {
   type AuthenticatedProjectionContext,
   type ProjectionPolicyOverlay,
 } from "./projections";
-import { EXPLICIT_VIEW_POLICY_REFERENCES } from "./projection-view-policy";
+import { EXPLICIT_VIEW_POLICY_REFERENCES, EXPLICIT_WORKBOOK_VIEW_POLICY_REFERENCES } from "./projection-view-policy";
+import { WORKBOOK_RUNTIME_CONTRACTS, workbookRuntimeViewsForProjection } from "../../../apps/web/lib/projection-registry/workbook-runtime-views";
 import { internalOnlyProjectionIds } from "@spineworkspace/workbench-config";
 import type { Env } from "./index";
 import {
@@ -818,5 +819,42 @@ describe("internal-company domains never resolve for customer tenants", () => {
       hostname: "onboarding.spineworkspace.com",
     });
     expect(hostOnly.status).not.toBe(403);
+  });
+});
+
+
+describe("reviewed workbook view policies", () => {
+  it("has exact explicit, authorized semantics for every activated workbook view", () => {
+    for (const contract of WORKBOOK_RUNTIME_CONTRACTS) {
+      const manifest = getProjection(contract.projectionId);
+      const view = workbookRuntimeViewsForProjection(contract.projectionId).find(
+        (v) => v.workbookSourceId === contract.sourceId
+      )!;
+      const policy = EXPLICIT_WORKBOOK_VIEW_POLICY_REFERENCES[contract.projectionId]?.[view.id];
+      expect(policy, contract.sourceId).toMatch(/^(context_free|active_entity|active_work|elevated)$/);
+      const overlay = createExplicitProjectionPolicyOverlay(manifest);
+      expect(overlay.views[view.id].requiredPermissions).toContain("work:read");
+      expect(overlay.views[view.id].contextRequirement).toBe(
+        policy === "active_entity" ? "active_entity" : policy === "active_work" ? "active_work" : "none"
+      );
+      expect(adaptRegistryProjection(
+        contract.projectionId,
+        { [contract.projectionId]: manifest },
+        EXPLICIT_VIEW_POLICY_REFERENCES
+      )).not.toBeNull();
+    }
+  });
+
+  it("rejects a workbook candidate lacking explicit Gateway policy even without a legacy policy ledger", () => {
+    const manifest = getProjection("revops");
+    const baseline = manifest.views.find((view) => view.workbookSourceId === "PV-REVOPS-014")!;
+    const tampered = {
+      ...manifest,
+      views: [
+        ...manifest.views,
+        { ...baseline, id: "unreviewed-new-view", path: "unreviewed-new-view", workbookSourceId: "PV-FAKE-001" },
+      ],
+    };
+    expect(adaptRegistryProjection("revops", { revops: tampered })).toBeNull();
   });
 });
