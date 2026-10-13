@@ -91,7 +91,7 @@ export class HITLGate {
             })
           );
         } else {
-          executeResponse = await fetch("https://act.spineworkspace.online/execute", {
+          executeResponse = await fetch("https://act.spineworkspace.com/execute", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",

@@ -14,7 +14,7 @@ import { Settings, UserIcon } from "lucide-react";
 
 const DEMO_USER = {
   id: "demo-user-001",
-  email: "demo@spineworkspace.online",
+  email: "demo@spineworkspace.com",
   full_name: "Demo User",
 };
 

@@ -188,13 +188,13 @@ export function AdminDashboardView({ userEmail }: AdminDashboardViewProps) {
               <div className="space-y-3">
                 {[
                   {
-                    email: "admin@spineworkspace.online",
+                    email: "admin@spineworkspace.com",
                     role: "Super Admin",
                     status: "active",
                     lastLogin: "Just now",
                   },
                   {
-                    email: "demo@spineworkspace.online",
+                    email: "demo@spineworkspace.com",
                     role: "Admin",
                     status: "active",
                     lastLogin: "5 minutes ago",
@@ -328,25 +328,25 @@ export function AdminDashboardView({ userEmail }: AdminDashboardViewProps) {
                 {[
                   {
                     action: "User login",
-                    user: "admin@spineworkspace.online",
+                    user: "admin@spineworkspace.com",
                     status: "success",
                     time: "Just now",
                   },
                   {
                     action: "Integration connected",
-                    user: "demo@spineworkspace.online",
+                    user: "demo@spineworkspace.com",
                     status: "success",
                     time: "5m ago",
                   },
                   {
                     action: "Policy updated",
-                    user: "admin@spineworkspace.online",
+                    user: "admin@spineworkspace.com",
                     status: "success",
                     time: "15m ago",
                   },
                   {
                     action: "Settings changed",
-                    user: "admin@spineworkspace.online",
+                    user: "admin@spineworkspace.com",
                     status: "success",
                     time: "1h ago",
                   },

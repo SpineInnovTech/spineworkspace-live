@@ -174,7 +174,7 @@ export async function POST(
       source: `webhook:${provider}`,
       title: `${provider} - ${eventType}`,
       content: JSON.stringify(payload, null, 2),
-      source_url: `https://webhooks.spineworkspace.online/webhooks/${provider}`,
+      source_url: `https://webhooks.spineworkspace.com/webhooks/${provider}`,
       metadata: { webhook_id: data.id, event_type: eventType },
     });
 
