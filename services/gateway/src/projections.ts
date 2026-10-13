@@ -455,7 +455,8 @@ export function createExplicitProjectionPolicyOverlay(
     (
       EXPLICIT_VIEW_POLICY_REFERENCES as Record<string, Record<string, ExplicitViewPolicyReference>>
     )[manifest.id] || {};
-  const workbookPolicies = EXPLICIT_WORKBOOK_VIEW_POLICY_REFERENCES[manifest.id] ?? {};
+  const workbookPolicies: Readonly<Record<string, ExplicitViewPolicyReference>> =
+    EXPLICIT_WORKBOOK_VIEW_POLICY_REFERENCES[manifest.id] ?? {};
   return {
     views: Object.fromEntries(
       (manifest.views || []).map((view) => [
@@ -586,7 +587,8 @@ export function adaptRegistryProjection(
   if (!manifest) return null;
   // Workbook-only additions must have a reviewed, explicit view policy even
   // for domains that have no full legacy policy coverage ledger yet.
-  const workbookPolicies = EXPLICIT_WORKBOOK_VIEW_POLICY_REFERENCES[projectionId] ?? {};
+  const workbookPolicies: Readonly<Record<string, ExplicitViewPolicyReference>> =
+    EXPLICIT_WORKBOOK_VIEW_POLICY_REFERENCES[projectionId] ?? {};
   for (const view of manifest.views) {
     if (view.workbookSourceId && !isExplicitPolicyReference(workbookPolicies[view.id])) {
       return null;
