@@ -19,3 +19,5 @@ path triggers. Use secure provider settings for credentials.
 
 [Cutover tasks](./cloudflare-native-ci-cutover.md) remain external until authenticated
 access can verify native connections and remove the legacy remote integration.
+
+See [event-only, service-scoped Workers Builds](./cloudflare-event-driven-scoped-builds.md) for canonical watch paths, 11 prepared connections, legacy exclusions, Cloudflare path-filter exceptions and live audit prerequisites.
