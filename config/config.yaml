@@ -59,6 +59,13 @@ traits:
   observable:
     tracing: required
     correlation_id: required
+  approval_required:
+    governance: required
+    human_approval: required
+  source_readback:
+    readback: required
+  reconciliation_required:
+    reconciliation: required
 
 resource_types:
   read_api:
@@ -84,6 +91,14 @@ resource_types:
   crm_connector:
     capabilities: [account.read, contact.read]
     context_domains: [customer]
+  crm_account_update:
+    # MuleSoft-style resource type. Concrete operation is adapter-only.
+    capabilityId: crm.account.update
+    businessObject: account
+    resourceType: crm.account
+    action: update
+    providerRef: "${provider:crm:account}"
+    traits: [authenticated, tenant_scoped, governed_write, approval_required, source_readback, reconciliation_required, observable]
 
 secrets:
   provider: infisical
@@ -175,6 +190,10 @@ tools:
     resource_type: governed_tool
     handler: govern.submit
     object: action
+  - id: crm.account.update
+    resource_type: crm_account_update
+    handler: capability.resolve
+    object: account
 
 api_endpoints:
   - id: capabilities
