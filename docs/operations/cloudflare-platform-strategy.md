@@ -16,7 +16,9 @@ Infisical and secure Cloudflare settings; no CircleCI secret synchronization rem
 Production activation stays governed by the canonical release orchestrator and
 E2E-01 evidence. Native builds must not activate production on push.
 
-The web Worker has a TEST configuration only. The seven-worker specification does
+The web Worker has a TEST configuration only. The eleven-worker specification does
 not establish a production frontend hosting migration or cover the whole service
 fleet. Restore the paused production application and prove its complete authorized
 journey before declaring go-live readiness. Live dashboard bindings are unverified.
+
+See [event-only, service-scoped Workers Builds](./cloudflare-event-driven-scoped-builds.md) for canonical watch paths, 11 prepared connections, legacy exclusions, Cloudflare path-filter exceptions and live audit prerequisites.
