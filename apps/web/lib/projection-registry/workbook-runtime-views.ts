@@ -10,7 +10,7 @@
  * the authorized Spine Fabric entity payload. No fake metrics, seeded records,
  * provider-specific operations, or client-supplied tenant grants.
  */
-import { workbookViewBySourceId } from "@spineworkspace/workbench-config";
+import { WORKBOOK_DOMAIN_PROJECTIONS, workbookViewBySourceId } from "@spineworkspace/workbench-config";
 import type { ProjectionId, ViewKind, ViewManifest } from "./types";
 
 interface RuntimeContract {
@@ -85,7 +85,8 @@ export function workbookRuntimeViewsForProjection(projectionId: string): ViewMan
   return WORKBOOK_RUNTIME_CONTRACTS.filter((contract) => contract.projectionId === projectionId)
     .map((contract) => {
       const workbook = workbookViewBySourceId(contract.sourceId);
-      if (!workbook || workbook.state !== "proposed" || workbook.classification === "blocked") {
+      if (!workbook || workbook.state !== "proposed" || workbook.classification === "blocked" ||
+          WORKBOOK_DOMAIN_PROJECTIONS[workbook.domainId] !== contract.projectionId) {
         throw new Error(`Unreviewed or blocked workbook activation: ${contract.sourceId}`);
       }
       return {
