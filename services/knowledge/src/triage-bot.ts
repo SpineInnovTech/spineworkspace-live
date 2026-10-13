@@ -1,21 +1,11 @@
 /**
- * Triage Bot — Cloudflare Workers AI + Slack notification
- *
- * Two modes of operation:
- * 1. Cloudflare Workers AI — extracts knowledge from conversations (edge-native)
- * 2. Slack Bot — sends triage items to a Slack channel for review
- *    Customer reacts: ✅ Approve, ❌ Discard, ⏰ Defer
- *
- * AI Provider Priority:
- * 1. Cloudflare Workers AI (env.AI) — edge-native, zero external calls
- * 2. OpenRouter (env.OPENROUTER_API_KEY) — fallback for larger models
- *
- * The Triage Bot NEVER auto-approves. Every extraction requires customer review
- * either in the workspace Triage Inbox or via Slack reactions.
+ * Triage Bot — model-agnostic extraction + governed human review.
+ * The compiled model route currently chooses OpenRouter/free. Extracted
+ * suggestions are untrusted and NEVER auto-promoted or auto-approved.
  */
 
 import { neon } from "@neondatabase/serverless";
-import { AIProvider } from "@spineworkspace/lib";
+import { completeStructuredText } from "./intelligence-adapter";
 
 interface TriageBotEnv {
   DB: D1Database;
@@ -95,10 +85,10 @@ export async function triageConversation(
 
   const conversationText = messages.map((m) => `[${m.role}]: ${m.content}`).join("\n\n");
 
-  // Extract knowledge using Cloudflare Workers AI
+  // Extract suggestions using the configured free intelligence route
   let extractions: TriageExtraction[] = [];
   try {
-    extractions = await callWorkersAI(conversationText, env);
+    extractions = parseExtractions(await completeStructuredText(EXTRACTION_PROMPT, conversationText, env));
   } catch (err) {
     console.error("[TriageBot] AI extraction failed:", err);
     return { extracted: 0, triageIds: [], slackNotified: false };
@@ -153,63 +143,6 @@ export async function triageConversation(
   }
 
   return { extracted: triageIds.length, triageIds, slackNotified };
-}
-
-// ── Cloudflare Workers AI (primary) ──────────────────────────────────────────
-
-async function callWorkersAI(
-  conversationText: string,
-  env: TriageBotEnv
-): Promise<TriageExtraction[]> {
-  const userMessage = `Here is the conversation to analyze:\n\n${conversationText.slice(0, 8000)}`;
-
-  // 1. Try Cloudflare Workers AI first (edge-native, no external API calls)
-  if (env.AI) {
-    try {
-      const response = await env.AI.run("@cf/meta/llama-3.1-8b-instruct" as any, {
-        messages: [
-          { role: "system", content: EXTRACTION_PROMPT },
-          { role: "user", content: userMessage },
-        ],
-        max_tokens: 2000,
-      });
-      const parsed = parseExtractions((response as any).response || "");
-      if (parsed.length > 0) return parsed;
-    } catch (err) {
-      console.warn("[TriageBot] Workers AI failed, trying Universal Fallback:", err);
-    }
-  }
-
-  // 2. Universal AI Fallback
-  const aiProvider = new AIProvider({
-    githubToken: env.GITHUB_TOKEN,
-    openaiApiKey: env.OPENAI_API_KEY,
-    googleApiKey: env.GOOGLE_API_KEY,
-    xaiApiKey: env.XAI_API_KEY,
-    openrouterApiKey: env.OPENROUTER_API_KEY,
-    opencodeApiKey: env.OPENCODE_API_KEY,
-  });
-
-  if (aiProvider.isConfigured) {
-    try {
-      const response = await aiProvider.complete(
-        [
-          { role: "system", content: EXTRACTION_PROMPT },
-          { role: "user", content: userMessage },
-        ],
-        {
-          max_tokens: 2000,
-        }
-      );
-
-      const parsed = parseExtractions(response.content || "");
-      if (parsed.length > 0) return parsed;
-    } catch (err) {
-      console.error("[TriageBot] Universal AI Fallback failed:", err);
-    }
-  }
-
-  return [];
 }
 
 // ── Slack Triage Notification ────────────────────────────────────────────────
