@@ -2,13 +2,13 @@
 # Cloudflare Workers Builds: scoped validation, TEST deployment, or inactive prod version.
 set -euo pipefail
 
-SERVICE="${1:?Usage: cloudflare-workers-build.sh <gateway|context-fetch|pipeline> <test|prod> <build|deploy|upload>}"
+SERVICE="${1:?Usage: cloudflare-workers-build.sh <gateway|context-fetch|pipeline|connector|mcp-connector> <test|prod> <build|deploy|upload>}"
 ENVIRONMENT="${2:?An explicit test or prod environment is required}"
 ACTION="${3:-build}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-case "$SERVICE" in gateway|context-fetch|pipeline) ;; *) echo "Unsupported service: $SERVICE" >&2; exit 2 ;; esac
+case "$SERVICE" in gateway|context-fetch|pipeline|connector|mcp-connector) ;; *) echo "Unsupported service: $SERVICE" >&2; exit 2 ;; esac
 case "$ENVIRONMENT" in test|prod) ;; *) echo "Explicit test or prod environment required" >&2; exit 2 ;; esac
 case "$ACTION" in build|deploy|upload) ;; *) echo "Unsupported action: $ACTION" >&2; exit 2 ;; esac
 if [[ "$ACTION" == deploy && "$ENVIRONMENT" != test ]]; then
@@ -30,6 +30,7 @@ PACKAGE="@spineworkspace/$SERVICE"
 if [[ "$ACTION" == build ]]; then
   pnpm --filter "$PACKAGE..." --filter @spineworkspace/spine-schema install --frozen-lockfile
   pnpm run check:cloudflare-build-bindings
+  node scripts/check-event-driven-worker-config.mjs "$CONFIG"
   pnpm run audit:component-value
   pnpm --filter @spineworkspace/contracts build
   pnpm --filter @spineworkspace/projection-engine build
