@@ -10,7 +10,7 @@ or shared organization integration is included.
 ## Native connections
 
 Use [the binding specification](../../config/deployments/cloudflare-workers-builds.json)
-for eight connections: gateway, context-fetch, pipeline and web in TEST/prod.
+for eleven prepared connections: gateway, context-fetch, pipeline and web in TEST/prod, connector in TEST/prod, and MCP connector in TEST. Other Workers remain pending audited enrollment.
 Set repository root `.`, Node 22 and pnpm 10.4.1. Configure branch, build command,
 deploy command and included paths exactly as specified. This is a checked inventory,
 not a Cloudflare import format. Supply provider credentials through secure settings,
@@ -48,3 +48,5 @@ version through the existing guarded rollback process. Production uploads leave 
 active version unchanged. For source rollback, revert the CI retirement commit through
 a feature PR; do not reenable remote CircleCI automatically. No secret cleanup or
 rotation is part of this change.
+
+See [event-only, service-scoped Workers Builds](./cloudflare-event-driven-scoped-builds.md) for canonical watch paths, 11 prepared connections, legacy exclusions, Cloudflare path-filter exceptions and live audit prerequisites.
