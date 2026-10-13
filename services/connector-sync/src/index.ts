@@ -371,18 +371,14 @@ app.get("/health", (c) => {
   });
 });
 
-/**
- * Arm the scheduler Durable Object (idempotent). Call once after deploy; the DO
- * then self-reschedules hourly via its alarm. Replaces the account-wide cron.
- */
+/** Deprecated global scheduler. No new clocks may be armed. */
 app.post("/scheduler/arm", async (c) => {
-  if (!c.env.SYNC_SCHEDULER) {
-    return c.json({ error: "SYNC_SCHEDULER binding not configured" }, 500);
+  // De-arm an existing instance if one was provisioned before the migration.
+  if (c.env.SYNC_SCHEDULER) {
+    const stub = c.env.SYNC_SCHEDULER.get(c.env.SYNC_SCHEDULER.idFromName("global"));
+    await stub.fetch("https://do/disarm", { method: "POST" });
   }
-  const id = c.env.SYNC_SCHEDULER.idFromName("global");
-  const stub = c.env.SYNC_SCHEDULER.get(id);
-  const res = await stub.fetch("https://do/arm", { method: "POST" });
-  return c.json({ armed: res.ok });
+  return c.json({ error: "EVENT_ONLY_SYNC", message: "Use a tenant-scoped connection/provider event to enqueue a sync." }, 410);
 });
 
 /**
@@ -659,74 +655,7 @@ async function processSyncJob(job: SyncQueueMessage, env: Bindings): Promise<voi
   });
 }
 
-// ───────────────────────────────────────────────────────────────────────
-// Scheduled handler — sync all active connectors (every 6 hours)
-// ───────────────────────────────────────────────────────────────────────
-
-async function handleScheduled(env: Bindings): Promise<void> {
-  console.log("[ConnectorSync] Cron triggered — syncing all active connectors");
-  const fullSyncDelayMs = getFullSyncDelayMs(env);
-
-  // List all connector status keys to find active tenants/providers
-  const list = await env.CONNECTOR_STATUS.list({ prefix: "sync:" });
-
-  for (const key of list.keys) {
-    const raw = await env.CONNECTOR_STATUS.get(key.name);
-    if (!raw) continue;
-
-    const status: ConnectorStatus = JSON.parse(raw);
-    if (status.status === "needs_reauth" || status.status === "not_configured") continue;
-
-    // Extract tenantId and provider from key: "sync:{tenantId}:{provider}"
-    const parts = key.name.split(":");
-    if (parts.length < 3) continue;
-
-    const tenantId = parts[1];
-    const provider = parts[2] as ProviderType;
-
-    // Schema-driven: resolve entity types from schema config
-    const entities = await resolveSchemaEntityTypes(env, tenantId, provider);
-    if (entities.length === 0) {
-      console.log(
-        `[ConnectorSync] Skipping ${provider} for tenant ${tenantId} — no schema-defined entity types`
-      );
-      continue;
-    }
-
-    const creamyAt = status.last_creamy_at ? Date.parse(status.last_creamy_at) : Number.NaN;
-    const fullSyncDue =
-      Number.isFinite(creamyAt) &&
-      !status.last_full_sync_at &&
-      Date.now() - creamyAt >= fullSyncDelayMs;
-
-    if (fullSyncDue) {
-      const syncMsg = buildSyncMessage({
-        tenantId,
-        provider,
-        entityTypes: entities,
-        phase: "full",
-      });
-
-      await env.SYNC_QUEUE.send(syncMsg);
-      console.log(`[ConnectorSync] Queued delayed full sync: ${provider} for tenant ${tenantId}`);
-      continue;
-    }
-
-    // Delta only: use lastSyncCompleted so we only fetch changes since last run
-    const since =
-      status.lastSyncCompleted ?? new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
-
-    const syncMsg = buildSyncMessage({
-      tenantId,
-      provider,
-      entityTypes: entities,
-      since,
-    });
-
-    await env.SYNC_QUEUE.send(syncMsg);
-    console.log(`[ConnectorSync] Queued delta sync: ${provider} for tenant ${tenantId}`);
-  }
-}
+// Provider/host connection events enqueue tenant-scoped work; global scans disabled.
 
 // ───────────────────────────────────────────────────────────────────────
 // Helpers
@@ -777,7 +706,7 @@ async function getStatus(
 
 /**
  * Clean up sync checkpoints older than 90 days.
- * Fires alongside the scheduled sync trigger.
+ * Runs after a queue event instead of on a timer.
  */
 async function cleanupOldCheckpoints(env: Bindings): Promise<void> {
   if (!env.DB) return;
@@ -797,10 +726,6 @@ async function cleanupOldCheckpoints(env: Bindings): Promise<void> {
 export default {
   fetch: app.fetch,
 
-  async scheduled(event: ScheduledEvent, env: Bindings): Promise<void> {
-    await handleScheduled(env);
-    await cleanupOldCheckpoints(env);
-  },
   async queue(batch: MessageBatch<SyncQueueMessage>, env: Bindings): Promise<void> {
     for (const message of batch.messages) {
       try {
@@ -819,45 +744,24 @@ export default {
         message.retry();
       }
     }
+    await cleanupOldCheckpoints(env);
   },
 };
 
-// ───────────────────────────────────────────────────────────────────────
-// Sync Scheduler Durable Object — self-rescheduling Full/Delta scheduler.
-// Replaces the account-wide cron (which hit a trigger-slot limit). Aligns with
-// the per-tenant Continuity model: a DO alarm, not a scarce global cron slot.
-// Armed once via POST /scheduler/arm; thereafter it re-arms hourly in alarm().
-// ───────────────────────────────────────────────────────────────────────
-const SCHEDULER_INTERVAL_MS = 60 * 60 * 1000; // hourly
-
+// Retained only so existing Durable Object instances can safely disarm old
+// alarms. It does not schedule or perform sync work.
 export class SyncSchedulerDO {
-  private state: DurableObjectState;
-  private env: Bindings;
-
-  constructor(state: DurableObjectState, env: Bindings) {
-    this.state = state;
-    this.env = env;
-  }
+  constructor(private readonly state: DurableObjectState) {}
 
   async fetch(_request: Request): Promise<Response> {
-    // Idempotent arm: only set the first alarm if none is pending.
-    const existing = await this.state.storage.getAlarm();
-    if (existing === null) {
-      await this.state.storage.setAlarm(Date.now() + 60_000); // first sweep in ~1 min
-    }
-    return new Response(JSON.stringify({ armed: true }), {
+    await this.state.storage.deleteAlarm();
+    return new Response(JSON.stringify({ armed: false, status: "event_only" }), {
+      status: 410,
       headers: { "Content-Type": "application/json" },
     });
   }
 
   async alarm(): Promise<void> {
-    try {
-      await handleScheduled(this.env);
-      await cleanupOldCheckpoints(this.env);
-    } catch (err) {
-      console.error("[SyncSchedulerDO] sweep error:", err instanceof Error ? err.message : err);
-    }
-    // Always re-arm so the scheduler keeps running.
-    await this.state.storage.setAlarm(Date.now() + SCHEDULER_INTERVAL_MS);
+    await this.state.storage.deleteAlarm();
   }
 }
