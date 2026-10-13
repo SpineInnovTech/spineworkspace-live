@@ -167,7 +167,6 @@ async function callFreeIntelligence(
         { role: "user", content: userMessage },
       ],
       max_tokens: 2000,
-      response_format: { type: "json_object" },
     }),
   });
   if (!response.ok) throw new Error(`MODEL_ROUTE_UNAVAILABLE: HTTP ${response.status}`);
