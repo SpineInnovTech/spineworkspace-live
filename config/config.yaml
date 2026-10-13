@@ -34,6 +34,7 @@ environmental_variables:
   salesforce_client_secret: SALESFORCE_CLIENT_SECRET
   groq_api_key: GROQ_API_KEY
   openai_api_key: OPENAI_API_KEY
+  openrouter_api_key: OPENROUTER_API_KEY
   secure_key: SECURE_KEY
 
 # Mule secure-properties: logical path → env logical name (vault key id). No vendor in secure:: paths.
@@ -43,6 +44,7 @@ secure_property_bindings:
   database: env.database_url
   models.groq: env.groq_api_key
   models.openai: env.openai_api_key
+  models.openrouter: env.openrouter_api_key
   vault.bootstrap: env.infisical_client_secret
 
 # Route/method access policy (RAML securedBy). Not secret values — see secrets.access / secure:: below.
@@ -100,6 +102,8 @@ secrets:
       secretRef: secure::models.groq
     - id: openai
       secretRef: secure::models.openai
+    - id: openrouter
+      secretRef: secure::models.openrouter
 
 infra_tool_wiring:
   # Wiring between registered infra adapters. Changing adapter id is YAML if the type is registered.
@@ -277,21 +281,21 @@ agents:
     tools: []
 
 models:
+  # All agent-facing aliases use OpenRouter's free capability router by default.
+  # The provider is a compiled runtime binding; never an agent identity.
   default: fast
   aliases:
     fast:
-      provider: groq
-      model: llama-3.3-70b-versatile
-      credential: secrets.groq
+      provider: openrouter
+      model: openrouter/free
+      credential: secrets.openrouter
     strong:
-      provider: openai
-      model: gpt-4.1
-      credential: secrets.openai
+      provider: openrouter
+      model: openrouter/free
+      credential: secrets.openrouter
   providers:
-    groq:
-      credential: secrets.groq
-    openai:
-      credential: secrets.openai
+    openrouter:
+      credential: secrets.openrouter
 
 workers:
   gateway:
