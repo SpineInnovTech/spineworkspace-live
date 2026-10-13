@@ -1,7 +1,7 @@
 /**
  * Universal Connector Sync Service
  *
- * Scheduled + on-demand sync for ALL connector providers.
+ * Event-driven + on-demand sync for configured connector providers.
  * SCHEMA-DRIVEN: Entity types are resolved from tenant_spine_config.
  * The schema is the SSOT — if it doesn't define the entity type, we don't sync it.
  *
@@ -12,8 +12,8 @@
  *   POST /api/sync/:tenantId         — Trigger sync for a tenant/provider
  *   GET  /api/status/:tenantId       — Connector sync status
  *   GET  /api/status/:tenantId/:provider — Provider-specific status
- *   Cron: every 6 hours              — Sync all active connectors
- *   Queue: connector-sync            — Process sync jobs
+ *   Events: provider/host changes    — Enqueue scoped sync jobs
+ *   Queue: connector-sync            — Process scoped sync jobs
  */
 
 import { Hono } from "hono";
@@ -224,7 +224,6 @@ interface ConnectorStatus {
   last_full_entity_cursor?: string;
 }
 
-const DEFAULT_FULL_SYNC_DELAY_HOURS = 36; // mid-point of the 24–48h Full-hydration window
 
 /**
  * KV TTL for connector status entries.
@@ -239,12 +238,6 @@ function normalizeSyncPhase(value?: string): SyncPhase | undefined {
   if (normalized === "creamy") return "creamy";
   if (normalized === "full" || normalized === "needed") return "full";
   return undefined;
-}
-
-function getFullSyncDelayMs(env: Bindings): number {
-  const hours = Number(env.FULL_SYNC_DELAY_HOURS || DEFAULT_FULL_SYNC_DELAY_HOURS);
-  const safeHours = Number.isFinite(hours) && hours > 0 ? hours : DEFAULT_FULL_SYNC_DELAY_HOURS;
-  return safeHours * 60 * 60 * 1000;
 }
 
 /**
