@@ -51,58 +51,56 @@ describe("Role & Domain Security Resolver (SEC-01 to SEC-05)", () => {
     expect(isDomainPermitted(salesCtx, "legal")).toBe(false);
   });
 
-  it("SEC-03: authorizes Founder and BizOps roles across all 13 canonical domains", () => {
-    const founderRoles = [
-      "Founder & CEO",
+  it("SEC-03: authorizes Founder and BizOps across all 13 canonical domains via verified membership or entitlement", () => {
+    // Verified Founder via membershipRoleId === "owner"
+    const ownerCtx = resolveAuthorizedWorkbenchContext({
+      principalId: "usr_founder_owner",
+      role: "CEO",
+      membershipRoleId: "owner",
+    });
+    expect(ownerCtx.domainAccessMode).toBe("all_domains");
+    expect(ownerCtx.allowedDomainIds.length).toBe(13);
+    for (const domain of ALL_CANONICAL_DOMAINS) {
+      expect(isDomainPermitted(ownerCtx, domain.id)).toBe(true);
+    }
+
+    // Verified Founder via explicit 'role:founder' entitlement
+    const founderEntitlementCtx = resolveAuthorizedWorkbenchContext({
+      principalId: "usr_founder_entitled",
+      membershipRoleId: "member",
+      entitlements: ["role:founder"],
+    });
+    expect(founderEntitlementCtx.domainAccessMode).toBe("all_domains");
+    expect(founderEntitlementCtx.allowedDomainIds.length).toBe(13);
+
+    // Verified BizOps via explicit 'role:bizops' entitlement
+    const bizOpsCtx = resolveAuthorizedWorkbenchContext({
+      principalId: "usr_bizops_entitled",
+      membershipRoleId: "member",
+      entitlements: ["role:bizops"],
+    });
+    expect(bizOpsCtx.domainAccessMode).toBe("all_domains");
+    expect(bizOpsCtx.allowedDomainIds.length).toBe(13);
+  });
+
+  it("SEC-04: strictly fails closed to single_domain when cosmetic role strings lack verified membership/entitlements", () => {
+    const unverifiedFounderRoles = [
+      "   fOuNdEr   &   CeO  ",
       "founder",
       "Executive Lead",
       "Chief Executive Officer",
-    ];
-
-    for (const role of founderRoles) {
-      const ctx = resolveAuthorizedWorkbenchContext({
-        principalId: "usr_founder",
-        role,
-      });
-
-      expect(ctx.domainAccessMode).toBe("all_domains");
-      expect(ctx.allowedDomainIds.length).toBe(13);
-      for (const domain of ALL_CANONICAL_DOMAINS) {
-        expect(isDomainPermitted(ctx, domain.id)).toBe(true);
-      }
-    }
-
-    const bizOpsRoles = [
+      "BUSINESS_OPERATIONS_MANAGER",
       "BizOps Lead",
-      "Business Operations Manager",
-      "OperationsLead",
     ];
 
-    for (const role of bizOpsRoles) {
+    for (const role of unverifiedFounderRoles) {
       const ctx = resolveAuthorizedWorkbenchContext({
-        principalId: "usr_bizops",
+        principalId: "usr_unverified",
         role,
+        // No membershipRoleId or entitlements! Must fail closed to single_domain!
       });
-
-      expect(ctx.domainAccessMode).toBe("all_domains");
-      expect(ctx.allowedDomainIds.length).toBe(13);
-    }
-  });
-
-  it("SEC-04: handles role string normalization across mixed casing, whitespace, and delimiters", () => {
-    const weirdCases = [
-      { role: "   fOuNdEr   &   CeO  ", expectedMode: "all_domains" },
-      { role: "BUSINESS_OPERATIONS_MANAGER", expectedMode: "all_domains" },
-      { role: "account-success-manager", expectedMode: "single_domain" },
-      { role: "STAFF_ENGINEER", expectedMode: "single_domain" },
-    ];
-
-    for (const testCase of weirdCases) {
-      const ctx = resolveAuthorizedWorkbenchContext({
-        principalId: "usr_test",
-        role: testCase.role,
-      });
-      expect(ctx.domainAccessMode).toBe(testCase.expectedMode);
+      expect(ctx.domainAccessMode).toBe("single_domain");
+      expect(ctx.allowedDomainIds.length).toBe(1);
     }
   });
 

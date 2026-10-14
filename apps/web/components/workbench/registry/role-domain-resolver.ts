@@ -92,37 +92,27 @@ export function resolveAuthorizedWorkbenchContext(
   const hasExplicitAllDomainsEntitlement =
     entitlements.includes("domain:all") || entitlements.includes("*");
 
-  // If immutable membershipRoleId is explicitly 'member', user CANNOT elevate via cosmetic role string
-  const isExplicitMember = membershipRoleId === "member";
+  // Normalized role string used only for single-domain routing, NEVER for elevation
   const normalizedRole = role.toLowerCase().replace(/[\s-_]+/g, "");
 
   // 2. Founder Authority:
-  // - Verified tenant owner (membershipRoleId === "owner")
-  // - Explicit server-signed entitlement 'role:founder'
-  // - Legacy / unauthenticated fallback if membershipRoleId is not set
+  // STRICT SECURITY REQUIREMENT (SEC-01 / P0-2):
+  // Requires verified tenant owner (membershipRoleId === "owner") or explicit server-signed entitlement 'role:founder'.
+  // Cosmetic role strings (e.g. "Founder & CEO") MUST NEVER elevate to all_domains!
   const isFounder =
-    membershipRoleId === "owner" ||
-    entitlements.includes("role:founder") ||
-    (!membershipRoleId &&
-      (normalizedRole.includes("founder") ||
-        normalizedRole.includes("ceo") ||
-        normalizedRole.includes("executive")));
+    membershipRoleId === "owner" || entitlements.includes("role:founder");
 
   // 3. Business Operations Authority:
-  // - Explicit server-signed entitlement 'role:bizops'
-  // - Or role title matches BizOps (for authenticated or legacy roles, except restricted members)
-  const isBizOps =
-    entitlements.includes("role:bizops") ||
-    (!isExplicitMember &&
-      (normalizedRole.includes("bizops") ||
-        normalizedRole.includes("businessoperations") ||
-        normalizedRole.includes("operationslead")));
+  // STRICT SECURITY REQUIREMENT (SEC-01 / P0-2):
+  // Requires explicit server-signed entitlement 'role:bizops'.
+  // Cosmetic role strings (e.g. "BizOps Manager") MUST NEVER elevate to all_domains!
+  const isBizOps = entitlements.includes("role:bizops");
 
   // POLICY RULE (Canon & Review Direction):
-  // Founder → All domain views.
-  // Business Operations → All domain views.
-  // Admin (Org / IT Administrator) → Single domain (e.g. platform/assigned) unless explicit 'domain:all' or BizOps.
-  // Other roles → One primary domain.
+  // Founder → All domain views (requires owner membership or role:founder entitlement).
+  // Business Operations → All domain views (requires role:bizops entitlement).
+  // Admin (Org / IT Administrator) → Single domain (platform) unless explicit 'domain:all'.
+  // Other roles / Unverified titles → One primary domain (fail-closed single_domain).
   const isAllDomainsAuthorized =
     hasExplicitAllDomainsEntitlement || isFounder || isBizOps;
 
@@ -164,6 +154,8 @@ export function resolveAuthorizedWorkbenchContext(
     else if (normalizedRole.includes("finance") || normalizedRole.includes("accounting") || deptLower.includes("finance")) primaryDomainId = "finance";
     else if (normalizedRole.includes("legal") || normalizedRole.includes("counsel") || normalizedRole.includes("compliance") || deptLower.includes("legal")) primaryDomainId = "legal";
     else if (normalizedRole.includes("people") || normalizedRole.includes("hr") || normalizedRole.includes("talent") || deptLower.includes("people") || deptLower.includes("hr")) primaryDomainId = "hr";
+    else if (normalizedRole.includes("bizops") || deptLower.includes("bizops")) primaryDomainId = "bizops";
+    else if (normalizedRole.includes("founder") || deptLower.includes("founder") || deptLower.includes("executive")) primaryDomainId = "founderops";
     else if (normalizedRole.includes("success") || deptLower.includes("success")) primaryDomainId = "account_success";
   }
 

@@ -57,29 +57,6 @@ const KPIS = [
   { label: "Renewals in 90d", value: "—", trend: "unbound", status: "unbound" },
 ];
 
-const DEFAULT_ACCOUNT_RECORDS: ProjectionRecord[] = [
-  {
-    id: "acc_acme_01",
-    title: "Acme Corporation",
-    type: "account",
-    status: "active",
-    stage: "90d Renewal",
-    owner: "Customer Success",
-    updated: "Just now",
-    metric: "—",
-  },
-  {
-    id: "acc_globex_02",
-    title: "Globex Industries",
-    type: "account",
-    status: "active",
-    stage: "Active Healthy",
-    owner: "Customer Success",
-    updated: "Today",
-    metric: "—",
-  },
-];
-
 export function RoleWorkbenchSurface({
   authorizedContext,
   currentDomainId,
@@ -90,7 +67,7 @@ export function RoleWorkbenchSurface({
   onSelectEntity,
   className,
 }: RoleWorkbenchSurfaceProps) {
-  const displayRecords = records !== undefined ? records : DEFAULT_ACCOUNT_RECORDS;
+  const displayRecords = records || [];
   const currentDomainMeta =
     ALL_CANONICAL_DOMAINS.find((d) => d.id === currentDomainId) || ALL_CANONICAL_DOMAINS[0];
 
@@ -154,11 +131,19 @@ export function RoleWorkbenchSurface({
             size="sm"
             className="h-8 text-xs font-medium flex items-center gap-1.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-50/40 dark:bg-indigo-950/20 hover:bg-indigo-100/50"
             onClick={() =>
-              onOpenTwinWithContext?.({
-                id: "acc_acme_01",
-                name: "Acme Corporation",
-                type: "Account",
-              })
+              onOpenTwinWithContext?.(
+                displayRecords[0]
+                  ? {
+                      id: displayRecords[0].id,
+                      name: displayRecords[0].title,
+                      type: displayRecords[0].type || "Account",
+                    }
+                  : {
+                      id: `domain:${currentDomainMeta.id}`,
+                      name: currentDomainMeta.label,
+                      type: "Domain",
+                    }
+              )
             }
           >
             <Bot className="h-3.5 w-3.5" />
@@ -192,20 +177,32 @@ export function RoleWorkbenchSurface({
           <div className="flex items-center gap-2">
             <TableIcon className="h-4 w-4 text-primary" />
             <h3 className="text-sm font-bold text-foreground">Spine Fabric Live View</h3>
-            <Badge
-              variant="outline"
-              className="text-[10px] font-normal border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-            >
-              ● Synced with Neon
-            </Badge>
+            {displayRecords.length > 0 ? (
+              <Badge
+                variant="outline"
+                className="text-[10px] font-normal border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+              >
+                ● Synced with Neon
+              </Badge>
+            ) : (
+              <Badge
+                variant="outline"
+                className="text-[10px] font-normal border-zinc-500/30 text-muted-foreground"
+              >
+                ○ Idle (Awaiting Context)
+              </Badge>
+            )}
           </div>
           <span className="text-xs text-muted-foreground">
-            {records ? `${records.length} records` : "2 active entities"}
+            {displayRecords.length} {displayRecords.length === 1 ? "record" : "records"}
           </span>
         </div>
 
         {displayRecords.length === 0 ? (
-          <div className="p-10 text-center text-xs text-muted-foreground border border-dashed rounded-xl bg-muted/10">
+          <div
+            className="p-10 text-center text-xs text-muted-foreground border border-dashed rounded-xl bg-muted/10"
+            data-testid="zero-fabrication-empty-state"
+          >
             No records found in this projection (Rule R11: Zero fabrication)
           </div>
         ) : (

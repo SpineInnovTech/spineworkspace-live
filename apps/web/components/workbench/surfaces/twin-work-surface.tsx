@@ -53,61 +53,18 @@ export interface TwinWorkSurfaceProps {
   className?: string;
 }
 
-const DEFAULT_GOAL: TwinGoal = {
-  id: "goal_renewal_acme_2026",
-  title: "Analyze Customer Renewal Exposure & Prepare Governed Extension",
+export const UNASSIGNED_TWIN_GOAL: TwinGoal = {
+  id: "goal_unassigned",
+  title: "Awaiting Goal Assignment",
   description:
-    "Assemble Acme Corp account telemetry, resolve Clause 14.2 data sovereignty prerequisites, draft commercial schedule, and submit for governed Hermes execution.",
-  owner: "Human Authority (Delegated to Spine Twin)",
-  targetEntityRef: "account:acme_corp",
-  status: "in_progress",
-  priority: "p0",
-  startedAt: "15 minutes ago",
+    "Spine Twin is standing by. Compose an intent above or select an operational entity from the Workbench to orchestrate multi-agent tasks.",
+  owner: "Spine Twin Counterpart",
+  status: "idle",
+  priority: "p2",
+  startedAt: "Standing by",
 };
 
-export const DEFAULT_TWIN_STEPS: TwinPlanStep[] = [
-  {
-    stepNumber: 1,
-    id: "step-1",
-    title: "Gather account telemetry & contractual context from Spine Fabric",
-    assignedAgent: "context_assembly_agent",
-    status: "completed",
-    outputSummary: "Assembled 14 operational records across Salesforce, Stripe, and Zendesk via active context bundle.",
-  },
-  {
-    stepNumber: 2,
-    id: "step-2",
-    title: "Identify contract renewal risks & clause dependencies",
-    assignedAgent: "triage_bot",
-    status: "completed",
-    outputSummary: "Clause 14.2 sovereignty clause tagged. No unmitigated payment risks identified.",
-  },
-  {
-    stepNumber: 3,
-    id: "step-3",
-    title: "Prepare 24-Month renewal intervention proposal & update Canvas document",
-    assignedAgent: "domain_specialist_agent",
-    status: "completed",
-    outputSummary: "Generated 24-month renewal addendum and synchronized live table projection.",
-  },
-  {
-    stepNumber: 4,
-    id: "step-4",
-    title: "Request human executive approval for Route B execution",
-    assignedAgent: "spine_twin",
-    status: "awaiting_approval",
-    policyRef: "dec_approve_24m_renewal",
-    actionRef: "crm.account.update",
-  },
-  {
-    stepNumber: 5,
-    id: "step-5",
-    title: "Execute authorized contract signing & receipt chaining via Hermes",
-    assignedAgent: "hermes_runtime",
-    status: "pending",
-    actionRef: "crm.deal.close",
-  },
-];
+export const DEFAULT_TWIN_STEPS: TwinPlanStep[] = [];
 
 const SPECIALIZED_AGENTS: TwinSpecializedAgent[] = [
   {
@@ -176,46 +133,161 @@ export function TwinWorkSurface({
   onReceiptIdChange,
   className,
 }: TwinWorkSurfaceProps) {
-  const [goal, setGoal] = useState<TwinGoal>(DEFAULT_GOAL);
-  const [internalSteps, setInternalSteps] = useState<TwinPlanStep[]>(DEFAULT_TWIN_STEPS);
-  const [internalReceiptId, setInternalReceiptId] = useState<string | null>(null);
+  const [goal, setGoal] = useState<TwinGoal>(UNASSIGNED_TWIN_GOAL);
+  const [internalSteps, setInternalSteps] = useState<TwinPlanStep[]>(() => stepsProp || DEFAULT_TWIN_STEPS);
+  const [internalReceiptId, setInternalReceiptId] = useState<string | null>(() => receiptIdProp || null);
   const [denialEvidenceId, setDenialEvidenceId] = useState<string | null>(null);
+  const [isExecuting, setIsExecuting] = useState(false);
+  const [executionMessage, setExecutionMessage] = useState<string | null>(null);
 
-  const steps = stepsProp !== undefined ? stepsProp : internalSteps;
-  const receiptId = receiptIdProp !== undefined ? receiptIdProp : internalReceiptId;
+  const steps = stepsProp !== undefined && onStepsChange ? stepsProp : internalSteps;
+  const receiptId = receiptIdProp !== undefined && onReceiptIdChange ? receiptIdProp : internalReceiptId;
 
-  const handleApproveStep = useCallback(
-    (stepId: string) => {
-      setDenialEvidenceId(null);
-      const rcp = receiptId || `rcp_hermes_twin_${Date.now().toString(36)}`;
-      if (onReceiptIdChange) {
-        onReceiptIdChange(rcp);
-      } else {
-        setInternalReceiptId(rcp);
-      }
-
-      const nextSteps = steps.map((step) => {
-        if (step.id === stepId || step.stepNumber === 4) {
-          return { ...step, status: "completed" as const, receiptId: rcp };
-        }
-        if (step.stepNumber === 5) {
-          return {
-            ...step,
-            status: "completed" as const,
-            receiptId: rcp,
-            outputSummary: "Hermes executed Route B writeback and chained cryptographic audit receipt.",
-          };
-        }
-        return step;
-      });
-
-      if (onStepsChange) {
-        onStepsChange(nextSteps);
-      } else {
-        setInternalSteps(nextSteps);
+  // Persist Twin Work to Authoritative Runtime (P0-6)
+  const persistRuntimeWork = useCallback(
+    async (currentGoal: TwinGoal, currentSteps: TwinPlanStep[], currentReceipt: string | null, currentDenial: string | null) => {
+      try {
+        await fetch("/api/twin/work", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            goal: currentGoal,
+            steps: currentSteps,
+            receiptId: currentReceipt,
+            denialEvidenceId: currentDenial,
+          }),
+        });
+      } catch {
+        // Fallback gracefully if offline
       }
     },
-    [receiptId, onReceiptIdChange, steps, onStepsChange]
+    []
+  );
+
+  const handleApproveStep = useCallback(
+    async (stepId: string) => {
+      setDenialEvidenceId(null);
+      setExecutionMessage(null);
+      setIsExecuting(true);
+
+      const targetStep = steps.find((s) => s.id === stepId || s.stepNumber === 4);
+      const actionRef = targetStep?.actionRef || "crm.account.update";
+      const policyRef = targetStep?.policyRef || "dec_approve_execution";
+
+      try {
+        // Real Governed Capability Execution (P0-3)
+        // Dispatches to /api/twin with action: 'approve' -> /api/capability/prepare -> Govern -> Hermes /execute
+        const response = await fetch("/api/twin", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "approve",
+            proposal: {
+              action: actionRef,
+              policy: policyRef,
+              step_id: stepId,
+              context_ref: focalContext?.id,
+            },
+          }),
+        });
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok || !data?.success) {
+          const errMsg =
+            data?.error ||
+            data?.detail?.error ||
+            (response.status === 401 ? "Authentication required for Hermes execution" : `Governed execution rejected (Status ${response.status})`);
+          const denId = `den_hermes_policy_${Date.now().toString(36)}`;
+          setDenialEvidenceId(denId);
+          setExecutionMessage(errMsg);
+
+          const nextSteps = steps.map((step) => {
+            if (step.id === stepId || step.stepNumber === 4) {
+              return {
+                ...step,
+                status: "failed" as const,
+                denialEvidenceId: denId,
+                outputSummary: `Execution denied by governance policy: ${errMsg}. Denial evidence: ${denId}. Zero receipts produced.`,
+              };
+            }
+            if (step.stepNumber === 5) {
+              return {
+                ...step,
+                status: "failed" as const,
+                outputSummary: "Downstream execution blocked due to policy failure.",
+              };
+            }
+            return step;
+          });
+
+          if (onStepsChange) onStepsChange(nextSteps);
+          else setInternalSteps(nextSteps);
+
+          void persistRuntimeWork(goal, nextSteps, null, denId);
+          return;
+        }
+
+        // Verified cryptographic receipt returned from Hermes
+        const verifiedReceipt =
+          (data?.executed?.receipt as string) ||
+          (data?.executed?.receipt_id as string) ||
+          (data?.receipt as string) ||
+          (data?.receipt_id as string);
+
+        if (!verifiedReceipt) {
+          throw new Error("Hermes executed action but returned no verified receipt");
+        }
+
+        if (onReceiptIdChange) onReceiptIdChange(verifiedReceipt);
+        else setInternalReceiptId(verifiedReceipt);
+
+        const nextSteps = steps.map((step) => {
+          if (step.id === stepId || step.stepNumber === 4) {
+            return { ...step, status: "completed" as const, receiptId: verifiedReceipt };
+          }
+          if (step.stepNumber === 5) {
+            return {
+              ...step,
+              status: "completed" as const,
+              receiptId: verifiedReceipt,
+              outputSummary: "Hermes executed Route B writeback and signed cryptographic audit receipt.",
+            };
+          }
+          return step;
+        });
+
+        if (onStepsChange) onStepsChange(nextSteps);
+        else setInternalSteps(nextSteps);
+
+        void persistRuntimeWork(goal, nextSteps, verifiedReceipt, null);
+      } catch (err) {
+        const errorMsg = err instanceof Error ? err.message : "Execution failed";
+        const denId = `den_hermes_err_${Date.now().toString(36)}`;
+        setDenialEvidenceId(denId);
+        setExecutionMessage(errorMsg);
+
+        const nextSteps = steps.map((step) => {
+          if (step.id === stepId || step.stepNumber === 4) {
+            return {
+              ...step,
+              status: "failed" as const,
+              denialEvidenceId: denId,
+              outputSummary: `Execution failed: ${errorMsg}. Zero receipts produced.`,
+            };
+          }
+          return step;
+        });
+
+        if (onStepsChange) onStepsChange(nextSteps);
+        else setInternalSteps(nextSteps);
+
+        void persistRuntimeWork(goal, nextSteps, null, denId);
+      } finally {
+        setIsExecuting(false);
+      }
+    },
+    [steps, onStepsChange, onReceiptIdChange, focalContext, goal, persistRuntimeWork]
   );
 
   const handleRejectStep = useCallback(
@@ -225,7 +297,7 @@ export function TwinWorkSurface({
       } else {
         setInternalReceiptId(null);
       }
-      const denId = `den_hermes_policy_${Date.now().toString(36)}`;
+      const denId = `den_human_authority_${Date.now().toString(36)}`;
       setDenialEvidenceId(denId);
 
       const nextSteps = steps.map((step) => {
@@ -252,18 +324,77 @@ export function TwinWorkSurface({
       } else {
         setInternalSteps(nextSteps);
       }
+
+      void persistRuntimeWork(goal, nextSteps, null, denId);
     },
-    [onReceiptIdChange, steps, onStepsChange]
+    [onReceiptIdChange, steps, onStepsChange, goal, persistRuntimeWork]
   );
 
-  const handleAssignGoal = useCallback((intent: string, tags: string[]) => {
-    setGoal((prev) => ({
-      ...prev,
-      title: intent,
-      startedAt: "Just now",
-      status: "in_progress",
-    }));
-  }, []);
+  const handleAssignGoal = useCallback(
+    (intent: string, tags: string[]) => {
+      const newGoal: TwinGoal = {
+        id: `goal_${Date.now().toString(36)}`,
+        title: intent,
+        description: `Multi-agent objective coordinated by Spine Twin for: ${intent}`,
+        owner: "Human Authority (Delegated to Spine Twin)",
+        targetEntityRef: focalContext ? `spine.${focalContext.type.toLowerCase()}:${focalContext.id}` : undefined,
+        status: "in_progress",
+        priority: tags.includes("p0") ? "p0" : "p1",
+        startedAt: "Just now",
+      };
+      setGoal(newGoal);
+
+      const initialTasks: TwinPlanStep[] = [
+        {
+          stepNumber: 1,
+          id: `step-${Date.now()}-1`,
+          title: `Gather operational telemetry and business context for: ${intent}`,
+          assignedAgent: "context_assembly_agent",
+          status: "pending",
+        },
+        {
+          stepNumber: 2,
+          id: `step-${Date.now()}-2`,
+          title: "Triage risk indicators and verify policy dependencies",
+          assignedAgent: "triage_bot",
+          status: "pending",
+        },
+        {
+          stepNumber: 3,
+          id: `step-${Date.now()}-3`,
+          title: "Synthesize domain proposal and update shared Canvas workspace",
+          assignedAgent: "domain_specialist_agent",
+          status: "pending",
+        },
+        {
+          stepNumber: 4,
+          id: `step-${Date.now()}-4`,
+          title: "Executive Approval Gateway for governed execution",
+          assignedAgent: "spine_twin",
+          status: "awaiting_approval",
+          policyRef: "dec_approve_execution",
+          actionRef: "crm.account.update",
+        },
+        {
+          stepNumber: 5,
+          id: `step-${Date.now()}-5`,
+          title: "Execute authorized writeback and sign cryptographic receipt via Hermes",
+          assignedAgent: "hermes_runtime",
+          status: "pending",
+          actionRef: "crm.deal.close",
+        },
+      ];
+
+      if (onStepsChange) {
+        onStepsChange(initialTasks);
+      } else {
+        setInternalSteps(initialTasks);
+      }
+
+      void persistRuntimeWork(newGoal, initialTasks, null, null);
+    },
+    [focalContext, onStepsChange, persistRuntimeWork]
+  );
 
   return (
     <div

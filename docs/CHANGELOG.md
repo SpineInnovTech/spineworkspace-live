@@ -22,6 +22,30 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-UI · SPINE-SEC]** Unified Workbench P0 Hardening & Customer Zero Live Conformance (2026-10-14).
+  - P0-1 (URL Parameter Escalation Elimination):
+    - Stripped `role` and `domain` from `searchParams` in `apps/web/app/workspace/workbench/page.tsx`. Only layout-level surface switching (`initialSurface`) is accepted from the URL; authorization is strictly derived from the server-validated session.
+  - P0-2 (Fail-Closed Role & Domain Authorization Resolver):
+    - In `role-domain-resolver.ts`, completely removed fallback substring matching (`normalizedRole.includes("founder")`, `bizops`, etc.).
+    - `all_domains` access strictly requires immutable server-verified `membershipRoleId === "owner"` or explicit server-signed entitlements (`role:founder`, `role:bizops`, `domain:all`, `*`). Any unverified or cosmetic title fails closed to `single_domain`.
+  - P0-3 & P0-6 (Real Governed Execution & Durable Twin Work Persistence):
+    - Removed synthetic local receipt minting (`rcp_hermes_twin_*`) in `twin-work-surface.tsx`. Approvals now dispatch real governed actions through `/api/twin` with `action: "approve"`. On denial or failure, records denial evidence with zero receipts minted.
+    - Created authoritative runtime endpoint `POST /api/twin/work` and `GET /api/twin/work` with multi-tenant isolation enforcement (Rule R20) and canonical work record creation.
+  - P0-4 & P0-5 (Rule R11: Zero Fabrication & Truthful Status Badges):
+    - Removed fictional `DEFAULT_ACCOUNT_RECORDS` (Acme Corporation and Globex Industries) and hardcoded `acc_acme_01` in `role-workbench-surface.tsx`. Empty tables display truthful zero-fabrication empty states.
+    - Replaced unconditional "Live Synced with Spine Fabric" and "● Synced with Neon" badges with truthful status badges that only reflect live sync when authenticated and backed by active records.
+  - P0-7 (Service-Bound Multi-Tenant Isolation Suite):
+    - Enhanced `cross-tenant-isolation.test.ts` to 12 comprehensive tests across 5 planes: SQL parameterized tenant binding ($1), Hermes capability authority verification (`verifyAuthorizedCommand`), real Next.js API route boundaries (`/api/twin/work`), vector embeddings isolation, and path-traversal resistant R2 storage partitioning.
+  - P0-8 (Real Hermes Governed Execution & Cross-Host Continuity in Customer Zero Live Gates):
+    - Updated `scripts/verify-customer-zero-live-gates.mjs` Gate F to execute through real `@spineworkspace/capability` governed pipeline (`scripts/lib/customer-zero-governed-slice.ts`: Intent → Capability → Connection → Governance → Approval Token → Hermes Dispatch → Readback → Reconciliation → Promotion) with unforgeable promotion chain and cryptographic execution receipts recorded in remote D1 `action_audit`.
+    - Updated Gate G to generate structured `CrossHostContinuityEvidence` and `ContinuityCheckpoint` with context triad and manifest digests, verifying seamless resume across AI hosts (ChatGPT → Claude) without chat leakage.
+    - Added retry logic to `executeD1Sql` to eliminate transient network flakes against remote D1.
+  - Proof:
+    - Customer Zero Live Acceptance Gates: 8/8 PASSED LIVE (`scripts/verify-customer-zero-live-gates.mjs` against Descope, remote D1 `integratewise-spine-test`, and Neon Postgres `ep-floral-mode-awdkcrir`).
+    - Architecture boundary checks: 26/26 rules passed clean (`node scripts/check-architecture-boundaries.mjs`).
+    - Conformance tests: 18/18 test files (91/91 tests) passed in `components/workbench/`.
+    - `git diff --check`: clean (0 errors).
+
 - **[SPINE-UI · SPINE-TWIN · SPINE-WORK · SPINE-PROJ · SPINE-GOV · SPINE-SEC]** One Unified Workbench, Multiple Specialized Agents, One Twin & Platform Conformance Matrix (2026-10-14).
   - Canonical 4-Surface Hierarchy (`apps/web/components/workbench/unified-workbench.tsx`, `surfaces/`):
     - Implemented master Unified Workbench orchestrating 4 canonical surfaces: S1 Workbench (Default role domain views, KPIs, live Spine Fabric table), S2 Canvas (Document, Database, Context Graph modes), S3 Spine Twin (Full working mode, NOT a sidebar), and S4 Workbench Library (Role-filtered domain templates, canvas presets, UI component templates).

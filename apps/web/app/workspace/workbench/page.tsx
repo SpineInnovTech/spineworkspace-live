@@ -11,19 +11,13 @@ export const metadata: Metadata = {
 export default async function WorkspaceWorkbenchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ surface?: string; role?: string; domain?: string }>;
+  searchParams: Promise<{ surface?: string }>;
 }) {
-  const { surface, role, domain } = await searchParams;
+  const { surface } = await searchParams;
   const initialSurface =
     surface === "canvas" || surface === "twin" || surface === "library" || surface === "workbench"
       ? (surface as WorkbenchSurface)
       : "workbench";
 
-  return (
-    <UnifiedWorkbench
-      initialSurface={initialSurface}
-      userRole={role || "Account Success Lead"}
-      userDepartment={domain || "Customer Success"}
-    />
-  );
+  return <UnifiedWorkbench initialSurface={initialSurface} />;
 }

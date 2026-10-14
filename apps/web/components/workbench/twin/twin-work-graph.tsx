@@ -40,7 +40,15 @@ export function TwinWorkGraph({ steps, onApproveStep, onRejectStep, className }:
         <span className="text-xs text-muted-foreground">{steps.length} Sequenced Tasks</span>
       </div>
 
-      <div className="space-y-3">
+      {steps.length === 0 ? (
+        <div
+          className="p-8 text-center text-xs text-muted-foreground border border-dashed rounded-xl bg-muted/10"
+          data-testid="zero-fabrication-dag-empty"
+        >
+          No active multi-agent execution steps in DAG (Rule R11: Zero fabrication). Assign a goal above or select an entity from Workbench to orchestrate specialized agents.
+        </div>
+      ) : (
+        <div className="space-y-3">
         {steps.map((step, idx) => {
           const isCompleted = step.status === "completed";
           const isAwaiting = step.status === "awaiting_approval";
@@ -162,7 +170,8 @@ export function TwinWorkGraph({ steps, onApproveStep, onRejectStep, className }:
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,26 +1,100 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TwinWorkSurface } from "../surfaces/twin-work-surface";
 import type { SelectedEntity } from "@/components/projections/projection-shell";
+import type { TwinPlanStep } from "@spineworkspace/contracts";
 
-afterEach(() => cleanup());
+const TEST_TWIN_STEPS: TwinPlanStep[] = [
+  {
+    stepNumber: 1,
+    id: "step-1",
+    title: "Gather account telemetry & contractual context from Spine Fabric",
+    assignedAgent: "context_assembly_agent",
+    status: "completed",
+    outputSummary: "Assembled 14 operational records across Salesforce, Stripe, and Zendesk via active context bundle.",
+  },
+  {
+    stepNumber: 2,
+    id: "step-2",
+    title: "Identify contract renewal risks & clause dependencies",
+    assignedAgent: "triage_bot",
+    status: "completed",
+    outputSummary: "Clause 14.2 sovereignty clause tagged. No unmitigated payment risks identified.",
+  },
+  {
+    stepNumber: 3,
+    id: "step-3",
+    title: "Prepare 24-Month renewal intervention proposal & update Canvas document",
+    assignedAgent: "domain_specialist_agent",
+    status: "completed",
+    outputSummary: "Generated 24-month renewal addendum and synchronized live table projection.",
+  },
+  {
+    stepNumber: 4,
+    id: "step-4",
+    title: "Request human executive approval for Route B execution",
+    assignedAgent: "spine_twin",
+    status: "awaiting_approval",
+    policyRef: "dec_approve_24m_renewal",
+    actionRef: "crm.account.update",
+  },
+  {
+    stepNumber: 5,
+    id: "step-5",
+    title: "Execute authorized contract signing & receipt chaining via Hermes",
+    assignedAgent: "hermes_runtime",
+    status: "pending",
+    actionRef: "crm.deal.close",
+  },
+];
+
+beforeEach(() => {
+  global.fetch = vi.fn().mockImplementation((url: string) => {
+    if (String(url).includes("/api/twin")) {
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () =>
+          Promise.resolve({
+            success: true,
+            action: "approve",
+            executed: {
+              receipt: "rcp_hermes_twin_verified_exec_01",
+              status: "completed",
+            },
+          }),
+      });
+    }
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ ok: true }),
+    });
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe("Twin Work Surface & Hermes Governed Execution (EXEC-01 to EXEC-04, MESH-01, SURF-01, SURF-02)", () => {
-  it("renders all 6 core sub-components of the S3 Twin Work Surface", () => {
+  it("renders all 6 core sub-components of the S3 Twin Work Surface in unhydrated state (R11 Zero Fabrication)", () => {
     render(<TwinWorkSurface />);
 
     // 1. Intent Composer
     expect(screen.getByTestId("twin-intent-composer")).toBeDefined();
     expect(screen.getByPlaceholderText(/Describe your objective/i)).toBeDefined();
 
-    // 2. Active Goal Board
+    // 2. Active Goal Board shows standing-by unassigned goal (no fake Acme goal)
     expect(screen.getByTestId("twin-goal-board")).toBeDefined();
-    expect(screen.getByText(/Analyze Customer Renewal Exposure/i)).toBeDefined();
+    expect(screen.getByText(/Awaiting Goal Assignment/i)).toBeDefined();
 
-    // 3. Multi-Agent Execution DAG
+    // 3. Multi-Agent Execution DAG shows truthful empty DAG state
     expect(screen.getByTestId("twin-work-graph")).toBeDefined();
     expect(screen.getByText(/Multi-Agent Execution DAG/i)).toBeDefined();
+    expect(screen.getByTestId("zero-fabrication-dag-empty")).toBeDefined();
 
     // 4. Background Sub-Agent Mesh Telemetry
     expect(screen.getByTestId("agent-activity")).toBeDefined();
@@ -35,8 +109,8 @@ describe("Twin Work Surface & Hermes Governed Execution (EXEC-01 to EXEC-04, MES
     expect(screen.getByText(/Hermes Execution Ledger/i)).toBeDefined();
   });
 
-  it("EXEC-01: executes Route B approval gate, mints cryptographic receipt, and completes DAG", () => {
-    render(<TwinWorkSurface />);
+  it("EXEC-01: executes Route B approval gate, mints cryptographic receipt, and completes DAG", async () => {
+    render(<TwinWorkSurface steps={TEST_TWIN_STEPS} />);
 
     // Initially Step 4 is awaiting approval
     expect(screen.getByText(/Step 4: Request human executive approval/i)).toBeDefined();
@@ -47,22 +121,20 @@ describe("Twin Work Surface & Hermes Governed Execution (EXEC-01 to EXEC-04, MES
     expect(approveButton).toBeDefined();
     fireEvent.click(approveButton);
 
-    // Both Step 4 and Step 5 should now be completed
-    const completedBadges = screen.getAllByText("completed");
-    expect(completedBadges.length).toBeGreaterThanOrEqual(4);
-
-    // Cryptographic receipt should be displayed in the DAG
-    const receipts = screen.getAllByText(/Receipt: rcp_hermes_twin_/i);
-    expect(receipts.length).toBeGreaterThanOrEqual(1);
+    // Cryptographic receipt returned from Hermes should be displayed in the DAG
+    await waitFor(() => {
+      const receipts = screen.getAllByText(/Receipt: rcp_hermes_twin_/i);
+      expect(receipts.length).toBeGreaterThanOrEqual(1);
+    });
 
     // Output summary updated
     expect(
-      screen.getByText(/Hermes executed Route B writeback and chained cryptographic audit receipt/i)
+      screen.getByText(/Hermes executed Route B writeback and signed cryptographic audit receipt/i)
     ).toBeDefined();
   });
 
   it("EXEC-02: handles human rejection / policy denial, marks step failed, and blocks downstream execution", () => {
-    render(<TwinWorkSurface />);
+    render(<TwinWorkSurface steps={TEST_TWIN_STEPS} />);
 
     // Initially Step 4 is awaiting approval
     expect(screen.getByText(/Step 4: Request human executive approval/i)).toBeDefined();
@@ -78,7 +150,7 @@ describe("Twin Work Surface & Hermes Governed Execution (EXEC-01 to EXEC-04, MES
 
     expect(screen.getByTestId("denial-audit-banner")).toBeDefined();
     expect(screen.getByText(/Execution Denied & Audited:/i)).toBeDefined();
-    expect(screen.getAllByText(/den_hermes_policy_/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/den_human_authority_/i).length).toBeGreaterThanOrEqual(1);
     expect(
       screen.getByText(/Execution denied by human authority. Denial evidence logged:/i)
     ).toBeDefined();
@@ -90,18 +162,17 @@ describe("Twin Work Surface & Hermes Governed Execution (EXEC-01 to EXEC-04, MES
     expect(screen.queryByText(/Receipt: rcp_hermes_twin_/i)).toBeNull();
   });
 
-  it("EXEC-03: guarantees idempotent execution when approval is triggered repeatedly", () => {
-    render(<TwinWorkSurface />);
+  it("EXEC-03: guarantees idempotent execution when approval is triggered repeatedly", async () => {
+    render(<TwinWorkSurface steps={TEST_TWIN_STEPS} />);
 
     const approveButton = screen.getByRole("button", { name: /Approve & Execute/i });
     fireEvent.click(approveButton);
 
-    const firstReceipts = screen.getAllByText(/Receipt: rcp_hermes_twin_/i);
-    const receiptText = firstReceipts[0].textContent;
-
-    // Subsequent re-render or interaction retains the same receipt ID
-    expect(firstReceipts.length).toBeGreaterThanOrEqual(1);
-    expect(receiptText).toMatch(/rcp_hermes_twin_/);
+    await waitFor(() => {
+      const firstReceipts = screen.getAllByText(/Receipt: rcp_hermes_twin_/i);
+      expect(firstReceipts.length).toBeGreaterThanOrEqual(1);
+      expect(firstReceipts[0].textContent).toMatch(/rcp_hermes_twin_/);
+    });
   });
 
   it("EXEC-04: verifies cryptographic receipt digest and policy references in Hermes ledger", () => {

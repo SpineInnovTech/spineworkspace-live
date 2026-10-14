@@ -37,6 +37,7 @@ import type { SelectedEntity } from "@/components/projections/projection-shell";
 import { resolveAuthorizedWorkbenchContext } from "./registry/role-domain-resolver";
 import { RoleWorkbenchSurface } from "./surfaces/role-workbench-surface";
 import { CanvasWorkspaceSurface } from "./surfaces/canvas-workspace-surface";
+import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import { TwinWorkSurface, DEFAULT_TWIN_STEPS } from "./surfaces/twin-work-surface";
 import { WorkbenchLibrarySurface } from "./surfaces/workbench-library-surface";
 
@@ -45,6 +46,8 @@ export interface UnifiedWorkbenchProps {
   userRole?: string;
   userDepartment?: string;
   principalId?: string;
+  membershipRoleId?: "owner" | "admin" | "member";
+  entitlements?: string[];
   tenantSlug?: string;
   records?: ProjectionRecord[];
   onSelectEntity?: (entity: SelectedEntity) => void;
@@ -53,14 +56,25 @@ export interface UnifiedWorkbenchProps {
 
 export function UnifiedWorkbench({
   initialSurface = "workbench",
-  userRole = "Account Success Lead",
-  userDepartment = "Customer Success",
-  principalId = "user_current",
-  tenantSlug = "spineworkspace",
+  userRole: userRoleProp,
+  userDepartment: userDepartmentProp,
+  principalId: principalIdProp,
+  membershipRoleId: membershipRoleIdProp,
+  entitlements: entitlementsProp,
+  tenantSlug: tenantSlugProp,
   records,
   onSelectEntity,
   className,
 }: UnifiedWorkbenchProps) {
+  const { user: authUser, status: authStatus } = useAuthenticatedUser();
+
+  const principalId = principalIdProp ?? authUser?.userId ?? "user_current";
+  const userRole = userRoleProp ?? authUser?.workProfile?.role ?? authUser?.roles?.[0] ?? "Account Success Lead";
+  const userDepartment = userDepartmentProp ?? authUser?.workProfile?.department ?? "Customer Success";
+  const tenantSlug = tenantSlugProp ?? authUser?.tenantId ?? "spineworkspace";
+  const membershipRoleId = membershipRoleIdProp ?? (authUser?.membershipRole as "owner" | "admin" | "member" | undefined);
+  const entitlements = entitlementsProp ?? (authUser?.roles?.map((r) => `role:${r}`) || []);
+
   // ── S0: Resolve Authorized Workbench Context ──
   const authorizedContext: AuthorizedWorkbenchContext = useMemo(() => {
     return resolveAuthorizedWorkbenchContext({
@@ -68,8 +82,16 @@ export function UnifiedWorkbench({
       role: userRole,
       department: userDepartment,
       tenantId: tenantSlug,
+      membershipRoleId,
+      entitlements,
     });
-  }, [principalId, userRole, userDepartment, tenantSlug]);
+  }, [principalId, userRole, userDepartment, tenantSlug, membershipRoleId, entitlements]);
+
+  // Truthful Spine Fabric synchronization status (P0-5)
+  const isFabricConnected =
+    authStatus === "authenticated" ||
+    (records !== undefined && records.length > 0);
+  const isFabricConnecting = authStatus === "loading";
 
   // Active surface: "workbench" (S1) | "canvas" (S2) | "twin" (S3) | "library" (S4)
   const [surface, setSurface] = useState<WorkbenchSurface>(initialSurface);
@@ -160,12 +182,26 @@ export function UnifiedWorkbench({
                 {tenantSlug}
               </Badge>
             </div>
-            <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Live Synced with Spine Fabric</span>
+            <div className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5" data-testid="fabric-sync-status">
+              {isFabricConnected ? (
+                <>
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>Live Synced with Spine Fabric</span>
+                </>
+              ) : isFabricConnecting ? (
+                <>
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                  <span>Connecting to Spine Fabric...</span>
+                </>
+              ) : (
+                <>
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-zinc-400" />
+                  <span>Spine Fabric: Unbound</span>
+                </>
+              )}
               <span className="text-muted-foreground/60">•</span>
               <span>Spine Twin Active</span>
-            </p>
+            </div>
           </div>
         </div>
 

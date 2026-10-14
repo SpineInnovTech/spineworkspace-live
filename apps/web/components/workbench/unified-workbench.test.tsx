@@ -1,8 +1,86 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UnifiedWorkbench } from "./unified-workbench";
 import { resolveAuthorizedWorkbenchContext, isDomainPermitted } from "./registry/role-domain-resolver";
+
+const mockAuthUserState = {
+  user: {
+    userId: "usr_alice_123",
+    email: "alice@spineworkspace.com",
+    name: "Alice CS Lead",
+    tenantId: "spineworkspace",
+    membershipRole: "member" as const,
+    roles: ["Account Success Lead"],
+    accessibleDomains: ["account_success"],
+    workProfile: {
+      role: "Account Success Lead",
+      department: "Customer Success",
+      domain: "account_success",
+    },
+  },
+  status: "authenticated" as const,
+  clearIdentity: vi.fn(),
+  refreshIdentity: vi.fn(),
+};
+
+vi.mock("@/lib/hooks/use-authenticated-user", () => ({
+  useAuthenticatedUser: () => mockAuthUserState,
+}));
+
+const TEST_RECORDS = [
+  {
+    id: "acc_acme_01",
+    title: "Acme Corporation",
+    type: "account",
+    status: "active",
+    stage: "90d Renewal",
+    owner: "Customer Success",
+    updated: "Just now",
+    metric: "$1,250,000",
+  },
+];
+
+const TEST_TWIN_STEPS = [
+  {
+    stepNumber: 1,
+    id: "step-1",
+    title: "Gather account telemetry & contractual context from Spine Fabric",
+    assignedAgent: "context_assembly_agent" as const,
+    status: "completed" as const,
+  },
+  {
+    stepNumber: 2,
+    id: "step-2",
+    title: "Identify contract renewal risks & clause dependencies",
+    assignedAgent: "triage_bot" as const,
+    status: "completed" as const,
+  },
+  {
+    stepNumber: 3,
+    id: "step-3",
+    title: "Prepare 24-Month renewal intervention proposal & update Canvas document",
+    assignedAgent: "domain_specialist_agent" as const,
+    status: "completed" as const,
+  },
+  {
+    stepNumber: 4,
+    id: "step-4",
+    title: "Request human executive approval for Route B execution",
+    assignedAgent: "spine_twin" as const,
+    status: "awaiting_approval" as const,
+    policyRef: "dec_approve_24m_renewal",
+    actionRef: "crm.account.update",
+  },
+  {
+    stepNumber: 5,
+    id: "step-5",
+    title: "Execute authorized contract signing & receipt chaining via Hermes",
+    assignedAgent: "hermes_runtime" as const,
+    status: "pending" as const,
+    actionRef: "crm.deal.close",
+  },
+];
 
 const storageMap = new Map<string, string>();
 const mockStorage = {
@@ -16,9 +94,35 @@ const mockStorage = {
 Object.defineProperty(window, "localStorage", { value: mockStorage, writable: true });
 Object.defineProperty(globalThis, "localStorage", { value: mockStorage, writable: true });
 
+beforeEach(() => {
+  global.fetch = vi.fn().mockImplementation((url: string) => {
+    if (String(url).includes("/api/twin")) {
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () =>
+          Promise.resolve({
+            success: true,
+            action: "approve",
+            executed: {
+              receipt: "rcp_hermes_twin_verified_cz",
+              status: "completed",
+            },
+          }),
+      });
+    }
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ ok: true }),
+    });
+  });
+});
+
 afterEach(() => {
   cleanup();
   mockStorage.clear();
+  vi.restoreAllMocks();
 });
 
 describe("Role & Domain Authorization Resolver", () => {
@@ -37,10 +141,11 @@ describe("Role & Domain Authorization Resolver", () => {
     expect(isDomainPermitted(ctx, "engineering")).toBe(false);
   });
 
-  it("authorizes Founder and BizOps to all 13 configured domains", () => {
+  it("authorizes Founder and BizOps to all 13 configured domains via verified authority", () => {
     const founderCtx = resolveAuthorizedWorkbenchContext({
       principalId: "usr_founder_01",
       role: "Founder & CEO",
+      membershipRoleId: "owner",
       department: "Executive",
     });
 
@@ -53,6 +158,7 @@ describe("Role & Domain Authorization Resolver", () => {
     const bizOpsCtx = resolveAuthorizedWorkbenchContext({
       principalId: "usr_bizops_02",
       role: "Business Operations Lead",
+      entitlements: ["role:bizops"],
       department: "BizOps",
     });
 
@@ -106,6 +212,7 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
       <UnifiedWorkbench
         userRole="Founder & CEO"
         userDepartment="Executive"
+        membershipRoleId="owner"
       />
     );
 
@@ -120,7 +227,7 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
   });
 
   it("transitions smoothly between S1 Workbench, S2 Canvas, S3 Spine Twin, and S4 Library", () => {
-    render(<UnifiedWorkbench />);
+    render(<UnifiedWorkbench records={TEST_RECORDS} />);
 
     // Switch to S2 Canvas
     fireEvent.click(screen.getByTestId("surface-canvas"));
@@ -145,7 +252,7 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
   });
 
   it("supports contextual 'Ask Twin' transition carrying focal context", () => {
-    render(<UnifiedWorkbench />);
+    render(<UnifiedWorkbench records={TEST_RECORDS} />);
 
     // On Workbench surface, click "Ask Twin" on an Account
     const askTwinButtons = screen.getAllByRole("button", { name: /Ask Twin/i });
@@ -167,8 +274,13 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
     expect(screen.queryByText("$1,250,000")).toBeNull();
   });
 
-  it("executes the full end-to-end loop: Workbench -> Contextual Ask Twin -> Hermes Governed Approval with cryptographic receipt -> Canvas -> Library", () => {
-    render(<UnifiedWorkbench />);
+  it("executes the full end-to-end loop: Workbench -> Contextual Ask Twin -> Hermes Governed Approval with cryptographic receipt -> Canvas -> Library", async () => {
+    storageMap.set(
+      "spineworkspace:workbench:twin:spineworkspace:usr_alice_123",
+      JSON.stringify({ twinSteps: TEST_TWIN_STEPS })
+    );
+
+    render(<UnifiedWorkbench records={TEST_RECORDS} />);
 
     // 1. Initial S1 Workbench view
     expect(screen.getByTestId("role-workbench-surface")).toBeTruthy();
@@ -192,8 +304,10 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
     fireEvent.click(approveBtn);
 
     // 6. Verified Hermes receipt is chained and steps 4 & 5 are completed
-    expect(screen.getAllByText(/Receipt: rcp_hermes_twin_/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/Hermes executed Route B writeback and chained cryptographic audit receipt/i)).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getAllByText(/Receipt: rcp_hermes_twin_/i).length).toBeGreaterThanOrEqual(1);
+    });
+    expect(screen.getByText(/Hermes executed Route B writeback and signed cryptographic audit receipt/i)).toBeTruthy();
 
     // 7. Transition to S2 Canvas Document
     fireEvent.click(screen.getByTestId("surface-canvas"));
@@ -210,6 +324,7 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
       <UnifiedWorkbench
         userRole="Sales Representative"
         userDepartment="Sales"
+        records={TEST_RECORDS}
       />
     );
 
@@ -225,6 +340,8 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
       <UnifiedWorkbench
         userRole="Founder & CEO"
         userDepartment="Executive"
+        membershipRoleId="owner"
+        records={TEST_RECORDS}
       />
     );
 
@@ -236,20 +353,20 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
   });
 
   it("SURF-04: switches Canvas sub-modes (Document, Database, Graph) and triggers contextual Twin analysis", () => {
-    render(<UnifiedWorkbench />);
+    render(<UnifiedWorkbench records={TEST_RECORDS} />);
 
     // Switch to S2 Canvas
     fireEvent.click(screen.getByTestId("surface-canvas"));
     expect(screen.getByTestId("canvas-workspace-surface")).toBeTruthy();
 
     // Switch between Document, Database, and Graph sub-modes
-    const dbBtn = screen.getByRole("button", { name: /^Database$/i });
+    const dbBtn = screen.getAllByRole("button", { name: /Database/i })[0];
     fireEvent.click(dbBtn);
 
     const graphBtn = screen.getByRole("button", { name: /^Graph$/i });
     fireEvent.click(graphBtn);
 
-    const docBtn = screen.getByRole("button", { name: /^Document$/i });
+    const docBtn = screen.getAllByRole("button", { name: /Document/i })[0];
     fireEvent.click(docBtn);
 
     // Click "Analyze with Twin" on the Canvas document
@@ -263,8 +380,13 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
     expect(screen.getByText("Document")).toBeTruthy();
   });
 
-  it("SURF-03: preserves execution receipts and completed step state across cross-surface navigations", () => {
-    render(<UnifiedWorkbench />);
+  it("SURF-03: preserves execution receipts and completed step state across cross-surface navigations", async () => {
+    storageMap.set(
+      "spineworkspace:workbench:twin:spineworkspace:usr_alice_123",
+      JSON.stringify({ twinSteps: TEST_TWIN_STEPS })
+    );
+
+    render(<UnifiedWorkbench records={TEST_RECORDS} />);
 
     // 1. Navigate to S3 Spine Twin
     fireEvent.click(screen.getByTestId("surface-twin"));
@@ -275,8 +397,10 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
     fireEvent.click(approveBtn);
 
     // Receipt is generated
-    const receiptsBefore = screen.getAllByText(/Receipt: rcp_hermes_twin_/i);
-    expect(receiptsBefore.length).toBeGreaterThanOrEqual(1);
+    await waitFor(() => {
+      const receiptsBefore = screen.getAllByText(/Receipt: rcp_hermes_twin_/i);
+      expect(receiptsBefore.length).toBeGreaterThanOrEqual(1);
+    });
 
     // 3. Navigate away to S2 Canvas, then S4 Library, then S1 Workbench
     fireEvent.click(screen.getByTestId("surface-canvas"));
@@ -293,7 +417,7 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
     expect(screen.getByTestId("twin-work-surface")).toBeTruthy();
     const receiptsAfter = screen.getAllByText(/Receipt: rcp_hermes_twin_/i);
     expect(receiptsAfter.length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/Hermes executed Route B writeback and chained cryptographic audit receipt/i)).toBeTruthy();
+    expect(screen.getByText(/Hermes executed Route B writeback and signed cryptographic audit receipt/i)).toBeTruthy();
   });
 
   it("SURF-03 (Durable Persistence): hydrates execution receipt and step state from localStorage across unmounts/refreshes", () => {
