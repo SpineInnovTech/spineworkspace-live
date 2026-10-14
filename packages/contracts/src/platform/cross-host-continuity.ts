@@ -112,6 +112,44 @@ export interface ProjectionRequest {
   parameters?: Record<string, unknown>;
 }
 
+export type EvidenceState =
+  | "unknown"
+  | "declared"
+  | "discovered"
+  | "authenticated"
+  | "authorised"
+  | "invoked"
+  | "acknowledged"
+  | "observed"
+  | "readback_verified"
+  | "reconciled"
+  | "failed"
+  | "expired";
+
+export interface EvidenceEnvelope {
+  evidenceId: string;
+  state: EvidenceState;
+  tenantId: string;
+  workspaceId: string;
+  subjectId: string;
+  hostBindingId?: string;
+  connectorBindingId?: string;
+  modelBindingId?: string;
+  capabilityId?: string;
+  executionId?: string;
+  taskId?: string;
+  sourceSystem?: string;
+  sourceRecordRef?: string;
+  traceId: string;
+  parentTraceId?: string;
+  issuedAt: string;
+  observedAt?: string;
+  expiresAt?: string;
+  evidenceRefs: readonly string[];
+  receiptDigest?: string;
+  manifestDigest?: string;
+}
+
 export interface FederatedSliceEvidence {
   sliceId: string;
   componentKey: string;
@@ -120,6 +158,8 @@ export interface FederatedSliceEvidence {
   freshness: "live" | "cached" | "canonical_reconciled";
   observedAt: string;
   verified: boolean;
+  evidenceState?: EvidenceState;
+  evidenceEnvelope?: EvidenceEnvelope;
   requiresFabricWrite: boolean;
   data: unknown;
   traceId?: string;
@@ -341,4 +381,149 @@ export interface MultiPathWorkflowExecutionResult {
     conflictingWritesQuarantined: boolean;
     workbenchRefreshSurvives: boolean;
   };
+}
+
+// ─── 7. Authorised Request Context (Server-Derived Authority) ───────────────
+
+export interface AuthorisedRequestContext {
+  issuer: string;
+  subject: string;
+  audience: string;
+  tenantId: string;
+  workspaceIds: readonly string[];
+  hostClientId: string;
+  hostBindingId: string;
+  scopes: readonly string[];
+  assuranceLevel: "basic" | "mfa" | "enterprise_managed";
+  tokenId: string;
+  tokenExpiresAt: string;
+}
+
+// ─── 8. Model Binding & Data-Policy Plane ───────────────────────────────────
+
+export interface ModelBinding {
+  modelBindingId: string;
+  tenantId: string;
+  workspaceId: string;
+  source:
+    | "host_subscription"
+    | "tenant_provider"
+    | "spine_bootstrap"
+    | "workers_ai";
+  hostBindingId?: string;
+  provider: string;
+  modelId: string;
+  invocationMode: "direct" | "host_mediated" | "handoff_only";
+  capabilities: {
+    tools: boolean;
+    structuredOutput: boolean;
+    vision: boolean;
+    reasoning: boolean;
+    embeddings: boolean;
+  };
+  dataPolicy: {
+    classificationCeiling: string;
+    retention: string;
+    trainingAllowed: boolean;
+    residency?: string;
+  };
+  commercial: {
+    class: "free" | "tenant_paid" | "spine_paid";
+    budgetRef?: string;
+  };
+  health: {
+    status: "healthy" | "degraded" | "unavailable";
+    lastAttestedAt: string;
+  };
+}
+
+// ─── 9. Cryptographic Continuity Checkpoint ─────────────────────────────────
+
+export interface ContinuityCheckpoint {
+  checkpointId: string;
+  tenantId: string;
+  workspaceId: string;
+  workItemId: string;
+  contextSnapshotRef: string;
+  contextRevision: string;
+  contextDigest: string;
+  originHostBindingId: string;
+  originActorId: string;
+  permittedResumeScopes: readonly string[];
+  createdAt: string;
+  expiresAt: string;
+  manifestDigest: string;
+  policyVersion: string;
+  parentTraceId: string;
+}
+
+// ─── 10. Fine-Grained Causal Work Operations ────────────────────────────────
+
+export interface WorkOperation {
+  operationId: string;
+  workItemId: string;
+  actorBindingId: string;
+  hostBindingId?: string;
+  baseRevision: string;
+  causalParents: readonly string[];
+  mutations: readonly {
+    path: string;
+    op: "set" | "add" | "remove" | "append" | "transition";
+    value?: unknown;
+    expectedValueHash?: string;
+  }[];
+  evidenceRefs: readonly string[];
+  idempotencyKey: string;
+}
+
+// ─── 11. Marketplace Host Publication Profiles ──────────────────────────────
+
+export interface HostPublicationProfile {
+  host: "openai" | "anthropic" | "cursor" | "npm";
+  publicTools: readonly string[];
+  requiredAnnotations: readonly string[];
+  disabledCapabilities: readonly string[];
+  oauthProfile: string;
+  endpointProfile: string;
+  reviewArtifacts: {
+    privacy: boolean;
+    support: boolean;
+    terms: boolean;
+    demo: boolean;
+    testCases: boolean;
+  };
+  publicationVersion: string;
+  capabilityManifestDigest: string;
+}
+
+// ─── 12. RAG Ingestion Trust & Provenance Pipeline ──────────────────────────
+
+export type RagIngestionState =
+  | "received"
+  | "quarantined"
+  | "chunked"
+  | "embedded"
+  | "indexed"
+  | "promoted"
+  | "rejected";
+
+export interface RagIngestionRecord {
+  ingestionId: string;
+  tenantId: string;
+  workspaceId: string;
+  documentId: string;
+  contentDigest: string;
+  aclClass: string;
+  state: RagIngestionState;
+  provenance: {
+    sourceId: string;
+    sourceVersion?: string;
+    observedAt: string;
+  };
+  embeddingLineage?: {
+    model: string;
+    version: string;
+    chunkStrategy: string;
+  };
+  quarantineReasons?: readonly string[];
 }

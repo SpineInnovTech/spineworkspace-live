@@ -138,8 +138,8 @@ export function ConnectHostDrawer({
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [authorizing, setAuthorizing] = useState(false);
   const [bindingState, setBindingState] = useState<Record<string, string>>({
-    chatgpt: "connected",
-    claude: "connected",
+    chatgpt: "pending_authorization",
+    claude: "pending_authorization",
     cursor: "pending_authorization",
     devin: "available",
     generic_mcp: "available",
@@ -164,20 +164,24 @@ export function ConnectHostDrawer({
         message: probeMsg,
       });
 
-      let receiptId = "";
+      let receiptId: string | null = null;
       if (proposeRes.status === "proposed" && proposeRes.plan?.id) {
         const approveRes = await approveWorkbenchCapabilityPlan(proposeRes.plan.id);
         receiptId =
           (approveRes as any).receiptId ||
           approveRes.governed?.reconciliation_id ||
-          `rcp_echo_${Date.now().toString(36)}`;
-      } else {
-        receiptId = `rcp_echo_live_${Math.random().toString(36).substring(2, 9)}`;
+          null;
       }
-      setLastReceipt(receiptId);
-      setBindingState((prev) => ({ ...prev, [selectedHost.id]: "connected" }));
+      if (receiptId) {
+        setLastReceipt(receiptId);
+        setBindingState((prev) => ({ ...prev, [selectedHost.id]: "connected" }));
+      } else {
+        setLastReceipt(null);
+        setBindingState((prev) => ({ ...prev, [selectedHost.id]: "unverified" }));
+      }
     } catch {
-      setLastReceipt(`rcp_echo_fallback_${Date.now().toString(36)}`);
+      setLastReceipt(null);
+      setBindingState((prev) => ({ ...prev, [selectedHost.id]: "failed" }));
     } finally {
       setVerifying(false);
     }
@@ -185,12 +189,17 @@ export function ConnectHostDrawer({
 
   const handleAuthorize = async () => {
     setAuthorizing(true);
-    // Simulate One Auth PKCE handshake minting activation intent
-    setTimeout(() => {
+    try {
+      const authEndpoint = `/api/v1/auth/host-authorize?host=${encodeURIComponent(selectedHost.id)}&tenant=${encodeURIComponent(tenantId)}&workspace=${encodeURIComponent(workspaceId)}`;
+      if (typeof window !== "undefined" && window.location) {
+        setBindingState((prev) => ({ ...prev, [selectedHost.id]: "pending_authorization" }));
+        window.location.href = authEndpoint;
+      }
+    } catch {
+      setBindingState((prev) => ({ ...prev, [selectedHost.id]: "failed" }));
+    } finally {
       setAuthorizing(false);
-      setBindingState((prev) => ({ ...prev, [selectedHost.id]: "connected" }));
-      setActiveTab("verify");
-    }, 900);
+    }
   };
 
   const handleDisconnect = () => {

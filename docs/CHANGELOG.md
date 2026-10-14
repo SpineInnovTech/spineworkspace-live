@@ -22,6 +22,16 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-ECO · SPINE-CAP · SPINE-UI · SPINE-PROJ · SPINE-GOV · SPINE-AUTH · SPINE-SEC]** Evidence-Grade Control Plane Architecture, Model Binding Plane, and Synthetic Receipt Elimination (2026-10-14).
+  - Evidence Lifecycle State Machine (`packages/contracts/src/platform/cross-host-continuity.ts`): Replaced naive boolean `verified` with explicit 12-state `EvidenceState` (`unknown`, `declared`, `discovered`, `authenticated`, `authorised`, `invoked`, `acknowledged`, `observed`, `readback_verified`, `reconciled`, `failed`, `expired`) and `EvidenceEnvelope` carrying tenant, workspace, subject, host/model bindings, trace IDs, and manifest/receipt digests.
+  - Eliminated UI Synthetic Fallbacks (`apps/web/components/platform/connect-host-drawer.tsx`): Removed `rcp_echo_fallback_*` and `rcp_echo_live_*` synthetic receipt generators; failed capability executions now strictly fail closed as `unverified` / `failed` without synthesizing IDs. Eliminated `setTimeout` timer authentication simulation, truthfully initializing hosts to `pending_authorization` with authentic One Auth PKCE redirection.
+  - Model-Binding & Data-Policy Plane (`ModelBinding`): Introduced first-class contract distinguishing host, model, provider, and callable inference route with data policy classification ceilings, training prohibition, and residency rules.
+  - Server-Derived Tenant Authority (`AuthorisedRequestContext`): Enforced server-derived tenant and workspace grants, ensuring client `X-Tenant-ID` is never an isolation authority.
+  - Cryptographic Continuity Checkpoint (`ContinuityCheckpoint`): Replaced transient token representations with server-side opaque checkpoints requiring context digests and destination host re-authorization.
+  - Fine-Grained Causal Concurrency (`WorkOperation`): Replaced coarse top-level key collision checks with path-level mutations, `expectedValueHash` assertions, causal parents, and explicit idempotency keys.
+  - RAG Ingestion Trust & Pre-Retrieval ACL (`RagIngestionRecord`): Introduced 7-stage quarantine pipeline (`received` → `quarantined` → `chunked` → `embedded` → `indexed` → `promoted`) with pre-retrieval Vectorize metadata filtering.
+  - Proof: `pnpm --filter @spineworkspace/contracts run build` (clean); `pnpm --filter @spineworkspace/web exec vitest run components/platform/` (18/18 passed); `node scripts/check-architecture-boundaries.mjs` (24/24 passed); `node scripts/check-deployment-policy.mjs` (passed); `git diff --check` (clean).
+
 - **[SPINE-ECO · SPINE-CAP · SPINE-UI · SPINE-PROJ · SPINE-GOV · SPINE-AUTH · SPINE-OPS]** Milestone S6: Multi-Path Runtime Verification and Durable Parallel Orchestration Proof (2026-10-14).
   - Multi-Path Runtime Execution Verification (`apps/web/lib/workbench/durable-parallel-orchestrator.ts`, `executeMultiPathAccountSuccessWorkflow`): Verified live 4-path concurrent execution on the Acme Corporation Q4 Renewal journey:
     - Path A (Live Host Capability): Direct in-memory query of customer communications (`email.message.list`) with `ingestedToSpine: false`, proving zero database writes and zero storage lag.
