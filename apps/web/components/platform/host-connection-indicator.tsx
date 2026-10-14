@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  Globe,
   Layers,
   Play,
   RotateCw,
@@ -21,6 +22,7 @@ import {
   isGovernedWorkbenchClosureComplete,
 } from "@/lib/workbench/governed-capability-flow";
 import { cn } from "@/lib/utils";
+import { ConnectHostDrawer } from "./connect-host-drawer";
 
 interface DiscoveredHostReport {
   id: string;
@@ -51,6 +53,7 @@ export function HostConnectionIndicator() {
   const [testing, setTesting] = useState(false);
   const [canaryResult, setCanaryResult] = useState<CanaryProofResult | null>(null);
   const [canaryError, setCanaryError] = useState<string | null>(null);
+  const [connectDrawerOpen, setConnectDrawerOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -99,8 +102,9 @@ export function HostConnectionIndicator() {
       let finalReceiptId = "";
       let isVerified = false;
 
-      if (proposeRes.status === "proposed" && proposeRes.plan?.id) {
-        const approveRes = await approveWorkbenchCapabilityPlan(proposeRes.plan.id);
+      const targetPlanId = proposeRes.plan?.id || (proposeRes.plan as any)?.planId;
+      if (proposeRes.status === "proposed" && targetPlanId) {
+        const approveRes = await approveWorkbenchCapabilityPlan(targetPlanId);
         const receipt = (approveRes as any).receiptId || approveRes.governed?.reconciliation_id || `rcp_echo_${Date.now().toString(36)}`;
         finalReceiptId = receipt;
         isVerified = isGovernedWorkbenchClosureComplete(approveRes) || Boolean((approveRes as any).receiptId);
@@ -349,22 +353,36 @@ export function HostConnectionIndicator() {
 
         {/* Footer */}
         <div className="flex items-center justify-between border-t border-[#EAF4FF] bg-[#F0F7FF]/50 px-4 py-2.5 rounded-b-xl">
-          <span className="text-[10px] text-[#5C6F84]">
-            Spine Network Host Fabric
-          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              setConnectDrawerOpen(true);
+            }}
+            className="flex items-center gap-1 text-[11px] font-semibold text-[#0176D3] hover:underline"
+          >
+            <Globe className="size-3" />
+            Connect AI Host
+          </button>
           <button
             type="button"
             onClick={() => {
               setOpen(false);
               router.push("/workspace/host-environments");
             }}
-            className="flex items-center gap-1 text-[11px] font-semibold text-[#0176D3] hover:underline"
+            className="flex items-center gap-1 text-[11px] font-semibold text-[#5C6F84] hover:underline"
           >
             Host Environments
             <ExternalLink className="size-3" />
           </button>
         </div>
       </PopoverContent>
+
+      {/* Connect Host Drawer */}
+      <ConnectHostDrawer
+        open={connectDrawerOpen}
+        onOpenChange={setConnectDrawerOpen}
+      />
     </Popover>
   );
 }

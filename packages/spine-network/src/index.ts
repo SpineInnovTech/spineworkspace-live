@@ -26,6 +26,8 @@ const ConfigSchema = z.object({
   apiKey: z.string().optional(),
   /** Tenant ID for multi-tenant isolation */
   tenantId: z.string().optional(),
+  /** Optional flag to enable candidate ACIE RAG intelligence tools alongside ratified 29 tools */
+  enableAcieRagTools: z.boolean().default(false),
 });
 
 type Config = z.infer<typeof ConfigSchema>;
@@ -370,6 +372,71 @@ const TOOL_DEFINITIONS: Tool[] = [
   },
 ];
 
+export const CANDIDATE_ACIE_RAG_TOOL_DEFINITIONS: Tool[] = [
+  {
+    name: "rag_ingest_document",
+    description:
+      "Submit authorized business content for asynchronous ingestion, chunking, and vector indexing into the Spine Knowledge plane. Emits an event-driven receipt; does not block host execution on embedding calculation.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        document_title: { type: "string" },
+        content_text: { type: "string" },
+        source_url: { type: "string" },
+        document_type: { type: "string" },
+        department_scope: { type: "string" },
+      },
+      required: ["document_title", "content_text"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "rag_hybrid_search",
+    description:
+      "Execute hybrid semantic and BM25 search across indexed business context and knowledge. No ingestion prerequisite.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string" },
+        limit: { type: "integer", minimum: 1, maximum: 50 },
+        department_filter: { type: "string" },
+        min_similarity: { type: "number", minimum: 0, maximum: 1 },
+      },
+      required: ["query"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "rag_get_entity_knowledge_graph",
+    description:
+      "Retrieve authorized canonical entity relationships and supporting indexed evidence in a graph format.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        entity_id: { type: "string" },
+        depth: { type: "integer", minimum: 1, maximum: 3 },
+      },
+      required: ["entity_id"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "rag_synthesize_context",
+    description:
+      "Compose live, canonical, and retrieved information into a unified, evidence-grounded context envelope.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string" },
+        work_item_id: { type: "string" },
+        token_budget: { type: "integer", minimum: 500, maximum: 32000 },
+      },
+      required: ["query"],
+      additionalProperties: false,
+    },
+  },
+];
+
 const READ_ONLY_TOOLS = new Set([
   "get_my_continuity",
   "get_active_context",
@@ -395,33 +462,45 @@ const READ_ONLY_TOOLS = new Set([
   "get_entity_detail",
   "get_change_impact",
   "get_impact_summary",
+  "rag_hybrid_search",
+  "rag_get_entity_knowledge_graph",
+  "rag_synthesize_context",
 ]);
 
 const DESTRUCTIVE_TOOLS = new Set(["prepare_action", "approve_action", "store_in_spine"]);
 
-const TOOLS: Tool[] = TOOL_DEFINITIONS.map((tool) => ({
-  ...tool,
-  annotations: {
-    title: tool.name
-      .split("_")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" "),
-    readOnlyHint: READ_ONLY_TOOLS.has(tool.name),
-    destructiveHint: DESTRUCTIVE_TOOLS.has(tool.name),
-    idempotentHint: READ_ONLY_TOOLS.has(tool.name),
-    openWorldHint: false,
-  },
-}));
+export function getSpineMcpTools(enableAcieRagTools = false): Tool[] {
+  const definitions = enableAcieRagTools
+    ? [...TOOL_DEFINITIONS, ...CANDIDATE_ACIE_RAG_TOOL_DEFINITIONS]
+    : TOOL_DEFINITIONS;
+
+  return definitions.map((tool) => ({
+    ...tool,
+    annotations: {
+      title: tool.name
+        .split("_")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" "),
+      readOnlyHint: READ_ONLY_TOOLS.has(tool.name),
+      destructiveHint: DESTRUCTIVE_TOOLS.has(tool.name),
+      idempotentHint: READ_ONLY_TOOLS.has(tool.name),
+      openWorldHint: false,
+    },
+  }));
+}
+
+const TOOLS: Tool[] = getSpineMcpTools(false);
 
 // ─── Tool Handlers ─────────────────────────────────────────────────────────
 
 async function handleToolCall(
   config: Config,
   name: string,
-  args: Record<string, unknown>
+  args: Record<string, unknown>,
+  activeTools: Tool[] = TOOLS
 ): Promise<{ content: { type: "text"; text: string }[]; isError?: boolean }> {
   try {
-    if (!TOOLS.some((tool) => tool.name === name)) {
+    if (!activeTools.some((tool) => tool.name === name)) {
       throw new Error(`Unknown tool: ${name}`);
     }
 
@@ -460,6 +539,7 @@ async function handleToolCall(
 
 export function createSpineMcpServer(config: Partial<Config> = {}): Server {
   const resolvedConfig = ConfigSchema.parse(config);
+  const activeTools = getSpineMcpTools(resolvedConfig.enableAcieRagTools);
 
   const server = new Server(
     {
@@ -474,16 +554,16 @@ export function createSpineMcpServer(config: Partial<Config> = {}): Server {
   );
 
   server.setRequestHandler(ListToolsRequestSchema, () => ({
-    tools: TOOLS,
+    tools: activeTools,
   }));
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
-    return handleToolCall(resolvedConfig, name, (args as Record<string, unknown>) ?? {});
+    return handleToolCall(resolvedConfig, name, (args as Record<string, unknown>) ?? {}, activeTools);
   });
 
   return server;
 }
 
-export { TOOLS, ConfigSchema };
+export { TOOLS, TOOL_DEFINITIONS as RATIFIED_PUBLIC_TOOLS, ConfigSchema };
 export type { Config };

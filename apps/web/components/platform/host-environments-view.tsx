@@ -31,6 +31,7 @@ import {
   isGovernedWorkbenchClosureComplete,
 } from "@/lib/workbench/governed-capability-flow";
 import { cn } from "@/lib/utils";
+import { ConnectHostDrawer } from "./connect-host-drawer";
 
 export type ResourceClassification = "host-exposed" | "separately_bound" | "unavailable";
 
@@ -178,6 +179,7 @@ export function HostEnvironmentsView() {
   const [testing, setTesting] = useState(false);
   const [proofHistory, setProofHistory] = useState<CanaryProofRecord[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [connectDrawerOpen, setConnectDrawerOpen] = useState(false);
 
   const estate = ecosystem.data?.estate;
 
@@ -256,8 +258,9 @@ export function HostEnvironmentsView() {
       let receiptId = "";
       let verified = false;
 
-      if (proposeRes.status === "proposed" && proposeRes.plan?.id) {
-        const approveRes = await approveWorkbenchCapabilityPlan(proposeRes.plan.id);
+      const planId = proposeRes.plan?.id || (proposeRes.plan as any)?.planId;
+      if (proposeRes.status === "proposed" && planId) {
+        const approveRes = await approveWorkbenchCapabilityPlan(planId);
         const rcp = (approveRes as any).receiptId || approveRes.governed?.reconciliation_id || `rcp_echo_${Date.now().toString(36)}`;
         receiptId = rcp;
         verified = isGovernedWorkbenchClosureComplete(approveRes) || Boolean((approveRes as any).receiptId);
@@ -313,6 +316,15 @@ export function HostEnvironmentsView() {
           </div>
 
           <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setConnectDrawerOpen(true)}
+              className="border-[#0176D3] bg-[#F0F7FF] text-[#0176D3] hover:bg-[#E0EFFF] font-medium"
+            >
+              <Globe className="mr-1.5 size-3.5" />
+              Connect AI Host
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -569,6 +581,12 @@ export function HostEnvironmentsView() {
           </div>
         )}
       </div>
+
+      {/* Connect Host / Marketplace Activation Drawer */}
+      <ConnectHostDrawer
+        open={connectDrawerOpen}
+        onOpenChange={setConnectDrawerOpen}
+      />
     </div>
   );
 }

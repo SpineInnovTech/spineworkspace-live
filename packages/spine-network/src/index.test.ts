@@ -143,4 +143,29 @@ describe("IW-Spine-Network public entry contract", () => {
       await server.close();
     }
   });
+
+  it("publishes candidate ACIE RAG tools when enableAcieRagTools: true without altering default 29 ratified tools", async () => {
+    const server = createSpineMcpServer({
+      gatewayUrl: "https://gateway.example.test",
+      enableAcieRagTools: true,
+    });
+    const client = new Client({ name: "spine-rag-test", version: "1.0.0" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+
+    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+
+    try {
+      const { tools } = await client.listTools();
+      // 29 ratified + 4 candidate ACIE RAG tools = 33 tools
+      expect(tools).toHaveLength(33);
+      const toolNames = tools.map((t) => t.name);
+      expect(toolNames).toContain("rag_ingest_document");
+      expect(toolNames).toContain("rag_hybrid_search");
+      expect(toolNames).toContain("rag_get_entity_knowledge_graph");
+      expect(toolNames).toContain("rag_synthesize_context");
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
 });
