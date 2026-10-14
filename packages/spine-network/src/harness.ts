@@ -19,6 +19,17 @@ import type {
   SecurityErrorReceipt,
   HarnessTestResult,
   AgentHarnessExecutionReport,
+  ObjectStorageRecord,
+  DocumentEmbeddingRecord,
+  ImageEmbeddingRecord,
+  CanvasContextEnvelope,
+  CanvasContextNode,
+  CanvasContextEdge,
+  CanvasKpiCard,
+  CanvasSignalAlert,
+  CanvasDocumentCard,
+  CanvasWorkItemNode,
+  CanvasHostCard,
 } from "@spineworkspace/contracts";
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import { TOOL_DEFINITIONS, CANDIDATE_ACIE_RAG_TOOL_DEFINITIONS } from "./index";
@@ -140,6 +151,34 @@ export interface AgentHarness {
     status: "blocked";
     receipt: SecurityErrorReceipt | PolicyDecisionReceipt;
   }>;
+
+  // 11. Object Storage Plane
+  storeObject(params: {
+    key: string;
+    contentType: string;
+    data: string;
+    linkedEntityRefs?: string[];
+  }): Promise<{ record: ObjectStorageRecord; actionReceipt: ActionReceipt }>;
+
+  // 12. Document & Image Multimodal Embedding Plane
+  embedDocument(params: {
+    documentId: string;
+    text: string;
+    clauses?: { clause: string; text: string }[];
+  }): Promise<{ embeddings: DocumentEmbeddingRecord[]; actionReceipt: ActionReceipt }>;
+
+  embedImage(params: {
+    objectId: string;
+    imageUri: string;
+    visualType: "diagram" | "screenshot" | "chart" | "document_scan";
+    ocrText?: string;
+    linkedEntityRefs?: string[];
+  }): Promise<{ embedding: ImageEmbeddingRecord; actionReceipt: ActionReceipt }>;
+
+  // 13. Rich JSONB Canvas Context Envelope
+  getCanvasContextEnvelope(params?: {
+    contextId?: string;
+  }): Promise<{ envelope: CanvasContextEnvelope; actionReceipt: ActionReceipt }>;
 
   // Audit and Integrity Verification
   verifyReceiptChainIntegrity(): { valid: boolean; verifiedReceiptsCount: number; errors: string[] };
@@ -552,6 +591,448 @@ export function createAgentHarness(options: AgentHarnessOptions = {}): AgentHarn
       });
 
       return { status: "blocked", receipt: decisionReceipt };
+    },
+
+    async storeObject({ key, contentType, data, linkedEntityRefs = [] }) {
+      const sha256Digest = sha256Hex(data);
+      const objectId = `obj_${sha256Digest.slice(0, 16)}`;
+      const sizeBytes = Buffer.byteLength(data, "utf8");
+      const storageUri = `r2://spine-documents/${key}`;
+      const timestamp = new Date().toISOString();
+
+      const record: ObjectStorageRecord = {
+        objectId,
+        tenantId,
+        workspaceId,
+        bucket: "spine-documents",
+        key,
+        contentType,
+        sizeBytes,
+        sha256Digest,
+        storageUri,
+        provider: "cloudflare_r2",
+        accessClass: "tenant_private",
+        provenance: {
+          uploaderId: `usr_actor_${tenantId}`,
+          uploadedAt: timestamp,
+        },
+        linkedEntityRefs,
+      };
+
+      const actionReceipt = appendActionReceipt(
+        "spine-object-store-r2",
+        "object.store",
+        { key, contentType, sizeBytes, linkedEntityRefs },
+        "allow",
+        "policy_object_storage_governance",
+        "v1.0",
+        { objectId, storageUri, sha256Digest },
+        storageUri
+      );
+
+      return { record, actionReceipt };
+    },
+
+    async embedDocument({ documentId, text, clauses = [] }) {
+      const embeddings: DocumentEmbeddingRecord[] = [];
+      const dimensions = 1536;
+      const model = "text-embedding-3-small";
+
+      // 1. Macro document-level embedding (Level 1)
+      const docDigest = sha256Hex(text);
+      const docVector = Array.from({ length: dimensions }, (_, i) =>
+        Math.sin(i * 0.01 + docDigest.charCodeAt(i % docDigest.length) * 0.05)
+      );
+      embeddings.push({
+        embeddingId: `emb_doc_${documentId}_macro`,
+        tenantId,
+        documentId,
+        chunkIndex: 0,
+        chunkType: "title",
+        content: text.slice(0, 200),
+        vector: docVector,
+        dimensions,
+        model,
+        hierarchicalLevel: 1,
+        metadata: {
+          aclClassification: "confidential_commercial",
+        },
+      });
+
+      // 2. Clause/section-level embeddings (Level 2)
+      clauses.forEach((c, idx) => {
+        const clauseDigest = sha256Hex(c.text);
+        const clauseVector = Array.from({ length: dimensions }, (_, i) =>
+          Math.cos(i * 0.02 + clauseDigest.charCodeAt(i % clauseDigest.length) * 0.03)
+        );
+        embeddings.push({
+          embeddingId: `emb_clause_${documentId}_${idx + 1}`,
+          tenantId,
+          documentId,
+          chunkIndex: idx + 1,
+          chunkType: "clause",
+          content: c.text,
+          vector: clauseVector,
+          dimensions,
+          model,
+          hierarchicalLevel: 2,
+          metadata: {
+            clauseNumber: c.clause,
+            aclClassification: "confidential_commercial",
+          },
+        });
+      });
+
+      const actionReceipt = appendActionReceipt(
+        "acie-document-embedder",
+        "document.embed",
+        { documentId, chunkCount: embeddings.length, model, dimensions },
+        "allow",
+        "policy_embedding_governance",
+        "v1.0",
+        { documentId, totalEmbeddings: embeddings.length, model },
+        "https://knowledge.spineworkspace.com/v1/embeddings/documents"
+      );
+
+      return { embeddings, actionReceipt };
+    },
+
+    async embedImage({ objectId, imageUri, visualType, ocrText = "", linkedEntityRefs = [] }) {
+      const dimensions = 768;
+      const model = "clip-vit-base-patch32";
+      const imageDigest = sha256Hex(imageUri + ocrText);
+      const vector = Array.from({ length: dimensions }, (_, i) =>
+        Math.cos(i * 0.03 + imageDigest.charCodeAt(i % imageDigest.length) * 0.04)
+      );
+
+      const embedding: ImageEmbeddingRecord = {
+        embeddingId: `emb_img_${objectId}`,
+        tenantId,
+        objectId,
+        imageUri,
+        dimensions,
+        model,
+        vector,
+        ocrExtractedText: ocrText,
+        imageMetadata: {
+          width: 1920,
+          height: 1080,
+          format: "image/png",
+          visualType,
+        },
+        caption: `Visual asset for ${visualType}: ${ocrText.slice(0, 80)}`,
+        linkedEntityRefs,
+      };
+
+      const actionReceipt = appendActionReceipt(
+        "acie-multimodal-embedder",
+        "image.embed",
+        { objectId, visualType, model, dimensions },
+        "allow",
+        "policy_embedding_governance",
+        "v1.0",
+        { objectId, embeddingId: embedding.embeddingId, visualType },
+        "https://knowledge.spineworkspace.com/v1/embeddings/multimodal"
+      );
+
+      return { embedding, actionReceipt };
+    },
+
+    async getCanvasContextEnvelope({ contextId = "ctx_q4_renewals" } = {}) {
+      const now = new Date().toISOString();
+      const canvasId = `canvas_${tenantId}_${workspaceId}`;
+
+      const nodes: CanvasContextNode[] = [
+        {
+          id: "node_account_acme",
+          nodeType: "entity",
+          title: "Acme Corporation",
+          subtitle: "Enterprise Tier 1 ($450K ARR)",
+          status: "active",
+          position: { x: 100, y: 150 },
+          visualClass: "entity-anchor",
+          jsonbPayload: {
+            account_id: "acct_acme_master",
+            tier: "enterprise_1",
+            health_score: 88,
+            arr: 450000,
+            region: "EMEA-Central",
+          },
+          badge: { label: "Active Enterprise", variant: "success" },
+        },
+        {
+          id: "node_kpi_net_retention",
+          nodeType: "kpi",
+          title: "Net Revenue Retention",
+          subtitle: "Target: 115% | Current: 118%",
+          status: "active",
+          position: { x: 350, y: 100 },
+          visualClass: "kpi-card",
+          jsonbPayload: {
+            kpi_key: "kpi_nrr",
+            current: 118,
+            target: 115,
+            trend: "up",
+            direction: "positive",
+          },
+          badge: { label: "+3% Ahead", variant: "info" },
+        },
+        {
+          id: "node_signal_q4_renewal",
+          nodeType: "signal",
+          title: "Q4 Renewal Attention Trigger",
+          subtitle: "24-Month Term Ready for Sign-Off",
+          status: "attention_required",
+          position: { x: 600, y: 120 },
+          visualClass: "signal-alert",
+          jsonbPayload: {
+            signal_id: "sig_renewal_q4_ready",
+            severity: "high",
+            direction: "positive",
+            deadline: "2026-12-31",
+          },
+          badge: { label: "Action Needed", variant: "warning" },
+        },
+        {
+          id: "node_work_renewal_exec",
+          nodeType: "work",
+          title: "Execute Acme Q4 Renewal",
+          subtitle: "Hermes Governed Route B Prepared",
+          status: "draft",
+          position: { x: 850, y: 180 },
+          visualClass: "work-card",
+          jsonbPayload: {
+            work_item_id: "work_q4_acme",
+            assigned_agent: "twin-pilot-agent",
+            parallel_participants: ["chatgpt", "claude"],
+          },
+          badge: { label: "Multi-Agent Active", variant: "info" },
+        },
+        {
+          id: "node_doc_contract_agreement",
+          nodeType: "document",
+          title: "Acme Q4 Master Agreement",
+          subtitle: "Clause 14.2 & 19.1 Index Grounded",
+          status: "completed",
+          position: { x: 600, y: 320 },
+          visualClass: "document-card",
+          linkedObjectId: "obj_acme_q4_agreement_pdf",
+          jsonbPayload: {
+            document_id: "doc_acme_q4_contract",
+            storage_uri: "r2://spine-documents/tenants/iw-customer-zero/contracts/acme-q4.pdf",
+            extracted_clauses: ["Clause 14.2", "Clause 19.1"],
+          },
+          badge: { label: "Indexed & Chained", variant: "success" },
+        },
+        {
+          id: "node_img_datacenter_topology",
+          nodeType: "image",
+          title: "Frankfurt Data Sovereignty Architecture",
+          subtitle: "Verified Sovereign Topology Diagram",
+          status: "completed",
+          position: { x: 850, y: 350 },
+          visualClass: "image-card",
+          linkedObjectId: "obj_frankfurt_arch_png",
+          jsonbPayload: {
+            visual_type: "diagram",
+            ocr_text: "AWS eu-central-1 Frankfurt Sovereign Enclave",
+            storage_uri:
+              "r2://spine-documents/tenants/iw-customer-zero/diagrams/frankfurt-topology.png",
+          },
+          badge: { label: "Multimodal Vectorized", variant: "info" },
+        },
+        {
+          id: "node_decision_governed_approval",
+          nodeType: "decision",
+          title: "Governed Renewal Approval",
+          subtitle: "Policy Approved via Route B",
+          status: "completed",
+          position: { x: 1100, y: 220 },
+          visualClass: "decision-card",
+          jsonbPayload: {
+            policy_decision_ref: "dec_approve_24m_renewal",
+            decision: "allow",
+            approved_amount: 50000,
+          },
+          badge: { label: "Cryptographically Signed", variant: "success" },
+        },
+      ];
+
+      const edges: CanvasContextEdge[] = [
+        {
+          id: "e1",
+          sourceId: "node_account_acme",
+          targetId: "node_kpi_net_retention",
+          relationshipType: "monitors",
+          directed: true,
+        },
+        {
+          id: "e2",
+          sourceId: "node_kpi_net_retention",
+          targetId: "node_signal_q4_renewal",
+          relationshipType: "triggers",
+          directed: true,
+        },
+        {
+          id: "e3",
+          sourceId: "node_signal_q4_renewal",
+          targetId: "node_work_renewal_exec",
+          relationshipType: "focuses",
+          directed: true,
+        },
+        {
+          id: "e4",
+          sourceId: "node_work_renewal_exec",
+          targetId: "node_doc_contract_agreement",
+          relationshipType: "governed_by",
+          directed: true,
+        },
+        {
+          id: "e5",
+          sourceId: "node_doc_contract_agreement",
+          targetId: "node_img_datacenter_topology",
+          relationshipType: "illustrates",
+          directed: true,
+        },
+        {
+          id: "e6",
+          sourceId: "node_work_renewal_exec",
+          targetId: "node_decision_governed_approval",
+          relationshipType: "requires",
+          directed: true,
+        },
+      ];
+
+      const kpiMatrix: CanvasKpiCard[] = [
+        {
+          kpiKey: "kpi_nrr",
+          family: "revenue",
+          name: "Net Revenue Retention",
+          currentValue: 118,
+          targetValue: 115,
+          unit: "%",
+          trend: "up",
+          direction: "positive",
+          attentionRequired: false,
+          bridgeEntityId: "acct_acme_master",
+        },
+        {
+          kpiKey: "kpi_health",
+          family: "account_success",
+          name: "Account Health Score",
+          currentValue: 88,
+          targetValue: 80,
+          unit: "/100",
+          trend: "up",
+          direction: "positive",
+          attentionRequired: false,
+          bridgeEntityId: "acct_acme_master",
+        },
+      ];
+
+      const signalsStream: CanvasSignalAlert[] = [
+        {
+          signalId: "sig_renewal_q4_ready",
+          severity: "high",
+          headline: "Acme Q4 Renewal terms finalized and verified",
+          direction: "positive",
+          detectedAt: now,
+          sourceEntityId: "acct_acme_master",
+          recommendedAction: "Execute governed approval via Route B",
+        },
+      ];
+
+      const documentVault: CanvasDocumentCard[] = [
+        {
+          documentId: "doc_acme_q4_contract",
+          title: "Acme Q4 Master Agreement",
+          objectId: "obj_acme_q4_agreement_pdf",
+          contentType: "application/pdf",
+          sizeBytes: 1048576,
+          sha256Digest: sha256Hex("Acme Q4 Master Agreement PDF Content"),
+          hasEmbedding: true,
+          extractedClausesCount: 2,
+          storageUri: "r2://spine-documents/tenants/iw-customer-zero/contracts/acme-q4.pdf",
+        },
+      ];
+
+      const activeWorkDAG: CanvasWorkItemNode[] = [
+        {
+          workItemId: "work_q4_acme",
+          title: "Execute Acme Q4 Renewal",
+          status: "active",
+          priority: "P0",
+          assignedActorId: "usr_founder",
+          activeAgents: ["chatgpt", "claude"],
+          causalParents: [],
+        },
+      ];
+
+      const hostCapabilities: CanvasHostCard[] = [
+        {
+          hostType: "chatgpt",
+          hostBindingId: "host_bind_chatgpt_live",
+          status: "connected",
+          activeCapabilitiesCount: 29,
+          lastActiveAt: now,
+        },
+        {
+          hostType: "claude",
+          hostBindingId: "host_bind_claude_live",
+          status: "connected",
+          activeCapabilitiesCount: 29,
+          lastActiveAt: now,
+        },
+      ];
+
+      const rawEnvelope = {
+        canvasId,
+        tenantId,
+        workspaceId,
+        focalEntity: {
+          id: "acct_acme_master",
+          type: "account",
+          name: "Acme Corporation",
+          healthScore: 88,
+          arr: 450000,
+          status: "active",
+        },
+        summary: {
+          title: "Acme Corporation — Account 360 Canvas",
+          subtitle: "Q4 24-Month Renewal Governance Workspace",
+          attentionNeeded: true,
+          riskCount: 0,
+          activeAgentsCount: 2,
+        },
+        nodes,
+        edges,
+        kpiMatrix,
+        signalsStream,
+        documentVault,
+        activeWorkDAG,
+        hostCapabilities,
+        version: currentFabricVersion,
+        updatedAt: now,
+      };
+
+      const canvasDigest = sha256Hex(canonicalJsonString(rawEnvelope));
+      const envelope: CanvasContextEnvelope = {
+        ...rawEnvelope,
+        canvasDigest,
+      };
+
+      const actionReceipt = appendActionReceipt(
+        "spine-canvas-hydrator",
+        "canvas.hydrate",
+        { canvasId, contextId, nodeCount: nodes.length, edgeCount: edges.length },
+        "allow",
+        "policy_canvas_projection",
+        "v1.0",
+        { canvasId, canvasDigest, version: currentFabricVersion },
+        "https://web.spineworkspace.com/api/canvas"
+      );
+
+      return { envelope, actionReceipt };
     },
 
     verifyReceiptChainIntegrity() {

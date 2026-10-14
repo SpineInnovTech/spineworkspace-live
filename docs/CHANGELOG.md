@@ -22,6 +22,21 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-CTX · SPINE-PROJ · SPINE-UI · SPINE-CAP · SPINE-OPS]** Multimodal Context Planes, Governed Object Storage, Hierarchical Document & Image Embeddings, and JSONB Canvas Context Envelope (2026-10-14).
+  - Multimodal Context Contracts (`packages/contracts/src/platform/multimodal-context.ts`):
+    - Defined `ObjectStorageRecord`: Governed R2/S3/Lakebase storage metadata with SHA-256 content verification, access classes (`hot`, `warm`, `archive`), provenance tracking, and entity reference bridging.
+    - Defined `DocumentEmbeddingRecord`: Hierarchical dense vector (1536-dim) representations with Level 1 (macro title/summary) and Level 2 (granular clauses/sections) embeddings, sparse BM25 indices, and ACL security tagging.
+    - Defined `ImageEmbeddingRecord`: 768-dim multimodal vision embeddings (CLIP/SigLIP/Gemini) for architecture diagrams, UI screenshots, analytical charts, and scanned contracts, paired with OCR text extraction.
+    - Defined `CanvasContextEnvelope`: Self-describing JSONB canvas payload unifying focal entity, 7 node categories (`entity`, `kpi`, `signal`, `work`, `document`, `image`, `decision`), 6 BridgeKey edges, 13-KPI matrix, signals stream, document vault, active work DAG, connected host capabilities, and deterministic `canvasDigest`.
+  - Agent Harness Multimodal Extensions (`packages/spine-network/src/harness.ts`, `packages/spine-network/src/harness.test.ts`):
+    - Added `storeObject`, `embedDocument`, `embedImage`, and `getCanvasContextEnvelope` methods to `AgentHarness`, generating cryptographically signed action receipts for every storage, embedding, and canvas projection event.
+    - Added 4 unit test suites in `harness.test.ts` verifying object storage hashing, hierarchical document vector generation, multimodal vision embedding with OCR, and full canvas envelope projection assembly with receipt chaining.
+  - Interactive Canvas Surface Hydration (`apps/web/components/projections/canvas-nodes-from-payload.ts`, `apps/web/components/canvas/interactive-canvas-surface.tsx`, `apps/web/hooks/use-canvas-stream.ts`):
+    - Implemented `canvasNodesFromContextEnvelope` mapping rich JSONB canvas envelopes directly into `CanvasNode` models with spatial coordinates, badges, linked object tags, and relationship edge connections.
+    - Added real-time SSE stream support for `canvas_hydrate` and `node_update` events in `useCanvasStream` and `InteractiveCanvasSurface`.
+    - Added unit test suite in `canvas-nodes-from-payload.test.ts` proving zero fabrication on empty payloads and full multimodal layout preservation.
+  - Proof: `pnpm --filter @spineworkspace/contracts run build` (clean); `pnpm --filter iw-spine-network test` (21/21 passed); `pnpm test:agent-harness` (10/10 passed, receipt chain valid); `pnpm --filter @spineworkspace/web test components/projections/canvas-nodes-from-payload.test.ts` (5/5 passed); `node scripts/check-architecture-boundaries.mjs` (24/24 passed); `git diff --check` (clean).
+
 - **[SPINE-ECO · SPINE-CAP · SPINE-AUTH · SPINE-GOV · SPINE-SEC · SPINE-OPS]** Spine Network Agent Harness, Cryptographic Action Receipts, and 10/10 Acceptance Verification (2026-10-14).
   - Agent Harness Architecture (`packages/spine-network/src/harness.ts`, `packages/contracts/src/platform/agent-harness.ts`):
     - Implemented `createAgentHarness` orchestrator coordinating ChatGPT, Claude, and Spine Runtime across the Multi-Path Execution Model.

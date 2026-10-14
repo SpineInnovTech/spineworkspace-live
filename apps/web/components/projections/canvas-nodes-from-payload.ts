@@ -112,3 +112,56 @@ export function canvasNodesFromPayload(
     } satisfies CanvasNode;
   });
 }
+
+import type { CanvasContextEnvelope } from "@spineworkspace/contracts";
+
+/**
+ * Derive InteractiveCanvasSurface nodes directly from an authorized CanvasContextEnvelope.
+ * Visualizes multimodal documents, vision images, KPIs, signals, active work DAG, and decisions.
+ */
+export function canvasNodesFromContextEnvelope(
+  envelope: CanvasContextEnvelope | null | undefined
+): CanvasNode[] {
+  if (!envelope?.nodes || envelope.nodes.length === 0) return [];
+
+  const edges = envelope.edges ?? [];
+  const edgeMap = new Map<string, string[]>();
+  for (const edge of edges) {
+    if (!edge.sourceId || !edge.targetId) continue;
+    const current = edgeMap.get(edge.sourceId) ?? [];
+    current.push(edge.targetId);
+    edgeMap.set(edge.sourceId, current);
+  }
+
+  return envelope.nodes.map((node) => {
+    let nodeType: CanvasNode["type"] = "entity";
+    if (node.nodeType === "kpi" || node.nodeType === "signal") {
+      nodeType = "insight";
+    } else if (node.nodeType === "work") {
+      nodeType = "task";
+    } else if (node.nodeType === "decision") {
+      nodeType = "decision";
+    }
+
+    const tags: string[] = [node.nodeType];
+    if (node.badge?.label) {
+      tags.push(node.badge.label);
+    }
+    if (node.linkedObjectId) {
+      tags.push(node.linkedObjectId);
+    }
+
+    return {
+      id: node.id,
+      type: nodeType,
+      title: node.title,
+      description: node.subtitle ?? (node.jsonbPayload?.description as string) ?? node.title,
+      x: node.position.x,
+      y: node.position.y,
+      status: node.status ?? "active",
+      tags,
+      entityRef: node.id,
+      connections: edgeMap.get(node.id),
+    } satisfies CanvasNode;
+  });
+}

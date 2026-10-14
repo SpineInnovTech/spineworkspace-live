@@ -21,6 +21,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { canvasNodesFromContextEnvelope } from "@/components/projections/canvas-nodes-from-payload";
 
 export interface CanvasNode {
   id: string;
@@ -140,8 +141,18 @@ export function InteractiveCanvasSurface({
           n.id === event.data.nodeId ? { ...n, proposalsCount: (n.proposalsCount || 0) + 1 } : n
         )
       );
+    } else if (event.type === "canvas_hydrate" && event.data?.envelope) {
+      const hydrated = canvasNodesFromContextEnvelope(event.data.envelope);
+      if (hydrated.length > 0) {
+        setNodes(hydrated);
+      }
+    } else if (event.type === "node_update" && event.data?.node) {
+      setNodes((prev) =>
+        prev.map((n) => (n.id === event.data.node.id ? { ...n, ...event.data.node } : n))
+      );
     }
   }, []);
+
 
   const { isConnected: isStreamConnected, lastPing: _lastPing } = useCanvasStream(domain, handleStreamEvent);
 
