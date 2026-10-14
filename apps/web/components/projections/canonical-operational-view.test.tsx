@@ -231,4 +231,26 @@ describe("CanonicalOperationalView", () => {
     expect(screen.getByText("Negotiation")).toBeTruthy();
     expect(screen.getByText("Closed Won")).toBeTruthy();
   });
+
+  it("renders the segmented KPI pill bar and Hero Attention card with review actions", () => {
+    render(
+      <CanonicalOperationalView
+        view={tableView}
+        entities={[entity({ id: "ent-1", name: "Acme Renewal" })]}
+        signals={[signal({ id: "sig-1", severity: "critical", entity_id: "ent-1" })]}
+        readiness={readiness}
+        provenance={provenance()}
+        now={now}
+        selectedId="ent-1"
+        onSelect={() => {}}
+      />
+    );
+    expect(screen.getByText(/Total Renewals/i)).toBeTruthy();
+    expect(screen.getByText("Active In-Flight")).toBeTruthy();
+    expect(screen.getByText("Critical Signals")).toBeTruthy();
+    expect(screen.getByText("Readiness Index")).toBeTruthy();
+
+    expect(screen.getByText("Review plan")).toBeTruthy();
+    expect(screen.getByText("View evidence")).toBeTruthy();
+  });
 });

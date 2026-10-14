@@ -152,29 +152,29 @@ export function TechnicalAccountWorkbench() {
           <span className="rounded-full border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">{filtered.length} shown</span>
         </div>
       </header>
-      <section className="overflow-hidden rounded-2xl border border-border bg-card/70 shadow-[var(--wb-shadow-card)]">
-        <div className="grid grid-cols-2 divide-x divide-y divide-border sm:grid-cols-4 sm:divide-y-0">
+      <section className="overflow-hidden rounded-xl border border-[#E8E8E9] bg-white shadow-2xs">
+        <div className="grid grid-cols-2 divide-x divide-y divide-[#E8E8E9] sm:grid-cols-4 sm:divide-y-0">
           {metrics.map(({ label, value, icon: Icon }) => (
-            <div key={label} className="flex items-center gap-3 px-4 py-4 sm:px-5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-4 w-4" /></span>
+            <div key={label} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF4FF] text-[#0176D3]"><Icon className="h-4 w-4" /></span>
               <div><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{label}</p>
-              <p className="mt-0.5 font-iw-mono text-xl font-semibold tabular-nums text-foreground">{value}</p></div>
+              <p className="mt-0.5 font-iw-mono text-xl font-bold tabular-nums text-[#032D60]">{value}</p></div>
             </div>
           ))}
         </div>
       </section>
-      <section className="overflow-hidden rounded-2xl border border-border bg-card/75 shadow-[var(--wb-shadow-card)]">
-        <div className="flex flex-col gap-3 border-b border-border px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+      <section className="overflow-hidden rounded-xl border border-[#E8E8E9] bg-white shadow-2xs">
+        <div className="flex flex-col gap-3 border-b border-[#E8E8E9] px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search accounts…" aria-label="Search accounts"
               type="search" autoComplete="off"
-              className="h-10 w-full rounded-xl border border-border bg-background/70 py-2 pl-9 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+              className="h-9 w-full rounded-md border border-[#E8E8E9] bg-[#F3F6F9] py-1.5 pl-9 pr-3 text-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0176D3]" />
           </div>
           <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5 lg:justify-end">
             {FILTERS.map((item) => (
               <button key={item.id} type="button" onClick={() => setFilter(item.id)}
-                className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold ${filter === item.id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>
+                className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold ${filter === item.id ? "bg-[#032D60] text-white shadow-xs" : "text-muted-foreground hover:bg-[#F3F6F9] hover:text-foreground"}`}>{item.label}</button>
             ))}
           </div>
         </div>
