@@ -221,7 +221,7 @@ export async function executeTwinGovernedAct(env: TwinActEnv, request: TwinActRe
   const accountId = typeof input.accountId === "string" ? input.accountId : request.entityId || request.actionKey;
   const fields =
     input.fields && typeof input.fields === "object" ? (input.fields as Record<string, unknown>) : {};
-  const prepareResponse = await env.CANONICAL_GOVERN.fetch(
+  const prepareResponse = await env.CANONICAL_GOVERN?.fetch(
     new Request("https://govern.internal/v1/capability/prepare", {
       method: "POST",
       headers,
@@ -278,7 +278,7 @@ export async function executeTwinGovernedAct(env: TwinActEnv, request: TwinActRe
 
   let approvalToken: string | undefined;
   if (prepared.governance_decision.decision === "approval_required") {
-    const approvalResponse = await env.CANONICAL_GOVERN.fetch(
+    const approvalResponse = await env.CANONICAL_GOVERN?.fetch(
       new Request("https://govern.internal/v1/approvals", {
         method: "POST",
         headers,

@@ -7,7 +7,7 @@ function mcpInvoke(tenantId: string, toolName: string, args: Record<string, unkn
     actor: {
       tenant_id: tenantId,
       user_id: "twin-orchestrator",
-      roles: ["Admin"] as const,
+      roles: ["twin"] as const,
     },
     tool: {
       name: toolName,
@@ -20,7 +20,13 @@ export async function dispatchApproved(proposals: Proposal[], env: Env): Promise
   const dispatched: string[] = [];
 
   for (const proposal of proposals) {
-    if (proposal.status === "approved" && !proposal.action.requiresApproval) {
+    // Only dispatch proposals that have recorded an authoritative approval (never self-approved twin-auto)
+    if (
+      proposal.status === "approved" &&
+      proposal.approvedBy &&
+      proposal.approvedBy !== "twin-auto" &&
+      env.ACT_QUEUE
+    ) {
       // Direct dispatch to act queue
       await env.ACT_QUEUE.send({
         proposal_id: proposal.id,

@@ -1,5 +1,5 @@
-name = "knowledge"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+name = "spineworkspace-knowledge"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -18,10 +18,10 @@ head_sampling_rate = 0.1
 # NOTE: SUPABASE_* bindings removed — source code uses env.DB (D1) exclusively (DECISION 22)
 
 # Secrets from Cloudflare Secrets Store
-[[secrets_store_secrets]]
-binding = "OPENROUTER_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENROUTER_API_KEY"
+# [[secrets_store_secrets]]
+# binding = "OPENROUTER_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENROUTER_API_KEY"
 
 # NOTE: MCP binding removed — mcp-connector was merged into connector service
 
@@ -32,7 +32,7 @@ service = "spineworkspace-pipeline"
 [[d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 [[queues.consumers]]
 queue = "knowledge-ingest"
@@ -55,7 +55,7 @@ binding = "TASKS_QUEUE"
 # KV for consolidator state
 [[kv_namespaces]]
 binding = "STATE"
-id = "d546c00b8ee84d0497e4a4b3ac661db8"
+id = "7d886aa18c16450d91231d8fd54365c4"
 
 # Durable Objects for Memory Consolidator coordination
 [durable_objects]
@@ -95,7 +95,7 @@ index_name = "spineworkspace-knowledge"
 
 [env.test]
 name = "knowledge-test"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [[env.test.d1_databases]]
 binding = "DB"
@@ -154,23 +154,23 @@ bindings = [
   { name = "CONSOLIDATOR", class_name = "MemoryConsolidator" }
 ]
 
-[[env.test.secrets_store_secrets]]
-binding = "OPENROUTER_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENROUTER_API_KEY"
+# [[env.test.secrets_store_secrets]]
+# binding = "OPENROUTER_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENROUTER_API_KEY"
 
 [env.prod]
 name = "spineworkspace-knowledge"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 [[env.prod.kv_namespaces]]
 binding = "STATE"
-id = "d546c00b8ee84d0497e4a4b3ac661db8"
+id = "7d886aa18c16450d91231d8fd54365c4"
 
 [[env.prod.queues.consumers]]
 queue = "knowledge-ingest"
@@ -190,11 +190,11 @@ binding = "TASKS_QUEUE"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "integratewise-pipeline"
+service = "spineworkspace-pipeline"
 
 [[env.prod.services]]
 binding = "THINK"
-service = "integratewise-intelligence"
+service = "spineworkspace-intelligence"
 
 [[env.prod.services]]
 binding = "IQ_HUB"
@@ -205,21 +205,21 @@ binding = "AI"
 
 [[env.prod.vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 [[env.prod.vectorize]]
 binding = "AI_SEARCH"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 [env.prod.durable_objects]
 bindings = [
   { name = "CONSOLIDATOR", class_name = "MemoryConsolidator" }
 ]
 
-[[env.prod.secrets_store_secrets]]
-binding = "OPENROUTER_API_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OPENROUTER_API_KEY"
+# [[env.prod.secrets_store_secrets]]
+# binding = "OPENROUTER_API_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OPENROUTER_API_KEY"
 
 [dev]
 inspector_port = 9249

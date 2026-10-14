@@ -2,7 +2,7 @@
   "id": "iw-spine-network",
   "name": "Spine Network",
   "kind": "plugin",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "Spine Workspace",
   "description": "Spine Network is the single MCP/plugin entry into Spine Workspace: governed business context, Work, continuity, memory, Twin and actions. The current verified public surface contains 29 semantic tools; cross-host relay and delegated orchestration are added only after policy and runtime certification.",
   "icon": "spine",

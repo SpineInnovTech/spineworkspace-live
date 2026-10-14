@@ -1250,15 +1250,6 @@ app.get("/api/webhooks/providers", async (c) => {
 });
 
 // ============ Onboarding ============
-  const committedFields = Object.keys(spineUpdates);
-
-  return c.json({
-    success: true,
-    nextStep: updatedSession.current_step,
-    committedFields,
-    status: updatedSession.status,
-  });
-});
 
 app.post("/api/onboarding/complete", async (c) => {
   const { onboardingToken } = await c.req.json();

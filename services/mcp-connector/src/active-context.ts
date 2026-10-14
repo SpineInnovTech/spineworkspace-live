@@ -171,19 +171,20 @@ export async function getActiveContext(
   db: D1Database,
   actor: { tenantId: string; userId: string }
 ): Promise<StoredActiveContext | null> {
-  const row = await db
-    .prepare(
-      `SELECT tenant_id, user_id, context_id, role, department, route, view_id,
-              context_type, entity_type, entity_id, work_id, event_type, event_id,
-              occurred_at, correlation_id, metadata, updated_at, expires_at
-         FROM active_work_context
-        WHERE tenant_id = ? AND user_id = ? AND expires_at > ?
-        LIMIT 1`
-    )
-    .bind(actor.tenantId, actor.userId, new Date().toISOString())
-    .first<Record<string, string | null>>();
+  try {
+    const row = await db
+      .prepare(
+        `SELECT tenant_id, user_id, context_id, role, department, route, view_id,
+                context_type, entity_type, entity_id, work_id, event_type, event_id,
+                occurred_at, correlation_id, metadata, updated_at, expires_at
+           FROM active_work_context
+          WHERE tenant_id = ? AND user_id = ? AND expires_at > ?
+          LIMIT 1`
+      )
+      .bind(actor.tenantId, actor.userId, new Date().toISOString())
+      .first<Record<string, string | null>>();
 
-  if (!row) return null;
+    if (!row) return null;
 
   return {
     tenantId: row.tenant_id || actor.tenantId,
@@ -205,4 +206,7 @@ export async function getActiveContext(
     updatedAt: row.updated_at || new Date().toISOString(),
     expiresAt: row.expires_at || new Date().toISOString(),
   };
+  } catch {
+    return null;
+  }
 }

@@ -44,7 +44,7 @@ export const CAPABILITY_CONTRACT: CapabilityContract = {
   retrieval: {
     transport: "binding_first",
     knowledge: { binding: "KNOWLEDGE", service: "spineworkspace-knowledge" },
-    conversational_cache: { binding: "CACHE", shared_kv: "18aa20dfeb304f0ba592d9070964dd31" },
+    conversational_cache: { binding: "CACHE", shared_kv: "16c5d1dcbfc2460882d8b8f72ee8abc9" },
     mcp: { binding: "CONNECTOR", service: "spineworkspace-connector" },
   },
   memory: {

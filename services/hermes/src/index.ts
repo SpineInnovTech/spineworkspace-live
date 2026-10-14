@@ -83,6 +83,23 @@ app.use("*", async (c, next) => {
   c.res.headers.set("x-correlation-id", requestId);
 });
 
+// ── Service-to-service authentication ──────────────────────────────────────
+function constantTimeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < a.length; i++) {
+    mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return mismatch === 0;
+}
+
+function isTrustedService(headers: Headers, env: Env): boolean {
+  const secret = typeof env.SERVICE_SECRET === "string" ? env.SERVICE_SECRET.trim() : "";
+  if (!secret) return false;
+  const presented = (headers.get("x-service-secret") || "").trim();
+  return constantTimeEqual(presented, secret);
+}
+
 // ============================================================================
 // Service info & health
 // ============================================================================
@@ -396,6 +413,9 @@ async function cacheExecution(result: GovernedExecutionResult, env: Env): Promis
 // ============================================================================
 
 app.get("/executions/:executionId", async (c) => {
+  if (!isTrustedService(c.req.raw.headers, c.env)) {
+    return c.json({ error: "forbidden", code: "SERVICE_AUTH_REQUIRED" }, 403);
+  }
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
   if (!c.env.EXECUTION_META) {
@@ -422,6 +442,9 @@ app.get("/executions/:executionId", async (c) => {
 // ============================================================================
 
 app.get("/stream/:executionId", async (c) => {
+  if (!isTrustedService(c.req.raw.headers, c.env)) {
+    return c.json({ error: "forbidden", code: "SERVICE_AUTH_REQUIRED" }, 403);
+  }
   const executionId = c.req.param("executionId");
   if (!executionId) return c.json({ error: "executionId required" }, 400);
   return createSSEResponse(executionId, c.env);
@@ -452,6 +475,9 @@ const OrchestrateSchema = z.object({
 });
 
 app.post("/orchestrate", async (c) => {
+  if (!isTrustedService(c.req.raw.headers, c.env)) {
+    return c.json({ error: "forbidden", code: "SERVICE_AUTH_REQUIRED" }, 403);
+  }
   const requestId = c.get("requestId");
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
@@ -493,6 +519,9 @@ app.post("/orchestrate", async (c) => {
 // ============================================================================
 
 app.post("/workflows", async (c) => {
+  if (!isTrustedService(c.req.raw.headers, c.env)) {
+    return c.json({ error: "forbidden", code: "SERVICE_AUTH_REQUIRED" }, 403);
+  }
   const body = await c.req.json().catch(() => ({}));
   const { workflow } = body as {
     workflow?: {
@@ -510,6 +539,9 @@ app.post("/workflows", async (c) => {
 });
 
 app.patch("/workflows/:id/active", async (c) => {
+  if (!isTrustedService(c.req.raw.headers, c.env)) {
+    return c.json({ error: "forbidden", code: "SERVICE_AUTH_REQUIRED" }, 403);
+  }
   const workflowId = c.req.param("id");
   const body = (await c.req.json().catch(() => ({}))) as { active?: boolean };
   if (body.active === undefined) return c.json({ error: "active boolean required" }, 400);

@@ -1,6 +1,6 @@
 # Default `wrangler deploy` (no --env) targets DEV only — not production.
-name = "spineworkspace-gateway-dev"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+name = "spineworkspace-gateway"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-07-14"
 compatibility_flags = ["nodejs_compat", "enable_ctx_exports"]
@@ -12,13 +12,13 @@ compatibility_flags = ["nodejs_compat", "enable_ctx_exports"]
 [[d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 # ─── Hyperdrive — pooled TCP to the Neon Business Context Spine ───
 # Config: spineworkspace-neon. Credentials live in the Hyperdrive config, not here.
 [[hyperdrive]]
 binding = "HYPERDRIVE"
-id = "61b606441e3946b59c8861154a315573"
+id = "41b0649f6f274b589bccc9d2e6690637"
 
 
 # Observability — traces and logs
@@ -45,25 +45,25 @@ head_sampling_rate = 0.1
 
 
 # --- Descope (session validation) ---
-[[secrets_store_secrets]]
-binding = "DESCOPE_MANAGEMENT_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
+# [[secrets_store_secrets]]
+# binding = "DESCOPE_MANAGEMENT_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
 # HMAC key for edge-signed JWTs — env-bound, never a source literal.
-[[env.prod.secrets_store_secrets]]
-binding = "OAUTH_HS256_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OAUTH_HS256_SECRET"
+# [[env.prod.secrets_store_secrets]]
+# binding = "OAUTH_HS256_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_HS256_SECRET"
 # HMAC key for edge-signed JWTs — env-bound, never a source literal.
-[[env.test.secrets_store_secrets]]
-binding = "OAUTH_HS256_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OAUTH_HS256_SECRET"
+# [[env.test.secrets_store_secrets]]
+# binding = "OAUTH_HS256_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_HS256_SECRET"
 # HMAC key for edge-signed JWTs — env-bound, never a source literal.
-[[secrets_store_secrets]]
-binding = "OAUTH_HS256_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OAUTH_HS256_SECRET"
+# [[secrets_store_secrets]]
+# binding = "OAUTH_HS256_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_HS256_SECRET"
 
 # --- OAuth Provider Credentials (required by embedded Tenants service) ---
 
@@ -106,8 +106,8 @@ name = "spineworkspace-gateway-dev"
 [vars]
 ENVIRONMENT = "dev"
 TENANT_HEADER = "x-tenant-id"
-AI_GATEWAY_ID = "iw-cognition"
-AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+AI_GATEWAY_ID = "spineworkspace-ai-gateway"
+AI_GATEWAY_ACCOUNT_ID = "3b815e3cd31a7ce892c2c65ea8873387"
 # (dev) AI Gateway — was spineworkspace-ai-dev (non-existent); corrected to real gateway
 LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
@@ -124,7 +124,7 @@ DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 # Service bindings to sibling Workers (dev instances)
 [[services]]
 binding = "PIPELINE"
-service = "pipeline"
+service = "spineworkspace-pipeline"
 
 [[services]]
 binding = "AGENT_RUNTIME"
@@ -132,11 +132,11 @@ service = "spineworkspace-agent-runtime"
 
 [[services]]
 binding = "INTELLIGENCE"
-service = "intelligence"
+service = "spineworkspace-intelligence"
 
 [[services]]
 binding = "CONNECTOR"
-service = "connector"
+service = "spineworkspace-connector"
 
 [[services]]
 binding = "MCP_CONNECTOR"
@@ -148,18 +148,18 @@ service = "spineworkspace-connector-sync"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "knowledge"
+service = "spineworkspace-knowledge"
 
 # Canonical Spine read plane — the Business Context route issues
 # /api/v1/spine/* reads through this binding; without it dev requests
 # reach an undefined fetcher and degrade to 503.
 [[services]]
 binding = "SPINE"
-service = "spineworkspace-live"
+service = "spineworkspace-spine"
 
 [[services]]
 binding = "BFF"
-service = "workflow"
+service = "spineworkspace-workflow"
 
 [[services]]
 binding = "WEBHOOK_INGRESS"
@@ -174,7 +174,7 @@ service = "spineworkspace-mcp-pool"
 # consent_required is a governance gate; only this service enforces it.
 [[services]]
 binding = "MARKETPLACE_INSTALLATION"
-service = "spineworkspace-marketplace-installation-dev"
+service = "spineworkspace-marketplace-installation"
 
 [[services]]
 binding = "HUB_CONTROLLER"
@@ -216,7 +216,7 @@ service = "spineworkspace-govern"
 # the Gateway trust boundary (the service verifies the Gateway assertion).
 [[services]]
 binding = "CONTINUITY"
-service = "continuity"
+service = "spineworkspace-continuity"
 
 # Bounded active context assembly (G08) — forwards signed context-fetch requests.
 [[services]]
@@ -229,12 +229,12 @@ service = "spineworkspace-context-fetch"
 # must read the same tenant store this Gateway writes.
 [[services]]
 binding = "PROJECTION_AUTHORITY"
-service = "spineworkspace-gateway-dev"
+service = "spineworkspace-gateway"
 entrypoint = "AuthorityResolver"
 
 [[services]]
 binding = "PROJECTION_AUDIENCE"
-service = "spineworkspace-gateway-dev"
+service = "spineworkspace-gateway"
 entrypoint = "AudienceResolver"
 
 # [[services]]
@@ -259,7 +259,7 @@ entrypoint = "AudienceResolver"
 
 [[services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
-service = "spineworkspace-integration-management-mcp-test"
+service = "spineworkspace-integration-management-mcp"
 
 # [[services]]
 # binding = "PROVIDER_MANAGEMENT_MCP"
@@ -282,27 +282,27 @@ binding = "AI"
 # KV for rate limiting + session cache
 [[kv_namespaces]]
 binding = "RATE_LIMITS"
-id = "8f61d841d2574061ac1d547187d72a58"
+id = "2540bfdb552f42c7b2b5201186787b03"
 
 [[kv_namespaces]]
 binding = "SESSIONS"
-id = "508ba759f7a44ca8aaaf8502d603077b"
+id = "e9653f2864d04f98894f56435a3a2fb3"
 
 [[kv_namespaces]]
 binding = "CONNECTOR_STATUS"
-id = "f7a3d773ff2841f7954d3cfeae82594f"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 [[kv_namespaces]]
 binding = "SIGNAL_CACHE"
-id = "747166a3165444d1a9c9c8c54abbd93a"
+id = "5afa97f0b0b548e99d7c9cf92e84cf00"
 
 [[kv_namespaces]]
 binding = "METRICS"
-id = "e80ee409f5be4bf8a9556c0917c113e2"
+id = "60991805587b49cbbc0fc3f66d928217"
 
 [[kv_namespaces]]
 binding = "OAUTH_STATE_KV"
-id = "d610b2da55bf437ba90444f93077e1c6"
+id = "8498704bf5ce4fcb869dfaf14336e338"
 
 # Custom domain for dev
 
@@ -335,7 +335,7 @@ routes = [
 ENVIRONMENT = "test"
 TENANT_HEADER = "x-tenant-id"
 AI_GATEWAY_ID = "iw-cognition"
-AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+AI_GATEWAY_ACCOUNT_ID = "3b815e3cd31a7ce892c2c65ea8873387"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
 # TEST lane: co-hosted AuthorityResolver/AudienceResolver on this worker (no external PA worker).
@@ -353,23 +353,23 @@ TWIN_SERVICE_PRINCIPAL_ID = "svc:twin-orchestrator"
 # TEST-scoped Secrets Store entry — the shared DESCOPE_MANAGEMENT_KEY entry is
 # bound by env.prod and carries the prod key, so TEST binds its own lane secret
 # (comment in store: "TEST lane only").
-[[env.test.secrets_store_secrets]]
-binding = "DESCOPE_MANAGEMENT_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
+# [[env.test.secrets_store_secrets]]
+# binding = "DESCOPE_MANAGEMENT_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
 
 # Private assertion shared with mcp-connector — authenticates the
 # gateway-forwarded actor headers (host tools facade, continuity bridge).
-[[env.test.secrets_store_secrets]]
-binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
+# [[env.test.secrets_store_secrets]]
+# binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
 
 # Signs context-fetch requests (same Secrets Store name as prod — one operator vault).
-[[env.test.secrets_store_secrets]]
-binding = "CONTEXT_FETCH_ASSERTION_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
+# [[env.test.secrets_store_secrets]]
+# binding = "CONTEXT_FETCH_ASSERTION_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
 
 # Governed capability chain on TEST (E2E-01 fix 1). Existing Secrets Store
 # entries, same names other services use — no new secrets, no value changes.
@@ -377,15 +377,15 @@ secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
 # signs Nango-backed plans (resolvePlanSigningSecret) and enables provider
 # runtime resolution. SERVICE_SECRET: Govern → Hermes governed dispatch
 # (canDispatchViaGovernedChain). dev/prod gateway bindings intentionally unchanged.
-[[env.test.secrets_store_secrets]]
-binding = "NANGO_SECRET_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "NANGO_SECRET_KEY"
+# [[env.test.secrets_store_secrets]]
+# binding = "NANGO_SECRET_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "NANGO_SECRET_KEY"
 
-[[env.test.secrets_store_secrets]]
-binding = "SERVICE_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SERVICE_SECRET"
+# [[env.test.secrets_store_secrets]]
+# binding = "SERVICE_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "SERVICE_SECRET"
 
 # AI binding
 [env.test.ai]
@@ -558,7 +558,7 @@ database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 # per storage doctrine: test and prod never share canonical pools.
 [[env.test.hyperdrive]]
 binding = "HYPERDRIVE"
-id = "0a275ba61e2647efa1a47fd23dc96a35"
+id = "41b0649f6f274b589bccc9d2e6690637"
 
 # ═══════════════════════════════════════════════
 # PROD ENVIRONMENT
@@ -575,8 +575,8 @@ routes = [
 [env.prod.vars]
 ENVIRONMENT = "prod"
 TENANT_HEADER = "x-tenant-id"
-AI_GATEWAY_ID = "iw-cognition"
-AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+AI_GATEWAY_ID = "spineworkspace-ai-gateway"
+AI_GATEWAY_ACCOUNT_ID = "3b815e3cd31a7ce892c2c65ea8873387"
 LOG_LEVEL = "warn"
 ENABLE_SIGNALS = "true"
 
@@ -602,7 +602,7 @@ binding = "AI"
 # and prod never share canonical pools.
 [[env.prod.hyperdrive]]
 binding = "HYPERDRIVE"
-id = "61b606441e3946b59c8861154a315573"
+id = "41b0649f6f274b589bccc9d2e6690637"
 
 # Secrets Store Secrets for prod
 
@@ -612,26 +612,26 @@ id = "61b606441e3946b59c8861154a315573"
 
 
 # --- Descope (session validation) ---
-[[env.prod.secrets_store_secrets]]
-binding = "DESCOPE_MANAGEMENT_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
-[[env.prod.secrets_store_secrets]]
-binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
-[[env.prod.secrets_store_secrets]]
-binding = "OAUTH_PRIVATE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OAUTH_PRIVATE_KEY"
-[[env.prod.secrets_store_secrets]]
-binding = "STRIPE_WEBHOOK_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "STRIPE_WEBHOOK_SECRET"
-[[env.prod.secrets_store_secrets]]
-binding = "CONTEXT_FETCH_ASSERTION_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
+# [[env.prod.secrets_store_secrets]]
+# binding = "DESCOPE_MANAGEMENT_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
+# [[env.prod.secrets_store_secrets]]
+# binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
+# [[env.prod.secrets_store_secrets]]
+# binding = "OAUTH_PRIVATE_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_PRIVATE_KEY"
+# [[env.prod.secrets_store_secrets]]
+# binding = "STRIPE_WEBHOOK_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "STRIPE_WEBHOOK_SECRET"
+# [[env.prod.secrets_store_secrets]]
+# binding = "CONTEXT_FETCH_ASSERTION_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
 
 # Clerk is the canonical browser identity authority. The Gateway validates its
 # session token and resolves tenant membership before any route is dispatched.
@@ -755,11 +755,11 @@ service = "spineworkspace-twin-orchestrator"
 
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
-service = "integratewise-integration-management-mcp-prod"
+service = "spineworkspace-integration-management-mcp"
 
 [[env.prod.services]]
 binding = "PROVIDER_MANAGEMENT_MCP"
-service = "spineworkspace-provider-management-mcp-prod"
+service = "spineworkspace-provider-management-mcp"
 
 # [[env.prod.services]] — SCHEMA_AI unbound: spineworkspace-schema-ai-prod not deployed (only -test deployed)
 # binding = "SCHEMA_AI"
@@ -771,7 +771,7 @@ service = "spineworkspace-provider-management-mcp-prod"
 
 [[env.prod.services]]
 binding = "FOLDER_WATCHER"
-service = "folder-watcher-prod"
+service = "spineworkspace-folder-watcher"
 
 [[env.prod.services]]
 binding = "MCP_POOL"
@@ -798,32 +798,32 @@ service = "spineworkspace-marketplace-installation"
 
 [[env.prod.kv_namespaces]]
 binding = "RATE_LIMITS"
-id = "8f61d841d2574061ac1d547187d72a58"
+id = "2540bfdb552f42c7b2b5201186787b03"
 
 [[env.prod.kv_namespaces]]
 binding = "SESSIONS"
-id = "508ba759f7a44ca8aaaf8502d603077b"
+id = "e9653f2864d04f98894f56435a3a2fb3"
 
 [[env.prod.kv_namespaces]]
 binding = "CONNECTOR_STATUS"
-id = "f7a3d773ff2841f7954d3cfeae82594f"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 [[env.prod.kv_namespaces]]
 binding = "SIGNAL_CACHE"
-id = "747166a3165444d1a9c9c8c54abbd93a"
+id = "5afa97f0b0b548e99d7c9cf92e84cf00"
 
 [[env.prod.kv_namespaces]]
 binding = "METRICS"
-id = "e80ee409f5be4bf8a9556c0917c113e2"
+id = "60991805587b49cbbc0fc3f66d928217"
 
 [[env.prod.kv_namespaces]]
 binding = "OAUTH_STATE_KV"
-id = "d610b2da55bf437ba90444f93077e1c6"
+id = "8498704bf5ce4fcb869dfaf14336e338"
 
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 # env.prod FILES removed — R2 not enabled on this account (10136) and no code
 # references env.FILES. Restore when R2 is activated.

@@ -1,4 +1,9 @@
 name = "spineworkspace-task-management"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+compatibility_flags = ["nodejs_compat"]
+
 [observability]
 enabled = true
 [observability.logs]
@@ -8,43 +13,17 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-main = "src/index.ts"
-compatibility_date = "2026-04-01"
-compatibility_flags = ["nodejs_compat"]
 
 # Task Registry — D1 persistence for scheduled tasks
 [[d1_databases]]
 binding = "TASK_DB"
 database_name = "spineworkspace-tasks"
-database_id = ""
-
-# Service bindings for capability invocation + MCP pool fallback
-[[services]]
-binding = "TASK_MANAGEMENT"
-service = "spineworkspace-task-management"
-
-[[services]]
-binding = "MCP_POOL"
-service = "spineworkspace-mcp-pool"
+database_id = "30438502-ac2e-45d3-8f71-a0163a83ba12"
 
 # Queue bindings — ops-dlq is shared across the platform
 [[queues.producers]]
 binding = "DLQ"
 queue = "ops-dlq"
-
-[[queues.consumers]]
-binding = "DLQ"
-queue = "ops-dlq"
-max_batch_size = 10
-max_retries = 3
-retry_delay = 60
-dead_letter_queue = "ops-dlq"
-
-# Durable Object — Scheduler DO for alarm-based and event-based dispatch
-[[durable_objects.bindings]]
-name = "SCHEDULER"
-class_name = "SchedulerDO"
-script_name = "spineworkspace-task-management"
 
 [env.dev]
 vars = { ENVIRONMENT = "development" }

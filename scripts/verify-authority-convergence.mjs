@@ -71,13 +71,18 @@ add(
   `triagePriorityFromConfidence used: ${/triagePriorityFromConfidence/.test(proposalSrc)}`
 );
 
-// A6 — twin orchestrator no raw MCP invoke
+// A6 — twin orchestrator no raw MCP mutation or self-approval
 const twinOrch = read("services/intelligence/src/agents/specialized/twin-orchestrator.ts");
+const twinOrchProposals = read("services/twin-orchestrator/src/proposals.ts");
+const hasRawMcp = /mcp\.spineworkspace\.com\/invoke/.test(twinOrch);
+const hasSelfApproval = /approvedBy\s*=\s*["']twin-auto["']/.test(twinOrchProposals);
+const hasAdminEscalation = /roles:\s*\["Admin"\]/.test(twinOrchProposals);
+const a6Pass = !hasRawMcp && !hasSelfApproval && !hasAdminEscalation;
 add(
   "A6",
-  "Twin orchestrator does not raw-invoke MCP mutation",
-  !/mcp\.spineworkspace\.com\/invoke/.test(twinOrch) ? "PASS" : "FAIL",
-  `raw MCP invoke present: ${/mcp\.spineworkspace\.com\/invoke/.test(twinOrch)}`
+  "Twin orchestrator does not raw-invoke MCP mutation or self-approve",
+  a6Pass ? "PASS" : "FAIL",
+  `raw MCP: ${hasRawMcp}; twin-auto self-approval: ${hasSelfApproval}; admin escalation: ${hasAdminEscalation}`
 );
 
 // A7 — twin handoff does not advertise approved without lineage

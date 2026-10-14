@@ -25,6 +25,10 @@ export default defineConfig({
   },
   use: {
     baseURL: process.env.BASE_URL || "http://localhost:3000",
+    channel: "chrome",
+    extraHTTPHeaders: {
+      "x-workbench-qa": "true",
+    },
     screenshot: "on",
     trace: "retain-on-failure",
   },

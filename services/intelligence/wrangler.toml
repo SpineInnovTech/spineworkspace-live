@@ -1,7 +1,7 @@
 # Consolidated Intelligence Worker (v3.6 Architecture)
 # Merges: think + act + govern + agents
-name = "intelligence"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+name = "spineworkspace-intelligence"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-06-03"
 compatibility_flags = ["nodejs_compat"]
@@ -36,7 +36,6 @@ head_sampling_rate = 0.1
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 # secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
 
-# NOTE: OpenRouter removed — all inference via CF Workers AI binding (AI) only.
 # [[secrets_store_secrets]]
 # binding = "OPENROUTER_API_KEY"
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -76,8 +75,8 @@ head_sampling_rate = 0.1
 [vars]
 ENVIRONMENT = "dev"
 VECTORIZE_INDEX = "spineworkspace-embeddings"
-AI_GATEWAY_ID = "iw-cognition"
-AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+AI_GATEWAY_ID = "spineworkspace-ai-gateway"
+AI_GATEWAY_ACCOUNT_ID = "3b815e3cd31a7ce892c2c65ea8873387"
 LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
 LIBRARY_BASE_URL = "https://spineworkspace.com"
@@ -149,7 +148,7 @@ bindings = [
 
 [[migrations]]
 tag = "v1-handoff-timeout-do"
-new_classes = ["HandoffTimeoutDO"]
+new_sqlite_classes = ["HandoffTimeoutDO"]
 
 # --- Service Bindings (dev) ---
 [[services]]
@@ -180,16 +179,16 @@ service = "spineworkspace-hermes"
 [[d1_databases]]
 binding = "D1"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
-[[ai_search_namespaces]]
-binding = "AI_SEARCH"
-namespace = "spineworkspace-intelligence"
+# [[ai_search_namespaces]]
+# binding = "AI_SEARCH"
+# namespace = "spineworkspace-intelligence"
 
 # R2 bucket — memory content storage (DOC-09 Section 3)
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "spineworkspace-files-prod"
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "spineworkspace-files-prod"
 
 # Custom domain for dev
 
@@ -219,8 +218,8 @@ route = { pattern = "intelligence.test.spineworkspace.com", custom_domain = true
 
 [env.test.vars]
 ENVIRONMENT = "test"
-AI_GATEWAY_ID = "iw-cognition"
-AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+AI_GATEWAY_ID = "spineworkspace-ai-gateway"
+AI_GATEWAY_ACCOUNT_ID = "3b815e3cd31a7ce892c2c65ea8873387"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
 LIBRARY_BASE_URL = "https://spineworkspace.com"
@@ -229,7 +228,6 @@ LIBRARY_BASE_URL = "https://spineworkspace.com"
 [env.test.ai]
 binding = "AI"
 
-# OpenRouter removed — all inference via CF Workers AI binding (AI) only.
 # [[env.test.secrets_store_secrets]]
 # binding = "OPENROUTER_API_KEY"
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -368,8 +366,8 @@ route = { pattern = "intelligence.spineworkspace.com", custom_domain = true }
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
-AI_GATEWAY_ID = "iw-cognition"
-AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+AI_GATEWAY_ID = "spineworkspace-ai-gateway"
+AI_GATEWAY_ACCOUNT_ID = "3b815e3cd31a7ce892c2c65ea8873387"
 LOG_LEVEL = "warn"
 ENABLE_SIGNALS = "true"
 LIBRARY_BASE_URL = "https://spineworkspace.com"
@@ -378,7 +376,6 @@ LIBRARY_BASE_URL = "https://spineworkspace.com"
 [env.prod.ai]
 binding = "AI"
 
-# OpenRouter removed — all inference via CF Workers AI binding (AI) only.
 # [[env.prod.secrets_store_secrets]]
 # binding = "OPENROUTER_API_KEY"
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -497,7 +494,7 @@ service = "spineworkspace-hermes"
 [[env.prod.d1_databases]]
 binding = "D1"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 # [[env.prod.ai_search_namespaces]] — live intelligence-prod carries none; skip.
 # binding = "AI_SEARCH"

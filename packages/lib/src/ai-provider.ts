@@ -71,7 +71,7 @@ const DEFAULT_MODELS: Record<string, string> = {
   openai: "gpt-4o",
   google: "gemini-1.5-pro-latest",
   xai: "grok-2",
-  openrouter: "anthropic/claude-3.5-sonnet",
+  openrouter: "openrouter/free",
   anthropic: "claude-3-5-sonnet-20241022",
   xiaomi: "mimo-v2.5-pro",
   opencode: "opencode-default",
@@ -90,18 +90,49 @@ export class AIProvider {
 
   /**
    * Detect which provider is available based on keys present.
-   * Priority order defines fallback if multiple keys are present.
+   * Host-First: When ChatGPT is connected (openaiApiKey), it takes charge first.
+   * When limits are exhausted, Grok (xai), Google, and Anthropic take charge in sequence,
+   * falling back to OpenRouter free.
    */
   private detectProvider(): string {
-    if (this.config.githubToken) return "github";
     if (this.config.openaiApiKey) return "openai";
-    if (this.config.googleApiKey) return "google";
     if (this.config.xaiApiKey) return "xai";
-    if (this.config.openrouterApiKey) return "openrouter";
+    if (this.config.googleApiKey) return "google";
     if (this.config.anthropicApiKey) return "anthropic";
+    if (this.config.openrouterApiKey) return "openrouter";
+    if (this.config.githubToken) return "github";
     if (this.config.opencodeApiKey) return "opencode";
     if (this.config.xiaomiApiKey) return "xiaomi";
     throw new Error("No AI provider keys configured");
+  }
+
+  /**
+   * Return the failover chain of connected hosts:
+   * 1. ChatGPT (openai)
+   * 2. Grok (xai)
+   * 3. Google (google)
+   * 4. Anthropic (anthropic)
+   * 5. OpenRouter (openrouter)
+   * 6. Others
+   */
+  getFailoverChain(): string[] {
+    const chain: string[] = [];
+    if (this.config.openaiApiKey) chain.push("openai");
+    if (this.config.xaiApiKey) chain.push("xai");
+    if (this.config.googleApiKey) chain.push("google");
+    if (this.config.anthropicApiKey) chain.push("anthropic");
+    if (this.config.openrouterApiKey) chain.push("openrouter");
+    if (this.config.githubToken) chain.push("github");
+    if (this.config.opencodeApiKey) chain.push("opencode");
+    if (this.config.xiaomiApiKey) chain.push("xiaomi");
+
+    if (this.config.defaultProvider && chain.includes(this.config.defaultProvider)) {
+      return [
+        this.config.defaultProvider,
+        ...chain.filter((p) => p !== this.config.defaultProvider),
+      ];
+    }
+    return chain;
   }
 
   get isConfigured(): boolean {
@@ -132,29 +163,91 @@ export class AIProvider {
     messages: AIMessage[],
     options?: AICompletionOptions
   ): Promise<AICompletionResult> {
-    const model = options?.model || this.config.defaultModel || DEFAULT_MODELS[this.activeProvider];
-
-    if (this.activeProvider === "anthropic") {
-      return this.completeViaAnthropic(messages, model, options);
+    const chain = this.getFailoverChain();
+    if (chain.length === 0) {
+      throw new Error("No AI provider keys configured");
     }
-    return this.completeOpenAICompatible(messages, model, options);
+
+    let lastError: unknown = null;
+    for (let i = 0; i < chain.length; i++) {
+      const provider = chain[i];
+      const model =
+        options?.model && provider === this.activeProvider
+          ? options.model
+          : this.config.defaultModel || DEFAULT_MODELS[provider];
+
+      try {
+        if (provider === "anthropic") {
+          return await this.completeViaAnthropic(messages, model, options);
+        }
+        return await this.completeOpenAICompatible(messages, model, options, provider);
+      } catch (err: unknown) {
+        lastError = err;
+        const hasNext = i < chain.length - 1;
+        const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+        const isLimitExhausted =
+          msg.includes("429") ||
+          msg.includes("rate limit") ||
+          msg.includes("ratelimit") ||
+          msg.includes("quota") ||
+          msg.includes("too many requests") ||
+          msg.includes("overloaded") ||
+          msg.includes("503") ||
+          msg.includes("capacity");
+
+        if (hasNext && (isLimitExhausted || msg.includes("error"))) {
+          console.warn(
+            `[AIProvider] Host provider "${provider}" exhausted or failed (${(err as Error)?.message || err}). Failing over to connected host "${chain[i + 1]}"...`
+          );
+          continue;
+        }
+        throw err;
+      }
+    }
+    throw lastError || new Error("All connected AI host models failed or exhausted");
   }
 
   async *stream(messages: AIMessage[], options?: AICompletionOptions): AsyncGenerator<string> {
-    const model = options?.model || this.config.defaultModel || DEFAULT_MODELS[this.activeProvider];
-
-    if (this.activeProvider === "anthropic") {
-      yield* this.streamViaAnthropic(messages, model, options);
-      return;
+    const chain = this.getFailoverChain();
+    if (chain.length === 0) {
+      throw new Error("No AI provider keys configured");
     }
-    yield* this.streamOpenAICompatible(messages, model, options);
+
+    let lastError: unknown = null;
+    for (let i = 0; i < chain.length; i++) {
+      const provider = chain[i];
+      const model =
+        options?.model && provider === this.activeProvider
+          ? options.model
+          : this.config.defaultModel || DEFAULT_MODELS[provider];
+
+      try {
+        if (provider === "anthropic") {
+          yield* this.streamViaAnthropic(messages, model, options);
+          return;
+        }
+        yield* this.streamOpenAICompatible(messages, model, options, provider);
+        return;
+      } catch (err: unknown) {
+        lastError = err;
+        const hasNext = i < chain.length - 1;
+        if (hasNext) {
+          console.warn(
+            `[AIProvider] Host provider "${provider}" stream failed (${(err as Error)?.message || err}). Failing over to connected host "${chain[i + 1]}"...`
+          );
+          continue;
+        }
+        throw err;
+      }
+    }
+    throw lastError || new Error("All connected AI host models failed or exhausted");
   }
 
   // ─── OpenAI Compatible Provider Logic ─────────────────────────────────
   // Handles GitHub, OpenAI, Google, xAI, OpenRouter, OpenCode, Xiaomi
 
-  private getProviderConfig() {
-    switch (this.activeProvider) {
+  private getProviderConfig(provider: string = this.activeProvider) {
+    switch (provider) {
       case "github":
         return { url: PROVIDER_URLS.github, token: this.config.githubToken };
       case "openai":
@@ -176,23 +269,24 @@ export class AIProvider {
           token: this.config.xiaomiApiKey,
         };
       default:
-        throw new Error(`Provider config not found for ${this.activeProvider}`);
+        throw new Error(`Provider config not found for ${provider}`);
     }
   }
 
   private async completeOpenAICompatible(
     messages: AIMessage[],
     model: string,
-    options?: AICompletionOptions
+    options?: AICompletionOptions,
+    provider: string = this.activeProvider
   ): Promise<AICompletionResult> {
-    const { url, token } = this.getProviderConfig();
+    const { url, token } = this.getProviderConfig(provider);
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     };
 
-    if (this.activeProvider === "openrouter") {
+    if (provider === "openrouter") {
       headers["HTTP-Referer"] = "https://spineworkspace.com";
       headers["X-Title"] = "SpineWorkspace";
     }
@@ -226,16 +320,17 @@ export class AIProvider {
   private async *streamOpenAICompatible(
     messages: AIMessage[],
     model: string,
-    options?: AICompletionOptions
+    options?: AICompletionOptions,
+    provider: string = this.activeProvider
   ): AsyncGenerator<string> {
-    const { url, token } = this.getProviderConfig();
+    const { url, token } = this.getProviderConfig(provider);
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     };
 
-    if (this.activeProvider === "openrouter") {
+    if (provider === "openrouter") {
       headers["HTTP-Referer"] = "https://spineworkspace.com";
       headers["X-Title"] = "SpineWorkspace";
     }

@@ -25,9 +25,11 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true },
+  "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
   "env": {
     "test": {
       "name": "spineworkspace-web-test",
+      "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
       "workers_dev": false,
       "preview_urls": false,
       // Worker Custom Domains: <host>.test.spineworkspace.com for the 15 work
@@ -67,11 +69,11 @@
       "services": [
         {
           "binding": "GATEWAY",
-          "service": "gateway-test"
+          "service": "spineworkspace-gateway"
         },
         {
           "binding": "PROJECTION_CANVAS",
-          "service": "gateway-test",
+          "service": "spineworkspace-gateway",
           "entrypoint": "ProjectionCanvas"
         }
       ]
@@ -168,6 +170,11 @@
         {
           "binding": "GATEWAY",
           "service": "spineworkspace-gateway"
+        },
+        {
+          "binding": "PROJECTION_CANVAS",
+          "service": "spineworkspace-gateway",
+          "entrypoint": "ProjectionCanvas"
         }
       ]
     }

@@ -1,6 +1,8 @@
 name = "spineworkspace-signals"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-11-21"
+compatibility_flags = ["nodejs_compat"]
 
 [observability]
 enabled = true
@@ -85,19 +87,20 @@ service = "pipeline-test"
 [[d1_databases]]
 binding = "SIGNALS_DB"
 database_name = "spineworkspace-signals"
-database_id = "0baf7d1a-545e-4ce0-9f93-79aaf7889623"
+database_id = "c053f12b-c10b-4017-9567-65aaa97d842b"
 
 [[queues.producers]]
-queue = "spineworkspace-signals"
+queue = "signals"
 binding = "SIGNAL_QUEUE"
 
 [[queues.consumers]]
-queue = "spineworkspace-signals"
+queue = "signals"
 max_batch_size = 100
 max_batch_timeout = 30
 max_retries = 3
-dead_letter_queue = "spineworkspace-signals-dlq"
+dead_letter_queue = "ops-dlq"
 
-# SIGNALS_ANALYTICS unbound — Analytics Engine not enabled on this account;
-# binding is optional in code (writeDataPoint?.).
+[[services]]
+binding = "PIPELINE"
+service = "spineworkspace-pipeline"
 

@@ -1,5 +1,5 @@
 name = "spineworkspace-tenants"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -8,7 +8,7 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 migrations_dir = "migrations"
 
 # ─── Secrets from Cloudflare Secrets Store ───
@@ -16,167 +16,17 @@ migrations_dir = "migrations"
 # NOTE: Tenants is embedded in Gateway (v3.6). These bindings are needed for
 #       standalone dev/deploy. Production uses Gateway's bindings.
 
-# --- Core infrastructure (Supabase for connectors table only) ---
-[[secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_URL"
-
-[[secrets_store_secrets]]
-binding = "FORTRESS_DATABASE_AUTH_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
-
-[[secrets_store_secrets]]
-binding = "TOKEN_ENCRYPTION_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "TOKEN_ENCRYPTION_KEY"
-
-# --- OAuth Provider Credentials (Tier 1 — required for demo) ---
-# CRM
-[[secrets_store_secrets]]
-binding = "HUBSPOT_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "HUBSPOT_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "HUBSPOT_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "HUBSPOT_CLIENT_SECRET"
-
-[[secrets_store_secrets]]
-binding = "SALESFORCE_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SALESFORCE_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "SALESFORCE_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SALESFORCE_CLIENT_SECRET"
-
-# Google (covers Gmail, Drive, Sheets, Calendar)
-[[secrets_store_secrets]]
-binding = "GOOGLE_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "GOOGLE_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GOOGLE_CLIENT_SECRET"
-
-# Communication
-[[secrets_store_secrets]]
-binding = "SLACK_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SLACK_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "SLACK_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SLACK_CLIENT_SECRET"
-
-# Dev Tools
-[[secrets_store_secrets]]
-binding = "GITHUB_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "GITHUB_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GITHUB_CLIENT_SECRET"
-
-# Productivity
-[[secrets_store_secrets]]
-binding = "NOTION_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "NOTION_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "NOTION_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "NOTION_CLIENT_SECRET"
-
-# --- OAuth Provider Credentials (Tier 2 — nice to have) ---
-[[secrets_store_secrets]]
-binding = "ASANA_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "ASANA_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "ASANA_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "ASANA_CLIENT_SECRET"
-
-[[secrets_store_secrets]]
-binding = "LINEAR_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "LINEAR_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "LINEAR_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "LINEAR_CLIENT_SECRET"
-
-[[secrets_store_secrets]]
-binding = "JIRA_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "JIRA_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "JIRA_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "JIRA_CLIENT_SECRET"
-
-[[secrets_store_secrets]]
-binding = "STRIPE_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "STRIPE_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "STRIPE_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "STRIPE_CLIENT_SECRET"
-
-[[secrets_store_secrets]]
-binding = "ZENDESK_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "ZENDESK_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "ZENDESK_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "ZENDESK_CLIENT_SECRET"
-
-[[secrets_store_secrets]]
-binding = "INTERCOM_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "INTERCOM_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "INTERCOM_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "INTERCOM_CLIENT_SECRET"
-
-[[secrets_store_secrets]]
-binding = "ZOHO_CRM_CLIENT_ID"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "ZOHO_CRM_CLIENT_ID"
-
-[[secrets_store_secrets]]
-binding = "ZOHO_CRM_CLIENT_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "ZOHO_CRM_CLIENT_SECRET"
+# --- Secrets from Cloudflare Secrets Store (commented out until store provisioned) ---
+# Store ID: 1fd83fc5881e4cd296ae3c2fbe80693c
 
 # --- KV Namespaces ---
 [[kv_namespaces]]
 binding = "OAUTH_STATE_KV"
-id = "d610b2da55bf437ba90444f93077e1c6"
+id = "8498704bf5ce4fcb869dfaf14336e338"
 
 [[kv_namespaces]]
 binding = "CONNECTOR_STATUS"
-id = "f7a3d773ff2841f7954d3cfeae82594f"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 # --- Service Bindings ---
 [[services]]
@@ -187,7 +37,7 @@ service = "spineworkspace-connector-sync"
 # Test-lane D1 — same id as gateway [env.test] (UAT / gateway-test).
 # Apply migrations: wrangler d1 migrations apply spineworkspace-spine-test --remote --env test
 name = "spineworkspace-tenants-test"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [[env.test.d1_databases]]
 binding = "DB"
@@ -197,22 +47,22 @@ migrations_dir = "migrations"
 
 [env.staging]
 name = "spineworkspace-tenants-staging"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [[env.staging.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 migrations_dir = "migrations"
 
 [env.production]
 name = "spineworkspace-tenants"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 migrations_dir = "migrations"
 
 [dev]

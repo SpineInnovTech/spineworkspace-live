@@ -7,7 +7,7 @@ function mcpInvoke(tenantId: string, toolName: string, args: Record<string, unkn
     actor: {
       tenant_id: tenantId,
       user_id: "twin-orchestrator",
-      roles: ["Admin"] as const,
+      roles: ["twin"] as const,
     },
     tool: {
       name: toolName,
@@ -62,7 +62,7 @@ async function createProposal(
             reasoning: action.reasoning,
             impact: action.impact,
             risk: action.risk,
-            requires_approval: action.requiresApproval,
+            requires_approval: true,
             suggested_approver: action.suggestedApprover,
           })
         ),
@@ -72,25 +72,14 @@ async function createProposal(
     console.error("Failed to submit proposal to MCP:", e);
   }
 
-  // Queue for async governance processing
-  if (action.requiresApproval) {
+  // Queue for async governance processing — confidence never grants authority;
+  // all proposals remain pending until an external authoritative decision is recorded.
+  if (env.PROPOSAL_QUEUE) {
     await env.PROPOSAL_QUEUE.send({
       proposal_id: proposal.id,
       action: action.type,
       target: action.target,
       urgency: action.suggestedApprover === "founder" ? "high" : "normal",
-    });
-  } else {
-    // Auto-approved: route directly to act queue
-    proposal.status = "approved";
-    proposal.approvedBy = "twin-auto";
-    proposal.approvedAt = new Date().toISOString();
-
-    await env.ACT_QUEUE.send({
-      proposal_id: proposal.id,
-      action: action.type,
-      target: action.target,
-      params: {},
     });
   }
 

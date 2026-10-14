@@ -100,12 +100,22 @@ providers:
       spine-local: "iw/spine-local"
 
 # ── Alias to Provider Mapping ────────────────────────────────────────
+# Connected Host Precedence Invariant:
+# 1. Confirmed host-native capability (ChatGPT / OpenAI takes charge first)
+# 2. On limit / quota exhaustion: Grok (xAI) -> Google (Gemini) -> Anthropic (Claude)
+# 3. Fallback baseline: OpenRouter free (openrouter/free) -> Workers AI
+#
 # FREE models only (zero cost, open/free-tier models) for Customer Zero bootstrap.
 # This is a temporary bootstrap profile — not a canonical steady-state registry.
 #
 # Embedding, reranking, and realtime models are placeholder aliases.
 # Replace with specialist models before production retrieval/live claims.
 routing:
+  hostConnectedPrecedence:
+    primary: "chatgpt" # openai (gpt-4o, etc.)
+    failoverOrder: ["grok", "google", "anthropic"] # xai -> gemini -> claude
+    fallbackBaseline: "openrouter/free" # OpenRouter free models
+    localFallback: "cloudflare-workers-ai" # @cf/meta/llama-3.1-8b-instruct
   defaults:
     iw-fast: "openrouter/free"
     iw-think: "openrouter/free"

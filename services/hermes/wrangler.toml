@@ -1,5 +1,5 @@
 name = "spineworkspace-hermes"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -23,7 +23,7 @@ service = "spineworkspace-govern"
 # CONNECTOR owns provider credentials and protocols. Hermes never sees a credential.
 [[services]]
 binding = "CONNECTOR"
-service = "connector"
+service = "spineworkspace-connector"
 
 # MCP_POOL is the governed outward MCP capability surface (route "mcp_pool").
 # Fail-closed: plans routed here 503 unless this binding + MCP_POOL_API_KEY exist.
@@ -34,23 +34,23 @@ service = "spineworkspace-mcp-pool"
 # PIPELINE receives reconciled outcomes for canonical promotion.
 [[services]]
 binding = "PIPELINE"
-service = "pipeline"
+service = "spineworkspace-pipeline"
 
 [[services]]
 binding = "SPINE"
-service = "pipeline"
+service = "spineworkspace-pipeline"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "knowledge"
+service = "spineworkspace-knowledge"
 
 [[services]]
 binding = "CONTINUITY"
-service = "continuity"
+service = "spineworkspace-continuity"
 
 [[services]]
 binding = "WORKFLOW"
-service = "workflow"
+service = "spineworkspace-workflow"
 
 # Durable Objects — execution state machine
 [durable_objects]
@@ -66,11 +66,11 @@ new_sqlite_classes = ["ExecutionEngineDO", "StreamHubDO"]
 # KV for execution metadata and rate limiting
 [[kv_namespaces]]
 binding = "EXECUTION_META"
-id = "194227e14a9844b896cebe6564af3ec1"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 [[kv_namespaces]]
 binding = "RATE_LIMIT"
-id = "8f61d841d2574061ac1d547187d72a58"
+id = "2540bfdb552f42c7b2b5201186787b03"
 
 # Queue for async execution outcomes
 [[queues.producers]]
@@ -90,7 +90,7 @@ N8N_FALLBACK_MODE = "durable_object"
 # ─── Customer-Zero Test Environment ──────────────────────────────────────────
 [env.test]
 name = "spineworkspace-hermes-test"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [env.test.vars]
 N8N_API_VERSION = "v1"
@@ -150,7 +150,7 @@ binding = "OUTCOMES_QUEUE"
 
 [env.staging]
 name = "spineworkspace-hermes-staging"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 # ─── External Production Environment ─────────────────────────────────────────
 # Canonical prod profile: the release pipeline deploys with `--env prod`
@@ -163,7 +163,7 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 # env.test) with -prod targets and prod-provisioned resource IDs.
 [env.prod]
 name = "spineworkspace-hermes"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [env.prod.vars]
 N8N_API_VERSION = "v1"

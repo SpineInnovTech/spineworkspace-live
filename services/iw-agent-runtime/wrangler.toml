@@ -1,4 +1,5 @@
 name = "spineworkspace-agent-runtime"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-12-30"
 compatibility_flags = ["nodejs_compat"]
@@ -26,12 +27,12 @@ DEFAULT_CHAT_MODEL = "openrouter/free"
 [[d1_databases]]
 binding = "D1"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 # Direct KV binding for cache
 [[kv_namespaces]]
 binding = "CACHE"
-id = "18aa20dfeb304f0ba592d9070964dd31"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 # Workers AI binding - remote:true for local dev (free tier, @cf/*)
 [ai]
@@ -41,7 +42,7 @@ remote = true
 # Service bindings — internal routing between live Cloudflare services only.
 [[services]]
 binding = "INTELLIGENCE"
-service = "intelligence"
+service = "spineworkspace-intelligence"
 
 [[services]]
 binding = "PIPELINE"
@@ -49,7 +50,7 @@ service = "spineworkspace-pipeline"
 
 [[services]]
 binding = "CONTINUITY"
-service = "continuity"
+service = "spineworkspace-continuity"
 
 [[services]]
 binding = "CONNECTOR"
@@ -209,11 +210,11 @@ DEFAULT_CHAT_MODEL = "openrouter/free"
 [[env.prod.d1_databases]]
 binding = "D1"
 database_name = "spineworkspace-spine-cache-prod"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 [[env.prod.kv_namespaces]]
 binding = "CACHE"
-id = "18aa20dfeb304f0ba592d9070964dd31"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 [env.prod.ai]
 binding = "AI"

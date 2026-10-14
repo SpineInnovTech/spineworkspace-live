@@ -2,7 +2,7 @@
 # Handles scheduled and on-demand syncs for ALL connector providers.
 # Replaces the HubSpot-only sync with a multi-provider sync engine.
 name = "spineworkspace-connector-sync"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-12-10"
 compatibility_flags = ["nodejs_compat"]
@@ -13,7 +13,7 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 # Queue for sync jobs (all providers) — consumer ACTIVE (Full/Delta scheduler + on-demand)
 [[queues.consumers]]
@@ -28,7 +28,7 @@ binding = "SYNC_QUEUE"
 # KV for connector status (shared across all providers)
 [[kv_namespaces]]
 binding = "CONNECTOR_STATUS"
-id = "f7a3d773ff2841f7954d3cfeae82594f"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 # Service bindings
 [[services]]
@@ -51,7 +51,7 @@ FULL_SYNC_DELAY_HOURS = "36"
 
 [env.test]
 name = "connector-sync-test"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [env.test.vars]
 ENVIRONMENT = "test"
@@ -68,7 +68,7 @@ database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [env.prod]
 name = "spineworkspace-connector-sync"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
@@ -86,7 +86,7 @@ max_batch_timeout = 30
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 [[env.prod.kv_namespaces]]
 binding = "CONNECTOR_STATUS"

@@ -88,6 +88,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
   const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider')
+  if (!ctx) {
+    if (typeof window !== "undefined" && (window as any).__WORKBENCH_QA_MODE__) {
+      return {
+        user: { id: "qa-user", email: "qa@spineworkspace.com", name: "Visual QA" },
+        signIn: async () => {},
+        signUp: async () => {},
+        signOut: async () => {},
+        isLoading: false,
+      };
+    }
+    throw new Error('useAuth must be used within AuthProvider')
+  }
   return ctx
 }

@@ -2,6 +2,7 @@
 # Consolidates and serves all agent session logs across Vibe, ZCode, Codex, Devin
 
 name = "spineworkspace-session-logs"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
 compatibility_flags = ["nodejs_compat"]
@@ -14,32 +15,22 @@ compatibility_flags = ["nodejs_compat"]
 
 [[d1_databases]]
 binding = "SESSION_LOGS_DB"
-database_name = "spineworkspace-session-logs-staging"
-database_id = "PENDING_CLOUDFLARE_CREATION"
+database_name = "spineworkspace-spine-cache"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 # =============================================================================
-# R2 Bucket: Raw Session Log Storage
+# R2 Bucket: Raw Session Log Storage (disabled until R2 enabled)
 # =============================================================================
-# Versioned storage for raw session JSONL files
-# Path structure: /sessions/{source}/{year}/{month}/{day}/{session_id}.jsonl
-
-[[r2_buckets]]
-binding = "SESSION_LOGS_R2"
-bucket_name = "spineworkspace-session-logs"
+# [[r2_buckets]]
+# binding = "SESSION_LOGS_R2"
+# bucket_name = "spineworkspace-session-logs"
 
 # =============================================================================
 # KV Namespace: Fast Session Index Cache
 # =============================================================================
-# Caches frequently accessed session metadata and query results
-# Key patterns:
-# - session:{id} -> session metadata
-# - index:by_date:{date} -> session IDs for date
-# - index:by_source:{source} -> session IDs for source
-# - index:timeline -> chronological session list
-
 [[kv_namespaces]]
 binding = "SESSION_LOGS_KV"
-id = "PENDING_CLOUDFLARE_CREATION"
+id = "e9653f2864d04f98894f56435a3a2fb3"
 
 # =============================================================================
 # Durable Objects: Stateful session memory + ingest coordination
@@ -89,7 +80,7 @@ binding = "AI"
 
 [[vectorize]]
 binding = "SESSION_MEMORY_INDEX"
-index_name = "spineworkspace-session-memory"
+index_name = "spineworkspace-knowledge"
 
 # =============================================================================
 # Durable Object Migrations
@@ -97,7 +88,7 @@ index_name = "spineworkspace-session-memory"
 
 [[migrations]]
 tag = "v1"
-new_classes = ["SessionMemoryDO", "IngestCoordinatorDO"]
+new_sqlite_classes = ["SessionMemoryDO", "IngestCoordinatorDO"]
 
 # =============================================================================
 # Service Bindings: Cross-service integration

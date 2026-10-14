@@ -78,7 +78,7 @@ add(
 );
 
 // ---------- I3: guard coverage ----------
-const guardLineRe = /if \(!?(?:c|this)\.env\.GOVERN|if \(!this\.govern\)|GOVERN\s*\?/; // preceding-line guard | SignalEngine guard | optional-chaining or inline ternary
+const guardLineRe = /if \(!?(?:c|this|env)\.(?:env\.)?(?:GOVERN|CANONICAL_GOVERN)|if \(!this\.govern\)|(?:GOVERN|CANONICAL_GOVERN)\s*\?/; // preceding-line guard | SignalEngine guard | optional-chaining or inline ternary
 const allowedI2 = new Set(
   nonNull
     .filter((n) => n.f === "services/intelligence/src/agents/general.ts")

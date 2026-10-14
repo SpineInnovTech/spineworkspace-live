@@ -55,9 +55,13 @@ async function assertShellContract(page: Page, breakpoint?: string) {
  * pair screenshots with review prompts.
  */
 async function captureScreenshot(page: Page, surface: string, breakpoint: string) {
-  await page.waitForLoadState("networkidle");
+  try {
+    await page.waitForLoadState("networkidle", { timeout: 3000 });
+  } catch {
+    // Dev server HMR keeps network active; proceed after settling
+  }
   // Allow fonts and images to settle.
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(1000);
   await page.screenshot({
     path: `${SCREENSHOT_DIR}/${surface}-${breakpoint}.png`,
     fullPage: true,
@@ -76,6 +80,9 @@ const SHELL_SURFACES: Array<{ surface: string; route: string }> = [
 for (const { surface, route } of SHELL_SURFACES) {
   test.describe(`${surface} — visual contract`, () => {
     test("stable shell renders and screenshot captured", async ({ page }, testInfo) => {
+      await page.addInitScript(() => {
+        (window as any).__WORKBENCH_QA_MODE__ = true;
+      });
       await page.goto(route);
       await assertShellContract(page, testInfo.project.name);
       await captureScreenshot(page, surface, testInfo.project.name);

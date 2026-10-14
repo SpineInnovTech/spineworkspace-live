@@ -9,7 +9,7 @@
 
 import type { Env, IngestSessionRequest } from "../types";
 import { createSessionStore } from "../store/session-store";
-import { ensureSchema } from "../schema.sql";
+import { ensureSchema } from "../schema-sql";
 import type { ParsedSession } from "./ingest-local";
 
 // =============================================================================

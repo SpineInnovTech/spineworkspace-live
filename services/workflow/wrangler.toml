@@ -1,5 +1,5 @@
-name = "workflow"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+name = "spineworkspace-workflow"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -32,11 +32,11 @@ binding = "ACT_QUEUE"
 # Service bindings for view aggregation (v3.6 consolidated names)
 [[services]]
 binding = "SPINE"
-service = "pipeline"
+service = "spineworkspace-pipeline"
 
 [[services]]
 binding = "CONNECTOR"
-service = "connector"
+service = "spineworkspace-connector"
 
 [[services]]
 binding = "CONNECTOR_SYNC"
@@ -44,28 +44,28 @@ service = "spineworkspace-connector-sync"
 
 [[services]]
 binding = "KNOWLEDGE"
-service = "knowledge"
+service = "spineworkspace-knowledge"
 
 [[services]]
 binding = "THINK"
-service = "intelligence"
+service = "spineworkspace-intelligence"
 
 [[services]]
 binding = "ACT"
-service = "intelligence"
+service = "spineworkspace-intelligence"
 
 # D1 analytics database
 [[d1_databases]]
 binding = "ANALYTICS_DB"
 database_name = "spineworkspace-analytics"
-database_id = "b829f7b0-7889-43d5-ba65-5ff31a2be8d6"
+database_id = "935ed54b-4fba-4a39-ab96-6d1ad910577d"
 migrations_dir = "d1_migrations"
 
 # D1 Spine Cache Database
 [[d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 # Durable Objects for real-time streaming (Hot Memory)
 [durable_objects]
@@ -79,11 +79,11 @@ bindings = [
 # KV for connection metadata and rate limiting
 [[kv_namespaces]]
 binding = "CONNECTION_META"
-id = "39608aa63c5340bf953575dec34416ed"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 [[kv_namespaces]]
 binding = "RATE_LIMIT"
-id = "8f61d841d2574061ac1d547187d72a58"
+id = "2540bfdb552f42c7b2b5201186787b03"
 
 [[migrations]]
 tag = "v1-hitl-gate"
@@ -103,7 +103,7 @@ LIBRARY_BASE_URL = "https://spineworkspace.com"
 
 [env.test]
 name = "workflow-test"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [env.test.vars]
 LIBRARY_BASE_URL = "https://spineworkspace.com"
@@ -181,7 +181,7 @@ service = "intelligence-test"
 
 [env.prod]
 name = "spineworkspace-workflow"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [env.prod.vars]
 LIBRARY_BASE_URL = "https://spineworkspace.com"
@@ -203,12 +203,12 @@ binding = "ACT_QUEUE"
 [[env.prod.d1_databases]]
 binding = "ANALYTICS_DB"
 database_name = "spineworkspace-analytics"
-database_id = "b829f7b0-7889-43d5-ba65-5ff31a2be8d6"
+database_id = "935ed54b-4fba-4a39-ab96-6d1ad910577d"
 
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 [env.prod.durable_objects]
 bindings = [
@@ -223,27 +223,27 @@ bindings = [
 tag = "v1-do-sqlite"
 new_sqlite_classes = ["HITLGate","SignalStreamDO","PresenceDO","RoomDO"]
 
-[[env.prod.secrets_store_secrets]]
-binding = "SUPABASE_SERVICE_ROLE_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+# [[env.prod.secrets_store_secrets]]
+# binding = "SUPABASE_SERVICE_ROLE_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "SUPABASE_SERVICE_ROLE_KEY"
 
-[[env.prod.secrets_store_secrets]]
-binding = "SUPABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SUPABASE_URL"
+# [[env.prod.secrets_store_secrets]]
+# binding = "SUPABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "SUPABASE_URL"
 
 [[env.prod.kv_namespaces]]
 binding = "CONNECTION_META"
-id = "39608aa63c5340bf953575dec34416ed"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 [[env.prod.kv_namespaces]]
 binding = "RATE_LIMIT"
-id = "8f61d841d2574061ac1d547187d72a58"
+id = "2540bfdb552f42c7b2b5201186787b03"
 
 [[env.prod.services]]
 binding = "SPINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
 [[env.prod.services]]
 binding = "CONNECTOR"
@@ -251,7 +251,7 @@ service = "spineworkspace-connector"
 
 [[env.prod.services]]
 binding = "CONNECTOR_SYNC"
-service = "integratewise-connector-sync"
+service = "spineworkspace-connector-sync"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"

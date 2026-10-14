@@ -79,7 +79,7 @@ Respond with JSON:
         reasoning: a.reasoning || "",
         impact: a.impact || "",
         risk: a.risk || "",
-        requiresApproval: a.requiresApproval !== false,
+        requiresApproval: true,
         suggestedApprover: a.suggestedApprover || "founder",
       })),
       priority: parsed.priority || "normal",
