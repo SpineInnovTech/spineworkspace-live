@@ -1,0 +1,52 @@
+{
+  "schema": "spineworkspace/circleci-deploy-environments/v1",
+  "org_id": "8d2e8708-515d-473c-9303-98cb5a14087b",
+  "namespace": "spineworkspace",
+  "plan_name": "spineworkspace-release",
+  "promotion_order": ["dev", "test", "prod"],
+  "environments": [
+    {
+      "name": "dev",
+      "integration_type": "custom",
+      "description": "Remote dev-profile Cloudflare deploys; core dev is local-only.",
+      "marker_environment_name": "dev",
+      "datadog_env_tag": "dev"
+    },
+    {
+      "name": "test",
+      "integration_type": "custom",
+      "description": "Customer-zero / test.spineworkspace.com surfaces.",
+      "marker_environment_name": "test",
+      "datadog_env_tag": "test"
+    },
+    {
+      "name": "prod",
+      "integration_type": "custom",
+      "description": "Production spineworkspace.com — main branch, confirm_production required.",
+      "marker_environment_name": "prod",
+      "datadog_env_tag": "prod"
+    }
+  ],
+  "components": [
+    {
+      "name": "web",
+      "description": "OpenNext Cloudflare Worker + Assets"
+    },
+    {
+      "name": "marketing",
+      "description": "Cloudflare Pages marketing application"
+    },
+    {
+      "name": "gateway",
+      "description": "API Gateway with deployment-hash guard"
+    },
+    {
+      "name": "services",
+      "description": "Core Workers via release:deploy"
+    }
+  ],
+  "ui": {
+    "org_deploys_environments": "https://app.circleci.com/deploys/environments",
+    "project_deploys_settings": "https://app.circleci.com/settings/project/gh/SpineInnovLabs/spineworkspace-live/deploys"
+  }
+}
