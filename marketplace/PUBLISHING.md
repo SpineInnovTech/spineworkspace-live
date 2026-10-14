@@ -3,8 +3,11 @@
 ## Publication model
 
 SpineWorkspace publishes two channel-native artifacts under the
-**IW-Spine-Network** distribution identity. They use one Platform backend and
-the same exact 19-tool **IW Spine Tools** semantic contract.
+**Spine Network** distribution identity. These are channel-native packages of
+one public product and one logical MCP server, not two separately installed
+business tools. The currently ratified public surface contains 29 semantic tools
+shared with the runtime manifest. Additional Bridge, memory and orchestration
+operations join this contract only after scoped authorization and verification.
 
 Customer Zero-first implementation, external promotion and the two Product
 repository profiles are governed by
@@ -17,10 +20,28 @@ for the MCP-connected browser Workbench.
 
 | Surface                        | Purpose                                                                                                                     | Current action                                                                                                 |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Plugin Marketplace / Directory | Publish **IW-Spine-Network Plugin** as an MCP-backed app with a focused embedded UI, workflow skills and optional templates | Submit the Plugin package, host UI resources, OAuth/consent flow and reviewer evidence                         |
-| MCP Marketplace / Registry     | Publish **IW-Spine-Network MCP** with the exact IW Spine Tools contract                                                     | Publish the remote MCP package with text/JSON fallback, optional widgets and browser Workbench launch metadata |
+| Plugin Marketplace / Directory | Publish **Spine Network Plugin** as an MCP-backed app with a focused embedded UI, workflow skills and optional templates | Submit the Plugin package, host UI resources, OAuth/consent flow and reviewer evidence                         |
+| MCP Marketplace / Registry     | Publish **Spine Network MCP** with the governed Spine Network public contract                                                     | Publish the remote MCP package with text/JSON fallback, optional widgets and browser Workbench launch metadata |
 | SpineWorkspace `/marketplace`   | Customer discovery, activation, publication state, and connection state                                                     | Published by this codebase                                                                                     |
 | Tool/developer marketplaces    | Vercel, Notion, Coda, GitHub and compatible hosts                                                                           | Publish the native IW package and inbound connector only when host semantics require it                        |
+
+## One public network, modular capabilities
+
+Spine Network combines the **product entry** for Spine Tools, context and
+continuity under one marketplace identity. The existing 29-tool server includes
+public continuity/memory/Twin operations; it must not silently add the internal
+`project_context`, `relay_state`, `handoff_agent`, `delegate_action`, provider
+credentials, arbitrary ADK actions or execution internals to the public listing.
+
+To add public Bridge/handoff or orchestration operations:
+1. Define purpose-, actor-, tenant-, target-, field-scope-, grant- and expiry-bound input contracts, output minimization, policy/approval controls and audit receipts.
+2. Implement server-verified authority, tests for cross-tenant and revoked/expired grants, and runtime proof on TEST.
+3. Ratify the expanded public catalog; update MCP tool code, scope/profile filtering, `server.json`, marketplace metadata, SDK/CLI parity and release checks together.
+4. Publish one Spine Network listing per compatible host marketplace only after the host-specific review gate.
+
+ADK, model routing, Twin orchestration, Hermes and internal capability selection
+remain **behind** public, task-oriented operations. A unified marketplace product
+does not grant hosts privileged access to these internal runtimes.
 
 ## Owned marketplace
 
@@ -38,7 +59,7 @@ The connector package catalog proves that an implementation exists in code. The 
 
 ## Plugin host surface
 
-When the user installs **IW-Spine-Network Plugin** inside ChatGPT or another
+When the user installs **Spine Network Plugin** inside ChatGPT or another
 compatible AI host, the host may render an IW MCP App UI. That surface is
 focused: the host remains the conversation and agent controller, and the IW
 surface is the governed control interface.
@@ -50,8 +71,8 @@ delegated capability binding or a direct IW Connector Marketplace connection.
 
 ## MCP and browser surface
 
-When the user connects **IW-Spine-Network MCP** from an MCP registry or client,
-the client receives the exact 19-tool contract. Ordinary clients use text/JSON,
+When the user connects **Spine Network MCP** from an MCP registry or client,
+the client receives the currently ratified 29-tool contract. Ordinary clients use text/JSON,
 compatible clients may render focused widgets, and **Open Workbench** launches
 the complete browser-based SpineWorkspace product.
 
@@ -64,8 +85,8 @@ Before any MCP publication, prepare:
 - starter prompts, five positive tests, three negative tests, country availability, and release notes
 
 Submission and approval are completed through the appropriate Plugin Directory
-submission flow for **IW-Spine-Network Plugin**, and through the MCP registry
-publish flow for **IW-Spine-Network MCP**.
+submission flow for **Spine Network Plugin**, and through the MCP registry
+publish flow for **Spine Network MCP**.
 
 ## Official MCP Registry
 

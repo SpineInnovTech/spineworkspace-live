@@ -526,44 +526,41 @@ describe("get_context_continuity scoped baseline (G49)", () => {
     scope: "continuity:read",
   };
 
-  function dbForContinuity(options: {
+  // GATE-06: canonical-store reads delegate through the CONTINUITY service
+  // binding. The fake emulates /v1/continuity/entity-read; scoping assertions
+  // move from captured SQL binds to the tenant/user headers the bridge sends.
+  function continuityForContinuity(options: {
     active?: Record<string, unknown> | null;
     checkpoint?: Record<string, unknown> | null;
     entities?: Record<string, unknown>[];
   }) {
-    const calls: { sql: string; binds: unknown[] }[] = [];
-    const db = {
-      prepare: vi.fn((sql: string) => ({
-        bind: vi.fn((...binds: unknown[]) => {
-          calls.push({ sql, binds });
-          return {
-            first: vi.fn(async () => {
-              if (sql.includes("active_work_context")) return options.active ?? null;
-              if (sql.includes("continuity_checkpoints")) return options.checkpoint ?? null;
-              return null;
-            }),
-            all: vi.fn(async () => {
-              if (sql.includes("spine_entities") && sql.includes("entity_type = 'signal'")) {
-                return {
-                  results: (options.entities ?? []).filter((row) =>
-                    ["signal", "goal", "kpi", "work"].includes(String(row.entity_type))
-                  ),
-                };
-              }
-              if (sql.includes("spine_entities")) {
-                return { results: options.entities ?? [] };
-              }
-              return { results: [] };
-            }),
-          };
-        }),
-      })),
+    const calls: { url: string; headers: Record<string, string> }[] = [];
+    const db = { prepare: vi.fn(() => ({ bind: vi.fn(() => ({ first: vi.fn(async () => null), all: vi.fn(async () => ({ results: [] })) })) })) };
+    const continuity = {
+      fetch: vi.fn(async (req: Request) => {
+        const url = new URL(req.url);
+        calls.push({ url: url.toString(), headers: Object.fromEntries(req.headers.entries()) });
+        const op = url.searchParams.get("op");
+        if (op === "recency") {
+          const entities = options.entities ?? [];
+          return Response.json({
+            current_context: options.active ?? null,
+            checkpoint: options.checkpoint ?? null,
+            changes: entities,
+            matters: entities.filter((row) =>
+              ["signal", "goal", "kpi"].includes(String(row.entity_type)) ||
+              (String(row.entity_type) === "work" && ["blocked", "attention_required"].includes(String(row.status)))
+            ),
+          });
+        }
+        return Response.json({ rows: [] });
+      }),
     };
-    return { db, calls };
+    return { db, continuity, calls };
   }
 
   it("scopes checkpoint to owner, not tenant-latest", async () => {
-    const { db, calls } = dbForContinuity({
+    const { db, continuity, calls } = continuityForContinuity({
       active: {
         tenant_id: "tenant-123",
         user_id: "user-a",
@@ -578,15 +575,16 @@ describe("get_context_continuity scoped baseline (G49)", () => {
     const result = (await dispatchBridgeTool(
       "get_context_continuity",
       {},
-      { DB: db } as any,
+      { DB: db, CONTINUITY: continuity } as any,
       actor,
       log as any
     )) as any;
 
     expect(result.original_snapshot).toEqual({ id: "cp-user-a", user_id: "user-a" });
-    const checkpointCall = calls.find((c) => c.sql.includes("continuity_checkpoints"));
-    expect(checkpointCall?.sql).toContain("user_id");
-    expect(checkpointCall?.binds).toEqual(["tenant-123", "user-a"]);
+    const recencyCall = calls.find((c) => c.url.includes("op=recency"));
+    expect(recencyCall?.headers["x-tenant-id"]).toBe("tenant-123");
+    expect(recencyCall?.headers["x-user-id"]).toBe("user-a");
+    expect(recencyCall?.url).toContain("user_id=user-a");
   });
 
   it("does not return another Work item's continuity in the same tenant", async () => {
@@ -603,12 +601,12 @@ describe("get_context_continuity scoped baseline (G49)", () => {
   });
 
   it("denies tenant-wide baseline when no owner/work identity exists", async () => {
-    const { db } = dbForContinuity({ active: null, entities: [{ id: "work-b", entity_type: "work" }] });
+    const { db, continuity } = continuityForContinuity({ active: null, entities: [{ id: "work-b", entity_type: "work" }] });
 
     const result = (await dispatchBridgeTool(
       "get_context_continuity",
       {},
-      { DB: db } as any,
+      { DB: db, CONTINUITY: continuity } as any,
       actor,
       log as any
     )) as any;
@@ -619,7 +617,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
   });
 
   it("filters changes and salience to the active work scope", async () => {
-    const { db } = dbForContinuity({
+    const { db, continuity } = continuityForContinuity({
       active: { work_id: "work-a", entity_id: "acct-a" },
       checkpoint: { id: "cp-1", user_id: "user-a" },
       entities: [
@@ -632,7 +630,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
     const result = (await dispatchBridgeTool(
       "get_context_continuity",
       { since: "2026-10-01T00:00:00.000Z" },
-      { DB: db } as any,
+      { DB: db, CONTINUITY: continuity } as any,
       actor,
       log as any
     )) as any;

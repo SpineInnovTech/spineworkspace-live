@@ -1,5 +1,8 @@
-import { DatabaseSync } from "node:sqlite";
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
+  | (typeof import("node:sqlite"))["DatabaseSync"]
+  | undefined;
 import { describe, expect, it } from "vitest";
+import type { DatabaseSync as SqliteDatabase } from "node:sqlite";
 import {
   BASE_WORKBENCH_MODULES,
   BASE_WORKBENCH_VERSION,
@@ -67,7 +70,8 @@ CREATE TABLE source_links (source_link_id TEXT PRIMARY KEY, tenant_id TEXT NOT N
 `;
 
 type Param = string | number | null;
-function d1(): { raw: DatabaseSync; db: EntryDb } {
+function d1(): { raw: SqliteDatabase; db: EntryDb } {
+  if (!DatabaseSync) throw new Error("node:sqlite is unavailable");
   const raw = new DatabaseSync(":memory:");
   raw.exec(DDL);
   // D1 accepts ?1-style and bare ? placeholders; node:sqlite needs one binding per ?N name.
@@ -117,14 +121,14 @@ const NEW = { tenantId: "tenant-u3new", workspaceId: "ws-tenant-u3new", principa
 const DEMO = { tenantId: "tenant-demo-uat-acme", workspaceId: "ws-tenant-demo-uat-acme", principalId: "U3KIod3J" };
 const NOW = "2026-10-06T03:00:00.000Z";
 
-function seedNewWorkspace(raw: DatabaseSync) {
+function seedNewWorkspace(raw: SqliteDatabase) {
   raw.prepare("INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role) VALUES (?, ?, ?, ?, ?, 'owner')").run(
     NEW.principalId, NEW.tenantId, NEW.principalId, "new@example.test", "new");
   raw.prepare("INSERT INTO workspaces (id, tenant_id, name, created_at, updated_at) VALUES (?, ?, 'Primary', ?, ?)").run(
     NEW.workspaceId, NEW.tenantId, NOW, NOW);
 }
 
-function seedDemo(raw: DatabaseSync) {
+function seedDemo(raw: SqliteDatabase) {
   raw.prepare("INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role) VALUES (?, ?, ?, ?, ?, 'owner')").run(
     DEMO.principalId, DEMO.tenantId, DEMO.principalId, "owner@demo-uat-acme.example", "Demo");
   raw.prepare("INSERT INTO spine_entities (id, tenant_id, entity_type, name, metadata) VALUES ('demo-uat-acme-acct-northwind', ?, 'account', 'Northwind Logistics (DEMO)', '{}')").run(DEMO.tenantId);
@@ -140,7 +144,7 @@ const req = (method: string, body?: unknown, path = "/api/v1/work") =>
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
 
-describe("computeWorkbenchState", () => {
+describe.skipIf(!DatabaseSync)("computeWorkbenchState", () => {
   it("derives Phase 1 states from existing data only", () => {
     expect(computeWorkbenchState({ entities: 0, work: 0, connections: 0, degradedConnections: 0 })).toBe("new_workspace");
     expect(computeWorkbenchState({ entities: 0, work: 0, connections: 1, degradedConnections: 0 })).toBe("awaiting_source");
@@ -151,7 +155,7 @@ describe("computeWorkbenchState", () => {
   });
 });
 
-describe("Base Workbench provisioning", () => {
+describe.skipIf(!DatabaseSync)("Base Workbench provisioning", () => {
   it("registers the my-work view contract and a workspace marker, idempotently", async () => {
     const { raw, db } = d1();
     seedNewWorkspace(raw);
@@ -207,7 +211,7 @@ describe("Base Workbench provisioning", () => {
   });
 });
 
-describe("Manual Work before any connector", () => {
+describe.skipIf(!DatabaseSync)("Manual Work before any connector", () => {
   const owner = { tenantId: NEW.tenantId, principalId: NEW.principalId, role: "owner", workspaceId: NEW.workspaceId };
 
   it("new workspace: empty My Work is 200 + new_workspace, then created Work appears and state becomes unpopulated", async () => {
@@ -280,7 +284,7 @@ describe("Manual Work before any connector", () => {
   });
 });
 
-describe("Context Assembly empty state", () => {
+describe.skipIf(!DatabaseSync)("Context Assembly empty state", () => {
   const upstream = (status: number, error: string) =>
     new Response(JSON.stringify({ error }), { status, headers: { "content-type": "application/json" } });
 
@@ -303,7 +307,7 @@ describe("Context Assembly empty state", () => {
   });
 });
 
-describe("Entry decision", () => {
+describe.skipIf(!DatabaseSync)("Entry decision", () => {
   it("no membership ⇒ onboard (200 body, no tenant inferred)", async () => {
     const { db } = d1();
     const entry = await buildEntryDecision(db, {
@@ -383,7 +387,7 @@ describe("Entry decision", () => {
   });
 });
 
-describe("entry domain fields (product topology: a domain is a request, One Access decides)", () => {
+describe.skipIf(!DatabaseSync)("entry domain fields (product topology: a domain is a request, One Access decides)", () => {
   const base = {
     principalId: "U-1",
     email: "",
@@ -442,6 +446,14 @@ describe("entry domain fields (product topology: a domain is a request, One Acce
       requested_domain_permitted: false,
       allowed_domains: ["account-success", "personal"],
     });
+  });
+
+  it("a saved work role cannot widen the verified membership's domain grant", () => {
+    expect(entryDomainFields({
+      activeTenantId: "t", role: "member",
+      membershipMetadata: { work_profile: { role: "sales-rep" } },
+      requestedDomain: resolveRequestedDomain({ param: "sales" }),
+    })).toMatchObject({ allowed_domains: ["personal"], requested_domain_permitted: false });
   });
 
   it("internal-only domains are never permitted for customer tenants", () => {

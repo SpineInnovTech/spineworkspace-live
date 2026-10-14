@@ -17,14 +17,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
+import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 export const dynamic = "force-dynamic";
-
-const GATEWAY_URL =
-  process.env.IW_GATEWAY_URL ||
-  process.env.GATEWAY_URL ||
-  process.env.NEXT_PUBLIC_IW_API_URL ||
-  "https://gateway.spineworkspace.com";
 
 interface GatewayHostEntry {
   id: string;
@@ -40,11 +35,20 @@ interface DiscoveredHost {
   id: string;
   kind: string;
   status: "discovered" | "declared" | "unavailable";
-  mcpServers: number;
-  skills: number;
-  plugins: number;
-  agents: number;
+  mcpServers: number | null;
+  skills: number | null;
+  plugins: number | null;
+  agents: number | null;
   externalAccounts: string[];
+}
+
+function isGatewayHostEntry(value: unknown): value is GatewayHostEntry {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const host = value as Record<string, unknown>;
+  if (typeof host.id !== "string" || !host.id.trim() || typeof host.kind !== "string" || !host.kind.trim() || !["reported", "not_reported"].includes(String(host.state))) return false;
+  if (host.summary === undefined) return true;
+  return Boolean(host.summary && typeof host.summary === "object" && !Array.isArray(host.summary) &&
+    Object.values(host.summary).every((count) => typeof count === "number" && Number.isSafeInteger(count) && count >= 0));
 }
 
 function toDiscoveredHost(entry: GatewayHostEntry): DiscoveredHost {
@@ -56,10 +60,10 @@ function toDiscoveredHost(entry: GatewayHostEntry): DiscoveredHost {
     // "discovered" = a verified self-report exists on record; "declared" =
     // the adapter is known to the registry but no estate has been reported.
     status: reported ? "discovered" : "declared",
-    mcpServers: summary.mcp_servers ?? 0,
-    skills: summary.skills ?? summary.skill ?? 0,
-    plugins: summary.plugins ?? summary.plugin ?? 0,
-    agents: summary.agents ?? summary.agent ?? 0,
+    mcpServers: reported ? summary.mcp_servers ?? null : null,
+    skills: reported ? summary.skills ?? summary.skill ?? null : null,
+    plugins: reported ? summary.plugins ?? summary.plugin ?? null : null,
+    agents: reported ? summary.agents ?? summary.agent ?? null : null,
     externalAccounts: [],
   };
 }
@@ -69,9 +73,11 @@ export async function GET(request: NextRequest) {
   if (!bearer) {
     return NextResponse.json({ error: "authentication_required" }, { status: 401 });
   }
+  const origin = configuredGatewayOrigin();
+  if (!origin) return NextResponse.json({ error: "host_estate_unavailable" }, { status: 503 });
 
   try {
-    const response = await fetch(`${GATEWAY_URL}/api/v1/integrations/host-estate`, {
+    const response = await (await resolveGatewayFetcher())(`${origin}/api/v1/integrations/host-estate`, {
       method: "GET",
       headers: {
         Authorization: bearer,
@@ -79,13 +85,17 @@ export async function GET(request: NextRequest) {
         "x-correlation-id": request.headers.get("x-correlation-id") || getCorrelationId(),
       },
       cache: "no-store",
+      signal: AbortSignal.timeout(8000),
     });
     const data = (await response.json()) as { hosts?: GatewayHostEntry[] };
     if (!response.ok) {
       return NextResponse.json(data, { status: response.status });
     }
 
-    const hosts = (data.hosts || []).map(toDiscoveredHost);
+    if (!Array.isArray(data.hosts) || !data.hosts.every(isGatewayHostEntry)) {
+      return NextResponse.json({ error: "host_estate_unavailable" }, { status: 502 });
+    }
+    const hosts = data.hosts.map(toDiscoveredHost);
     // Only hosts with a verified self-report expose resource rows — the
     // counts come from the persisted report summary, never inferred.
     const resources = hosts
@@ -99,13 +109,12 @@ export async function GET(request: NextRequest) {
             ["agent", h.agents],
           ] as const
         )
-          .filter(([, n]) => n > 0)
-          .map(([type, n]) => ({
+          .flatMap(([type, n]) => n === null || n <= 0 ? [] : [{
             id: `${h.id}:${type}`,
             type,
             name: `${n} ${type.replace("_", " ")}${n > 1 ? "s" : ""}`,
             host: h.id,
-          }))
+          }])
       );
 
     return NextResponse.json({
@@ -114,9 +123,9 @@ export async function GET(request: NextRequest) {
       externalAccounts: [],
       observedAt: new Date().toISOString(),
     });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: "host_estate_unavailable", detail: String(err) },
+      { error: "host_estate_unavailable" },
       { status: 502 }
     );
   }

@@ -38,6 +38,29 @@ describe("One Access role → domain grants", () => {
     expect(new Set(owner).size).toBe(owner.length);
     expect(allowedDomainsForRole("member")).toEqual(["account-success", "personal"]);
   });
+
+  it("a chosen work role narrows an owner to that projection plus Personal", () => {
+    const grant = roleGrantFor("owner", { work_profile: { role: "sales-rep" } });
+    expect(grant.departments).toEqual(["sales", "personal"]);
+    expect(grant.permissions).toEqual(roleGrantFor("owner").permissions);
+  });
+
+  it("role selection cannot add a domain absent from verified membership grants", () => {
+    const grant = roleGrantFor("member", { work_profile: { role: "founder" } });
+    expect(grant.departments).toEqual(["personal"]);
+    expect(grant.permissions).toEqual(["work:read"]);
+  });
+
+  it("missing or malformed work profiles expose only Personal before role selection", () => {
+    for (const metadata of [null, {}, { work_profile: { role: "__proto__" } }, "bad json"]) {
+      expect(roleGrantFor("owner", metadata).departments).toEqual(["personal"]);
+    }
+  });
+
+  it("ignores a client-supplied projection id and resolves the registered work role", () => {
+    expect(roleGrantFor("owner", { work_profile: { role: "cs-manager", projectionId: "finance" } }).departments)
+      .toEqual(["account-success", "personal"]);
+  });
 });
 
 describe("requestedDomainFromRequest", () => {

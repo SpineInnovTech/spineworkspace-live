@@ -38,7 +38,7 @@
     "fabric:check": "pnpm fabric:validate && SPINE_ENV=test pnpm fabric:compile && SPINE_ENV=test pnpm fabric:verify-equivalence && pnpm run check:governed-url-literals && pnpm run check:wrangler-platform-urls && pnpm run check:infrastructure-config-fabric && pnpm run check:developer-entry-points-alignment && pnpm --filter @spineworkspace/config-fabric test",
     "fabric:alignment-audit": "node scripts/fabric-storage-alignment-audit.mjs --write && node scripts/fabric-storage-alignment-audit.mjs --verify",
     "check:dead-code": "knip",
-    "fix:dead-code": "knip --fix --fix-type exports,types -F",
+    "fix:dead-code": "node -e \"console.error('Automatic dead-code deletion is disabled. Use audit:component-value and the preservation review doctrine.'); process.exit(1)\"",
     "test:governed-chain": "pnpm exec turbo test --filter=@spineworkspace/capability --filter=@spineworkspace/govern --filter=@spineworkspace/hermes --filter=@spineworkspace/pipeline --filter=@spineworkspace/connector --filter=@spineworkspace/projection-engine --filter=@spineworkspace/mcp-connector",
     "test:deployment-policy": "node --test scripts/check-deployment-policy.test.mjs",
     "test:external-hosting": "node --test scripts/check-external-hosting-bindings.test.mjs",
@@ -95,7 +95,9 @@
     "verify:p0-6-certification": "node scripts/verify-p0-6-certification.mjs",
     "validate:mcp": "node scripts/validate-mcp-registry.mjs",
     "validate:capabilities": "node scripts/validate-capability-registry.mjs",
-    "validate:config": "node scripts/validate-mcp-registry.mjs && node scripts/validate-capability-registry.mjs"
+    "validate:config": "node scripts/validate-mcp-registry.mjs && node scripts/validate-capability-registry.mjs",
+    "audit:component-value": "node scripts/audit-component-value.mjs",
+    "test:component-value": "node --test scripts/audit-component-value.test.mjs"
   },
   "devDependencies": {
     "@spineworkspace/config-fabric": "workspace:*",
@@ -205,7 +207,9 @@
       "@dotenvx/dotenvx@<1.61.6": ">=1.61.6",
       "@dotenvx/dotenvx@1.31.0": "1.75.1",
       "handlebars@<4.7.10": ">=4.7.10",
-      "handlebars@4.7.9": "4.7.10"
+      "handlebars@4.7.9": "4.7.10",
+      "proxy-addr@<2.0.8": ">=2.0.8",
+      "proxy-addr@2.0.7": "2.0.8"
     }
   },
   "dependencies": {

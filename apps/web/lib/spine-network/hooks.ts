@@ -7,7 +7,7 @@
 
 import { useCallback, useState } from "react";
 import useSWR from "swr";
-import { SpineNetworkClient } from "./client";
+import { SpineNetworkClient, SpineNetworkError } from "./client";
 import type {
   SpineQueryRequest,
   SpineQueryResponse,
@@ -15,6 +15,7 @@ import type {
   SpineSearchResponse,
   MemoryReadRequest,
   MemoryReadResponse,
+  MemoryProposeResponse,
   InboxListRequest,
   InboxListResponse,
   ConnectorsStatusResponse,
@@ -109,15 +110,40 @@ export function useSpineSearch(
 /**
  * Hook to read memory for user/team/org scope
  */
+/**
+ * Browser reads go through the session BFF (`/api/workbench/memory-read`) —
+ * direct MCP /tool/ execution is disabled in the browser by design.
+ */
+/**
+ * Browser tool calls go through the session BFF (`/api/workbench/tool/<name>`)
+ * — direct MCP /tool/ execution is disabled in the browser by design.
+ */
+async function callToolViaBff<TReq, TRes>(tool: string, request: TReq): Promise<TRes> {
+  const response = await fetch(`/api/workbench/tool/${tool}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(request),
+  });
+  if (!response.ok) {
+    throw new SpineNetworkError(`${tool} failed (${response.status})`, response.status);
+  }
+  return (await response.json()) as TRes;
+}
+
+async function readMemoryViaBff(request: MemoryReadRequest): Promise<MemoryReadResponse> {
+  return callToolViaBff<MemoryReadRequest, MemoryReadResponse>("memory.read", request);
+}
+
 export function useMemoryRead(
   request: MemoryReadRequest | null,
   options: { revalidate?: boolean } = {}
 ) {
-  const client = useSpineNetworkClient();
+  const _client = useSpineNetworkClient();
 
   const { data, isLoading, error, mutate } = useSWR<MemoryReadResponse>(
     request ? ["memory-read", JSON.stringify(request)] : null,
-    () => (request ? client.memoryRead(request) : null),
+    () => (request ? readMemoryViaBff(request) : null),
     {
       revalidateOnFocus: options.revalidate ?? false,
       dedupingInterval: 30 * 1000, // 30s for fresh memory context
@@ -146,7 +172,7 @@ export function useMemoryPropose() {
       setError(null);
 
       try {
-        const result = await client.memoryPropose(request);
+        const result = await callToolViaBff<typeof request, MemoryProposeResponse>("memory.propose", request);
         return result;
       } catch (err) {
         const message = err instanceof Error ? err.message : "Failed to propose memory";
@@ -169,11 +195,11 @@ export function useInboxList(
   request: InboxListRequest | null,
   options: { revalidate?: boolean } = {}
 ) {
-  const client = useSpineNetworkClient();
+  const _client = useSpineNetworkClient();
 
   const { data, isLoading, error, mutate } = useSWR<InboxListResponse>(
     request ? ["inbox-list", JSON.stringify(request)] : null,
-    () => (request ? client.inboxList(request) : null),
+    () => (request ? callToolViaBff<typeof request, InboxListResponse>("inbox.list", request) : null),
     {
       revalidateOnFocus: options.revalidate ?? false,
       dedupingInterval: 30 * 1000, // 30s for fresh inbox
@@ -478,8 +504,6 @@ export function useNotificationsMarkRead() {
       try {
         const result = await client.notificationsMarkRead(request);
         return result;
-      } catch (err) {
-        throw err;
       } finally {
         setIsLoading(false);
       }

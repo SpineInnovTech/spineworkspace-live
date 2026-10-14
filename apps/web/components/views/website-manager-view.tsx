@@ -97,7 +97,7 @@ export function WebsiteManagerView() {
   const [forms, setForms] = useState<Form[]>([]);
   const [visitors, setVisitors] = useState<Visitor[]>([]);
   const [syncLogs, setSyncLogs] = useState<SyncLog[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [_loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("pages");
   const [isAddPageOpen, setIsAddPageOpen] = useState(false);

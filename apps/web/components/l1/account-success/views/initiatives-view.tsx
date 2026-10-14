@@ -3,7 +3,6 @@
  * Entity: Initiatives
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Search, Rocket, AlertTriangle, Clock } from "lucide-react";
 import {
   getAccountName,

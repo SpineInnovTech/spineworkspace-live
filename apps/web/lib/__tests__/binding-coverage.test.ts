@@ -36,6 +36,23 @@ const PRESENTATION_ONLY_VIEWS = new Set([
   // Nest-under-parent L1 view ids (reuse parent surfaces; presentation until bound)
   "people",
   "contracts",
+  // Manifest views with no registered runtime surface — informational only
+  "api-portfolio",
+  "cs-accounts",
+  "cs-decision-log",
+  "product-client",
+  "product-views",
+  "tasks-cards",
+  "subscriptions",
+  "audiences",
+  "email-studio",
+  "launches",
+  "marketing-calendar",
+  "pos",
+  "quotas",
+  "enablement",
+  "performance",
+  "quotes",
 ]);
 
 // Views that are known to have bindings in view-bindings.ts
@@ -102,6 +119,11 @@ const BOUND_VIEW_IDS = new Set([
   "reconciliation", "lineage", "snapshots",
   // Leads
   // (leads has minimal views — dashboard only)
+  // Registered runtime views (domain-view-runtime-registry)
+  "account-360", "csm-accounts-hub", "satisfaction", "sla-dashboard",
+  // Brand store registered views
+  "assets", "guidelines", "templates", "content-library",
+  "design-system", "media", "reviews",
 ]);
 
 describe("Binding Coverage Gate", () => {

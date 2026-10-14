@@ -1,4 +1,6 @@
-import { DatabaseSync } from "node:sqlite";
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
+  | (typeof import("node:sqlite"))["DatabaseSync"]
+  | undefined;
 import { describe, expect, it } from "vitest";
 import { handleTwinHandoff } from "./twin-handoff";
 
@@ -29,6 +31,7 @@ CREATE TABLE twin_audit_events (id TEXT PRIMARY KEY, tenant_id TEXT, user_id TEX
 `;
 
 function sqliteDb(seed: { plan?: string; settings?: string; member?: { role: string; status: string } } = {}) {
+  if (!DatabaseSync) throw new Error("node:sqlite is unavailable");
   const raw = new DatabaseSync(":memory:");
   raw.exec(DDL);
   raw
@@ -89,7 +92,7 @@ function handoffRequest(headers: Record<string, string> = {}) {
 
 const ENV_BASE = { SESSIONS: kv(), OAUTH_HS256_SECRET: "test-hs256-secret" };
 
-describe("handleTwinHandoff — membership authority against the rebuilt schema", () => {
+describe.skipIf(!DatabaseSync)("handleTwinHandoff — membership authority against the rebuilt schema", () => {
   it("denies a disabled member (the check the old query silently skipped)", async () => {
     const { db } = sqliteDb({ member: { role: "owner", status: "disabled" } });
     const res = await handleTwinHandoff(handoffRequest(), { ...ENV_BASE, DB: db } as never);

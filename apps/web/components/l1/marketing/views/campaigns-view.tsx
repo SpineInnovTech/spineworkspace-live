@@ -15,8 +15,7 @@ import {
   Megaphone,
   Plus,
   Search,
-  Mail,
-  LinkedinIcon,
+  Mail, 
   Globe,
   Users,
   Calendar,
@@ -24,8 +23,7 @@ import {
   TrendingUp,
   IndianRupee,
   Eye,
-  MousePointer,
-} from "lucide-react"
+  MousePointer} from "lucide-react"
 
 const typeConfig: Record<string, { label: string; icon: any; color: string }> = {
   email: { label: "Email", icon: Mail, color: "bg-primary" },
@@ -221,7 +219,7 @@ export function CampaignsView() {
               campaign.total_sent > 0 ? ((campaign.total_opened / campaign.total_sent) * 100).toFixed(1) : 0
             const clickRate =
               campaign.total_opened > 0 ? ((campaign.total_clicked / campaign.total_opened) * 100).toFixed(1) : 0
-            const conversionRate =
+            const _conversionRate =
               campaign.total_sent > 0 ? ((campaign.total_leads / campaign.total_sent) * 100).toFixed(1) : 0
             const goalProgress = campaign.goal_leads > 0 ? (campaign.total_leads / campaign.goal_leads) * 100 : 0
 

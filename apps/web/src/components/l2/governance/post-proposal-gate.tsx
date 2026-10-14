@@ -172,9 +172,9 @@ export async function evaluatePostProposalGate(
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export function PostProposalGate({
-  context,
-  onEvaluate,
-  isLoading = false,
+  _context,
+  _onEvaluate,
+  _isLoading = false,
 }: PostProposalGateProps) {
   return null;
 }

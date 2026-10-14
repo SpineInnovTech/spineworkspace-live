@@ -3,9 +3,7 @@
 import { useMemo } from "react";
 import {
   BarChart,
-  Bar,
-  LineChart,
-  Line,
+  Bar, 
   PieChart,
   Pie,
   Cell,
@@ -13,18 +11,14 @@ import {
   Area,
   XAxis,
   YAxis,
-  CartesianGrid,
-} from "recharts";
-import {
-  TrendingUp,
-  TrendingDown,
+  CartesianGrid} from "recharts";
+import {  
   Users,
   DollarSign,
   Target,
   Activity,
   ArrowUpRight,
-  ArrowDownRight,
-} from "lucide-react";
+  ArrowDownRight} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,17 +30,14 @@ import {
   ChartTooltipContent,
   ChartLegend,
   ChartLegendContent,
-  type ChartConfig,
-} from "@/components/ui/chart";
+  type ChartConfig} from "@/components/ui/chart";
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
+  CarouselPrevious} from "@/components/ui/carousel";
 import { Progress } from "@/components/ui/progress";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { useSpineQuery } from "@/lib/spine-network/hooks";
 
 const REVENUE_DATA = [

@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const { DatabaseSync } = process.getBuiltinModule("node:sqlite") as typeof import("node:sqlite");
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as typeof import("node:sqlite").DatabaseSync;
 
 const migrationsDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../migrations");
 const migration0001 = readFileSync(
@@ -49,7 +49,7 @@ function existingTables(db: InstanceType<typeof DatabaseSync>): string[] {
   ).map((row) => row.name);
 }
 
-describe("Active Context migrations", () => {
+describe.skipIf(!DatabaseSync)("Active Context migrations", () => {
   it("installs all operational tables on a fresh database", () => {
     const db = new DatabaseSync(":memory:");
 

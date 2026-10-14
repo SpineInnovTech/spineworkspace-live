@@ -1,0 +1,24 @@
+# Adapter-only resourceType implementation definitions.
+# These are NOT canonical capability definitions. A trusted runtime chooses
+# the provider from tenant/workspace/account route bindings, never from an
+# LLM/tool request or this provider list.
+version: 1
+adapters:
+  salesforce:
+    resourceTypes:
+      crm.account:
+        update:
+          id: adapter.salesforce.crm.account.update@3
+          operation: sobjects.Account.patch
+          externalIdField: Id
+          traits: [oauthConnection, fieldMapping, sourceReadback]
+  hubspot:
+    resourceTypes:
+      crm.account:
+        update:
+          id: adapter.hubspot.crm.account.update@2
+          operation: crm.companies.basicApi.update
+          externalIdField: hs_object_id
+          traits: [oauthConnection, fieldMapping, sourceReadback]
+# Attio and Zoho are discovery candidates; do not claim live operations
+# without a verified adapter manifest and a fresh tenant connection binding.

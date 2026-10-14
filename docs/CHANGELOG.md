@@ -22,6 +22,50 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-UI · SPINE-SEC]** Require a durable, authorized work role before discovery or Workbench entry; save organization/personal-workspace context and industry without joining another tenant. Scope projections within verified membership permissions, synchronize a missing first-login membership only from verified IdP tenant authority, and prevent legacy row IDs or email from transferring principal authority. Add canonical profile menus, searchable personal/organization Settings, persistent appearance, SDK-aware logout, owner/admin server gating, and honest discovery/connector failures.
+  Proof: fresh local test/typecheck/build and fixture-UI evidence recorded in the linked evidence file; all 118 architecture components remain present.
+  Boundary: no live Descope or original Grok session is available; Fabric/source recovery, provider execution/readback, native exact-commit cloud deployment, and production acceptance remain unverified. No production app deploy or main promotion.
+  Evidence: docs/evidence/2026-10-11/profile-role-onboarding.md
+
+- **[SPINE-PROJ · SPINE-CTX]** Reconcile PR #437 Canvas read and host-estate additions against the newer verified-auth and host-push ingestion implementations. Preserve fail-closed tenant membership before cookie issuance, add current canonical D1 row handling and provider-style Name/Title extraction, and retain targeted tests.
+  Proof: prior PR #437 focused test reports only; broad suite/typecheck and live provider readback must be re-run on the integrated revision.
+  Boundary: no insecure session fallback or older normalizer replacement was accepted; no deployment or release certified.
+
+- **[SPINE-AUTH · SPINE-OPS]** Reconcile PR434 with dev while retaining confirmed dynamic membership and immediate My Work entry; correct founder alias to company-overview. Repair an optional-token test-fixture annotation without weakening its assertion.
+  Proof: 85 auth/workbench checks, 56 host contracts, 8 omni-router tests, 13 dependency builds and scoped lint passed.
+  Boundary: 12 broad-suite failures, two whole-app type errors, live OAuth/Fabric recovery and combined host projection remain open; no production deploy.
+  Evidence: docs/evidence/2026-10-11/pr434-dev-reconciliation.md
+
+- **[SPINE-AUTH]** Provision new verified identities through Gateway before establishing the workspace session; confirm membership readback, preserve requested domain, and stop automatic sign-in retries on failure. No fixed tenant or browser-supplied membership.
+  Proof: 81 focused tests, scoped lint, Cloudflare TEST build; local dynamic provisioning/isolation proof.
+  Boundary: full suite and whole-app typecheck still fail; live Descope and connected-source/Fabric journey unverified.
+  Evidence: docs/evidence/2026-10-10/marketing-domain-entry-auth-closure.md
+
+- **[SPINE-AUTH · SPINE-UI]** Align monorepo marketing auth CTAs with the app-domain contract and stop legacy shell onboarding from blocking My Work entry hints (2026-10-10). Lens doors and apex marketing `/login`/`/signup` redirects now target `app.spineworkspace.com` with `next` and `entry_domain`; legacy `WorkspaceShell` redirects to `/workspace/my-work` instead of rendering `OnboardingFlow` when no role projection is loaded.
+  Proof: `pnpm --filter @spineworkspace/marketing test` — 43/43 pass; `pnpm --filter @spineworkspace/web test lib/auth/marketing-entry.test.ts proxy.test.ts` — 53/53 pass; `services/gateway` projection-canvas-scope — 13/13 pass; `packages/contracts` return-to — 6/6 pass
+  Boundary: live Descope tenant provision, TEST OpenNext build, external spinemarketing 88-link verifier, and connected-data E2E remain unverified or blocked
+  Trace: SPINE-AUTH → SPINE-UI
+  Evidence: docs/evidence/2026-10-10/marketing-domain-entry-auth-closure.md
+
+- **[SPINE-DOC · SPINE-CAP]** Spine Network MCP catalog model (`33`): five graphs (authority, business truth, context, work/capability, execution/continuity), 69 capability families as proposed contracts, four-class ratification gate; retires 114-tool service inventory as design target; links to 29 enforced tools.
+  Proof: docs-only; `Proof: n/a — catalog model; no new tools ratified`
+  Trace: SPINE-DOC · SPINE-CAP
+  Boundary: ratification matrix and npm 29-tool parity remain open.
+
+- **[SPINE-DOC · SPINE-AUTH]** Host distribution: document two user journey entries (install-first vs explore-first) with shared One Access modalities (social, SSO, AI host); clarify Hermes as execution runtime not entry host.
+  Proof: docs-only; `Proof: n/a — journey map; no runtime behavior affected`
+  Trace: SPINE-DOC · SPINE-AUTH
+
+- **[SPINE-DOC]** Canon workover: founder unified ASCII map (host entry, HCE, workbench canvas, 16-stage Human–AI loop) landed as `docs/canonical/08-SPINEWORKSPACE-FULL-UNIFIED-ASCII-ARCHITECTURE-MAP.md`, subordinate to `00` and `07`. Reconciles naming (SpineWorkspace / Spine InnovLabs), non-gating Activation, public `iw-spine` MCP, E2E acceptance pointers; `07` companion index updated.
+  Proof: docs-only change; `Proof: n/a — canonical narrative; no runtime behavior affected`
+  Trace: SPINE-DOC
+  Boundary: wire status remains in `07` §16; no deployment.
+
+- **[SPINE-DOC · SPINE-ECO]** Host distribution model: marketplace-primary entry (founder 2026-10-10). Two **separate** published surfaces (Spine Tools MCP vs Continuity Bridge), not one merged continuity tool; host lane lands workspace UI on the host after federated auth with background HCE; marketing/browser Workbench is secondary escalation path.
+  Proof: docs-only change; `Proof: n/a — operating map; no runtime behavior affected`
+  Trace: SPINE-DOC · SPINE-ECO
+  Boundary: `marketplace-installation` E2E and host plugin packages still unproven live.
+
 - **[SPINE-OPS]** Governed production activation on spineworkspace.com (2026-10-09): `spineworkspace-web` created and deployed for the first time (v2e998f6e, 21 custom domains incl. `app.spineworkspace.com` — resolving the "paused application": the hostname previously resolved to a disabled Vercel deployment returning 402 DEPLOYMENT_DISABLED); `spineworkspace-gateway` v4602eda4 (carries #417 approve endpoint); `spineworkspace-pipeline` v44fcbd9d; `spineworkspace-context-fetch` v17c2d867. Rollback proof verified bidirectionally on gateway-test before activation. Prod D1 healed to parity (0005/0006/102 applied directly; wrangler `d1 migrations apply` unusable — prod `d1_migrations` table has divergent file names and context-fetch `0003` fails on legacy schema). Six stale vercel-dns CNAMEs deleted so custom domains could attach; apex/www remain on the live Vercel marketing site pending an apps/marketing hosting decision. Config fixes shipped with this activation: context-fetch prod DO migration stanza removed (existing `ContextMemoryDO` predates sqlite classes — `new_sqlite_classes` cannot apply to an existing class, error 10074); release validator updated to accept canonical `spineworkspace-*` prod worker names (estate uses them; gateway env.prod already binds `spineworkspace-pipeline`).
 
 - **[SPINE-GOV · SPINE-EXEC]** Mount the missing human-approval seam for write-class handoff packages: `POST /api/v1/handoff/:id/approve` (PR #417). `PROPOSED→APPROVED` was a legal state transition no endpoint could fire, so write-class packages stalled at `PROPOSED` forever. Owner/admin-only (host actors and members denied), `decision:"rejected"`→CANCELLED, `governance_audit_log` row per decision. Web BFF forwards `POST /api/handoff/{id}/approve` (human surface; claim/outcome stay host-plane).

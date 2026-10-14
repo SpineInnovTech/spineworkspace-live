@@ -1,7 +1,7 @@
 {
   "name": "iw-spine-network",
-  "version": "1.0.0",
-  "description": "Public IW-Spine-Network entry package for the 19 governed SpineWorkspace semantic tools",
+  "version": "1.1.0",
+  "description": "Spine Network MCP — the single public tool surface for SpineWorkspace: 29 governed semantic tools routed through the Gateway (never direct DB)",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",

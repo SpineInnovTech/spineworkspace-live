@@ -5,6 +5,13 @@ import { ProjectionRouteRuntime } from "./projection-route-runtime";
 
 vi.mock("@/components/l1/domain-view-runtime-registry", () => ({ getRuntimeDomainView: () => undefined }));
 vi.mock("@/components/projections/work-region-slots", () => ({ WorkRegionSlots: () => null }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
+  usePathname: () => "/workspace/my-work",
+  useSearchParams: () => new URLSearchParams(),
+  useParams: () => ({}),
+  redirect: (url: string) => { throw new Error(`NEXT_REDIRECT:${url}`); },
+}));
 afterEach(cleanup);
 
 describe("projection recovery", () => {

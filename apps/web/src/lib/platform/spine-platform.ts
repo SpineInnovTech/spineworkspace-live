@@ -14,11 +14,10 @@ import type {
   PlatformMutationResult,
   Entity,
   Intelligence,
-  EntityType,
-} from "./types";
+  EntityType} from "./types";
 import { fetchEntities, fetchSpineMetadata } from "@/components/spine/spine-client";
 
-function toPlatformState(status?: string): PlatformEntitiesResult["state"] {
+function _toPlatformState(status?: string): PlatformEntitiesResult["state"] {
   if (!status) return "awaiting-data";
   const normalized = status.toLowerCase();
   if (normalized.includes("ready")) return "ready";
@@ -71,7 +70,7 @@ export const SpinePlatform: Platform = {
 
   async getEntity360(id: string, type: EntityType): Promise<PlatformEntity360Result> {
     try {
-      const [record, metadata] = await Promise.all([
+      const [record, _metadata] = await Promise.all([
         fetchEntities<Record<string, unknown>>(type).catch(() => ({
           entities: [],
           count: 0,
@@ -214,11 +213,11 @@ export const SpinePlatform: Platform = {
     } satisfies PlatformMutationResult;
   },
 
-  async approveProposal(proposalId: string): Promise<PlatformMutationResult> {
+  async approveProposal(_proposalId: string): Promise<PlatformMutationResult> {
     return { ok: false, queued: false } satisfies PlatformMutationResult;
   },
 
-  async rejectProposal(proposalId: string): Promise<PlatformMutationResult> {
+  async rejectProposal(_proposalId: string): Promise<PlatformMutationResult> {
     return { ok: false, queued: false } satisfies PlatformMutationResult;
   },
 };

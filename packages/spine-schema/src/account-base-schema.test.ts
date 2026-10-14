@@ -5,7 +5,7 @@ import {
   SchemaInvarianceViolationError,
 } from "./account-base-schema.js";
 import { DomainInteractionEngine, DomainEvent } from "./domain-interaction-graph.js";
-import { AdaptiveSchemaManager, INVARIANT_BASE_FIELDS } from "./adaptive-schema-manager.js";
+import { AdaptiveSchemaManager } from "./adaptive-schema-manager.js";
 
 describe("Fixed Base Account Schema & Invariants", () => {
   it("creates a valid BaseAccount conforming to all invariants", () => {

@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,7 +13,7 @@ import { User, Mail, Calendar, Star, Sparkles, Save } from "lucide-react"
 export function ProfileView() {
   const [activeTab, setActiveTab] = useState("personal")
   const [name, setName] = useState("Demo User")
-  const [email, setEmail] = useState("demo@spineworkspace.online")
+  const [email, setEmail] = useState("demo@spineworkspace.com")
   const [dob, setDob] = useState("1990-01-15")
 
   // Numerology calculations (simplified)

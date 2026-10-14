@@ -4,36 +4,20 @@
  * Auto-generated rich view.
  * Replaces generic placeholders to provide role-specific operational surface.
  */
-import { useState, useMemo } from "react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  LineChart,
-  Line,
-} from "recharts";
+import { useState } from "react";
 import {
   Search,
   Filter,
-  Plus,
-  ArrowUpRight,
-  ArrowDownRight,
+  Plus,  
   MoreHorizontal,
   FileText,
   CheckCircle2,
   Clock,
-  AlertCircle,
-} from "lucide-react";
+  AlertCircle} from "lucide-react";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 
 export function ServiceCustomersView() {
-  const { data: proj, loading } = useHydrateProjection<any>("service");
+  const { data: _proj, loading } = useHydrateProjection<any>("service");
   const [search, setSearch] = useState("");
 
   if (loading) {
@@ -55,7 +39,7 @@ export function ServiceCustomersView() {
     { label: "Avg Cycle Time", value: "3.2d", change: "-1.1d", trend: "up" },
   ];
 
-  const chartData = [
+  const _chartData = [
     { name: "Jan", a: 400, b: 240 },
     { name: "Feb", a: 300, b: 139 },
     { name: "Mar", a: 200, b: 980 },

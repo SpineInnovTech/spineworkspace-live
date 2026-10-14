@@ -6,7 +6,7 @@ interface ReadinessBarProps {
   department?: string;
 }
 
-export function ReadinessBar({ department }: ReadinessBarProps) {
+export function ReadinessBar({ department: _department }: ReadinessBarProps) {
   const payload = useProjectionPayload();
   const readiness = payload?.workbench.readiness;
 

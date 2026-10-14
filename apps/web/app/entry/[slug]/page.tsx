@@ -13,24 +13,31 @@
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Loader2 } from "lucide-react";
+import { SpineLogo } from "@/components/brand/spine-logo";
 import {
-  resolveSurface,
-  getWorkDomains,
+  resolveSurface, 
   type DomainLandingDefinition,
-  type SurfaceDefinition,
-} from "@spineworkspace/workbench-config";
+  type SurfaceDefinition} from "@spineworkspace/workbench-config";
 
 import {
   HeartPulse, RefreshCw, TrendingUp, AlertTriangle, Users, Shield,
   DollarSign, Target, BarChart, Activity, FileText, Megaphone,
-  Globe, Zap, Map, Code, Rocket, LifeBuoy, Book, Lightbulb,
-} from "lucide-react";
+  Globe, Zap, Map, Code, Rocket, LifeBuoy, Book, Lightbulb} from "lucide-react";
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   HeartPulse, RefreshCw, TrendingUp, AlertTriangle, Users, Shield,
   DollarSign, Target, BarChart, Activity, FileText, Megaphone,
   Globe, Zap, Map, Code, Rocket, LifeBuoy, Book, Lightbulb,
 };
+
+function entryAuthHref(action: "signup" | "login", slug: string): string {
+  const view = slug === "founderops" ? "company-overview" : "dashboard";
+  const params = new URLSearchParams({
+    entry_domain: slug,
+    next: `/workspace/work/${slug}/${view}`,
+  });
+  return `/${action}?${params.toString()}`;
+}
 
 /* ─── Header ────────────────────────────────────────────────────── */
 
@@ -39,15 +46,15 @@ function EntryHeader({ title, slug }: { title: string; slug: string }) {
     <header className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
       <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 shrink-0">
-          <img src="/spineworkspace-logomark-woven.svg" alt="SpineWorkspace" className="w-6 h-6 rounded" />
-          <span className="font-semibold text-foreground text-sm tracking-tight">SpineWorkspace</span>
+          <SpineLogo variant="on-light" className="size-6 text-foreground" />
+          <span className="font-semibold text-foreground text-sm tracking-tight">Spine Workspace</span>
         </Link>
         <div className="flex items-center gap-3">
-          <Link href={`/login?entry_domain=${slug}`} className="text-sm text-muted-foreground hover:text-foreground transition-colors hidden sm:inline">
+          <Link href={entryAuthHref("login", slug)} className="text-sm text-muted-foreground hover:text-foreground transition-colors hidden sm:inline">
             Sign in
           </Link>
           <Link
-            href={`/login?entry_domain=${slug}`}
+            href={entryAuthHref("signup", slug)}
             className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             Start {title}
@@ -101,7 +108,7 @@ function DomainLanding({ landing, surface }: { landing: DomainLandingDefinition;
           </p>
           <div className="mt-8 flex items-center gap-3">
             <Link
-              href={`/login?entry_domain=${surface.slug}`}
+              href={entryAuthHref("signup", surface.slug)}
               className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               {landing.ctaText || `Start ${landing.title}`}
@@ -167,7 +174,7 @@ function DomainLanding({ landing, surface }: { landing: DomainLandingDefinition;
             Connect your existing tools. Credentials stay with the environments that already own them.
           </p>
           <Link
-            href={`/login?entry_domain=${surface.slug}`}
+            href={entryAuthHref("signup", surface.slug)}
             className="inline-flex items-center gap-2 mt-4 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             Start {landing.title}
@@ -180,7 +187,7 @@ function DomainLanding({ landing, surface }: { landing: DomainLandingDefinition;
       <footer className="border-t border-border bg-muted/30">
         <div className="max-w-5xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <img src="/spineworkspace-logomark-woven.svg" alt="SpineWorkspace" className="w-5 h-5 rounded" />
+            <SpineLogo variant="on-light" className="size-5 text-foreground" />
             <span className="text-xs text-muted-foreground">© 2026 Spine InnovLabs</span>
           </div>
           <span className="text-xs text-muted-foreground">Context you own. AI you rent. Approval in between.</span>

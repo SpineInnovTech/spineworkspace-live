@@ -5,7 +5,6 @@
  *         investor relations, milestone tracking
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import {
   Target,
@@ -15,13 +14,11 @@ import {
   MessageSquare,
   Landmark,
   Calendar,
-  CheckCircle2,
-  AlertTriangle,
+  CheckCircle2, 
   Clock,
   ChevronDown,
   ChevronRight,
-  RefreshCw,
-} from "lucide-react";
+  RefreshCw} from "lucide-react";
 
 const ENTITY_TYPES = [
   "okr",
@@ -43,7 +40,7 @@ export function StrategyLeadershipView() {
   });
 
   const okrs = batch.okr ?? [];
-  const kpis = batch.kpi ?? [];
+  const _kpis = batch.kpi ?? [];
   const milestones = batch.milestone ?? [];
   const boardUpdates = batch.board_update ?? [];
   const investorComms = batch.investor_communication ?? [];

@@ -24,7 +24,7 @@ export function BrainstormingView() {
   const [insights, setInsights] = useState<any[]>([]);
   const [dailyInsights, setDailyInsights] = useState<any | null>(null);
   const [selectedSession, setSelectedSession] = useState<any | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [_loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchData();

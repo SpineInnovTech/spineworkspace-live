@@ -20,7 +20,7 @@ import {
 
 export interface AuthConnectorsShellProps {
   mode?: "auth" | "connectors" | "onboarding" | "full";
-  onAuthSuccess?: (user: any) => void;
+  onAuthSuccess?: (user: unknown) => void;
   onComplete?: () => void;
   gatewayUrl?: string;
   loadDiscovery?: WorkspaceDiscoveryLoader;
@@ -102,7 +102,7 @@ export function AuthConnectorsShell({
     );
   }
 
-  const handleAuthSuccess = (userData: any) => {
+  const handleAuthSuccess = (userData: unknown) => {
     onAuthSuccess?.(userData);
     if (userData.metadata?.onboardingComplete === false) {
       setView("onboarding");

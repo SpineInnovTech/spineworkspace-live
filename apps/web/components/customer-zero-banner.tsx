@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Activity, Database, GitBranch, Lock, RefreshCw, Zap } from "lucide-react";
+import { Activity, Database, Lock, RefreshCw, Zap } from "lucide-react";
 
 interface BannerStats {
   lastSynced: string;
@@ -15,7 +15,7 @@ interface BannerStats {
 }
 
 export function CustomerZeroBanner() {
-  const [stats, setStats] = useState<BannerStats>({
+  const [stats, _setStats] = useState<BannerStats>({
     lastSynced: "Just now",
     capabilityExecutionsToday: 42,
     agentRunsToday: 28,

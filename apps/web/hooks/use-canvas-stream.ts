@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
-import type { CanvasNode } from "@/components/canvas/interactive-canvas-surface";
+import { useEffect, useState, useRef } from "react";
+import type {} from "@/components/canvas/interactive-canvas-surface";
 
 export interface CanvasStreamEvent {
   type: "init" | "ping" | "signal" | "sync" | "proposal" | "node_update";
@@ -42,7 +42,7 @@ export function useCanvasStream(domain?: string, onEvent?: (event: CanvasStreamE
         const payload = JSON.parse(e.data);
         setStatus("connected");
         onEventRef.current?.({ type: "init", data: payload, timestamp: new Date().toISOString() });
-      } catch {}
+      } catch { /* noop */ }
     });
 
     es.addEventListener("ping", (e) => {
@@ -50,7 +50,7 @@ export function useCanvasStream(domain?: string, onEvent?: (event: CanvasStreamE
         const payload = JSON.parse(e.data);
         setLastPing(payload.ts || Date.now());
         setStatus("connected");
-      } catch {}
+      } catch { /* noop */ }
     });
 
     es.addEventListener("signal", (e) => {
@@ -61,7 +61,7 @@ export function useCanvasStream(domain?: string, onEvent?: (event: CanvasStreamE
           data: payload,
           timestamp: new Date().toISOString(),
         });
-      } catch {}
+      } catch { /* noop */ }
     });
 
     es.addEventListener("proposal", (e) => {
@@ -72,14 +72,14 @@ export function useCanvasStream(domain?: string, onEvent?: (event: CanvasStreamE
           data: payload,
           timestamp: new Date().toISOString(),
         });
-      } catch {}
+      } catch { /* noop */ }
     });
 
     es.addEventListener("sync", (e) => {
       try {
         const payload = JSON.parse(e.data);
         onEventRef.current?.({ type: "sync", data: payload, timestamp: new Date().toISOString() });
-      } catch {}
+      } catch { /* noop */ }
     });
 
     return () => {

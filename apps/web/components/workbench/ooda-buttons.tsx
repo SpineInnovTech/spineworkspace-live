@@ -8,8 +8,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog'
+  DialogFooter} from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
 import { Loader, Save, Brain, Zap, CheckCircle2 } from 'lucide-react'
 import type { CapabilityDefinition } from '@/lib/core'
@@ -77,7 +76,7 @@ function StoreInSpineButton({ onStoreInSpine, isLoading }: { onStoreInSpine?: OO
               Store in Spine
             </DialogTitle>
             <DialogDescription>
-              Observe and capture context, evidence, decisions, and insights to build institutional memory
+              Observe and capture _context, evidence, decisions, and insights to build institutional memory
             </DialogDescription>
           </DialogHeader>
 
@@ -457,7 +456,7 @@ function ApproveTwinActionButton({ onApproveAction, isLoading }: { onApproveActi
  */
 export function OODAButtons({
   capability,
-  context,
+  context: _context,
   onStoreInSpine,
   onAskTwin,
   onAssignTwin,

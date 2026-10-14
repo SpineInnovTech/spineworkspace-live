@@ -9,15 +9,8 @@ import {
   Activity,
   ArrowUpRight,
   ArrowDownRight,
-  Loader2,
-} from "lucide-react";
-import { PageHeader, StatRow, Stat } from "@/components/iw/primitives";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
-import {
-  AreaChart,
-  Area,
+  Loader2} from "lucide-react";
+import { 
   BarChart,
   Bar,
   XAxis,
@@ -25,8 +18,7 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Cell,
-} from "recharts";
+  Cell} from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
 
@@ -180,7 +172,7 @@ export function RevOpsDashboard() {
         <div className="bg-card border border-border rounded-lg p-4">
           <h3 className="mb-4">Q1 Quota Tracking</h3>
           <div className="space-y-4">
-            {leaderboard.map((rep: any, i: number) => {
+            {leaderboard.map((rep: any, _i: number) => {
               const repQuota = (summary.quotaQ1 ?? 0) / (leaderboard.length || 1);
               const pct = Math.round((rep.revenue / repQuota) * 100);
               return (

@@ -5,7 +5,6 @@
  *         partner performance tracking
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import {
@@ -14,15 +13,11 @@ import {
   TrendingUp,
   Target,
   Users,
-  DollarSign,
-  CheckCircle2,
-  AlertTriangle,
-  Clock,
+  DollarSign, 
   ChevronDown,
   ChevronRight,
   RefreshCw,
-  Activity,
-} from "lucide-react";
+  Activity} from "lucide-react";
 
 const ENTITY_TYPES = [
   "partner",

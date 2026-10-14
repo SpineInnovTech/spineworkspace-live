@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useSearchParams } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -31,7 +30,7 @@ import { AUTHORIZED_DESTINATIONS } from "@/lib/types/ssot"
 export function SettingsView() {
   const searchParams = useSearchParams()
   const defaultTab = searchParams.get("tab") || "profile"
-  const [isPro, setIsPro] = useState(false) // Simulate paid tier
+  const [isPro, _setIsPro] = useState(false) // Simulate paid tier
 
   return (
     <div className="p-6 space-y-6 max-w-4xl">
@@ -79,7 +78,7 @@ export function SettingsView() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" defaultValue="demo@spineworkspace.online" disabled />
+                  <Input id="email" type="email" defaultValue="demo@spineworkspace.com" disabled />
                 </div>
               </div>
               <div className="space-y-2">

@@ -4,8 +4,7 @@ import {
   getTemplatesByDomain,
   getOperationalNeeds,
   getCriticalDataFlows,
-  getTemplateCapabilities,
-} from "@/lib/connectors/coda-advanced-analyzer";
+  getTemplateCapabilities} from "@/lib/connectors/coda-advanced-analyzer";
 
 /**
  * GET /api/integrations/coda/templates/analysis
@@ -94,7 +93,7 @@ export async function GET(request: NextRequest) {
  *
  * Trigger re-analysis of all templates and store in cache
  */
-export async function POST(request: NextRequest) {
+export async function POST(_request: NextRequest) {
   try {
     const token = process.env.CODA_API_TOKEN;
     if (!token) {

@@ -10,12 +10,9 @@ import {
   TrendingUp,
   CheckCircle2,
   Activity,
-  Sparkles,
-  CheckSquare,
-  Calendar,
+  Sparkles, 
   Clock,
-  Loader2,
-} from "lucide-react";
+  Loader2} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { openTwinWorkbench } from "@/lib/twin-handoff";

@@ -3,18 +3,15 @@
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
-  AuthorizedWorkbenchProvenance,
-} from "@/components/projections/domain-view-shell";
+  AuthorizedWorkbenchProvenance} from "@/components/projections/domain-view-shell";
 
 import {
   ContinuityRail,
   NOT_AVAILABLE,
   SignalPill,
-  formatEntityCurrency,
-  metadataNumber,
+  formatEntityCurrency, 
   metadataText,
-  signalsForEntity,
-} from "./shared";
+  signalsForEntity} from "./shared";
 
 export interface SalesAccountsAdapterProps {
   entities: AuthorizedSpineEntity[];

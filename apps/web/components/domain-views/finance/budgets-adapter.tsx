@@ -83,7 +83,7 @@ export function BudgetsAdapter(props: BudgetsAdapterProps) {
           </thead>
           <tbody className="divide-y">
             {budgets.map((entity) => {
-              const remaining = metadataNumber(entity, "remaining", "remaining_budget");
+              const _remaining = metadataNumber(entity, "remaining", "remaining_budget");
               const utilization = metadataNumber(entity, "utilization", "utilization_percent");
               return (
                 <tr key={entity.id}>

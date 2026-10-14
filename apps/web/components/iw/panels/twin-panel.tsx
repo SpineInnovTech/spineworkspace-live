@@ -6,8 +6,7 @@ import * as React from 'react'
 import {
   AlertTriangle,
   Bot,
-  BrainCog,
-  CheckCircle2,
+  BrainCog, 
   ChevronRight,
   CircleDot,
   FileText,
@@ -18,9 +17,7 @@ import {
   Sparkles,
   Workflow,
   X,
-  Zap,
-} from 'lucide-react'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+  Zap} from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -28,8 +25,7 @@ import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import {
   useWorkspace,
-  type ContextSuggestion,
-} from '@/components/iw/state/workspace-store'
+  type ContextSuggestion} from '@/components/iw/state/workspace-store'
 import { cn } from '@/lib/utils'
 
 type TwinMessage = {
@@ -50,27 +46,22 @@ const TONE_STYLES = {
   risk: {
     icon: AlertTriangle,
     className: 'border-destructive/30 bg-destructive/5 text-destructive',
-    badge: 'border-destructive/40 text-destructive bg-destructive/10',
-  },
+    badge: 'border-destructive/40 text-destructive bg-destructive/10'},
   action: {
     icon: Zap,
     className: 'border-primary/30 bg-primary/5 text-primary',
-    badge: 'border-primary/40 text-primary bg-primary/10',
-  },
+    badge: 'border-primary/40 text-primary bg-primary/10'},
   insight: {
     icon: Lightbulb,
     className: 'border-warning/30 bg-warning/5 text-warning',
-    badge: 'border-warning/40 text-warning bg-warning/10',
-  },
-} as const
+    badge: 'border-warning/40 text-warning bg-warning/10'}} as const
 
 const DEFAULT_WELCOME =
   'I am ready. Click any record, open a document, or select a view to give me context. I will automatically assemble evidence and propose governed actions.'
 
 function SuggestionCard({
   suggestion,
-  onApply,
-}: {
+  onApply}: {
   suggestion: ContextSuggestion
   onApply: () => void
 }) {
@@ -162,8 +153,7 @@ function UserIcon(props: React.ComponentProps<'svg'>) {
 function SectionTitle({
   icon: Icon,
   label,
-  badge,
-}: {
+  badge}: {
   icon: React.ComponentType<{ className?: string }>
   label: string
   badge?: string
@@ -192,15 +182,13 @@ export function TwinPanel({ open, onClose, contextLabel }: TwinPanelProps) {
     activeSuggestions,
     pendingSuggestions,
     currentProjectionId,
-    sendCommand,
-  } = useWorkspace()
+    sendCommand} = useWorkspace()
   const [messages, setMessages] = React.useState<TwinMessage[]>([
     {
       id: 'welcome',
       role: 'twin',
       content: DEFAULT_WELCOME,
-      timestamp: Date.now(),
-    },
+      timestamp: Date.now()},
   ])
   const [input, setInput] = React.useState('')
   const [isThinking, setIsThinking] = React.useState(false)
@@ -243,8 +231,7 @@ export function TwinPanel({ open, onClose, contextLabel }: TwinPanelProps) {
       id: `user-${Date.now()}`,
       role: 'user',
       content: input.trim(),
-      timestamp: Date.now(),
-    }
+      timestamp: Date.now()}
 
     setMessages((prev) => [...prev, userMsg])
     setInput('')
@@ -256,9 +243,7 @@ export function TwinPanel({ open, onClose, contextLabel }: TwinPanelProps) {
       payload: {
         prompt: userMsg.content,
         contextKind: activeContext.kind,
-        contextId: activeContext.id,
-      },
-    })
+        contextId: activeContext.id}})
 
     await new Promise((resolve) => setTimeout(resolve, 800))
 
@@ -353,9 +338,7 @@ export function TwinPanel({ open, onClose, contextLabel }: TwinPanelProps) {
                         target: { entityType: 'entity', entityId: suggestion.entityId },
                         payload: {
                           suggestionId: suggestion.id,
-                          capability: suggestion.capability ?? null,
-                        },
-                      })
+                          capability: suggestion.capability ?? null}})
                       setMessages((prev) => [
                         ...prev,
                         {

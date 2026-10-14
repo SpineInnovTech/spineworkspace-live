@@ -26,8 +26,8 @@ export interface SpineActivity {
 
 export function useNeonSpineActivities() {
   const [activities, setActivities] = useState<SpineActivity[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [loading, _setLoading] = useState(false);
+  const [error, _setError] = useState<string | null>(null);
 
   const createActivity = useCallback(async (activity: Partial<SpineActivity>) => {
     const newAct: SpineActivity = {

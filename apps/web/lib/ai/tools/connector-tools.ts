@@ -19,7 +19,7 @@ export const executeConnectorAction = (tool as any)({
     payload: z.record(z.string(), z.any()).describe("Payload for the action"),
     dryRun: z.boolean().default(false).describe("If true, simulate without executing"),
   }),
-  execute: async ({ connectorId, action, payload, dryRun }: any) => {
+  execute: async ({ connectorId, action, payload: _payload, dryRun }: any) => {
     console.log("[v0] AI tool: Execute connector action", { connectorId, action, dryRun });
     // In production, call connector execution engine
     return {

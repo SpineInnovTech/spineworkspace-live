@@ -24,10 +24,13 @@ import { PROJECTION_REGISTRY } from "./projection-registry/registry";
 export type { EntryHost, EntryHostKind };
 
 export const PROJECTION_HINT_HEADER = "x-iw-projection-hint";
+/** Proxy-owned request intent; never identity or authorization. */
+export const WORKSPACE_PATH_HEADER = "x-iw-request-path";
 
 export const TENANT_SLUG_HINT_HEADER = "x-iw-tenant-slug-hint";
 
 export const STRIPPED_ENTRY_HEADERS = [
+  WORKSPACE_PATH_HEADER,
   PROJECTION_HINT_HEADER,
   TENANT_SLUG_HINT_HEADER,
   "x-projection-id",

@@ -2,25 +2,20 @@
 
 import {
   Check,
-  ChevronRight,
-  Clock,
+  ChevronRight, 
   Database,
-  Globe,
-  Lock,
+  Globe, 
   MessageSquare,
   Shield,
   ShieldAlert,
   Sparkles,
   Workflow,
-  X,
-} from 'lucide-react'
+  X} from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Progress } from '@/components/ui/progress'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { PageHeader } from '@/components/iw/primitives'
 
 export function ApprovalsView() {
   return (

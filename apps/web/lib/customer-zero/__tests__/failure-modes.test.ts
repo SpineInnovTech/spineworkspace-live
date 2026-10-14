@@ -249,7 +249,7 @@ describe("Customer Zero failure-mode matrix", () => {
 
     it("internal diagnostic routes return 403/404 for external tenants", () => {
       // Internal routes should be inaccessible to external tenants
-      const internalRoutes = ["/api/internal/debug", "/api/internal/admin", "/api/internal/diag"];
+      const _internalRoutes = ["/api/internal/debug", "/api/internal/admin", "/api/internal/diag"];
 
       // Simulate: external tenant access attempt
       const externalTenantResponse = { status: 403, body: "Forbidden" };

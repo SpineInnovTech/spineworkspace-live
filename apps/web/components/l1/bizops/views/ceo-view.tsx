@@ -2,9 +2,8 @@
  * CEO View — Company-wide dashboard
  */
 import React from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
-import { DollarSign, TrendingUp, Users, Target, Zap, AlertTriangle } from "lucide-react";
+import { DollarSign, TrendingUp, Users, Target, AlertTriangle } from "lucide-react";
 
 export function CEOView() {
   const { data: batch } = useWorkspaceEntitiesBatch([

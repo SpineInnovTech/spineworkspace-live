@@ -41,9 +41,10 @@ describe("HomeIAView", () => {
     mockFetch(
       new Response(
         JSON.stringify({
-          source: "spine",
           degraded: false,
-          businessContext: {
+          data: {
+            source: "spine",
+            businessContext: {
             goals: [
               { id: "goal-1", name: "Grow ARR", data: { kpi: "ARR", current_value: 1200000, target_value: 1500000, trend: "up" } },
             ],
@@ -53,6 +54,7 @@ describe("HomeIAView", () => {
             work: [
               { id: "work-1", name: "Follow up renewal", data: { status: "in_progress", entity_id: "acct-1", due_at: "2026-10-04T00:00:00Z" } },
             ],
+            },
           },
         }),
         { status: 200, headers: { "Content-Type": "application/json" } }
@@ -132,7 +134,7 @@ describe("HomeIAView", () => {
   it("renders honest empty states when no Business Context is reported", async () => {
     mockFetch(
       new Response(
-        JSON.stringify({ source: "empty", degraded: false, businessContext: {} }),
+        JSON.stringify({ degraded: false, data: { source: "empty", businessContext: {} } }),
         { status: 200, headers: { "Content-Type": "application/json" } }
       )
     );

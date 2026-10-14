@@ -21,15 +21,12 @@
 
 import type {
   WorkbenchProjection,
-  KPIViewModel,
-  SignalCard,
-  WorkViewModel,
+  KPIViewModel,  
   ActionViewModel,
   ApprovalCard,
   ActionLifecycleState,
   EntitySynthesisReadiness,
-  DomainCoverage,
-} from "@spineworkspace/contracts";
+  DomainCoverage} from "@spineworkspace/contracts";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -38,8 +35,7 @@ import {
   Loader2,
   ShieldAlert,
   Sparkles,
-  User,
-} from "lucide-react";
+  User} from "lucide-react";
 
 // ─── Status presentation ─────────────────────────────────────────────────────
 
@@ -277,7 +273,7 @@ export function Account360View({ projection }: { projection: WorkbenchProjection
   }
 
   const account = projection.entities.find((e) => e.entityType === "account");
-  const pendingApprovals = projection.approvals.filter((a) => a.status === "pending");
+  const _pendingApprovals = projection.approvals.filter((a) => a.status === "pending");
 
   return (
     <div

@@ -1,0 +1,48 @@
+import { workProfileFromMetadata, workRoleOption, type WorkProfile, type WorkRole } from "@spineworkspace/workbench-config";
+import { bearerFromRequestHeaders } from "@/lib/session";
+import { configuredGatewayOrigin, resolveGatewayFetcher } from "./gateway-transport";
+
+export interface WorkspaceIdentity {
+  userId: string; email: string | null; name: string | null;
+  tenantId: string | null; tenantName: string | null; membershipRole: string | null;
+  roles: string[]; accessibleDomains: string[]; workProfile: WorkProfile | null;
+  needsWorkspace: boolean; needsTenantSelection: boolean; needsWorkProfile: boolean;
+  availableWorkRoles: WorkRole[];
+}
+
+const stringValue = (value: unknown): string | null => typeof value === "string" && value.trim() ? value : null;
+const record = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+
+/** Gateway verifies identity and resolves durable membership on every read. */
+export async function readWorkspaceIdentity(incoming: Headers): Promise<{ status: number; user: WorkspaceIdentity | null }> {
+  const bearer = bearerFromRequestHeaders(incoming);
+  if (!bearer) return { status: 401, user: null };
+  const origin = configuredGatewayOrigin();
+  if (!origin) return { status: 503, user: null };
+  try {
+    const response = await (await resolveGatewayFetcher())(`${origin}/api/v1/auth/me`, {
+      headers: { authorization: bearer }, cache: "no-store", signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return { status: response.status === 401 || response.status === 403 ? response.status : 503, user: null };
+    const body = record(await response.json());
+    const actor = record(body.user);
+    const userId = stringValue(actor.id);
+    if (!userId) return { status: 503, user: null };
+    const tenant = record(body.tenant);
+    const tenantId = stringValue(body.tenant_id);
+    const membershipRole = stringValue(actor.role);
+    const workProfile = workProfileFromMetadata({ work_profile: body.work_profile });
+    return { status: 200, user: {
+      userId, email: stringValue(actor.email), name: stringValue(actor.name), tenantId, tenantName: stringValue(tenant.name),
+      membershipRole, roles: membershipRole ? [membershipRole] : [], workProfile,
+      accessibleDomains: Array.isArray(body.allowed_domains) ? body.allowed_domains.filter((id): id is string => typeof id === "string") : [],
+      needsWorkspace: !tenantId && body.needsTenantSelection !== true,
+      needsTenantSelection: body.needsTenantSelection === true,
+      needsWorkProfile: Boolean(tenantId && (body.needs_work_profile === true || !workProfile)),
+      availableWorkRoles: Array.isArray(body.available_work_roles) ? body.available_work_roles.flatMap((value) => {
+        const option = workRoleOption(record(value).role);
+        return option ? [option.role] : [];
+      }) : [],
+    } };
+  } catch { return { status: 503, user: null }; }
+}

@@ -225,7 +225,7 @@ export function CampaignsView() {
               campaign.total_opened > 0
                 ? ((campaign.total_clicked / campaign.total_opened) * 100).toFixed(1)
                 : 0;
-            const conversionRate =
+            const _conversionRate =
               campaign.total_sent > 0
                 ? ((campaign.total_leads / campaign.total_sent) * 100).toFixed(1)
                 : 0;

@@ -6,16 +6,14 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Search,
-  Plus,
-  Filter,
+  Plus, 
   Clock,
   Users,
   TrendingUp,
   Eye,
   Compass,
   Brain,
-  Zap,
-} from 'lucide-react'
+  Zap} from 'lucide-react'
 import { useSpineEntities } from '@/lib/hooks/use-spine'
 import { getDepartment } from '@/lib/platform/departments'
 import type { DepartmentId } from '@/lib/platform/departments'
@@ -30,7 +28,7 @@ export function DepartmentWorkbench({
   onOODAAction,
 }: DepartmentWorkbenchProps) {
   const [searchQuery, setSearchQuery] = useState('')
-  const [showFilters, setShowFilters] = useState(false)
+  const [_showFilters, _setShowFilters] = useState(false)
   const [selectedEntity, setSelectedEntity] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState('overview')
 
@@ -39,7 +37,6 @@ export function DepartmentWorkbench({
 
   // Load entities for all primary entity types
   const entityQueries = dept.primaryEntities.map(entityType => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
     const query = useSpineEntities(entityType)
     return { entityType, ...query }
   })
@@ -63,6 +60,7 @@ export function DepartmentWorkbench({
   }, [allEntities])
 
   // Get icon component
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- intentional lazy require
   const IconComponent = require('lucide-react')[dept.icon] || Clock
 
   return (

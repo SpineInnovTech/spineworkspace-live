@@ -4,8 +4,6 @@
  */
 
 import { openai } from "@ai-sdk/openai";
-import { anthropic } from "@ai-sdk/anthropic";
-import { google } from "@ai-sdk/google";
 
 export type ModelProvider = "openai" | "anthropic" | "google" | "bedrock";
 export type ModelSize = "small" | "medium" | "large";
@@ -36,7 +34,7 @@ export const models = {
 /**
  * Model Selection for Different Tasks
  */
-export const selectModel = (task: string, size: ModelSize = "medium") => {
+export const selectModel = (task: string, _size: ModelSize = "medium") => {
   const taskLower = task.toLowerCase();
 
   // Fast path: Quick queries, summaries

@@ -1932,14 +1932,14 @@
       "declared": true,
       "external_accounts": [
         {
-          "fingerprint": "descope:project:P3HJyxnAdfub8F7R5kDaaYWyJWTW",
-          "display_name": "P3HJyxnAdfub8F7R5kDaaYWyJWTW",
+          "fingerprint": "descope:project:P3KImUawqbaEhUX8Ihoep2ojGTNt",
+          "display_name": "P3KImUawqbaEhUX8Ihoep2ojGTNt",
           "account_type": "project",
           "resolution_confidence": 1,
           "evidence": [
             {
               "type": "human_verified",
-              "value": "descope:project:P3HJyxnAdfub8F7R5kDaaYWyJWTW"
+              "value": "descope:project:P3KImUawqbaEhUX8Ihoep2ojGTNt"
             }
           ],
           "routes": [
@@ -6633,7 +6633,7 @@
         "principal_id": "usr:unresolved",
         "provider": "descope",
         "provider_principal_id": null,
-        "external_account_id": "descope:project:P3HJyxnAdfub8F7R5kDaaYWyJWTW",
+        "external_account_id": "descope:project:P3KImUawqbaEhUX8Ihoep2ojGTNt",
         "auth_type": "oauth",
         "credential_owner": "claude-code",
         "credential_key": "config:claude-code:descope",
@@ -8057,7 +8057,7 @@
         "principal_id": "usr:unresolved",
         "provider": "descope",
         "provider_principal_id": null,
-        "external_account_id": "descope:project:P3HJyxnAdfub8F7R5kDaaYWyJWTW",
+        "external_account_id": "descope:project:P3KImUawqbaEhUX8Ihoep2ojGTNt",
         "auth_type": "oauth",
         "credential_owner": "claude-desktop",
         "credential_key": "config:claude-desktop:descope",
@@ -8687,7 +8687,7 @@
         "principal_id": "usr:unresolved",
         "provider": "descope",
         "provider_principal_id": null,
-        "external_account_id": "descope:project:P3HJyxnAdfub8F7R5kDaaYWyJWTW",
+        "external_account_id": "descope:project:P3KImUawqbaEhUX8Ihoep2ojGTNt",
         "auth_type": "oauth",
         "credential_owner": "cursor",
         "credential_key": "config:cursor:descope",
@@ -10508,7 +10508,7 @@
         "principal_id": "usr:unresolved",
         "provider": "descope",
         "provider_principal_id": null,
-        "external_account_id": "descope:project:P3HJyxnAdfub8F7R5kDaaYWyJWTW",
+        "external_account_id": "descope:project:P3KImUawqbaEhUX8Ihoep2ojGTNt",
         "auth_type": "oauth",
         "credential_owner": "windsurf",
         "credential_key": "config:windsurf:descope",
@@ -11068,7 +11068,7 @@
         "principal_id": "usr:unresolved",
         "provider": "descope",
         "provider_principal_id": null,
-        "external_account_id": "descope:project:P3HJyxnAdfub8F7R5kDaaYWyJWTW",
+        "external_account_id": "descope:project:P3KImUawqbaEhUX8Ihoep2ojGTNt",
         "auth_type": "oauth",
         "credential_owner": "opencode",
         "credential_key": "config:opencode:descope",
@@ -12568,7 +12568,7 @@
         "principal_id": "usr:unresolved",
         "provider": "descope",
         "provider_principal_id": null,
-        "external_account_id": "descope:project:P3HJyxnAdfub8F7R5kDaaYWyJWTW",
+        "external_account_id": "descope:project:P3KImUawqbaEhUX8Ihoep2ojGTNt",
         "auth_type": "oauth",
         "credential_owner": "codex",
         "credential_key": "config:codex:descope",
@@ -13608,7 +13608,7 @@
         "principal_id": "usr:unresolved",
         "provider": "descope",
         "provider_principal_id": null,
-        "external_account_id": "descope:project:P3HJyxnAdfub8F7R5kDaaYWyJWTW",
+        "external_account_id": "descope:project:P3KImUawqbaEhUX8Ihoep2ojGTNt",
         "auth_type": "oauth",
         "credential_owner": "devin",
         "credential_key": "oauth-or-config:devin:record:8e014d3ad004c818",

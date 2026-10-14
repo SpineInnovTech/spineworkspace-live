@@ -68,7 +68,7 @@ export function AuthConnectorsProvider({
   }, [initialHost]);
 
   // Auth methods
-  const signIn = useCallback(async (email: string, password: string) => {
+  const signIn = useCallback(async (email: string, _password: string) => {
     setLoading(true);
     setError(null);
     try {
@@ -100,7 +100,7 @@ export function AuthConnectorsProvider({
     }
   }, []);
 
-  const signUp = useCallback(async (name: string, email: string, password: string) => {
+  const signUp = useCallback(async (name: string, email: string, _password: string) => {
     setLoading(true);
     setError(null);
     try {

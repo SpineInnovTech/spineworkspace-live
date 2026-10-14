@@ -19,11 +19,9 @@ import {
   Copy,
   Check,
   ExternalLink,
-  RefreshCw,
-  Activity,
+  RefreshCw, 
   MessageSquare,
-  Hash,
-} from "lucide-react"
+  Hash} from "lucide-react"
 const PROVIDERS = [
   {
     id: "slack",
@@ -32,8 +30,7 @@ const PROVIDERS = [
     icon: MessageSquare,
     color: "bg-[#4A154B]",
     signature: "HMAC-SHA256",
-    events: ["message", "app_mention", "slash_command", "interaction"],
-  },
+    events: ["message", "app_mention", "slash_command", "interaction"]},
   {
     id: "discord",
     name: "Discord",
@@ -41,8 +38,7 @@ const PROVIDERS = [
     icon: Hash,
     color: "bg-[#5865F2]",
     signature: "Ed25519",
-    events: ["MESSAGE_CREATE", "INTERACTION_CREATE", "GUILD_MEMBER_ADD", "READY"],
-  },
+    events: ["MESSAGE_CREATE", "INTERACTION_CREATE", "GUILD_MEMBER_ADD", "READY"]},
   {
     id: "razorpay",
     name: "Razorpay",
@@ -50,8 +46,7 @@ const PROVIDERS = [
     icon: CreditCard,
     color: "bg-primary",
     signature: "HMAC-SHA256",
-    events: ["payment.authorized", "payment.captured", "order.paid", "refund.created"],
-  },
+    events: ["payment.authorized", "payment.captured", "order.paid", "refund.created"]},
   {
     id: "stripe",
     name: "Stripe",
@@ -59,8 +54,7 @@ const PROVIDERS = [
     icon: CreditCard,
     color: "bg-purple-500",
     signature: "HMAC-SHA256",
-    events: ["checkout.session.completed", "invoice.paid", "customer.subscription.updated"],
-  },
+    events: ["checkout.session.completed", "invoice.paid", "customer.subscription.updated"]},
   {
     id: "github",
     name: "GitHub",
@@ -68,8 +62,7 @@ const PROVIDERS = [
     icon: GitBranch,
     color: "bg-gray-700",
     signature: "HMAC-SHA256",
-    events: ["push", "pull_request", "issues", "deployment"],
-  },
+    events: ["push", "pull_request", "issues", "deployment"]},
   {
     id: "todoist",
     name: "Todoist",
@@ -77,8 +70,7 @@ const PROVIDERS = [
     icon: CheckSquare,
     color: "bg-danger",
     signature: "None",
-    events: ["item:added", "item:completed", "item:updated"],
-  },
+    events: ["item:added", "item:completed", "item:updated"]},
   {
     id: "notion",
     name: "Notion",
@@ -86,8 +78,7 @@ const PROVIDERS = [
     icon: FileText,
     color: "bg-gray-900",
     signature: "None",
-    events: ["page.created", "page.updated", "database.updated"],
-  },
+    events: ["page.created", "page.updated", "database.updated"]},
   {
     id: "ai-relay",
     name: "AI Relay",
@@ -95,8 +86,7 @@ const PROVIDERS = [
     icon: Bot,
     color: "bg-teal-500",
     signature: "HMAC-SHA256",
-    events: ["chat.completion", "embedding.created", "function.called"],
-  },
+    events: ["chat.completion", "embedding.created", "function.called"]},
 ]
 
 export function IntegrationsView() {

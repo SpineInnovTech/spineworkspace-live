@@ -17,6 +17,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 export const runtime = "nodejs";
 
@@ -50,7 +51,7 @@ export async function POST(request: NextRequest) {
     const membershipUrl = `${gatewayUrl}/api/v1/tenants/membership`;
 
     try {
-      const res = await fetch(membershipUrl, {
+      const res = await (await resolveGatewayFetcher())(membershipUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -82,7 +83,7 @@ export async function POST(request: NextRequest) {
         membership: data,
         message: `Membership created for ${body.userId} in tenant ${body.tenantId}`,
       });
-    } catch (fetchError) {
+    } catch (_fetchError) {
       // Gateway not reachable — this is expected in local dev
       // The membership will be auto-provisioned when the gateway is available
       return NextResponse.json({

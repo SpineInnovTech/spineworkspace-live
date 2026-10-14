@@ -23,14 +23,14 @@ describe("marketing middleware — URL estate", () => {
     expect(response.headers.get("location")).toBe("https://spineworkspace.com/");
   });
 
-  it("redirects apex /login and /signup to One Access", async () => {
+  it("redirects apex /login and /signup to the app auth surface", async () => {
     const login = await middleware(requestFor("www.spineworkspace.com", "/login?return=/"));
     expect(login.status).toBe(302);
-    expect(login.headers.get("location")).toBe("https://auth.spineworkspace.com/login?return=/");
+    expect(login.headers.get("location")).toBe("https://app.spineworkspace.com/login?return=/");
 
     const signup = await middleware(requestFor("spineworkspace.com", "/signup"));
     expect(signup.status).toBe(302);
-    expect(signup.headers.get("location")).toBe("https://auth.spineworkspace.com/signup");
+    expect(signup.headers.get("location")).toBe("https://app.spineworkspace.com/signup");
   });
 
   it("serves lens doors on work subdomains", async () => {

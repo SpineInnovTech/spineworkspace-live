@@ -16,9 +16,14 @@ export function gatewayOrigin(): string {
   ).replace(/\/$/, "");
 }
 
-export type BffAuth =
-  | { ok: true; bearer: string; tenantId: string; actorId: string }
-  | { ok: false; status: 401 | 403; error: string };
+export type BffAuth = {
+  ok: boolean;
+  bearer?: string;
+  tenantId?: string;
+  actorId?: string;
+  status?: number;
+  error?: string;
+};
 
 export async function requireMarketplaceBffAuth(
   request: NextRequest | Request,
@@ -55,10 +60,13 @@ export async function requireMarketplaceBffAuth(
 }
 
 /** Provision workspace when the session has identity but no tenant yet (external signup). */
-export async function ensureGatewayTenant(bearer: string): Promise<
-  | { ok: true; tenantId: string; created: boolean }
-  | { ok: false; status: number; error: string }
-> {
+export async function ensureGatewayTenant(bearer: string): Promise<{
+  ok: boolean;
+  tenantId?: string;
+  created?: boolean;
+  status?: number;
+  error?: string;
+}> {
   const response = await fetch(`${gatewayOrigin()}/api/v1/onboarding/workspace`, {
     method: "POST",
     headers: {
@@ -70,6 +78,7 @@ export async function ensureGatewayTenant(bearer: string): Promise<
   });
   const body = (await response.json().catch(() => null)) as {
     tenant_id?: string;
+    created?: boolean;
     error?: string;
   } | null;
   if (!response.ok || !body?.tenant_id) {
@@ -82,7 +91,7 @@ export async function ensureGatewayTenant(bearer: string): Promise<
   return {
     ok: true,
     tenantId: body.tenant_id,
-    created: response.status === 201,
+    created: typeof body.created === "boolean" ? body.created : response.status === 201,
   };
 }
 
@@ -91,7 +100,7 @@ export async function gatewayFetchJson<T>(
   tenantId: string,
   path: string,
   init: RequestInit = {}
-): Promise<{ ok: true; status: number; data: T } | { ok: false; status: number; error: string }> {
+): Promise<{ ok: boolean; status: number; data?: T; error?: string }> {
   const headers: Record<string, string> = {
     Authorization: bearer,
     "Content-Type": "application/json",

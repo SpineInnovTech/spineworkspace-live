@@ -7,7 +7,7 @@ import { buildCustomerZeroManifest, buildDevManifest, getEnabledServers } from "
 /**
  * P2.5 — External-profile parity and anti-leakage guardrails.
  *
- * Canon: external tenants receive only the public MCP contract (19 governed
+ * Canon: external tenants receive only the public MCP contract (29 governed
  * tools), scoped OAuth, and mandatory approval. Internal tools never appear
  * in a public catalog snapshot. These assertions run against the ACTUAL
  * catalog artifacts on disk — not literals — so drift fails CI.
@@ -48,8 +48,8 @@ describe("P2.5: external-profile parity and anti-leakage", () => {
     expect(catalog.tools).toBeDefined();
   });
 
-  it("public catalog exposes exactly the canonical 19 governed tools", () => {
-    expect(catalog.tools).toHaveLength(19);
+  it("public catalog exposes exactly the canonical 29 governed tools", () => {
+    expect(catalog.tools).toHaveLength(29);
   });
 
   it("no internal-only or diagnostic tool leaks into the public catalog", () => {

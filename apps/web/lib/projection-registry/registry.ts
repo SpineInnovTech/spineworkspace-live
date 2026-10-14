@@ -1,5 +1,6 @@
 import type { CanvasBlockDefinition, ProjectionId, ProjectionManifest, ViewManifest } from "./types";
 import { HOST_TO_PROJECTION } from "./hosts";
+import { workbookViewsForProjection, type WorkbookViewDefinition } from "@spineworkspace/workbench-config";
 import { completeProjectionManifest } from "./complete-manifest";
 import { founder as founderBase } from "./work/founder";
 import { founderops as founderopsBase } from "./work/founderops";
@@ -150,6 +151,35 @@ export function resolveProjectionLabel(segment: string): ProjectionId | null {
 export function projectionHomeViewPath(projectionId: ProjectionId): string {
   const manifest = getProjectionOrNull(projectionId);
   return manifest?.homeView ?? manifest?.views[0]?.path ?? "dashboard";
+}
+
+/**
+ * Catalog reconciliation is deliberately separate from Gateway activation.
+ * An Excel view may be declared here without a rendered component or
+ * One Auth projection grant. Do not use this list as an authorization source.
+ */
+export interface WorkbookViewRegistryStatus {
+  readonly catalogView: WorkbookViewDefinition;
+  readonly manifestViewId: string | null;
+  readonly status: "shared-shell" | "manifest-declared" | "catalog-only" | "blocked";
+}
+
+export function getWorkbookViewRegistryStatus(projectionId: string): WorkbookViewRegistryStatus[] {
+  const registered = getProjectionOrNull(projectionId);
+  return workbookViewsForProjection(projectionId).map((catalogView) => {
+    if (catalogView.state === "shared")
+      return { catalogView, manifestViewId: null, status: "shared-shell" };
+    if (catalogView.classification === "blocked")
+      return { catalogView, manifestViewId: null, status: "blocked" };
+    const manifestView = registered?.views.find(
+      (view) => view.path === catalogView.slug || view.label.toLowerCase() === catalogView.label.toLowerCase()
+    );
+    return {
+      catalogView,
+      manifestViewId: manifestView?.id ?? null,
+      status: manifestView ? "manifest-declared" : "catalog-only",
+    };
+  });
 }
 
 export function getAllProjections(): ProjectionManifest[] {

@@ -1,14 +1,5 @@
-import { describe, expect, it, beforeEach, afterEach } from "vitest";
+import { describe, expect, it } from "vitest";
 import { customerZeroSeed } from "@/lib/customer-zero/data";
-import {
-  filterWorkByDomain,
-  initialWorkbenchState,
-  selectContent,
-  workbenchReducer,
-} from "@/lib/customer-zero/state";
-import { useWorkspaceDiscovery } from "@/lib/platform/hooks";
-import { gatewayClient } from "@/lib/gateway-client";
-import type { TwinProposal } from "@/lib/platform";
 
 describe("Customer Zero proof harness", () => {
   // Stage 1: Clean tenant creation
@@ -96,7 +87,7 @@ describe("Customer Zero proof harness", () => {
   it("different tenant cannot infer another tenant's records", () => {
     // The audit requires that tenant isolation is enforced at the Gateway level
     // The seed data is tenant-scoped; no cross-tenant data leakage
-    const otherTenantSeed = { ...seed };
+    const _otherTenantSeed = { ...seed };
     // Verify no shared mutable state that would allow cross-tenant inference
     expect(seed.sources.every((s) => s.state === "seeded")).toBe(true);
   });

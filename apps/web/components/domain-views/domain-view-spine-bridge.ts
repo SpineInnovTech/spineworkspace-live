@@ -39,7 +39,7 @@ export const DOMAIN_VIEW_TO_SPINE_MANIFEST_VIEW: Record<string, Record<string, s
 export function resolveSpineManifestViewId(
   domainId: string,
   domainViewId: string,
-  spineProjectionId: string
+  _spineProjectionId: string
 ): string {
   const aliased = DOMAIN_VIEW_TO_SPINE_MANIFEST_VIEW[domainId]?.[domainViewId];
   return aliased ?? domainViewId;

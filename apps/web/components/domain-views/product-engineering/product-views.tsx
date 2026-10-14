@@ -5,30 +5,18 @@
  * All data from Spine SSOT product_engineering projection.
  */
 import { useState, useMemo } from "react";
-import {
-  Map,
-  Layers,
+import {  
   Bug,
   Zap,
   CheckSquare,
   Rocket,
   Search,
-  Plus,
-  Clock,
-  CheckCircle,
-  AlertTriangle,
-  TrendingUp,
-  TrendingDown,
-  X,
-  Filter,
-  GitPullRequest,
-  BarChart3,
-  Activity,
-  Users,
+  Plus,  
+  AlertTriangle,  
+  GitPullRequest, 
   MessageSquare,
   Star,
-  ThumbsUp,
-} from "lucide-react";
+  ThumbsUp} from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 

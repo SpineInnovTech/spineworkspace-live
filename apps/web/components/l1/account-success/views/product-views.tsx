@@ -13,7 +13,6 @@
  *   - DataSentinel, VaultGuard, ArchitectIQ, TemplateForge, DealDesk
  */
 import React from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { ProductView } from "@/components/l1/views/product-view";
 
 export function DataSentinelView() {

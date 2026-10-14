@@ -9,14 +9,8 @@ import {
   Plus,
   Clock,
   Video,
-  FileText,
-  Users,
-  ChevronLeft,
-  ChevronRight,
-  MoreHorizontal,
-  CheckCircle,
-  XCircle,
-} from "lucide-react";
+  FileText,    
+  CheckCircle} from "lucide-react";
 import { type CSMMeeting } from "./csm-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 

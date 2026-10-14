@@ -888,20 +888,9 @@ export async function recordLineage(env: Env, execution: LineageRecord): Promise
 }
 
 export async function executeExternalAction(
-  env: Env,
-  proposal: Proposal
+  _env: Env,
+  _proposal: Proposal
 ): Promise<{ status: "completed" | "failed" | "simulated"; result?: any; error?: string }> {
-  const target_tool = proposal.action_target?.tool || "unknown";
-  const action_type = proposal.action_type;
-  const parameters = proposal.action_parameters;
-
-  const db = env.D1;
-  const connection = await db
-    .prepare(
-      `SELECT * FROM governance_data WHERE type = 'sync_status' AND tool_name = ? AND status = 'connected'`
-    )
-    .bind(target_tool)
-    .first();
 
   return {
     status: "failed",

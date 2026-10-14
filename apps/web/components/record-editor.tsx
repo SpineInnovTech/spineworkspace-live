@@ -21,7 +21,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -74,7 +73,7 @@ import {
   useRecordDelete,
   useEntityLink,
 } from "@/lib/spine-network/hooks";
-import type { SpineEntity } from "@/lib/types/spine";
+import type {} from "@/lib/types/spine";
 
 interface RecordEditorProps {
   entityType: string;

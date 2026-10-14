@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { EntityKanban } from "@/components/domain-views/workbench/entity-kanban";
 import { EntityList } from "@/components/domain-views/workbench/entity-list";
 import { useSpineEntitiesBatch } from "@/hooks/use-spine-entities";
@@ -26,7 +26,7 @@ export function DepartmentWorkspace({
   }
 
   const entities = useSpineEntitiesBatch([config.objectType]);
-  const rows: BusinessObject[] = entities.data?.[config.objectType] || [];
+  const rows = (entities.data?.[config.objectType] as unknown as BusinessObject[] | undefined) || [];
 
   const columns =
     config.views

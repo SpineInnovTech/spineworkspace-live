@@ -2,13 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   CORE_SYSTEM_AGENTS,
   DOMAIN_SPECIALIZED_AGENTS,
-  SPECIALIZED_SUBAGENTS,
-  ALL_SPINEWORKSPACE_AGENTS,
+  SPECIALIZED_SUBAGENTS, 
   getAgentById,
   getAgentsForDomain,
   evaluateAgentActivationState,
-  executeAgentTaskMock,
-} from "./agent-registry";
+  executeAgentTaskMock} from "./agent-registry";
 
 describe("SpineWorkspace Agent Registry & Activation", () => {
   it("registers all canonical core system agents", () => {

@@ -647,6 +647,8 @@ export interface EntryInput {
   activeTenantId: string | null;
   activeWorkspaceId: string | null;
   role: string | null;
+  /** Durable active membership metadata; never a client role hint. */
+  membershipMetadata?: unknown;
   /** Requested domain (host/header/param). A request only — never authority. */
   requestedDomain?: RequestedDomain | null;
   /** Active tenant is an internal-company tenant (configured, never inferred). */
@@ -658,11 +660,11 @@ export interface EntryInput {
  * membership/role alone; the requested domain never widens it.
  */
 export function entryDomainFields(
-  input: Pick<EntryInput, "activeTenantId" | "role" | "requestedDomain" | "internalCompany">
+  input: Pick<EntryInput, "activeTenantId" | "role" | "membershipMetadata" | "requestedDomain" | "internalCompany">
 ) {
   const internalCompany = Boolean(input.activeTenantId && input.internalCompany);
   const allowed = input.activeTenantId
-    ? allowedDomainsForRole(input.role).filter((id) => internalCompany || !INTERNAL_ONLY.has(id))
+    ? allowedDomainsForRole(input.role, input.membershipMetadata).filter((id) => internalCompany || !INTERNAL_ONLY.has(id))
     : [];
   const requested = input.requestedDomain?.domain ?? null;
   const internalOnly = Boolean(input.requestedDomain?.internalOnly);

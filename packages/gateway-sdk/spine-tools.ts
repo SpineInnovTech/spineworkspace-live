@@ -1,12 +1,12 @@
 /**
- * IW Spine Tools — canonical 19-tool public MCP contract
+ * Spine Network — existing 29-tool public MCP semantic contract
  *
- * These are the ONLY tools exposed in the public IW-Spine-Network Plugin
- * and IW-Spine-Network MCP marketplace artifacts. No surface may define
- * a different tool count or extend this list without an architecture review.
+ * These are the CURRENTLY ratified public tools exposed through the one
+ * Spine Network MCP/Plugin entry. Adding safe Bridge/orchestration wrappers
+ * requires another architecture review and public-surface parity check.
  *
- * Authority: IMPLEMENTATION_CONTRACT_v1.1.md §6 and
- *            IW_SPINE_NETWORK_PLUGIN_AND_MCP_MARKETPLACE_CONTRACT.md §3.1
+ * Authority: ADR-2026-10-10-01 (Spine Network unified public entry)
+ *            + ADR-2026-09-27-02 (29 public semantic tools)
  *
  * The broader internal MCP Pool and provider capability tools are NOT public
  * and must NOT appear in any external manifest or marketplace listing.
@@ -38,21 +38,27 @@ export const IW_SPINE_TOOL_NAMES = [
   "get_signals",
   "get_work",
   "get_evidence",
+  // Context depth and impact analysis (ADR-2026-09-27-02)
+  "get_business_context",
+  "get_context_continuity",
+  "get_entity_detail",
+  "get_change_impact",
+  "get_impact_summary",
 ] as const satisfies readonly string[];
 
 /**
- * Exhaustive union of the 24 public IW Spine Tool names.
+ * Exhaustive union of the 29 public Spine Network Tool names.
  * Use this type to prevent accidental tool-name drift across packages.
  */
 export type IwSpineToolName = (typeof IW_SPINE_TOOL_NAMES)[number];
 
 /**
- * Assert at compile time that the list has exactly 24 entries.
+ * Assert at compile time that the list has exactly 29 entries.
  * A TypeScript tuple length check: if this line errors, the list is wrong.
  */
-type _Assert24 = (typeof IW_SPINE_TOOL_NAMES)["length"] extends 24 ? true : never;
+type _Assert29 = (typeof IW_SPINE_TOOL_NAMES)["length"] extends 29 ? true : never;
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const _check: _Assert24 = true;
+const _check: _Assert29 = true;
 
 /**
  * Minimal MCP tool descriptor used in the public manifest.
@@ -68,7 +74,7 @@ export interface SpineToolDescriptor {
 }
 
 /**
- * The frozen public IW Spine Tools manifest.
+ * The currently ratified public Spine Network Tools manifest.
  *
  * Description strings are public-facing and appear in marketplace listings.
  * Tool descriptions must be accurate, terse, and free of internal topology.
@@ -207,6 +213,31 @@ export const IW_SPINE_TOOLS: readonly SpineToolDescriptor[] = [
     name: "get_evidence",
     description:
       "Return evidence and verification records supporting the current Business Context.",
+    requiresApproval: false,
+  },
+  {
+    name: "get_business_context",
+    description: "Return the governed business context bundle for the actor's work and organizational scope.",
+    requiresApproval: false,
+  },
+  {
+    name: "get_context_continuity",
+    description: "Return original context, material changes and salience for the actor's authorized work.",
+    requiresApproval: false,
+  },
+  {
+    name: "get_entity_detail",
+    description: "Return canonical entity details, permitted relationships and provenance.",
+    requiresApproval: false,
+  },
+  {
+    name: "get_change_impact",
+    description: "Return the evidence-backed impact assessment for an entity or change.",
+    requiresApproval: false,
+  },
+  {
+    name: "get_impact_summary",
+    description: "Return a ranked summary of the material impacts on authorized goals, KPIs and work.",
     requiresApproval: false,
   },
 ] as const;

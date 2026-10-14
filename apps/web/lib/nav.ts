@@ -23,10 +23,8 @@ import {
   Layers,
   LayoutDashboard,
   Lightbulb,
-  ListChecks,
-  Lock,
-  Mail,
-  MessageSquare,
+  ListChecks, 
+  Mail, 
   Phone,
   Plug,
   Rocket,
@@ -41,8 +39,7 @@ import {
   Video,
   Workflow,
   Zap,
-  type LucideIcon,
-} from "lucide-react";
+  type LucideIcon} from "lucide-react";
 import { DEPARTMENT_WORKBENCHES } from "./workbench-catalog";
 
 export type NavItem = {

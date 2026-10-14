@@ -5,7 +5,7 @@ import {
   proxyToGateway,
   type WorkbenchEnv,
 } from "./index.js";
-import type { WorkbenchRelationalStore } from "../../../packages/context-contracts/src/workbench-route-assembly.ts";
+import type { WorkbenchRelationalStore } from "../../../packages/context-contracts/src/workbench-route-assembly";
 
 function req(path: string, init?: RequestInit): Request {
   return new Request(`https://workbench.spineworkspace.com${path}`, init);
@@ -85,7 +85,7 @@ describe("Workbench Edge BFF", () => {
 
   it("assembles My Work from RelationalStoreAdapter after one Gateway identity binding", async () => {
     const store: WorkbenchRelationalStore = {
-      async query(sql, params) {
+      async query<T = unknown>(sql: string, params?: unknown[]): Promise<T[]> {
         if (sql.includes("spine.work_records")) {
           return [
             {
@@ -99,16 +99,16 @@ describe("Workbench Edge BFF", () => {
               owner_id: params?.[1],
               related_entity_ids: [],
             },
-          ];
+          ] as T[];
         }
-        return [];
+        return [] as T[];
       },
     };
     const gatewayCalls: string[] = [];
     const env: WorkbenchEnv = {
       GATEWAY: {
         fetch: async (input: RequestInfo | URL) => {
-          const url = String(input);
+          const url = input instanceof Request ? input.url : String(input);
           gatewayCalls.push(url);
           return Response.json({
             profile: {

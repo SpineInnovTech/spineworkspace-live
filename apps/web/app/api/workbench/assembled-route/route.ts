@@ -11,6 +11,7 @@ import {
   type ServiceBindingFetcher,
 } from "@spineworkspace/context-contracts";
 import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+import { bearerFromRequestHeaders } from "@/lib/session";
 
 function requirementsFor(routeId: string): RouteDataRequirements {
   if (routeId === "account-360" || routeId === "account360") return ACCOUNT_360_REQUIREMENTS;
@@ -32,6 +33,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
+function isHeadersInit(value: unknown): value is HeadersInit {
+  if (value instanceof Headers) return true;
+  if (Array.isArray(value)) {
+    return value.every((entry) =>
+      Array.isArray(entry) && entry.length === 2 && entry.every((part) => typeof part === "string")
+    );
+  }
+  return isRecord(value) && Object.values(value).every((part) => typeof part === "string");
+}
+
 function dimensionString(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
@@ -50,8 +61,11 @@ export async function GET(request: Request) {
       const source =
         input instanceof Request ? new URL(input.url) : new URL(String(input), "https://gateway.internal");
       const target = new URL(`${source.pathname}${source.search}`, "https://gateway.internal");
-      const headers = new Headers(init?.headers);
-      const authorization = request.headers.get("authorization");
+      const headers = new Headers(input instanceof Request ? input.headers : undefined);
+      if (isRecord(init) && isHeadersInit(init.headers)) {
+        new Headers(init.headers).forEach((value, name) => headers.set(name, value));
+      }
+      const authorization = bearerFromRequestHeaders(request.headers);
       const cookie = request.headers.get("cookie");
       if (authorization) headers.set("authorization", authorization);
       if (cookie) headers.set("cookie", cookie);

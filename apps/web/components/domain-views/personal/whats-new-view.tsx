@@ -14,16 +14,10 @@
 import React, { useState, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import {
-  Sparkles,
-  Zap,
-  Bug,
-  Wrench,
-  Shield,
+  Sparkles,  
   Calendar,
-  RefreshCw,
-  ExternalLink,
-  ArrowRight,
-} from "lucide-react";
+  RefreshCw, 
+  ArrowRight} from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 
 /* ── Recent changelog entries (embedded fallback) ── */

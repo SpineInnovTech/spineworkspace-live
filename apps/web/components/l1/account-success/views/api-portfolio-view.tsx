@@ -3,7 +3,6 @@
  * Entity: API_Portfolio
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import {
   Search,
   Activity,
@@ -11,16 +10,13 @@ import {
   WifiOff,
   Loader2,
   AlertTriangle,
-  Code,
-  ArrowRight,
-} from "lucide-react";
+  Code} from "lucide-react";
 import { useNavigate } from "react-router";
 import {
   getAccountName,
   formatNumber,
   statusColor,
-  type APIPortfolio,
-} from "../csm-intelligence-data";
+  type APIPortfolio} from "../csm-intelligence-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 const typeColors: Record<string, string> = {
@@ -30,7 +26,7 @@ const typeColors: Record<string, string> = {
 };
 
 export function ApiPortfolioView() {
-  const navigate = useNavigate();
+  const _navigate = useNavigate();
   const {
     data: apiPortfolioData,
     isLoading,

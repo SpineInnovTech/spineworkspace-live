@@ -11,9 +11,7 @@ import {
   Receipt,
   Sparkles,
   Ticket,
-  X,
-  Zap,
-} from 'lucide-react'
+  Zap} from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -24,8 +22,7 @@ import {
   SheetContent,
   SheetDescription,
   SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
+  SheetTitle} from '@/components/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
@@ -34,8 +31,7 @@ import {
   type LinkedRecord,
   type TimelineEvent,
   type TwinSuggestion,
-  type WorkspaceEntity,
-} from '@/components/iw/state/workspace-store'
+  type WorkspaceEntity} from '@/components/iw/state/workspace-store'
 
 const linkedIcon: Record<LinkedRecord['kind'], React.ComponentType<{ className?: string }>> = {
   email: Mail,
@@ -43,8 +39,7 @@ const linkedIcon: Record<LinkedRecord['kind'], React.ComponentType<{ className?:
   document: FileText,
   task: Check,
   invoice: Receipt,
-  ticket: Ticket,
-}
+  ticket: Ticket}
 
 const channelDot: Record<TimelineEvent['channel'], string> = {
   crm: 'bg-sky-400',
@@ -53,8 +48,7 @@ const channelDot: Record<TimelineEvent['channel'], string> = {
   billing: 'bg-emerald-400',
   calendar: 'bg-rose-400',
   docs: 'bg-blue-400',
-  twin: 'bg-primary',
-}
+  twin: 'bg-primary'}
 
 function healthTone(health: number) {
   if (health >= 80) return 'text-emerald-400'
@@ -67,14 +61,12 @@ function healthTone(health: number) {
 const twinIcon: Record<TwinSuggestion['tone'], React.ComponentType<{ className?: string }>> = {
   insight: Sparkles,
   risk: AlertTriangle,
-  action: Zap,
-}
+  action: Zap}
 
 const twinTone: Record<TwinSuggestion['tone'], string> = {
   insight: 'border-sky-500/30 bg-sky-500/5',
   risk: 'border-rose-500/30 bg-rose-500/5',
-  action: 'border-primary/30 bg-primary/5',
-}
+  action: 'border-primary/30 bg-primary/5'}
 
 function TwinCard({ entity, suggestion }: { entity: WorkspaceEntity; suggestion: TwinSuggestion }) {
   const { sendCommand } = useWorkspace()
@@ -104,16 +96,13 @@ function TwinCard({ entity, suggestion }: { entity: WorkspaceEntity; suggestion:
                 target: { entityType: entity.kind, entityId: entity.id },
                 payload: {
                   suggestionId: suggestion.id,
-                  capability: suggestion.capability ?? null,
-                },
+                  capability: suggestion.capability ?? null},
                 optimisticActions: [
                   {
                     type: 'apply-twin',
                     entityId: entity.id,
-                    suggestionId: suggestion.id,
-                  },
-                ],
-              })
+                    suggestionId: suggestion.id},
+                ]})
               toast.success('Twin executed', { description: suggestion.capability })
             }}
           >
@@ -130,8 +119,7 @@ function TwinCard({ entity, suggestion }: { entity: WorkspaceEntity; suggestion:
               projectionId: `entity.${entity.id}`,
               target: { entityType: entity.kind, entityId: entity.id },
               payload: { suggestionId: suggestion.id },
-              optimisticActions: [{ type: 'dismiss-twin', id: suggestion.id }],
-            })
+              optimisticActions: [{ type: 'dismiss-twin', id: suggestion.id }]})
           }}
         >
           Dismiss
@@ -147,8 +135,7 @@ function EditableField({
   entityId,
   label,
   value,
-  editable,
-}: {
+  editable}: {
   entityId: string
   label: string
   value: string
@@ -168,8 +155,7 @@ function EditableField({
         projectionId: `entity.${entityId}`,
         target: { entityType: 'entity', entityId },
         payload: { label, value: draft },
-        optimisticActions: [{ type: 'update-entity-field', entityId, label, value: draft }],
-      })
+        optimisticActions: [{ type: 'update-entity-field', entityId, label, value: draft }]})
       toast.success('Field updated', { description: label })
     }
   }
@@ -231,7 +217,7 @@ export function EntityWorkspace() {
 }
 
 function EntityBody({ entity }: { entity: WorkspaceEntity }) {
-  const { dispatch, sendCommand, twinDismissed, articles, views } = useWorkspace()
+  const { dispatch: _dispatch, sendCommand, twinDismissed, articles, views } = useWorkspace()
   const activeSuggestions = entity.suggestions.filter((s) => !twinDismissed.includes(s.id))
   const linkedPages = articles.filter((article) => article.linkedEntityIds.includes(entity.id))
   const relatedViews = views.filter((view) => view.entityIds.includes(entity.id))
@@ -272,11 +258,8 @@ function EntityBody({ entity }: { entity: WorkspaceEntity }) {
                         actor: 'You',
                         action: `Moved to ${stage}`,
                         time: 'just now',
-                        channel: 'crm',
-                      },
-                    },
-                  ],
-                })
+                        channel: 'crm'}},
+                  ]})
                 toast.success('Stage updated', { description: stage })
               }}
               className={cn(

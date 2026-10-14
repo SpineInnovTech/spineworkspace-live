@@ -109,7 +109,7 @@ else
   fail "No smoke tests"
 fi
 
-if [ -f "apps/web/vitest.config.ts" ]; then
+if [ -f "apps/web/vitest.config.mts" ]; then
   pass "Vitest config present" 5
 else
   fail "Vitest config missing"

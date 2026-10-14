@@ -2,6 +2,7 @@
 
 import {
   Building2,
+  CreditCard,
   KeyRound,
   Layers,
   Lock,
@@ -572,10 +573,10 @@ function AdminHubView() {
         title="Admin"
         description="Workspace administration hub — organizations, access, billing, and platform controls."
       />
-      <CardGrid columns={3}>
-        <EntityCard title="Organizations" description="Tenants and org provisioning" meta="4 orgs" />
-        <EntityCard title="Users & roles" description="Members, RBAC, permissions" meta="271 users" />
-        <EntityCard title="Billing & paywall" description="Plans, entitlements, spend" meta="Enterprise" />
+      <CardGrid>
+        <EntityCard icon={Building2} title="Organizations" description="Tenants and org provisioning" meta="4 orgs" />
+        <EntityCard icon={Users} title="Users & roles" description="Members, RBAC, permissions" meta="271 users" />
+        <EntityCard icon={CreditCard} title="Billing & paywall" description="Plans, entitlements, spend" meta="Enterprise" />
       </CardGrid>
     </div>
   )

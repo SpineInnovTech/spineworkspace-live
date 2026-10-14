@@ -24,6 +24,7 @@ export const EXPLICIT_VIEW_POLICY_REFERENCES = {
     commitments: "context_free",
     risks: "elevated",
     initiatives: "context_free",
+    "company-goals-and-okrs": "context_free",
   },
   sales: {
     dashboard: "context_free",
@@ -40,6 +41,7 @@ export const EXPLICIT_VIEW_POLICY_REFERENCES = {
     "sales-hub": "context_free",
     clients: "active_entity",
     "client-detail": "active_entity",
+    "leads-and-qualification": "context_free",
   },
   marketing: {
     dashboard: "context_free",
@@ -57,6 +59,7 @@ export const EXPLICIT_VIEW_POLICY_REFERENCES = {
     analytics: "context_free",
     email: "context_free",
     blog: "context_free",
+    "lead-scoring": "context_free",
   },
   finance: {
     dashboard: "context_free",
@@ -73,6 +76,7 @@ export const EXPLICIT_VIEW_POLICY_REFERENCES = {
     compliance: "elevated",
     reports: "context_free",
     budget: "context_free",
+    "accounts-receivable": "context_free",
   },
   engineering: {
     dashboard: "context_free",
@@ -132,6 +136,7 @@ export const EXPLICIT_VIEW_POLICY_REFERENCES = {
     "people-team": "active_entity",
     "task-manager": "context_free",
     "strategic-account-success": "active_work",
+    "customer-onboarding": "active_entity",
   },
   "technical-account-success": {
     dashboard: "context_free",
@@ -164,6 +169,7 @@ export const EXPLICIT_VIEW_POLICY_REFERENCES = {
     schedule: "context_free",
     initiatives: "active_work",
     work: "context_free",
+    "capacity-planning": "context_free",
   },
   businessops: {
     dashboard: "context_free",
@@ -262,6 +268,7 @@ export const EXPLICIT_VIEW_POLICY_REFERENCES = {
     csat: "context_free",
     sla: "context_free",
     sessions: "context_free",
+    "case-management": "context_free",
   },
   brandstore: {
     dashboard: "context_free",
@@ -334,3 +341,25 @@ export const EXPLICIT_VIEW_POLICY_REFERENCES = {
     "release-control": "context_free",
   },
 } as const;
+
+/**
+ * Explicit reviewed policy for every active workbook-derived Work view.
+ * The generic catalog must never inherit `context_free` automatically.
+ * Existing domains with a full policy ledger also list these IDs above
+ * for the two-way manifest/coverage invariant.
+ */
+export const EXPLICIT_WORKBOOK_VIEW_POLICY_REFERENCES: Readonly<
+  Record<string, Readonly<Record<string, ExplicitViewPolicyReference>>>
+> = {
+  founder: { "company-goals-and-okrs": "context_free" },
+  sales: { "leads-and-qualification": "context_free" },
+  revops: { "cross-team-handoffs": "context_free" },
+  "account-success": { "customer-onboarding": "active_entity" },
+  support: { "case-management": "context_free" },
+  marketing: { "lead-scoring": "context_free" },
+  finance: { "accounts-receivable": "context_free" },
+  operations: { "capacity-planning": "context_free" },
+  productengineering: { "technical-debt": "context_free" },
+  humanresources: { "employee-directory": "context_free" },
+  legal: { "contract-repository": "context_free" },
+};

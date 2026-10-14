@@ -1,5 +1,8 @@
-import { DatabaseSync } from "node:sqlite";
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
+  | (typeof import("node:sqlite"))["DatabaseSync"]
+  | undefined;
 import { describe, expect, it, vi } from "vitest";
+import type { DatabaseSync as SqliteDatabase } from "node:sqlite";
 import { DEMO_HARNESS_ISSUER, signDemoHarnessSegment } from "./demo-harness-auth";
 import gateway from "./index";
 
@@ -29,7 +32,14 @@ CREATE TABLE tenant_spine_config (tenant_id TEXT PRIMARY KEY, domains TEXT, indu
 
 type Param = string | number | null;
 
-function d1(raw: DatabaseSync) {
+function sqliteDb(): SqliteDatabase {
+  if (!DatabaseSync) throw new Error("node:sqlite is unavailable");
+  const raw = new DatabaseSync(":memory:");
+  raw.exec(DDL);
+  return raw;
+}
+
+function d1(raw: SqliteDatabase) {
   const statement = (sql: string, params: Param[]) => ({
     async first<T>() {
       return (raw.prepare(sql).get(...params) as T | undefined) ?? null;
@@ -67,7 +77,7 @@ async function demoToken(sub: string, email: string): Promise<string> {
   return `${header}.${payload}.${await signDemoHarnessSegment(SECRET, `${header}.${payload}`)}`;
 }
 
-function env(raw: DatabaseSync) {
+function env(raw: SqliteDatabase) {
   return {
     ENVIRONMENT: "test",
     DEMO_AUTH_SECRET: SECRET,
@@ -87,10 +97,9 @@ function call(path: string, token: string, method = "GET") {
   });
 }
 
-describe("demo harness: non-Customer-Zero identity → own tenant + workspace", () => {
+describe.skipIf(!DatabaseSync)("demo harness: non-Customer-Zero identity → own tenant + workspace", () => {
   it("onboards into its own tenant, and the actor carries the provisioned workspace id", async () => {
-    const raw = new DatabaseSync(":memory:");
-    raw.exec(DDL);
+    const raw = sqliteDb();
     const token = await demoToken("demo-uat-acme", "owner@demo-uat-acme.example");
 
     const before = await gateway.fetch(call("/api/v1/workbench/actor", token), env(raw), ctx);
@@ -131,8 +140,7 @@ describe("demo harness: non-Customer-Zero identity → own tenant + workspace", 
   });
 
   it("does not bind a Customer Zero email onto that tenant without membership", async () => {
-    const raw = new DatabaseSync(":memory:");
-    raw.exec(DDL);
+    const raw = sqliteDb();
     const token = await demoToken("demo-cz", "demo@spineworkspace.com");
     const actor = await gateway.fetch(call("/api/v1/workbench/actor", token), env(raw), ctx);
     expect(actor.status).toBe(403);
@@ -140,8 +148,7 @@ describe("demo harness: non-Customer-Zero identity → own tenant + workspace", 
   });
 
   it("uses Customer Zero only when membership and a workspace exist", async () => {
-    const raw = new DatabaseSync(":memory:");
-    raw.exec(DDL);
+    const raw = sqliteDb();
     raw.exec(`
       INSERT INTO tenants (id, name, slug, plan, status, settings, metadata, created_at, updated_at)
       VALUES ('iw-customer-zero', 'CZ', 'cz', 'free', 'active', '{}', '{}', 'x', 'x');

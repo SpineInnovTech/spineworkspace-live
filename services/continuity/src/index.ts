@@ -695,6 +695,120 @@ app.get("/v1/continuity/historical-recall", async (c) => {
   return c.json(result);
 });
 
+
+// Delegated canonical-store reads for surfaces that must not issue raw SQL
+// (GATE-06): MCP/AI-runtime surfaces call this one route through the
+// CONTINUITY service binding; the continuity service owns the D1 reads.
+// Every query remains tenant-scoped by the required x-tenant-id header.
+const ENTITY_READ_ORDER = new Set(["updated_at desc", "updated_at asc", "created_at desc"]);
+
+app.get("/v1/continuity/entity-read", async (c) => {
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  const op = c.req.query("op") ?? "list";
+  const limit = Math.min(Number(c.req.query("limit")) || 20, 200);
+  const db = c.env.DB;
+
+  try {
+    if (op === "list") {
+      const entityType = c.req.query("entity_type");
+      if (!entityType) return c.json({ error: "entity_type required" }, 400);
+      let sql = "SELECT id, name, status, data, created_at, updated_at FROM spine_entities WHERE tenant_id = ? AND entity_type = ?";
+      const params: unknown[] = [tenantId, entityType];
+      const statuses = c.req.query("statuses");
+      if (statuses) {
+        const list = statuses.split(",").map((s) => s.trim()).filter(Boolean);
+        if (list.length > 0) {
+          sql += ` AND status IN (${list.map(() => "?").join(",")})`;
+          params.push(...list);
+        }
+      }
+      const sourceId = c.req.query("source_id");
+      if (sourceId) {
+        sql += " AND source_id = ?";
+        params.push(sourceId);
+      }
+      const order = (c.req.query("order") ?? "updated_at desc").toLowerCase();
+      if (!ENTITY_READ_ORDER.has(order)) return c.json({ error: "order not allowed" }, 400);
+      sql += ` ORDER BY ${order} LIMIT ?`;
+      params.push(limit);
+      const res = await db.prepare(sql).bind(...params).all();
+      return c.json({ rows: res.results ?? [] });
+    }
+
+    if (op === "detail") {
+      const entityId = c.req.query("entity_id");
+      if (!entityId) return c.json({ error: "entity_id required" }, 400);
+      const entity = await db.prepare(
+        "SELECT * FROM spine_entities WHERE tenant_id = ? AND id = ?"
+      ).bind(tenantId, entityId).first();
+      const [linksOut, linksIn, rels] = await Promise.all([
+        db.prepare("SELECT * FROM spine_entity_links WHERE tenant_id = ? AND from_entity_id = ?").bind(tenantId, entityId).all().catch(() => ({ results: [] })),
+        db.prepare("SELECT * FROM spine_entity_links WHERE tenant_id = ? AND to_entity_id = ?").bind(tenantId, entityId).all().catch(() => ({ results: [] })),
+        db.prepare("SELECT * FROM entity_relationships WHERE tenant_id = ? AND (from_entity_id = ? OR to_entity_id = ?)").bind(tenantId, entityId, entityId).all().catch(() => ({ results: [] })),
+      ]);
+      return c.json({ entity: entity ?? null, links_out: linksOut.results ?? [], links_in: linksIn.results ?? [], relationships: rels.results ?? [] });
+    }
+
+    if (op === "impact") {
+      const entityId = c.req.query("entity_id");
+      if (!entityId) return c.json({ error: "entity_id required" }, 400);
+      const subject = await db.prepare(
+        "SELECT id, entity_type, name, status, data, updated_at FROM spine_entities WHERE tenant_id = ? AND id = ?"
+      ).bind(tenantId, entityId).first();
+      const affected = await db.prepare(
+        `SELECT DISTINCT e.id, e.entity_type, e.name, e.status, l.relationship_type
+           FROM spine_entity_links l JOIN spine_entities e
+             ON e.id = (CASE WHEN l.from_entity_id = ? THEN l.to_entity_id ELSE l.from_entity_id END)
+           WHERE l.tenant_id = ? AND (l.from_entity_id = ? OR l.to_entity_id = ?)`
+      ).bind(entityId, tenantId, entityId, entityId).all().catch(() => ({ results: [] }));
+      const signalRows = await db.prepare(
+        "SELECT id, signal_type, payload, created_at FROM signals WHERE tenant_id = ? AND source_entity_id = ? ORDER BY created_at DESC LIMIT 20"
+      ).bind(tenantId, entityId).all().catch(() => ({ results: [] }));
+      return c.json({ subject: subject ?? null, affected: affected.results ?? [], signal_rows: signalRows.results ?? [] });
+    }
+
+    if (op === "recency") {
+      const userId = c.req.query("user_id");
+      const since = c.req.query("since") ?? "";
+      const [currentCtx, checkpoint, changesRes, mattersRes] = await Promise.all([
+        userId
+          ? db.prepare("SELECT * FROM active_work_context WHERE tenant_id = ? AND user_id = ?").bind(tenantId, userId).first().catch(() => null)
+          : Promise.resolve(null),
+        userId
+          ? db.prepare("SELECT * FROM continuity_checkpoints WHERE tenant_id = ? AND user_id = ? ORDER BY checkpoint_at DESC LIMIT 1").bind(tenantId, userId).first().catch(() => null)
+          : Promise.resolve(null),
+        db.prepare("SELECT id, entity_type, name, status, updated_at, created_at, data FROM spine_entities WHERE tenant_id = ? AND updated_at > ? ORDER BY updated_at DESC LIMIT ?").bind(tenantId, since, limit).all().catch(() => ({ results: [] })),
+        db.prepare(`SELECT id, entity_type, name, status, updated_at, data FROM spine_entities
+             WHERE tenant_id = ? AND (entity_type = 'signal' OR entity_type = 'goal' OR entity_type = 'kpi'
+               OR (entity_type = 'work' AND status IN ('blocked','attention_required')))
+             ORDER BY updated_at DESC LIMIT ?`).bind(tenantId, limit).all().catch(() => ({ results: [] })),
+      ]);
+      return c.json({
+        current_context: currentCtx ?? null,
+        checkpoint: checkpoint ?? null,
+        changes: changesRes.results ?? [],
+        matters: mattersRes.results ?? [],
+      });
+    }
+
+    if (op === "window") {
+      const since = c.req.query("since") ?? "";
+      const [signalsRes, changesRes] = await Promise.all([
+        db.prepare("SELECT id, signal_type, source_entity_id, payload, created_at FROM signals WHERE tenant_id = ? AND created_at > ? ORDER BY created_at DESC LIMIT ?").bind(tenantId, since, limit).all().catch(() => ({ results: [] })),
+        db.prepare(`SELECT id, entity_type, name, status, updated_at FROM spine_entities
+             WHERE tenant_id = ? AND updated_at > ? AND entity_type IN ('kpi','goal','work','signal')
+             ORDER BY updated_at DESC LIMIT ?`).bind(tenantId, since, limit).all().catch(() => ({ results: [] })),
+      ]);
+      return c.json({ signal_rows: signalsRes.results ?? [], changes: changesRes.results ?? [] });
+    }
+
+    return c.json({ error: "unknown op" }, 400);
+  } catch (err) {
+    return c.json({ error: "entity-read failed", detail: String(err) }, 500);
+  }
+});
+
 app.post("/v1/continuity/search", async (c) => {
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);

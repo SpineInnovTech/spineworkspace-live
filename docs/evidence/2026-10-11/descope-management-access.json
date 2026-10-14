@@ -1,0 +1,24 @@
+{
+  "kind": "read-only management/public API reachability; not authenticated user-session proof",
+  "bindingPresent": true,
+  "responses": [
+    {
+      "name": "public_keys",
+      "status": 403,
+      "contentType": "text/html; charset=UTF-8",
+      "server": "envoy",
+      "title": "Attention Required! | Cloudflare",
+      "cloudflareChallenge": false,
+      "proxyDenial": false
+    },
+    {
+      "name": "management_user",
+      "status": 403,
+      "contentType": "text/html; charset=UTF-8",
+      "server": "envoy",
+      "title": "Attention Required! | Cloudflare",
+      "cloudflareChallenge": false,
+      "proxyDenial": false
+    }
+  ]
+}

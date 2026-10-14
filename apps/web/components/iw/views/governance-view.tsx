@@ -4,21 +4,12 @@
 import { Bot, User } from 'lucide-react';
 import {
   Brain,
-  Check,
-  Clock,
-  Database,
-  Eye,
-  GitBranch,
+  Check, 
+  Database,  
   Globe,
-  Landmark,
-  Lock,
-  MessageSquare,
-  Shield,
-  ShieldAlert,
-  Sparkles,
-  Workflow,
-  X,
-} from 'lucide-react'
+  Landmark,  
+  ShieldAlert,  
+  X} from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -28,7 +19,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Progress } from '@/components/ui/progress'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PageHeader, Stat, StatRow, DataTable } from '@/components/iw/primitives'
 

@@ -215,7 +215,7 @@ export function SessionsView() {
                   const Icon = typeIcons[session.type] || Calendar;
                   const actionItems =
                     session.session_notes?.filter((n: any) => n.type === "action_item") || [];
-                  const pendingActions = actionItems.filter((n: any) => !n.is_completed).length;
+                  const _pendingActions = actionItems.filter((n: any) => !n.is_completed).length;
 
                   return (
                     <Link key={session.id} href={`/clients/${session.client_id}`}>

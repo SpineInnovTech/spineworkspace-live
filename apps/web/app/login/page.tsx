@@ -8,18 +8,18 @@
  * and ?next= parameters.
  *
  * Flow:
- *   Descope configured → Descope widget → /api/auth/session → onboarding → workspace
- *   Descope NOT configured → preview mode → redirect to onboarding
+ *   Descope configured -> verified credential -> /api/auth/session -> Workspace
+ *   Identity unavailable -> explain the configuration error; never bypass auth
  *
  * The browser never supplies tenant identity. Tenant/workspace/role are
  * resolved server-side from the verified credential.
  */
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Loader2, FlaskConical } from "lucide-react";
 import Link from "next/link";
-import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
+import { crossAuthLink, resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
 import { DescopeSignIn } from "@/components/auth/descope-flow";
 import { AuthHeroShell } from "@/components/auth/auth-hero-shell";
 
@@ -114,36 +114,24 @@ function DemoLoginButton({
 
 function LoginContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
-  const next = pickReturnFromSearchParams(searchParams);
-  const entryDomain = searchParams.get("entry_domain");
-
-  const resolvedNext =
-    next ??
-    (entryDomain ? `/workspace/work/${entryDomain}/dashboard` : undefined);
+  const entry = resolveMarketingAuthEntry(searchParams);
+  const entryDomain = entry.entryDomain;
+  const resolvedNext = entry.next;
   const projectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
   const domainLabel = entryDomain
     ? DOMAIN_LABELS[entryDomain] ?? entryDomain
     : null;
 
-  // Preview mode: skip Descope, go directly to onboarding
-  useEffect(() => {
-    if (!projectId) {
-      const target = resolvedNext
-        ? `/onboarding?next=${encodeURIComponent(resolvedNext)}`
-        : "/onboarding";
-      router.replace(target);
-    }
-  }, [projectId, resolvedNext, router]);
-
   if (!projectId) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <div className="flex items-center gap-3 text-muted-foreground">
-          <Loader2 className="w-5 h-5 animate-spin text-primary" />
-          <span className="text-sm">Redirecting to workspace setup…</span>
+      <AuthHeroShell caption="One Auth is required to enter Spine Workspace.">
+        <div role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-5">
+          <h2 className="font-semibold text-foreground">Sign-in is temporarily unavailable</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            The identity provider is not configured for this environment. No workspace session has been created.
+          </p>
         </div>
-      </div>
+      </AuthHeroShell>
     );
   }
 
@@ -185,7 +173,7 @@ function LoginContent() {
           <p>
             Don&apos;t have an account?{" "}
             <Link
-              href={`/signup${resolvedNext ? `?next=${encodeURIComponent(resolvedNext)}` : ""}`}
+              href={crossAuthLink("signup", entry)}
               className="text-primary hover:underline"
             >
               Sign up

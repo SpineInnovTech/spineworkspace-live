@@ -108,7 +108,6 @@ export function AccountAttentionPanel({ accountId }: { accountId: string }) {
 
   useEffect(() => {
     void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountId]);
 
   if (loading && !data) {

@@ -6,37 +6,26 @@
  * Auto-generated rich view.
  * Replaces generic placeholders to provide role-specific operational surface.
  */
-import { useState, useMemo } from "react";
-import {
-  BarChart,
-  Bar,
+import { useState } from "react";
+import { 
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
   AreaChart,
-  Area,
-  LineChart,
-  Line,
-} from "recharts";
-import {
-  Search,
-  Filter,
-  Plus,
-  ArrowUpRight,
-  ArrowDownRight,
-  MoreHorizontal,
+  Area} from "recharts";
+import { 
+  Plus,   
   FileText,
   CheckCircle2,
   Clock,
-  AlertCircle,
-} from "lucide-react";
+  AlertCircle} from "lucide-react";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 
 export function ServiceSlaDashboardView() {
-  const { data: proj, loading } = useHydrateProjection<any>("service");
-  const [search, setSearch] = useState("");
+  const { data: _proj, loading } = useHydrateProjection<any>("service");
+  const [_search, _setSearch] = useState("");
 
   if (loading) {
     return (
@@ -66,7 +55,7 @@ export function ServiceSlaDashboardView() {
     { name: "Jun", a: 239, b: 380 },
   ];
 
-  const tableData = [
+  const _tableData = [
     { id: "1", name: "Alpha Project X", status: "Active", owner: "Sarah J.", date: "Oct 24, 2023" },
     { id: "2", name: "Beta Migration", status: "Pending", owner: "Mike T.", date: "Oct 25, 2023" },
     { id: "3", name: "Gamma Rollout", status: "Blocked", owner: "Alex K.", date: "Oct 28, 2023" },

@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { ChevronLeft, Zap } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import type { DepartmentId } from '@/components/iw/config/department-schema'
 import { useRoleProjection } from '@/components/iw/state/role-context'
 import {
@@ -9,9 +9,7 @@ import {
   INDUSTRIES,
   type IndustryId,
 } from '@/components/iw/config/workbench-catalog'
-import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { ConnectorsStep } from '@/components/iw/onboarding/connectors-step'
 
 const COMPANY_SIZES = [
@@ -46,7 +44,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const { setProjection } = useRoleProjection()
   const [step, setStep] = useState<'use-case' | 'industry' | 'department' | 'company' | 'goals' | 'connectors'>('use-case')
   const [data, setData] = useState<Partial<OnboardingData>>({})
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [_isSubmitting, setIsSubmitting] = useState(false)
 
   const handleUseCaseSelect = (useCase: 'personal' | 'work' | 'business') => {
     setData({ ...data, useCase })

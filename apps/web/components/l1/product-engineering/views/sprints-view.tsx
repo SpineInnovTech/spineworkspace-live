@@ -2,19 +2,16 @@
 
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Input } from "@/components/ui/input"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { 
-  Search, Filter, Plus, Calendar, CheckCircle2, Circle, AlertCircle, 
-  Clock, ArrowRight, User, GitPullRequest, MessageSquare, Flame, Rocket
-} from "lucide-react"
+  Search, Filter, Plus, Calendar,     GitPullRequest,  Flame} from "lucide-react"
 
 export function ProductSprintsView() {
-  const { data: proj, loading } = useHydrateProjection<any>("product-engineering");
+  const { data: _proj, loading: _loading } = useHydrateProjection<any>("product-engineering");
   const [search, setSearch] = useState("");
 
   const activeSprint = {

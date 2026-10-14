@@ -1,5 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { safeReturnTo } from "@/lib/auth/post-auth-destination";
+import { randomUUID } from "node:crypto";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { resolvePostAuthReturnTo, safeReturnTo } from "@/lib/auth/post-auth-destination";
+
+const gateway = vi.hoisted(() => ({ fetch: vi.fn() }));
+vi.mock("@/lib/server/gateway-transport", async (original) => ({
+  ...await original<typeof import("@/lib/server/gateway-transport")>(),
+  resolveGatewayFetcher: async () => gateway.fetch,
+}));
 
 describe("safeReturnTo", () => {
   it("rejects off-site paths", () => {
@@ -9,5 +16,79 @@ describe("safeReturnTo", () => {
 
   it("allows in-app paths", () => {
     expect(safeReturnTo("/workspace/my-work")).toBe("/workspace/my-work");
+  });
+});
+
+describe("verified identity to workspace entry", () => {
+  beforeEach(() => {
+    gateway.fetch.mockReset();
+    vi.stubGlobal("fetch", gateway.fetch);
+    vi.stubEnv("IW_GATEWAY_URL", "https://gateway.test.spineworkspace.com");
+  });
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+  it("provisions a new identity and reads its membership back before returning the requested view", async () => {
+    const principalId = randomUUID();
+    const tenantId = randomUUID();
+    let provisioned = false;
+    gateway.fetch.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (new URL(url).pathname === "/api/v1/onboarding/workspace") {
+        expect(init?.method).toBe("POST");
+        expect(init?.body).toBe("{}");
+        expect(new Headers(init?.headers).get("authorization")).toBe("Bearer verified-session");
+        provisioned = true;
+        return Response.json({ tenant_id: tenantId }, { status: 201 });
+      }
+      return Response.json({ user: { id: principalId }, tenant_id: provisioned ? tenantId : null,
+        needs_work_profile: provisioned, work_profile: null });
+    });
+    const next = "/workspace/work/account-success/dashboard";
+    expect(await resolvePostAuthReturnTo("Bearer verified-session", next)).toBe(`/onboarding/welcome?next=${encodeURIComponent(next)}`);
+    expect(provisioned).toBe(true);
+    expect(gateway.fetch.mock.calls.filter(([url]) => new URL(url).pathname === "/api/v1/auth/me")).toHaveLength(2);
+  });
+
+  it("resumes an existing membership without creating another tenant", async () => {
+    gateway.fetch.mockResolvedValue(Response.json({ user: { id: randomUUID() }, tenant_id: randomUUID(), needs_work_profile: false,
+      work_profile: { role: "founder", projectionId: "founderops" } }));
+    const next = "/workspace/work/founderops/company-overview";
+    expect(await resolvePostAuthReturnTo("Bearer verified-session", next)).toBe(next);
+    expect(gateway.fetch.mock.calls.every(([url]) => new URL(url).pathname === "/api/v1/auth/me")).toBe(true);
+  });
+
+  it("does not report workspace entry when provisioning fails", async () => {
+    gateway.fetch.mockResolvedValueOnce(Response.json({ user: { id: randomUUID() }, tenant_id: null }));
+    gateway.fetch.mockResolvedValueOnce(Response.json({ error: "store_unavailable" }, { status: 503 }));
+    await expect(resolvePostAuthReturnTo("Bearer verified-session", "/workspace/my-work"))
+      .rejects.toMatchObject({ status: 503, code: "workspace_not_started" });
+  });
+
+  it("requires an existing member to choose their role when no durable work profile exists", async () => {
+    gateway.fetch.mockResolvedValue(Response.json({ user: { id: randomUUID() }, tenant_id: randomUUID(), needs_work_profile: true }));
+    expect(await resolvePostAuthReturnTo("Bearer verified-session", "/workspace/my-work"))
+      .toBe("/onboarding/welcome?next=%2Fworkspace%2Fmy-work");
+  });
+
+  it("requires tenant selection instead of provisioning for multiple memberships", async () => {
+    gateway.fetch.mockResolvedValue(Response.json({ user: { id: randomUUID() }, tenant_id: null, needsTenantSelection: true }));
+    await expect(resolvePostAuthReturnTo("Bearer verified-session", "/workspace/my-work"))
+      .rejects.toMatchObject({ status: 409, code: "tenant_selection_required" });
+    expect(gateway.fetch.mock.calls).toHaveLength(1);
+  });
+
+  it("stops on a denied identity instead of attempting provisioning", async () => {
+    gateway.fetch.mockResolvedValue(Response.json({ error: "denied" }, { status: 403 }));
+    await expect(resolvePostAuthReturnTo("Bearer verified-session", "/workspace/my-work"))
+      .rejects.toMatchObject({ status: 403, code: "workspace_identity_rejected" });
+    expect(gateway.fetch.mock.calls).toHaveLength(1);
+  });
+
+  it("rejects a provisioning response that cannot be confirmed by current membership", async () => {
+    const principalId = randomUUID();
+    gateway.fetch.mockResolvedValueOnce(Response.json({ user: { id: principalId }, tenant_id: null }));
+    gateway.fetch.mockResolvedValueOnce(Response.json({ tenant_id: randomUUID() }, { status: 201 }));
+    gateway.fetch.mockResolvedValueOnce(Response.json({ user: { id: principalId }, tenant_id: null }));
+    await expect(resolvePostAuthReturnTo("Bearer verified-session", "/workspace/my-work"))
+      .rejects.toMatchObject({ status: 409, code: "workspace_membership_unresolved" });
   });
 });

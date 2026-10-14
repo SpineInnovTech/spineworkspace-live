@@ -59,6 +59,7 @@ export const ACCOUNT_SUCCESS_PACKAGE: WorkPackage = {
   domain: "account-success",
   items: [
     { id: "cs-today", label: "CS Today", viewId: "cs-today" },
+    { id: "customer-onboarding", label: "Customer Onboarding", viewId: "customer-onboarding" },
     { id: "csm-accounts-hub", label: "CSM Accounts Hub", viewId: "csm-accounts-hub" },
     { id: "cs-accounts", label: "CS Accounts", viewId: "cs-accounts-hub" },
     { id: "account-360", label: "Account 360", viewId: "account-360" },
@@ -91,6 +92,7 @@ export const SALES_PACKAGE: WorkPackage = {
   domain: "sales",
   items: [
     { id: "sales-today", label: "Sales Today" },
+    { id: "leads-and-qualification", label: "Leads & Qualification", viewId: "leads-and-qualification" },
     { id: "pipeline", label: "Pipeline", viewId: "pipeline", requiresConnectorCategories: ["crm"] },
     { id: "accounts", label: "Accounts", viewId: "accounts" },
     { id: "contacts", label: "Contacts", viewId: "contacts" },

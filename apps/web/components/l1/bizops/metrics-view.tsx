@@ -5,27 +5,22 @@
 import { useState } from "react";
 import {
   DollarSign,
-  TrendingUp,
-  TrendingDown,
+  TrendingUp, 
   BarChart3,
   Users,
   Globe,
   Zap,
   RefreshCw,
   ArrowUpRight,
-  ArrowDownRight,
-} from "lucide-react";
+  ArrowDownRight} from "lucide-react";
 import {
   AreaChart,
-  Area,
-  BarChart,
-  Bar,
+  Area, 
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+  ResponsiveContainer} from "recharts";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { formatCurrency, type BizMetric, type AIBusinessInsight } from "./bizops-data";
@@ -41,7 +36,7 @@ const METRIC_ICONS: Record<string, React.ComponentType<{ className?: string }>> 
 };
 
 export function MetricsView() {
-  const { data: metrics, isLoading, refetch } = useWorkspaceEntities<BizMetric>("ops_metric");
+  const { data: metrics, isLoading: _isLoading, refetch } = useWorkspaceEntities<BizMetric>("ops_metric");
   const { data: insights } = useWorkspaceEntities<AIBusinessInsight>("generated_insight");
   const { data: projection } = useHydrateProjection<any>("bizops");
   const [period, setPeriod] = useState<"7d" | "30d" | "90d">("30d");

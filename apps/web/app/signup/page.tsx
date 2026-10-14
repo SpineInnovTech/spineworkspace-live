@@ -3,50 +3,46 @@
 /**
  * Signup page — Descope is the sole identity authority.
  *
- * In preview mode (no Descope), redirects to onboarding so the full
- * flow Landing → Onboarding → Workspace works end-to-end.
+ * Marketing returns retain their authorized projection hint; no onboarding
+ * wizard or unconfigured-identity preview can bypass the session gate.
  */
 
-import { Suspense, useEffect } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
-import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
+import { crossAuthLink, resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
 import { DescopeSignIn } from "@/components/auth/descope-flow";
 import { AuthHeroShell } from "@/components/auth/auth-hero-shell";
 
 function SignupContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
-  const next = pickReturnFromSearchParams(searchParams) ?? "/onboarding";
+  const entry = resolveMarketingAuthEntry(searchParams);
+  const next = entry.next;
   const projectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
-
-  useEffect(() => {
-    if (!projectId) {
-      router.replace(next.startsWith("/") ? next : "/onboarding");
-    }
-  }, [projectId, next, router]);
 
   if (!projectId) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <div className="flex items-center gap-3 text-muted-foreground">
-          <Loader2 className="w-5 h-5 animate-spin text-primary" />
-          <span className="text-sm">Redirecting to workspace setup…</span>
+      <AuthHeroShell caption="Your workspace account is protected by One Auth.">
+        <div role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-5">
+          <h2 className="font-semibold text-foreground">Sign-up is temporarily unavailable</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            The identity provider is not configured for this environment. No session has been created.
+          </p>
         </div>
-      </div>
+      </AuthHeroShell>
     );
   }
 
   return (
-    <AuthHeroShell caption="Create your account and provision your workspace.">
+    <AuthHeroShell caption="Create an account to enter your authorized workspace.">
 
       <div className="space-y-5">
         <div className="space-y-1">
           <h2 className="text-lg font-semibold text-foreground">Create your workspace account</h2>
           <p className="text-xs text-muted-foreground">
-            Your identity authority provisions the account and returns you to workspace setup.
+            Sign in or sign up through an enabled identity provider. Connected apps can be discovered after entry.
           </p>
         </div>
 
@@ -57,7 +53,7 @@ function SignupContent() {
         <div className="text-center text-xs text-muted-foreground space-y-2">
           <p>
             Already have an account?{" "}
-            <Link href="/login" className="text-primary hover:underline">
+            <Link href={crossAuthLink("login", entry)} className="text-primary hover:underline">
               Sign in
             </Link>
           </p>

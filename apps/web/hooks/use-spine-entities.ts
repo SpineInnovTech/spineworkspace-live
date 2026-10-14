@@ -2,6 +2,7 @@
 
 import useSWR from "swr";
 import {
+  apiFetcher,
   spineEntitiesKey,
   type SpineEntitiesResponse,
   type SpineEntityRow,

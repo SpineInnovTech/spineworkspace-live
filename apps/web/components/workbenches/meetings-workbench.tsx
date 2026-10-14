@@ -21,8 +21,7 @@ import {
   Plus,
   Sparkles,
   Users,
-  X,
-} from "lucide-react";
+  X} from "lucide-react";
 
 interface MeetingRecord {
   id: string;
@@ -151,7 +150,7 @@ function MeetingDetail({ meeting, onClose }: { meeting: MeetingRecord; onClose: 
 
 const MEETINGS: MeetingRecord[] = [];
 
-export function MeetingsWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function MeetingsWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = MEETINGS.find((m) => m.id === selectedId) ?? null;
 

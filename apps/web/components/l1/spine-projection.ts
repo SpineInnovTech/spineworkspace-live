@@ -135,7 +135,7 @@ export function calculateAvgDealSize(deals: any[]): number {
   return Math.round(won.reduce((s, d) => s + d.amount, 0) / won.length);
 }
 
-export function calculateDealVelocity(deals: any[]): number {
+export function calculateDealVelocity(_deals: any[]): number {
   // Average days from prospect to close
   return 34; // simulated
 }

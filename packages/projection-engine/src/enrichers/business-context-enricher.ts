@@ -33,7 +33,6 @@ import {
   type PersistedGoalRow,
   type PersistedKpiRow,
 } from "../context/goal-context";
-import { mapGoalStatus, evaluateMetricStatus } from "../context/kpi-evaluation";
 
 export interface BusinessContext {
   objectives: BusinessObjective[];

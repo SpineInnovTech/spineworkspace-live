@@ -73,6 +73,13 @@ type Bindings = {
 
 /** Available OpenRouter models with metadata */
 export const OPENROUTER_MODELS = {
+  "openrouter/free": {
+    name: "Free Models Router",
+    provider: "openrouter",
+    context_length: 200000,
+    cost_tier: "free",
+    best_for: ["routing", "classification", "structured-extraction", "agent-assistance"],
+  },
   // Anthropic Models
   "anthropic/claude-3.5-sonnet": {
     name: "Claude 3.5 Sonnet",
@@ -161,10 +168,10 @@ export interface AIConfig {
 
 /** Default AI configuration */
 const DEFAULT_AI_CONFIG: Omit<AIConfig, "tenant_id" | "user_id" | "updated_at"> = {
-  default_model: "anthropic/claude-3.5-sonnet",
-  twin_model: "anthropic/claude-3.5-sonnet",
-  brainstorm_model: "anthropic/claude-3.5-sonnet",
-  extraction_model: "anthropic/claude-3.5-haiku", // Faster for extraction
+  default_model: "openrouter/free",
+  twin_model: "openrouter/free",
+  brainstorm_model: "openrouter/free",
+  extraction_model: "openrouter/free", // Faster for extraction
   temperature: 0.7,
   max_tokens: 4096,
   cost_optimization: "balanced",

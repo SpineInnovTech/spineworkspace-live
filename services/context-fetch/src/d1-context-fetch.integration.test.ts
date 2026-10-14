@@ -32,7 +32,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const { DatabaseSync } = process.getBuiltinModule("node:sqlite") as typeof import("node:sqlite");
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as typeof import("node:sqlite").DatabaseSync;
 
 // Schema under test is the shipped migration set — never a hand-written
 // subset — so migration-vs-code drift fails here instead of in prod D1.
@@ -533,7 +533,7 @@ function plan(overrides: Partial<ContextPlan> = {}): ContextPlan {
   };
 }
 
-describe("D1 context authorization boundary", () => {
+describe.skipIf(!DatabaseSync)("D1 context authorization boundary", () => {
   let db: InstanceType<typeof DatabaseSync>;
   let env: ContextFetchAdapterEnv;
 
@@ -1470,7 +1470,7 @@ function mockSpine(body: unknown, status = 200): NonNullable<ContextFetchAdapter
   } as unknown as NonNullable<ContextFetchAdapterEnv["SPINE"]>;
 }
 
-describe("Canonical Spine truth anchor (Neon via SPINE binding)", () => {
+describe.skipIf(!DatabaseSync)("Canonical Spine truth anchor (Neon via SPINE binding)", () => {
   let db: InstanceType<typeof DatabaseSync>;
 
   beforeEach(() => {
@@ -1541,7 +1541,7 @@ describe("Canonical Spine truth anchor (Neon via SPINE binding)", () => {
   });
 });
 
-describe("Work-root assembly and config receipt", () => {
+describe.skipIf(!DatabaseSync)("Work-root assembly and config receipt", () => {
   let db: InstanceType<typeof DatabaseSync>;
 
   beforeEach(() => {

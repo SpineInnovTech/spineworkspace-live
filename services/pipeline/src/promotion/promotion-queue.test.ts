@@ -9,7 +9,7 @@ import { PromotionQueue, DEFAULT_PROMOTION_POLICY } from "./promotion-queue.js";
 import type { PromotionItem } from "./promotion-queue.js";
 
 function makeNeonSql() {
-  const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
+  const handler = (_strings: TemplateStringsArray, ..._values: unknown[]) => {
     return Promise.resolve([] as any[]);
   };
   return handler as any;

@@ -3,26 +3,19 @@
  * L1 Workspace — Clean, work-focused. All data from Spine SSOT.
  * Now powered by the 16-table CSM Intelligence data model.
  */
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   HeartPulse,
   RefreshCw,
   AlertTriangle,
   TrendingUp,
-  TrendingDown,
-  Clock,
+  TrendingDown, 
   CheckCircle,
   Users,
-  Calendar,
-  MessageSquare,
-  ArrowUpRight,
+  Calendar, 
   Target,
-  Plus,
-  Zap,
-  ChevronRight,
-  Loader2,
-} from "lucide-react";
+  Plus,  
+  Loader2} from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -35,17 +28,11 @@ import {
   Area,
   PieChart,
   Pie,
-  Cell,
-} from "recharts";
+  Cell} from "recharts";
 import { useSpineProjection } from "@/components/l2/spine/spine-client";
 import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
-import { PageHeader, StatRow, Stat } from "@/components/iw/primitives";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 import {
-  healthColor,
-  getHealthLabel,
+  healthColor, 
   getIndustryIcon,
   getAccountName,
   getDaysUntilDue,
@@ -54,8 +41,7 @@ import {
   type TechnicalRisk,
   type TaskItem,
   type EngagementLog,
-  type GeneratedInsight,
-} from "./csm-intelligence-data";
+  type GeneratedInsight} from "./csm-intelligence-data";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 
 export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
@@ -69,7 +55,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
   const tasks = (batch.task_item ?? []) as TaskItem[];
   const engagements = (batch.engagement_log ?? []) as EngagementLog[];
   const risks = (batch.risk ?? []) as TechnicalRisk[];
-  const insights = (batch.insight ?? []) as GeneratedInsight[];
+  const _insights = (batch.insight ?? []) as GeneratedInsight[];
 
   if (loading || loadingAccounts) {
     return (

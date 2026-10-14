@@ -12,8 +12,6 @@ import {
 } from "lucide-react";
 import { selectConnectors } from "../../lib/projection/connector-projection";
 import type {
-  ConnectorCatalogEntry,
-  ProjectedConnector,
 } from "../../lib/projection/connector-projection";
 import { connector, apiFetch, ApiError } from "../../lib/api-client";
 export interface ConnectorSelection {
@@ -382,9 +380,9 @@ export function ConnectorsStep({
             "ConnectorsStep"
           );
           loaded = data.connectors || [];
-        } catch (err: any) {
+        } catch (err: unknown) {
           console.error("[v0] Failed to load connector catalog:", err);
-          lastError = err;
+          lastError = err instanceof ApiError || err instanceof Error ? err : new Error(String(err));
         }
 
         if (!cancelled) {
@@ -405,8 +403,8 @@ export function ConnectorsStep({
             setError("Unable to load connectors: No endpoints responded with data");
           }
         }
-      } catch (err: any) {
-        if (!cancelled) setError(err?.message || "Unable to load connectors");
+      } catch (err: unknown) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Unable to load connectors");
       } finally {
         if (!cancelled) setLoading(false);
       }

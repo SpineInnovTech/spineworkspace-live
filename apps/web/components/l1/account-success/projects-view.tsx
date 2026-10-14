@@ -6,17 +6,12 @@ import { useState, useMemo } from "react";
 import {
   Search,
   List,
-  KanbanSquare,
-  Filter,
+  KanbanSquare, 
   Plus,
   Clock,
   CheckCircle,
   AlertTriangle,
-  Pause,
-  ChevronRight,
-  MoreHorizontal,
-  X,
-} from "lucide-react";
+  Pause} from "lucide-react";
 import { getStatusColor, getPriorityColor, type CSMProject } from "./csm-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 

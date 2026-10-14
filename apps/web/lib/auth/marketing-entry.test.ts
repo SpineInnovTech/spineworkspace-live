@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { crossAuthLink, resolveMarketingAuthEntry } from "./marketing-entry";
+
+describe("marketing domain auth entry", () => {
+  it("preserves an Account Success signup return through the login cross-link", () => {
+    const params = new URLSearchParams({
+      next: "/workspace/work/account-success/dashboard",
+      entry_domain: "account-success",
+    });
+    const signup = resolveMarketingAuthEntry(params);
+    const login = new URL(crossAuthLink("login", signup), "https://app.spineworkspace.com");
+    expect(login.pathname).toBe("/login");
+    expect(resolveMarketingAuthEntry(login.searchParams)).toEqual(signup);
+  });
+
+  it("keeps founder operations on the registered company overview view", () => {
+    expect(resolveMarketingAuthEntry(new URLSearchParams("entry_domain=founderops")).next)
+      .toBe("/workspace/work/founderops/company-overview");
+  });
+
+  it("keeps the founder alias on its registered company overview view", () => {
+    expect(resolveMarketingAuthEntry(new URLSearchParams("entry_domain=founder")).next)
+      .toBe("/workspace/work/founder/company-overview");
+  });
+
+  it("sends industry pages without a registered domain to My Work", () => {
+    expect(resolveMarketingAuthEntry(new URLSearchParams("next=%2Fworkspace%2Fmy-work")).next)
+      .toBe("/workspace/my-work");
+    expect(resolveMarketingAuthEntry(new URLSearchParams()).next)
+      .toBe("/workspace/my-work");
+  });
+
+  it("rejects offsite destinations and unknown domain hints", () => {
+    const entry = resolveMarketingAuthEntry(new URLSearchParams({
+      next: "https://other.example/phishing",
+      entry_domain: "not-a-projection",
+    }));
+    expect(entry).toEqual({ next: "/workspace/my-work", entryDomain: null });
+    expect(crossAuthLink("signup", entry)).not.toContain("entry_domain");
+  });
+});

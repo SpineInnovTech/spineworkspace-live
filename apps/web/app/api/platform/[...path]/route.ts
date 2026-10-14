@@ -8,6 +8,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 const GATEWAY_URL =
   process.env.IW_GATEWAY_URL ||
@@ -47,7 +48,7 @@ export async function GET(
   if (!headers) return UNAUTHENTICATED;
   try {
     const { path } = await params;
-    const response = await fetch(gatewayUrl(request, path), { method: "GET", headers });
+    const response = await (await resolveGatewayFetcher())(gatewayUrl(request, path), { method: "GET", headers });
     const data = await response.json();
     return NextResponse.json(data, { status: response.status });
   } catch (error) {
@@ -65,7 +66,7 @@ export async function POST(
   try {
     const { path } = await params;
     const body = await request.json().catch(() => ({}));
-    const response = await fetch(gatewayUrl(request, path), {
+    const response = await (await resolveGatewayFetcher())(gatewayUrl(request, path), {
       method: "POST",
       headers,
       body: JSON.stringify(body),
@@ -86,7 +87,7 @@ export async function DELETE(
   if (!headers) return UNAUTHENTICATED;
   try {
     const { path } = await params;
-    const response = await fetch(gatewayUrl(request, path), { method: "DELETE", headers });
+    const response = await (await resolveGatewayFetcher())(gatewayUrl(request, path), { method: "DELETE", headers });
     const data = await response.json();
     return NextResponse.json(data, { status: response.status });
   } catch (error) {

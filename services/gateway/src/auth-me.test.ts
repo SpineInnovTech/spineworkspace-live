@@ -36,4 +36,22 @@ describe("buildMeResponse", () => {
     expect(body.tenant_id).toBeNull();
     expect(body.needsTenantSelection).toBe(true);
   });
+
+  it("reports durable work role, scoped domains and unscoped role choices separately", () => {
+    const body = buildMeResponse({
+      user: { id: "U4", role: "owner" }, tenant: { id: "t4" }, tenantId: "t4",
+      membershipMetadata: JSON.stringify({ work_profile: { role: "sales-manager" } }),
+    });
+    expect(body.work_profile).toEqual({ role: "sales-manager", projectionId: "sales" });
+    expect(body.allowed_domains).toEqual(["sales", "personal"]);
+    expect(body.needs_work_profile).toBe(false);
+    expect(body.available_work_roles).toEqual(expect.arrayContaining([expect.objectContaining({ role: "finance" })]));
+  });
+
+  it("does not launch a departmental projection before a role has been chosen", () => {
+    const body = buildMeResponse({ user: { id: "U5", role: "owner" }, tenant: { id: "t5" }, tenantId: "t5" });
+    expect(body.work_profile).toBeNull();
+    expect(body.allowed_domains).toEqual(["personal"]);
+    expect(body.needs_work_profile).toBe(true);
+  });
 });

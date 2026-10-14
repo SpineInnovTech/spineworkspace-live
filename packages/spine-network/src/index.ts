@@ -246,6 +246,128 @@ const TOOL_DEFINITIONS: Tool[] = [
       additionalProperties: false,
     },
   },
+  {
+    name: "get_goals",
+    description:
+      "Get the organization's current goals, objectives, and priorities from the Business Context Spine.",
+    inputSchema: {
+      type: "object",
+      properties: { limit: { type: "integer", minimum: 1, maximum: 50 } },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_kpis",
+    description:
+      "Get current KPIs, targets, and business impact metrics from the Business Context Spine.",
+    inputSchema: {
+      type: "object",
+      properties: { limit: { type: "integer", minimum: 1, maximum: 50 } },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_signals",
+    description:
+      "Get active signals, risks, and deviations requiring attention from the Business Context Spine.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string", enum: ["all", "active", "resolved", "acknowledged"] },
+        limit: { type: "integer", minimum: 1, maximum: 50 },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_work",
+    description:
+      "Get Work items — the primary coordination unit — from the Business Context Spine.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        status: { type: "string", enum: ["all", "active", "blocked", "resolved"] },
+        limit: { type: "integer", minimum: 1, maximum: 50 },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_evidence",
+    description:
+      "Get evidence and verification records supporting the current Business Context.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        entity_id: { type: "string" },
+        limit: { type: "integer", minimum: 1, maximum: 50 },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_business_context",
+    description:
+      "Get the full Business Context bundle — org profile, goals, KPIs, priorities, departments, products, active work, and live signals — in one governed read.",
+    inputSchema: {
+      type: "object",
+      properties: { limit_per_class: { type: "integer", minimum: 1, maximum: 50 } },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_context_continuity",
+    description:
+      "Get context continuity for the actor's work context: the original context snapshot, materialized changes since, and what matters most right now — the baseline → delta → salience triad.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        since: {
+          type: "string",
+          description: "ISO timestamp; changes after this are reported (default: last 24h)",
+        },
+        limit: { type: "integer", minimum: 1, maximum: 50 },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_entity_detail",
+    description:
+      "Get the full attribute/property map for a canonical entity plus its relationship edges and provenance — deeper than get_related.",
+    inputSchema: {
+      type: "object",
+      properties: { entity_id: { type: "string" } },
+      required: ["entity_id"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_change_impact",
+    description:
+      "Get the governed impact assessment for a change or entity: the key effect, affected entities/KPIs/work, direction (positive | negative | neutral), magnitude when assessed, and evidence references.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        entity_id: { type: "string", description: "Entity or change id to assess" },
+        change_id: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_impact_summary",
+    description:
+      "Get ranked impact analysis across the active window: what changed that actually matters, which direction each change is moving, and severity — ordered by effect on goals, KPIs, and work.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        window_hours: { type: "integer", minimum: 1, maximum: 720 },
+        limit: { type: "integer", minimum: 1, maximum: 50 },
+      },
+      additionalProperties: false,
+    },
+  },
 ];
 
 const READ_ONLY_TOOLS = new Set([
@@ -263,6 +385,16 @@ const READ_ONLY_TOOLS = new Set([
   "get_prepared_work",
   "get_available_actions",
   "get_action_plan",
+  "get_goals",
+  "get_kpis",
+  "get_signals",
+  "get_work",
+  "get_evidence",
+  "get_business_context",
+  "get_context_continuity",
+  "get_entity_detail",
+  "get_change_impact",
+  "get_impact_summary",
 ]);
 
 const DESTRUCTIVE_TOOLS = new Set(["prepare_action", "approve_action", "store_in_spine"]);

@@ -1,10 +1,9 @@
 "use client";
 
-import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Filter, Download, ArrowRight, Target, DollarSign, Users } from "lucide-react";
+import { Filter, Target } from "lucide-react";
 
 const stages = [
   { name: "Discovery", amount: "$1.2M", count: 24, color: "border-blue-500" },

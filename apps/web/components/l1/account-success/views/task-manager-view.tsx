@@ -3,8 +3,7 @@
  * Entity: Task_Manager
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Search, CheckSquare, Clock, AlertTriangle } from "lucide-react";
+import { Search, CheckSquare, AlertTriangle } from "lucide-react";
 import { getAccountName, statusColor, riskColor, type TaskItem } from "../csm-intelligence-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 

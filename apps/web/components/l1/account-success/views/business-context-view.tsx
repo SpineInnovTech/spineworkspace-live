@@ -3,7 +3,6 @@
  * Entity: Business_Context
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Search, Cloud, Server, Shield } from "lucide-react";
 import { getAccountName, type BusinessContext } from "../csm-intelligence-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";

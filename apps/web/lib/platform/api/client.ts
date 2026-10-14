@@ -161,7 +161,7 @@ export class PlatformClient {
   }
 
   /** @deprecated Use approveCapabilityPlan — Gateway has no ungoverned execute route. */
-  async executeCapabilityPlan(planId: string, params?: any) {
+  async executeCapabilityPlan(planId: string, _params?: any) {
     return this.approveCapabilityPlan(planId);
   }
 

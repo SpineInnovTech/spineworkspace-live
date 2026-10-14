@@ -18,23 +18,20 @@ import {
   ShieldCheck,
   Activity,
   Wifi,
-  WifiOff,
-  Filter,
+  WifiOff, 
   LayoutGrid,
   List,
   Share2,
   Copy,
-  AlertTriangle,
-  PauseCircle,
-} from "lucide-react";
+  AlertTriangle} from "lucide-react";
 import {
   usePlatformConnectors,
   useConnectProvider,
   useDisconnectConnector,
   useTriggerSync,
-  usePlatformHealth,
-} from "@/lib/platform/hooks";
+  usePlatformHealth} from "@/lib/platform/hooks";
 import { getConnectorLogo } from "@/lib/connectors/logos";
+import { ConnectorLookupState } from "@/components/platform/connector-lookup-state";
 import type { PlatformConnector, ConnectorStatus } from "@/lib/platform/client";
 
 // ── Connector catalog ─────────────────────────────────────────────────────────
@@ -1343,11 +1340,12 @@ export function ConnectorMarketplace() {
     connectors: platformConnectors,
     connectorsByProvider,
     isLoading: platformLoading,
+    error: platformError,
     mutate: refreshPlatform,
   } = usePlatformConnectors();
 
-  const { connect, isConnecting: connectingProvider, error: connectError } = useConnectProvider();
-  const { disconnect, disconnecting } = useDisconnectConnector();
+  const { connect, isConnecting: _connectingProvider, error: connectError } = useConnectProvider();
+  const { disconnect, disconnecting: _disconnecting } = useDisconnectConnector();
   const { triggerSync, syncing } = useTriggerSync();
   const { isOnline } = usePlatformHealth();
 
@@ -1404,6 +1402,10 @@ export function ConnectorMarketplace() {
   };
 
   const isRefreshing = platformLoading;
+
+  if (platformError || platformLoading) {
+    return <ConnectorLookupState title="Connector Marketplace" error={platformError} onRetry={refreshPlatform} />;
+  }
 
   return (
     <div className="flex flex-col h-full">

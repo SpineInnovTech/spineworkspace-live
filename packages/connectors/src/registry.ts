@@ -72,8 +72,8 @@ export interface McpToolEntry {
 export const MCP_SERVERS: McpServerEntry[] = [
   {
     id: "iw-spine-network",
-    name: "IW-Spine-Network MCP",
-    description: "SpineWorkspace entry with 19 governed semantic tools.",
+    name: "Spine Network MCP",
+    description: "One Spine Workspace MCP connection with 29 governed public semantic tools; cross-host capabilities follow runtime certification.",
   },
 ];
 

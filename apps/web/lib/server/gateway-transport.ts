@@ -15,6 +15,7 @@ export function configuredGatewayOrigin(explicit?: string): string | null {
     explicit ??
     process.env.IW_GATEWAY_URL ??
     process.env.GATEWAY_URL ??
+    process.env.NEXT_PUBLIC_GATEWAY_URL ??
     process.env.NEXT_PUBLIC_IW_API_URL ??
     "";
   try {
@@ -46,11 +47,109 @@ export function createGatewayBindingFetcher(gateway: Fetcher): GatewayFetcher {
   };
 }
 
+/* ── SQL-canvas binding ────────────────────────────────────────────────────
+ * Read paths (projections + active context) speak query-RPC over the
+ * PROJECTION_CANVAS service binding (WorkerEntrypoint), not REST. The gateway
+ * verifies the session and resolves authority inside the entrypoint before any
+ * SQL runs; governed writes keep using the GATEWAY .fetch path.
+ */
+export interface ProjectionCanvasQueryResult {
+  status: number;
+  body: unknown;
+}
+
+export interface ProjectionCanvasBinding {
+  query(input: {
+    op: "projections" | "context" | "canvas";
+    bearerToken: string;
+    requestOrigin?: string;
+    correlationId?: string;
+    path?: string;
+    body?: unknown;
+    canvas?: {
+      viewPath?: string;
+      projectionId?: string;
+      /** Requested work scope — a hint; the gateway authorizes before scoping. */
+      scope?: { scope: "personal" | "team" | "organization"; teamId?: string };
+    };
+  }): Promise<ProjectionCanvasQueryResult>;
+}
+
+/**
+ * The PROJECTION_CANVAS service binding when the worker has it — the
+ * consolidated `op:"canvas"` read path calls this directly (one governed
+ * query per view load) instead of going through the Request-shaped fetcher.
+ */
+export async function resolveProjectionCanvasBinding(): Promise<ProjectionCanvasBinding | null> {
+  try {
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const { env } = await getCloudflareContext({ async: true });
+    return (env as { PROJECTION_CANVAS?: ProjectionCanvasBinding }).PROJECTION_CANVAS ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function canvasResultResponse(result: ProjectionCanvasQueryResult): Response {
+  return new Response(JSON.stringify(result.body ?? null), {
+    status: result.status,
+    headers: { "content-type": "application/json", "cache-control": "no-store" },
+  });
+}
+
+const bearerFromInit = (init?: RequestInit): string =>
+  (new Headers(init?.headers ?? {}).get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+
+/**
+ * GatewayFetcher that answers projection/context reads through the canvas RPC
+ * binding and delegates every other path (governed writes, workbench actions)
+ * to the REST fallback fetcher.
+ */
+export function createProjectionCanvasFetcher(
+  canvas: ProjectionCanvasBinding,
+  fallback: GatewayFetcher
+): GatewayFetcher {
+  return async (input, init) => {
+    const source = requestUrl(input);
+    const headers = new Headers(init?.headers ?? {});
+    const requestOrigin = headers.get("x-request-origin") ?? undefined;
+    const correlationId = headers.get("x-correlation-id") ?? undefined;
+    try {
+      if (source.pathname.startsWith("/api/v1/projections/")) {
+        return canvasResultResponse(
+          await canvas.query({
+            op: "projections",
+            bearerToken: bearerFromInit(init),
+            requestOrigin,
+            correlationId,
+            path: `${source.pathname.slice("/api/v1/projections".length)}${source.search}`,
+          })
+        );
+      }
+      if (source.pathname === "/api/v1/context:fetch") {
+        return canvasResultResponse(
+          await canvas.query({
+            op: "context",
+            bearerToken: bearerFromInit(init),
+            requestOrigin,
+            correlationId,
+            body: init?.body ? JSON.parse(String(init.body)) : undefined,
+          })
+        );
+      }
+    } catch {
+      // RPC plane failed — degrade to the REST path rather than erroring the view.
+      return fallback(input, init);
+    }
+    return fallback(input, init);
+  };
+}
+
 async function readGatewayBindingFromCloudflareContext(): Promise<Fetcher | null> {
   try {
     const { getCloudflareContext } = await import("@opennextjs/cloudflare");
     const { env } = await getCloudflareContext({ async: true });
-    return env.GATEWAY ?? null;
+    return (env as { GATEWAY?: Fetcher }).GATEWAY ?? null;
   } catch {
     return null;
   }
@@ -60,11 +159,17 @@ async function readGatewayBindingFromCloudflareContext(): Promise<Fetcher | null
 export function resetGatewayBindingProbeForTests(): void {}
 
 /**
- * Default server-side gateway fetch: binding when deployed on Workers, else global fetch.
+ * Default server-side gateway fetch: the canvas RPC binding for reads when
+ * bound (Workers deploy), the GATEWAY service binding otherwise, public fetch
+ * for local dev.
  */
 export async function resolveGatewayFetcher(explicit?: GatewayFetcher): Promise<GatewayFetcher> {
   if (explicit) return explicit;
-  const gateway = await readGatewayBindingFromCloudflareContext();
-  if (gateway) return createGatewayBindingFetcher(gateway);
-  return fetch;
+  const [canvas, gateway] = await Promise.all([
+    resolveProjectionCanvasBinding(),
+    readGatewayBindingFromCloudflareContext(),
+  ]);
+  const fallback: GatewayFetcher = gateway ? createGatewayBindingFetcher(gateway) : fetch;
+  if (canvas) return createProjectionCanvasFetcher(canvas, fallback);
+  return fallback;
 }

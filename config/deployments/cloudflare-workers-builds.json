@@ -22,7 +22,6 @@
         ".npmrc",
         ".node-version",
         "scripts/**",
-        ".circleci/**",
         "services/admin/**",
         "services/billing/**",
         "services/tenants/**",
@@ -47,7 +46,6 @@
         ".npmrc",
         ".node-version",
         "scripts/**",
-        ".circleci/**",
         "services/admin/**",
         "services/billing/**",
         "services/tenants/**",
@@ -71,8 +69,7 @@
         "package.json",
         ".npmrc",
         ".node-version",
-        "scripts/**",
-        ".circleci/**"
+        "scripts/**"
       ]
     },
     {
@@ -92,8 +89,7 @@
         "package.json",
         ".npmrc",
         ".node-version",
-        "scripts/**",
-        ".circleci/**"
+        "scripts/**"
       ]
     },
     {
@@ -113,8 +109,7 @@
         "package.json",
         ".npmrc",
         ".node-version",
-        "scripts/**",
-        ".circleci/**"
+        "scripts/**"
       ]
     },
     {
@@ -134,8 +129,7 @@
         "package.json",
         ".npmrc",
         ".node-version",
-        "scripts/**",
-        ".circleci/**"
+        "scripts/**"
       ]
     },
     {
@@ -155,8 +149,7 @@
         "package.json",
         ".npmrc",
         ".node-version",
-        "scripts/**",
-        ".circleci/**"
+        "scripts/**"
       ]
     },
     {
@@ -166,7 +159,7 @@
       "branch": "main",
       "rootDirectory": ".",
       "buildCommand": "pnpm --filter @spineworkspace/web build:cf:prod",
-      "deployCommand": "pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy --env prod",
+      "deployCommand": "pnpm --filter @spineworkspace/web exec opennextjs-cloudflare upload --env prod",
       "pathIncludes": [
         "apps/web/**",
         "packages/**",
@@ -176,8 +169,7 @@
         "package.json",
         ".npmrc",
         ".node-version",
-        "scripts/**",
-        ".circleci/**"
+        "scripts/**"
       ]
     }
   ]

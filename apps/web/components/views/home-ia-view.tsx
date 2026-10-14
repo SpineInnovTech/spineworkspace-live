@@ -224,9 +224,9 @@ function liveStateFromPayload(
       denied: false,
     },
     rawContext: {
-      kpis: Array.isArray(bc?.kpis) ? bc.kpis : [],
-      signals: Array.isArray(bc?.signals) ? bc.signals : [],
-      work: Array.isArray(bc?.work) ? bc.work : [],
+      kpis: (Array.isArray(bc?.kpis) ? bc.kpis : []) as unknown as SpineItem[],
+      signals: (Array.isArray(bc?.signals) ? bc.signals : []) as unknown as SpineItem[],
+      work: (Array.isArray(bc?.work) ? bc.work : []) as unknown as SpineItem[],
       connected: payload.degraded === false,
       domain,
     },
@@ -248,6 +248,7 @@ function bootFromInitial(initial?: HomeBusinessContextInitial): {
   }
   const scope = projectionScopeForSlug(initial.slug);
   const domain = scope.kind === "domain" ? scope.domain : undefined;
+  if (!("payload" in initial)) return null;
   const mapped = liveStateFromPayload(initial.payload, domain);
   return { loading: false, ...mapped };
 }
@@ -328,15 +329,15 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
   const scope = resolvedSlug ? projectionScopeForSlug(resolvedSlug) : { kind: "unknown" as const };
   const domain = scope.kind === "domain" ? scope.domain : undefined;
 
-  // Client assembler overlays only slices it actually produced. When the
-  // server already handed Business Context, do not fire a second read —
-  // home's day-1 catalog is work-only and a 404 must not blank the page.
+  // Server Business Context already covers this slug. Do not fire a second
+  // read that can blank the page. A different slug still fetches.
+  const skipFetch = Boolean(boot) && (!resolvedSlug || resolvedSlug === initial?.slug);
   const { data, loading: routeLoading, error } = useAssembledRoute(
     {
       route: "home",
       hydration: "operational",
     },
-    !boot
+    !skipFetch
   );
 
   const loading = (routeLoading && !boot) || (profileState === "loading" && !clientSlug);
@@ -345,32 +346,29 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
     liveData: LiveDataState;
     rawContext: RawContextState;
   }>(() => {
-    if (loading && !data && boot) {
+    if ((loading || !data) && boot) {
       return { liveData: boot.liveData, rawContext: boot.rawContext };
     }
 
     const denied = assembledRouteDenied(error, data);
-    if (denied && !boot?.liveData.goals.length && !boot?.liveData.signals.length && !boot?.liveData.work.length) {
+    if (
+      denied &&
+      !boot?.liveData.goals.length &&
+      !boot?.liveData.signals.length &&
+      !boot?.liveData.work.length
+    ) {
       return {
         liveData: { ...EMPTY_LIVE, denied: true },
         rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
       };
     }
 
-    // Fetch failed, or the route is not mounted (Next returns 404). Keep
-    // the server payload. Do not treat degraded as a wipe of that payload.
     if ((error || !data) && boot) {
       return { liveData: boot.liveData, rawContext: boot.rawContext };
     }
     if (error || !data) {
-      if (error) {
-        return {
-          liveData: { ...EMPTY_LIVE, connected: false, denied: false },
-          rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
-        };
-      }
       return {
-        liveData: EMPTY_LIVE,
+        liveData: error ? { ...EMPTY_LIVE, connected: false, denied: false } : EMPTY_LIVE,
         rawContext: { kpis: [], signals: [], work: [], connected: false, domain },
       };
     }
@@ -379,7 +377,8 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
     const signalsRead = readAssembledRows(data, "signals");
     const workRead = readAssembledRows(data, "work");
     const kpisRead = readAssembledRows(data, "kpis");
-    const anySlice = goalsRead.present || signalsRead.present || workRead.present || kpisRead.present;
+    const anySlice =
+      goalsRead.present || signalsRead.present || workRead.present || kpisRead.present;
 
     if (!anySlice) {
       if (boot) return { liveData: boot.liveData, rawContext: boot.rawContext };
@@ -389,28 +388,20 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
       };
     }
 
-    const baseGoals = goalsRead.present
-      ? goalsRead.rows.map(mapGoal)
-      : boot?.liveData.goals ?? [];
+    const baseGoals = goalsRead.present ? goalsRead.rows.map(mapGoal) : (boot?.liveData.goals ?? []);
     const baseSignals = signalsRead.present
       ? signalsRead.rows.map(mapSignal)
-      : boot?.liveData.signals ?? [];
-    const baseWork = workRead.present
-      ? workRead.rows.map(mapWork)
-      : boot?.liveData.work ?? [];
+      : (boot?.liveData.signals ?? []);
+    const baseWork = workRead.present ? workRead.rows.map(mapWork) : (boot?.liveData.work ?? []);
     const connected =
-      data.degraded === true
-        ? false
-        : data.degraded === false
-          ? true
-          : boot?.liveData.connected ?? false;
+      data.degraded === true ? false : data.degraded === false ? true : (boot?.liveData.connected ?? false);
 
     const reported = baseGoals.length + baseSignals.length + baseWork.length;
     const source: LiveDataState["source"] =
       data.source === "spine" || (data.source !== "empty" && reported > 0)
         ? "spine"
         : reported > 0
-          ? boot?.liveData.source ?? "spine"
+          ? (boot?.liveData.source ?? "spine")
           : "empty";
 
     return {
@@ -423,9 +414,9 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
         denied: false,
       },
       rawContext: {
-        kpis: kpisRead.present ? kpisRead.rows : boot?.rawContext.kpis ?? [],
-        signals: signalsRead.present ? signalsRead.rows : boot?.rawContext.signals ?? [],
-        work: workRead.present ? workRead.rows : boot?.rawContext.work ?? [],
+        kpis: kpisRead.present ? kpisRead.rows : (boot?.rawContext.kpis ?? []),
+        signals: signalsRead.present ? signalsRead.rows : (boot?.rawContext.signals ?? []),
+        work: workRead.present ? workRead.rows : (boot?.rawContext.work ?? []),
         connected,
         domain,
       },

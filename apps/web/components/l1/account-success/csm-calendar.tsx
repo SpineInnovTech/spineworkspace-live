@@ -6,12 +6,10 @@ import { useState, useMemo } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  Calendar,
-  Clock,
+  Calendar, 
   RefreshCw,
   Target,
-  CheckSquare,
-} from "lucide-react";
+  CheckSquare} from "lucide-react";
 import { type CalendarEvent } from "./csm-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
@@ -25,7 +23,7 @@ const typeConfig: Record<string, { icon: React.ReactNode; label: string }> = {
 };
 
 export function CSMCalendarView() {
-  const { data: calendarEvents, isLoading } = useWorkspaceEntities<CalendarEvent>("calendar_event");
+  const { data: calendarEvents, isLoading: _isLoading } = useWorkspaceEntities<CalendarEvent>("calendar_event");
   const [mode, setMode] = useState<ViewMode>("month");
   const [currentDate, setCurrentDate] = useState(new Date());
   const [typeFilter, setTypeFilter] = useState<string>("all");

@@ -7,22 +7,12 @@
  * learning_objective, intervention, student_metric, generated_insight
  */
 import { useState, useMemo } from "react";
-import {
-  Users,
-  BookOpen,
-  FileText,
-  BarChart3,
+import {  
+  FileText, 
   Search,
   Plus,
   X,
-  AlertTriangle,
-  CheckCircle,
-  Clock,
-  GraduationCap,
-  TrendingUp,
-  Calendar,
-  Star,
-} from "lucide-react";
+  AlertTriangle} from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 

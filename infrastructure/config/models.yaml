@@ -52,6 +52,13 @@ aliases:
 
 # ── Provider Backends ────────────────────────────────────────────────────────
 providers:
+  openrouter:
+    type: "openai-compatible"
+    endpoint: "https://openrouter.ai/api/v1"
+    credentialRef: "env.OPENROUTER_API_KEY"
+    models:
+      free: "openrouter/free"
+
   gemini:
     type: "google"
     endpoint: "https://generativelanguage.googleapis.com/v1beta"
@@ -119,7 +126,7 @@ routingPolicy:
   planning: "iw-think"
   contextual: "iw-think"
   complex: "iw-deep"
-  consequential: "iw-deep"
+  consequential: "iw-deep" # suggestion only; Govern must decide deterministically
   unresolved: "iw-deep"
   sensitiveData: "iw-local-reason"
   highRiskAction: "iw-deep"
@@ -152,3 +159,13 @@ runtimePermissions:
     allowed: [iw-fast, iw-think, iw-deep]
     default: "no-model"
     structuredDiff: "no-model"
+
+  schemaGenerator:
+    allowed: [iw-fast, iw-think]
+    default: iw-fast
+    deterministicSchemaCompiler: "no-model"
+
+  allAgents:
+    default: iw-fast
+    freeRouter: "openrouter/free"
+    approvalAndAuthorization: "no-model"

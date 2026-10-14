@@ -3,13 +3,9 @@
 import type {
   UserProfile,
   Permission,
-  Capability,
-  CapabilityId,
+  Capability, 
   Environment,
-  Role,
-  Department,
-  Industry,
-} from "@/lib/data/types";
+  Role} from "@/lib/data/types";
 
 // Section definition
 export interface WorkSection {
@@ -562,7 +558,7 @@ function getEnvironmentBadge(environment: Environment) {
 
 // Main router function
 export async function resolveWorkView(context: WorkContext): Promise<ResolvedWorkView> {
-  const { profile, permissions, installedPlugins, availableCapabilities, environment } = context;
+  const { profile, permissions, installedPlugins: _installedPlugins, availableCapabilities, environment } = context;
 
   // Get base role definition
   const roleDefinition = ROLE_DEFINITIONS[profile.role];
@@ -574,7 +570,7 @@ export async function resolveWorkView(context: WorkContext): Promise<ResolvedWor
   const permissionKeys = new Set(permissions.map((p) => p.key));
   const capabilityIds = new Set(availableCapabilities.map((c) => c.id));
 
-  let filteredSections = roleDefinition.sections.filter((section) => {
+  const filteredSections = roleDefinition.sections.filter((section) => {
     // Check required permissions
     if (section.requiredPermissions) {
       const hasAllPermissions = section.requiredPermissions.every((p) => permissionKeys.has(p));

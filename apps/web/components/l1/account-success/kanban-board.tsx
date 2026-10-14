@@ -19,7 +19,7 @@ interface TaskCardProps {
   onMove: (taskId: string, newStatus: TaskStatus) => void;
 }
 
-function TaskCard({ task, onMove }: TaskCardProps) {
+function TaskCard({ task, onMove: _onMove }: TaskCardProps) {
   const [{ isDragging }, drag] = useDrag({
     type: ITEM_TYPE,
     item: { id: task.id, status: task.status },

@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
         }
         break;
 
-      case "INTERACTION_CREATE":
+      case "INTERACTION_CREATE": {
         const interaction = payload.d;
 
         if (interaction.type === 2) {
@@ -124,6 +124,7 @@ export async function POST(request: NextRequest) {
             content: `Command received: ${interaction.data?.name || "Unknown"}`,
           },
         });
+      }
     }
 
     return NextResponse.json({ ok: true });

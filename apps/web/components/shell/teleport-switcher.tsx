@@ -2,33 +2,24 @@
 
 import { useState, useEffect, useMemo } from "react";
 import {
-  Compass,
-  Search,
-  Zap,
-  TrendingUp,
-  HeartHandshake,
+  Compass, 
+  TrendingUp, 
   Megaphone,
   BadgeDollarSign,
   Workflow,
   Layers,
   Code,
   Briefcase,
-  Server,
-  PieChart,
+  Server, 
   Send,
-  BookOpen,
-  BarChart3,
+  BookOpen, 
   LifeBuoy,
   Palette,
   ShieldCheck,
   Cpu,
-  Crown,
-  Bot,
-  ExternalLink,
+  Crown,  
   ArrowRight,
-  Sparkles,
-  Command,
-} from "lucide-react";
+  Sparkles} from "lucide-react";
 import { useRouter } from "next/navigation";
 
 export interface TeleportDomain {

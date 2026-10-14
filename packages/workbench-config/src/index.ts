@@ -160,6 +160,23 @@ export type {
   WorkbenchShellManifest,
 } from "./workbench-shell";
 
+/** Exact workbook-defined Workbench views (metadata only; no authority grant). */
+export {
+  WORKBOOK_CATALOG_VIEWS,
+  WORKBOOK_CATALOG_TOTALS,
+  WORKBOOK_DOMAIN_PROJECTIONS,
+  workbookViewsForProjection,
+  workbookViewBySourceId,
+  workbookViewBySlug,
+  unimplementedWorkbookViewsForProjection,
+} from "./workbook-view-catalog";
+export type {
+  WorkbookDomainId,
+  WorkbookViewState,
+  WorkbookViewDefinition,
+  WorkbookViewClassification,
+} from "./workbook-view-catalog";
+
 /** Work as projection packages: Base + domain package + role/department + connectors + tenant config. */
 export {
   WORK_PACKAGES_VERSION,
@@ -218,6 +235,8 @@ export {
   getWorkNavigationForDomain,
 } from "./domain-workbenches";
 export type { DomainWorkbench, InternalSurface, CommonPlatformHost } from "./domain-workbenches";
+export { WORK_ROLE_OPTIONS, workRoleOption, workProfileFromMetadata, workProfileHomePath, workProfileEntryPath, safeWorkspacePath } from "./work-profile";
+export type { WorkProfile, WorkRole } from "./work-profile";
 
 /** Governed template action → capability mappings (G16). */
 export {

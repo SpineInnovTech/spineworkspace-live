@@ -3,9 +3,8 @@
  * Entity: Generated_Insights
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Search, Sparkles, Lightbulb, CheckCircle2, Eye, X } from "lucide-react";
-import { getAccountName, statusColor, type GeneratedInsight } from "../csm-intelligence-data";
+import { getAccountName, type GeneratedInsight } from "../csm-intelligence-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 const insightStatusColors: Record<string, string> = {

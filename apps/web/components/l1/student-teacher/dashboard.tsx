@@ -7,13 +7,9 @@ import {
   BookOpen,
   AlertTriangle,
   TrendingUp,
-  Users,
-  ArrowUpRight,
-  ArrowDownRight,
+  Users,  
   Loader2,
-  CheckCircle,
-  Clock,
-} from "lucide-react";
+  CheckCircle} from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
@@ -29,7 +25,7 @@ export function StudentTeacherDashboard() {
   ]);
   const students = batch.student ?? [];
   const courses = batch.course ?? [];
-  const assignments = batch.assignment ?? [];
+  const _assignments = batch.assignment ?? [];
   const insights = batch.generated_insight ?? [];
 
   if (loading) {

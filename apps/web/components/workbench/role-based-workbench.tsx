@@ -135,8 +135,8 @@ const exampleProjections: Record<string, ProjectionManifest> = {
 
 export function RoleBasedWorkbench({
   userRole = "finance_manager",
-  userDepartment = "Finance",
-  userIndustry = "Technology",
+  userDepartment: _userDepartment = "Finance",
+  userIndustry: _userIndustry = "Technology",
 }: RoleBasedWorkbenchProps) {
   // In production, this would query the Spine for the projection manifest
   const manifest = useMemo(() => {

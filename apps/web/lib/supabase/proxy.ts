@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isDemoSession } from "@/lib/mock-auth";
+import { isDemoSession, isMockAuthEnabled } from "@/lib/mock-auth";
 
 export async function updateSession(request: NextRequest) {
   const cookieHeader = request.headers.get("cookie");
@@ -15,15 +15,18 @@ export async function updateSession(request: NextRequest) {
   ];
   const isPublicRoute = publicRoutes.some((route) => request.nextUrl.pathname.startsWith(route));
 
-  // Auto-set demo session cookie if not present
   const response = NextResponse.next({ request });
 
-  // Always set demo_session cookie so UserMenu shows demo user
-  if (!request.cookies.has("demo_session")) {
+  // Demo session cookie is set ONLY in an explicitly authorized, non-production
+  // demo environment (see isMockAuthEnabled). Production must never receive a
+  // demo_session cookie, so an unauthenticated production request is not turned
+  // into a "signed in" demo user. This mirrors isDemoSession's fail-closed gate.
+  if (isMockAuthEnabled() && !request.cookies.has("demo_session")) {
     response.cookies.set("demo_session", "true", {
       path: "/",
-      maxAge: 60 * 60 * 24 * 365, // 1 year
-      httpOnly: false,
+      maxAge: 60 * 60 * 24, // 1 day (demo only; not a persistent production credential)
+      httpOnly: true,
+      sameSite: "lax",
     });
   }
 

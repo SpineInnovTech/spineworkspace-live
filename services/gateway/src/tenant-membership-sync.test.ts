@@ -1,5 +1,8 @@
-import { DatabaseSync } from "node:sqlite";
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
+  | (typeof import("node:sqlite"))["DatabaseSync"]
+  | undefined;
 import { describe, expect, it } from "vitest";
+import type { DatabaseSync as SqliteDatabase } from "node:sqlite";
 import { ensureVerifiedTenantMembership, type MembershipSyncDb } from "./tenant-membership-sync";
 
 const DDL = `
@@ -23,7 +26,8 @@ CREATE TABLE tenant_users (
 );
 `;
 
-function sqliteDb(failWrites = false): { raw: DatabaseSync; db: MembershipSyncDb } {
+function sqliteDb(failWrites = false): { raw: SqliteDatabase; db: MembershipSyncDb } {
+  if (!DatabaseSync) throw new Error("node:sqlite is unavailable");
   const raw = new DatabaseSync(":memory:");
   raw.exec(DDL);
   const db: MembershipSyncDb = {
@@ -50,7 +54,7 @@ function sqliteDb(failWrites = false): { raw: DatabaseSync; db: MembershipSyncDb
   return { raw, db };
 }
 
-describe("ensureVerifiedTenantMembership", () => {
+describe.skipIf(!DatabaseSync)("ensureVerifiedTenantMembership", () => {
   it("projects any verified tenant, including Customer Zero, without CZ-named settings", async () => {
     const { raw, db } = sqliteDb();
     const result = await ensureVerifiedTenantMembership(
@@ -117,7 +121,7 @@ describe("ensureVerifiedTenantMembership", () => {
     ]);
   });
 
-  it("switches the active role without collapsing the other memberships", async () => {
+  it("keeps durable roles when a session switches tenants instead of promoting from session claims", async () => {
     const { raw, db } = sqliteDb();
     await ensureVerifiedTenantMembership(
       { DB: db },
@@ -133,7 +137,93 @@ describe("ensureVerifiedTenantMembership", () => {
     );
     expect(switched.ok).toBe(true);
     expect(raw.prepare("SELECT role FROM tenant_users WHERE tenant_id = 'tenant-a'").get()).toEqual({ role: "owner" });
-    expect(raw.prepare("SELECT role FROM tenant_users WHERE tenant_id = 'tenant-b'").get()).toEqual({ role: "admin" });
+    expect(raw.prepare("SELECT role FROM tenant_users WHERE tenant_id = 'tenant-b'").get()).toEqual({ role: "member" });
+  });
+
+  it("preserves the durable admin role and work profile when refreshed by principal", async () => {
+    const { raw, db } = sqliteDb();
+    await ensureVerifiedTenantMembership({ DB: db }, {
+      tenantId: "tenant-admin", principalId: "user-p", email: "p@example.com", roles: ["admin"],
+    });
+    const metadata = { work_profile: { role: "sales-manager", projectionId: "sales" }, preferences: { locale: "en" } };
+    raw.prepare("UPDATE tenant_users SET metadata = ? WHERE tenant_id = ?")
+      .run(JSON.stringify(metadata), "tenant-admin");
+    const principalId = "user-p";
+
+    const refreshed = await ensureVerifiedTenantMembership({ DB: db }, {
+      tenantId: "tenant-admin", principalId, email: "p@example.com", roles: ["member"],
+    });
+    expect(refreshed).toMatchObject({ ok: true, role: "admin" });
+    const saved = raw.prepare("SELECT role, status, metadata FROM tenant_users WHERE tenant_id = ? AND principal_id = ?")
+      .get("tenant-admin", principalId) as { role: string; status: string; metadata: string };
+    expect(saved.role).toBe("admin");
+    expect(saved.status).toBe("active");
+    expect(JSON.parse(saved.metadata)).toEqual({ ...metadata, membership_source: "verified_identity" });
+    raw.close();
+  });
+
+  it("does not transfer a privileged membership to a different principal with the same email", async () => {
+    const { raw, db } = sqliteDb();
+    await ensureVerifiedTenantMembership({ DB: db }, {
+      tenantId: "tenant-admin", principalId: "original-p", email: "same@example.com", roles: ["admin"],
+    });
+    const before = raw.prepare("SELECT * FROM tenant_users WHERE tenant_id = ?").get("tenant-admin");
+
+    const result = await ensureVerifiedTenantMembership({ DB: db }, {
+      tenantId: "tenant-admin", principalId: "different-p", email: "same@example.com", roles: ["member"],
+    });
+    expect(result).toMatchObject({ ok: false, code: "MEMBERSHIP_PRINCIPAL_MISMATCH" });
+    expect(raw.prepare("SELECT * FROM tenant_users WHERE tenant_id = ?").get("tenant-admin")).toEqual(before);
+    raw.close();
+  });
+
+  it("preserves a work-profile update that lands while the session refresh is in flight", async () => {
+    const { raw, db } = sqliteDb();
+    await ensureVerifiedTenantMembership({ DB: db }, {
+      tenantId: "tenant-admin", principalId: "user-p", email: "p@example.com", roles: ["admin"],
+    });
+    let changed = false;
+    const interleavedDb: MembershipSyncDb = {
+      prepare(sql) {
+        const statement = db.prepare(sql);
+        return { bind(...params) {
+          const bound = statement.bind(...params);
+          return { ...bound, async first<T>() {
+            const row = await bound.first<T>();
+            if (!changed && /SELECT id, .* FROM tenant_users/.test(sql)) {
+              changed = true;
+              raw.prepare("UPDATE tenant_users SET metadata = ? WHERE tenant_id = ?")
+                .run(JSON.stringify({ work_profile: { role: "sales-manager" } }), "tenant-admin");
+            }
+            return row;
+          } };
+        } };
+      },
+    };
+    const result = await ensureVerifiedTenantMembership({ DB: interleavedDb }, {
+      tenantId: "tenant-admin", principalId: "user-p", email: "p@example.com", roles: ["member"],
+    });
+    expect(result.ok).toBe(true);
+    const saved = raw.prepare("SELECT metadata FROM tenant_users WHERE tenant_id = ?").get("tenant-admin") as { metadata: string };
+    expect(JSON.parse(saved.metadata).work_profile).toEqual({ role: "sales-manager" });
+    raw.close();
+  });
+
+  it.each(["revoked", "suspended"])("does not reactivate a %s membership from a stale selected-tenant claim", async (status) => {
+    const { raw, db } = sqliteDb();
+    await ensureVerifiedTenantMembership({ DB: db }, {
+      tenantId: "tenant-denied", principalId: "user-p", email: "p@example.com", roles: ["owner"],
+    });
+    raw.prepare("UPDATE tenant_users SET status = ?, metadata = ? WHERE tenant_id = ?")
+      .run(status, JSON.stringify({ work_profile: { role: "sales-rep" } }), "tenant-denied");
+    const before = raw.prepare("SELECT * FROM tenant_users WHERE tenant_id = ?").get("tenant-denied");
+
+    const result = await ensureVerifiedTenantMembership({ DB: db }, {
+      tenantId: "tenant-denied", principalId: "user-p", email: "p@example.com", roles: ["owner"],
+    });
+    expect(result).toMatchObject({ ok: false, code: "MEMBERSHIP_INACTIVE" });
+    expect(raw.prepare("SELECT * FROM tenant_users WHERE tenant_id = ?").get("tenant-denied")).toEqual(before);
+    raw.close();
   });
 
   it("treats removal as a deleted row and revocation as inactive", async () => {

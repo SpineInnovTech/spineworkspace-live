@@ -15,32 +15,21 @@ import {
   Network,
   FileSearch,
   Activity,
-  AlertCircle,
-  CheckCircle,
-  Clock,
-  ExternalLink,
+  AlertCircle,  
   ChevronRight,
   Sparkles,
-  Brain,
-  Shield,
+  Brain, 
   Search,
-  Database,
-  Zap,
-  TrendingUp,
-  TrendingDown,
-  Eye,
-  Link,
-  BarChart3,
-  Settings,
-  RefreshCw,
-} from "lucide-react";
+  Database, 
+  TrendingUp, 
+  Eye,  
+  RefreshCw} from "lucide-react";
 import {
   healthColor,
   getAccountName,
   type AccountMaster,
   type TechnicalRisk,
-  type GeneratedInsight,
-} from "./csm-intelligence-data";
+  type GeneratedInsight} from "./csm-intelligence-data";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 

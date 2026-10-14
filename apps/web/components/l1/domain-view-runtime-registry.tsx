@@ -232,7 +232,7 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
   },
   salesops: {
     dashboard: load(() => import("./salesops/dashboard"), "SalesOpsDashboard"),
-    pipeline: load(() => import("@/components/domain-views/salesops/views/pipeline-view"), "PipelineView"),
+    pipeline: load(() => import("./salesops/views/pipeline-view"), "PipelineView"),
     deals: load(() => import("@/components/domain-views/salesops/views/deals-view"), "DealsView"),
     contacts: load(() => import("./salesops/salesops-views"), "ContactsView"),
     activities: load(() => import("./salesops/salesops-views"), "ActivitiesView"),

@@ -13,13 +13,19 @@ vi.mock("@/lib/spine-work-write", async (importOriginal) => {
 
 import { createCanonicalWorkRecord } from "./create-canonical-work-record";
 
+function fakeJwt(sub: string): string {
+  const b64 = (v: unknown) =>
+    Buffer.from(JSON.stringify(v)).toString("base64url");
+  return `${b64({ alg: "none" })}.${b64({ sub })}.sig`;
+}
+
 describe("createCanonicalWorkRecord", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it("returns work_id when pipeline accepts upsert", async () => {
-    const result = await createCanonicalWorkRecord("Bearer tok", {
+    const result = await createCanonicalWorkRecord(`Bearer ${fakeJwt("user-1")}`, {
       title: "Agent task",
       department: "bizops",
     });
@@ -31,7 +37,7 @@ describe("createCanonicalWorkRecord", () => {
   });
 
   it("rejects empty title", async () => {
-    const result = await createCanonicalWorkRecord("Bearer tok", { title: "  " });
+    const result = await createCanonicalWorkRecord(`Bearer ${fakeJwt("user-1")}`, { title: "  " });
     expect(result.ok).toBe(false);
   });
 });
