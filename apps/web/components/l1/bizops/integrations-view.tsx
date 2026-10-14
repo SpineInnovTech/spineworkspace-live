@@ -260,7 +260,7 @@ export function IntegrationHub({ initialTab = "connectors" }: { initialTab?: Fab
           label="Spine Objects"
           value={formatNumber(spineMetadata.data?.totalEntities || 0)}
           sub={`${Object.keys(spineMetadata.data?.entityCounts || {}).length} types`}
-          color="text-success"
+          color="text-[#1BA784]"
           bgColor="bg-success/10"
         />
         <SpineMetricCard
@@ -294,25 +294,25 @@ export function IntegrationHub({ initialTab = "connectors" }: { initialTab?: Fab
       {/* ─── Sync Status (when connected) ────────────────────────────── */}
       {connected.length > 0 && (
         <div className="flex items-center gap-4 p-3 rounded-lg bg-success/5 border border-emerald-500/20 text-xs">
-          <div className="flex items-center gap-1.5 text-success">
+          <div className="flex items-center gap-1.5 text-[#1BA784]">
             <CircleDot className="w-3 h-3 animate-pulse" />
             <span className="font-medium">Receiving</span>
             <span className="font-mono">{syncMetrics.eventsPerMinute} events/min</span>
           </div>
           <div className="w-px h-3 bg-success/20" />
-          <div className="flex items-center gap-1.5 text-success">
+          <div className="flex items-center gap-1.5 text-[#1BA784]">
             <Cpu className="w-3 h-3" />
             <span className="font-medium">Processing</span>
             <span className="font-mono">{syncMetrics.processingWorkers} workers</span>
           </div>
           <div className="w-px h-3 bg-success/20" />
-          <div className="flex items-center gap-1.5 text-success">
+          <div className="flex items-center gap-1.5 text-[#1BA784]">
             <Layers className="w-3 h-3" />
             <span className="font-medium">Projection</span>
             <span>{syncMetrics.projectionUpToDate ? "Up to date" : "Building"}</span>
           </div>
           <div className="w-px h-3 bg-success/20" />
-          <div className="flex items-center gap-1.5 text-success">
+          <div className="flex items-center gap-1.5 text-[#1BA784]">
             <Timer className="w-3 h-3" />
             <span className="font-medium">Latency</span>
             <span className="font-mono">{syncMetrics.latencyMs}ms</span>
@@ -328,7 +328,7 @@ export function IntegrationHub({ initialTab = "connectors" }: { initialTab?: Fab
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
               activeTab === tab.id
-                ? "bg-card shadow-sm text-foreground"
+                ? "bg-white border-[#E8E8E9] shadow-sm text-foreground"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -389,7 +389,7 @@ export function IntegrationHub({ initialTab = "connectors" }: { initialTab?: Fab
           {connected.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <CheckCircle className="w-4 h-4 text-success" />
+                <CheckCircle className="w-4 h-4 text-[#1BA784]" />
                 <h3 className="text-sm font-semibold">Connected — Live Runtime</h3>
                 <span className="text-xs text-muted-foreground">({connected.length})</span>
               </div>
@@ -425,7 +425,7 @@ export function IntegrationHub({ initialTab = "connectors" }: { initialTab?: Fab
                 ))}
               </div>
             ) : (
-              <div className="bg-card border border-border rounded-lg p-8 text-center">
+              <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-8 text-center">
                 <Search className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
                 <p className="text-sm text-muted-foreground">No connectors match your search.</p>
               </div>
@@ -448,7 +448,7 @@ export function IntegrationHub({ initialTab = "connectors" }: { initialTab?: Fab
             {accelerators.map((acc) => (
               <div
                 key={acc.id}
-                className={`bg-card border rounded-lg p-4 ${
+                className={`bg-white border-[#E8E8E9] border rounded-lg p-4 ${
                   acc.ready ? "border-emerald-500/30" : "border-border"
                 }`}
               >
@@ -465,7 +465,7 @@ export function IntegrationHub({ initialTab = "connectors" }: { initialTab?: Fab
                   <span
                     className={`flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] ${
                       acc.ready
-                        ? "bg-success/10 text-success"
+                        ? "bg-success/10 text-[#1BA784]"
                         : "bg-secondary text-muted-foreground"
                     }`}
                   >
@@ -501,7 +501,7 @@ export function IntegrationHub({ initialTab = "connectors" }: { initialTab?: Fab
             <h3 className="text-sm font-semibold mb-2">MCP Servers</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {WEB_MCP_SERVERS.map((srv) => (
-                <div key={srv.id} className="bg-card border border-border rounded-lg p-3">
+                <div key={srv.id} className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3">
                   <div className="flex items-center gap-2">
                     <Workflow className="w-4 h-4 text-primary" />
                     <span className="text-sm font-medium">{srv.name}</span>
@@ -518,7 +518,7 @@ export function IntegrationHub({ initialTab = "connectors" }: { initialTab?: Fab
               {mcpTools.map((tool) => (
                 <div
                   key={tool.id}
-                  className={`bg-card border rounded-lg p-3 ${
+                  className={`bg-white border-[#E8E8E9] border rounded-lg p-3 ${
                     tool.available ? "border-emerald-500/30" : "border-border"
                   }`}
                 >
@@ -578,7 +578,7 @@ function SpineMetricCard({
   bgColor: string;
 }) {
   return (
-    <div className="bg-card border border-border rounded-lg p-3">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3">
       <div className="flex items-center gap-2 mb-2">
         <div className={`w-7 h-7 rounded-md flex items-center justify-center ${bgColor}`}>
           <Icon className={`w-3.5 h-3.5 ${color}`} />
@@ -618,7 +618,7 @@ function OperationalConnectorCard({
       layout
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all cursor-pointer group"
+      className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4 hover:shadow-md transition-all cursor-pointer group"
       onClick={onClick}
     >
       <div className="flex items-start justify-between mb-3">
@@ -629,7 +629,7 @@ function OperationalConnectorCard({
             <div className="text-[10px] text-muted-foreground capitalize">{connector.domain}</div>
           </div>
         </div>
-        <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] bg-success/10 text-success font-medium">
+        <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] bg-success/10 text-[#1BA784] font-medium">
           <StatusDot status="connected" />
           Connected
         </div>
@@ -668,7 +668,7 @@ function OperationalConnectorCard({
           </span>
           <span className="font-medium">
             {healthyProjections}/{projectionCount || "—"}
-            {healthyProjections > 0 && <span className="text-success ml-1">healthy</span>}
+            {healthyProjections > 0 && <span className="text-[#1BA784] ml-1">healthy</span>}
           </span>
         </div>
         <div className="flex items-center justify-between text-[11px]">
@@ -684,7 +684,7 @@ function OperationalConnectorCard({
         {connector.capabilities.slice(0, 3).map((cap) => (
           <span
             key={cap}
-            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] bg-success/10 text-success"
+            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] bg-success/10 text-[#1BA784]"
           >
             <Check className="w-2.5 h-2.5" />
             {cap}
@@ -721,7 +721,7 @@ function CatalogConnectorCard({
 }) {
   return (
     <div
-      className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all cursor-pointer group"
+      className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4 hover:shadow-md transition-all cursor-pointer group"
       onClick={onClick}
     >
       <div className="flex items-start justify-between mb-2">
@@ -806,10 +806,10 @@ function ConnectorDetailDrawer({
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="w-full max-w-2xl bg-card shadow-2xl border-l overflow-y-auto"
+        className="w-full max-w-2xl bg-white border-[#E8E8E9] shadow-2xl border-l overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 bg-card border-b px-6 py-4">
+        <div className="sticky top-0 z-10 bg-white border-[#E8E8E9] border-b px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <span className="text-2xl">{connector.emoji}</span>
@@ -822,7 +822,7 @@ function ConnectorDetailDrawer({
                   <span>•</span>
                   <span
                     className={`flex items-center gap-1 ${
-                      isConnected ? "text-success" : "text-muted-foreground"
+                      isConnected ? "text-[#1BA784]" : "text-muted-foreground"
                     }`}
                   >
                     <StatusDot status={isConnected ? "connected" : "offline"} />
@@ -898,7 +898,7 @@ function OverviewTab({
         <div className="bg-secondary/50 rounded-lg p-3">
           <div className="text-[10px] text-muted-foreground uppercase font-bold">Identity</div>
           <div className="text-sm font-bold flex items-center gap-2 mt-1">
-            <Shield className="w-3.5 h-3.5 text-success" />
+            <Shield className="w-3.5 h-3.5 text-[#1BA784]" />
             {isConnected ? "OAuth Valid" : "No credential"}
           </div>
         </div>
@@ -931,7 +931,7 @@ function OverviewTab({
       )}
 
       {connector.webhookSupport && (
-        <div className="flex items-center gap-2 text-xs text-success">
+        <div className="flex items-center gap-2 text-xs text-[#1BA784]">
           <CheckCircle className="w-3.5 h-3.5" />
           Webhook support enabled
         </div>
@@ -949,7 +949,7 @@ function OverviewTab({
               </div>
               <span className="font-medium">{obj}</span>
               {isConnected && (
-                <span className="ml-auto text-[10px] text-success flex items-center gap-0.5">
+                <span className="ml-auto text-[10px] text-[#1BA784] flex items-center gap-0.5">
                   <CheckCircle className="w-3 h-3" />
                   Syncing
                 </span>
@@ -995,7 +995,7 @@ function CapabilitiesTab({
           Capabilities ({connector.capabilities.length})
         </h4>
         <div className="flex items-center gap-2 text-[10px]">
-          <span className="flex items-center gap-1 text-success">
+          <span className="flex items-center gap-1 text-[#1BA784]">
             <CheckCircle className="w-3 h-3" /> {connector.capabilities.length} Available
           </span>
         </div>
@@ -1010,13 +1010,13 @@ function CapabilitiesTab({
               className="flex items-center gap-2.5 p-2.5 rounded-lg bg-secondary/50 text-xs"
             >
               {isActive ? (
-                <CheckCircle className="w-3.5 h-3.5 text-success shrink-0" />
+                <CheckCircle className="w-3.5 h-3.5 text-[#1BA784] shrink-0" />
               ) : (
                 <Minus className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               )}
               <span className={isActive ? "font-medium" : "text-muted-foreground"}>{cap}</span>
               {isActive && (
-                <span className="ml-auto text-[9px] text-success bg-success/10 px-1.5 py-0.5 rounded">
+                <span className="ml-auto text-[9px] text-[#1BA784] bg-success/10 px-1.5 py-0.5 rounded">
                   Active
                 </span>
               )}
@@ -1140,10 +1140,10 @@ function ProjectionsTab({
               <span
                 className={`flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded ${
                   proj.status === "healthy"
-                    ? "bg-success/10 text-success"
+                    ? "bg-success/10 text-[#1BA784]"
                     : proj.status === "building"
                       ? "bg-warning/10 text-warning"
-                      : "bg-danger/10 text-danger"
+                      : "bg-danger/10 text-red-700"
                 }`}
               >
                 <StatusDot status={proj.status} />
@@ -1276,7 +1276,7 @@ function ProjectionExplorer() {
 
   if (connected.length === 0) {
     return (
-      <div className="bg-card border border-border rounded-lg p-12 text-center">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-12 text-center">
         <Layers className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
         <h3 className="text-sm font-semibold mb-1">No Projections Yet</h3>
         <p className="text-xs text-muted-foreground max-w-md mx-auto">
@@ -1299,14 +1299,14 @@ function ProjectionExplorer() {
           {projections.map((proj, i) => (
             <div
               key={`${proj.department}-${proj.capability}-${i}`}
-              className="bg-card border border-border rounded-lg p-3"
+              className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3"
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-medium">{proj.name}</span>
                 <span
                   className={`flex items-center gap-1 text-[9px] font-medium px-1.5 py-0.5 rounded ${
                     proj.state === "live" || proj.state === "seeded"
-                      ? "bg-success/10 text-success"
+                      ? "bg-success/10 text-[#1BA784]"
                       : proj.state === "adding"
                         ? "bg-warning/10 text-warning"
                         : "bg-gray-100 text-gray-600"
@@ -1338,7 +1338,7 @@ function ProjectionExplorer() {
           ))}
         </div>
       ) : (
-        <div className="bg-card border border-border rounded-lg p-8 text-center">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-8 text-center">
           <Activity className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
           <p className="text-xs text-muted-foreground">
             Projections are being built. Check back in a moment.
@@ -1372,7 +1372,7 @@ function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; l
   const [filter, setFilter] = useState("");
   if (loading) {
     return (
-      <div className="bg-card border border-border rounded-lg p-8 text-center">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-8 text-center">
         <Loader2 className="w-6 h-6 text-muted-foreground mx-auto mb-2 animate-spin" />
         <p className="text-xs text-muted-foreground">Loading resolved estate from Spine…</p>
       </div>
@@ -1380,7 +1380,7 @@ function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; l
   }
   if (!estate) {
     return (
-      <div className="bg-card border border-border rounded-lg p-8 text-center">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-8 text-center">
         <GitBranch className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
         <p className="text-sm font-medium">No resolved estate yet</p>
         <p className="text-xs text-muted-foreground mt-1">
@@ -1422,7 +1422,7 @@ function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; l
   return (
     <div className="space-y-4">
       {/* Tenant / authority context */}
-      <div className="bg-card border border-border rounded-lg px-4 py-3 flex items-center gap-4 flex-wrap">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg px-4 py-3 flex items-center gap-4 flex-wrap">
         <div>
           <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Tenant</p>
           <p className="text-sm font-semibold">{tenantLabel}</p>
@@ -1451,7 +1451,7 @@ function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; l
           { label: "Verified", value: estate.bindingsByStatus.verified || 0, icon: CheckCircle },
           { label: "Expired", value: estate.routesByStatus.expired || 0, icon: AlertTriangle },
         ].map((s) => (
-          <div key={s.label} className="bg-card border border-border rounded-lg p-3">
+          <div key={s.label} className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3">
             <div className="flex items-center gap-1.5 text-muted-foreground">
               <s.icon className="w-3.5 h-3.5" />
               <span className="text-[10px] uppercase tracking-wide">{s.label}</span>
@@ -1467,13 +1467,13 @@ function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; l
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Filter providers, accounts, hosts…"
-          className="w-full pl-9 pr-3 py-2 text-sm bg-card border border-border rounded-lg"
+          className="w-full pl-9 pr-3 py-2 text-sm bg-white border-[#E8E8E9] border border-border rounded-lg"
         />
       </div>
 
       <div className="space-y-3">
         {providers.map((p) => (
-          <div key={p.id} className="bg-card border border-border rounded-lg overflow-hidden">
+          <div key={p.id} className="bg-white border-[#E8E8E9] border border-border rounded-lg overflow-hidden">
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-secondary/40">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-semibold">{p.name}</span>
@@ -1512,7 +1512,7 @@ function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; l
       </div>
 
       {/* Auth bindings */}
-      <div className="bg-card border border-border rounded-lg">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg">
         <div className="px-4 py-2.5 border-b border-border bg-secondary/40 flex items-center gap-2">
           <Shield className="w-3.5 h-3.5 text-muted-foreground" />
           <span className="text-xs font-semibold">Auth Bindings</span>

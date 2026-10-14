@@ -52,7 +52,7 @@ export function SuccessPlansView() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search..."
-            className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-card focus:outline-none focus:ring-1 focus:ring-primary/30 w-48"
+            className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-primary/30 w-48"
           />
         </div>
       </div>
@@ -61,7 +61,7 @@ export function SuccessPlansView() {
         {filtered.map((s) => (
           <div
             key={s.successPlanId}
-            className="rounded-xl border border-border bg-card overflow-hidden"
+            className="rounded-xl border border-border bg-white border-[#E8E8E9] overflow-hidden"
           >
             {/* Header */}
             <div className="p-4 border-b border-border/50 flex items-start justify-between gap-3">

@@ -80,7 +80,7 @@ export function TechnicalAccountWorkbench() {
     return (
       <div className="mx-auto w-full max-w-[var(--wb-max-width)] space-y-5 py-1 sm:space-y-6">
         <button type="button" onClick={() => setSelectedId(null)} className="inline-flex min-h-9 items-center gap-2 rounded-lg px-1 text-sm font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />All accounts</button>
-        <header className="flex flex-col gap-4 rounded-2xl border border-border bg-card/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5 lg:flex-row lg:items-start lg:justify-between">
+        <header className="flex flex-col gap-4 rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Building2 className="h-6 w-6" /></span>
             <div className="min-w-0">
@@ -103,7 +103,7 @@ export function TechnicalAccountWorkbench() {
           </div>
         </header>
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.38fr)] lg:gap-6">
-          <section className="rounded-2xl border border-border bg-card/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
+          <section className="rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Technical log</p>
             <div className="mt-3 space-y-2.5">
               {notes.length === 0 && <p className="text-sm text-muted-foreground">No technical entries yet.</p>}
@@ -122,7 +122,7 @@ export function TechnicalAccountWorkbench() {
             </div>
           </section>
           <div className="space-y-5">
-            <section className="rounded-2xl border border-border bg-card/75 p-4 sm:p-5">
+            <section className="rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 sm:p-5">
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Posture</p>
               <dl className="mt-3 space-y-2.5 text-sm">
                 <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Open risks</dt><dd className="font-semibold tabular-nums text-foreground">{selected.open_risks ?? 0}</dd></div>

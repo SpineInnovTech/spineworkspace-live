@@ -81,7 +81,7 @@ export function ContentArticlesView() {
           className="h-10 w-full rounded-xl border border-border bg-background/70 py-2 pl-9 pr-3 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>
-      <section className="overflow-hidden rounded-2xl border border-border bg-card/75">
+      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[#E8E8E9]/75">
         {isLoading && assets.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground" aria-live="polite">
             Loading articles from Spine…
@@ -156,7 +156,7 @@ export function ContentCalendarView() {
           Publish slots from authorized assets — no invented dates.
         </p>
       </header>
-      <section className="overflow-hidden rounded-2xl border border-border bg-card/75">
+      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[#E8E8E9]/75">
         {isLoading && assets.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground" aria-live="polite">
             Loading calendar…

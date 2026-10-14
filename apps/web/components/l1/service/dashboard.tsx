@@ -93,7 +93,7 @@ export function ServiceDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Daily Ticket Volume */}
-        <div className="lg:col-span-2 bg-card border border-border rounded-lg p-4">
+        <div className="lg:col-span-2 bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="mb-4">Daily Ticket Volume</h3>
           <div className="h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -127,7 +127,7 @@ export function ServiceDashboard() {
         </div>
 
         {/* Ticket Status */}
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="mb-4">Ticket Status</h3>
           <div className="space-y-3">
             {statusBreakdown.map((stat: any) => {
@@ -155,7 +155,7 @@ export function ServiceDashboard() {
       </div>
 
       {/* Response Time Trend */}
-      <div className="bg-card border border-border rounded-lg p-4">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
         <h3 className="mb-4">Response Time Trend</h3>
         <div className="h-[200px]">
           <ResponsiveContainer width="100%" height="100%">
@@ -206,7 +206,7 @@ function KPI({
   color: string;
 }) {
   return (
-    <div className="bg-card border border-border rounded-lg p-4">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs text-muted-foreground mb-1">{title}</p>

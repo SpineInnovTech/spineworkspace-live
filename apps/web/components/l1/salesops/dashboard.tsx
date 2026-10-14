@@ -78,7 +78,7 @@ export function SalesOpsDashboard() {
       </div>
 
       {/* Pipeline Kanban */}
-      <div className="bg-card border border-border rounded-lg p-4">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
         <div className="flex items-center justify-between mb-4">
           <h3>Pipeline</h3>
           <span className="text-xs text-muted-foreground">
@@ -110,7 +110,7 @@ export function SalesOpsDashboard() {
                   {stageDeals.map((deal: any) => (
                     <div
                       key={deal.id}
-                      className="p-2 bg-card rounded-md border border-border hover:shadow-sm transition-all cursor-pointer"
+                      className="p-2 bg-white border-[#E8E8E9] rounded-md border border-border hover:shadow-sm transition-all cursor-pointer"
                     >
                       <div className="text-xs truncate" style={{ fontWeight: 500 }}>
                         {deal.name}
@@ -150,7 +150,7 @@ export function SalesOpsDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Activity Chart */}
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <div className="flex items-center justify-between mb-4">
             <h3>This Week's Activity</h3>
             <div className="flex gap-2 text-[10px]">
@@ -193,7 +193,7 @@ export function SalesOpsDashboard() {
         </div>
 
         {/* Key Contacts */}
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <div className="flex items-center justify-between mb-3">
             <h3>Key Contacts</h3>
             <button className="text-xs text-primary flex items-center gap-1 hover:underline">
@@ -252,7 +252,7 @@ export function SalesOpsDashboard() {
       </div>
 
       {/* Rep Leaderboard */}
-      <div className="bg-card border border-border rounded-lg p-4">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
         <h3 className="mb-3">Team Leaderboard</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {leaderboard.map((rep: any, i: number) => {
@@ -297,7 +297,7 @@ function QuickStat({
   color: string;
 }) {
   return (
-    <div className="bg-card border border-border rounded-lg p-3 hover:shadow-sm transition-shadow">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3 hover:shadow-sm transition-shadow">
       <div className="flex items-center gap-2 mb-1">
         <div
           className="w-6 h-6 rounded-md flex items-center justify-center"

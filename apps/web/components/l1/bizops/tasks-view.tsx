@@ -156,13 +156,13 @@ export function TasksView() {
           <div className="flex p-0.5 bg-secondary rounded-md">
             <button
               onClick={() => setViewMode("list")}
-              className={`px-3 py-1 rounded text-xs transition-all ${viewMode === "list" ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+              className={`px-3 py-1 rounded text-xs transition-all ${viewMode === "list" ? "bg-white border-[#E8E8E9] shadow-sm" : "text-muted-foreground"}`}
             >
               <List className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => setViewMode("kanban")}
-              className={`px-3 py-1 rounded text-xs transition-all ${viewMode === "kanban" ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+              className={`px-3 py-1 rounded text-xs transition-all ${viewMode === "kanban" ? "bg-white border-[#E8E8E9] shadow-sm" : "text-muted-foreground"}`}
             >
               <KanbanSquare className="w-3.5 h-3.5" />
             </button>
@@ -184,7 +184,7 @@ export function TasksView() {
           { label: "Due Today", value: stats.dueToday, color: "var(--iw-warning)" },
           { label: "Completed", value: stats.done, color: "var(--iw-success)" },
         ].map(({ label, value, color }) => (
-          <div key={label} className="bg-card border border-border rounded-lg p-3">
+          <div key={label} className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3">
             <div className="text-[10px] text-muted-foreground mb-1">{label}</div>
             <div className="text-lg" style={{ fontWeight: 600, color }}>
               {value}
@@ -218,7 +218,7 @@ export function TasksView() {
       </div>
 
       {viewMode === "list" ? (
-        <div className="bg-card border border-border rounded-lg overflow-hidden">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -373,7 +373,7 @@ export function TasksView() {
                     return (
                       <div
                         key={task.id}
-                        className="bg-card border border-border rounded-lg p-3 hover:shadow-sm transition-all cursor-pointer"
+                        className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3 hover:shadow-sm transition-all cursor-pointer"
                       >
                         <div className="text-sm mb-1" style={{ fontWeight: 500 }}>
                           {task.title}

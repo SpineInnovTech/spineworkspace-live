@@ -22,13 +22,27 @@ architecture decisions
 
 ## [Unreleased]
 
-- **[SPINE-UI · SPINE-PROJ · SPINE-WORK]** Elevate Human Workbench across all 13 domains, Founder Ops, Work, Personal, Communications, Recent Work, Platform, and Admin to full design token parity with Spine InnovLabs marketing and UI Bakery-grade interactive editing (2026-10-14).
-  - Aligned tokens in `packages/design-system/src/foundation/tokens.css` and `apps/web/app/globals.css`: Primary `#0176D3`, Brand Navy `#032D60`, Emerald `#1BA784`, Surface `#F3F6F9`, Border `#E8E8E9`, Radius `0.75rem` (`12px`).
-  - Implemented Founder Ops reference standard across Image 2 & Image 3 layouts: breadcrumb header with live date/time, high-contrast segmented KPI pill bar, "Needs your decision / attention" Hero card with inline editable title/summary and proposal review / evidence verification modals, and active work table with interactive status pills, owner selectors, and local outbox dispatch.
-  - Upgraded `CanonicalOperationalView` (`canonical-operational-view.tsx`) so all 13 business domains systematically inherit the 3-tier structure: segmented KPI pills (Total Records, Active In-Flight, Critical Signals, Readiness Index), Hero Attention Card, and UI Bakery-style editable table with inline status cycling, new item creation dialog, and edit/delete actions.
-  - Upgraded `DashboardShell` (`dashboards.tsx`), `my-work-canvas.tsx`, `work-context-rail.tsx`, `recent-work-workbench.tsx`, `personal-activity-workbench.tsx`, `activity-feed-workbench.tsx`, and `tac-workbench.tsx`.
-  Proof: `pnpm --filter @spineworkspace/web test components/projections/canonical-operational-view.test.tsx components/l1/founderops/founderops-workbench.test.tsx` (14/14 tests pass); `pnpm --filter @spineworkspace/web typecheck` (0 errors); `pnpm run test:deployment-policy` (5/5 tests pass); `chunk validate` remote sidecar verification (3/3 pass in 1m35s).
-  Boundary: Local-first outbox queues sync to `/api/v1/pipeline/entity/`; live upstream database persistence requires operational backend ingress.
+- **[SPINE-UI · SPINE-PROJ · SPINE-WORK]** Elevate all 160+ domain views and 13 business domain workbenches to UI Bakery-grade editable standard and Spine InnovLabs marketing design tokens (2026-10-14).
+  - Replaced 73 boilerplate mock views (previously rendering static Alpha Project X / Beta Migration tables) across apps/web/components/l1/*/views/*.tsx and apps/web/components/domain-views/*/views/*.tsx with EditableDomainView powered by domain-anchored presets (domain-view-presets.ts).
+  - Upgraded styling across 209 files to eliminate legacy Tailwind tokens (bg-card, text-success, text-danger, bg-danger/15, bg-success/15) in favor of official brand tokens: Primary #0176D3, Brand Navy #032D60, Spine Emerald #1BA784, Canvas #F3F6F9, Border #E8E8E9, Radius 0.75rem (rounded-xl).
+  - Implemented and wired full interactive workbenches for all 13 canonical business domains and shared surfaces:
+    1. Executive & Strategy (founderops-workbench.tsx)
+    2. Sales & Pipeline (sales-workbench.tsx)
+    3. Revenue Operations (revops-workbench.tsx)
+    4. Customer Success (account-success-workbench.tsx & tac-workbench.tsx)
+    5. Customer Support / Service (support-workbench.tsx)
+    6. Marketing & Demand Generation (marketing-workbench.tsx)
+    7. Finance & Billing (finance-workbench.tsx)
+    8. Operations & Process (bizops-workbench.tsx & ops-workbench.tsx)
+    9. Product & Adoption (product-workbench.tsx)
+    10. Engineering & Delivery (engineering-workbench.tsx)
+    11. People & Talent (hr-workbench.tsx)
+    12. Legal & Compliance (legal-workbench.tsx)
+    13. Platform & Administration (platform-workbench.tsx & admin-workbench.tsx)
+    Along with Personal (profile-workbench.tsx, personal-activity-workbench.tsx), Communications (activity-feed-workbench.tsx), Recent Work (recent-work-workbench.tsx), and Work (my-work-canvas.tsx, my-work-workbench.tsx).
+  - Full UI Bakery editable standard: interactive status dropdown pills (Needs your review, In progress, Approved, Blocked, Executed), inline title/summary editing, item creation modals ([+ New Item]), decision deliberation modals ([Review plan], [View evidence]), and local-first outbox synchronization (localStorage key iw_outbox_* and background dispatch).
+  - Proof: pnpm --filter @spineworkspace/web test components/workbench/domain-workbenches.test.tsx components/projections/canonical-operational-view.test.tsx components/l1/founderops/founderops-workbench.test.tsx components/l1/production-fixture-guard.test.tsx (37/37 tests pass); pnpm --filter @spineworkspace/web typecheck (0 errors); node scripts/check-deployment-policy.mjs (passed); chunk validate remote sidecar verification (3/3 pass in 1m8s).
+  - Boundary: Outbox records persist locally in browser storage and queue to pipeline API; upstream relational database changes require verified backend gateway routing.
 
 - **[SPINE-AUTH · SPINE-UI · SPINE-SEC]** Require a durable, authorized work role before discovery or Workbench entry; save organization/personal-workspace context and industry without joining another tenant. Scope projections within verified membership permissions, synchronize a missing first-login membership only from verified IdP tenant authority, and prevent legacy row IDs or email from transferring principal authority. Add canonical profile menus, searchable personal/organization Settings, persistent appearance, SDK-aware logout, owner/admin server gating, and honest discovery/connector failures.
   Proof: fresh local test/typecheck/build and fixture-UI evidence recorded in the linked evidence file; all 118 architecture components remain present.

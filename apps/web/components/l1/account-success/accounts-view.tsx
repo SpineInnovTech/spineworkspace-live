@@ -126,7 +126,7 @@ export function AccountsView() {
                 <button
                   key={id}
                   onClick={() => setLayout(id)}
-                  className={`p-1.5 rounded-md transition-colors ${layout === id ? "bg-card shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`p-1.5 rounded-md transition-colors ${layout === id ? "bg-white border-[#E8E8E9] shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   <Icon className="w-4 h-4" />
                 </button>
@@ -207,7 +207,7 @@ function GridView({
         <div
           key={acc.id}
           onClick={() => onSelect(acc)}
-          className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer group"
+          className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer group"
         >
           <div className="flex items-start justify-between mb-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -289,7 +289,7 @@ function ListView({
   onSelect: (a: CSMAccount) => void;
 }) {
   return (
-    <div className="bg-card border border-border rounded-xl overflow-hidden">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
       <div
         className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_0.5fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
         style={{ fontWeight: 600 }}
@@ -423,7 +423,7 @@ function KanbanView({
               <div
                 key={acc.id}
                 onClick={() => onSelect(acc)}
-                className="bg-card border border-border rounded-lg p-3 hover:shadow-md transition-all cursor-pointer"
+                className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3 hover:shadow-md transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-lg">{acc.logo}</span>
@@ -497,9 +497,9 @@ function AccountDetailDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative w-full max-w-lg bg-card border-l border-border h-full overflow-y-auto animate-in slide-in-from-right">
+      <div className="relative w-full max-w-lg bg-white border-[#E8E8E9] border-l border-border h-full overflow-y-auto animate-in slide-in-from-right">
         {/* Header */}
-        <div className="sticky top-0 bg-card border-b border-border px-6 py-4 z-10">
+        <div className="sticky top-0 bg-white border-[#E8E8E9] border-b border-border px-6 py-4 z-10">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
               <span className="text-3xl">{acc.logo}</span>

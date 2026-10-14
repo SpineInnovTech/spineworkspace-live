@@ -177,7 +177,7 @@ export function HomeView() {
           </CardContent>
         </Card>
 
-        <Card className="bg-card">
+        <Card className="bg-white border-[#E8E8E9]">
           <CardHeader className="pb-2">
             <CardTitle className="text-base font-semibold">AI Insights</CardTitle>
           </CardHeader>
@@ -214,7 +214,7 @@ export function HomeView() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Tasks Panel */}
-        <Card className="bg-card">
+        <Card className="bg-white border-[#E8E8E9]">
           <CardHeader className="pb-3 flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-base flex items-center gap-2">
@@ -259,7 +259,7 @@ export function HomeView() {
                             "text-xs",
                             task.priority === "high" && "bg-rose-500/10 text-rose-500",
                             task.priority === "medium" && "bg-warning/10 text-warning",
-                            task.priority === "low" && "bg-success/10 text-success",
+                            task.priority === "low" && "bg-success/10 text-[#1BA784]",
                           )}
                         >
                           {task.priority}
@@ -273,7 +273,7 @@ export function HomeView() {
         </Card>
 
         {/* Calendar Panel */}
-        <Card className="bg-card">
+        <Card className="bg-white border-[#E8E8E9]">
           <CardHeader className="pb-3 flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-base flex items-center gap-2">
@@ -351,7 +351,7 @@ export function HomeView() {
         </Card>
 
         {/* Email Panel */}
-        <Card className="bg-card">
+        <Card className="bg-white border-[#E8E8E9]">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-base flex items-center gap-2">
@@ -415,7 +415,7 @@ export function HomeView() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Activities Panel */}
-        <Card className="bg-card">
+        <Card className="bg-white border-[#E8E8E9]">
           <CardHeader className="pb-3 flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-base flex items-center gap-2">
@@ -436,7 +436,7 @@ export function HomeView() {
                     <div
                       className={cn(
                         "h-8 w-8 rounded-full flex items-center justify-center",
-                        activity.activity_type === "task" && "bg-success/10 text-success",
+                        activity.activity_type === "task" && "bg-success/10 text-[#1BA784]",
                         activity.activity_type === "email" && "bg-primary/10 text-primary",
                         activity.activity_type === "document" && "bg-warning/10 text-warning",
                         activity.activity_type === "calendar" && "bg-primary/10 text-primary",
@@ -464,7 +464,7 @@ export function HomeView() {
       </div>
 
       {/* Recent Documents */}
-      <Card className="bg-card">
+      <Card className="bg-white border-[#E8E8E9]">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Recent Documents</CardTitle>
         </CardHeader>

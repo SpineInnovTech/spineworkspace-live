@@ -121,7 +121,7 @@ export function AccountTeamView() {
     return (
       <div
         key={member.id}
-        className={`rounded-xl border bg-card overflow-hidden transition-all hover:shadow-md hover:border-[var(--iw-signal-info)]/30 ${
+        className={`rounded-xl border bg-white border-[#E8E8E9] overflow-hidden transition-all hover:shadow-md hover:border-[var(--iw-signal-info)]/30 ${
           member.status === "departed" ? "opacity-60" : ""
         }`}
         style={{ borderColor: "var(--border)" }}

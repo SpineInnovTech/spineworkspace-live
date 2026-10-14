@@ -222,7 +222,7 @@ export function FounderOpsWorkbench() {
       {/* ── KPI Pill Bar (Segmented metric strip) ─────────────── */}
       <section
         aria-label="Key indicators"
-        className="grid grid-cols-1 divide-y rounded-xl border border-[#E8E8E9] bg-card shadow-sm dark:border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+        className="grid grid-cols-1 divide-y rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] shadow-sm dark:border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0"
       >
         {/* Pill 1 */}
         <button
@@ -297,7 +297,7 @@ export function FounderOpsWorkbench() {
           </button>
         </div>
 
-        <div className="rounded-xl border border-[#E8E8E9] bg-card p-5 shadow-sm dark:border-border sm:p-6">
+        <div className="rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] p-5 shadow-sm dark:border-border sm:p-6">
           {/* Top Row: Icon + Eyebrows */}
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -394,7 +394,7 @@ export function FounderOpsWorkbench() {
               <button
                 type="button"
                 onClick={() => setEvidenceModalOpen(true)}
-                className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-semibold text-[#0176D3] shadow-xs transition-colors hover:bg-muted/50 dark:border-border"
+                className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#E8E8E9] bg-white border-[#E8E8E9] px-3.5 py-2 text-xs font-semibold text-[#0176D3] shadow-xs transition-colors hover:bg-muted/50 dark:border-border"
               >
                 View evidence
               </button>
@@ -406,7 +406,7 @@ export function FounderOpsWorkbench() {
             <button
               type="button"
               onClick={() => setEvidenceModalOpen(true)}
-              className="group inline-flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3 py-2 text-left shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
+              className="group inline-flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-white border-[#E8E8E9] px-3 py-2 text-left shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
             >
               <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
                 <FileText className="size-4" />
@@ -423,7 +423,7 @@ export function FounderOpsWorkbench() {
             <button
               type="button"
               onClick={() => setEvidenceModalOpen(true)}
-              className="group inline-flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3 py-2 text-left shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
+              className="group inline-flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-white border-[#E8E8E9] px-3 py-2 text-left shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
             >
               <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
                 <FileCheck className="size-4" />
@@ -463,7 +463,7 @@ export function FounderOpsWorkbench() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search active work…"
-                className="h-8 w-44 rounded-lg border border-[#E8E8E9] bg-card pl-8 pr-2.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-border sm:w-56"
+                className="h-8 w-44 rounded-lg border border-[#E8E8E9] bg-white border-[#E8E8E9] pl-8 pr-2.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-border sm:w-56"
               />
             </div>
             <button
@@ -478,7 +478,7 @@ export function FounderOpsWorkbench() {
         </div>
 
         {/* The Table */}
-        <div className="overflow-hidden rounded-xl border border-[#E8E8E9] bg-card shadow-sm dark:border-border">
+        <div className="overflow-hidden rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] shadow-sm dark:border-border">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[#E8E8E9] bg-[#F8F9FA] text-[11px] font-semibold uppercase tracking-wider text-[#6B7C93] dark:border-border dark:bg-muted/40 dark:text-muted-foreground">
@@ -646,7 +646,7 @@ export function FounderOpsWorkbench() {
       {/* ── Modal: Review Plan (Governed Proposal Review) ──────── */}
       {reviewModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-[#E8E8E9] bg-card p-6 shadow-xl dark:border-border">
+          <div className="w-full max-w-lg rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] p-6 shadow-xl dark:border-border">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2 text-primary font-semibold text-sm">
                 <Sparkles className="size-4" />
@@ -725,7 +725,7 @@ export function FounderOpsWorkbench() {
       {/* ── Modal: View Evidence ───────────────────────────────── */}
       {evidenceModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-[#E8E8E9] bg-card p-6 shadow-xl dark:border-border">
+          <div className="w-full max-w-lg rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] p-6 shadow-xl dark:border-border">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-semibold text-sm text-[#032D60] dark:text-foreground">
                 Verified Evidence · {heroDecision.id}
@@ -785,7 +785,7 @@ export function FounderOpsWorkbench() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <form
             onSubmit={handleCreateSubmit}
-            className="w-full max-w-md rounded-xl border border-[#E8E8E9] bg-card p-6 shadow-xl dark:border-border"
+            className="w-full max-w-md rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] p-6 shadow-xl dark:border-border"
           >
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-semibold text-sm text-[#032D60] dark:text-foreground">
