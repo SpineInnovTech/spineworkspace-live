@@ -367,14 +367,14 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
       />
     );
 
-    // Click "Approve & Execute"
-    const approveBtn = screen.getByRole("button", { name: /Approve & Execute/i });
-    fireEvent.click(approveBtn);
+    // Click "Prepare Plan"
+    const prepareBtn = screen.getByRole("button", { name: /Prepare Plan/i });
+    fireEvent.click(prepareBtn);
 
     await waitFor(() => {
       // Must display honest failure message
       expect(
-        screen.getByText(/Govern execution rejected|Hermes execution plane unreachable|Governance\/Hermes execution plane unreachable/i)
+        screen.getByText(/Govern execution rejected|hermes_execution_plane_unreachable|Hermes execution plane unreachable|Governance\/Hermes execution plane unreachable/i)
       ).toBeTruthy();
     });
 
@@ -386,7 +386,109 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
     );
   });
 
-  it("proposes plan, approves distinct server-issued plan ID, and verifies reconciled closure", async () => {
+  it("proves canary execution probe via spine.proof.echo without mutating business record status", async () => {
+    mockHydrationState = {
+      data: {
+        invoices: [
+          {
+            id: "INV-ATTN-CANARY",
+            name: "Audit Canary Invoice",
+            status: "Needs your review",
+            metadata: { amount: "£0", owner: "Finance Lead", capability_id: "spine.proof.echo" },
+          },
+        ],
+        signals: [],
+      },
+      loading: false,
+      error: null,
+      status: { state: "live", message: "Ready", isPreview: false },
+    };
+
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      const u = String(url);
+      if (u.includes("/invoke")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              status: "pending_approval",
+              plan: {
+                id: "plan-canary-123",
+                capabilityId: "spine.proof.echo",
+                provider: "internal",
+                risk: "low",
+                review: { recordId: "INV-ATTN-CANARY" },
+              },
+            }),
+          json: async () => ({
+            status: "pending_approval",
+            plan: {
+              id: "plan-canary-123",
+              capabilityId: "spine.proof.echo",
+              provider: "internal",
+              risk: "low",
+              review: { recordId: "INV-ATTN-CANARY" },
+            },
+          }),
+        } as Response;
+      }
+      if (u.includes("/capability-plans/plan-canary-123/approve")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              status: "reconciled",
+              reconciled: true,
+              planId: "plan-canary-123",
+              governed: { reconciliation_id: "REC-CANARY-888", reconciliation_state: "reconciled" },
+            }),
+          json: async () => ({
+            status: "reconciled",
+            reconciled: true,
+            planId: "plan-canary-123",
+            governed: { reconciliation_id: "REC-CANARY-888", reconciliation_state: "reconciled" },
+          }),
+        } as Response;
+      }
+      return { ok: false, status: 404, text: async () => "{}", json: async () => ({}) } as Response;
+    });
+
+    render(
+      <EditableDomainView
+        domainId="finance"
+        domainLabel="Finance"
+        viewId="invoices"
+        viewTitle="Invoices"
+        viewDescription="Invoice testing"
+      />
+    );
+
+    // Step 1: Click "Prepare Plan"
+    fireEvent.click(screen.getByRole("button", { name: /Prepare Plan/i }));
+
+    // Review Modal opens with Canary notice and "Execute Canary Probe" button
+    await waitFor(() => {
+      expect(screen.getByText(/Canary Connectivity Verification/i)).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Execute Canary Probe" })).toBeTruthy();
+    });
+
+    // Step 2: Click "Execute Canary Probe"
+    fireEvent.click(screen.getByRole("button", { name: "Execute Canary Probe" }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Canary execution successfully verified and reconciled through Hermes\. Plan: plan-canary-123 · Receipt: REC-CANARY-888 \(Business record status unchanged\)\./i)
+      ).toBeTruthy();
+    });
+
+    // CRITICAL: Record status MUST NOT change to Approved, and no lock icon is rendered
+    expect(screen.getByLabelText("Operational status selector")).toBeTruthy();
+    expect((screen.getByLabelText("Operational status selector") as HTMLSelectElement).value).toBe("Needs your review");
+  });
+
+  it("executes authentic business capability plan, approves distinct server-issued plan ID, and verifies reconciled closure", async () => {
     mockHydrationState = {
       data: {
         invoices: [
@@ -394,7 +496,12 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
             id: "INV-ATTN-2",
             name: "Approved Annual Contract",
             status: "Needs your review",
-            metadata: { amount: "£5,000", owner: "Finance Lead", capability_id: "spine.proof.echo" },
+            metadata: {
+              amount: "£5,000",
+              owner: "Finance Lead",
+              capability_id: "crm.account.update",
+              account_id: "acc-999",
+            },
           },
         ],
         signals: [],
@@ -412,8 +519,27 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
         return {
           ok: true,
           status: 200,
-          text: async () => JSON.stringify({ status: "pending_approval", plan: { id: "plan-gov-999" } }),
-          json: async () => ({ status: "pending_approval", plan: { id: "plan-gov-999" } }),
+          text: async () =>
+            JSON.stringify({
+              status: "pending_approval",
+              plan: {
+                id: "plan-gov-999",
+                capabilityId: "crm.account.update",
+                provider: "salesforce",
+                risk: "medium",
+                review: { recordId: "INV-ATTN-2" },
+              },
+            }),
+          json: async () => ({
+            status: "pending_approval",
+            plan: {
+              id: "plan-gov-999",
+              capabilityId: "crm.account.update",
+              provider: "salesforce",
+              risk: "medium",
+              review: { recordId: "INV-ATTN-2" },
+            },
+          }),
         } as Response;
       }
       if (u.includes("/capability-plans/plan-gov-999/approve")) {
@@ -448,9 +574,17 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
       />
     );
 
-    // Click "Approve & Execute"
-    const approveBtn = screen.getByRole("button", { name: /Approve & Execute/i });
-    fireEvent.click(approveBtn);
+    // Step 1: Click "Prepare Plan"
+    fireEvent.click(screen.getByRole("button", { name: /Prepare Plan/i }));
+
+    // Review Modal opens with plan details
+    await waitFor(() => {
+      expect(screen.getByText("plan-gov-999")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Approve & Execute Plan" })).toBeTruthy();
+    });
+
+    // Step 2: Click "Approve & Execute Plan"
+    fireEvent.click(screen.getByRole("button", { name: "Approve & Execute Plan" }));
 
     await waitFor(() => {
       expect(screen.getByText(/Reconciled and verified via Hermes execution plane\. Plan: plan-gov-999/i)).toBeTruthy();
@@ -462,6 +596,10 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
       expect.stringContaining("/api/v1/workbench/capability-plans/plan-gov-999/approve"),
       expect.anything()
     );
+
+    // Authentic business capability updates record status to Approved (locked badge)
+    expect(screen.getAllByText("Approved").length).toBeGreaterThan(1);
+    expect(screen.queryByLabelText("Operational status selector")).toBeNull();
   });
 
   it("does not mark record Approved when execution is only acknowledged but not reconciled", async () => {
@@ -472,7 +610,12 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
             id: "INV-ATTN-3",
             name: "Pending Sync Invoice",
             status: "Needs your review",
-            metadata: { amount: "£1,200", owner: "Finance Lead", capability_id: "spine.proof.echo" },
+            metadata: {
+              amount: "£1,200",
+              owner: "Finance Lead",
+              capability_id: "crm.account.update",
+              account_id: "acc-333",
+            },
           },
         ],
         signals: [],
@@ -488,8 +631,27 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
         return {
           ok: true,
           status: 200,
-          text: async () => JSON.stringify({ status: "pending_approval", plan: { id: "plan-ack-456" } }),
-          json: async () => ({ status: "pending_approval", plan: { id: "plan-ack-456" } }),
+          text: async () =>
+            JSON.stringify({
+              status: "pending_approval",
+              plan: {
+                id: "plan-ack-456",
+                capabilityId: "crm.account.update",
+                provider: "salesforce",
+                risk: "medium",
+                review: { recordId: "INV-ATTN-3" },
+              },
+            }),
+          json: async () => ({
+            status: "pending_approval",
+            plan: {
+              id: "plan-ack-456",
+              capabilityId: "crm.account.update",
+              provider: "salesforce",
+              risk: "medium",
+              review: { recordId: "INV-ATTN-3" },
+            },
+          }),
         } as Response;
       }
       if (u.includes("/capability-plans/plan-ack-456/approve")) {
@@ -524,15 +686,69 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
       />
     );
 
-    const approveBtn = screen.getByRole("button", { name: /Approve & Execute/i });
-    fireEvent.click(approveBtn);
+    // Step 1: Click "Prepare Plan"
+    fireEvent.click(screen.getByRole("button", { name: /Prepare Plan/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/acknowledged by execution plane — verification pending readback reconciliation/i)).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Approve & Execute Plan" })).toBeTruthy();
+    });
+
+    // Step 2: Click "Approve & Execute Plan"
+    fireEvent.click(screen.getByRole("button", { name: "Approve & Execute Plan" }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/acknowledged by Hermes execution plane — verification pending readback reconciliation/i)).toBeTruthy();
     });
 
     // Record MUST NOT be marked Approved
     expect(screen.queryByText("Receipt: plan-ack-456")).toBeNull();
+    expect(screen.getByLabelText("Operational status selector")).toBeTruthy();
+    expect((screen.getByLabelText("Operational status selector") as HTMLSelectElement).value).toBe("Needs your review");
+  });
+
+  it("fails closed when required capability inputs are missing", async () => {
+    mockHydrationState = {
+      data: {
+        invoices: [
+          {
+            id: "INV-ATTN-JIRA",
+            title: "",
+            name: "",
+            status: "Needs your review",
+            metadata: {
+              capability_id: "jira.issue.create",
+            },
+          },
+        ],
+        signals: [],
+      },
+      loading: false,
+      error: null,
+      status: { state: "live", message: "Ready", isPreview: false },
+    };
+
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+
+    render(
+      <EditableDomainView
+        domainId="finance"
+        domainLabel="Finance"
+        viewId="invoices"
+        viewTitle="Invoices"
+        viewDescription="Invoice testing"
+      />
+    );
+
+    // Click "Review plan"
+    fireEvent.click(screen.getByText("Review plan"));
+
+    // Validation fails closed with informative error
+    await waitFor(() => {
+      expect(screen.getAllByText(/Jira issue requires a valid uppercase project key/i).length).toBeGreaterThan(0);
+    });
+
+    // No network invoke request occurred
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("fails closed when record has no registered capability", async () => {
@@ -565,18 +781,17 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
       />
     );
 
-    // Click "Review plan" to open modal
+    // Prepare Plan button is disabled
+    const prepareBtn = screen.getByRole("button", { name: /Prepare Plan/i }) as HTMLButtonElement;
+    expect(prepareBtn.disabled).toBe(true);
+
+    // Click "Review plan" to attempt action
     fireEvent.click(screen.getByText("Review plan"));
 
-    // Modal indicates no capability registered
-    expect(screen.getByText(/None registered \(Action withheld\)/i)).toBeTruthy();
-
-    // All Approve & Execute buttons (hero card and review modal) are disabled
-    const approveBtns = screen.getAllByRole("button", { name: /Approve & Execute/i });
-    expect(approveBtns.length).toBeGreaterThan(0);
-    approveBtns.forEach((btn) => {
-      expect((btn as HTMLButtonElement).disabled).toBe(true);
-    });
+    // Honest fail-closed notice is displayed
+    expect(
+      screen.getByText(/No registered capability available for this record.*Consequential action withheld/i)
+    ).toBeTruthy();
 
     // No invoke dispatch occurred
     expect(fetchMock).not.toHaveBeenCalled();

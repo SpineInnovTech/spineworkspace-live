@@ -38,12 +38,16 @@ import type { ResolvedDomainView } from "@/components/projections/domain-view-sh
 import { cn } from "@/lib/utils";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
+import { deriveWorkspaceId } from "@spineworkspace/capability";
 import {
   proposeWorkbenchCapability,
   approveWorkbenchCapabilityPlan,
   isGovernedWorkbenchClosureComplete,
   refreshWorkProjectionSurface,
   resolveRegisteredCapability,
+  validateAndConstructCapabilityInput,
+  isCanaryCapability,
+  type WorkbenchPlanDetails,
   type WorkbenchApproveResponse,
 } from "@/lib/workbench/governed-capability-flow";
 
@@ -114,7 +118,11 @@ export function CanonicalOperationalView({
   const { user: authUser } = useAuthenticatedUser();
   const userId = authUser?.userId || (authUser as any)?.id || (authUser as any)?.sub || null;
   const tenantId = authUser?.tenantId || provenance?.source_tenants?.[0] || (projData as any)?.workbench?.tenant_id || null;
-  const workspaceId = (projData as any)?.workbench?.workspace_id || (authUser as any)?.workspaceId || null;
+  const workspaceId =
+    (projData as any)?.workbench?.workspace_id ||
+    authUser?.workspaceId ||
+    (authUser as any)?.workspace_id ||
+    (tenantId && userId ? deriveWorkspaceId({ tenantId, userId, role: authUser?.membershipRole || (authUser as any)?.role || "member" }) : null);
 
   // Principal-Scoped Local Outbox Key (Strict tenant + workspace + user isolation)
   const outboxKey = useMemo(() => {
@@ -122,6 +130,10 @@ export function CanonicalOperationalView({
     return `iw_canon_draft_v1_${tenantId}_${workspaceId}_${userId}_${view.id || view.entity}`;
   }, [tenantId, workspaceId, userId, view.id, view.entity]);
 
+  // Governed execution & plan review state
+  const [preparedPlan, setPreparedPlan] = useState<WorkbenchPlanDetails | null>(null);
+  const [isPreparingPlan, setIsPreparingPlan] = useState(false);
+  const [planValidationErrors, setPlanValidationErrors] = useState<string[]>([]);
   const [governanceSubmitting, setGovernanceSubmitting] = useState(false);
   const [governanceFeedback, setGovernanceFeedback] = useState<{
     tone: "info" | "success" | "error";
@@ -251,13 +263,10 @@ export function CanonicalOperationalView({
     setCreateModalOpen(false);
   };
 
-  // Governed execution dispatch via canonical proposal & approval lifecycle
-  const handleApproveAndExecute = async (entity: AuthorizedSpineEntity) => {
-    setGovernanceSubmitting(true);
-    setGovernanceFeedback({
-      tone: "info",
-      message: `Proposing capability plan for ${entity.id} via Gateway...`,
-    });
+  // 1. Prepare Plan: validates inputs and proposes capability to receive server-issued plan
+  const handlePreparePlan = async (entity: AuthorizedSpineEntity) => {
+    setPlanValidationErrors([]);
+    setPreparedPlan(null);
 
     const rawCapId =
       (entity.metadata as any)?.capability_id ||
@@ -274,37 +283,81 @@ export function CanonicalOperationalView({
       return;
     }
 
-    try {
-      // 1. Propose capability to obtain server-issued plan ID
-      const proposeRes = await proposeWorkbenchCapability(capabilityId, {
-        recordId: entity.id,
+    // Validate inputs strictly against capability requirements — fail closed if required params are missing
+    const validation = validateAndConstructCapabilityInput(
+      capabilityId,
+      (entity.metadata as Record<string, unknown>) || {},
+      {
+        id: entity.id,
+        name: entity.name,
+        title: entity.name,
         entityType: entity.entity_type,
-        viewId: view.id,
-        source: "canonical-operational-view",
-      });
+        ...(entity.metadata as Record<string, unknown>),
+      }
+    );
 
-      const planId = proposeRes.plan?.id?.trim();
-      if (!planId) {
+    if (!validation.valid) {
+      setPlanValidationErrors(validation.errors);
+      setGovernanceFeedback({
+        tone: "error",
+        message: validation.errors.join("; "),
+      });
+      setReviewModalOpen(true);
+      return;
+    }
+
+    setIsPreparingPlan(true);
+    setGovernanceFeedback({
+      tone: "info",
+      message: `Proposing capability plan for ${entity.id} via Gateway...`,
+    });
+
+    try {
+      const proposeRes = await proposeWorkbenchCapability(capabilityId, validation.input || {});
+      const plan = proposeRes.plan;
+      if (!plan?.id) {
         setGovernanceFeedback({
           tone: "error",
-          message: `Capability proposal did not return a valid server-issued plan ID. Consequential action withheld.`,
+          message: "Capability proposal did not return a valid server-issued plan ID. Consequential action withheld.",
         });
         return;
       }
 
+      setPreparedPlan(plan);
+      setPlanValidationErrors([]);
+      setReviewModalOpen(true);
       setGovernanceFeedback({
         tone: "info",
-        message: `Plan ${planId} prepared. Submitting for One Access / Govern authorization...`,
+        message: `Plan ${plan.id} prepared (${(plan.risk || "medium").toUpperCase()} risk). Review immutable plan details before approval.`,
       });
+    } catch (err: any) {
+      setGovernanceFeedback({
+        tone: "error",
+        message: `Failed to propose capability plan: ${err?.message || "network error"}. Consequential action withheld.`,
+      });
+    } finally {
+      setIsPreparingPlan(false);
+    }
+  };
 
-      // 2. Approve the server-issued plan ID
-      const approveRes: WorkbenchApproveResponse = await approveWorkbenchCapabilityPlan(planId);
+  // 2. Approve Prepared Plan: executes explicit human approval of the server-issued plan
+  const handleApprovePreparedPlan = async () => {
+    if (!preparedPlan || !heroEntity) return;
 
-      // 3. Distinguish acknowledged vs reconciled vs error
+    setGovernanceSubmitting(true);
+    setGovernanceFeedback({
+      tone: "info",
+      message: `Submitting plan ${preparedPlan.id} for One Access / Govern authorization...`,
+    });
+
+    try {
+      const approveRes: WorkbenchApproveResponse = await approveWorkbenchCapabilityPlan(preparedPlan.id);
+
+      // Check acknowledged vs reconciled
       if (approveRes.acknowledged === true && !isGovernedWorkbenchClosureComplete(approveRes)) {
         setGovernanceFeedback({
           tone: "info",
-          message: `Plan ${planId} acknowledged by execution plane — verification pending readback reconciliation.`,
+          message: `Plan ${preparedPlan.id} acknowledged by Hermes execution plane — verification pending readback reconciliation.`,
         });
         return;
       }
@@ -318,30 +371,45 @@ export function CanonicalOperationalView({
         return;
       }
 
-      // 4. Authoritative reconciliation reached!
-      // Require an actual reconciliation reference; never substitute verification timestamps or planId as a receipt
+      // Reconciled! Extract reconciliation ID
       const reconciliationId =
         typeof approveRes.governed?.reconciliation_id === "string" &&
         approveRes.governed.reconciliation_id.trim().length > 0
           ? approveRes.governed.reconciliation_id.trim()
           : undefined;
 
+      // CRITICAL: Differentiate canary vs business capability
+      if (isCanaryCapability(preparedPlan.capabilityId)) {
+        setGovernanceFeedback({
+          tone: "success",
+          message: reconciliationId
+            ? `Canary execution successfully verified and reconciled through Hermes. Plan: ${preparedPlan.id} · Receipt: ${reconciliationId} (Business record status unchanged).`
+            : `Canary execution successfully verified and reconciled through Hermes. Plan: ${preparedPlan.id} (Business record status unchanged).`,
+          receiptId: reconciliationId,
+        });
+        setReviewModalOpen(false);
+        setPreparedPlan(null);
+        return;
+      }
+
+      // Authentic business capability: update entity status to approved
       setEntities((prev) =>
         prev.map((e) =>
-          e.id === entity.id
+          e.id === heroEntity.id
             ? { ...e, status: "approved", updated_at: new Date().toISOString() }
             : e
         )
       );
-      saveToOutbox("APPROVED", entity.id, { receiptId: reconciliationId });
+      saveToOutbox("APPROVED", heroEntity.id, { receiptId: reconciliationId });
       setGovernanceFeedback({
         tone: "success",
         message: reconciliationId
-          ? `Reconciled and verified via Hermes execution plane. Plan: ${planId} · Receipt: ${reconciliationId}`
-          : `Reconciled and verified via Hermes execution plane. Plan: ${planId}`,
+          ? `Reconciled and verified via Hermes execution plane. Plan: ${preparedPlan.id} · Receipt: ${reconciliationId}`
+          : `Reconciled and verified via Hermes execution plane. Plan: ${preparedPlan.id}`,
         receiptId: reconciliationId,
       });
       setReviewModalOpen(false);
+      setPreparedPlan(null);
       refreshWorkProjectionSurface(router);
     } catch (err: any) {
       setGovernanceFeedback({
@@ -351,6 +419,11 @@ export function CanonicalOperationalView({
     } finally {
       setGovernanceSubmitting(false);
     }
+  };
+
+  // Backward-compatible trigger: prepares plan and opens review modal
+  const handleApproveAndExecute = async (entity: AuthorizedSpineEntity) => {
+    await handlePreparePlan(entity);
   };
 
   const handleSaveEntityEdit = (updated: AuthorizedSpineEntity) => {
@@ -613,7 +686,7 @@ export function CanonicalOperationalView({
             <div className="ml-auto flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setReviewModalOpen(true)}
+                onClick={() => handlePreparePlan(heroEntity)}
                 className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] hover:bg-[#015ca6] text-white transition-colors shadow-xs"
               >
                 Review plan
@@ -662,35 +735,87 @@ export function CanonicalOperationalView({
                   <span className="text-amber-700 font-medium">None registered (Action withheld)</span>
                 )}
               </p>
-              {(heroEntity.metadata as any)?.proposal ? (
-                <>
-                  <p>
-                    Spine Twin prepared an execution proposal for this governed entity. The plan complies with domain
-                    governance policies and requires authorized sign-off.
-                  </p>
-                  <div className="rounded-lg bg-[#F3F6F9] border border-[#E8E8E9] p-3 space-y-1.5">
-                    <div className="font-semibold text-[#032D60] text-[11px] uppercase tracking-wider">
-                      Recommended Action Steps
-                    </div>
-                    <ul className="list-disc list-inside space-y-1">
-                      <li>Verify baseline attributes and source sync freshness</li>
-                      <li>Reconcile operational bridge keys across downstream entities</li>
-                      <li>Transition state to Approved and trigger canonical write</li>
-                    </ul>
+
+              {/* Validation errors if any required input is missing */}
+              {planValidationErrors.length > 0 && (
+                <div className="rounded-lg bg-red-50 p-3 border border-red-200 text-red-800 space-y-1">
+                  <div className="font-semibold flex items-center gap-1.5 text-xs">
+                    <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                    <span>Missing Required Parameters</span>
                   </div>
-                </>
-              ) : (
+                  <ul className="list-disc list-inside space-y-0.5 text-[11px] text-red-700">
+                    {planValidationErrors.map((err, i) => (
+                      <li key={i}>{err}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Server-Issued Immutable Plan Details */}
+              {preparedPlan && (
+                <div className="rounded-lg bg-[#F3F6F9] p-3 border border-[#E8E8E9] space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-[#032D60]">Server Plan ID:</span>
+                    <span className="font-mono bg-blue-50 text-[#0176D3] px-2 py-0.5 rounded font-semibold text-[11px]">
+                      {preparedPlan.id}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-medium text-muted-foreground">Target Provider:</span>
+                    <span className="font-mono text-[#032D60]">{preparedPlan.provider}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-medium text-muted-foreground">Governance Risk:</span>
+                    <span
+                      className={cn(
+                        "px-2 py-0.5 rounded font-semibold text-[10px] uppercase",
+                        preparedPlan.risk === "high"
+                          ? "bg-red-100 text-red-800"
+                          : preparedPlan.risk === "low"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-amber-100 text-amber-800"
+                      )}
+                    >
+                      {preparedPlan.risk}
+                    </span>
+                  </div>
+                  {preparedPlan.review && Object.keys(preparedPlan.review).length > 0 && (
+                    <div className="pt-2 border-t border-[#E8E8E9]">
+                      <p className="font-semibold text-[#032D60] mb-1 text-[11px]">Execution Review Parameters:</p>
+                      <pre className="text-[10px] font-mono text-muted-foreground bg-white p-2 rounded border border-[#E8E8E9] whitespace-pre-wrap overflow-x-auto max-h-32">
+                        {JSON.stringify(preparedPlan.review, null, 2)}
+                      </pre>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Canary Connectivity Warning */}
+              {preparedPlan && isCanaryCapability(preparedPlan.capabilityId) && (
+                <div className="rounded-lg bg-amber-50 p-3 border border-amber-200 text-amber-800 space-y-1">
+                  <p className="font-semibold flex items-center gap-1.5 text-xs">
+                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>Canary Connectivity Verification</span>
+                  </p>
+                  <p className="text-[11px] text-amber-700">
+                    This operation executes an internal non-destructive canary (<code>spine.proof.echo</code>) to verify Govern authorization and Hermes reconciliation without mutating business record status.
+                  </p>
+                </div>
+              )}
+
+              {/* Default notice when no plan prepared yet */}
+              {!preparedPlan && planValidationErrors.length === 0 && (
                 <div className="rounded-lg bg-[#F3F6F9] border border-[#E8E8E9] p-3 space-y-1.5 text-muted-foreground">
                   <div className="font-semibold text-[#032D60] text-[11px] uppercase tracking-wider">
                     Governance Status
                   </div>
                   <p>
-                    No pre-prepared Twin proposal exists for this record. Proposing an action will request a
-                    server-issued capability plan through the Governed execution chain.
+                    Proposing an action will request a server-issued immutable capability plan through the Governed execution chain for user review before execution.
                   </p>
                 </div>
               )}
             </div>
+
             {governanceFeedback && (
               <div
                 className={cn(
@@ -705,6 +830,7 @@ export function CanonicalOperationalView({
                 {governanceFeedback.message}
               </div>
             )}
+
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E8E8E9]">
               <button
                 type="button"
@@ -713,21 +839,36 @@ export function CanonicalOperationalView({
               >
                 Dismiss
               </button>
-              <button
-                type="button"
-                disabled={
-                  governanceSubmitting ||
-                  !resolveRegisteredCapability(
-                    (heroEntity.metadata as any)?.capability_id ||
-                    (heroEntity.metadata as any)?.capabilityRef ||
-                    (heroEntity as any)?.capabilityId
-                  )
-                }
-                onClick={() => handleApproveAndExecute(heroEntity)}
-                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] hover:bg-[#0162B1] disabled:opacity-50 text-white transition-colors"
-              >
-                {governanceSubmitting ? "Dispatching..." : "Approve & Execute"}
-              </button>
+              {!preparedPlan ? (
+                <button
+                  type="button"
+                  disabled={
+                    isPreparingPlan ||
+                    !resolveRegisteredCapability(
+                      (heroEntity.metadata as any)?.capability_id ||
+                      (heroEntity.metadata as any)?.capabilityRef ||
+                      (heroEntity as any)?.capabilityId
+                    )
+                  }
+                  onClick={() => handlePreparePlan(heroEntity)}
+                  className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] hover:bg-[#0162B1] disabled:opacity-50 text-white transition-colors"
+                >
+                  {isPreparingPlan ? "Preparing Plan..." : "Prepare Plan"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={governanceSubmitting}
+                  onClick={handleApprovePreparedPlan}
+                  className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] hover:bg-[#0162B1] disabled:opacity-50 text-white transition-colors"
+                >
+                  {governanceSubmitting
+                    ? "Approving..."
+                    : isCanaryCapability(preparedPlan.capabilityId)
+                    ? "Execute Canary Probe"
+                    : "Approve & Execute Plan"}
+                </button>
+              )}
             </div>
           </div>
         </div>

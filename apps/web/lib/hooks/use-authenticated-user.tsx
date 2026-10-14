@@ -14,6 +14,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { mutate } from "swr";
 import { workProfileFromMetadata, type WorkProfile } from "@spineworkspace/workbench-config";
+import { deriveWorkspaceId } from "@spineworkspace/capability";
 import { publishRoutedDepartmentProfile } from "@/lib/department-profile-bridge";
 
 export interface AuthenticatedUser {
@@ -22,6 +23,7 @@ export interface AuthenticatedUser {
   name: string | null;
   tenantId: string | null;
   tenantName: string | null;
+  workspaceId: string | null;
   membershipRole: string | null;
   workProfile: WorkProfile | null;
   roles: string[];
@@ -69,9 +71,16 @@ export function AuthenticatedUserProvider({ children }: { children: ReactNode })
         return;
       }
       const u = body.user;
+      const tenantId = stringValue(u.tenantId);
+      const userId = stringValue(u.userId);
+      const membershipRole = stringValue(u.membershipRole);
+      const workspaceId =
+        stringValue(u.workspaceId) ||
+        stringValue(u.workspace_id) ||
+        (tenantId ? deriveWorkspaceId({ tenantId, userId: userId || "", role: membershipRole || "member" }) : null);
       setState({ user: {
-        userId: stringValue(u.userId), email: stringValue(u.email), name: stringValue(u.name), tenantId: stringValue(u.tenantId),
-        tenantName: stringValue(u.tenantName), membershipRole: stringValue(u.membershipRole),
+        userId, email: stringValue(u.email), name: stringValue(u.name), tenantId,
+        tenantName: stringValue(u.tenantName), workspaceId, membershipRole,
         workProfile: workProfileFromMetadata({ work_profile: u.workProfile }),
         roles: strings(u.roles), accessibleDomains: strings(u.accessibleDomains),
       }, status: "authenticated" });

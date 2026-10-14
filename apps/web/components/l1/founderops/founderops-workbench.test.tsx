@@ -27,7 +27,7 @@ const MOCK_FOUNDER_DECISIONS: DecisionRecord[] = [
     due_date: "2026-09-26",
     evidence_count: 2,
     account_id: "acc_design_partner_zero",
-    capabilityId: "spine.proof.echo",
+    capabilityId: "crm.account.update",
     updated_at: "2026-09-26T09:05:00Z",
     evidence: [
       { id: "ev-1", title: "Pilot brief", source: "Google Docs", updated_at: "Updated 09:05" },
@@ -120,9 +120,17 @@ vi.mock("@/lib/hooks/use-authenticated-user", () => ({
 vi.mock("@/lib/api-client", () => ({
   apiFetch: vi.fn((url: string) => {
     if (url.includes("/invoke")) {
+      const capabilityMatch = url.match(/\/capabilities\/([^/]+)\/invoke/);
+      const capabilityId = capabilityMatch ? decodeURIComponent(capabilityMatch[1]) : "crm.account.update";
       return Promise.resolve({
         status: "ok",
-        plan: { id: "plan-mock-founder-1" },
+        plan: {
+          id: "plan-mock-founder-1",
+          capabilityId,
+          provider: "salesforce",
+          risk: "medium",
+          review: {},
+        },
       });
     }
     if (url.includes("/approve")) {
@@ -218,7 +226,9 @@ describe("FounderOpsWorkbench — Design Parity, Governed Execution, and Authent
     const reviewBtn = screen.getByRole("button", { name: "Review plan" });
     fireEvent.click(reviewBtn);
 
-    expect(screen.getByText(/Twin prepared proposal/i)).toBeDefined();
+    await waitFor(() => {
+      expect(screen.getByText(/Twin prepared proposal/i)).toBeDefined();
+    });
     expect(screen.getByRole("button", { name: "Approve & Execute Plan" })).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "Approve & Execute Plan" }));
@@ -227,6 +237,37 @@ describe("FounderOpsWorkbench — Design Parity, Governed Execution, and Authent
       // Modal closes upon successful governed reconciliation
       expect(screen.queryByText(/Twin prepared proposal/i)).toBeNull();
     });
+  });
+
+  it("proves canary execution probe via spine.proof.echo without mutating decision status", async () => {
+    render(
+      <ActiveContextProvider>
+        <FounderOpsWorkbench />
+      </ActiveContextProvider>
+    );
+
+    // Focus WK-025 which has spine.proof.echo
+    const row = screen.getByText("Resolve onboarding blocker").closest("tr");
+    if (row) fireEvent.click(row);
+
+    const reviewBtn = screen.getByRole("button", { name: "Review plan" });
+    fireEvent.click(reviewBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Canary Connectivity Verification/i)).toBeDefined();
+    });
+
+    const canaryBtn = screen.getByRole("button", { name: "Execute Canary Probe" });
+    expect(canaryBtn).toBeDefined();
+    fireEvent.click(canaryBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Canary execution successfully verified and reconciled/i)).toBeDefined();
+    });
+
+    // Decision state MUST remain PREPARED and NOT change to APPROVED
+    expect(screen.getAllByText("In progress").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Approved")).toBeNull();
   });
 
   it("opens create new work item dialog and adds an item to the table", async () => {

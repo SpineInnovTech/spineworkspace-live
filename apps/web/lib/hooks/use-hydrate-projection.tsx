@@ -131,6 +131,9 @@ export function useHydrateProjection<T = Record<string, unknown>>(
 
   const data = {
     ...flat,
+    workbench: payload.workbench,
+    workspace_id: payload.workbench.workspace_id,
+    tenant_id: payload.workbench.tenant_id,
     summary: {
       totalEntities: Object.values(entities).flat().length,
       activeSignals: payload.workbench.signals.length,

@@ -6,30 +6,53 @@
 import { apiFetch } from "@/lib/api-client";
 import { createTraceId, getCorrelationId } from "@/lib/trace";
 
-export type WorkbenchCapabilityPlan = {
-  id?: string;
-};
+export interface WorkbenchPlanContext {
+  contextId?: string;
+  route?: string;
+  viewId?: string;
+  entityType?: string;
+  entityId?: string;
+  eventId?: string;
+}
 
-export type WorkbenchInvokeResponse = {
+export interface WorkbenchPlanDetails {
+  id: string;
+  status: "pending_approval" | "approved" | "rejected";
+  capabilityId: string;
+  title: string;
+  provider: string;
+  risk: "high" | "medium" | "low";
+  review: Record<string, unknown>;
+  context?: WorkbenchPlanContext;
+  preparedBy?: string;
+  preparedAt?: string;
+  expiresAt?: string;
+}
+
+export type WorkbenchCapabilityPlan = WorkbenchPlanDetails;
+
+export interface WorkbenchInvokeResponse {
   status?: string;
-  plan?: WorkbenchCapabilityPlan;
-};
+  plan?: WorkbenchPlanDetails;
+  error?: string;
+  message?: string;
+}
 
-export type WorkbenchVerification = {
+export interface WorkbenchVerification {
   state?: string;
   verified_at?: string | null;
   verifiedAt?: string | null;
   expected?: number;
   matched?: number;
-};
+}
 
-export type WorkbenchGovernedReference = {
+export interface WorkbenchGovernedReference {
   reconciliation_state?: string;
   complete?: boolean;
   reconciliation_id?: string;
-};
+}
 
-export type WorkbenchApproveResponse = {
+export interface WorkbenchApproveResponse {
   status?: string;
   acknowledged?: boolean;
   reconciled?: boolean;
@@ -38,12 +61,12 @@ export type WorkbenchApproveResponse = {
   governed?: WorkbenchGovernedReference | null;
   error?: string;
   message?: string;
-};
+}
 
 export type WorkbenchClosurePhase =
   | "idle"
-  | "proposing"
-  | "proposed"
+  | "preparing"
+  | "prepared"
   | "approving"
   | "acknowledged"
   | "reconciled"
@@ -77,11 +100,222 @@ export function workbenchProofCorrelationId(scope: string): string {
   return `workbench-live-proof:${Date.now()}:${scope}:${createTraceId().slice(-8)}`;
 }
 
-function workbenchTraceHeaders(): Record<string, string> {
+export function workbenchTraceHeaders(): Record<string, string> {
   return {
     "x-correlation-id": getCorrelationId(),
     "x-trace-id": createTraceId(),
   };
+}
+
+/** Server-owned manifest capability IDs that the Gateway can resolve & execute. */
+export const REGISTERED_WORKBENCH_CAPABILITIES: ReadonlySet<string> = new Set([
+  "salesforce.account.update",
+  "spine.proof.echo",
+  "slack.message.send",
+  "gmail.message.send",
+  "google-calendar.event.create",
+  "jira.issue.create",
+]);
+
+/**
+ * Server-owned semantic capability IDs aligned with Gateway WORKBENCH_SEMANTIC_CAPABILITY
+ * (services/gateway/src/workbench-capabilities.ts line 1068).
+ * Pure semantic-to-provider mappings only — zero conflated or invented aliases.
+ */
+export const SEMANTIC_CAPABILITY_MAP: Readonly<Record<string, string>> = Object.freeze({
+  "crm.account.update": "salesforce.account.update",
+  "spine.proof.echo": "spine.proof.echo",
+  "email.send": "gmail.message.send",
+  "crm.task.create": "jira.issue.create",
+});
+
+/** Compatibility alias for legacy consumers. */
+export const SEMANTIC_TO_WORKBENCH_CAPABILITY = SEMANTIC_CAPABILITY_MAP;
+
+/**
+ * Resolves an action reference to an authentic server-owned capability ID.
+ * Returns null for any unregistered or synthesized ID (unknown capabilities fail closed).
+ */
+export function resolveRegisteredCapability(
+  rawId: string | null | undefined
+): string | null {
+  if (!rawId || typeof rawId !== "string") return null;
+  const trimmed = rawId.trim();
+  if (REGISTERED_WORKBENCH_CAPABILITIES.has(trimmed)) return trimmed;
+  if (SEMANTIC_CAPABILITY_MAP[trimmed]) return SEMANTIC_CAPABILITY_MAP[trimmed];
+  return null;
+}
+
+/** Check if capability is an internal connectivity canary (non-destructive; does not mutate business records). */
+export function isCanaryCapability(capabilityId: string): boolean {
+  return capabilityId === "spine.proof.echo";
+}
+
+export interface CapabilityInputValidation {
+  valid: boolean;
+  errors: string[];
+  input?: Record<string, unknown>;
+}
+
+/**
+ * Validates and constructs execution input strictly from user/entity parameters.
+ * Missing required fields fail closed with explicit validation errors — NEVER invent defaults.
+ */
+export function validateAndConstructCapabilityInput(
+  capabilityId: string,
+  recordData: Record<string, unknown>,
+  explicitParams: Record<string, unknown> = {}
+): CapabilityInputValidation {
+  const resolved = resolveRegisteredCapability(capabilityId) ?? capabilityId.trim();
+  const meta = (recordData.metadata as Record<string, unknown>) || {};
+  const merged = { ...meta, ...recordData, ...explicitParams };
+
+  if (resolved === "salesforce.account.update") {
+    // Requires at least one valid account field
+    const name = typeof merged.name === "string" && merged.name.trim()
+      ? merged.name.trim()
+      : typeof recordData.title === "string" && recordData.title.trim()
+        ? recordData.title.trim()
+        : undefined;
+    const website = typeof merged.website === "string" && merged.website.trim() ? merged.website.trim() : undefined;
+    const phone = typeof merged.phone === "string" && merged.phone.trim() ? merged.phone.trim() : undefined;
+    const industry = typeof merged.industry === "string" && merged.industry.trim() ? merged.industry.trim() : undefined;
+    const description = typeof merged.description === "string" && merged.description.trim()
+      ? merged.description.trim()
+      : typeof recordData.summary === "string" && recordData.summary.trim()
+        ? recordData.summary.trim()
+        : undefined;
+
+    const fields: Record<string, unknown> = {};
+    if (name) fields.name = name;
+    if (website) fields.website = website;
+    if (phone) fields.phone = phone;
+    if (industry) fields.industry = industry;
+    if (description) fields.description = description;
+
+    if (Object.keys(fields).length === 0) {
+      return {
+        valid: false,
+        errors: ["Salesforce account update requires at least one field (name, website, phone, industry, or description). None was provided."],
+      };
+    }
+    return { valid: true, errors: [], input: fields };
+  }
+
+  if (resolved === "slack.message.send") {
+    const channel = typeof merged.channel === "string" && merged.channel.trim() ? merged.channel.trim() : undefined;
+    const text = typeof merged.text === "string" && merged.text.trim()
+      ? merged.text.trim()
+      : typeof merged.message === "string" && merged.message.trim()
+        ? merged.message.trim()
+        : undefined;
+
+    const errors: string[] = [];
+    if (!channel) errors.push("Slack message requires a target channel (e.g. #customer-ops).");
+    if (!text) errors.push("Slack message requires message text.");
+
+    if (errors.length > 0) return { valid: false, errors };
+    return { valid: true, errors: [], input: { channel, text } };
+  }
+
+  if (resolved === "gmail.message.send") {
+    const rawTo = merged.to;
+    let toList: string[] = [];
+    if (Array.isArray(rawTo)) {
+      toList = rawTo.filter((item): item is string => typeof item === "string" && item.includes("@"));
+    } else if (typeof rawTo === "string" && rawTo.includes("@")) {
+      toList = [rawTo.trim()];
+    }
+
+    const subject = typeof merged.subject === "string" && merged.subject.trim()
+      ? merged.subject.trim()
+      : typeof recordData.title === "string" && recordData.title.trim()
+        ? recordData.title.trim()
+        : undefined;
+
+    const body = typeof merged.body === "string" && merged.body.trim()
+      ? merged.body.trim()
+      : typeof recordData.summary === "string" && recordData.summary.trim()
+        ? recordData.summary.trim()
+        : undefined;
+
+    const errors: string[] = [];
+    if (toList.length === 0) errors.push("Email dispatch requires at least one valid recipient email address (to).");
+    if (!subject) errors.push("Email dispatch requires a subject.");
+    if (!body) errors.push("Email dispatch requires a message body.");
+
+    if (errors.length > 0) return { valid: false, errors };
+    return { valid: true, errors: [], input: { to: toList, subject, body } };
+  }
+
+  if (resolved === "google-calendar.event.create") {
+    const summary = typeof merged.summary === "string" && merged.summary.trim()
+      ? merged.summary.trim()
+      : typeof recordData.title === "string" && recordData.title.trim()
+        ? recordData.title.trim()
+        : undefined;
+    const start = typeof merged.start === "string" && merged.start.trim() ? merged.start.trim() : undefined;
+    const end = typeof merged.end === "string" && merged.end.trim() ? merged.end.trim() : undefined;
+
+    const errors: string[] = [];
+    if (!summary) errors.push("Calendar event requires a summary/title.");
+    if (!start) errors.push("Calendar event requires an ISO start datetime.");
+    if (!end) errors.push("Calendar event requires an ISO end datetime.");
+
+    if (errors.length > 0) return { valid: false, errors };
+    return { valid: true, errors: [], input: { summary, start, end } };
+  }
+
+  if (resolved === "jira.issue.create") {
+    const projectKey = typeof merged.projectKey === "string" && merged.projectKey.trim()
+      ? merged.projectKey.trim().toUpperCase()
+      : undefined;
+    const summary = typeof merged.summary === "string" && merged.summary.trim()
+      ? merged.summary.trim()
+      : typeof recordData.title === "string" && recordData.title.trim()
+        ? recordData.title.trim()
+        : undefined;
+    const issueType = typeof merged.issueType === "string" && ["Task", "Bug", "Story"].includes(merged.issueType)
+      ? merged.issueType
+      : "Task";
+
+    const errors: string[] = [];
+    if (!projectKey) errors.push("Jira issue requires a valid uppercase project key (e.g. PROJ).");
+    if (!summary) errors.push("Jira issue requires a summary.");
+
+    if (errors.length > 0) return { valid: false, errors };
+    return {
+      valid: true,
+      errors: [],
+      input: {
+        projectKey,
+        summary,
+        issueType,
+        ...(typeof merged.description === "string" && merged.description.trim() ? { description: merged.description.trim() } : {}),
+      },
+    };
+  }
+
+  if (resolved === "spine.proof.echo") {
+    const message = typeof merged.message === "string" && merged.message.trim()
+      ? merged.message.trim()
+      : typeof recordData.id === "string"
+        ? `proof:${recordData.id}`
+        : "proof-canary";
+    return { valid: true, errors: [], input: { message } };
+  }
+
+  // Fallback for custom registered capabilities: pass through explicit parameters
+  return { valid: true, errors: [], input: explicitParams };
+}
+
+/** Legacy adapter for WorkRegionSlots and tests. */
+export function invokeInputForCapability(
+  capabilityId: string,
+  base: Record<string, unknown>
+): Record<string, unknown> {
+  const result = validateAndConstructCapabilityInput(capabilityId, {}, base);
+  return result.input || base;
 }
 
 export async function proposeWorkbenchCapability(
@@ -94,7 +328,7 @@ export async function proposeWorkbenchCapability(
     {
       method: "POST",
       headers: workbenchTraceHeaders(),
-      body: { input: invokeInputForCapability(resolved, input) },
+      body: { input },
     }
   );
 }
@@ -112,6 +346,29 @@ export async function approveWorkbenchCapabilityPlan(
   );
 }
 
+export interface ActivatedCapabilityDescriptor {
+  id: string;
+  title: string;
+  description: string;
+  provider: string;
+  category: string;
+  risk: string;
+  requiresApproval: boolean;
+}
+
+/** Runtime lookup of activated semantic capabilities for the current tenant/actor. */
+export async function fetchActivatedWorkbenchCapabilities(): Promise<ActivatedCapabilityDescriptor[]> {
+  try {
+    const res = await apiFetch<{ capabilities?: ActivatedCapabilityDescriptor[] }>(
+      "/api/v1/workbench/capabilities/resolve",
+      { method: "POST", headers: workbenchTraceHeaders() }
+    );
+    return res.capabilities || [];
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchGovernedLiveProofDiagnostics(planId: string): Promise<Record<string, unknown>> {
   return apiFetch<Record<string, unknown>>(
     `/api/v1/workbench/diagnostics/governed-live-proof?planId=${encodeURIComponent(planId)}`,
@@ -125,110 +382,4 @@ export function refreshWorkProjectionSurface(router: { refresh: () => void }): v
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("iw:work-projection-refresh"));
   }
-}
-
-/** Server-owned manifest capability IDs that the Gateway can resolve & execute. */
-export const REGISTERED_WORKBENCH_CAPABILITIES: ReadonlySet<string> = new Set([
-  "salesforce.account.update",
-  "spine.proof.echo",
-  "slack.message.send",
-  "gmail.message.send",
-  "google-calendar.event.create",
-  "jira.issue.create",
-]);
-
-/**
- * Semantic and template-action aliases mapped to server-owned Workbench capability IDs.
- * Aligns with packages/workbench-config/src/template-action-capabilities.ts and
- * services/gateway/src/workbench-capabilities.ts WORKBENCH_SEMANTIC_CAPABILITY.
- */
-export const SEMANTIC_TO_WORKBENCH_CAPABILITY: Readonly<Record<string, string>> = Object.freeze({
-  "crm.account.update": "salesforce.account.update",
-  "spine.proof.echo": "spine.proof.echo",
-  "email.send": "gmail.message.send",
-  "crm.task.create": "jira.issue.create",
-  "close-deal": "salesforce.account.update",
-  "escalate-risk": "salesforce.account.update",
-  "launch-campaign": "slack.message.send",
-  "update-status": "jira.issue.create",
-  "mark-won": "salesforce.account.update",
-});
-
-/**
- * Resolves an action reference to a server-owned, activated capability ID.
- * Returns null for any unregistered or synthesized ID (unknown capabilities fail closed).
- */
-export function resolveRegisteredCapability(
-  rawId: string | null | undefined
-): string | null {
-  if (!rawId || typeof rawId !== "string") return null;
-  const trimmed = rawId.trim();
-  if (REGISTERED_WORKBENCH_CAPABILITIES.has(trimmed)) return trimmed;
-  if (SEMANTIC_TO_WORKBENCH_CAPABILITY[trimmed]) {
-    return SEMANTIC_TO_WORKBENCH_CAPABILITY[trimmed];
-  }
-  return null;
-}
-
-export function invokeInputForCapability(
-  capabilityId: string,
-  base: Record<string, unknown>
-): Record<string, unknown> {
-  const resolved = resolveRegisteredCapability(capabilityId) ?? capabilityId;
-
-  if (resolved === "salesforce.account.update") {
-    return {
-      name: (base.name as string) || (base.title as string) || (base.recordId as string) || "Account Update",
-      industry: (base.industry as string) ?? "Technology",
-      description: (base.description as string) || (base.summary as string) || undefined,
-    };
-  }
-
-  if (resolved === "spine.proof.echo") {
-    return {
-      message: (base.message as string) ?? workbenchProofCorrelationId("work-ui"),
-    };
-  }
-
-  if (resolved === "slack.message.send") {
-    return {
-      channel: (base.channel as string) || "general",
-      text: (base.text as string) || (base.message as string) || (base.title as string) || "Operational notification",
-    };
-  }
-
-  if (resolved === "gmail.message.send") {
-    const to = Array.isArray(base.to) && base.to.length > 0
-      ? (base.to as string[])
-      : typeof base.to === "string" && base.to.includes("@")
-        ? [base.to]
-        : ["ops@spineworkspace.com"];
-    return {
-      to,
-      subject: (base.subject as string) || (base.title as string) || "Operational correspondence",
-      body: (base.body as string) || (base.message as string) || (base.summary as string) || "Workbench update",
-    };
-  }
-
-  if (resolved === "jira.issue.create") {
-    return {
-      projectKey: (base.projectKey as string) || "OPS",
-      summary: (base.summary as string) || (base.title as string) || "Operational task",
-      description: (base.description as string) || (base.body as string) || undefined,
-      issueType: (base.issueType as "Task" | "Bug" | "Story") || "Task",
-    };
-  }
-
-  if (resolved === "google-calendar.event.create") {
-    const now = new Date();
-    const oneHourLater = new Date(now.getTime() + 60 * 60 * 1000);
-    return {
-      summary: (base.summary as string) || (base.title as string) || "Scheduled follow-up",
-      start: (base.start as string) || now.toISOString(),
-      end: (base.end as string) || oneHourLater.toISOString(),
-      description: (base.description as string) || undefined,
-    };
-  }
-
-  return base;
 }

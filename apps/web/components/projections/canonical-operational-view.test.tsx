@@ -300,8 +300,27 @@ describe("CanonicalOperationalView", () => {
         return {
           ok: true,
           status: 200,
-          text: async () => JSON.stringify({ status: "pending_approval", plan: { id: "plan-canon-101" } }),
-          json: async () => ({ status: "pending_approval", plan: { id: "plan-canon-101" } }),
+          text: async () =>
+            JSON.stringify({
+              status: "pending_approval",
+              plan: {
+                id: "plan-canon-101",
+                capabilityId: "crm.account.update",
+                provider: "salesforce",
+                risk: "medium",
+                review: { recordId: "ent-1" },
+              },
+            }),
+          json: async () => ({
+            status: "pending_approval",
+            plan: {
+              id: "plan-canon-101",
+              capabilityId: "crm.account.update",
+              provider: "salesforce",
+              risk: "medium",
+              review: { recordId: "ent-1" },
+            },
+          }),
         } as Response;
       }
       if (u.includes("/capability-plans/plan-canon-101/approve")) {
@@ -329,6 +348,95 @@ describe("CanonicalOperationalView", () => {
     render(
       <CanonicalOperationalView
         view={tableView}
+        entities={[entity({ id: "ent-1", name: "Acme Renewal", status: "open", metadata: { capability_id: "crm.account.update" } })]}
+        signals={[]}
+        readiness={readiness}
+        provenance={provenance()}
+        now={now}
+        selectedId="ent-1"
+        onSelect={() => {}}
+      />
+    );
+
+    // Click "Review plan" to prepare plan and open review modal
+    fireEvent.click(screen.getByText("Review plan"));
+
+    // Modal opens with server-issued plan and Approve & Execute Plan button
+    await waitFor(() => {
+      expect(screen.getByText("plan-canon-101")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Approve & Execute Plan" })).toBeTruthy();
+    });
+
+    // Click "Approve & Execute Plan"
+    fireEvent.click(screen.getByRole("button", { name: "Approve & Execute Plan" }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Reconciled and verified via Hermes execution plane\. Plan: plan-canon-101/i)).toBeTruthy();
+      expect(screen.getByText(/Receipt: REC-CANON-777/i)).toBeTruthy();
+    });
+
+    // Server plan ID approved, distinct from ent-1
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/api/v1/workbench/capability-plans/plan-canon-101/approve"),
+      expect.anything()
+    );
+  });
+
+  it("proves canary execution probe via spine.proof.echo without mutating entity status", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      const u = String(url);
+      if (u.includes("/invoke")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              status: "pending_approval",
+              plan: {
+                id: "plan-canary-canon-1",
+                capabilityId: "spine.proof.echo",
+                provider: "internal",
+                risk: "low",
+                review: {},
+              },
+            }),
+          json: async () => ({
+            status: "pending_approval",
+            plan: {
+              id: "plan-canary-canon-1",
+              capabilityId: "spine.proof.echo",
+              provider: "internal",
+              risk: "low",
+              review: {},
+            },
+          }),
+        } as Response;
+      }
+      if (u.includes("/capability-plans/plan-canary-canon-1/approve")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              status: "reconciled",
+              reconciled: true,
+              planId: "plan-canary-canon-1",
+              governed: { reconciliation_id: "REC-CANARY-777", reconciliation_state: "reconciled" },
+            }),
+          json: async () => ({
+            status: "reconciled",
+            reconciled: true,
+            planId: "plan-canary-canon-1",
+            governed: { reconciliation_id: "REC-CANARY-777", reconciliation_state: "reconciled" },
+          }),
+        } as Response;
+      }
+      return { ok: false, status: 404, text: async () => "{}", json: async () => ({}) } as Response;
+    });
+
+    render(
+      <CanonicalOperationalView
+        view={tableView}
         entities={[entity({ id: "ent-1", name: "Acme Renewal", status: "open", metadata: { capability_id: "spine.proof.echo" } })]}
         signals={[]}
         readiness={readiness}
@@ -339,22 +447,22 @@ describe("CanonicalOperationalView", () => {
       />
     );
 
-    // Click "Review plan" to open review modal
     fireEvent.click(screen.getByText("Review plan"));
 
-    // Click "Approve & Execute"
-    const approveBtn = screen.getByRole("button", { name: "Approve & Execute" });
-    fireEvent.click(approveBtn);
-
     await waitFor(() => {
-      expect(screen.getByText(/Reconciled and verified via Hermes execution plane\. Plan: plan-canon-101/i)).toBeTruthy();
+      expect(screen.getByText(/Canary Connectivity Verification/i)).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Execute Canary Probe" })).toBeTruthy();
     });
 
-    // Server plan ID approved, distinct from ent-1
-    expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining("/api/v1/workbench/capability-plans/plan-canon-101/approve"),
-      expect.anything()
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Execute Canary Probe" }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Canary execution successfully verified and reconciled through Hermes/i)).toBeTruthy();
+    });
+
+    // Entity status remains open (not mutated to approved)
+    expect(screen.getAllByText("Needs your review").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Approved")).toBeNull();
   });
 
   it("fails closed when entity has no registered capability", async () => {
@@ -373,15 +481,13 @@ describe("CanonicalOperationalView", () => {
       />
     );
 
-    // Click "Review plan" to open review modal
+    // Click "Review plan" to attempt action
     fireEvent.click(screen.getByText("Review plan"));
 
-    // Modal indicates no capability registered
-    expect(screen.getByText(/None registered \(Action withheld\)/i)).toBeTruthy();
-
-    // The modal's Approve & Execute button is disabled
-    const approveBtn = screen.getByRole("button", { name: "Approve & Execute" });
-    expect((approveBtn as HTMLButtonElement).disabled).toBe(true);
+    // Honest fail-closed notice is displayed
+    expect(
+      screen.getByText(/No registered capability available for this entity.*Consequential action withheld/i)
+    ).toBeTruthy();
 
     // No invoke dispatch occurred
     expect(fetchMock).not.toHaveBeenCalled();
