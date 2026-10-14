@@ -267,3 +267,21 @@ spineFabric:
 1. **Repository Capability-Gap Assessment:** Audit existing `services/knowledge/` and `services/intelligence/` against the 14 ACIE layers.
 2. **Customer Zero E2E Validation:** Execute one authentic proof loop:
    $$\text{Ingest Document} \rightarrow \text{Hybrid/Graph Retrieval} \rightarrow \text{Grounded Twin Proposal} \rightarrow \text{Governed S5 Approval} \rightarrow \text{Hermes Execution} \rightarrow \text{Reconciliation}$$
+
+---
+
+## 10. Implementation Ledger: Proven vs. Target Architecture
+
+In adherence to the **Evidence Over Assumption** (Invariant 19) and **Zero Fiction** operating principles, this ledger explicitly differentiates running, verified runtime services from forward-looking ACIE target architecture specifications. While this document defines the authoritative target contract, this section maintains operational truth regarding production readiness.
+
+| Capability / Subsystem | Current Implementation Status | Verified Runtime Evidence | Target Architecture Gap / Roadmap |
+| :--- | :--- | :--- | :--- |
+| **Data Ingestion & Ingress** | **Live / Verified** | `services/loader`, `services/normalizer`, `services/pipeline` | Automated document parsing & multi-strategy (semantic/hierarchical) chunking pipeline |
+| **Canonical Storage Authority** | **Live / Verified** | Neon Postgres (Department Spine), D1 Edge (`spine_entities`, `spine_relationships`), R2 storage | Automated Vectorize synchronization and unified graph entity projection |
+| **Vector Indexing & Search** | **Target Architecture** | Basic relational & keyword search; Vectorize bindings defined in worker configs | Live embedding generation pipeline and production Vectorize index querying |
+| **Adaptive Retrieval Routing** | **Target Architecture** | Direct entity queries (`services/spine`), deterministic SQL bridge joins | Dynamic heuristic router selecting cheapest sufficient strategy across 5 retrieval modes |
+| **Graph Traversal (Graph RAG)** | **Partial / Verified** | Deterministic Bridge Keys (`linked_initiative_id`, `account_id`) across Neon & D1 | Automated multi-hop knowledge graph traversal and dynamic relationship-expanded context |
+| **Memory & Continuity Plane** | **Live / Verified** | Supermemory integration (`spineworkspace` container tag), D1 `org_memory` | Autonomous Self-RAG reflection tokens and citation-grounded memory consolidation |
+| **Governance & Safety (S5)** | **Live / Verified** | `services/govern`, `apps/web/lib/workbench/governed-capability-flow.ts` | Multi-agent recursive consensus and dynamic risk reranking |
+| **Execution Runtime (Hermes)** | **Live / Verified** | `services/hermes` dispatching to registered manifest capabilities (`salesforce`, `slack`, etc.) | Multi-step speculative execution planning with automated rollback compensation |
+| **Model Routing & Generation** | **Live / Verified** | `services/intelligence`, `services/twin-orchestrator` | Automated Self-RAG critique loops (`[Retrieve]`, `[IsRel]`, `[IsSup]`, `[IsUse]`) |

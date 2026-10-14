@@ -686,8 +686,7 @@ function DashboardShell({
             <div className="space-y-3 text-xs text-muted-foreground leading-relaxed">
               <p className="font-semibold text-foreground text-sm">{heroAlert.title}</p>
               <p>
-                Spine Twin prepared an operational triage proposal for this signal. The proposed action resolves the
-                anomaly through governed reconciliation.
+                Signal review: Observe operational anomaly details and attached evidence. To initiate governed resolution, navigate to the focused work surface.
               </p>
             </div>
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E8E8E9]">
@@ -696,14 +695,7 @@ function DashboardShell({
                 onClick={() => setReviewModalOpen(false)}
                 className="text-xs px-3 py-1.5 rounded-md border border-[#E8E8E9] text-muted-foreground hover:bg-[#F3F6F9]"
               >
-                Dismiss
-              </button>
-              <button
-                type="button"
-                onClick={() => setReviewModalOpen(false)}
-                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#1BA784] hover:bg-[#16866a] text-white transition-colors"
-              >
-                Approve & Execute
+                Close
               </button>
             </div>
           </div>

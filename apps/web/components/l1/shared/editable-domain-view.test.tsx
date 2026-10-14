@@ -85,6 +85,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
         name: "Alex Admin",
         tenantId: "tenant-corp-a",
         tenantName: "Corp A",
+        workspaceId: "ws-corp-a",
         membershipRole: "admin",
         roles: ["admin"],
         workProfile: null,
@@ -200,7 +201,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
     fireEvent.click(screen.getByText("Save Local Draft"));
 
     // Verify localStorage key is scoped to tenant-corp-a and principal usr-1
-    const expectedKeyA = "iw_draft_v1_tenant-corp-a_default_usr-1_finance_invoices";
+    const expectedKeyA = "iw_draft_v1_tenant-corp-a_ws-corp-a_usr-1_finance_invoices";
     const storedA = localStorage.getItem(expectedKeyA);
     expect(storedA).toBeTruthy();
     expect(storedA).toContain("Tenant A Confidential Draft Invoice");
@@ -213,6 +214,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
     // Now switch user session to tenant-corp-b
     mockAuthUserState.user.tenantId = "tenant-corp-b";
     mockAuthUserState.user.tenantName = "Corp B";
+    mockAuthUserState.user.workspaceId = "ws-corp-b";
 
     render(
       <EditableDomainView
@@ -337,7 +339,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
             id: "INV-ATTN-1",
             name: "Critical Infrastructure Commitment",
             status: "Needs your review",
-            metadata: { amount: "£20,000", owner: "Finance Lead" },
+            metadata: { amount: "£20,000", owner: "Finance Lead", capability_id: "spine.proof.echo" },
           },
         ],
         signals: [],
@@ -379,7 +381,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
     // Record MUST NOT be marked as Approved
     expect(screen.queryByText("Receipt:")).toBeNull();
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining("/api/v1/workbench/capabilities/finance.invoices.approve/invoke"),
+      expect.stringContaining("/api/v1/workbench/capabilities/spine.proof.echo/invoke"),
       expect.anything()
     );
   });
@@ -392,7 +394,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
             id: "INV-ATTN-2",
             name: "Approved Annual Contract",
             status: "Needs your review",
-            metadata: { amount: "£5,000", owner: "Finance Lead" },
+            metadata: { amount: "£5,000", owner: "Finance Lead", capability_id: "spine.proof.echo" },
           },
         ],
         signals: [],
@@ -470,7 +472,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
             id: "INV-ATTN-3",
             name: "Pending Sync Invoice",
             status: "Needs your review",
-            metadata: { amount: "£1,200", owner: "Finance Lead" },
+            metadata: { amount: "£1,200", owner: "Finance Lead", capability_id: "spine.proof.echo" },
           },
         ],
         signals: [],
@@ -531,6 +533,53 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
 
     // Record MUST NOT be marked Approved
     expect(screen.queryByText("Receipt: plan-ack-456")).toBeNull();
+  });
+
+  it("fails closed when record has no registered capability", async () => {
+    mockHydrationState = {
+      data: {
+        invoices: [
+          {
+            id: "INV-ATTN-4",
+            name: "Unregistered Action Invoice",
+            status: "Needs your review",
+            metadata: { amount: "£3,500", owner: "Finance Lead" },
+          },
+        ],
+        signals: [],
+      },
+      loading: false,
+      error: null,
+      status: { state: "live", message: "Ready", isPreview: false },
+    };
+
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+
+    render(
+      <EditableDomainView
+        domainId="finance"
+        domainLabel="Finance"
+        viewId="invoices"
+        viewTitle="Invoices"
+        viewDescription="Invoice testing"
+      />
+    );
+
+    // Click "Review plan" to open modal
+    fireEvent.click(screen.getByText("Review plan"));
+
+    // Modal indicates no capability registered
+    expect(screen.getByText(/None registered \(Action withheld\)/i)).toBeTruthy();
+
+    // All Approve & Execute buttons (hero card and review modal) are disabled
+    const approveBtns = screen.getAllByRole("button", { name: /Approve & Execute/i });
+    expect(approveBtns.length).toBeGreaterThan(0);
+    approveBtns.forEach((btn) => {
+      expect((btn as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    // No invoke dispatch occurred
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   // ---------------------------------------------------------------------------

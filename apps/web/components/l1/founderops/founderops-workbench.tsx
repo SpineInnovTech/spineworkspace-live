@@ -48,6 +48,7 @@ import {
   approveWorkbenchCapabilityPlan,
   isGovernedWorkbenchClosureComplete,
   refreshWorkProjectionSurface,
+  resolveRegisteredCapability,
   type WorkbenchApproveResponse,
 } from "@/lib/workbench/governed-capability-flow";
 import { cn } from "@/lib/utils";
@@ -157,9 +158,25 @@ export function FounderOpsWorkbench() {
       message: `Proposing capability plan for ${heroDecision.id} via Gateway...`,
     });
 
+    const rawCapId =
+      (heroDecision as any)?.capabilityId ||
+      (heroDecision as any)?.capability_id ||
+      (heroDecision as any)?.capabilityRef;
+
+    const capabilityId = resolveRegisteredCapability(rawCapId);
+
+    if (!capabilityId) {
+      setGovernanceFeedback({
+        tone: "error",
+        message: `No registered capability available for this decision (target: "${rawCapId || "unspecified"}"). Consequential action withheld (unknown capabilities fail closed).`,
+      });
+      setGovernanceSubmitting(false);
+      return;
+    }
+
     try {
       // 1. Propose capability to obtain server-issued plan ID
-      const proposeRes = await proposeWorkbenchCapability("founderops.decision.approve", {
+      const proposeRes = await proposeWorkbenchCapability(capabilityId, {
         recordId: heroDecision.id,
         decisionId: heroDecision.id,
         title: heroDecision.title,
@@ -202,6 +219,12 @@ export function FounderOpsWorkbench() {
       }
 
       // 4. Authoritative reconciliation reached!
+      const reconciliationId =
+        typeof approveRes.governed?.reconciliation_id === "string" &&
+        approveRes.governed.reconciliation_id.trim().length > 0
+          ? approveRes.governed.reconciliation_id.trim()
+          : undefined;
+
       updateDecision(heroDecision.id, {
         state: "APPROVED",
         updated_at: new Date().toISOString(),
@@ -209,7 +232,9 @@ export function FounderOpsWorkbench() {
 
       setGovernanceFeedback({
         tone: "success",
-        message: `Plan ${planId} reconciled and approved via Spine Fabric.`,
+        message: reconciliationId
+          ? `Plan ${planId} reconciled and approved via Spine Fabric. Receipt: ${reconciliationId}`
+          : `Plan ${planId} reconciled and approved via Spine Fabric.`,
       });
 
       refreshWorkProjectionSurface(router);
@@ -813,7 +838,14 @@ export function FounderOpsWorkbench() {
                   </span>
                   <div>
                     <p className="font-semibold text-foreground">Prepare Capability Plan</p>
-                    <p className="text-muted-foreground">Propose founderops.decision.approve via API Gateway BFF.</p>
+                    <p className="text-muted-foreground">
+                      <strong>Capability:</strong>{" "}
+                      {resolveRegisteredCapability(
+                        (heroDecision as any)?.capabilityId ||
+                        (heroDecision as any)?.capability_id ||
+                        (heroDecision as any)?.capabilityRef
+                      ) || <span className="text-amber-700 font-medium">None registered (Action withheld)</span>}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-2.5">
@@ -847,7 +879,14 @@ export function FounderOpsWorkbench() {
                 </button>
                 <button
                   type="button"
-                  disabled={governanceSubmitting}
+                  disabled={
+                    governanceSubmitting ||
+                    !resolveRegisteredCapability(
+                      (heroDecision as any)?.capabilityId ||
+                      (heroDecision as any)?.capability_id ||
+                      (heroDecision as any)?.capabilityRef
+                    )
+                  }
                   onClick={handleApprovePlan}
                   className="rounded-lg bg-[#0176D3] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#0B5CAB] disabled:opacity-50"
                 >

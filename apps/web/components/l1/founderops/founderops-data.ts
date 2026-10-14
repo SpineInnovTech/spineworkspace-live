@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSpineEntities } from "@/hooks/use-spine-entities";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
+import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 
 export type DecisionState = "PREPARED" | "AWAITING_APPROVAL" | "APPROVED" | "BLOCKED" | "EXECUTED" | "VERIFIED";
 
@@ -25,79 +26,12 @@ export interface DecisionRecord {
   due_date: string | null;
   evidence_count?: number;
   account_id: string | null;
+  capabilityId?: string;
   updated_at?: string;
   evidence?: Array<{ id: string; title: string; source: string; updated_at: string; url?: string }>;
 }
 
 export interface DecisionNote { id: string; ts: string; summary: string; }
-
-export const CANONICAL_FOUNDER_DECISIONS: DecisionRecord[] = [
-  {
-    id: "WK-024",
-    title: "Prepare the first customer pilot",
-    summary: "Define and approve the pilot access plan so we can invite the pilot team and start the engagement with the right permissions and safeguards.",
-    goal: "Launch the customer pilot",
-    business_area: "Customer Growth",
-    owner: "Nirmal",
-    state: "AWAITING_APPROVAL",
-    due_date: "2026-09-26",
-    evidence_count: 2,
-    account_id: "acc_design_partner_zero",
-    updated_at: "2026-09-26T09:05:00Z",
-    evidence: [
-      { id: "ev-1", title: "Pilot brief", source: "Google Docs", updated_at: "Updated 09:05" },
-      { id: "ev-2", title: "Access review", source: "Drive", updated_at: "Updated 08:52" },
-    ],
-  },
-  {
-    id: "WK-025",
-    title: "Resolve onboarding blocker",
-    summary: "Remove blocker to keep pilot on track",
-    goal: "Launch the customer pilot",
-    business_area: "Customer Growth",
-    owner: "Nirmal",
-    state: "PREPARED",
-    due_date: "2026-09-28",
-    evidence_count: 1,
-    account_id: "acc_design_partner_zero",
-    updated_at: "2026-09-26T08:30:00Z",
-    evidence: [
-      { id: "ev-3", title: "Onboarding audit", source: "Notion", updated_at: "Updated 08:30" },
-    ],
-  },
-  {
-    id: "WK-026",
-    title: "Prepare renewal review",
-    summary: "Summarise renewal options and risks",
-    goal: "Customer Retention & Expansion",
-    business_area: "Customer Success",
-    owner: "Nirmal",
-    state: "PREPARED",
-    due_date: "2026-10-02",
-    evidence_count: 2,
-    account_id: "acc_enterprise_one",
-    updated_at: "2026-09-25T14:10:00Z",
-    evidence: [
-      { id: "ev-4", title: "Renewal risk assessment", source: "Spine", updated_at: "Updated Yesterday" },
-    ],
-  },
-  {
-    id: "WK-027",
-    title: "Confirm pilot success criteria",
-    summary: "Agree on measurable outcomes with customer",
-    goal: "Launch the customer pilot",
-    business_area: "Product & Strategy",
-    owner: "Nirmal",
-    state: "PREPARED",
-    due_date: "2026-09-30",
-    evidence_count: 2,
-    account_id: "acc_design_partner_zero",
-    updated_at: "2026-09-26T07:45:00Z",
-    evidence: [
-      { id: "ev-5", title: "Success criteria doc", source: "Google Docs", updated_at: "Updated 07:45" },
-    ],
-  },
-];
 
 function readJSON<T>(key: string, fallback: T): T {
   try { const raw = typeof window !== "undefined" ? localStorage.getItem(key) : null; return raw ? (JSON.parse(raw) as T) : fallback; }
@@ -129,14 +63,15 @@ export function decisionBadgeClass(state: DecisionState): string {
 
 export function useDecisions() {
   const { data: remote, isLoading, error, refetch } = useSpineEntities<DecisionRecord>("decision");
+  const { data: projData } = useHydrateProjection<any>("founderops");
   const { user: authUser } = useAuthenticatedUser();
   const userId = authUser?.userId || (authUser as any)?.id || (authUser as any)?.sub || null;
-  const tenantId = authUser?.tenantId || null;
-  const workspaceId = "default";
+  const tenantId = authUser?.tenantId || (projData as any)?.workbench?.tenant_id || null;
+  const workspaceId = (projData as any)?.workbench?.workspace_id || (authUser as any)?.workspaceId || null;
 
   // Principal-Scoped Local Storage Prefix (Strict tenant + workspace + user isolation)
   const storagePrefix = useMemo(() => {
-    if (!tenantId || !userId) return null;
+    if (!tenantId || !userId || !workspaceId) return null;
     return `iw_founderops_v1_${tenantId}_${workspaceId}_${userId}`;
   }, [tenantId, workspaceId, userId]);
 

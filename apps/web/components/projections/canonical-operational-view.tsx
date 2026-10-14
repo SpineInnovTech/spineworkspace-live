@@ -37,11 +37,13 @@ import type {
 import type { ResolvedDomainView } from "@/components/projections/domain-view-shell";
 import { cn } from "@/lib/utils";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
+import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 import {
   proposeWorkbenchCapability,
   approveWorkbenchCapabilityPlan,
   isGovernedWorkbenchClosureComplete,
   refreshWorkProjectionSurface,
+  resolveRegisteredCapability,
   type WorkbenchApproveResponse,
 } from "@/lib/workbench/governed-capability-flow";
 
@@ -108,14 +110,15 @@ export function CanonicalOperationalView({
   onSelect,
 }: CanonicalOperationalViewProps) {
   const router = useRouter();
+  const { data: projData } = useHydrateProjection<any>((view as any).domain || view.id);
   const { user: authUser } = useAuthenticatedUser();
   const userId = authUser?.userId || (authUser as any)?.id || (authUser as any)?.sub || null;
-  const tenantId = authUser?.tenantId || provenance?.source_tenants?.[0] || null;
-  const workspaceId = "default";
+  const tenantId = authUser?.tenantId || provenance?.source_tenants?.[0] || (projData as any)?.workbench?.tenant_id || null;
+  const workspaceId = (projData as any)?.workbench?.workspace_id || (authUser as any)?.workspaceId || null;
 
   // Principal-Scoped Local Outbox Key (Strict tenant + workspace + user isolation)
   const outboxKey = useMemo(() => {
-    if (!tenantId || !userId) return null;
+    if (!tenantId || !userId || !workspaceId) return null;
     return `iw_canon_draft_v1_${tenantId}_${workspaceId}_${userId}_${view.id || view.entity}`;
   }, [tenantId, workspaceId, userId, view.id, view.entity]);
 
@@ -256,9 +259,20 @@ export function CanonicalOperationalView({
       message: `Proposing capability plan for ${entity.id} via Gateway...`,
     });
 
-    const capabilityId =
+    const rawCapId =
       (entity.metadata as any)?.capability_id ||
-      `${view.id || view.entity}.approve`;
+      (entity.metadata as any)?.capabilityRef ||
+      (entity as any)?.capabilityId;
+
+    const capabilityId = resolveRegisteredCapability(rawCapId);
+
+    if (!capabilityId) {
+      setGovernanceFeedback({
+        tone: "error",
+        message: `No registered capability available for this entity (target: "${rawCapId || "unspecified"}"). Consequential action withheld (unknown capabilities fail closed).`,
+      });
+      return;
+    }
 
     try {
       // 1. Propose capability to obtain server-issued plan ID
@@ -305,12 +319,12 @@ export function CanonicalOperationalView({
       }
 
       // 4. Authoritative reconciliation reached!
-      const receipt =
-        approveRes.governed?.reconciliation_id ||
-        approveRes.verification?.verified_at ||
-        approveRes.verification?.verifiedAt ||
-        approveRes.planId ||
-        planId;
+      // Require an actual reconciliation reference; never substitute verification timestamps or planId as a receipt
+      const reconciliationId =
+        typeof approveRes.governed?.reconciliation_id === "string" &&
+        approveRes.governed.reconciliation_id.trim().length > 0
+          ? approveRes.governed.reconciliation_id.trim()
+          : undefined;
 
       setEntities((prev) =>
         prev.map((e) =>
@@ -319,11 +333,13 @@ export function CanonicalOperationalView({
             : e
         )
       );
-      saveToOutbox("APPROVED", entity.id, { receiptId: receipt });
+      saveToOutbox("APPROVED", entity.id, { receiptId: reconciliationId });
       setGovernanceFeedback({
         tone: "success",
-        message: `Reconciled and verified via Hermes execution plane. Plan: ${planId}`,
-        receiptId: receipt,
+        message: reconciliationId
+          ? `Reconciled and verified via Hermes execution plane. Plan: ${planId} · Receipt: ${reconciliationId}`
+          : `Reconciled and verified via Hermes execution plane. Plan: ${planId}`,
+        receiptId: reconciliationId,
       });
       setReviewModalOpen(false);
       refreshWorkProjectionSurface(router);
@@ -637,19 +653,43 @@ export function CanonicalOperationalView({
             <div className="space-y-3 text-xs text-muted-foreground leading-relaxed">
               <p className="font-semibold text-foreground text-sm">{heroEntity.name}</p>
               <p>
-                Spine Twin prepared an execution proposal for this governed entity. The plan complies with domain
-                governance policies and requires authorized sign-off.
+                <strong>Registered Capability:</strong>{" "}
+                {resolveRegisteredCapability(
+                  (heroEntity.metadata as any)?.capability_id ||
+                  (heroEntity.metadata as any)?.capabilityRef ||
+                  (heroEntity as any)?.capabilityId
+                ) || (
+                  <span className="text-amber-700 font-medium">None registered (Action withheld)</span>
+                )}
               </p>
-              <div className="rounded-lg bg-[#F3F6F9] border border-[#E8E8E9] p-3 space-y-1.5">
-                <div className="font-semibold text-[#032D60] text-[11px] uppercase tracking-wider">
-                  Recommended Action Steps
+              {(heroEntity.metadata as any)?.proposal ? (
+                <>
+                  <p>
+                    Spine Twin prepared an execution proposal for this governed entity. The plan complies with domain
+                    governance policies and requires authorized sign-off.
+                  </p>
+                  <div className="rounded-lg bg-[#F3F6F9] border border-[#E8E8E9] p-3 space-y-1.5">
+                    <div className="font-semibold text-[#032D60] text-[11px] uppercase tracking-wider">
+                      Recommended Action Steps
+                    </div>
+                    <ul className="list-disc list-inside space-y-1">
+                      <li>Verify baseline attributes and source sync freshness</li>
+                      <li>Reconcile operational bridge keys across downstream entities</li>
+                      <li>Transition state to Approved and trigger canonical write</li>
+                    </ul>
+                  </div>
+                </>
+              ) : (
+                <div className="rounded-lg bg-[#F3F6F9] border border-[#E8E8E9] p-3 space-y-1.5 text-muted-foreground">
+                  <div className="font-semibold text-[#032D60] text-[11px] uppercase tracking-wider">
+                    Governance Status
+                  </div>
+                  <p>
+                    No pre-prepared Twin proposal exists for this record. Proposing an action will request a
+                    server-issued capability plan through the Governed execution chain.
+                  </p>
                 </div>
-                <ul className="list-disc list-inside space-y-1">
-                  <li>Verify baseline attributes and source sync freshness</li>
-                  <li>Reconcile operational bridge keys across downstream entities</li>
-                  <li>Transition state to Approved and trigger canonical write</li>
-                </ul>
-              </div>
+              )}
             </div>
             {governanceFeedback && (
               <div
@@ -675,9 +715,16 @@ export function CanonicalOperationalView({
               </button>
               <button
                 type="button"
-                disabled={governanceSubmitting}
+                disabled={
+                  governanceSubmitting ||
+                  !resolveRegisteredCapability(
+                    (heroEntity.metadata as any)?.capability_id ||
+                    (heroEntity.metadata as any)?.capabilityRef ||
+                    (heroEntity as any)?.capabilityId
+                  )
+                }
                 onClick={() => handleApproveAndExecute(heroEntity)}
-                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#1BA784] hover:bg-[#16866a] disabled:opacity-50 text-white transition-colors"
+                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] hover:bg-[#0162B1] disabled:opacity-50 text-white transition-colors"
               >
                 {governanceSubmitting ? "Dispatching..." : "Approve & Execute"}
               </button>

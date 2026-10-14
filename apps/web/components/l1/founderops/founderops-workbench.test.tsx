@@ -2,7 +2,7 @@
 import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FounderOpsWorkbench } from "./founderops-workbench";
-import { CANONICAL_FOUNDER_DECISIONS } from "./founderops-data";
+import type { DecisionRecord } from "./founderops-data";
 import { ActiveContextProvider } from "@/components/l1/workbench/active-context-provider";
 
 vi.mock("next/navigation", () => ({
@@ -15,7 +15,92 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
-const mockSpineData = vi.fn<() => any>(() => CANONICAL_FOUNDER_DECISIONS);
+const MOCK_FOUNDER_DECISIONS: DecisionRecord[] = [
+  {
+    id: "WK-024",
+    title: "Prepare the first customer pilot",
+    summary: "Define and approve the pilot access plan so we can invite the pilot team and start the engagement with the right permissions and safeguards.",
+    goal: "Launch the customer pilot",
+    business_area: "Customer Growth",
+    owner: "Nirmal",
+    state: "AWAITING_APPROVAL",
+    due_date: "2026-09-26",
+    evidence_count: 2,
+    account_id: "acc_design_partner_zero",
+    capabilityId: "spine.proof.echo",
+    updated_at: "2026-09-26T09:05:00Z",
+    evidence: [
+      { id: "ev-1", title: "Pilot brief", source: "Google Docs", updated_at: "Updated 09:05" },
+      { id: "ev-2", title: "Access review", source: "Drive", updated_at: "Updated 08:52" },
+    ],
+  },
+  {
+    id: "WK-025",
+    title: "Resolve onboarding blocker",
+    summary: "Remove blocker to keep pilot on track",
+    goal: "Launch the customer pilot",
+    business_area: "Customer Growth",
+    owner: "Nirmal",
+    state: "PREPARED",
+    due_date: "2026-09-28",
+    evidence_count: 1,
+    account_id: "acc_design_partner_zero",
+    capabilityId: "spine.proof.echo",
+    updated_at: "2026-09-26T08:30:00Z",
+    evidence: [
+      { id: "ev-3", title: "Onboarding audit", source: "Notion", updated_at: "Updated 08:30" },
+    ],
+  },
+  {
+    id: "WK-026",
+    title: "Prepare renewal review",
+    summary: "Summarise renewal options and risks",
+    goal: "Customer Retention & Expansion",
+    business_area: "Customer Success",
+    owner: "Nirmal",
+    state: "PREPARED",
+    due_date: "2026-10-02",
+    evidence_count: 2,
+    account_id: "acc_enterprise_one",
+    capabilityId: "spine.proof.echo",
+    updated_at: "2026-09-25T14:10:00Z",
+    evidence: [
+      { id: "ev-4", title: "Renewal risk assessment", source: "Spine", updated_at: "Updated Yesterday" },
+    ],
+  },
+  {
+    id: "WK-027",
+    title: "Confirm pilot success criteria",
+    summary: "Agree on measurable outcomes with customer",
+    goal: "Launch the customer pilot",
+    business_area: "Product & Strategy",
+    owner: "Nirmal",
+    state: "PREPARED",
+    due_date: "2026-09-30",
+    evidence_count: 2,
+    account_id: "acc_design_partner_zero",
+    capabilityId: "spine.proof.echo",
+    updated_at: "2026-09-26T07:45:00Z",
+    evidence: [
+      { id: "ev-5", title: "Success criteria doc", source: "Google Docs", updated_at: "Updated 07:45" },
+    ],
+  },
+];
+
+const mockSpineData = vi.fn<() => any>(() => MOCK_FOUNDER_DECISIONS);
+
+vi.mock("@/lib/hooks/use-hydrate-projection", () => ({
+  useHydrateProjection: () => ({
+    data: {
+      workbench: {
+        tenant_id: "tenant-mock",
+        workspace_id: "workspace-mock",
+      },
+    },
+    loading: false,
+    status: "live",
+  }),
+}));
 
 vi.mock("@/hooks/use-spine-entities", () => ({
   useSpineEntities: () => ({
@@ -66,7 +151,7 @@ Object.defineProperty(window, "localStorage", { value: localStorageMock, configu
 describe("FounderOpsWorkbench — Design Parity, Governed Execution, and Authentic Spine Data", () => {
   beforeEach(() => {
     localStorageMock.clear();
-    mockSpineData.mockReturnValue(CANONICAL_FOUNDER_DECISIONS);
+    mockSpineData.mockReturnValue(MOCK_FOUNDER_DECISIONS);
   });
 
   afterEach(() => {

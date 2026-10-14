@@ -329,7 +329,7 @@ describe("CanonicalOperationalView", () => {
     render(
       <CanonicalOperationalView
         view={tableView}
-        entities={[entity({ id: "ent-1", name: "Acme Renewal", status: "open" })]}
+        entities={[entity({ id: "ent-1", name: "Acme Renewal", status: "open", metadata: { capability_id: "spine.proof.echo" } })]}
         signals={[]}
         readiness={readiness}
         provenance={provenance()}
@@ -355,5 +355,35 @@ describe("CanonicalOperationalView", () => {
       expect.stringContaining("/api/v1/workbench/capability-plans/plan-canon-101/approve"),
       expect.anything()
     );
+  });
+
+  it("fails closed when entity has no registered capability", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+
+    render(
+      <CanonicalOperationalView
+        view={tableView}
+        entities={[entity({ id: "ent-unreg", name: "Unregistered Entity", status: "open" })]}
+        signals={[]}
+        readiness={readiness}
+        provenance={provenance()}
+        now={now}
+        selectedId="ent-unreg"
+        onSelect={() => {}}
+      />
+    );
+
+    // Click "Review plan" to open review modal
+    fireEvent.click(screen.getByText("Review plan"));
+
+    // Modal indicates no capability registered
+    expect(screen.getByText(/None registered \(Action withheld\)/i)).toBeTruthy();
+
+    // The modal's Approve & Execute button is disabled
+    const approveBtn = screen.getByRole("button", { name: "Approve & Execute" });
+    expect((approveBtn as HTMLButtonElement).disabled).toBe(true);
+
+    // No invoke dispatch occurred
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

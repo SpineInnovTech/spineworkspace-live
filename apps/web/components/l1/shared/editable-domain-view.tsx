@@ -51,6 +51,7 @@ import {
   approveWorkbenchCapabilityPlan,
   isGovernedWorkbenchClosureComplete,
   refreshWorkProjectionSurface,
+  resolveRegisteredCapability,
   type WorkbenchApproveResponse,
 } from "@/lib/workbench/governed-capability-flow";
 
@@ -153,11 +154,11 @@ export function EditableDomainView({
   const { user: authUser } = useAuthenticatedUser();
   const userId = authUser?.userId || (authUser as any)?.id || (authUser as any)?.sub || null;
   const tenantId = authUser?.tenantId || (projData as any)?.workbench?.tenant_id || null;
-  const workspaceId = (projData as any)?.workbench?.workspace_id || "default";
+  const workspaceId = (projData as any)?.workbench?.workspace_id || (authUser as any)?.workspaceId || null;
 
   // 3. Principal-Scoped Local Outbox Key (Strict tenant + workspace + user isolation)
   const outboxStorageKey = useMemo(() => {
-    if (!tenantId || !userId) return null;
+    if (!tenantId || !userId || !workspaceId) return null;
     return `iw_draft_v1_${tenantId}_${workspaceId}_${userId}_${domainId}_${viewId}`;
   }, [tenantId, workspaceId, userId, domainId, viewId]);
 
@@ -377,10 +378,21 @@ export function EditableDomainView({
       message: `Proposing capability plan for ${record.id} via Gateway...`,
     });
 
-    const capabilityId =
+    const rawCapId =
       record.capabilityId ||
       (record.rawEntity as any)?.capability_id ||
-      `${domainId}.${viewId}.approve`;
+      (record.rawEntity as any)?.capabilityRef ||
+      (record.rawEntity as any)?.metadata?.capability_id;
+
+    const capabilityId = resolveRegisteredCapability(rawCapId);
+
+    if (!capabilityId) {
+      setGovernanceFeedback({
+        tone: "error",
+        message: `No registered capability available for this record (target: "${rawCapId || "unspecified"}"). Consequential action withheld (unknown capabilities fail closed).`,
+      });
+      return;
+    }
 
     try {
       // 1. Propose capability to obtain server-issued plan ID
@@ -428,26 +440,27 @@ export function EditableDomainView({
       }
 
       // 4. Authoritative reconciliation reached!
-      // Never invent a synthetic receipt ID: extract genuine reconciliation or verification ID
-      const receipt =
-        approveRes.governed?.reconciliation_id ||
-        approveRes.verification?.verified_at ||
-        approveRes.verification?.verifiedAt ||
-        approveRes.planId ||
-        planId;
+      // Require an actual reconciliation reference; never substitute verification timestamps or planId as a receipt
+      const reconciliationId =
+        typeof approveRes.governed?.reconciliation_id === "string" &&
+        approveRes.governed.reconciliation_id.trim().length > 0
+          ? approveRes.governed.reconciliation_id.trim()
+          : undefined;
 
       const updated: OperationalRecord = {
         ...record,
         status: "Approved",
-        governanceReceipt: receipt,
+        governanceReceipt: reconciliationId,
         isDraft: false,
       };
 
       persistDrafts([updated, ...drafts.filter((d) => d.id !== record.id)]);
       setGovernanceFeedback({
         tone: "success",
-        message: `Reconciled and verified via Hermes execution plane. Plan: ${planId}`,
-        receiptId: receipt,
+        message: reconciliationId
+          ? `Reconciled and verified via Hermes execution plane. Plan: ${planId} · Receipt: ${reconciliationId}`
+          : `Reconciled and verified via Hermes execution plane. Plan: ${planId}`,
+        receiptId: reconciliationId,
       });
       setReviewModalOpen(false);
       refreshWorkProjectionSurface(router);
@@ -811,7 +824,15 @@ export function EditableDomainView({
 
               {!isAuthoritativeStatus(selectedRecord.status) && (
                 <button
-                  disabled={governanceSubmitting}
+                  disabled={
+                    governanceSubmitting ||
+                    !resolveRegisteredCapability(
+                      selectedRecord.capabilityId ||
+                      (selectedRecord.rawEntity as any)?.capability_id ||
+                      (selectedRecord.rawEntity as any)?.capabilityRef ||
+                      (selectedRecord.rawEntity as any)?.metadata?.capability_id
+                    )
+                  }
                   onClick={() => handleApproveAndExecute(selectedRecord)}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[#1BA784] hover:bg-[#168a6d] text-white font-medium px-3.5 py-1.5 transition-colors disabled:opacity-50"
                 >
@@ -1069,6 +1090,17 @@ export function EditableDomainView({
               <p>
                 <strong>Target:</strong> {selectedRecord.title} ({selectedRecord.id})
               </p>
+              <p>
+                <strong>Registered Capability:</strong>{" "}
+                {resolveRegisteredCapability(
+                  selectedRecord.capabilityId ||
+                  (selectedRecord.rawEntity as any)?.capability_id ||
+                  (selectedRecord.rawEntity as any)?.capabilityRef ||
+                  (selectedRecord.rawEntity as any)?.metadata?.capability_id
+                ) || (
+                  <span className="text-amber-700 font-medium">None registered (Action withheld)</span>
+                )}
+              </p>
               <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E2E8F0] space-y-1">
                 <p className="font-semibold text-[#032D60]">Governance Notice:</p>
                 <p>
@@ -1101,7 +1133,15 @@ export function EditableDomainView({
               </button>
               {!isAuthoritativeStatus(selectedRecord.status) && (
                 <button
-                  disabled={governanceSubmitting}
+                  disabled={
+                    governanceSubmitting ||
+                    !resolveRegisteredCapability(
+                      selectedRecord.capabilityId ||
+                      (selectedRecord.rawEntity as any)?.capability_id ||
+                      (selectedRecord.rawEntity as any)?.capabilityRef ||
+                      (selectedRecord.rawEntity as any)?.metadata?.capability_id
+                    )
+                  }
                   onClick={() => handleApproveAndExecute(selectedRecord)}
                   className="px-4 py-1.5 rounded-lg bg-[#0176D3] text-white text-xs font-semibold hover:bg-[#0162B1] disabled:opacity-50"
                 >
