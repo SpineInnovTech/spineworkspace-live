@@ -38,5 +38,8 @@
   "vcs": {
     "org": "SpineInnovLabs",
     "repo": "spineworkspace-live"
+  },
+  "validation": {
+    "sidecarImage": "4c3db1bc-3a1f-44b3-9da0-9b1a56dd4c63"
   }
 }

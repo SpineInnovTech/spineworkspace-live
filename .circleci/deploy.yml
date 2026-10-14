@@ -47,17 +47,17 @@ jobs:
       - run:
           name: Plan release
           command: |
-            circleci run release plan \
-              --environment-name=${ENVIRONMENT_NAME} \
-              --namespace=${NAMESPACE} \
-              --component-name=${COMPONENT_NAME} \
-              --target-version=${TARGET_VERSION}
+            circleci run release plan deploy-affected-prod \
+              --environment-name="${ENVIRONMENT_NAME}" \
+              --namespace="${NAMESPACE:-spineworkspace}" \
+              --component-name="${COMPONENT_NAME:-spineworkspace}" \
+              --target-version="${TARGET_VERSION}"
       - run:
           name: Selective Deploy Changed Components (Prod / External)
           command: bash scripts/circleci/deploy-affected.sh prod
       - run:
           name: Update deployment status to failed
-          command: circleci run release update --status=FAILED
+          command: circleci run release update deploy-affected-prod --status=FAILED
           when: on_fail
   cancel-deploy-affected-prod:
     docker:
@@ -82,17 +82,17 @@ jobs:
       - run:
           name: Plan release
           command: |
-            circleci run release plan \
-              --environment-name=${ENVIRONMENT_NAME} \
-              --namespace=${NAMESPACE} \
-              --component-name=${COMPONENT_NAME} \
-              --target-version=${TARGET_VERSION}
+            circleci run release plan deploy-affected-test \
+              --environment-name="${ENVIRONMENT_NAME}" \
+              --namespace="${NAMESPACE:-spineworkspace}" \
+              --component-name="${COMPONENT_NAME:-spineworkspace}" \
+              --target-version="${TARGET_VERSION}"
       - run:
           name: Selective Deploy Changed Components (Test / Customer Zero)
           command: bash scripts/circleci/deploy-affected.sh test
       - run:
           name: Update deployment status to failed
-          command: circleci run release update --status=FAILED
+          command: circleci run release update deploy-affected-test --status=FAILED
           when: on_fail
   cancel-deploy-affected-test:
     docker:
@@ -117,10 +117,11 @@ jobs:
       - run:
           name: Plan a deploy
           command: |
-            circleci run release plan \
-              --environment-name=${ENVIRONMENT_NAME} \
-              --component-name=${COMPONENT_NAME} \
-              --target-version=${TARGET_VERSION}
+            circleci run release plan manual-deploy \
+              --environment-name="${ENVIRONMENT_NAME}" \
+              --namespace="${NAMESPACE:-spineworkspace}" \
+              --component-name="${COMPONENT_NAME:-spineworkspace}" \
+              --target-version="${TARGET_VERSION}"
       - run:
           name: Execute deployment
           command: |
@@ -130,7 +131,7 @@ jobs:
               "false"
       - run:
           name: Update planned deploy to FAILED
-          command: circleci run release update --status=FAILED
+          command: circleci run release update manual-deploy --status=FAILED
           when: on_fail
   cancel-manual-deploy:
     docker:

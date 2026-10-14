@@ -125,7 +125,8 @@ jobs:
           command: |
             circleci run release plan manual-deploy-rollback \
               --environment-name="${ENVIRONMENT_NAME}" \
-              --component-name="${COMPONENT_NAME}" \
+              --namespace="${NAMESPACE:-spineworkspace}" \
+              --component-name="${COMPONENT_NAME:-spineworkspace}" \
               --target-version="${TARGET_VERSION}" \
               --rollback
       - run:

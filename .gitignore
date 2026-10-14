@@ -60,7 +60,6 @@ npm-debug.log*
 package-lock.json
 yarn.lock
 bun.lock
-pnpm-lock.yaml
 
 # Coverage
 coverage/
