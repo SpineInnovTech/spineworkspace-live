@@ -45,6 +45,7 @@ import pipelineWorker from "../../pipeline/src/index";
 import { executionContext } from "../../conformance/src/lib/chain-harness";
 import {
   GOVERNED_TEST_RSA_JWK,
+  createGovernedWorkbenchDb,
   governedGatewayPublicJwk,
   mintGovernedGatewayJwt,
   startGovernedGatewayHttpServer,
@@ -73,6 +74,7 @@ function buildPipelineBinding() {
 function buildGatewayEnv() {
   const pipeline = buildPipelineBinding();
   return {
+    DB: createGovernedWorkbenchDb().db,
     CONNECTOR: { fetch: vi.fn(() => new Response("connector ok")) },
     PIPELINE: pipeline,
     INTELLIGENCE: { fetch: vi.fn(() => new Response("intelligence ok")) },

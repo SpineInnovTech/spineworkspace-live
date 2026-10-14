@@ -22,6 +22,14 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC]** Real D1 Membership Auth Wiring Across Gateway Integration Tests (2026-10-14).
+  - Eliminates fake mock authentication in Gateway test harnesses by providing active `tenant_users` membership rows and principal-bound role resolution matching verified JWT claims.
+  - Fixes HTTP 503 `membership_store_unavailable` and HTTP 403 `TENANT_REQUIRED` across `workbench-governed-path.proof.integration.test.ts`, `gateway-pipeline-spine-signal-http-hop.integration.test.ts`, `gateway-pipeline-spine-work-http-hop.integration.test.ts`, and `gateway-pipeline-spine-work.integration.test.ts`.
+  - Fixes role denial regression in `workbench-capability-governed-role-denial.integration.test.ts` where fake hardcoded roles bypassed `mayApproveAnotherUsersPlan` and `canApprove` checks; now accurately denies member cross-approvals with 403 `approval_not_authorized` and viewer approvals with 403 `forbidden`.
+  - Proof: `node scripts/check-full-stack-wiring-proofs.mjs` (all 10 in-process test suites passing cleanly); `pnpm --filter @spineworkspace/gateway exec tsc --noEmit` (clean, 0 errors); `node scripts/check-architecture-boundaries.mjs` (clean, 0 errors); `node scripts/check-deployment-policy.mjs` (passed); `git diff --check` (clean).
+  - Boundary: Deployed Cloudflare Worker runtime verification remains deferred to manual staging/production release gates.
+
+
 - **[SPINE-ECO · SPINE-CAP · SPINE-UI · SPINE-PROJ · SPINE-GOV · SPINE-AUTH]** Multi-Path Federated Execution Architecture, Parallel AI Work Coordination, Dual-Funnel Host Activation Drawer, and Candidate ACIE RAG Tools (2026-10-14).
   - Multi-Path Federated Execution Architecture (`packages/contracts/src/platform/cross-host-continuity.ts`, `apps/web/lib/workbench/federated-projection.ts`): Replaced linear `Loader → Normalizer → Spine Fabric → Workbench` requirement with a federated 4-path execution model:
     - Path A: Live Host Capabilities (direct read access to host-native tools, connectors, and provider APIs; no Loader, no DB write required).
