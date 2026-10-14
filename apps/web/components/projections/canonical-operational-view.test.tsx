@@ -1,8 +1,18 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedWorkView } from "@spineworkspace/workbench-config";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+    prefetch: vi.fn(),
+    back: vi.fn(),
+  }),
+}));
 
 import { CanonicalOperationalView } from "./canonical-operational-view";
 import type {
@@ -252,5 +262,98 @@ describe("CanonicalOperationalView", () => {
 
     expect(screen.getByText("Review plan")).toBeTruthy();
     expect(screen.getByText("View evidence")).toBeTruthy();
+  });
+
+  it("locks Approved status badge and does not permit client selection of Approved or Executed", () => {
+    render(
+      <CanonicalOperationalView
+        view={tableView}
+        entities={[
+          entity({ id: "ent-app", name: "Approved Contract", status: "approved" }),
+          entity({ id: "ent-rev", name: "Review Contract", status: "open" }),
+        ]}
+        signals={[]}
+        readiness={readiness}
+        provenance={provenance()}
+        now={now}
+        selectedId="ent-app"
+        onSelect={() => {}}
+      />
+    );
+
+    // The approved entity renders as locked badge, not an interactive openable button
+    expect(screen.getAllByText("Approved").length).toBeGreaterThanOrEqual(1);
+
+    // Open status dropdown for the non-approved item
+    const statusPill = screen.getByText("Needs your review");
+    fireEvent.click(statusPill);
+
+    // Dropdown MUST NOT offer Approved or Executed
+    expect(screen.queryByRole("button", { name: /^Approved$/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Executed$/i })).toBeNull();
+  });
+
+  it("proposes capability, approves server-issued plan ID, and verifies reconciled closure upon Approve & Execute", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      const u = String(url);
+      if (u.includes("/invoke")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({ status: "pending_approval", plan: { id: "plan-canon-101" } }),
+          json: async () => ({ status: "pending_approval", plan: { id: "plan-canon-101" } }),
+        } as Response;
+      }
+      if (u.includes("/capability-plans/plan-canon-101/approve")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              status: "reconciled",
+              reconciled: true,
+              planId: "plan-canon-101",
+              governed: { reconciliation_id: "REC-CANON-777", reconciliation_state: "reconciled" },
+            }),
+          json: async () => ({
+            status: "reconciled",
+            reconciled: true,
+            planId: "plan-canon-101",
+            governed: { reconciliation_id: "REC-CANON-777", reconciliation_state: "reconciled" },
+          }),
+        } as Response;
+      }
+      return { ok: false, status: 404, text: async () => "{}", json: async () => ({}) } as Response;
+    });
+
+    render(
+      <CanonicalOperationalView
+        view={tableView}
+        entities={[entity({ id: "ent-1", name: "Acme Renewal", status: "open" })]}
+        signals={[]}
+        readiness={readiness}
+        provenance={provenance()}
+        now={now}
+        selectedId="ent-1"
+        onSelect={() => {}}
+      />
+    );
+
+    // Click "Review plan" to open review modal
+    fireEvent.click(screen.getByText("Review plan"));
+
+    // Click "Approve & Execute"
+    const approveBtn = screen.getByRole("button", { name: "Approve & Execute" });
+    fireEvent.click(approveBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Reconciled and verified via Hermes execution plane\. Plan: plan-canon-101/i)).toBeTruthy();
+    });
+
+    // Server plan ID approved, distinct from ent-1
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/api/v1/workbench/capability-plans/plan-canon-101/approve"),
+      expect.anything()
+    );
   });
 });

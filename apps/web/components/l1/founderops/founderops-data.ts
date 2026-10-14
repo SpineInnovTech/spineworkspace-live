@@ -9,8 +9,8 @@
  * renders as executed before its execution record exists.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { apiFetch } from "@/lib/api-client";
 import { useSpineEntities } from "@/hooks/use-spine-entities";
+import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 
 export type DecisionState = "PREPARED" | "AWAITING_APPROVAL" | "APPROVED" | "BLOCKED" | "EXECUTED" | "VERIFIED";
 
@@ -30,12 +30,6 @@ export interface DecisionRecord {
 }
 
 export interface DecisionNote { id: string; ts: string; summary: string; }
-
-const OVERRIDES_KEY = "iw_founderops_local_v1";
-const CUSTOM_KEY = "iw_founderops_custom_v1";
-const DELETED_KEY = "iw_founderops_deleted_v1";
-const OUTBOX_KEY = "iw_founderops_outbox_v1";
-const NOTES_KEY = "iw_founderops_notes_v1";
 
 export const CANONICAL_FOUNDER_DECISIONS: DecisionRecord[] = [
   {
@@ -135,42 +129,56 @@ export function decisionBadgeClass(state: DecisionState): string {
 
 export function useDecisions() {
   const { data: remote, isLoading, error, refetch } = useSpineEntities<DecisionRecord>("decision");
-  const [overrides, setOverrides] = useState<Record<string, Partial<DecisionRecord>>>(() => readJSON(OVERRIDES_KEY, {}));
-  const [customItems, setCustomItems] = useState<DecisionRecord[]>(() => readJSON(CUSTOM_KEY, []));
-  const [deletedIds, setDeletedIds] = useState<string[]>(() => readJSON(DELETED_KEY, []));
-  const [notes, setNotes] = useState<Record<string, DecisionNote[]>>(() => readJSON(NOTES_KEY, {}));
-  const [pendingSync, setPendingSync] = useState(() => readJSON<unknown[]>(OUTBOX_KEY, []).length);
+  const { user: authUser } = useAuthenticatedUser();
+  const userId = authUser?.userId || (authUser as any)?.id || (authUser as any)?.sub || null;
+  const tenantId = authUser?.tenantId || null;
+  const workspaceId = "default";
 
+  // Principal-Scoped Local Storage Prefix (Strict tenant + workspace + user isolation)
+  const storagePrefix = useMemo(() => {
+    if (!tenantId || !userId) return null;
+    return `iw_founderops_v1_${tenantId}_${workspaceId}_${userId}`;
+  }, [tenantId, workspaceId, userId]);
+
+  const overridesKey = storagePrefix ? `${storagePrefix}_local` : null;
+  const customKey = storagePrefix ? `${storagePrefix}_custom` : null;
+  const deletedKey = storagePrefix ? `${storagePrefix}_deleted` : null;
+  const notesKey = storagePrefix ? `${storagePrefix}_notes` : null;
+
+  const [overrides, setOverrides] = useState<Record<string, Partial<DecisionRecord>>>({});
+  const [customItems, setCustomItems] = useState<DecisionRecord[]>([]);
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
+  const [notes, setNotes] = useState<Record<string, DecisionNote[]>>({});
+  const [pendingSync, setPendingSync] = useState(0);
+
+  // Sync state when storagePrefix changes
   useEffect(() => {
-    (async () => {
-      const queue = readJSON<{ entityId: string; patch: Partial<DecisionRecord>; attempts: number }[]>(OUTBOX_KEY, []);
-      if (!queue.length) return;
-      const remaining: typeof queue = [];
-      for (const m of queue) {
-        try { await apiFetch(`/api/v1/pipeline/entity/${m.entityId}`, { method: "PATCH", body: m.patch }, `FounderSync(${m.entityId})`); }
-        catch { remaining.push({ ...m, attempts: m.attempts + 1 }); }
-      }
-      writeJSON(OUTBOX_KEY, remaining);
-      setPendingSync(remaining.length);
-    })();
-  }, []);
+    if (!storagePrefix) {
+      setOverrides({});
+      setCustomItems([]);
+      setDeletedIds([]);
+      setNotes({});
+      setPendingSync(0);
+      return;
+    }
+    setOverrides(readJSON(overridesKey!, {}));
+    setCustomItems(readJSON(customKey!, []));
+    setDeletedIds(readJSON(deletedKey!, []));
+    setNotes(readJSON(notesKey!, {}));
+  }, [storagePrefix, overridesKey, customKey, deletedKey, notesKey]);
 
   const updateDecision = useCallback((id: string, patch: Partial<DecisionRecord>) => {
     setOverrides((prev) => {
       const next = { ...prev, [id]: { ...prev[id], ...patch } };
-      writeJSON(OVERRIDES_KEY, next);
+      if (overridesKey) writeJSON(overridesKey, next);
       return next;
     });
     setCustomItems((prev) => {
       const next = prev.map((item) => (item.id === id ? { ...item, ...patch } : item));
-      writeJSON(CUSTOM_KEY, next);
+      if (customKey) writeJSON(customKey, next);
       return next;
     });
-    const queue = readJSON<{ entityId: string; patch: Partial<DecisionRecord>; attempts: number }[]>(OUTBOX_KEY, []);
-    queue.push({ entityId: id, patch, attempts: 0 });
-    writeJSON(OUTBOX_KEY, queue);
-    setPendingSync(queue.length);
-  }, []);
+  }, [overridesKey, customKey]);
 
   const createDecision = useCallback((record: Omit<DecisionRecord, "id"> & { id?: string }) => {
     const newId = record.id || `WK-0${Math.floor(28 + Math.random() * 70)}`;
@@ -182,39 +190,36 @@ export function useDecisions() {
     };
     setCustomItems((prev) => {
       const next = [newRecord, ...prev];
-      writeJSON(CUSTOM_KEY, next);
+      if (customKey) writeJSON(customKey, next);
       return next;
     });
-    const queue = readJSON<{ entityId: string; patch: Partial<DecisionRecord>; attempts: number }[]>(OUTBOX_KEY, []);
-    queue.push({ entityId: newId, patch: newRecord, attempts: 0 });
-    writeJSON(OUTBOX_KEY, queue);
-    setPendingSync(queue.length);
     return newRecord;
-  }, []);
+  }, [customKey]);
 
   const deleteDecision = useCallback((id: string) => {
     setDeletedIds((prev) => {
       const next = [...prev, id];
-      writeJSON(DELETED_KEY, next);
+      if (deletedKey) writeJSON(deletedKey, next);
       return next;
     });
     setCustomItems((prev) => {
       const next = prev.filter((item) => item.id !== id);
-      writeJSON(CUSTOM_KEY, next);
+      if (customKey) writeJSON(customKey, next);
       return next;
     });
-  }, []);
+  }, [deletedKey, customKey]);
 
   const logNote = useCallback((id: string, summary: string) => {
     setNotes((prev) => {
       const next = { ...prev, [id]: [...(prev[id] ?? []), { id: `${id}-n${Date.now()}`, ts: new Date().toISOString(), summary }] };
-      writeJSON(NOTES_KEY, next);
+      if (notesKey) writeJSON(notesKey, next);
       return next;
     });
-  }, []);
+  }, [notesKey]);
 
+  // Authentic Spine Data Only — Zero Synthetic Fallback in Production
   const decisions = useMemo(() => {
-    const baseList = remote && remote.length > 0 ? remote : CANONICAL_FOUNDER_DECISIONS;
+    const baseList = remote ?? [];
     const combined = [...customItems, ...baseList.filter((b) => !customItems.some((c) => c.id === b.id))];
     const nonDeleted = combined.filter((d) => !deletedIds.includes(d.id));
     return nonDeleted.map((d) => ({ ...d, ...(overrides[d.id] ?? {}) }));

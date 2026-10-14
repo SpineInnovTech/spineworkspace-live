@@ -55,11 +55,30 @@ export function WorkContextRail({
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
 
-  // Active or fallback goal context from Image 3
-  const goalTitle = business?.goalLabel ?? "Launch the customer pilot";
+  // Active or truthful empty goal context
+  const goalTitle = business?.goalLabel ?? "—";
   const goalDescription =
     business?.objectiveLabel ??
-    "Prove value with a design partner and establish a repeatable model.";
+    "No active goal linked to this operational context.";
+
+  const workId =
+    ((activeContext as unknown as { entityId?: string })?.entityId) ||
+    activeContext?.contextId ||
+    "—";
+  const ownerName =
+    (business as any)?.owner ||
+    (activeContext as any)?.owner ||
+    "—";
+  const businessArea =
+    (business as any)?.businessArea ||
+    (business as any)?.business_area ||
+    (activeContext as any)?.domain ||
+    (workbench as any)?.domain ||
+    "—";
+  const targetTimeline =
+    (business as any)?.timeline ||
+    (business as any)?.targetTimeline ||
+    "—";
 
   return (
     <aside
@@ -113,30 +132,28 @@ export function WorkContextRail({
               <FileText className="size-3.5" />
               Work ID
             </dt>
-            <dd className="font-semibold text-foreground">
-              {((activeContext as unknown as { entityId?: string })?.entityId) || "WK-024"}
-            </dd>
+            <dd className="font-semibold text-foreground">{workId}</dd>
           </div>
           <div className="flex items-center justify-between gap-2">
             <dt className="flex items-center gap-1.5 text-muted-foreground">
               <User className="size-3.5" />
               Owner
             </dt>
-            <dd className="font-semibold text-foreground">Nirmal</dd>
+            <dd className="font-semibold text-foreground">{ownerName}</dd>
           </div>
           <div className="flex items-center justify-between gap-2">
             <dt className="flex items-center gap-1.5 text-muted-foreground">
               <Briefcase className="size-3.5" />
               Business area
             </dt>
-            <dd className="font-semibold text-foreground">Customer Growth</dd>
+            <dd className="font-semibold text-foreground">{businessArea}</dd>
           </div>
           <div className="flex items-center justify-between gap-2">
             <dt className="flex items-center gap-1.5 text-muted-foreground">
               <Calendar className="size-3.5" />
               Target timeline
             </dt>
-            <dd className="font-semibold text-foreground">Q3 2026</dd>
+            <dd className="font-semibold text-foreground">{targetTimeline}</dd>
           </div>
         </dl>
       </section>
@@ -184,98 +201,74 @@ export function WorkContextRail({
               </li>
             ))
           ) : (
-            <>
-              <li
-                onClick={() => setEvidenceModalOpen(true)}
-                className="group flex cursor-pointer items-start justify-between gap-2 rounded-lg border border-[#E8E8E9] p-2.5 transition-colors hover:border-[#0176D3]/40 dark:border-border"
-              >
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
-                    <FileText className="size-3.5" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-foreground group-hover:text-[#0176D3]">
-                      Pilot brief
-                    </p>
-                    <p className="text-[10px] text-muted-foreground">Updated 09:05 · Google Docs</p>
-                  </div>
-                </div>
-                <ExternalLink className="size-3.5 shrink-0 text-muted-foreground group-hover:text-[#0176D3]" />
-              </li>
-
-              <li
-                onClick={() => setEvidenceModalOpen(true)}
-                className="group flex cursor-pointer items-start justify-between gap-2 rounded-lg border border-[#E8E8E9] p-2.5 transition-colors hover:border-[#0176D3]/40 dark:border-border"
-              >
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
-                    <FileCheck className="size-3.5" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-foreground group-hover:text-[#0176D3]">
-                      Access review
-                    </p>
-                    <p className="text-[10px] text-muted-foreground">Updated 08:52 · Drive</p>
-                  </div>
-                </div>
-                <ExternalLink className="size-3.5 shrink-0 text-muted-foreground group-hover:text-[#0176D3]" />
-              </li>
-            </>
+            <li className="rounded-lg border border-dashed border-[#E8E8E9] p-3 text-center text-xs text-muted-foreground dark:border-border">
+              No attached evidence events recorded.
+            </li>
           )}
         </ul>
       </section>
 
       {/* ── Section 4: Twin Prepared Card ─────────────────────── */}
-      <section
-        aria-label="Twin prepared"
-        className="rounded-xl border border-[#0176D3]/20 bg-[#EAF4FF]/40 p-4 dark:border-primary/30 dark:bg-primary/10"
-      >
-        <header className="flex items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-[#0176D3] dark:text-primary-foreground">
-            <Sparkles aria-hidden="true" className="size-4" />
-            Twin prepared
+      {pendingProposal ? (
+        <section
+          aria-label="Twin prepared"
+          className="rounded-xl border border-[#0176D3]/20 bg-[#EAF4FF]/40 p-4 dark:border-primary/30 dark:bg-primary/10"
+        >
+          <header className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-[#0176D3] dark:text-primary-foreground">
+              <Sparkles aria-hidden="true" className="size-4" />
+              Twin prepared
+            </p>
+            <span className="text-[10px] text-muted-foreground">
+              {railDate(pendingProposal.created_at || (pendingProposal as any).timestamp)}
+            </span>
+          </header>
+
+          <h4 className="mt-2 text-xs font-semibold text-foreground">{pendingProposal.title}</h4>
+          <p className="mt-1 text-xs leading-relaxed text-[#425466] dark:text-muted-foreground">
+            {pendingProposal.description}
           </p>
-          <span className="text-[10px] text-muted-foreground">Today 09:05</span>
-        </header>
 
-        <p className="mt-2 text-xs leading-relaxed text-[#425466] dark:text-muted-foreground">
-          The access plan is ready. Review the proposed permissions before inviting the pilot team.
-        </p>
-
-        <div className="mt-3 space-y-1 text-xs">
-          <p className="font-semibold text-foreground">Key points in the proposal:</p>
-          <ul className="space-y-1 text-[11px] text-muted-foreground">
-            <li>• Role-based access for 8 pilot team members</li>
-            <li>• Limited data scope (sandbox environment)</li>
-            <li>• 30-day access with review checkpoint</li>
-          </ul>
-        </div>
-
-        <div className="mt-4 flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              if (pendingProposal && onApproveProposal) {
-                onApproveProposal(pendingProposal.id, {
-                  kind: pendingProposal.owner.kind,
-                  id: pendingProposal.owner.id,
-                } as ContextActionOwner);
-              }
-              setReviewModalOpen(true);
-            }}
-            className="inline-flex min-h-9 w-full items-center justify-center rounded-lg bg-[#0176D3] px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5CAB]"
-          >
-            Review plan
-          </button>
-          <button
-            type="button"
-            onClick={() => setEvidenceModalOpen(true)}
-            className="inline-flex min-h-9 w-full items-center justify-center rounded-lg border border-[#E8E8E9] bg-card px-3 text-xs font-semibold text-[#0176D3] shadow-xs transition-colors hover:bg-muted/50 dark:border-border"
-          >
-            View evidence
-          </button>
-        </div>
-      </section>
+          <div className="mt-4 flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (pendingProposal && onApproveProposal) {
+                  onApproveProposal(pendingProposal.id, {
+                    kind: pendingProposal.owner.kind,
+                    id: pendingProposal.owner.id,
+                  } as ContextActionOwner);
+                }
+                setReviewModalOpen(true);
+              }}
+              className="inline-flex min-h-9 w-full items-center justify-center rounded-lg bg-[#0176D3] px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5CAB]"
+            >
+              Review plan
+            </button>
+            <button
+              type="button"
+              onClick={() => setEvidenceModalOpen(true)}
+              className="inline-flex min-h-9 w-full items-center justify-center rounded-lg border border-[#E8E8E9] bg-card px-3 text-xs font-semibold text-[#0176D3] shadow-xs transition-colors hover:bg-muted/50 dark:border-border"
+            >
+              View evidence
+            </button>
+          </div>
+        </section>
+      ) : (
+        <section
+          aria-label="Twin prepared"
+          className="rounded-xl border border-dashed border-[#E8E8E9] bg-muted/20 p-4 text-center dark:border-border"
+        >
+          <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-muted-foreground">
+            <Sparkles aria-hidden="true" className="size-4" />
+            <span>Twin prepared</span>
+          </div>
+          <p className="mt-2 text-xs font-medium text-foreground">No pending proposals</p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+            The Twin will suggest actions when operational signals require attention.
+          </p>
+        </section>
+      )}
 
       {/* ── Section 5: Verified Outcome ───────────────────────── */}
       <section aria-label="Verified outcome" className="mt-auto border-t border-[#E8E8E9] pt-4 dark:border-border">
@@ -289,11 +282,14 @@ export function WorkContextRail({
       </section>
 
       {/* Review Modal */}
-      {reviewModalOpen && (
+      {reviewModalOpen && pendingProposal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-xl border border-[#E8E8E9] bg-card p-6 shadow-xl dark:border-border">
             <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="font-semibold text-sm text-foreground">Review Pilot Access Plan</h3>
+              <div className="flex items-center gap-2 text-primary font-semibold text-sm">
+                <Sparkles className="size-4" />
+                Review Proposal: {pendingProposal.id}
+              </div>
               <button
                 type="button"
                 onClick={() => setReviewModalOpen(false)}
@@ -303,14 +299,12 @@ export function WorkContextRail({
               </button>
             </div>
             <div className="mt-4 space-y-3 text-xs text-muted-foreground">
-              <p>
-                This plan provisions pilot team credentials into the sandbox environment with least-privilege scoping.
-              </p>
-              <div className="rounded bg-muted/60 p-3 text-foreground">
-                <p className="font-semibold">Permissions Requested:</p>
-                <p className="mt-1 text-[11px]">• Read-only Business Context Spine</p>
-                <p className="text-[11px]">• Scoped Account Success Workbench</p>
-                <p className="text-[11px]">• 30-day expiration policy</p>
+              <h4 className="font-semibold text-sm text-foreground">{pendingProposal.title}</h4>
+              <p>{pendingProposal.description}</p>
+              <div className="rounded bg-muted/60 p-3 text-foreground space-y-1 text-[11px]">
+                <p><span className="font-semibold">Capability:</span> {pendingProposal.capability_id}</p>
+                <p><span className="font-semibold">Entity:</span> {pendingProposal.entity_id} ({pendingProposal.entity_type})</p>
+                <p><span className="font-semibold">Created By:</span> {pendingProposal.created_by}</p>
               </div>
             </div>
             <div className="mt-5 flex justify-end gap-2">
@@ -323,7 +317,15 @@ export function WorkContextRail({
               </button>
               <button
                 type="button"
-                onClick={() => setReviewModalOpen(false)}
+                onClick={() => {
+                  if (onApproveProposal) {
+                    onApproveProposal(pendingProposal.id, {
+                      kind: pendingProposal.owner.kind,
+                      id: pendingProposal.owner.id,
+                    } as ContextActionOwner);
+                  }
+                  setReviewModalOpen(false);
+                }}
                 className="rounded-lg bg-[#0176D3] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0B5CAB]"
               >
                 Confirm Approval
@@ -348,14 +350,16 @@ export function WorkContextRail({
               </button>
             </div>
             <div className="mt-4 space-y-3 text-xs">
-              <div className="rounded-lg border p-3">
-                <p className="font-semibold text-foreground">Pilot Brief</p>
-                <p className="text-muted-foreground">Verified Google Docs source · Updated 09:05</p>
-              </div>
-              <div className="rounded-lg border p-3">
-                <p className="font-semibold text-foreground">Access Review</p>
-                <p className="text-muted-foreground">Drive security audit · Updated 08:52</p>
-              </div>
+              {timeline.length > 0 ? (
+                timeline.map((event) => (
+                  <div key={event.id} className="rounded-lg border p-3">
+                    <p className="font-semibold text-foreground">{event.title}</p>
+                    <p className="text-muted-foreground">{event.type} · {railDate(event.timestamp)}</p>
+                  </div>
+                ))
+              ) : (
+                <p className="text-center text-xs text-muted-foreground py-4">No attached evidence events recorded.</p>
+              )}
             </div>
             <div className="mt-5 flex justify-end">
               <button

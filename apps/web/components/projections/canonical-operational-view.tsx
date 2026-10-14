@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   AlertTriangle,
@@ -15,6 +16,7 @@ import {
   FileText,
   Filter,
   Layers,
+  Lock,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -34,6 +36,14 @@ import type {
 } from "@/components/projections/domain-view-shell";
 import type { ResolvedDomainView } from "@/components/projections/domain-view-shell";
 import { cn } from "@/lib/utils";
+import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
+import {
+  proposeWorkbenchCapability,
+  approveWorkbenchCapabilityPlan,
+  isGovernedWorkbenchClosureComplete,
+  refreshWorkProjectionSurface,
+  type WorkbenchApproveResponse,
+} from "@/lib/workbench/governed-capability-flow";
 
 type WorkbenchReadiness = AuthorizedProjectionPayload["workbench"]["readiness"];
 
@@ -97,6 +107,25 @@ export function CanonicalOperationalView({
   selectedId,
   onSelect,
 }: CanonicalOperationalViewProps) {
+  const router = useRouter();
+  const { user: authUser } = useAuthenticatedUser();
+  const userId = authUser?.userId || (authUser as any)?.id || (authUser as any)?.sub || null;
+  const tenantId = authUser?.tenantId || provenance?.source_tenants?.[0] || null;
+  const workspaceId = "default";
+
+  // Principal-Scoped Local Outbox Key (Strict tenant + workspace + user isolation)
+  const outboxKey = useMemo(() => {
+    if (!tenantId || !userId) return null;
+    return `iw_canon_draft_v1_${tenantId}_${workspaceId}_${userId}_${view.id || view.entity}`;
+  }, [tenantId, workspaceId, userId, view.id, view.entity]);
+
+  const [governanceSubmitting, setGovernanceSubmitting] = useState(false);
+  const [governanceFeedback, setGovernanceFeedback] = useState<{
+    tone: "info" | "success" | "error";
+    message: string;
+    receiptId?: string;
+  } | null>(null);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [entities, setEntities] = useState<AuthorizedSpineEntity[]>(initialEntities);
@@ -154,10 +183,10 @@ export function CanonicalOperationalView({
     }
   }, [heroEntity]);
 
-  // Outbox / Local-first handlers (UI Bakery standard)
+  // Outbox / Local-first handlers (UI Bakery standard - strictly principal isolated)
   const saveToOutbox = (action: string, entityId: string, payload: unknown) => {
+    if (!outboxKey || typeof window === "undefined") return;
     try {
-      const outboxKey = `iw_${view.id || view.entity}_outbox_v1`;
       const current = JSON.parse(localStorage.getItem(outboxKey) || "[]");
       current.push({
         action,
@@ -166,15 +195,6 @@ export function CanonicalOperationalView({
         timestamp: new Date().toISOString(),
       });
       localStorage.setItem(outboxKey, JSON.stringify(current));
-
-      // Attempt background dispatch
-      fetch("/api/v1/pipeline/entity/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, entityId, payload }),
-      }).catch(() => {
-        // queued in local outbox
-      });
     } catch {
       // ignore storage failure in test environments
     }
@@ -217,7 +237,7 @@ export function CanonicalOperationalView({
       name: newRec.name,
       entity_type: newRec.entity_type || view.entity || "record",
       status: newRec.status || "open",
-      tenant_id: "tenant-default",
+      tenant_id: tenantId || "unauthenticated",
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
       source_tool: "user-workbench",
@@ -226,6 +246,95 @@ export function CanonicalOperationalView({
     setEntities((prev) => [created, ...prev]);
     saveToOutbox("CREATE", newId, created);
     setCreateModalOpen(false);
+  };
+
+  // Governed execution dispatch via canonical proposal & approval lifecycle
+  const handleApproveAndExecute = async (entity: AuthorizedSpineEntity) => {
+    setGovernanceSubmitting(true);
+    setGovernanceFeedback({
+      tone: "info",
+      message: `Proposing capability plan for ${entity.id} via Gateway...`,
+    });
+
+    const capabilityId =
+      (entity.metadata as any)?.capability_id ||
+      `${view.id || view.entity}.approve`;
+
+    try {
+      // 1. Propose capability to obtain server-issued plan ID
+      const proposeRes = await proposeWorkbenchCapability(capabilityId, {
+        recordId: entity.id,
+        entityType: entity.entity_type,
+        viewId: view.id,
+        source: "canonical-operational-view",
+      });
+
+      const planId = proposeRes.plan?.id?.trim();
+      if (!planId) {
+        setGovernanceFeedback({
+          tone: "error",
+          message: `Capability proposal did not return a valid server-issued plan ID. Consequential action withheld.`,
+        });
+        return;
+      }
+
+      setGovernanceFeedback({
+        tone: "info",
+        message: `Plan ${planId} prepared. Submitting for One Access / Govern authorization...`,
+      });
+
+      // 2. Approve the server-issued plan ID
+      const approveRes: WorkbenchApproveResponse = await approveWorkbenchCapabilityPlan(planId);
+
+      // 3. Distinguish acknowledged vs reconciled vs error
+      if (approveRes.acknowledged === true && !isGovernedWorkbenchClosureComplete(approveRes)) {
+        setGovernanceFeedback({
+          tone: "info",
+          message: `Plan ${planId} acknowledged by execution plane — verification pending readback reconciliation.`,
+        });
+        return;
+      }
+
+      if (!isGovernedWorkbenchClosureComplete(approveRes)) {
+        const reason = approveRes.error || approveRes.message || "reconciliation not reached";
+        setGovernanceFeedback({
+          tone: "error",
+          message: `Govern execution rejected (${reason}). Record status was not marked Approved.`,
+        });
+        return;
+      }
+
+      // 4. Authoritative reconciliation reached!
+      const receipt =
+        approveRes.governed?.reconciliation_id ||
+        approveRes.verification?.verified_at ||
+        approveRes.verification?.verifiedAt ||
+        approveRes.planId ||
+        planId;
+
+      setEntities((prev) =>
+        prev.map((e) =>
+          e.id === entity.id
+            ? { ...e, status: "approved", updated_at: new Date().toISOString() }
+            : e
+        )
+      );
+      saveToOutbox("APPROVED", entity.id, { receiptId: receipt });
+      setGovernanceFeedback({
+        tone: "success",
+        message: `Reconciled and verified via Hermes execution plane. Plan: ${planId}`,
+        receiptId: receipt,
+      });
+      setReviewModalOpen(false);
+      refreshWorkProjectionSurface(router);
+    } catch (err: any) {
+      setGovernanceFeedback({
+        tone: "error",
+        message: `Governance/Hermes execution plane unreachable (${err?.message || "network error"}). Consequential approval withheld.`,
+      });
+    } finally {
+      setGovernanceSubmitting(false);
+    }
   };
 
   const handleSaveEntityEdit = (updated: AuthorizedSpineEntity) => {
@@ -395,6 +504,20 @@ export function CanonicalOperationalView({
       {/* Hero "Needs your attention / decision" Card matching Image 2 */}
       {heroEntity && (
         <div className="border border-[#E8E8E9] rounded-xl p-5 bg-white shadow-xs space-y-4">
+          {governanceFeedback && (
+            <div
+              className={cn(
+                "p-3 rounded-lg text-xs font-medium border flex items-center gap-2",
+                governanceFeedback.tone === "success"
+                  ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                  : governanceFeedback.tone === "error"
+                    ? "bg-red-50 text-red-800 border-red-200"
+                    : "bg-blue-50 text-blue-800 border-blue-200"
+              )}
+            >
+              <span>{governanceFeedback.message}</span>
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[#EAF4FF] text-[#032D60]">
@@ -528,6 +651,20 @@ export function CanonicalOperationalView({
                 </ul>
               </div>
             </div>
+            {governanceFeedback && (
+              <div
+                className={cn(
+                  "p-3 rounded-lg text-xs font-medium border",
+                  governanceFeedback.tone === "success"
+                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                    : governanceFeedback.tone === "error"
+                      ? "bg-red-50 text-red-800 border-red-200"
+                      : "bg-blue-50 text-blue-800 border-blue-200"
+                )}
+              >
+                {governanceFeedback.message}
+              </div>
+            )}
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E8E8E9]">
               <button
                 type="button"
@@ -538,13 +675,11 @@ export function CanonicalOperationalView({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  handleUpdateStatus(heroEntity.id, "approved");
-                  setReviewModalOpen(false);
-                }}
-                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#1BA784] hover:bg-[#16866a] text-white transition-colors"
+                disabled={governanceSubmitting}
+                onClick={() => handleApproveAndExecute(heroEntity)}
+                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#1BA784] hover:bg-[#16866a] disabled:opacity-50 text-white transition-colors"
               >
-                Approve & Execute
+                {governanceSubmitting ? "Dispatching..." : "Approve & Execute"}
               </button>
             </div>
           </div>
@@ -649,15 +784,41 @@ function InteractiveStatusPill({
     if (s.includes("executed") || s.includes("completed") || s.includes("done")) {
       return { label: "Executed", bg: "bg-blue-100 text-blue-800 border-blue-200" };
     }
+    if (s.includes("verified")) {
+      return { label: "Verified", bg: "bg-emerald-100 text-emerald-800 border-emerald-200" };
+    }
+    if (s === "open" || s.includes("open")) {
+      return { label: "Needs your review", bg: "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]" };
+    }
     return { label: status, bg: "bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]" };
   }, [s, status]);
+
+  const isAuthoritative =
+    s.includes("approved") ||
+    s.includes("executed") ||
+    s.includes("verified") ||
+    s === "won" ||
+    s === "resolved";
+
+  if (isAuthoritative) {
+    return (
+      <span
+        className={cn(
+          "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border shadow-2xs",
+          currentMeta.bg
+        )}
+      >
+        <Lock className="h-2.5 w-2.5" />
+        <span>{currentMeta.label}</span>
+      </span>
+    );
+  }
 
   const OPTIONS = [
     { id: "AWAITING_APPROVAL", label: "Needs your review", color: "bg-[#FEF3C7] text-[#92400E]" },
     { id: "in_progress", label: "In progress", color: "bg-[#DBEAFE] text-[#1E40AF]" },
-    { id: "approved", label: "Approved", color: "bg-emerald-100 text-emerald-800" },
     { id: "blocked", label: "Blocked", color: "bg-red-100 text-red-800" },
-    { id: "executed", label: "Executed", color: "bg-blue-100 text-blue-800" },
+    { id: "not_started", label: "Not started", color: "bg-[#F3F4F6] text-[#374151]" },
   ];
 
   return (

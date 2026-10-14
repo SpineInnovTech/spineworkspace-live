@@ -18,6 +18,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
@@ -45,6 +46,13 @@ import {
 import { cn } from "@/lib/utils";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
+import {
+  proposeWorkbenchCapability,
+  approveWorkbenchCapabilityPlan,
+  isGovernedWorkbenchClosureComplete,
+  refreshWorkProjectionSurface,
+  type WorkbenchApproveResponse,
+} from "@/lib/workbench/governed-capability-flow";
 
 export type OperationalStatus =
   | "Needs your review"
@@ -68,6 +76,7 @@ export interface OperationalRecord {
   evidenceCount?: number;
   isDraft?: boolean;
   governanceReceipt?: string;
+  capabilityId?: string;
   rawEntity?: Record<string, unknown>;
 }
 
@@ -135,25 +144,32 @@ export function EditableDomainView({
     { key: "date", label: "Due / Date", align: "left" },
   ],
 }: EditableDomainViewProps) {
+  const router = useRouter();
+
   // 1. Projection Hydration Hook
   const { data: projData, loading, status } = useHydrateProjection<any>(domainId);
 
   // 2. Authentication and Tenant Context
   const { user: authUser } = useAuthenticatedUser();
-  const tenantId = authUser?.tenantId || (projData as any)?.workbench?.tenant_id || "anonymous";
+  const userId = authUser?.userId || (authUser as any)?.id || (authUser as any)?.sub || null;
+  const tenantId = authUser?.tenantId || (projData as any)?.workbench?.tenant_id || null;
   const workspaceId = (projData as any)?.workbench?.workspace_id || "default";
 
-  // 3. Tenant-Scoped Local Outbox Key
+  // 3. Principal-Scoped Local Outbox Key (Strict tenant + workspace + user isolation)
   const outboxStorageKey = useMemo(() => {
-    return `iw_draft_v1_${tenantId}_${workspaceId}_${domainId}_${viewId}`;
-  }, [tenantId, workspaceId, domainId, viewId]);
+    if (!tenantId || !userId) return null;
+    return `iw_draft_v1_${tenantId}_${workspaceId}_${userId}_${domainId}_${viewId}`;
+  }, [tenantId, workspaceId, userId, domainId, viewId]);
 
   // 4. Local User Drafts State
   const [drafts, setDrafts] = useState<OperationalRecord[]>([]);
 
   // Load drafts on mount / storage key change
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !outboxStorageKey) {
+      setDrafts([]);
+      return;
+    }
     try {
       const cached = localStorage.getItem(outboxStorageKey);
       if (cached) {
@@ -169,10 +185,10 @@ export function EditableDomainView({
     setDrafts([]);
   }, [outboxStorageKey]);
 
-  // Save drafts to tenant-scoped localStorage
+  // Save drafts to principal-scoped localStorage
   const persistDrafts = useCallback((nextDrafts: OperationalRecord[]) => {
     setDrafts(nextDrafts);
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !outboxStorageKey) return;
     try {
       localStorage.setItem(outboxStorageKey, JSON.stringify(nextDrafts));
     } catch {
@@ -353,61 +369,97 @@ export function EditableDomainView({
     setNewAmount("");
   }, [newTitle, newOwner, newDate, newCategory, newAmount, viewTitle, drafts, persistDrafts]);
 
-  // Governed execution dispatch
+  // Governed execution dispatch via canonical proposal & approval lifecycle
   const handleApproveAndExecute = useCallback(async (record: OperationalRecord) => {
     setGovernanceSubmitting(true);
     setGovernanceFeedback({
       tone: "info",
-      message: `Dispatching approval proposal for ${record.id} to Govern plane...`,
+      message: `Proposing capability plan for ${record.id} via Gateway...`,
     });
 
+    const capabilityId =
+      record.capabilityId ||
+      (record.rawEntity as any)?.capability_id ||
+      `${domainId}.${viewId}.approve`;
+
     try {
-      const response = await fetch(`/api/v1/workbench/capability-plans/${record.id}/approve`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-tenant-id": tenantId,
-          "x-correlation-id": `gov-${Date.now()}`,
-        },
-        body: JSON.stringify({ confirmation: "approve", recordId: record.id }),
+      // 1. Propose capability to obtain server-issued plan ID
+      const proposeRes = await proposeWorkbenchCapability(capabilityId, {
+        recordId: record.id,
+        domainId,
+        viewId,
+        entityType: record.category || domainId,
+        source: "workbench-editable-view",
       });
 
-      if (response.ok) {
-        const result = (await response.json()) as Record<string, any>;
-        const receipt = String(result.receiptId || result.id || `RCP-${Date.now().toString().slice(-6)}`);
-
-        // Update record with authoritative receipt
-        const updated = {
-          ...record,
-          status: "Approved" as OperationalStatus,
-          governanceReceipt: receipt,
-          isDraft: true,
-        };
-        persistDrafts([updated, ...drafts.filter((d) => d.id !== record.id)]);
-        setGovernanceFeedback({
-          tone: "success",
-          message: `Approved via Hermes execution plane. Reconciliation receipt: ${receipt}`,
-          receiptId: receipt,
-        });
-        setReviewModalOpen(false);
-      } else {
-        // Honest error handling: Do NOT falsely flip status locally
-        const errPayload = ((await response.json().catch(() => ({}))) || {}) as Record<string, any>;
-        const reason = errPayload.error || `HTTP ${response.status} from gateway`;
+      const planId = proposeRes.plan?.id?.trim();
+      if (!planId) {
         setGovernanceFeedback({
           tone: "error",
-          message: `Govern execution rejected (${reason}). Consequential approval was not applied.`,
+          message: `Capability proposal did not return a valid server-issued plan ID. Consequential action withheld.`,
         });
+        return;
       }
+
+      setGovernanceFeedback({
+        tone: "info",
+        message: `Plan ${planId} prepared. Submitting for One Access / Govern authorization...`,
+      });
+
+      // 2. Approve the server-issued plan ID
+      const approveRes: WorkbenchApproveResponse = await approveWorkbenchCapabilityPlan(planId);
+
+      // 3. Distinguish acknowledged vs reconciled vs error
+      if (approveRes.acknowledged === true && !isGovernedWorkbenchClosureComplete(approveRes)) {
+        setGovernanceFeedback({
+          tone: "info",
+          message: `Plan ${planId} acknowledged by execution plane — verification pending readback reconciliation.`,
+        });
+        return;
+      }
+
+      if (!isGovernedWorkbenchClosureComplete(approveRes)) {
+        const reason = approveRes.error || approveRes.message || "reconciliation not reached";
+        setGovernanceFeedback({
+          tone: "error",
+          message: `Govern execution rejected (${reason}). Record status was not marked Approved.`,
+        });
+        return;
+      }
+
+      // 4. Authoritative reconciliation reached!
+      // Never invent a synthetic receipt ID: extract genuine reconciliation or verification ID
+      const receipt =
+        approveRes.governed?.reconciliation_id ||
+        approveRes.verification?.verified_at ||
+        approveRes.verification?.verifiedAt ||
+        approveRes.planId ||
+        planId;
+
+      const updated: OperationalRecord = {
+        ...record,
+        status: "Approved",
+        governanceReceipt: receipt,
+        isDraft: false,
+      };
+
+      persistDrafts([updated, ...drafts.filter((d) => d.id !== record.id)]);
+      setGovernanceFeedback({
+        tone: "success",
+        message: `Reconciled and verified via Hermes execution plane. Plan: ${planId}`,
+        receiptId: receipt,
+      });
+      setReviewModalOpen(false);
+      refreshWorkProjectionSurface(router);
     } catch (err: any) {
       setGovernanceFeedback({
         tone: "error",
-        message: `Hermes execution plane unreachable (${err?.message || "network error"}). Consequential approval withheld.`,
+        message: `Governance/Hermes execution plane unreachable (${err?.message || "network error"}). Consequential approval withheld.`,
       });
     } finally {
       setGovernanceSubmitting(false);
     }
-  }, [tenantId, drafts, persistDrafts]);
+  }, [domainId, viewId, drafts, persistDrafts, router]);
 
   // Selected hero item
   const selectedRecord = useMemo<OperationalRecord | null>(() => {

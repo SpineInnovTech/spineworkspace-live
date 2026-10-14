@@ -2,10 +2,55 @@
 import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FounderOpsWorkbench } from "./founderops-workbench";
+import { CANONICAL_FOUNDER_DECISIONS } from "./founderops-data";
 import { ActiveContextProvider } from "@/components/l1/workbench/active-context-provider";
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+    prefetch: vi.fn(),
+    back: vi.fn(),
+  }),
+}));
+
+const mockSpineData = vi.fn<() => any>(() => CANONICAL_FOUNDER_DECISIONS);
+
+vi.mock("@/hooks/use-spine-entities", () => ({
+  useSpineEntities: () => ({
+    data: mockSpineData(),
+    isLoading: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
+}));
+
+vi.mock("@/lib/hooks/use-authenticated-user", () => ({
+  useAuthenticatedUser: vi.fn(() => ({
+    user: { id: "usr-1", tenantId: "tenant-mock", role: "founder" },
+  })),
+}));
+
 vi.mock("@/lib/api-client", () => ({
-  apiFetch: vi.fn().mockResolvedValue({ status: 200, json: () => Promise.resolve({}) }),
+  apiFetch: vi.fn((url: string) => {
+    if (url.includes("/invoke")) {
+      return Promise.resolve({
+        status: "ok",
+        plan: { id: "plan-mock-founder-1" },
+      });
+    }
+    if (url.includes("/approve")) {
+      return Promise.resolve({
+        status: "reconciled",
+        acknowledged: true,
+        reconciled: true,
+        planId: "plan-mock-founder-1",
+        governed: { reconciliation_state: "reconciled", complete: true },
+      });
+    }
+    return Promise.resolve({ status: 200 });
+  }),
 }));
 
 // Provide a reliable mock storage for Node 22 / jsdom
@@ -18,9 +63,10 @@ const localStorageMock = {
 };
 Object.defineProperty(window, "localStorage", { value: localStorageMock, configurable: true });
 
-describe("FounderOpsWorkbench — Design Parity and Editable Features", () => {
+describe("FounderOpsWorkbench — Design Parity, Governed Execution, and Authentic Spine Data", () => {
   beforeEach(() => {
     localStorageMock.clear();
+    mockSpineData.mockReturnValue(CANONICAL_FOUNDER_DECISIONS);
   });
 
   afterEach(() => {
@@ -77,7 +123,7 @@ describe("FounderOpsWorkbench — Design Parity and Editable Features", () => {
     }
   });
 
-  it("opens review plan modal and allows executing approval", () => {
+  it("opens review plan modal and executes governed approval flow", async () => {
     render(
       <ActiveContextProvider>
         <FounderOpsWorkbench />
@@ -91,8 +137,11 @@ describe("FounderOpsWorkbench — Design Parity and Editable Features", () => {
     expect(screen.getByRole("button", { name: "Approve & Execute Plan" })).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "Approve & Execute Plan" }));
-    // Modal closes
-    expect(screen.queryByText(/Twin prepared proposal/i)).toBeNull();
+
+    await waitFor(() => {
+      // Modal closes upon successful governed reconciliation
+      expect(screen.queryByText(/Twin prepared proposal/i)).toBeNull();
+    });
   });
 
   it("opens create new work item dialog and adds an item to the table", async () => {
@@ -116,5 +165,18 @@ describe("FounderOpsWorkbench — Design Parity and Editable Features", () => {
     await waitFor(() => {
       expect(screen.getByText("Review pilot security questionnaire")).toBeDefined();
     });
+  });
+
+  it("renders truthful empty states when Spine entities return empty array", () => {
+    mockSpineData.mockReturnValue([]);
+
+    render(
+      <ActiveContextProvider>
+        <FounderOpsWorkbench />
+      </ActiveContextProvider>
+    );
+
+    expect(screen.getByText("No decisions pending review")).toBeDefined();
+    expect(screen.getByText("No active work items found.")).toBeDefined();
   });
 });

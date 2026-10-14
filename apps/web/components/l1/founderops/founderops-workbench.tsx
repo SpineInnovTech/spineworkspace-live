@@ -23,6 +23,7 @@ import {
   FileText,
   Filter,
   Layers,
+  Lock,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -33,6 +34,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import {
   useDecisions,
   DECISION_STATE_LABELS,
@@ -41,6 +43,13 @@ import {
   type DecisionState,
 } from "./founderops-data";
 import { useActiveContext } from "@/components/l1/workbench/active-context-provider";
+import {
+  proposeWorkbenchCapability,
+  approveWorkbenchCapabilityPlan,
+  isGovernedWorkbenchClosureComplete,
+  refreshWorkProjectionSurface,
+  type WorkbenchApproveResponse,
+} from "@/lib/workbench/governed-capability-flow";
 import { cn } from "@/lib/utils";
 
 function formatDate(v?: string | null) {
@@ -52,19 +61,19 @@ function formatDate(v?: string | null) {
 }
 
 const OWNERS = ["Nirmal", "Sarah", "Alex", "Spine Twin"];
+// Only non-consequential statuses are selectable directly via dropdown.
+// Consequential statuses (APPROVED, EXECUTED, VERIFIED) require governed capability execution.
 const STATUS_OPTIONS: { id: DecisionState; label: string; badgeClass: string }[] = [
   { id: "AWAITING_APPROVAL", label: "Needs your review", badgeClass: "bg-[#FEF3C7] text-[#92400E]" },
   { id: "PREPARED", label: "In progress", badgeClass: "bg-[#DBEAFE] text-[#1E40AF]" },
-  { id: "APPROVED", label: "Approved", badgeClass: "bg-emerald-100 text-emerald-800" },
-  { id: "EXECUTED", label: "Executed", badgeClass: "bg-blue-100 text-blue-800" },
   { id: "BLOCKED", label: "Blocked", badgeClass: "bg-red-100 text-red-800" },
-  { id: "VERIFIED", label: "Not started", badgeClass: "bg-[#F3F4F6] text-[#374151]" },
 ];
 
 export function FounderOpsWorkbench() {
+  const router = useRouter();
   const { decisions, isLoading, pendingSync, updateDecision, createDecision, deleteDecision, refetch } =
     useDecisions();
-  const [selectedId, setSelectedId] = useState<string>("WK-024");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [activeKpiFilter, setActiveKpiFilter] = useState<string | null>("pilot");
   const [isEditingHero, setIsEditingHero] = useState(false);
@@ -72,6 +81,11 @@ export function FounderOpsWorkbench() {
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
+  const [governanceSubmitting, setGovernanceSubmitting] = useState(false);
+  const [governanceFeedback, setGovernanceFeedback] = useState<{
+    tone: "info" | "error" | "success";
+    message: string;
+  } | null>(null);
 
   // New Work Item Form State
   const [newTitle, setNewTitle] = useState("");
@@ -96,24 +110,10 @@ export function FounderOpsWorkbench() {
     });
   }, [publishContext]);
 
-  // Current selected decision
+  // Current selected decision (strictly authentic Spine data, no synthetic fallback)
   const heroDecision = useMemo(() => {
-    return (
-      decisions.find((d) => d.id === selectedId) ??
-      decisions[0] ?? {
-        id: "WK-024",
-        title: "Prepare the first customer pilot",
-        summary:
-          "Define and approve the pilot access plan so we can invite the pilot team and start the engagement with the right permissions and safeguards.",
-        goal: "Launch the customer pilot",
-        business_area: "Customer Growth",
-        owner: "Nirmal",
-        state: "AWAITING_APPROVAL" as DecisionState,
-        due_date: "2026-09-26",
-        evidence_count: 2,
-        account_id: "acc_design_partner_zero",
-      }
-    );
+    if (decisions.length === 0) return null;
+    return decisions.find((d) => d.id === selectedId) ?? decisions[0] ?? null;
   }, [decisions, selectedId]);
 
   useEffect(() => {
@@ -131,10 +131,10 @@ export function FounderOpsWorkbench() {
     }
   }, [heroDecision, publishContext]);
 
-  // Filtered active work list (items other than hero matching Image 3)
+  // Filtered active work list (items other than hero)
   const activeWorkList = useMemo(() => {
     return decisions.filter((d) => {
-      if (d.id === heroDecision.id) return false;
+      if (heroDecision && d.id === heroDecision.id) return false;
       if (search) {
         const q = search.toLowerCase();
         if (
@@ -147,14 +147,81 @@ export function FounderOpsWorkbench() {
       }
       return true;
     });
-  }, [decisions, heroDecision.id, search]);
+  }, [decisions, heroDecision, search]);
 
-  const handleApprovePlan = () => {
-    updateDecision(heroDecision.id, {
-      state: "APPROVED",
-      updated_at: new Date().toISOString(),
+  const handleApprovePlan = async () => {
+    if (!heroDecision) return;
+    setGovernanceSubmitting(true);
+    setGovernanceFeedback({
+      tone: "info",
+      message: `Proposing capability plan for ${heroDecision.id} via Gateway...`,
     });
-    setReviewModalOpen(false);
+
+    try {
+      // 1. Propose capability to obtain server-issued plan ID
+      const proposeRes = await proposeWorkbenchCapability("founderops.decision.approve", {
+        recordId: heroDecision.id,
+        decisionId: heroDecision.id,
+        title: heroDecision.title,
+        source: "founderops-workbench",
+      });
+
+      const planId = proposeRes.plan?.id?.trim();
+      if (!planId) {
+        setGovernanceFeedback({
+          tone: "error",
+          message: "Capability proposal did not return a valid server-issued plan ID. Consequential action withheld.",
+        });
+        return;
+      }
+
+      setGovernanceFeedback({
+        tone: "info",
+        message: `Plan ${planId} prepared. Submitting for One Access / Govern authorization...`,
+      });
+
+      // 2. Approve the server-issued plan ID
+      const approveRes: WorkbenchApproveResponse = await approveWorkbenchCapabilityPlan(planId);
+
+      // 3. Distinguish acknowledged vs reconciled vs error
+      if (approveRes.acknowledged === true && !isGovernedWorkbenchClosureComplete(approveRes)) {
+        setGovernanceFeedback({
+          tone: "info",
+          message: `Plan ${planId} acknowledged by execution plane — verification pending readback reconciliation.`,
+        });
+        return;
+      }
+
+      if (!isGovernedWorkbenchClosureComplete(approveRes)) {
+        const reason = approveRes.error || approveRes.message || "reconciliation not reached";
+        setGovernanceFeedback({
+          tone: "error",
+          message: `Govern execution rejected (${reason}). Record status was not marked Approved.`,
+        });
+        return;
+      }
+
+      // 4. Authoritative reconciliation reached!
+      updateDecision(heroDecision.id, {
+        state: "APPROVED",
+        updated_at: new Date().toISOString(),
+      });
+
+      setGovernanceFeedback({
+        tone: "success",
+        message: `Plan ${planId} reconciled and approved via Spine Fabric.`,
+      });
+
+      refreshWorkProjectionSurface(router);
+      setReviewModalOpen(false);
+    } catch (err) {
+      setGovernanceFeedback({
+        tone: "error",
+        message: `Governed execution failed: ${err instanceof Error ? err.message : String(err)}`,
+      });
+    } finally {
+      setGovernanceSubmitting(false);
+    }
   };
 
   const handleCreateSubmit = (e: React.FormEvent) => {
@@ -287,157 +354,190 @@ export function FounderOpsWorkbench() {
           >
             Needs your decision
           </h2>
-          <button
-            type="button"
-            onClick={() => setIsEditingHero(!isEditingHero)}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#0176D3] hover:underline"
-          >
-            <Pencil className="size-3.5" />
-            {isEditingHero ? "Close edit" : "Edit card"}
-          </button>
+          {heroDecision && (
+            <button
+              type="button"
+              onClick={() => setIsEditingHero(!isEditingHero)}
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#0176D3] hover:underline"
+            >
+              <Pencil className="size-3.5" />
+              {isEditingHero ? "Close edit" : "Edit card"}
+            </button>
+          )}
         </div>
 
-        <div className="rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] p-5 shadow-sm dark:border-border sm:p-6">
-          {/* Top Row: Icon + Eyebrows */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
-                <FileText className="size-6" />
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded bg-[#F3F4F6] px-2 py-0.5 text-xs font-semibold text-[#374151] dark:bg-muted dark:text-muted-foreground">
-                  {heroDecision.id}
-                </span>
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
-                    decisionBadgeClass(heroDecision.state)
-                  )}
-                >
-                  <span className="size-1.5 rounded-full bg-current" />
-                  {DECISION_STATE_LABELS[heroDecision.state]}
-                </span>
-              </div>
-            </div>
-
-            {/* Quick state switcher (UI Bakery editable style) */}
-            <div className="flex items-center gap-2">
-              <select
-                aria-label="Update decision state"
-                value={heroDecision.state}
-                onChange={(e) => updateDecision(heroDecision.id, { state: e.target.value as DecisionState })}
-                className="cursor-pointer rounded-lg border border-[#E8E8E9] bg-background px-2.5 py-1 text-xs font-medium text-[#032D60] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-border dark:text-foreground"
+        {heroDecision ? (
+          <div className="rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] p-5 shadow-sm dark:border-border sm:p-6">
+            {governanceFeedback && (
+              <div
+                className={cn(
+                  "mb-4 rounded-lg p-3 text-xs font-medium",
+                  governanceFeedback.tone === "error"
+                    ? "border border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300"
+                    : governanceFeedback.tone === "success"
+                    ? "border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                    : "border border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300"
+                )}
               >
-                {STATUS_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Title & Subtitle (Inline editable if isEditingHero is true) */}
-          <div className="mt-4">
-            {isEditingHero ? (
-              <div className="space-y-3">
-                <input
-                  type="text"
-                  value={heroDecision.title}
-                  onChange={(e) => updateDecision(heroDecision.id, { title: e.target.value })}
-                  placeholder="Decision title"
-                  className="w-full rounded-lg border border-[#E8E8E9] bg-background px-3 py-1.5 text-lg font-bold text-[#032D60] dark:border-border dark:text-foreground"
-                />
-                <textarea
-                  value={heroDecision.summary ?? ""}
-                  onChange={(e) => updateDecision(heroDecision.id, { summary: e.target.value })}
-                  placeholder="Summary of decision context and safeguards..."
-                  rows={3}
-                  className="w-full rounded-lg border border-[#E8E8E9] bg-background p-3 text-sm text-[#032D60] dark:border-border dark:text-foreground"
-                />
+                {governanceFeedback.message}
               </div>
-            ) : (
-              <>
-                <h3 className="font-display text-xl font-bold tracking-tight text-[#032D60] dark:text-foreground sm:text-2xl">
-                  {heroDecision.title}
-                </h3>
-                <p className="mt-1 text-xs text-[#6B7C93] dark:text-muted-foreground">
-                  {heroDecision.goal || "Launch the customer pilot"} · Owner:{" "}
-                  <span className="font-medium text-foreground">{heroDecision.owner || "Nirmal"}</span>
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-[#425466] dark:text-muted-foreground">
-                  {heroDecision.summary ||
-                    "Define and approve the pilot access plan so we can invite the pilot team and start the engagement with the right permissions and safeguards."}
-                </p>
-              </>
             )}
-          </div>
 
-          {/* Next decision action box */}
-          <div className="mt-5 flex flex-col justify-between gap-4 rounded-xl border border-[#E8E8E9] bg-[#F8F9FA] p-4 dark:border-border dark:bg-muted/30 sm:flex-row sm:items-center">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7C93] dark:text-muted-foreground">
-                Next decision
-              </p>
-              <p className="mt-0.5 text-sm font-semibold text-[#032D60] dark:text-foreground">
-                Review pilot access plan
-              </p>
+            {/* Top Row: Icon + Eyebrows */}
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
+                  <FileText className="size-6" />
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded bg-[#F3F4F6] px-2 py-0.5 text-xs font-semibold text-[#374151] dark:bg-muted dark:text-muted-foreground">
+                    {heroDecision.id}
+                  </span>
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
+                      decisionBadgeClass(heroDecision.state)
+                    )}
+                  >
+                    <span className="size-1.5 rounded-full bg-current" />
+                    {DECISION_STATE_LABELS[heroDecision.state]}
+                  </span>
+                </div>
+              </div>
+
+              {/* Quick state switcher (UI Bakery editable style - locked for consequential states) */}
+              <div className="flex items-center gap-2">
+                {["APPROVED", "EXECUTED", "VERIFIED"].includes(heroDecision.state) ? (
+                  <div className="flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    <Lock className="size-3" />
+                    <span>{DECISION_STATE_LABELS[heroDecision.state]}</span>
+                  </div>
+                ) : (
+                  <select
+                    aria-label="Update decision state"
+                    value={heroDecision.state}
+                    onChange={(e) => updateDecision(heroDecision.id, { state: e.target.value as DecisionState })}
+                    className="cursor-pointer rounded-lg border border-[#E8E8E9] bg-background px-2.5 py-1 text-xs font-medium text-[#032D60] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-border dark:text-foreground"
+                  >
+                    {STATUS_OPTIONS.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setReviewModalOpen(true)}
-                className="inline-flex min-h-9 items-center justify-center rounded-lg bg-[#0176D3] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5CAB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                Review plan
-              </button>
-              <button
-                type="button"
-                onClick={() => setEvidenceModalOpen(true)}
-                className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#E8E8E9] bg-white border-[#E8E8E9] px-3.5 py-2 text-xs font-semibold text-[#0176D3] shadow-xs transition-colors hover:bg-muted/50 dark:border-border"
-              >
-                View evidence
-              </button>
+
+            {/* Title & Subtitle (Inline editable if isEditingHero is true) */}
+            <div className="mt-4">
+              {isEditingHero ? (
+                <div className="space-y-3">
+                  <input
+                    type="text"
+                    value={heroDecision.title}
+                    onChange={(e) => updateDecision(heroDecision.id, { title: e.target.value })}
+                    placeholder="Decision title"
+                    className="w-full rounded-lg border border-[#E8E8E9] bg-background px-3 py-1.5 text-lg font-bold text-[#032D60] dark:border-border dark:text-foreground"
+                  />
+                  <textarea
+                    value={heroDecision.summary ?? ""}
+                    onChange={(e) => updateDecision(heroDecision.id, { summary: e.target.value })}
+                    placeholder="Summary of decision context and safeguards..."
+                    rows={3}
+                    className="w-full rounded-lg border border-[#E8E8E9] bg-background p-3 text-sm text-[#032D60] dark:border-border dark:text-foreground"
+                  />
+                </div>
+              ) : (
+                <>
+                  <h3 className="font-display text-xl font-bold tracking-tight text-[#032D60] dark:text-foreground sm:text-2xl">
+                    {heroDecision.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#6B7C93] dark:text-muted-foreground">
+                    {heroDecision.goal || "—"} · Owner:{" "}
+                    <span className="font-medium text-foreground">{heroDecision.owner || "—"}</span>
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-[#425466] dark:text-muted-foreground">
+                    {heroDecision.summary || "No description provided for this decision."}
+                  </p>
+                </>
+              )}
+            </div>
+
+            {/* Next decision action box */}
+            <div className="mt-5 flex flex-col justify-between gap-4 rounded-xl border border-[#E8E8E9] bg-[#F8F9FA] p-4 dark:border-border dark:bg-muted/30 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7C93] dark:text-muted-foreground">
+                  Next decision
+                </p>
+                <p className="mt-0.5 text-sm font-semibold text-[#032D60] dark:text-foreground">
+                  {heroDecision.state === "APPROVED"
+                    ? "Approved & verified via Spine"
+                    : "Review capability plan"}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setReviewModalOpen(true)}
+                  className="inline-flex min-h-9 items-center justify-center rounded-lg bg-[#0176D3] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5CAB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  Review plan
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEvidenceModalOpen(true)}
+                  className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#E8E8E9] bg-white border-[#E8E8E9] px-3.5 py-2 text-xs font-semibold text-[#0176D3] shadow-xs transition-colors hover:bg-muted/50 dark:border-border"
+                >
+                  View evidence
+                </button>
+              </div>
+            </div>
+
+            {/* Attached Evidence Chips */}
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              {heroDecision.evidence && heroDecision.evidence.length > 0 ? (
+                heroDecision.evidence.map((ev) => (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    onClick={() => setEvidenceModalOpen(true)}
+                    className="group inline-flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-white border-[#E8E8E9] px-3 py-2 text-left shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
+                  >
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
+                      <FileText className="size-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-[#032D60] group-hover:text-[#0176D3] dark:text-foreground">
+                        {ev.title}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">{ev.updated_at} · {ev.source}</p>
+                    </div>
+                    <ExternalLink className="size-3.5 text-muted-foreground group-hover:text-[#0176D3]" />
+                  </button>
+                ))
+              ) : (
+                <p className="text-xs text-muted-foreground">No attached evidence events recorded.</p>
+              )}
             </div>
           </div>
-
-          {/* Attached Evidence Chips */}
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+        ) : (
+          <div className="rounded-xl border border-dashed border-[#E8E8E9] bg-white p-8 text-center dark:border-border dark:bg-muted/10 sm:p-10">
+            <FileText className="mx-auto size-8 text-muted-foreground" />
+            <h3 className="mt-2 text-sm font-semibold text-foreground">No decisions pending review</h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              All founder decisions are up to date or no active decision records were returned from Spine.
+            </p>
             <button
               type="button"
-              onClick={() => setEvidenceModalOpen(true)}
-              className="group inline-flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-white border-[#E8E8E9] px-3 py-2 text-left shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
+              onClick={() => setIsCreatingNew(true)}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#0176D3] px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0B5CAB]"
             >
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
-                <FileText className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-[#032D60] group-hover:text-[#0176D3] dark:text-foreground">
-                  Pilot brief
-                </p>
-                <p className="text-[10px] text-muted-foreground">Updated 09:05 · Google Docs</p>
-              </div>
-              <ExternalLink className="size-3.5 text-muted-foreground group-hover:text-[#0176D3]" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setEvidenceModalOpen(true)}
-              className="group inline-flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-white border-[#E8E8E9] px-3 py-2 text-left shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
-            >
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
-                <FileCheck className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-[#032D60] group-hover:text-[#0176D3] dark:text-foreground">
-                  Access review
-                </p>
-                <p className="text-[10px] text-muted-foreground">Updated 08:52 · Drive</p>
-              </div>
-              <ExternalLink className="size-3.5 text-muted-foreground group-hover:text-[#0176D3]" />
+              <Plus className="size-3.5" />
+              New Work Item
             </button>
           </div>
-        </div>
+        )}
       </section>
 
       {/* ── Active Work Table Section ─────────────────────────── */}
@@ -501,142 +601,162 @@ export function FounderOpsWorkbench() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E8E8E9] dark:divide-border">
-                {activeWorkList.map((item, index) => {
-                  const isSelected = item.id === heroDecision.id;
-                  const isRowEditing = editingRowId === item.id;
+                {activeWorkList.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-8 text-center text-xs text-muted-foreground">
+                      No active work items found.
+                    </td>
+                  </tr>
+                ) : (
+                  activeWorkList.map((item, index) => {
+                    const isSelected = heroDecision ? item.id === heroDecision.id : false;
+                    const isRowEditing = editingRowId === item.id;
 
-                  // Choose icon based on index or title
-                  const RowIcon =
-                    index === 0 ? AlertCircle : index === 1 ? FileText : Target;
-                  const iconColor =
-                    index === 0
-                      ? "text-amber-500"
-                      : index === 1
-                        ? "text-muted-foreground"
-                        : "text-[#0176D3]";
+                    // Choose icon based on index or title
+                    const RowIcon =
+                      index === 0 ? AlertCircle : index === 1 ? FileText : Target;
+                    const iconColor =
+                      index === 0
+                        ? "text-amber-500"
+                        : index === 1
+                          ? "text-muted-foreground"
+                          : "text-[#0176D3]";
 
-                  return (
-                    <tr
-                      key={item.id}
-                      onClick={() => setSelectedId(item.id)}
-                      className={cn(
-                        "group cursor-pointer transition-colors hover:bg-muted/40",
-                        isSelected && "bg-[#EAF4FF]/40 dark:bg-primary/5"
-                      )}
-                    >
-                      {/* Work column: Icon + Title + Subtitle */}
-                      <td className="px-4 py-3.5 sm:px-6">
-                        <div className="flex items-start gap-3">
-                          <span className={cn("mt-0.5 shrink-0", iconColor)}>
-                            <RowIcon className="size-4" />
-                          </span>
-                          <div className="min-w-0">
-                            {isRowEditing ? (
-                              <div className="space-y-1.5" onClick={(e) => e.stopPropagation()}>
-                                <input
-                                  type="text"
-                                  value={item.title}
-                                  onChange={(e) => updateDecision(item.id, { title: e.target.value })}
-                                  className="w-full rounded border border-[#E8E8E9] px-2 py-1 text-xs font-semibold text-foreground dark:border-border"
-                                />
-                                <input
-                                  type="text"
-                                  value={item.summary ?? ""}
-                                  onChange={(e) => updateDecision(item.id, { summary: e.target.value })}
-                                  placeholder="Subtitle / description"
-                                  className="w-full rounded border border-[#E8E8E9] px-2 py-0.5 text-[11px] text-muted-foreground dark:border-border"
-                                />
-                              </div>
-                            ) : (
-                              <>
-                                <p className="truncate font-semibold text-[#032D60] group-hover:text-[#0176D3] dark:text-foreground">
-                                  {item.title}
-                                </p>
-                                <p className="truncate text-xs text-[#6B7C93] dark:text-muted-foreground">
-                                  {item.summary || item.goal || "Work task details"}
-                                </p>
-                              </>
-                            )}
+                    return (
+                      <tr
+                        key={item.id}
+                        onClick={() => setSelectedId(item.id)}
+                        className={cn(
+                          "group cursor-pointer transition-colors hover:bg-muted/40",
+                          isSelected && "bg-[#EAF4FF]/40 dark:bg-primary/5"
+                        )}
+                      >
+                        {/* Work column: Icon + Title + Subtitle */}
+                        <td className="px-4 py-3.5 sm:px-6">
+                          <div className="flex items-start gap-3">
+                            <span className={cn("mt-0.5 shrink-0", iconColor)}>
+                              <RowIcon className="size-4" />
+                            </span>
+                            <div className="min-w-0">
+                              {isRowEditing ? (
+                                <div className="space-y-1.5" onClick={(e) => e.stopPropagation()}>
+                                  <input
+                                    type="text"
+                                    value={item.title}
+                                    onChange={(e) => updateDecision(item.id, { title: e.target.value })}
+                                    className="w-full rounded border border-[#E8E8E9] px-2 py-1 text-xs font-semibold text-foreground dark:border-border"
+                                  />
+                                  <input
+                                    type="text"
+                                    value={item.summary ?? ""}
+                                    onChange={(e) => updateDecision(item.id, { summary: e.target.value })}
+                                    placeholder="Subtitle / description"
+                                    className="w-full rounded border border-[#E8E8E9] px-2 py-0.5 text-[11px] text-muted-foreground dark:border-border"
+                                  />
+                                </div>
+                              ) : (
+                                <>
+                                  <p className="truncate font-semibold text-[#032D60] group-hover:text-[#0176D3] dark:text-foreground">
+                                    {item.title}
+                                  </p>
+                                  <p className="truncate text-xs text-[#6B7C93] dark:text-muted-foreground">
+                                    {item.summary || item.goal || "Work task details"}
+                                  </p>
+                                </>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      {/* Owner column: Avatar + Name (Interactive) */}
-                      <td className="whitespace-nowrap px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center gap-2">
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#EAF4FF] text-[10px] font-bold text-[#0176D3] dark:bg-primary/20 dark:text-primary">
-                            {(item.owner || "N").slice(0, 1).toUpperCase()}
-                          </span>
-                          <select
-                            aria-label={`Change owner for ${item.title}`}
-                            value={item.owner || "Nirmal"}
-                            onChange={(e) => updateDecision(item.id, { owner: e.target.value })}
-                            className="cursor-pointer appearance-none bg-transparent text-xs font-medium text-foreground focus-visible:outline-none"
-                          >
-                            {OWNERS.map((u) => (
-                              <option key={u} value={u}>
-                                {u}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </td>
+                        {/* Owner column: Avatar + Name (Interactive) */}
+                        <td className="whitespace-nowrap px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
+                          <div className="flex items-center gap-2">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#EAF4FF] text-[10px] font-bold text-[#0176D3] dark:bg-primary/20 dark:text-primary">
+                              {(item.owner || "N").slice(0, 1).toUpperCase()}
+                            </span>
+                            <select
+                              aria-label={`Change owner for ${item.title}`}
+                              value={item.owner || "Nirmal"}
+                              onChange={(e) => updateDecision(item.id, { owner: e.target.value })}
+                              className="cursor-pointer appearance-none bg-transparent text-xs font-medium text-foreground focus-visible:outline-none"
+                            >
+                              {OWNERS.map((u) => (
+                                <option key={u} value={u}>
+                                  {u}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </td>
 
-                      {/* Status column: Interactive Pill Dropdown */}
-                      <td className="whitespace-nowrap px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
-                        <select
-                          aria-label={`Change status for ${item.title}`}
-                          value={item.state}
-                          onChange={(e) =>
-                            updateDecision(item.id, { state: e.target.value as DecisionState })
-                          }
-                          className={cn(
-                            "cursor-pointer rounded-full px-2.5 py-0.5 text-xs font-medium focus-visible:outline-none",
-                            decisionBadgeClass(item.state)
+                        {/* Status column: Interactive Pill Dropdown or Locked Consequential State */}
+                        <td className="whitespace-nowrap px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
+                          {["APPROVED", "EXECUTED", "VERIFIED"].includes(item.state) ? (
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium",
+                                decisionBadgeClass(item.state)
+                              )}
+                            >
+                              <Lock className="size-3" />
+                              {DECISION_STATE_LABELS[item.state]}
+                            </span>
+                          ) : (
+                            <select
+                              aria-label={`Change status for ${item.title}`}
+                              value={item.state}
+                              onChange={(e) =>
+                                updateDecision(item.id, { state: e.target.value as DecisionState })
+                              }
+                              className={cn(
+                                "cursor-pointer rounded-full px-2.5 py-0.5 text-xs font-medium focus-visible:outline-none",
+                                decisionBadgeClass(item.state)
+                              )}
+                            >
+                              {STATUS_OPTIONS.map((opt) => (
+                                <option key={opt.id} value={opt.id}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </select>
                           )}
-                        >
-                          {STATUS_OPTIONS.map((opt) => (
-                            <option key={opt.id} value={opt.id}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
+                        </td>
 
-                      {/* Due date column (Interactive) */}
-                      <td className="whitespace-nowrap px-4 py-3.5 text-xs text-muted-foreground" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="date"
-                          value={item.due_date ? item.due_date.split("T")[0] : ""}
-                          onChange={(e) => updateDecision(item.id, { due_date: e.target.value })}
-                          className="cursor-pointer bg-transparent text-xs text-foreground focus-visible:outline-none"
-                        />
-                      </td>
+                        {/* Due date column (Interactive) */}
+                        <td className="whitespace-nowrap px-4 py-3.5 text-xs text-muted-foreground" onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="date"
+                            value={item.due_date ? item.due_date.split("T")[0] : ""}
+                            onChange={(e) => updateDecision(item.id, { due_date: e.target.value })}
+                            className="cursor-pointer bg-transparent text-xs text-foreground focus-visible:outline-none"
+                          />
+                        </td>
 
-                      {/* Actions column */}
-                      <td className="whitespace-nowrap px-4 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            type="button"
-                            title="Edit row"
-                            onClick={() => setEditingRowId(isRowEditing ? null : item.id)}
-                            className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                          >
-                            <Pencil className="size-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            title="Delete row"
-                            onClick={() => deleteDecision(item.id)}
-                            className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                        {/* Actions column */}
+                        <td className="whitespace-nowrap px-4 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
+                          <div className="flex items-center justify-end gap-1">
+                            <button
+                              type="button"
+                              title="Edit row"
+                              onClick={() => setEditingRowId(isRowEditing ? null : item.id)}
+                              className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                            >
+                              <Pencil className="size-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Delete row"
+                              onClick={() => deleteDecision(item.id)}
+                              className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive"
+                            >
+                              <Trash2 className="size-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
@@ -644,7 +764,7 @@ export function FounderOpsWorkbench() {
       </section>
 
       {/* ── Modal: Review Plan (Governed Proposal Review) ──────── */}
-      {reviewModalOpen && (
+      {reviewModalOpen && heroDecision && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-lg rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] p-6 shadow-xl dark:border-border">
             <div className="flex items-center justify-between border-b pb-3">
@@ -661,13 +781,28 @@ export function FounderOpsWorkbench() {
               </button>
             </div>
 
+            {governanceFeedback && (
+              <div
+                className={cn(
+                  "mt-3 rounded-lg p-3 text-xs font-medium",
+                  governanceFeedback.tone === "error"
+                    ? "border border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300"
+                    : governanceFeedback.tone === "success"
+                    ? "border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                    : "border border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300"
+                )}
+              >
+                {governanceFeedback.message}
+              </div>
+            )}
+
             <div className="mt-4 space-y-4">
               <div>
                 <h4 className="font-bold text-lg text-[#032D60] dark:text-foreground">
-                  Pilot access plan
+                  {heroDecision.title}
                 </h4>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  The access plan is ready. Review the proposed permissions before inviting the pilot team.
+                  {heroDecision.summary || "Review the proposed permissions and governance controls before approving execution."}
                 </p>
               </div>
 
@@ -677,8 +812,8 @@ export function FounderOpsWorkbench() {
                     1
                   </span>
                   <div>
-                    <p className="font-semibold text-foreground">Invite the pilot team</p>
-                    <p className="text-muted-foreground">Send invitations to 6 team members from the customer.</p>
+                    <p className="font-semibold text-foreground">Prepare Capability Plan</p>
+                    <p className="text-muted-foreground">Propose founderops.decision.approve via API Gateway BFF.</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-2.5">
@@ -686,8 +821,8 @@ export function FounderOpsWorkbench() {
                     2
                   </span>
                   <div>
-                    <p className="font-semibold text-foreground">Apply the reviewed permissions</p>
-                    <p className="text-muted-foreground">Grant access based on the least-privilege plan.</p>
+                    <p className="font-semibold text-foreground">Govern Authorization & Hermes Dispatch</p>
+                    <p className="text-muted-foreground">Enforce One Access policy and execute through provider.</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-2.5">
@@ -695,8 +830,8 @@ export function FounderOpsWorkbench() {
                     3
                   </span>
                   <div>
-                    <p className="font-semibold text-foreground">Verify access after approval</p>
-                    <p className="text-muted-foreground">Confirm the team can access the workspace and key resources.</p>
+                    <p className="font-semibold text-foreground">Spine Readback Reconciliation</p>
+                    <p className="text-muted-foreground">Verify authoritative reconciliation before marking Approved.</p>
                   </div>
                 </div>
               </div>
@@ -704,17 +839,19 @@ export function FounderOpsWorkbench() {
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
+                  disabled={governanceSubmitting}
                   onClick={() => setReviewModalOpen(false)}
-                  className="rounded-lg border px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted"
+                  className="rounded-lg border px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
+                  disabled={governanceSubmitting}
                   onClick={handleApprovePlan}
-                  className="rounded-lg bg-[#0176D3] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#0B5CAB]"
+                  className="rounded-lg bg-[#0176D3] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#0B5CAB] disabled:opacity-50"
                 >
-                  Approve & Execute Plan
+                  {governanceSubmitting ? "Approving & Executing..." : "Approve & Execute Plan"}
                 </button>
               </div>
             </div>
@@ -723,7 +860,7 @@ export function FounderOpsWorkbench() {
       )}
 
       {/* ── Modal: View Evidence ───────────────────────────────── */}
-      {evidenceModalOpen && (
+      {evidenceModalOpen && heroDecision && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-lg rounded-xl border border-[#E8E8E9] bg-white border-[#E8E8E9] p-6 shadow-xl dark:border-border">
             <div className="flex items-center justify-between border-b pb-3">
@@ -740,31 +877,26 @@ export function FounderOpsWorkbench() {
             </div>
 
             <div className="mt-4 space-y-3">
-              <div className="rounded-lg border p-3.5 transition-colors hover:bg-muted/40">
-                <div className="flex items-center justify-between">
-                  <p className="font-semibold text-sm text-foreground">Pilot brief</p>
-                  <span className="text-[11px] text-muted-foreground">Google Docs</span>
+              {heroDecision.evidence && heroDecision.evidence.length > 0 ? (
+                heroDecision.evidence.map((ev) => (
+                  <div key={ev.id} className="rounded-lg border p-3.5 transition-colors hover:bg-muted/40">
+                    <div className="flex items-center justify-between">
+                      <p className="font-semibold text-sm text-foreground">{ev.title}</p>
+                      <span className="text-[11px] text-muted-foreground">{ev.source}</span>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Verified operational evidence attached to {heroDecision.id}.
+                    </p>
+                    <div className="mt-2 text-[10px] text-muted-foreground">
+                      {ev.updated_at} · SHA verified by Spine
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="p-4 text-center text-xs text-muted-foreground">
+                  No verified evidence records attached to this decision.
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Customer scope, success criteria, and initial team member list.
-                </p>
-                <div className="mt-2 text-[10px] text-muted-foreground">
-                  Updated 09:05 IST · SHA verified by Spine
-                </div>
-              </div>
-
-              <div className="rounded-lg border p-3.5 transition-colors hover:bg-muted/40">
-                <div className="flex items-center justify-between">
-                  <p className="font-semibold text-sm text-foreground">Access review</p>
-                  <span className="text-[11px] text-muted-foreground">Drive</span>
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Proposed permissions and least-privilege boundary for pilot team.
-                </p>
-                <div className="mt-2 text-[10px] text-muted-foreground">
-                  Updated 08:52 IST · Signed off by Customer Success
-                </div>
-              </div>
+              )}
 
               <div className="flex justify-end pt-2">
                 <button
