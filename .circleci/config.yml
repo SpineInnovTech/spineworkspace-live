@@ -138,6 +138,16 @@ jobs:
           command: circleci run release update --status=FAILED
           when: on_fail
 
+  release-smart-validation:
+    type: release
+    plan_name: spineworkspace-release
+    validation:
+      enabled: true
+      auto_rollback_on_failure: true
+      webhooks:
+        - name: spineworkspace-deploy
+          provider: datadog
+
 workflows:
   ci-cd:
     when:
@@ -163,6 +173,9 @@ workflows:
           filters:
             branches:
               only: main
+      - release-smart-validation:
+          requires:
+            - deploy-affected-prod
 
   manual-release:
     when:
