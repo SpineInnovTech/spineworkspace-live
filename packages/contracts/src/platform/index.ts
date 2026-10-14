@@ -4,3 +4,4 @@ export * from "./workbench-mcp-pool-evidence";
 export * from "./cross-host-continuity";
 export * from "./agent-harness";
 export * from "./multimodal-context";
+export * from "./canvas-document";

@@ -22,6 +22,21 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-PROJ · SPINE-UI · SPINE-TWIN · SPINE-GOV · SPINE-CTX]** Coda / Superhuman Docs-Inspired Canvas Document Architecture, Multi-Mode Workspace, and Governed Action Execution (2026-10-14).
+  - Canvas Document Contracts (`packages/contracts/src/platform/canvas-document.ts`):
+    - Defined `CanvasDocument`, `CanvasBlock`, `CanvasBlockType` (`heading`, `paragraph`, `callout`, `table`, `kpi_strip`, `action_button`, `twin_assistant`, `document_vault`, `checklist`, `embed`), `CanvasDataBinding`, `CanvasOperation`, `CanvasEditProposal`, and `CanvasViewMode` (`document`, `database`, `graph`).
+    - Exported contracts through `@spineworkspace/contracts/platform`.
+  - Coda / Superhuman Docs-Inspired Canvas Surface (`apps/web/components/projections/canvas-surface.tsx`):
+    - Redesigned Spine Canvas around interactive documents with live Spine Fabric data, relational tables, and dynamic mode switcher (`Document` | `Database` | `Context Graph`).
+    - Quick Slash Action bar: Allows instantaneous block insertion for Headings, Callouts, Live Tables, KPI Strips, Governed Action buttons, Twin Copilot widgets, Document Vaults, and Checklists.
+    - Live Relational Table with direct Spine Fabric two-way synchronization indicator and in-place row editing.
+    - Governed Action Execution (Route B): Real-time dispatch through Hermes runtime with cryptographic receipt banner and risk class visualization.
+    - Inline Twin Copilot: Interactive reasoning agent providing context-aware synthesis with 1-click "Insert into Document" block proposals.
+    - Full-width Database mode: High-density interactive data grid with live search filtering, stage and status badges, and row inspector.
+    - Context Graph mode: Embedded spatial entity and relationship graph view via `InteractiveCanvasSurface`.
+    - Production Fixture Guard preserved: Renders empty projection state whenever `records` is empty, completely preventing fabricated demo data.
+  - Proof: `pnpm --filter @spineworkspace/contracts run build` (clean); `pnpm --filter @spineworkspace/web test components/projections/canvas-surface.test.tsx` (6/6 passed); `pnpm --filter @spineworkspace/web test components/l1/production-fixture-guard.test.tsx components/projections/canvas-nodes-from-payload.test.ts` (19/19 passed); `node scripts/check-architecture-boundaries.mjs` (24/24 passed); `git diff --check` (clean).
+
 - **[SPINE-CTX · SPINE-PROJ · SPINE-UI · SPINE-CAP · SPINE-OPS]** Multimodal Context Planes, Governed Object Storage, Hierarchical Document & Image Embeddings, and JSONB Canvas Context Envelope (2026-10-14).
   - Multimodal Context Contracts (`packages/contracts/src/platform/multimodal-context.ts`):
     - Defined `ObjectStorageRecord`: Governed R2/S3/Lakebase storage metadata with SHA-256 content verification, access classes (`hot`, `warm`, `archive`), provenance tracking, and entity reference bridging.
