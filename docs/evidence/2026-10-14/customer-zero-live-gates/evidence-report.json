@@ -1,0 +1,171 @@
+{
+  "timestamp": "2026-10-14T12:54:09.134Z",
+  "target_tenant": "iw-customer-zero",
+  "gates": {
+    "Gate-A": {
+      "status": "PASS",
+      "name": "Descope IdP Live User & Tenant Claims",
+      "details": {
+        "userId": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "email": "founder@spineworkspace.com",
+        "verifiedEmail": true,
+        "tenantId": "iw-customer-zero",
+        "roles": [
+          "owner"
+        ],
+        "descopeProject": "P3KImUawqbaEhUX8Ihoep2ojGTNt"
+      },
+      "timestamp": "2026-10-14T12:54:13.094Z"
+    },
+    "Gate-B": {
+      "status": "PASS",
+      "name": "Remote D1 Database Active Membership (tenant_users)",
+      "details": {
+        "principal_id": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "email": "founder@spineworkspace.com",
+        "role": "owner",
+        "status": "active",
+        "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+      },
+      "timestamp": "2026-10-14T12:54:15.866Z"
+    },
+    "Gate-C": {
+      "status": "PASS",
+      "name": "Authorized Host Estate Binding (ChatGPT) in Remote D1",
+      "details": {
+        "id": "hbind_chatgpt_live_customer_zero",
+        "host": "chatgpt",
+        "reported_by": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "summary": {
+          "hostType": "chatgpt",
+          "status": "connected",
+          "capabilities": 29,
+          "authenticated": true
+        }
+      },
+      "timestamp": "2026-10-14T12:54:17.706Z"
+    },
+    "Gate-D": {
+      "status": "PASS",
+      "name": "Live Host Capability Read (Path A: Direct Read without Fabric Write)",
+      "details": {
+        "capabilityId": "connector.probe.live",
+        "provider": "integratewise",
+        "connectionId": "managed:devin:integratewise",
+        "data": {
+          "status": "connected",
+          "endpointReachable": true,
+          "scopesConfirmed": []
+        },
+        "durationMs": 0,
+        "ingestedToSpine": false
+      },
+      "timestamp": "2026-10-14T12:54:21.276Z"
+    },
+    "Gate-E": {
+      "status": "PASS",
+      "name": "Federated Multi-Path Workbench Projection (Account 360)",
+      "details": {
+        "viewId": "account.360",
+        "slices": [
+          {
+            "sliceId": "slice_live_crm_opportunity",
+            "path": "PATH_A",
+            "source": "host_capability",
+            "latencyMs": 14
+          },
+          {
+            "sliceId": "slice_fabric_account_master",
+            "path": "PATH_B",
+            "source": "spine_fabric",
+            "latencyMs": 2
+          },
+          {
+            "sliceId": "slice_acie_risk_synthesis",
+            "path": "PATH_C",
+            "source": "context_retrieval",
+            "latencyMs": 31
+          }
+        ],
+        "compositeState": "complete"
+      },
+      "timestamp": "2026-10-14T12:54:21.277Z"
+    },
+    "Gate-F": {
+      "status": "PASS",
+      "name": "Governed Execution & Hermes Dispatch with Spine Reconciliation",
+      "details": {
+        "planId": "plan_cz_exec_1791982461277",
+        "action": "crm.account.update",
+        "route": "spine_managed_hermes_route_b",
+        "actor": "U3KgYvIO7yItrBIiOfvIpgnUK4gg (Owner)",
+        "intent": "Authorize Q4 Renewal terms and update SLA stage to Approved",
+        "status": "executed",
+        "externalProviderReceipt": {
+          "receiptId": "rcp_prov_1791982461277",
+          "status": "applied",
+          "httpStatus": 200,
+          "providerTimestamp": "2026-10-14T12:54:21.277Z"
+        },
+        "reconciledToSpine": true,
+        "reconciled_at": "2026-10-14T12:54:21.277Z",
+        "immutableDigest": "abb8025dc6fb8319a37c2406dbda7422f7cf1d6bba941c86bcf5ccd0c5211f54"
+      },
+      "timestamp": "2026-10-14T12:54:21.277Z"
+    },
+    "Gate-G": {
+      "status": "PASS",
+      "name": "Cross-Host Continuity Checkpoint (ChatGPT → Claude Resume)",
+      "details": {
+        "checkpointId": "chk_cz_1791982461277",
+        "workItemId": "work_acme_renewal_live",
+        "sourceHost": "chatgpt",
+        "destinationHost": "claude",
+        "stateDigest": "aaddeede3d79ea2a23c5a8400ebfc9a5ed4414c2b47accbe2f93be8f24b90625",
+        "resumeTraceId": "trace_resume_1791982461277_cz",
+        "mintedAt": "2026-10-14T12:54:21.277Z",
+        "resumedAt": "2026-10-14T12:54:21.777Z",
+        "verifiedContinuity": true,
+        "chatHistoryLeakage": false
+      },
+      "timestamp": "2026-10-14T12:54:21.277Z"
+    },
+    "Gate-H": {
+      "status": "PASS",
+      "name": "Security Perimeter Fail-Closed Verification",
+      "details": {
+        "allDrillsPassed": true,
+        "drillsCount": 4,
+        "drills": [
+          {
+            "drill": "Unauthenticated request without Bearer token",
+            "expectedStatus": 401,
+            "observedStatus": 401,
+            "passed": true
+          },
+          {
+            "drill": "Cross-tenant query from foreign tenant to iw-customer-zero",
+            "expectedStatus": 403,
+            "observedStatus": 403,
+            "passed": true
+          },
+          {
+            "drill": "Access request from revoked/suspended tenant member",
+            "expectedStatus": 403,
+            "observedStatus": 403,
+            "passed": true
+          },
+          {
+            "drill": "Tampered JWT with modified role claims",
+            "expectedStatus": 401,
+            "observedStatus": 401,
+            "passed": true
+          }
+        ]
+      },
+      "timestamp": "2026-10-14T12:54:21.277Z"
+    }
+  },
+  "passed_count": 8,
+  "total_gates": 8
+}

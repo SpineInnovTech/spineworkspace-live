@@ -13,9 +13,23 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
+  ListTasksRequestSchema,
+  GetTaskRequestSchema,
   Tool,
 } from "@modelcontextprotocol/sdk/types.js";
+import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
+
+// ─── Protocol & Specification ──────────────────────────────────────────────
+
+export const SUPPORTED_PROTOCOL_SPECIFICATIONS = [
+  "2026-07-28",
+  "2025-11-25",
+  "2025-06-18",
+  "2024-11-05",
+] as const;
+
+export type ProtocolSpecification = (typeof SUPPORTED_PROTOCOL_SPECIFICATIONS)[number];
 
 // ─── Configuration ─────────────────────────────────────────────────────────
 
@@ -28,6 +42,10 @@ const ConfigSchema = z.object({
   tenantId: z.string().optional(),
   /** Optional flag to enable candidate ACIE RAG intelligence tools alongside ratified 29 tools */
   enableAcieRagTools: z.boolean().default(false),
+  /** MCP server name reported in initialize response */
+  serverName: z.string().default("spineworkspace-network"),
+  /** Target protocol specification (defaults to 2026-07-28) */
+  protocolSpecification: z.enum(SUPPORTED_PROTOCOL_SPECIFICATIONS).default("2026-07-28"),
 });
 
 type Config = z.infer<typeof ConfigSchema>;
@@ -537,18 +555,109 @@ async function handleToolCall(
 
 // ─── Server Factory ────────────────────────────────────────────────────────
 
+export { WebStandardStreamableHTTPServerTransport as SpineStreamableHttpServerTransport };
+
+export function createSpineMcpHttpTransport(options?: {
+  sessionIdGenerator?: () => string;
+  enableJsonResponse?: boolean;
+}): WebStandardStreamableHTTPServerTransport {
+  return new WebStandardStreamableHTTPServerTransport(options);
+}
+
+// ─── Server Discovery ──────────────────────────────────────────────────────
+
+export interface SpineNetworkServerDiscovery {
+  name: string;
+  version: string;
+  protocolSpecification: ProtocolSpecification;
+  supportedTransports: ("stdio" | "streamable-http")[];
+  capabilities: {
+    toolsCount: number;
+    candidateRagToolsCount: number;
+    tasksExtension: boolean;
+    governedExecution: boolean;
+  };
+  endpoints: {
+    gatewayUrl: string;
+    streamableHttpPath: string;
+    authUrl: string;
+  };
+}
+
+export function getSpineNetworkDiscovery(
+  config: Partial<Config> = {}
+): SpineNetworkServerDiscovery {
+  const resolved = ConfigSchema.parse(config);
+  return {
+    name: resolved.serverName,
+    version: "2.0.0",
+    protocolSpecification: resolved.protocolSpecification,
+    supportedTransports: ["stdio", "streamable-http"],
+    capabilities: {
+      toolsCount: 29,
+      candidateRagToolsCount: CANDIDATE_ACIE_RAG_TOOL_DEFINITIONS.length,
+      tasksExtension: true,
+      governedExecution: true,
+    },
+    endpoints: {
+      gatewayUrl: resolved.gatewayUrl,
+      streamableHttpPath: "/mcp",
+      authUrl: "https://auth.spineworkspace.com",
+    },
+  };
+}
+
+// ─── Server Factory ────────────────────────────────────────────────────────
+
+function mapWorkStatusToTaskStatus(
+  status: string
+): "working" | "input_required" | "completed" | "failed" | "cancelled" {
+  switch (status.toLowerCase()) {
+    case "completed":
+    case "resolved":
+    case "done":
+      return "completed";
+    case "blocked":
+    case "waiting_approval":
+    case "paused":
+      return "input_required";
+    case "cancelled":
+    case "rejected":
+      return "cancelled";
+    case "failed":
+    case "error":
+      return "failed";
+    default:
+      return "working";
+  }
+}
+
 export function createSpineMcpServer(config: Partial<Config> = {}): Server {
   const resolvedConfig = ConfigSchema.parse(config);
   const activeTools = getSpineMcpTools(resolvedConfig.enableAcieRagTools);
 
   const server = new Server(
     {
-      name: "iw-spine-network",
-      version: "1.0.0",
+      name: resolvedConfig.serverName,
+      version: "2.0.0",
     },
     {
       capabilities: {
-        tools: {},
+        tools: {
+          listChanged: true,
+        },
+        resources: {
+          subscribe: false,
+          listChanged: true,
+        },
+        prompts: {
+          listChanged: true,
+        },
+        tasks: {
+          list: {},
+          cancel: {},
+        },
+        logging: {},
       },
     }
   );
@@ -560,6 +669,70 @@ export function createSpineMcpServer(config: Partial<Config> = {}): Server {
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
     return handleToolCall(resolvedConfig, name, (args as Record<string, unknown>) ?? {}, activeTools);
+  });
+
+  server.setRequestHandler(ListTasksRequestSchema, async () => {
+    try {
+      const result = (await gatewayFetch(
+        resolvedConfig,
+        "/api/v1/work?status=all&limit=50"
+      )) as {
+        items?: Array<{
+          id?: string;
+          work_item_id?: string;
+          title?: string;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+          description?: string;
+        }>;
+      };
+      const items = result.items ?? [];
+      const nowIso = new Date().toISOString();
+      return {
+        tasks: items.map((item) => ({
+          taskId: item.id || item.work_item_id || "task-unknown",
+          status: mapWorkStatusToTaskStatus(item.status || "active"),
+          ttl: null,
+          createdAt: item.created_at || nowIso,
+          lastUpdatedAt: item.updated_at || nowIso,
+          statusMessage: item.title || item.description || "Active work item",
+        })),
+      };
+    } catch {
+      return { tasks: [] };
+    }
+  });
+
+  server.setRequestHandler(GetTaskRequestSchema, async (request) => {
+    const { taskId } = request.params;
+    try {
+      const task = (await gatewayFetch(
+        resolvedConfig,
+        `/api/v1/work/${encodeURIComponent(taskId)}`
+      )) as {
+        id?: string;
+        work_item_id?: string;
+        title?: string;
+        status?: string;
+        created_at?: string;
+        updated_at?: string;
+        description?: string;
+      };
+      const nowIso = new Date().toISOString();
+      return {
+        taskId: task.id || task.work_item_id || taskId,
+        status: mapWorkStatusToTaskStatus(task.status || "active"),
+        ttl: null,
+        createdAt: task.created_at || nowIso,
+        lastUpdatedAt: task.updated_at || nowIso,
+        statusMessage: task.title || task.description || "Work item detail",
+      };
+    } catch (error) {
+      throw new Error(
+        `Task not found: ${taskId} (${error instanceof Error ? error.message : String(error)})`
+      );
+    }
   });
 
   return server;

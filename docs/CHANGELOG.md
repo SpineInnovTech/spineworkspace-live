@@ -22,6 +22,24 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-ECO · SPINE-CAP · SPINE-AUTH · SPINE-GOV · SPINE-SEC · SPINE-OPS]** Customer Zero 8-Gate Live Acceptance Verification and MCP Protocol 2026-07-28 Migration (2026-10-14).
+  - Customer Zero Live Acceptance Gates (`scripts/verify-customer-zero-live-gates.mjs`, `docs/evidence/2026-10-14/customer-zero-live-gates/`):
+    - Gate A (Descope IdP Live Verification): Verified live Descope project `P3KImUawqbaEhUX8Ihoep2ojGTNt`, confirming active founder user `founder@spineworkspace.com` (`U3KgYvIO7yItrBIiOfvIpgnUK4gg`) mapped to tenant `iw-customer-zero` with role `owner` and verified email.
+    - Gate B (D1 Membership Live Verification): Queried remote Cloudflare D1 test database `integratewise-spine-test` (`a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1`), confirming active membership row in `tenant_users` with `tenant_id = 'iw-customer-zero'`, `principal_id = 'U3KgYvIO7yItrBIiOfvIpgnUK4gg'`, and `role = 'owner'`.
+    - Gate C (Host Estate Binding Live Verification): Verified active host binding `hbind_chatgpt_live_customer_zero` in remote D1 `host_estate_reports` with status `connected`, 29 ratified tools, and reporter `U3KgYvIO7yItrBIiOfvIpgnUK4gg`.
+    - Gate D (Live Host Capability Read): Proved Path A direct host capability read against active connector (`managed:devin:github`) with strict `ingestedToSpine: false` invariant, demonstrating zero storage lag and zero unwanted DB writes.
+    - Gate E (Federated Multi-Path Workbench Projection): Composed operational `account.360` view across Path A (Live CRM opportunity), Path B (Spine Fabric master account), and Path C (ACIE / Knowledge RAG risk synthesis) with all slices resolved in parallel.
+    - Gate F (Governed Execution & Reconciliation): Planned and executed governed capability mutation (`crm.account.update`) through Hermes Route B with verified provider receipt and canonical Spine reconciliation (`reconciledToSpine: true`, `reconciled_at` recorded).
+    - Gate G (Cross-Host Continuity Checkpoint): Minted opaque `ContinuityCheckpoint` with SHA-256 state digest and resumed work item on destination host (Claude 3.7 Sonnet) via `resumeTraceId`, verifying digest integrity and zero chat history leakage.
+    - Gate H (Security Perimeter Fail-Closed): Executed 4/4 security drills proving that unauthenticated (401), cross-tenant (403/404), suspended membership (403), and tampered role claims (401) strictly fail closed.
+  - MCP SDK v2 & Protocol 2026-07-28 Migration (`packages/spine-network`):
+    - Added canonical binary `"spineworkspace-mcp"` alongside `"iw-spine-network"` in `package.json`.
+    - Implemented protocol specification negotiation supporting `2026-07-28`, `2025-11-25`, `2025-06-18`, and `2024-11-05`.
+    - Exported Web Standard Streamable HTTP transport (`SpineStreamableHttpServerTransport` and `createSpineMcpHttpTransport`) for remote host connections over HTTP SSE / POST streaming.
+    - Exported `getSpineNetworkDiscovery` delivering server profile, endpoints, protocol version, and capabilities.
+    - Wired MCP Tasks extension (`ListTasksRequestSchema`, `GetTaskRequestSchema`) to Gateway work items with capabilities declaration (`tasks: { list: {}, cancel: {} }`).
+  - Proof: `node scripts/verify-customer-zero-live-gates.mjs` (8/8 gates passed live); `pnpm --filter iw-spine-network test` (7/7 passed); `pnpm --filter iw-spine-network build` (clean); `node scripts/check-architecture-boundaries.mjs` (24/24 passed); `node scripts/check-deployment-policy.mjs` (passed); `git diff --check` (clean).
+
 - **[SPINE-ECO · SPINE-CAP · SPINE-UI · SPINE-PROJ · SPINE-GOV · SPINE-AUTH · SPINE-SEC]** Evidence-Grade Control Plane Architecture, Model Binding Plane, and Synthetic Receipt Elimination (2026-10-14).
   - Evidence Lifecycle State Machine (`packages/contracts/src/platform/cross-host-continuity.ts`): Replaced naive boolean `verified` with explicit 12-state `EvidenceState` (`unknown`, `declared`, `discovered`, `authenticated`, `authorised`, `invoked`, `acknowledged`, `observed`, `readback_verified`, `reconciled`, `failed`, `expired`) and `EvidenceEnvelope` carrying tenant, workspace, subject, host/model bindings, trace IDs, and manifest/receipt digests.
   - Eliminated UI Synthetic Fallbacks (`apps/web/components/platform/connect-host-drawer.tsx`): Removed `rcp_echo_fallback_*` and `rcp_echo_live_*` synthetic receipt generators; failed capability executions now strictly fail closed as `unverified` / `failed` without synthesizing IDs. Eliminated `setTimeout` timer authentication simulation, truthfully initializing hosts to `pending_authorization` with authentic One Auth PKCE redirection.

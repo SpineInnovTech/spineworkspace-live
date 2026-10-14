@@ -13,6 +13,7 @@
     }
   },
   "bin": {
+    "spineworkspace-mcp": "./dist/cli.js",
     "iw-spine-network": "./dist/cli.js"
   },
   "files": [
