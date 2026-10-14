@@ -20,3 +20,4 @@ export { ProfileWorkbench } from "./profile-workbench";
 export { DepartmentWorkbench } from "./department-workbench";
 export { RoleBasedWorkbench } from "./role-based-workbench";
 export { WorkbenchShell } from "./workbench-shell";
+export { TwinWorkbench } from "./twin-workbench";

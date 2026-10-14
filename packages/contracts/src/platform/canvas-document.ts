@@ -8,6 +8,8 @@
 
 export type CanvasViewMode = "document" | "database" | "graph";
 
+export type CanvasCollaborationMode = "human" | "twin" | "collaborative";
+
 export type CanvasBlockType =
   | "paragraph"
   | "heading"
@@ -16,6 +18,7 @@ export type CanvasBlockType =
   | "signal_stream"
   | "action_button"
   | "twin_assistant"
+  | "twin_work_session"
   | "document_vault"
   | "multimodal_image"
   | "callout"

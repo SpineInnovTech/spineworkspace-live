@@ -24,6 +24,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Bot,
+  Brain,
   LayoutGrid,
   Plus,
   Trash2,
@@ -43,6 +44,11 @@ import {
   TrendingUp,
   FileCode,
   Image as ImageIcon,
+  Library,
+  LayoutTemplate,
+  SlidersHorizontal,
+  Wrench,
+  X,
 } from "lucide-react";
 import type { SelectedEntity } from "@/components/projections/projection-shell";
 import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
@@ -156,6 +162,365 @@ function tagColorForStatus(status: string): string {
   return "bg-primary/10 text-primary border-primary/20";
 }
 
+export interface UIComponentItem {
+  id: string;
+  category: "kpi" | "table" | "action" | "twin" | "vault" | "content";
+  categoryLabel: string;
+  title: string;
+  badge: string;
+  description: string;
+  createBlock: (records?: ProjectionRecord[], entityTitle?: string) => CanvasBlock;
+}
+
+export const UI_COMPONENT_CATALOG: UIComponentItem[] = [
+  {
+    id: "comp-kpi-strip",
+    category: "kpi",
+    categoryLabel: "Metrics & KPIs",
+    title: "KPI Metric Strip",
+    badge: "Business Context",
+    description: "3-up operational summary showing NRR, Account Health, and Open Pipeline with trend directions.",
+    createBlock: () => ({
+      id: `blk-kpi-${Date.now()}`,
+      type: "kpi_strip",
+      properties: {
+        kpis: [
+          { label: "Net Revenue Retention", value: "118%", trend: "up", status: "positive" },
+          { label: "Account Health", value: "88/100", trend: "up", status: "positive" },
+          { label: "Open Pipeline", value: "$450,000", trend: "neutral", status: "info" },
+        ],
+      },
+    }),
+  },
+  {
+    id: "comp-single-kpi",
+    category: "kpi",
+    categoryLabel: "Metrics & KPIs",
+    title: "Single Metric Stat Card",
+    badge: "Spine Metric",
+    description: "High-impact single metric card with target comparison, status tone, and trend indicator.",
+    createBlock: () => ({
+      id: `blk-single-kpi-${Date.now()}`,
+      type: "kpi_strip",
+      properties: {
+        kpis: [{ label: "Annual Recurring Revenue", value: "$1,250,000", trend: "up", status: "positive" }],
+      },
+    }),
+  },
+  {
+    id: "comp-live-table",
+    category: "table",
+    categoryLabel: "Data & Spine Fabric",
+    title: "Live Spine Fabric Table",
+    badge: "Spine Fabric",
+    description: "Two-way synchronized relational table connected directly to Spine Fabric CRM/account entities.",
+    createBlock: () => ({
+      id: `blk-table-${Date.now()}`,
+      type: "table",
+      properties: { title: "Live Spine Fabric Table" },
+      dataBinding: { resourceType: "crm.account", liveSync: true },
+    }),
+  },
+  {
+    id: "comp-governed-action",
+    category: "action",
+    categoryLabel: "Governed Actions",
+    title: "Hermes Governed Action (Route B)",
+    badge: "Hermes Runtime",
+    description: "Policy-gated action button that executes mutations via Hermes and captures cryptographic receipts.",
+    createBlock: () => ({
+      id: `blk-action-${Date.now()}`,
+      type: "action_button",
+      content: "Execute Governed Renewal (Route B)",
+      properties: {
+        capabilityId: "crm.account.update",
+        policyRef: "dec_approve_24m_renewal",
+        riskClass: "medium",
+      },
+    }),
+  },
+  {
+    id: "comp-twin-copilot",
+    category: "twin",
+    categoryLabel: "AI Twin & Intelligence",
+    title: "Inline Twin Copilot",
+    badge: "AI Twin",
+    description: "Context-aware AI reasoning assistant that synthesizes documents, verifies SLAs, and proposes edits.",
+    createBlock: (_records, title) => ({
+      id: `blk-twin-${Date.now()}`,
+      type: "twin_assistant",
+      properties: { entityTitle: title || "Workspace Document" },
+    }),
+  },
+  {
+    id: "comp-executive-synthesis",
+    category: "twin",
+    categoryLabel: "AI Twin & Intelligence",
+    title: "Executive Synthesis Callout",
+    badge: "Twin Intelligence",
+    description: "AI-generated executive summary highlight for risk mitigation and strategic review.",
+    createBlock: () => ({
+      id: `blk-callout-${Date.now()}`,
+      type: "callout",
+      content: "Executive Context Synthesis: All critical milestones on track. 1 high-impact renewal due in Q4 requires sovereign SLA confirmation under Clause 14.2.",
+      properties: { variant: "tip" },
+    }),
+  },
+  {
+    id: "comp-document-vault",
+    category: "vault",
+    categoryLabel: "Document Vault & Evidence",
+    title: "Document & Contract Vault",
+    badge: "R2 Object Storage",
+    description: "Governed R2 object storage attachment with SHA-256 verification and sovereign clause tags.",
+    createBlock: () => ({
+      id: `blk-doc-${Date.now()}`,
+      type: "document_vault",
+      properties: {
+        title: "Master Service Agreement PDF",
+        storageUri: "r2://spine-documents/contracts/master-agreement.pdf",
+        clauses: ["Clause 14.2 (Sovereignty)", "Clause 19.1 (Renewal Auto-Extend)"],
+      },
+    }),
+  },
+  {
+    id: "comp-interactive-checklist",
+    category: "content",
+    categoryLabel: "Layout & Content",
+    title: "Interactive Checklist",
+    badge: "Work DAG",
+    description: "Actionable checklist tracking operational next steps, account milestones, or incident remediation.",
+    createBlock: () => ({
+      id: `blk-checklist-${Date.now()}`,
+      type: "checklist",
+      content: "Actionable follow-up task",
+      properties: { completed: false },
+    }),
+  },
+  {
+    id: "comp-alert-callout",
+    category: "content",
+    categoryLabel: "Layout & Content",
+    title: "Alert Callout Banner",
+    badge: "Governance Notice",
+    description: "Prominent visual callout for warnings, sovereignty constraints, or critical operational alerts.",
+    createBlock: () => ({
+      id: `blk-alert-${Date.now()}`,
+      type: "callout",
+      content: "Attention: Pending governance review required before executing consequential write actions.",
+      properties: { variant: "alert" },
+    }),
+  },
+  {
+    id: "comp-section-heading",
+    category: "content",
+    categoryLabel: "Layout & Content",
+    title: "Section Heading & Prose",
+    badge: "Typography",
+    description: "Structured typography header and rich text description for narrative context.",
+    createBlock: () => ({
+      id: `blk-heading-${Date.now()}`,
+      type: "heading",
+      content: "Strategic Operational Objectives",
+      properties: {},
+    }),
+  },
+];
+
+export interface WorkbenchTemplate {
+  id: string;
+  name: string;
+  description: string;
+  icon: typeof Target;
+  createBlocks: (records: ProjectionRecord[], entityTitle: string) => CanvasBlock[];
+}
+
+export const WORKBENCH_TEMPLATES: WorkbenchTemplate[] = [
+  {
+    id: "account_success_360",
+    name: "Account Success 360",
+    description: "Executive 360 overview with KPIs, live account table, governed renewal action, Twin copilot, and MSA vault.",
+    icon: Target,
+    createBlocks: (_records, entityTitle) => [
+      {
+        id: `blk-intro-${Date.now()}`,
+        type: "paragraph",
+        content: `${entityTitle} account workspace grounded in Spine Fabric. Continuous real-time synchronization with Salesforce and Zendesk.`,
+        properties: {},
+      },
+      {
+        id: `blk-kpi-${Date.now()}`,
+        type: "kpi_strip",
+        properties: {
+          kpis: [
+            { label: "Net Revenue Retention", value: "118%", trend: "up", status: "positive" },
+            { label: "Account Health", value: "88/100", trend: "up", status: "positive" },
+            { label: "Open Pipeline", value: "$450,000", trend: "neutral", status: "info" },
+          ],
+        },
+      },
+      {
+        id: `blk-table-${Date.now()}`,
+        type: "table",
+        properties: { title: "Live Spine Fabric Table" },
+        dataBinding: { resourceType: "crm.account", liveSync: true },
+      },
+      {
+        id: `blk-action-${Date.now()}`,
+        type: "action_button",
+        content: "Execute Governed Renewal (Route B)",
+        properties: {
+          capabilityId: "crm.account.update",
+          policyRef: "dec_approve_24m_renewal",
+          riskClass: "medium",
+        },
+      },
+      {
+        id: `blk-twin-${Date.now()}`,
+        type: "twin_assistant",
+        properties: { entityTitle },
+      },
+      {
+        id: `blk-doc-${Date.now()}`,
+        type: "document_vault",
+        properties: {
+          title: "Master Service Agreement PDF",
+          storageUri: "r2://spine-documents/contracts/master-agreement.pdf",
+          clauses: ["Clause 14.2 (Sovereignty)", "Clause 19.1 (Renewal Auto-Extend)"],
+        },
+      },
+    ],
+  },
+  {
+    id: "deal_closing_room",
+    name: "Revenue & Deal Room",
+    description: "High-velocity deal workspace with pipeline KPIs, opportunity data grid, closing action, and contract vault.",
+    icon: TrendingUp,
+    createBlocks: (_records, entityTitle) => [
+      {
+        id: `blk-deal-head-${Date.now()}`,
+        type: "heading",
+        content: `${entityTitle} · Deal Closing Room`,
+        properties: {},
+      },
+      {
+        id: `blk-deal-callout-${Date.now()}`,
+        type: "callout",
+        content: "Executive Sponsor confirmed budget approval. Legal redlines completed with zero unresolved risk items.",
+        properties: { variant: "tip" },
+      },
+      {
+        id: `blk-deal-kpi-${Date.now()}`,
+        type: "kpi_strip",
+        properties: {
+          kpis: [
+            { label: "Contract ARR", value: "$320,000", trend: "up", status: "positive" },
+            { label: "Close Probability", value: "85%", trend: "up", status: "positive" },
+            { label: "Days to Close", value: "8 Days", trend: "down", status: "info" },
+          ],
+        },
+      },
+      {
+        id: `blk-deal-table-${Date.now()}`,
+        type: "table",
+        properties: { title: "Live Spine Fabric Table" },
+        dataBinding: { resourceType: "crm.opportunity", liveSync: true },
+      },
+      {
+        id: `blk-deal-action-${Date.now()}`,
+        type: "action_button",
+        content: "Execute Governed Contract Finalization (Route B)",
+        properties: {
+          capabilityId: "crm.deal.close",
+          policyRef: "dec_approve_deal_close",
+          riskClass: "high",
+        },
+      },
+      {
+        id: `blk-deal-doc-${Date.now()}`,
+        type: "document_vault",
+        properties: {
+          title: "Enterprise Order Form & Schedule A",
+          storageUri: "r2://spine-documents/deals/order-form-2026.pdf",
+          clauses: ["Payment Terms: Net 30", "Clause 8.3: Governing Law"],
+        },
+      },
+    ],
+  },
+  {
+    id: "engineering_incident_room",
+    name: "Engineering Incident War Room",
+    description: "Operational incident triage workspace with latency/error KPIs, diagnostic actions, and remediation checklist.",
+    icon: Activity,
+    createBlocks: (_records, entityTitle) => [
+      {
+        id: `blk-eng-callout-${Date.now()}`,
+        type: "callout",
+        content: "Sev-1 Incident Investigation: Ingress Gateway connection pool saturation. Hermes diagnostic trace initiated.",
+        properties: { variant: "alert" },
+      },
+      {
+        id: `blk-eng-kpi-${Date.now()}`,
+        type: "kpi_strip",
+        properties: {
+          kpis: [
+            { label: "P99 Latency", value: "480ms", trend: "down", status: "critical" },
+            { label: "Error Rate", value: "3.2%", trend: "down", status: "critical" },
+            { label: "MTTR", value: "18m", trend: "neutral", status: "info" },
+          ],
+        },
+      },
+      {
+        id: `blk-eng-action-${Date.now()}`,
+        type: "action_button",
+        content: "Execute Governed Traffic Reroute (Route B)",
+        properties: {
+          capabilityId: "ops.gateway.reroute",
+          policyRef: "dec_emergency_reroute",
+          riskClass: "critical",
+        },
+      },
+      {
+        id: `blk-eng-check-1-${Date.now()}`,
+        type: "checklist",
+        content: "1. Drain affected edge worker instances in region us-east-1",
+        properties: { completed: true },
+      },
+      {
+        id: `blk-eng-check-2-${Date.now()}`,
+        type: "checklist",
+        content: "2. Verify Redis replica health and scale connection pool capacity",
+        properties: { completed: false },
+      },
+      {
+        id: `blk-eng-twin-${Date.now()}`,
+        type: "twin_assistant",
+        properties: { entityTitle },
+      },
+    ],
+  },
+  {
+    id: "blank_canvas",
+    name: "Blank Document Slate",
+    description: "Clean slate for assembling a fully custom workbench layout from the UI Component Library.",
+    icon: FileText,
+    createBlocks: (_records, entityTitle) => [
+      {
+        id: `blk-head-${Date.now()}`,
+        type: "heading",
+        content: entityTitle || "Workspace Document",
+        properties: {},
+      },
+      {
+        id: `blk-para-${Date.now()}`,
+        type: "paragraph",
+        content: "Start typing or open the UI Block Library to assemble your custom workbench.",
+        properties: {},
+      },
+    ],
+  },
+];
+
 export function CanvasSurface({
   pageTitle,
   breadcrumbs,
@@ -183,6 +548,26 @@ export function CanvasSurface({
   const [twinPrompt, setTwinPrompt] = useState("");
   const [twinProposal, setTwinProposal] = useState<string | null>(null);
   const [isTwinThinking, setIsTwinThinking] = useState(false);
+
+  // UI Component Library & Editable Workbench State
+  const [isComponentLibraryOpen, setIsComponentLibraryOpen] = useState(false);
+  const [isTemplatesMenuOpen, setIsTemplatesMenuOpen] = useState(false);
+  const [isEditLayoutMode, setIsEditLayoutMode] = useState(false);
+  const [libraryFilterCategory, setLibraryFilterCategory] = useState<string>("all");
+  const [librarySearchQuery, setLibrarySearchQuery] = useState("");
+
+  const filteredComponents = useMemo(() => {
+    return UI_COMPONENT_CATALOG.filter((item) => {
+      const matchesCategory =
+        libraryFilterCategory === "all" || item.category === libraryFilterCategory;
+      const matchesSearch =
+        !librarySearchQuery.trim() ||
+        item.title.toLowerCase().includes(librarySearchQuery.toLowerCase()) ||
+        item.description.toLowerCase().includes(librarySearchQuery.toLowerCase()) ||
+        item.badge.toLowerCase().includes(librarySearchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    });
+  }, [libraryFilterCategory, librarySearchQuery]);
 
   // Local blocks for Document mode
   const [blocks, setBlocks] = useState<CanvasBlock[]>(() => {
@@ -371,6 +756,46 @@ export function CanvasSurface({
             {syncStatus === "syncing" ? "Syncing to Spine..." : "Live Spine Sync"}
           </div>
 
+          {/* UI Block Library button */}
+          <Button
+            size="sm"
+            variant={isComponentLibraryOpen ? "default" : "outline"}
+            onClick={() => {
+              setIsComponentLibraryOpen((v) => !v);
+              setIsTemplatesMenuOpen(false);
+            }}
+            className="h-7 px-2.5 text-xs gap-1.5"
+          >
+            <Library className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">UI Library</span>
+          </Button>
+
+          {/* Templates button */}
+          <Button
+            size="sm"
+            variant={isTemplatesMenuOpen ? "default" : "outline"}
+            onClick={() => {
+              setIsTemplatesMenuOpen((v) => !v);
+              setIsComponentLibraryOpen(false);
+            }}
+            className="h-7 px-2.5 text-xs gap-1.5"
+          >
+            <LayoutTemplate className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Templates</span>
+          </Button>
+
+          {/* Edit Layout toggle */}
+          <Button
+            size="sm"
+            variant={isEditLayoutMode ? "secondary" : "ghost"}
+            onClick={() => setIsEditLayoutMode((v) => !v)}
+            className="h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground"
+            title="Toggle block editing controls"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{isEditLayoutMode ? "Done" : "Edit Layout"}</span>
+          </Button>
+
           {/* Mode Switcher Tabs */}
           <div className="inline-flex rounded-lg border border-border bg-muted/30 p-0.5 text-xs">
             <button
@@ -447,6 +872,17 @@ export function CanvasSurface({
             </span>
             <Button
               size="sm"
+              variant="secondary"
+              onClick={() => {
+                setIsComponentLibraryOpen((v) => !v);
+                setIsTemplatesMenuOpen(false);
+              }}
+              className="h-7 px-2.5 text-xs font-semibold text-primary gap-1"
+            >
+              <Library className="w-3 h-3" /> UI Library
+            </Button>
+            <Button
+              size="sm"
               variant="ghost"
               onClick={() => addBlock("paragraph")}
               className="h-7 px-2 text-xs"
@@ -511,6 +947,146 @@ export function CanvasSurface({
             </Button>
           </div>
 
+          {/* ── UI Component Library Drawer / Palette ── */}
+          {isComponentLibraryOpen && (
+            <div className="rounded-xl border border-primary/30 bg-card p-4 shadow-md transition-all">
+              <div className="flex items-center justify-between pb-3 border-b border-border/60">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Library className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-sm font-semibold text-foreground">UI Component Library</h2>
+                      <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-mono">
+                        {UI_COMPONENT_CATALOG.length} Blocks
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Governed Spine UI components ready to insert into your Editable Workbench
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setIsComponentLibraryOpen(false)}
+                  className="h-7 w-7 p-0"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+
+              {/* Filter categories & search */}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1 overflow-x-auto text-xs">
+                  {["all", "kpi", "table", "action", "twin", "vault", "content"].map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => setLibraryFilterCategory(cat)}
+                      className={cn(
+                        "px-2.5 py-1 rounded-md capitalize font-medium transition-colors text-xs",
+                        libraryFilterCategory === cat
+                          ? "bg-primary text-primary-foreground shadow-xs"
+                          : "bg-muted/40 text-muted-foreground hover:bg-muted"
+                      )}
+                    >
+                      {cat === "all" ? "All Components" : cat}
+                    </button>
+                  ))}
+                </div>
+                <div className="relative w-48">
+                  <Search className="absolute left-2 top-2 h-3.5 w-3.5 text-muted-foreground" />
+                  <Input
+                    placeholder="Filter components..."
+                    value={librarySearchQuery}
+                    onChange={(e) => setLibrarySearchQuery(e.target.value)}
+                    className="h-7 text-xs pl-7"
+                  />
+                </div>
+              </div>
+
+              {/* Component Cards Grid */}
+              <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto pr-1">
+                {filteredComponents.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex flex-col justify-between p-3 rounded-lg border border-border/80 bg-background hover:border-primary/50 hover:shadow-xs transition-all text-xs"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="font-semibold text-foreground">{item.title}</span>
+                        <Badge variant="outline" className="text-[9px] px-1 py-0">
+                          {item.badge}
+                        </Badge>
+                      </div>
+                      <p className="text-muted-foreground text-[11px] leading-relaxed mb-2.5">
+                        {item.description}
+                      </p>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        const blk = item.createBlock(records, docTitle);
+                        setBlocks((prev) => [...prev, blk]);
+                      }}
+                      className="h-6 text-xs w-full gap-1 text-primary hover:bg-primary hover:text-primary-foreground font-medium"
+                    >
+                      <Plus className="w-3 h-3" /> Add to Workbench
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ── Workbench Templates Drawer ── */}
+          {isTemplatesMenuOpen && (
+            <div className="rounded-xl border border-border bg-card p-4 shadow-md transition-all">
+              <div className="flex items-center justify-between pb-2 border-b border-border/60">
+                <div className="flex items-center gap-2">
+                  <LayoutTemplate className="h-4 w-4 text-primary" />
+                  <h2 className="text-sm font-semibold">Workbench Template Presets</h2>
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setIsTemplatesMenuOpen(false)}
+                  className="h-7 w-7 p-0"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {WORKBENCH_TEMPLATES.map((tmpl) => (
+                  <div
+                    key={tmpl.id}
+                    className="p-3 rounded-lg border border-border/80 bg-background hover:border-primary/50 transition-all text-xs"
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <tmpl.icon className="w-4 h-4 text-primary" />
+                      <span className="font-semibold">{tmpl.name}</span>
+                    </div>
+                    <p className="text-muted-foreground text-[11px] mb-2">{tmpl.description}</p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        const newBlocks = tmpl.createBlocks(records, docTitle);
+                        setBlocks(newBlocks);
+                        setIsTemplatesMenuOpen(false);
+                      }}
+                      className="h-6 text-xs w-full"
+                    >
+                      Apply Template
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Governed Action Feedback Banner */}
           {governedActionOutput && (
             <div className="p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 text-emerald-700 dark:text-emerald-400 text-xs flex items-center justify-between">
@@ -541,7 +1117,12 @@ export function CanvasSurface({
                 className="group relative rounded-lg border border-transparent p-2 transition-all hover:border-border/60 hover:bg-muted/10"
               >
                 {/* Block Controls (Hover Toolbar) */}
-                <div className="absolute right-2 top-2 hidden items-center gap-1 rounded border border-border bg-background px-1.5 py-0.5 shadow-sm group-hover:flex z-10">
+                <div
+                  className={cn(
+                    "absolute right-2 top-2 items-center gap-1 rounded border border-border bg-background px-1.5 py-0.5 shadow-sm z-10",
+                    isEditLayoutMode ? "flex" : "hidden group-hover:flex"
+                  )}
+                >
                   <Badge variant="outline" className="text-[9px] uppercase font-mono px-1">
                     {block.type}
                   </Badge>
@@ -718,17 +1299,25 @@ export function CanvasSurface({
                   </div>
                 )}
 
-                {/* ── Block Type: Twin Assistant / Copilot ── */}
-                {block.type === "twin_assistant" && (
-                  <div className="rounded-lg border border-border bg-muted/20 p-3">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Bot className="w-4 h-4 text-primary" />
-                      <span className="text-xs font-semibold">
-                        Spine Twin Copilot · {block.properties?.entityTitle as string || docTitle}
-                      </span>
-                      <span className="ml-auto text-[10px] text-muted-foreground">
-                        Governed ActiveContextBundle
-                      </span>
+                {/* ── Block Type: Twin Work Session (AI Counterpart) ── */}
+                {(block.type === "twin_assistant" || block.type === "twin_work_session") && (
+                  <div className="rounded-lg border border-indigo-500/20 bg-indigo-500/5 p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-indigo-500/10">
+                      <div className="flex items-center gap-2">
+                        <Bot className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                        <span className="text-xs font-semibold text-foreground">
+                          Spine Twin Work Session · {block.properties?.entityTitle as string || docTitle}
+                        </span>
+                        <Badge variant="outline" className="text-[9px] font-mono px-1 border-indigo-500/30 text-indigo-600 dark:text-indigo-400">
+                          AI Counterpart
+                        </Badge>
+                      </div>
+                      <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          Orchestrating Sub-Agents (Schema, Autotuner, Triage, Hermes)
+                        </span>
+                      </div>
                     </div>
 
                     <div className="flex gap-2">
@@ -736,13 +1325,13 @@ export function CanvasSurface({
                         value={twinPrompt}
                         onChange={(e) => setTwinPrompt(e.target.value)}
                         placeholder="Ask Twin to analyze risks, summarize commitments, or propose doc edits..."
-                        className="text-xs h-8"
+                        className="text-xs h-8 bg-background"
                       />
                       <Button
                         size="sm"
                         onClick={handleAskTwin}
                         disabled={isTwinThinking || !twinPrompt.trim()}
-                        className="h-8 text-xs gap-1.5"
+                        className="h-8 text-xs gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium"
                       >
                         {isTwinThinking ? (
                           <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -754,16 +1343,20 @@ export function CanvasSurface({
                     </div>
 
                     {twinProposal && (
-                      <div className="mt-3 p-2.5 rounded border border-indigo-500/20 bg-indigo-500/5 text-xs">
-                        <p className="text-foreground/90 leading-relaxed mb-2">
+                      <div className="mt-3 p-3 rounded-lg border border-indigo-500/30 bg-background text-xs shadow-xs">
+                        <div className="flex items-center gap-2 mb-1.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                          <Brain className="w-3.5 h-3.5" />
+                          <span>Twin Synthesis & Proposed Plan</span>
+                        </div>
+                        <p className="text-foreground/90 leading-relaxed mb-3">
                           {twinProposal}
                         </p>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
                           <Button
                             size="sm"
                             variant="secondary"
                             onClick={handleInsertTwinProposal}
-                            className="h-6 text-[10px] gap-1"
+                            className="h-6 text-[10px] gap-1 font-medium"
                           >
                             <Plus className="w-3 h-3" /> Insert into Document
                           </Button>
@@ -775,9 +1368,9 @@ export function CanvasSurface({
                                 "dec_twin_proposal"
                               )
                             }
-                            className="h-6 text-[10px] gap-1"
+                            className="h-6 text-[10px] gap-1 bg-amber-600 hover:bg-amber-700 text-white font-medium"
                           >
-                            <ShieldCheck className="w-3 h-3" /> Execute via Route B
+                            <ShieldCheck className="w-3 h-3" /> Execute via Route B (Hermes)
                           </Button>
                         </div>
                       </div>

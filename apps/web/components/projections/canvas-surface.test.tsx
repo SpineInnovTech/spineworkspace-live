@@ -169,6 +169,88 @@ describe("CanvasSurface (Coda / Superhuman Docs-Inspired Architecture)", () => {
   });
 
 
+  it("opens UI Component Library drawer and inserts a component into the canvas", () => {
+    render(
+      <CanvasSurface
+        pageTitle="Workspace Document"
+        breadcrumbs={["Work"]}
+        intro="Test intro"
+        subpages={[]}
+        onSelect={() => {}}
+        records={mockRecords}
+      />
+    );
+
+    // Click UI Library button
+    const uiLibBtn = screen.getAllByRole("button", { name: /UI Library/i })[0];
+    fireEvent.click(uiLibBtn);
+
+    // Component library drawer opens
+    expect(screen.getByText("UI Component Library")).toBeTruthy();
+    expect(screen.getByText("Executive Synthesis Callout")).toBeTruthy();
+
+    // Filter by "Executive" in the component library search
+    const filterInput = screen.getByPlaceholderText("Filter components...");
+    fireEvent.change(filterInput, { target: { value: "Executive" } });
+
+    // Add Executive Synthesis Callout to workbench
+    const addBtn = screen.getByRole("button", { name: /Add to Workbench/i });
+    fireEvent.click(addBtn);
+
+    // Component block added into document
+    expect(screen.getByText(/Executive Context Synthesis/i)).toBeTruthy();
+  });
+
+  it("opens Workbench Templates drawer and applies the Deal Closing Room template", () => {
+    render(
+      <CanvasSurface
+        pageTitle="Acme Deal Workspace"
+        breadcrumbs={["Sales", "Acme"]}
+        intro="Deal Closing Room"
+        subpages={[]}
+        onSelect={() => {}}
+        records={mockRecords}
+      />
+    );
+
+    // Open Templates drawer
+    const tmplBtn = screen.getByRole("button", { name: /Templates/i });
+    fireEvent.click(tmplBtn);
+
+    expect(screen.getByText("Workbench Template Presets")).toBeTruthy();
+    expect(screen.getByText("Revenue & Deal Room")).toBeTruthy();
+
+    // Apply Deal Closing Room template
+    const applyBtns = screen.getAllByRole("button", { name: /Apply Template/i });
+    // Index 1 corresponds to Deal Closing Room
+    fireEvent.click(applyBtns[1]);
+
+    // Deal room blocks now rendered
+    expect(screen.getByText(/Acme Deal Workspace · Deal Closing Room/i)).toBeTruthy();
+    expect(screen.getByText(/Contract ARR/i)).toBeTruthy();
+    expect(screen.getByText("$320,000")).toBeTruthy();
+  });
+
+  it("toggles Edit Layout mode and enables persistent block controls", () => {
+    render(
+      <CanvasSurface
+        pageTitle="Workspace Document"
+        breadcrumbs={["Work"]}
+        intro="Test intro"
+        subpages={[]}
+        onSelect={() => {}}
+        records={mockRecords}
+      />
+    );
+
+    // Click Edit Layout button
+    const editBtn = screen.getByRole("button", { name: /Edit Layout/i });
+    fireEvent.click(editBtn);
+
+    // Button label toggles to "Done"
+    expect(screen.getByRole("button", { name: /Done/i })).toBeTruthy();
+  });
+
   it("preserves production fixture guard: empty records with no blocks shows empty projection message", () => {
     render(
       <CanvasSurface

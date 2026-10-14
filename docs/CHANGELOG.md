@@ -22,6 +22,18 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-TWIN · SPINE-PROJ · SPINE-UI · SPINE-GOV · SPINE-EXEC]** Twin Workbench (L3 AI Operating Surface), UI Component Library Studio, and Governed Multi-Agent Mesh (2026-10-14).
+  - Twin Workbench Architecture (`apps/web/components/workbench/twin-workbench.tsx`, `packages/contracts/src/platform/twin-workbench.ts`):
+    - Retired "Twin as sidebar chatbot" as primary architecture; established Spine Twin as a first-class AI Workbench (L3) with equal stature to Human Workbench (L1).
+    - Single Point of Interaction: Positioned Spine Twin as the unified counterpart orchestrating specialized sub-agents (`Spine Schema Agent`, `Adaptive Autotuner`, `Domain Specialist Agent`, `Triage Bot`, `Context Assembly & Discovery Agent`, `Hermes Runtime`).
+    - Goal Management & Execution DAG: Implemented interactive 5-step execution plan (Context gathering -> Risk identification -> Intervention drafting -> Human approval gate -> Hermes execution) with policy checks and signed receipt capture.
+  - UI Component Library & Editable Workbench (`apps/web/components/projections/canvas-surface.tsx`):
+    - Implemented UI Component Library Drawer with 10 governed Spine blocks across 6 categories (`Metrics & KPIs`, `Data & Spine Fabric`, `Governed Actions`, `AI Twin`, `Document Vault`, `Layout & Content`).
+    - Implemented Workbench Template Presets (`Account Success 360`, `Revenue & Deal Room`, `Engineering Incident War Room`, `Blank Canvas`) with 1-click layout assembly.
+    - Added Edit Layout Mode with persistent block reordering, deletion, and connection badges.
+    - Elevated `twin_assistant` to `Twin Work Session` (AI Counterpart) block with sub-agent status and in-place document proposals.
+  - Proof: `pnpm --filter @spineworkspace/contracts run build` (clean); `pnpm --filter @spineworkspace/web test components/workbench/twin-workbench.test.tsx components/projections/canvas-surface.test.tsx components/l1/production-fixture-guard.test.tsx components/projections/canvas-nodes-from-payload.test.ts` (30/30 passed); `node scripts/check-architecture-boundaries.mjs` (24/24 passed); `git diff --check` (clean).
+
 - **[SPINE-PROJ · SPINE-UI · SPINE-TWIN · SPINE-GOV · SPINE-CTX]** Coda / Superhuman Docs-Inspired Canvas Document Architecture, Multi-Mode Workspace, and Governed Action Execution (2026-10-14).
   - Canvas Document Contracts (`packages/contracts/src/platform/canvas-document.ts`):
     - Defined `CanvasDocument`, `CanvasBlock`, `CanvasBlockType` (`heading`, `paragraph`, `callout`, `table`, `kpi_strip`, `action_button`, `twin_assistant`, `document_vault`, `checklist`, `embed`), `CanvasDataBinding`, `CanvasOperation`, `CanvasEditProposal`, and `CanvasViewMode` (`document`, `database`, `graph`).
