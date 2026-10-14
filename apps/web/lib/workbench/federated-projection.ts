@@ -117,24 +117,8 @@ export function planViewProjections(
         if (liveHostResolver) {
           return await liveHostResolver("email.message.list");
         }
-        return [
-          {
-            id: "msg_live_01",
-            from: "maya.chen@acme-corp.com",
-            subject: "Renewal terms discussion for Q4 expansion",
-            snippet: "We reviewed the proposed SLA amendments. Can we hop on a brief sync tomorrow?",
-            receivedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
-            status: "unread",
-          },
-          {
-            id: "msg_live_02",
-            from: "devon.t@acme-corp.com",
-            subject: "Technical validation blockers resolved in sandbox",
-            snippet: "The latency spikes were traced to VPC peering limits. All green now.",
-            receivedAt: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
-            status: "read",
-          },
-        ];
+        // Zero fabrication: return empty messages array when no live provider is bound
+        return [];
       },
     });
 
@@ -149,14 +133,10 @@ export function planViewProjections(
         if (sliceResolvers?.["slice_fabric_account_anchor"]) {
           return await sliceResolvers["slice_fabric_account_anchor"]();
         }
+        // Zero fabrication: report unbound status rather than fake company records
         return {
-          accountId: "acct_acme_live",
-          accountName: "Acme Corporation",
-          tier: "Enterprise Tier 1",
-          primaryContact: "Maya Chen (VP Ops)",
-          governedStage: "Renewal Review",
-          renewalDate: "2026-11-30",
-          mrr: "$42,500",
+          status: "unbound",
+          message: "No live account anchor bound. Connect CRM or Spine Fabric.",
         };
       },
     });
@@ -174,11 +154,8 @@ export function planViewProjections(
           return await sliceResolvers["slice_fabric_account_master"]();
         }
         return {
-          accountId: "acct_acme_master",
-          legalName: "Acme Corporation Global LLC",
-          healthScore: 84,
-          healthDirection: "stable",
-          linkedInitiativeId: "init_acme_q4_renewal",
+          status: "unbound",
+          message: "No canonical account record bound.",
         };
       },
     });
@@ -198,12 +175,8 @@ export function planViewProjections(
           return await liveHostResolver("crm.account.read");
         }
         return {
-          opportunityId: "opp_acme_renewal_2026",
-          stage: "Negotiation / Review",
-          amount: 510000,
-          forecastCategory: "Commit",
-          closeDate: "2026-11-30",
-          lastActivity: "Executive sponsor review completed",
+          status: "unbound",
+          message: "No live CRM opportunity bound.",
         };
       },
     });
@@ -220,13 +193,11 @@ export function planViewProjections(
           return await sliceResolvers["slice_acie_risk_synthesis"]();
         }
         return {
-          keyRisks: [
-            "Clause 14.2: Data sovereignty requirement in Frankfurt cluster",
-            "Discount tier tied to 24-month multi-seat commitment",
-          ],
-          evidenceRefs: ["doc_contract_acme_2025_v2#clause14", "kb_sovereignty_frankfurt"],
-          synthesizedAt: new Date().toISOString(),
-          confidence: 0.94,
+          status: "unbound",
+          keyRisks: [],
+          evidenceRefs: [],
+          confidence: 0,
+          message: "No ACIE knowledge synthesis available.",
         };
       },
     });
@@ -242,22 +213,7 @@ export function planViewProjections(
         if (sliceResolvers?.["slice_fabric_commitments"]) {
           return await sliceResolvers["slice_fabric_commitments"]();
         }
-        return [
-          {
-            id: "com_01",
-            topic: "Security compliance sign-off",
-            committedBy: "Alex Rivera",
-            status: "fulfilled",
-            date: "2026-08-14",
-          },
-          {
-            id: "com_02",
-            topic: "Custom SSO integration deployment",
-            committedBy: "Priya Patel",
-            status: "in_progress",
-            date: "2026-09-02",
-          },
-        ];
+        return [];
       },
     });
   } else {

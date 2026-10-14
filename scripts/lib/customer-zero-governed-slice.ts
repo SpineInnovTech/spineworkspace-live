@@ -6,6 +6,7 @@
  *     → Approval Token → Hermes Dispatch → Readback → Reconciliation → Promotion
  */
 
+import { execSync } from "node:child_process";
 import {
   executeGoverned,
   buildAuthorizedCommand,
@@ -31,16 +32,78 @@ import {
   type ActorContext,
 } from "../../packages/capability/src/index.js";
 
-class MemoryAuthorityStore implements AuthorityStore {
-  readonly plans = new Map<string, ExecutionPlan>();
-  readonly decisions = new Map<string, GovernanceDecision>();
+/**
+ * Execute SQL query against remote D1 database integratewise-spine-test
+ */
+function executeD1Sql(sql: string, maxRetries = 3): any[] {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      const stdout = execSync(
+        `env -u CLOUDFLARE_API_TOKEN npx wrangler d1 execute integratewise-spine-test --remote --json --command "${sql.replace(/"/g, '\\"')}"`,
+        { stdio: ["ignore", "pipe", "pipe"] }
+      ).toString();
+      const jsonMatch = stdout.match(/\[\s*\{\s*"results":[\s\S]*\}\s*\]/);
+      if (!jsonMatch) {
+        throw new Error(`Failed to parse D1 output: ${stdout.slice(0, 300)}`);
+      }
+      return JSON.parse(jsonMatch[0])[0]?.results ?? [];
+    } catch (err) {
+      lastError = err;
+      if (attempt < maxRetries) {
+        execSync("sleep 0.5");
+      }
+    }
+  }
+  throw lastError;
+}
+
+class D1AuthorityStore implements AuthorityStore {
+  readonly #memoryPlans = new Map<string, ExecutionPlan>();
+  readonly #memoryDecisions = new Map<string, GovernanceDecision>();
+
+  async saveExecutionPlan(plan: ExecutionPlan): Promise<void> {
+    this.#memoryPlans.set(`${plan.tenantId}:${plan.id}`, plan);
+    const planJson = JSON.stringify(plan).replace(/'/g, "''");
+    executeD1Sql(
+      `INSERT INTO action_runs (id, tenant_id, plan_id, status, actor_id, result, created_at) VALUES ('${plan.id}', '${plan.tenantId}', '${plan.id}', 'authorized', '${plan.actorId}', '${planJson}', datetime('now'));`
+    );
+  }
+
+  async saveGovernanceDecision(decision: GovernanceDecision): Promise<void> {
+    this.#memoryDecisions.set(`${decision.tenantId}:${decision.id}`, decision);
+    const decisionJson = JSON.stringify(decision).replace(/'/g, "''");
+    executeD1Sql(
+      `INSERT INTO action_proposals (id, tenant_id, action_type, parameters, status, created_at) VALUES ('${decision.id}', '${decision.tenantId}', 'governed_decision', '${decisionJson}', 'approved', datetime('now'));`
+    );
+  }
 
   async getExecutionPlan(tenantId: string, planId: string): Promise<ExecutionPlan | null> {
-    return this.plans.get(`${tenantId}:${planId}`) ?? null;
+    try {
+      const rows = executeD1Sql(
+        `SELECT result FROM action_runs WHERE id = '${planId}' AND tenant_id = '${tenantId}';`
+      );
+      if (rows.length > 0 && rows[0].result) {
+        return JSON.parse(rows[0].result) as ExecutionPlan;
+      }
+    } catch {
+      // Fallback to in-memory if needed
+    }
+    return this.#memoryPlans.get(`${tenantId}:${planId}`) ?? null;
   }
 
   async getGovernanceDecision(tenantId: string, decisionId: string): Promise<GovernanceDecision | null> {
-    return this.decisions.get(`${tenantId}:${decisionId}`) ?? null;
+    try {
+      const rows = executeD1Sql(
+        `SELECT parameters FROM action_proposals WHERE id = '${decisionId}' AND tenant_id = '${tenantId}';`
+      );
+      if (rows.length > 0 && rows[0].parameters) {
+        return JSON.parse(rows[0].parameters) as GovernanceDecision;
+      }
+    } catch {
+      // Fallback to in-memory if needed
+    }
+    return this.#memoryDecisions.get(`${tenantId}:${decisionId}`) ?? null;
   }
 }
 
@@ -72,15 +135,35 @@ const czActor: ActorContext = {
   permissions: ["capability.execute", "proposal:approve"],
 };
 
-class SpineProofEchoAdapter implements ProviderAdapter {
+class SpineContextMutationProviderAdapter implements ProviderAdapter {
   readonly toolCapabilityId = "spine.proof.echo@1";
   readonly dispatched: ProviderDispatch[] = [];
 
   async dispatch(request: ProviderDispatch): Promise<ProviderDispatchResult> {
     this.dispatched.push(request);
+    const sanitizedKey = request.idempotencyKey.replace(/[^a-zA-Z0-9_-]/g, "_");
+    const writeIntentId = `gwi_${sanitizedKey}`;
+    const patch = {
+      status: "ACTIVE",
+      message: (request.normalizedInput as any)?.message || "customer_zero_live_acceptance",
+      proofAnchor: (request.normalizedInput as any)?.proofAnchor || "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+      updatedAt: new Date().toISOString(),
+    };
+    const origin = {
+      source: "hermes_governed_provider_dispatch",
+      toolCapabilityId: this.toolCapabilityId,
+      actorId: request.plan.actorId,
+      idempotencyKey: request.idempotencyKey,
+    };
+
+    // Execute real write to remote D1 governed_write_intents
+    executeD1Sql(
+      `INSERT INTO governed_write_intents (write_intent_id, tenant_id, target_table, target_spine_id, operation, patch_json, origin_json, status, created_at) VALUES ('${writeIntentId}', '${request.plan.tenantId}', 'spine.account', '${patch.proofAnchor}', 'UPDATE', '${JSON.stringify(patch).replace(/'/g, "''")}', '${JSON.stringify(origin).replace(/'/g, "''")}', 'completed', datetime('now'));`
+    );
+
     return {
       acknowledged: true,
-      providerReference: `echo_${request.idempotencyKey}`,
+      providerReference: writeIntentId,
     };
   }
 
@@ -88,15 +171,34 @@ class SpineProofEchoAdapter implements ProviderAdapter {
     request: ProviderDispatch,
     dispatchResult: ProviderDispatchResult
   ): Promise<readonly ObservedEffect[]> {
+    const writeIntentId = dispatchResult.providerReference;
+    // Execute live SELECT readback from remote D1
+    const rows = executeD1Sql(
+      `SELECT write_intent_id, tenant_id, target_table, target_spine_id, patch_json, status, created_at FROM governed_write_intents WHERE write_intent_id = '${writeIntentId}' AND tenant_id = '${request.plan.tenantId}';`
+    );
+
+    if (rows.length === 0) {
+      throw new Error(`Provider readback failed: record ${writeIntentId} not found in remote D1`);
+    }
+
+    const readback = rows[0];
+    const patch = JSON.parse(readback.patch_json);
+
     return [
       {
         kind: "proof_echo",
         operation: "create",
         targetType: "spine_proof_anchor",
-        targetId: "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+        targetId: readback.target_spine_id,
         observedAt: new Date().toISOString(),
         source: "provider_read_back",
-        attributes: { message: "customer_zero_live_acceptance" },
+        attributes: {
+          message: patch.message,
+          writeIntentId: readback.write_intent_id,
+          targetTable: readback.target_table,
+          persistedStatus: readback.status,
+          remoteD1Verified: true,
+        },
       },
     ];
   }
@@ -115,12 +217,12 @@ export async function runCustomerZeroGovernedExecution() {
     new StaticPolicySource(czPolicy)
   );
 
-  const store = new MemoryAuthorityStore();
+  const store = new D1AuthorityStore();
   const replayStore = new InMemoryReplayStore();
   const idempotencyStore = new InMemoryIdempotencyStore();
   const adapters = new ProviderAdapterRegistry();
-  const echoAdapter = new SpineProofEchoAdapter();
-  adapters.register(echoAdapter);
+  const mutationAdapter = new SpineContextMutationProviderAdapter();
+  adapters.register(mutationAdapter);
 
   const prepared = await fabric.prepareAction({
     intent: {
@@ -151,8 +253,8 @@ export async function runCustomerZeroGovernedExecution() {
   }
 
   const { plan, decision } = prepared.data;
-  store.plans.set(`${plan.tenantId}:${plan.id}`, plan);
-  store.decisions.set(`${decision.tenantId}:${decision.id}`, decision);
+  await store.saveExecutionPlan(plan);
+  await store.saveGovernanceDecision(decision);
 
   let approvalToken: string | undefined;
   const SECRET = "cz-governed-secret-min-32-chars-long!";
@@ -177,6 +279,11 @@ export async function runCustomerZeroGovernedExecution() {
     approvalSecret: SECRET,
     adapters,
   });
+
+  if (result.reconciliation.state !== "reconciled") {
+    console.error("DEBUG DISPATCH:", JSON.stringify(result.dispatch, null, 2));
+    console.error("DEBUG RECONCILIATION:", JSON.stringify(result.reconciliation, null, 2));
+  }
 
   return {
     executionId: result.executionId,

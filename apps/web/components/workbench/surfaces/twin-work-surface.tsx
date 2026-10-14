@@ -50,6 +50,7 @@ export interface TwinWorkSurfaceProps {
   onStepsChange?: (steps: TwinPlanStep[]) => void;
   receiptId?: string | null;
   onReceiptIdChange?: (receiptId: string | null) => void;
+  domainId?: string;
   className?: string;
 }
 
@@ -131,6 +132,7 @@ export function TwinWorkSurface({
   onStepsChange,
   receiptId: receiptIdProp,
   onReceiptIdChange,
+  domainId: domainIdProp,
   className,
 }: TwinWorkSurfaceProps) {
   const [goal, setGoal] = useState<TwinGoal>(UNASSIGNED_TWIN_GOAL);
@@ -155,13 +157,14 @@ export function TwinWorkSurface({
             steps: currentSteps,
             receiptId: currentReceipt,
             denialEvidenceId: currentDenial,
+            domainId: domainIdProp || "account_success",
           }),
         });
       } catch {
         // Fallback gracefully if offline
       }
     },
-    []
+    [domainIdProp]
   );
 
   const handleApproveStep = useCallback(
@@ -232,11 +235,59 @@ export function TwinWorkSurface({
         const verifiedReceipt =
           (data?.executed?.receipt as string) ||
           (data?.executed?.receipt_id as string) ||
+          (data?.executed?.execution_id as string) ||
           (data?.receipt as string) ||
           (data?.receipt_id as string);
 
-        if (!verifiedReceipt) {
-          throw new Error("Hermes executed action but returned no verified receipt");
+        const hasValidReceipt = typeof verifiedReceipt === "string" && verifiedReceipt.length > 5;
+
+        // Independent reconciliation check (provider reality matched expected effects)
+        const isReconciled =
+          data?.executed?.reconciliation?.state === "reconciled" ||
+          data?.executed?.reconciliation?.matches === true ||
+          data?.executed?.reconciled === true ||
+          data?.reconciliation?.state === "reconciled" ||
+          data?.reconciled === true;
+
+        const isExecutionComplete =
+          data?.executed?.complete === true ||
+          data?.executed?.state === "completed" ||
+          data?.success === true;
+
+        if (!hasValidReceipt || !isReconciled || !isExecutionComplete) {
+          const reason = !hasValidReceipt
+            ? "Hermes executed action but returned no verified receipt"
+            : !isReconciled
+            ? "Execution reconciliation failed: provider reality did not match expected effects"
+            : "Hermes execution marked incomplete";
+          const denId = `den_reconciliation_${Date.now().toString(36)}`;
+          setDenialEvidenceId(denId);
+          setExecutionMessage(reason);
+
+          const nextSteps = steps.map((step) => {
+            if (step.id === stepId || step.stepNumber === 4) {
+              return {
+                ...step,
+                status: "failed" as const,
+                denialEvidenceId: denId,
+                outputSummary: `Execution halted: ${reason}. Denial evidence: ${denId}. Zero receipts produced.`,
+              };
+            }
+            if (step.stepNumber === 5) {
+              return {
+                ...step,
+                status: "failed" as const,
+                outputSummary: "Downstream execution blocked due to reconciliation failure.",
+              };
+            }
+            return step;
+          });
+
+          if (onStepsChange) onStepsChange(nextSteps);
+          else setInternalSteps(nextSteps);
+
+          void persistRuntimeWork(goal, nextSteps, null, denId);
+          return;
         }
 
         if (onReceiptIdChange) onReceiptIdChange(verifiedReceipt);
@@ -251,7 +302,7 @@ export function TwinWorkSurface({
               ...step,
               status: "completed" as const,
               receiptId: verifiedReceipt,
-              outputSummary: "Hermes executed Route B writeback and signed cryptographic audit receipt.",
+              outputSummary: "Hermes executed Route B writeback and signed cryptographic audit receipt (reconciled).",
             };
           }
           return step;

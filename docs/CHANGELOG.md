@@ -22,6 +22,31 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-PROJ · SPINE-SEC · SPINE-UI]** Customer Zero Live Acceptance Certification & Hermes Reconciliation Hardening (2026-10-14).
+  - Twin Work API Fail-Closed Authorization & Genuine Readback (`apps/web/app/api/twin/work/route.ts`):
+    - Added early header mismatch check (`x-tenant-id` header vs body `tenantId`) returning `403 cross_tenant_access_denied`.
+    - Enforced mandatory `resolveCapabilityActor` check returning `401 unauthorized` on missing session for both POST and GET.
+    - Added domain entitlement verification against actor permissions (`403 unauthorized_domain_access`).
+    - Authoritative persistence: returns `502` / honest error on pipeline write failure with zero false `persisted: true`.
+    - Genuine GET readback of active work from canonical storage via `/api/v1/spine/work`.
+  - Twin Execution Reconciliation & Denial Evidence (`apps/web/components/workbench/surfaces/twin-work-surface.tsx`):
+    - Added receipt validation (`hasValidReceipt`), execution completeness check (`complete === true`), and independent reconciliation verification (`reconciliation.state === "reconciled"`).
+    - On failure or reconciliation mismatch: marks step `failed`, records `denialEvidenceId`, sets output summary with zero receipts produced, and blocks downstream execution.
+    - Added test `EXEC-02B` in `twin-work-surface.test.tsx` verifying reconciliation failure handling.
+  - Rule R11 Zero Fabrication (`projection-view-shell.tsx`, `federated-projection.ts`):
+    - Removed synthetic Acme/Globex operational rows; returns truthful `{ status: "unbound" }` and empty state views.
+  - Remote D1 Authority Store & Real Provider Mutation (`scripts/lib/customer-zero-governed-slice.ts`):
+    - Replaced in-memory store with `D1AuthorityStore` persisting execution plans into remote D1 `action_runs` and governance decisions into `action_proposals`, with live readback.
+    - Replaced echo adapter with `SpineContextMutationProviderAdapter`: performs real write into remote D1 `governed_write_intents`, performs live `SELECT` readback from remote D1, verifies matching attributes, and returns observed effects for Hermes reconciliation (`reconciliationState: "reconciled"`, `complete: true`, `promotable: true`).
+  - Dynamic Capability Derivation & Cross-Host Attestation (`scripts/verify-customer-zero-live-gates.mjs`):
+    - Gate E: Dynamically derives capability status (`available` vs `activation_required`) from confirmed remote D1 `tenant_connections` for `iw-customer-zero`.
+    - Gate G: Attests both ChatGPT and Claude in remote D1 `host_estate_reports`, executes signed checkpoint write, simulates Claude resume with digest verification, and executes active cross-tenant adversary drill against `continuity_checkpoints` (0 rows / quarantined).
+  - Proof:
+    - Customer Zero Live Acceptance Gates: 8/8 PASSED LIVE (`scripts/verify-customer-zero-live-gates.mjs` against Descope, remote D1 `integratewise-spine-test`, and Neon Postgres `ep-floral-mode-awdkcrir`).
+    - Architecture boundary checks: 26/26 rules passed clean (`node scripts/check-architecture-boundaries.mjs`).
+    - Conformance tests: 18/18 test files (95/95 tests) passed in `components/workbench/`.
+    - `git diff --check`: clean (0 errors).
+
 - **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-UI · SPINE-SEC · SPINE-PROJ]** Unified Workbench P0 Hardening & Customer Zero Live Conformance (2026-10-14).
   - P0-1 (URL Parameter Escalation Elimination & Tampering Conformance Test):
     - Stripped `role` and `domain` from `searchParams` in `apps/web/app/workspace/workbench/page.tsx`. Only layout-level surface switching (`initialSurface`) is accepted from the URL; authorization is strictly derived from the server-validated session.

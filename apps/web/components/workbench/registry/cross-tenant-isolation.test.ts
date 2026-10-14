@@ -24,6 +24,28 @@ import {
 } from "@spineworkspace/capability";
 import { POST as twinWorkPOST, GET as twinWorkGET } from "@/app/api/twin/work/route";
 
+vi.mock("@/lib/capability/actor", () => ({
+  resolveCapabilityActor: vi.fn().mockImplementation(async (req: Request) => {
+    const auth = req.headers.get("authorization");
+    const tenantHeader = req.headers.get("x-tenant-id");
+    const roleHeader = req.headers.get("x-test-role");
+    const domainHeader = req.headers.get("x-test-domain");
+    if (!auth && !tenantHeader) return null;
+    if (auth === "Bearer invalid" || tenantHeader === "anonymous") return null;
+    const tenantId = tenantHeader || "tenant_alpha_101";
+    const role = roleHeader || "owner";
+    const permissions = role === "owner" ? ["domain:all", "work:write", "work:read"] : domainHeader ? [`domain:${domainHeader}`, "work:write", "work:read"] : ["work:read"];
+    return {
+      actorId: `usr_${tenantId}`,
+      actorType: "human",
+      tenantId,
+      workspaceId: `ws_${tenantId}`,
+      roles: [role],
+      permissions,
+    };
+  }),
+}));
+
 vi.mock("@/lib/spine/create-canonical-work-record", () => ({
   createCanonicalWorkRecord: vi.fn().mockResolvedValue({
     ok: true,
@@ -392,6 +414,56 @@ describe("Multi-Tenant Isolation Conformance (SQL, Hermes, API Routes, Vector, R
       expect(crossRes.status).toBe(403);
       const crossData = await crossRes.json();
       expect(crossData.error).toBe("cross_tenant_access_denied");
+    });
+
+    it("fails closed with HTTP 401 when request has no verified actor session", async () => {
+      // Unauthenticated POST (no token, no tenant)
+      const anonPost = new NextRequest("https://app.spineworkspace.com/api/twin/work", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          goal: { id: "goal_anon", title: "Unauthenticated Goal" },
+          steps: [],
+        }),
+      });
+      const postRes = await twinWorkPOST(anonPost);
+      expect(postRes.status).toBe(401);
+      const postData = await postRes.json();
+      expect(postData.error).toBe("unauthorized");
+
+      // Unauthenticated GET
+      const anonGet = new NextRequest("https://app.spineworkspace.com/api/twin/work?tenantId=tenant_alpha_101", {
+        method: "GET",
+      });
+      const getRes = await twinWorkGET(anonGet);
+      expect(getRes.status).toBe(401);
+      const getData = await getRes.json();
+      expect(getData.error).toBe("unauthorized");
+    });
+
+    it("strictly rejects writes to unauthorized domains with HTTP 403", async () => {
+      // Member actor locked to 'sales' attempting to persist in 'account_success'
+      const unauthorizedDomainReq = new NextRequest("https://app.spineworkspace.com/api/twin/work", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-tenant-id": "tenant_alpha_101",
+          "x-test-role": "member",
+          "x-test-domain": "sales",
+        },
+        body: JSON.stringify({
+          tenantId: "tenant_alpha_101",
+          domainId: "account_success", // Unauthorized target domain
+          goal: { id: "goal_unauth_domain", title: "Domain Breach Attempt" },
+          steps: [],
+        }),
+      });
+
+      const res = await twinWorkPOST(unauthorizedDomainReq);
+      expect(res.status).toBe(403);
+      const data = await res.json();
+      expect(data.error).toBe("unauthorized_domain_access");
+      expect(data.message).toContain("Domain access violation");
     });
   });
 

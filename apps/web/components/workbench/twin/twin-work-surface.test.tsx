@@ -62,6 +62,12 @@ beforeEach(() => {
             executed: {
               receipt: "rcp_hermes_twin_verified_exec_01",
               status: "completed",
+              complete: true,
+              reconciled: true,
+              reconciliation: {
+                state: "reconciled",
+                matches: true,
+              },
             },
           }),
       });
@@ -159,6 +165,60 @@ describe("Twin Work Surface & Hermes Governed Execution (EXEC-01 to EXEC-04, MES
     ).toBeDefined();
 
     // Zero cryptographic receipt should be minted for Step 4
+    expect(screen.queryByText(/Receipt: rcp_hermes_twin_/i)).toBeNull();
+  });
+
+  it("EXEC-02B: halts execution and records denial evidence with zero receipts when independent reconciliation fails", async () => {
+    // Mock reconciliation failure: provider state mismatch
+    global.fetch = vi.fn().mockImplementation((url: string) => {
+      if (String(url).includes("/api/twin")) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () =>
+            Promise.resolve({
+              success: true,
+              action: "approve",
+              executed: {
+                receipt: "rcp_hermes_twin_unverified",
+                status: "failed",
+                complete: false,
+                reconciled: false,
+                reconciliation: {
+                  state: "mismatch",
+                  matches: false,
+                },
+              },
+            }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ ok: true }),
+      });
+    });
+
+    render(<TwinWorkSurface steps={TEST_TWIN_STEPS} />);
+
+    const approveButton = screen.getByRole("button", { name: /Approve & Execute/i });
+    fireEvent.click(approveButton);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("denial-audit-banner")).toBeDefined();
+    });
+
+    // Step 4 and Step 5 must be marked failed
+    const failedBadges = screen.getAllByText("failed");
+    expect(failedBadges.length).toBeGreaterThanOrEqual(2);
+
+    expect(screen.getByText(/Execution Denied & Audited:/i)).toBeDefined();
+    expect(screen.getAllByText(/den_reconciliation_/i).length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getByText(/Execution halted: Execution reconciliation failed/i)
+    ).toBeDefined();
+
+    // Zero cryptographic receipt displayed for Step 4
     expect(screen.queryByText(/Receipt: rcp_hermes_twin_/i)).toBeNull();
   });
 

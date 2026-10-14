@@ -31,15 +31,9 @@ interface Props {
 type Row = { name: string; stage: string; owner: string; status: string; score: number };
 const owners = ["Nirmal", "Aarav", "Maya", "Vivin"];
 
-function rowsFor(manifest: ProjectionManifest): Row[] {
-  const p = getProjectionShellProfile(manifest.id);
-  return Array.from({ length: 8 }, (_, i) => ({
-    name: p.sampleNames[i % p.sampleNames.length],
-    stage: p.stages[i % p.stages.length],
-    owner: owners[i % owners.length],
-    status: i % 4 === 0 ? "Attention" : i % 3 === 0 ? "Review" : "On track",
-    score: 92 - i * 6,
-  }));
+function rowsFor(_manifest: ProjectionManifest): Row[] {
+  // Rule R11: Zero fabrication of operational records when no actual projection records exist
+  return [];
 }
 
 function KindIcon({ kind }: { kind: ViewManifest["kind"] }) {
@@ -85,19 +79,27 @@ function TableSurface({ rows, manifest }: { rows: Row[]; manifest: ProjectionMan
             </tr>
           </thead>
           <tbody className="divide-y">
-            {rows.map((r, i) => (
-              <tr key={`${r.name}-${i}`}>
-                <td className="px-4 py-3 font-medium">{r.name}</td>
-                <td className="px-4 py-3 text-muted-foreground">{r.stage}</td>
-                <td className="px-4 py-3 text-muted-foreground">{r.owner}</td>
-                <td className="px-4 py-3">
-                  <Badge variant={r.status === "Attention" ? "destructive" : "secondary"}>
-                    {r.status}
-                  </Badge>
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="px-4 py-8 text-center text-xs text-muted-foreground">
+                  No active projection records found for this domain. Connect data sources or assign tasks to begin.
                 </td>
-                <td className="px-4 py-3">{r.score}</td>
               </tr>
-            ))}
+            ) : (
+              rows.map((r, i) => (
+                <tr key={`${r.name}-${i}`}>
+                  <td className="px-4 py-3 font-medium">{r.name}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{r.stage}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{r.owner}</td>
+                  <td className="px-4 py-3">
+                    <Badge variant={r.status === "Attention" ? "destructive" : "secondary"}>
+                      {r.status}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3">{r.score}</td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
@@ -115,16 +117,22 @@ function BoardSurface({ rows, manifest }: { rows: Row[]; manifest: ProjectionMan
             <CardTitle className="text-sm">{stage}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            {rows
-              .filter((r) => r.stage === stage)
-              .map((r, i) => (
-                <div key={`${r.name}-${i}`} className="rounded-lg border p-3">
-                  <p className="text-sm font-medium">{r.name}</p>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {r.owner} · score {r.score}
-                  </p>
-                </div>
-              ))}
+            {rows.filter((r) => r.stage === stage).length === 0 ? (
+              <div className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">
+                No items in {stage}
+              </div>
+            ) : (
+              rows
+                .filter((r) => r.stage === stage)
+                .map((r, i) => (
+                  <div key={`${r.name}-${i}`} className="rounded-lg border p-3">
+                    <p className="text-sm font-medium">{r.name}</p>
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      {r.owner} · score {r.score}
+                    </p>
+                  </div>
+                ))
+            )}
           </CardContent>
         </Card>
       ))}

@@ -110,6 +110,11 @@ beforeEach(() => {
             executed: {
               receipt: "rcp_hermes_twin_verified_cz",
               status: "completed",
+              complete: true,
+              reconciliation: {
+                state: "reconciled",
+                matches: true,
+              },
             },
           }),
       });

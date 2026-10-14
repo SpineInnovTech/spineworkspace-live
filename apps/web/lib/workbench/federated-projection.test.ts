@@ -51,7 +51,20 @@ describe("Federated Projection Engine & Multi-Path Execution", () => {
 
       const fabricRes = response.slices.find((s) => s.source === "spine_fabric");
       expect(fabricRes?.freshness).toBe("canonical_reconciled");
-      expect((fabricRes?.data as any)?.accountId).toBe("acct_acme_live");
+      // Rule R11: Unbound by default with zero fabricated records
+      expect((fabricRes?.data as any)?.status).toBe("unbound");
+
+      // Verify bound projection resolution when slice resolvers are provided
+      const boundResponse = await executeFederatedProjection(request, {
+        sliceResolvers: {
+          slice_fabric_account_anchor: async () => ({
+            accountId: "acct_live_01",
+            accountName: "Verified Live Corp",
+          }),
+        },
+      });
+      const boundFabricRes = boundResponse.slices.find((s) => s.source === "spine_fabric");
+      expect((boundFabricRes?.data as any)?.accountId).toBe("acct_live_01");
     });
 
     it("composes Account 360 view from Path A (Live CRM), Path B (Fabric Master & Commitments), and Path C (ACIE Knowledge RAG)", async () => {
@@ -69,7 +82,14 @@ describe("Federated Projection Engine & Multi-Path Execution", () => {
         },
       };
 
-      const response = await executeFederatedProjection(request);
+      const response = await executeFederatedProjection(request, {
+        sliceResolvers: {
+          slice_fabric_account_master: async () => ({ accountId: "acct_01", status: "active" }),
+          slice_live_crm_opportunity: async () => ({ opportunityId: "opp_01", stage: "commit" }),
+          slice_acie_risk_synthesis: async () => ({ confidence: 0.95, keyRisks: ["Clause 14"] }),
+          slice_fabric_commitments: async () => [],
+        },
+      });
       expect(response.completeness).toBe("complete");
       expect(response.slices).toHaveLength(4);
 

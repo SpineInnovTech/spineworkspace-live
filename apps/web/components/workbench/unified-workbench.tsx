@@ -300,6 +300,7 @@ export function UnifiedWorkbench({
             onStepsChange={setTwinSteps}
             receiptId={twinReceiptId}
             onReceiptIdChange={setTwinReceiptId}
+            domainId={currentDomainId}
           />
         )}
 

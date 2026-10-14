@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-14T20:09:25.406Z",
+  "timestamp": "2026-10-14T22:57:10.235Z",
   "target_tenant": "iw-customer-zero",
   "gates": {
     "Gate-A": {
@@ -15,7 +15,7 @@
         ],
         "descopeProject": "P3KImUawqbaEhUX8Ihoep2ojGTNt"
       },
-      "timestamp": "2026-10-14T20:09:28.558Z"
+      "timestamp": "2026-10-14T22:57:13.574Z"
     },
     "Gate-B": {
       "status": "PASS",
@@ -27,7 +27,7 @@
         "status": "active",
         "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
       },
-      "timestamp": "2026-10-14T20:09:30.887Z"
+      "timestamp": "2026-10-14T22:57:17.461Z"
     },
     "Gate-C": {
       "status": "PASS",
@@ -43,7 +43,7 @@
           "authenticated": true
         }
       },
-      "timestamp": "2026-10-14T20:09:32.651Z"
+      "timestamp": "2026-10-14T22:57:21.606Z"
     },
     "Gate-D": {
       "status": "PASS",
@@ -55,7 +55,7 @@
         "probeEndpoint": "https://api.descope.com/v1/keys/P3KImUawqbaEhUX8Ihoep2ojGTNt",
         "httpStatus": 200,
         "tlsVerified": true,
-        "latencyMs": 35,
+        "latencyMs": 275,
         "data": {
           "status": "healthy",
           "endpointReachable": true,
@@ -63,10 +63,10 @@
           "keyAlg": "RS256",
           "scopesConfirmed": []
         },
-        "durationMs": 35,
+        "durationMs": 275,
         "ingestedToSpine": false
       },
-      "timestamp": "2026-10-14T20:09:34.442Z"
+      "timestamp": "2026-10-14T22:57:25.656Z"
     },
     "Gate-E": {
       "status": "PASS",
@@ -105,22 +105,52 @@
             "requiresFabricWrite": false
           }
         ],
+        "derivedCapabilities": [
+          {
+            "id": "customer.account.read",
+            "status": "available"
+          },
+          {
+            "id": "billing.invoice.read",
+            "status": "available"
+          },
+          {
+            "id": "support.ticket.read",
+            "status": "activation_required"
+          },
+          {
+            "id": "communications.email.read",
+            "status": "available"
+          },
+          {
+            "id": "work.item.read",
+            "status": "available"
+          }
+        ],
         "coverageContract": "account-360",
+        "coverageState": "READY",
+        "satisfiedDomains": [
+          "customer",
+          "commercial",
+          "communications",
+          "work",
+          "support"
+        ],
         "continuityContext": {
           "workItemId": "work_account_360",
           "contextId": "ctx_crm.account",
           "contextVersion": "v1.4"
         },
-        "durationMs": 9472
+        "durationMs": 12906
       },
-      "timestamp": "2026-10-14T20:09:43.914Z"
+      "timestamp": "2026-10-14T22:57:38.563Z"
     },
     "Gate-F": {
       "status": "PASS",
       "name": "Governed Execution & Hermes Dispatch with Spine Reconciliation",
       "details": {
-        "actionId": "audit_exe_bfc474cd-cfbf-4619-a7c7-a2b97743818c",
-        "executionId": "exe_bfc474cd-cfbf-4619-a7c7-a2b97743818c",
+        "actionId": "audit_exe_091322c4-9200-4f4c-987d-cadb2cc01adb",
+        "executionId": "exe_091322c4-9200-4f4c-987d-cadb2cc01adb",
         "action": "crm.account.update",
         "entityId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
         "actor": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
@@ -129,9 +159,9 @@
         "persistedInRemoteD1": true,
         "reconciledToSpine": true,
         "promotable": true,
-        "reconciled_at": "2026-10-14T20:09:47.697Z",
+        "reconciled_at": "2026-10-14T22:58:01.719Z",
         "governedChain": {
-          "correlationId": "corr_cz_1792008584225",
+          "correlationId": "corr_cz_1792018659507",
           "tenantId": "iw-customer-zero",
           "workspaceId": "ws_customer_zero",
           "actorId": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
@@ -140,24 +170,24 @@
           "capabilityId": "spine.proof.echo",
           "toolCapabilityId": "spine.proof.echo@1",
           "connectionId": "conn_cz_live_echo",
-          "executionPlanId": "xpl_508f9652-860c-4eae-af8e-afc7a4a3aa72",
-          "governanceDecisionId": "gdc_ce7d2bb04aef2c4f770a122c1de9604ca56c9eab3d18b43a6937ed8b1ab3193e",
-          "executionId": "exe_bfc474cd-cfbf-4619-a7c7-a2b97743818c",
-          "reconciliationId": "rec_59481351-b9db-44d9-905f-18b25e370a0d"
+          "executionPlanId": "xpl_eaf0eae9-3b21-486c-aca4-c38367a10400",
+          "governanceDecisionId": "gdc_19dbe80606ef27516f45f6711557cd2ae5b597f10d543786bcb0bdb8369e821e",
+          "executionId": "exe_091322c4-9200-4f4c-987d-cadb2cc01adb",
+          "reconciliationId": "rec_d0f2cb2b-ba1e-40e5-a968-231d0553fb8e"
         },
-        "immutableDigest": "exe_bfc474cd-cfbf-4619-a7c7-a2b97743818c"
+        "immutableDigest": "exe_091322c4-9200-4f4c-987d-cadb2cc01adb"
       },
-      "timestamp": "2026-10-14T20:09:47.698Z"
+      "timestamp": "2026-10-14T22:58:01.719Z"
     },
     "Gate-G": {
       "status": "PASS",
       "name": "Cross-Host Continuity Checkpoint (ChatGPT → Claude Resume)",
       "details": {
-        "checkpointId": "chk_cz_live_1792008587698",
-        "continuityTokenId": "ctok_cz_live_1792008587698",
+        "checkpointId": "chk_cz_live_1792018681720",
+        "continuityTokenId": "ctok_cz_live_1792018681720",
         "sourceHost": "chatgpt",
         "destinationHost": "claude",
-        "manifestDigest": "b15745c27c2aa42f6e8645cd75af3157af08b6dda2cc87c4c95b82301a16f7d4",
+        "manifestDigest": "79cf037a8f7631f957d5f5cf7d085bbf0d02886492d65a8e9b28ec9a01febd69",
         "resumedSession": "sess_chatgpt_live",
         "verifiedContinuity": true,
         "chatHistoryLeakage": false,
@@ -165,9 +195,14 @@
           "baseline": "Account 360 Health Status (Customer Zero active)",
           "delta": "Renewal risk evaluated; approved capability executed",
           "salience": "Spine continuity state maintained across AI host handover"
-        }
+        },
+        "attestedHosts": [
+          "chatgpt",
+          "claude"
+        ],
+        "crossTenantQuarantined": true
       },
-      "timestamp": "2026-10-14T20:09:51.261Z"
+      "timestamp": "2026-10-14T22:58:10.615Z"
     },
     "Gate-H": {
       "status": "PASS",
@@ -198,7 +233,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-14T20:09:57.627Z"
+      "timestamp": "2026-10-14T22:58:17.036Z"
     }
   },
   "passed_count": 8,
