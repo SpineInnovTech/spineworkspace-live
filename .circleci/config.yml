@@ -97,8 +97,19 @@ jobs:
       - checkout
       - setup_pnpm
       - run:
+          name: Plan deployment
+          command: |
+            circleci run release plan "${CIRCLE_JOB}" \
+              --environment-name="test" \
+              --component-name="${CIRCLE_PROJECT_REPONAME}" \
+              --target-version="1.0.${CIRCLE_BUILD_NUM}-${CIRCLE_SHA1:0:7}"
+      - run:
           name: Selective Deploy Changed Components (Test / Customer Zero)
           command: bash scripts/circleci/deploy-affected.sh test
+      - run:
+          name: Update deployment status to failed
+          command: circleci run release update "${CIRCLE_JOB}" --status=FAILED
+          when: on_fail
 
   deploy-affected-prod:
     executor: node
@@ -106,8 +117,19 @@ jobs:
       - checkout
       - setup_pnpm
       - run:
+          name: Plan deployment
+          command: |
+            circleci run release plan "${CIRCLE_JOB}" \
+              --environment-name="prod" \
+              --component-name="${CIRCLE_PROJECT_REPONAME}" \
+              --target-version="1.0.${CIRCLE_BUILD_NUM}-${CIRCLE_SHA1:0:7}"
+      - run:
           name: Selective Deploy Changed Components (Prod / External)
           command: bash scripts/circleci/deploy-affected.sh prod
+      - run:
+          name: Update deployment status to failed
+          command: circleci run release update "${CIRCLE_JOB}" --status=FAILED
+          when: on_fail
 
   manual-deploy:
     executor: node
@@ -137,6 +159,18 @@ jobs:
           name: Update planned deploy to FAILED
           command: circleci run release update --status=FAILED
           when: on_fail
+  deploy-affected-test-release:
+    type: release
+    plan_name: deploy-affected-test
+    validation:
+      enabled: true
+      auto_rollback_on_failure: true
+  deploy-affected-prod-release:
+    type: release
+    plan_name: deploy-affected-prod
+    validation:
+      enabled: true
+      auto_rollback_on_failure: true
 
 workflows:
   ci-cd:
@@ -147,6 +181,12 @@ workflows:
       - deploy-affected-test:
           requires:
             - gate
+          filters:
+            branches:
+              only: dev
+      - deploy-affected-test-release:
+          requires:
+            - deploy-affected-test
           filters:
             branches:
               only: dev
@@ -169,4 +209,10 @@ workflows:
       not:
         equal: ["", << pipeline.parameters.deploy_component >>]
     jobs:
+      - deploy-affected-prod-release:
+          requires:
+            - deploy-affected-prod
+          filters:
+            branches:
+              only: main
       - manual-deploy
