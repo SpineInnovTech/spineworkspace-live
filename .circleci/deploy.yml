@@ -115,21 +115,21 @@ jobs:
       - checkout
       - setup_pnpm
       - run:
-          name: Plan release
+          name: Plan a deploy
           command: |
             circleci run release plan \
               --environment-name=${ENVIRONMENT_NAME} \
               --component-name=${COMPONENT_NAME} \
               --target-version=${TARGET_VERSION}
       - run:
-          name: Perform deployment
+          name: Execute deployment
           command: |
             bash scripts/circleci/publish-target.sh \
               "${COMPONENT_NAME}" \
               "${ENVIRONMENT_NAME}" \
               "false"
       - run:
-          name: Update deployment status to failed
+          name: Update planned deploy to FAILED
           command: circleci run release update --status=FAILED
           when: on_fail
   cancel-manual-deploy:
@@ -141,12 +141,6 @@ jobs:
           command: |
             circleci run release update manual-deploy \
               --status=CANCELED
-  deploy-affected-prod-release:
-    type: release
-    plan_name: deploy-affected-prod
-    validation:
-      enabled: true
-      auto_rollback_on_failure: true
   manual-deploy-release:
     type: release
     plan_name: manual-deploy
@@ -156,6 +150,12 @@ jobs:
   deploy-affected-test-release:
     type: release
     plan_name: deploy-affected-test
+    validation:
+      enabled: true
+      auto_rollback_on_failure: true
+  deploy-affected-prod-release:
+    type: release
+    plan_name: deploy-affected-prod
     validation:
       enabled: true
       auto_rollback_on_failure: true
