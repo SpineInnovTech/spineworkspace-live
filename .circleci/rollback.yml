@@ -1,74 +1,207 @@
-# This is a template CircleCI rollback config
-# that shows how to use deploy markers to track deployments.
-# You can edit this template to add your custom rollback logic.
-
 version: 2.1
 
-jobs:
-  rollback-component:
+commands:
+  setup_pnpm:
+    description: Install pnpm pinned by packageManager + cached frozen install
+    steps:
+      - run:
+          name: Install pinned pnpm
+          command: |
+            wanted="$(node -p "require('./package.json').packageManager.split('@')[1]")"
+            if ! pnpm --version 2>/dev/null | grep -qx "${wanted}"; then
+              sudo rm -f /usr/local/bin/pnpm /usr/local/bin/pnpx
+              sudo npm i -g --no-fund --no-audit "pnpm@${wanted}"
+            fi
+            pnpm --version
+      - restore_cache:
+          keys:
+            - pnpm-v2-{{ checksum "pnpm-lock.yaml" }}
+            - pnpm-v2-
+      - run:
+          name: Install dependencies (frozen lockfile)
+          command: pnpm install --frozen-lockfile
+      - save_cache:
+          key: pnpm-v2-{{ checksum "pnpm-lock.yaml" }}
+          paths:
+            - ~/.local/share/pnpm/store
+
+executors:
+  node:
     docker:
-      - image: cimg/base:current
+      - image: cimg/node:22.19
     environment:
-      COMPONENT_NAME: << pipeline.deploy.component_name >>
-      NAMESPACE: << pipeline.deploy.namespace >>
-      ENVIRONMENT_NAME: << pipeline.deploy.environment_name >>
-      TARGET_VERSION: << pipeline.deploy.target_version >>
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  deploy-affected-prod-rollback:
+    executor: node
+    environment:
+      COMPONENT_NAME: "<< pipeline.deploy.component_name >>"
+      ENVIRONMENT_NAME: "<< pipeline.deploy.environment_name >>"
+      NAMESPACE: "<< pipeline.deploy.namespace >>"
+      TARGET_VERSION: "<< pipeline.deploy.target_version >>"
     steps:
       - checkout
-      - attach_workspace:
-          at: . 
-
-      # This step will create a new deploy with PENDING status
-      # that will show up in the deploys tab in the UI                     
+      - setup_pnpm
       - run:
-          name: Plan release of deploy release smoke test
+          name: Plan rollback
           command: |
-            circleci run release plan  \
+            circleci run release plan deploy-affected-prod-rollback \
               --environment-name=${ENVIRONMENT_NAME} \
               --namespace=${NAMESPACE} \
               --component-name=${COMPONENT_NAME} \
               --target-version=${TARGET_VERSION} \
               --rollback
-
       - run:
           name: Perform rollback
-          command: echo "Replace this step with your custom rollback logic"
-
-      # These last two steps update the PENDING deployment marker 
-      # to SUCCESS or FAILED, based on the outcome of the job.
-      - run:
-          name: Update planned release to SUCCESS
           command: |
-            circleci run release update \
-              --status=SUCCESS  
-          when: on_success
+            # TODO: add rollback logic using ${TARGET_VERSION}
+            bash scripts/circleci/deploy-affected.sh prod
       - run:
-          name: Update planned release to FAILED
-          command: |
-            circleci run release update \
-             --status=FAILED
+          name: Update deployment status to failed
+          command: circleci run release update deploy-affected-prod-rollback --status=FAILED
           when: on_fail
-
-  # This job handles the cancellation of the rollback deploy marker 
-  # if the rollback job is canceled
-  cancel-rollback:
+  cancel-deploy-affected-prod-rollback:
     docker:
-      - image: cimg/base:current
-    steps:                 
+      - image: cimg/base:stable
+    steps:
       - run:
           name: Update planned release to CANCELED
           command: |
-            circleci run release update \
-             --status=CANCELED         
+            circleci run release update deploy-affected-prod-rollback \
+              --status=CANCELED
+
+  deploy-affected-test-rollback:
+    executor: node
+    environment:
+      COMPONENT_NAME: "<< pipeline.deploy.component_name >>"
+      ENVIRONMENT_NAME: "<< pipeline.deploy.environment_name >>"
+      NAMESPACE: "<< pipeline.deploy.namespace >>"
+      TARGET_VERSION: "<< pipeline.deploy.target_version >>"
+    steps:
+      - checkout
+      - setup_pnpm
+      - run:
+          name: Plan rollback
+          command: |
+            circleci run release plan deploy-affected-test-rollback \
+              --environment-name=${ENVIRONMENT_NAME} \
+              --namespace=${NAMESPACE} \
+              --component-name=${COMPONENT_NAME} \
+              --target-version=${TARGET_VERSION} \
+              --rollback
+      - run:
+          name: Perform rollback
+          command: |
+            # TODO: add rollback logic using ${TARGET_VERSION}
+            bash scripts/circleci/deploy-affected.sh test
+      - run:
+          name: Update deployment status to failed
+          command: circleci run release update deploy-affected-test-rollback --status=FAILED
+          when: on_fail
+  cancel-deploy-affected-test-rollback:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - run:
+          name: Update planned release to CANCELED
+          command: |
+            circleci run release update deploy-affected-test-rollback \
+              --status=CANCELED
+
+  manual-deploy-rollback:
+    executor: node
+    environment:
+      COMPONENT_NAME: "<< pipeline.deploy.component_name >>"
+      ENVIRONMENT_NAME: "<< pipeline.deploy.environment_name >>"
+      NAMESPACE: "<< pipeline.deploy.namespace >>"
+      TARGET_VERSION: "<< pipeline.deploy.target_version >>"
+    steps:
+      - checkout
+      - setup_pnpm
+      - run:
+          name: Plan rollback
+          command: |
+            circleci run release plan manual-deploy-rollback \
+              --environment-name="${ENVIRONMENT_NAME}" \
+              --component-name="${COMPONENT_NAME}" \
+              --target-version="${TARGET_VERSION}" \
+              --rollback
+      - run:
+          name: Perform rollback
+          command: |
+            export CONFIRM_PRODUCTION="true"
+            bash scripts/circleci/publish-target.sh \
+              "${COMPONENT_NAME}" \
+              "${ENVIRONMENT_NAME}" \
+              "false"
+      - run:
+          name: Update deployment status to failed
+          command: circleci run release update manual-deploy-rollback --status=FAILED
+          when: on_fail
+  cancel-manual-deploy-rollback:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - run:
+          name: Update planned release to CANCELED
+          command: |
+            circleci run release update manual-deploy-rollback \
+              --status=CANCELED
+  deploy-affected-test-rollback-release:
+    type: release
+    plan_name: deploy-affected-test-rollback
+    validation:
+      enabled: true
+  deploy-affected-prod-rollback-release:
+    type: release
+    plan_name: deploy-affected-prod-rollback
+    validation:
+      enabled: true
+  manual-deploy-rollback-release:
+    type: release
+    plan_name: manual-deploy-rollback
+    validation:
+      enabled: true
+
 
 workflows:
   rollback:
     jobs:
-      - rollback-component
-      - cancel-rollback:
-          requires:
-            - rollback-component:
-              - canceled
+      - deploy-affected-prod-rollback:
           filters:
             branches:
               only: main
+      - deploy-affected-prod-rollback-release:
+          requires:
+            - deploy-affected-prod-rollback
+          filters:
+            branches:
+              only: main
+      - cancel-deploy-affected-prod-rollback:
+          requires:
+            - deploy-affected-prod-rollback:
+              - canceled
+      - deploy-affected-test-rollback:
+          filters:
+            branches:
+              only: dev
+      - deploy-affected-test-rollback-release:
+          requires:
+            - deploy-affected-test-rollback
+          filters:
+            branches:
+              only: dev
+      - cancel-deploy-affected-test-rollback:
+          requires:
+            - deploy-affected-test-rollback:
+              - canceled
+      - manual-deploy-rollback
+      - manual-deploy-rollback-release:
+          requires:
+            - manual-deploy-rollback
+      - cancel-manual-deploy-rollback:
+          requires:
+            - manual-deploy-rollback:
+              - canceled
