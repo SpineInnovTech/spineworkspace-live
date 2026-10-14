@@ -230,3 +230,115 @@ export interface DualPathExecutionRoute {
   )[];
   hostDelegationPermitted: boolean;
 }
+
+// ─── 6. Durable Parallel Orchestration & Resilience Contracts ───────────────
+
+export type DurableExecutionStatus =
+  | "pending"
+  | "executing"
+  | "paused"
+  | "reconciled"
+  | "conflict_quarantined"
+  | "timed_out"
+  | "failed";
+
+export type ResilienceEventKind =
+  | "disconnection_tolerated"
+  | "session_refreshed"
+  | "partial_failure_isolated"
+  | "duplicate_deduplicated"
+  | "conflict_quarantined"
+  | "state_hydrated_from_refresh";
+
+export interface ResilienceAuditEvent {
+  eventId: string;
+  kind: ResilienceEventKind;
+  timestamp: string;
+  workItemId: string;
+  participantId?: string;
+  details: Record<string, unknown>;
+}
+
+export interface DurableParallelLease {
+  leaseId: string;
+  participantId: string;
+  grantedAt: string;
+  expiresAt: string;
+  heartbeatIntervalMs: number;
+  lastHeartbeatAt: string;
+  status: "active" | "expired" | "released";
+}
+
+export interface DurableExecutionState {
+  workItemId: string;
+  tenantId: string;
+  status: DurableExecutionStatus;
+  currentVersion: number;
+  idempotencyRecord: Record<string, { executedAt: string; receiptId: string }>;
+  leases: Record<string, DurableParallelLease>;
+  quarantinedConflicts: Array<{
+    conflictId: string;
+    fieldPaths: string[];
+    competingParticipantIds: string[];
+    quarantinedAt: string;
+    rollbackSnapshot: Record<string, unknown>;
+  }>;
+  resilienceAuditLog: ResilienceAuditEvent[];
+  lastPersistedAt: string;
+}
+
+export interface MultiPathWorkflowExecutionResult {
+  workflowId: string;
+  tenantId: string;
+  accountId: string;
+  timestamp: string;
+  operations: {
+    pathA_liveHost: {
+      status: "success" | "degraded" | "failed";
+      capabilityId: string;
+      source: "host_capability";
+      hostType: SupportedHostType;
+      data: unknown;
+      ingestedToSpine: false;
+    };
+    pathB_fabricContext: {
+      status: "success" | "failed";
+      source: "spine_fabric";
+      canonicalEntities: unknown;
+      historicalCommitments: unknown;
+    };
+    pathC_acieRetrieval: {
+      status: "success" | "failed";
+      source: "context_retrieval";
+      contractAnalysis: unknown;
+      evidenceCitations: readonly string[];
+      confidence: number;
+    };
+    pathD_governedExecution: {
+      status: "reconciled" | "failed";
+      routeType: ExecutionRouteType;
+      governanceApprovalId: string;
+      cryptographicReceipt: string;
+      reconciledToSpine: true;
+    };
+  };
+  twinSynthesis: {
+    compositeHealthScore: number;
+    accountSummary: string;
+    incrementalUpdateCount: number;
+  };
+  crossHostContinuity: {
+    originHost: SupportedHostType;
+    targetHost: SupportedHostType;
+    continuityToken: CrossHostContinuityEvidence;
+    resumedSuccessfully: boolean;
+  };
+  resilienceChecklist: {
+    agentDisconnectionTolerated: boolean;
+    hostSessionExpirationRecovered: boolean;
+    partialCapabilityFailureIsolated: boolean;
+    duplicateExecutionDeduplicated: boolean;
+    conflictingWritesQuarantined: boolean;
+    workbenchRefreshSurvives: boolean;
+  };
+}

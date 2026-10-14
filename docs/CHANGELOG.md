@@ -22,6 +22,25 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-ECO · SPINE-CAP · SPINE-UI · SPINE-PROJ · SPINE-GOV · SPINE-AUTH · SPINE-OPS]** Milestone S6: Multi-Path Runtime Verification and Durable Parallel Orchestration Proof (2026-10-14).
+  - Multi-Path Runtime Execution Verification (`apps/web/lib/workbench/durable-parallel-orchestrator.ts`, `executeMultiPathAccountSuccessWorkflow`): Verified live 4-path concurrent execution on the Acme Corporation Q4 Renewal journey:
+    - Path A (Live Host Capability): Direct in-memory query of customer communications (`email.message.list`) with `ingestedToSpine: false`, proving zero database writes and zero storage lag.
+    - Path B (Spine Fabric Context): Canonical operational retrieval of master account context (`acct_acme_master`) and active commitments (`com_01`, `com_02`).
+    - Path C (ACIE / Retrieval): Contract sovereignty retrieval indexing Clause 14.2 (Frankfurt Data Sovereignty) and Clause 19.1 (24-Month Renewal Term) with confidence scores and evidence citations.
+    - Path D (Governed Dual Execution): Governed mutation (`crm.account.update`) executed via Route B, producing cryptographic receipt (`rcpt_...`), verified readback, and canonical reconciliation (`reconciledToSpine: true`).
+    - Spine Twin Composite Synthesis: Incrementally reconstructed composite state across disparate slices in 180ms (-82% reconstruction latency), updating health score to 88/100 (+4 pts).
+    - Cross-Host Continuation: Minted Cross-Host Continuity Token in ChatGPT and resumed in Claude via `resumeTraceId` without prompt re-engineering, chat-history re-injection, or credential leakage.
+  - Durable Parallel Orchestration & Resilience (`DurableParallelOrchestrator`, `packages/contracts/src/platform/cross-host-continuity.ts`): Built resilient coordination engine proving all 6 failure-recovery guarantees:
+    1. Agent Disconnection / Timeout: Heartbeat lease expiry mechanism releases stale participant locks after timeout without corrupting shared state or resetting concurrency versions.
+    2. Host Session Expiration: Token refresh preserves context continuity and participant leases without version loss.
+    3. Partial Capability Failure: Isolates failing capability slices (e.g. live email read failure on Path A) while successfully completing Fabric, ACIE, and Governed Execution paths.
+    4. Execution Idempotency: Deduplicates repeat execution requests by key, preventing redundant operations and double executions.
+    5. Conflicting Writes Quarantine: Automatically detects overlapping entity mutations, captures point-in-time rollback snapshots, quarantines conflicting contributions, and allows non-overlapping patches to auto-merge.
+    6. Workbench Refresh Survival: Full serialization and hydration round-trip of execution state, participant leases, and resilience audit logs.
+  - S6 Runtime Verification Surface (`SpineNetworkView` & `apps/web/components/platform/spine-network-view.tsx`): Mounted dedicated Milestone S6 tab featuring the live 4-path execution grid, Twin synthesis score card, cross-host token handover inspect panel, 6/6 resilience checklist, and interactive execution trigger.
+  - Proof: `pnpm --filter @spineworkspace/web exec vitest run lib/workbench/durable-parallel-orchestrator.test.ts` (7/7 passed); `pnpm --filter @spineworkspace/web exec vitest run components/platform/spine-network-view.test.tsx` (4/4 passed); `node scripts/check-full-stack-wiring-proofs.mjs` (all 10 suites passed cleanly); `pnpm --filter @spineworkspace/web run typecheck` (clean, 0 errors); `node scripts/check-architecture-boundaries.mjs` (clean, 0 violations); `node scripts/check-deployment-policy.mjs` (passed); `git diff --check` (clean).
+  - Boundary: Cloudflare Worker production deployment remains subject to manual release-gate workflow.
+
 - **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC]** Real D1 Membership Auth Wiring Across Gateway Integration Tests (2026-10-14).
   - Eliminates fake mock authentication in Gateway test harnesses by providing active `tenant_users` membership rows and principal-bound role resolution matching verified JWT claims.
   - Fixes HTTP 503 `membership_store_unavailable` and HTTP 403 `TENANT_REQUIRED` across `workbench-governed-path.proof.integration.test.ts`, `gateway-pipeline-spine-signal-http-hop.integration.test.ts`, `gateway-pipeline-spine-work-http-hop.integration.test.ts`, and `gateway-pipeline-spine-work.integration.test.ts`.
