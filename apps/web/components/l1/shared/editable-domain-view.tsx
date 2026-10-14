@@ -46,15 +46,17 @@ import {
 import { cn } from "@/lib/utils";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
-import { deriveWorkspaceId } from "@spineworkspace/capability";
 import {
   proposeWorkbenchCapability,
   approveWorkbenchCapabilityPlan,
   isGovernedWorkbenchClosureComplete,
   refreshWorkProjectionSurface,
   resolveRegisteredCapability,
+  resolveCapabilityAgainstManifest,
+  doesCapabilityMutateEntityStatusToApproved,
   validateAndConstructCapabilityInput,
   isCanaryCapability,
+  useActivatedCapabilities,
   type WorkbenchPlanDetails,
   type WorkbenchApproveResponse,
 } from "@/lib/workbench/governed-capability-flow";
@@ -160,11 +162,15 @@ export function EditableDomainView({
   const tenantId = authUser?.tenantId || (projData as any)?.workbench?.tenant_id || null;
   const workspaceId =
     (projData as any)?.workbench?.workspace_id ||
+    (projData as any)?.workbench?.workspaceId ||
     authUser?.workspaceId ||
     (authUser as any)?.workspace_id ||
-    (tenantId && userId ? deriveWorkspaceId({ tenantId, userId, role: authUser?.membershipRole || (authUser as any)?.role || "member" }) : null);
+    null;
 
-  // 3. Principal-Scoped Local Outbox Key (Strict tenant + workspace + user isolation)
+  // 3. Activated Workbench Capabilities from Gateway Manifest
+  const { capabilities: activatedCapabilities } = useActivatedCapabilities();
+
+  // 4. Principal-Scoped Local Outbox Key (Strict tenant + workspace + user isolation)
   const outboxStorageKey = useMemo(() => {
     if (!tenantId || !userId || !workspaceId) return null;
     return `iw_draft_v1_${tenantId}_${workspaceId}_${userId}_${domainId}_${viewId}`;
@@ -306,6 +312,7 @@ export function EditableDomainView({
 
   // Governed execution & plan review state
   const [preparedPlan, setPreparedPlan] = useState<WorkbenchPlanDetails | null>(null);
+  const [planTargetId, setPlanTargetId] = useState<string | null>(null);
   const [isPreparingPlan, setIsPreparingPlan] = useState(false);
   const [planValidationErrors, setPlanValidationErrors] = useState<string[]>([]);
   const [governanceSubmitting, setGovernanceSubmitting] = useState(false);
@@ -392,19 +399,20 @@ export function EditableDomainView({
       (record.rawEntity as any)?.capabilityRef ||
       (record.rawEntity as any)?.metadata?.capability_id;
 
-    const capabilityId = resolveRegisteredCapability(rawCapId);
+    const resolvedCap = resolveCapabilityAgainstManifest(rawCapId, activatedCapabilities);
+    const capabilityId = resolvedCap ? resolvedCap.id : resolveRegisteredCapability(rawCapId, activatedCapabilities);
 
     if (!capabilityId) {
       setGovernanceFeedback({
         tone: "error",
-        message: `No registered capability available for this record (target: "${rawCapId || "unspecified"}"). Consequential action withheld (unknown capabilities fail closed).`,
+        message: `No activated capability available for this record (target: "${rawCapId || "unspecified"}"). Consequential action withheld (unactivated capabilities fail closed).`,
       });
       return;
     }
 
     // Validate inputs strictly against capability requirements — fail closed if required params are missing
     const validation = validateAndConstructCapabilityInput(
-      capabilityId,
+      resolvedCap || capabilityId,
       record.rawEntity || {},
       {
         ...((record.rawEntity?.metadata as Record<string, unknown>) || {}),
@@ -412,7 +420,8 @@ export function EditableDomainView({
         name: record.title,
         amount: record.amount,
         summary: record.summary,
-      }
+      },
+      activatedCapabilities
     );
 
     if (!validation.valid) {
@@ -443,6 +452,7 @@ export function EditableDomainView({
       }
 
       setPreparedPlan(plan);
+      setPlanTargetId(record.id);
       setPlanValidationErrors([]);
       setReviewModalOpen(true);
       setGovernanceFeedback({
@@ -457,20 +467,33 @@ export function EditableDomainView({
     } finally {
       setIsPreparingPlan(false);
     }
-  }, []);
+  }, [activatedCapabilities]);
 
   // 2. Approve Prepared Plan: executes explicit human approval of the server-issued plan
   const handleApprovePreparedPlan = useCallback(async (targetRecord?: OperationalRecord) => {
     if (!preparedPlan) return;
-    const target =
+
+    // Strict record binding: find the exact record matching the server-issued plan review / context
+    const boundTargetId =
+      planTargetId ||
+      (preparedPlan.review as any)?.recordId ||
+      preparedPlan.context?.entityId ||
+      null;
+
+    const currentTarget =
       targetRecord ||
-      allRecords.find(
-        (r) =>
-          r.id === preparedPlan.context?.entityId ||
-          r.id === (preparedPlan.review as any)?.recordId ||
-          r.id === selectedId
-      ) ||
+      allRecords.find((r) => r.id === selectedId) ||
       allRecords[0];
+
+    if (!currentTarget || (boundTargetId && currentTarget.id !== boundTargetId)) {
+      setGovernanceFeedback({
+        tone: "error",
+        message: `Plan target mismatch: prepared plan is bound to record "${boundTargetId || "unspecified"}", which does not match active target record "${currentTarget?.id || "unspecified"}". Consequential action withheld.`,
+      });
+      return;
+    }
+
+    const target = currentTarget;
 
     setGovernanceSubmitting(true);
     setGovernanceFeedback({
@@ -520,16 +543,43 @@ export function EditableDomainView({
         return;
       }
 
-      // Authentic business capability: update record status to Approved
-      if (target) {
+      // Check if capability is an authentic business approval/settlement for this specific entity type
+      const shouldMutateStatus = doesCapabilityMutateEntityStatusToApproved(
+        preparedPlan.capabilityId,
+        domainId,
+        String(target.rawEntity?.entity_type || viewId || target.category || "")
+      );
+
+      if (!shouldMutateStatus) {
+        // Record execution proof receipt without falsifying business entity status
         const updated: OperationalRecord = {
           ...target,
-          status: "Approved",
           governanceReceipt: reconciliationId,
           isDraft: false,
         };
         persistDrafts([updated, ...drafts.filter((d) => d.id !== target.id)]);
+
+        setGovernanceFeedback({
+          tone: "success",
+          message: reconciliationId
+            ? `Reconciled and verified via Hermes execution plane. Plan: ${preparedPlan.id} · Receipt: ${reconciliationId} (Record status preserved as ${target.status}; capability does not mutate business status to Approved).`
+            : `Reconciled and verified via Hermes execution plane. Plan: ${preparedPlan.id} (Record status preserved as ${target.status}).`,
+          receiptId: reconciliationId,
+        });
+        setReviewModalOpen(false);
+        setPreparedPlan(null);
+        refreshWorkProjectionSurface(router);
+        return;
       }
+
+      // Authentic business capability: update record status to Approved
+      const updated: OperationalRecord = {
+        ...target,
+        status: "Approved",
+        governanceReceipt: reconciliationId,
+        isDraft: false,
+      };
+      persistDrafts([updated, ...drafts.filter((d) => d.id !== target.id)]);
 
       setGovernanceFeedback({
         tone: "success",
@@ -549,7 +599,7 @@ export function EditableDomainView({
     } finally {
       setGovernanceSubmitting(false);
     }
-  }, [preparedPlan, allRecords, selectedId, drafts, persistDrafts, router]);
+  }, [preparedPlan, allRecords, domainId, viewId, drafts, persistDrafts, router]);
 
   // Backward-compatible trigger: prepares plan and opens review modal
   const handleApproveAndExecute = useCallback(async (record: OperationalRecord) => {
@@ -913,7 +963,8 @@ export function EditableDomainView({
                       selectedRecord.capabilityId ||
                       (selectedRecord.rawEntity as any)?.capability_id ||
                       (selectedRecord.rawEntity as any)?.capabilityRef ||
-                      (selectedRecord.rawEntity as any)?.metadata?.capability_id
+                      (selectedRecord.rawEntity as any)?.metadata?.capability_id,
+                      activatedCapabilities
                     )
                   }
                   onClick={() => {
@@ -1191,7 +1242,8 @@ export function EditableDomainView({
                   selectedRecord.capabilityId ||
                   (selectedRecord.rawEntity as any)?.capability_id ||
                   (selectedRecord.rawEntity as any)?.capabilityRef ||
-                  (selectedRecord.rawEntity as any)?.metadata?.capability_id
+                  (selectedRecord.rawEntity as any)?.metadata?.capability_id,
+                  activatedCapabilities
                 ) || (
                   <span className="text-amber-700 font-medium">None registered (Action withheld)</span>
                 )}
@@ -1292,7 +1344,8 @@ export function EditableDomainView({
                           selectedRecord.capabilityId ||
                           (selectedRecord.rawEntity as any)?.capability_id ||
                           (selectedRecord.rawEntity as any)?.capabilityRef ||
-                          (selectedRecord.rawEntity as any)?.metadata?.capability_id
+                          (selectedRecord.rawEntity as any)?.metadata?.capability_id,
+                          activatedCapabilities
                         )
                       }
                       onClick={() => handlePreparePlan(selectedRecord)}

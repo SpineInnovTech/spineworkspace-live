@@ -3,6 +3,7 @@
  * Shared by Work region slots and Twin/agent surfaces that execute through Gateway.
  */
 
+import useSWR from "swr";
 import { apiFetch } from "@/lib/api-client";
 import { createTraceId, getCorrelationId } from "@/lib/trace";
 
@@ -110,6 +111,8 @@ export function workbenchTraceHeaders(): Record<string, string> {
 /** Server-owned manifest capability IDs that the Gateway can resolve & execute. */
 export const REGISTERED_WORKBENCH_CAPABILITIES: ReadonlySet<string> = new Set([
   "salesforce.account.update",
+  "crm.account.update",
+  "finance.invoice.approve",
   "spine.proof.echo",
   "slack.message.send",
   "gmail.message.send",
@@ -117,38 +120,259 @@ export const REGISTERED_WORKBENCH_CAPABILITIES: ReadonlySet<string> = new Set([
   "jira.issue.create",
 ]);
 
-/**
- * Server-owned semantic capability IDs aligned with Gateway WORKBENCH_SEMANTIC_CAPABILITY
- * (services/gateway/src/workbench-capabilities.ts line 1068).
- * Pure semantic-to-provider mappings only — zero conflated or invented aliases.
- */
-export const SEMANTIC_CAPABILITY_MAP: Readonly<Record<string, string>> = Object.freeze({
-  "crm.account.update": "salesforce.account.update",
-  "spine.proof.echo": "spine.proof.echo",
-  "email.send": "gmail.message.send",
-  "crm.task.create": "jira.issue.create",
+export interface CapabilityInputField {
+  name: string;
+  label: string;
+  type: string;
+  required?: boolean;
+  multiple?: boolean;
+  options?: string[];
+}
+
+export interface ActivatedCapabilityDescriptor {
+  id: string;
+  title: string;
+  description: string;
+  provider: string;
+  category: string;
+  risk: "high" | "medium" | "low" | string;
+  requiresApproval: boolean;
+  inputFields?: CapabilityInputField[];
+}
+
+/** Standard field contracts matching Gateway definitions for known capabilities. */
+export const WORKBENCH_CAPABILITY_SCHEMAS: Readonly<Record<string, readonly CapabilityInputField[]>> = Object.freeze({
+  "finance.invoice.approve": [
+    { name: "id", label: "Invoice ID", type: "text", required: true },
+    { name: "amount", label: "Amount", type: "text", required: false },
+    { name: "notes", label: "Approval notes", type: "textarea", required: false },
+  ],
+  "crm.account.update": [
+    { name: "name", label: "Account name", type: "text", required: false },
+    { name: "id", label: "Account ID", type: "text", required: false },
+    { name: "description", label: "Description", type: "textarea", required: false },
+  ],
+  "salesforce.account.update": [
+    { name: "name", label: "Account name", type: "text", required: false },
+    { name: "website", label: "Website", type: "text", required: false },
+    { name: "phone", label: "Phone", type: "text", required: false },
+    { name: "industry", label: "Industry", type: "text", required: false },
+    { name: "description", label: "Description", type: "textarea", required: false },
+  ],
+  "slack.message.send": [
+    { name: "channel", label: "Channel", type: "text", required: true },
+    { name: "text", label: "Message", type: "textarea", required: true },
+    { name: "threadTs", label: "Thread timestamp", type: "text", required: false },
+  ],
+  "gmail.message.send": [
+    { name: "to", label: "Recipients", type: "email", required: true, multiple: true },
+    { name: "cc", label: "CC", type: "email", required: false, multiple: true },
+    { name: "subject", label: "Subject", type: "text", required: true },
+    { name: "body", label: "Message", type: "textarea", required: true },
+  ],
+  "google-calendar.event.create": [
+    { name: "summary", label: "Title", type: "text", required: true },
+    { name: "start", label: "Start", type: "datetime", required: true },
+    { name: "end", label: "End", type: "datetime", required: true },
+    { name: "description", label: "Description", type: "textarea", required: false },
+    { name: "location", label: "Location", type: "text", required: false },
+    { name: "attendees", label: "Attendees", type: "email", required: false, multiple: true },
+  ],
+  "jira.issue.create": [
+    { name: "projectKey", label: "Project key", type: "text", required: true },
+    { name: "summary", label: "Summary", type: "text", required: true },
+    { name: "description", label: "Description", type: "textarea", required: false },
+    {
+      name: "issueType",
+      label: "Issue type",
+      type: "select",
+      required: true,
+      options: ["Task", "Bug", "Story"],
+    },
+  ],
+  "spine.proof.echo": [
+    { name: "message", label: "Proof message", type: "text", required: false },
+  ],
 });
 
-/** Compatibility alias for legacy consumers. */
-export const SEMANTIC_TO_WORKBENCH_CAPABILITY = SEMANTIC_CAPABILITY_MAP;
+/**
+ * Dynamically resolves a requested capability ID against the authenticated tenant's
+ * activated Gateway capabilities manifest.
+ *
+ * Provider-agnostic: does NOT hardcode provider mapping (if tenant activated HubSpot, it resolves
+ * to HubSpot; if Salesforce, to Salesforce). If the capability is unactivated or unauthorized, returns null (fails closed).
+ */
+export function resolveCapabilityAgainstManifest(
+  rawId: string | null | undefined,
+  activatedCapabilities: readonly ActivatedCapabilityDescriptor[]
+): ActivatedCapabilityDescriptor | null {
+  if (!rawId || typeof rawId !== "string" || !Array.isArray(activatedCapabilities) || activatedCapabilities.length === 0) {
+    return null;
+  }
+  const target = rawId.trim();
+
+  // 1. Direct match on capability ID
+  const direct = activatedCapabilities.find((c) => c.id === target);
+  if (direct) return direct;
+
+  // 2. Semantic matching against activated capabilities in the tenant's manifest
+  const normalized = target.toLowerCase();
+
+  // Account / CRM updates
+  if (normalized === "crm.account.update" || normalized === "account.update") {
+    const crmMatch = activatedCapabilities.find(
+      (c) => c.category === "crm" && (c.id.includes("account.update") || c.id.includes("customer.update"))
+    );
+    if (crmMatch) return crmMatch;
+  }
+
+  // Communication / Email
+  if (normalized === "email.send" || normalized === "message.email.send") {
+    const emailMatch = activatedCapabilities.find(
+      (c) =>
+        (c.category === "communication" || c.provider === "gmail" || c.provider === "sendgrid") &&
+        (c.id.includes("gmail") || c.id.includes("email") || c.inputFields?.some((f) => f.name === "to"))
+    );
+    if (emailMatch) return emailMatch;
+  }
+
+  // Communication / Chat (Slack / Teams)
+  if (normalized === "chat.message.send" || normalized === "slack.message.send") {
+    const chatMatch = activatedCapabilities.find(
+      (c) =>
+        (c.category === "communication" || c.provider === "slack" || c.provider === "teams") &&
+        (c.id.includes("slack") || c.id.includes("chat") || c.inputFields?.some((f) => f.name === "channel"))
+    );
+    if (chatMatch) return chatMatch;
+  }
+
+  // Tasks / Issues (Jira / Linear / Asana)
+  if (normalized === "crm.task.create" || normalized === "task.create" || normalized === "issue.create") {
+    const taskMatch = activatedCapabilities.find(
+      (c) =>
+        (c.category === "project" || c.category === "task" || c.category === "issue") &&
+        (c.id.includes("issue.create") || c.id.includes("task.create"))
+    );
+    if (taskMatch) return taskMatch;
+  }
+
+  // Productivity / Calendar
+  if (normalized === "calendar.event.create" || normalized === "calendar.create") {
+    const calMatch = activatedCapabilities.find(
+      (c) => c.category === "productivity" && c.id.includes("calendar.event.create")
+    );
+    if (calMatch) return calMatch;
+  }
+
+  // Generic category.action match against activated capabilities
+  const dotIndex = target.indexOf(".");
+  if (dotIndex > 0) {
+    const category = target.slice(0, dotIndex);
+    const action = target.slice(dotIndex + 1);
+    const categoryMatch = activatedCapabilities.find(
+      (c) => c.category === category && c.id.includes(action)
+    );
+    if (categoryMatch) return categoryMatch;
+  }
+
+  // Fails closed if not activated in tenant manifest
+  return null;
+}
 
 /**
- * Resolves an action reference to an authentic server-owned capability ID.
- * Returns null for any unregistered or synthesized ID (unknown capabilities fail closed).
+ * Resolves an action reference to an authentic capability ID.
+ * When activatedCapabilities is supplied, resolves dynamically against the tenant manifest.
+ * When not supplied, matches only authentic registered capability IDs directly.
+ * Zero hardcoded semantic-to-provider mappings.
  */
 export function resolveRegisteredCapability(
-  rawId: string | null | undefined
+  rawId: string | null | undefined,
+  activatedCapabilities?: readonly ActivatedCapabilityDescriptor[]
 ): string | null {
   if (!rawId || typeof rawId !== "string") return null;
   const trimmed = rawId.trim();
+
+  if (activatedCapabilities && activatedCapabilities.length > 0) {
+    const resolved = resolveCapabilityAgainstManifest(trimmed, activatedCapabilities);
+    return resolved ? resolved.id : null;
+  }
+
   if (REGISTERED_WORKBENCH_CAPABILITIES.has(trimmed)) return trimmed;
-  if (SEMANTIC_CAPABILITY_MAP[trimmed]) return SEMANTIC_CAPABILITY_MAP[trimmed];
   return null;
 }
 
 /** Check if capability is an internal connectivity canary (non-destructive; does not mutate business records). */
 export function isCanaryCapability(capabilityId: string): boolean {
   return capabilityId === "spine.proof.echo";
+}
+
+/**
+ * Checks whether an executed and reconciled capability is an authentic business
+ * approval/settlement operation for the target entity.
+ *
+ * External actions (e.g. Slack notifications, Jira task creation, CRM updates on non-account entities,
+ * or canary probes) must NEVER mark an invoice, ticket, decision, or work item as "Approved".
+ * Status mutation to "Approved" strictly requires an authorized approval/settlement capability
+ * matching that specific entity type.
+ */
+export function doesCapabilityMutateEntityStatusToApproved(
+  capabilityId: string,
+  entityCategory?: string | null,
+  entityType?: string | null
+): boolean {
+  if (!capabilityId || isCanaryCapability(capabilityId)) {
+    return false;
+  }
+
+  const normalizedCap = capabilityId.toLowerCase().trim();
+  const normalizedCategory = (entityCategory || "").toLowerCase().trim();
+  const normalizedType = (entityType || "").toLowerCase().trim();
+
+  // Explicit approval / settlement / closure verbs for business entities
+  const isApprovalCapability =
+    normalizedCap.endsWith(".approve") ||
+    normalizedCap.endsWith(".settle") ||
+    normalizedCap.endsWith(".sign") ||
+    normalizedCap.endsWith(".authorize") ||
+    normalizedCap.endsWith(".resolve") ||
+    normalizedCap.includes(".decision.approve") ||
+    normalizedCap.includes(".invoice.approve") ||
+    normalizedCap.includes(".invoice.settle");
+
+  if (isApprovalCapability) {
+    if (
+      normalizedCap.includes("decision") &&
+      normalizedType &&
+      !normalizedType.includes("decision") &&
+      !normalizedCategory.includes("founder")
+    ) {
+      return false;
+    }
+    if (
+      normalizedCap.includes("invoice") &&
+      normalizedType &&
+      !normalizedType.includes("invoice") &&
+      !normalizedCategory.includes("finance")
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  // Account mutation: an account update capability can only update account status if the target entity is actually an account
+  if (normalizedCap.includes("account.update")) {
+    const isAccountEntity =
+      normalizedType === "account" ||
+      normalizedType === "customer" ||
+      normalizedType === "organization" ||
+      normalizedCategory === "account-success" ||
+      normalizedCategory === "salesops" ||
+      normalizedCategory === "crm";
+    return isAccountEntity;
+  }
+
+  // Communication (slack, gmail), Project (jira), Productivity (calendar) etc. NEVER mark a business entity Approved
+  return false;
 }
 
 export interface CapabilityInputValidation {
@@ -158,155 +382,147 @@ export interface CapabilityInputValidation {
 }
 
 /**
- * Validates and constructs execution input strictly from user/entity parameters.
+ * Schema-driven capability input validation and construction.
+ * Validates strictly against inputFields from the resolved capability contract.
  * Missing required fields fail closed with explicit validation errors — NEVER invent defaults.
  */
 export function validateAndConstructCapabilityInput(
-  capabilityId: string,
+  capabilityOrId: string | ActivatedCapabilityDescriptor,
   recordData: Record<string, unknown>,
-  explicitParams: Record<string, unknown> = {}
+  explicitParams: Record<string, unknown> = {},
+  activatedCapabilities?: readonly ActivatedCapabilityDescriptor[]
 ): CapabilityInputValidation {
-  const resolved = resolveRegisteredCapability(capabilityId) ?? capabilityId.trim();
+  let descriptor: ActivatedCapabilityDescriptor | null = null;
+  let capabilityId = "";
+
+  if (typeof capabilityOrId === "object" && capabilityOrId !== null) {
+    descriptor = capabilityOrId;
+    capabilityId = capabilityOrId.id;
+  } else {
+    capabilityId = typeof capabilityOrId === "string" ? capabilityOrId.trim() : "";
+    if (activatedCapabilities && activatedCapabilities.length > 0) {
+      descriptor = resolveCapabilityAgainstManifest(capabilityId, activatedCapabilities);
+    }
+  }
+
+  const fields: readonly CapabilityInputField[] =
+    descriptor?.inputFields ??
+    WORKBENCH_CAPABILITY_SCHEMAS[capabilityId] ??
+    [];
+
   const meta = (recordData.metadata as Record<string, unknown>) || {};
   const merged = { ...meta, ...recordData, ...explicitParams };
+  const errors: string[] = [];
+  const constructed: Record<string, unknown> = {};
 
-  if (resolved === "salesforce.account.update") {
-    // Requires at least one valid account field
-    const name = typeof merged.name === "string" && merged.name.trim()
-      ? merged.name.trim()
-      : typeof recordData.title === "string" && recordData.title.trim()
-        ? recordData.title.trim()
-        : undefined;
-    const website = typeof merged.website === "string" && merged.website.trim() ? merged.website.trim() : undefined;
-    const phone = typeof merged.phone === "string" && merged.phone.trim() ? merged.phone.trim() : undefined;
-    const industry = typeof merged.industry === "string" && merged.industry.trim() ? merged.industry.trim() : undefined;
-    const description = typeof merged.description === "string" && merged.description.trim()
-      ? merged.description.trim()
-      : typeof recordData.summary === "string" && recordData.summary.trim()
-        ? recordData.summary.trim()
-        : undefined;
+  if (fields.length > 0) {
+    for (const field of fields) {
+      let rawVal: unknown = merged[field.name];
 
-    const fields: Record<string, unknown> = {};
-    if (name) fields.name = name;
-    if (website) fields.website = website;
-    if (phone) fields.phone = phone;
-    if (industry) fields.industry = industry;
-    if (description) fields.description = description;
+      // Semantic field alias resolution from entity records
+      if (rawVal === undefined || rawVal === null || rawVal === "") {
+        if (field.name === "name") {
+          rawVal = merged.title || merged.name;
+        } else if (field.name === "summary") {
+          rawVal = merged.title || merged.summary;
+        } else if (field.name === "subject") {
+          rawVal = merged.subject || merged.title;
+        } else if (field.name === "text" || field.name === "body") {
+          rawVal = merged.text || merged.body || merged.message || merged.description || merged.summary;
+        } else if (field.name === "description") {
+          rawVal = merged.description || merged.summary;
+        } else if (field.name === "projectKey") {
+          rawVal = merged.projectKey || (merged as any).project_key || merged.project;
+        } else if (field.name === "message") {
+          rawVal = merged.message;
+        }
+      }
 
-    if (Object.keys(fields).length === 0) {
-      return {
-        valid: false,
-        errors: ["Salesforce account update requires at least one field (name, website, phone, industry, or description). None was provided."],
-      };
+      // Type-aware validation
+      if (field.type === "email" || field.name === "to" || field.name === "cc" || field.name === "attendees") {
+        let emailList: string[] = [];
+        if (Array.isArray(rawVal)) {
+          emailList = rawVal.filter((i): i is string => typeof i === "string" && i.includes("@"));
+        } else if (typeof rawVal === "string" && rawVal.includes("@")) {
+          emailList = rawVal.split(",").map((s) => s.trim()).filter((s) => s.includes("@"));
+        }
+
+        if (field.multiple) {
+          if (field.required && emailList.length === 0) {
+            errors.push(`${field.label || field.name} requires at least one valid recipient email address.`);
+          } else if (emailList.length > 0) {
+            constructed[field.name] = emailList;
+          }
+        } else {
+          if (field.required && emailList.length === 0) {
+            errors.push(`${field.label || field.name} requires a valid email address.`);
+          } else if (emailList.length > 0) {
+            constructed[field.name] = emailList[0];
+          }
+        }
+      } else if (field.type === "datetime") {
+        if (typeof rawVal === "string" && rawVal.trim().length > 0) {
+          constructed[field.name] = rawVal.trim();
+        } else if (field.required) {
+          errors.push(`${field.label || field.name} requires an ISO datetime.`);
+        }
+      } else if (field.type === "select") {
+        if (typeof rawVal === "string" && rawVal.trim().length > 0) {
+          if (field.options && !field.options.includes(rawVal.trim())) {
+            errors.push(`${field.label || field.name} must be one of: ${field.options.join(", ")}.`);
+          } else {
+            constructed[field.name] = rawVal.trim();
+          }
+        } else if (field.options && field.options.length > 0) {
+          constructed[field.name] = field.options[0];
+        } else if (field.required) {
+          errors.push(`${field.label || field.name} is required.`);
+        }
+      } else if (field.name === "projectKey") {
+        if (typeof rawVal === "string" && rawVal.trim().length > 0) {
+          constructed[field.name] = rawVal.trim().toUpperCase();
+        } else if (field.required) {
+          errors.push(`${field.label || field.name} requires a valid uppercase project key (e.g. PROJ).`);
+        }
+      } else {
+        // General text / textarea
+        if (typeof rawVal === "string" && rawVal.trim().length > 0) {
+          constructed[field.name] = rawVal.trim();
+        } else if (rawVal !== undefined && rawVal !== null && typeof rawVal !== "string") {
+          constructed[field.name] = rawVal;
+        } else if (field.required) {
+          errors.push(`${field.label || field.name} is required.`);
+        }
+      }
     }
-    return { valid: true, errors: [], input: fields };
+
+    // If all fields are optional and none were provided, update operations require at least one field
+    if (fields.every((f) => !f.required) && Object.keys(constructed).length === 0 && capabilityId !== "spine.proof.echo") {
+      const title = descriptor?.title || capabilityId;
+      errors.push(`${title} requires at least one field to update. None was provided.`);
+    }
+  } else {
+    // When no field schema is declared, pass through explicit parameters without fabrication
+    Object.assign(constructed, explicitParams);
   }
 
-  if (resolved === "slack.message.send") {
-    const channel = typeof merged.channel === "string" && merged.channel.trim() ? merged.channel.trim() : undefined;
-    const text = typeof merged.text === "string" && merged.text.trim()
-      ? merged.text.trim()
-      : typeof merged.message === "string" && merged.message.trim()
+  // Canary probe message handling
+  if (capabilityId === "spine.proof.echo") {
+    if (!constructed.message) {
+      const msg = typeof merged.message === "string" && merged.message.trim()
         ? merged.message.trim()
-        : undefined;
-
-    const errors: string[] = [];
-    if (!channel) errors.push("Slack message requires a target channel (e.g. #customer-ops).");
-    if (!text) errors.push("Slack message requires message text.");
-
-    if (errors.length > 0) return { valid: false, errors };
-    return { valid: true, errors: [], input: { channel, text } };
-  }
-
-  if (resolved === "gmail.message.send") {
-    const rawTo = merged.to;
-    let toList: string[] = [];
-    if (Array.isArray(rawTo)) {
-      toList = rawTo.filter((item): item is string => typeof item === "string" && item.includes("@"));
-    } else if (typeof rawTo === "string" && rawTo.includes("@")) {
-      toList = [rawTo.trim()];
+        : typeof recordData.id === "string"
+          ? `proof:${recordData.id}`
+          : "proof-canary";
+      constructed.message = msg;
     }
-
-    const subject = typeof merged.subject === "string" && merged.subject.trim()
-      ? merged.subject.trim()
-      : typeof recordData.title === "string" && recordData.title.trim()
-        ? recordData.title.trim()
-        : undefined;
-
-    const body = typeof merged.body === "string" && merged.body.trim()
-      ? merged.body.trim()
-      : typeof recordData.summary === "string" && recordData.summary.trim()
-        ? recordData.summary.trim()
-        : undefined;
-
-    const errors: string[] = [];
-    if (toList.length === 0) errors.push("Email dispatch requires at least one valid recipient email address (to).");
-    if (!subject) errors.push("Email dispatch requires a subject.");
-    if (!body) errors.push("Email dispatch requires a message body.");
-
-    if (errors.length > 0) return { valid: false, errors };
-    return { valid: true, errors: [], input: { to: toList, subject, body } };
   }
 
-  if (resolved === "google-calendar.event.create") {
-    const summary = typeof merged.summary === "string" && merged.summary.trim()
-      ? merged.summary.trim()
-      : typeof recordData.title === "string" && recordData.title.trim()
-        ? recordData.title.trim()
-        : undefined;
-    const start = typeof merged.start === "string" && merged.start.trim() ? merged.start.trim() : undefined;
-    const end = typeof merged.end === "string" && merged.end.trim() ? merged.end.trim() : undefined;
-
-    const errors: string[] = [];
-    if (!summary) errors.push("Calendar event requires a summary/title.");
-    if (!start) errors.push("Calendar event requires an ISO start datetime.");
-    if (!end) errors.push("Calendar event requires an ISO end datetime.");
-
-    if (errors.length > 0) return { valid: false, errors };
-    return { valid: true, errors: [], input: { summary, start, end } };
-  }
-
-  if (resolved === "jira.issue.create") {
-    const projectKey = typeof merged.projectKey === "string" && merged.projectKey.trim()
-      ? merged.projectKey.trim().toUpperCase()
-      : undefined;
-    const summary = typeof merged.summary === "string" && merged.summary.trim()
-      ? merged.summary.trim()
-      : typeof recordData.title === "string" && recordData.title.trim()
-        ? recordData.title.trim()
-        : undefined;
-    const issueType = typeof merged.issueType === "string" && ["Task", "Bug", "Story"].includes(merged.issueType)
-      ? merged.issueType
-      : "Task";
-
-    const errors: string[] = [];
-    if (!projectKey) errors.push("Jira issue requires a valid uppercase project key (e.g. PROJ).");
-    if (!summary) errors.push("Jira issue requires a summary.");
-
-    if (errors.length > 0) return { valid: false, errors };
-    return {
-      valid: true,
-      errors: [],
-      input: {
-        projectKey,
-        summary,
-        issueType,
-        ...(typeof merged.description === "string" && merged.description.trim() ? { description: merged.description.trim() } : {}),
-      },
-    };
-  }
-
-  if (resolved === "spine.proof.echo") {
-    const message = typeof merged.message === "string" && merged.message.trim()
-      ? merged.message.trim()
-      : typeof recordData.id === "string"
-        ? `proof:${recordData.id}`
-        : "proof-canary";
-    return { valid: true, errors: [], input: { message } };
-  }
-
-  // Fallback for custom registered capabilities: pass through explicit parameters
-  return { valid: true, errors: [], input: explicitParams };
+  return {
+    valid: errors.length === 0,
+    errors,
+    input: errors.length === 0 ? constructed : undefined,
+  };
 }
 
 /** Legacy adapter for WorkRegionSlots and tests. */
@@ -346,16 +562,6 @@ export async function approveWorkbenchCapabilityPlan(
   );
 }
 
-export interface ActivatedCapabilityDescriptor {
-  id: string;
-  title: string;
-  description: string;
-  provider: string;
-  category: string;
-  risk: string;
-  requiresApproval: boolean;
-}
-
 /** Runtime lookup of activated semantic capabilities for the current tenant/actor. */
 export async function fetchActivatedWorkbenchCapabilities(): Promise<ActivatedCapabilityDescriptor[]> {
   try {
@@ -367,6 +573,32 @@ export async function fetchActivatedWorkbenchCapabilities(): Promise<ActivatedCa
   } catch {
     return [];
   }
+}
+
+/** React hook for activated capabilities in the current tenant context. */
+export function useActivatedCapabilities(): {
+  capabilities: ActivatedCapabilityDescriptor[];
+  loading: boolean;
+  error: Error | null;
+  refetch: () => Promise<void>;
+} {
+  const { data, error, isLoading, mutate: revalidate } = useSWR(
+    "/api/v1/workbench/capabilities/resolve",
+    fetchActivatedWorkbenchCapabilities,
+    {
+      revalidateOnFocus: false,
+      dedupingInterval: 30000,
+    }
+  );
+
+  return {
+    capabilities: data || [],
+    loading: isLoading,
+    error: error || null,
+    refetch: async () => {
+      await revalidate();
+    },
+  };
 }
 
 export async function fetchGovernedLiveProofDiagnostics(planId: string): Promise<Record<string, unknown>> {

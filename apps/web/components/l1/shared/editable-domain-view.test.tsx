@@ -499,7 +499,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
             metadata: {
               amount: "£5,000",
               owner: "Finance Lead",
-              capability_id: "crm.account.update",
+              capability_id: "finance.invoice.approve",
               account_id: "acc-999",
             },
           },
@@ -524,8 +524,8 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
               status: "pending_approval",
               plan: {
                 id: "plan-gov-999",
-                capabilityId: "crm.account.update",
-                provider: "salesforce",
+                capabilityId: "finance.invoice.approve",
+                provider: "spine",
                 risk: "medium",
                 review: { recordId: "INV-ATTN-2" },
               },
@@ -534,8 +534,8 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
             status: "pending_approval",
             plan: {
               id: "plan-gov-999",
-              capabilityId: "crm.account.update",
-              provider: "salesforce",
+              capabilityId: "finance.invoice.approve",
+              provider: "spine",
               risk: "medium",
               review: { recordId: "INV-ATTN-2" },
             },
@@ -744,7 +744,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
 
     // Validation fails closed with informative error
     await waitFor(() => {
-      expect(screen.getAllByText(/Jira issue requires a valid uppercase project key/i).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/requires a valid uppercase project key/i).length).toBeGreaterThan(0);
     });
 
     // No network invoke request occurred
@@ -790,10 +790,240 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
 
     // Honest fail-closed notice is displayed
     expect(
-      screen.getByText(/No registered capability available for this record.*Consequential action withheld/i)
+      screen.getByText(/No (registered|activated) capability available for this record.*Consequential action withheld/i)
     ).toBeTruthy();
 
     // No invoke dispatch occurred
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("enforces that an invoice cannot be marked approved by a CRM update or canary probe", async () => {
+    mockHydrationState = {
+      data: {
+        invoices: [
+          {
+            id: "INV-CANARY-1",
+            name: "Audit Invoice",
+            status: "Needs your review",
+            metadata: {
+              amount: "£9,000",
+              owner: "Finance Lead",
+              capability_id: "crm.account.update",
+            },
+          },
+        ],
+        signals: [],
+      },
+      loading: false,
+      error: null,
+      status: { state: "live", message: "Ready", isPreview: false },
+    };
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      const u = String(url);
+      if (u.includes("/invoke")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              status: "pending_approval",
+              plan: {
+                id: "plan-crm-on-inv",
+                capabilityId: "crm.account.update",
+                provider: "salesforce",
+                risk: "low",
+                review: { recordId: "INV-CANARY-1" },
+              },
+            }),
+          json: async () => ({
+            status: "pending_approval",
+            plan: {
+              id: "plan-crm-on-inv",
+              capabilityId: "crm.account.update",
+              provider: "salesforce",
+              risk: "low",
+              review: { recordId: "INV-CANARY-1" },
+            },
+          }),
+        } as Response;
+      }
+      if (u.includes("/capability-plans/plan-crm-on-inv/approve")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              status: "reconciled",
+              reconciled: true,
+              planId: "plan-crm-on-inv",
+              governed: { reconciliation_id: "REC-CRM-12345", reconciliation_state: "reconciled" },
+            }),
+          json: async () => ({
+            status: "reconciled",
+            reconciled: true,
+            planId: "plan-crm-on-inv",
+            governed: { reconciliation_id: "REC-CRM-12345", reconciliation_state: "reconciled" },
+          }),
+        } as Response;
+      }
+      return { ok: false, status: 404, text: async () => "{}", json: async () => ({}) } as Response;
+    });
+
+    render(
+      <EditableDomainView
+        domainId="finance"
+        domainLabel="Finance"
+        viewId="invoices"
+        viewTitle="Invoices"
+        viewDescription="Invoice testing"
+      />
+    );
+
+    // Prepare and approve plan
+    fireEvent.click(screen.getByRole("button", { name: /Prepare Plan/i }));
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Approve & Execute Plan" })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Approve & Execute Plan" }));
+
+    // Reconciled side effect recorded, but invoice status must NEVER be marked Approved
+    await waitFor(() => {
+      expect(screen.getByText(/reconciled.*status preserved/i)).toBeTruthy();
+    });
+
+    // The status selector is still active and status remains "Needs your review"
+    expect(screen.getByLabelText("Operational status selector")).toBeTruthy();
+    expect((screen.getByLabelText("Operational status selector") as HTMLSelectElement).value).toBe("Needs your review");
+  });
+
+  it("fails closed when plan target ID does not match current record (strict planTargetId binding)", async () => {
+    mockHydrationState = {
+      data: {
+        invoices: [
+          {
+            id: "INV-TARGET-A",
+            name: "Invoice A",
+            status: "Needs your review",
+            metadata: {
+              amount: "£1,000",
+              capability_id: "finance.invoice.approve",
+            },
+          },
+          {
+            id: "INV-TARGET-B",
+            name: "Invoice B",
+            status: "Needs your review",
+            metadata: {
+              amount: "£2,000",
+              capability_id: "finance.invoice.approve",
+            },
+          },
+        ],
+        signals: [],
+      },
+      loading: false,
+      error: null,
+      status: { state: "live", message: "Ready", isPreview: false },
+    };
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      const u = String(url);
+      if (u.includes("/invoke")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              status: "pending_approval",
+              plan: {
+                id: "plan-target-a",
+                capabilityId: "finance.invoice.approve",
+                provider: "spine",
+                risk: "low",
+                review: { recordId: "INV-TARGET-A" },
+              },
+            }),
+          json: async () => ({
+            status: "pending_approval",
+            plan: {
+              id: "plan-target-a",
+              capabilityId: "finance.invoice.approve",
+              provider: "spine",
+              risk: "low",
+              review: { recordId: "INV-TARGET-A" },
+            },
+          }),
+        } as Response;
+      }
+      return { ok: false, status: 404, text: async () => "{}", json: async () => ({}) } as Response;
+    });
+
+    render(
+      <EditableDomainView
+        domainId="finance"
+        domainLabel="Finance"
+        viewId="invoices"
+        viewTitle="Invoices"
+        viewDescription="Invoice testing"
+      />
+    );
+
+    // Prepare plan for Invoice A
+    fireEvent.click(screen.getByRole("button", { name: /Prepare Plan/i }));
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Approve & Execute Plan" })).toBeTruthy();
+    });
+
+    // User switches selection to Invoice B in the background table
+    fireEvent.click(screen.getByText("Invoice B"));
+
+    // Attempting to approve plan-target-a now against Invoice B fails closed
+    fireEvent.click(screen.getByRole("button", { name: "Approve & Execute Plan" }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Plan target mismatch.*Consequential action withheld/i)).toBeTruthy();
+    });
+  });
+
+  it("fails closed when capability is unactivated or unauthorized, never reaching Hermes or provider", async () => {
+    mockHydrationState = {
+      data: {
+        invoices: [
+          {
+            id: "INV-UNAUTHORIZED-1",
+            name: "Restricted Foreign Action",
+            status: "Needs your review",
+            metadata: {
+              capability_id: "unauthorized.foreign.operation",
+            },
+          },
+        ],
+        signals: [],
+      },
+      loading: false,
+      error: null,
+      status: { state: "live", message: "Ready", isPreview: false },
+    };
+
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+
+    render(
+      <EditableDomainView
+        domainId="finance"
+        domainLabel="Finance"
+        viewId="invoices"
+        viewTitle="Invoices"
+        viewDescription="Invoice testing"
+      />
+    );
+
+    // Attempt to review plan
+    fireEvent.click(screen.getByText("Review plan"));
+
+    // Withheld and never sent over the wire
+    expect(screen.getByText(/Consequential action withheld/i)).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

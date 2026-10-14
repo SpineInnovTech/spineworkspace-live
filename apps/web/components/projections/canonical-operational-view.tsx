@@ -38,15 +38,17 @@ import type { ResolvedDomainView } from "@/components/projections/domain-view-sh
 import { cn } from "@/lib/utils";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import { deriveWorkspaceId } from "@spineworkspace/capability";
 import {
   proposeWorkbenchCapability,
   approveWorkbenchCapabilityPlan,
   isGovernedWorkbenchClosureComplete,
   refreshWorkProjectionSurface,
   resolveRegisteredCapability,
+  resolveCapabilityAgainstManifest,
+  doesCapabilityMutateEntityStatusToApproved,
   validateAndConstructCapabilityInput,
   isCanaryCapability,
+  useActivatedCapabilities,
   type WorkbenchPlanDetails,
   type WorkbenchApproveResponse,
 } from "@/lib/workbench/governed-capability-flow";
@@ -120,9 +122,13 @@ export function CanonicalOperationalView({
   const tenantId = authUser?.tenantId || provenance?.source_tenants?.[0] || (projData as any)?.workbench?.tenant_id || null;
   const workspaceId =
     (projData as any)?.workbench?.workspace_id ||
+    (projData as any)?.workbench?.workspaceId ||
     authUser?.workspaceId ||
     (authUser as any)?.workspace_id ||
-    (tenantId && userId ? deriveWorkspaceId({ tenantId, userId, role: authUser?.membershipRole || (authUser as any)?.role || "member" }) : null);
+    null;
+
+  // Activated capabilities from Gateway manifest
+  const { capabilities: activatedCapabilities } = useActivatedCapabilities();
 
   // Principal-Scoped Local Outbox Key (Strict tenant + workspace + user isolation)
   const outboxKey = useMemo(() => {
@@ -132,6 +138,7 @@ export function CanonicalOperationalView({
 
   // Governed execution & plan review state
   const [preparedPlan, setPreparedPlan] = useState<WorkbenchPlanDetails | null>(null);
+  const [planTargetId, setPlanTargetId] = useState<string | null>(null);
   const [isPreparingPlan, setIsPreparingPlan] = useState(false);
   const [planValidationErrors, setPlanValidationErrors] = useState<string[]>([]);
   const [governanceSubmitting, setGovernanceSubmitting] = useState(false);
@@ -273,19 +280,20 @@ export function CanonicalOperationalView({
       (entity.metadata as any)?.capabilityRef ||
       (entity as any)?.capabilityId;
 
-    const capabilityId = resolveRegisteredCapability(rawCapId);
+    const resolvedCap = resolveCapabilityAgainstManifest(rawCapId, activatedCapabilities);
+    const capabilityId = resolvedCap ? resolvedCap.id : resolveRegisteredCapability(rawCapId, activatedCapabilities);
 
     if (!capabilityId) {
       setGovernanceFeedback({
         tone: "error",
-        message: `No registered capability available for this entity (target: "${rawCapId || "unspecified"}"). Consequential action withheld (unknown capabilities fail closed).`,
+        message: `No registered capability available for this entity (target: "${rawCapId || "unspecified"}"). Consequential action withheld (unactivated capabilities fail closed).`,
       });
       return;
     }
 
     // Validate inputs strictly against capability requirements — fail closed if required params are missing
     const validation = validateAndConstructCapabilityInput(
-      capabilityId,
+      resolvedCap || capabilityId,
       (entity.metadata as Record<string, unknown>) || {},
       {
         id: entity.id,
@@ -293,7 +301,8 @@ export function CanonicalOperationalView({
         title: entity.name,
         entityType: entity.entity_type,
         ...(entity.metadata as Record<string, unknown>),
-      }
+      },
+      activatedCapabilities
     );
 
     if (!validation.valid) {
@@ -324,6 +333,7 @@ export function CanonicalOperationalView({
       }
 
       setPreparedPlan(plan);
+      setPlanTargetId(entity.id);
       setPlanValidationErrors([]);
       setReviewModalOpen(true);
       setGovernanceFeedback({
@@ -343,6 +353,22 @@ export function CanonicalOperationalView({
   // 2. Approve Prepared Plan: executes explicit human approval of the server-issued plan
   const handleApprovePreparedPlan = async () => {
     if (!preparedPlan || !heroEntity) return;
+
+    const boundTargetId =
+      planTargetId ||
+      (preparedPlan.review as any)?.recordId ||
+      preparedPlan.context?.entityId ||
+      null;
+
+    if (!isCanaryCapability(preparedPlan.capabilityId)) {
+      if (!heroEntity || (boundTargetId && heroEntity.id !== boundTargetId)) {
+        setGovernanceFeedback({
+          tone: "error",
+          message: `Plan target mismatch: prepared plan is bound to record "${boundTargetId || "unspecified"}", which does not match active entity "${heroEntity?.id || "unspecified"}". Consequential status mutation withheld.`,
+        });
+        return;
+      }
+    }
 
     setGovernanceSubmitting(true);
     setGovernanceFeedback({
@@ -389,6 +415,28 @@ export function CanonicalOperationalView({
         });
         setReviewModalOpen(false);
         setPreparedPlan(null);
+        return;
+      }
+
+      // Check if capability is an authentic business approval for this specific entity type
+      const shouldMutateStatus = doesCapabilityMutateEntityStatusToApproved(
+        preparedPlan.capabilityId,
+        (view as any).domain || view.id,
+        heroEntity.entity_type
+      );
+
+      if (!shouldMutateStatus) {
+        saveToOutbox("EXECUTED", heroEntity.id, { receiptId: reconciliationId });
+        setGovernanceFeedback({
+          tone: "success",
+          message: reconciliationId
+            ? `Reconciled and verified via Hermes execution plane. Plan: ${preparedPlan.id} · Receipt: ${reconciliationId} (Entity status preserved as ${heroEntity.status || "active"}; capability does not mutate business status to Approved).`
+            : `Reconciled and verified via Hermes execution plane. Plan: ${preparedPlan.id}`,
+          receiptId: reconciliationId,
+        });
+        setReviewModalOpen(false);
+        setPreparedPlan(null);
+        refreshWorkProjectionSurface(router);
         return;
       }
 

@@ -51,6 +51,8 @@ import {
   resolveRegisteredCapability,
   validateAndConstructCapabilityInput,
   isCanaryCapability,
+  useActivatedCapabilities,
+  doesCapabilityMutateEntityStatusToApproved,
   type WorkbenchPlanDetails,
   type WorkbenchApproveResponse,
 } from "@/lib/workbench/governed-capability-flow";
@@ -75,6 +77,7 @@ const STATUS_OPTIONS: { id: DecisionState; label: string; badgeClass: string }[]
 
 export function FounderOpsWorkbench() {
   const router = useRouter();
+  const { capabilities: activatedCapabilities } = useActivatedCapabilities();
   const { decisions, isLoading, pendingSync, updateDecision, createDecision, deleteDecision, refetch } =
     useDecisions();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -86,6 +89,7 @@ export function FounderOpsWorkbench() {
   const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
   const [preparedPlan, setPreparedPlan] = useState<WorkbenchPlanDetails | null>(null);
+  const [planTargetId, setPlanTargetId] = useState<string | null>(null);
   const [isPreparingPlan, setIsPreparingPlan] = useState(false);
   const [planValidationErrors, setPlanValidationErrors] = useState<string[]>([]);
   const [governanceSubmitting, setGovernanceSubmitting] = useState(false);
@@ -164,13 +168,14 @@ export function FounderOpsWorkbench() {
 
     setPlanValidationErrors([]);
     setPreparedPlan(null);
+    setPlanTargetId(null);
 
     const rawCapId =
       (target as any)?.capabilityId ||
       (target as any)?.capability_id ||
       (target as any)?.capabilityRef;
 
-    const capabilityId = resolveRegisteredCapability(rawCapId);
+    const capabilityId = resolveRegisteredCapability(rawCapId, activatedCapabilities);
 
     if (!capabilityId) {
       setGovernanceFeedback({
@@ -191,7 +196,8 @@ export function FounderOpsWorkbench() {
         summary: target.summary,
         description: target.summary,
         owner: target.owner,
-      }
+      },
+      activatedCapabilities
     );
 
     if (!validation.valid) {
@@ -222,6 +228,7 @@ export function FounderOpsWorkbench() {
       }
 
       setPreparedPlan(plan);
+      setPlanTargetId(target.id);
       setPlanValidationErrors([]);
       setReviewModalOpen(true);
       setGovernanceFeedback({
@@ -241,6 +248,15 @@ export function FounderOpsWorkbench() {
   // 2. Approve Prepared Plan: executes explicit human approval of the server-issued plan
   const handleApprovePlan = async () => {
     if (!preparedPlan || !heroDecision) return;
+
+    // Enforce strict target binding — prepared plan must match current target record
+    if (planTargetId && planTargetId !== heroDecision.id) {
+      setGovernanceFeedback({
+        tone: "error",
+        message: `Plan target mismatch: prepared plan is bound to decision "${planTargetId}", but current selection is "${heroDecision.id}". Consequential action withheld.`,
+      });
+      return;
+    }
 
     setGovernanceSubmitting(true);
     setGovernanceFeedback({
@@ -287,26 +303,36 @@ export function FounderOpsWorkbench() {
         });
         setReviewModalOpen(false);
         setPreparedPlan(null);
+        setPlanTargetId(null);
         return;
       }
 
-      // Authentic business capability: update decision state to APPROVED
-      updateDecision(heroDecision.id, {
-        state: "APPROVED",
-        updated_at: new Date().toISOString(),
-      });
+      // Authentic business capability: verify capability actually mutates decision status
+      const canMutate = doesCapabilityMutateEntityStatusToApproved(
+        preparedPlan.capabilityId,
+        "decision",
+        "decision"
+      );
+
+      if (canMutate) {
+        updateDecision(heroDecision.id, {
+          state: "APPROVED",
+          updated_at: new Date().toISOString(),
+        });
+      }
 
       setGovernanceFeedback({
         tone: "success",
         message: reconciliationId
-          ? `Plan ${preparedPlan.id} reconciled and approved via Spine Fabric. Receipt: ${reconciliationId}`
-          : `Plan ${preparedPlan.id} reconciled and approved via Spine Fabric.`,
+          ? `Plan ${preparedPlan.id} reconciled via Spine Fabric. Receipt: ${reconciliationId}${canMutate ? " (Record marked Approved)" : " (Decision status preserved; side-effect recorded)"}`
+          : `Plan ${preparedPlan.id} reconciled via Spine Fabric.${canMutate ? " (Record marked Approved)" : ""}`,
         receiptId: reconciliationId,
       });
 
       refreshWorkProjectionSurface(router);
       setReviewModalOpen(false);
       setPreparedPlan(null);
+      setPlanTargetId(null);
     } catch (err: any) {
       setGovernanceFeedback({
         tone: "error",
@@ -980,7 +1006,8 @@ export function FounderOpsWorkbench() {
                         {resolveRegisteredCapability(
                           (heroDecision as any)?.capabilityId ||
                           (heroDecision as any)?.capability_id ||
-                          (heroDecision as any)?.capabilityRef
+                          (heroDecision as any)?.capabilityRef,
+                          activatedCapabilities
                         ) || <span className="text-amber-700 font-medium">None registered (Action withheld)</span>}
                       </p>
                     </div>
@@ -1023,7 +1050,8 @@ export function FounderOpsWorkbench() {
                       !resolveRegisteredCapability(
                         (heroDecision as any)?.capabilityId ||
                         (heroDecision as any)?.capability_id ||
-                        (heroDecision as any)?.capabilityRef
+                        (heroDecision as any)?.capabilityRef,
+                        activatedCapabilities
                       )
                     }
                     onClick={() => handlePreparePlan(heroDecision)}

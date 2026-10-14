@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { TeleportSwitcher } from "./teleport-switcher";
 import { openAIWorkbench } from "@/lib/twin-handoff";
 import { COMMON_NAV_ITEMS } from "@spineworkspace/workbench-config";
+import { HostConnectionIndicator } from "@/components/platform/host-connection-indicator";
 
 interface IAAppShellProps {
   children: React.ReactNode;
@@ -249,8 +250,9 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
               </button>
             </div>
 
-            {/* Workspace selector + notifications + avatar (blueprint top bar) */}
+            {/* Workspace selector + host connection + notifications + avatar (blueprint top bar) */}
             <div className="flex items-center gap-2.5">
+              <HostConnectionIndicator />
               <WorkspaceSelector />
               <Button
                 variant="ghost"

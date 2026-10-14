@@ -12,7 +12,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSpineEntities } from "@/hooks/use-spine-entities";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import { deriveWorkspaceId } from "@spineworkspace/capability";
 
 export type DecisionState = "PREPARED" | "AWAITING_APPROVAL" | "APPROVED" | "BLOCKED" | "EXECUTED" | "VERIFIED";
 
@@ -72,7 +71,7 @@ export function useDecisions() {
     (projData as any)?.workbench?.workspace_id ||
     authUser?.workspaceId ||
     (authUser as any)?.workspace_id ||
-    (tenantId && userId ? deriveWorkspaceId({ tenantId, userId, role: authUser?.membershipRole || (authUser as any)?.role || "founder" }) : null);
+    null;
 
   // Principal-Scoped Local Storage Prefix (Strict tenant + workspace + user isolation)
   const storagePrefix = useMemo(() => {
