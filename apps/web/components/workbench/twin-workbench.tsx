@@ -84,7 +84,7 @@ const DEFAULT_CONTEXT_ITEMS: TwinBusinessContextItem[] = [
     id: "ctx-1",
     category: "account",
     title: "Acme Corp (Enterprise)",
-    detail: "$1,250,000 ARR · 118% NRR · 450 Active Seats · Health Score: 88/100",
+    detail: "Spine Fabric Account Anchor · Active Seats & Health Score grounded in source systems",
     source: "Salesforce CRM & Stripe",
     authorityRef: "spine.account:acc_acme_01",
   },

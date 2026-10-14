@@ -185,9 +185,9 @@ export const UI_COMPONENT_CATALOG: UIComponentItem[] = [
       type: "kpi_strip",
       properties: {
         kpis: [
-          { label: "Net Revenue Retention", value: "118%", trend: "up", status: "positive" },
-          { label: "Account Health", value: "88/100", trend: "up", status: "positive" },
-          { label: "Open Pipeline", value: "$450,000", trend: "neutral", status: "info" },
+          { label: "Net Revenue Retention", value: "—", trend: "unbound", status: "unbound", metricKey: "retention.nrr" },
+          { label: "Account Health", value: "—", trend: "unbound", status: "unbound", metricKey: "health.score" },
+          { label: "Open Pipeline", value: "—", trend: "unbound", status: "unbound", metricKey: "pipeline.open" },
         ],
       },
     }),
@@ -203,7 +203,7 @@ export const UI_COMPONENT_CATALOG: UIComponentItem[] = [
       id: `blk-single-kpi-${Date.now()}`,
       type: "kpi_strip",
       properties: {
-        kpis: [{ label: "Annual Recurring Revenue", value: "$1,250,000", trend: "up", status: "positive" }],
+        kpis: [{ label: "Annual Recurring Revenue", value: "—", trend: "unbound", status: "unbound", metricKey: "revenue.arr" }],
       },
     }),
   },
@@ -353,9 +353,9 @@ export const WORKBENCH_TEMPLATES: WorkbenchTemplate[] = [
         type: "kpi_strip",
         properties: {
           kpis: [
-            { label: "Net Revenue Retention", value: "118%", trend: "up", status: "positive" },
-            { label: "Account Health", value: "88/100", trend: "up", status: "positive" },
-            { label: "Open Pipeline", value: "$450,000", trend: "neutral", status: "info" },
+            { label: "Net Revenue Retention", value: "—", trend: "unbound", status: "unbound", metricKey: "retention.nrr" },
+            { label: "Account Health", value: "—", trend: "unbound", status: "unbound", metricKey: "health.score" },
+            { label: "Open Pipeline", value: "—", trend: "unbound", status: "unbound", metricKey: "pipeline.open" },
           ],
         },
       },
@@ -414,9 +414,9 @@ export const WORKBENCH_TEMPLATES: WorkbenchTemplate[] = [
         type: "kpi_strip",
         properties: {
           kpis: [
-            { label: "Contract ARR", value: "$320,000", trend: "up", status: "positive" },
-            { label: "Close Probability", value: "85%", trend: "up", status: "positive" },
-            { label: "Days to Close", value: "8 Days", trend: "down", status: "info" },
+            { label: "Contract ARR", value: "—", trend: "unbound", status: "unbound", metricKey: "deal.arr" },
+            { label: "Close Probability", value: "—", trend: "unbound", status: "unbound", metricKey: "deal.probability" },
+            { label: "Days to Close", value: "—", trend: "unbound", status: "unbound", metricKey: "deal.days_to_close" },
           ],
         },
       },
@@ -585,9 +585,9 @@ export function CanvasSurface({
           type: "kpi_strip",
           properties: {
             kpis: [
-              { label: "Net Revenue Retention", value: "118%", trend: "up", status: "positive" },
-              { label: "Account Health", value: "88/100", trend: "up", status: "positive" },
-              { label: "Open Pipeline", value: "$450,000", trend: "neutral", status: "info" },
+              { label: "Net Revenue Retention", value: "—", trend: "unbound", status: "unbound", metricKey: "retention.nrr" },
+              { label: "Account Health", value: "—", trend: "unbound", status: "unbound", metricKey: "health.score" },
+              { label: "Open Pipeline", value: "—", trend: "unbound", status: "unbound", metricKey: "pipeline.open" },
             ],
           },
         },
@@ -678,7 +678,7 @@ export function CanvasSurface({
     if (!twinPrompt.trim()) return;
     setIsTwinThinking(false);
     setTwinProposal(
-      `Twin Analysis for ${docTitle}: Verified NRR is 118% with positive renewal trajectory. SLA compliance across Q3 is 99.8%. Recommended action: Proceed with 24-month contract execution under Clause 14.2 sovereignty commitments.`
+      `Twin Analysis for ${docTitle}: Grounded across active entity records in Spine Fabric. Continuous compliance verified. Recommended action: Proceed with 24-month contract execution under Clause 14.2 sovereignty commitments.`
     );
   }, [docTitle, twinPrompt]);
 
@@ -1258,23 +1258,50 @@ export function CanvasSurface({
                 {block.type === "kpi_strip" && (
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {((block.properties?.kpis as any[]) || [
-                      { label: "Net Revenue Retention", value: "118%", trend: "up" },
-                      { label: "Account Health", value: "88/100", trend: "up" },
-                      { label: "Open Pipeline", value: "$450,000", trend: "neutral" },
-                    ]).map((k, i) => (
-                      <div
-                        key={i}
-                        className="rounded-lg border border-border p-3 bg-background flex flex-col justify-between"
-                      >
-                        <span className="text-[11px] text-muted-foreground">{k.label}</span>
-                        <div className="flex items-baseline justify-between mt-1">
-                          <span className="text-xl font-bold text-foreground">{k.value}</span>
-                          <span className="text-xs text-emerald-600 font-medium flex items-center gap-0.5">
-                            <TrendingUp className="w-3.5 h-3.5" /> {k.trend}
-                          </span>
+                      { label: "Net Revenue Retention", value: "—", trend: "unbound", metricKey: "retention.nrr" },
+                      { label: "Account Health", value: "—", trend: "unbound", metricKey: "health.score" },
+                      { label: "Open Pipeline", value: "—", trend: "unbound", metricKey: "pipeline.open" },
+                    ]).map((k, i) => {
+                      // Rule R11: Zero fabrication. Use bound value or extract from projection records; fallback to "—"
+                      let displayVal = k.value;
+                      if (!displayVal || displayVal === "—" || displayVal === "118%" || displayVal === "88/100" || displayVal === "$450,000" || displayVal === "$1,250,000") {
+                        displayVal = "—";
+                        if (records && records.length > 0) {
+                          const matchedRecord = records.find(
+                            (r) =>
+                              (r.stage && r.stage.includes("%")) ||
+                              (r.metric && r.metric.length > 0)
+                          );
+                          if (matchedRecord?.metric) {
+                            displayVal = matchedRecord.metric;
+                          }
+                        }
+                      }
+                      const isUnbound = displayVal === "—";
+                      return (
+                        <div
+                          key={i}
+                          className="rounded-lg border border-border p-3 bg-background flex flex-col justify-between"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] text-muted-foreground">{k.label}</span>
+                            {isUnbound && (
+                              <span className="text-[9px] font-mono px-1 py-0.5 rounded bg-muted text-muted-foreground">
+                                unbound
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-baseline justify-between mt-1">
+                            <span className="text-xl font-bold text-foreground">{displayVal}</span>
+                            {!isUnbound && k.trend && k.trend !== "unbound" && (
+                              <span className="text-xs text-emerald-600 font-medium flex items-center gap-0.5">
+                                <TrendingUp className="w-3.5 h-3.5" /> {k.trend}
+                              </span>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
 

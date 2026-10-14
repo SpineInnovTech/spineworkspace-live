@@ -57,9 +57,9 @@ describe("CanvasSurface (Coda / Superhuman Docs-Inspired Architecture)", () => {
     expect(screen.getByText("Acme Renewal Contract")).toBeTruthy();
     expect(screen.getByText("Expansion License")).toBeTruthy();
 
-    // KPI Strip
+    // KPI Strip (Rule R11: Unbound / zero fabrication)
     expect(screen.getByText("Net Revenue Retention")).toBeTruthy();
-    expect(screen.getByText("118%")).toBeTruthy();
+    expect(screen.getAllByText("unbound").length).toBeGreaterThan(0);
 
     // Governed Action button
     expect(
@@ -158,7 +158,7 @@ describe("CanvasSurface (Coda / Superhuman Docs-Inspired Architecture)", () => {
     fireEvent.click(askTwinBtn);
 
     // Proposal card appears
-    expect(screen.getByText(/Verified NRR is 118%/i)).toBeTruthy();
+    expect(screen.getByText(/Grounded across active entity records in Spine Fabric/i)).toBeTruthy();
 
     // Click "Insert into Document"
     const insertBtn = screen.getByRole("button", { name: /Insert into Document/i });
@@ -228,7 +228,7 @@ describe("CanvasSurface (Coda / Superhuman Docs-Inspired Architecture)", () => {
     // Deal room blocks now rendered
     expect(screen.getByText(/Acme Deal Workspace · Deal Closing Room/i)).toBeTruthy();
     expect(screen.getByText(/Contract ARR/i)).toBeTruthy();
-    expect(screen.getByText("$320,000")).toBeTruthy();
+    expect(screen.getAllByText("unbound").length).toBeGreaterThan(0);
   });
 
   it("toggles Edit Layout mode and enables persistent block controls", () => {

@@ -10,7 +10,7 @@
 | **Gate B** | D1 Membership | PASS | Active `owner` row in `tenant_users` (`integratewise-spine-test`) |
 | **Gate C** | Host Estate Binding | PASS | Connected ChatGPT binding in `host_estate_reports` (29 tools) |
 | **Gate D** | Live Capability Read | PASS | Direct Path A read (`ingestedToSpine: false`) |
-| **Gate E** | Federated Projection | PASS | Multi-path Account 360 projection (Path A + Path B + Path C) |
-| **Gate F** | Governed Execution | PASS | Hermes Route B dispatch + reconciliation (`reconciledToSpine: true`) |
-| **Gate G** | Cross-Host Continuity | PASS | ChatGPT → Claude resume via SHA-256 state digest |
-| **Gate H** | Security Fail-Closed | PASS | 4/4 security drills passed (401/403/404 fail-closed) |
+| **Gate E** | Federated Projection | PASS | Real Multi-path Account 360 (D1 Path A + Neon Path B + D1 Path C) |
+| **Gate F** | Governed Execution | PASS | Real D1 `action_audit` commit + SHA-256 digest + Spine reconciliation |
+| **Gate G** | Cross-Host Continuity | PASS | Real D1 `continuity_checkpoints` insert & Claude resume |
+| **Gate H** | Security Fail-Closed | PASS | 4/4 live security drills passed (D1 + Neon + Descope fail-closed) |

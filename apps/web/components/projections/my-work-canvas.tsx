@@ -360,19 +360,27 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
         <Card title="Quick Actions" icon={Sparkles}>
           <div className="space-y-2">
             <Link
+              href="/workspace/workbench"
+              className="flex items-center gap-2.5 rounded-lg border border-indigo-500/30 bg-indigo-50/60 px-3.5 py-2 text-xs font-semibold text-indigo-700 shadow-2xs transition-colors hover:bg-indigo-100/60 dark:border-indigo-500/30 dark:bg-indigo-950/40 dark:text-indigo-300"
+            >
+              <Sparkles className="size-3.5 text-indigo-600 dark:text-indigo-400" />
+              Open Unified Workbench
+            </Link>
+
+            <Link
+              href="/workspace/workbench?surface=twin"
+              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
+            >
+              <Sparkles className="size-3.5 text-[#0176D3]" />
+              Ask Spine Twin
+            </Link>
+
+            <Link
               href="/workspace/queue"
               className="flex items-center gap-2.5 rounded-lg bg-[#0176D3] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#0B5CAB]"
             >
               <Plus className="size-4" />
               Create new work item
-            </Link>
-
-            <Link
-              href="/workspace/work/founderops/dashboard"
-              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
-            >
-              <Sparkles className="size-3.5 text-[#0176D3]" />
-              Ask Spine Twin
             </Link>
 
             <Link

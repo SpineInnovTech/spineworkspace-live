@@ -38,15 +38,31 @@ export interface TwinGoal {
   startedAt: string;
 }
 
+export type TwinPlanStepStatus =
+  | "pending"
+  | "running"
+  | "awaiting_approval"
+  | "approved"
+  | "rejected"
+  | "blocked"
+  | "completed"
+  | "failed"
+  | "retryable_failure"
+  | "terminal_failure"
+  | "cancelled";
+
 export interface TwinPlanStep {
   stepNumber: number;
   id: string;
   title: string;
   assignedAgent: TwinAgentRole;
-  status: "pending" | "running" | "awaiting_approval" | "completed" | "failed";
+  status: TwinPlanStepStatus;
   actionRef?: string;
   policyRef?: string;
   receiptId?: string;
+  denialEvidenceId?: string;
+  executionStatus?: "pending" | "submitted" | "running" | "provider_acknowledged" | "executed" | "failed" | "timed_out";
+  reconciliationStatus?: "pending" | "observing" | "reconciled" | "reconciliation_failed" | "drift_detected";
   outputSummary?: string;
 }
 
@@ -75,6 +91,26 @@ export interface TwinBusinessContextBundle {
   assembledAt: string;
 }
 
+export type WorkbenchSurface = "workbench" | "canvas" | "twin" | "library";
+
+/**
+ * @deprecated Use WorkbenchSurface instead.
+ */
+export type WorkbenchPresentationMode = WorkbenchSurface | "graph";
+
+export interface AuthorizedWorkbenchContext {
+  principalId: string;
+  tenantId: string;
+  workspaceId: string;
+  primaryDomainId: string;
+  domainAccessMode: "single_domain" | "all_domains";
+  allowedDomainIds: string[];
+  allowedCapabilities: string[];
+  permissionsRef: string;
+}
+
+export type TwinWorkPanelTab = "plan" | "context" | "agents" | "memory";
+
 export interface TwinWorkbenchState {
   tenantId: string;
   userId: string;
@@ -84,4 +120,7 @@ export interface TwinWorkbenchState {
   activeAgents: TwinSpecializedAgent[];
   activeSessionId: string;
   status: "idle" | "reasoning" | "coordinating" | "awaiting_human_approval" | "executing";
+  activeWorkId?: string;
+  surface?: WorkbenchSurface;
+  mode?: WorkbenchPresentationMode;
 }

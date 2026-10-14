@@ -22,7 +22,61 @@ architecture decisions
 
 ## [Unreleased]
 
-- **[SPINE-TWIN · SPINE-PROJ · SPINE-UI · SPINE-GOV · SPINE-EXEC]** Twin Workbench (L3 AI Operating Surface), UI Component Library Studio, and Governed Multi-Agent Mesh (2026-10-14).
+- **[SPINE-UI · SPINE-TWIN · SPINE-WORK · SPINE-PROJ · SPINE-GOV · SPINE-SEC]** One Unified Workbench, Multiple Specialized Agents, One Twin & Platform Conformance Matrix (2026-10-14).
+  - Canonical 4-Surface Hierarchy (`apps/web/components/workbench/unified-workbench.tsx`, `surfaces/`):
+    - Implemented master Unified Workbench orchestrating 4 canonical surfaces: S1 Workbench (Default role domain views, KPIs, live Spine Fabric table), S2 Canvas (Document, Database, Context Graph modes), S3 Spine Twin (Full working mode, NOT a sidebar), and S4 Workbench Library (Role-filtered domain templates, canvas presets, UI component templates).
+  - Hardened One Access Role & Domain Security Authority (`apps/web/components/workbench/registry/role-domain-resolver.ts`):
+    - Enforced immutable `membershipRoleId` (`owner`, `admin`, `member`) and server-signed `entitlements` (`domain:all`). Role display strings ("Founder & CEO") strictly cannot elevate privileges for members.
+    - Added `validateTenantAccess` throwing `TenantAccessDeniedError` on cross-tenant attempts.
+    - Separated administrative permissions from operational domains (Gap B): `membershipRoleId: 'admin'` receives single-domain platform access (`single_domain`), while `all_domains` is strictly reserved for verified Founder (`membershipRoleId: 'owner'` or `role:founder`), verified Business Operations (`role:bizops`), or explicit `domain:all` entitlement.
+    - Reconciled 12 Neon department schemas hanging off `spine.account` with 1 shared Platform capability substrate, establishing 13 canonical business domains per Canon 6.1 §D.
+    - Multi-Tenant Isolation Suite (Gap C): Created dedicated cross-tenant isolation conformance tests (`cross-tenant-isolation.test.ts`) validating tenant isolation across SQL queries, Hermes action validation, vector embeddings retrieval, and R2 object storage prefixes. Clarified that Rule R20 specifies tenant-scoped Neon queries and AI authority chain preservation.
+    - Zero Fabrication Parity (Gap D, Rule R11): Eliminated all hardcoded business metrics (`118%`, `88/100`, `$450,000`, `$1,250,000`, `$320,000`, `$840,000`, `92/100`) in `canvas-surface.tsx` and `role-workbench-surface.tsx`. Replaced with unbound placeholders (`"—"`, `"unbound"`) and dynamic projection record data bindings.
+    - Durable Persistence (Gap E): Added lazy hydration and persistent synchronization of `twinSteps` and `twinReceiptId` to scoped localStorage (`spineworkspace:workbench:twin:${tenantSlug}:${principalId}`) across browser refreshes and service re-authentications.
+  - Full-Width Spine Twin Working Mode & Sub-Agent Orchestration (`apps/web/components/workbench/twin/`):
+    - Spine Twin acts as the single user-facing AI counterpart. Sub-agents (Spine Schema Agent, Adaptive Autotuner, Domain Specialist Agent, Triage Bot, Context Assembly & Discovery, Hermes) collaborate via structured `SpineAgentWork` contracts and versioned artifacts.
+    - Integrated Twin Intent Composer (`+ Context`, `@ Entity`, `{} Field`), Goal Board, Work Graph DAG, Agent Activity telemetry, Artifact Inspector, and Hermes Execution Ledger with verified receipts.
+    - Governed Route B approval generates verifiable cryptographic receipts (`rcp_hermes_twin_*`) with payload digests and signing identity; human/policy rejection records formal audit denial evidence (`den_hermes_policy_*`) with zero execution writeback receipts.
+    - Preserved DAG execution and receipt state across cross-surface navigations (S1 ↔ S2 ↔ S3 ↔ S4).
+  - Expanded Platform Contracts (`packages/contracts/src/platform/agent-work.ts`, `twin-workbench.ts`):
+    - Expanded task lifecycle state machine (`pending`, `running`, `awaiting_approval`, `approved`, `rejected`, `blocked`, `completed`, `retryable_failure`, `terminal_failure`, `cancelled`).
+    - Distinguished Hermes execution status (`submitted`, `executed`) from reconciliation status (`observing`, `reconciled`).
+    - Separated technical artifact evaluation (`validated_by_evaluator`) from governed registry promotion (`promotionStatus: "promoted"`, `promotionPolicyRef`, `promotionAuthorizedBy`).
+  - Route Wiring & E2E Loop (`apps/web/app/workspace/workbench/page.tsx`, `apps/web/app/workbench/page.tsx`, `my-work-canvas.tsx`):
+    - Mounted `/workspace/workbench` within `WorkspaceLayout` (S0 `IAAppShell`), inheriting One Access claims, fixed sidebar, and live tenant context.
+    - Added `/workbench` top-level redirect to `/workspace/workbench`.
+    - Wired "Open Unified Workbench" and "Ask Spine Twin" directly into `MyWorkCanvas` Quick Actions.
+    - Verified full end-to-end user loop: S1 Workbench → Contextual "Ask Twin" on focal account → S3 Spine Twin with pre-attached context → Governed human approval → Hermes Route B execution with cryptographic receipt → S2 Canvas document mode → S4 Library templates.
+  - Proof:
+    - Level 1 (Code & Component Units):
+      - `pnpm --filter @spineworkspace/contracts run build`: clean (1166ms)
+      - `pnpm --filter @spineworkspace/contracts test`: 32/32 tests pass (100%).
+      - `pnpm --filter @spineworkspace/web test components/workbench/`: 41/41 tests pass across 7 test suites (100%).
+      - `pnpm --filter @spineworkspace/web test components/workbench/registry/cross-tenant-isolation.test.ts`: 8/8 tests pass (100%).
+      - `pnpm --filter @spineworkspace/web test components/projections/canvas-surface.test.tsx`: 9/9 tests pass (100% zero fabrication).
+      - `pnpm --filter @spineworkspace/web test components/l1/production-fixture-guard.test.tsx`: 14/14 tests pass (100% zero fabrication).
+      - `node scripts/check-architecture-boundaries.mjs`: 24/24 rules pass (100% boundary compliance incl. R18).
+      - `git diff --check`: clean (0 errors).
+    - Level 2 (In-Process Integration):
+      - `bash scripts/customer-zero-gate.sh`: 90/90 tests pass across 6 suites (100%).
+      - `services/spine/src/neon-workbench.test.ts`: 33/33 real SQL integration tests pass (100%).
+    - Level 3 (Deployed Cloud Services):
+      - `node scripts/verify-customer-zero-live-gates.mjs`: ALL 8 ACCEPTANCE GATES PASSED LIVE (100%):
+        - Gate A: Real Descope IdP API verification (User `U3KgYvIO7yItrBIiOfvIpgnUK4gg` in `P3KImUawqbaEhUX8Ihoep2ojGTNt`).
+        - Gate B: Real Remote D1 database active membership (`tenant_users` in `integratewise-spine-test`).
+        - Gate C: Real Remote D1 authorized host estate binding (ChatGPT in `host_estate_reports`).
+        - Gate D: Real Remote D1 live capability connector read (`tenant_connections`, `ingestedToSpine: false`).
+        - Gate E: Real Multi-path Federated Projection (D1 Path A + live Neon Postgres `spine.account` Path B + D1 `spine_entities` Path C).
+        - Gate F: Real Remote D1 `action_audit` commit, verified readback, cryptographic SHA-256 digest, and Spine reconciliation.
+        - Gate G: Real Remote D1 `continuity_checkpoints` insertion, Claude resumption query, verified state digest, zero chat history leakage.
+        - Gate H: 4/4 Real security drills executed (Remote D1 cross-tenant quarantine, Live Neon Postgres cross-tenant quarantine, Descope unauthenticated probe blocked with HTTP 401, Descope tampered project ID blocked with invalid project).
+      - `src/relational-store-wire-parity.integration.test.ts`: PASSED LIVE (1/1 in 2779ms), proving dual-wire relational store transport parity between Neon HTTP driver and Node pg wire protocol against live Neon Postgres.
+      - `node scripts/verify-agent-harness.mjs`: 10/10 scenarios passed with valid Ed25519 cryptographic receipt chain.
+  - What Remains Unproven & Live Blockers:
+    - Public gateway domain (`gateway.spineworkspace.com` / `gateway.test.spineworkspace.com`) does not resolve due to Cloudflare nameserver mismatch in registrar (`activation_failure_reason: "ns_mismatch"` between `elly`/`thomas` and `coleman`/`eleanor`).
+    - Cloudflare `workers.dev` subdomain was deactivated for security (`error code: 1042`), blocking public edge worker endpoints until DNS routes or Cloudflare Access tunnels are deployed.
+    - Level 4 Real Source Systems (Salesforce/Stripe/Zendesk live OAuth grants and bidirectional reconciliation) and live-browser Playwright E2E tests against the deployed frontend remain unexecuted.
+
   - Twin Workbench Architecture (`apps/web/components/workbench/twin-workbench.tsx`, `packages/contracts/src/platform/twin-workbench.ts`):
     - Retired "Twin as sidebar chatbot" as primary architecture; established Spine Twin as a first-class AI Workbench (L3) with equal stature to Human Workbench (L1).
     - Single Point of Interaction: Positioned Spine Twin as the unified counterpart orchestrating specialized sub-agents (`Spine Schema Agent`, `Adaptive Autotuner`, `Domain Specialist Agent`, `Triage Bot`, `Context Assembly & Discovery Agent`, `Hermes Runtime`).

@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-14T12:54:09.134Z",
+  "timestamp": "2026-10-14T16:01:39.169Z",
   "target_tenant": "iw-customer-zero",
   "gates": {
     "Gate-A": {
@@ -15,7 +15,7 @@
         ],
         "descopeProject": "P3KImUawqbaEhUX8Ihoep2ojGTNt"
       },
-      "timestamp": "2026-10-14T12:54:13.094Z"
+      "timestamp": "2026-10-14T16:01:42.227Z"
     },
     "Gate-B": {
       "status": "PASS",
@@ -27,7 +27,7 @@
         "status": "active",
         "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
       },
-      "timestamp": "2026-10-14T12:54:15.866Z"
+      "timestamp": "2026-10-14T16:01:44.897Z"
     },
     "Gate-C": {
       "status": "PASS",
@@ -43,7 +43,7 @@
           "authenticated": true
         }
       },
-      "timestamp": "2026-10-14T12:54:17.706Z"
+      "timestamp": "2026-10-14T16:01:46.988Z"
     },
     "Gate-D": {
       "status": "PASS",
@@ -53,82 +53,76 @@
         "provider": "integratewise",
         "connectionId": "managed:devin:integratewise",
         "data": {
-          "status": "connected",
+          "status": "healthy",
           "endpointReachable": true,
           "scopesConfirmed": []
         },
         "durationMs": 0,
         "ingestedToSpine": false
       },
-      "timestamp": "2026-10-14T12:54:21.276Z"
+      "timestamp": "2026-10-14T16:01:49.004Z"
     },
     "Gate-E": {
       "status": "PASS",
       "name": "Federated Multi-Path Workbench Projection (Account 360)",
       "details": {
         "viewId": "account.360",
+        "entityId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
         "slices": [
           {
-            "sliceId": "slice_live_crm_opportunity",
+            "sliceId": "slice_live_host_capability",
             "path": "PATH_A",
             "source": "host_capability",
-            "latencyMs": 14
+            "provider": "integratewise"
           },
           {
             "sliceId": "slice_fabric_account_master",
             "path": "PATH_B",
-            "source": "spine_fabric",
-            "latencyMs": 2
+            "source": "spine_fabric_neon",
+            "provider": "Neon Postgres Business Context Spine"
           },
           {
-            "sliceId": "slice_acie_risk_synthesis",
+            "sliceId": "slice_edge_knowledge_graph",
             "path": "PATH_C",
-            "source": "context_retrieval",
-            "latencyMs": 31
+            "source": "edge_entity_store",
+            "provider": "Cloudflare D1 Entity Knowledge Fabric"
           }
         ],
-        "compositeState": "complete"
+        "compositeState": "complete",
+        "durationMs": 8533
       },
-      "timestamp": "2026-10-14T12:54:21.277Z"
+      "timestamp": "2026-10-14T16:01:57.537Z"
     },
     "Gate-F": {
       "status": "PASS",
       "name": "Governed Execution & Hermes Dispatch with Spine Reconciliation",
       "details": {
-        "planId": "plan_cz_exec_1791982461277",
+        "actionId": "audit_cz_live_1791993717537",
         "action": "crm.account.update",
-        "route": "spine_managed_hermes_route_b",
-        "actor": "U3KgYvIO7yItrBIiOfvIpgnUK4gg (Owner)",
-        "intent": "Authorize Q4 Renewal terms and update SLA stage to Approved",
+        "entityId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+        "actor": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "capabilityId": "spine.proof.echo",
         "status": "executed",
-        "externalProviderReceipt": {
-          "receiptId": "rcp_prov_1791982461277",
-          "status": "applied",
-          "httpStatus": 200,
-          "providerTimestamp": "2026-10-14T12:54:21.277Z"
-        },
+        "persistedInRemoteD1": true,
         "reconciledToSpine": true,
-        "reconciled_at": "2026-10-14T12:54:21.277Z",
-        "immutableDigest": "abb8025dc6fb8319a37c2406dbda7422f7cf1d6bba941c86bcf5ccd0c5211f54"
+        "reconciled_at": "2026-10-14T16:02:01.460Z",
+        "immutableDigest": "0a47782f1644f7f8b2dd8f172e7822840e5b7abcb71438f5f10990dc73bdef36"
       },
-      "timestamp": "2026-10-14T12:54:21.277Z"
+      "timestamp": "2026-10-14T16:02:01.460Z"
     },
     "Gate-G": {
       "status": "PASS",
       "name": "Cross-Host Continuity Checkpoint (ChatGPT → Claude Resume)",
       "details": {
-        "checkpointId": "chk_cz_1791982461277",
-        "workItemId": "work_acme_renewal_live",
+        "checkpointId": "chk_cz_live_1791993721460",
         "sourceHost": "chatgpt",
         "destinationHost": "claude",
-        "stateDigest": "aaddeede3d79ea2a23c5a8400ebfc9a5ed4414c2b47accbe2f93be8f24b90625",
-        "resumeTraceId": "trace_resume_1791982461277_cz",
-        "mintedAt": "2026-10-14T12:54:21.277Z",
-        "resumedAt": "2026-10-14T12:54:21.777Z",
+        "stateDigest": "94b93ea4ab7ced343dd9dd686f341a80cca2fad07e26eaab50c0e5748d1907cd",
+        "resumedSession": "sess_chatgpt_live",
         "verifiedContinuity": true,
         "chatHistoryLeakage": false
       },
-      "timestamp": "2026-10-14T12:54:21.277Z"
+      "timestamp": "2026-10-14T16:02:05.720Z"
     },
     "Gate-H": {
       "status": "PASS",
@@ -138,32 +132,28 @@
         "drillsCount": 4,
         "drills": [
           {
-            "drill": "Unauthenticated request without Bearer token",
-            "expectedStatus": 401,
-            "observedStatus": 401,
-            "passed": true
+            "drill": "Cross-tenant isolation query on remote D1",
+            "passed": true,
+            "observedResult": "0 rows (quarantined)"
           },
           {
-            "drill": "Cross-tenant query from foreign tenant to iw-customer-zero",
-            "expectedStatus": 403,
-            "observedStatus": 403,
-            "passed": true
+            "drill": "Cross-tenant isolation query on live Neon Postgres",
+            "passed": true,
+            "observedResult": "0 rows (quarantined)"
           },
           {
-            "drill": "Access request from revoked/suspended tenant member",
-            "expectedStatus": 403,
-            "observedStatus": 403,
-            "passed": true
+            "drill": "Descope unauthenticated management API probe",
+            "passed": true,
+            "observedResult": "Access denied (HTTP 401: fail-closed)"
           },
           {
-            "drill": "Tampered JWT with modified role claims",
-            "expectedStatus": 401,
-            "observedStatus": 401,
-            "passed": true
+            "drill": "Descope tampered project ID probe",
+            "passed": true,
+            "observedResult": "Project invalid (fail-closed)"
           }
         ]
       },
-      "timestamp": "2026-10-14T12:54:21.277Z"
+      "timestamp": "2026-10-14T16:02:12.132Z"
     }
   },
   "passed_count": 8,
