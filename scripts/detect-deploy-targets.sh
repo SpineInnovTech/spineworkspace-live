@@ -21,7 +21,7 @@ set -eo pipefail
 
 # All deployable workers (have their own wrangler.toml). Gateway is omitted
 # from the shared-package blast radius and added only by touches_gateway.
-ALL_WORKERS="pipeline connector connector-sync intelligence knowledge workflow tenants admin billing webhook-ingress mcp-connector"
+ALL_WORKERS="pipeline connector connector-sync intelligence knowledge workflow tenants admin billing webhook-ingress mcp-connector iw-agent-runtime hermes twin-orchestrator projection session-logs folder-watcher mcp-pool"
 
 # ── Consolidated worker dependency map ──────────────────────────────────
 # Returns the parent consolidated worker for a sub-service, or empty.
@@ -49,10 +49,13 @@ get_parent() {
 # Gateway is deployable only through the gateway promotion path.
 is_deployable() {
   case "$1" in
-    pipeline|connector|connector-sync|intelligence|knowledge|workflow|tenants|admin|billing|webhook-ingress|mcp-connector)
-      return 0 ;;
+    gateway) return 1 ;;
     *)
-      return 1 ;;
+      if [ -f "services/$1/wrangler.toml" ]; then
+        return 0
+      fi
+      return 1
+      ;;
   esac
 }
 
@@ -70,7 +73,12 @@ touches_gateway() {
 }
 
 # ── Get changed files ───────────────────────────────────────────────────
-CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || git diff --name-only HEAD 2>/dev/null || echo "")
+RANGE="${1:-}"
+if [ -n "$RANGE" ]; then
+  CHANGED=$(git diff --name-only "$RANGE" 2>/dev/null || echo "")
+else
+  CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || git diff --name-only HEAD 2>/dev/null || echo "")
+fi
 
 if [ -z "$CHANGED" ]; then
   echo '[]'
@@ -82,18 +90,6 @@ DEPLOY_LIST=""
 PACKAGES_CHANGED=false
 INCLUDE_GATEWAY=false
 
-while IFS= read -r file; do
-  [ -z "$file" ] && continue
-  case "$file" in
-    packages/*|pnpm-lock.yaml)
-      PACKAGES_CHANGED=true
-      ;;
-  esac
-  if touches_gateway "$file"; then
-    INCLUDE_GATEWAY=true
-  fi
-done <<< "$CHANGED"
-
 append_service() {
   local svc="$1"
   [ -z "$svc" ] && return 0
@@ -103,16 +99,41 @@ append_service() {
   esac
 }
 
+while IFS= read -r file; do
+  [ -z "$file" ] && continue
+  case "$file" in
+    packages/*|pnpm-lock.yaml)
+      PACKAGES_CHANGED=true
+      ;;
+    apps/web/*)
+      append_service "web"
+      ;;
+    apps/marketing/*)
+      append_service "marketing"
+      ;;
+  esac
+  if touches_gateway "$file"; then
+    INCLUDE_GATEWAY=true
+  fi
+done <<< "$CHANGED"
+
 if [ "$PACKAGES_CHANGED" = "true" ]; then
-  # Shared packages or the lockfile changed → deploy non-gateway workers.
+  # Shared packages or the lockfile changed → deploy non-gateway workers and web.
   # Lockfile changes alone must not select the Gateway.
   for svc in $ALL_WORKERS; do
     append_service "$svc"
   done
+  append_service "web"
 else
   while IFS= read -r file; do
     [ -z "$file" ] && continue
     case "$file" in
+      apps/web/*)
+        append_service "web"
+        ;;
+      apps/marketing/*)
+        append_service "marketing"
+        ;;
       services/*)
         svc=$(echo "$file" | cut -d/ -f2)
         if is_deployable "$svc"; then

@@ -1,0 +1,172 @@
+version: 2.1
+
+parameters:
+  deploy_component:
+    type: enum
+    enum: ["", "web", "marketing", "gateway", "pipeline", "connector", "mcp-connector", "intelligence", "iw-agent-runtime", "hermes", "workflow", "core"]
+    default: ""
+    description: >-
+      Empty = automated test-gate & selective deploy. Specify a component name for manual targeted release.
+  deploy_environment:
+    type: enum
+    enum: ["", "dev", "test", "prod"]
+    default: ""
+    description: Target release environment (test = customer-zero, prod = external).
+  dry_run:
+    type: boolean
+    default: true
+    description: Build and validate without publishing.
+  confirm_production:
+    type: boolean
+    default: false
+    description: Required true for any non-dry prod release.
+  test_release_evidence:
+    type: string
+    default: ""
+    description: Required non-empty for prod — validated preview run URL or change record.
+
+executors:
+  node:
+    docker:
+      - image: cimg/node:22.19
+    environment:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      TURBO_TELEMETRY_DISABLED: "1"
+
+commands:
+  setup_pnpm:
+    description: Install pnpm pinned by packageManager + cached frozen install
+    steps:
+      - run:
+          name: Install pinned pnpm
+          command: |
+            wanted="$(node -p "require('./package.json').packageManager.split('@')[1]")"
+            if ! pnpm --version 2>/dev/null | grep -qx "${wanted}"; then
+              sudo rm -f /usr/local/bin/pnpm /usr/local/bin/pnpx
+              sudo npm i -g --no-fund --no-audit "pnpm@${wanted}"
+            fi
+            pnpm --version
+      - restore_cache:
+          keys:
+            - pnpm-v2-{{ checksum "pnpm-lock.yaml" }}
+            - pnpm-v2-
+      - run:
+          name: Install dependencies (frozen lockfile)
+          command: pnpm install --frozen-lockfile
+      - save_cache:
+          key: pnpm-v2-{{ checksum "pnpm-lock.yaml" }}
+          paths:
+            - ~/.local/share/pnpm/store
+
+jobs:
+  gate:
+    executor: node
+    resource_class: large
+    steps:
+      - checkout
+      - setup_pnpm
+      - run:
+          name: Enforce deployment policy (hard gate)
+          command: |
+            pnpm run test:deployment-policy
+            pnpm run check:deployment-policy
+            pnpm run test:external-hosting
+            pnpm run check:external-hosting
+      - run:
+          name: Architecture boundary invariants (hard gate)
+          command: node scripts/check-architecture-boundaries.mjs --strict
+      - run:
+          name: Configuration Fabric bootstrap (hard gate)
+          command: pnpm run fabric:check
+      - run:
+          name: Single-Tenant Fabric Invariant Test (hard gate)
+          command: pnpm --filter @spineworkspace/web test lib/projection-route-loader.test.ts
+      - run:
+          name: Build packages and services (hard gate)
+          command: |
+            pnpm exec turbo build \
+              --filter='!@spineworkspace/desktop' \
+              --filter='!@spineworkspace/docs'
+          environment:
+            VITE_API_BASE_URL: ""
+            VITE_STREAM_URL: ""
+
+  deploy-affected-test:
+    executor: node
+    steps:
+      - checkout
+      - setup_pnpm
+      - run:
+          name: Selective Deploy Changed Components (Test / Customer Zero)
+          command: bash scripts/circleci/deploy-affected.sh test
+
+  deploy-affected-prod:
+    executor: node
+    steps:
+      - checkout
+      - setup_pnpm
+      - run:
+          name: Selective Deploy Changed Components (Prod / External)
+          command: bash scripts/circleci/deploy-affected.sh prod
+
+  manual-deploy:
+    executor: node
+    steps:
+      - checkout
+      - setup_pnpm
+      - run:
+          name: Plan a deploy
+          command: |
+            circleci run release plan \
+              --environment-name="<< parameters.deploy_environment >>" \
+              --component-name="<< parameters.deploy_component >>" \
+              --target-version="${CIRCLE_SHA1:-$(git rev-parse HEAD)}"
+      - run:
+          name: Execute deployment
+          command: |
+            export CONFIRM_PRODUCTION="<< parameters.confirm_production >>"
+            bash scripts/circleci/publish-target.sh \
+              "<< parameters.deploy_component >>" \
+              "<< parameters.deploy_environment >>" \
+              "<< parameters.dry_run >>"
+      - run:
+          name: Update a deploy to SUCCESS
+          command: circleci run release update --status=SUCCESS
+          when: on_success
+      - run:
+          name: Update planned deploy to FAILED
+          command: circleci run release update --status=FAILED
+          when: on_fail
+
+workflows:
+  ci-cd:
+    when:
+      equal: ["", << pipeline.parameters.deploy_component >>]
+    jobs:
+      - gate
+      - deploy-affected-test:
+          requires:
+            - gate
+          filters:
+            branches:
+              only: dev
+      - prod-approval:
+          type: approval
+          requires:
+            - gate
+          filters:
+            branches:
+              only: main
+      - deploy-affected-prod:
+          requires:
+            - prod-approval
+          filters:
+            branches:
+              only: main
+
+  manual-release:
+    when:
+      not:
+        equal: ["", << pipeline.parameters.deploy_component >>]
+    jobs:
+      - manual-deploy
