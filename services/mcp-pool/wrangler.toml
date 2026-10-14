@@ -1,4 +1,5 @@
 name = "spineworkspace-mcp-pool"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
 workers_dev = false
@@ -37,11 +38,15 @@ service = "spineworkspace-task-management"
 
 [[services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "spineworkspace-integration-management-mcp-prod"
+service = "spineworkspace-integration-management-mcp"
 
 [[services]]
 binding = "SPINE"
 service = "spineworkspace-spine"
+
+[[services]]
+binding = "CONTINUITY"
+service = "spineworkspace-continuity"
 
 [env.dev]
 vars = { ENVIRONMENT = "development" }

@@ -11,7 +11,11 @@ import {
 
 export interface IntelligenceModelEnv {
   AI: CloudflareAiBinding;
-  OPENROUTER_API_KEY: string;
+  OPENROUTER_API_KEY?: string;
+  OPENAI_API_KEY?: string;
+  XAI_API_KEY?: string;
+  GOOGLE_API_KEY?: string;
+  ANTHROPIC_API_KEY?: string;
   AI_GATEWAY_ID?: string;
   AI_GATEWAY_ACCOUNT_ID?: string;
   AI_SEARCH?: AiSearchBinding;
@@ -21,6 +25,10 @@ export function createModelGatewayFromEnv(env: IntelligenceModelEnv): ModelGatew
   return createCloudflareModelGateway({
     ai: env.AI,
     openRouterApiKey: env.OPENROUTER_API_KEY,
+    openaiApiKey: env.OPENAI_API_KEY,
+    xaiApiKey: env.XAI_API_KEY,
+    googleApiKey: env.GOOGLE_API_KEY,
+    anthropicApiKey: env.ANTHROPIC_API_KEY,
     aiGatewayId: env.AI_GATEWAY_ID,
     aiGatewayAccountId: env.AI_GATEWAY_ACCOUNT_ID,
     aiSearch: env.AI_SEARCH,

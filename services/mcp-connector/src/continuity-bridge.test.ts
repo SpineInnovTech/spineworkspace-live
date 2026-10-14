@@ -640,4 +640,57 @@ describe("get_context_continuity scoped baseline (G49)", () => {
     expect(result.changes.map((row: { id: string }) => row.id)).not.toContain("acct-b");
     expect(result.scope.references).toContain("work-a");
   });
+
+  describe("Second Catalog Compatibility Aliases", () => {
+    it("dispatches spine_context and returns active + business context bundle", async () => {
+      const continuityFetch = vi.fn(async () =>
+        Response.json({
+          role: "ACCOUNT_SUCCESS",
+          twinContext: { role: "CSM", department: "CUSTOMER_SUCCESS", industry: "saas" },
+          scopes: { org: [], team: [], role: [], personal: [] },
+          generatedAt: "2026-08-06T00:00:00.000Z",
+        })
+      );
+
+      const result = (await dispatchBridgeTool(
+        "spine_context",
+        {},
+        { CONTINUITY: { fetch: continuityFetch } } as any,
+        actor,
+        log as any
+      )) as any;
+
+      expect(result.status).toBe("ok");
+      expect(result.identity.tenant_id).toBe(actor.tenant_id);
+      expect(result.business_context.department).toBe("CUSTOMER_SUCCESS");
+    });
+
+    it("dispatches compatibility aliases cleanly", async () => {
+      const env = {
+        CONTINUITY: {
+          fetch: vi.fn(async () =>
+            Response.json({
+              role: "MEMBER",
+              scopes: { org: [], team: [], role: [], personal: [] },
+            })
+          ),
+        },
+      };
+
+      const twinResult = (await dispatchBridgeTool("ai_chat", { message: "Hello" }, env as any, actor, log as any)) as any;
+      expect(twinResult.status).toBe("completed");
+
+      const modelsResult = (await dispatchBridgeTool("ai_list_models", {}, env as any, actor, log as any)) as any;
+      expect(modelsResult.models.length).toBeGreaterThan(0);
+
+      const healthResult = (await dispatchBridgeTool("fabric_health", {}, env as any, actor, log as any)) as any;
+      expect(healthResult.status).toBe("healthy");
+
+      const agentsResult = (await dispatchBridgeTool("agents_list", {}, env as any, actor, log as any)) as any;
+      expect(agentsResult.agents.length).toBeGreaterThan(0);
+
+      const a2aResult = (await dispatchBridgeTool("a2a_delegate", { task: "Analyze churn", agent: "twin" }, env as any, actor, log as any)) as any;
+      expect(a2aResult.status).toBe("delegated");
+    });
+  });
 });

@@ -13,7 +13,7 @@ import type {
   HealthCheckResponse,
 } from "../types";
 import { createSessionStore } from "../store/session-store";
-import { ensureSchema } from "../schema.sql";
+import { ensureSchema } from "../schema-sql";
 
 // =============================================================================
 // Helper Functions

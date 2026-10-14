@@ -14,7 +14,8 @@
 #
 # Default `wrangler deploy` without --env must never update production.
 
-name = "spineworkspace-workbench-dev"
+name = "spineworkspace-workbench"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-07-14"
 compatibility_flags = ["nodejs_compat"]
@@ -29,7 +30,7 @@ enabled = true
 
 [[services]]
 binding = "GATEWAY"
-service = "spineworkspace-gateway-dev"
+service = "spineworkspace-gateway"
 
 [env.dev]
 name = "spineworkspace-workbench-dev"

@@ -19,7 +19,11 @@ export interface AiSearchBinding {
 
 export interface CloudflareModelGatewayConfig {
   ai: CloudflareAiBinding;
-  openRouterApiKey: string;
+  openRouterApiKey?: string;
+  openaiApiKey?: string;
+  xaiApiKey?: string;
+  googleApiKey?: string;
+  anthropicApiKey?: string;
   aiGatewayId?: string;
   aiGatewayAccountId?: string;
   aiSearch?: AiSearchBinding;
@@ -138,6 +142,95 @@ async function callOpenRouter(
   };
 }
 
+async function callConnectedHost(
+  request: ModelRequest,
+  config: CloudflareModelGatewayConfig,
+  prompt: string
+): Promise<ModelResponse> {
+  const candidates: Array<{ provider: string; model: string; url: string; key: string }> = [];
+
+  // 1. ChatGPT takes charge first when connected
+  if (config.openaiApiKey?.trim()) {
+    candidates.push({
+      provider: "openai",
+      model: "gpt-4o",
+      url: "https://api.openai.com/v1/chat/completions",
+      key: config.openaiApiKey.trim(),
+    });
+  }
+  // 2. Grok takes charge when ChatGPT limits are exhausted
+  if (config.xaiApiKey?.trim()) {
+    candidates.push({
+      provider: "xai",
+      model: "grok-2",
+      url: "https://api.x.ai/v1/chat/completions",
+      key: config.xaiApiKey.trim(),
+    });
+  }
+  // 3. Google Gemini takes charge
+  if (config.googleApiKey?.trim()) {
+    candidates.push({
+      provider: "google",
+      model: "gemini-1.5-flash",
+      url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      key: config.googleApiKey.trim(),
+    });
+  }
+
+  const messages = [
+    ...(request.systemPrompt ? [{ role: "system" as const, content: request.systemPrompt }] : []),
+    { role: "user" as const, content: prompt },
+  ];
+
+  let lastError: unknown = null;
+  for (let i = 0; i < candidates.length; i++) {
+    const cand = candidates[i];
+    try {
+      const response = await fetch(cand.url, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${cand.key}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: cand.model,
+          messages,
+          max_tokens: request.maxTokens || 500,
+          temperature: request.temperature || 0.7,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`${cand.provider} HTTP ${response.status}: ${await response.text()}`);
+      }
+
+      const data = (await response.json()) as {
+        choices: Array<{ message: { content: string } }>;
+        model: string;
+      };
+
+      return {
+        content: data.choices[0].message.content,
+        model: data.model || cand.model,
+        cached: false,
+        provider: cand.provider,
+        cost: 0,
+      };
+    } catch (err) {
+      lastError = err;
+      console.warn(`[CloudflareModelGateway] Host ${cand.provider} limits exhausted or error:`, err);
+      continue;
+    }
+  }
+
+  if (config.openRouterApiKey?.trim()) {
+    return await callOpenRouter(request, config, "openrouter/free", prompt);
+  }
+
+  if (lastError) throw lastError;
+  return await callWorkersAI(request, config, prompt);
+}
+
 export function createCloudflareModelGateway(config: CloudflareModelGatewayConfig): ModelGateway {
   return {
     async generate(request: ModelRequest): Promise<ModelResponse> {
@@ -147,31 +240,32 @@ export function createCloudflareModelGateway(config: CloudflareModelGatewayConfi
         sources.length ? { ...r, sources } : r;
 
       try {
+        // Host-First: If host models are connected (ChatGPT / Grok / Google), they take charge!
+        if (config.openaiApiKey || config.xaiApiKey || config.googleApiKey) {
+          return withSources(await callConnectedHost(request, config, prompt));
+        }
+
         switch (tier) {
           case "balanced":
-            return withSources(
-              await callOpenRouter(request, config, "openai/gpt-oss-120b:free", prompt)
-            );
           case "critical":
-            return withSources(
-              await callOpenRouter(request, config, "openai/gpt-oss-120b:free", prompt)
-            );
+            if (config.openRouterApiKey?.trim()) {
+              return withSources(
+                await callOpenRouter(request, config, "openrouter/free", prompt)
+              );
+            }
+            return withSources(await callWorkersAI(request, config, prompt));
           case "fast":
           default:
+            if (config.openRouterApiKey?.trim()) {
+              return withSources(
+                await callOpenRouter(request, config, "openrouter/free", prompt)
+              );
+            }
             return withSources(await callWorkersAI(request, config, prompt));
         }
       } catch (error) {
-        console.error(`[CloudflareModelGateway] ${tier} tier failed:`, error);
-        if (tier === "critical" || tier === "balanced") {
-          try {
-            return withSources(
-              await callOpenRouter(request, config, "openai/gpt-oss-120b:free", prompt)
-            );
-          } catch {
-            return withSources(await callWorkersAI(request, config, prompt));
-          }
-        }
-        throw error;
+        console.error(`[CloudflareModelGateway] ${tier} tier failed, falling back:`, error);
+        return withSources(await callWorkersAI(request, config, prompt));
       }
     },
   };

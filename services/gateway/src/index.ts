@@ -284,6 +284,8 @@ export interface Env {
   AI?: Ai;
   AI_GATEWAY_ID?: string;
   AI_GATEWAY_ACCOUNT_ID?: string;
+  /** Shared service secret for inter-service communication (Hermes, Govern, etc.) */
+  SERVICE_SECRET?: string | { get(): Promise<string> };
   /** Clerk publishable key (for frontend). */
 }
 
@@ -665,7 +667,7 @@ export function projectionAuthorityPorts(
   };
 }
 
-function routeRequest(
+async function routeRequest(
   request: Request,
   env: Env,
   target: RouteTarget,
@@ -706,6 +708,10 @@ function routeRequest(
       const reqHeaders = new Headers(request.headers);
       reqHeaders.set("cf-worker", "gateway");
       if (tenantId) reqHeaders.set("x-tenant-id", tenantId);
+      if (target === "HERMES") {
+        const secret = await resolveSecretString(env.SERVICE_SECRET);
+        if (secret) reqHeaders.set("x-service-secret", secret);
+      }
       // Opt-in MCP Pool bearer forwarding: the Pool's API-key guard is dormant
       // unless MCP_POOL_API_KEY is provisioned on it, and this header is only
       // sent when the same secret is provisioned here. Never forward the pool

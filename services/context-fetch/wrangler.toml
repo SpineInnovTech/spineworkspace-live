@@ -1,4 +1,5 @@
 name = "spineworkspace-context-fetch"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -8,7 +9,7 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 migrations_dir = "migrations"
 
 # ─── SPINE: canonical reads go to Neon through this binding, tenant-scoped ───
@@ -23,7 +24,7 @@ service = "spineworkspace-pipeline"
 # ─── Vectorize: semantic retrieval over tenant memory/knowledge ───
 [[vectorize]]
 binding = "VECTORIZE"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 # ─── Durable Object: session/user/workspace hot memory ───
 [durable_objects]
@@ -31,9 +32,9 @@ bindings = [
   { name = "MEMORY", class_name = "ContextMemoryDO" }
 ]
 
-# [[migrations]] removed for this prod deploy: prod's ContextMemoryDO already
-# exists (pre-sqlite class) and inherited top-level migrations still try to
-# apply new_sqlite_classes. Classes already exist in every env — no-op anyway.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ContextMemoryDO"]
 
 [observability]
 enabled = true
@@ -50,7 +51,7 @@ head_sampling_rate = 1
 # Isolation invariant: test must not share D1 / Spine / Pipeline / Vectorize with prod.
 [env.test]
 name = "context-fetch-test"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [env.test.vars]
 ENVIRONMENT = "test"
@@ -110,12 +111,12 @@ secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
 # Bindings are NOT inherited from top-level — duplicate under env.prod (C00 deploy gap).
 [env.prod]
 name = "spineworkspace-context-fetch"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 migrations_dir = "migrations"
 
 [[env.prod.vectorize]]

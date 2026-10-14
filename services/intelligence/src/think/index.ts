@@ -1019,7 +1019,7 @@ app.post("/v1/summarize", async (c) => {
           "HTTP-Referer": "https://spineworkspace.com",
         },
         body: JSON.stringify({
-          model: "anthropic/claude-sonnet-4-20250514",
+          model: "openrouter/free",
           messages: [
             {
               role: "system",
@@ -1090,7 +1090,7 @@ app.post("/v1/extract-patterns", async (c) => {
           "HTTP-Referer": "https://spineworkspace.com",
         },
         body: JSON.stringify({
-          model: "anthropic/claude-sonnet-4-20250514",
+          model: "openrouter/free",
           messages: [
             {
               role: "system",

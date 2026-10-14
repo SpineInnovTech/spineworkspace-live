@@ -1,4 +1,5 @@
 name = "spineworkspace-integration-management-mcp"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 workers_dev = false
 main = "src/worker.ts"
 compatibility_date = "2026-04-01"
@@ -16,17 +17,17 @@ head_sampling_rate = 1
 # Integration Management owns durable capability metadata in Neon platform.*.
 # Provider credentials/tokens are NOT stored here; DATABASE_URL is infrastructure
 # access to canonical control-plane metadata only.
-[[secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
+# [[secrets_store_secrets]]
+# binding = "DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DATABASE_URL"
 
 # Direct internal HTTP callers authenticate with the shared service secret.
 # Cloudflare service-binding calls are also accepted via the cf-worker header.
-[[secrets_store_secrets]]
-binding = "SERVICE_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SERVICE_SECRET"
+# [[secrets_store_secrets]]
+# binding = "SERVICE_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "SERVICE_SECRET"
 
 [env.dev]
 vars = { ENVIRONMENT = "development" }

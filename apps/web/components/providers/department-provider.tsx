@@ -131,13 +131,31 @@ export function DepartmentProvider({
           entity: "account",
           description: i.label,
         }));
+      const projId =
+        (window as any).__WORKBENCH_PROJECTION__?.workspace?.department ??
+        (window as any).__WORKBENCH_PROJECTION__?.workspace?.projectionId ??
+        departmentSlug ??
+        "account-success";
+      const effectiveWork =
+        work.length > 0
+          ? work
+          : [
+              {
+                id: "dashboard",
+                label: "Dashboard",
+                path: "dashboard",
+                kind: "dashboard" as const,
+                entity: "work",
+                description: `${projId} Dashboard`,
+              },
+            ];
       setProfileState("ready");
       setProfile({
         status: "configured",
-        projectionId: "account-success" as any,
+        projectionId: projId as any,
         dimensions: {} as any,
-        navigation: { common, work, ecosystem: [], platform: [] },
-        selectedView: work[0] ?? null,
+        navigation: { common, work: effectiveWork, ecosystem: [], platform: [] },
+        selectedView: effectiveWork[0] ?? null,
         fieldVisibility: [],
         contextLimits: {} as any,
         capabilities: [],

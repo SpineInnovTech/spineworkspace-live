@@ -124,7 +124,7 @@ function LoginContent() {
 
   if (!projectId) {
     return (
-      <AuthHeroShell caption="One Auth is required to enter Spine Workspace.">
+      <AuthHeroShell caption="One Auth is required to enter SpineWorkspace.">
         <div role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-5">
           <h2 className="font-semibold text-foreground">Sign-in is temporarily unavailable</h2>
           <p className="mt-2 text-sm text-muted-foreground">

@@ -57,7 +57,7 @@ npm-debug.log*
 .terraform/
 .terraform.lock.hcl
 
-# Lock files
+# Lock files (ignore non-pnpm lockfiles)
 package-lock.json
 yarn.lock
 bun.lock
@@ -163,6 +163,7 @@ releases/
 .worktrees/
 
 # Crash artifacts (never commit core dumps)
-core
-core.*
+/core
+/core.*
+core.[0-9]*
 *.core

@@ -638,7 +638,8 @@ check("R21", "Public MCP write tools delegate to Governance", () => {
         continue;
       }
       // Inspect the code for this case (up to the next case or a large window).
-      const window = content.slice(caseIdx, caseIdx + 4000);
+      const nextCaseIdx = content.indexOf("\n    case ", caseIdx + 1);
+      const window = content.slice(caseIdx, nextCaseIdx !== -1 ? nextCaseIdx : caseIdx + 8000);
       for (const needle of need) {
         if (!window.includes(needle)) {
           violations.push(`continuity-bridge.ts: "${tool}" does not ${label} (missing ${needle})`);

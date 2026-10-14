@@ -1,4 +1,5 @@
-name = "spineworkspace-live"
+name = "spineworkspace-spine"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
 compatibility_flags = ["nodejs_compat"]
@@ -13,13 +14,14 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 1
 
-# Legacy registry data remains in D1 while the canonical Workbench Spine is
-# served from Neon through the FORTRESS_DATABASE_URL Worker secret. D1 bindings are
-# explicit because Wrangler no longer supports the former top-level `DB` key.
 [[d1_databases]]
 binding = "DB"
-database_name = "spineworkspace-spine-staging"
-database_id = "6a8b5b3c-18c7-4d0e-aa10-20d0b71a1abc"
+database_name = "spineworkspace-canonical-spine"
+database_id = "49434cc3-9378-40e5-85ba-f5d6be5d9352"
+
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "41b0649f6f274b589bccc9d2e6690637"
 
 [env.dev]
 name = "spineworkspace-live"

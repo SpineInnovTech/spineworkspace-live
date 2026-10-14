@@ -3,7 +3,7 @@ main = "src/index.ts"
 compatibility_date = "2024-08-06"
 compatibility_flags = ["nodejs_compat"]
 
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 workers_dev = true
 
 # Limits — cpu_ms requires the Workers Paid plan; default limit applies

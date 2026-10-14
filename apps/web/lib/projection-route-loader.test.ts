@@ -599,4 +599,95 @@ describe("consolidated canvas read (op:canvas)", () => {
     expect(urls.some((u) => u.includes("/projections/profile"))).toBe(true);
     expect(urls.some((u) => u.includes("/projections/compose/"))).toBe(true);
   });
+
+  it("enforces that all domain views bind strictly to the single session tenant and rejects cross-tenant entities", async () => {
+    const sessionTenantId = "tenant-customer-zero";
+    const authenticated = authority(sessionTenantId);
+
+    // Canonical domain projections verified against single-tenant fabric binding
+    const testDomains = ["sales", "support", "finance", "engineering", "marketing"];
+
+    for (const domain of testDomains) {
+      const baseProfile = configuredProfile(authenticated);
+      const profile = {
+        ...baseProfile,
+        projectionId: domain,
+        dimensions: {
+          ...baseProfile.dimensions,
+          projectionId: domain,
+        },
+      };
+
+      // 1. Success case: All entities across domains are bound to the session's single tenant
+      const validPayload = composedPayload(authenticated, profile as any);
+      validPayload.workbench.projection_id = domain;
+      validPayload.workbench.entities = {
+        primary: [
+          {
+            id: `${domain}-1`,
+            entity_type: "record",
+            name: `${domain} Entity 1`,
+            status: "active",
+            metadata: {},
+            tenant_id: sessionTenantId,
+            created_at: "2026-08-09T08:00:00.000Z",
+            updated_at: "2026-08-09T08:00:00.000Z",
+          } as any,
+        ],
+      };
+
+      const validResult = await loadProjectionRoute({
+        viewPath: "tickets",
+        requestHeaders: new Headers({ authorization: "Bearer session-token" }),
+        gatewayOrigin: "https://gateway.spineworkspace.com",
+        fetcher: async (input) => {
+          const url = String(input);
+          if (url.includes("/projections/profile")) return Response.json({ profile });
+          return Response.json(validPayload);
+        },
+      });
+
+      expect(validResult.status).toBe("ready");
+      if (validResult.status === "ready") {
+        expect(validResult.payload.workbench.tenant_id).toBe(sessionTenantId);
+        expect(validResult.payload.metadata.source_tenants).toEqual([sessionTenantId]);
+      }
+
+      // 2. Rejection case: If an entity from another tenant leaks into ANY domain view, it must be rejected with forbidden
+      const contaminatedPayload = composedPayload(authenticated, profile as any);
+      contaminatedPayload.workbench.projection_id = domain;
+      contaminatedPayload.workbench.entities = {
+        primary: [
+          {
+            id: `${domain}-rogue`,
+            entity_type: "record",
+            name: `${domain} Rogue Entity`,
+            status: "active",
+            metadata: {},
+            tenant_id: "tenant-other-org", // Leaked from different tenant fabric
+            created_at: "2026-08-09T08:00:00.000Z",
+            updated_at: "2026-08-09T08:00:00.000Z",
+          } as any,
+        ],
+      };
+
+      const contaminatedResult = await loadProjectionRoute({
+        viewPath: "tickets",
+        requestHeaders: new Headers({ authorization: "Bearer session-token" }),
+        gatewayOrigin: "https://gateway.spineworkspace.com",
+        fetcher: async (input) => {
+          const url = String(input);
+          if (url.includes("/projections/profile")) return Response.json({ profile });
+          return Response.json(contaminatedPayload);
+        },
+      });
+
+      expect(contaminatedResult.status).toBe("forbidden");
+      if (contaminatedResult.status === "forbidden") {
+        expect(contaminatedResult.message).toBe(
+          "The composed projection does not match the resolved server authority."
+        );
+      }
+    }
+  });
 });

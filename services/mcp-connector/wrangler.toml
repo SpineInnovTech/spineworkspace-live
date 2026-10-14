@@ -1,9 +1,12 @@
 name = "spineworkspace-mcp-connector"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
-routes = [{ pattern = "mcp.dev.spineworkspace.com", custom_domain = true }]
+routes = [
+  { pattern = "mcp.dev.spineworkspace.com", custom_domain = true },
+  { pattern = "mcp.test.spineworkspace.com", custom_domain = true }
+]
 
 [observability]
 enabled = true
@@ -35,22 +38,22 @@ head_sampling_rate = 1
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 # secret_name = "OAUTH_PRIVATE_KEY"
 
-[[secrets_store_secrets]]
-binding = "DESCOPE_MANAGEMENT_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
-# HMAC key for edge-signed JWTs — env-bound, never a source literal.
-[[secrets_store_secrets]]
-binding = "OAUTH_HS256_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OAUTH_HS256_SECRET"
+# [[secrets_store_secrets]]
+# binding = "DESCOPE_MANAGEMENT_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
+# # HMAC key for edge-signed JWTs — env-bound, never a source literal.
+# [[secrets_store_secrets]]
+# binding = "OAUTH_HS256_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_HS256_SECRET"
 
-# Infisical machine token — backs the internal fetch_secret_refs tool
-# (declared requiredSecretRefs only; values stay inside the host envelope).
-[[secrets_store_secrets]]
-binding = "INFISICAL_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "INFISICAL_TOKEN"
+# # Infisical machine token — backs the internal fetch_secret_refs tool
+# # (declared requiredSecretRefs only; values stay inside the host envelope).
+# [[secrets_store_secrets]]
+# binding = "INFISICAL_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "INFISICAL_TOKEN"
 
 [vars]
 INFISICAL_PROJECT_ID = "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031"
@@ -109,20 +112,20 @@ binding = "PIPELINE_QUEUE"
 # KV for MCP idempotency
 [[kv_namespaces]]
 binding = "MCP_IDEMPOTENCY"
-id = "16510bf2287a45d8b24163ddafd3d302"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 # Service bindings (required for KB operations - artifiact upload via Knowledge service)
 [[services]]
 binding = "KNOWLEDGE"
-service = "knowledge"
+service = "spineworkspace-knowledge"
 
 [[services]]
 binding = "CONTINUITY"
-service = "continuity"
+service = "spineworkspace-continuity"
 
 [[services]]
 binding = "PIPELINE"
-service = "pipeline"
+service = "spineworkspace-pipeline"
 
 # The public MCP facade decides nothing: prepare_action, approve_action and
 # get_available_actions all resolve through the Governance decision engine.
@@ -132,7 +135,7 @@ service = "spineworkspace-govern"
 
 [[services]]
 binding = "INTELLIGENCE"
-service = "intelligence"
+service = "spineworkspace-intelligence"
 
 [[services]]
 binding = "AGENT_RUNTIME"
@@ -144,11 +147,11 @@ service = "spineworkspace-agent-runtime"
 [[d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 [env.test]
 name = "mcp-connector-test"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 routes = [{ pattern = "mcp.test.spineworkspace.com", custom_domain = true }]
 
 # [[env.test.secrets_store_secrets]]
@@ -269,7 +272,7 @@ INFISICAL_SECRET_PATH = "/"
 
 [env.prod]
 name = "mcp-connector-prod"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 routes = [{ pattern = "mcp.spineworkspace.com", custom_domain = true }]
 
 # [[env.prod.secrets_store_secrets]]
@@ -336,7 +339,7 @@ binding = "PIPELINE_QUEUE"
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"

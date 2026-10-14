@@ -98,7 +98,9 @@
       "exposed_globally": true,
       "discoverable": true,
       "owner_plane": "engineering",
-      "capabilities": [],
+      "capabilities": [
+        "engineering.devin.delegate"
+      ],
       "binding_key": "devin",
       "connected_hosts": [
         "claude-code",
@@ -145,7 +147,9 @@
       "exposed_globally": true,
       "discoverable": true,
       "owner_plane": "engineering",
-      "capabilities": [],
+      "capabilities": [
+        "context.library.resolve"
+      ],
       "binding_key": "context7",
       "connected_hosts": [
         "claude-code",
@@ -341,7 +345,9 @@
       "discoverable": true,
       "owner_plane": "context",
       "notes": "Lightweight stdio variant of the Perplexity context capability.",
-      "capabilities": [],
+      "capabilities": [
+        "context.ask.deep"
+      ],
       "binding_key": "perplexity",
       "connected_hosts": [
         "claude-code",
@@ -483,7 +489,9 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": [],
+      "capabilities": [
+        "cloud.agent.manage"
+      ],
       "binding_key": "cloudflare",
       "connected_hosts": [
         "claude-code",
@@ -504,7 +512,9 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": [],
+      "capabilities": [
+        "ai.gateway.route"
+      ],
       "binding_key": "cloudflare",
       "connected_hosts": [
         "claude-code",
@@ -546,7 +556,9 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": [],
+      "capabilities": [
+        "cloud.resource.bind"
+      ],
       "binding_key": "cloudflare",
       "connected_hosts": [
         "claude-code",
@@ -588,7 +600,9 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": [],
+      "capabilities": [
+        "cloud.build.inspect"
+      ],
       "binding_key": "cloudflare",
       "connected_hosts": [
         "claude-code",
@@ -609,7 +623,9 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": [],
+      "capabilities": [
+        "security.casb.scan"
+      ],
       "binding_key": "cloudflare",
       "connected_hosts": [
         "claude-code",
@@ -651,7 +667,9 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": [],
+      "capabilities": [
+        "observability.experience.monitor"
+      ],
       "binding_key": "cloudflare",
       "connected_hosts": [
         "claude-code",
@@ -672,7 +690,9 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": [],
+      "capabilities": [
+        "network.dns.analytics"
+      ],
       "binding_key": "cloudflare",
       "connected_hosts": [
         "claude-code",
@@ -693,7 +713,9 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": [],
+      "capabilities": [
+        "docs.cloudflare.search"
+      ],
       "binding_key": "cloudflare",
       "connected_hosts": [
         "claude-code",
@@ -714,7 +736,9 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": [],
+      "capabilities": [
+        "observability.logs.export"
+      ],
       "binding_key": "cloudflare",
       "connected_hosts": [
         "claude-code",
@@ -829,7 +853,9 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": [],
+      "capabilities": [
+        "internal.http.fetch"
+      ],
       "binding_key": "fetch",
       "connected_hosts": [
         "claude-code",
@@ -882,7 +908,9 @@
       "discoverable": true,
       "owner_plane": "project",
       "state_reason": "project-specific, not global",
-      "capabilities": [],
+      "capabilities": [
+        "workspace.files.read"
+      ],
       "binding_key": "filesystem",
       "connected_hosts": [
         "claude-code",
@@ -1331,7 +1359,9 @@
       "discoverable": true,
       "owner_plane": "project",
       "state_reason": "project-specific deploy target",
-      "capabilities": [],
+      "capabilities": [
+        "cloud.deploy.manage"
+      ],
       "binding_key": "netlify",
       "connected_hosts": [
         "claude-code",
@@ -1478,7 +1508,9 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": [],
+      "capabilities": [
+        "api.collection.test"
+      ],
       "binding_key": "postman",
       "connected_hosts": [
         "cursor"
@@ -1494,7 +1526,9 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": [],
+      "capabilities": [
+        "api.code.generate"
+      ],
       "binding_key": "postman",
       "connected_hosts": [
         "cursor"
@@ -1637,7 +1671,9 @@
       "discoverable": true,
       "owner_plane": "project",
       "state_reason": "project-specific, localhost only",
-      "capabilities": [],
+      "capabilities": [
+        "design.3d.asset.inspect"
+      ],
       "binding_key": "unreal-engine",
       "connected_hosts": [
         "codex",
@@ -1708,7 +1744,9 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": [],
+      "capabilities": [
+        "ai.reasoning.assist"
+      ],
       "binding_key": "zai",
       "connected_hosts": [
         "codex",
@@ -1774,7 +1812,9 @@
       "owner_plane": "model-plane",
       "state_reason": "model plane runs behind the Model Router \u2014 OmniRoute is not an agent-facing MCP surface",
       "notes": "IntelligenceIntent \u2192 Model Router \u2192 iw-* combo \u2192 OmniRoute. Agents never see this directly.",
-      "capabilities": [],
+      "capabilities": [
+        "network.route.optimize"
+      ],
       "binding_key": "omniroute",
       "connected_hosts": [
         "claude-code",

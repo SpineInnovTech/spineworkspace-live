@@ -1,7 +1,8 @@
-# Deployment MCP — the Spine coding-tool boundary (doctrine spine-model/1.3.1)
 name = "spineworkspace-deployment-mcp"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
+compatibility_flags = ["nodejs_compat"]
 
 [observability]
 enabled = true
@@ -9,17 +10,18 @@ enabled = true
 enabled = true
 invocation_logs = true
 
-# Canonical spine recording + governance. Bind per environment at deploy time:
-# wrangler.toml environment blocks or the release scripts provision these.
-# [[services]]
-# binding = "SPINE"
-# service = "spineworkspace-spine"
-# [[services]]
-# binding = "GOVERN"
-# service = "spineworkspace-govern"
+[[d1_databases]]
+binding = "DB"
+database_name = "spineworkspace-spine-cache"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
-# Secrets — held by THIS service alone; agents never carry them:
-#   wrangler secret put CLOUDFLARE_API_TOKEN
-#   wrangler secret put CLOUDFLARE_ACCOUNT_ID
+[[services]]
+binding = "SPINE"
+service = "spineworkspace-spine"
+
+[[services]]
+binding = "GOVERN"
+service = "spineworkspace-govern"
+
 [vars]
 PLATFORM_TENANT_ID = "iw-platform-operator"

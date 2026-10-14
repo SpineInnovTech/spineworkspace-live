@@ -243,7 +243,7 @@ function WorkspaceShellContent() {
 
   const displayName = user?.name ?? 'Arya Kapoor'
   const displayEmail = user?.email ?? 'arya@spineworkspace.com'
-  const displayAvatar = user?.avatar ?? 'AK'
+  const displayAvatar = (user && 'avatar' in user && typeof user.avatar === 'string' ? user.avatar : undefined) ?? 'AK'
 
   return (
     <SidebarProvider>

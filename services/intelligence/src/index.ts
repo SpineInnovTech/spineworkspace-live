@@ -20,6 +20,8 @@ import { BulkCleanupSwarmWorkflow } from "./agents/bulk-swarm";
 import { TriageWorkflow } from "./workflows/triage-workflow";
 import { createSignalAnalyzer, SignalAnalyzeRequest } from "@spineworkspace/types";
 import { routeActionLoop } from "./action-loop";
+import { handleGetHandoffState } from "./handoff/routes";
+import { ingestOutcome } from "./handoff/outcome-ingestion";
 
 // Export Durable Object for Cloudflare registration
 export { HandoffTimeoutDO } from "./handoff/timeout-do";
@@ -80,8 +82,11 @@ export interface Env {
   AI_SEARCH: any; // Cloudflare AI Search bindings
   AI_GATEWAY_ID?: string; // Cloudflare AI Gateway id (OpenRouter proxy)
   AI_GATEWAY_ACCOUNT_ID?: string; // Cloudflare AI Gateway account id
-  MCP_API_KEY?: string; // MCP server bearer key (used by Twin orchestrator Coda/MCP calls)
-  OPENROUTER_API_KEY: string; // OpenRouter API key for Twin reasoning
+  OPENROUTER_API_KEY?: string; // OpenRouter API key for Twin reasoning
+  OPENAI_API_KEY?: string; // ChatGPT / OpenAI host key
+  XAI_API_KEY?: string; // Grok host key
+  GOOGLE_API_KEY?: string; // Google Gemini host key
+  ANTHROPIC_API_KEY?: string; // Anthropic Claude host key
   FORTRESS_DATABASE_URL?: string;
   FORTRESS_DATABASE_AUTH_TOKEN?: string;
   ENABLE_SIGNALS?: string;
@@ -222,30 +227,89 @@ export default {
           route?: string;
         };
 
-        // Use OpenRouter agent routing (ecosystem agent) via Cloudflare AI Gateway
-        const gatewayId = env.AI_GATEWAY_ID || "iw-cognition";
-        const accountId = env.AI_GATEWAY_ACCOUNT_ID || "a1bbbb12a32cdbb68dd170b09fe8b5f3";
-        const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/openrouter`;
-        const response = await fetch(`${gatewayUrl}/chat/completions`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://spineworkspace.com",
-            "X-Title": "SpineWorkspace Twin Orchestrator",
-          },
-          body: JSON.stringify({
-            model: body.model || "openai/gpt-oss-120b:free",
-            messages: body.messages,
-            temperature: body.temperature || 0.7,
-            max_tokens: body.max_tokens || 1000,
-            transforms: body.transforms || ["middleware"],
-            route: body.route || "ecosystem", // Use ecosystem agent
-          }),
-        });
+        // Host-First agent routing: ChatGPT takes charge first, then Grok, Google, falling back to OpenRouter free
+        const candidateHosts: Array<{ provider: string; model: string; url: string; key: string }> = [];
+        if (env.OPENAI_API_KEY) {
+          candidateHosts.push({
+            provider: "chatgpt",
+            model: body.model || "gpt-4o",
+            url: "https://api.openai.com/v1/chat/completions",
+            key: env.OPENAI_API_KEY,
+          });
+        }
+        if (env.XAI_API_KEY) {
+          candidateHosts.push({
+            provider: "grok",
+            model: "grok-2",
+            url: "https://api.x.ai/v1/chat/completions",
+            key: env.XAI_API_KEY,
+          });
+        }
+        if (env.GOOGLE_API_KEY) {
+          candidateHosts.push({
+            provider: "google",
+            model: "gemini-1.5-flash",
+            url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+            key: env.GOOGLE_API_KEY,
+          });
+        }
 
-        if (!response.ok) {
-          throw new Error(`OpenRouter agent failed: ${response.status}`);
+        let response: Response | null = null;
+        let activeProvider = "openrouter-agent";
+        let activeModel = body.model || "openrouter/free";
+
+        for (const host of candidateHosts) {
+          try {
+            const res = await fetch(host.url, {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${host.key}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                model: host.model,
+                messages: body.messages,
+                temperature: body.temperature || 0.7,
+                max_tokens: body.max_tokens || 1000,
+              }),
+            });
+            if (res.ok) {
+              response = res;
+              activeProvider = host.provider;
+              activeModel = host.model;
+              break;
+            }
+            console.warn(`[intelligence/agent] Host ${host.provider} limits exhausted or HTTP ${res.status}. Failing over...`);
+          } catch (err: any) {
+            console.warn(`[intelligence/agent] Host ${host.provider} failed (${err.message}). Failing over...`);
+          }
+        }
+
+        if (!response && env.OPENROUTER_API_KEY) {
+          const gatewayId = env.AI_GATEWAY_ID || "iw-cognition";
+          const accountId = env.AI_GATEWAY_ACCOUNT_ID || "a1bbbb12a32cdbb68dd170b09fe8b5f3";
+          const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/openrouter`;
+          response = await fetch(`${gatewayUrl}/chat/completions`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+              "Content-Type": "application/json",
+              "HTTP-Referer": "https://spineworkspace.com",
+              "X-Title": "SpineWorkspace Twin Orchestrator",
+            },
+            body: JSON.stringify({
+              model: body.model || "openrouter/free",
+              messages: body.messages,
+              temperature: body.temperature || 0.7,
+              max_tokens: body.max_tokens || 1000,
+              transforms: body.transforms || ["middleware"],
+              route: body.route || "ecosystem",
+            }),
+          });
+        }
+
+        if (!response || !response.ok) {
+          throw new Error(`All connected agent model routes failed or unavailable`);
         }
 
         const data = (await response.json()) as any;
@@ -355,22 +419,25 @@ export default {
       }
     }
 
-    // Handoff state query (G34) — GET /api/v1/handoff/:id/state
-    const handoffStateMatch = url.pathname.match(/^\/api\/v1\/handoff\/([^/]+)\/state$/);
-    if (handoffStateMatch && request.method === "GET") {
-      const tenantId = request.headers.get("x-tenant-id");
-      if (!tenantId) {
-        return new Response(JSON.stringify({ error: "x-tenant-id required" }), {
-          status: 400,
-          headers: { "Content-Type": "application/json" },
-        });
+    // Handoff state query (G34) — GET /v1/handoff/:id/state, /v1/twin/handoff/:id/state, or /api/v1/handoff/:id/state
+    if (
+      (url.pathname.startsWith("/v1/handoff") ||
+        url.pathname.startsWith("/v1/twin/handoff") ||
+        url.pathname.startsWith("/api/v1/handoff")) &&
+      request.method === "GET"
+    ) {
+      const handoffStateMatch =
+        url.pathname.match(/^\/(?:api\/)?v1\/(?:twin\/)?handoff\/([^/]+)\/state$/);
+      if (handoffStateMatch) {
+        const tenantId = request.headers.get("x-tenant-id");
+        if (!tenantId) {
+          return new Response(JSON.stringify({ error: "x-tenant-id required" }), {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        return handleGetHandoffState(env.D1, handoffStateMatch[1], tenantId);
       }
-      const { queryHandoffState } = await import("./handoff/state-query");
-      const result = await queryHandoffState(env.D1, handoffStateMatch[1], tenantId);
-      return new Response(JSON.stringify(result.body), {
-        status: result.status,
-        headers: { "Content-Type": "application/json" },
-      });
     }
 
     // Handoff outcome ingestion (Phase 6 Task 24 / G-20).

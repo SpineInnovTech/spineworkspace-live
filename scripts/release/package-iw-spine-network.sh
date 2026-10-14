@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Package iw-spine-network connector for marketplace distribution
-# Creates distribution bundles for ChatGPT, Claude, Notion, MCP, JS SDK, Python SDK
+# Package iw-spine-network for npm and marketplace distribution
+# Generates release tarball, npm package, marketplace manifest, and distribution checksums
 
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-DIST_DIR="$ROOT_DIR/dist/iw-spine-network"
-VERSION="$(node -p "require('$ROOT_DIR/package.json').version")"
+PACKAGE_DIR="$ROOT_DIR/packages/spine-network"
+VERSION="$(node -p "require('$PACKAGE_DIR/package.json').version")"
 TIMESTAMP="$(date -u +%Y%m%d-%H%M%S)"
 RELEASE_NAME="iw-spine-network-v${VERSION}-${TIMESTAMP}"
 OUTPUT_DIR="$ROOT_DIR/releases"
@@ -14,55 +14,79 @@ OUTPUT_DIR="$ROOT_DIR/releases"
 mkdir -p "$OUTPUT_DIR"
 
 echo "📦 Packaging iw-spine-network v${VERSION}..."
-echo "   Source: $DIST_DIR"
-echo "   Output: $OUTPUT_DIR/$RELEASE_NAME"
+echo "   Package: $PACKAGE_DIR"
+echo "   Output:  $OUTPUT_DIR/$RELEASE_NAME"
 
-# Create release directory
+# 1. Build and test the npm package
+echo "🔨 Building and verifying iw-spine-network..."
+pnpm --filter iw-spine-network build
+pnpm --filter iw-spine-network test
+
+# 2. Create release directory
 RELEASE_DIR="$OUTPUT_DIR/$RELEASE_NAME"
-mkdir -p "$RELEASE_DIR"
+mkdir -p "$RELEASE_DIR/npm"
+mkdir -p "$RELEASE_DIR/mcp-server"
+mkdir -p "$RELEASE_DIR/marketplace"
 
-# Copy all distribution artifacts
-cp -r "$DIST_DIR"/* "$RELEASE_DIR/"
+# 3. Copy npm bundle and generate npm pack tarball
+cp -r "$PACKAGE_DIR/dist" "$RELEASE_DIR/npm/"
+cp "$PACKAGE_DIR/package.json" "$RELEASE_DIR/npm/"
+cp "$PACKAGE_DIR/README.md" "$RELEASE_DIR/npm/"
 
-# Create manifest
+(cd "$PACKAGE_DIR" && npm pack --pack-destination "$RELEASE_DIR")
+
+# 4. Copy marketplace definition
+cp "$ROOT_DIR/marketplace/apps/iw-spine-network.json" "$RELEASE_DIR/marketplace/"
+
+# 5. Create MCP server distribution manifest
+cat > "$RELEASE_DIR/mcp-server/mcp-manifest.json" <<EOF
+{
+  "name": "iw-spine-network",
+  "version": "$VERSION",
+  "protocol": "mcp",
+  "transport": "streamable-http",
+  "endpoint": "https://mcp.spineworkspace.com/mcp",
+  "test_endpoint": "https://mcp.test.spineworkspace.com/mcp",
+  "authentication": {
+    "type": "oauth2",
+    "authorization_url": "https://auth.spineworkspace.com/oauth/authorize",
+    "token_url": "https://auth.spineworkspace.com/oauth/token",
+    "scopes": [
+      "continuity:read",
+      "continuity:think",
+      "continuity:write",
+      "continuity:approve",
+      "mcp:resources",
+      "tenant:read"
+    ]
+  },
+  "public_tools_count": 29
+}
+EOF
+
+# 6. Create overarching release MANIFEST.json
 cat > "$RELEASE_DIR/MANIFEST.json" <<EOF
 {
   "connector_id": "iw-spine-network",
-  "name": "SpineWorkspace Spine Network",
+  "name": "Spine Workspace Spine Network MCP",
   "version": "$VERSION",
   "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "distribution": {
-    "chatgpt-plugin": {
-      "path": "chatgpt-plugin",
-      "files": ["ai-plugin.json", "openapi.json"],
-      "install_url": "https://chat.openai.com/gpts/store/spineworkspace"
-    },
-    "claude-connector": {
-      "path": "claude-connector",
-      "files": ["claude-manifest.json"],
-      "install_url": "https://claude.ai/integrations/spineworkspace"
-    },
-    "notion-integration": {
-      "path": "notion-integration",
-      "files": ["notion-manifest.json"],
-      "install_url": "https://www.notion.so/integrations/spineworkspace"
+    "npm": {
+      "package": "iw-spine-network",
+      "version": "$VERSION",
+      "install": "npm install -g iw-spine-network",
+      "npx": "npx iw-spine-network"
     },
     "mcp-server": {
       "path": "mcp-server",
       "files": ["mcp-manifest.json"],
-      "endpoint": "https://mcp.spineworkspace.com/mcp/v1"
+      "endpoint": "https://mcp.spineworkspace.com/mcp",
+      "test_endpoint": "https://mcp.test.spineworkspace.com/mcp"
     },
-    "js-sdk": {
-      "path": "js-sdk",
-      "files": ["package.json", "src/index.ts"],
-      "npm_package": "@spineworkspace/spine-sdk",
-      "install": "npm install @spineworkspace/spine-sdk"
-    },
-    "python-sdk": {
-      "path": "python-sdk",
-      "files": ["pyproject.toml", "spineworkspace_spine/"],
-      "pypi_package": "spineworkspace-spine-sdk",
-      "install": "pip install spineworkspace-spine-sdk"
+    "marketplace": {
+      "path": "marketplace",
+      "files": ["iw-spine-network.json"]
     }
   },
   "authentication": {
@@ -70,53 +94,36 @@ cat > "$RELEASE_DIR/MANIFEST.json" <<EOF
     "authorization_url": "https://auth.spineworkspace.com/oauth/authorize",
     "token_url": "https://auth.spineworkspace.com/oauth/token",
     "scopes": [
-      "spine:read",
-      "spine:write",
-      "memory:read",
-      "memory:write",
-      "actions:propose",
-      "actions:execute",
-      "connectors:list",
-      "workspace:resolve"
+      "continuity:read",
+      "continuity:think",
+      "continuity:write",
+      "continuity:approve",
+      "mcp:resources",
+      "tenant:read"
     ]
   },
   "endpoints": {
-    "api_base": "https://api.spineworkspace.com",
-    "mcp_endpoint": "https://mcp.spineworkspace.com/mcp/v1",
-    "ai_gateway": "https://gateway.spineworkspace.com",
-    "docs": "https://docs.spineworkspace.com/sdk"
+    "mcp_endpoint": "https://mcp.spineworkspace.com/mcp",
+    "test_mcp_endpoint": "https://mcp.test.spineworkspace.com/mcp",
+    "gateway": "https://gateway.spineworkspace.com",
+    "auth": "https://auth.spineworkspace.com"
   }
 }
 EOF
 
-# Create distribution archives
+# 7. Create distribution archive and sha256 checksums
 echo "📦 Creating distribution archives..."
-
-# Full release archive
 cd "$OUTPUT_DIR"
 tar -czf "${RELEASE_NAME}.tar.gz" "$RELEASE_NAME"
 shasum -a 256 "${RELEASE_NAME}.tar.gz" > "${RELEASE_NAME}.tar.gz.sha256"
 
-# Individual platform packages
-for platform in chatgpt-plugin claude-connector notion-integration mcp-server js-sdk python-sdk; do
-    if [ -d "$RELEASE_DIR/$platform" ]; then
-        tar -czf "${RELEASE_NAME}-${platform}.tar.gz" -C "$RELEASE_DIR" "$platform"
-        shasum -a 256 "${RELEASE_NAME}-${platform}.tar.gz" > "${RELEASE_NAME}-${platform}.tar.gz.sha256"
-    fi
-done
+# Checksum for npm pack tarball
+if ls "$RELEASE_DIR"/iw-spine-network-*.tgz 1> /dev/null 2>&1; then
+    (cd "$RELEASE_DIR" && shasum -a 256 iw-spine-network-*.tgz > npm-package.sha256)
+fi
 
 echo ""
 echo "✅ Packaging complete!"
-echo ""
-echo "📁 Release artifacts in $OUTPUT_DIR:"
-ls -la "$OUTPUT_DIR"/${RELEASE_NAME}*
-echo ""
-echo "🚀 Next steps:"
-echo "1. Upload ChatGPT plugin: $RELEASE_DIR/chatgpt-plugin/ai-plugin.json"
-echo "2. Submit Claude connector: $RELEASE_DIR/claude-connector/claude-manifest.json"
-echo "3. Submit Notion integration: $RELEASE_DIR/notion-integration/notion-manifest.json"
-echo "4. Deploy MCP server: $RELEASE_DIR/mcp-server/mcp-manifest.json"
-echo "5. Publish JS SDK: cd $RELEASE_DIR/js-sdk && npm publish"
-echo "6. Publish Python SDK: cd $RELEASE_DIR/python-sdk && pip wheel . && twine upload dist/*"
-echo ""
-echo "📋 MANIFEST.json created at: $RELEASE_DIR/MANIFEST.json"
+echo "📁 Release directory: $RELEASE_DIR"
+echo "📄 Tarball:           $OUTPUT_DIR/${RELEASE_NAME}.tar.gz"
+echo "🔑 SHA256:            $(cat "$OUTPUT_DIR/${RELEASE_NAME}.tar.gz.sha256")"
