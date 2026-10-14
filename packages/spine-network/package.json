@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.27.1",
+    "@spineworkspace/contracts": "workspace:*",
     "zod": "^3.25.76"
   },
   "devDependencies": {

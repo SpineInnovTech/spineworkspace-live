@@ -738,5 +738,7 @@ export function createSpineMcpServer(config: Partial<Config> = {}): Server {
   return server;
 }
 
-export { TOOLS, TOOL_DEFINITIONS as RATIFIED_PUBLIC_TOOLS, ConfigSchema };
+export { TOOLS, TOOL_DEFINITIONS, TOOL_DEFINITIONS as RATIFIED_PUBLIC_TOOLS, ConfigSchema };
 export type { Config };
+
+export * from "./harness";

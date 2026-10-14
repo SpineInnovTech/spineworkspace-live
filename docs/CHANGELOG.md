@@ -22,6 +22,17 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-ECO · SPINE-CAP · SPINE-AUTH · SPINE-GOV · SPINE-SEC · SPINE-OPS]** Spine Network Agent Harness, Cryptographic Action Receipts, and 10/10 Acceptance Verification (2026-10-14).
+  - Agent Harness Architecture (`packages/spine-network/src/harness.ts`, `packages/contracts/src/platform/agent-harness.ts`):
+    - Implemented `createAgentHarness` orchestrator coordinating ChatGPT, Claude, and Spine Runtime across the Multi-Path Execution Model.
+    - Added Agent G-style cryptographic receipt chaining: each action captures `traceId`, `hostBindingId`, `policyDecision`, `responseHash`, and `priorReceiptHash`, signed with cryptographic HMAC-SHA256 digests.
+    - Implemented automated PKCE S256 host OAuth binding, MCP capability discovery (29 ratified tools, 33 with candidate ACIE RAG tools), Path A live host reads (`ingestedToSpine: false`), host-mediated execution, Spine-managed Hermes execution, cross-host resume handoff (`HarnessContinuityEvidence`), ACIE RAG ingestion/search, and negative security drills (HTTP 401 & Policy Deny).
+  - Test Automation & Cryptographic Audit (`scripts/verify-agent-harness.mjs`, `tests/e2e/spine-network-agent-harness.test.ts`):
+    - Automated 10/10 acceptance scenarios in `scripts/verify-agent-harness.mjs`, verifying 100% pass rate.
+    - Verified cryptographic receipt chain integrity with zero tampering and valid hash linkage across 9 chained receipts.
+    - Generated unforgeable audit evidence in `docs/evidence/2026-10-14/agent-harness/harness-report.json` and `receipt-chain.json`.
+  - Proof: `pnpm test:agent-harness` (10/10 passed, receipt chain valid); `pnpm --filter iw-spine-network test` (17/17 passed); `node scripts/check-architecture-boundaries.mjs` (24/24 passed); `node scripts/check-full-stack-wiring-proofs.mjs` (10/10 passed); `node scripts/check-deployment-policy.mjs` (passed); `git diff --check` (clean).
+
 - **[SPINE-ECO · SPINE-CAP · SPINE-AUTH · SPINE-GOV · SPINE-SEC · SPINE-OPS]** Gateway Spine Network Ingress Routing and Dual Marketplace Package Alignment (2026-10-14).
   - Gateway Semantic Tool Ingress (`services/gateway/src/index.ts`):
     - Added authenticated ingress routing for `/api/v1/spine-network/tools/:toolName`, directly forwarding public MCP tool calls over trusted internal service binding (`env.MCP_CONNECTOR.fetch("https://mcp.internal/", ...)`).
