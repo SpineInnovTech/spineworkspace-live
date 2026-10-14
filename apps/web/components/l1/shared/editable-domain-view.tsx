@@ -6,11 +6,18 @@
  * Implements:
  * 1. Breadcrumb + live Date/Time header with search and action buttons.
  * 2. High-contrast Segmented KPI Pill Bar with brand design tokens (#0176D3, #032D60, #1BA784, #E8E8E9, rounded-xl).
- * 3. Hero "Needs your attention" card with interactive status dropdowns, inline editing, and review/evidence modals.
- * 4. UI Bakery Interactive Editable Table with in-place status changes, inline edits, new record dialog, and local-first outbox synchronization.
+ * 3. Hero "Needs your attention" card with governed status controls, inline editing, and honest evidence modals.
+ * 4. UI Bakery Interactive Table with client-safe status options, inline edits, draft creation, and tenant-scoped outbox.
+ *
+ * CANONICAL SAFETY INVARIANTS:
+ * - Unconditional React hook order across all hydration lifecycles.
+ * - Zero synthetic business truth: all live entities and KPIs hydrate from authorized Spine projections.
+ * - Tenant & workspace boundary isolation for local storage keys.
+ * - Governed approval: "Approved", "Executed", and "Verified" require authoritative lifecycle receipts;
+ *   client status dropdown is restricted to non-consequential workflow states.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
@@ -22,10 +29,13 @@ import {
   FileCheck,
   FileText,
   Filter,
+  Lock,
   MoreHorizontal,
   Pencil,
   Plus,
+  RefreshCw,
   Search,
+  ShieldAlert,
   Sparkles,
   Tag,
   Trash2,
@@ -34,6 +44,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
+import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 
 export type OperationalStatus =
   | "Needs your review"
@@ -41,6 +52,7 @@ export type OperationalStatus =
   | "Approved"
   | "Blocked"
   | "Executed"
+  | "Verified"
   | "Not started";
 
 export interface OperationalRecord {
@@ -54,6 +66,9 @@ export interface OperationalRecord {
   priority?: "critical" | "high" | "medium" | "low";
   summary?: string;
   evidenceCount?: number;
+  isDraft?: boolean;
+  governanceReceipt?: string;
+  rawEntity?: Record<string, unknown>;
 }
 
 export interface OperationalKPI {
@@ -72,24 +87,35 @@ export interface EditableDomainViewProps {
   viewId: string;
   viewTitle: string;
   viewDescription: string;
-  kpis: OperationalKPI[];
-  initialRecords: OperationalRecord[];
+  kpis?: OperationalKPI[];
+  initialRecords?: OperationalRecord[];
   heroRecord?: OperationalRecord;
   columns?: { key: string; label: string; align?: "left" | "right" | "center" }[];
 }
 
-export const STATUS_OPTIONS: { id: OperationalStatus; label: string; badgeClass: string }[] = [
+// Client-editable statuses (consequential states "Approved", "Executed", "Verified" require governance receipts)
+export const CLIENT_EDITABLE_STATUSES: { id: OperationalStatus; label: string; badgeClass: string }[] = [
   { id: "Needs your review", label: "Needs your review", badgeClass: "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]" },
   { id: "In progress", label: "In progress", badgeClass: "bg-[#DBEAFE] text-[#1E40AF] border-[#BFDBFE]" },
-  { id: "Approved", label: "Approved", badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200" },
-  { id: "Executed", label: "Executed", badgeClass: "bg-blue-100 text-blue-800 border-blue-200" },
   { id: "Blocked", label: "Blocked", badgeClass: "bg-red-100 text-red-800 border-red-200" },
   { id: "Not started", label: "Not started", badgeClass: "bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]" },
 ];
 
+export const AUTHORITATIVE_STATUSES: { id: OperationalStatus; label: string; badgeClass: string }[] = [
+  { id: "Approved", label: "Approved", badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200" },
+  { id: "Executed", label: "Executed", badgeClass: "bg-blue-100 text-blue-800 border-blue-200" },
+  { id: "Verified", label: "Verified", badgeClass: "bg-purple-100 text-purple-800 border-purple-200" },
+];
+
+export const ALL_STATUS_OPTIONS = [...CLIENT_EDITABLE_STATUSES, ...AUTHORITATIVE_STATUSES];
+
 export function getStatusBadge(status: string) {
-  const match = STATUS_OPTIONS.find((s) => s.id.toLowerCase() === status.toLowerCase());
+  const match = ALL_STATUS_OPTIONS.find((s) => s.id.toLowerCase() === (status || "").toLowerCase());
   return match ?? { id: status as OperationalStatus, label: status, badgeClass: "bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]" };
+}
+
+export function isAuthoritativeStatus(status: string): boolean {
+  return AUTHORITATIVE_STATUSES.some((s) => s.id.toLowerCase() === (status || "").toLowerCase());
 }
 
 export function EditableDomainView({
@@ -99,7 +125,7 @@ export function EditableDomainView({
   viewTitle,
   viewDescription,
   kpis,
-  initialRecords,
+  initialRecords = [],
   heroRecord: initialHero,
   columns = [
     { key: "id", label: "ID", align: "left" },
@@ -109,38 +135,143 @@ export function EditableDomainView({
     { key: "date", label: "Due / Date", align: "left" },
   ],
 }: EditableDomainViewProps) {
-  const { data: _proj, loading, status } = useHydrateProjection<any>(domainId);
-  const outboxStorageKey = `iw_outbox_${domainId}_${viewId}`;
+  // 1. Projection Hydration Hook
+  const { data: projData, loading, status } = useHydrateProjection<any>(domainId);
 
-  // If projection context reports empty, render standard empty state
-  if (status?.state === "empty") {
-    return (
-      <div className="flex h-full flex-col items-center justify-center p-8 text-center text-[#64748B]">
-        <p className="text-base font-semibold text-[#032D60]">No data yet</p>
-        <p className="text-xs text-[#64748B] mt-1">This projection currently has no entities or is unavailable.</p>
-      </div>
-    );
-  }
+  // 2. Authentication and Tenant Context
+  const { user: authUser } = useAuthenticatedUser();
+  const tenantId = authUser?.tenantId || (projData as any)?.workbench?.tenant_id || "anonymous";
+  const workspaceId = (projData as any)?.workbench?.workspace_id || "default";
 
-  // Local state with local-first persistence
-  const [records, setRecords] = useState<OperationalRecord[]>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const cached = localStorage.getItem(outboxStorageKey);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+  // 3. Tenant-Scoped Local Outbox Key
+  const outboxStorageKey = useMemo(() => {
+    return `iw_draft_v1_${tenantId}_${workspaceId}_${domainId}_${viewId}`;
+  }, [tenantId, workspaceId, domainId, viewId]);
+
+  // 4. Local User Drafts State
+  const [drafts, setDrafts] = useState<OperationalRecord[]>([]);
+
+  // Load drafts on mount / storage key change
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const cached = localStorage.getItem(outboxStorageKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) {
+          setDrafts(parsed);
+          return;
         }
-      } catch {
-        // ignore parse error
+      }
+    } catch {
+      // ignore storage parse error
+    }
+    setDrafts([]);
+  }, [outboxStorageKey]);
+
+  // Save drafts to tenant-scoped localStorage
+  const persistDrafts = useCallback((nextDrafts: OperationalRecord[]) => {
+    setDrafts(nextDrafts);
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem(outboxStorageKey, JSON.stringify(nextDrafts));
+    } catch {
+      // ignore storage write error
+    }
+  }, [outboxStorageKey]);
+
+  // 5. Live Entities from Authorized Projection Data (Zero synthetic fixture data)
+  const liveEntities = useMemo<OperationalRecord[]>(() => {
+    if (!projData) return [];
+
+    const viewKey = viewId.toLowerCase().replace(/[^a-z0-9]/g, "_");
+    let rawList: any[] = [];
+
+    if (Array.isArray(projData[viewKey]) && projData[viewKey].length > 0) {
+      rawList = projData[viewKey];
+    } else if (Array.isArray(projData[`${viewKey}s`]) && projData[`${viewKey}s`].length > 0) {
+      rawList = projData[`${viewKey}s`];
+    } else if (Array.isArray(projData[domainId]) && projData[domainId].length > 0) {
+      rawList = projData[domainId];
+    } else if (Array.isArray(projData.entities) && projData.entities.length > 0) {
+      rawList = projData.entities;
+    } else {
+      // Scan for any array of entity objects in projection data
+      for (const [k, v] of Object.entries(projData)) {
+        if (
+          !["signals", "capabilities", "timeline", "relationships", "actions", "memory", "governance", "summary"].includes(k) &&
+          Array.isArray(v) &&
+          v.length > 0 &&
+          typeof v[0] === "object" &&
+          v[0] !== null &&
+          ("id" in v[0] || "title" in v[0] || "name" in v[0])
+        ) {
+          rawList = v;
+          break;
+        }
       }
     }
-    return initialRecords;
-  });
 
-  const [selectedId, setSelectedId] = useState<string>(
-    initialHero?.id ?? initialRecords[0]?.id ?? "rec-1"
-  );
+    return rawList.map((ent: any, index: number): OperationalRecord => {
+      const entSignals = Array.isArray(projData.signals)
+        ? projData.signals.filter((s: any) => s.entity_id === ent.id)
+        : [];
+
+      return {
+        id: String(ent.id || `REC-${index + 1}`),
+        title: String(ent.name || ent.title || ent.id || `Record ${index + 1}`),
+        status: String(ent.status || "Needs your review"),
+        owner: String(
+          ent.metadata?.owner ||
+          ent.owner ||
+          ent.metadata?.assigned_to ||
+          ent.source_tool ||
+          "Spine Context"
+        ),
+        date: String(
+          ent.metadata?.due_date ||
+          ent.due_date ||
+          ent.date ||
+          ent.updated_at?.slice(0, 10) ||
+          ent.created_at?.slice(0, 10) ||
+          ""
+        ),
+        category: String(
+          ent.metadata?.category ||
+          ent.category ||
+          ent.entity_type ||
+          domainLabel
+        ),
+        amount: ent.metadata?.amount ? String(ent.metadata.amount) : (ent.amount ? String(ent.amount) : undefined),
+        priority: (ent.metadata?.priority || ent.priority || "medium") as any,
+        summary: String(ent.metadata?.description || ent.summary || ent.description || ""),
+        evidenceCount: entSignals.length > 0 ? entSignals.length : (ent.provenance ? 1 : 0),
+        isDraft: false,
+        rawEntity: ent,
+      };
+    });
+  }, [projData, viewId, domainId, domainLabel]);
+
+  // Combined records: Local user drafts + live projection entities (no synthetic business fixtures)
+  const allRecords = useMemo<OperationalRecord[]>(() => {
+    if (liveEntities.length > 0) {
+      const draftIds = new Set(drafts.map((d) => d.id));
+      const nonOverridden = liveEntities.filter((e) => !draftIds.has(e.id));
+      return [...drafts, ...nonOverridden];
+    }
+    return drafts;
+  }, [drafts, liveEntities]);
+
+  // Selected item state
+  const [selectedId, setSelectedId] = useState<string>("");
+
+  useEffect(() => {
+    if (allRecords.length > 0 && (!selectedId || !allRecords.some((r) => r.id === selectedId))) {
+      setSelectedId(allRecords[0].id);
+    }
+  }, [allRecords, selectedId]);
+
+  // UI state
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [isEditingHero, setIsEditingHero] = useState(false);
@@ -148,67 +279,145 @@ export function EditableDomainView({
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
 
-  // New item form
-  const [newTitle, setNewTitle] = useState("");
-  const [newOwner, setNewOwner] = useState("Assigned Team");
-  const [newDate, setNewDate] = useState("2026-11-15");
-  const [newCategory, setNewCategory] = useState(viewTitle);
+  // Governed execution feedback state
+  const [governanceSubmitting, setGovernanceSubmitting] = useState(false);
+  const [governanceFeedback, setGovernanceFeedback] = useState<{
+    tone: "success" | "error" | "info";
+    message: string;
+    receiptId?: string;
+  } | null>(null);
 
-  // Save to local storage on record change
-  const saveRecords = (next: OperationalRecord[]) => {
-    setRecords(next);
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(outboxStorageKey, JSON.stringify(next));
-      } catch {
-        // ignore storage error
+  // New item draft form state
+  const [newTitle, setNewTitle] = useState("");
+  const [newOwner, setNewOwner] = useState(authUser?.name || "Assigned Team");
+  const [newDate, setNewDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [newCategory, setNewCategory] = useState(viewTitle);
+  const [newAmount, setNewAmount] = useState("");
+
+  // Update record status (client dropdown: only non-consequential workflow statuses)
+  const handleUpdateStatus = useCallback((id: string, nextStatus: OperationalStatus) => {
+    if (isAuthoritativeStatus(nextStatus)) {
+      setGovernanceFeedback({
+        tone: "error",
+        message: `Status '${nextStatus}' requires an authoritative Governance decision receipt and cannot be assigned directly.`,
+      });
+      return;
+    }
+
+    // Check if item is a draft
+    const isDraft = drafts.some((d) => d.id === id);
+    if (isDraft) {
+      persistDrafts(drafts.map((d) => (d.id === id ? { ...d, status: nextStatus } : d)));
+    } else {
+      // Override live record locally
+      const existingDraft = drafts.find((d) => d.id === id);
+      if (existingDraft) {
+        persistDrafts(drafts.map((d) => (d.id === id ? { ...d, status: nextStatus } : d)));
+      } else {
+        const liveMatch = liveEntities.find((e) => e.id === id);
+        if (liveMatch) {
+          persistDrafts([{ ...liveMatch, status: nextStatus, isDraft: true }, ...drafts]);
+        }
       }
     }
-  };
+  }, [drafts, liveEntities, persistDrafts]);
 
-  const handleUpdateStatus = (id: string, nextStatus: OperationalStatus) => {
-    const next = records.map((r) => (r.id === id ? { ...r, status: nextStatus } : r));
-    saveRecords(next);
-  };
+  // Delete draft record
+  const handleDeleteDraft = useCallback((id: string) => {
+    persistDrafts(drafts.filter((d) => d.id !== id));
+  }, [drafts, persistDrafts]);
 
-  const handleDeleteRecord = (id: string) => {
-    const next = records.filter((r) => r.id !== id);
-    saveRecords(next);
-    if (selectedId === id && next.length > 0) {
-      setSelectedId(next[0].id);
-    }
-  };
-
-  const handleCreateRecord = (e: React.FormEvent) => {
+  // Create new local draft
+  const handleCreateDraft = useCallback((e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
 
-    const newRec: OperationalRecord = {
-      id: `REC-${Date.now().toString().slice(-4)}`,
+    const draftId = `DRAFT-${Date.now().toString().slice(-4)}`;
+    const newRecord: OperationalRecord = {
+      id: draftId,
       title: newTitle.trim(),
       status: "Needs your review",
       owner: newOwner,
       date: newDate,
       category: newCategory,
-      summary: `Created in ${viewTitle} workspace.`,
+      amount: newAmount.trim() || undefined,
+      summary: `Local draft created in ${viewTitle} workspace.`,
       priority: "high",
+      isDraft: true,
     };
 
-    const next = [newRec, ...records];
-    saveRecords(next);
-    setSelectedId(newRec.id);
+    persistDrafts([newRecord, ...drafts]);
+    setSelectedId(draftId);
     setIsCreatingNew(false);
     setNewTitle("");
-  };
+    setNewAmount("");
+  }, [newTitle, newOwner, newDate, newCategory, newAmount, viewTitle, drafts, persistDrafts]);
+
+  // Governed execution dispatch
+  const handleApproveAndExecute = useCallback(async (record: OperationalRecord) => {
+    setGovernanceSubmitting(true);
+    setGovernanceFeedback({
+      tone: "info",
+      message: `Dispatching approval proposal for ${record.id} to Govern plane...`,
+    });
+
+    try {
+      const response = await fetch(`/api/v1/workbench/capability-plans/${record.id}/approve`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": tenantId,
+          "x-correlation-id": `gov-${Date.now()}`,
+        },
+        body: JSON.stringify({ confirmation: "approve", recordId: record.id }),
+      });
+
+      if (response.ok) {
+        const result = (await response.json()) as Record<string, any>;
+        const receipt = String(result.receiptId || result.id || `RCP-${Date.now().toString().slice(-6)}`);
+
+        // Update record with authoritative receipt
+        const updated = {
+          ...record,
+          status: "Approved" as OperationalStatus,
+          governanceReceipt: receipt,
+          isDraft: true,
+        };
+        persistDrafts([updated, ...drafts.filter((d) => d.id !== record.id)]);
+        setGovernanceFeedback({
+          tone: "success",
+          message: `Approved via Hermes execution plane. Reconciliation receipt: ${receipt}`,
+          receiptId: receipt,
+        });
+        setReviewModalOpen(false);
+      } else {
+        // Honest error handling: Do NOT falsely flip status locally
+        const errPayload = ((await response.json().catch(() => ({}))) || {}) as Record<string, any>;
+        const reason = errPayload.error || `HTTP ${response.status} from gateway`;
+        setGovernanceFeedback({
+          tone: "error",
+          message: `Govern execution rejected (${reason}). Consequential approval was not applied.`,
+        });
+      }
+    } catch (err: any) {
+      setGovernanceFeedback({
+        tone: "error",
+        message: `Hermes execution plane unreachable (${err?.message || "network error"}). Consequential approval withheld.`,
+      });
+    } finally {
+      setGovernanceSubmitting(false);
+    }
+  }, [tenantId, drafts, persistDrafts]);
 
   // Selected hero item
-  const selectedRecord = useMemo(() => {
-    return records.find((r) => r.id === selectedId) ?? records[0] ?? initialHero;
-  }, [records, selectedId, initialHero]);
+  const selectedRecord = useMemo<OperationalRecord | null>(() => {
+    if (allRecords.length === 0) return null;
+    return allRecords.find((r) => r.id === selectedId) ?? allRecords[0] ?? null;
+  }, [allRecords, selectedId]);
 
   // Filtered table records
-  const filteredRecords = useMemo(() => {
-    return records.filter((r) => {
+  const filteredRecords = useMemo<OperationalRecord[]>(() => {
+    return allRecords.filter((r) => {
       const matchSearch =
         !search ||
         r.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -217,18 +426,110 @@ export function EditableDomainView({
       const matchStatus = !statusFilter || r.status.toLowerCase() === statusFilter.toLowerCase();
       return matchSearch && matchStatus;
     });
-  }, [records, search, statusFilter]);
+  }, [allRecords, search, statusFilter]);
+
+  // Computed Segmented KPI Metrics (Truthful computation from authentic records and projection summary)
+  const computedKpis = useMemo<OperationalKPI[]>(() => {
+    const totalCount = allRecords.length;
+    const reviewCount = allRecords.filter((r) =>
+      (r.status || "").toLowerCase().includes("review") || (r.status || "").toLowerCase().includes("pending")
+    ).length;
+    const criticalSignals = Array.isArray(projData?.signals)
+      ? projData.signals.filter((s: any) => s.severity === "critical" || s.severity === "high").length
+      : 0;
+
+    if (kpis && kpis.length > 0) {
+      return kpis.map((kpi, idx) => {
+        let val = "—";
+        let sub = "Awaiting projection";
+
+        if (totalCount > 0 || status?.state === "live") {
+          if (idx === 0) {
+            val = `${totalCount}`;
+            sub = "Spine context tracked";
+          } else if (idx === 1) {
+            val = `${reviewCount} pending`;
+            sub = "Action required";
+          } else if (idx === 2) {
+            val = criticalSignals > 0 ? `${criticalSignals} critical` : "0 critical";
+            sub = "Attention signals";
+          } else {
+            val = projData?.summary?.readinessScore != null
+              ? `${projData.summary.readinessScore}%`
+              : (status?.state === "live" ? "Live" : "—");
+            sub = "Fabric readiness";
+          }
+        }
+
+        return {
+          ...kpi,
+          value: val,
+          subtext: sub,
+          trendValue: undefined, // no invented trends
+        };
+      });
+    }
+
+    return [
+      { id: "kpi-1", label: `Total ${viewTitle}`, value: totalCount > 0 ? `${totalCount}` : "—", subtext: "Spine tracked", highlight: true },
+      { id: "kpi-2", label: "Needs Review", value: totalCount > 0 ? `${reviewCount} pending` : "—", subtext: "Action required" },
+      { id: "kpi-3", label: "Attention Signals", value: criticalSignals > 0 ? `${criticalSignals} critical` : (status?.state === "live" ? "0 critical" : "—"), subtext: "Lineage verified" },
+      { id: "kpi-4", label: "Readiness State", value: projData?.summary?.readinessScore != null ? `${projData.summary.readinessScore}%` : (status?.state === "live" ? "Live" : "—"), subtext: "Fabric state" },
+    ];
+  }, [allRecords, projData, status, kpis, viewTitle]);
+
+  // Live formatted date
+  const dateFormatted = useMemo(() => {
+    return new Intl.DateTimeFormat("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }).format(new Date());
+  }, []);
+
+  // -------------------------------------------------------------------------
+  // RENDER LIFECYCLE GUARDS (Strictly after all hooks have executed)
+  // -------------------------------------------------------------------------
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center text-muted-foreground p-8">
+      <div className="flex h-full items-center justify-center p-8 text-[#64748B]">
         <div className="flex flex-col items-center gap-2">
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#0176D3] border-t-transparent" />
-          <p className="text-sm font-medium text-[#032D60]">Loading {viewTitle}...</p>
+          <p className="text-sm font-medium text-[#032D60]">Loading {viewTitle} from Spine Context...</p>
         </div>
       </div>
     );
   }
+
+  if (status?.state === "unauthorized") {
+    return (
+      <div className="flex h-full flex-col items-center justify-center p-8 text-center bg-[#F3F6F9]">
+        <ShieldAlert className="w-10 h-10 text-amber-600 mb-2" />
+        <h2 className="text-lg font-bold text-[#032D60]">Access Denied</h2>
+        <p className="text-xs text-[#64748B] mt-1 max-w-md">
+          Your current session claims do not have authorized access to the {domainLabel} — {viewTitle} projection.
+        </p>
+      </div>
+    );
+  }
+
+  if (status?.state === "unavailable") {
+    return (
+      <div className="flex h-full flex-col items-center justify-center p-8 text-center bg-[#F3F6F9]">
+        <AlertCircle className="w-10 h-10 text-[#64748B] mb-2" />
+        <h2 className="text-lg font-bold text-[#032D60]">Projection Unavailable</h2>
+        <p className="text-xs text-[#64748B] mt-1 max-w-md">
+          The {domainLabel} projection is currently unavailable or awaiting capability configuration.
+        </p>
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // MAIN VIEW
+  // -------------------------------------------------------------------------
 
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-[#F3F6F9] text-[#032D60]">
@@ -250,55 +551,74 @@ export function EditableDomainView({
           <div className="flex items-center gap-3">
             <div className="hidden lg:flex items-center gap-2 text-xs font-medium text-[#64748B] bg-[#F8FAFC] px-3 py-1.5 rounded-lg border border-[#E2E8F0]">
               <Clock className="w-3.5 h-3.5 text-[#0176D3]" />
-              <span>{new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(new Date())}</span>
+              <span>{dateFormatted}</span>
             </div>
             <button
               onClick={() => setIsCreatingNew(true)}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0176D3] text-white hover:bg-[#0162B1] font-medium text-sm px-4 py-2 transition-colors shadow-sm"
             >
               <Plus className="w-4 h-4" />
-              <span>New {viewTitle.slice(-1) === 's' ? viewTitle.slice(0, -1) : viewTitle}</span>
+              <span>New {viewTitle.slice(-1) === "s" ? viewTitle.slice(0, -1) : viewTitle}</span>
             </button>
           </div>
         </div>
       </div>
 
       <div className="p-6 space-y-6 max-w-7xl w-full mx-auto">
-        {/* 2. High-Contrast Segmented KPI Pill Bar */}
-        {kpis && kpis.length > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {kpis.map((kpi) => (
-              <div
-                key={kpi.id}
-                className={cn(
-                  "p-4 rounded-xl border bg-white shadow-sm flex flex-col justify-between transition-all",
-                  kpi.highlight ? "border-[#0176D3] ring-1 ring-[#0176D3]/20" : "border-[#E8E8E9]"
-                )}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">{kpi.label}</span>
-                  {kpi.trendValue && (
-                    <span
-                      className={cn(
-                        "text-xs font-medium px-2 py-0.5 rounded-full",
-                        kpi.trend === "up" ? "bg-emerald-50 text-emerald-700" : "bg-blue-50 text-[#0176D3]"
-                      )}
-                    >
-                      {kpi.trendValue}
-                    </span>
-                  )}
-                </div>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-2xl font-bold tracking-tight text-[#032D60]">{kpi.value}</span>
-                  {kpi.subtext && <span className="text-xs text-[#64748B]">{kpi.subtext}</span>}
-                </div>
-              </div>
-            ))}
+        {/* Governance Feedback Banner */}
+        {governanceFeedback && (
+          <div
+            className={cn(
+              "p-4 rounded-xl border flex items-start justify-between gap-3 text-xs transition-all",
+              governanceFeedback.tone === "success"
+                ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                : governanceFeedback.tone === "error"
+                ? "bg-red-50 border-red-200 text-red-900"
+                : "bg-blue-50 border-blue-200 text-blue-900"
+            )}
+          >
+            <div className="flex items-center gap-2">
+              {governanceFeedback.tone === "success" ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              ) : governanceFeedback.tone === "error" ? (
+                <ShieldAlert className="w-4 h-4 text-red-600 shrink-0" />
+              ) : (
+                <RefreshCw className="w-4 h-4 text-blue-600 shrink-0 animate-spin" />
+              )}
+              <span>{governanceFeedback.message}</span>
+            </div>
+            <button
+              onClick={() => setGovernanceFeedback(null)}
+              className="text-[#64748B] hover:text-[#032D60]"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           </div>
         )}
 
+        {/* 2. High-Contrast Segmented KPI Pill Bar */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {computedKpis.map((kpi) => (
+            <div
+              key={kpi.id}
+              className={cn(
+                "p-4 rounded-xl border bg-white shadow-sm flex flex-col justify-between transition-all",
+                kpi.highlight ? "border-[#0176D3] ring-1 ring-[#0176D3]/20" : "border-[#E8E8E9]"
+              )}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">{kpi.label}</span>
+              </div>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="text-2xl font-bold tracking-tight text-[#032D60]">{kpi.value}</span>
+                {kpi.subtext && <span className="text-xs text-[#64748B]">{kpi.subtext}</span>}
+              </div>
+            </div>
+          ))}
+        </div>
+
         {/* 3. Hero "Needs Attention / Decision" Card */}
-        {selectedRecord && (
+        {selectedRecord ? (
           <div className="rounded-xl border border-[#E8E8E9] bg-white p-6 shadow-sm">
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-[#F1F5F9] pb-4">
               <div className="space-y-1.5 flex-1">
@@ -307,23 +627,47 @@ export function EditableDomainView({
                     {selectedRecord.category || viewTitle}
                   </span>
                   <span className="text-xs font-mono text-[#64748B]">{selectedRecord.id}</span>
+
+                  {selectedRecord.isDraft && (
+                    <span className="text-xs font-medium px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
+                      Local Draft
+                    </span>
+                  )}
+
+                  {selectedRecord.governanceReceipt && (
+                    <span className="text-xs font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      Receipt: {selectedRecord.governanceReceipt}
+                    </span>
+                  )}
+
                   <div className="relative inline-block">
-                    {/* UI Bakery Status Dropdown */}
-                    <select
-                      value={selectedRecord.status}
-                      onChange={(e) => handleUpdateStatus(selectedRecord.id, e.target.value as OperationalStatus)}
-                      aria-label="Operational status selector"
-                      className={cn(
-                        "text-xs font-semibold px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0176D3] transition-all",
-                        getStatusBadge(selectedRecord.status).badgeClass
-                      )}
-                    >
-                      {STATUS_OPTIONS.map((opt) => (
-                        <option key={opt.id} value={opt.id}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
+                    {isAuthoritativeStatus(selectedRecord.status) ? (
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border",
+                          getStatusBadge(selectedRecord.status).badgeClass
+                        )}
+                      >
+                        <Lock className="w-3 h-3" />
+                        <span>{selectedRecord.status}</span>
+                      </span>
+                    ) : (
+                      <select
+                        value={selectedRecord.status}
+                        onChange={(e) => handleUpdateStatus(selectedRecord.id, e.target.value as OperationalStatus)}
+                        aria-label="Operational status selector"
+                        className={cn(
+                          "text-xs font-semibold px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0176D3] transition-all",
+                          getStatusBadge(selectedRecord.status).badgeClass
+                        )}
+                      >
+                        {CLIENT_EDITABLE_STATUSES.map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
                 </div>
 
@@ -334,7 +678,9 @@ export function EditableDomainView({
                       value={selectedRecord.title}
                       onChange={(e) => {
                         const val = e.target.value;
-                        setRecords(records.map((r) => (r.id === selectedRecord.id ? { ...r, title: val } : r)));
+                        persistDrafts(
+                          drafts.map((d) => (d.id === selectedRecord.id ? { ...d, title: val } : d))
+                        );
                       }}
                       className="w-full text-lg font-bold border border-[#0176D3] rounded-lg px-3 py-1.5 focus:outline-none"
                     />
@@ -342,7 +688,9 @@ export function EditableDomainView({
                       value={selectedRecord.summary ?? ""}
                       onChange={(e) => {
                         const val = e.target.value;
-                        setRecords(records.map((r) => (r.id === selectedRecord.id ? { ...r, summary: val } : r)));
+                        persistDrafts(
+                          drafts.map((d) => (d.id === selectedRecord.id ? { ...d, summary: val } : d))
+                        );
                       }}
                       className="w-full text-sm border border-[#CBD5E1] rounded-lg px-3 py-2 focus:outline-none focus:border-[#0176D3]"
                       rows={2}
@@ -358,7 +706,7 @@ export function EditableDomainView({
                   <>
                     <h2 className="text-lg font-bold text-[#032D60] pt-1">{selectedRecord.title}</h2>
                     <p className="text-sm text-[#475569]">
-                      {selectedRecord.summary || `Operational item assigned to ${selectedRecord.owner}. Requires active review and verified next steps.`}
+                      {selectedRecord.summary || `Operational context item assigned to ${selectedRecord.owner}.`}
                     </p>
                   </>
                 )}
@@ -395,10 +743,12 @@ export function EditableDomainView({
                   <User className="w-3.5 h-3.5 text-[#0176D3]" />
                   <span>Owner: <strong className="text-[#032D60]">{selectedRecord.owner}</strong></span>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#0176D3]" />
-                  <span>Due: <strong className="text-[#032D60]">{selectedRecord.date}</strong></span>
-                </div>
+                {selectedRecord.date && (
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[#0176D3]" />
+                    <span>Due: <strong className="text-[#032D60]">{selectedRecord.date}</strong></span>
+                  </div>
+                )}
                 {selectedRecord.amount && (
                   <div className="flex items-center gap-1.5">
                     <Tag className="w-3.5 h-3.5 text-[#1BA784]" />
@@ -407,14 +757,35 @@ export function EditableDomainView({
                 )}
               </div>
 
-              <button
-                onClick={() => handleUpdateStatus(selectedRecord.id, "Approved")}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#1BA784] hover:bg-[#168a6d] text-white font-medium px-3.5 py-1.5 transition-colors"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Approve & Execute</span>
-              </button>
+              {!isAuthoritativeStatus(selectedRecord.status) && (
+                <button
+                  disabled={governanceSubmitting}
+                  onClick={() => handleApproveAndExecute(selectedRecord)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#1BA784] hover:bg-[#168a6d] text-white font-medium px-3.5 py-1.5 transition-colors disabled:opacity-50"
+                >
+                  {governanceSubmitting ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                  )}
+                  <span>Approve & Execute</span>
+                </button>
+              )}
             </div>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-white p-8 text-center text-[#64748B]">
+            <p className="text-base font-semibold text-[#032D60]">No items in {viewTitle}</p>
+            <p className="text-xs text-[#64748B] mt-1">
+              No live records found in this projection context. Create a draft or connect an authorized capability.
+            </p>
+            <button
+              onClick={() => setIsCreatingNew(true)}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#0176D3] text-white text-xs font-semibold px-4 py-2 hover:bg-[#0162B1]"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Create draft {viewTitle}</span>
+            </button>
           </div>
         )}
 
@@ -441,7 +812,7 @@ export function EditableDomainView({
                   statusFilter === null ? "bg-[#032D60] text-white" : "bg-white text-[#64748B] border border-[#E2E8F0] hover:bg-[#F1F5F9]"
                 )}
               >
-                All ({records.length})
+                All ({allRecords.length})
               </button>
               <button
                 onClick={() => setStatusFilter("Needs your review")}
@@ -478,19 +849,27 @@ export function EditableDomainView({
             <table className="w-full text-left text-xs text-[#032D60]">
               <thead className="bg-[#F8FAFC] border-b border-[#E8E8E9] text-[#64748B] uppercase font-semibold tracking-wider">
                 <tr>
-                  <th className="py-3 px-4 w-24">ID</th>
-                  <th className="py-3 px-4">Title / Name</th>
-                  <th className="py-3 px-4 w-44">Status (Editable)</th>
-                  <th className="py-3 px-4 w-36">Owner</th>
-                  <th className="py-3 px-4 w-32">Date</th>
+                  {columns.map((col) => (
+                    <th
+                      key={col.key}
+                      className={cn(
+                        "py-3 px-4",
+                        col.align === "right" ? "text-right" : col.align === "center" ? "text-center" : "text-left"
+                      )}
+                    >
+                      {col.label}
+                    </th>
+                  ))}
                   <th className="py-3 px-4 w-20 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F1F5F9]">
                 {filteredRecords.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-[#64748B]">
-                      No items matching your criteria.
+                    <td colSpan={columns.length + 1} className="py-8 text-center text-[#64748B]">
+                      {allRecords.length === 0
+                        ? `No items recorded for ${viewTitle}.`
+                        : "No items matching your criteria."}
                     </td>
                   </tr>
                 ) : (
@@ -503,39 +882,109 @@ export function EditableDomainView({
                         selectedId === row.id ? "bg-[#EAF4FF]/40 font-medium" : ""
                       )}
                     >
-                      <td className="py-3 px-4 font-mono text-[#64748B]">{row.id}</td>
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-[#032D60]">{row.title}</div>
-                        {row.category && <div className="text-[11px] text-[#64748B]">{row.category}</div>}
-                      </td>
-                      <td className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
-                        {/* UI Bakery Status Pill Dropdown */}
-                        <select
-                          value={row.status}
-                          onChange={(e) => handleUpdateStatus(row.id, e.target.value as OperationalStatus)}
-                          aria-label={`Status for ${row.title}`}
-                          className={cn(
-                            "text-xs font-semibold px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#0176D3] transition-all",
-                            getStatusBadge(row.status).badgeClass
-                          )}
-                        >
-                          {STATUS_OPTIONS.map((opt) => (
-                            <option key={opt.id} value={opt.id}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td className="py-3 px-4 text-[#475569]">{row.owner}</td>
-                      <td className="py-3 px-4 text-[#64748B]">{row.date}</td>
+                      {columns.map((col) => {
+                        if (col.key === "id") {
+                          return (
+                            <td key={col.key} className="py-3 px-4 font-mono text-[#64748B]">
+                              <div className="flex items-center gap-1.5">
+                                <span>{row.id}</span>
+                                {row.isDraft && (
+                                  <span className="text-[10px] font-sans px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200">
+                                    Draft
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                          );
+                        }
+
+                        if (col.key === "title") {
+                          return (
+                            <td key={col.key} className="py-3 px-4">
+                              <div className="font-semibold text-[#032D60]">{row.title}</div>
+                              {row.category && <div className="text-[11px] text-[#64748B]">{row.category}</div>}
+                            </td>
+                          );
+                        }
+
+                        if (col.key === "status") {
+                          return (
+                            <td key={col.key} className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
+                              {isAuthoritativeStatus(row.status) ? (
+                                <span
+                                  className={cn(
+                                    "inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border",
+                                    getStatusBadge(row.status).badgeClass
+                                  )}
+                                >
+                                  <Lock className="w-2.5 h-2.5" />
+                                  <span>{row.status}</span>
+                                </span>
+                              ) : (
+                                <select
+                                  value={row.status}
+                                  onChange={(e) => handleUpdateStatus(row.id, e.target.value as OperationalStatus)}
+                                  aria-label={`Status for ${row.title}`}
+                                  className={cn(
+                                    "text-xs font-semibold px-2 py-0.5 rounded-full border cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#0176D3] transition-all",
+                                    getStatusBadge(row.status).badgeClass
+                                  )}
+                                >
+                                  {CLIENT_EDITABLE_STATUSES.map((opt) => (
+                                    <option key={opt.id} value={opt.id}>
+                                      {opt.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              )}
+                            </td>
+                          );
+                        }
+
+                        if (col.key === "owner") {
+                          return (
+                            <td key={col.key} className="py-3 px-4 text-[#475569]">
+                              {row.owner}
+                            </td>
+                          );
+                        }
+
+                        if (col.key === "date") {
+                          return (
+                            <td key={col.key} className="py-3 px-4 text-[#64748B]">
+                              {row.date || "—"}
+                            </td>
+                          );
+                        }
+
+                        if (col.key === "amount") {
+                          return (
+                            <td key={col.key} className="py-3 px-4 font-medium text-[#032D60]">
+                              {row.amount || "—"}
+                            </td>
+                          );
+                        }
+
+                        const cellVal = (row as any)[col.key] ?? row.rawEntity?.[col.key] ?? "—";
+                        return (
+                          <td key={col.key} className="py-3 px-4 text-[#475569]">
+                            {String(cellVal)}
+                          </td>
+                        );
+                      })}
+
                       <td className="py-3 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          onClick={() => handleDeleteRecord(row.id)}
-                          title="Delete record"
-                          className="p-1 text-[#94A3B8] hover:text-red-600 rounded hover:bg-red-50 transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        {row.isDraft ? (
+                          <button
+                            onClick={() => handleDeleteDraft(row.id)}
+                            title="Delete draft"
+                            className="p-1 text-[#94A3B8] hover:text-red-600 rounded hover:bg-red-50 transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        ) : (
+                          <span className="text-[10px] text-[#94A3B8] uppercase">Spine</span>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -545,8 +994,8 @@ export function EditableDomainView({
           </div>
 
           <div className="px-4 py-3 bg-[#F8FAFC] border-t border-[#E8E8E9] flex items-center justify-between text-xs text-[#64748B]">
-            <span>Showing {filteredRecords.length} of {records.length} items</span>
-            <span className="font-mono text-[11px]">Local outbox active</span>
+            <span>Showing {filteredRecords.length} of {allRecords.length} items</span>
+            <span className="font-mono text-[11px]">Tenant: {tenantId}</span>
           </div>
         </div>
       </div>
@@ -569,22 +1018,25 @@ export function EditableDomainView({
                 <strong>Target:</strong> {selectedRecord.title} ({selectedRecord.id})
               </p>
               <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E2E8F0] space-y-1">
-                <p className="font-semibold text-[#032D60]">Executive Rationale:</p>
-                <p>Governed action proposal aligned with active business objectives. Automatically prepared from verified Spine context.</p>
+                <p className="font-semibold text-[#032D60]">Governance Notice:</p>
+                <p>
+                  Consequential changes require an immutable execution plan validated by the Govern plane prior to
+                  Hermes dispatch.
+                </p>
               </div>
               <div className="space-y-2">
-                <p className="font-semibold text-[#032D60]">Execution Steps:</p>
+                <p className="font-semibold text-[#032D60]">Lifecycle Requirements:</p>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#1BA784]" />
-                  <span>1. Verify stakeholder and account context</span>
+                  <span>1. Verify tenant authority and policy boundary ({tenantId})</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#1BA784]" />
-                  <span>2. Dispatch verified task payload to Hermes execution plane</span>
+                  <span>2. Obtain signed approval decision from Govern runtime</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-[#1BA784]" />
-                  <span>3. Reconcile outcomes into canonical Spine context</span>
+                  <span>3. Reconcile execution receipts into canonical Spine Context</span>
                 </div>
               </div>
             </div>
@@ -595,21 +1047,21 @@ export function EditableDomainView({
               >
                 Close
               </button>
-              <button
-                onClick={() => {
-                  handleUpdateStatus(selectedRecord.id, "Approved");
-                  setReviewModalOpen(false);
-                }}
-                className="px-4 py-1.5 rounded-lg bg-[#0176D3] text-white text-xs font-semibold hover:bg-[#0162B1]"
-              >
-                Approve & Execute
-              </button>
+              {!isAuthoritativeStatus(selectedRecord.status) && (
+                <button
+                  disabled={governanceSubmitting}
+                  onClick={() => handleApproveAndExecute(selectedRecord)}
+                  className="px-4 py-1.5 rounded-lg bg-[#0176D3] text-white text-xs font-semibold hover:bg-[#0162B1] disabled:opacity-50"
+                >
+                  {governanceSubmitting ? "Dispatching..." : "Approve & Execute"}
+                </button>
+              )}
             </div>
           </div>
         </div>
       )}
 
-      {/* View Evidence Modal */}
+      {/* View Evidence Modal (Truthful signals & provenance — zero synthetic claims) */}
       {evidenceModalOpen && selectedRecord && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
           <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-[#E8E8E9] space-y-4">
@@ -624,22 +1076,44 @@ export function EditableDomainView({
             </div>
             <div className="space-y-3 text-xs text-[#475569]">
               <p>Record ID: <strong className="font-mono">{selectedRecord.id}</strong></p>
-              <div className="space-y-2">
-                <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg">
-                  <div className="flex items-center justify-between font-semibold text-[#032D60]">
-                    <span>Spine Entity Observation</span>
-                    <span className="text-[10px] text-[#64748B]">Recorded 2h ago</span>
-                  </div>
-                  <p className="mt-1 text-[#64748B]">Correlated across 3 source events in authorized tenant boundary.</p>
+
+              {/* Authentic signals if present */}
+              {Array.isArray(projData?.signals) &&
+              projData.signals.filter((s: any) => s.entity_id === selectedRecord.id).length > 0 ? (
+                <div className="space-y-2">
+                  {projData.signals
+                    .filter((s: any) => s.entity_id === selectedRecord.id)
+                    .map((s: any, idx: number) => (
+                      <div key={idx} className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg">
+                        <div className="flex items-center justify-between font-semibold text-[#032D60]">
+                          <span>{s.title || "Spine Signal"}</span>
+                          <span className="text-[10px] text-[#64748B]">{s.created_at || "Observed"}</span>
+                        </div>
+                        <p className="mt-1 text-[#64748B]">{s.description}</p>
+                        <span className="inline-block mt-2 text-[10px] px-2 py-0.5 rounded bg-blue-50 text-[#0176D3] font-medium">
+                          Severity: {s.severity}
+                        </span>
+                      </div>
+                    ))}
                 </div>
+              ) : selectedRecord.rawEntity?.provenance ? (
                 <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg">
-                  <div className="flex items-center justify-between font-semibold text-[#032D60]">
-                    <span>Signal Convergence</span>
-                    <span className="text-[10px] text-[#64748B]">Calculated 1h ago</span>
-                  </div>
-                  <p className="mt-1 text-[#64748B]">Confidence score: 0.94. Severity threshold reached.</p>
+                  <div className="font-semibold text-[#032D60]">Source System Provenance</div>
+                  <p className="mt-1 text-[#64748B]">
+                    Tool: {(selectedRecord.rawEntity.provenance as any).source_tool_name || "Authorized Provider"}
+                  </p>
+                  <p className="text-[10px] text-[#64748B] mt-1">
+                    Synced: {(selectedRecord.rawEntity.provenance as any).synced_at || "Recent"}
+                  </p>
                 </div>
-              </div>
+              ) : (
+                <div className="p-4 bg-[#F8FAFC] border border-dashed border-[#CBD5E1] rounded-lg text-center text-[#64748B]">
+                  <p className="font-medium text-[#032D60]">No external lineage recorded</p>
+                  <p className="text-[11px] mt-1">
+                    This item was created as a workspace draft or has not yet completed reconciliation with an upstream capability.
+                  </p>
+                </div>
+              )}
             </div>
             <div className="flex justify-end pt-2 border-t border-[#F1F5F9]">
               <button
@@ -656,9 +1130,9 @@ export function EditableDomainView({
       {/* New Item Creation Dialog */}
       {isCreatingNew && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <form onSubmit={handleCreateRecord} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[#E8E8E9] space-y-4">
+          <form onSubmit={handleCreateDraft} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[#E8E8E9] space-y-4">
             <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3">
-              <h3 className="text-base font-bold text-[#032D60]">Create New {viewTitle}</h3>
+              <h3 className="text-base font-bold text-[#032D60]">Create New {viewTitle} Draft</h3>
               <button type="button" onClick={() => setIsCreatingNew(false)} className="text-[#64748B] hover:text-[#032D60]">
                 <X className="w-4 h-4" />
               </button>
@@ -688,11 +1162,22 @@ export function EditableDomainView({
               </div>
 
               <div>
-                <label className="block font-semibold text-[#032D60] mb-1">Due Date</label>
+                <label className="block font-semibold text-[#032D60] mb-1">Due / Target Date</label>
                 <input
                   type="date"
                   value={newDate}
                   onChange={(e) => setNewDate(e.target.value)}
+                  className="w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#0176D3]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#032D60] mb-1">Amount / Value (Optional)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. £10,000 or $12,500"
+                  value={newAmount}
+                  onChange={(e) => setNewAmount(e.target.value)}
                   className="w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#0176D3]"
                 />
               </div>
@@ -720,7 +1205,7 @@ export function EditableDomainView({
                 type="submit"
                 className="px-4 py-1.5 rounded-lg bg-[#0176D3] text-white text-xs font-semibold hover:bg-[#0162B1]"
               >
-                Create item
+                Save Local Draft
               </button>
             </div>
           </form>

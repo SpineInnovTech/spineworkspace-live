@@ -6,59 +6,20 @@
  * Implements the Spine InnovLabs marketing design system tokens
  * (#0176D3, #032D60, #1BA784, #E8E8E9, rounded-xl) and UI Bakery-style
  * editable table, status pills, inline editing, and user preference controls.
+ *
+ * ZERO-FIXTURE CANON:
+ * User claims, preferences, and continuity memories hydrate from authorized session and Spine context;
+ * no synthetic names or hardcoded claims.
  */
 
 import { EditableDomainView } from "@/components/l1/shared/editable-domain-view";
-import type { OperationalKPI, OperationalRecord } from "@/components/l1/shared/editable-domain-view";
+import type { OperationalKPI } from "@/components/l1/shared/editable-domain-view";
 
 const PROFILE_KPIS: OperationalKPI[] = [
-  { id: "kpi-1", label: "Active Claims", value: "8 claims", subtext: "Platform Owner", trend: "up", trendValue: "Verified", highlight: true },
-  { id: "kpi-2", label: "Continuity Memories", value: "142 items", subtext: "Private boundary", trend: "up", trendValue: "+12" },
-  { id: "kpi-3", label: "Twin Alignment", value: "High", subtext: "Personal context active", trend: "up", trendValue: "98%" },
-  { id: "kpi-4", label: "Session Security", value: "MFA Active", subtext: "Hardware token", trend: "neutral", trendValue: "Secure" },
-];
-
-const PROFILE_RECORDS: OperationalRecord[] = [
-  {
-    id: "PRF-101",
-    title: "Personal Context Boundary Isolation & Memory Sync Preferences",
-    status: "Needs your review",
-    owner: "Nirmal",
-    date: "2026-10-31",
-    category: "Privacy & Continuity",
-    priority: "high",
-    summary: "Ensuring private personal notes and thoughts remain strictly isolated from shared business context.",
-  },
-  {
-    id: "PRF-102",
-    title: "One Access Identity Profile & Notification Matrix",
-    status: "In progress",
-    owner: "Nirmal",
-    date: "2026-11-04",
-    category: "Preferences",
-    priority: "medium",
-    summary: "Configuring high-priority Slack/Email dispatch channels for critical OODA approval requests.",
-  },
-  {
-    id: "PRF-103",
-    title: "Personal API Keys & CLI Developer Token Refresh",
-    status: "Approved",
-    owner: "Nirmal",
-    date: "2026-11-12",
-    category: "Developer Access",
-    priority: "high",
-    summary: "Scoped tokens for local chunk sidecar test orchestration and repository branch verification.",
-  },
-  {
-    id: "PRF-104",
-    title: "Work Session Theme & UI Bakery Layout Preferences",
-    status: "Executed",
-    owner: "Nirmal",
-    date: "2026-10-08",
-    category: "Workspace UI",
-    priority: "low",
-    summary: "Marketing design tokens, high contrast segmented KPI pill bar, and compact sidebar pinned.",
-  },
+  { id: "kpi-1", label: "Active Claims", value: "—", subtext: "Awaiting projection", highlight: true },
+  { id: "kpi-2", label: "Continuity Memories", value: "—", subtext: "Awaiting projection" },
+  { id: "kpi-3", label: "Twin Alignment", value: "—", subtext: "Awaiting projection" },
+  { id: "kpi-4", label: "Session Security", value: "—", subtext: "Awaiting projection" },
 ];
 
 export function ProfileWorkbench() {
@@ -70,8 +31,15 @@ export function ProfileWorkbench() {
       viewTitle="Profile & Preferences"
       viewDescription="Personal identity, One Access role claims, private continuity memory, and workspace configurations."
       kpis={PROFILE_KPIS}
-      initialRecords={PROFILE_RECORDS}
-      heroRecord={PROFILE_RECORDS[0]}
+      initialRecords={[]}
+      columns={[
+        { key: "id", label: "Setting / Item ID", align: "left" },
+        { key: "title", label: "Preference / Claim", align: "left" },
+        { key: "status", label: "Status", align: "left" },
+        { key: "category", label: "Scope", align: "left" },
+        { key: "owner", label: "User", align: "left" },
+        { key: "date", label: "Updated", align: "left" },
+      ]}
     />
   );
 }
