@@ -77,14 +77,28 @@ export interface ProjectedSliceSpec {
   resolver: () => Promise<unknown>;
 }
 
+export interface FederatedProjectionOptions {
+  liveHostResolver?: (capabilityId: string) => Promise<unknown>;
+  sliceResolvers?: Record<string, () => Promise<unknown>>;
+}
+
 /**
  * Builds the parallel resolution plan for a requested view.
  * Slices define their independent source (Live Host, Spine Fabric, or ACIE Retrieval).
  */
 export function planViewProjections(
   request: ProjectionRequest,
-  liveHostResolver?: (capabilityId: string) => Promise<unknown>
+  liveHostResolverOrOptions?:
+    | ((capabilityId: string) => Promise<unknown>)
+    | FederatedProjectionOptions
 ): ProjectedSliceSpec[] {
+  const options: FederatedProjectionOptions =
+    typeof liveHostResolverOrOptions === "function"
+      ? { liveHostResolver: liveHostResolverOrOptions }
+      : liveHostResolverOrOptions || {};
+  const liveHostResolver = options.liveHostResolver;
+  const sliceResolvers = options.sliceResolvers;
+
   const { viewId, resourceType } = request;
   const slices: ProjectedSliceSpec[] = [];
 
@@ -97,6 +111,9 @@ export function planViewProjections(
       providerOrHost: "ChatGPT (Host Native) / Gmail",
       requiresFabricWrite: false,
       resolver: async () => {
+        if (sliceResolvers?.["slice_live_inbox_messages"]) {
+          return await sliceResolvers["slice_live_inbox_messages"]();
+        }
         if (liveHostResolver) {
           return await liveHostResolver("email.message.list");
         }
@@ -128,15 +145,20 @@ export function planViewProjections(
       source: "spine_fabric",
       providerOrHost: "Spine Fabric (Neon/D1)",
       requiresFabricWrite: false,
-      resolver: async () => ({
-        accountId: "acct_acme_live",
-        accountName: "Acme Corporation",
-        tier: "Enterprise Tier 1",
-        primaryContact: "Maya Chen (VP Ops)",
-        governedStage: "Renewal Review",
-        renewalDate: "2026-11-30",
-        mrr: "$42,500",
-      }),
+      resolver: async () => {
+        if (sliceResolvers?.["slice_fabric_account_anchor"]) {
+          return await sliceResolvers["slice_fabric_account_anchor"]();
+        }
+        return {
+          accountId: "acct_acme_live",
+          accountName: "Acme Corporation",
+          tier: "Enterprise Tier 1",
+          primaryContact: "Maya Chen (VP Ops)",
+          governedStage: "Renewal Review",
+          renewalDate: "2026-11-30",
+          mrr: "$42,500",
+        };
+      },
     });
   } else if (viewId === "account.360" || resourceType === "crm.account") {
     // Multi-Path Account 360 Composed Operational View:
@@ -147,13 +169,18 @@ export function planViewProjections(
       source: "spine_fabric",
       providerOrHost: "Spine Fabric (Neon)",
       requiresFabricWrite: false,
-      resolver: async () => ({
-        accountId: "acct_acme_master",
-        legalName: "Acme Corporation Global LLC",
-        healthScore: 84,
-        healthDirection: "stable",
-        linkedInitiativeId: "init_acme_q4_renewal",
-      }),
+      resolver: async () => {
+        if (sliceResolvers?.["slice_fabric_account_master"]) {
+          return await sliceResolvers["slice_fabric_account_master"]();
+        }
+        return {
+          accountId: "acct_acme_master",
+          legalName: "Acme Corporation Global LLC",
+          healthScore: 84,
+          healthDirection: "stable",
+          linkedInitiativeId: "init_acme_q4_renewal",
+        };
+      },
     });
 
     // Path A: Live CRM Opportunity details (Live Host / Provider read)
@@ -163,14 +190,22 @@ export function planViewProjections(
       source: "host_capability",
       providerOrHost: "Salesforce CRM (Live Capability)",
       requiresFabricWrite: false,
-      resolver: async () => ({
-        opportunityId: "opp_acme_renewal_2026",
-        stage: "Negotiation / Review",
-        amount: 510000,
-        forecastCategory: "Commit",
-        closeDate: "2026-11-30",
-        lastActivity: "Executive sponsor review completed",
-      }),
+      resolver: async () => {
+        if (sliceResolvers?.["slice_live_crm_opportunity"]) {
+          return await sliceResolvers["slice_live_crm_opportunity"]();
+        }
+        if (liveHostResolver) {
+          return await liveHostResolver("crm.account.read");
+        }
+        return {
+          opportunityId: "opp_acme_renewal_2026",
+          stage: "Negotiation / Review",
+          amount: 510000,
+          forecastCategory: "Commit",
+          closeDate: "2026-11-30",
+          lastActivity: "Executive sponsor review completed",
+        };
+      },
     });
 
     // Path C: ACIE / RAG Knowledge & Risk Synthesis
@@ -180,15 +215,20 @@ export function planViewProjections(
       source: "context_retrieval",
       providerOrHost: "ACIE / Knowledge RAG",
       requiresFabricWrite: false,
-      resolver: async () => ({
-        keyRisks: [
-          "Clause 14.2: Data sovereignty requirement in Frankfurt cluster",
-          "Discount tier tied to 24-month multi-seat commitment",
-        ],
-        evidenceRefs: ["doc_contract_acme_2025_v2#clause14", "kb_sovereignty_frankfurt"],
-        synthesizedAt: new Date().toISOString(),
-        confidence: 0.94,
-      }),
+      resolver: async () => {
+        if (sliceResolvers?.["slice_acie_risk_synthesis"]) {
+          return await sliceResolvers["slice_acie_risk_synthesis"]();
+        }
+        return {
+          keyRisks: [
+            "Clause 14.2: Data sovereignty requirement in Frankfurt cluster",
+            "Discount tier tied to 24-month multi-seat commitment",
+          ],
+          evidenceRefs: ["doc_contract_acme_2025_v2#clause14", "kb_sovereignty_frankfurt"],
+          synthesizedAt: new Date().toISOString(),
+          confidence: 0.94,
+        };
+      },
     });
 
     // Path B: Historical Decisions and Commitments from Spine Continuity
@@ -198,22 +238,27 @@ export function planViewProjections(
       source: "spine_fabric",
       providerOrHost: "Spine Fabric (D1 / Org Memory)",
       requiresFabricWrite: false,
-      resolver: async () => [
-        {
-          id: "com_01",
-          topic: "Security compliance sign-off",
-          committedBy: "Alex Rivera",
-          status: "fulfilled",
-          date: "2026-08-14",
-        },
-        {
-          id: "com_02",
-          topic: "Custom SSO integration deployment",
-          committedBy: "Priya Patel",
-          status: "in_progress",
-          date: "2026-09-02",
-        },
-      ],
+      resolver: async () => {
+        if (sliceResolvers?.["slice_fabric_commitments"]) {
+          return await sliceResolvers["slice_fabric_commitments"]();
+        }
+        return [
+          {
+            id: "com_01",
+            topic: "Security compliance sign-off",
+            committedBy: "Alex Rivera",
+            status: "fulfilled",
+            date: "2026-08-14",
+          },
+          {
+            id: "com_02",
+            topic: "Custom SSO integration deployment",
+            committedBy: "Priya Patel",
+            status: "in_progress",
+            date: "2026-09-02",
+          },
+        ];
+      },
     });
   } else {
     // Default generic multi-path fallback
@@ -223,11 +268,16 @@ export function planViewProjections(
       source: "spine_fabric",
       providerOrHost: "Spine Fabric",
       requiresFabricWrite: false,
-      resolver: async () => ({
-        viewId,
-        resourceType,
-        status: "available",
-      }),
+      resolver: async () => {
+        if (sliceResolvers?.[`slice_fabric_${viewId}`]) {
+          return await sliceResolvers[`slice_fabric_${viewId}`]();
+        }
+        return {
+          viewId,
+          resourceType,
+          status: "available",
+        };
+      },
     });
   }
 
@@ -239,9 +289,11 @@ export function planViewProjections(
  */
 export async function executeFederatedProjection(
   request: ProjectionRequest,
-  liveHostResolver?: (capabilityId: string) => Promise<unknown>
+  liveHostResolverOrOptions?:
+    | ((capabilityId: string) => Promise<unknown>)
+    | FederatedProjectionOptions
 ): Promise<FederatedProjectionResponse> {
-  const specs = planViewProjections(request, liveHostResolver);
+  const specs = planViewProjections(request, liveHostResolverOrOptions);
 
   // Parallel resolution of all slices — no path blocks another
   const settled = await Promise.allSettled(

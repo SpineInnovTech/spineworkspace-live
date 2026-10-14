@@ -24,6 +24,7 @@ interface PersistTwinWorkPayload {
   denialEvidenceId?: string | null;
   tenantId?: string;
   principalId?: string;
+  domainId?: string;
 }
 
 export async function POST(request: NextRequest) {
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
 
-  const { goal, steps, receiptId, denialEvidenceId, tenantId, principalId } = body;
+  const { goal, steps, receiptId, denialEvidenceId, tenantId, principalId, domainId } = body;
   if (!goal || !goal.title) {
     return NextResponse.json({ error: "goal_required" }, { status: 400 });
   }
@@ -60,6 +61,30 @@ export async function POST(request: NextRequest) {
       },
       { status: 403 }
     );
+  }
+
+  // Domain Authorization Enforcement (Rule SEC-01 / P0-2)
+  if (domainId && actor) {
+    const isOwnerOrFounder =
+      actor.roles.includes("owner") ||
+      actor.permissions.includes("domain:all") ||
+      actor.permissions.includes("*") ||
+      actor.roles.includes("role:founder") ||
+      actor.roles.includes("role:bizops");
+    if (!isOwnerOrFounder) {
+      const permittedDomains = actor.permissions
+        .filter((p) => p.startsWith("domain:"))
+        .map((p) => p.replace("domain:", ""));
+      if (permittedDomains.length > 0 && !permittedDomains.includes(domainId)) {
+        return NextResponse.json(
+          {
+            error: "unauthorized_domain_access",
+            message: `Domain access violation: principal '${actor.actorId}' is not authorized to persist work in domain '${domainId}'. Permitted: [${permittedDomains.join(", ")}].`,
+          },
+          { status: 403 }
+        );
+      }
+    }
   }
 
   const authorization = bearerFromRequestHeaders(request.headers);

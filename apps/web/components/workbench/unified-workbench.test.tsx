@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
 import { UnifiedWorkbench } from "./unified-workbench";
 import { resolveAuthorizedWorkbenchContext, isDomainPermitted } from "./registry/role-domain-resolver";
+import WorkspaceWorkbenchPage from "@/app/workspace/workbench/page";
+import { POST as handleTwinWorkPost } from "@/app/api/twin/work/route";
 
 const mockAuthUserState = {
   user: {
@@ -454,5 +457,59 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
     expect(screen.getByText(/Receipt: rcp_hermes_persisted_999/i)).toBeTruthy();
 
     window.localStorage.removeItem(storageKey);
+  });
+
+  it("SEC-01 / P0-1 / P0-2: prevents privilege escalation via URL parameter tampering or cosmetic role strings, locking verified members to single domain", async () => {
+    // 1. Attacker attempts to escalate privileges via URL query parameters
+    const page = await WorkspaceWorkbenchPage({
+      searchParams: Promise.resolve({
+        surface: "workbench",
+        role: "Founder & CEO",
+        domain: "executive",
+      } as any),
+    });
+
+    render(page);
+
+    // Verify page strictly ignores URL parameter tampering and defaults to authenticated member identity
+    expect(screen.getByText("Single Domain Lock")).toBeTruthy();
+    expect(screen.queryByTestId("domain-switcher")).toBeNull();
+    expect(screen.getByText("Account Success Lead")).toBeTruthy();
+    expect(screen.getAllByText("Customer Success").length).toBeGreaterThanOrEqual(1);
+
+    // 2. Direct resolver evaluation: cosmetic string "Founder & CEO" without owner membership fails closed
+    const tamperedContext = resolveAuthorizedWorkbenchContext({
+      principalId: "usr_alice_123",
+      role: "Founder & CEO", // Cosmetic string
+      membershipRoleId: "member", // Real verified membership
+      department: "Customer Success",
+      entitlements: ["domain:account_success"],
+    });
+
+    expect(tamperedContext.domainAccessMode).toBe("single_domain");
+    expect(tamperedContext.allowedDomainIds).toEqual(["founderops"]);
+    expect(isDomainPermitted(tamperedContext, "founderops")).toBe(true);
+    expect(isDomainPermitted(tamperedContext, "executive")).toBe(false);
+    expect(isDomainPermitted(tamperedContext, "finance")).toBe(false);
+    expect(isDomainPermitted(tamperedContext, "sales")).toBe(false);
+
+    // 3. API route /api/twin/work fails closed with 403 on cross-tenant access violation
+    const crossTenantReq = new NextRequest("http://localhost:3000/api/twin/work", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-tenant-id": "spineworkspace",
+      },
+      body: JSON.stringify({
+        tenantId: "tenant_evil_corp",
+        goal: { id: "g_1", title: "Malicious cross-tenant work" },
+        steps: [],
+      }),
+    });
+
+    const crossTenantRes = await handleTwinWorkPost(crossTenantReq);
+    expect(crossTenantRes.status).toBe(403);
+    const crossTenantJson = await crossTenantRes.json();
+    expect(crossTenantJson.error).toBe("cross_tenant_access_denied");
   });
 });

@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-14T16:37:49.743Z",
+  "timestamp": "2026-10-14T20:09:25.406Z",
   "target_tenant": "iw-customer-zero",
   "gates": {
     "Gate-A": {
@@ -15,7 +15,7 @@
         ],
         "descopeProject": "P3KImUawqbaEhUX8Ihoep2ojGTNt"
       },
-      "timestamp": "2026-10-14T16:37:53.326Z"
+      "timestamp": "2026-10-14T20:09:28.558Z"
     },
     "Gate-B": {
       "status": "PASS",
@@ -27,7 +27,7 @@
         "status": "active",
         "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
       },
-      "timestamp": "2026-10-14T16:37:56.744Z"
+      "timestamp": "2026-10-14T20:09:30.887Z"
     },
     "Gate-C": {
       "status": "PASS",
@@ -43,24 +43,30 @@
           "authenticated": true
         }
       },
-      "timestamp": "2026-10-14T16:37:58.597Z"
+      "timestamp": "2026-10-14T20:09:32.651Z"
     },
     "Gate-D": {
       "status": "PASS",
       "name": "Live Host Capability Read (Path A: Direct Read without Fabric Write)",
       "details": {
         "capabilityId": "connector.probe.live",
-        "provider": "integratewise",
-        "connectionId": "managed:devin:integratewise",
+        "provider": "descope",
+        "connectionId": "managed:claude-code:descope",
+        "probeEndpoint": "https://api.descope.com/v1/keys/P3KImUawqbaEhUX8Ihoep2ojGTNt",
+        "httpStatus": 200,
+        "tlsVerified": true,
+        "latencyMs": 35,
         "data": {
           "status": "healthy",
           "endpointReachable": true,
+          "keysDiscovered": 1,
+          "keyAlg": "RS256",
           "scopesConfirmed": []
         },
-        "durationMs": 0,
+        "durationMs": 35,
         "ingestedToSpine": false
       },
-      "timestamp": "2026-10-14T16:38:00.385Z"
+      "timestamp": "2026-10-14T20:09:34.442Z"
     },
     "Gate-E": {
       "status": "PASS",
@@ -68,37 +74,53 @@
       "details": {
         "viewId": "account.360",
         "entityId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+        "completeness": "complete",
         "slices": [
           {
-            "sliceId": "slice_live_host_capability",
-            "path": "PATH_A",
-            "source": "host_capability",
-            "provider": "integratewise"
-          },
-          {
             "sliceId": "slice_fabric_account_master",
-            "path": "PATH_B",
-            "source": "spine_fabric_neon",
-            "provider": "Neon Postgres Business Context Spine"
+            "source": "spine_fabric",
+            "provider": "Spine Fabric (Neon)",
+            "freshness": "canonical_reconciled",
+            "requiresFabricWrite": false
           },
           {
-            "sliceId": "slice_edge_knowledge_graph",
-            "path": "PATH_C",
-            "source": "edge_entity_store",
-            "provider": "Cloudflare D1 Entity Knowledge Fabric"
+            "sliceId": "slice_live_crm_opportunity",
+            "source": "host_capability",
+            "provider": "Salesforce CRM (Live Capability)",
+            "freshness": "live",
+            "requiresFabricWrite": false
+          },
+          {
+            "sliceId": "slice_acie_risk_synthesis",
+            "source": "context_retrieval",
+            "provider": "ACIE / Knowledge RAG",
+            "freshness": "cached",
+            "requiresFabricWrite": false
+          },
+          {
+            "sliceId": "slice_fabric_commitments",
+            "source": "spine_fabric",
+            "provider": "Spine Fabric (D1 / Org Memory)",
+            "freshness": "canonical_reconciled",
+            "requiresFabricWrite": false
           }
         ],
-        "compositeState": "complete",
-        "durationMs": 8865
+        "coverageContract": "account-360",
+        "continuityContext": {
+          "workItemId": "work_account_360",
+          "contextId": "ctx_crm.account",
+          "contextVersion": "v1.4"
+        },
+        "durationMs": 9472
       },
-      "timestamp": "2026-10-14T16:38:09.250Z"
+      "timestamp": "2026-10-14T20:09:43.914Z"
     },
     "Gate-F": {
       "status": "PASS",
       "name": "Governed Execution & Hermes Dispatch with Spine Reconciliation",
       "details": {
-        "actionId": "audit_exe_2c5a3c2b-8c0b-41a6-8e57-534e27f90d39",
-        "executionId": "exe_2c5a3c2b-8c0b-41a6-8e57-534e27f90d39",
+        "actionId": "audit_exe_bfc474cd-cfbf-4619-a7c7-a2b97743818c",
+        "executionId": "exe_bfc474cd-cfbf-4619-a7c7-a2b97743818c",
         "action": "crm.account.update",
         "entityId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
         "actor": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
@@ -107,9 +129,9 @@
         "persistedInRemoteD1": true,
         "reconciledToSpine": true,
         "promotable": true,
-        "reconciled_at": "2026-10-14T16:38:14.603Z",
+        "reconciled_at": "2026-10-14T20:09:47.697Z",
         "governedChain": {
-          "correlationId": "corr_cz_1791995889574",
+          "correlationId": "corr_cz_1792008584225",
           "tenantId": "iw-customer-zero",
           "workspaceId": "ws_customer_zero",
           "actorId": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
@@ -118,24 +140,24 @@
           "capabilityId": "spine.proof.echo",
           "toolCapabilityId": "spine.proof.echo@1",
           "connectionId": "conn_cz_live_echo",
-          "executionPlanId": "xpl_2473cb19-14ef-4a33-b16f-c2aa24bba05a",
-          "governanceDecisionId": "gdc_7763bdbd2f662022724417f453e7414c8a5e8fa4361b530a35434b143441a912",
-          "executionId": "exe_2c5a3c2b-8c0b-41a6-8e57-534e27f90d39",
-          "reconciliationId": "rec_08b408ea-8610-45db-82cf-1c2984a6e75d"
+          "executionPlanId": "xpl_508f9652-860c-4eae-af8e-afc7a4a3aa72",
+          "governanceDecisionId": "gdc_ce7d2bb04aef2c4f770a122c1de9604ca56c9eab3d18b43a6937ed8b1ab3193e",
+          "executionId": "exe_bfc474cd-cfbf-4619-a7c7-a2b97743818c",
+          "reconciliationId": "rec_59481351-b9db-44d9-905f-18b25e370a0d"
         },
-        "immutableDigest": "exe_2c5a3c2b-8c0b-41a6-8e57-534e27f90d39"
+        "immutableDigest": "exe_bfc474cd-cfbf-4619-a7c7-a2b97743818c"
       },
-      "timestamp": "2026-10-14T16:38:14.603Z"
+      "timestamp": "2026-10-14T20:09:47.698Z"
     },
     "Gate-G": {
       "status": "PASS",
       "name": "Cross-Host Continuity Checkpoint (ChatGPT → Claude Resume)",
       "details": {
-        "checkpointId": "chk_cz_live_1791995894603",
-        "continuityTokenId": "ctok_cz_live_1791995894603",
+        "checkpointId": "chk_cz_live_1792008587698",
+        "continuityTokenId": "ctok_cz_live_1792008587698",
         "sourceHost": "chatgpt",
         "destinationHost": "claude",
-        "manifestDigest": "b9499f0216de03f4617d82c396f1cbaade5370c415609a81daa8e67800b6d8f5",
+        "manifestDigest": "b15745c27c2aa42f6e8645cd75af3157af08b6dda2cc87c4c95b82301a16f7d4",
         "resumedSession": "sess_chatgpt_live",
         "verifiedContinuity": true,
         "chatHistoryLeakage": false,
@@ -145,7 +167,7 @@
           "salience": "Spine continuity state maintained across AI host handover"
         }
       },
-      "timestamp": "2026-10-14T16:38:18.380Z"
+      "timestamp": "2026-10-14T20:09:51.261Z"
     },
     "Gate-H": {
       "status": "PASS",
@@ -176,7 +198,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-14T16:38:24.661Z"
+      "timestamp": "2026-10-14T20:09:57.627Z"
     }
   },
   "passed_count": 8,

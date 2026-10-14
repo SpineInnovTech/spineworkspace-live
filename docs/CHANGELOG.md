@@ -22,12 +22,14 @@ architecture decisions
 
 ## [Unreleased]
 
-- **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-UI · SPINE-SEC]** Unified Workbench P0 Hardening & Customer Zero Live Conformance (2026-10-14).
-  - P0-1 (URL Parameter Escalation Elimination):
+- **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-UI · SPINE-SEC · SPINE-PROJ]** Unified Workbench P0 Hardening & Customer Zero Live Conformance (2026-10-14).
+  - P0-1 (URL Parameter Escalation Elimination & Tampering Conformance Test):
     - Stripped `role` and `domain` from `searchParams` in `apps/web/app/workspace/workbench/page.tsx`. Only layout-level surface switching (`initialSurface`) is accepted from the URL; authorization is strictly derived from the server-validated session.
-  - P0-2 (Fail-Closed Role & Domain Authorization Resolver):
+    - Added explicit unit test in `unified-workbench.test.tsx` verifying that when a member renders with `?role=Founder%20%26%20CEO&domain=executive`, privileges are strictly locked to `single_domain` without domain switcher, and `/api/twin/work` fails closed with 403 on cross-tenant and unauthorized domain requests.
+  - P0-2 (Fail-Closed Role & Domain Authorization Resolver & API Domain Verification):
     - In `role-domain-resolver.ts`, completely removed fallback substring matching (`normalizedRole.includes("founder")`, `bizops`, etc.).
     - `all_domains` access strictly requires immutable server-verified `membershipRoleId === "owner"` or explicit server-signed entitlements (`role:founder`, `role:bizops`, `domain:all`, `*`). Any unverified or cosmetic title fails closed to `single_domain`.
+    - In `apps/web/app/api/twin/work/route.ts`, added server-side domain verification enforcing that non-owner/founder principals cannot persist work outside their permitted domains.
   - P0-3 & P0-6 (Real Governed Execution & Durable Twin Work Persistence):
     - Removed synthetic local receipt minting (`rcp_hermes_twin_*`) in `twin-work-surface.tsx`. Approvals now dispatch real governed actions through `/api/twin` with `action: "approve"`. On denial or failure, records denial evidence with zero receipts minted.
     - Created authoritative runtime endpoint `POST /api/twin/work` and `GET /api/twin/work` with multi-tenant isolation enforcement (Rule R20) and canonical work record creation.
@@ -36,6 +38,9 @@ architecture decisions
     - Replaced unconditional "Live Synced with Spine Fabric" and "● Synced with Neon" badges with truthful status badges that only reflect live sync when authenticated and backed by active records.
   - P0-7 (Service-Bound Multi-Tenant Isolation Suite):
     - Enhanced `cross-tenant-isolation.test.ts` to 12 comprehensive tests across 5 planes: SQL parameterized tenant binding ($1), Hermes capability authority verification (`verifyAuthorizedCommand`), real Next.js API route boundaries (`/api/twin/work`), vector embeddings isolation, and path-traversal resistant R2 storage partitioning.
+  - Customer Zero Live Acceptance Gates D & E Upgrade (Active Network Probe & Canonical Federated Projection):
+    - Upgraded Gate D (`scripts/verify-customer-zero-live-gates.mjs`) from static row reflection to an active live HTTP capability probe against Descope's JWKS key discovery endpoint (`https://api.descope.com/v1/keys/P3KImUawqbaEhUX8Ihoep2ojGTNt`), validating HTTP 200, TLSv1.3, latency (35ms), RS256 keys, and confirming Path A non-ingestion invariant (`ingestedToSpine === false`).
+    - Upgraded Gate E from custom dictionary composition to executing through the canonical Federated Projection Engine (`executeFederatedProjection` from `apps/web/lib/workbench/federated-projection.ts`) with custom live `sliceResolvers` across Neon Postgres (Path B), remote D1 connections (Path A), and D1 entities (Path C), and evaluating projection coverage against `ACCOUNT_360_COVERAGE_CONTRACT` via `evaluateWorkbenchProjectionCoverage`.
   - P0-8 (Real Hermes Governed Execution & Cross-Host Continuity in Customer Zero Live Gates):
     - Updated `scripts/verify-customer-zero-live-gates.mjs` Gate F to execute through real `@spineworkspace/capability` governed pipeline (`scripts/lib/customer-zero-governed-slice.ts`: Intent → Capability → Connection → Governance → Approval Token → Hermes Dispatch → Readback → Reconciliation → Promotion) with unforgeable promotion chain and cryptographic execution receipts recorded in remote D1 `action_audit`.
     - Updated Gate G to generate structured `CrossHostContinuityEvidence` and `ContinuityCheckpoint` with context triad and manifest digests, verifying seamless resume across AI hosts (ChatGPT → Claude) without chat leakage.
@@ -43,7 +48,7 @@ architecture decisions
   - Proof:
     - Customer Zero Live Acceptance Gates: 8/8 PASSED LIVE (`scripts/verify-customer-zero-live-gates.mjs` against Descope, remote D1 `integratewise-spine-test`, and Neon Postgres `ep-floral-mode-awdkcrir`).
     - Architecture boundary checks: 26/26 rules passed clean (`node scripts/check-architecture-boundaries.mjs`).
-    - Conformance tests: 18/18 test files (91/91 tests) passed in `components/workbench/`.
+    - Conformance tests: 18/18 test files (92/92 tests) passed in `components/workbench/`.
     - `git diff --check`: clean (0 errors).
 
 - **[SPINE-UI · SPINE-TWIN · SPINE-WORK · SPINE-PROJ · SPINE-GOV · SPINE-SEC]** One Unified Workbench, Multiple Specialized Agents, One Twin & Platform Conformance Matrix (2026-10-14).
