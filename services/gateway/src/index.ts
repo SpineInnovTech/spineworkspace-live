@@ -3296,14 +3296,25 @@ const handler = {
     // governed connector tools through this ingress. The enriched request
     // already carries the resolved host identity; the connector trusts it
     // only via the private Gateway assertion. Public MCP stays OAuth-only.
-    if (url.pathname === "/api/v1/handoff/tools/call" && request.method === "POST") {
+    const isSpineNetworkTool = url.pathname.startsWith("/api/v1/spine-network/tools/") && request.method === "POST";
+    const isHandoffToolCall = url.pathname === "/api/v1/handoff/tools/call" && request.method === "POST";
+    if (isHandoffToolCall || isSpineNetworkTool) {
       const toolBody = (await enrichedRequest
         .clone()
         .json()
         .catch(() => null)) as { name?: string; arguments?: Record<string, unknown> } | null;
-      if (!toolBody?.name || typeof toolBody.name !== "string") {
-        return new Response(JSON.stringify({ error: "tools/call requires {name, arguments}" }), {
+      const toolName = isSpineNetworkTool
+        ? decodeURIComponent(url.pathname.slice("/api/v1/spine-network/tools/".length))
+        : toolBody?.name;
+      if (!toolName || typeof toolName !== "string") {
+        return new Response(JSON.stringify({ error: "tools/call requires {name, arguments} or /tools/:toolName" }), {
           status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (!env.MCP_CONNECTOR) {
+        return new Response(JSON.stringify({ error: "MCP connector service unavailable" }), {
+          status: 503,
           headers: { "Content-Type": "application/json" },
         });
       }
@@ -3335,7 +3346,7 @@ const handler = {
           jsonrpc: "2.0",
           id: `host-tools-${crypto.randomUUID()}`,
           method: "tools/call",
-          params: { name: toolBody.name, arguments: toolBody.arguments ?? {} },
+          params: { name: toolName, arguments: toolBody?.arguments ?? {} },
         }),
       } as RequestInit);
       const corsTool = new Response(toolResponse.body, toolResponse);

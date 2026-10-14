@@ -35,13 +35,17 @@ cp "$PACKAGE_DIR/README.md" "$RELEASE_DIR/npm/"
 
 (cd "$PACKAGE_DIR" && npm pack --pack-destination "$RELEASE_DIR")
 
-# 4. Copy marketplace definition
+# 4. Copy marketplace definitions
 cp "$ROOT_DIR/marketplace/apps/iw-spine-network.json" "$RELEASE_DIR/marketplace/"
+if [ -f "$ROOT_DIR/marketplace/apps/spineworkspace-network.json" ]; then
+  cp "$ROOT_DIR/marketplace/apps/spineworkspace-network.json" "$RELEASE_DIR/marketplace/"
+fi
 
 # 5. Create MCP server distribution manifest
 cat > "$RELEASE_DIR/mcp-server/mcp-manifest.json" <<EOF
 {
   "name": "iw-spine-network",
+  "canonical_name": "spineworkspace-mcp",
   "version": "$VERSION",
   "protocol": "mcp",
   "transport": "streamable-http",
@@ -68,15 +72,18 @@ EOF
 cat > "$RELEASE_DIR/MANIFEST.json" <<EOF
 {
   "connector_id": "iw-spine-network",
+  "canonical_id": "spineworkspace-mcp",
   "name": "Spine Workspace Spine Network MCP",
   "version": "$VERSION",
   "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "distribution": {
     "npm": {
       "package": "iw-spine-network",
+      "canonical_package": "@spineworkspace/mcp",
       "version": "$VERSION",
       "install": "npm install -g iw-spine-network",
-      "npx": "npx iw-spine-network"
+      "npx": "npx iw-spine-network",
+      "bin": ["spineworkspace-mcp", "iw-spine-network"]
     },
     "mcp-server": {
       "path": "mcp-server",
@@ -86,7 +93,7 @@ cat > "$RELEASE_DIR/MANIFEST.json" <<EOF
     },
     "marketplace": {
       "path": "marketplace",
-      "files": ["iw-spine-network.json"]
+      "files": ["iw-spine-network.json", "spineworkspace-network.json"]
     }
   },
   "authentication": {

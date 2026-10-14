@@ -22,6 +22,15 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-ECO · SPINE-CAP · SPINE-AUTH · SPINE-GOV · SPINE-SEC · SPINE-OPS]** Gateway Spine Network Ingress Routing and Dual Marketplace Package Alignment (2026-10-14).
+  - Gateway Semantic Tool Ingress (`services/gateway/src/index.ts`):
+    - Added authenticated ingress routing for `/api/v1/spine-network/tools/:toolName`, directly forwarding public MCP tool calls over trusted internal service binding (`env.MCP_CONNECTOR.fetch("https://mcp.internal/", ...)`).
+    - Enforces private Gateway assertions (`cf-worker: spineworkspace-gateway`, `x-host-adapter`, `X-Tenant-Id`, `X-User-Id`, `x-iw-gateway-auth`), ensuring external callers cannot forge tenant or principal claims.
+  - Marketplace & Release Script Namespace Alignment (`scripts/release/package-iw-spine-network.sh`, `marketplace/apps/spineworkspace-network.json`):
+    - Created canonical `marketplace/apps/spineworkspace-network.json` with canonical ID `spineworkspace-network` and transitional `legacy_id: "iw-spine-network"`.
+    - Updated release packaging script to include both canonical `@spineworkspace/mcp` and legacy `iw-spine-network` npm metadata, dual binary declarations (`spineworkspace-mcp`, `iw-spine-network`), and bundle both marketplace app specifications into release distribution tarballs.
+  - Proof: `node scripts/check-full-stack-wiring-proofs.mjs` (10/10 suites, 34/34 tests passed); `node scripts/check-architecture-boundaries.mjs` (24/24 passed); `pnpm --filter iw-spine-network test` (7/7 passed); `./scripts/release/package-iw-spine-network.sh` (passed, generated release tarball and SHA256); `git diff --check` (clean).
+
 - **[SPINE-ECO · SPINE-CAP · SPINE-AUTH · SPINE-GOV · SPINE-SEC · SPINE-OPS]** Customer Zero 8-Gate Live Acceptance Verification and MCP Protocol 2026-07-28 Migration (2026-10-14).
   - Customer Zero Live Acceptance Gates (`scripts/verify-customer-zero-live-gates.mjs`, `docs/evidence/2026-10-14/customer-zero-live-gates/`):
     - Gate A (Descope IdP Live Verification): Verified live Descope project `P3KImUawqbaEhUX8Ihoep2ojGTNt`, confirming active founder user `founder@spineworkspace.com` (`U3KgYvIO7yItrBIiOfvIpgnUK4gg`) mapped to tenant `iw-customer-zero` with role `owner` and verified email.
