@@ -26,7 +26,7 @@ import { Menu, X, Search, ChevronRight, ChevronDown, PanelLeftClose, PanelLeftOp
 import { cn } from "@/lib/utils";
 import { TeleportSwitcher } from "./teleport-switcher";
 import { openAIWorkbench } from "@/lib/twin-handoff";
-import { COMMON_NAV_ITEMS } from "@spineworkspace/workbench-config";
+import { COMMON_NAV_ITEMS, WORKBENCH_SHELL } from "@spineworkspace/workbench-config";
 import { HostConnectionIndicator } from "@/components/platform/host-connection-indicator";
 
 interface IAAppShellProps {
@@ -100,18 +100,19 @@ function WorkbenchStatusBar() {
   const navSummary = useWorkbenchNavSummary();
   const { profile } = useDepartment();
   const { user, status } = useAuthenticatedUser();
-  const parts: string[] = [];
+  const parts: { label: string; live?: boolean }[] = [];
   if (navSummary?.asOf) {
     const composed = new Date(navSummary.asOf);
-    parts.push(
-      Number.isNaN(composed.getTime())
+    parts.push({
+      label: Number.isNaN(composed.getTime())
         ? "Context assembled"
-        : `Context assembled ${composed.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`
-    );
+        : `Context assembled ${composed.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`,
+      live: true,
+    });
   }
-  if (profile?.projectionId) parts.push(`Projection: ${profile.projectionId}`);
-  if (status === "unavailable") parts.push("Identity lookup unavailable");
-  else if (user?.tenantId) parts.push(`Tenant: ${user.tenantId.slice(0, 18)}…`);
+  if (profile?.projectionId) parts.push({ label: `Projection: ${profile.projectionId}` });
+  if (status === "unavailable") parts.push({ label: "Identity lookup unavailable" });
+  else if (user?.tenantId) parts.push({ label: `Tenant: ${user.tenantId.slice(0, 18)}…` });
   if (parts.length === 0) return null;
   return (
     <footer
@@ -119,7 +120,15 @@ function WorkbenchStatusBar() {
       className="flex h-7 shrink-0 items-center gap-4 border-t border-border bg-card px-4 text-[11px] text-muted-foreground md:px-6"
     >
       {parts.map((part) => (
-        <span key={part} className="truncate">{part}</span>
+        <span key={part.label} className="inline-flex items-center truncate">
+          {part.live ? (
+            <span
+              aria-hidden="true"
+              className="mr-1.5 inline-block size-1.5 shrink-0 rounded-full bg-emerald-500 animate-pulse"
+            />
+          ) : null}
+          {part.label}
+        </span>
       ))}
     </footer>
   );
@@ -137,6 +146,14 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
   const twinState = interactionPolicy?.twinState ?? "silent";
   const placement = interactionPolicy?.placement ?? "contextual";
   const controls = interactionPolicy?.controls ?? [];
+
+  const isWorkRoute = pathname.startsWith("/workspace/work/");
+  const currentViewLabel =
+    COMMON_NAV_ITEMS.find((item) => item.href === pathname)?.label ??
+    profile?.navigation.common.find((item) => item.href === pathname)?.label ??
+    WORKBENCH_SHELL.flatMap((group) => group.items).find((item) => item.href === pathname)?.label ??
+    profile?.selectedView?.label ??
+    department?.name;
 
   // Global shortcut: ⌘K or Ctrl+K opens Teleport
   useEffect(() => {
@@ -203,17 +220,17 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
               variant="ghost"
               size="icon"
               data-testid="mobile-nav-toggle"
-              className="md:hidden h-8 w-8"
+              className="md:hidden size-9"
               aria-label={isMobileOpen ? "Close navigation" : "Open navigation"}
               onClick={() => setIsMobileOpen(!isMobileOpen)}
             >
-              {isMobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {isMobileOpen ? <X className="size-4" /> : <Menu className="size-4" />}
             </Button>
 
             <Button
               variant="ghost"
               size="icon"
-              className="hidden md:inline-flex h-8 w-8"
+              className="hidden md:inline-flex size-9"
               onClick={() => setIsCollapsed(!isCollapsed)}
               aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
               title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -222,13 +239,15 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
             </Button>
 
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
-              <span className="text-muted-foreground">{pathname.startsWith("/workspace/work/") ? "Work" : "Workspace"}</span>
-              {profile && <>
-                <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-                <span aria-current="page" className="truncate font-medium">
-                  {COMMON_NAV_ITEMS.find((item) => item.href === pathname)?.label ?? profile.navigation.common.find((item) => item.href === pathname)?.label ?? profile.selectedView?.label ?? department?.name}
-                </span>
-              </>}
+              <span className="text-muted-foreground">{isWorkRoute ? "Work" : "Workspace"}</span>
+              {currentViewLabel && currentViewLabel.toLowerCase() !== (isWorkRoute ? "work" : "workspace") ? (
+                <>
+                  <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+                  <span aria-current="page" className="truncate font-medium text-foreground">
+                    {currentViewLabel}
+                  </span>
+                </>
+              ) : null}
             </nav>
 
             <div className="flex-1" />
@@ -258,11 +277,11 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
                 variant="ghost"
                 size="icon"
                 aria-label="Notifications"
-                className="relative h-8 w-8"
+                className="relative size-9"
                 onClick={() => router.push("/workspace/notifications")}
               >
                 <Bell aria-hidden="true" className="size-4" />
-                <span aria-hidden="true" className="absolute right-1 top-1 size-2 rounded-full bg-primary" />
+                <span aria-hidden="true" className="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary" />
               </Button>
               <AccountMenu variant="avatar" />
             </div>

@@ -62,14 +62,14 @@ export function AccountMenu({ variant = "sidebar", compact = false }: {
           title={avatarOnly ? actorLabel : undefined}
           className={cn(
             "flex items-center rounded-lg text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            avatarOnly ? "size-8 justify-center rounded-full" : "w-full gap-3 px-2 py-3 hover:bg-sidebar-accent/40",
+            avatarOnly ? "size-9 justify-center rounded-full" : "w-full gap-3 px-2 py-3 hover:bg-sidebar-accent/40",
             compact && "mx-auto",
           )}
         >
           <span aria-hidden="true" className={cn(
             "flex shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-            avatarOnly ? "size-8" : "size-9",
-            variant === "avatar" ? "bg-[var(--iw-navy,#0A2540)] text-white" : "bg-sidebar-accent text-sidebar-accent-foreground",
+            "size-9",
+            variant === "avatar" ? "bg-sidebar text-white" : "bg-sidebar-accent text-sidebar-accent-foreground",
           )}>
             {status === "loading" ? "…" : userInitials(user, "·")}
           </span>

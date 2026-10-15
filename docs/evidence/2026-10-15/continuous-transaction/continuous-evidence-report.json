@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-15T06:14:26.271Z",
+  "timestamp": "2026-10-15T08:18:32.138Z",
   "target_tenant": "iw-customer-zero",
   "account_id": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
   "stages": {
@@ -24,7 +24,7 @@
           "status": "healthy"
         }
       },
-      "timestamp": "2026-10-15T06:14:32.773Z"
+      "timestamp": "2026-10-15T08:18:39.110Z"
     },
     "Stage-2": {
       "status": "PASS",
@@ -32,12 +32,12 @@
       "details": {
         "accountId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
         "accountName": "Acme Demo",
-        "currentVertical": "saas_enterprise_governed",
-        "nextTargetVertical": "saas_active_customer_zero",
+        "currentVertical": "saas_active_customer_zero",
+        "nextTargetVertical": "saas_enterprise_governed",
         "status": "ACTIVE",
-        "updatedAt": "2026-10-15T06:12:59.076Z"
+        "updatedAt": "2026-10-15T06:14:56.020Z"
       },
-      "timestamp": "2026-10-15T06:14:35.572Z"
+      "timestamp": "2026-10-15T08:18:42.122Z"
     },
     "Stage-3": {
       "status": "PASS",
@@ -68,79 +68,79 @@
         "discoveredConnectionsCount": 224,
         "derivedCapabilitiesCount": 3
       },
-      "timestamp": "2026-10-15T06:14:38.001Z"
+      "timestamp": "2026-10-15T08:18:44.157Z"
     },
     "Stage-4": {
       "status": "PASS",
       "name": "Adaptive Twin Formulates Unified work_id & goal_id across Context Stores",
       "details": {
-        "unifiedWorkId": "work_cz_s10_1792044866271",
-        "unifiedGoalId": "goal_cz_s10_1792044866271",
+        "unifiedWorkId": "work_cz_s10_1792052312139",
+        "unifiedGoalId": "goal_cz_s10_1792052312139",
         "persistedInSpineEntities": true,
         "activeContextUpdated": true,
         "persistedInNeonWorkRecords": true,
         "contextVersion": "1.0.0"
       },
-      "timestamp": "2026-10-15T06:14:47.650Z"
+      "timestamp": "2026-10-15T08:18:51.576Z"
     },
     "Stage-5": {
       "status": "PASS",
       "name": "Governed Capability Plan, Decision & Approval Token",
       "details": {
-        "planId": "xpl_42662367-41e0-401c-a298-ca52f3a4e47e",
-        "decisionId": "gdc_8736054bbdd0d80c4a80e58883228cc2c6ff6d7f111bb67d4c681c2587bce046",
+        "planId": "xpl_208d8986-27fc-4d9e-8355-260fe0bb2508",
+        "decisionId": "gdc_858f6d7c9494604576b38072f04c5162f1a01a3e9a5731b58a791c6b1da56694",
         "decisionStatus": "approval_required",
-        "executionId": "exe_cz_s10_1792044866271",
+        "executionId": "exe_cz_s10_1792052312139",
         "approvalTokenIssued": true
       },
-      "timestamp": "2026-10-15T06:14:52.402Z"
+      "timestamp": "2026-10-15T08:18:55.878Z"
     },
     "Stage-6": {
       "status": "PASS",
       "name": "Provider Mutation & Substantive Neon Readback",
       "details": {
         "accountId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
-        "previousVertical": "saas_enterprise_governed",
-        "newVertical": "saas_active_customer_zero",
+        "previousVertical": "saas_active_customer_zero",
+        "newVertical": "saas_enterprise_governed",
         "transitionVerified": true,
         "affectedRows": 1,
-        "neonUpdatedAt": "2026-10-15T06:14:56.020Z"
+        "neonUpdatedAt": "2026-10-15T08:18:59.177Z"
       },
-      "timestamp": "2026-10-15T06:15:00.260Z"
+      "timestamp": "2026-10-15T08:19:03.302Z"
     },
     "Stage-7": {
       "status": "PASS",
       "name": "Multi-Store Reconciliation & Independent Cryptographic Receipt Verification",
       "details": {
-        "actionId": "audit_exe_cz_s10_1792044866271",
-        "executionId": "exe_cz_s10_1792044866271",
-        "workId": "work_cz_s10_1792044866271",
+        "actionId": "audit_exe_cz_s10_1792052312139",
+        "executionId": "exe_cz_s10_1792052312139",
+        "workId": "work_cz_s10_1792052312139",
         "durableD1AuditConfirmed": true,
         "durableD1RunsConfirmed": true,
-        "manifestDigest": "8c6dbdfb861cb486d5ada986464e9a7e8565b7182dfe5f71b866cece0dc00f29",
-        "hmacSignature": "a6DMu+L/XgXYrQqcwCJasjNSPZmlHoAeFOKOCLIoPbo=",
+        "manifestDigest": "a836dc127a3f04ae4778ebdad580d114eb277ea9493ac69bc53fcbeb8e587919",
+        "hmacSignature": "Zwp1PdhGkEroE4WiZdIATtAjGsDlMVB7v4RN8S68Wy0=",
         "independentVerificationPassed": true,
         "tamperResistanceVerified": true,
         "routeLevelVerificationPassed": true,
         "routeVerifiedStatus": 200,
         "routeVerifiedReconciled": true
       },
-      "timestamp": "2026-10-15T06:15:12.028Z"
+      "timestamp": "2026-10-15T08:19:13.215Z"
     },
     "Stage-8": {
       "status": "PASS",
       "name": "Unified Work Recovery Across Authority Context Stores",
       "details": {
-        "recoveredWorkId": "work_cz_s10_1792044866271",
+        "recoveredWorkId": "work_cz_s10_1792052312139",
         "status": "active",
-        "linkedExecutionId": "exe_cz_s10_1792044866271",
-        "linkedGoalId": "goal_cz_s10_1792044866271",
-        "d1UpdatedAt": "2026-10-15 06:14:40",
+        "linkedExecutionId": "exe_cz_s10_1792052312139",
+        "linkedGoalId": "goal_cz_s10_1792052312139",
+        "d1UpdatedAt": "2026-10-15 08:18:45",
         "neonStatus": "active",
         "neonOwnerId": "U3KiWW2aN2RD2ol0ZrhWtGVCu1Sr",
         "crossStoreReconciliationVerified": true
       },
-      "timestamp": "2026-10-15T06:15:15.881Z"
+      "timestamp": "2026-10-15T08:19:16.855Z"
     },
     "Stage-9": {
       "status": "PASS",
@@ -150,7 +150,7 @@
         "hostClient": "claude-desktop",
         "authenticatedTenant": "iw-customer-zero",
         "authenticatedRole": "owner",
-        "unifiedWorkIdChecked": "work_cz_s10_1792044866271",
+        "unifiedWorkIdChecked": "work_cz_s10_1792052312139",
         "exactWorkRecovered": true,
         "recoveredWorkTitle": "Align Enterprise Vertical",
         "recoveredWorkStatus": "active",
@@ -161,7 +161,7 @@
           "twin_work_authority_get"
         ]
       },
-      "timestamp": "2026-10-15T06:15:24.133Z"
+      "timestamp": "2026-10-15T08:19:24.712Z"
     },
     "Stage-10": {
       "status": "PASS",
@@ -173,7 +173,7 @@
           {
             "drill": "Deployed MCP Authenticated Foreign Principal Isolation",
             "callerTenant": "tenant_beta_adversary",
-            "targetWorkId": "work_cz_s10_1792044866271",
+            "targetWorkId": "work_cz_s10_1792052312139",
             "leaked": false,
             "passed": true,
             "verdict": "Zero Customer Zero records leaked to foreign caller (Rule R20 enforced at deployed edge)"
@@ -232,7 +232,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-15T06:15:27.941Z"
+      "timestamp": "2026-10-15T08:19:27.224Z"
     }
   },
   "passed_count": 10,
