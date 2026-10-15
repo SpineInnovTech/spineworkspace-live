@@ -23,10 +23,10 @@ import { Fragment, useId, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
   Activity, BarChart3, Bell, BookOpen, BriefcaseBusiness, Building2,
-  CalendarDays, CheckSquare2, ChevronDown, CircleDollarSign, CreditCard, Database,
+  CalendarDays, CheckSquare2, ChevronDown, CircleDollarSign, CircleUser, CreditCard, Database,
   FileText, GitMerge, Globe, History, Home, Inbox, Key, Layers3,
-  ListTodo, Lock, Mail, MessageCircle, Network, NotebookPen, Phone,
-  Radio, Rocket, Settings, ShieldCheck, Star, Target, UserCog, UserRound,
+  ListTodo, Lock, Mail, MessageCircle, MessageSquare, Network, NotebookPen, Phone,
+  Radio, Rocket, Settings, ShieldCheck, Sparkles, Star, Target, UserCog, UserRound,
   UsersRound, Workflow, Zap, type LucideIcon,
 } from "lucide-react";
 import {
@@ -359,14 +359,275 @@ function SystemSubsection({
   );
 }
 
+/* ─── Blueprint Sidebar (Specification 2026-10-15) ───────────────── */
+
+function BlueprintNavItem({
+  href,
+  label,
+  icon: Icon,
+  active,
+  compact,
+}: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  active: boolean;
+  compact: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      title={label}
+      aria-label={label}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex items-center gap-3 rounded-lg text-[14px] font-medium transition-colors",
+        compact ? "size-10 justify-center mx-auto" : "px-3 py-2.5",
+        active
+          ? "bg-slate-800/80 text-white font-semibold"
+          : "text-slate-300 hover:text-white hover:bg-slate-800/50"
+      )}
+    >
+      <Icon className="size-[18px] shrink-0 text-slate-300 group-hover:text-white" />
+      {!compact && <span className="truncate">{label}</span>}
+    </Link>
+  );
+}
+
+function BlueprintSidebarContent({
+  compact,
+  className,
+  pathname,
+  profile,
+  profileState,
+  department,
+  canAdminister,
+  navSummary,
+}: {
+  compact: boolean;
+  className?: string;
+  pathname: string;
+  profile: any;
+  profileState?: string;
+  department: any;
+  canAdminister: boolean;
+  navSummary: any;
+}) {
+  const [workExpanded, setWorkExpanded] = useState(true);
+  const isWorkActive = pathname.startsWith("/workspace/work") || pathname === "/workspace/my-work";
+  const workItems = workNavItems(profile);
+
+  return (
+    <div
+      data-testid="ia-sidebar-blueprint"
+      className={cn(
+        "flex h-full flex-col overflow-y-auto bg-[#0c1a2e] text-slate-100 border-r border-slate-800 scrollbar-none",
+        compact ? "w-16 px-2 py-4" : "w-64 px-4 py-4",
+        className
+      )}
+    >
+      {/* 1. Header with Spine Workspace Logo & Name */}
+      <div className={cn("flex items-center gap-3 pb-3 pt-1", compact && "justify-center")}>
+        <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-sky-950/80 border border-sky-500/30 text-sky-400">
+          <Network className="size-4" />
+        </div>
+        {!compact && (
+          <span className="font-semibold text-white text-[15px] tracking-tight">
+            Spine Workspace
+          </span>
+        )}
+      </div>
+
+      <div className="border-t border-slate-800/80 my-2" role="separator" />
+
+      {/* 2. Top Navigation Items: Home, Recents, Personal, Communications */}
+      <nav aria-label="Primary Navigation" className="space-y-1 py-1">
+        <BlueprintNavItem
+          href="/workspace"
+          label="Home"
+          icon={Home}
+          active={pathname === "/workspace" || pathname === "/workspace/home"}
+          compact={compact}
+        />
+        <BlueprintNavItem
+          href="/workspace/recents"
+          label="Recents"
+          icon={History}
+          active={pathname === "/workspace/recents" || pathname === "/workspace/recent-work"}
+          compact={compact}
+        />
+        <BlueprintNavItem
+          href="/workspace/personal"
+          label="Personal"
+          icon={UserRound}
+          active={pathname.startsWith("/workspace/personal")}
+          compact={compact}
+        />
+        <BlueprintNavItem
+          href="/workspace/communications"
+          label="Communications"
+          icon={MessageSquare}
+          active={pathname.startsWith("/workspace/communications")}
+          compact={compact}
+        />
+
+        {/* 3. Active Group Card: My Work */}
+        {compact ? (
+          <Link
+            href="/workspace/work"
+            title="My Work"
+            aria-current={isWorkActive ? "page" : undefined}
+            className={cn(
+              "flex size-10 items-center justify-center rounded-xl mx-auto my-1.5 transition-colors",
+              isWorkActive
+                ? "bg-[#1961c8] text-white shadow-md shadow-blue-900/30"
+                : "text-slate-300 hover:text-white hover:bg-slate-800/60"
+            )}
+          >
+            <BriefcaseBusiness className="size-[18px]" />
+          </Link>
+        ) : (
+          <div className="my-2 rounded-xl bg-[#1961c8] text-white p-2.5 shadow-md shadow-blue-950/40">
+            {/* Header: Briefcase + My Work + Chevron */}
+            <div className="flex items-center justify-between px-1 py-1">
+              <Link
+                href="/workspace/work"
+                className="flex items-center gap-2.5 text-white font-semibold text-[14px] hover:underline"
+              >
+                <BriefcaseBusiness className="size-[18px] text-white shrink-0" />
+                <span>My Work</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setWorkExpanded((v) => !v)}
+                className="p-1 rounded hover:bg-white/10 text-white/90"
+                aria-label={workExpanded ? "Collapse My Work" : "Expand My Work"}
+              >
+                <ChevronDown className={cn("size-4 transition-transform", !workExpanded && "-rotate-90")} />
+              </button>
+            </div>
+
+            {/* Subitems */}
+            {workExpanded && (
+              <div className="pt-2 pl-4 space-y-1">
+                <Link
+                  href="/workspace/work/team"
+                  className={cn(
+                    "flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors",
+                    pathname === "/workspace/work/team" || pathname === "/workspace/my-work"
+                      ? "bg-white/20 text-white font-semibold"
+                      : "text-white/85 hover:text-white hover:bg-white/10"
+                  )}
+                >
+                  <UsersRound className="size-4 shrink-0" />
+                  <span>My Team</span>
+                </Link>
+                <Link
+                  href="/workspace/work/organization"
+                  className={cn(
+                    "flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors",
+                    pathname === "/workspace/work/organization"
+                      ? "bg-white/20 text-white font-semibold"
+                      : "text-white/85 hover:text-white hover:bg-white/10"
+                  )}
+                >
+                  <Building2 className="size-4 shrink-0" />
+                  <span>Organization</span>
+                </Link>
+
+                {/* Additional authorized projection views if any */}
+                {workItems
+                  .filter((item) => item.id !== "all-work" && item.id !== "inbox" && !item.planned)
+                  .slice(0, 3)
+                  .map((item) => (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      className={cn(
+                        "flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors",
+                        pathname === item.href
+                          ? "bg-white/20 text-white font-semibold"
+                          : "text-white/80 hover:text-white hover:bg-white/10"
+                      )}
+                    >
+                      <span className="size-1.5 rounded-full bg-white/70 ml-1 mr-1" />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 4. Lower Navigation Items: My Twin, Platform, Admin */}
+        <BlueprintNavItem
+          href="/workspace/twin"
+          label="My Twin"
+          icon={Sparkles}
+          active={pathname === "/workspace/twin" || pathname.startsWith("/workspace/twin")}
+          compact={compact}
+        />
+        <BlueprintNavItem
+          href="/platform"
+          label="Platform"
+          icon={Network}
+          active={pathname.startsWith("/platform") || pathname === "/workspace/platform"}
+          compact={compact}
+        />
+        <BlueprintNavItem
+          href="/admin"
+          label="Admin"
+          icon={ShieldCheck}
+          active={pathname.startsWith("/admin") || pathname === "/workspace/admin"}
+          compact={compact}
+        />
+      </nav>
+
+      {/* 5. Bottom Separator + Profile */}
+      <div className="border-t border-slate-800/80 my-2 mt-auto" role="separator" />
+
+      <BlueprintNavItem
+        href="/workspace/profile"
+        label="Profile"
+        icon={CircleUser}
+        active={pathname === "/workspace/profile" || pathname === "/workspace/settings"}
+        compact={compact}
+      />
+    </div>
+  );
+}
+
 /* ─── Main sidebar ───────────────────────────────────────────────── */
 
-export function IASidebar({ compact = false, className }: { compact?: boolean; className?: string }) {
+export function IASidebar({
+  compact = false,
+  className,
+  variant = "legacy",
+}: {
+  compact?: boolean;
+  className?: string;
+  variant?: "blueprint" | "legacy";
+}) {
   const pathname = usePathname();
   const { department, profile, profileState } = useDepartment();
   const { user: authUser, status: authStatus } = useAuthenticatedUser();
   const canAdminister = authStatus === "authenticated" && (authUser?.membershipRole === "owner" || authUser?.membershipRole === "admin");
   const navSummary = useWorkbenchNavSummary();
+
+  if (variant === "blueprint") {
+    return (
+      <BlueprintSidebarContent
+        compact={compact}
+        className={className}
+        pathname={pathname}
+        profile={profile}
+        profileState={profileState}
+        department={department}
+        canAdminister={canAdminister}
+        navSummary={navSummary}
+      />
+    );
+  }
   const badgeFor = (id: string): number | undefined => {
     if (!navSummary) return undefined;
     if (id === "approvals") return navSummary.pendingApprovals;

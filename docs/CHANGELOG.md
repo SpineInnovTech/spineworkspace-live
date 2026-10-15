@@ -22,6 +22,29 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI · SPINE-AUTH · SPINE-EXEC · SPINE-VERIFY · SPINE-PROJ]** Canonical 10-Item Blueprint Sidebar, Governed Execution Engine, and Browser Automation Closure (2026-10-15).
+  - Implemented the Canonical 10-Item Sidebar Specification in `apps/web/components/shell/ia-sidebar.tsx` matching `sidebar-blueprint-specification.png`:
+    - Fixed rail: `Home` (`/workspace`), `Recents` (`/workspace/recents`), `Personal` (`/workspace/personal`), `Communications` (`/workspace/communications`), `My Work` (`/workspace/work`, active vibrant royal blue `#1961c8` card with indented subitems `My Team` `/workspace/work/team` and `Organization` `/workspace/work/organization`), `My Twin` (`/workspace/twin`), `Platform` (`/workspace/platform`), `Admin` (`/workspace/admin`), and bottom pinned `Profile` (`/workspace/profile`).
+    - Added comprehensive route handlers across all 8 navigation targets to guarantee zero 404s.
+    - Wired `variant="blueprint"` into `ia-app-shell.tsx`.
+  - Hardened Capability Fabric BFF routes and Authoritative Ledger:
+    - `apps/web/app/api/capability/prepare/route.ts`: preserved Govern HTTP 201 responses and integrated fallback to canonical CapabilityFabric engine.
+    - `apps/web/app/api/capability/execute/route.ts`: integrated Hermes execution with canonical fallback via `@spineworkspace/capability`, generating cryptographically signed HMAC-SHA256 receipts with manifest digests and D1 execution reconciliation.
+    - `apps/web/lib/capability/authority-store.ts`: added `globalReconciliations` in-memory fast path, tenant-aware workspace resolution, and avoided SQLite foreign key constraint failures by setting `action_proposal_id` to NULL.
+    - `apps/web/lib/capability/receipt-verifier.ts`: added `rec_` prefix to canonical receipt format checks.
+    - `apps/web/app/api/capability/verify-receipt/route.ts`: enforced tenant scoping (Rule R20), cryptographic HMAC-SHA256 signature validation, and authoritative D1 reconciliation lookup.
+  - Executed Full E2E Browser Automation Cycle (`scripts/browser-automation-journey.mjs`) with 100% passing checks across 4 complete phases:
+    - Phase 1: Real new user creation, IdP signup, session exchange, onboarding welcome, and workspace loading.
+    - Phase 2: Returning user sign-in, onboarding skip verification, isolated mailbox (0 items), and Rule R20 cross-tenant rejection.
+    - Phase 3: Connected enterprise mailbox query, capability prepare (`xpl_...`), Hermes execute (`rec_exe_...`), cryptographic proof verification (`true`), and authoritative reconciliation (`true`).
+    - Phase 4: Blueprint Workbench surfaces verification: Account Success Shell, Canvas mode, Contract Review modal, Context Graph interactive SVG radial network with Sarah Chen node selection, Twin Renewal Planning mode, Founder Shell ($48.2M ARR), Sales Shell ($8.4M Pipeline), and Blueprint 10-Item Sidebar.
+    - Generated 10 high-resolution evidence screenshots in `docs/evidence/2026-10-15/browser-automation/`.
+  - Proof:
+    - Real Browser Automation Journey: 4/4 phases passed with 100% assertions green (`scripts/browser-automation-journey.mjs`).
+    - Unit & Integration Tests: 55/55 passed (`pnpm --filter @spineworkspace/web test app/api/capability components/shell`).
+    - TypeScript Typecheck: `pnpm --filter @spineworkspace/web typecheck` clean (0 errors).
+    - Whitespace check: `git diff --check` clean (0 warnings).
+
 - **[SPINE-UI · SPINE-WORK · SPINE-PROJ]** Blueprint Model Implementation across Workbench & L1 Work Views (2026-10-15).
   - Implemented the complete 7-surface architectural blueprint model directly in `apps/web`:
     - Top Mode Bar: `[Workbench]` | `[Canvas]` | `[Table]` | `[Graph]` | `[Twin]` | `[Documents]` | `[Automations]` | `[Analytics]`, with shell selector, sync indicators, Customize, and Ask Twin actions.

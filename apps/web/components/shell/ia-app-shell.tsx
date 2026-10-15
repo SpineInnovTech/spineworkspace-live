@@ -185,10 +185,10 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
           aria-label="Workspace"
           className={cn(
             "hidden shrink-0 md:flex flex-col transition-[width] duration-200 motion-reduce:transition-none",
-            isCollapsed ? "w-16" : "w-60"
+            isCollapsed ? "w-16" : "w-64"
           )}
         >
-          <IASidebar compact={isCollapsed} />
+          <IASidebar compact={isCollapsed} variant="blueprint" />
         </nav>
 
         {/* Mobile Sidebar */}
@@ -206,9 +206,9 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
           />
           <nav
             aria-label="Workspace mobile"
-            className="absolute left-0 top-0 bottom-0 w-60 bg-background"
+            className="absolute left-0 top-0 bottom-0 w-64 bg-background"
           >
-            <IASidebar />
+            <IASidebar variant="blueprint" />
           </nav>
         </div>
 

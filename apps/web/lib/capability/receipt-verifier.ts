@@ -34,7 +34,7 @@ export interface VerifyReceiptRequestPayload {
   workId?: string;
 }
 
-export const CANONICAL_RECEIPT_PREFIXES = ["rcp_", "rcpt_", "audit_", "exe_"] as const;
+export const CANONICAL_RECEIPT_PREFIXES = ["rcp_", "rcpt_", "audit_", "exe_", "rec_"] as const;
 
 /** Canonical JSON stringification for stable signature verification */
 export function canonicalJsonString(obj: unknown): string {

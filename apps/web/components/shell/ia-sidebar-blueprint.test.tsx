@@ -1,0 +1,86 @@
+// @vitest-environment jsdom
+
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { IASidebar } from "./ia-sidebar";
+
+const state = vi.hoisted(() => ({
+  pathname: "/workspace/work/team",
+  resolved: true,
+  membershipRole: "owner",
+}));
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => state.pathname,
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+}));
+
+vi.mock("@/lib/hooks/use-authenticated-user", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/hooks/use-authenticated-user")>()),
+  useAuthenticatedUser: () => ({
+    user: { name: "Nirmal", email: "nirmal@spineworkspace.com", membershipRole: state.membershipRole },
+    status: "authenticated",
+    clearIdentity: vi.fn(),
+    refreshIdentity: vi.fn(),
+  }),
+}));
+
+vi.mock("@/components/providers/department-provider", () => ({
+  useDepartment: () => ({
+    department: { slug: "account-success", name: "Account Success", color: "#0176d3" },
+    isDepartmentResolved: state.resolved,
+    profile: {
+      projectionId: "account-success",
+      navigation: {
+        common: [],
+        work: [{ id: "overview", label: "Account Success 360", path: "dashboard" }],
+        ecosystem: [],
+        platform: [],
+      },
+    },
+  }),
+}));
+
+afterEach(() => {
+  cleanup();
+  state.pathname = "/workspace/work/team";
+  state.resolved = true;
+  state.membershipRole = "owner";
+});
+
+describe("Blueprint 10-Item Sidebar Specification", () => {
+  it("renders the 10 canonical blueprint destinations in order", () => {
+    render(<IASidebar variant="blueprint" />);
+
+    // Brand Header
+    expect(screen.getByText("Spine Workspace")).toBeTruthy();
+
+    // Top primary navigation items
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/workspace");
+    expect(screen.getByRole("link", { name: "Recents" }).getAttribute("href")).toBe("/workspace/recents");
+    expect(screen.getByRole("link", { name: "Personal" }).getAttribute("href")).toBe("/workspace/personal");
+    expect(screen.getByRole("link", { name: "Communications" }).getAttribute("href")).toBe("/workspace/communications");
+
+    // Active Card: My Work with subitems
+    expect(screen.getByRole("link", { name: "My Work" }).getAttribute("href")).toBe("/workspace/work");
+    expect(screen.getByRole("link", { name: "My Team" }).getAttribute("href")).toBe("/workspace/work/team");
+    expect(screen.getByRole("link", { name: "Organization" }).getAttribute("href")).toBe("/workspace/work/organization");
+
+    // Lower primary navigation items
+    expect(screen.getByRole("link", { name: "My Twin" }).getAttribute("href")).toBe("/workspace/twin");
+    expect(screen.getByRole("link", { name: "Platform" }).getAttribute("href")).toBe("/platform");
+    expect(screen.getByRole("link", { name: "Admin" }).getAttribute("href")).toBe("/admin");
+
+    // Footer profile item
+    expect(screen.getByRole("link", { name: "Profile" }).getAttribute("href")).toBe("/workspace/profile");
+  });
+
+  it("marks active page correctly and supports compact mode", () => {
+    state.pathname = "/workspace/twin";
+    const { container } = render(<IASidebar variant="blueprint" compact />);
+
+    const twinLink = screen.getByRole("link", { name: "My Twin" });
+    expect(twinLink.getAttribute("aria-current")).toBe("page");
+    expect(container.querySelectorAll('[role="separator"]').length).toBe(2);
+  });
+});

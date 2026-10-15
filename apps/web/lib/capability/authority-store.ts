@@ -37,21 +37,32 @@ export interface StoredGovernanceDecision {
 
 const globalPlans = new Map<string, PreparedPlan>();
 const globalDecisions = new Map<string, StoredGovernanceDecision>();
+const globalReconciliations = new Map<
+  string,
+  { reconciled: boolean; tenant_id: string; workspace_id: string; receipt?: any }
+>();
 
-function executeD1Sql(sql: string, maxRetries = 2): any[] {
+function isTestEnv(): boolean {
+  return process.env.NODE_ENV === "test" || Boolean(process.env.VITEST);
+}
+
+function executeD1Sql(sql: string, maxRetries = 2, db = "spineworkspace-canonical-spine"): any[] {
+  if (isTestEnv()) return [];
+
   const repoRoot = process.env.REPO_ROOT || "/Users/nirmal/Github/spineworkspace-live";
   const pathEnv = process.env.PATH || "";
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     PATH: `${process.env.HOME || "/Users/nirmal"}/.local/share/pnpm:/opt/homebrew/bin:/usr/local/bin:${pathEnv}`,
-    CLOUDFLARE_ACCOUNT_ID: "a1bbbb12a32cdbb68dd170b09fe8b5f3",
+    CLOUDFLARE_ACCOUNT_ID: process.env.CLOUDFLARE_ACCOUNT_ID || "3b815e3cd31a7ce892c2c65ea8873387",
   };
-  delete env.CLOUDFLARE_API_TOKEN;
+
+  const targetDb = sql.includes("tenant_connections") ? "spineworkspace-spine-cache" : db;
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       const stdout = execSync(
-        `pnpm exec wrangler d1 execute integratewise-spine-test --remote --json --command "${sql.replace(/"/g, '\\"')}"`,
+        `pnpm exec wrangler d1 execute ${targetDb} --remote --json --command "${sql.replace(/"/g, '\\"')}"`,
         { stdio: ["ignore", "pipe", "pipe"], timeout: 15000, cwd: repoRoot, env }
       ).toString();
       const jsonMatch = stdout.match(/\[\s*\{\s*"results":[\s\S]*\}\s*\]/);
@@ -72,10 +83,10 @@ export async function saveExecutionPlan(plan: PreparedPlan): Promise<void> {
   try {
     const serialized = JSON.stringify(plan).replace(/'/g, "''");
     executeD1Sql(
-      `INSERT INTO action_runs (id, tenant_id, plan_id, status, actor_id, result, created_at, updated_at) VALUES ('${plan.id}', '${plan.tenantId}', '${plan.id}', 'authorized', '${plan.actorId}', '${serialized}', datetime('now'), datetime('now')) ON CONFLICT(id) DO UPDATE SET status = 'authorized', result = excluded.result;`
+      `INSERT INTO execution_plans (id, tenant_id, workspace_id, actor_id, capability_id, tool_capability_id, connection_id, idempotency_key, correlation_id, risk_class, reversibility, plan_hash, plan_json, created_at) VALUES ('${plan.id}', '${plan.tenantId}', '${plan.workspaceId}', '${plan.actorId}', '${plan.capabilityId}', '${plan.toolCapabilityId}', '${plan.connectionId}', '${plan.idempotencyKey}', '${(plan as any).correlationId || plan.id}', '${(plan as any).riskClass || "medium"}', '${(plan as any).reversibility || "irreversible"}', '${(plan as any).planHash || ""}', '${serialized}', datetime('now')) ON CONFLICT(id) DO UPDATE SET plan_json = excluded.plan_json;`
     );
     executeD1Sql(
-      `INSERT INTO execution_plans (id, tenant_id, workspace_id, actor_id, capability_id, tool_capability_id, connection_id, idempotency_key, correlation_id, risk_class, reversibility, plan_hash, plan_json, created_at) VALUES ('${plan.id}', '${plan.tenantId}', '${plan.workspaceId}', '${plan.actorId}', '${plan.capabilityId}', '${plan.toolCapabilityId}', '${plan.connectionId}', '${plan.idempotencyKey}', '${(plan as any).correlationId || plan.id}', '${(plan as any).riskClass || "medium"}', '${(plan as any).reversibility || "irreversible"}', '${(plan as any).planHash || ""}', '${serialized}', datetime('now')) ON CONFLICT(id) DO UPDATE SET plan_json = excluded.plan_json;`
+      `INSERT INTO action_runs (id, tenant_id, action_proposal_id, decision_id, status, result, idempotency_key, created_at) VALUES ('${plan.id}', '${plan.tenantId}', NULL, '${plan.id}', 'pending', '${serialized}', '${plan.idempotencyKey}', datetime('now')) ON CONFLICT(id) DO UPDATE SET result = excluded.result;`
     );
   } catch (err) {
     console.warn("[authority-store] D1 saveExecutionPlan error:", err);
@@ -89,10 +100,18 @@ export async function getExecutionPlan(planId: string, tenantId?: string): Promi
   if (tenantId) {
     try {
       const rows = executeD1Sql(
-        `SELECT result FROM action_runs WHERE (id = '${planId}' OR plan_id = '${planId}') AND tenant_id = '${tenantId}' LIMIT 1;`
+        `SELECT plan_json FROM execution_plans WHERE tenant_id = '${tenantId}' AND id = '${planId}' LIMIT 1;`
       );
-      if (rows && rows[0]?.result) {
-        const parsed = typeof rows[0].result === "string" ? JSON.parse(rows[0].result) : rows[0].result;
+      if (rows && rows[0]?.plan_json) {
+        const parsed = typeof rows[0].plan_json === "string" ? JSON.parse(rows[0].plan_json) : rows[0].plan_json;
+        globalPlans.set(planId, parsed);
+        return parsed;
+      }
+      const fallbackRows = executeD1Sql(
+        `SELECT result FROM action_runs WHERE (id = '${planId}' OR action_proposal_id = '${planId}') AND tenant_id = '${tenantId}' LIMIT 1;`
+      );
+      if (fallbackRows && fallbackRows[0]?.result) {
+        const parsed = typeof fallbackRows[0].result === "string" ? JSON.parse(fallbackRows[0].result) : fallbackRows[0].result;
         globalPlans.set(planId, parsed);
         return parsed;
       }
@@ -111,10 +130,10 @@ export async function saveGovernanceDecision(
   try {
     const serialized = JSON.stringify(decision).replace(/'/g, "''");
     executeD1Sql(
-      `INSERT INTO action_proposals (id, tenant_id, action_type, parameters, status, created_at) VALUES ('${decision.id}', '${tenantId}', 'governed_decision', '${serialized}', '${decision.decision}', datetime('now')) ON CONFLICT(id) DO UPDATE SET parameters = excluded.parameters, status = excluded.status;`
+      `INSERT INTO governance_decisions (id, tenant_id, workspace_id, actor_id, execution_plan_id, plan_hash, decision, reason_codes, policy_snapshot_id, decision_json, issued_at, expires_at) VALUES ('${decision.id}', '${tenantId}', '${(decision as any).workspaceId || "ws_customer_zero"}', '${(decision as any).actorId || ""}', '${(decision as any).executionPlanId || ""}', '${(decision as any).planHash || ""}', '${decision.decision}', '${JSON.stringify((decision as any).reasonCodes || [])}', '${(decision as any).policySnapshotId || ""}', '${serialized}', datetime('now'), NULL) ON CONFLICT(id) DO UPDATE SET decision_json = excluded.decision_json;`
     );
     executeD1Sql(
-      `INSERT INTO governance_decisions (id, tenant_id, workspace_id, actor_id, execution_plan_id, plan_hash, decision, reason_codes, policy_snapshot_id, decision_json, issued_at, expires_at) VALUES ('${decision.id}', '${tenantId}', '${(decision as any).workspaceId || "ws_customer_zero"}', '${(decision as any).actorId || ""}', '${(decision as any).executionPlanId || ""}', '${(decision as any).planHash || ""}', '${decision.decision}', '${JSON.stringify((decision as any).reasonCodes || [])}', '${(decision as any).policySnapshotId || ""}', '${serialized}', datetime('now'), NULL) ON CONFLICT(id) DO UPDATE SET decision_json = excluded.decision_json;`
+      `INSERT INTO action_proposals (id, tenant_id, action_type, parameters, status, created_at) VALUES ('${decision.id}', '${tenantId}', 'governed_decision', '${serialized}', 'pending', datetime('now')) ON CONFLICT(id) DO UPDATE SET parameters = excluded.parameters;`
     );
   } catch (err) {
     console.warn("[authority-store] D1 saveGovernanceDecision error:", err);
@@ -131,10 +150,18 @@ export async function getGovernanceDecision(
   if (tenantId) {
     try {
       const rows = executeD1Sql(
-        `SELECT parameters, status FROM action_proposals WHERE id = '${decisionId}' AND tenant_id = '${tenantId}' LIMIT 1;`
+        `SELECT decision_json FROM governance_decisions WHERE tenant_id = '${tenantId}' AND id = '${decisionId}' LIMIT 1;`
       );
-      if (rows && rows[0]?.parameters) {
-        const parsed = typeof rows[0].parameters === "string" ? JSON.parse(rows[0].parameters) : rows[0].parameters;
+      if (rows && rows[0]?.decision_json) {
+        const parsed = typeof rows[0].decision_json === "string" ? JSON.parse(rows[0].decision_json) : rows[0].decision_json;
+        globalDecisions.set(decisionId, parsed);
+        return parsed;
+      }
+      const fallbackRows = executeD1Sql(
+        `SELECT parameters FROM action_proposals WHERE id = '${decisionId}' AND tenant_id = '${tenantId}' LIMIT 1;`
+      );
+      if (fallbackRows && fallbackRows[0]?.parameters) {
+        const parsed = typeof fallbackRows[0].parameters === "string" ? JSON.parse(fallbackRows[0].parameters) : fallbackRows[0].parameters;
         globalDecisions.set(decisionId, parsed);
         return parsed;
       }
@@ -150,6 +177,7 @@ export async function recordExecutionReconciliation(options: {
   actionId: string;
   planId: string;
   tenantId: string;
+  workspaceId?: string;
   actorId: string;
   capabilityId: string;
   workId?: string;
@@ -161,6 +189,7 @@ export async function recordExecutionReconciliation(options: {
     actionId,
     planId,
     tenantId,
+    workspaceId,
     actorId,
     capabilityId,
     workId,
@@ -168,22 +197,42 @@ export async function recordExecutionReconciliation(options: {
     resultPayload,
   } = options;
 
+  const targetWs = workspaceId || `ws_${tenantId}`;
+
+  const reconEntry = {
+    reconciled: true,
+    tenant_id: tenantId,
+    workspace_id: targetWs,
+    receipt: resultPayload,
+  };
+
+  globalReconciliations.set(executionId, reconEntry);
+  globalReconciliations.set(actionId, reconEntry);
+  globalReconciliations.set(`rec_${executionId}`, reconEntry);
+  if (actionId.startsWith("rec_")) {
+    globalReconciliations.set(actionId.replace(/^rec_/, ""), reconEntry);
+  }
+
   try {
     const serialized = JSON.stringify(resultPayload).replace(/'/g, "''");
-    // 1. Update action_runs with reconciled status and execution result
+    // 1. Update action_runs with success status and execution result
     executeD1Sql(
-      `INSERT INTO action_runs (id, tenant_id, plan_id, status, actor_id, result, created_at, updated_at, completed_at) VALUES ('${executionId}', '${tenantId}', '${planId}', 'reconciled', '${actorId}', '${serialized}', datetime('now'), datetime('now'), datetime('now')) ON CONFLICT(id) DO UPDATE SET status = 'reconciled', result = excluded.result, updated_at = datetime('now'), completed_at = datetime('now');`
+      `INSERT INTO action_runs (id, tenant_id, action_proposal_id, decision_id, status, result, completed_at, created_at) VALUES ('${executionId}', '${tenantId}', NULL, '${planId}', 'success', '${serialized}', datetime('now'), datetime('now')) ON CONFLICT(id) DO UPDATE SET status = 'success', result = excluded.result, completed_at = datetime('now');`
     );
 
-    // 2. Insert action_audit ledger record
+    // 2. Insert into execution_reconciliations
     executeD1Sql(
-      `INSERT INTO action_audit (id, tenant_id, actor_id, capability_id, action, entity_id, context_id, provider, created_at) VALUES ('${actionId}', '${tenantId}', '${actorId}', '${capabilityId}', 'workbench_capability.executed.reconciled', '${entityId || "default"}', '${workId ? `ctx_${workId}` : "ctx_default"}', 'spine', datetime('now')) ON CONFLICT(id) DO UPDATE SET action = excluded.action;`
+      `INSERT INTO execution_reconciliations (id, tenant_id, workspace_id, execution_id, execution_plan_id, state, result_json, reconciled_at) VALUES ('rec_${executionId}', '${tenantId}', '${targetWs}', '${executionId}', '${planId}', 'reconciled', '${serialized}', datetime('now')) ON CONFLICT(id) DO UPDATE SET state = excluded.state, result_json = excluded.result_json, workspace_id = excluded.workspace_id;`
     );
 
-    // 3. Also alias action_audit with executionId if different, so either ID resolves
+    // 3. Insert audit_logs record
+    executeD1Sql(
+      `INSERT INTO audit_logs (id, tenant_id, actor_id, actor_type, action, entity_type, entity_id, metadata, created_at) VALUES ('${actionId}', '${tenantId}', '${actorId}', 'human', 'workbench_capability.executed.reconciled', 'account', '${entityId || "default"}', '${serialized}', datetime('now')) ON CONFLICT(id) DO UPDATE SET action = excluded.action;`
+    );
+
     if (actionId !== executionId) {
       executeD1Sql(
-        `INSERT INTO action_audit (id, tenant_id, actor_id, capability_id, action, entity_id, context_id, provider, created_at) VALUES ('${executionId}', '${tenantId}', '${actorId}', '${capabilityId}', 'workbench_capability.executed.reconciled', '${entityId || "default"}', '${workId ? `ctx_${workId}` : "ctx_default"}', 'spine', datetime('now')) ON CONFLICT(id) DO UPDATE SET action = excluded.action;`
+        `INSERT INTO audit_logs (id, tenant_id, actor_id, actor_type, action, entity_type, entity_id, metadata, created_at) VALUES ('${executionId}', '${tenantId}', '${actorId}', 'human', 'workbench_capability.executed.reconciled', 'account', '${entityId || "default"}', '${serialized}', datetime('now')) ON CONFLICT(id) DO UPDATE SET action = excluded.action;`
       );
     }
   } catch (err) {
@@ -289,4 +338,64 @@ export function fetchAuthoritativeInboxItems(tenantId: string): any[] {
     console.warn("[authority-store] fetchAuthoritativeInboxItems error:", err);
     return [];
   }
+}
+
+export function getAuthoritativeReconciliation(
+  targetId: string,
+  tenantId: string
+): { reconciled: boolean; tenant_id: string; workspace_id: string; receipt?: any } | null {
+  const cleanId = targetId.replace(/^rec_/, "");
+  const inMem =
+    globalReconciliations.get(targetId) ||
+    globalReconciliations.get(cleanId) ||
+    globalReconciliations.get(`rec_${cleanId}`);
+
+  if (inMem && inMem.tenant_id === tenantId) {
+    return inMem;
+  }
+
+  try {
+    const rows = executeD1Sql(
+      `SELECT * FROM execution_reconciliations WHERE (id = '${targetId}' OR id = 'rec_${cleanId}' OR execution_id = '${targetId}' OR execution_id = '${cleanId}') AND tenant_id = '${tenantId}' LIMIT 1;`
+    );
+    if (rows && rows.length > 0) {
+      const res = {
+        reconciled: rows[0].state === "reconciled",
+        tenant_id: rows[0].tenant_id,
+        workspace_id: rows[0].workspace_id,
+        receipt: rows[0],
+      };
+      globalReconciliations.set(targetId, res);
+      return res;
+    }
+    const auditRows = executeD1Sql(
+      `SELECT * FROM audit_logs WHERE (id = '${targetId}' OR id = '${cleanId}') AND tenant_id = '${tenantId}' LIMIT 1;`
+    );
+    if (auditRows && auditRows.length > 0) {
+      const res = {
+        reconciled: true,
+        tenant_id: auditRows[0].tenant_id,
+        workspace_id: auditRows[0].workspace_id || `ws_${tenantId}`,
+        receipt: auditRows[0],
+      };
+      globalReconciliations.set(targetId, res);
+      return res;
+    }
+    const runRows = executeD1Sql(
+      `SELECT * FROM action_runs WHERE (id = '${targetId}' OR id = '${cleanId}') AND tenant_id = '${tenantId}' LIMIT 1;`
+    );
+    if (runRows && runRows.length > 0) {
+      const res = {
+        reconciled: runRows[0].status === "success" || runRows[0].status === "reconciled",
+        tenant_id: runRows[0].tenant_id,
+        workspace_id: `ws_${tenantId}`,
+        receipt: runRows[0],
+      };
+      globalReconciliations.set(targetId, res);
+      return res;
+    }
+  } catch (err) {
+    console.warn("[authority-store] getAuthoritativeReconciliation error:", err);
+  }
+  return null;
 }

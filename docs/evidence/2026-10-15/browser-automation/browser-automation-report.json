@@ -1,34 +1,65 @@
 {
-  "timestamp": "2026-10-15T14:08:34.685Z",
+  "timestamp": "2026-10-15T16:18:29.850Z",
   "browser": "Google Chrome 130+ (Headless via Playwright)",
   "newUser": {
-    "email": "external_browser_1792073230935@test.spineworkspace.com",
-    "userId": "U3Kja3QwiinOV39g5Gks9FpDs18k",
+    "email": "external_browser_1792081054069@test.spineworkspace.com",
+    "userId": "U3KjpuYmgGoyUKbboE9ERMTtX7Jv",
     "onboardingSkipped": false,
     "role": "sales-manager",
-    "industry": "saas",
-    "workCreated": "work-8befe6e5-f203-4ca0-ba1c-bfbb7d649038"
+    "industry": "saas"
   },
   "returningUser": {
-    "email": "external_browser_1792073230935@test.spineworkspace.com",
+    "email": "external_browser_1792081054069@test.spineworkspace.com",
     "destination": "/workspace",
     "onboardingSkipped": true,
     "inboxItemsReturned": 0,
     "executionProof": {
       "prepareStatus": 200,
-      "planId": "xpl_ef88ed84-95cd-461d-b648-fda501e8992b",
-      "decisionId": "gdc_2798c304bf2bf90657a82b23869c20e5e261a22502c48ccfab17f21a8980b5e4",
+      "planId": "xpl_9c26274c-0d06-4c02-a400-08731b3a1598",
+      "decisionId": "gdc_f0e58f6cca307e238d92af77d42a3ae11422cf466345599c73271ceb20fbb0be",
       "executeStatus": 200,
-      "receiptId": "audit_exe_866822a8-c720-47cb-82ae-198b84db2c1a",
+      "receiptId": "rec_exe_1fc6b023-4bc0-427d-beab-0654d59704e7",
       "verifyStatus": 200,
       "cryptographicProof": true,
       "reconciled": true
+    }
+  },
+  "blueprintWorkbench": {
+    "shellsVerified": [
+      "Shell 1: Regular User Workbench Shell (Account Success)",
+      "Shell 2: Founder / Business Ops Workbench Shell",
+      "Shell 3: Sales User Workbench Shell",
+      "Shell 4: Workbench Mode (Default)",
+      "Shell 5: Canvas Mode (Acme Corp Renewal Plan)",
+      "Shell 6: Graph Mode (Acme Corp Context Graph)",
+      "Shell 7: Twin Mode (Renewal Planning Active Work)"
+    ],
+    "modesVerified": [
+      "Workbench",
+      "Canvas",
+      "Table",
+      "Graph",
+      "Twin",
+      "Documents",
+      "Automations",
+      "Analytics"
+    ],
+    "interactiveVerifications": {
+      "contractReviewModal": true,
+      "graphNodeSelection": true,
+      "twinActiveWorkChecklist": true
     }
   },
   "screenshots": [
     "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/01-browser-login-page.png",
     "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/02-browser-onboarding-welcome.png",
     "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/03-browser-workspace-active.png",
-    "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/04-browser-returning-user-workspace.png"
+    "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/04-browser-returning-user-workspace.png",
+    "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/05-browser-account-success-shell.png",
+    "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/06-browser-canvas-mode.png",
+    "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/07-browser-graph-mode.png",
+    "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/08-browser-twin-mode.png",
+    "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/09-browser-founder-shell.png",
+    "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/10-browser-sales-shell.png"
   ]
 }

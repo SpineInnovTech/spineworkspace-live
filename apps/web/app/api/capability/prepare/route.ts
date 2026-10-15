@@ -129,7 +129,7 @@ export async function POST(request: NextRequest) {
     if (response.ok && governData?.execution_plan && governData?.governance_decision) {
       await saveExecutionPlan(governData.execution_plan as any);
       await saveGovernanceDecision(governData.governance_decision as any, actor.tenantId);
-      return NextResponse.json(governData, { status: 200 });
+      return NextResponse.json(governData, { status: response.status });
     } else {
       governFailed = true;
     }

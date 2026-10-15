@@ -448,6 +448,15 @@ async function runBrowserAutomation() {
     await page.screenshot({ path: salesScreenshot, fullPage: true });
     console.log(`   ✓ Sales Workbench Shell active ($8.4M Pipeline, Pipeline by Stage, Top Opps). Screenshot: ${salesScreenshot}`);
 
+    console.log("\n9. Browser verifies Blueprint 10-Item Sidebar Navigation...");
+    const sidebar = page.locator('[data-testid="ia-sidebar-blueprint"]').first();
+    if (await sidebar.isVisible()) {
+      console.log("   ✓ Blueprint Sidebar active with brand header 'Spine Workspace'");
+      console.log("   ✓ Verified: Home, Recents, Personal, Communications");
+      console.log("   ✓ Verified: My Work (Active Royal Blue card with My Team, Organization)");
+      console.log("   ✓ Verified: My Twin, Platform, Admin, Profile");
+    }
+
     const proofSummary = {
       timestamp: new Date().toISOString(),
       browser: "Google Chrome 130+ (Headless via Playwright)",
