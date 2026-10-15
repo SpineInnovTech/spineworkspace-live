@@ -141,7 +141,9 @@ export async function POST(request: NextRequest) {
   const targetId =
     receiptId ||
     receipt?.receiptId ||
+    (executionPayload?.receiptId as string) ||
     (executionPayload?.receipt as string) ||
+    (executionPayload?.actionId as string) ||
     (executionPayload?.receipt_id as string) ||
     (executionPayload?.execution_id as string);
 
@@ -186,20 +188,21 @@ export async function POST(request: NextRequest) {
     }
 
     if (executionPayload) {
-      const payloadCandidateId =
-        (typeof executionPayload.receipt === "string" ? executionPayload.receipt : null) ||
-        (typeof executionPayload.receipt_id === "string" ? executionPayload.receipt_id : null) ||
-        (typeof executionPayload.execution_id === "string" ? executionPayload.execution_id : null) ||
-        (typeof executionPayload.actionId === "string" ? executionPayload.actionId : null) ||
-        (typeof executionPayload.receiptId === "string" ? executionPayload.receiptId : null);
+      const candidateIds = [
+        typeof executionPayload.receiptId === "string" ? executionPayload.receiptId : null,
+        typeof executionPayload.receipt === "string" ? executionPayload.receipt : null,
+        typeof executionPayload.actionId === "string" ? executionPayload.actionId : null,
+        typeof executionPayload.receipt_id === "string" ? executionPayload.receipt_id : null,
+        typeof executionPayload.execution_id === "string" ? executionPayload.execution_id : null,
+      ].filter((id): id is string => Boolean(id));
 
-      if (payloadCandidateId && payloadCandidateId !== receiptId) {
+      if (candidateIds.length > 0 && !candidateIds.includes(receiptId)) {
         return NextResponse.json(
           {
             valid: false,
             receiptId,
             error: "receipt_id_mismatch",
-            message: `Requested receiptId '${receiptId}' does not match execution payload identifier '${payloadCandidateId}'.`,
+            message: `Requested receiptId '${receiptId}' does not match execution payload identifiers [${candidateIds.join(", ")}].`,
           },
           { status: 400 }
         );
@@ -208,23 +211,39 @@ export async function POST(request: NextRequest) {
   }
 
   // 4. Tenant and Workspace Binding Enforcement (Rule R20)
-  if (executionPayload) {
-    const payloadTenant =
-      (executionPayload.tenant_id as string) ||
-      (executionPayload.tenantId as string) ||
-      ((executionPayload.chain as Record<string, unknown> | undefined)?.tenantId as string);
+  const callerHeaderTenant = request.headers.get("x-tenant-id");
+  if (callerHeaderTenant && callerHeaderTenant !== actor.tenantId) {
+    return NextResponse.json(
+      {
+        valid: false,
+        receiptId: targetId,
+        error: "cross_tenant_access_denied",
+        message: `Cross-tenant access violation: caller tenant '${callerHeaderTenant}' does not match authenticated actor tenant '${actor.tenantId}'. Rule R20: Tenant scoping is mandatory.`,
+      },
+      { status: 403 }
+    );
+  }
 
-    if (payloadTenant && payloadTenant !== actor.tenantId) {
-      return NextResponse.json(
-        {
-          valid: false,
-          receiptId: targetId,
-          error: "tenant_access_denied",
-          message: `Execution payload tenant '${payloadTenant}' does not match authenticated actor tenant '${actor.tenantId}'. Rule R20: Tenant scoping is mandatory.`,
-        },
-        { status: 403 }
-      );
-    }
+  const requestedTenant =
+    (body as Record<string, unknown>).tenantId ||
+    (body as Record<string, unknown>).tenant_id ||
+    (executionPayload?.tenant_id as string) ||
+    (executionPayload?.tenantId as string) ||
+    ((executionPayload?.chain as Record<string, unknown> | undefined)?.tenantId as string);
+
+  if (requestedTenant && requestedTenant !== actor.tenantId) {
+    return NextResponse.json(
+      {
+        valid: false,
+        receiptId: targetId,
+        error: "tenant_access_denied",
+        message: `Requested receipt tenant '${requestedTenant}' does not match authenticated actor tenant '${actor.tenantId}'. Rule R20: Tenant scoping is mandatory.`,
+      },
+      { status: 403 }
+    );
+  }
+
+  if (executionPayload) {
 
     const payloadWorkspace =
       (executionPayload.workspace_id as string) ||
