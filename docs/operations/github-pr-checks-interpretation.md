@@ -13,6 +13,11 @@ CircleCI configuration and helper scripts were retired on 2026-10-09.
 | Vercel / Netlify | Legacy integrations; hosting errors do not prove native deployment |
 | Cursor agents (neutral) | No execution; no code verdict |
 
+Release qualification must use actual Cloudflare build IDs, checks, logs, tested Worker
+versions, health checks, and scoped tests. A GitHub Actions `startup_failure`
+(with zero jobs) is a tooling failure, not a product test verdict; it cannot be
+used as a substitute for a native build nor as evidence of passing tests.
+
 Keep dev → staging → main, targeted tests, policy checks, and the E2E-01 live gate
 for journey changes. Remove only CircleCI-specific required checks once replacement
 checks are verified. Repository configuration does not alter protected-branch settings.

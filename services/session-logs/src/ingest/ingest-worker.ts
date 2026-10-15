@@ -7,9 +7,9 @@
  * This can be deployed as a separate Worker or run inline
  */
 
-import type { Env } from "../types";
+import type { Env, IngestSessionRequest } from "../types";
 import { createSessionStore } from "../store/session-store";
-import { ensureSchema } from "../schema.sql";
+import { ensureSchema } from "../schema-sql";
 import type { ParsedSession } from "./ingest-local";
 
 // =============================================================================
@@ -111,7 +111,7 @@ async function _handleIngestBatch(request: Request, env: Env): Promise<Response>
         };
 
         // Ingest the session
-        await store.ingestSession(ingestRequest);
+        await store.ingestSession(ingestRequest as unknown as IngestSessionRequest);
         ingested++;
 
         if (ingested % 10 === 0) {
@@ -183,7 +183,7 @@ async function _handleIngestSingle(request: Request, env: Env): Promise<Response
     await ensureSchema(env.SESSION_LOGS_DB);
     const store = createSessionStore(env.SESSION_LOGS_DB, env.SESSION_LOGS_R2, env.SESSION_LOGS_KV);
 
-    const body = await request.json();
+    const body = (await request.json()) as IngestSessionRequest;
     const result = await store.ingestSession(body);
 
     return new Response(

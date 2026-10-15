@@ -20,7 +20,8 @@ describe("Marketing Positioning", () => {
 
   it("has correct access CTA", () => {
     expect(MARKETING_POSITIONING.access.label).toBe("Start Workspace Free");
-    expect(MARKETING_POSITIONING.access.href).toBe("https://spineworkspace.com");
+    expect(MARKETING_POSITIONING.access.href).toContain("app.spineworkspace.com/signup");
+    expect(MARKETING_POSITIONING.access.href).toContain("next=%2Fworkspace%2Fmy-work");
   });
 
   it("summary describes workspace breadth not account-only", () => {

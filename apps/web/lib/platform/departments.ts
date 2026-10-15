@@ -68,7 +68,7 @@ type DepartmentOodaConfig = {
  * Used by the interaction layer to render department-appropriate labels and descriptions
  * while preserving the canonical action semantics.
  */
-type DepartmentOodaMap = Record<DepartmentId, DepartmentOodaConfig>;
+type _DepartmentOodaMap = Record<DepartmentId, DepartmentOodaConfig>;
 
 export const DEPARTMENTS: Record<DepartmentId, DepartmentConfig> = {
   founder: {

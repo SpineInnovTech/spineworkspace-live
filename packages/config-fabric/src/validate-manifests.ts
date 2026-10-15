@@ -174,7 +174,7 @@ export function validateManifests(loaded: LoadedManifest[]): FabricManifest[] {
   const parsed: Array<{ file: string; manifest: FabricManifest }> = [];
 
   for (const entry of loaded) {
-    const { file, relativePath, raw } = entry;
+    const { relativePath, raw } = entry;
     if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
       issues.push({
         file: relativePath,

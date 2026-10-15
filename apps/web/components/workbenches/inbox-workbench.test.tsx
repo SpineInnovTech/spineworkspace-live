@@ -58,4 +58,82 @@ describe("InboxWorkbench", () => {
     expect(screen.getAllByText("Renewal note").length).toBeGreaterThan(0);
     expect(document.body.textContent).not.toMatch(/Item from email|% confidence/);
   });
+
+  it("allows reviewing and executing a Twin proposed action through the governed execution dialog", async () => {
+    const fetchMock = vi.fn().mockImplementation(async (input: string | Request) => {
+      const url = typeof input === "string" ? input : input.url;
+      if (url.includes("/api/capability/prepare")) {
+        return new Response(
+          JSON.stringify({
+            execution_plan: { id: "plan_test_123", capabilityId: "google.workspace.gmail.apply_label" },
+            governance_decision: { id: "dec_test_123", decision: "approval_required", reasonCodes: ["REQUIRES_HUMAN_CONFIRMATION"] },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      if (url.includes("/api/capability/execute")) {
+        return new Response(
+          JSON.stringify({
+            receipt_id: "rcpt_test_456",
+            status: "executed",
+            reconciled: true,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      if (url.includes("/api/capability/verify-receipt")) {
+        return new Response(
+          JSON.stringify({
+            valid: true,
+            reconciled: true,
+            cryptographicallyVerified: true,
+            algorithm: "HMAC-SHA256",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response("Not found", { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    inboxState.items = [
+      {
+        id: "msg-2",
+        source: "email",
+        sender: "Grace Hopper",
+        subject: "Contract follow-up",
+        preview: "Need to tag this account for follow-up.",
+        urgency: "urgent",
+        read: false,
+        twinContext: {
+          summary: "Identified high-priority contract clause requiring tag",
+          draftReply: "",
+          proposedAction: "Tag with Follow-up",
+          confidence: 94,
+        },
+      },
+    ];
+    render(<InboxWorkbench destination={destination} />);
+
+    // Click row to select
+    const rows = screen.getAllByText("Grace Hopper");
+    rows[0].click();
+
+    // Verify detail panel shows message body
+    expect(screen.getAllByText("Need to tag this account for follow-up.").length).toBeGreaterThan(0);
+
+    // Verify Twin proposed action and button
+    expect(screen.getByText("Tag with Follow-up")).toBeDefined();
+    const actionBtn = screen.getByText("Review & Execute Action");
+    expect(actionBtn).toBeDefined();
+    actionBtn.click();
+
+    // Verify Dialog opened and requested prepare
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/capability/prepare",
+      expect.objectContaining({
+        method: "POST",
+      })
+    );
+  });
 });

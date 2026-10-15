@@ -68,7 +68,7 @@ export async function PATCH(
   try {
     if (writeMode === "patch") {
       const res = await patchSpineWorkLegacy(origin, authorization, workId, spineStatus);
-      const payload = await res.json().catch(() => ({}));
+      const payload = (await res.json().catch(() => ({}))) as Record<string, unknown>;
       if (res.status === 403) {
         return NextResponse.json(payload, { status: 403 });
       }
@@ -113,7 +113,7 @@ export async function PATCH(
       loaded.tenantId,
       canonical
     );
-    const payload = await res.json().catch(() => ({}));
+    const payload = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (res.status === 403) {
       return NextResponse.json(payload, { status: 403 });
     }

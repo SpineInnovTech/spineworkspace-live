@@ -362,7 +362,7 @@ export const ACCOUNT_SUCCESS_AUDIT_EXTRAS: readonly AccountSuccessDispositionRec
  * same law as Account Success.
  */
 export type MarketingDisposition = AccountSuccessDisposition;
-export interface MarketingDispositionRecord extends AccountSuccessDispositionRecord {}
+export type MarketingDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const MARKETING_VIEW_DISPOSITIONS: readonly MarketingDispositionRecord[] = [
   {
@@ -668,7 +668,7 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
  * same law as Account Success and Marketing.
  */
 export type SalesDisposition = AccountSuccessDisposition;
-export interface SalesDispositionRecord extends AccountSuccessDispositionRecord {}
+export type SalesDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const SALES_VIEW_DISPOSITIONS: readonly SalesDispositionRecord[] = [
   {
@@ -1433,7 +1433,7 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
  * same law as Account Success and Marketing.
  */
 export type FinanceDisposition = AccountSuccessDisposition;
-export interface FinanceDispositionRecord extends AccountSuccessDispositionRecord {}
+export type FinanceDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const FINANCE_VIEW_DISPOSITIONS: readonly FinanceDispositionRecord[] = [
   {
@@ -1640,7 +1640,7 @@ export const PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBi
  * disposition, same law as Account Success, Marketing, and Finance.
  */
 export type ProductEngineeringDisposition = AccountSuccessDisposition;
-export interface ProductEngineeringDispositionRecord extends AccountSuccessDispositionRecord {}
+export type ProductEngineeringDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const PRODUCT_ENGINEERING_VIEW_DISPOSITIONS: readonly ProductEngineeringDispositionRecord[] =
   [
@@ -1862,7 +1862,7 @@ export const REVOPS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
  * same law as the other closed projections.
  */
 export type RevOpsDisposition = AccountSuccessDisposition;
-export interface RevOpsDispositionRecord extends AccountSuccessDispositionRecord {}
+export type RevOpsDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const REVOPS_VIEW_DISPOSITIONS: readonly RevOpsDispositionRecord[] = [
   {
@@ -1898,7 +1898,7 @@ export const REVOPS_CAPABILITY_DISPOSITIONS: readonly RevOpsDispositionRecord[] 
     "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
 }));
 
-export interface SupportDispositionRecord extends AccountSuccessDispositionRecord {}
+export type SupportDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const SUPPORT_VIEW_DISPOSITIONS: readonly SupportDispositionRecord[] = [
   {
@@ -1953,7 +1953,7 @@ export const SUPPORT_CAPABILITY_DISPOSITIONS: readonly SupportDispositionRecord[
  * distinct from 'support'. Views here stay deferred until service.* donor
  * bindings are wired; support.* remains the ticket/SLA-heavy surface.
  */
-export interface ServiceDispositionRecord extends AccountSuccessDispositionRecord {}
+export type ServiceDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const SERVICE_VIEW_DISPOSITIONS: readonly ServiceDispositionRecord[] = [
   "dashboard",
@@ -2033,7 +2033,7 @@ export const CONTENT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   },
 ] as const;
 
-export interface ContentDispositionRecord extends AccountSuccessDispositionRecord {}
+export type ContentDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const CONTENT_VIEW_DISPOSITIONS: readonly ContentDispositionRecord[] = [
   {
@@ -2141,7 +2141,7 @@ export const PERSONAL_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   },
 ] as const;
 
-export interface PersonalDispositionRecord extends AccountSuccessDispositionRecord {}
+export type PersonalDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const PERSONAL_VIEW_DISPOSITIONS: readonly PersonalDispositionRecord[] = [
   {
@@ -2249,7 +2249,7 @@ export const HUMANRESOURCES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding
   },
 ] as const;
 
-export interface HumanResourcesDispositionRecord extends AccountSuccessDispositionRecord {}
+export type HumanResourcesDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const HUMANRESOURCES_VIEW_DISPOSITIONS: readonly HumanResourcesDispositionRecord[] = [
   "benefits",
@@ -2379,7 +2379,7 @@ export const LEGAL_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   },
 ] as const;
 
-export interface LegalDispositionRecord extends AccountSuccessDispositionRecord {}
+export type LegalDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const LEGAL_VIEW_DISPOSITIONS: readonly LegalDispositionRecord[] = [
   {
@@ -2537,7 +2537,7 @@ export const PRODUCT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   },
 ] as const;
 
-export interface ProductDispositionRecord extends AccountSuccessDispositionRecord {}
+export type ProductDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const PRODUCT_VIEW_DISPOSITIONS: readonly ProductDispositionRecord[] = [
   {
@@ -2689,7 +2689,7 @@ export const OPERATIONS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] =
   },
 ] as const;
 
-export interface OperationsDispositionRecord extends AccountSuccessDispositionRecord {}
+export type OperationsDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const OPERATIONS_VIEW_DISPOSITIONS: readonly OperationsDispositionRecord[] = [
   {
@@ -2998,7 +2998,7 @@ export const CAMPAIGNS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
   },
 ] as const;
 
-export interface CampaignsDispositionRecord extends AccountSuccessDispositionRecord {}
+export type CampaignsDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const CAMPAIGNS_VIEW_DISPOSITIONS: readonly CampaignsDispositionRecord[] = [
   {
@@ -3224,7 +3224,7 @@ export const KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeB
   },
 ] as const;
 
-export interface KnowledgeManagementDispositionRecord extends AccountSuccessDispositionRecord {}
+export type KnowledgeManagementDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const KNOWLEDGE_MANAGEMENT_VIEW_DISPOSITIONS: readonly KnowledgeManagementDispositionRecord[] =
   [
@@ -3399,7 +3399,7 @@ export const BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntime
   },
 ] as const;
 
-export interface BusinessIntelligenceDispositionRecord extends AccountSuccessDispositionRecord {}
+export type BusinessIntelligenceDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const BUSINESS_INTELLIGENCE_VIEW_DISPOSITIONS: readonly BusinessIntelligenceDispositionRecord[] =
   [
@@ -3631,7 +3631,7 @@ export const OPS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   ),
 ] as const;
 
-export interface OpsDispositionRecord extends AccountSuccessDispositionRecord {}
+export type OpsDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const OPS_VIEW_DISPOSITIONS: readonly OpsDispositionRecord[] = [
   {
@@ -3761,7 +3761,7 @@ export const BRANDSTORE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] =
   },
 ] as const;
 
-export interface BrandstoreDispositionRecord extends AccountSuccessDispositionRecord {}
+export type BrandstoreDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const BRANDSTORE_VIEW_DISPOSITIONS: readonly BrandstoreDispositionRecord[] = [
   {
@@ -3964,7 +3964,7 @@ export const FOUNDER_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   },
 ] as const;
 
-export interface FounderDispositionRecord extends AccountSuccessDispositionRecord {}
+export type FounderDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const FOUNDER_VIEW_DISPOSITIONS: readonly FounderDispositionRecord[] = [
   {
@@ -4120,7 +4120,7 @@ export const BOOK_OF_RECORDS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
   },
 ] as const;
 
-export interface BookOfRecordsDispositionRecord extends AccountSuccessDispositionRecord {}
+export type BookOfRecordsDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const BOOK_OF_RECORDS_VIEW_DISPOSITIONS: readonly BookOfRecordsDispositionRecord[] = [
   ...(
@@ -4304,7 +4304,7 @@ export const TECHNICAL_ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRun
   },
 ] as const;
 
-export interface TasDispositionRecord extends AccountSuccessDispositionRecord {}
+export type TasDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const TECHNICAL_ACCOUNT_SUCCESS_VIEW_DISPOSITIONS: readonly TasDispositionRecord[] = [
   ...(

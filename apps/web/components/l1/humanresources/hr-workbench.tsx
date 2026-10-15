@@ -10,9 +10,8 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Activity, ArrowLeft, BriefcaseBusiness, CalendarDays, ChevronRight, Clock,
-  MapPin, Search, UserRound, UsersRound,
-} from "lucide-react";
-import { useEmployees, EMPLOYMENT_STATUS_LABELS, employmentBadgeClass, employeeName, employeeInitials, type EmployeeRecord, type EmploymentStatus } from "./hr-data";
+  MapPin, Search, UserRound, UsersRound} from "lucide-react";
+import { useEmployees, EMPLOYMENT_STATUS_LABELS, employmentBadgeClass, employeeName, employeeInitials,  type EmploymentStatus } from "./hr-data";
 import { useActiveContext } from "@/components/l1/workbench/active-context-provider";
 import { TwinPlacement } from "@/components/l1/workbench/twin-placement";
 
@@ -75,7 +74,7 @@ export function HRWorkbench() {
     return (
       <div className="mx-auto w-full max-w-[var(--wb-max-width)] space-y-5 py-1 sm:space-y-6">
         <button type="button" onClick={() => setSelectedId(null)} className="inline-flex min-h-9 items-center gap-2 rounded-lg px-1 text-sm font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Directory</button>
-        <header className="flex flex-col gap-4 rounded-2xl border border-border bg-card/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5 lg:flex-row lg:items-start lg:justify-between">
+        <header className="flex flex-col gap-4 rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-lg font-bold text-primary-foreground shadow-sm">{employeeInitials(selected)}</span>
             <div className="min-w-0">
@@ -96,7 +95,7 @@ export function HRWorkbench() {
           </div>
         </header>
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.38fr)] lg:gap-6">
-          <section className="rounded-2xl border border-border bg-card/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
+          <section className="rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 shadow-[var(--wb-shadow-card)] sm:p-5">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">People notes</p>
             <div className="mt-3 space-y-2.5">
               {notes.length === 0 && <p className="text-sm text-muted-foreground">No notes yet.</p>}
@@ -115,7 +114,7 @@ export function HRWorkbench() {
             </div>
           </section>
           <div className="space-y-5">
-            <section className="rounded-2xl border border-border bg-card/75 p-4 sm:p-5">
+            <section className="rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 sm:p-5">
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Record</p>
               <dl className="mt-3 space-y-2.5 text-sm">
                 <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Email</dt><dd className="truncate font-semibold text-foreground">{selected.email}</dd></div>
@@ -145,7 +144,7 @@ export function HRWorkbench() {
           <span className="rounded-full border border-border bg-background/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">{filtered.length} shown</span>
         </div>
       </header>
-      <section className="overflow-hidden rounded-2xl border border-border bg-card/70 shadow-[var(--wb-shadow-card)]">
+      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[#E8E8E9]/70 shadow-[var(--wb-shadow-card)]">
         <div className="grid grid-cols-2 divide-x divide-y divide-border sm:grid-cols-4 sm:divide-y-0">
           {metrics.map(({ label, value, icon: Icon }) => (
             <div key={label} className="flex items-center gap-3 px-4 py-4 sm:px-5">
@@ -156,7 +155,7 @@ export function HRWorkbench() {
           ))}
         </div>
       </section>
-      <section className="overflow-hidden rounded-2xl border border-border bg-card/75 shadow-[var(--wb-shadow-card)]">
+      <section className="overflow-hidden rounded-2xl border border-border bg-white border-[#E8E8E9]/75 shadow-[var(--wb-shadow-card)]">
         <div className="flex flex-col gap-3 border-b border-border px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

@@ -1,18 +1,17 @@
 "use client"
 
 import { useState } from "react"
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { 
-  Server, Monitor, Laptop, Smartphone, Search, Filter, ShieldAlert, 
-  CheckCircle2, RefreshCw, AlertCircle, HardDrive, Wifi, Activity
+  Server,   Search,  ShieldAlert, 
+  CheckCircle2, RefreshCw,  Activity
 } from "lucide-react"
 
 export function SystemsView() {
-  const [search, setSearch] = useState("");
+  const [_search, _setSearch] = useState("");
 
   const fleets = [
     { type: "macOS Devices", count: 842, compliant: 810, vulnerable: 32 },
@@ -58,8 +57,8 @@ export function SystemsView() {
                 <div className="font-semibold text-sm mb-2">{fleet.type}</div>
                 <div className="text-2xl font-bold">{fleet.count}</div>
                 <div className="mt-2 flex items-center gap-4 text-xs">
-                  <div className="flex items-center text-success"><CheckCircle2 className="h-3 w-3 mr-1"/> {fleet.compliant}</div>
-                  {fleet.vulnerable > 0 && <div className="flex items-center text-danger"><ShieldAlert className="h-3 w-3 mr-1"/> {fleet.vulnerable}</div>}
+                  <div className="flex items-center text-[#1BA784]"><CheckCircle2 className="h-3 w-3 mr-1"/> {fleet.compliant}</div>
+                  {fleet.vulnerable > 0 && <div className="flex items-center text-red-700"><ShieldAlert className="h-3 w-3 mr-1"/> {fleet.vulnerable}</div>}
                 </div>
               </CardContent>
             </Card>
@@ -107,9 +106,9 @@ export function SystemsView() {
                         </td>
                         <td className="px-6 py-4">
                           {dev.status === 'compliant' ? (
-                            <Badge variant="outline" className="bg-emerald-50 text-success border-emerald-200">Compliant</Badge>
+                            <Badge variant="outline" className="bg-emerald-50 text-[#1BA784] border-emerald-200">Compliant</Badge>
                           ) : (
-                            <Badge variant="outline" className="bg-red-50 text-danger border-red-200">Vulnerable</Badge>
+                            <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">Vulnerable</Badge>
                           )}
                         </td>
                       </tr>

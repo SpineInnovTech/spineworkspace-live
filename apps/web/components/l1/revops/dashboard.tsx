@@ -9,15 +9,8 @@ import {
   Activity,
   ArrowUpRight,
   ArrowDownRight,
-  Loader2,
-} from "lucide-react";
-import { PageHeader, StatRow, Stat } from "@/components/iw/primitives";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
-import {
-  AreaChart,
-  Area,
+  Loader2} from "lucide-react";
+import { 
   BarChart,
   Bar,
   XAxis,
@@ -25,8 +18,7 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Cell,
-} from "recharts";
+  Cell} from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
 
@@ -100,7 +92,7 @@ export function RevOpsDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Revenue Waterfall */}
-        <div className="lg:col-span-2 bg-card border border-border rounded-lg p-4">
+        <div className="lg:col-span-2 bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="mb-4">Revenue Waterfall (Q1)</h3>
           <div className="h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -140,7 +132,7 @@ export function RevOpsDashboard() {
         </div>
 
         {/* Pipeline by Stage */}
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="mb-4">Pipeline by Stage</h3>
           <div className="space-y-3">
             {pipelineByStage.map((stage: any, i: number) => {
@@ -177,10 +169,10 @@ export function RevOpsDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Quota Tracking */}
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="mb-4">Q1 Quota Tracking</h3>
           <div className="space-y-4">
-            {leaderboard.map((rep: any, i: number) => {
+            {leaderboard.map((rep: any, _i: number) => {
               const repQuota = (summary.quotaQ1 ?? 0) / (leaderboard.length || 1);
               const pct = Math.round((rep.revenue / repQuota) * 100);
               return (
@@ -220,7 +212,7 @@ export function RevOpsDashboard() {
         </div>
 
         {/* Top Deals */}
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="mb-3">Top Open Deals</h3>
           <div className="space-y-2">
             {deals
@@ -274,7 +266,7 @@ function KPI({
   color: string;
 }) {
   return (
-    <div className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-shadow">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4 hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs text-muted-foreground">{title}</span>
         <div

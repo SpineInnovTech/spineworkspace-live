@@ -3,10 +3,7 @@
  * All data from Spine SSOT marketing projection.
  */
 import { useState, useMemo } from "react";
-import {
-  Megaphone,
-  Users,
-  BarChart3,
+import {  
   Mail,
   Share2,
   FileText,
@@ -14,16 +11,10 @@ import {
   Search,
   Plus,
   TrendingUp,
-  TrendingDown,
-  Target,
-  DollarSign,
-  MousePointerClick,
-  Eye,
+  TrendingDown, 
   FormInput,
   CheckCircle,
-  MoreHorizontal,
-} from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+  MoreHorizontal} from "lucide-react";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { formatCurrency, healthColor } from "../spine-projection";
 
@@ -78,7 +69,7 @@ export function MarketingCampaignsView() {
             return (
               <div
                 key={c.campaign_id || c.id}
-                className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+                className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
               >
                 <div className="flex items-start justify-between mb-3">
                   <div>
@@ -180,7 +171,7 @@ export function MarketingLeadsView() {
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-6">
-        <div className="bg-card border border-border rounded-xl overflow-hidden">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
           <div
             className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
             style={{ fontWeight: 600 }}
@@ -276,7 +267,7 @@ export function MarketingAnalyticsView() {
       </div>
 
       {metrics.length > 0 ? (
-        <div className="bg-card border border-border rounded-xl overflow-hidden">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
           <div
             className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
             style={{ fontWeight: 600 }}
@@ -318,7 +309,7 @@ export function MarketingAnalyticsView() {
           ))}
         </div>
       ) : (
-        <div className="bg-card border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
           No marketing analytics yet. Connect your marketing tools to populate.
         </div>
       )}
@@ -366,7 +357,7 @@ function ChannelView({
         <>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {metrics.map((m) => (
-              <div key={m.label} className="bg-card border border-border rounded-xl p-4">
+              <div key={m.label} className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4">
                 <p className="text-xs text-muted-foreground mb-1">{m.label}</p>
                 <p className="text-xl" style={{ fontWeight: 700, color: accentColor }}>
                   {m.value}
@@ -377,7 +368,7 @@ function ChannelView({
 
           {/* Engagement progress */}
           {channel.engagement != null && (
-            <div className="bg-card border border-border rounded-xl p-5">
+            <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
               <h3 className="text-sm mb-3" style={{ fontWeight: 600 }}>
                 Engagement Score
               </h3>
@@ -397,7 +388,7 @@ function ChannelView({
           )}
         </>
       ) : (
-        <div className="bg-card border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
           No {title.toLowerCase()} data yet. Connect your marketing tools to populate.
         </div>
       )}
@@ -540,7 +531,7 @@ export function MarketingFormsView() {
           return (
             <div
               key={form.id || form.form_id}
-              className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all"
+              className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4 hover:shadow-md transition-all"
             >
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
@@ -648,7 +639,7 @@ function MetricCard({
   sub?: string;
 }) {
   return (
-    <div className="bg-card border border-border rounded-xl p-4">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4">
       <p className="text-xs text-muted-foreground mb-1">{label}</p>
       <p className="text-xl" style={{ fontWeight: 700, color }}>
         {value}

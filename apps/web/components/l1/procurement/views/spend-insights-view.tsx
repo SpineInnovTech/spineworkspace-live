@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
@@ -112,10 +111,10 @@ export function SpendInsightsView() {
                 <p className="text-2xl font-bold">{formatCurrency(summary?.mrr || 0)}</p>
               </div>
               <div className="p-2 bg-green-100 rounded-lg dark:bg-green-900/30">
-                <DollarSign className="h-5 w-5 text-success dark:text-green-400" />
+                <DollarSign className="h-5 w-5 text-[#1BA784] dark:text-green-400" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-success">
+            <div className="flex items-center gap-1 mt-2 text-sm text-[#1BA784]">
               <ArrowUpRight className="h-4 w-4" />
               <span>Monthly Recurring Revenue</span>
             </div>
@@ -168,7 +167,7 @@ export function SpendInsightsView() {
                 <AlertTriangle className="h-5 w-5 text-warning dark:text-yellow-400" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-success">
+            <div className="flex items-center gap-1 mt-2 text-sm text-[#1BA784]">
               <ArrowDownRight className="h-4 w-4" />
               <span>Healthy</span>
             </div>
@@ -215,9 +214,9 @@ export function SpendInsightsView() {
               className="flex items-start gap-4 p-4 border rounded-lg hover:bg-muted/50 transition-colors"
             >
               <div className="p-2 bg-muted rounded-lg">
-                {insight.type === "spend" && <DollarSign className="h-5 w-5 text-success" />}
+                {insight.type === "spend" && <DollarSign className="h-5 w-5 text-[#1BA784]" />}
                 {insight.type === "forecast" && <TrendingUp className="h-5 w-5 text-primary" />}
-                {insight.type === "anomaly" && <AlertTriangle className="h-5 w-5 text-danger" />}
+                {insight.type === "anomaly" && <AlertTriangle className="h-5 w-5 text-red-700" />}
                 {insight.type === "usage" && <BarChart3 className="h-5 w-5 text-purple-500" />}
               </div>
               <div className="flex-1">

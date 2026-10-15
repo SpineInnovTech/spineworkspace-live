@@ -87,7 +87,7 @@ export function ForecastingAdapter(props: ForecastingAdapterProps) {
           </thead>
           <tbody className="divide-y">
             {forecasts.map((entity) => {
-              const variance = metadataNumber(entity, "variance", "variance_amount");
+              const _variance = metadataNumber(entity, "variance", "variance_amount");
               return (
                 <tr key={entity.id}>
                   <td className="p-3">

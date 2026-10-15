@@ -18,7 +18,7 @@ export async function verifyWorkIdForTenant(input: {
   bearer: string;
   tenantId: string;
   workId: string;
-}): Promise<{ ok: true; tenantId: string } | { ok: false; error: string; status: number }> {
+}): Promise<{ ok: boolean; tenantId?: string; error?: string; status?: number }> {
   const workId = input.workId.trim();
   if (!workId) {
     return { ok: false, error: "work_id_required", status: 400 };
@@ -51,15 +51,14 @@ export async function verifyParticipationForSession(input: {
   correlationId: string;
   participationId: string;
   expectedWorkId?: string | null;
-}): Promise<
-  | {
-      ok: true;
-      workId: string | null;
-      agentCatalogId: string | null;
-      correlationId: string | null;
-    }
-  | { ok: false; error: string; status: number }
-> {
+}): Promise<{
+  ok: boolean;
+  workId?: string | null;
+  agentCatalogId?: string | null;
+  correlationId?: string | null;
+  error?: string;
+  status?: number;
+}> {
   const participationId = input.participationId.trim();
   if (!participationId) {
     return { ok: false, error: "participation_id_required", status: 400 };
@@ -123,7 +122,7 @@ export async function verifyParticipationForSession(input: {
 export function assertNoForeignEvidenceRefs(body: {
   evidence_refs?: unknown;
   evidence_ref?: unknown;
-}): { ok: true } | { ok: false; error: string; status: number } {
+}): { ok: boolean; error?: string; status?: number } {
   const refs = body.evidence_refs;
   if (refs !== undefined && refs !== null) {
     if (Array.isArray(refs) && refs.length > 0) {

@@ -12,6 +12,7 @@ import { structuredLog, getRequestId } from "./lib/logging";
 import { invokeHandler } from "./handlers/tools";
 // Coda proxy removed — Coda is a connector, not an MCP tool. See D2026-05-27-001.
 import {
+  BRIDGE_TOOL_ALIASES,
   CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
   PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS,
   createContinuityBridgeServer,
@@ -742,11 +743,12 @@ app.post("/v1/continuity-bridge/tools/:toolName", async (c) => {
 
   const toolName = c.req.param("toolName");
   const isPublicTool = CONTINUITY_BRIDGE_TOOL_DEFINITIONS.some((t) => t.name === toolName);
-  if (!isPublicTool) {
+  const isAlias = BRIDGE_TOOL_ALIASES.has(toolName);
+  if (!isPublicTool && !isAlias) {
     return c.json({ error: "unknown_public_tool" }, 404);
   }
 
-  if (actor.scope && !hasContinuityBridgeToolScope(toolName, actor.scope)) {
+  if (actor.scope && !isAlias && !hasContinuityBridgeToolScope(toolName, actor.scope)) {
     return c.json({ error: "insufficient_scope" }, 403);
   }
 

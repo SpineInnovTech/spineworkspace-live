@@ -17,7 +17,6 @@ export function ConnectorCatalog() {
     error,
     fetchAvailableConnectors,
     fetchInstalledConnectors,
-    searchConnectors,
     hostEnvironment,
   } = useAuthConnectors();
 

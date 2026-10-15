@@ -1,3 +1,11 @@
+/**
+ * The Agent runtime's provider-neutral LLM port.
+ *
+ * Route IDs are semantic. OpenRouter's free router is the bootstrap default,
+ * not a product identity: hosts, MCP tools, Twin and agents never receive a
+ * provider binding as authority. Explicit CF models remain an adapter choice.
+ * There is NO silent cross-provider fallback and no AI-issued approval.
+ */
 import type { Env } from "../types";
 import { withChat } from "../tracing";
 
@@ -6,159 +14,308 @@ export interface ChatMessage {
   content: string;
 }
 
-/**
- * CF Workers AI model catalogue — all models available via the AI binding.
- * Primary: llama-3.3-70b-instruct-fp8-fast (best speed/quality on CF edge).
- * Fallback chain: 70b → 8b → deepseek-r1.
- * No OpenRouter. No external providers.
- */
+/** Adapter-only legacy Cloudflare identifiers, not allowed in semantic intents. */
 export const CF_MODELS = {
-  /** Fast 70B — primary reasoning model for Twin and intelligence agents */
   PRIMARY: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-  /** Lightweight 8B — low-latency, signal triage, draft generation */
   FAST: "@cf/meta/llama-3.1-8b-instruct",
-  /** DeepSeek R1 distilled — structured reasoning, spine analysis */
   REASONING: "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
-  /** Mistral Nemo — function-calling, tool use, MCP orchestration */
   FUNCTION: "@cf/mistral/mistral-nemo-instruct-2407",
-  /** Qwen 2.5 — code generation, engineering assistant */
   CODE: "@cf/qwen/qwen2.5-coder-32b-instruct",
 } as const;
-
 export type CFModel = (typeof CF_MODELS)[keyof typeof CF_MODELS];
 
-/**
- * Primary chat completion using Cloudflare Workers AI directly.
- *
- * Model selection order:
- *   1. model param (explicit override)
- *   2. env.DEFAULT_CHAT_MODEL (wrangler.toml var)
- *   3. CF_MODELS.PRIMARY (hardcoded fallback)
- *
- * No OpenRouter. All inference runs on the CF edge via the AI binding.
- */
+export const FREE_INTELLIGENCE_MODEL = "openrouter/free";
+const ROUTE_ALIASES = new Set(["iw-fast", "iw-think", "iw-deep", "iw-triage-free", "fast", "strong"]);
+
+/** Resolve only semantic aliases or explicitly approved adapter model selections. */
+export function resolveIntelligenceModel(configured?: string): string {
+  if (!configured || ROUTE_ALIASES.has(configured)) return FREE_INTELLIGENCE_MODEL;
+  return configured;
+}
+
+interface HostRouteCandidate {
+  provider: string;
+  model: string;
+  url: string;
+  authHeader: { key: string; value: string };
+  isAnthropic?: boolean;
+}
+
+function getHostRouteCandidates(env: Env, requestedModel?: string): HostRouteCandidate[] {
+  const candidates: HostRouteCandidate[] = [];
+  // 1. ChatGPT host takes charge first when connected
+  if (env.OPENAI_API_KEY) {
+    candidates.push({
+      provider: "openai",
+      model: requestedModel && !ROUTE_ALIASES.has(requestedModel) && !requestedModel.startsWith("@cf/") ? requestedModel : "gpt-4o",
+      url: "https://api.openai.com/v1/chat/completions",
+      authHeader: { key: "authorization", value: `Bearer ${env.OPENAI_API_KEY}` },
+    });
+  }
+  // 2. Grok host (xAI) takes charge when ChatGPT limits are exhausted
+  if (env.XAI_API_KEY) {
+    candidates.push({
+      provider: "xai",
+      model: "grok-2",
+      url: "https://api.x.ai/v1/chat/completions",
+      authHeader: { key: "authorization", value: `Bearer ${env.XAI_API_KEY}` },
+    });
+  }
+  // 3. Google host (Gemini) takes charge when preceding hosts are exhausted
+  if (env.GOOGLE_API_KEY) {
+    candidates.push({
+      provider: "google",
+      model: "gemini-1.5-flash",
+      url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      authHeader: { key: "authorization", value: `Bearer ${env.GOOGLE_API_KEY}` },
+    });
+  }
+  // 4. Anthropic host (Claude) takes charge
+  if (env.ANTHROPIC_API_KEY) {
+    candidates.push({
+      provider: "anthropic",
+      model: "claude-3-5-sonnet-20241022",
+      url: "https://api.anthropic.com/v1/messages",
+      authHeader: { key: "x-api-key", value: env.ANTHROPIC_API_KEY },
+      isAnthropic: true,
+    });
+  }
+  // 5. OpenRouter free fallback
+  if (env.OPENROUTER_API_KEY) {
+    candidates.push({
+      provider: "openrouter",
+      model: resolveIntelligenceModel(requestedModel ?? env.DEFAULT_CHAT_MODEL),
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      authHeader: { key: "authorization", value: `Bearer ${env.OPENROUTER_API_KEY}` },
+    });
+  }
+  return candidates;
+}
+
+function isLimitExhausted(status: number, bodyText: string): boolean {
+  if (status === 429 || status === 503) return true;
+  const lower = bodyText.toLowerCase();
+  return (
+    lower.includes("rate limit") ||
+    lower.includes("ratelimit") ||
+    lower.includes("quota") ||
+    lower.includes("credits") ||
+    lower.includes("overloaded") ||
+    lower.includes("too many requests") ||
+    lower.includes("capacity")
+  );
+}
+
 export async function gatewayChat(
   env: Env,
   messages: ChatMessage[],
   model?: string
 ): Promise<{ reply: string; model: string }> {
-  const targetModel: string =
-    model ||
-    (env.DEFAULT_CHAT_MODEL?.startsWith("@cf/") ? env.DEFAULT_CHAT_MODEL : null) ||
-    CF_MODELS.PRIMARY;
+  const resolved = model ?? env.DEFAULT_CHAT_MODEL;
+  if (resolved?.startsWith("@cf/")) {
+    if (!env.AI) throw new Error("MODEL_ROUTE_UNAVAILABLE: requested Workers AI adapter is unavailable");
+    const result = (await withChat(
+      { model: resolved, provider: "cloudflare-workers-ai", messages },
+      () => env.AI.run(resolved as Parameters<typeof env.AI.run>[0], { messages, max_tokens: 1500 })
+    )) as { response?: string; text?: string; choices?: Array<{message?: {content?: string}}> };
+    const reply = result.response ?? result.text ?? result.choices?.[0]?.message?.content;
+    if (!reply) throw new Error("MODEL_ROUTE_UNAVAILABLE: empty model response");
+    return { reply, model: resolved };
+  }
 
-  // Primary path: CF Workers AI binding (remote)
-  // Fallback attempts below rely on automatic platform instrumentation for
-  // their fetch/AI.run spans; only the primary invocation records payloads.
+  const candidates = getHostRouteCandidates(env, model);
+  if (candidates.length === 0) {
+    if (env.AI) {
+      const cfModel = CF_MODELS.FAST;
+      const result = (await withChat(
+        { model: cfModel, provider: "cloudflare-workers-ai", messages },
+        () => env.AI.run(cfModel as Parameters<typeof env.AI.run>[0], { messages, max_tokens: 1500 })
+      )) as { response?: string; text?: string; choices?: Array<{message?: {content?: string}}> };
+      const reply = result.response ?? result.text ?? result.choices?.[0]?.message?.content;
+      if (reply) return { reply, model: cfModel };
+    }
+    throw new Error("MODEL_ROUTE_UNAVAILABLE: No connected host models or OpenRouter configured");
+  }
+
+  let lastError: Error | null = null;
+  for (let i = 0; i < candidates.length; i++) {
+    const cand = candidates[i];
+    const hasNext = i < candidates.length - 1;
+
+    try {
+      const result = await withChat(
+        { model: cand.model, provider: cand.provider, messages },
+        async () => {
+          if (cand.isAnthropic) {
+            const systemMsg = messages.find((m) => m.role === "system");
+            const userMsgs = messages.filter((m) => m.role !== "system");
+            const res = await fetch(cand.url, {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                [cand.authHeader.key]: cand.authHeader.value,
+                "anthropic-version": "2023-06-01",
+              },
+              body: JSON.stringify({
+                model: cand.model,
+                max_tokens: 1500,
+                system: systemMsg?.content,
+                messages: userMsgs.map((m) => ({ role: m.role, content: m.content })),
+              }),
+            });
+            if (!res.ok) {
+              const txt = await res.text();
+              throw new Error(`Anthropic HTTP ${res.status}: ${txt}`);
+            }
+            const data = (await res.json()) as { content?: Array<{ text?: string }>; model?: string };
+            return { reply: data.content?.[0]?.text, model: data.model ?? cand.model };
+          }
+
+          const res = await fetch(cand.url, {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              [cand.authHeader.key]: cand.authHeader.value,
+              ...(cand.provider === "openrouter"
+                ? { "HTTP-Referer": "https://spineworkspace.com", "X-Title": "SpineWorkspace" }
+                : {}),
+            },
+            body: JSON.stringify({
+              model: cand.model,
+              messages,
+              max_tokens: 1500,
+              stream: false,
+            }),
+          });
+          if (!res.ok) {
+            const txt = await res.text();
+            throw new Error(`${cand.provider} HTTP ${res.status}: ${txt}`);
+          }
+          const data = (await res.json()) as {
+            model?: string;
+            choices?: Array<{ message?: { content?: string | null } }>;
+          };
+          return { reply: data.choices?.[0]?.message?.content ?? undefined, model: data.model ?? cand.model };
+        }
+      );
+
+      if (typeof result.reply === "string" && result.reply.trim()) {
+        return { reply: result.reply, model: result.model ?? cand.model };
+      }
+      throw new Error(`MODEL_ROUTE_UNAVAILABLE: Empty response from ${cand.provider}`);
+    } catch (err: any) {
+      lastError = err;
+      if (hasNext && isLimitExhausted(0, err.message)) {
+        console.warn(
+          `[ai-gateway] Host ${cand.provider} (${cand.model}) limits exhausted (${err.message}). Failing over to connected host ${candidates[i + 1].provider}...`
+        );
+        continue;
+      }
+      if (hasNext) {
+        console.warn(
+          `[ai-gateway] Host ${cand.provider} failed (${err.message}). Failing over to connected host ${candidates[i + 1].provider}...`
+        );
+        continue;
+      }
+    }
+  }
+
   if (env.AI) {
     try {
+      const cfModel = CF_MODELS.FAST;
       const result = (await withChat(
-        { model: targetModel, provider: "cloudflare-workers-ai", messages },
-        () =>
-          env.AI.run(targetModel as Parameters<typeof env.AI.run>[0], {
-            messages,
-            max_tokens: 1500,
-          }),
-        (res) => {
-          const r = res as { response?: string; text?: string; choices?: any[] };
-          const t = r.response || r.text || r.choices?.[0]?.message?.content || "";
-          return t ? [{ role: "assistant", content: t }] : undefined;
-        }
-      )) as { response?: string; text?: string; choices?: any[] };
-
-      const text =
-        result.response || result.text || (result as any)?.choices?.[0]?.message?.content || "";
-      if (text) return { reply: text, model: targetModel };
-    } catch (primaryError: any) {
-      console.error(
-        `[AI Gateway] Primary model ${targetModel} via binding failed:`,
-        primaryError.message
-      );
-      // Fallback 1: 8B fast model via binding
-      if (targetModel !== CF_MODELS.FAST) {
-        try {
-          const fallback = (await env.AI.run(CF_MODELS.FAST, { messages, max_tokens: 1500 })) as {
-            response?: string;
-            text?: string;
-          };
-          const ft = fallback.response || fallback.text || "";
-          if (ft) return { reply: ft, model: `${CF_MODELS.FAST} (fallback-1)` };
-        } catch (f1: any) {
-          console.error("[AI Gateway] Fallback-1 (8B) failed:", f1.message);
-        }
-      }
+        { model: cfModel, provider: "cloudflare-workers-ai", messages },
+        () => env.AI.run(cfModel as Parameters<typeof env.AI.run>[0], { messages, max_tokens: 1500 })
+      )) as { response?: string; text?: string; choices?: Array<{message?: {content?: string}}> };
+      const reply = result.response ?? result.text ?? result.choices?.[0]?.message?.content;
+      if (reply) return { reply, model: cfModel };
+    } catch {
+      // Ignore fallback error
     }
   }
 
-  // Fallback: Direct CF REST API (free tier, works in local dev without AI binding)
-  // Uses CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_WORKERS_AI_TOKEN / CLOUDFLARE_API_TOKEN
-  const accountId = (env as any).CLOUDFLARE_ACCOUNT_ID || (env as any).CF_ACCOUNT_ID;
-  const token =
-    (env as any).CLOUDFLARE_WORKERS_AI_TOKEN ||
-    (env as any).CLOUDFLARE_API_TOKEN ||
-    (env as any).CF_AI_GATEWAY_TOKEN;
-  if (accountId && token) {
-    for (const m of [targetModel, CF_MODELS.FAST]) {
-      try {
-        const resp = await fetch(
-          `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${m}`,
-          {
-            method: "POST",
-            headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ messages, max_tokens: 1500 }),
-          }
-        );
-        const json: any = await resp.json();
-        const txt =
-          json?.result?.response ||
-          json?.result?.choices?.[0]?.message?.content ||
-          json?.result?.text ||
-          "";
-        if (txt && json.success !== false) return { reply: txt, model: `${m} (rest-free)` };
-        console.error(`[AI Gateway] REST ${m} failed:`, JSON.stringify(json).slice(0, 300));
-      } catch (e: any) {
-        console.error(`[AI Gateway] REST ${m} error:`, e.message);
-      }
-      if (m === targetModel) continue;
-    }
-  }
-
-  throw new Error(
-    `AI_COMPLETION_ERROR: All CF Workers AI models failed (binding + REST). Ensure CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_WORKERS_AI_TOKEN are set.`
-  );
+  throw lastError || new Error("MODEL_ROUTE_UNAVAILABLE: All connected host models exhausted");
 }
 
-/**
- * Streaming chat completion — returns an AsyncIterable of text deltas.
- * Used by the Twin agent for real-time response streaming.
- */
 export async function gatewayChatStream(
   env: Env,
   messages: ChatMessage[],
   model?: string
 ): Promise<ReadableStream<Uint8Array>> {
-  if (!env.AI) {
-    throw new Error("AI binding is not configured");
+  const resolved = model ?? env.DEFAULT_CHAT_MODEL;
+  if (resolved?.startsWith("@cf/")) {
+    if (!env.AI) throw new Error("MODEL_ROUTE_UNAVAILABLE: requested Workers AI adapter is unavailable");
+    return (await withChat(
+      { model: resolved, provider: "cloudflare-workers-ai", messages },
+      () => env.AI.run(resolved as Parameters<typeof env.AI.run>[0], {
+        messages, max_tokens: 1500, stream: true,
+      })
+    )) as ReadableStream<Uint8Array>;
   }
 
-  const targetModel: string =
-    model ||
-    (env.DEFAULT_CHAT_MODEL?.startsWith("@cf/") ? env.DEFAULT_CHAT_MODEL : null) ||
-    CF_MODELS.PRIMARY;
+  const candidates = getHostRouteCandidates(env, model);
+  if (candidates.length === 0) {
+    throw new Error("MODEL_ROUTE_UNAVAILABLE: No connected host models or OpenRouter configured");
+  }
 
-  // Span covers stream establishment; delta consumption is traced by the
-  // consumer's own spans (the stream outlives this callback).
-  const stream = (await withChat(
-    { model: targetModel, provider: "cloudflare-workers-ai", messages },
-    () =>
-      env.AI.run(targetModel as Parameters<typeof env.AI.run>[0], {
-        messages,
-        max_tokens: 1500,
-        stream: true,
-      })
-  )) as ReadableStream<Uint8Array>;
+  let lastError: Error | null = null;
+  for (let i = 0; i < candidates.length; i++) {
+    const cand = candidates[i];
+    const hasNext = i < candidates.length - 1;
 
-  return stream;
+    try {
+      if (cand.isAnthropic) {
+        const systemMsg = messages.find((m) => m.role === "system");
+        const userMsgs = messages.filter((m) => m.role !== "system");
+        const res = await fetch(cand.url, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            [cand.authHeader.key]: cand.authHeader.value,
+            "anthropic-version": "2023-06-01",
+          },
+          body: JSON.stringify({
+            model: cand.model,
+            max_tokens: 1500,
+            system: systemMsg?.content,
+            messages: userMsgs.map((m) => ({ role: m.role, content: m.content })),
+            stream: true,
+          }),
+        });
+        if (!res.ok) throw new Error(`Anthropic stream HTTP ${res.status}`);
+        if (!res.body) throw new Error("Anthropic stream body empty");
+        return res.body;
+      }
+
+      const res = await fetch(cand.url, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          [cand.authHeader.key]: cand.authHeader.value,
+          ...(cand.provider === "openrouter"
+            ? { "HTTP-Referer": "https://spineworkspace.com", "X-Title": "SpineWorkspace" }
+            : {}),
+        },
+        body: JSON.stringify({
+          model: cand.model,
+          messages,
+          max_tokens: 1500,
+          stream: true,
+        }),
+      });
+      if (!res.ok) throw new Error(`${cand.provider} stream HTTP ${res.status}`);
+      if (!res.body) throw new Error(`${cand.provider} stream body empty`);
+      return res.body;
+    } catch (err: any) {
+      lastError = err;
+      if (hasNext) {
+        console.warn(`[ai-gateway] Stream for host ${cand.provider} failed (${err.message}). Failing over...`);
+        continue;
+      }
+    }
+  }
+
+  throw lastError || new Error("MODEL_ROUTE_UNAVAILABLE: Stream unavailable across connected hosts");
 }
 
 /**

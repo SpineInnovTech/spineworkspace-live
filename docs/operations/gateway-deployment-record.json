@@ -3,11 +3,11 @@
   "invariant": "Gateway is a long-lived trust boundary. Application builds consume it; they do not recreate it.",
   "environments": {
     "test": {
-      "sourceSha": "c3dd0b588bdc29cca46786d14bd128c1ede13679",
-      "sourceConfigHash": "40ef57cb648e5c8a295a77f82c7b815c8c25e174bd55c95cdd9f8acb30651deb",
-      "artifactVersionId": "gateway-c3dd0b588bdc",
-      "bindingManifestHash": "c07a6f818417ab16b9ff7832ec555d2629b558d2ce667b04c28e66a146aef134",
-      "deployedAt": "2026-10-09T13:04:41.732Z",
+      "sourceSha": "bafd2e48ef6c978e54c914e136657a35acafe4cd",
+      "sourceConfigHash": "9127e9c1e3e3c895f8ffa8b6999d732e52389711dae1700793f854c028760b90",
+      "artifactVersionId": "gateway-bafd2e48ef6c",
+      "bindingManifestHash": "e310d6413ba070993bdaec8f5e61d1f23588c936198361911495783919bbe8a6",
+      "deployedAt": "2026-10-15T05:25:47.190Z",
       "productionRoute": "gateway.test.spineworkspace.com",
       "routes": [
         "gateway.test.spineworkspace.com",
@@ -26,56 +26,5 @@
         "auth.spineworkspace.com"
       ]
     }
-  },
-  "test_2026_10_09": {
-    "workers": {
-      "gateway-test": "7ea3b048-e8bb-49b7-97a8-3e74fbc33768",
-      "context-fetch-test": "02159aef-e82c-48de-a184-bc63ba36c2ea",
-      "spineworkspace-web-test": "a29f154c-8d30-47af-901f-ca6ebb7cbff6",
-      "workflow-test": "64bf4781-0ae7-432d-9a32-fef6df2509fe",
-      "pipeline-test": "7c52bc9a-7ee2-4a99-a600-322b9595392b"
-    },
-    "accepted_wrangler_warnings": [
-      "gateway-test: BFF/MCP_POOL/MARKETPLACE_INSTALLATION service bindings unresolvable in env.test \u2014 live deployment already lacks them; no behavior change (approved --allow-wrangler-warnings)",
-      "pipeline-test: BFF\u2192workflow-test resolved after workflow-test created; remaining warnings are missing optional test env bindings consistent with live config"
-    ],
-    "d1_migrations_applied": [
-      "0003",
-      "0004",
-      "0005",
-      "0006",
-      "102"
-    ],
-    "note": "migration 0006 applied first via D1 API to heal FK mismatch, then wrangler applied 0003-0006 cleanly; 102 (org_memory.approved_content_hash) applied to fix memory-promotion approve on TEST",
-    "gate_b_proof": {
-      "package_id": "ff48cbb7-db91-4b3d-9937-5b5e2f085def",
-      "chain": "PROPOSED\u2192APPROVED (human POST /api/v1/handoff/:id/approve, added in #417) \u2192EXECUTING (host claim) \u2192COMPLETED",
-      "reconciled": true,
-      "evidence_entity": "ent_ev_ff48cbb7db914b3d",
-      "verified_at": "2026-10-09T13:05Z"
-    }
-  },
-  "prod_2026_10_09": {
-    "workers": {
-      "spineworkspace-gateway": "4602eda4-cc90-4967-9207-2dd473d2f5c6",
-      "spineworkspace-pipeline": "44fcbd9d-d39a-4ec0-853f-7951c747b23d",
-      "spineworkspace-context-fetch": "17c2d867-e208-49bf-86ab-a0229ebefa59",
-      "spineworkspace-web": "2e998f6e-8367-422f-b513-7c5989093fc3"
-    },
-    "rollback_proof": "gateway-test ed2753f0\u21927ea3b048\u2192ed2753f0\u21927ea3b048 verified bidirectional via wrangler rollback --name/--version-id",
-    "d1_migrations_applied": [
-      "0005",
-      "0006",
-      "102"
-    ],
-    "web_domains": "21 custom domains on spineworkspace.com incl. app.spineworkspace.com (re-homed from disabled Vercel deployment \u2014 the 'paused application'); apex/www remain on live Vercel marketing site pending apps/marketing decision",
-    "vercel_dns_cleanup": "deleted 6 stale vercel-dns CNAMEs (account-success, technical-account-success, finance, platform, sales, support)",
-    "verified_live": [
-      "gateway.spineworkspace.com/health 200",
-      "pipeline.spineworkspace.com/health 200",
-      "app.spineworkspace.com 200 (was 402 DEPLOYMENT_DISABLED on Vercel)",
-      "www.spineworkspace.com 200 (marketing, Vercel \u2014 unchanged)"
-    ],
-    "verified_at": "2026-10-09T13:45Z"
   }
 }

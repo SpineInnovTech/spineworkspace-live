@@ -5,7 +5,7 @@
 export function assertedConnectionsTenant(
   authTenantId: string,
   requestedTenant: string | null | undefined
-): { ok: true; tenantId: string } | { ok: false; code: "TENANT_MISMATCH" } {
+): { ok: boolean; tenantId?: string; code?: "TENANT_MISMATCH" } {
   const requested = requestedTenant?.trim() || "";
   if (requested && requested !== authTenantId) {
     return { ok: false, code: "TENANT_MISMATCH" };

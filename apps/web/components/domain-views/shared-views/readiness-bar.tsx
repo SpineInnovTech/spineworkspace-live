@@ -6,7 +6,7 @@ interface ReadinessBarProps {
   department?: string;
 }
 
-export function ReadinessBar({ department }: ReadinessBarProps) {
+export function ReadinessBar({ department: _department }: ReadinessBarProps) {
   const payload = useProjectionPayload();
   const readiness = payload?.workbench.readiness;
 
@@ -23,7 +23,7 @@ export function ReadinessBar({ department }: ReadinessBarProps) {
   };
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border bg-card px-4 py-2">
+    <div className="flex items-center gap-3 rounded-lg border bg-white border-[#E8E8E9] px-4 py-2">
       <div className="flex items-center gap-2">
         <span
           className={`h-2 w-2 rounded-full ${stateColors[state] ?? "bg-zinc-400"} ${state === "live" ? "animate-pulse" : ""}`}

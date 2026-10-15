@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment -- untyped upstream JSON surfaces; typed audit pending */
 // @ts-nocheck
 /**
  * Claude / Anthropic MCP Platform Client

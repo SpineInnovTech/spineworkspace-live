@@ -23,7 +23,7 @@ export function IQHubView() {
   const insights = data?.brainstorm_insights ?? []
   const dailyInsights = data?.daily_insights?.[0] ?? null
   const [selectedSession, setSelectedSession] = useState<any | null>(null)
-  const loading = status.state === "loading"
+  const _loading = status.state === "loading"
 
   if (!isLive && !isPreview) {
     return <ProjectionStateView state={status.state} message={status.message} />
@@ -316,7 +316,7 @@ export function IQHubView() {
                   <ul className="space-y-1">
                     {selectedSession.action_items.map((action: string, i: number) => (
                       <li key={i} className="flex items-start gap-2 text-sm">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-success" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#1BA784]" />
                         <span>{action}</span>
                       </li>
                     ))}

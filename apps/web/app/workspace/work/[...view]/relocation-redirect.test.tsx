@@ -7,7 +7,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
-import WorkViewPage from "./page";
+import { renderWorkViewPage as WorkViewPage } from "@/lib/workbench/work-view-page";
 
 async function redirectTarget(view: string[]): Promise<string | null> {
   const loadRoute = vi.fn(async () => ({ status: "not_found" as const, message: "x" }));

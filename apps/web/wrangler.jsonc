@@ -25,9 +25,11 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true },
+  "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
   "env": {
     "test": {
       "name": "spineworkspace-web-test",
+      "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
       "workers_dev": false,
       "preview_urls": false,
       // Worker Custom Domains: <host>.test.spineworkspace.com for the 15 work
@@ -67,7 +69,62 @@
       "services": [
         {
           "binding": "GATEWAY",
-          "service": "gateway-test"
+          "service": "spineworkspace-gateway"
+        },
+        {
+          "binding": "PROJECTION_CANVAS",
+          "service": "spineworkspace-gateway",
+          "entrypoint": "ProjectionCanvas"
+        }
+      ]
+    },
+    "prod": {
+      "name": "spineworkspace-web",
+      "workers_dev": false,
+      "preview_urls": false,
+      // Worker Custom Domains: <host>.spineworkspace.com for the 15 work
+      // hosts + web-served common hosts — the prod mirror of env.test.
+      // auth/mcp/gateway are owned by other workers and are NOT listed.
+      "routes": [
+        { "pattern": "account-success.spineworkspace.com", "custom_domain": true },
+        { "pattern": "technical-account-success.spineworkspace.com", "custom_domain": true },
+        { "pattern": "businessops.spineworkspace.com", "custom_domain": true },
+        { "pattern": "finance.spineworkspace.com", "custom_domain": true },
+        { "pattern": "sales.spineworkspace.com", "custom_domain": true },
+        { "pattern": "marketing.spineworkspace.com", "custom_domain": true },
+        { "pattern": "content.spineworkspace.com", "custom_domain": true },
+        { "pattern": "service.spineworkspace.com", "custom_domain": true },
+        { "pattern": "productengineering.spineworkspace.com", "custom_domain": true },
+        { "pattern": "personal.spineworkspace.com", "custom_domain": true },
+        { "pattern": "humanresources.spineworkspace.com", "custom_domain": true },
+        { "pattern": "legal.spineworkspace.com", "custom_domain": true },
+        { "pattern": "support.spineworkspace.com", "custom_domain": true },
+        { "pattern": "founderops.spineworkspace.com", "custom_domain": true },
+        { "pattern": "ops.spineworkspace.com", "custom_domain": true },
+        { "pattern": "onboarding.spineworkspace.com", "custom_domain": true },
+        { "pattern": "activation.spineworkspace.com", "custom_domain": true },
+        { "pattern": "platform.spineworkspace.com", "custom_domain": true },
+        { "pattern": "marketplace.spineworkspace.com", "custom_domain": true },
+        { "pattern": "connector.spineworkspace.com", "custom_domain": true },
+        { "pattern": "app.spineworkspace.com", "custom_domain": true }
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "NEXT_PUBLIC_GATEWAY_URL": "https://gateway.spineworkspace.com",
+        "IW_GATEWAY_URL": "https://gateway.spineworkspace.com",
+        "GATEWAY_URL": "https://gateway.spineworkspace.com",
+        "NEXT_PUBLIC_DESCOPE_PROJECT_ID": "P3KImUawqbaEhUX8Ihoep2ojGTNt",
+        "DESCOPE_PROJECT_ID": "P3KImUawqbaEhUX8Ihoep2ojGTNt"
+      },
+      "services": [
+        {
+          "binding": "GATEWAY",
+          "service": "spineworkspace-gateway"
+        },
+        {
+          "binding": "PROJECTION_CANVAS",
+          "service": "spineworkspace-gateway",
+          "entrypoint": "ProjectionCanvas"
         }
       ]
     },
@@ -113,6 +170,11 @@
         {
           "binding": "GATEWAY",
           "service": "spineworkspace-gateway"
+        },
+        {
+          "binding": "PROJECTION_CANVAS",
+          "service": "spineworkspace-gateway",
+          "entrypoint": "ProjectionCanvas"
         }
       ]
     }

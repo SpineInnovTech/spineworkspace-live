@@ -2,9 +2,8 @@
  * CEO View — Company-wide dashboard
  */
 import React from "react";
-import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/lib/hooks/use-workspace-entities";
-import { DollarSign, TrendingUp, Users, Target, Zap, AlertTriangle } from "lucide-react";
+import { DollarSign, TrendingUp, Users, Target, AlertTriangle } from "lucide-react";
 
 export function CEOView() {
   const { data: batch } = useWorkspaceEntitiesBatch([
@@ -103,7 +102,7 @@ function BigCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="p-5 border rounded-lg bg-card">
+    <div className="p-5 border rounded-lg bg-white border-[#E8E8E9]">
       <div className="mb-2">{icon}</div>
       <p className="text-2xl font-bold">{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>

@@ -1,26 +1,18 @@
 'use client'
 
 import {
-  Bot,
-  Boxes,
+  Bot, 
   Brain,
   Cable,
   Database,
   GitBranch,
-  Landmark,
-  Plug,
-  Rocket,
-  Sparkles,
-  Store,
-  Zap,
-} from 'lucide-react'
+  Landmark,  
+  Zap} from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
 import { ContextAssemblyDashboard } from '@/components/platform/context-assembly-dashboard'
 
-import { RealGovernanceView } from './governance-view'
 
-import { RealAiModelsView } from './ai-models-view'
 
 
 import { Button } from '@/components/ui/button'
@@ -31,9 +23,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Progress } from '@/components/ui/progress'
 import { Switch } from '@/components/ui/switch'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   CardGrid,
   DataTable,
@@ -43,23 +33,12 @@ import {
   StatRow,
   StatusBadge,
 } from '@/components/iw/primitives'
-import {
-  CANONICAL_MODULES,
-  COMPONENT_HABITATS,
-  EXCAVATION_DOMAIN_MATRIX,
-  EXCAVATION_WORLDS,
-  INVENTORY_CAPABILITIES,
-  INVENTORY_CONNECTORS,
-  LAYOUT_SHELLS,
-  MODULE_MAP,
-  PLATFORM_APPS,
-  PLATFORM_INVENTORY_SUMMARY,
-  ROUTE_GROUPS,
-  SHARED_PACKAGES,
-  TAGGED_EXCAVATION_WORLDS,
+import { 
+  INVENTORY_CAPABILITIES, 
+  MODULE_MAP, 
+  PLATFORM_INVENTORY_SUMMARY,   
   type InventorySource,
-  type InventoryStatus,
-} from '@/components/iw/config/platform-inventory'
+  type InventoryStatus} from '@/components/iw/config/platform-inventory'
 import {
   BACKEND_SPINE_TABLES,
   FRONTEND_BACKEND_TABLE_MAP,
@@ -68,7 +47,7 @@ import {
 import { SURFACE_BACKEND_CONTRACTS } from '@/components/iw/config/surface-backend-contracts'
 import { ConnectedEcosystemView } from '@/components/iw/views/connected-ecosystem-view'
 
-function inventoryTone(status: InventoryStatus): 'positive' | 'neutral' | 'warning' | 'negative' {
+function _inventoryTone(status: InventoryStatus): 'positive' | 'neutral' | 'warning' | 'negative' {
   switch (status) {
     case 'keep':
       return 'positive'
@@ -81,7 +60,7 @@ function inventoryTone(status: InventoryStatus): 'positive' | 'neutral' | 'warni
   }
 }
 
-function sourceLabel(source: InventorySource) {
+function _sourceLabel(source: InventorySource) {
   return source === 'consolidation-map' ? 'Inventory mapped' : 'Spec mapped'
 }
 

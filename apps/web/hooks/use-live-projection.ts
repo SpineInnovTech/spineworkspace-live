@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { gatewayClient, type SpineEntity, type LiveProjectionResponse } from "@/lib/gateway-client";
+import { gatewayClient,  type LiveProjectionResponse } from "@/lib/gateway-client";
 import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
 
 export interface UseLiveProjectionState {

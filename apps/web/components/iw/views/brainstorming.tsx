@@ -3,15 +3,12 @@
 import { useState } from 'react'
 import {
   Bot,
-  CornerDownLeft,
-  FileText,
-  Lightbulb,
-  MessageSquare,
+  CornerDownLeft, 
+  Lightbulb, 
   MoreVertical,
   Paperclip,
   Plus,
-  Send,
-  ShieldAlert,
+  Send, 
   Sparkles,
   User,
   Workflow
@@ -206,8 +203,7 @@ function ChatMessage({
   role,
   content,
   tools,
-  action,
-}: {
+  action}: {
   role: 'user' | 'twin'
   content: string
   tools?: { name: string; status: 'loading' | 'completed' }[]

@@ -101,6 +101,12 @@ export interface Env {
   ENVIRONMENT: string;
   LOG_LEVEL: string;
   DEFAULT_CHAT_MODEL: string;
+  /** Host-connected model keys (ChatGPT, Grok, Google, Anthropic, OpenRouter) */
+  OPENAI_API_KEY?: string;
+  XAI_API_KEY?: string;
+  GOOGLE_API_KEY?: string;
+  ANTHROPIC_API_KEY?: string;
+  OPENROUTER_API_KEY?: string;
 
   // Optional JWT Secret for validating inbound tenant connections
   JWT_SECRET?: string;

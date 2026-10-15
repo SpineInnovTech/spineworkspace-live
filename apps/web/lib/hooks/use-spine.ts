@@ -10,15 +10,7 @@ import {
   createEntity,
   updateEntity,
   deleteEntity,
-  getTimeline,
-} from "@/lib/platform/spine";
-import type {
-  SpineEntity,
-  SpineEntityType,
-  SpineEntityFilter,
-  SpineEntityListResponse,
-  SpineTimelineEvent,
-} from "@/lib/types/spine";
+  getTimeline} from "@/lib/platform/spine";
 
 /**
  * Hook to fetch all entity types

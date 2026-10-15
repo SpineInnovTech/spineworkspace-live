@@ -134,7 +134,7 @@ else
   check_warn "No smoke tests found"
 fi
 
-if [ -f "spineworkspace-complete/apps/web/vitest.config.ts" ]; then
+if [ -f "spineworkspace-complete/apps/web/vitest.config.mts" ]; then
   check_pass "Vitest config exists"
 else
   check_warn "Vitest config missing"

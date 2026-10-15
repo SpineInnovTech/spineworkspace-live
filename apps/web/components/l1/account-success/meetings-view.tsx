@@ -9,14 +9,8 @@ import {
   Plus,
   Clock,
   Video,
-  FileText,
-  Users,
-  ChevronLeft,
-  ChevronRight,
-  MoreHorizontal,
-  CheckCircle,
-  XCircle,
-} from "lucide-react";
+  FileText,    
+  CheckCircle} from "lucide-react";
 import { type CSMMeeting } from "./csm-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
@@ -98,7 +92,7 @@ export function MeetingsView() {
                 <button
                   key={id}
                   onClick={() => setMode(id)}
-                  className={`p-1.5 rounded-md transition-colors ${mode === id ? "bg-card shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`p-1.5 rounded-md transition-colors ${mode === id ? "bg-white border-[#E8E8E9] shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   <Icon className="w-4 h-4" />
                 </button>
@@ -191,7 +185,7 @@ function MeetingCard({ meeting: m }: { meeting: CSMMeeting }) {
   const tc = typeColors[m.type] || typeColors.internal;
   const time = m.startTime.split("T")[1];
   return (
-    <div className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all cursor-pointer">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4 hover:shadow-md transition-all cursor-pointer">
       <div className="flex items-start gap-3">
         <div className="flex-shrink-0 text-center min-w-[48px]">
           <p className="text-sm" style={{ fontWeight: 700 }}>
@@ -256,7 +250,7 @@ function MeetingCard({ meeting: m }: { meeting: CSMMeeting }) {
 
 function MeetingList({ meetings }: { meetings: CSMMeeting[] }) {
   return (
-    <div className="bg-card border border-border rounded-xl overflow-hidden">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
       <div
         className="grid grid-cols-[1fr_2fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
         style={{ fontWeight: 600 }}

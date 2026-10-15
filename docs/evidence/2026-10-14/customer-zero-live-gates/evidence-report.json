@@ -1,0 +1,267 @@
+{
+  "timestamp": "2026-10-15T02:55:53.439Z",
+  "target_tenant": "iw-customer-zero",
+  "gates": {
+    "Gate-A": {
+      "status": "PASS",
+      "name": "Descope IdP Live User & Tenant Claims",
+      "details": {
+        "userId": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "email": "founder@spineworkspace.com",
+        "verifiedEmail": true,
+        "tenantId": "iw-customer-zero",
+        "roles": [
+          "owner"
+        ],
+        "descopeProject": "P3KImUawqbaEhUX8Ihoep2ojGTNt"
+      },
+      "timestamp": "2026-10-15T02:55:56.145Z"
+    },
+    "Gate-B": {
+      "status": "PASS",
+      "name": "Remote D1 Database Active Membership (tenant_users)",
+      "details": {
+        "principal_id": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "email": "founder@spineworkspace.com",
+        "role": "owner",
+        "status": "active",
+        "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+      },
+      "timestamp": "2026-10-15T02:55:58.246Z"
+    },
+    "Gate-C": {
+      "status": "PASS",
+      "name": "Authorized Host Estate Binding (ChatGPT) in Remote D1",
+      "details": {
+        "id": "hbind_chatgpt_live_customer_zero",
+        "host": "chatgpt",
+        "reported_by": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "summary": {
+          "hostType": "chatgpt",
+          "status": "connected",
+          "capabilities": 29,
+          "authenticated": true
+        }
+      },
+      "timestamp": "2026-10-15T02:55:59.972Z"
+    },
+    "Gate-D": {
+      "status": "PASS",
+      "name": "Live Host Capability Read (Path A: Direct Read without Fabric Write)",
+      "details": {
+        "capabilityId": "connector.probe.live",
+        "provider": "descope",
+        "connectionId": "managed:claude-code:descope",
+        "probeEndpoint": "https://api.descope.com/v1/keys/P3KImUawqbaEhUX8Ihoep2ojGTNt",
+        "httpStatus": 200,
+        "tlsVerified": true,
+        "latencyMs": 410,
+        "data": {
+          "status": "healthy",
+          "endpointReachable": true,
+          "keysDiscovered": 1,
+          "keyAlg": "RS256",
+          "scopesConfirmed": []
+        },
+        "durationMs": 410,
+        "ingestedToSpine": false
+      },
+      "timestamp": "2026-10-15T02:56:02.107Z"
+    },
+    "Gate-E": {
+      "status": "PASS",
+      "name": "Federated Multi-Path Workbench Projection (Account 360)",
+      "details": {
+        "viewId": "account.360",
+        "entityId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+        "completeness": "complete",
+        "slices": [
+          {
+            "sliceId": "slice_fabric_account_master",
+            "source": "spine_fabric",
+            "provider": "Spine Fabric (Neon)",
+            "freshness": "canonical_reconciled",
+            "requiresFabricWrite": false
+          },
+          {
+            "sliceId": "slice_live_crm_opportunity",
+            "source": "host_capability",
+            "provider": "Salesforce CRM (Live Capability)",
+            "freshness": "live",
+            "requiresFabricWrite": false
+          },
+          {
+            "sliceId": "slice_acie_risk_synthesis",
+            "source": "context_retrieval",
+            "provider": "ACIE / Knowledge RAG",
+            "freshness": "cached",
+            "requiresFabricWrite": false
+          },
+          {
+            "sliceId": "slice_fabric_commitments",
+            "source": "spine_fabric",
+            "provider": "Spine Fabric (D1 / Org Memory)",
+            "freshness": "canonical_reconciled",
+            "requiresFabricWrite": false
+          }
+        ],
+        "derivedCapabilities": [
+          {
+            "id": "customer.account.read",
+            "status": "available"
+          },
+          {
+            "id": "billing.invoice.read",
+            "status": "available"
+          },
+          {
+            "id": "support.ticket.read",
+            "status": "activation_required"
+          },
+          {
+            "id": "communications.email.read",
+            "status": "available"
+          },
+          {
+            "id": "work.item.read",
+            "status": "available"
+          }
+        ],
+        "coverageContract": "account-360",
+        "coverageState": "READY",
+        "satisfiedDomains": [
+          "customer",
+          "commercial",
+          "communications",
+          "work",
+          "support"
+        ],
+        "continuityContext": {
+          "workItemId": "work_account_360",
+          "contextId": "ctx_crm.account",
+          "contextVersion": "v1.4"
+        },
+        "durationMs": 10612
+      },
+      "timestamp": "2026-10-15T02:56:12.720Z"
+    },
+    "Gate-F": {
+      "status": "PASS",
+      "name": "Governed Execution & Hermes Dispatch with Spine Reconciliation",
+      "details": {
+        "actionId": "audit_exe_0455e7a6-c867-4d33-ba46-df032b8b15ee",
+        "executionId": "exe_0455e7a6-c867-4d33-ba46-df032b8b15ee",
+        "action": "crm.account.update",
+        "entityId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+        "actor": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "capabilityId": "spine.proof.echo",
+        "status": "executed",
+        "persistedInRemoteD1": true,
+        "actionAuditRecorded": true,
+        "actionRunsRecorded": true,
+        "durableReconciliationVerified": true,
+        "reconciledToSpine": true,
+        "promotable": true,
+        "reconciled_at": "2026-10-15T02:56:51.907Z",
+        "governedChain": {
+          "correlationId": "corr_cz_1792032977439",
+          "tenantId": "iw-customer-zero",
+          "workspaceId": "ws_customer_zero",
+          "actorId": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+          "workId": "work_cz_live_gate_f",
+          "entityId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+          "capabilityId": "spine.proof.echo",
+          "toolCapabilityId": "spine.proof.echo@1",
+          "connectionId": "conn_cz_live_echo",
+          "executionPlanId": "xpl_1868554f-4f2f-4d2f-8c26-869b305beeb0",
+          "governanceDecisionId": "gdc_3d057bcf921067b0652158408be028fd7a6d898f78c399beee0ea67c4a3b9e39",
+          "executionId": "exe_0455e7a6-c867-4d33-ba46-df032b8b15ee",
+          "reconciliationId": "rec_1a660169-eb7f-49ac-91f0-cef012f6df8f"
+        },
+        "immutableDigest": "0bd8aa67a951cddf8dc6b7e30c8e6788ef6ef90ac50b0dcb0f2b362eff380a2a",
+        "hmacSignature": "6f959330d25d0b5e07ac7533c2278e8f0e3895cebd80550fc62816e94ead125a",
+        "cryptographicallyVerified": true,
+        "businessMutation": {
+          "field": "industry_vertical",
+          "previousValue": "saas_active_customer_zero",
+          "newValue": "saas_enterprise_governed",
+          "affectedRows": 1,
+          "transitionVerified": true
+        }
+      },
+      "timestamp": "2026-10-15T02:56:51.907Z"
+    },
+    "Gate-G": {
+      "status": "PASS",
+      "name": "Cross-Host Continuity Checkpoint (ChatGPT → Claude Resume)",
+      "details": {
+        "checkpointId": "chk_cz_live_1792033011907",
+        "continuityTokenId": "ctok_cz_live_1792033011907",
+        "sourceHost": "chatgpt",
+        "destinationHost": "claude",
+        "manifestDigest": "95ee2b742487da285c7f02e6bf54d8f856d1c95384e5f0f6dd4573ac3bd4c7bb",
+        "resumedSession": "sess_chatgpt_live",
+        "verifiedContinuity": true,
+        "chatHistoryLeakage": false,
+        "sharedContextTriad": {
+          "baseline": "Account 360 Health Status (Customer Zero active)",
+          "delta": "Renewal risk evaluated; approved capability executed",
+          "salience": "Spine continuity state maintained across AI host handover"
+        },
+        "attestedHosts": [
+          "chatgpt",
+          "claude"
+        ],
+        "crossTenantQuarantined": true,
+        "liveMcpVerified": true,
+        "mcpTargetUrl": "https://mcp.test.spineworkspace.com/",
+        "mcpContinuityResponded": true,
+        "mcpWorkResponded": true,
+        "harnessBinding": {
+          "chatgptBindingId": "host_bind_chatgpt_02897b7cc06bddc9",
+          "claudeBindingId": "host_bind_claude_02897b7cc06bddc9",
+          "resumeActionReceipt": "rcpt_61fdb8ee-fe05-42db-860d-5cda32be8ab4"
+        }
+      },
+      "timestamp": "2026-10-15T02:57:03.635Z"
+    },
+    "Gate-H": {
+      "status": "PASS",
+      "name": "Security Perimeter Fail-Closed Verification",
+      "details": {
+        "allDrillsPassed": true,
+        "drillsCount": 5,
+        "drills": [
+          {
+            "drill": "Cross-tenant isolation query on remote D1",
+            "passed": true,
+            "observedResult": "0 rows (quarantined)"
+          },
+          {
+            "drill": "Cross-tenant isolation query on live Neon Postgres",
+            "passed": true,
+            "observedResult": "0 rows (quarantined)"
+          },
+          {
+            "drill": "Descope unauthenticated management API probe",
+            "passed": true,
+            "observedResult": "Access denied (HTTP 401: fail-closed)"
+          },
+          {
+            "drill": "Deployed Spine Network MCP unauthenticated probe (https://mcp.test.spineworkspace.com)",
+            "passed": true,
+            "observedResult": "HTTP 401 (WWW-Authenticate: fail-closed)"
+          },
+          {
+            "drill": "Deployed Spine Network MCP forged signature probe",
+            "passed": true,
+            "observedResult": "HTTP 401 (invalid signature: fail-closed)"
+          }
+        ]
+      },
+      "timestamp": "2026-10-15T02:57:07.847Z"
+    }
+  },
+  "passed_count": 8,
+  "total_gates": 8
+}

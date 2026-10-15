@@ -3,19 +3,16 @@
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
-  AuthorizedWorkbenchProvenance,
-} from "@/components/projections/domain-view-shell";
+  AuthorizedWorkbenchProvenance} from "@/components/projections/domain-view-shell";
 
 import {
-  ContinuityRail,
-  NOT_AVAILABLE,
+  ContinuityRail, 
   SignalPill,
   metadataCount,
   metadataDate,
   metadataNumber,
   metadataText,
-  signalsForEntity,
-} from "./shared";
+  signalsForEntity} from "./shared";
 
 export interface CalendarAdapterProps {
   entities: AuthorizedSpineEntity[];
@@ -250,7 +247,7 @@ function EventRow({
   const attendees = metadataCount(entity, "attendees", "participants");
   return (
     <li>
-      <article className="flex items-center gap-3 rounded-lg border bg-card p-3">
+      <article className="flex items-center gap-3 rounded-lg border bg-white border-[#E8E8E9] p-3">
         <button
           type="button"
           aria-label={`Select ${entity.name}`}

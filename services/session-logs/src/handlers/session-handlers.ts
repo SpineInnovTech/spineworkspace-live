@@ -5,6 +5,7 @@
 
 import type { Env } from "../types";
 import type {
+  IngestSessionRequest,
   APIResponse,
   QuerySessionsOptions,
   SessionMetadata,
@@ -12,7 +13,7 @@ import type {
   HealthCheckResponse,
 } from "../types";
 import { createSessionStore } from "../store/session-store";
-import { ensureSchema } from "../schema.sql";
+import { ensureSchema } from "../schema-sql";
 
 // =============================================================================
 // Helper Functions
@@ -56,8 +57,8 @@ export async function handleListSessions(request: Request, env: Env): Promise<Re
     const url = new URL(request.url);
     const options: QuerySessionsOptions = {
       source: url.searchParams.get("source") as QuerySessionsOptions["source"],
-      date_from: url.searchParams.get("date_from"),
-      date_to: url.searchParams.get("date_to"),
+      date_from: url.searchParams.get("date_from") ?? undefined,
+      date_to: url.searchParams.get("date_to") ?? undefined,
       limit: url.searchParams.get("limit") ? Number(url.searchParams.get("limit")) : 100,
       offset: url.searchParams.get("offset") ? Number(url.searchParams.get("offset")) : 0,
     };
@@ -206,7 +207,7 @@ export async function handleIngestSession(request: Request, env: Env): Promise<R
   const start = Date.now();
 
   try {
-    const body = await request.json();
+    const body = (await request.json()) as IngestSessionRequest;
 
     const store = createSessionStore(env.SESSION_LOGS_DB, env.SESSION_LOGS_R2, env.SESSION_LOGS_KV);
     const result = await store.ingestSession(body);

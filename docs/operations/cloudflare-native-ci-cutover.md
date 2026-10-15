@@ -10,22 +10,23 @@ or shared organization integration is included.
 ## Native connections
 
 Use [the binding specification](../../config/deployments/cloudflare-workers-builds.json)
-for seven connections: gateway, context-fetch and pipeline TEST/prod, plus web TEST.
+for eight connections: gateway, context-fetch, pipeline and web in TEST/prod.
 Set repository root `.`, Node 22 and pnpm 10.4.1. Configure branch, build command,
 deploy command and included paths exactly as specified. This is a checked inventory,
 not a Cloudflare import format. Supply provider credentials through secure settings,
 using Infisical as the credential source. Do not copy token values into commands.
 
 Run `pnpm run check:cloudflare-build-bindings`. Backend builds invoke this check
-after dependency installation. Production commands upload inactive versions only;
+after dependency installation. Production commands upload inactive versions only (including OpenNext Web);
 the canonical guarded release process still controls activation.
 
 With authenticated provider access, inspect existing Worker build connections first
 and update those connections rather than create duplicate Workers. Confirm the account,
 repository integration, branch and settings, then run TEST builds and record their IDs,
 logs, deployed version IDs, bindings and health checks. Web TEST build execution and
-browser signup must be proven separately. No production web Wrangler environment is
-specified. Complete E2E-01 and a rollback drill before production activation.
+browser signup must be proven separately. A dedicated production web Wrangler environment is
+specified; Workers Builds must use OpenNext `upload --env prod`, never `deploy`,
+so building `main` cannot activate live web traffic. Complete E2E-01 and a rollback drill before production activation.
 
 ## Remove external CircleCI wiring
 

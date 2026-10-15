@@ -1,5 +1,5 @@
 name = "spineworkspace-webhook-ingress"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -11,11 +11,11 @@ service = "spineworkspace-mcp-connector"
 
 [[services]]
 binding = "BFF"
-service = "workflow"
+service = "spineworkspace-workflow"
 
 [[services]]
 binding = "CONNECTOR"
-service = "connector"
+service = "spineworkspace-connector"
 
 # NOTE: FOLDER_WATCHER removed — folder-watcher worker not yet deployed.
 # Re-add once folder-watcher is live:
@@ -26,7 +26,7 @@ service = "connector"
 # KV Namespaces
 [[kv_namespaces]]
 binding = "CONNECTOR_STATUS"
-id = "f7a3d773ff2841f7954d3cfeae82594f"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 # Pipeline queue
 [[queues.producers]]

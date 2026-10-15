@@ -17,7 +17,7 @@ type EntityLike = {
 function statusFromEntity(status: string | null | undefined): CanvasNode["status"] {
   if (!status) return "active";
   const s = status.toLowerCase();
-  if (s.includes("risk") || s.includes("breach") || s.includes("fail")) return "at-risk";
+  if (s.includes("risk") || s.includes("breach") || s.includes("fail") || s.includes("attention")) return "at-risk";
   if (s.includes("complete") || s.includes("done") || s.includes("resolved")) return "completed";
   if (s.includes("draft") || s.includes("pending")) return "draft";
   return "active";
@@ -109,6 +109,59 @@ export function canvasNodesFromPayload(
       tags: entity.entity_type ? [entity.entity_type] : undefined,
       entityRef: entity.id,
       connections: relationshipTargets.get(entity.id),
+    } satisfies CanvasNode;
+  });
+}
+
+import type { CanvasContextEnvelope } from "@spineworkspace/contracts";
+
+/**
+ * Derive InteractiveCanvasSurface nodes directly from an authorized CanvasContextEnvelope.
+ * Visualizes multimodal documents, vision images, KPIs, signals, active work DAG, and decisions.
+ */
+export function canvasNodesFromContextEnvelope(
+  envelope: CanvasContextEnvelope | null | undefined
+): CanvasNode[] {
+  if (!envelope?.nodes || envelope.nodes.length === 0) return [];
+
+  const edges = envelope.edges ?? [];
+  const edgeMap = new Map<string, string[]>();
+  for (const edge of edges) {
+    if (!edge.sourceId || !edge.targetId) continue;
+    const current = edgeMap.get(edge.sourceId) ?? [];
+    current.push(edge.targetId);
+    edgeMap.set(edge.sourceId, current);
+  }
+
+  return envelope.nodes.map((node) => {
+    let nodeType: CanvasNode["type"] = "entity";
+    if (node.nodeType === "kpi" || node.nodeType === "signal") {
+      nodeType = "insight";
+    } else if (node.nodeType === "work") {
+      nodeType = "task";
+    } else if (node.nodeType === "decision") {
+      nodeType = "decision";
+    }
+
+    const tags: string[] = [node.nodeType];
+    if (node.badge?.label) {
+      tags.push(node.badge.label);
+    }
+    if (node.linkedObjectId) {
+      tags.push(node.linkedObjectId);
+    }
+
+    return {
+      id: node.id,
+      type: nodeType,
+      title: node.title,
+      description: node.subtitle ?? (node.jsonbPayload?.description as string) ?? node.title,
+      x: node.position.x,
+      y: node.position.y,
+      status: statusFromEntity(node.status),
+      tags,
+      entityRef: node.id,
+      connections: edgeMap.get(node.id),
     } satisfies CanvasNode;
   });
 }

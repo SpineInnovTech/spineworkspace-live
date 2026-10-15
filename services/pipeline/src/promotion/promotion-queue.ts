@@ -388,7 +388,7 @@ export class PromotionQueue {
   /**
    * Promote an approved item to a durable Spine asset.
    */
-  async promote(promotionId: string, promotedBy: string): Promise<PromotionQueueResult> {
+  async promote(promotionId: string, _promotedBy: string): Promise<PromotionQueueResult> {
     const now = new Date().toISOString();
 
     await this.neonSql`

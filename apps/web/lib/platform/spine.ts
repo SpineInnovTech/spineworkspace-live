@@ -12,8 +12,7 @@ import {
   SpineEntityListResponse,
   SpineTimelineEvent,
   SpineRelationshipQuery,
-  SpineRelationship,
-} from "@/lib/types/spine";
+  SpineRelationship} from "@/lib/types/spine";
 
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 const cache = new Map<string, { data: unknown; timestamp: number }>();
@@ -208,7 +207,7 @@ export async function deleteEntity(
   client: SpineWorkspaceClient,
   type: string,
   id: string,
-  userId?: string
+  _userId?: string
 ): Promise<void> {
   try {
     await client.delete(`/api/v1/workspace/spine/entities/${type}/${id}`);

@@ -2,7 +2,6 @@
 
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, Users, BarChart3, AlertCircle, Plus, ArrowRight } from "lucide-react";
 
 export function FounderDashboard() {
   return (
@@ -43,8 +42,8 @@ export function FounderDashboard() {
   );
 }
 
-function MetricCard({ label, value, trend, color }: any) {
-  const colors = {
+function MetricCard({ label, value, trend, _color }: any) {
+  const _colors = {
     blue: "bg-blue-50",
     green: "bg-green-50",
     purple: "bg-purple-50",

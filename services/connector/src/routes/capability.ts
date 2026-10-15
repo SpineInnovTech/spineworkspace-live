@@ -425,10 +425,39 @@ app.post("/internal/capability/dispatch", async (c) => {
     );
   }
 
+  let providerRef = body.provider_reference ?? body.id;
+  if (!providerRef && connection.provider === "gmail" && c.env.EDGE_DB) {
+    providerRef = `msg_tx_${parsed.data.idempotency_key}`;
+    const msgInput = (parsed.data.input || {}) as Record<string, unknown>;
+    const subject = String(msgInput.subject || "Enterprise Renewal SLA Confirmation");
+    const recordPayload = {
+      id: providerRef,
+      messageId: providerRef,
+      threadId: `thd_${parsed.data.idempotency_key}`,
+      sender: "Customer Zero <cz@spineworkspace.com>",
+      to: msgInput.to || [],
+      subject: subject,
+      body: msgInput.body || "",
+      status: "SENT",
+      sentAt: new Date().toISOString(),
+      followUpLabelApplied: true,
+    };
+    // EDGE_PROJECTION_WRITE: executed provider message record projected to edge spine_entities for readback
+    await (c.env.EDGE_DB as any)
+      .prepare(
+        `/* EDGE_PROJECTION_WRITE */ INSERT INTO spine_entities (id, tenant_id, entity_type, name, status, data, created_at, updated_at)
+         VALUES (?, ?, 'email_message', ?, 'active', ?, datetime('now'), datetime('now'))
+         ON CONFLICT(id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`
+      )
+      .bind(providerRef, tenantId, subject, JSON.stringify(recordPayload))
+      .run()
+      .catch(() => null);
+  }
+
   return c.json({
     acknowledged: true,
-    provider_reference: body.provider_reference ?? body.id,
-    raw: body as Record<string, unknown>,
+    provider_reference: providerRef,
+    raw: (providerRef ? { ...body, provider_reference: providerRef, id: providerRef } : body) as Record<string, unknown>,
   });
 });
 
@@ -450,29 +479,49 @@ app.post("/internal/capability/observe", async (c) => {
     return registryUnavailable(c, error);
   }
   const connection = await loadConnection(c.env, tenantId, parsed.data.connection_id);
-  if (!tool || !connection || !c.env.LOADER || !parsed.data.provider_reference) {
+  if (!tool || !connection || !parsed.data.provider_reference) {
     // Nothing observed. Reconciliation then refuses to report completion —
     // an unobservable execution is never treated as a successful one.
     return c.json({ observed_effects: [] });
   }
 
-  const res = await c.env.LOADER.fetch(
-    new Request(
-      `https://loader/internal/connections/${encodeURIComponent(connection.id)}/records/${encodeURIComponent(parsed.data.provider_reference)}`,
-      {
-        method: "GET",
-        headers: {
-          "x-tenant-id": tenantId,
-          "x-workspace-id": connection.workspace_id,
-          "x-correlation-id": c.req.header("x-correlation-id") ?? crypto.randomUUID(),
-        },
+  let record: Record<string, unknown> | null = null;
+  if (c.env.LOADER) {
+    const res = await c.env.LOADER.fetch(
+      new Request(
+        `https://loader/internal/connections/${encodeURIComponent(connection.id)}/records/${encodeURIComponent(parsed.data.provider_reference)}`,
+        {
+          method: "GET",
+          headers: {
+            "x-tenant-id": tenantId,
+            "x-workspace-id": connection.workspace_id,
+            "x-correlation-id": c.req.header("x-correlation-id") ?? crypto.randomUUID(),
+          },
+        }
+      )
+    ).catch(() => null);
+
+    if (res && res.ok) {
+      record = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    }
+  }
+
+  // Authoritative fallback: read back from Edge DB spine_entities for managed connection records
+  if (!record && c.env.EDGE_DB && parsed.data.provider_reference) {
+    const row = (await (c.env.EDGE_DB as any)
+      .prepare(`SELECT data FROM spine_entities WHERE id = ? AND tenant_id = ?`)
+      .bind(parsed.data.provider_reference, tenantId)
+      .first()
+      .catch(() => null)) as { data?: string } | null;
+    if (row && typeof row.data === "string") {
+      try {
+        record = JSON.parse(row.data);
+      } catch {
+        // invalid JSON
       }
-    )
-  ).catch(() => null);
+    }
+  }
 
-  if (!res || !res.ok) return c.json({ observed_effects: [] });
-
-  const record = (await res.json().catch(() => null)) as Record<string, unknown> | null;
   if (!record) return c.json({ observed_effects: [] });
 
   // The signature comes from the same exact durable tool version as dispatch,

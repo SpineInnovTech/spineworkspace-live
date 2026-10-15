@@ -7,10 +7,8 @@
  * 4. ACTS: Executes approved actions
  */
 
-import { generateText, LanguageModel } from "ai";
+import { generateText } from "ai";
 import { selectModel, systemPrompts } from "@/lib/ai/config";
-import { spineTools } from "@/lib/ai/tools/spine-tools";
-import { connectorTools } from "@/lib/ai/tools/connector-tools";
 
 export interface TwinContext {
   tenantId: string;

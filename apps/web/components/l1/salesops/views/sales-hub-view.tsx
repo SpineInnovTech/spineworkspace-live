@@ -38,7 +38,7 @@ interface Deal {
   } | null
 }
 
-interface Client {
+interface _Client {
   id: string
   name: string
   company: string
@@ -67,8 +67,8 @@ const stages = [
     textColor: "text-orange-700",
     bgLight: "bg-orange-50",
   },
-  { id: "closed_won", label: "Won", color: "bg-success", textColor: "text-success", bgLight: "bg-green-50" },
-  { id: "closed_lost", label: "Lost", color: "bg-danger", textColor: "text-danger", bgLight: "bg-red-50" },
+  { id: "closed_won", label: "Won", color: "bg-success", textColor: "text-[#1BA784]", bgLight: "bg-green-50" },
+  { id: "closed_lost", label: "Lost", color: "bg-danger", textColor: "text-red-700", bgLight: "bg-red-50" },
 ]
 
 const formatCurrency = (value: number, currency = "INR") => {
@@ -92,7 +92,7 @@ export function SalesHubView() {
   const isLive = shouldRenderView(status)
   const isPreview = shouldShowPreview(status)
   const deals = data?.deals ?? []
-  const clients = data?.clients ?? []
+  const _clients = data?.clients ?? []
   const products = data?.products ?? []
   const leads = data?.leads ?? []
   const dealsLoading = status.state === "loading"
@@ -343,7 +343,7 @@ export function SalesHubView() {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-green-50 rounded-lg">
-                <CheckCircle2 className="h-5 w-5 text-success" />
+                <CheckCircle2 className="h-5 w-5 text-[#1BA784]" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-foreground">{formatCurrency(stats.wonDeals)}</p>
@@ -369,7 +369,7 @@ export function SalesHubView() {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-emerald-50 rounded-lg">
-                <TrendingUp className="h-5 w-5 text-success" />
+                <TrendingUp className="h-5 w-5 text-[#1BA784]" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-foreground">{winRate}%</p>

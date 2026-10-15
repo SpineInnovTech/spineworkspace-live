@@ -3,26 +3,19 @@
  * L1 Workspace — Clean, work-focused. All data from Spine SSOT.
  * Now powered by the 16-table CSM Intelligence data model.
  */
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   HeartPulse,
   RefreshCw,
   AlertTriangle,
   TrendingUp,
-  TrendingDown,
-  Clock,
+  TrendingDown, 
   CheckCircle,
   Users,
-  Calendar,
-  MessageSquare,
-  ArrowUpRight,
+  Calendar, 
   Target,
-  Plus,
-  Zap,
-  ChevronRight,
-  Loader2,
-} from "lucide-react";
+  Plus,  
+  Loader2} from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -35,17 +28,11 @@ import {
   Area,
   PieChart,
   Pie,
-  Cell,
-} from "recharts";
+  Cell} from "recharts";
 import { useSpineProjection } from "@/components/l2/spine/spine-client";
 import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
-import { PageHeader, StatRow, Stat } from "@/components/iw/primitives";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 import {
-  healthColor,
-  getHealthLabel,
+  healthColor, 
   getIndustryIcon,
   getAccountName,
   getDaysUntilDue,
@@ -54,8 +41,7 @@ import {
   type TechnicalRisk,
   type TaskItem,
   type EngagementLog,
-  type GeneratedInsight,
-} from "./csm-intelligence-data";
+  type GeneratedInsight} from "./csm-intelligence-data";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 
 export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
@@ -69,7 +55,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
   const tasks = (batch.task_item ?? []) as TaskItem[];
   const engagements = (batch.engagement_log ?? []) as EngagementLog[];
   const risks = (batch.risk ?? []) as TechnicalRisk[];
-  const insights = (batch.insight ?? []) as GeneratedInsight[];
+  const _insights = (batch.insight ?? []) as GeneratedInsight[];
 
   if (loading || loadingAccounts) {
     return (
@@ -143,7 +129,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
       <ReadinessBar department="ops" />
 
       {/* Today Summary */}
-      <div className="bg-card border border-border rounded-xl p-5">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
         <div className="flex items-center gap-2 mb-4">
           <Calendar className="w-4 h-4 text-[var(--iw-success)]" />
           <h3 className="text-sm" style={{ fontWeight: 600 }}>
@@ -243,7 +229,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Health Distribution */}
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Health Distribution
           </h3>
@@ -272,7 +258,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
         </div>
 
         {/* Health Trend */}
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-1" style={{ fontWeight: 600 }}>
             Health Trend
           </h3>
@@ -310,7 +296,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
         </div>
 
         {/* Portfolio Breakdown */}
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Portfolio Breakdown
           </h3>
@@ -357,7 +343,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Account Health Overview */}
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm" style={{ fontWeight: 600 }}>
               Top Accounts by ARR
@@ -407,7 +393,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
         {/* Activity Feed + Risk Alerts */}
         <div className="space-y-6">
           {/* Risk Alerts from Risk Register */}
-          <div className="bg-card border border-border rounded-xl p-5">
+          <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm" style={{ fontWeight: 600 }}>
                 Active Risk Alerts
@@ -456,7 +442,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
           </div>
 
           {/* Upcoming Renewals */}
-          <div className="bg-card border border-border rounded-xl p-5">
+          <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm" style={{ fontWeight: 600 }}>
                 Upcoming Renewals
@@ -515,7 +501,7 @@ function KPI({
   trend?: number;
 }) {
   return (
-    <div className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-shadow">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs text-muted-foreground">{title}</span>
         <div

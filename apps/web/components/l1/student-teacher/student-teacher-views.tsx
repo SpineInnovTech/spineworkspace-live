@@ -7,22 +7,12 @@
  * learning_objective, intervention, student_metric, generated_insight
  */
 import { useState, useMemo } from "react";
-import {
-  Users,
-  BookOpen,
-  FileText,
-  BarChart3,
+import {  
+  FileText, 
   Search,
   Plus,
   X,
-  AlertTriangle,
-  CheckCircle,
-  Clock,
-  GraduationCap,
-  TrendingUp,
-  Calendar,
-  Star,
-} from "lucide-react";
+  AlertTriangle} from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 
@@ -104,7 +94,7 @@ export function StudentsView() {
             <div
               key={s.student_id || s.id}
               onClick={() => setSelectedStudent(s)}
-              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+              className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
             >
               <div className="flex items-start gap-3 mb-3">
                 <div
@@ -212,7 +202,7 @@ export function CoursesView() {
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-6">
-        <div className="bg-card border border-border rounded-xl overflow-hidden">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
           <div
             className="grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
             style={{ fontWeight: 600 }}
@@ -334,7 +324,7 @@ export function AssignmentsView() {
         {filtered.map((a: any) => (
           <div
             key={a.assignment_id || a.id}
-            className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+            className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
           >
             <div className="flex items-start justify-between">
               <div className="flex items-start gap-3">
@@ -442,7 +432,7 @@ export function GradebookView() {
 
       {/* Grade Distribution */}
       {gradeDistribution.length > 0 && (
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Grade Distribution
           </h3>
@@ -468,7 +458,7 @@ export function GradebookView() {
       )}
 
       {/* Recent Grades Table */}
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
         <div
           className="grid grid-cols-[1.5fr_1.5fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
           style={{ fontWeight: 600 }}
@@ -526,8 +516,8 @@ function StudentDrawer({ student, onClose }: { student: any; onClose: () => void
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative w-full max-w-md bg-card border-l border-border h-full overflow-y-auto animate-in slide-in-from-right">
-        <div className="sticky top-0 bg-card border-b border-border px-6 py-4 z-10">
+      <div className="relative w-full max-w-md bg-white border-[#E8E8E9] border-l border-border h-full overflow-y-auto animate-in slide-in-from-right">
+        <div className="sticky top-0 bg-white border-[#E8E8E9] border-b border-border px-6 py-4 z-10">
           <div className="flex items-start justify-between">
             <div>
               <h3 className="text-lg" style={{ fontWeight: 600 }}>
@@ -586,7 +576,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 
 function MetricCard({ label, value, color }: { label: string; value: string; color: string }) {
   return (
-    <div className="bg-card border border-border rounded-xl p-4">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4">
       <p className="text-xs text-muted-foreground mb-1">{label}</p>
       <p className="text-xl" style={{ fontWeight: 700, color }}>
         {value}

@@ -1,5 +1,8 @@
-import { DatabaseSync } from "node:sqlite";
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
+  | (typeof import("node:sqlite"))["DatabaseSync"]
+  | undefined;
 import { describe, expect, it } from "vitest";
+import type { DatabaseSync as SqliteDatabase } from "node:sqlite";
 import {
   CUSTOMER_ZERO_TENANT_ID,
   externalPrimaryWorkspaceId,
@@ -33,7 +36,8 @@ CREATE TABLE tenant_spine_config (tenant_id TEXT PRIMARY KEY, domains TEXT, indu
   connected_connectors TEXT DEFAULT '[]', subscription_tier TEXT DEFAULT 'free');
 `;
 
-function sqliteDb(): { raw: DatabaseSync; db: WorkspaceDb } {
+function sqliteDb(): { raw: SqliteDatabase; db: WorkspaceDb } {
+  if (!DatabaseSync) throw new Error("node:sqlite is unavailable");
   const raw = new DatabaseSync(":memory:");
   raw.exec(LIVE_TEST_D1_DDL);
   const db: WorkspaceDb = {
@@ -60,7 +64,7 @@ function sqliteDb(): { raw: DatabaseSync; db: WorkspaceDb } {
   return { raw, db };
 }
 
-describe("provisionExternalWorkspace", () => {
+describe.skipIf(!DatabaseSync)("provisionExternalWorkspace", () => {
   it("creates tenant, owner membership, spine config and a primary workspace (live test D1 shape)", async () => {
     const { raw, db } = sqliteDb();
     const created = await provisionExternalWorkspace(db, {

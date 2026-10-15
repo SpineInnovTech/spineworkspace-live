@@ -10,14 +10,12 @@ import type {
   BusinessKPI,
   BusinessObjective,
   BusinessProvenance,
-  BusinessValueState,
 } from "../types/index";
 import {
   evaluateMetricStatus,
   mapGoalStatus,
   mapPersistedKpiStatus,
   type KpiEvaluationDirection,
-  type KpiEvaluationStatus,
 } from "./kpi-evaluation";
 
 export interface KpiTemplateSlot {

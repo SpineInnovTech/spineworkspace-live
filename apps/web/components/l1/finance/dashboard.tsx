@@ -1,23 +1,17 @@
 "use client"
 
-import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { PageHeader, StatRow, Stat } from "@/components/iw/primitives"
-import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  AreaChart, Area, ComposedChart, Line
+import {  Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,  ComposedChart, Line
 } from "recharts"
 import { 
-  DollarSign, TrendingUp, TrendingDown, FileText, CheckCircle2, 
-  AlertCircle, Calendar, Download, RefreshCw, Layers
+  DollarSign, TrendingUp, TrendingDown, FileText,  Calendar,   Layers
 } from "lucide-react"
 
 export function FinanceDashboard() {
-  const { data: proj, loading } = useHydrateProjection<any>("finance");
+  const { data: _proj, loading: _loading } = useHydrateProjection<any>("finance");
 
   const revenueData = [
     { month: "Jan", arr: 3.2, mr: 0.28, target: 3.0 },
@@ -54,9 +48,9 @@ export function FinanceDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card>
             <CardContent className="p-6">
-              <div className="text-sm font-medium text-muted-foreground flex justify-between">Annual Recurring Rev <TrendingUp className="h-4 w-4 text-success"/></div>
+              <div className="text-sm font-medium text-muted-foreground flex justify-between">Annual Recurring Rev <TrendingUp className="h-4 w-4 text-[#1BA784]"/></div>
               <div className="text-3xl font-bold mt-2">$4.8M</div>
-              <div className="text-xs font-medium text-success mt-1">+14.2% vs target</div>
+              <div className="text-xs font-medium text-[#1BA784] mt-1">+14.2% vs target</div>
             </CardContent>
           </Card>
           <Card>
@@ -70,7 +64,7 @@ export function FinanceDashboard() {
             <CardContent className="p-6">
               <div className="text-sm font-medium text-muted-foreground flex justify-between">Monthly Burn Rate <TrendingDown className="h-4 w-4 text-warning"/></div>
               <div className="text-3xl font-bold mt-2">$675k</div>
-              <div className="text-xs font-medium text-danger mt-1">+5.4% vs budget</div>
+              <div className="text-xs font-medium text-red-700 mt-1">+5.4% vs budget</div>
             </CardContent>
           </Card>
           <Card className="bg-primary border-primary text-primary-foreground">
@@ -122,7 +116,7 @@ export function FinanceDashboard() {
                         <span>•</span>
                         <span>{inv.category}</span>
                       </div>
-                      <div className={`font-medium ${inv.status === 'Critical' ? 'text-danger' : inv.status === 'High' ? 'text-warning' : 'text-muted-foreground'}`}>
+                      <div className={`font-medium ${inv.status === 'Critical' ? 'text-red-700' : inv.status === 'High' ? 'text-warning' : 'text-muted-foreground'}`}>
                         {inv.due}
                       </div>
                     </div>

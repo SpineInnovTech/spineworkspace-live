@@ -7,7 +7,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import pipelineWorker from "../index";
-import normalizerWorker from "../normalizer/index";
+import normalizerWorker, { type PipelineMessage } from "../normalizer/index";
 import {
   promoteExecutionOutcome,
   type PromotionEnvelopeInput,
@@ -57,11 +57,9 @@ function workbenchShapedEnvelope(): PromotionEnvelopeInput {
 
 function noopD1() {
   return {
-    prepare(sql: string) {
-      let params: unknown[] = [];
+    prepare(_sql: string) {
       const api = {
-        bind(...args: unknown[]) {
-          params = args;
+        bind(..._args: unknown[]) {
           return api;
         },
         async run() {
@@ -121,7 +119,7 @@ describe("Workbench-shaped Hermes promotion → queue consumer", () => {
           retry: () => {},
         },
       ],
-    } as unknown as MessageBatch<typeof body>;
+    } as unknown as MessageBatch<PipelineMessage>;
 
     await normalizerWorker.queue(batch, {
       D1: noopD1(),

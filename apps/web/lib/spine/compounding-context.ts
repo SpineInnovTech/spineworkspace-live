@@ -76,7 +76,7 @@ export function hasSpineAnchor(anchor: SpineContextAnchor): boolean {
 export function assertSpineAnchoredTwinAction(
   action: TwinAnchoredAction,
   anchor: SpineContextAnchor
-): { ok: true } | { ok: false; error: string } {
+): { ok: boolean; error?: string } {
   if (action === "store" || action === "approve") {
     return { ok: true };
   }

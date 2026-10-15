@@ -8,7 +8,7 @@
       "@spineworkspace/context-contracts": ["../context-contracts/index.ts"],
       "@spineworkspace/types": ["../types/src/index.ts"]
     },
-    "lib": ["ES2022"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "declaration": true,
     "declarationMap": true,
     "outDir": "./dist",

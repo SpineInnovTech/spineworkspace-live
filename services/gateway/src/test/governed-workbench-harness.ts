@@ -117,7 +117,20 @@ function governedProposalForTenant(
   return { tenant_id: tenantId, ...row };
 }
 
-export function createGovernedWorkbenchDb(options: { seedProposal?: GovernedProposalRow } = {}) {
+export type GovernedMembership = {
+  id: string;
+  principal_id: string;
+  tenant_id: string;
+  role: string;
+  status: string;
+};
+
+export function createGovernedWorkbenchDb(
+  options: {
+    seedProposal?: GovernedProposalRow;
+    seedMemberships?: GovernedMembership[];
+  } = {}
+) {
   const proposals = new Map<string, GovernedProposalRow>();
   if (options.seedProposal?.id) {
     proposals.set(String(options.seedProposal.id), governedProposalForTenant(options.seedProposal));
@@ -136,6 +149,13 @@ export function createGovernedWorkbenchDb(options: { seedProposal?: GovernedProp
     },
   ];
 
+  const defaultMemberships: GovernedMembership[] = options.seedMemberships ?? [
+    { id: ACTOR, principal_id: ACTOR, tenant_id: governedTenantId, role: "Manager", status: "active" },
+    { id: ACTOR, principal_id: ACTOR, tenant_id: "tenant-b", role: "Manager", status: "active" },
+    { id: "user-b", principal_id: "user-b", tenant_id: governedTenantId, role: "member", status: "active" },
+    { id: "user-viewer", principal_id: "user-viewer", tenant_id: governedTenantId, role: "viewer", status: "active" },
+  ];
+
   const db = {
     prepare: vi.fn((sql: string) => ({
       bind: (...binds: unknown[]) => ({
@@ -150,6 +170,15 @@ export function createGovernedWorkbenchDb(options: { seedProposal?: GovernedProp
                   metadata: "{}",
                 },
               ],
+            };
+          }
+          if (sql.includes("FROM tenant_users")) {
+            const pid = String(binds[0] ?? "");
+            const filtered = defaultMemberships.filter(
+              (m) => (m.principal_id === pid || m.id === pid) && m.status === "active"
+            );
+            return {
+              results: filtered.length > 0 ? filtered : defaultMemberships.filter((m) => m.principal_id === ACTOR),
             };
           }
           return { results: [] };
@@ -168,7 +197,11 @@ export function createGovernedWorkbenchDb(options: { seedProposal?: GovernedProp
             return row;
           }
           if (sql.includes("FROM tenant_users")) {
-            return null;
+            const pid = String(binds[0] ?? binds[1] ?? "");
+            const matched = defaultMemberships.find(
+              (m) => (m.principal_id === pid || m.id === pid) && m.status === "active"
+            );
+            return matched ?? { id: ACTOR, tenant_id: governedTenantId, role: "Manager" };
           }
           if (sql.includes("FROM tenant_spine_config")) return null;
           if (sql.includes("FROM spine_entities") && sql.includes("(source_id = ? OR id = ?)")) {

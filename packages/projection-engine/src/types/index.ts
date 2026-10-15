@@ -3,7 +3,6 @@ import type {
   CanonicalEntityEnvelope,
   RelationshipWrite,
   RootConcept,
-  RelationshipType,
   SpineEvidenceRef,
 } from "@spineworkspace/types";
 
@@ -541,7 +540,9 @@ export function mapSpineEntityToView(entity: CanonicalEntityEnvelope): SpineEnti
     created_at: entity.metadata?.created_at || entity.valid_from || new Date().toISOString(),
     name:
       (payload.name as string) ||
+      (payload.Name as string) ||
       (payload.title as string) ||
+      (payload.Title as string) ||
       (payload.subject as string) ||
       (payload.deal_name as string) ||
       (payload.company_name as string) ||

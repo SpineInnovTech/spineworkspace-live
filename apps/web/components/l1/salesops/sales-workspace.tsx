@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { EntityKanban } from "@/components/l1/workbench/entity-kanban";
 import { EntityList } from "@/components/l1/workbench/entity-list";
 import { useSpineEntitiesBatch } from "@/hooks/use-spine-entities";
@@ -26,7 +26,7 @@ export function DepartmentWorkspace({
   }
 
   const entities = useSpineEntitiesBatch([config.objectType]);
-  const rows: BusinessObject[] = entities.data?.[config.objectType] || [];
+  const rows = (entities.data?.[config.objectType] as unknown as BusinessObject[] | undefined) || [];
 
   const columns =
     config.views
@@ -44,7 +44,7 @@ export function DepartmentWorkspace({
 
   return (
     <div className="h-full flex flex-col bg-background">
-      <div className="flex-shrink-0 border-b border-border bg-card/50 backdrop-blur px-6 py-3 flex items-center justify-between">
+      <div className="flex-shrink-0 border-b border-border bg-white border-[#E8E8E9]/50 backdrop-blur px-6 py-3 flex items-center justify-between">
         <div>
           <h1 className="text-xl">{config.label}</h1>
           <p className="text-xs text-muted-foreground mt-0.5">{config.description}</p>

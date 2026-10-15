@@ -15,7 +15,7 @@
  */
 
 import type { Env } from "./types";
-import { ensureSchema, runMigrations } from "./schema.sql";
+import { ensureSchema, runMigrations } from "./schema-sql";
 import { SessionMemoryDO } from "./do/session-memory-do";
 import { IngestCoordinatorDO } from "./do/ingest-coordinator-do";
 import { SessionIngestWorkflow } from "./workflows/session-ingest-workflow";

@@ -1,9 +1,9 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import Link from 'next/link'
 import {
-  AlertTriangle,
-  Boxes,
+  AlertTriangle, 
   Briefcase,
   CheckCircle2,
   GitBranch,
@@ -11,8 +11,7 @@ import {
   RefreshCw,
   Search,
   Shield,
-} from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+  Sparkles} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -21,8 +20,7 @@ import {
   PageHeader,
   Stat,
   StatRow,
-  StatusBadge,
-} from '@/components/iw/primitives'
+  StatusBadge} from '@/components/iw/primitives'
 import { useConnectedEcosystem } from '@/lib/platform/connected-ecosystem-client'
 import { EcosystemActivationBench } from '@/components/platform/ecosystem-activation-bench'
 import type { ConnectedEcosystemEstate } from '@spineworkspace/contracts'
@@ -222,10 +220,18 @@ export function ConnectedEcosystemView() {
         title="Connected Ecosystem"
         description="Hosts, provider identities, auth bindings, and connection routes discovered through existing connections — persisted in Spine. Credentials stay with their owners."
         actions={
-          <Button variant="outline" size="sm" onClick={() => ecosystem.refetch()}>
-            <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-            Refresh
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" asChild className="border-[#BAE0FF] bg-[#F0F7FF] text-[#0176D3] hover:bg-[#EAF4FF]">
+              <Link href="/workspace/host-environments">
+                <Sparkles className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                Host Environments (HCE)
+              </Link>
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => ecosystem.refetch()}>
+              <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              Refresh
+            </Button>
+          </div>
         }
       />
 
@@ -383,8 +389,7 @@ export function ConnectedEcosystemView() {
                   </span>
                 ),
                 routes: <span className="tabular-nums text-xs">{b.routeCount}</span>,
-                status: <StatusBadge tone={bindingTone(b.status)}>{b.status}</StatusBadge>,
-              }))}
+                status: <StatusBadge tone={bindingTone(b.status)}>{b.status}</StatusBadge>}))}
           />
         </CardContent>
       </Card>

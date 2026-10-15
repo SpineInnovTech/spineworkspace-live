@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useCallback } from "react";
-import { ArrowRight, ChevronLeft, Database } from "lucide-react";
+import { ArrowRight, ChevronLeft } from "lucide-react";
 
 interface ProfileStepProps {
   onComplete: (data: { industry: string; department: string; companySize: string }) => void;

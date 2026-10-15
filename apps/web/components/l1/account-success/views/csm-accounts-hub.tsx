@@ -3,7 +3,6 @@
  * Account Success Product Family
  */
 import React from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import {
   Activity,
@@ -29,7 +28,7 @@ function StatCard({
   color?: string;
 }) {
   return (
-    <div className="p-4 border rounded-lg bg-card">
+    <div className="p-4 border rounded-lg bg-white border-[#E8E8E9]">
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs text-muted-foreground">{title}</span>
         <span className={color}>{icon}</span>

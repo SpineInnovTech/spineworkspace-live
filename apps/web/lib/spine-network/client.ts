@@ -396,7 +396,7 @@ export class SpineNetworkClient {
    * Shows sync state, data availability, and error status per connector
    */
   async connectorsStatus(): Promise<ConnectorsStatusResponse> {
-    return this.callTool<{}, ConnectorsStatusResponse>("connectors.status", {});
+    return this.callTool<Record<string, unknown>, ConnectorsStatusResponse>("connectors.status", {});
   }
 
   /**

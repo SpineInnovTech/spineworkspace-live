@@ -4,7 +4,6 @@
  * Data: authenticated Gateway → canonical Neon Spine activity projection.
  */
 import { useState, useMemo } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import {
   useNeonSpineActivities,
   type SpineActivityStatus,
@@ -242,7 +241,7 @@ export function TasksCardsView() {
       {isComposerOpen && (
         <form
           onSubmit={createTask}
-          className="rounded-xl border bg-card p-5 grid grid-cols-1 md:grid-cols-2 gap-3"
+          className="rounded-xl border bg-white border-[#E8E8E9] p-5 grid grid-cols-1 md:grid-cols-2 gap-3"
           style={{ borderColor: "var(--border)" }}
         >
           <label className="text-xs font-medium text-muted-foreground">
@@ -311,7 +310,7 @@ export function TasksCardsView() {
 
       {/* Filters */}
       <div
-        className="rounded-xl border bg-card px-5 py-3 flex flex-wrap items-center gap-3"
+        className="rounded-xl border bg-white border-[#E8E8E9] px-5 py-3 flex flex-wrap items-center gap-3"
         style={{ borderColor: "var(--border)" }}
       >
         <Filter size={14} className="text-muted-foreground" />
@@ -355,7 +354,7 @@ export function TasksCardsView() {
           return (
             <div
               key={task.id}
-              className="rounded-xl border bg-card overflow-hidden transition-all hover:shadow-md hover:border-[var(--iw-signal-info)]/30"
+              className="rounded-xl border bg-white border-[#E8E8E9] overflow-hidden transition-all hover:shadow-md hover:border-[var(--iw-signal-info)]/30"
               style={{ borderColor: "var(--border)" }}
             >
               <div className="p-5">
@@ -459,7 +458,7 @@ export function TasksCardsView() {
 
       {filteredTasks.length === 0 && (
         <div
-          className="rounded-xl border bg-card p-12 text-center"
+          className="rounded-xl border bg-white border-[#E8E8E9] p-12 text-center"
           style={{ borderColor: "var(--border)" }}
         >
           <CheckSquare size={40} className="text-muted-foreground mx-auto mb-3" />

@@ -5,6 +5,8 @@
  * D1 `tenants` / `tenant_users` is a projection, not a YAML tenant list.
  * Customer Zero is not a special case — same path as every other tenant.
  *
+ * Existing memberships retain their durable role, lifecycle and preferences;
+ * a session claim cannot replace that authority or rebind it by email.
  * Persistence is many-to-many: one principal, many tenants, independent roles.
  * Fail closed when a required projection write does not land.
  */
@@ -38,7 +40,7 @@ export type MembershipSyncResult =
     }
   | {
       ok: false;
-      code: "MEMBERSHIP_SYNC_FAILED";
+      code: "MEMBERSHIP_SYNC_FAILED" | "MEMBERSHIP_INACTIVE" | "MEMBERSHIP_PRINCIPAL_MISMATCH";
       message: string;
     };
 
@@ -86,18 +88,31 @@ export async function ensureVerifiedTenantMembership(
       .run();
 
     const byPrincipal = await env.DB.prepare(
-      `SELECT id FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH}`
+      `SELECT id, principal_id, status FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH}`
     )
       .bind(tenantId, principalId, principalId)
-      .first<{ id?: string }>();
+      .first<{ id?: string; principal_id?: string | null; status?: string }>();
 
     if (byPrincipal?.id) {
+      if (byPrincipal.principal_id && byPrincipal.principal_id !== principalId) {
+        return { ok: false, code: "MEMBERSHIP_PRINCIPAL_MISMATCH", message: "membership_principal_mismatch" };
+      }
+      if (byPrincipal.status !== "active") return { ok: false, code: "MEMBERSHIP_INACTIVE", message: "membership_inactive" };
+      // Merge on the current SQL value so a concurrent work-profile update is
+      // preserved. Role and status belong to the durable membership lifecycle.
       await env.DB.prepare(
         `UPDATE tenant_users
-            SET principal_id = ?, role = ?, status = 'active', email = ?, metadata = ?, updated_at = ?
-          WHERE id = ?`
+            SET principal_id = ?, email = ?,
+                metadata = json_set(
+                  CASE WHEN json_valid(metadata)
+                    THEN CASE WHEN json_type(metadata) = 'object' THEN metadata ELSE '{}' END
+                    ELSE '{}' END,
+                  '$.membership_source', 'verified_identity'),
+                updated_at = ?
+          WHERE id = ? AND tenant_id = ? AND status = 'active'
+            AND (principal_id = ? OR principal_id IS NULL)`
       )
-        .bind(principalId, role, email, metadata, now, byPrincipal.id)
+        .bind(principalId, email, now, byPrincipal.id, tenantId, principalId)
         .run();
     } else {
       const byEmail = await env.DB.prepare(
@@ -107,13 +122,8 @@ export async function ensureVerifiedTenantMembership(
         .first<{ id?: string }>();
 
       if (byEmail?.id) {
-        await env.DB.prepare(
-          `UPDATE tenant_users
-              SET principal_id = ?, role = ?, status = 'active', metadata = ?, updated_at = ?
-            WHERE id = ?`
-        )
-          .bind(principalId, role, metadata, now, byEmail.id)
-          .run();
+        // Email is mutable contact data, not a principal-linking credential.
+        return { ok: false, code: "MEMBERSHIP_PRINCIPAL_MISMATCH", message: "membership_principal_mismatch" };
       } else {
         await env.DB.prepare(
           `INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, metadata, created_at, updated_at)

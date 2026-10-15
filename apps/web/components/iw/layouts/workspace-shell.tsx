@@ -9,7 +9,7 @@ import {
   Settings,
   UserRound,
 } from 'lucide-react'
-import { OnboardingFlow } from '@/components/iw/onboarding/onboarding-flow'
+import { useRouter } from 'next/navigation'
 import { TwinPanel } from '@/components/iw/panels/twin-panel'
 import {
   Sidebar,
@@ -37,12 +37,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { SpineLogo } from '@/components/brand/spine-logo'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { buildIwNavSections, type NavItem } from '@/components/iw/config/nav'
+import { buildIwNavSections } from '@/components/iw/config/nav'
 import { HomeView } from '@/components/iw/views/home'
 import { MY_WORK_VIEWS } from '@/components/iw/views/my-work'
 import { COMMUNICATIONS_VIEWS } from '@/components/iw/views/communications'
@@ -94,6 +95,7 @@ export function WorkspaceShell() {
 }
 
 function WorkspaceShellContent() {
+  const router = useRouter()
   const { projection } = useRoleProjection()
   const { user, signOut } = useAuth()
   const {
@@ -227,30 +229,28 @@ function WorkspaceShellContent() {
     dispatch({ type: 'set-active-context', context: shellContext })
   }, [activeContext, dispatch, openEntity, shellContext])
 
+  useEffect(() => {
+    if (!projection) router.replace('/workspace/my-work')
+  }, [projection, router])
+
   if (!projection) {
     return (
-      <OnboardingFlow
-        onComplete={() => {
-          // Role projection set in OnboardingFlow — component re-renders on state update.
-        }}
-      />
+      <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">
+        Opening My Work…
+      </div>
     )
   }
 
   const displayName = user?.name ?? 'Arya Kapoor'
   const displayEmail = user?.email ?? 'arya@spineworkspace.com'
-  const displayAvatar = user?.avatar ?? 'AK'
+  const displayAvatar = (user && 'avatar' in user && typeof user.avatar === 'string' ? user.avatar : undefined) ?? 'AK'
 
   return (
     <SidebarProvider>
       <Sidebar collapsible="offcanvas">
         <SidebarHeader>
           <div className="flex items-center gap-2 px-2 py-1.5">
-            <img
-              src="/spineworkspace-logomark-woven.svg"
-              alt="SpineWorkspace"
-              className="size-7 rounded-md"
-            />
+            <SpineLogo variant="on-dark" className="size-7 text-sidebar-foreground" />
             <div className="flex flex-col">
               <span className="text-sm font-semibold leading-none">SpineWorkspace</span>
               <span className="mt-0.5 text-xs text-muted-foreground">Workspace One</span>
@@ -329,11 +329,7 @@ function WorkspaceShellContent() {
 
           {/* Brand footer */}
           <div className="flex items-center gap-2 px-2 pt-2 border-t border-border/50">
-            <img
-              src="/spineworkspace-logomark-woven.svg"
-              alt="SpineWorkspace"
-              className="w-4 h-4 rounded opacity-50"
-            />
+            <SpineLogo variant="on-dark" className="size-4 text-sidebar-foreground/50" />
             <span className="text-[10px] text-muted-foreground/50">Powered by SpineWorkspace</span>
           </div>
         </SidebarFooter>

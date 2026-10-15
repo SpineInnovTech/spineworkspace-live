@@ -6,7 +6,7 @@
 import { useState, useMemo } from "react";
 import { useAuth } from "@/components/core/auth/auth-provider";
 import { useL2Insights, useL2Recommendations } from "@/hooks/use-l2";
-import { AlertTriangle, Search, TrendingDown, Clock, Users } from "lucide-react";
+import { AlertTriangle, Search, Users } from "lucide-react";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 
 export function StudentTeacherAtRiskView() {
@@ -37,7 +37,7 @@ export function StudentTeacherAtRiskView() {
     return list;
   }, [students, search]);
 
-  const riskReasonColor = (reason: string) => {
+  const _riskReasonColor = (reason: string) => {
     switch (reason?.toLowerCase()) {
       case "attendance":
         return "var(--iw-warning)";
@@ -110,7 +110,7 @@ export function StudentTeacherAtRiskView() {
             return (
               <div
                 key={s.student_id || s.id}
-                className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+                className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">

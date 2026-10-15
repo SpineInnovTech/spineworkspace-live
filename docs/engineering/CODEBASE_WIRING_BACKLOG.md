@@ -1,6 +1,8 @@
 # Codebase vs infra wiring backlog
 
 **Trace:** SPINE-OPS  
+
+**Preserve-first rule (2026-10-11):** Do not equate missing imports with disposable code. Keep every existing app/service/package until its canonical purpose, caller, tenant/host authority, runtime proof and verified outcome have been mapped. Unwired components become explicit integration work, not bulk-deletion candidates. See [Code Value and Wiring Doctrine](../canon/CODE_VALUE_AND_WIRING_DOCTRINE.md) and `config/governance/component-value-inventory.json` (14 apps, 44 services, 60 packages baseline). Run `pnpm run audit:component-value` for the read-only connection evidence and ownership-review candidates; it does not certify runtime liveness.
 **Purpose:** Separate what the **monorepo code** must express from what **infra, agents, and final wiring** prove in live environments.
 
 ## Domain Work + Twin loops (target spec)
@@ -34,6 +36,14 @@ Canon: `docs/canon/SPINE_COMPOUNDING_ASSET.md` (OODA + truth→memory→truth). 
 - `provision-tenant` delegates to Gateway workspace provision (no client `tenantId`, no dead `/tenants/provision` URL).
 - Post-auth routing: workspace when tenant exists, else onboarding (`lib/auth/post-auth-destination.ts`).
 - `spineStore.activateApp` no longer POSTs invalid payloads to the installation state machine.
+
+## P0 — two-host Spine Network context and delegated capability closure (2026-10-11)
+
+See [Issue #440](https://github.com/SpineInnovLabs/spineworkspace-live/issues/440). The founder's Grok session reportedly accessed Gmail, Calendar, Drive and other host-owned apps, but the context was not confirmed promoted into the Workbench and Spine Network was not connected in the ChatGPT environment. This is a live acceptance gap, not removable "unused" code.
+
+**Wiring path:** Grok authorized source/handoff → host-push Loader → canonical Neon/D1 → Workbench projection → OneAuth-bound Spine Network context read in ChatGPT → optional explicitly delegated host capability → govern/observe/reconcile. The absence of a ChatGPT Spine Network installation is distinct from canonical ingestion and distinct again from access to ChatGPT-private connected tools. Preserve the existing host adapters, connector manifests, continuity tools and governance code; build missing connections rather than replacing them.
+
+**Blocking proof:** fresh original-host Gmail and Calendar replay/Neon-D1/Workbench readback, verified ChatGPT custom connector installation and OAuth tools/list, Grok-origin authorized participation, bidirectional context/Work continuity, host scopes/revocation/second-tenant denial, and an explicitly delegated tool proof only where supported.
 
 ## Priority — runtime proof (Definition of Done)
 

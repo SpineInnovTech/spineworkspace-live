@@ -3,30 +3,19 @@
  * All data from Spine SSOT service projection.
  */
 import { useState, useMemo } from "react";
-import {
-  Ticket,
+import { 
   Users,
-  BookOpen,
-  BarChart3,
-  Star,
+  BookOpen, 
   Search,
-  Plus,
-  Clock,
-  CheckCircle,
-  AlertTriangle,
-  X,
-  ChevronRight,
-  ArrowUpRight,
-  Filter,
+  Plus,   
+  X, 
   TrendingUp,
   TrendingDown,
   ThumbsUp,
-  ThumbsDown,
-  MessageSquare,
-} from "lucide-react";
+  ThumbsDown} from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { formatCurrency, healthColor } from "../spine-projection";
+import { healthColor } from "../spine-projection";
 
 /* ═══════════ Ticket Queue ═══════════ */
 export function ServiceTicketsView() {
@@ -105,7 +94,7 @@ export function ServiceTicketsView() {
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-6">
-        <div className="bg-card border border-border rounded-xl overflow-hidden">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
           <div
             className="grid grid-cols-[1fr_2fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
             style={{ fontWeight: 600 }}
@@ -215,7 +204,7 @@ export function ServiceCustomersView() {
             return (
               <div
                 key={c.customer_id || c.id}
-                className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+                className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
               >
                 <div className="flex items-start gap-3 mb-3">
                   <div
@@ -313,7 +302,7 @@ export function ServiceKnowledgeView() {
           {filtered.map((a: any) => (
             <div
               key={a.article_id || a.id}
-              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+              className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2">
@@ -405,7 +394,7 @@ export function ServiceAnalyticsView() {
         />
       </div>
 
-      <div className="bg-card border border-border rounded-xl p-5">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
         <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
           Ticket Volume (Daily)
         </h3>
@@ -464,7 +453,7 @@ export function ServiceAnalyticsView() {
 
       {/* Metrics Table */}
       {metrics.length > 0 && (
-        <div className="bg-card border border-border rounded-xl overflow-hidden">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
           <div
             className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
             style={{ fontWeight: 600 }}
@@ -561,7 +550,7 @@ export function ServiceCSATView() {
       </div>
 
       {distribution.length > 0 ? (
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Rating Distribution
           </h3>
@@ -585,7 +574,7 @@ export function ServiceCSATView() {
           </div>
         </div>
       ) : (
-        <div className="bg-card border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-12 text-center text-sm text-muted-foreground">
           No CSAT data yet. Connect your service tools to populate.
         </div>
       )}
@@ -601,7 +590,7 @@ export function ServiceCSATView() {
             return (
               <div
                 key={r.response_id || r.id}
-                className="bg-card border border-border rounded-lg p-3 flex items-start gap-3"
+                className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3 flex items-start gap-3"
               >
                 <div
                   className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
@@ -660,8 +649,8 @@ function TicketDrawer({ ticket, onClose }: { ticket: any; onClose: () => void })
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative w-full max-w-md bg-card border-l border-border h-full overflow-y-auto animate-in slide-in-from-right">
-        <div className="sticky top-0 bg-card border-b border-border px-6 py-4 z-10">
+      <div className="relative w-full max-w-md bg-white border-[#E8E8E9] border-l border-border h-full overflow-y-auto animate-in slide-in-from-right">
+        <div className="sticky top-0 bg-white border-[#E8E8E9] border-b border-border px-6 py-4 z-10">
           <div className="flex items-start justify-between">
             <div>
               <h3 className="text-lg" style={{ fontWeight: 600 }}>
@@ -733,7 +722,7 @@ function MetricCard({
   sub?: string;
 }) {
   return (
-    <div className="bg-card border border-border rounded-xl p-4">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4">
       <p className="text-xs text-muted-foreground mb-1">{label}</p>
       <p className="text-xl" style={{ fontWeight: 700, color }}>
         {value}

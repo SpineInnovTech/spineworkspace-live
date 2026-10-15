@@ -143,7 +143,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               <button
                 key={uc.value}
                 type="button"
-                onClick={() => updateData({ useCase: uc.value as any })}
+                onClick={() => updateData({ useCase: uc.value as OnboardingData["useCase"] })}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -373,7 +373,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               </label>
               <select
                 value={data.workspacePreference}
-                onChange={(e) => updateData({ workspacePreference: e.target.value as any })}
+                onChange={(e) => updateData({ workspacePreference: e.target.value as OnboardingData["workspacePreference"] })}
                 style={{
                   width: "100%",
                   padding: `${iwTokens.spacing.sm} ${iwTokens.spacing.md}`,

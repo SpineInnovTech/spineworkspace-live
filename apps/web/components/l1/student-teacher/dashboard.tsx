@@ -7,13 +7,9 @@ import {
   BookOpen,
   AlertTriangle,
   TrendingUp,
-  Users,
-  ArrowUpRight,
-  ArrowDownRight,
+  Users,  
   Loader2,
-  CheckCircle,
-  Clock,
-} from "lucide-react";
+  CheckCircle} from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
@@ -29,7 +25,7 @@ export function StudentTeacherDashboard() {
   ]);
   const students = batch.student ?? [];
   const courses = batch.course ?? [];
-  const assignments = batch.assignment ?? [];
+  const _assignments = batch.assignment ?? [];
   const insights = batch.generated_insight ?? [];
 
   if (loading) {
@@ -100,7 +96,7 @@ export function StudentTeacherDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Grade Distribution */}
-        <div className="lg:col-span-2 bg-card border border-border rounded-lg p-4">
+        <div className="lg:col-span-2 bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-4">Grade Distribution</h3>
           {gradeDistribution.length > 0 ? (
             <div className="h-[220px]">
@@ -129,7 +125,7 @@ export function StudentTeacherDashboard() {
         </div>
 
         {/* At-Risk Students */}
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold">At-Risk Students</h3>
             <AlertTriangle className="w-4 h-4 text-[var(--iw-danger)]" />
@@ -163,7 +159,7 @@ export function StudentTeacherDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Active Courses */}
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-3">Active Courses</h3>
           {courses.length > 0 ? (
             <div className="space-y-2">
@@ -191,7 +187,7 @@ export function StudentTeacherDashboard() {
         </div>
 
         {/* AI Insights */}
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-3">AI Insights</h3>
           {newInsights.length > 0 ? (
             <div className="space-y-2">
@@ -228,7 +224,7 @@ function KPI({
   color: string;
 }) {
   return (
-    <div className="bg-card border border-border rounded-lg p-3">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3">
       <div className="flex items-center gap-2 mb-1">
         <div
           className="w-6 h-6 rounded flex items-center justify-center"

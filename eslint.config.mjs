@@ -90,10 +90,27 @@ export default [
     },
   },
   {
+    // apps/web carries a large surface of untyped API responses and JSON
+    // payloads (legacy fetches, provider callbacks, projection rows) where
+    // `any` is the current boundary type. Surfaced as warnings — the typed
+    // audit to replace them with real contracts is tracked as debt, not
+    // silently allowed. New code should still write real types.
+    files: ["apps/web/**"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "warn",
+    },
+  },
+  {
     ignores: [
       "**/node_modules/**",
       "**/dist/**",
       "**/build/**",
+      "**/.next/**",
+      "**/.open-next/**",
+      "**/.turbo/**",
+      "**/next-env.d.ts",
+      "**/worker-configuration.d.ts",
+      "**/cloudflare-env.d.ts",
       "**/reference/**",
       "**/spineworkspace-complete/**",
       "**/iw-continuity-bridge/**",

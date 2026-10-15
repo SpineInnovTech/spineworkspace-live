@@ -4,30 +4,10 @@
  * RevOps Inner Views — Pipeline Visibility, Forecasting, Quota, Analytics, Teams
  * All data from Spine SSOT sales projection — context-aware rendering.
  */
-import { useState, useMemo } from "react";
-import {
-  DollarSign,
+import { useState } from "react";
+import { 
   TrendingUp,
-  TrendingDown,
-  Target,
-  Activity,
-  Users,
-  BarChart3,
-  PieChart as PieChartIcon,
-  Filter,
-  Search,
-  ChevronDown,
-  ArrowUpRight,
-  ArrowDownRight,
-  Clock,
-  Calendar,
-  Zap,
-  Award,
-  AlertTriangle,
-  CheckCircle,
-  Eye,
-  Layers,
-} from "lucide-react";
+  TrendingDown} from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -38,17 +18,14 @@ import {
   ResponsiveContainer,
   AreaChart,
   Area,
-  Cell,
-} from "recharts";
+  Cell} from "recharts";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 import {
   formatCurrency,
   dealStageConfig,
   calculateWeightedPipeline,
   calculateWinRate,
-  calculateAvgDealSize,
-  trendColor,
-} from "../spine-projection";
+  calculateAvgDealSize} from "../spine-projection";
 
 /* ═══════════ Pipeline Visibility ═══════════ */
 export function PipelineView() {
@@ -61,12 +38,11 @@ export function PipelineView() {
   const totalPipeline = openDeals.reduce((s: number, d: any) => s + d.amount, 0);
   const weighted = calculateWeightedPipeline(deals);
 
-  const funnelData = stages.map((s: any) => ({
+  const _funnelData = stages.map((s: any) => ({
     name: dealStageConfig[s.stage]?.label || s.stage,
     value: s.count,
     amount: s.value,
-    fill: dealStageConfig[s.stage]?.color || "var(--iw-text-muted)",
-  }));
+    fill: dealStageConfig[s.stage]?.color || "var(--iw-text-muted)"}));
 
   return (
     <div className="p-6 space-y-6 overflow-y-auto h-full">
@@ -114,7 +90,7 @@ export function PipelineView() {
       </div>
 
       {view === "funnel" ? (
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Conversion Funnel
           </h3>
@@ -136,8 +112,7 @@ export function PipelineView() {
                         className="h-full rounded-lg flex items-center px-3 transition"
                         style={{
                           width: `${Math.max(pct, 10)}%`,
-                          backgroundColor: cfg?.color || "var(--iw-text-muted)",
-                        }}
+                          backgroundColor: cfg?.color || "var(--iw-text-muted)"}}
                       >
                         <span className="text-white text-xs" style={{ fontWeight: 600 }}>
                           {s.count} deals
@@ -157,7 +132,7 @@ export function PipelineView() {
           </div>
         </div>
       ) : (
-        <div className="bg-card border border-border rounded-xl overflow-hidden">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
           <div
             className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
             style={{ fontWeight: 600 }}
@@ -187,8 +162,7 @@ export function PipelineView() {
                   style={{
                     backgroundColor: `${dealStageConfig[d.stage]?.color || "var(--iw-text-muted)"}20`,
                     color: dealStageConfig[d.stage]?.color,
-                    fontWeight: 600,
-                  }}
+                    fontWeight: 600}}
                 >
                   {dealStageConfig[d.stage]?.label || d.stage}
                 </span>
@@ -218,7 +192,7 @@ export function PipelineView() {
 export function ForecastView() {
   const { data: proj } = useHydrateProjection<any>("revops");
   const summary = proj?.summary || {};
-  const deals = proj?.deals || [];
+  const _deals = proj?.deals || [];
 
   const quota = summary.quotaQ1 || 1200000;
   const closed = summary.closedWonQ1 || 163000;
@@ -276,7 +250,7 @@ export function ForecastView() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Forecast Waterfall */}
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Forecast Breakdown
           </h3>
@@ -309,8 +283,7 @@ export function ForecastView() {
               className="text-sm"
               style={{
                 fontWeight: 700,
-                color: best >= quota ? "var(--iw-success)" : "var(--iw-danger)",
-              }}
+                color: best >= quota ? "var(--iw-success)" : "var(--iw-danger)"}}
             >
               {Math.round((best / quota) * 100)}%
             </span>
@@ -318,7 +291,7 @@ export function ForecastView() {
         </div>
 
         {/* Monthly Trend */}
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Monthly Trend
           </h3>
@@ -336,8 +309,7 @@ export function ForecastView() {
                     backgroundColor: "var(--card)",
                     border: "1px solid var(--border)",
                     borderRadius: 8,
-                    fontSize: 12,
-                  }}
+                    fontSize: 12}}
                 />
                 <Area
                   type="monotone"
@@ -409,7 +381,7 @@ export function QuotaView() {
         />
       </div>
 
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
         <div
           className="grid grid-cols-[2fr_1fr_1fr_1fr_2fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
           style={{ fontWeight: 600 }}
@@ -456,8 +428,7 @@ export function QuotaView() {
                       ? "var(--iw-success)"
                       : rep.attainment >= 50
                         ? "var(--iw-warning)"
-                        : "var(--iw-danger)",
-                }}
+                        : "var(--iw-danger)"}}
               >
                 {rep.attainment}%
               </span>
@@ -471,8 +442,7 @@ export function QuotaView() {
                         ? "var(--iw-success)"
                         : rep.attainment >= 50
                           ? "var(--iw-warning)"
-                          : "var(--iw-danger)",
-                  }}
+                          : "var(--iw-danger)"}}
                 />
               </div>
             </div>
@@ -538,7 +508,7 @@ export function AnalyticsView() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Stage Velocity */}
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Stage Velocity (Avg Days)
           </h3>
@@ -558,8 +528,7 @@ export function AnalyticsView() {
                     backgroundColor: "var(--card)",
                     border: "1px solid var(--border)",
                     borderRadius: 8,
-                    fontSize: 12,
-                  }}
+                    fontSize: 12}}
                 />
                 <Bar
                   dataKey="days"
@@ -573,7 +542,7 @@ export function AnalyticsView() {
         </div>
 
         {/* Quarterly Revenue */}
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Quarterly Revenue ($K)
           </h3>
@@ -588,8 +557,7 @@ export function AnalyticsView() {
                     backgroundColor: "var(--card)",
                     border: "1px solid var(--border)",
                     borderRadius: 8,
-                    fontSize: 12,
-                  }}
+                    fontSize: 12}}
                 />
                 <Bar dataKey="revenue" fill="var(--iw-success)" radius={[4, 4, 0, 0]} barSize={32}>
                   {quarterlyTrend.map((_, i) => (
@@ -639,7 +607,7 @@ export function CohortView() {
         Revenue retention by customer cohort over time
       </p>
 
-      <div className="bg-card border border-border rounded-xl p-5 overflow-x-auto">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-[10px] text-muted-foreground uppercase tracking-wider">
@@ -706,8 +674,7 @@ export function TeamView() {
     emailsSent: rep.emailsSent ?? rep.emails_sent ?? "—",
     meetingsHeld: rep.meetingsHeld ?? rep.meetings_held ?? "—",
     responseTime: rep.responseTime ?? rep.response_time ?? "—",
-    pipeline: rep.pipeline ?? rep.revenue ?? 0,
-  }));
+    pipeline: rep.pipeline ?? rep.revenue ?? 0}));
 
   return (
     <div className="p-6 space-y-6 overflow-y-auto h-full">
@@ -715,7 +682,7 @@ export function TeamView() {
         Team Performance
       </h2>
 
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
         <div
           className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_1fr] gap-2 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
           style={{ fontWeight: 600 }}
@@ -757,7 +724,7 @@ export function TeamView() {
       </div>
 
       {/* Activity Chart */}
-      <div className="bg-card border border-border rounded-xl p-5">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
         <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
           Weekly Activity Volume
         </h3>
@@ -772,8 +739,7 @@ export function TeamView() {
                   backgroundColor: "var(--card)",
                   border: "1px solid var(--border)",
                   borderRadius: 8,
-                  fontSize: 12,
-                }}
+                  fontSize: 12}}
               />
               <Bar dataKey="calls" fill="var(--iw-success)" radius={[3, 3, 0, 0]} barSize={10} />
               <Bar
@@ -801,8 +767,7 @@ export function MetricsView() {
         { label: "MRR", value: "$178K", trend: 6.1, period: "vs last month" },
         { label: "NRR", value: "108%", trend: 2.3, period: "expanding" },
         { label: "GRR", value: "94%", trend: -0.5, period: "vs Q4" },
-      ],
-    },
+      ]},
     {
       category: "Efficiency",
       items: [
@@ -810,8 +775,7 @@ export function MetricsView() {
         { label: "LTV:CAC", value: "4.2x", trend: 12.0, period: "vs Q4" },
         { label: "Payback Period", value: "14mo", trend: -2.0, period: "months" },
         { label: "Magic Number", value: "0.82", trend: 5.0, period: "vs Q4" },
-      ],
-    },
+      ]},
     {
       category: "Pipeline",
       items: [
@@ -819,8 +783,7 @@ export function MetricsView() {
         { label: "Pipeline Coverage", value: "3.2x", trend: 0.4, period: "vs target 3x" },
         { label: "Avg Sales Cycle", value: "34d", trend: -3.0, period: "days faster" },
         { label: "Win Rate", value: "38%", trend: 5.0, period: "vs Q4" },
-      ],
-    },
+      ]},
   ];
 
   return (
@@ -844,7 +807,7 @@ export function MetricsView() {
             {cat.items.map((m) => (
               <div
                 key={m.label}
-                className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-shadow"
+                className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-shadow"
               >
                 <p className="text-xs text-muted-foreground mb-1">{m.label}</p>
                 <p className="text-xl" style={{ fontWeight: 700 }}>
@@ -860,8 +823,7 @@ export function MetricsView() {
                     className="text-[10px]"
                     style={{
                       color: m.trend >= 0 ? "var(--iw-success)" : "var(--iw-danger)",
-                      fontWeight: 500,
-                    }}
+                      fontWeight: 500}}
                   >
                     {m.trend >= 0 ? "+" : ""}
                     {m.trend}% {m.period}
@@ -881,15 +843,14 @@ function MetricCard({
   label,
   value,
   color,
-  sub,
-}: {
+  sub}: {
   label: string;
   value: string;
   color: string;
   sub?: string;
 }) {
   return (
-    <div className="bg-card border border-border rounded-xl p-4">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4">
       <p className="text-xs text-muted-foreground mb-1">{label}</p>
       <p className="text-xl" style={{ fontWeight: 700, color }}>
         {value}

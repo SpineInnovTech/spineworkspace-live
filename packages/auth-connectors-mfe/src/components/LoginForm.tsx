@@ -4,20 +4,24 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useAuthConnectors } from "./AuthConnectorsProvider";
 import { OAuthButtons } from "./OAuthButtons";
 import { iwTokens, cssVars } from "../lib/design-tokens";
 
 interface LoginFormProps {
-  onSuccess: (user: any) => void;
+  onSuccess: (user: unknown) => void;
   onSwitchToSignup: () => void;
 }
 
 export function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProps) {
-  const { signIn, loading, error, clearError } = useAuthConnectors();
+  const { signIn, loading, clearError, user } = useAuthConnectors();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    if (user) onSuccess?.(user);
+  }, [user, onSuccess]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

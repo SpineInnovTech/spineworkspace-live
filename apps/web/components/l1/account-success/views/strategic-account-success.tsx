@@ -9,15 +9,13 @@ import {
   DollarSign,
   Shield,
   Heart,
-  Calendar,
-  TrendingUp,
+  Calendar, 
   Target,
-  AlertTriangle,
-} from "lucide-react";
+  AlertTriangle} from "lucide-react";
 import type { AccountMaster } from "../csm-intelligence-data";
 
 export function StrategicAccountSuccess() {
-  const { data: projection } = useHydrateProjection("customer_success");
+  const { data: _projection } = useHydrateProjection("customer_success");
   const { data: batch, isLoading } = useWorkspaceEntitiesBatch([
     "account_master",
     "strategic_objective",
@@ -25,9 +23,9 @@ export function StrategicAccountSuccess() {
     "stakeholder_outcome",
   ]);
   const accounts = (batch.account_master ?? []) as AccountMaster[];
-  const objectives = batch.strategic_objective ?? [];
+  const _objectives = batch.strategic_objective ?? [];
   const initiatives = batch.initiative ?? [];
-  const outcomes = batch.stakeholder_outcome ?? [];
+  const _outcomes = batch.stakeholder_outcome ?? [];
 
   const totalArr = accounts.reduce((s, a) => s + (a.arr || 0), 0);
   const avgHealth = accounts.length
@@ -199,7 +197,7 @@ function BigStat({
   color: string;
 }) {
   return (
-    <div className="p-5 border rounded-lg bg-card">
+    <div className="p-5 border rounded-lg bg-white border-[#E8E8E9]">
       <div className={`mb-2 ${color}`}>{icon}</div>
       <p className="text-2xl font-bold">{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>

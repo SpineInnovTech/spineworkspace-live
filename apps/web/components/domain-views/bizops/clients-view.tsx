@@ -10,7 +10,7 @@ import { useWorkspaceEntities } from "@/lib/hooks/use-workspace-entities";
 import { formatCurrency, healthColor, type Client } from "./bizops-data";
 
 export function ClientsView() {
-  const { data: clients, isLoading } = useWorkspaceEntities<Client>("account");
+  const { data: clients, isLoading: _isLoading } = useWorkspaceEntities<Client>("account");
   const [search, setSearch] = useState("");
   const [healthFilter, setHealthFilter] = useState<"all" | "healthy" | "at-risk" | "critical">(
     "all"
@@ -67,7 +67,7 @@ export function ClientsView() {
             color: atRisk > 0 ? "var(--iw-danger)" : "var(--iw-success)",
           },
         ].map(({ label, value, color }) => (
-          <div key={label} className="bg-card border border-border rounded-lg p-3">
+          <div key={label} className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3">
             <p className="text-[10px] text-muted-foreground mb-1">{label}</p>
             <p className="text-xl font-bold" style={{ color }}>
               {value}
@@ -93,7 +93,7 @@ export function ClientsView() {
             <button
               key={f}
               onClick={() => setHealthFilter(f)}
-              className={`px-3 py-1 rounded text-xs transition capitalize ${healthFilter === f ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+              className={`px-3 py-1 rounded text-xs transition capitalize ${healthFilter === f ? "bg-white border-[#E8E8E9] shadow-sm" : "text-muted-foreground"}`}
             >
               {f}
             </button>
@@ -106,7 +106,7 @@ export function ClientsView() {
         {filtered.map((client) => (
           <div
             key={client.id}
-            className={`bg-card border rounded-lg p-4 hover:shadow-md transition cursor-pointer ${client.health === "critical" ? "border-[var(--iw-danger)]/30" : client.health === "at-risk" ? "border-[var(--iw-warning)]/30" : "border-border"}`}
+            className={`bg-white border-[#E8E8E9] border rounded-lg p-4 hover:shadow-md transition cursor-pointer ${client.health === "critical" ? "border-[var(--iw-danger)]/30" : client.health === "at-risk" ? "border-[var(--iw-warning)]/30" : "border-border"}`}
           >
             <div className="flex items-start justify-between mb-3">
               <div>
@@ -156,7 +156,7 @@ export function ClientsView() {
           </div>
         ))}
         {filtered.length === 0 && (
-          <div className="col-span-2 bg-card border border-border rounded-lg p-8 text-center">
+          <div className="col-span-2 bg-white border-[#E8E8E9] border border-border rounded-lg p-8 text-center">
             <Briefcase className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
             <p className="text-sm text-muted-foreground">
               No clients found. Connect your CRM to import client data.

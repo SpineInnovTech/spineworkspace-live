@@ -1,4 +1,5 @@
 name = "spineworkspace-schema-ai"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -14,6 +15,18 @@ head_sampling_rate = 1
 
 [vars]
 ENVIRONMENT = "production"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "SCHEMA_CACHE"
+id = "6339b4c902a344fbbea55508a50115b0"
+
+[[d1_databases]]
+binding = "SCHEMA_DB"
+database_name = "spineworkspace-schema-ai"
+database_id = "d41b4853-85bc-48b0-b191-b41ea42c500e"
 
 [env.dev]
 name = "spineworkspace-schema-ai-dev"

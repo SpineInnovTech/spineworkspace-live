@@ -118,7 +118,7 @@ function OpportunityButton({
       type="button"
       aria-label={`Select ${entity.name}`}
       aria-pressed={selected}
-      className="w-full rounded-md border border-border bg-card p-3 text-left shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="w-full rounded-md border border-border bg-white border-[#E8E8E9] p-3 text-left shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       onClick={() => onSelect(entity.id)}
     >
       <span className="block text-sm font-semibold">{entity.name}</span>
@@ -290,7 +290,7 @@ function ContinuityRail({
         ) : (
           <ul className="mt-2 space-y-2">
             {visibleSignals.map((signal) => (
-              <li key={signal.id} className="rounded-md border bg-card p-2">
+              <li key={signal.id} className="rounded-md border bg-white border-[#E8E8E9] p-2">
                 <p className="text-sm font-medium">{signal.title}</p>
                 <p className="text-xs">{signal.description}</p>
               </li>

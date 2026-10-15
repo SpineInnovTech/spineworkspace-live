@@ -4,7 +4,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { iwTokens, cssVars } from "../lib/design-tokens";
 import type { ConnectorUI, ConfigField } from "../types";
 

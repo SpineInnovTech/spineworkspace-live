@@ -7,7 +7,6 @@
 import { describe, it, expect } from "vitest";
 import { buildOmniRouteRequest, DEFAULT_ROUTE_PROFILES } from "./omni-route-adapter.js";
 import { LocalOmniRouteAdapter } from "./local-omni-route.js";
-import type { OmniRouteRequest, RouteProfile } from "./omni-route-adapter.js";
 
 describe("Route Profiles", () => {
   it("defines all7 route profiles", () => {
@@ -23,7 +22,7 @@ describe("Route Profiles", () => {
   });
 
   it("each profile has required configuration", () => {
-    for (const [profile, config] of Object.entries(DEFAULT_ROUTE_PROFILES)) {
+    for (const [, config] of Object.entries(DEFAULT_ROUTE_PROFILES)) {
       expect(config.description).toBeTruthy();
       expect(config.typical_use_cases.length).toBeGreaterThan(0);
       expect(config.default_fallback_policy).toBeTruthy();

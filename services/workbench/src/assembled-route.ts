@@ -15,7 +15,7 @@ import {
   type WorkbenchInternalBindings,
   type WorkbenchRelationalStore,
   type WorkbenchRouteIdentity,
-} from "../../../packages/context-contracts/src/workbench-route-assembly.ts";
+} from "../../../packages/context-contracts/src/workbench-route-assembly";
 
 import type { WorkbenchEnv } from "./env.js";
 
@@ -78,7 +78,8 @@ export async function resolveIdentityViaGatewayBinding(
   }
   if (!upstream.ok) return { error: "identity_unavailable" };
   const body: unknown = await upstream.json().catch(() => null);
-  const profile = isRecord(body) && isRecord(body.profile) ? body.profile : body;
+  const profile =
+    isRecord(body) && isRecord(body.profile) ? body.profile : isRecord(body) ? body : {};
   const dimensions = isRecord(profile) && isRecord(profile.dimensions) ? profile.dimensions : {};
   const tenantId = dimensionString(dimensions.tenantId);
   const principalId = dimensionString(dimensions.principalId);

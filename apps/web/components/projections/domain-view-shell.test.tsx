@@ -482,7 +482,7 @@ describe("DomainViewShell", () => {
 
     await user.click(screen.getByRole("tab", { name: "Execution" }));
     expect(screen.getByText("Prepare follow-up")).toBeTruthy();
-    expect(screen.getByText("approval required", { exact: false })).toBeTruthy();
+    expect(screen.getAllByText("approval required", { exact: false }).length).toBeGreaterThan(0);
   });
 
   it("fails closed for an authorized but unreviewed donor view", () => {
@@ -925,7 +925,7 @@ describe("cs host alias resolution", () => {
 
     expect(screen.queryByText("Risk truth")).toBeNull();
     expect(screen.getByRole("status", { name: "Source freshness" })).toBeTruthy();
-    expect(screen.getByText("Globex Inc")).toBeTruthy();
+    expect(screen.getAllByText("Globex Inc").length).toBeGreaterThanOrEqual(1);
   });
 
   it("fails closed for an unreviewed view under the cs alias", () => {

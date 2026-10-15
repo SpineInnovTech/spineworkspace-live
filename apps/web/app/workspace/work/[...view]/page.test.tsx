@@ -5,7 +5,24 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 
-import WorkViewPage from "./page";
+import { renderWorkViewPage as WorkViewPage } from "@/lib/workbench/work-view-page";
+
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`NEXT_REDIRECT:${url}`);
+  },
+  usePathname: () => "/workspace/work/deals",
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    refresh: vi.fn(),
+    prefetch: vi.fn(),
+  }),
+  useParams: () => ({ view: ["deals"] }),
+}));
 
 vi.mock("@/components/projections/work-region-slots", () => ({
   WorkRegionSlots: () => <div data-testid="work-region">Work region rendered</div>,

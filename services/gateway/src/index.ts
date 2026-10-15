@@ -39,7 +39,7 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
-import { SQL_PRINCIPAL_MATCH, SQL_TENANT_PRINCIPAL_MATCH } from "@spineworkspace/types";
+import { SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import {
   findTenantPrimaryWorkspaceId,
   listPrincipalMemberships,
@@ -105,6 +105,7 @@ import {
   requestedDomainFromRequest,
   roleGrantFor,
 } from "./domain-grants";
+import { workProfileFromMetadata } from "@spineworkspace/workbench-config";
 import {
   applyCorsHeaders,
   corsPreflight,
@@ -122,6 +123,11 @@ import {
 import { buildSessionContext } from "./session-context";
 import { routeTwinMachineContextFetch } from "./twin-machine-context";
 import { accessLevelForRole, stripClientTrustHeaders } from "./trust-headers";
+import {
+  authorityDenialResponse,
+  resolveRequestAuthority,
+  type AuthorityOk,
+} from "./request-authority";
 import { ensureCanonicalTenant, persistManualWorkCanonical } from "./canonical-registration";
 import { handleContinuityStatus } from "./continuity-status";
 
@@ -133,6 +139,9 @@ function oauthVerifyKey(env: Env): JsonWebKey | undefined {
     return undefined;
   }
 }
+
+// Explicit principal authority takes precedence over historical membership ids.
+const SQL_VERIFIED_TENANT_PRINCIPAL_MATCH = "tenant_id = ? AND (principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))";
 
 export interface Env {
   // D1 Database (auth + tenant resolution)
@@ -275,6 +284,8 @@ export interface Env {
   AI?: Ai;
   AI_GATEWAY_ID?: string;
   AI_GATEWAY_ACCOUNT_ID?: string;
+  /** Shared service secret for inter-service communication (Hermes, Govern, etc.) */
+  SERVICE_SECRET?: string | { get(): Promise<string> };
   /** Clerk publishable key (for frontend). */
 }
 
@@ -585,7 +596,7 @@ function loopbackResolverFetcher(
   return asServiceFetcher(exported);
 }
 
-function projectionAuthorityPorts(
+export function projectionAuthorityPorts(
   env: Env,
   requestOrigin?: string,
   ctx?: ExecutionContext
@@ -656,7 +667,7 @@ function projectionAuthorityPorts(
   };
 }
 
-function routeRequest(
+async function routeRequest(
   request: Request,
   env: Env,
   target: RouteTarget,
@@ -697,6 +708,10 @@ function routeRequest(
       const reqHeaders = new Headers(request.headers);
       reqHeaders.set("cf-worker", "gateway");
       if (tenantId) reqHeaders.set("x-tenant-id", tenantId);
+      if (target === "HERMES") {
+        const secret = await resolveSecretString(env.SERVICE_SECRET);
+        if (secret) reqHeaders.set("x-service-secret", secret);
+      }
       // Opt-in MCP Pool bearer forwarding: the Pool's API-key guard is dormant
       // unless MCP_POOL_API_KEY is provisioned on it, and this header is only
       // sent when the same secret is provisioned here. Never forward the pool
@@ -1973,19 +1988,14 @@ const handler = {
     // and plan-tier gating. Authenticated endpoint.
     // ════════════════════════════════════════════════════════════════════════��══
     if (url.pathname === "/api/v1/capabilities" && request.method === "GET") {
+      // Finding B remediation: authenticate and resolve tenant authority from
+      // verified identity + active membership. Never trust x-tenant-id as an
+      // authorization credential, and never treat a bearer token's mere
+      // presence as authentication.
+      const authority = await resolveRequestAuthority(request, env);
+      if (!authority.ok) return authorityDenialResponse(authority, corsOrigin);
+      const tenantId = authority.tenantId as string;
       const authHeader = request.headers.get("Authorization");
-      const tenantId = getTenantId(request);
-      if (!authHeader || !tenantId) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), {
-          status: 401,
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": corsOrigin,
-            "Access-Control-Allow-Credentials": "true",
-            Vary: "Origin",
-          },
-        });
-      }
       const tenantRow = await env.DB.prepare(
         "SELECT subscription_tier FROM tenant_spine_config WHERE tenant_id = ?"
       )
@@ -2012,7 +2022,7 @@ const handler = {
               headers: {
                 "Content-Type": "application/json",
                 "X-Tenant-Id": tenantId,
-                Authorization: authHeader,
+                Authorization: authHeader ?? "",
               },
             }
           );
@@ -2088,19 +2098,12 @@ const handler = {
     // (govern /v1/capabilities or a governed public resolve route) once the
     // workbench manifest lanes fully subsume platform-explorer previews.
     if (url.pathname === "/api/v1/capabilities/resolve" && request.method === "POST") {
-      const authHeader = request.headers.get("Authorization");
-      const tenantId = getTenantId(request);
-      if (!authHeader || !tenantId) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), {
-          status: 401,
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": corsOrigin,
-            "Access-Control-Allow-Credentials": "true",
-            Vary: "Origin",
-          },
-        });
-      }
+      // Finding B remediation: authenticate and resolve tenant + principal
+      // authority from verified identity and active membership. Never trust
+      // x-tenant-id / x-user-id / x-user-role as authorization credentials.
+      const authority = await resolveRequestAuthority(request, env);
+      if (!authority.ok) return authorityDenialResponse(authority, corsOrigin);
+      const tenantId = authority.tenantId as string;
       const body = (await request.json().catch(() => null)) as any;
       if (!body?.capability) {
         return new Response(JSON.stringify({ error: "Missing 'capability' in body" }), {
@@ -2123,17 +2126,8 @@ const handler = {
           },
         });
       }
-      const userId = request.headers.get("x-user-id");
-      if (!userId) {
-        return new Response(JSON.stringify({ error: "Unauthorized", code: "PRINCIPAL_REQUIRED" }), {
-          status: 401,
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": corsOrigin,
-          },
-        });
-      }
-      const role = request.headers.get("x-user-role") || "member";
+      const userId = authority.userId;
+      const role = authority.role || "member";
       const routingCtx = resolver.buildContext(tenantCtx, userId, role);
 
       const result = await resolver.resolve({
@@ -2357,6 +2351,7 @@ const handler = {
     let user = { id: "", email: "" };
     let profile: {
       tenant_id: string | null;
+      requested_tenant_id?: string | null;
       org_id: string | null;
       team_id: string | null;
       role: string;
@@ -2470,10 +2465,11 @@ const handler = {
             roles: descopePrincipal.roles,
           });
           if (!sync.ok) {
+            const denied = sync.code === "MEMBERSHIP_INACTIVE" || sync.code === "MEMBERSHIP_PRINCIPAL_MISMATCH";
             return new Response(
-              JSON.stringify({ error: sync.code, message: sync.message, retryable: true }),
+              JSON.stringify({ error: sync.code, message: sync.message, retryable: !denied }),
               {
-                status: 503,
+                status: denied ? 403 : 503,
                 headers: {
                   "Content-Type": "application/json",
                   "Access-Control-Allow-Origin": corsOrigin,
@@ -2560,49 +2556,83 @@ const handler = {
         const payload = result.payload;
         user = { id: payload.sub || "", email: (payload as any).email || "" };
 
+        // SECURITY (tenant isolation): a verified legacy-JWT signature proves the
+        // caller's identity only. It does NOT establish active tenant membership.
+        // The tenant and role are resolved ONLY from trusted `tenant_users`
+        // membership rows (status='active'). The token's `tenant_id` / `role`
+        // claims are never used to grant access — a forged or stale claim must not
+        // reach another tenant. A missing, inactive, revoked, or unresolved
+        // membership yields no tenant (protected routes then fail closed with
+        // TENANT_REQUIRED). A failed membership lookup fails closed (503) rather
+        // than falling back to the token. Never fabricate a tenant from the user
+        // id, email domain, or the token. Multi-tenant users must select an
+        // authorized tenant (payload.tenant_id is honored only when it is itself a
+        // verified membership, via profileFromMembershipRows).
         const tenantsDb = env.DB || null;
-        if (tenantsDb) {
-          try {
-            const memberships = await tenantsDb
-              .prepare(
-                `SELECT COALESCE(principal_id, id) AS id, tenant_id, role FROM tenant_users
-                  WHERE ${SQL_PRINCIPAL_MATCH} AND status = 'active'`
-              )
-              .bind(user.id, user.id)
-              .all<{ id: string; tenant_id: string; role: string }>();
-            const rows = memberships.results ?? [];
-            if (rows.length === 0) {
-              profile = {
-                tenant_id: (payload.tenant_id || null) as any,
-                org_id: null,
-                team_id: null,
-                role: payload.role || "member",
-              };
-            } else {
-              const storeProfile = profileFromMembershipRows(rows, payload.tenant_id);
-              profile = {
-                tenant_id: (storeProfile.tenant_id || payload.tenant_id || null) as any,
-                org_id: null,
-                team_id: null,
-                role: storeProfile.role || payload.role || "member",
-                needsTenantSelection: storeProfile.needsTenantSelection,
-              };
+        if (!tenantsDb) {
+          // No membership store: membership cannot be verified. Fail closed —
+          // never grant a tenant from the token alone.
+          console.error("[gateway] legacy JWT auth: membership store unavailable (denying)");
+          return new Response(
+            JSON.stringify({ error: "membership_store_unavailable", code: "MEMBERSHIP_STORE_UNAVAILABLE", retryable: true }),
+            {
+              status: 503,
+              headers: {
+                "Content-Type": "application/json",
+                "Access-Control-Allow-Origin": corsOrigin,
+              },
             }
-          } catch {
+          );
+        }
+        try {
+          const memberships = await tenantsDb
+            .prepare(
+              `SELECT COALESCE(principal_id, id) AS id, tenant_id, role FROM tenant_users
+                WHERE ${SQL_PRINCIPAL_MATCH} AND status = 'active'`
+            )
+            .bind(user.id, user.id)
+            .all<{ id: string; tenant_id: string; role: string }>();
+          const rows = memberships.results ?? [];
+          if (rows.length === 0) {
+            // Authenticated but no active membership: do NOT fall back to the
+            // token's tenant_id/role. No verified tenant is granted here. New
+            // users proceed to onboarding (which provisions from userId/email);
+            // protected routes fail closed downstream (TENANT_REQUIRED).
             profile = {
-              tenant_id: (payload.tenant_id || null) as any,
+              tenant_id: null,
+              requested_tenant_id: (typeof payload.tenant_id === "string" && payload.tenant_id) || null,
               org_id: null,
               team_id: null,
-              role: payload.role || "member",
+              role: "member",
+            };
+          } else {
+            // Resolve the active tenant strictly from the verified membership set
+            // (fail-closed, multi-tenant aware). No payload.tenant_id/role fallback
+            // except as an authorized selection already present in the set.
+            const storeProfile = profileFromMembershipRows(rows, payload.tenant_id);
+            profile = {
+              tenant_id: storeProfile.tenant_id,
+              requested_tenant_id: (typeof payload.tenant_id === "string" && payload.tenant_id) || null,
+              org_id: null,
+              team_id: null,
+              role: storeProfile.role || "member",
+              needsTenantSelection: storeProfile.needsTenantSelection,
             };
           }
-        } else {
-          profile = {
-            tenant_id: (payload.tenant_id || null) as any,
-            org_id: null,
-            team_id: null,
-            role: payload.role || "member",
-          };
+        } catch (err) {
+          // Membership lookup failed (DB error / unavailable): fail closed. Never
+          // continue as a successful session on an unresolved membership.
+          console.error("[gateway] legacy JWT membership lookup failed (denying):", err);
+          return new Response(
+            JSON.stringify({ error: "membership_lookup_unavailable", code: "MEMBERSHIP_LOOKUP_UNAVAILABLE", retryable: true }),
+            {
+              status: 503,
+              headers: {
+                "Content-Type": "application/json",
+                "Access-Control-Allow-Origin": corsOrigin,
+              },
+            }
+          );
         }
       }
     } else {
@@ -2795,7 +2825,25 @@ const handler = {
           },
         });
       }
-      const entryTenantId = tenantId || null;
+      const entryTenantId = tenantId || (profile as { requested_tenant_id?: string | null })?.requested_tenant_id || null;
+      const entryError = (error: string, status: number) => Response.json({ error }, {
+        status,
+        headers: {
+          "Cache-Control": "no-store",
+          "Access-Control-Allow-Origin": corsOrigin,
+          "Access-Control-Allow-Credentials": "true",
+          Vary: "Origin",
+        },
+      });
+      let entryMembership: { role: string; metadata?: string } | null = null;
+      if (entryTenantId) {
+        if (!env.DB) return entryError("workspace_store_unavailable", 503);
+        try {
+          entryMembership = await env.DB.prepare(`SELECT role, metadata FROM tenant_users WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active'`)
+            .bind(entryTenantId, user.id, user.id).first<{ role: string; metadata?: string }>();
+        } catch { return entryError("workspace_store_unavailable", 503); }
+        if (!entryMembership) return entryError("membership_required", 403);
+      }
       if (entryTenantId && resolvedHostAdapter == null) {
         // Idempotent backfill of the canonical tenant (memoised per isolate);
         // never delays or fails the entry decision.
@@ -2814,7 +2862,8 @@ const handler = {
           hostAdapter: resolvedHostAdapter ?? null,
           activeTenantId: entryTenantId,
           activeWorkspaceId: entryTenantId ? await resolveWorkspaceScope() : null,
-          role: entryTenantId ? profile?.role || "member" : null,
+          role: entryMembership?.role ?? null,
+          membershipMetadata: entryMembership?.metadata ?? null,
           // A subdomain/header/param only *requests* a projection (product topology).
           requestedDomain: requestedDomainFromRequest(request),
           internalCompany: isInternalCompanyTenant(env, entryTenantId),
@@ -3176,7 +3225,9 @@ const handler = {
     // connection id, remote endpoint, or execution action.
     if (
       url.pathname.startsWith("/api/v1/workbench/capabilities") ||
-      url.pathname.startsWith("/api/v1/workbench/capability-plans")
+      url.pathname.startsWith("/api/v1/workbench/capability-plans") ||
+      url.pathname.startsWith("/api/v1/workbench/action-audit") ||
+      url.pathname === "/api/v1/workbench/diagnostics/governed-live-proof"
     ) {
       const capabilityResponse = await routeWorkbenchCapabilityRequest(enrichedRequest, env, {
         tenantId,
@@ -3250,14 +3301,25 @@ const handler = {
     // governed connector tools through this ingress. The enriched request
     // already carries the resolved host identity; the connector trusts it
     // only via the private Gateway assertion. Public MCP stays OAuth-only.
-    if (url.pathname === "/api/v1/handoff/tools/call" && request.method === "POST") {
+    const isSpineNetworkTool = url.pathname.startsWith("/api/v1/spine-network/tools/") && request.method === "POST";
+    const isHandoffToolCall = url.pathname === "/api/v1/handoff/tools/call" && request.method === "POST";
+    if (isHandoffToolCall || isSpineNetworkTool) {
       const toolBody = (await enrichedRequest
         .clone()
         .json()
         .catch(() => null)) as { name?: string; arguments?: Record<string, unknown> } | null;
-      if (!toolBody?.name || typeof toolBody.name !== "string") {
-        return new Response(JSON.stringify({ error: "tools/call requires {name, arguments}" }), {
+      const toolName = isSpineNetworkTool
+        ? decodeURIComponent(url.pathname.slice("/api/v1/spine-network/tools/".length))
+        : toolBody?.name;
+      if (!toolName || typeof toolName !== "string") {
+        return new Response(JSON.stringify({ error: "tools/call requires {name, arguments} or /tools/:toolName" }), {
           status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (!env.MCP_CONNECTOR) {
+        return new Response(JSON.stringify({ error: "MCP connector service unavailable" }), {
+          status: 503,
           headers: { "Content-Type": "application/json" },
         });
       }
@@ -3289,7 +3351,7 @@ const handler = {
           jsonrpc: "2.0",
           id: `host-tools-${crypto.randomUUID()}`,
           method: "tools/call",
-          params: { name: toolBody.name, arguments: toolBody.arguments ?? {} },
+          params: { name: toolName, arguments: toolBody?.arguments ?? {} },
         }),
       } as RequestInit);
       const corsTool = new Response(toolResponse.body, toolResponse);
@@ -3700,6 +3762,8 @@ async function loadActiveWorkContext(
  * - ProjectionAuthorityGrant requires real server-side membership resolution
  * - Unknown tenant → bootstrap metadata, NOT permissive default
  */
+export { ProjectionCanvas } from "./projection-canvas";
+
 export class AuthorityResolver extends WorkerEntrypoint<Env> {
   async fetch(request: Request): Promise<Response> {
     const env = this.env;
@@ -3747,10 +3811,10 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
       // 3. Look up membership by principal in this tenant (many-to-many).
       let membership = await db
         .prepare(
-          `SELECT role FROM tenant_users WHERE ${SQL_TENANT_PRINCIPAL_MATCH} AND status = 'active' LIMIT 1`
+          `SELECT role, metadata FROM tenant_users WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active' LIMIT 1`
         )
         .bind(tenantId, principalId, principalId)
-        .first<{ role: string }>();
+        .first<{ role: string; metadata?: string }>();
 
       if (!membership) {
         // Deny by default: no membership row is never auto-provisioned here.
@@ -3804,14 +3868,15 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
 
       // Role-based department and permission resolution (One Access grants;
       // shared with the entry response's allowed_domains).
-      const roleGrant = roleGrantFor(resolvedRole);
+      const roleGrant = roleGrantFor(resolvedRole, membership.metadata ?? null);
+      const workProfile = workProfileFromMetadata(membership.metadata);
 
       const effectiveCapabilities = [...roleGrant.departments.map((id) => `${id}.*`), "twin.*"];
       const industryId =
         existing?.industry && existing.industry !== "unknown" ? existing.industry : null;
 
       const grant = {
-        roleIds: [resolvedRole],
+        roleIds: [...new Set([resolvedRole, ...(workProfile ? [workProfile.role] : [])])],
         departmentIds: roleGrant.departments,
         industryId,
         policySnapshotId: "membership-v1",

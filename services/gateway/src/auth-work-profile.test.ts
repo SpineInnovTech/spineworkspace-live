@@ -1,0 +1,109 @@
+import { DatabaseSync } from "node:sqlite";
+import { randomUUID } from "node:crypto";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { routeAuthRequest } from "./auth";
+
+const identity = vi.hoisted(() => ({ resolve: vi.fn() }));
+vi.mock("./identity-principal", () => ({ resolveIdentityPrincipal: identity.resolve }));
+
+describe("verified membership work-profile persistence", () => {
+  let raw: DatabaseSync;
+  let tenantId: string;
+  let principalId: string;
+  let env: Parameters<typeof routeAuthRequest>[1];
+  let beforeWrite: (() => void) | null;
+  beforeEach(() => {
+    tenantId = randomUUID(); principalId = randomUUID();
+    beforeWrite = null;
+    raw = new DatabaseSync(":memory:");
+    raw.exec(`CREATE TABLE tenants (id TEXT PRIMARY KEY, name TEXT, slug TEXT, plan TEXT);
+      CREATE TABLE tenant_users (id TEXT PRIMARY KEY, tenant_id TEXT, principal_id TEXT, email TEXT,
+        name TEXT, role TEXT, status TEXT, metadata TEXT, department TEXT, updated_at TEXT);`);
+    raw.prepare("INSERT INTO tenants VALUES (?, 'Example organization', 'example', 'free')").run(tenantId);
+    raw.prepare("INSERT INTO tenant_users VALUES (?, ?, ?, 'member@example.test', 'Member', 'owner', 'active', '{}', NULL, NULL)")
+      .run(randomUUID(), tenantId, principalId);
+    const db = { prepare(sql: string) { return { bind(...args: Array<string | number | null>) { return {
+      async first() { return raw.prepare(sql).get(...args) ?? null; },
+      async all() { return { results: raw.prepare(sql).all(...args) }; },
+      async run() {
+        const hook = beforeWrite; beforeWrite = null; hook?.();
+        return { meta: { changes: Number(raw.prepare(sql).run(...args).changes) } };
+      },
+    }; } }; } };
+    env = { DB: db, DESCOPE_PROJECT_ID: "fixture-project", DESCOPE_MANAGEMENT_KEY: "fixture-management" } as unknown as typeof env;
+    identity.resolve.mockResolvedValue({ userId: principalId, email: "member@example.test", tenantId: null, roles: ["member"] });
+  });
+  afterEach(() => { raw.close(); vi.clearAllMocks(); });
+  function update(body: unknown) {
+    return routeAuthRequest(new Request("https://gateway.test/api/v1/auth/update", {
+      method: "PATCH", headers: { authorization: "Bearer verified-fixture", "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }), env);
+  }
+  it("uses the verified principal's existing membership and reads the durable role back", async () => {
+    const response = await update({ work_profile: { role: "engineering", projectionId: "finance" } });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ work_profile: { role: "engineering", projectionId: "productengineering" } });
+    const saved = raw.prepare("SELECT role, metadata FROM tenant_users WHERE tenant_id = ? AND principal_id = ?")
+      .get(tenantId, principalId) as { role: string; metadata: string };
+    expect(saved.role).toBe("owner");
+    expect(JSON.parse(saved.metadata).work_profile).toEqual({ role: "engineering", projectionId: "productengineering" });
+    const me = await routeAuthRequest(new Request("https://gateway.test/api/v1/auth/me", { headers: { authorization: "Bearer verified-fixture" } }), env);
+    expect(await me.json()).toMatchObject({ tenant_id: tenantId, allowed_domains: ["productengineering", "personal"], needs_work_profile: false });
+  });
+  it("denies a chosen domain outside the active membership grant without changing metadata", async () => {
+    raw.prepare("UPDATE tenant_users SET role = 'member'").run();
+    expect((await update({ work_profile: { role: "founder" } })).status).toBe(403);
+    expect(raw.prepare("SELECT metadata FROM tenant_users").get()).toEqual({ metadata: "{}" });
+  });
+  it("rejects privilege and tenant fields alongside a work role", async () => {
+    expect((await update({ work_profile: { role: "sales-rep" }, role: "admin", tenant_id: randomUUID() })).status).toBe(400);
+  });
+  it("does not choose a tenant when the principal has multiple unselected memberships", async () => {
+    raw.prepare("INSERT INTO tenant_users VALUES (?, ?, ?, 'member@example.test', 'Member', 'owner', 'active', '{}', NULL, NULL)")
+      .run(randomUUID(), randomUUID(), principalId);
+    expect((await update({ work_profile: { role: "sales-rep" } })).status).toBe(409);
+  });
+  it("does not update a revoked membership", async () => {
+    raw.prepare("UPDATE tenant_users SET status = 'revoked'").run();
+    expect((await update({ work_profile: { role: "sales-rep" } })).status).toBe(403);
+  });
+  it("does not use a legacy row id to update another explicit principal's profile", async () => {
+    raw.prepare("UPDATE tenant_users SET id = ?, principal_id = ?").run(principalId, randomUUID());
+    const before = raw.prepare("SELECT * FROM tenant_users").get();
+    expect((await update({ work_profile: { role: "sales-rep" } })).status).toBe(403);
+    expect(raw.prepare("SELECT * FROM tenant_users").get()).toEqual(before);
+  });
+  it("does not write or confirm a profile after the membership principal changes during the request", async () => {
+    raw.prepare("UPDATE tenant_users SET id = ?").run(principalId);
+    const replacementPrincipal = randomUUID();
+    beforeWrite = () => { raw.prepare("UPDATE tenant_users SET principal_id = ?").run(replacementPrincipal); };
+    const response = await update({ work_profile: { role: "sales-rep" } });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ error: "work_profile_not_saved" });
+    expect(raw.prepare("SELECT principal_id, metadata FROM tenant_users").get())
+      .toEqual({ principal_id: replacementPrincipal, metadata: "{}" });
+  });
+  it.each([null, ""])("retains the legacy principal link when no explicit principal exists (%s)", async (legacyPrincipal) => {
+    raw.prepare("UPDATE tenant_users SET id = ?, principal_id = ?").run(principalId, legacyPrincipal);
+    expect((await update({ work_profile: { role: "sales-rep" } })).status).toBe(200);
+  });
+  it("persists organization and industry as descriptive context without changing membership or losing other metadata", async () => {
+    raw.prepare("UPDATE tenant_users SET metadata = ?").run(JSON.stringify({ preference: "retain", membership_source: "verified_identity" }));
+    const response = await update({ work_profile: { role: "sales-rep", organization: "Example organization", industry: "saas" } });
+    expect(response.status).toBe(200);
+    const me = await routeAuthRequest(new Request("https://gateway.test/api/v1/auth/me", { headers: { authorization: "Bearer verified-fixture" } }), env);
+    expect(await me.json()).toMatchObject({ user: { role: "owner" }, tenant_id: tenantId, work_profile: {
+      role: "sales-rep", projectionId: "sales", organization: "Example organization", industry: "saas",
+    } });
+    const saved = raw.prepare("SELECT metadata FROM tenant_users").get() as { metadata: string };
+    expect(JSON.parse(saved.metadata)).toMatchObject({ preference: "retain", membership_source: "verified_identity" });
+  });
+  it("does not bind a selected tenant by matching another principal's email", async () => {
+    identity.resolve.mockResolvedValue({ userId: randomUUID(), email: "member@example.test", tenantId, roles: ["owner"] });
+    const me = await routeAuthRequest(new Request("https://gateway.test/api/v1/auth/me", { headers: { authorization: "Bearer verified-fixture" } }), env);
+    expect(me.status).toBe(403);
+    expect((await update({ work_profile: { role: "sales-rep" } })).status).toBe(403);
+    expect(raw.prepare("SELECT metadata FROM tenant_users").get()).toEqual({ metadata: "{}" });
+  });
+});

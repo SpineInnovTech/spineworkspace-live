@@ -73,7 +73,7 @@ export async function PATCH(
       loaded.tenantId,
       canonical
     );
-    const payload = await res.json().catch(() => ({}));
+    const payload = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (res.status === 403) {
       return NextResponse.json(payload, { status: 403 });
     }

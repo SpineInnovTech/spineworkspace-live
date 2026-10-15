@@ -14,6 +14,7 @@ import type { ResolvedProjectionProfile } from "@spineworkspace/workbench-config
 vi.mock("next/navigation", () => ({
   usePathname: () => "/workspace/work/tickets",
   useParams: () => ({ view: ["tickets"] }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
 }));
 
 describe("DepartmentProvider localhost (no projection hint)", () => {

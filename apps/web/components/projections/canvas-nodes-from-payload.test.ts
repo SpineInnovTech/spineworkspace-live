@@ -66,3 +66,124 @@ describe("canvasNodesFromPayload", () => {
     expect(nodes[0]?.type).toBe("task");
   });
 });
+
+import { canvasNodesFromContextEnvelope } from "./canvas-nodes-from-payload";
+import type { CanvasContextEnvelope } from "@spineworkspace/contracts";
+
+describe("canvasNodesFromContextEnvelope", () => {
+  it("returns empty when no envelope or empty nodes", () => {
+    expect(canvasNodesFromContextEnvelope(null)).toEqual([]);
+    expect(
+      canvasNodesFromContextEnvelope({
+        nodes: [],
+        edges: [],
+      } as unknown as CanvasContextEnvelope)
+    ).toEqual([]);
+  });
+
+  it("maps multimodal nodes and edges correctly into CanvasNodes", () => {
+    const envelope: Partial<CanvasContextEnvelope> = {
+      canvasId: "cnv_test_1",
+      nodes: [
+        {
+          id: "node_work_1",
+          nodeType: "work",
+          title: "Execute Renewal",
+          subtitle: "Hermes Governed Route B",
+          status: "active",
+          position: { x: 100, y: 150 },
+          jsonbPayload: { priority: "P0" },
+          badge: { label: "Multi-Agent Active", variant: "info" },
+        },
+        {
+          id: "node_doc_1",
+          nodeType: "document",
+          title: "Master Agreement PDF",
+          subtitle: "Clause 14.2 Grounded",
+          status: "completed",
+          position: { x: 300, y: 150 },
+          linkedObjectId: "obj_agreement_pdf",
+          jsonbPayload: { storage_uri: "r2://spine-documents/agreement.pdf" },
+          badge: { label: "Indexed & Chained", variant: "success" },
+        },
+        {
+          id: "node_img_1",
+          nodeType: "image",
+          title: "Sovereign Topology Diagram",
+          subtitle: "Verified Frankfurt Enclave",
+          status: "completed",
+          position: { x: 500, y: 150 },
+          linkedObjectId: "obj_topology_png",
+          jsonbPayload: { visual_type: "diagram" },
+          badge: { label: "Multimodal Vectorized", variant: "info" },
+        },
+        {
+          id: "node_dec_1",
+          nodeType: "decision",
+          title: "Governed Approval",
+          subtitle: "Policy Approved",
+          status: "completed",
+          position: { x: 700, y: 150 },
+          jsonbPayload: { decision: "allow" },
+        },
+      ],
+      edges: [
+        {
+          id: "e1",
+          sourceId: "node_work_1",
+          targetId: "node_doc_1",
+          relationshipType: "governed_by",
+          directed: true,
+        },
+        {
+          id: "e2",
+          sourceId: "node_doc_1",
+          targetId: "node_img_1",
+          relationshipType: "illustrates",
+          directed: true,
+        },
+      ],
+    };
+
+    const canvasNodes = canvasNodesFromContextEnvelope(envelope as CanvasContextEnvelope);
+    expect(canvasNodes).toHaveLength(4);
+
+    // work -> task
+    expect(canvasNodes[0]).toMatchObject({
+      id: "node_work_1",
+      type: "task",
+      title: "Execute Renewal",
+      description: "Hermes Governed Route B",
+      x: 100,
+      y: 150,
+      connections: ["node_doc_1"],
+    });
+    expect(canvasNodes[0]?.tags).toContain("work");
+    expect(canvasNodes[0]?.tags).toContain("Multi-Agent Active");
+
+    // doc -> entity with linkedObjectId tag
+    expect(canvasNodes[1]).toMatchObject({
+      id: "node_doc_1",
+      type: "entity",
+      title: "Master Agreement PDF",
+      connections: ["node_img_1"],
+    });
+    expect(canvasNodes[1]?.tags).toContain("obj_agreement_pdf");
+
+    // img -> entity
+    expect(canvasNodes[2]).toMatchObject({
+      id: "node_img_1",
+      type: "entity",
+      title: "Sovereign Topology Diagram",
+    });
+    expect(canvasNodes[2]?.tags).toContain("image");
+    expect(canvasNodes[2]?.tags).toContain("obj_topology_png");
+
+    // decision -> decision
+    expect(canvasNodes[3]).toMatchObject({
+      id: "node_dec_1",
+      type: "decision",
+      title: "Governed Approval",
+    });
+  });
+});

@@ -86,7 +86,7 @@ function RiskCard({
     "identifiedDate"
   );
   return (
-    <article className="rounded-lg border bg-card p-3">
+    <article className="rounded-lg border bg-white border-[#E8E8E9] p-3">
       <div className="flex items-start justify-between gap-2">
         <button
           type="button"

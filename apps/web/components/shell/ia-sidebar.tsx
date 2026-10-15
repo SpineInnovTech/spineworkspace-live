@@ -19,7 +19,7 @@
  */
 
 import Link from "next/link";
-import { useId, useState, type ReactNode } from "react";
+import { Fragment, useId, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
   Activity, BarChart3, Bell, BookOpen, BriefcaseBusiness, Building2,
@@ -37,8 +37,13 @@ import {
   type ShellGroupId,
   type ShellItem,
 } from "@spineworkspace/workbench-config";
+import { SpineLogo } from "@/components/brand/spine-logo";
+import { AccountMenu } from "./account-menu";
 import { useDepartment } from "@/components/providers/department-provider";
+import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
+import { useWorkbenchNavSummary } from "@/lib/hooks/use-nav-summary";
 import { hasRuntimeDomainView } from "@/components/l1/domain-view-runtime-index";
+import { hasWorkbookRuntimeView } from "@/lib/projection-registry/workbook-runtime-views";
 import { cn } from "@/lib/utils";
 import { resolvePlatformSurface } from "@/lib/platform/resolve-platform-nav";
 
@@ -174,8 +179,9 @@ export function workNavItems(profile: ResolvedProjectionProfile | null | undefin
   const renders = (viewId: string | undefined, href: string) => {
     const path = href.split("/").filter(Boolean).at(-1) ?? "";
     return Boolean(
-      (viewId && hasRuntimeDomainView(projectionId, viewId)) ||
-      hasRuntimeDomainView(projectionId, path)
+      (viewId && (hasRuntimeDomainView(projectionId, viewId) || hasWorkbookRuntimeView(projectionId, viewId))) ||
+      hasRuntimeDomainView(projectionId, path) ||
+      hasWorkbookRuntimeView(projectionId, path)
     );
   };
   return menu.items.flatMap((item): NavItem[] => {
@@ -199,6 +205,7 @@ function ProfileLink({
   external = false,
   planned = false,
   inactiveBadge = "Planned",
+  badge,
 }: {
   href: string;
   label: string;
@@ -208,6 +215,8 @@ function ProfileLink({
   external?: boolean;
   planned?: boolean;
   inactiveBadge?: string;
+  /** Governed count from WorkbenchNavigationSummary — hidden when absent/0. */
+  badge?: number;
 }) {
   const destination = href.split("/").filter(Boolean).at(-1) ?? "";
   const Icon = IconProp ?? destinationIcons[destination] ?? (external ? Settings : FileText);
@@ -256,6 +265,17 @@ function ProfileLink({
     >
       <Icon aria-hidden="true" className="h-4 w-4 flex-shrink-0" />
       {!compact && <span className="truncate">{label}</span>}
+      {badge !== undefined && badge > 0 && (
+        <span
+          aria-label={`${badge} pending`}
+          className={cn(
+            "ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold leading-none text-primary-foreground",
+            compact && "absolute right-1 top-1 ml-0"
+          )}
+        >
+          {badge > 99 ? "99+" : badge}
+        </span>
+      )}
     </Link>
   );
 }
@@ -344,29 +364,33 @@ function SystemSubsection({
 export function IASidebar({ compact = false, className }: { compact?: boolean; className?: string }) {
   const pathname = usePathname();
   const { department, profile, profileState } = useDepartment();
+  const { user: authUser, status: authStatus } = useAuthenticatedUser();
+  const canAdminister = authStatus === "authenticated" && (authUser?.membershipRole === "owner" || authUser?.membershipRole === "admin");
+  const navSummary = useWorkbenchNavSummary();
+  const badgeFor = (id: string): number | undefined => {
+    if (!navSummary) return undefined;
+    if (id === "approvals") return navSummary.pendingApprovals;
+    if (id === "notifications") return navSummary.unreadNotifications;
+    if (id === "queue") return navSummary.openWork;
+    return undefined;
+  };
 
   return (
     <div
       data-testid="ia-sidebar"
       className={cn(
-        "flex h-full flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar",
+        "flex h-full flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar scrollbar-thin scrollbar-thumb-sidebar-border/40 scrollbar-track-transparent",
         compact ? "w-16" : "w-60",
         className
       )}
     >
       {/* Logo */}
       <div className={cn("flex items-center gap-2.5 px-5 py-5", compact && "justify-center px-2")}>
-        <img
-          src="/spineworkspace-logomark-woven.svg"
-          alt="SpineWorkspace"
-          width={28}
-          height={28}
-          className="size-7 shrink-0 rounded"
-        />
+        <SpineLogo variant="on-dark" className="size-8 shrink-0 text-white" />
         {!compact && (
           <div>
-            <p className="text-[15px] font-bold tracking-tight text-foreground">SpineWorkspace</p>
-            <p className="text-[11px] text-muted-foreground">by SpineWorkspace</p>
+            <p className="font-display text-[15px] font-semibold tracking-tight text-white">SpineWorkspace</p>
+            <p className="text-[11px] text-white/60">by Spine InnovLabs</p>
           </div>
         )}
       </div>
@@ -383,22 +407,34 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
           </div>
         )}
 
-        <nav aria-label="Workspace sections" className="space-y-3">
-          {WORKBENCH_SHELL.map((group) => {
+        <nav aria-label="Workspace sections" className={cn("space-y-3", compact && "space-y-2")}>
+          {WORKBENCH_SHELL.map((group, groupIndex) => {
+            const separator = compact && groupIndex > 0 ? (
+              <div
+                key={`sep-${group.id}`}
+                role="separator"
+                aria-hidden="true"
+                className="my-1.5 border-t border-sidebar-border/30"
+              />
+            ) : null;
+
             if (group.id === "home") {
               return (
-                <section key={group.id} aria-label="Home">
-                  {group.items.map((item) => (
-                    <ProfileLink
-                      key={item.id}
-                      href={item.href}
-                      label={item.label}
-                      active={pathname === item.href}
-                      compact={compact}
-                      planned={item.status === "planned"}
-                    />
-                  ))}
-                </section>
+                <Fragment key={group.id}>
+                  {separator}
+                  <section aria-label="Home">
+                    {group.items.map((item) => (
+                      <ProfileLink
+                        key={item.id}
+                        href={item.href}
+                        label={item.label}
+                        active={pathname === item.href}
+                        compact={compact}
+                        planned={item.status === "planned"}
+                      />
+                    ))}
+                  </section>
+                </Fragment>
               );
             }
 
@@ -407,95 +443,106 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
               // the domain package (resolver-composed workMenu) follows it.
               const workItems = workNavItems(profile);
               return (
+                <Fragment key={group.id}>
+                  {separator}
+                  <NavigationSection
+                    key={`work:${pathname}`}
+                    label={group.label}
+                    icon={GROUP_ICONS.work}
+                    compact={compact}
+                    active={pathname === "/workspace/my-work" || pathname.startsWith("/workspace/work/")}
+                    initiallyOpen
+                  >
+                    {workItems.map((item) => (
+                      <ProfileLink
+                        key={item.id}
+                        href={item.href}
+                        label={item.label}
+                        active={pathname === item.href}
+                        compact={compact}
+                        planned={item.planned ?? false}
+                        inactiveBadge={item.inactiveBadge}
+                      />
+                    ))}
+                    {!profile && !compact && (
+                      <p
+                        className="px-3 py-2 text-xs text-muted-foreground"
+                        role={profileState === "denied" ? "status" : undefined}
+                      >
+                        {profileState === "denied"
+                          ? "This domain isn't granted to your account — domain work views are not available here."
+                          : profileState === "unavailable"
+                            ? "Domain work views are unavailable right now."
+                            : "Resolving work views…"}
+                      </p>
+                    )}
+                  </NavigationSection>
+                </Fragment>
+              );
+            }
+
+            if (group.sections) {
+              const items = group.id === "platform" ? PLATFORM_ITEMS : canAdminister ? ADMIN_ITEMS : [];
+              return (
+                <Fragment key={group.id}>
+                  {separator}
+                  <NavigationSection
+                    key={`${group.id}:${pathname}`}
+                    label={group.label}
+                    icon={GROUP_ICONS[group.id]}
+                    compact={compact}
+                    active={items.some((item) => pathname === item.href)}
+                  >
+                    {group.id === "administration" && !canAdminister && !compact ? (
+                      <p className="px-3 py-2 text-xs text-muted-foreground">Organization administrator access required.</p>
+                    ) : null}
+                    {group.sections.map((section) => (
+                      <SystemSubsection
+                        key={section.id}
+                        label={section.label}
+                        items={items.filter((item) => section.itemIds.includes(item.id))}
+                        pathname={pathname}
+                        compact={compact}
+                      />
+                    ))}
+                  </NavigationSection>
+                </Fragment>
+              );
+            }
+
+            return (
+              <Fragment key={group.id}>
+                {separator}
                 <NavigationSection
-                  key={`work:${pathname}`}
+                  key={`${group.id}:${pathname}`}
                   label={group.label}
-                  icon={GROUP_ICONS.work}
+                  icon={GROUP_ICONS[group.id]}
                   compact={compact}
-                  active={pathname === "/workspace/my-work" || pathname.startsWith("/workspace/work/")}
-                  initiallyOpen
+                  active={group.items.some((item) => item.href === pathname)}
+                  initiallyOpen={group.id === "my-work"}
                 >
-                  {workItems.map((item) => (
+                  {group.items.map((item) => (
                     <ProfileLink
                       key={item.id}
                       href={item.href}
                       label={item.label}
                       active={pathname === item.href}
                       compact={compact}
-                      planned={item.planned ?? false}
-                      inactiveBadge={item.inactiveBadge}
-                    />
-                  ))}
-                  {!profile && !compact && (
-                    <p
-                      className="px-3 py-2 text-xs text-muted-foreground"
-                      role={profileState === "denied" ? "status" : undefined}
-                    >
-                      {profileState === "denied"
-                        ? "This domain isn't granted to your account — domain work views are not available here."
-                        : profileState === "unavailable"
-                          ? "Domain work views are unavailable right now."
-                          : "Resolving work views…"}
-                    </p>
-                  )}
-                </NavigationSection>
-              );
-            }
-
-            if (group.sections) {
-              const items = group.id === "platform" ? PLATFORM_ITEMS : ADMIN_ITEMS;
-              return (
-                <NavigationSection
-                  key={`${group.id}:${pathname}`}
-                  label={group.label}
-                  icon={GROUP_ICONS[group.id]}
-                  compact={compact}
-                  active={items.some((item) => pathname === item.href)}
-                >
-                  {group.sections.map((section) => (
-                    <SystemSubsection
-                      key={section.id}
-                      label={section.label}
-                      items={items.filter((item) => section.itemIds.includes(item.id))}
-                      pathname={pathname}
-                      compact={compact}
+                      planned={item.status === "planned"}
+                      badge={group.id === "my-work" ? badgeFor(item.id) : undefined}
                     />
                   ))}
                 </NavigationSection>
-              );
-            }
-
-            return (
-              <NavigationSection
-                key={`${group.id}:${pathname}`}
-                label={group.label}
-                icon={GROUP_ICONS[group.id]}
-                compact={compact}
-                active={group.items.some((item) => item.href === pathname)}
-                initiallyOpen={group.id === "my-work"}
-              >
-                {group.items.map((item) => (
-                  <ProfileLink
-                    key={item.id}
-                    href={item.href}
-                    label={item.label}
-                    active={pathname === item.href}
-                    compact={compact}
-                    planned={item.status === "planned"}
-                  />
-                ))}
-              </NavigationSection>
+              </Fragment>
             );
           })}
           </nav>
       </div>
 
-      {/* Footer */}
-      {!compact && (
-        <p className="mx-5 border-t border-sidebar-border py-4 text-xs text-muted-foreground">
-          Context you own. AI you rent.
-        </p>
-      )}
+      {/* Footer — signed-in identity card with profile menu */}
+      <div className={cn("border-t border-sidebar-border", compact ? "px-2 py-3" : "mx-3 mb-3 mt-auto")}>
+        <AccountMenu compact={compact} />
+      </div>
     </div>
   );
 }

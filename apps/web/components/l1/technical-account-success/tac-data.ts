@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiFetch } from "@/lib/api-client";
 import { useSpineEntities } from "@/hooks/use-spine-entities";
+import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 
 export type HealthBand = "GREEN" | "YELLOW" | "RED";
 
@@ -31,16 +32,12 @@ export interface TechnicalAccountRecord {
 
 export interface TechnicalNote { id: string; ts: string; summary: string; }
 
-const OVERRIDES_KEY = "iw_tac_local_v1";
-const OUTBOX_KEY = "iw_tac_outbox_v1";
-const NOTES_KEY = "iw_tac_notes_v1";
-
 function readJSON<T>(key: string, fallback: T): T {
-  try { const raw = localStorage.getItem(key); return raw ? (JSON.parse(raw) as T) : fallback; }
+  try { const raw = typeof window !== "undefined" ? localStorage.getItem(key) : null; return raw ? (JSON.parse(raw) as T) : fallback; }
   catch { return fallback; }
 }
 function writeJSON(key: string, value: unknown) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* quota */ }
+  try { if (typeof window !== "undefined") localStorage.setItem(key, JSON.stringify(value)); } catch { /* quota */ }
 }
 
 export const HEALTH_BAND_LABELS: Record<HealthBand, string> = {
@@ -57,39 +54,73 @@ export function healthBadgeClass(band: HealthBand): string {
 
 export function useTechnicalAccounts() {
   const { data: remote, isLoading, error, refetch } = useSpineEntities<TechnicalAccountRecord>("account_health");
-  const [overrides, setOverrides] = useState<Record<string, Partial<TechnicalAccountRecord>>>(() => readJSON(OVERRIDES_KEY, {}));
-  const [notes, setNotes] = useState<Record<string, TechnicalNote[]>>(() => readJSON(NOTES_KEY, {}));
-  const [pendingSync, setPendingSync] = useState(() => readJSON<unknown[]>(OUTBOX_KEY, []).length);
+  const { user: authUser } = useAuthenticatedUser();
+  const userId = authUser?.userId || (authUser as any)?.id || (authUser as any)?.sub || null;
+  const tenantId = authUser?.tenantId || null;
+  const workspaceId = authUser?.workspaceId || (authUser as any)?.workspace_id || null;
+
+  // Principal-Scoped Local Storage Prefix (Strict tenant + workspace + user isolation)
+  const storagePrefix = useMemo(() => {
+    if (!tenantId || !userId || !workspaceId) return null;
+    return `iw_tac_v1_${tenantId}_${workspaceId}_${userId}`;
+  }, [tenantId, workspaceId, userId]);
+
+  const overridesKey = storagePrefix ? `${storagePrefix}_overrides` : null;
+  const outboxKey = storagePrefix ? `${storagePrefix}_outbox` : null;
+  const notesKey = storagePrefix ? `${storagePrefix}_notes` : null;
+
+  const [overrides, setOverrides] = useState<Record<string, Partial<TechnicalAccountRecord>>>({});
+  const [notes, setNotes] = useState<Record<string, TechnicalNote[]>>({});
+  const [pendingSync, setPendingSync] = useState(0);
 
   useEffect(() => {
+    if (!storagePrefix || !overridesKey || !notesKey || !outboxKey) {
+      setOverrides({});
+      setNotes({});
+      setPendingSync(0);
+      return;
+    }
+    setOverrides(readJSON(overridesKey, {}));
+    setNotes(readJSON(notesKey, {}));
+    setPendingSync(readJSON<unknown[]>(outboxKey, []).length);
+  }, [storagePrefix, overridesKey, notesKey, outboxKey]);
+
+  useEffect(() => {
+    if (!outboxKey) return;
     (async () => {
-      const queue = readJSON<{ entityId: string; patch: Partial<TechnicalAccountRecord>; attempts: number }[]>(OUTBOX_KEY, []);
+      const queue = readJSON<{ entityId: string; patch: Partial<TechnicalAccountRecord>; attempts: number }[]>(outboxKey, []);
       if (!queue.length) return;
       const remaining: typeof queue = [];
       for (const m of queue) {
         try { await apiFetch(`/api/v1/pipeline/entity/${m.entityId}`, { method: "PATCH", body: m.patch }, `TACSync(${m.entityId})`); }
         catch { remaining.push({ ...m, attempts: m.attempts + 1 }); }
       }
-      writeJSON(OUTBOX_KEY, remaining);
+      writeJSON(outboxKey, remaining);
       setPendingSync(remaining.length);
     })();
-  }, []);
+  }, [outboxKey]);
 
   const updateRecord = useCallback((id: string, patch: Partial<TechnicalAccountRecord>) => {
-    setOverrides((prev) => { const next = { ...prev, [id]: { ...prev[id], ...patch } }; writeJSON(OVERRIDES_KEY, next); return next; });
-    const queue = readJSON<{ entityId: string; patch: Partial<TechnicalAccountRecord>; attempts: number }[]>(OUTBOX_KEY, []);
-    queue.push({ entityId: id, patch, attempts: 0 });
-    writeJSON(OUTBOX_KEY, queue);
-    setPendingSync(queue.length);
-  }, []);
+    setOverrides((prev) => {
+      const next = { ...prev, [id]: { ...prev[id], ...patch } };
+      if (overridesKey) writeJSON(overridesKey, next);
+      return next;
+    });
+    if (outboxKey) {
+      const queue = readJSON<{ entityId: string; patch: Partial<TechnicalAccountRecord>; attempts: number }[]>(outboxKey, []);
+      queue.push({ entityId: id, patch, attempts: 0 });
+      writeJSON(outboxKey, queue);
+      setPendingSync(queue.length);
+    }
+  }, [overridesKey, outboxKey]);
 
   const logNote = useCallback((id: string, summary: string) => {
     setNotes((prev) => {
       const next = { ...prev, [id]: [...(prev[id] ?? []), { id: `${id}-n${Date.now()}`, ts: new Date().toISOString(), summary }] };
-      writeJSON(NOTES_KEY, next);
+      if (notesKey) writeJSON(notesKey, next);
       return next;
     });
-  }, []);
+  }, [notesKey]);
 
   const accounts = useMemo(() => (remote ?? []).map((a) => ({ ...a, ...(overrides[a.id] ?? {}) })), [remote, overrides]);
 

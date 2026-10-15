@@ -2,7 +2,7 @@
 # Merges: normalizer + spine-v2
 # SECURITY: This is the ONLY service with Spine write credentials
 name = "spineworkspace-pipeline"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat_v2"]
@@ -117,35 +117,35 @@ service = "spineworkspace-intelligence"
 [[d1_databases]]
 binding = "CACHE_DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 migrations_dir = "migrations"
 
 # --- Canonical Spine D1 (16 root concepts + relationship graph + timeline) ---
 [[d1_databases]]
 binding = "CANONICAL_SPINE_DB"
 database_name = "spineworkspace-canonical-spine"
-database_id = "1dfe12bc-27be-4c5c-976e-8da691f5dde4"
+database_id = "49434cc3-9378-40e5-85ba-f5d6be5d9352"
 
 # --- KV hot entity cache (dev) ---
 [[kv_namespaces]]
 binding = "CACHE"
-id = "18aa20dfeb304f0ba592d9070964dd31"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 [[kv_namespaces]]
 binding = "KV_CACHE"
-id = "18aa20dfeb304f0ba592d9070964dd31"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 [[kv_namespaces]]
 binding = "SIGNAL_CACHE"
-id = "747166a3165444d1a9c9c8c54abbd93a"
+id = "5afa97f0b0b548e99d7c9cf92e84cf00"
 
 [[kv_namespaces]]
 binding = "METRICS"
-id = "e80ee409f5be4bf8a9556c0917c113e2"
+id = "60991805587b49cbbc0fc3f66d928217"
 
 [[kv_namespaces]]
 binding = "SCHEMA_CACHE"
-id = "18aa20dfeb304f0ba592d9070964dd31"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 # AI Search Namespace Binding — REMOVED (unsupported in wrangler 4.76)
 # Configure via dashboard if needed. Using Workers AI directly for embeddings.
@@ -156,6 +156,11 @@ id = "18aa20dfeb304f0ba592d9070964dd31"
 # Workers AI binding
 [ai]
 binding = "AI"
+
+# Hyperdrive connection to Neon Postgres (Canonical Business Context)
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "41b0649f6f274b589bccc9d2e6690637"
 
 # Custom domain for dev
 
@@ -171,6 +176,7 @@ port = 8794
 
 [env.test]
 name = "pipeline-test"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 routes = [{ pattern = "pipeline.test.spineworkspace.com", custom_domain = true }]
 
 # [[env.test.secrets_store_secrets]]
@@ -181,12 +187,14 @@ routes = [{ pattern = "pipeline.test.spineworkspace.com", custom_domain = true }
 # [[env.test.secrets_store_secrets]]
 # binding = "FORTRESS_DATABASE_AUTH_TOKEN"
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
-
 [[env.test.secrets_store_secrets]]
 binding = "DATABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
+secret_name = "DATABASE_URL_TEST"
+
+[[env.test.hyperdrive]]
+binding = "HYPERDRIVE"
+id = "0a275ba61e2647efa1a47fd23dc96a35"
 
 [env.test.vars]
 ENVIRONMENT = "test"
@@ -312,14 +320,13 @@ routes = [{ pattern = "pipeline.spineworkspace.com", custom_domain = true }]
 # secret_name = "FORTRESS_DATABASE_URL"
 
 # [[env.prod.secrets_store_secrets]]
-# binding = "FORTRESS_DATABASE_AUTH_TOKEN"
+# binding = "DATABASE_URL"
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "FORTRESS_DATABASE_AUTH_TOKEN"
+# secret_name = "DATABASE_URL"
 
-[[env.prod.secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
+[[env.prod.hyperdrive]]
+binding = "HYPERDRIVE"
+id = "41b0649f6f274b589bccc9d2e6690637"
 
 [env.prod.ai]
 binding = "AI"
@@ -397,29 +404,29 @@ service = "spineworkspace-intelligence"
 [[env.prod.d1_databases]]
 binding = "CACHE_DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 # --- Canonical Spine D1 (prod) ---
 [[env.prod.d1_databases]]
 binding = "CANONICAL_SPINE_DB"
 database_name = "spineworkspace-canonical-spine"
-database_id = "1dfe12bc-27be-4c5c-976e-8da691f5dde4"
+database_id = "49434cc3-9378-40e5-85ba-f5d6be5d9352"
 
 [[env.prod.kv_namespaces]]
 binding = "CACHE"
-id = "18aa20dfeb304f0ba592d9070964dd31"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 [[env.prod.kv_namespaces]]
 binding = "SIGNAL_CACHE"
-id = "747166a3165444d1a9c9c8c54abbd93a"
+id = "5afa97f0b0b548e99d7c9cf92e84cf00"
 
 [[env.prod.kv_namespaces]]
 binding = "METRICS"
-id = "e80ee409f5be4bf8a9556c0917c113e2"
+id = "60991805587b49cbbc0fc3f66d928217"
 
 [[env.prod.kv_namespaces]]
 binding = "SCHEMA_CACHE"
-id = "18aa20dfeb304f0ba592d9070964dd31"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 # [[env.prod.ai_search_namespaces]]
 # binding = "AI_SEARCH"

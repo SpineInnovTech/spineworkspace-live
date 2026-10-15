@@ -4,16 +4,16 @@
 
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
 import { useAuthConnectors } from "./AuthConnectorsProvider";
 import { AuthConnectorsShell } from "./AuthConnectorsShell";
-import { iwTokens, cssVars } from "../lib/design-tokens";
+import { cssVars } from "../lib/design-tokens";
 
 interface AuthGuardProps {
   children: React.ReactNode;
   fallback?: React.ReactNode;
   mode?: "auth" | "connectors" | "onboarding" | "full";
-  onAuthSuccess?: (user: any) => void;
+  onAuthSuccess?: (user: unknown) => void;
 }
 
 export function AuthGuard({ children, fallback, mode = "full", onAuthSuccess }: AuthGuardProps) {

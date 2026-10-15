@@ -93,7 +93,7 @@ describe("PATCH /api/spine/work/[workId]", () => {
 
   it("propagates gateway 403 on canonical pipeline write", async () => {
     vi.stubEnv("IW_WORK_WRITE_MODE", "canonical");
-    global.fetch = vi.fn(async (input, init) => {
+    global.fetch = vi.fn(async (input, _init) => {
       const url = String(input);
       if (url.includes("/api/v1/spine/work?")) {
         return new Response(

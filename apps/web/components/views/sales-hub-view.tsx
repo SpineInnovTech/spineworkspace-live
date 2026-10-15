@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import useSWR from "swr";
-import { createClient } from "@/lib/supabase/client";
+import { createClient} from "@/lib/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,15 +13,13 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  DialogTrigger} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  SelectValue} from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -33,8 +31,7 @@ import {
   Building2,
   Target,
   CheckCircle2,
-  Clock,
-} from "lucide-react";
+  Clock} from "lucide-react";
 
 interface Deal {
   id: string;
@@ -59,7 +56,7 @@ interface Deal {
   } | null;
 }
 
-interface Client {
+interface _Client {
   id: string;
   name: string;
   company: string;
@@ -183,7 +180,7 @@ export function SalesHubView() {
     isLoading: dealsLoading,
     mutate: mutateDeals,
   } = useSWR("sales-deals", fetchDeals);
-  const { data: clients } = useSWR("sales-clients", fetchClients);
+  const { data: _clients } = useSWR("sales-clients", fetchClients);
   const { data: products } = useSWR("sales-products", fetchProducts);
   const { data: leads } = useSWR("sales-leads", fetchLeads);
 

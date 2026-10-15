@@ -127,7 +127,7 @@ describe("real projection transport", () => {
       />
     );
 
-    expect(screen.getByText("Transported renewal")).toBeTruthy();
+    expect(screen.getAllByText("Transported renewal").length).toBeGreaterThan(0);
   });
 
   type MutableGatewayBody = {

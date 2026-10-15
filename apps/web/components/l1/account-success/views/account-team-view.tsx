@@ -3,7 +3,6 @@
  * Internal + Client team with engagement, champions, and contact info.
  */
 import { useMemo } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Users, Mail, Phone, Star, UserX, UserCheck, MessageSquare, Loader2 } from "lucide-react";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 import { type PeopleTeam } from "../csm-intelligence-data";
@@ -122,7 +121,7 @@ export function AccountTeamView() {
     return (
       <div
         key={member.id}
-        className={`rounded-xl border bg-card overflow-hidden transition-all hover:shadow-md hover:border-[var(--iw-signal-info)]/30 ${
+        className={`rounded-xl border bg-white border-[#E8E8E9] overflow-hidden transition-all hover:shadow-md hover:border-[var(--iw-signal-info)]/30 ${
           member.status === "departed" ? "opacity-60" : ""
         }`}
         style={{ borderColor: "var(--border)" }}

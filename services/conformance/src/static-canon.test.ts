@@ -503,6 +503,12 @@ describe("GATE-13 · OmniRoute is a replaceable adapter, not a canonical depende
           "packages/model-gateway/",
           "services/conformance/",
           "apps/web/lib/agents/agent-registry.ts",
+          // The port contract itself (defines the abstraction OmniRoute plugs into)
+          // and the Cloudflare adapter package (an adapter boundary by definition —
+          // its whole job is binding concrete runtimes behind the port).
+          "packages/contracts/src/infrastructure/model-gateway.ts",
+          "packages/contracts/src/infrastructure/index.ts",
+          "packages/cloudflare-adapters/",
         ],
       }
     );

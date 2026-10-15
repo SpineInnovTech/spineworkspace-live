@@ -19,7 +19,7 @@ const u = new URL(rawUrl);
 u.searchParams.delete("sslmode");
 u.searchParams.delete("ssl");
 
-const client = new Client({ connectionString: u.toString(), ssl: { rejectUnauthorized: false } });
+const client = new Client({ connectionString: u.toString(), ssl: { rejectUnauthorized: true } });
 await client.connect();
 
 await client.query(`create table if not exists public._spine_migrations (

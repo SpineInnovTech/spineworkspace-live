@@ -31,7 +31,7 @@ export function RecordsSurface({
       </header>
       <div
         role="status"
-        className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card/75 p-6 text-center"
+        className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-6 text-center"
       >
         <Icon aria-hidden="true" className="h-5 w-5 text-muted-foreground" />
         <p className="text-sm font-semibold text-pretty">{emptyTitle}</p>

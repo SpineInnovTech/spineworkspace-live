@@ -129,10 +129,20 @@ const fail = (error: unknown) => ({
 });
 
 export function registerTools(server: McpServer): void {
-  const validateSessionInput: z.ZodRawShape = {
+  // SDK 1.29's dual-zod compat types (zod 3.25 merged core vs zod 4) explode
+  // into TS2589 deep instantiation during registerTool overload resolution.
+  // The schemas are runtime-valid — register through a loosely-typed alias.
+  type LooseRegister = (
+    name: string,
+    config: { description: string; inputSchema?: unknown },
+    handler: (...args: never[]) => unknown
+  ) => void;
+  const rt = (server as unknown as { registerTool: LooseRegister }).registerTool.bind(server);
+
+  const validateSessionInput = {
     token: z.string().describe("Session JWT to validate"),
   };
-  server.registerTool(
+  rt(
     "descope_validate_session",
     {
       description: "Validate a Descope session token and return the session info",
@@ -148,7 +158,7 @@ export function registerTools(server: McpServer): void {
     }
   );
 
-  server.registerTool(
+  rt(
     "descope_get_user",
     {
       description: "Load a Descope user by login ID or user ID",
@@ -167,7 +177,7 @@ export function registerTools(server: McpServer): void {
     }
   );
 
-  server.registerTool(
+  rt(
     "descope_list_users",
     {
       description: "Search Descope users in the project",
@@ -187,14 +197,14 @@ export function registerTools(server: McpServer): void {
     }
   );
 
-  const createUserInput: z.ZodRawShape = {
+  const createUserInput = {
     loginId: z.string().describe("Login ID for the new user"),
     email: z.string().email().optional(),
     phone: z.string().optional(),
     displayName: z.string().optional(),
     roles: z.array(z.string()).optional(),
   };
-  server.registerTool(
+  rt(
     "descope_create_user",
     {
       description: "Create a Descope user (login ID is typically the email)",
@@ -228,7 +238,7 @@ export function registerTools(server: McpServer): void {
     }
   );
 
-  server.registerTool(
+  rt(
     "descope_list_roles",
     {
       description: "List all Descope roles in the project",
@@ -244,7 +254,7 @@ export function registerTools(server: McpServer): void {
     }
   );
 
-  server.registerTool(
+  rt(
     "descope_create_role",
     {
       description: "Create a Descope role",
@@ -273,7 +283,7 @@ export function registerTools(server: McpServer): void {
     }
   );
 
-  server.registerTool(
+  rt(
     "descope_list_inbound_apps",
     {
       description:
@@ -290,7 +300,7 @@ export function registerTools(server: McpServer): void {
     }
   );
 
-  server.registerTool(
+  rt(
     "descope_get_inbound_app",
     {
       description: "Load a single Descope inbound application by ID",

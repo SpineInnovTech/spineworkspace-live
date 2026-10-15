@@ -3,17 +3,15 @@ import {
   OmniRouter,
   createToolCall,
   createAgentIdentity,
-  createSalesforceConnector,
-  createGitHubConnector,
-  createSlackConnector,
   registerBuiltinConnectors,
   BaseConnectorExecutor,
 } from "./index";
+import type { ConnectorExecutionContext, ConnectorCredentials } from "./types";
 
 class MockEchoExecutor extends BaseConnectorExecutor {
   protected provider = "custom";
 
-  async execute(ctx: any) {
+  async execute(ctx: ConnectorExecutionContext) {
     return this.successResult(
       {
         echoedTool: ctx.call.tool,
@@ -104,21 +102,21 @@ describe("OmniRouter Engine and Registry", () => {
 
   it("refreshes invalid credentials before executing tool", async () => {
     let refreshCalled = false;
-    let executedWithToken = "";
+    let executedWithToken: string | undefined = "";
 
     class RefreshingExecutor extends BaseConnectorExecutor {
       protected provider = "auth_test";
 
-      async validateCredentials(creds: any) {
+      async validateCredentials(creds: ConnectorCredentials) {
         return creds.accessToken === "fresh_token";
       }
 
-      async refreshCredentials(creds: any) {
+      async refreshCredentials(creds: ConnectorCredentials) {
         refreshCalled = true;
         return { ...creds, accessToken: "fresh_token" };
       }
 
-      async execute(ctx: any) {
+      async execute(ctx: ConnectorExecutionContext) {
         executedWithToken = ctx.credentials.accessToken;
         return this.successResult({ ok: true }, "auth-refresh-connector", Date.now());
       }
@@ -212,10 +210,10 @@ describe("OmniRouter Engine and Registry", () => {
     const resA2 = await cachingRouter.execute(createToolCall("counter.get", {}, callerTenantA));
     const resB1 = await cachingRouter.execute(createToolCall("counter.get", {}, callerTenantB));
 
-    expect((resA1.data as any).count).toBe(1);
-    expect((resA2.data as any).count).toBe(1); // Cached for Tenant A
+    expect((resA1.data as { count: number }).count).toBe(1);
+    expect((resA2.data as { count: number }).count).toBe(1); // Cached for Tenant A
     expect(resA2.meta.cached).toBe(true);
-    expect((resB1.data as any).count).toBe(2); // Distinct cache entry for Tenant B
+    expect((resB1.data as { count: number }).count).toBe(2); // Distinct cache entry for Tenant B
     expect(resB1.meta.cached).toBe(false);
   });
 });

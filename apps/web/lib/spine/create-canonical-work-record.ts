@@ -21,9 +21,13 @@ export type CreateCanonicalWorkInput = {
   context_contract?: Record<string, unknown>;
 };
 
-export type CreateCanonicalWorkResult =
-  | { ok: true; work_id: string; tenant_id: string; status: string }
-  | { ok: false; error: string; status: number };
+export type CreateCanonicalWorkResult = {
+  ok: boolean;
+  work_id?: string;
+  tenant_id?: string;
+  status?: string | number;
+  error?: string;
+};
 
 function principalFromAuthorization(authorization: string | null): string {
   if (!authorization?.startsWith("Bearer ")) return "";

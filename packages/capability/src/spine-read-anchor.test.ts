@@ -55,7 +55,12 @@ class AnchorD1 implements D1Like {
         return (store.get(`${tenant_id}/${workspace_id}/${capability_id}`) ?? null) as T | null;
       },
       async all<T>() {
-        return { results: [] as T[] };
+        const [tenant_id, workspace_id] = issued.binds as [string, string];
+        return {
+          results: [...store.values()].filter(
+            (r) => r.tenant_id === tenant_id && r.workspace_id === workspace_id
+          ) as T[],
+        };
       },
     };
   }

@@ -3,23 +3,18 @@
  * Entity: Account_Master (16 fields visible, full detail on expand)
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import {
-  Search,
-  Filter,
+  Search, 
   ChevronDown,
-  ChevronUp,
-  ExternalLink,
+  ChevronUp, 
   TrendingUp,
   TrendingDown,
-  Minus,
-} from "lucide-react";
+  Minus} from "lucide-react";
 import {
   formatCurrency,
   healthColor,
   riskColor,
-  type AccountMaster,
-} from "../csm-intelligence-data";
+  type AccountMaster} from "../csm-intelligence-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 const trendIcon = (trend: string) => {
@@ -107,13 +102,13 @@ export function AccountMasterView() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search accounts..."
-              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-card focus:outline-none focus:ring-1 focus:ring-primary/30 w-48"
+              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-primary/30 w-48"
             />
           </div>
           <select
             value={riskFilter}
             onChange={(e) => setRiskFilter(e.target.value)}
-            className="text-xs rounded-lg border border-border bg-card px-2.5 py-1.5 focus:outline-none"
+            className="text-xs rounded-lg border border-border bg-white border-[#E8E8E9] px-2.5 py-1.5 focus:outline-none"
           >
             <option value="all">All Risk Levels</option>
             <option value="Critical">Critical</option>
@@ -148,7 +143,7 @@ export function AccountMasterView() {
             color: "var(--iw-primary)",
           },
         ].map((c) => (
-          <div key={c.label} className="rounded-xl border border-border bg-card p-3">
+          <div key={c.label} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{c.label}</p>
             <p className="text-xl mt-1" style={{ fontWeight: 700, color: c.color }}>
               {c.value}
@@ -158,7 +153,7 @@ export function AccountMasterView() {
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
+      <div className="rounded-xl border border-border bg-white border-[#E8E8E9] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
@@ -308,7 +303,7 @@ function AccountRow({
           <td colSpan={9} className="px-4 py-4 bg-secondary/10 border-b border-border">
             <div className="space-y-3">
               {/* Narrative */}
-              <div className="p-3 rounded-lg bg-card border border-border">
+              <div className="p-3 rounded-lg bg-white border-[#E8E8E9] border border-border">
                 <p
                   className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1"
                   style={{ fontWeight: 600 }}
@@ -337,7 +332,7 @@ function AccountRow({
                   { l: "Data Source", v: a.dataSource },
                   { l: "Last Modified", v: `${a.lastModified} by ${a.modifiedBy}` },
                 ].map((d) => (
-                  <div key={d.l} className="p-2 rounded-lg bg-card border border-border/50">
+                  <div key={d.l} className="p-2 rounded-lg bg-white border-[#E8E8E9] border border-border/50">
                     <p className="text-[9px] uppercase tracking-wider text-muted-foreground">
                       {d.l}
                     </p>

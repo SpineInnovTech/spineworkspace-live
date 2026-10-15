@@ -6,21 +6,15 @@ import { useState, useMemo } from "react";
 import {
   Search,
   Grid3x3,
-  List,
-  Plus,
+  List, 
   Download,
   Upload,
   FileText,
   File,
   FileSpreadsheet,
   Presentation,
-  Image,
-  Filter,
-  X,
-  ExternalLink,
-  MoreHorizontal,
-  FolderOpen,
-} from "lucide-react";
+  Image,   
+  FolderOpen} from "lucide-react";
 import { formatFileSize, type CSMDocument } from "./csm-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
@@ -123,7 +117,7 @@ export function DocumentsView() {
                 <button
                   key={id}
                   onClick={() => setMode(id)}
-                  className={`p-1.5 rounded-md transition-colors ${mode === id ? "bg-card shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`p-1.5 rounded-md transition-colors ${mode === id ? "bg-white border-[#E8E8E9] shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   <Icon className="w-4 h-4" />
                 </button>
@@ -151,7 +145,7 @@ function DocGrid({ docs }: { docs: CSMDocument[] }) {
         return (
           <div
             key={doc.id}
-            className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer group"
+            className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer group"
           >
             <div className="w-full h-20 bg-secondary rounded-lg flex items-center justify-center mb-3">
               <div style={{ color: ti.color }}>{ti.icon}</div>
@@ -205,7 +199,7 @@ function DocGrid({ docs }: { docs: CSMDocument[] }) {
 
 function DocList({ docs }: { docs: CSMDocument[] }) {
   return (
-    <div className="bg-card border border-border rounded-xl overflow-hidden">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
       <div
         className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_0.5fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
         style={{ fontWeight: 600 }}

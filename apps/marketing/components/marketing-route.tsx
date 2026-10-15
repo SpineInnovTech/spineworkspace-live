@@ -3,6 +3,11 @@ import { ArrowUpRight, Check, ChevronDown, ShieldCheck, Sparkles } from "lucide-
 import { MarketingClaimBanner } from "@/components/marketing-claim-banner";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import {
+  PRODUCT_SIGN_IN_URL,
+  PRODUCT_SIGN_UP_URL,
+  solutionSignUpUrl,
+} from "@/lib/workspace-entry";
+import {
   EXAMPLE_SOURCE_CATEGORIES,
   MARKETING_DEFAULT_PAGE,
   MARKETING_ROUTE_OVERRIDES,
@@ -638,7 +643,7 @@ function legacySolutionContent(solutionKey: string): MarketingPageContent | null
     points: resolved.points,
     integrations: resolved.integrations ?? EXAMPLE_SOURCE_CATEGORIES,
     cta: MARKETING_POSITIONING.access.label,
-    ctaHref: MARKETING_POSITIONING.access.href,
+    ctaHref: PRODUCT_SIGN_UP_URL,
   };
 }
 
@@ -666,7 +671,7 @@ function resolvePageContent(slug: string[]): MarketingPageContent {
       points: route.points,
       integrations: route.integrations,
       cta: route.cta,
-      ctaHref: MARKETING_POSITIONING.access.href,
+      ctaHref: PRODUCT_SIGN_UP_URL,
     };
   }
 
@@ -676,11 +681,14 @@ function resolvePageContent(slug: string[]): MarketingPageContent {
 export function MarketingRoute({ slug }: { slug: string[] }) {
   const content = resolvePageContent(slug);
   const isSolution = slug[0] === "solutions" && slug.length > 1;
+  const solutionId = isSolution ? slug[1] : null;
   const ctaHref =
     content.ctaHref ??
-    (content.cta === MARKETING_POSITIONING.signIn.label
-      ? MARKETING_POSITIONING.signIn.href
-      : MARKETING_POSITIONING.access.href);
+    (solutionId
+      ? solutionSignUpUrl(solutionId)
+      : content.cta === MARKETING_POSITIONING.signIn.label
+        ? PRODUCT_SIGN_IN_URL
+        : PRODUCT_SIGN_UP_URL);
 
   return (
     <main className="route-page">

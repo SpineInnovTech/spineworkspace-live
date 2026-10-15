@@ -1,4 +1,3 @@
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 export function CSMeetingsView() {
   return (
     <div className="p-6">

@@ -9,8 +9,7 @@ import {
   BarChart3,
   Loader2,
   ArrowUpRight,
-  ArrowDownRight,
-} from "lucide-react";
+  ArrowDownRight} from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -20,9 +19,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
+  ResponsiveContainer} from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
 
@@ -39,7 +36,7 @@ export function MarketingDashboard() {
 
   const summary = projection?.summary || {};
   const campaigns = projection?.campaigns || [];
-  const leads = projection?.leads || [];
+  const _leads = projection?.leads || [];
 
   const mqls = summary.mqls ?? 0;
   const sqlConversionRate = summary.sqlConversionRate ?? 0;
@@ -92,7 +89,7 @@ export function MarketingDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* MQL & SQL Trend */}
-        <div className="lg:col-span-2 bg-card border border-border rounded-lg p-4">
+        <div className="lg:col-span-2 bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="mb-4">Lead Generation Trend</h3>
           <div className="h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -130,7 +127,7 @@ export function MarketingDashboard() {
         </div>
 
         {/* Top Campaigns by ROI */}
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="mb-4">Top Campaigns</h3>
           <div className="space-y-3">
             {campaignPerformance.map((camp: any, i: number) => (
@@ -152,7 +149,7 @@ export function MarketingDashboard() {
       </div>
 
       {/* Campaign Performance */}
-      <div className="bg-card border border-border rounded-lg p-4">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
         <h3 className="mb-4">Campaign Performance</h3>
         <div className="h-[220px]">
           <ResponsiveContainer width="100%" height="100%">
@@ -210,7 +207,7 @@ function KPI({
   color: string;
 }) {
   return (
-    <div className="bg-card border border-border rounded-lg p-4">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs text-muted-foreground mb-1">{title}</p>

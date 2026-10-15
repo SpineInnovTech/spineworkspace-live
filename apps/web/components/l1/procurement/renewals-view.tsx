@@ -6,7 +6,7 @@
 import { useState, useMemo } from "react";
 import { useAuth } from "@/components/core/auth/auth-provider";
 import { useL2Insights, useL2Recommendations } from "@/hooks/use-l2";
-import { Calendar, Clock, AlertTriangle, CheckCircle, Search, Filter } from "lucide-react";
+import { Calendar, AlertTriangle } from "lucide-react";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { formatCurrency } from "../spine-projection";
 
@@ -90,7 +90,7 @@ export function ProcurementRenewalsView() {
               return (
                 <div
                   key={r.renewal_id || r.contract_id || r.id}
-                  className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
+                  className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-3">

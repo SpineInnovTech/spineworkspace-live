@@ -3,7 +3,8 @@
 # Secrets SERVICE_SECRET and APPROVAL_SIGNING_SECRET must be provisioned before
 # governed actions can run in production. Without APPROVAL_SIGNING_SECRET the
 # service refuses to issue approvals rather than issuing unsigned ones.
-name = "spineworkspace-govern-worker"
+name = "spineworkspace-govern"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/runtime.ts"
 compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
@@ -24,14 +25,14 @@ SERVICE_NAME = "govern"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_name = "spineworkspace-canonical-spine"
+database_id = "49434cc3-9378-40e5-85ba-f5d6be5d9352"
 
 # F-V18: single home of tenant_connections = connector/loader EDGE_DB.
 [[d1_databases]]
 binding = "CONNECTIONS_DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 # Durable Capability Fabric metadata authority. Service binding avoids public
 # HTTP routing and keeps Neon credentials out of Governance.
@@ -41,6 +42,7 @@ service = "spineworkspace-integration-management-mcp"
 
 [env.test]
 name = "govern-test"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 vars = { ENVIRONMENT = "test", SERVICE_NAME = "govern" }
 
 [[env.test.d1_databases]]
@@ -57,7 +59,7 @@ database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [[env.test.services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "spineworkspace-integration-management-mcp-test"
+service = "spineworkspace-integration-management-mcp"
 
 [env.prod]
 name = "spineworkspace-govern"
@@ -65,24 +67,24 @@ vars = { ENVIRONMENT = "production", SERVICE_NAME = "govern" }
 
 [[env.prod.d1_databases]]
 binding = "DB"
-database_name = "spineworkspace-spine-prod"
-database_id = "08d9f306-0f89-435a-8141-45097e3a0769"
+database_name = "spineworkspace-canonical-spine"
+database_id = "49434cc3-9378-40e5-85ba-f5d6be5d9352"
 
 [[env.prod.d1_databases]]
 binding = "CONNECTIONS_DB"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT"
 service = "spineworkspace-integration-management-mcp"
 
-[[env.prod.secrets_store_secrets]]
-binding = "SERVICE_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SERVICE_SECRET"
+# [[env.prod.secrets_store_secrets]]
+# binding = "SERVICE_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "SERVICE_SECRET"
 
-[[env.prod.secrets_store_secrets]]
-binding = "APPROVAL_SIGNING_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "APPROVAL_SIGNING_SECRET"
+# [[env.prod.secrets_store_secrets]]
+# binding = "APPROVAL_SIGNING_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "APPROVAL_SIGNING_SECRET"

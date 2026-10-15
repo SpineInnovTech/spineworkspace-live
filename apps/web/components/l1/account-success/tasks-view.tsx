@@ -4,21 +4,15 @@
  */
 import { useState, useMemo } from "react";
 import {
-  Search,
-  Filter,
+  Search, 
   Plus,
   CheckCircle,
-  Circle,
-  Clock,
+  Circle, 
   AlertTriangle,
   User,
   Building,
-  Calendar,
-  ChevronDown,
-  X,
-  MoreHorizontal,
-  Check,
-} from "lucide-react";
+  Calendar,  
+  Check} from "lucide-react";
 import { getPriorityColor, type CSMTask } from "./csm-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
@@ -29,7 +23,7 @@ export function TasksView() {
   const [search, setSearch] = useState("");
   const [groupBy, setGroupBy] = useState<GroupBy>("due-date");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [priorityFilter, setPriorityFilter] = useState("all");
+  const [priorityFilter, _setPriorityFilter] = useState("all");
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
   const [tasksState, setTasksState] = useState<CSMTask[]>([]);
 

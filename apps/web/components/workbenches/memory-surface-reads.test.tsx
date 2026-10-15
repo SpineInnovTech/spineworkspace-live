@@ -19,7 +19,7 @@ afterEach(() => {
 function mockMemoryRead(handler: (body: Record<string, unknown>) => { status: number; body: unknown }) {
   const fetchMock = vi.fn(async (input: string | Request, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input.url;
-    if (url.includes("/tool/memory.read")) {
+    if (url.includes("/api/workbench/tool/memory.read")) {
       const sent = typeof init?.body === "string" ? (JSON.parse(init.body) as Record<string, unknown>) : {};
       const { status, body } = handler(sent);
       return new Response(JSON.stringify(body), {

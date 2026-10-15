@@ -3,7 +3,6 @@
  * Account Success Product Family
  */
 import React from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { BarChart3, Heart, DollarSign, AlertTriangle, Users, Zap, TrendingUp } from "lucide-react";
 import type { AccountMaster, PeopleTeam } from "../csm-intelligence-data";
@@ -219,7 +218,7 @@ function KPI({
   color?: string;
 }) {
   return (
-    <div className="p-3 border rounded-lg bg-card">
+    <div className="p-3 border rounded-lg bg-white border-[#E8E8E9]">
       <div className="flex items-center gap-1.5 mb-1">
         <span className={color}>{icon}</span>
         <span className="text-xs text-muted-foreground">{label}</span>

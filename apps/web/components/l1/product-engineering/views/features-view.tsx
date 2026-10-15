@@ -68,7 +68,7 @@ const tierConfig = [
     id: 4,
     name: "Digital + SaaS",
     color: "bg-success",
-    lightColor: "bg-emerald-50 text-success border-emerald-200",
+    lightColor: "bg-emerald-50 text-[#1BA784] border-emerald-200",
   },
   { id: 5, name: "Community", color: "bg-rose-500", lightColor: "bg-rose-50 text-rose-700 border-rose-200" },
 ]
@@ -88,7 +88,7 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Users2,
 }
 
-function formatPrice(min: number, max: number, currency: string, model: string): string {
+function _formatPrice(min: number, max: number, currency: string, model: string): string {
   if (model === "free" || (min === 0 && max === 0)) return "Free"
   const symbol = currency === "USD" ? "$" : "₹"
   const formatNum = (n: number) => {

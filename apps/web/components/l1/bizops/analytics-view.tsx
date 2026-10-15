@@ -3,16 +3,14 @@
  * Cross-domain aggregation from Spine SSOT bizops projection.
  */
 import { useState } from "react";
-import {
-  BarChart3,
+import { 
   TrendingUp,
   TrendingDown,
   Download,
   Plug,
   Users,
   DollarSign,
-  Activity,
-} from "lucide-react";
+  Activity} from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -25,10 +23,9 @@ import {
   ResponsiveContainer,
   PieChart,
   Pie,
-  Cell,
-} from "recharts";
+  Cell} from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { formatCurrency, healthColor } from "../spine-projection";
+import { formatCurrency } from "../spine-projection";
 
 export function OpsAnalyticsView() {
   const { data: proj } = useHydrateProjection<any>("bizops");
@@ -62,7 +59,7 @@ export function OpsAnalyticsView() {
               <button
                 key={p}
                 onClick={() => setPeriod(p)}
-                className={`px-3 py-1 rounded text-xs transition-all ${period === p ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+                className={`px-3 py-1 rounded text-xs transition-all ${period === p ? "bg-white border-[#E8E8E9] shadow-sm" : "text-muted-foreground"}`}
                 style={{ fontWeight: period === p ? 500 : 400 }}
               >
                 {p}
@@ -125,7 +122,7 @@ export function OpsAnalyticsView() {
 
       {/* Charts Row 1 */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-card border border-border rounded-lg p-4">
+        <div className="lg:col-span-2 bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm" style={{ fontWeight: 600 }}>
               Revenue vs Target ($K)
@@ -185,7 +182,7 @@ export function OpsAnalyticsView() {
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Account Health
           </h3>
@@ -243,7 +240,7 @@ export function OpsAnalyticsView() {
 
       {/* Charts Row 2 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Integration API Volume (24h)
           </h3>
@@ -278,7 +275,7 @@ export function OpsAnalyticsView() {
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Revenue by Region ($K)
           </h3>
@@ -340,7 +337,7 @@ function KPI({
   color: string;
 }) {
   return (
-    <div className="bg-card border border-border rounded-lg p-4">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs text-muted-foreground">{title}</span>
         <div

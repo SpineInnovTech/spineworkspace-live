@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   BarChart,
   Bar,
@@ -13,28 +11,14 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  AreaChart,
-  Area,
-} from "recharts";
-import {
-  Search,
-  Filter,
-  Plus,
-  Target,
-  TrendingUp,
-  AlertTriangle,
-  ArrowRight,
-  DollarSign,
-  Calendar,
-  Activity,
-  Zap,
-} from "lucide-react";
+  ResponsiveContainer} from "recharts";
+import {   
+  AlertTriangle, 
+  Calendar, 
+  Zap} from "lucide-react";
 
 export function PipelineView() {
-  const { data: proj, loading } = useHydrateProjection<any>("revops");
+  const { data: _proj, loading: _loading } = useHydrateProjection<any>("revops");
 
   const pipelineMetrics = [
     { label: "Total Pipeline", value: "$18.4M", target: "$20M", health: "warning" },

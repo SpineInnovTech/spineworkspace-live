@@ -108,4 +108,29 @@ describe("production fixture guard", () => {
     expect(screen.getByText(/No entities in this canvas projection yet/)).toBeTruthy();
     expect(screen.queryByText(/Acme Corp/)).toBeNull();
   });
+
+  it("Finance Invoices and Banking presets never render synthetic invoices or bank balances", async () => {
+    const { getDomainViewPreset } = await import("@/components/l1/shared/domain-view-presets");
+    const invoicesPreset = getDomainViewPreset("finance", "invoices");
+    expect(JSON.stringify(invoicesPreset)).not.toMatch(/£42,850|£14,500|INV-2026-089/);
+    expect(invoicesPreset.initialRecords).toEqual([]);
+
+    const bankingPreset = getDomainViewPreset("finance", "banking");
+    expect(JSON.stringify(bankingPreset)).not.toMatch(/£324,190|£480,000|TR-2026-012/);
+    expect(bankingPreset.initialRecords).toEqual([]);
+  });
+
+  it("EditableDomainView never renders fabricated confidence scores or correlation claims", async () => {
+    const { EditableDomainView } = await import("@/components/l1/shared/editable-domain-view");
+    const view = render(
+      <EditableDomainView
+        domainId="finance"
+        domainLabel="Finance"
+        viewId="invoices"
+        viewTitle="Invoices"
+        viewDescription="Invoice monitoring"
+      />
+    );
+    expect(view.container.textContent ?? "").not.toMatch(/confidence: 0\.94|correlated across 3 source events|£42,850/);
+  });
 });

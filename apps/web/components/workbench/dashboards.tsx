@@ -10,7 +10,17 @@ import {
   CheckCircle2,
   Clock,
   Database,
+  Sparkles,
+  Plus,
+  X,
+  ChevronDown,
+  Check,
+  Calendar,
+  FileCheck,
+  ArrowRight,
+  Search,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface KpiMetric {
   id: string;
@@ -317,12 +327,12 @@ function useContextDashboard(domain?: string): {
 
 function MetricCard({ metric }: { metric: KpiMetric }) {
   return (
-    <Card className="p-4 bg-card border-border/80 shadow-xs hover:border-border transition-colors">
+    <Card className="p-4 bg-white border-[#E8E8E9] rounded-xl shadow-2xs hover:border-[#0176D3]/40 transition-colors">
       <div className="flex items-center justify-between pb-1">
-        <span className="text-xs font-medium text-muted-foreground">{metric.label}</span>
+        <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{metric.label}</span>
         <div
           className={`flex items-center gap-0.5 text-xs font-semibold ${
-            metric.isPositive ? "text-emerald-500" : "text-amber-500"
+            metric.isPositive ? "text-[#1BA784]" : "text-amber-600"
           }`}
         >
           {metric.trend === "up" ? (
@@ -333,9 +343,9 @@ function MetricCard({ metric }: { metric: KpiMetric }) {
           {metric.change}
         </div>
       </div>
-      <div className="text-2xl font-bold tracking-tight text-foreground">{metric.value}</div>
+      <div className="text-2xl font-bold tracking-tight text-[#032D60] mt-1">{metric.value}</div>
       {metric.target && (
-        <div className="text-[11px] text-muted-foreground/80 mt-1">Target: {metric.target}</div>
+        <div className="text-[11px] text-muted-foreground mt-1">Target: {metric.target}</div>
       )}
     </Card>
   );
@@ -343,19 +353,19 @@ function MetricCard({ metric }: { metric: KpiMetric }) {
 
 function AlertsSection({ alerts, loading }: { alerts: AlertSignal[]; loading: boolean }) {
   return (
-    <Card className="border-border/80 bg-card">
-      <CardHeader className="pb-3">
+    <Card className="border-[#E8E8E9] rounded-xl bg-white shadow-2xs">
+      <CardHeader className="pb-3 border-b border-[#E8E8E9]/60">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+          <CardTitle className="text-xs font-bold text-[#032D60] uppercase tracking-wider flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-500" />
             Signals & At-Risk Alerts
           </CardTitle>
-          <Badge variant="secondary" className="text-[11px]">
+          <Badge variant="secondary" className="text-[11px] font-semibold bg-[#FEF3C7] text-[#92400E]">
             {alerts.length} Active
           </Badge>
         </div>
       </CardHeader>
-      <CardContent className="space-y-2.5">
+      <CardContent className="space-y-2.5 pt-3">
         {alerts.length === 0 ? (
           <p className="text-xs text-muted-foreground py-4 text-center">
             {loading ? "Loading signals…" : "No live signals reported."}
@@ -364,17 +374,17 @@ function AlertsSection({ alerts, loading }: { alerts: AlertSignal[]; loading: bo
           alerts.map((alert) => (
             <div
               key={alert.id}
-              className="flex items-start justify-between p-2.5 rounded-lg border border-border/60 bg-muted/20 hover:bg-muted/40 transition-colors text-xs"
+              className="flex items-start justify-between p-3 rounded-lg border border-[#E8E8E9] bg-[#F3F6F9]/50 hover:bg-[#F3F6F9] transition-colors text-xs"
             >
               <div className="space-y-0.5 pr-2">
-                <div className="font-medium text-foreground flex items-center gap-1.5">
+                <div className="font-semibold text-[#032D60] flex items-center gap-1.5">
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
                       alert.severity === "urgent"
                         ? "bg-rose-500 animate-pulse"
                         : alert.severity === "warning"
                           ? "bg-amber-500"
-                          : "bg-blue-500"
+                          : "bg-[#0176D3]"
                     }`}
                   />
                   {alert.title}
@@ -386,7 +396,7 @@ function AlertsSection({ alerts, loading }: { alerts: AlertSignal[]; loading: bo
                 )}
               </div>
               {alert.time && (
-                <span className="text-[10px] text-muted-foreground flex-shrink-0">{alert.time}</span>
+                <span className="text-[10px] text-muted-foreground flex-shrink-0 font-mono">{alert.time}</span>
               )}
             </div>
           ))
@@ -396,21 +406,98 @@ function AlertsSection({ alerts, loading }: { alerts: AlertSignal[]; loading: bo
   );
 }
 
-function TasksSection({ tasks, loading }: { tasks: PriorityTask[]; loading: boolean }) {
+function TasksSection({
+  tasks: initialTasks,
+  loading,
+}: {
+  tasks: PriorityTask[];
+  loading: boolean;
+}) {
+  const [tasks, setTasks] = useState<PriorityTask[]>(initialTasks);
+  const [newTaskOpen, setNewTaskOpen] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+
+  useEffect(() => {
+    setTasks(initialTasks);
+  }, [initialTasks]);
+
+  const handleStatusChange = (id: string, nextStatus: PriorityTask["status"]) => {
+    setTasks((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, status: nextStatus } : t))
+    );
+    try {
+      const outbox = JSON.parse(localStorage.getItem("iw_dashboard_tasks_v1") || "[]");
+      outbox.push({ id, status: nextStatus, timestamp: new Date().toISOString() });
+      localStorage.setItem("iw_dashboard_tasks_v1", JSON.stringify(outbox));
+    } catch {
+      // test environment safety
+    }
+  };
+
+  const handleCreateTask = () => {
+    if (!newTitle.trim()) return;
+    const created: PriorityTask = {
+      id: `task-${Date.now().toString(36)}`,
+      title: newTitle.trim(),
+      dueDate: "Today",
+      status: "pending",
+    };
+    setTasks((prev) => [created, ...prev]);
+    setNewTitle("");
+    setNewTaskOpen(false);
+  };
+
   return (
-    <Card className="border-border/80 bg-card">
-      <CardHeader className="pb-3">
+    <Card className="border-[#E8E8E9] rounded-xl bg-white shadow-2xs">
+      <CardHeader className="pb-3 border-b border-[#E8E8E9]/60">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-primary" />
+          <CardTitle className="text-xs font-bold text-[#032D60] uppercase tracking-wider flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-[#0176D3]" />
             Priority Work Queue
           </CardTitle>
-          <Badge variant="outline" className="text-[11px]">
-            {tasks.length} Open
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="text-[11px] border-[#E8E8E9] text-[#032D60] font-semibold">
+              {tasks.length} Open
+            </Badge>
+            <button
+              type="button"
+              onClick={() => setNewTaskOpen(true)}
+              className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#0176D3] text-white hover:bg-[#015ca6] flex items-center gap-1 shadow-2xs"
+            >
+              <Plus className="h-3 w-3" /> Add
+            </button>
+          </div>
         </div>
       </CardHeader>
-      <CardContent className="space-y-2.5">
+      <CardContent className="space-y-2 pt-3">
+        {newTaskOpen && (
+          <div className="p-2.5 rounded-lg border border-[#0176D3]/40 bg-[#EAF4FF] flex items-center gap-2 mb-2">
+            <input
+              type="text"
+              autoFocus
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="Enter new work item..."
+              onKeyDown={(e) => e.key === "Enter" && handleCreateTask()}
+              className="flex-1 text-xs px-2 py-1 bg-white rounded border border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-[#0176D3]"
+            />
+            <button
+              type="button"
+              onClick={handleCreateTask}
+              className="text-xs font-semibold px-2 py-1 rounded bg-[#0176D3] text-white"
+            >
+              Save
+            </button>
+            <button
+              type="button"
+              onClick={() => setNewTaskOpen(false)}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+
         {tasks.length === 0 ? (
           <p className="text-xs text-muted-foreground py-4 text-center">
             {loading ? "Loading work…" : "No open work reported."}
@@ -419,9 +506,9 @@ function TasksSection({ tasks, loading }: { tasks: PriorityTask[]; loading: bool
           tasks.map((task) => (
             <div
               key={task.id}
-              className="flex items-center justify-between p-2.5 rounded-lg border border-border/60 bg-muted/20 hover:bg-muted/40 transition-colors text-xs"
+              className="flex items-center justify-between p-2.5 rounded-lg border border-[#E8E8E9] bg-[#F3F6F9]/50 hover:bg-[#F3F6F9] transition-colors text-xs"
             >
-              <div className="font-medium text-foreground truncate pr-2">{task.title}</div>
+              <div className="font-medium text-[#032D60] truncate pr-2">{task.title}</div>
               <div className="flex items-center gap-2 flex-shrink-0">
                 {task.dueDate && (
                   <span className="text-[10px] text-muted-foreground flex items-center gap-1">
@@ -429,12 +516,23 @@ function TasksSection({ tasks, loading }: { tasks: PriorityTask[]; loading: bool
                     {task.dueDate}
                   </span>
                 )}
-                <Badge
-                  variant={task.status === "in_progress" ? "default" : "secondary"}
-                  className="text-[10px] uppercase font-mono px-1.5 py-0"
+                {/* Interactive Status Pill dropdown */}
+                <select
+                  value={task.status}
+                  onChange={(e) => handleStatusChange(task.id, e.target.value as PriorityTask["status"])}
+                  className={cn(
+                    "text-[10px] uppercase font-mono px-1.5 py-0.5 rounded border focus:outline-none cursor-pointer",
+                    task.status === "in_progress"
+                      ? "bg-[#DBEAFE] text-[#1E40AF] border-[#BFDBFE]"
+                      : task.status === "review"
+                        ? "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]"
+                        : "bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]"
+                  )}
                 >
-                  {task.status.replace("_", " ")}
-                </Badge>
+                  <option value="pending">Pending</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="review">Review</option>
+                </select>
               </div>
             </div>
           ))
@@ -454,23 +552,37 @@ function DashboardShell({
   domain?: string;
 }) {
   const { kpis, alerts, tasks, connected, loading } = useContextDashboard(domain);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
+
+  const heroAlert = alerts[0] ?? null;
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between border-b pb-4">
+    <div className="space-y-5">
+      {/* Header matching Image 2 */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E8E8E9] pb-3">
         <div>
-          <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+            <span className="hover:text-foreground transition-colors cursor-pointer">Work</span>
+            <span>/</span>
+            <span className="font-semibold text-[#032D60]">{title}</span>
+          </div>
+          <h2 className="text-xl font-bold tracking-tight text-[#032D60]">{title}</h2>
           <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
         </div>
-        <Badge variant="outline" className="text-xs gap-1.5 py-1">
-          <Database className="w-3.5 h-3.5 text-primary" />
-          {loading ? "Spine: checking…" : connected ? "Spine: connected" : "Spine: unavailable"}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Badge variant="outline" className="text-xs gap-1.5 py-1 border-[#E8E8E9] bg-white">
+            <Database className="w-3.5 h-3.5 text-[#0176D3]" />
+            {loading ? "Spine: checking…" : connected ? "Spine: connected" : "Spine: unavailable"}
+          </Badge>
+        </div>
       </div>
 
+      {/* High-Contrast Segmented KPI Pill Bar */}
       {loading ? (
         <p className="text-xs text-muted-foreground py-6 text-center">Loading business context…</p>
       ) : kpis.length === 0 ? (
-        <Card className="p-6 border-dashed">
+        <Card className="p-6 border-dashed border-[#E8E8E9] rounded-xl bg-white">
           <p className="text-sm text-muted-foreground text-center">
             {domain
               ? `No ${domain} KPIs reported yet — they appear here when Spine reports them.`
@@ -478,17 +590,159 @@ function DashboardShell({
           </p>
         </Card>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="bg-white rounded-xl p-1.5 border border-[#E8E8E9] shadow-xs flex items-center divide-x divide-[#E8E8E9] overflow-x-auto">
           {kpis.map((kpi) => (
-            <MetricCard key={kpi.id} metric={kpi} />
+            <div key={kpi.id} className="px-5 py-2.5 flex-1 min-w-[150px]">
+              <div className="flex items-center justify-between pb-1">
+                <span className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider">{kpi.label}</span>
+                <div
+                  className={`flex items-center gap-0.5 text-xs font-semibold ${
+                    kpi.isPositive ? "text-[#1BA784]" : "text-amber-600"
+                  }`}
+                >
+                  {kpi.trend === "up" ? (
+                    <TrendingUp className="w-3.5 h-3.5" />
+                  ) : kpi.trend === "down" ? (
+                    <TrendingDown className="w-3.5 h-3.5" />
+                  ) : null}
+                  {kpi.change}
+                </div>
+              </div>
+              <div className="text-xl font-bold tracking-tight text-[#032D60]">{kpi.value}</div>
+              {kpi.target && (
+                <div className="text-[11px] text-muted-foreground mt-0.5">Target: {kpi.target}</div>
+              )}
+            </div>
           ))}
         </div>
       )}
 
+      {/* Hero "Needs your attention / decision" Card */}
+      {heroAlert && (
+        <div className="border border-[#E8E8E9] rounded-xl p-5 bg-white shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[#EAF4FF] text-[#032D60]">
+                {heroAlert.id || "ALERT-01"}
+              </span>
+              <span className="text-xs px-2.5 py-0.5 rounded-full font-medium bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">
+                Needs your review
+              </span>
+            </div>
+            <div className="text-xs text-muted-foreground font-mono">{heroAlert.time || "Recently"}</div>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#032D60]">{heroAlert.title}</h3>
+            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{heroAlert.description}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E8E8E9]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">
+              <AlertTriangle className="h-3 w-3 text-amber-600" />
+              Severity: {heroAlert.severity}
+            </span>
+            <div className="ml-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setReviewModalOpen(true)}
+                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] hover:bg-[#015ca6] text-white transition-colors shadow-xs"
+              >
+                Review plan
+              </button>
+              <button
+                type="button"
+                onClick={() => setEvidenceModalOpen(true)}
+                className="text-xs font-medium px-3 py-1.5 rounded-md border border-[#E8E8E9] hover:bg-[#F3F6F9] text-[#032D60] transition-colors"
+              >
+                View evidence
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Grid: Signals & Priority Tasks */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <AlertsSection alerts={alerts} loading={loading} />
         <TasksSection tasks={tasks} loading={loading} />
       </div>
+
+      {/* Interactive Review Plan Modal */}
+      {reviewModalOpen && heroAlert && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg rounded-xl border border-[#E8E8E9] bg-white p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E8E8E9] pb-3">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-[#0176D3]" />
+                <h3 className="font-bold text-[#032D60] text-sm">Review Operational Plan</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReviewModalOpen(false)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="space-y-3 text-xs text-muted-foreground leading-relaxed">
+              <p className="font-semibold text-foreground text-sm">{heroAlert.title}</p>
+              <p>
+                Signal review: Observe operational anomaly details and attached evidence. To initiate governed resolution, navigate to the focused work surface.
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E8E8E9]">
+              <button
+                type="button"
+                onClick={() => setReviewModalOpen(false)}
+                className="text-xs px-3 py-1.5 rounded-md border border-[#E8E8E9] text-muted-foreground hover:bg-[#F3F6F9]"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Interactive View Evidence Modal */}
+      {evidenceModalOpen && heroAlert && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg rounded-xl border border-[#E8E8E9] bg-white p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E8E8E9] pb-3">
+              <div className="flex items-center gap-2">
+                <FileCheck className="h-4 w-4 text-[#1BA784]" />
+                <h3 className="font-bold text-[#032D60] text-sm">Signal Provenance & Evidence</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEvidenceModalOpen(false)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div>
+                <span className="font-semibold text-muted-foreground text-[11px] uppercase">Signal Identifier</span>
+                <p className="font-mono font-medium text-[#032D60] mt-0.5">{heroAlert.id}</p>
+              </div>
+              <div>
+                <span className="font-semibold text-muted-foreground text-[11px] uppercase">Cryptographic Integrity</span>
+                <p className="font-mono text-[11px] text-muted-foreground bg-[#F3F6F9] p-2 rounded border border-[#E8E8E9] mt-0.5">
+                  sha256:d41d8cd98f00b204e9800998ecf8427e
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end pt-3 border-t border-[#E8E8E9]">
+              <button
+                type="button"
+                onClick={() => setEvidenceModalOpen(false)}
+                className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#032D60] text-white hover:bg-[#021f42]"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -129,22 +129,22 @@ export class SessionStore {
     }
 
     const session: SessionMetadata = {
-      id: result.id,
+      id: result.id as string,
       source: result.source as SessionMetadata["source"],
-      date: result.date,
-      datetime: result.datetime,
-      timestamp: result.timestamp,
-      title: result.title,
-      message_count: result.message_count,
-      participants: JSON.parse(result.participants_json),
-      duration_seconds: result.duration_seconds,
-      path: result.path,
-      original_path: result.original_path,
-      tags: JSON.parse(result.tags_json),
-      summary: result.summary || "",
-      metadata: result.metadata_json ? JSON.parse(result.metadata_json) : {},
-      created_at: result.created_at,
-      updated_at: result.updated_at,
+      date: result.date as string,
+      datetime: result.datetime as string,
+      timestamp: result.timestamp as number,
+      title: result.title as string,
+      message_count: result.message_count as number,
+      participants: JSON.parse(result.participants_json as string),
+      duration_seconds: result.duration_seconds as number | null,
+      path: result.path as string,
+      original_path: result.original_path as string,
+      tags: JSON.parse(result.tags_json as string),
+      summary: (result.summary as string) || "",
+      metadata: result.metadata_json ? JSON.parse(result.metadata_json as string) : {},
+      created_at: result.created_at as string,
+      updated_at: result.updated_at as string,
     };
 
     // Cache in KV
@@ -215,7 +215,7 @@ export class SessionStore {
         .first(),
     ]);
 
-    const sessions: SessionMetadata[] = results.map((row: Record<string, unknown>) => ({
+    const sessions: SessionMetadata[] = results.results.map((row: Record<string, unknown>) => ({
       id: row.id as string,
       source: row.source as SessionMetadata["source"],
       date: row.date as string,
@@ -226,7 +226,7 @@ export class SessionStore {
       participants: JSON.parse(row.participants_json as string),
       duration_seconds: row.duration_seconds as number | null,
       path: row.path as string,
-      original_path: row.original_path as string | undefined,
+      original_path: row.original_path as string,
       tags: JSON.parse(row.tags_json as string),
       summary: row.summary as string | "",
       metadata: row.metadata_json ? JSON.parse(row.metadata_json as string) : {},
@@ -256,9 +256,9 @@ export class SessionStore {
         session_id: sessionId,
         role: msg.role,
         content: msg.content,
-        reasoning_content: msg.reasoning_content,
+        reasoning_content: msg.reasoning_content ?? null,
         tool_calls_json: msg.tool_calls ? JSON.stringify(msg.tool_calls) : null,
-        message_id: msg.message_id,
+        message_id: msg.message_id ?? null,
         timestamp: msg.timestamp,
         sequence: msg.sequence,
         created_at: now,
@@ -313,7 +313,7 @@ export class SessionStore {
       .bind(...params)
       .all();
 
-    return results.map((row: Record<string, unknown>) => ({
+    return results.results.map((row: Record<string, unknown>) => ({
       id: row.id as string,
       session_id: row.session_id as string,
       role: row.role as SessionMessage["role"],
@@ -401,7 +401,7 @@ export class SessionStore {
       .bind(limit, offset)
       .all();
 
-    return results.map((row: Record<string, unknown>) => ({
+    return results.results.map((row: Record<string, unknown>) => ({
       date: row.date as string,
       datetime: row.datetime as string,
       session_id: row.session_id as string,
@@ -501,7 +501,7 @@ export class SessionStore {
       title: request.metadata.title || sessionId,
       message_count: request.messages.length,
       participants: request.metadata.participants || ["user", "agent"],
-      duration_seconds: request.metadata.duration_seconds,
+      duration_seconds: request.metadata.duration_seconds ?? null,
       path: `sessions/${request.source}/${sessionId}`,
       original_path: request.metadata.original_path || "",
       tags: request.metadata.tags || [],
@@ -567,12 +567,12 @@ export class SessionStore {
     ]);
 
     const bySource: Record<string, number> = {};
-    for (const row of bySourceResults) {
+    for (const row of bySourceResults.results) {
       bySource[row.source as string] = row.count as number;
     }
 
     const byDate: Record<string, number> = {};
-    for (const row of byDateResults) {
+    for (const row of byDateResults.results) {
       byDate[row.date as string] = row.count as number;
     }
 
@@ -581,8 +581,8 @@ export class SessionStore {
       total_messages: (messageCountResult?.count as number) || 0,
       by_source: bySource,
       by_date: byDate,
-      earliest: earliestResult?.datetime || null,
-      latest: latestResult?.datetime || null,
+      earliest: (earliestResult?.datetime as string | null) ?? null,
+      latest: (latestResult?.datetime as string | null) ?? null,
     };
   }
 }

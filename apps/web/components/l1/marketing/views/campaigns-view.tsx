@@ -15,8 +15,7 @@ import {
   Megaphone,
   Plus,
   Search,
-  Mail,
-  LinkedinIcon,
+  Mail, 
   Globe,
   Users,
   Calendar,
@@ -24,8 +23,7 @@ import {
   TrendingUp,
   IndianRupee,
   Eye,
-  MousePointer,
-} from "lucide-react"
+  MousePointer} from "lucide-react"
 
 const typeConfig: Record<string, { label: string; icon: any; color: string }> = {
   email: { label: "Email", icon: Mail, color: "bg-primary" },
@@ -104,7 +102,7 @@ export function CampaignsView() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="bg-card">
+        <Card className="bg-white border-[#E8E8E9]">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -120,20 +118,20 @@ export function CampaignsView() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-card">
+        <Card className="bg-white border-[#E8E8E9]">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Total Leads</p>
-                <p className="text-2xl font-bold text-success">{stats.totalLeads}</p>
+                <p className="text-2xl font-bold text-[#1BA784]">{stats.totalLeads}</p>
               </div>
               <div className="h-10 w-10 rounded-lg bg-success/10 flex items-center justify-center">
-                <Users className="h-5 w-5 text-success" />
+                <Users className="h-5 w-5 text-[#1BA784]" />
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-card">
+        <Card className="bg-white border-[#E8E8E9]">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -146,7 +144,7 @@ export function CampaignsView() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-card">
+        <Card className="bg-white border-[#E8E8E9]">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -169,7 +167,7 @@ export function CampaignsView() {
             placeholder="Search campaigns..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 bg-card border-border"
+            className="pl-10 bg-white border-[#E8E8E9] border-border"
           />
         </div>
         <div className="flex gap-2">
@@ -221,12 +219,12 @@ export function CampaignsView() {
               campaign.total_sent > 0 ? ((campaign.total_opened / campaign.total_sent) * 100).toFixed(1) : 0
             const clickRate =
               campaign.total_opened > 0 ? ((campaign.total_clicked / campaign.total_opened) * 100).toFixed(1) : 0
-            const conversionRate =
+            const _conversionRate =
               campaign.total_sent > 0 ? ((campaign.total_leads / campaign.total_sent) * 100).toFixed(1) : 0
             const goalProgress = campaign.goal_leads > 0 ? (campaign.total_leads / campaign.goal_leads) * 100 : 0
 
             return (
-              <Card key={campaign.id} className="bg-card hover:shadow-md transition-shadow">
+              <Card key={campaign.id} className="bg-white border-[#E8E8E9] hover:shadow-md transition-shadow">
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-4">
@@ -293,7 +291,7 @@ export function CampaignsView() {
                         <Users className="h-3.5 w-3.5" />
                         <span className="text-xs">Leads</span>
                       </div>
-                      <p className="text-lg font-bold text-success">{campaign.total_leads}</p>
+                      <p className="text-lg font-bold text-[#1BA784]">{campaign.total_leads}</p>
                     </div>
                     <div className="text-center">
                       <div className="flex items-center justify-center gap-1 text-muted-foreground mb-1">

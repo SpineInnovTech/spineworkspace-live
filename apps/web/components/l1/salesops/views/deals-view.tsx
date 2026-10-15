@@ -3,19 +3,16 @@
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { PageHeader, StatRow, Stat } from "@/components/iw/primitives"
-import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { 
-  Search, Filter, Plus, FileText, CheckCircle2, Clock, AlertCircle, 
-  TrendingUp, Building2, User, Calendar, DollarSign, Activity, GitBranch
+  Search, Filter, Plus, FileText, CheckCircle2,  AlertCircle,  Building2,  Calendar,  Activity, GitBranch
 } from "lucide-react"
 
 export function DealsView() {
-  const { data: proj, loading } = useHydrateProjection<any>("salesops");
+  const { data: _proj, loading: _loading } = useHydrateProjection<any>("salesops");
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState("all");
 
@@ -61,7 +58,7 @@ export function DealsView() {
                 <div className="text-sm font-medium text-muted-foreground">{stat.label}</div>
                 <div className="mt-2 flex items-baseline gap-2">
                   <div className="text-3xl font-bold">{stat.value}</div>
-                  <div className={`text-xs font-medium ${stat.status === 'success' ? 'text-success' : 'text-warning'}`}>
+                  <div className={`text-xs font-medium ${stat.status === 'success' ? 'text-[#1BA784]' : 'text-warning'}`}>
                     {stat.trend}
                   </div>
                 </div>
@@ -173,7 +170,7 @@ export function DealsView() {
                   <Button size="sm" variant="outline" className="w-full mt-1 text-xs h-8">Review Engagement</Button>
                 </div>
                 <div className="border-t border-primary/10 pt-4 space-y-2">
-                  <div className="text-xs font-medium text-success flex items-center gap-1.5">
+                  <div className="text-xs font-medium text-[#1BA784] flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Ready to close
                   </div>
                   <p className="text-sm"><strong>Acme Corp Enterprise</strong> MSA redlines are approved by Legal. Ready for final signature.</p>

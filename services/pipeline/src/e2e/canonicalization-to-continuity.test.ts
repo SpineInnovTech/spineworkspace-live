@@ -25,14 +25,6 @@ import {
 import { ingestWork, verifyWorkChain } from "../canonical/work-ingestion";
 import { ContinuityBundleCompiler } from "../continuity/continuity-bundle";
 import { PromotionQueue } from "../promotion/promotion-queue";
-import type { CanonicalKPIRecord, CanonicalSignalRecord } from "../canonical/kpi-signal-writer";
-import type {
-  CanonicalWorkRecord,
-  CanonicalContinuityRun,
-  CanonicalDecisionRecord,
-  CanonicalCommitmentRecord,
-} from "../canonical/work-continuity-writer";
-import type { CompileBundleInput } from "../continuity/continuity-bundle";
 
 const TENANT_ID = "tenant-e2e-test";
 const WORKSPACE_ID = "workspace-cs";
@@ -40,7 +32,7 @@ const TEST_TRACE_ID = "trace-e2e-001";
 
 function makeNeonSql() {
   const calls: string[] = [];
-  const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
+  const handler = (strings: TemplateStringsArray, ..._values: unknown[]) => {
     const query = strings.join("").trim().toUpperCase();
     calls.push(query.substring(0, 50));
     // Canonical writers' post-write readback selects from the spine.*

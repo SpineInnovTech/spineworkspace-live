@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useSearchParams } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -31,7 +30,7 @@ import { AUTHORIZED_DESTINATIONS } from "@/lib/types/ssot"
 export function SettingsView() {
   const searchParams = useSearchParams()
   const defaultTab = searchParams.get("tab") || "profile"
-  const [isPro, setIsPro] = useState(false) // Simulate paid tier
+  const [isPro, _setIsPro] = useState(false) // Simulate paid tier
 
   return (
     <div className="p-6 space-y-6 max-w-4xl">
@@ -66,7 +65,7 @@ export function SettingsView() {
 
         {/* Profile Tab */}
         <TabsContent value="profile" className="space-y-6">
-          <Card className="bg-card">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>Personal Information</CardTitle>
               <CardDescription>Your identity and preferences</CardDescription>
@@ -79,7 +78,7 @@ export function SettingsView() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" defaultValue="demo@spineworkspace.online" disabled />
+                  <Input id="email" type="email" defaultValue="demo@spineworkspace.com" disabled />
                 </div>
               </div>
               <div className="space-y-2">
@@ -90,7 +89,7 @@ export function SettingsView() {
             </CardContent>
           </Card>
 
-          <Card className="bg-card">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-primary" />
@@ -110,7 +109,7 @@ export function SettingsView() {
             </CardContent>
           </Card>
 
-          <Card className="bg-card">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>Default View</CardTitle>
               <CardDescription>Set your default view mode when logging in</CardDescription>
@@ -141,7 +140,7 @@ export function SettingsView() {
 
         {/* Integrations Tab (Sources) */}
         <TabsContent value="integrations" className="space-y-6">
-          <Card className="bg-card">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>Data Sources</CardTitle>
               <CardDescription>Connected tools for the AI Loader to ingest data from</CardDescription>
@@ -176,7 +175,7 @@ export function SettingsView() {
         </TabsContent>
 
         <TabsContent value="destinations" className="space-y-6">
-          <Card className="bg-card">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>Authorized Destinations</CardTitle>
               <CardDescription>
@@ -215,7 +214,7 @@ export function SettingsView() {
             </CardContent>
           </Card>
 
-          <Card className="bg-card">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>Render Schedule</CardTitle>
               <CardDescription>How often AI can auto-render to destinations</CardDescription>
@@ -262,7 +261,7 @@ export function SettingsView() {
         </TabsContent>
 
         <TabsContent value="model" className="space-y-6">
-          <Card className="bg-card">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
@@ -313,7 +312,7 @@ export function SettingsView() {
             </CardContent>
           </Card>
 
-          <Card className="bg-card">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
@@ -350,7 +349,7 @@ export function SettingsView() {
         </TabsContent>
 
         <TabsContent value="governance" className="space-y-6">
-          <Card className="bg-card">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>Approval Queue</CardTitle>
               <CardDescription>Pending approvals for L2+ operations (render, execute, delete)</CardDescription>
@@ -390,7 +389,7 @@ export function SettingsView() {
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm" className="text-danger bg-transparent">
+                      <Button variant="outline" size="sm" className="text-red-700 bg-transparent">
                         <XCircle className="h-4 w-4 mr-1" />
                         Reject
                       </Button>
@@ -407,7 +406,7 @@ export function SettingsView() {
             </CardContent>
           </Card>
 
-          <Card className="bg-card">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>Audit Logs</CardTitle>
               <CardDescription>History of AI agent runs and render outputs</CardDescription>
@@ -434,9 +433,9 @@ export function SettingsView() {
                   <div key={log.id} className="flex items-center justify-between p-2 rounded bg-muted/30">
                     <div className="flex items-center gap-2">
                       {log.success ? (
-                        <CheckCircle className="h-4 w-4 text-success" />
+                        <CheckCircle className="h-4 w-4 text-[#1BA784]" />
                       ) : (
-                        <AlertTriangle className="h-4 w-4 text-danger" />
+                        <AlertTriangle className="h-4 w-4 text-red-700" />
                       )}
                       <span className="text-sm">{log.action}</span>
                       <Badge variant="outline" className="text-xs">
@@ -454,7 +453,7 @@ export function SettingsView() {
             </CardContent>
           </Card>
 
-          <Card className="bg-card">
+          <Card className="bg-white border-[#E8E8E9]">
             <CardHeader>
               <CardTitle>PII Redaction Settings</CardTitle>
               <CardDescription>Control how sensitive data is handled</CardDescription>

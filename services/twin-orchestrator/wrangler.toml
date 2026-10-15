@@ -2,7 +2,7 @@
 # NOT an AI infrastructure worker — this is the reasoning/coordination layer
 
 name = "spineworkspace-twin-orchestrator"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-06-09"
 compatibility_flags = ["nodejs_compat"]
@@ -40,7 +40,7 @@ service = "spineworkspace-mcp-connector"
 
 [[services]]
 binding = "INTELLIGENCE"
-service = "intelligence"
+service = "spineworkspace-intelligence"
 
 [[services]]
 binding = "PIPELINE"
@@ -52,28 +52,28 @@ service = "spineworkspace-knowledge"
 
 [[services]]
 binding = "CONTINUITY"
-service = "continuity"
+service = "spineworkspace-continuity"
 
 # D1 for Twin state + proposals
 [[d1_databases]]
 binding = "D1"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 # KV for Twin context cache
 [[kv_namespaces]]
 binding = "CACHE"
-id = "18aa20dfeb304f0ba592d9070964dd31"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 # Vectorize for semantic search over memory/knowledge
 [[vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 # AI Search for semantic search (uses same index)
 [[vectorize]]
 binding = "AI_SEARCH"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 # Workflows — Phase 4 (placeholders, not yet implemented)
 # [[workflows]]
@@ -133,7 +133,7 @@ service = "continuity-test"
 [[env.test.d1_databases]]
 binding = "D1"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 # Vectorize for semantic search over memory/knowledge
 [[env.test.vectorize]]
@@ -194,7 +194,7 @@ service = "spineworkspace-continuity"
 [[env.prod.d1_databases]]
 binding = "D1"
 database_name = "spineworkspace-spine-cache"
-database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 # Vectorize for semantic search over memory/knowledge
 [[env.prod.vectorize]]

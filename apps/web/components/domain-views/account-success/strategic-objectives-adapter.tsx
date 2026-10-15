@@ -167,7 +167,7 @@ export function StrategicObjectivesAdapter(props: StrategicObjectivesAdapterProp
                 const initiatives = metadataList(entity, "linked_initiatives", "linkedInitiatives");
                 const metrics = metadataList(entity, "linked_metrics", "linkedMetrics");
                 return (
-                  <article key={entity.id} className="rounded-lg border bg-card p-3">
+                  <article key={entity.id} className="rounded-lg border bg-white border-[#E8E8E9] p-3">
                     <div className="flex items-start justify-between gap-2">
                       <button
                         type="button"

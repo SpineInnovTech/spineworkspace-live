@@ -3,7 +3,6 @@
  * Entity: Platform_Capabilities
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Search, Layers } from "lucide-react";
 import {
   getAccountName,
@@ -69,13 +68,13 @@ export function CapabilitiesView() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search..."
-              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-card focus:outline-none focus:ring-1 focus:ring-primary/30 w-44"
+              className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-primary/30 w-44"
             />
           </div>
           <select
             value={domainFilter}
             onChange={(e) => setDomainFilter(e.target.value)}
-            className="text-xs rounded-lg border border-border bg-card px-2.5 py-1.5 focus:outline-none"
+            className="text-xs rounded-lg border border-border bg-white border-[#E8E8E9] px-2.5 py-1.5 focus:outline-none"
           >
             <option value="all">All Domains</option>
             {domains.map((d) => (
@@ -91,7 +90,7 @@ export function CapabilitiesView() {
         {filtered.map((c) => (
           <div
             key={c.capabilityId}
-            className="rounded-xl border border-border bg-card p-4 space-y-3"
+            className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">

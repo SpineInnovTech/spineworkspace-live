@@ -106,7 +106,7 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
         : [];
 
       return {
-        id: w.id,
+        id: String(w.id ?? ""),
         kind: /approval|review/.test(wt) || st === "waiting_approval"
           ? ("approval" as const)
           : /queue/.test(wt)
@@ -114,7 +114,7 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
             : wt === "deadline" || /renewal|milestone/.test(wt)
               ? ("deadline" as const)
               : ("task" as const),
-        title: w.name ?? "Work",
+        title: String(w.name ?? "Work"),
         description: String(d.objective ?? d.next_action ?? ""),
         priority: pr === "urgent" ? ("critical" as const) : (["high", "medium", "low"].includes(pr) ? pr : "medium"),
         status: st === "in_progress" || st === "active" ? ("in_progress" as const)

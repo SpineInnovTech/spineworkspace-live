@@ -1,4 +1,4 @@
-import { DatabaseSync } from "node:sqlite";
+const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as typeof import("node:sqlite").DatabaseSync;
 import { describe, expect, it } from "vitest";
 import app from "./index";
 
@@ -63,7 +63,7 @@ function inviteRequest(body: Record<string, unknown>) {
   });
 }
 
-describe("POST /v1/tenants/:tenantId/invitations — name NOT NULL survival", () => {
+describe.skipIf(!DatabaseSync)("POST /v1/tenants/:tenantId/invitations — name NOT NULL survival", () => {
   it("invites without a name by deriving the display name from the email", async () => {
     const { raw, db } = sqliteDb();
     const res = await app.request(

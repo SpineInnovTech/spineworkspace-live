@@ -1,22 +1,16 @@
 "use client"
 
-import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  LineChart, Line, AreaChart, Area
-} from "recharts"
-import { 
-  Search, Filter, Plus, Target, TrendingUp, AlertTriangle, 
-  ArrowRight, DollarSign, Calendar, Activity, Zap
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer} from "recharts"
+import {    AlertTriangle,  Calendar,  Zap
 } from "lucide-react"
 
 export function PipelineView() {
-  const { data: proj, loading } = useHydrateProjection<any>("revops");
+  const { data: _proj, loading: _loading } = useHydrateProjection<any>("revops");
   
   const pipelineMetrics = [
     { label: "Total Pipeline", value: "$18.4M", target: "$20M", health: "warning" },
@@ -67,7 +61,7 @@ export function PipelineView() {
                 <div className="text-3xl font-bold mt-2">{metric.value}</div>
                 <div className="text-xs text-muted-foreground mt-1 flex items-center justify-between">
                   <span>Target: {metric.target}</span>
-                  {metric.health === 'critical' && <AlertTriangle className="h-3 w-3 text-danger" />}
+                  {metric.health === 'critical' && <AlertTriangle className="h-3 w-3 text-red-700" />}
                 </div>
               </CardContent>
             </Card>
@@ -110,7 +104,7 @@ export function PipelineView() {
                       <div className="font-bold text-sm">{deal.amount}</div>
                     </div>
                     <div className="flex items-center justify-between mt-2">
-                      <Badge variant="outline" className="text-danger bg-red-50 border-red-200 text-[10px]">
+                      <Badge variant="outline" className="text-red-700 bg-red-50 border-red-200 text-[10px]">
                         {deal.risk}
                       </Badge>
                       <span className="text-xs text-muted-foreground">{deal.owner}</span>

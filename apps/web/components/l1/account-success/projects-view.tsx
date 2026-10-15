@@ -6,17 +6,12 @@ import { useState, useMemo } from "react";
 import {
   Search,
   List,
-  KanbanSquare,
-  Filter,
+  KanbanSquare, 
   Plus,
   Clock,
   CheckCircle,
   AlertTriangle,
-  Pause,
-  ChevronRight,
-  MoreHorizontal,
-  X,
-} from "lucide-react";
+  Pause} from "lucide-react";
 import { getStatusColor, getPriorityColor, type CSMProject } from "./csm-data";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
@@ -105,7 +100,7 @@ export function ProjectsView() {
                 <button
                   key={id}
                   onClick={() => setMode(id)}
-                  className={`p-1.5 rounded-md transition-colors ${mode === id ? "bg-card shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`p-1.5 rounded-md transition-colors ${mode === id ? "bg-white border-[#E8E8E9] shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   <Icon className="w-4 h-4" />
                 </button>
@@ -146,7 +141,7 @@ function StatusIcon({ status }: { status: string }) {
 
 function ProjectCard({ project: p }: { project: CSMProject }) {
   return (
-    <div className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer">
       <div className="flex items-start gap-3 mb-3">
         <StatusIcon status={p.status} />
         <div className="flex-1 min-w-0">

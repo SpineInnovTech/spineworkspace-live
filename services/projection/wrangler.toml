@@ -1,7 +1,17 @@
 name = "spineworkspace-projection-worker"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ENVIRONMENT = "production"
+SERVICE_NAME = "projection"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "spineworkspace-canonical-spine"
+database_id = "49434cc3-9378-40e5-85ba-f5d6be5d9352"
 
 [observability]
 enabled = true
@@ -14,24 +24,3 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-
-[vars]
-ENVIRONMENT = "production"
-SERVICE_NAME = "projection"
-
-[[d1_databases]]
-binding = "DB"
-database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
-
-[env.test]
-name = "projection-test"
-
-[env.test.vars]
-ENVIRONMENT = "test"
-SERVICE_NAME = "projection"
-
-[[env.test.d1_databases]]
-binding = "DB"
-database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"

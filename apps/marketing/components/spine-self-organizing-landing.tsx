@@ -131,7 +131,7 @@ export function SpineSelfOrganizingLanding() {
 
           <div className="flex items-center gap-3">
             <Link
-              href="https://auth.spineworkspace.com"
+              href="https://app.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work"
               className="spine-btn spine-btn-secondary !text-xs !py-2 !px-4"
             >
               Sign In

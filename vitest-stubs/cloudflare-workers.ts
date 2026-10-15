@@ -41,3 +41,8 @@ export class WorkflowEntrypoint<Env = unknown, Params = unknown> {
 export class RpcTarget {}
 
 export const env: Record<string, unknown> = {};
+
+export const tracing = {
+  enterSpan: (_name: unknown, fn: (span: { isTraced: boolean; setAttribute: () => void }) => unknown) =>
+    fn({ isTraced: false, setAttribute: () => {} }),
+};

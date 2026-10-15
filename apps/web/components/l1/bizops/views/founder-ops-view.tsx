@@ -20,7 +20,6 @@
  * Data: Single batch RPC call for all 14 entity types + L2 cognitive overlay.
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import { useAuth } from "@/components/core/auth/auth-provider";
@@ -37,14 +36,11 @@ import {
   Megaphone,
   FolderKanban,
   Activity,
-  BarChart3,
-  Layers,
-  UserCheck,
+  BarChart3,  
   ChevronDown,
   ChevronRight,
   RefreshCw,
-  AlertTriangle,
-} from "lucide-react";
+  AlertTriangle} from "lucide-react";
 
 // ---------------------------------------------------------------------------
 // All 14 BIZOPS entity types — one batch RPC call
@@ -769,7 +765,7 @@ function MiniKPI({
   color?: string;
 }) {
   return (
-    <div className="p-3 border rounded-lg bg-card">
+    <div className="p-3 border rounded-lg bg-white border-[#E8E8E9]">
       <div className="flex items-center gap-1.5 mb-1">
         <span className={color}>{icon}</span>
         <span className="text-xs text-muted-foreground">{label}</span>

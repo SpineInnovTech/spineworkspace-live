@@ -8,8 +8,21 @@ const state = vi.hoisted(() => ({
   pathname: "/workspace/work/founder/dashboard",
   resolved: true,
   profileState: undefined as undefined | "loading" | "ready" | "denied" | "unavailable",
+  membershipRole: "owner",
 }));
-vi.mock("next/navigation", () => ({ usePathname: () => state.pathname }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => state.pathname,
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+}));
+vi.mock("@/lib/hooks/use-authenticated-user", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/hooks/use-authenticated-user")>(),
+  useAuthenticatedUser: () => ({
+    user: { name: "Alex Morgan", email: "alex@example.test", membershipRole: state.membershipRole },
+    status: "authenticated",
+    clearIdentity: vi.fn(),
+    refreshIdentity: vi.fn(),
+  }),
+}));
 vi.mock("@/components/providers/department-provider", () => ({
   useDepartment: () => ({
     department: { slug: "founder", name: "Founder", color: "#0176d3" },
@@ -31,20 +44,32 @@ vi.mock("@/components/providers/department-provider", () => ({
   }),
 }));
 
-afterEach(() => { cleanup(); state.resolved = true; state.profileState = undefined; });
+afterEach(() => { cleanup(); state.resolved = true; state.profileState = undefined; state.membershipRole = "owner"; });
 
 describe("option-1 navigation", () => {
+  it("keeps sensitive administration links out of a member's navigation", () => {
+    state.membershipRole = "member";
+    render(<IASidebar />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand Administration" }));
+    expect(screen.queryByRole("link", { name: "Users" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Paywall" })).toBeNull();
+    expect(screen.getByText("Organization administrator access required.")).toBeTruthy();
+  });
+
   it("keeps authorized destinations named and the current page identifiable when compact", () => {
-    render(<IASidebar compact />);
+    const { container } = render(<IASidebar compact />);
     expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/workspace/home");
     expect(screen.getByRole("link", { name: "Inbox" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Founder overview" }).getAttribute("aria-current")).toBe("page");
     expect(screen.queryByRole("link", { name: "Administration" })).toBeNull();
+    expect(container.querySelectorAll('[role="separator"]').length).toBeGreaterThan(0);
   });
 
   it("lets users quiet a navigation group without losing its destinations", () => {
     render(<IASidebar />);
     expect(screen.getByText("SpineWorkspace")).toBeTruthy();
+    expect(screen.getByText("by Spine InnovLabs")).toBeTruthy();
+    expect(screen.queryByText(/InnovTech/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Collapse My Work" }));
     expect(screen.queryByRole("link", { name: "Inbox" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Expand My Work" }));

@@ -2,7 +2,7 @@
 
 > **SpineWorkspace is the infrastructure platform that makes SpineWorkspace possible. SpineWorkspace is the workspace where humans and AI work on the same business context, with separate continuity, governed execution, and one continuous work loop.**
 
-**Company:** SpineWorkspace  
+**Company:** Spine InnovLabs  
 **Company / platform domain:** `spineworkspace.com`  
 **Product:** SpineWorkspace  
 **Product domain:** `spineworkspace.com`
@@ -327,7 +327,7 @@ SpineWorkspace provides the infrastructure required to make SpineWorkspace opera
 | **Verification / Reconciliation** | Proves resulting business state and closes the continuity loop  |
 | **Observability / Audit**         | Runtime evidence, accountability and operational visibility     |
 
-> **SpineWorkspace provides the infrastructure substrate; SpineWorkspace provides the business work environment.**
+> **Spine InnovLabs builds the platform substrate; SpineWorkspace is the business work environment.**
 
 ## Repository role
 
@@ -364,7 +364,7 @@ The current canonical source is:
 Prerequisites: Node.js 20+, pnpm 9+ and the environment/secrets required by the selected application or service.
 
 ```bash
-git clone https://github.com/spineworkspace/spineworkspace-live.git
+git clone https://github.com/SpineInnovLabs/spineworkspace-live.git
 cd spineworkspace-live
 pnpm install
 cp .env.example .env.local
@@ -374,11 +374,31 @@ pnpm dev
 Common checks:
 
 ```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
+pnpm lint        # all packages
+pnpm typecheck   # all packages
+pnpm test        # all packages
+pnpm build       # all apps + services
 ```
+
+## Identity and entry
+
+One **Descope project** serves every environment — there is no separate test/prod identity split. Entry converges on the same auth + binding services from two journeys:
+
+- **AI host journey** — ChatGPT/Claude/Cursor/Devin/Hermes lists the Spine Network plugin → OAuth with SpineWorkspace auth (social, SSO, or AI-host) → onboarding.
+- **Marketing journey** — `spineworkspace.com` → signup → same auth → onboarding.
+
+Post-auth onboarding collects **account context (Personal | Organization) → organization → industry → role → host intent**; these resolve tenant membership and the projection profile. Joining an existing organization requires invite, approved domain, or admin approval — naming an org grants nothing.
+
+## Canonical surfaces
+
+| Surface | Role |
+| --- | --- |
+| `mcp.spineworkspace.com/mcp` | Spine Network MCP — the single public tool surface (29 live tools) |
+| `spineworkspace.com` | Product + marketing apex |
+| `founderops.spineworkspace.com` | Workbench TEST deployment |
+
+Secrets flow through Infisical `${VAR}` references only; Cloudflare service bindings (`GATEWAY`, `PROJECTION_CANVAS`) carry server-to-server calls on Workers — no public API calls between bound services.
+
 
 ## Architectural invariants
 

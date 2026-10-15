@@ -2,8 +2,7 @@
  * DomainSidebar — Reusable sidebar for domain shells.
  * Each domain passes its own nav items, accent color, and branding.
  */
-import { useState } from "react";
-import { ChevronLeft, ChevronRight, Settings, HelpCircle, ArrowLeft, Database } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowLeft, Database } from "lucide-react";
 import { useSpine } from "@/components/spine/spine-client";
 import type { DomainConfig } from "./domain-types";
 
@@ -46,7 +45,7 @@ export function DomainSidebar({
 
   return (
     <div
-      className={`flex flex-col bg-card border-r border-border transition duration-300 ${
+      className={`flex flex-col bg-white border-[#E8E8E9] border-r border-border transition duration-300 ${
         collapsed ? "w-16" : "w-60"
       }`}
     >

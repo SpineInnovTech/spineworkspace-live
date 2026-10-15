@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export async function POST(
   const { instanceId, actionId } = await params;
   const body = await request.text();
 
-  const response = await fetch(
+  const response = await (await resolveGatewayFetcher())(
     `${GATEWAY_URL}/api/v1/workbench/template-instances/${encodeURIComponent(instanceId)}/actions/${encodeURIComponent(actionId)}/execute`,
     {
       method: "POST",

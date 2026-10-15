@@ -155,6 +155,14 @@ export type NeonSqlFunction = (
   ...values: unknown[]
 ) => PromiseLike<Record<string, unknown>[]>;
 
+/**
+ * The real neon() client also exposes `transaction()` — structurally declared
+ * here rather than on NeonSqlFunction so the driver type stays assignable.
+ */
+export type NeonSqlFunctionWithTransaction = NeonSqlFunction & {
+  transaction?: (batch: unknown[], options?: { isolationLevel?: string }) => Promise<unknown>;
+};
+
 // ─── Boundary Guard ─────────────────────────────────────────────────────────
 
 /**
@@ -238,9 +246,7 @@ export class CanonicalSpineWriter {
    */
   private async executeNeonTransaction(queries: unknown[]): Promise<void> {
     if (queries.length === 0) return;
-    const sql = this.neonSql as NeonSqlFunction & {
-      transaction?: (batch: unknown[], options?: { isolationLevel?: string }) => Promise<unknown>;
-    };
+    const sql = this.neonSql as NeonSqlFunctionWithTransaction;
     if (sql.transaction) {
       await sql.transaction(queries, { isolationLevel: "ReadCommitted" });
       return;

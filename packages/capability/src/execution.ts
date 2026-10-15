@@ -76,6 +76,19 @@ export interface GovernedExecutionResult {
 export interface ExecuteGovernedInput extends Omit<VerifyAuthorityInput, "command"> {
   readonly command: AuthorizedExecutionCommand;
   readonly adapters: ProviderAdapterRegistry;
+  /**
+   * Fresh S5 authority proof injected by the trusted runtime.
+   * The preflight must read current binding/delegation state from One Access.
+   * Not a client-supplied flag and not an LLM decision.
+   *
+   * Transitional optional port: Hermes wiring is a separate release gate.
+   * Without it the existing Hermes path is NOT S5-closed.
+   */
+  readonly s5Preflight?: (input: {
+    readonly command: AuthorizedExecutionCommand;
+    readonly plan: ExecutionPlan;
+    readonly decision: GovernanceDecision;
+  }) => Promise<void>;
 }
 
 /**
@@ -89,6 +102,10 @@ export async function executeGoverned(
 ): Promise<GovernedExecutionResult> {
   const verified = await verifyAuthorizedCommand(input);
   const { plan, decision, approval, executionId } = verified;
+
+  // S5 pre-dispatch rejection sits AFTER immutable plan + approval validation
+  // and BEFORE the first provider/MCP invocation.
+  await input.s5Preflight?.({ command: input.command, plan, decision });
 
   const adapter = input.adapters.get(plan.toolCapabilityId);
   if (!adapter) {

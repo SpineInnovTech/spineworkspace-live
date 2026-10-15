@@ -21,7 +21,7 @@ export abstract class BaseAgent {
     this.agentId = agentId;
     this.systemPrompt = systemPrompt;
     this.isOrchestrator = isOrchestrator;
-    this.model = isOrchestrator ? "claude-3-5-sonnet-20241022" : "gpt-4o"; // Tier 1 vs Tier 2
+    this.model = "openrouter/free";
   }
 
   /**

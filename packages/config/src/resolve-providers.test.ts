@@ -20,8 +20,8 @@ describe("resolve-providers", () => {
     expect(r.infra.identity.hostTenant).toBeUndefined();
     expect(r.infra.cache.binding).toBe("CACHE");
     expect(r.connector("salesforce").adapter).toBe("salesforce");
-    expect(r.model("strong").provider).toBe("openai");
-    expect(r.model().provider).toBe("groq");
+    expect(r.model("strong").provider).toBe("openrouter");
+    expect(r.model().provider).toBe("openrouter");
   });
 
   it("reads prod-lane identity from the single operator Descope project", () => {
@@ -30,7 +30,7 @@ describe("resolve-providers", () => {
       configRoot: findPlatformConfigRoot(),
     });
     const r = resolve(effective);
-    expect(r.infra.identity.projectId).toMatch(/^P3HJyxn/);
+    expect(r.infra.identity.projectId).toMatch(/^P3KImU/);
     expect(r.infra.vault.projectEnv).toBe("prod");
   });
 

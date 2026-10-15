@@ -7,6 +7,9 @@ import {
 } from "./session-identity";
 
 describe("resolveSessionIdentity", () => {
+  it.each(["/workspace/../admin", "/workspace/%2e%2e/admin", "/workspace/work/sales/%2e%2e/finance/dashboard", "/workspace/%2f..%2fadmin"])("rejects a browser-normalized return path %s", (path) => {
+    expect(workspaceEntryPath(path)).toBe("/workspace/my-work");
+  });
   it("does not map a spineworkspace.com email onto Customer Zero", () => {
     expect(
       resolveSessionIdentity({ sub: "user-1", email: "ada@spineworkspace.com" })

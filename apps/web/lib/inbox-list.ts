@@ -97,6 +97,14 @@ export function mapInboxListItem(
   // Any other list without a read flag is not counted as unread.
   const read = typeof item.read === "boolean" ? item.read : listStatus !== "unread";
 
+  const rawTwin = (item as { twinContext?: Record<string, unknown> }).twinContext;
+  const twinContext = {
+    summary: typeof rawTwin?.summary === "string" ? rawTwin.summary : "",
+    draftReply: typeof rawTwin?.draftReply === "string" ? rawTwin.draftReply : "",
+    proposedAction: typeof rawTwin?.proposedAction === "string" ? rawTwin.proposedAction : "",
+    confidence: typeof rawTwin?.confidence === "number" ? rawTwin.confidence : 0,
+  };
+
   return {
     id: item.id,
     source: item.source,
@@ -115,12 +123,7 @@ export function mapInboxListItem(
     linkedEntities: links,
     extractedActions: [],
     fullContent: preview,
-    twinContext: {
-      summary: "",
-      draftReply: "",
-      proposedAction: "",
-      confidence: 0,
-    },
+    twinContext,
   };
 }
 

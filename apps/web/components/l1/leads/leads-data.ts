@@ -13,15 +13,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiFetch } from "@/lib/api-client";
 import { useSpineEntities } from "@/hooks/use-spine-entities";
+import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import type { Lead, LeadStage, CRMActivity } from "@/components/l1/bizops/bizops-data";
 import type { SpineLoad } from "@/lib/spine-business-context";
 
 export type { Lead, LeadStage, CRMActivity };
 
 // ─── Outbox (pending sync-out) ──────────────────────────────────────────────
-
-const OVERRIDES_KEY = "iw_leads_local_v1";
-const OUTBOX_KEY = "iw_leads_outbox_v1";
 
 export interface LeadMutation {
   id: string;
@@ -33,7 +31,7 @@ export interface LeadMutation {
 
 function readJSON<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = typeof window !== "undefined" ? localStorage.getItem(key) : null;
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
@@ -42,43 +40,10 @@ function readJSON<T>(key: string, fallback: T): T {
 
 function writeJSON(key: string, value: unknown) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    if (typeof window !== "undefined") localStorage.setItem(key, JSON.stringify(value));
   } catch {
     /* quota / private mode */
   }
-}
-
-export function readOutbox(): LeadMutation[] {
-  return readJSON<LeadMutation[]>(OUTBOX_KEY, []);
-}
-
-/**
- * Best-effort sync-out to the gateway write seam.
- * Failures are non-fatal by design: the mutation stays queued and the
- * local state remains the working truth until sync succeeds.
- */
-export async function flushOutbox(): Promise<{ synced: number; pending: number }> {
-  const queue = readOutbox();
-  if (queue.length === 0) return { synced: 0, pending: 0 };
-
-  const remaining: LeadMutation[] = [];
-  let synced = 0;
-
-  for (const m of queue) {
-    try {
-      await apiFetch(
-        `/api/v1/pipeline/entity/${m.leadId}`,
-        { method: "PATCH", body: m.patch },
-        `LeadSync(${m.leadId})`
-      );
-      synced++;
-    } catch {
-      remaining.push({ ...m, attempts: m.attempts + 1 });
-    }
-  }
-
-  writeJSON(OUTBOX_KEY, remaining);
-  return { synced, pending: remaining.length };
 }
 
 // ─── Local-first leads hook ─────────────────────────────────────────────────
@@ -96,39 +61,79 @@ export interface UseLeadsResult {
 
 export function useLeads(): UseLeadsResult {
   const { data: remote, isLoading, loadStatus, error, refetch } = useSpineEntities<Lead>("lead");
-  const [overrides, setOverrides] = useState<Record<string, Partial<Lead>>>(() =>
-    readJSON(OVERRIDES_KEY, {})
-  );
-  const [pendingSync, setPendingSync] = useState(() => readOutbox().length);
+  const { user: authUser } = useAuthenticatedUser();
+  const userId = authUser?.userId || (authUser as any)?.id || (authUser as any)?.sub || null;
+  const tenantId = authUser?.tenantId || null;
+  const workspaceId = authUser?.workspaceId || (authUser as any)?.workspace_id || null;
 
-  // Attempt sync-out on mount and whenever a mutation is queued.
+  // Principal-Scoped Local Storage Prefix (Strict tenant + workspace + user isolation)
+  const storagePrefix = useMemo(() => {
+    if (!tenantId || !userId || !workspaceId) return null;
+    return `iw_leads_v1_${tenantId}_${workspaceId}_${userId}`;
+  }, [tenantId, workspaceId, userId]);
+
+  const overridesKey = storagePrefix ? `${storagePrefix}_overrides` : null;
+  const outboxKey = storagePrefix ? `${storagePrefix}_outbox` : null;
+
+  const [overrides, setOverrides] = useState<Record<string, Partial<Lead>>>({});
+  const [pendingSync, setPendingSync] = useState(0);
+
   useEffect(() => {
+    if (!storagePrefix || !overridesKey || !outboxKey) {
+      setOverrides({});
+      setPendingSync(0);
+      return;
+    }
+    setOverrides(readJSON(overridesKey, {}));
+    setPendingSync(readJSON<LeadMutation[]>(outboxKey, []).length);
+  }, [storagePrefix, overridesKey, outboxKey]);
+
+  // Attempt sync-out on mount and whenever mutations exist.
+  useEffect(() => {
+    if (!outboxKey) return;
     let cancelled = false;
-    flushOutbox().then(({ pending }) => {
-      if (!cancelled) setPendingSync(pending);
-    });
+    (async () => {
+      const queue = readJSON<LeadMutation[]>(outboxKey, []);
+      if (queue.length === 0) return;
+      const remaining: LeadMutation[] = [];
+      for (const m of queue) {
+        try {
+          await apiFetch(
+            `/api/v1/pipeline/entity/${m.leadId}`,
+            { method: "PATCH", body: m.patch },
+            `LeadSync(${m.leadId})`
+          );
+        } catch {
+          remaining.push({ ...m, attempts: m.attempts + 1 });
+        }
+      }
+      writeJSON(outboxKey, remaining);
+      if (!cancelled) setPendingSync(remaining.length);
+    })();
     return () => {
       cancelled = true;
     };
-  }, [overrides]);
+  }, [outboxKey, overrides]);
 
   const applyLocal = useCallback((leadId: string, patch: Partial<Lead>) => {
     setOverrides((prev) => {
       const next = { ...prev, [leadId]: { ...prev[leadId], ...patch } };
-      writeJSON(OVERRIDES_KEY, next);
+      if (overridesKey) writeJSON(overridesKey, next);
       return next;
     });
-    const queue = readOutbox();
-    queue.push({
-      id: `mut_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-      leadId,
-      patch,
-      ts: new Date().toISOString(),
-      attempts: 0,
-    });
-    writeJSON(OUTBOX_KEY, queue);
-    setPendingSync(queue.length);
-  }, []);
+    if (outboxKey) {
+      const queue = readJSON<LeadMutation[]>(outboxKey, []);
+      queue.push({
+        id: `mut_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        leadId,
+        patch,
+        ts: new Date().toISOString(),
+        attempts: 0,
+      });
+      writeJSON(outboxKey, queue);
+      setPendingSync(queue.length);
+    }
+  }, [overridesKey, outboxKey]);
 
   const updateLead = useCallback(
     (leadId: string, patch: Partial<Lead>) => applyLocal(leadId, patch),
@@ -155,21 +160,23 @@ export function useLeads(): UseLeadsResult {
             lastActivity: activity.timestamp,
           },
         };
-        writeJSON(OVERRIDES_KEY, next);
+        if (overridesKey) writeJSON(overridesKey, next);
         return next;
       });
-      const queue = readOutbox();
-      queue.push({
-        id: `mut_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-        leadId,
-        patch: { lastActivity: activity.timestamp },
-        ts: activity.timestamp,
-        attempts: 0,
-      });
-      writeJSON(OUTBOX_KEY, queue);
-      setPendingSync(queue.length);
+      if (outboxKey) {
+        const queue = readJSON<LeadMutation[]>(outboxKey, []);
+        queue.push({
+          id: `mut_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          leadId,
+          patch: { lastActivity: activity.timestamp },
+          ts: activity.timestamp,
+          attempts: 0,
+        });
+        writeJSON(outboxKey, queue);
+        setPendingSync(queue.length);
+      }
     },
-    []
+    [overridesKey, outboxKey]
   );
 
   // Merge: remote (Spine) is the base, local overrides win until synced.

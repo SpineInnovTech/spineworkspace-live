@@ -51,7 +51,7 @@ export default function LoginPage() {
         : await signUp(name.trim(), email.trim(), password);
 
     setLoading(false);
-    if (result.error) {
+    if (result && "error" in result && result.error) {
       setError(result.error);
     } else {
       router.replace("/workspace");

@@ -22,8 +22,9 @@ const PROJECTION_META: Record<ProjectionKind, { label: string }> = {
 
 export interface SelectedEntity {
   id: string;
-  title: string;
+  title?: string;
   type: string;
+  name?: string;
   subtitle?: string;
 }
 

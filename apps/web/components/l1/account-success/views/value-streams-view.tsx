@@ -3,8 +3,7 @@
  * Entity: Value_Streams
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Search, ArrowDown, Clock, Zap, DollarSign } from "lucide-react";
+import { Search, ArrowDown, Clock, Zap } from "lucide-react";
 import {
   getAccountName,
   formatCurrency,
@@ -68,14 +67,14 @@ export function ValueStreamsView() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search..."
-            className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-card focus:outline-none focus:ring-1 focus:ring-primary/30 w-48"
+            className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-primary/30 w-48"
           />
         </div>
       </div>
 
       {/* Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-xl border border-border bg-card p-3">
+        <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
             Total Business Value
           </p>
@@ -83,7 +82,7 @@ export function ValueStreamsView() {
             {formatCurrency(totalValue)}
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-card p-3">
+        <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
             Avg Cycle Time Reduction
           </p>
@@ -91,7 +90,7 @@ export function ValueStreamsView() {
             {avgReduction}%
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-card p-3">
+        <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
             Total APIs Consumed
           </p>
@@ -99,7 +98,7 @@ export function ValueStreamsView() {
             {valueStreamsData.reduce((s, v) => s + v.apisConsumed, 0)}
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-card p-3">
+        <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
             Annual Transactions
           </p>
@@ -112,7 +111,7 @@ export function ValueStreamsView() {
       {/* Stream Cards */}
       <div className="space-y-3">
         {filtered.map((v) => (
-          <div key={v.streamId} className="rounded-xl border border-border bg-card p-4 space-y-3">
+          <div key={v.streamId} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">

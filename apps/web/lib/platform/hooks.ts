@@ -37,30 +37,21 @@ function useClient(): SpineWorkspacePlatformClient {
 
 /**
  * Fetches the live list of connectors from the SpineWorkspace platform.
- * Falls back gracefully when the gateway is unreachable (preview / dev mode).
+ * Denials and unavailable reads remain visible through the error state.
  */
 export function usePlatformConnectors() {
   const client = useClient();
 
   const { data, isLoading, error, mutate } = useSWR<PlatformConnector[], Error>(
     CONNECTORS_KEY,
-    async () => {
-      try {
-        return await client.listConnectors();
-      } catch (err) {
-        // A denial must never render as an empty catalog — surface it. Only
-        // genuine outages fall back to empty (local dev / preview mode).
-        if (err instanceof PlatformClientError && (err.status === 401 || err.status === 403)) {
-          throw err;
-        }
-        return [];
-      }
-    },
+    () => client.listConnectors(),
     {
       revalidateOnFocus: false,
       dedupingInterval: 30 * 1000,
       refreshInterval: 60 * 1000, // poll every 60s for live status
       fallbackData: [],
+      shouldRetryOnError: (err) =>
+        !(err instanceof PlatformClientError && (err.status === 401 || err.status === 403)),
     }
   );
 

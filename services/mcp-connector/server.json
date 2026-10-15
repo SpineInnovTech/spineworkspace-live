@@ -2,10 +2,10 @@
   "$schema": "https://modelcontextprotocol.io/schema/2025-03-26/server.json",
   "name": "iw-spine-network",
   "version": "1.0.0",
-  "description": "SpineWorkspace Spine Network \u2014 19 semantic tools for governed AI workspace operations. Connects people, AI surfaces, systems, and approved outcomes through a single operational fabric.",
+  "description": "Spine Network MCP: one governed connection to Spine Workspace with 29 ratified public business-context, continuity, knowledge, memory, Twin and action tools. Additional cross-host sharing and orchestration capabilities are gated until certified.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/spineworkspace/spineworkspace-live"
+    "url": "https://github.com/SpineInnovLabs/spineworkspace-live"
   },
   "website": "https://spineworkspace.com",
   "support": {

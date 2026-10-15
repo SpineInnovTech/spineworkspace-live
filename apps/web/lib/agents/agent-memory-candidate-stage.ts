@@ -27,9 +27,12 @@ export type StageAgentMemoryCandidateInput = {
   metadata?: Record<string, unknown>;
 };
 
-export type StageAgentMemoryCandidateResult =
-  | { ok: true; memoryId: string }
-  | { ok: false; error: string; status: number };
+export type StageAgentMemoryCandidateResult = {
+  ok: boolean;
+  memoryId?: string;
+  error?: string;
+  status?: number;
+};
 
 export async function stageAgentMemoryCandidate(
   input: StageAgentMemoryCandidateInput

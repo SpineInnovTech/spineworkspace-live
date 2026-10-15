@@ -5,27 +5,22 @@
 import { useState } from "react";
 import {
   DollarSign,
-  TrendingUp,
-  TrendingDown,
+  TrendingUp, 
   BarChart3,
   Users,
   Globe,
   Zap,
   RefreshCw,
   ArrowUpRight,
-  ArrowDownRight,
-} from "lucide-react";
+  ArrowDownRight} from "lucide-react";
 import {
   AreaChart,
-  Area,
-  BarChart,
-  Bar,
+  Area, 
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+  ResponsiveContainer} from "recharts";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { formatCurrency, type BizMetric, type AIBusinessInsight } from "./bizops-data";
@@ -41,7 +36,7 @@ const METRIC_ICONS: Record<string, React.ComponentType<{ className?: string }>> 
 };
 
 export function MetricsView() {
-  const { data: metrics, isLoading, refetch } = useWorkspaceEntities<BizMetric>("ops_metric");
+  const { data: metrics, isLoading: _isLoading, refetch } = useWorkspaceEntities<BizMetric>("ops_metric");
   const { data: insights } = useWorkspaceEntities<AIBusinessInsight>("generated_insight");
   const { data: projection } = useHydrateProjection<any>("bizops");
   const [period, setPeriod] = useState<"7d" | "30d" | "90d">("30d");
@@ -78,7 +73,7 @@ export function MetricsView() {
               <button
                 key={p}
                 onClick={() => setPeriod(p)}
-                className={`px-3 py-1 rounded text-xs transition-all ${period === p ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+                className={`px-3 py-1 rounded text-xs transition-all ${period === p ? "bg-white border-[#E8E8E9] shadow-sm" : "text-muted-foreground"}`}
                 style={{ fontWeight: period === p ? 500 : 400 }}
               >
                 {p}
@@ -109,7 +104,7 @@ export function MetricsView() {
           const change = m?.change ?? 0;
           const positive = m ? m.changeDirection !== "down" : true;
           return (
-            <div key={id} className="bg-card border border-border rounded-lg p-3">
+            <div key={id} className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[10px] text-muted-foreground">{label}</span>
                 <Icon className="w-3.5 h-3.5 text-muted-foreground" />
@@ -131,7 +126,7 @@ export function MetricsView() {
       </div>
 
       {/* Trend chart */}
-      <div className="bg-card border border-border rounded-lg p-4">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
         <h3 className="text-sm font-semibold mb-4">Metrics Trend ({period})</h3>
         {trendData.length > 0 ? (
           <div className="h-[240px]">
@@ -185,7 +180,7 @@ export function MetricsView() {
       </div>
 
       {/* Business context */}
-      <div className="bg-card border border-border rounded-lg p-4">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
         <h3 className="text-sm font-semibold flex items-center gap-2 mb-4">
           <Zap className="w-4 h-4 text-[var(--iw-pink)]" /> Business context
           <span className="text-[10px] text-muted-foreground font-normal ml-auto">

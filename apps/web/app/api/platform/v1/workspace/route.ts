@@ -1,15 +1,14 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse,  type NextRequest } from "next/server";
 import { gatewayFetch, GatewayError, getTenantId } from "@/lib/gateway/proxy";
-import { ONBOARDING_COOKIE, decodeOnboardingState } from "@/lib/onboarding/server-state";
+import { ONBOARDING_COOKIE, decodeOnboardingState} from "@/lib/onboarding/server-state";
 import { createTraceId } from "@/lib/trace";
 import type {
-  WorkspaceDiscoveryResponse,
+  WorkspaceDiscoveryResponse, 
   ConnectorProjection,
   ConnectorSyncStatus,
-  OnboardingHydrationState,
+  OnboardingHydrationState, 
   SignalSummary,
-  TwinProposalSummary,
-} from "@/lib/platform/types";
+  TwinProposalSummary} from "@/lib/platform/types";
 
 /**
  * GET /api/platform/v1/workspace
@@ -58,7 +57,7 @@ export async function GET(request: NextRequest) {
       headers: { "x-correlation-id": correlationId },
     });
     principalName = profile?.name || profile?.email || "Workspace";
-  } catch (e) {
+  } catch (_e) {
     missing.push("principal");
   }
 
@@ -94,7 +93,7 @@ export async function GET(request: NextRequest) {
       },
       capabilities: c.capabilities ?? [],
     }));
-  } catch (e) {
+  } catch (_e) {
     missing.push("connectors");
   }
 

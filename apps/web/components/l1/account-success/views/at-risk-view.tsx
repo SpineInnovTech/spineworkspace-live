@@ -6,7 +6,6 @@
  * actionable: view 360, contact CSM, or schedule engagement.
  */
 import { useState, useMemo } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import {
   AlertTriangle,
   TrendingDown,
@@ -29,7 +28,7 @@ import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 import { useProposals } from "@/hooks/use-proposals";
 import { useSignals } from "@/hooks/use-signals";
 import type { AccountMaster } from "../csm-intelligence-data";
-import { formatCurrency, healthColor, riskColor, getHealthLabel } from "../csm-intelligence-data";
+import { formatCurrency, healthColor, riskColor } from "../csm-intelligence-data";
 import type { ProposalOpsProjection } from "@spineworkspace/types";
 
 type RiskFilter = "all" | "critical" | "high" | "medium" | "low";
@@ -107,7 +106,7 @@ export function CSAtRiskView() {
     status: ["pending_review", "approved"],
     entity_type: "account",
   });
-  const { signals, isLoading: signalsLoading } = useSignals("account-success");
+  const { signals: _signals, isLoading: signalsLoading } = useSignals("account-success");
   const [search, setSearch] = useState("");
   const [riskFilter, setRiskFilter] = useState<RiskFilter>("all");
   const [sortBy, setSortBy] = useState<SortBy>("health");
@@ -253,7 +252,7 @@ export function CSAtRiskView() {
             icon: DollarSign,
           },
         ].map((card) => (
-          <div key={card.label} className="rounded-xl border border-border bg-card p-3">
+          <div key={card.label} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
             <div className="flex items-center gap-1.5 mb-1.5">
               <card.icon className="w-3.5 h-3.5" style={{ color: card.color }} />
               <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
@@ -275,7 +274,7 @@ export function CSAtRiskView() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search accounts, CSM, industry…"
-            className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-card focus:outline-none focus:ring-1 focus:ring-primary/30 w-56"
+            className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-primary/30 w-56"
           />
         </div>
         <div className="flex items-center gap-1.5">
@@ -283,7 +282,7 @@ export function CSAtRiskView() {
           <select
             value={riskFilter}
             onChange={(e) => setRiskFilter(e.target.value as RiskFilter)}
-            className="text-xs rounded-lg border border-border bg-card px-2.5 py-1.5 focus:outline-none"
+            className="text-xs rounded-lg border border-border bg-white border-[#E8E8E9] px-2.5 py-1.5 focus:outline-none"
           >
             <option value="all">All Risk Levels</option>
             <option value="critical">Critical</option>
@@ -297,7 +296,7 @@ export function CSAtRiskView() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortBy)}
-            className="text-xs rounded-lg border border-border bg-card px-2.5 py-1.5 focus:outline-none"
+            className="text-xs rounded-lg border border-border bg-white border-[#E8E8E9] px-2.5 py-1.5 focus:outline-none"
           >
             <option value="health">Health Score</option>
             <option value="arr">ARR (high→low)</option>
@@ -325,7 +324,7 @@ export function CSAtRiskView() {
             return (
               <div
                 key={account.accountId}
-                className="rounded-xl border border-border bg-card overflow-hidden hover:shadow-md transition-shadow"
+                className="rounded-xl border border-border bg-white border-[#E8E8E9] overflow-hidden hover:shadow-md transition-shadow"
               >
                 {/* Card Header */}
                 <div className="px-5 py-4 border-b border-border/50">
@@ -458,7 +457,7 @@ export function CSAtRiskView() {
                         {accountProposals.map((proposal) => (
                           <div
                             key={proposal.id}
-                            className="rounded-lg border border-border/60 bg-card p-3"
+                            className="rounded-lg border border-border/60 bg-white border-[#E8E8E9] p-3"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex-1 min-w-0">

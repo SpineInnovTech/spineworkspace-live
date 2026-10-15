@@ -41,7 +41,7 @@ export async function fetchBusinessMetrics(): Promise<BusinessMetrics> {
     .eq("status", "active");
 
   // Get leads data
-  const { data: leads } = await supabase.from("leads").select("id, status, created_at");
+  const { data: _leads } = await supabase.from("leads").select("id, status, created_at");
 
   // Calculate metrics
   const wonDeals = deals?.filter((d) => d.status === "won") || [];

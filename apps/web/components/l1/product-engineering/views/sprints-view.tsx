@@ -2,19 +2,16 @@
 
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Input } from "@/components/ui/input"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { 
-  Search, Filter, Plus, Calendar, CheckCircle2, Circle, AlertCircle, 
-  Clock, ArrowRight, User, GitPullRequest, MessageSquare, Flame, Rocket
-} from "lucide-react"
+  Search, Filter, Plus, Calendar,     GitPullRequest,  Flame} from "lucide-react"
 
 export function ProductSprintsView() {
-  const { data: proj, loading } = useHydrateProjection<any>("product-engineering");
+  const { data: _proj, loading: _loading } = useHydrateProjection<any>("product-engineering");
   const [search, setSearch] = useState("");
 
   const activeSprint = {
@@ -54,7 +51,7 @@ export function ProductSprintsView() {
             <span>•</span>
             <span className="flex items-center gap-1"><Calendar className="h-3 w-3"/> {activeSprint.startDate} - {activeSprint.endDate}</span>
             <span>•</span>
-            <Badge variant="outline" className="text-success bg-emerald-50 border-emerald-200">On Track</Badge>
+            <Badge variant="outline" className="text-[#1BA784] bg-emerald-50 border-emerald-200">On Track</Badge>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -115,7 +112,7 @@ export function ProductSprintsView() {
                       <div className="flex items-center gap-2 text-xs">
                         <span className="font-mono text-muted-foreground">{task.id}</span>
                         {task.type === 'bug' && <Badge variant="destructive" className="h-4 px-1 text-[9px]">BUG</Badge>}
-                        {task.priority === 'critical' && <Flame className="h-3 w-3 text-danger" />}
+                        {task.priority === 'critical' && <Flame className="h-3 w-3 text-red-700" />}
                       </div>
 
                       <div className="flex items-center justify-between pt-2 border-t border-border/50">

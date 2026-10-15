@@ -26,10 +26,12 @@ describe("workspace lens doors", () => {
     expect(SPINE_INNOVLABS_SITE).toBe("https://spineinnovlabs.spineworkspace.com");
   });
 
-  it("builds auth URLs with return to projection host my-work", () => {
+  it("builds app-domain auth URLs with next and entry_domain hints", () => {
     const url = lensSignInUrl("finance");
-    expect(url).toContain("auth.spineworkspace.com/login");
-    expect(url).toContain(encodeURIComponent("https://app.spineworkspace.com/workspace/my-work?projection=finance"));
+    expect(url).toMatch(/^https:\/\/app\.spineworkspace\.com\/login\?/);
+    expect(url).toContain("next=%2Fworkspace%2Fmy-work");
+    expect(url).toContain("projection%3Dfinance");
+    expect(url).toContain("entry_domain=finance");
   });
 
   it("returns Services lens to the service projection, not support", () => {

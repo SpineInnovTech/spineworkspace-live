@@ -8,15 +8,39 @@
  */
 
 export function useWorkspaceEntities<T = unknown>(
-  _entityType: string,
+  entityType: string,
   _filter?: any
 ): { data: T[]; isLoading: boolean; error: null; refetch: () => void } {
-  return { data: [], isLoading: false, error: null, refetch: () => {} }
+  if (
+    typeof window !== "undefined" &&
+    (window as any).__WORKBENCH_QA_MODE__ &&
+    (window as any).__WORKBENCH_ENTITIES__?.[entityType]
+  ) {
+    return {
+      data: (window as any).__WORKBENCH_ENTITIES__[entityType] as T[],
+      isLoading: false,
+      error: null,
+      refetch: () => {},
+    };
+  }
+  return { data: [], isLoading: false, error: null, refetch: () => {} };
 }
 
 export function useWorkspaceEntitiesBatch(
   _entityTypes: string[],
   _filter?: any
 ): { data: Record<string, unknown[]>; isLoading: boolean; error: null; refetch: () => void } {
-  return { data: {}, isLoading: false, error: null, refetch: () => {} }
+  if (
+    typeof window !== "undefined" &&
+    (window as any).__WORKBENCH_QA_MODE__ &&
+    (window as any).__WORKBENCH_ENTITIES__
+  ) {
+    return {
+      data: (window as any).__WORKBENCH_ENTITIES__,
+      isLoading: false,
+      error: null,
+      refetch: () => {},
+    };
+  }
+  return { data: {}, isLoading: false, error: null, refetch: () => {} };
 }

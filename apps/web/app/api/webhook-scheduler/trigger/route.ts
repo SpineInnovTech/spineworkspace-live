@@ -102,7 +102,7 @@ export async function GET() {
         .limit(20);
       data = result.data;
       error = result.error;
-    } catch (fetchError) {
+    } catch (_fetchError) {
       // Table likely doesn't exist
       error = { code: "PGRST116", message: "Table not found" };
     }

@@ -87,7 +87,7 @@ export function FounderStrategicPrioritiesAdapter(props: FounderStrategicPriorit
               {records.map((entity) => {
                 const statement = metadataText(entity, "value", "description", "statement");
                 return (
-                  <article key={entity.id} className="rounded-md border bg-card p-3">
+                  <article key={entity.id} className="rounded-md border bg-white border-[#E8E8E9] p-3">
                     <div className="flex items-start justify-between gap-2">
                       <button
                         type="button"

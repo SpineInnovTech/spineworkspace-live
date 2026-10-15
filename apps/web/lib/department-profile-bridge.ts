@@ -8,7 +8,6 @@ type BridgeStore = {
 };
 
 declare global {
-  // eslint-disable-next-line no-var
   var __iwDepartmentProfileBridge: BridgeStore | undefined;
 }
 
@@ -22,7 +21,7 @@ function bridgeStore(): BridgeStore {
   return globalThis.__iwDepartmentProfileBridge;
 }
 
-export function publishRoutedDepartmentProfile(profile: ResolvedProjectionProfile): void {
+export function publishRoutedDepartmentProfile(profile: ResolvedProjectionProfile | null): void {
   const store = bridgeStore();
   store.routedProfile = profile;
   for (const listener of store.listeners) listener();

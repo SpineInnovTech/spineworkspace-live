@@ -59,7 +59,7 @@ class ToolToToolExecutor {
   async execute(
     path: ExecutionPath,
     context: AssembledContext,
-    invocation: CapabilityInvocation
+    _invocation: CapabilityInvocation
   ): Promise<ExecutionResult> {
     const startTime = Date.now();
     const traces: string[] = [];
@@ -122,7 +122,7 @@ class MemoryFetchExecutor {
   async execute(
     path: ExecutionPath,
     context: AssembledContext,
-    invocation: CapabilityInvocation
+    _invocation: CapabilityInvocation
   ): Promise<ExecutionResult> {
     const startTime = Date.now();
     const traces: string[] = [];
@@ -184,7 +184,7 @@ class MCPIntegrationExecutor {
   async execute(
     path: ExecutionPath,
     context: AssembledContext,
-    invocation: CapabilityInvocation
+    _invocation: CapabilityInvocation
   ): Promise<ExecutionResult> {
     const startTime = Date.now();
     const traces: string[] = [];
@@ -244,7 +244,7 @@ class AgentToAgentExecutor {
   async execute(
     path: ExecutionPath,
     context: AssembledContext,
-    invocation: CapabilityInvocation
+    _invocation: CapabilityInvocation
   ): Promise<ExecutionResult> {
     const startTime = Date.now();
     const traces: string[] = [];
@@ -352,7 +352,7 @@ export class CapabilityFabricExecutor {
   private async executeLocalAPI(
     path: ExecutionPath,
     context: AssembledContext,
-    invocation: CapabilityInvocation
+    _invocation: CapabilityInvocation
   ): Promise<ExecutionResult> {
     const startTime = Date.now();
 

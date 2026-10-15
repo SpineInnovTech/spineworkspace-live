@@ -15,20 +15,12 @@ import {
   CheckCircle,
   AlertTriangle,
   Clock,
-  Zap,
-  MoreHorizontal,
-  Filter,
-  ArrowRight,
-  Copy,
-  Trash2,
+  Zap,  
+  Copy, 
   Eye,
-  Settings,
-  Bot,
-  ShieldCheck,
+  Settings,  
   RefreshCw,
-  X,
-  PenTool,
-} from "lucide-react";
+  X} from "lucide-react";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
 
 interface Workflow {
@@ -247,7 +239,7 @@ export function WorkflowsView() {
           return (
             <div
               key={wf.id}
-              className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all"
+              className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4 hover:shadow-md transition-all"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-3">
@@ -362,7 +354,7 @@ export function WorkflowsView() {
       {showCreate && (
         <>
           <div className="fixed inset-0 z-50 bg-black/50" onClick={() => setShowCreate(false)} />
-          <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[90%] max-w-[500px] bg-card border border-border rounded-xl shadow-2xl overflow-hidden">
+          <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[90%] max-w-[500px] bg-white border-[#E8E8E9] border border-border rounded-xl shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-border">
               <h3>Create New Workflow</h3>
               <button
@@ -443,7 +435,7 @@ function StatBox({
   color: string;
 }) {
   return (
-    <div className="bg-card border border-border rounded-lg p-3">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-3">
       <div className="flex items-center gap-2 mb-1">
         <div
           className="w-6 h-6 rounded-md flex items-center justify-center"

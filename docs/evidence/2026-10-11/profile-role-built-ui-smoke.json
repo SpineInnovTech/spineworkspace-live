@@ -1,0 +1,10 @@
+{
+  "kind": "local UI fixture only; not authenticated/live/provider proof",
+  "results": [
+    "Anonymous workspace entry redirects to sign-in",
+    "Role gates entry, saves context, and overrides a different role hint; missing host reports remain unknown",
+    "Canonical profile menu, searched Membership section, and persisted Dark appearance render",
+    "Mobile settings has no horizontal viewport overflow",
+    "App cookie cleanup and mocked SDK logout navigate to sign-in"
+  ]
+}

@@ -12,8 +12,7 @@ import {
   FileText,
   Webhook,
   ExternalLink,
-  RefreshCw,
-  Activity,
+  RefreshCw, 
   MessageSquare,
   Hash,
   Check,
@@ -21,8 +20,7 @@ import {
   Loader2,
   Mail,
   Building2,
-  Zap,
-} from "lucide-react";
+  Zap} from "lucide-react";
 import useSWR from "swr";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -196,7 +194,7 @@ export function IntegrationsView() {
         });
         mutateConnectors();
       }
-    } catch (err) {
+    } catch (_err) {
       toast({
         title: "Error",
         description: "Failed to disconnect",

@@ -152,7 +152,7 @@ describe("Capability Prepare BFF", () => {
 
     const headers = (fetchMock.mock.calls[0][1] as RequestInit).headers as Record<string, string>;
     expect(headers["x-actor-roles"]).toBe("Member");
-    expect(headers["x-actor-permissions"]).toBe("work:read");
+    expect(headers["x-actor-permissions"]).toBe("work:read,work:write,twin:ask");
     expect(response.status).toBe(409);
   });
 });

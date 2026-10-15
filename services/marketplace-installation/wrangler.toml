@@ -1,4 +1,5 @@
 name = "spineworkspace-marketplace-installation"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
 compatibility_flags = ["nodejs_compat"]
@@ -12,6 +13,15 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
+
+[[d1_databases]]
+binding = "DB"
+database_name = "spineworkspace-spine-cache"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
+
+[[services]]
+binding = "LOADER"
+service = "spineworkspace-loader"
 
 # D1 Database for marketplace installation state
 [env.dev]

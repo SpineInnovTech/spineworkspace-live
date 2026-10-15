@@ -33,7 +33,7 @@ function PlatformProviderWithClerk({
   children,
   gatewayUrl,
 }: PlatformProviderProps & { gatewayUrl: string }) {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { useAuth } = require("@clerk/nextjs");
   const { user } = useAuth();
   const [client, setClient] = useState<PlatformClient | null>(null);

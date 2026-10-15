@@ -133,7 +133,7 @@ export function CompanyGrowthAdapter(props: CompanyGrowthAdapterProps) {
               );
               const source = metadataText(entity, "source", "data_source", "dataSource");
               return (
-                <div key={entity.id} className="rounded-lg border bg-card p-4">
+                <div key={entity.id} className="rounded-lg border bg-white border-[#E8E8E9] p-4">
                   <button
                     type="button"
                     aria-label={`Select ${entity.name}`}

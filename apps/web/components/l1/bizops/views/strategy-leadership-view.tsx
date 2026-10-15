@@ -5,7 +5,6 @@
  *         investor relations, milestone tracking
  */
 import { useState } from "react";
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import {
   Target,
@@ -15,13 +14,11 @@ import {
   MessageSquare,
   Landmark,
   Calendar,
-  CheckCircle2,
-  AlertTriangle,
+  CheckCircle2, 
   Clock,
   ChevronDown,
   ChevronRight,
-  RefreshCw,
-} from "lucide-react";
+  RefreshCw} from "lucide-react";
 
 const ENTITY_TYPES = [
   "okr",
@@ -43,7 +40,7 @@ export function StrategyLeadershipView() {
   });
 
   const okrs = batch.okr ?? [];
-  const kpis = batch.kpi ?? [];
+  const _kpis = batch.kpi ?? [];
   const milestones = batch.milestone ?? [];
   const boardUpdates = batch.board_update ?? [];
   const investorComms = batch.investor_communication ?? [];
@@ -370,7 +367,7 @@ export function StrategyLeadershipView() {
         {businessContext.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {businessContext.slice(0, 8).map((ctx: any) => (
-              <div key={ctx.id} className="border rounded-lg p-4 bg-card">
+              <div key={ctx.id} className="border rounded-lg p-4 bg-white border-[#E8E8E9]">
                 <h4 className="text-sm font-semibold mb-1">
                   {ctx.name || ctx.title || ctx.key || "Context Item"}
                 </h4>
@@ -406,7 +403,7 @@ function MiniKPI({
   color?: string;
 }) {
   return (
-    <div className="p-3 border rounded-lg bg-card">
+    <div className="p-3 border rounded-lg bg-white border-[#E8E8E9]">
       <div className="flex items-center gap-1.5 mb-1">
         <span className={color}>{icon}</span>
         <span className="text-xs text-muted-foreground">{label}</span>

@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 
-import { RealChatView } from './chat-view'
 
 import {
   FileText,

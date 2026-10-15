@@ -22,8 +22,7 @@ import {
   Sparkles,
   Users,
   Video,
-  X,
-} from "lucide-react";
+  X} from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -380,8 +379,8 @@ function DayEventsList({
 
 const EVENTS: CalendarEvent[] = [];
 
-export function CalendarWorkbench({ destination }: { destination: ProjectionDestination }) {
-  const now = new Date();
+export function CalendarWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
+  const _now = new Date();
   const [year, setYear] = useState(2026);
   const [month, setMonth] = useState(6); // July = 6
   const [selectedDate, setSelectedDate] = useState<string | null>("2026-07-28");
@@ -402,7 +401,7 @@ export function CalendarWorkbench({ destination }: { destination: ProjectionDest
     } else setMonth((m) => m + 1);
   };
 
-  const selectedDateEvents = selectedDate ? EVENTS.filter((e) => e.date === selectedDate) : [];
+  const _selectedDateEvents = selectedDate ? EVENTS.filter((e) => e.date === selectedDate) : [];
   const selectedDateEventsSelected = selectedEvent
     ? {
         id: selectedEvent.id,

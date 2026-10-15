@@ -13,7 +13,7 @@ in the build image before invoking the commands. Keep credentials in Cloudflare'
 build settings; do not place them in repository files or build command arguments.
 
 Use `dev` for TEST builds and `main` for inactive production version uploads,
-following dev → staging → main. The complete seven-worker specification is
+following dev → staging → main. The complete eight-worker specification is
 [`config/deployments/cloudflare-workers-builds.json`](../../config/deployments/cloudflare-workers-builds.json).
 It records dashboard settings; Cloudflare does not automatically import this file.
 Run `pnpm run check:cloudflare-build-bindings` to detect source drift.
@@ -23,6 +23,7 @@ Run `pnpm run check:cloudflare-build-bindings` to detect source drift.
 | `gateway-test` | `bash scripts/cloudflare-workers-build.sh gateway test build` | `bash scripts/cloudflare-workers-build.sh gateway test deploy` |
 | `context-fetch-test` | `bash scripts/cloudflare-workers-build.sh context-fetch test build` | `bash scripts/cloudflare-workers-build.sh context-fetch test deploy` |
 | `pipeline-test` | `bash scripts/cloudflare-workers-build.sh pipeline test build` | `bash scripts/cloudflare-workers-build.sh pipeline test deploy` |
+| `spineworkspace-web-test` | `pnpm --filter @spineworkspace/web build:cf:test` | `pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy --env test` |
 
 Builds install the service dependency closure with the frozen lockfile, build shared
 prerequisites, run the selected service's tests, then bundle the explicit environment
@@ -44,6 +45,7 @@ Do not limit triggers to `services/<name>/**` alone.
 Use the same build command with `prod`, followed by
 `bash scripts/cloudflare-workers-build.sh <service> prod upload`.
 This uploads an inactive version. The helper refuses production `deploy`.
+The production OpenNext Web binding uses `pnpm --filter @spineworkspace/web exec opennextjs-cloudflare upload --env prod`, not `deploy`; uploads do not activate production traffic.
 Activation requires E2E-01 TEST evidence and the canonical guarded release process;
 do not enable automatic production activation in Workers Builds.
 
@@ -73,8 +75,8 @@ dashboard pipeline connection and all live deployment steps remain unverified.
 
 The production application login returned HTTP 402 / Deployment Paused from its
 current host. Deploying backend Workers does not restore that application surface.
-`apps/web/wrangler.jsonc` contains a TEST-only web Worker and no production web
-environment. Its TEST Descope variables now match `build:cf:test` and the TEST
+`apps/web/wrangler.jsonc` now defines explicit TEST and production web Workers,
+but this repository inventory does not establish the corresponding live Workers Builds connections. Its TEST Descope variables now match `build:cf:test` and the TEST
 gateway in source. Live browser signup remains unverified.
 Canonical persistence recovery and Twin evidence/authority findings also remain
 open. This document is deployment preparation, not production readiness evidence.

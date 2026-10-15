@@ -22,7 +22,7 @@
  *  13. Workbench updated
  */
 
-import React, { useState, useCallback, useEffect, useRef } from "react";
+import React, { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
@@ -30,13 +30,7 @@ import {
   Check,
   Loader2,
   AlertCircle,
-  Shield,
-  Database,
-  Puzzle,
-  Brain,
-  Zap,
-  RefreshCw,
-} from "lucide-react";
+  Shield} from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { useAuth } from "@/components/core/auth/auth-provider";
 
@@ -173,7 +167,7 @@ export function ConnectorActivationPipeline({
       setIsRunning(true);
       abortRef.current = new AbortController();
 
-      const startTime = Date.now();
+      const _startTime = Date.now();
 
       for (let i = 0; i < PIPELINE_STAGES.length; i++) {
         setCurrentStageIndex(i);

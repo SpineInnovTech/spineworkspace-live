@@ -11,6 +11,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
+import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const response = await fetch(`${GATEWAY_URL}/api/v1/workbench/connected-ecosystem`, {
+    const response = await (await resolveGatewayFetcher())(`${GATEWAY_URL}/api/v1/workbench/connected-ecosystem`, {
       method: "GET",
       headers: {
         Authorization: bearer,

@@ -294,7 +294,7 @@
       "accountResolvers": ["env-hint"],
       "fingerprintTemplates": ["descope:project:{project_id}"],
       "knownAccounts": [
-        { "fingerprint": "descope:project:P3HJyxnAdfub8F7R5kDaaYWyJWTW", "account_type": "project", "display_name": "P3HJyxnAdfub8F7R5kDaaYWyJWTW", "evidence": "human_verified" }
+        { "fingerprint": "descope:project:P3KImUawqbaEhUX8Ihoep2ojGTNt", "account_type": "project", "display_name": "P3KImUawqbaEhUX8Ihoep2ojGTNt", "evidence": "human_verified" }
       ]
     },
     {
