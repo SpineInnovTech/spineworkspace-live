@@ -39,16 +39,26 @@ const globalPlans = new Map<string, PreparedPlan>();
 const globalDecisions = new Map<string, StoredGovernanceDecision>();
 
 function executeD1Sql(sql: string, maxRetries = 2): any[] {
+  const repoRoot = process.env.REPO_ROOT || "/Users/nirmal/Github/spineworkspace-live";
+  const pathEnv = process.env.PATH || "";
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    PATH: `${process.env.HOME || "/Users/nirmal"}/.local/share/pnpm:/opt/homebrew/bin:/usr/local/bin:${pathEnv}`,
+    CLOUDFLARE_ACCOUNT_ID: "a1bbbb12a32cdbb68dd170b09fe8b5f3",
+  };
+  delete env.CLOUDFLARE_API_TOKEN;
+
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       const stdout = execSync(
-        `env -u CLOUDFLARE_API_TOKEN npx wrangler d1 execute integratewise-spine-test --remote --json --command "${sql.replace(/"/g, '\\"')}"`,
-        { stdio: ["ignore", "pipe", "pipe"], timeout: 10000 }
+        `pnpm exec wrangler d1 execute integratewise-spine-test --remote --json --command "${sql.replace(/"/g, '\\"')}"`,
+        { stdio: ["ignore", "pipe", "pipe"], timeout: 15000, cwd: repoRoot, env }
       ).toString();
       const jsonMatch = stdout.match(/\[\s*\{\s*"results":[\s\S]*\}\s*\]/);
       if (!jsonMatch) return [];
       return JSON.parse(jsonMatch[0])[0]?.results ?? [];
-    } catch {
+    } catch (err: any) {
+      console.error("[authority-store executeD1Sql error]", err.message, "STDOUT:", err.stdout?.toString?.() || "", "STDERR:", err.stderr?.toString?.() || "");
       if (attempt === maxRetries) {
         return [];
       }

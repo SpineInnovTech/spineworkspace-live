@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-10-15T14:08:34.685Z",
+  "browser": "Google Chrome 130+ (Headless via Playwright)",
+  "newUser": {
+    "email": "external_browser_1792073230935@test.spineworkspace.com",
+    "userId": "U3Kja3QwiinOV39g5Gks9FpDs18k",
+    "onboardingSkipped": false,
+    "role": "sales-manager",
+    "industry": "saas",
+    "workCreated": "work-8befe6e5-f203-4ca0-ba1c-bfbb7d649038"
+  },
+  "returningUser": {
+    "email": "external_browser_1792073230935@test.spineworkspace.com",
+    "destination": "/workspace",
+    "onboardingSkipped": true,
+    "inboxItemsReturned": 0,
+    "executionProof": {
+      "prepareStatus": 200,
+      "planId": "xpl_ef88ed84-95cd-461d-b648-fda501e8992b",
+      "decisionId": "gdc_2798c304bf2bf90657a82b23869c20e5e261a22502c48ccfab17f21a8980b5e4",
+      "executeStatus": 200,
+      "receiptId": "audit_exe_866822a8-c720-47cb-82ae-198b84db2c1a",
+      "verifyStatus": 200,
+      "cryptographicProof": true,
+      "reconciled": true
+    }
+  },
+  "screenshots": [
+    "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/01-browser-login-page.png",
+    "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/02-browser-onboarding-welcome.png",
+    "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/03-browser-workspace-active.png",
+    "/Users/nirmal/Github/spineworkspace-live/docs/evidence/2026-10-15/browser-automation/04-browser-returning-user-workspace.png"
+  ]
+}

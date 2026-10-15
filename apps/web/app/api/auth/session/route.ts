@@ -52,7 +52,7 @@ async function validateCredential(
   const payload = decodeJwtPayload(credential);
   if (!payload) return null;
 
-  const projectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
+  const projectId = process.env.DESCOPE_PROJECT_ID || process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
   if (projectId) {
     try {
       const sdk = createSdk({ projectId });

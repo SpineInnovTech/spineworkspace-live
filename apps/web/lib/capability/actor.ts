@@ -71,8 +71,12 @@ export async function resolveCapabilityActor(
   const gateway = process.env.IW_GATEWAY_URL || process.env.GATEWAY_URL ||
     "https://gateway-prod.connect-a1b.workers.dev";
   try {
+    const incomingTenant = request.headers.get("x-tenant-id");
     const response = await fetch(`${gateway.replace(/\/$/, "")}/api/v1/workbench/actor`, {
-      headers: { authorization },
+      headers: {
+        authorization,
+        ...(incomingTenant ? { "x-tenant-id": incomingTenant } : {}),
+      },
       cache: "no-store",
     });
     if (!response.ok) return null;

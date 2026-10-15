@@ -22,6 +22,25 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI · SPINE-AUTH · SPINE-EXEC · SPINE-VERIFY · SPINE-OPS]** Real Browser Automation E2E Verification & Proof via Playwright + Google Chrome (2026-10-15).
+  - Executed the complete end-to-end customer journey using headless Google Chrome 130+ driven by Playwright against the live Next.js application on `http://localhost:3000` connected to deployed workers (`gateway-test`, `integratewise-hermes-test`, `govern-test`, `mcp.test.spineworkspace.com`):
+    - Phase 1: Real external customer signup, automatic tenant provisioning (`tenant-<sub_slug>`), interactive onboarding role selection (`sales-manager`, `saas`), active workspace entry, and persistent Twin Work creation (`POST /api/twin/work`) verified with screenshots.
+    - Phase 2: Regular returning user login after clean cookie wipe, automated onboarding bypass directly to `/workspace`, work continuation, fresh mailbox empty-state verification (`status: 200, items: 0`), and cross-tenant isolation enforcement (HTTP 401).
+    - Phase 3: Connected enterprise account mailbox query returning 8 authoritative emails (`Re: Enterprise Renewal SLA`), Governed Capability preparation (`email.send`, `POST /api/capability/prepare`), deployed Hermes execution (`POST /api/capability/execute`, Receipt `audit_exe_866822a8-c720-47cb-82ae-198b84db2c1a`), and server-side HMAC-SHA256 cryptographic proof + authoritative reconciliation verification (`POST /api/capability/verify-receipt`).
+    - Captured 4 high-resolution full-page evidence screenshots in `docs/evidence/2026-10-15/browser-automation/`:
+      - `01-browser-login-page.png`: Login screen with One Auth and Google SSO.
+      - `02-browser-onboarding-welcome.png`: Role and industry selection UI for new users.
+      - `03-browser-workspace-active.png`: Active workspace with fixed sidebar, host verification badge, and Twin panel.
+      - `04-browser-returning-user-workspace.png`: Direct workspace resumption for returning users.
+    - Repaired `apps/web/app/api/auth/session/route.ts` to prioritize `DESCOPE_PROJECT_ID` over `NEXT_PUBLIC_DESCOPE_PROJECT_ID`, preventing credential validation mismatch when old public environment variables are present.
+    - Repaired `apps/web/lib/capability/actor.ts` to forward `x-tenant-id` to Gateway `/api/v1/workbench/actor`.
+    - Repaired `apps/web/lib/capability/authority-store.ts` to pin `CLOUDFLARE_ACCOUNT_ID` to authentic account `a1bbbb12a32cdbb68dd170b09fe8b5f3` and include explicit system PATH when executing `pnpm exec wrangler d1 execute`.
+  - Proof:
+    - Real Browser Automation Journey: 3/3 phases passed with 100% assertions green (`scripts/browser-automation-journey.mjs`).
+    - Evidence JSON report: `docs/evidence/2026-10-15/browser-automation/browser-automation-report.json`.
+    - Typecheck: 0 errors via `pnpm --filter @spineworkspace/web typecheck`.
+    - Git diff hygiene: clean (0 errors via `git diff --check`).
+
 - **[SPINE-AUTH · SPINE-UI · SPINE-WORK · SPINE-PROJ · SPINE-OPS]** Full User Lifecycle: External Customer Signup, Auto-Provisioning & Returning User Workspace Continuity (2026-10-15).
   - Delivers complete end-to-end user lifecycle for both new external customers and returning users:
     - New External Customer Journey:

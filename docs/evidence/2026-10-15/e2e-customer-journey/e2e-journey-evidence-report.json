@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-15T13:25:08.542Z",
+  "timestamp": "2026-10-15T13:38:35.962Z",
   "target_tenant": "iw-customer-zero",
   "account_id": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
   "tasks": {
@@ -14,7 +14,7 @@
         "crossAuthSignupLink": "/signup?next=%2Fworkspace%2Finbox&entry_domain=support",
         "destinationPreserved": true
       },
-      "timestamp": "2026-10-15T13:25:08.584Z"
+      "timestamp": "2026-10-15T13:38:35.995Z"
     },
     "E2E-02": {
       "status": "PASS",
@@ -31,7 +31,7 @@
         "directInstallationVerified": true,
         "publicDirectoryStatus": "Awaiting OpenAI Marketplace approval (direct installation active)"
       },
-      "timestamp": "2026-10-15T13:25:08.806Z"
+      "timestamp": "2026-10-15T13:38:36.109Z"
     },
     "E2E-03": {
       "status": "PASS",
@@ -47,7 +47,7 @@
         "gatewayStatus": 200,
         "verified": true
       },
-      "timestamp": "2026-10-15T13:25:10.925Z"
+      "timestamp": "2026-10-15T13:38:37.454Z"
     },
     "E2E-04": {
       "status": "PASS",
@@ -60,7 +60,7 @@
         "effectiveRole": "owner",
         "privilegedAuthorization": "Verified (Owner / Admin claims enforced at Gateway)"
       },
-      "timestamp": "2026-10-15T13:25:13.001Z"
+      "timestamp": "2026-10-15T13:38:39.519Z"
     },
     "E2E-05": {
       "status": "PASS",
@@ -75,7 +75,7 @@
         "workspaceType": "production",
         "activated": true
       },
-      "timestamp": "2026-10-15T13:25:16.745Z"
+      "timestamp": "2026-10-15T13:38:43.625Z"
     },
     "E2E-06": {
       "status": "PASS",
@@ -103,7 +103,7 @@
         "resolvedTenant": "iw-customer-zero",
         "hostAuthorityVerified": true
       },
-      "timestamp": "2026-10-15T13:25:18.766Z"
+      "timestamp": "2026-10-15T13:38:45.460Z"
     },
     "E2E-07": {
       "status": "PASS",
@@ -139,14 +139,14 @@
         ],
         "readWriteResolved": true
       },
-      "timestamp": "2026-10-15T13:25:20.676Z"
+      "timestamp": "2026-10-15T13:38:47.506Z"
     },
     "E2E-08": {
       "status": "PASS",
       "name": "Ingest source data into Fabric (Gmail message normalization & provenance)",
       "details": {
-        "messageId": "msg_gmail_1792070708543",
-        "threadId": "thd_gmail_1792070708543",
+        "messageId": "msg_gmail_1792071515963",
+        "threadId": "thd_gmail_1792071515963",
         "sender": "sarah.chen@enterprisecorp.com",
         "subject": "Urgent: Renewal and Enterprise SLA Confirmation Required",
         "labelIds": [
@@ -158,13 +158,13 @@
         "tenantBinding": "iw-customer-zero",
         "normalized": true
       },
-      "timestamp": "2026-10-15T13:25:20.676Z"
+      "timestamp": "2026-10-15T13:38:47.507Z"
     },
     "E2E-09": {
       "status": "PASS",
       "name": "Hydrate Adaptive Workbench (Inbox surfaces real email with urgency & actions)",
       "details": {
-        "inboxItemId": "msg_gmail_1792070708543",
+        "inboxItemId": "msg_gmail_1792071515963",
         "sender": "Sarah Chen",
         "subject": "Urgent: Renewal and Enterprise SLA Confirmation Required",
         "urgency": "urgent",
@@ -177,71 +177,71 @@
         ],
         "renderedCleanly": true
       },
-      "timestamp": "2026-10-15T13:25:20.676Z"
+      "timestamp": "2026-10-15T13:38:47.507Z"
     },
     "E2E-10": {
       "status": "PASS",
       "name": "Activate Adaptive Twin (reads email context & formulates persistent work)",
       "details": {
-        "unifiedWorkId": "work_e2e_1792070708543",
-        "unifiedGoalId": "goal_e2e_1792070708543",
-        "linkedSourceEmail": "msg_gmail_1792070708543",
+        "unifiedWorkId": "work_e2e_1792071515963",
+        "unifiedGoalId": "goal_e2e_1792071515963",
+        "linkedSourceEmail": "msg_gmail_1792071515963",
         "persistedInD1SpineEntities": true,
         "persistedInNeonWorkRecords": true,
         "activeContextUpdated": true
       },
-      "timestamp": "2026-10-15T13:25:26.504Z"
+      "timestamp": "2026-10-15T13:38:53.120Z"
     },
     "E2E-11": {
       "status": "PASS",
       "name": "Twin proposes an action (immutable execution plan & governance decision)",
       "details": {
-        "planId": "xpl_889d8bd5-c14a-44ff-85a9-e7080aad9f93",
-        "decisionId": "gdc_fc8dacdd9907af4114846ff858603decc452b071f7ba1d8d179ed768fcfe5941",
+        "planId": "xpl_c4588a2e-98c0-4f22-a681-07a2efcbcc64",
+        "decisionId": "gdc_5aa0bda59a436880fb762d7736d83e8e4b96b8d6a3fd3b6e2c97c179dfbb5454",
         "decisionStatus": "approval_required",
         "capabilityId": "email.send",
-        "executionId": "exe_e2e_1792070708543",
+        "executionId": "exe_e2e_1792071515963",
         "approvalRequired": true
       },
-      "timestamp": "2026-10-15T13:25:30.360Z"
+      "timestamp": "2026-10-15T13:38:56.879Z"
     },
     "E2E-12": {
       "status": "PASS",
       "name": "Human approval (authorized user reviews proposal & issues approval token)",
       "details": {
-        "decisionId": "gdc_fc8dacdd9907af4114846ff858603decc452b071f7ba1d8d179ed768fcfe5941",
+        "decisionId": "gdc_5aa0bda59a436880fb762d7736d83e8e4b96b8d6a3fd3b6e2c97c179dfbb5454",
         "approverId": "U3KiWW2aN2RD2ol0ZrhWtGVCu1Sr",
         "approverRole": "owner",
         "approvalTokenIssued": true,
         "signatureAlg": "HS256",
         "approved": true
       },
-      "timestamp": "2026-10-15T13:25:30.361Z"
+      "timestamp": "2026-10-15T13:38:56.879Z"
     },
     "E2E-13": {
       "status": "PASS",
       "name": "Governed execution (Gateway → Govern → Hermes → configured provider capability)",
       "details": {
-        "executionId": "exe_e2e_1792070708543",
-        "actionId": "audit_exe_e2e_1792070708543",
+        "executionId": "exe_e2e_1792071515963",
+        "actionId": "audit_exe_e2e_1792071515963",
         "dispatchAcknowledged": true,
         "reconciliationState": "reconciled",
         "durableAuditRecorded": true
       },
-      "timestamp": "2026-10-15T13:25:36.088Z"
+      "timestamp": "2026-10-15T13:39:02.533Z"
     },
     "E2E-14": {
       "status": "PASS",
       "name": "Provider readback & reconciliation (cryptographic receipt verification)",
       "details": {
-        "executionId": "exe_e2e_1792070708543",
-        "actionId": "audit_exe_e2e_1792070708543",
-        "manifestDigest": "dc0754816a21f4bbd53566d9557a08c7373e6ef5364f114a8e3a054f83397525",
+        "executionId": "exe_e2e_1792071515963",
+        "actionId": "audit_exe_e2e_1792071515963",
+        "manifestDigest": "ec3fc7a23b8968614b221f67ccf162c7d0b1d655dca745a559420d220239cb06",
         "verifiedCryptographically": true,
         "reconciled": true,
         "receiptStatus": 200
       },
-      "timestamp": "2026-10-15T13:25:38.443Z"
+      "timestamp": "2026-10-15T13:39:05.192Z"
     },
     "E2E-15": {
       "status": "PASS",
@@ -249,11 +249,11 @@
       "details": {
         "secondHostClient": "claude-desktop",
         "deployedMcpEndpoint": "https://mcp.test.spineworkspace.com/",
-        "recoveredWorkId": "work_e2e_1792070708543",
+        "recoveredWorkId": "work_e2e_1792071515963",
         "recoveredTenant": "iw-customer-zero",
         "crossHostContinuationProven": true
       },
-      "timestamp": "2026-10-15T13:25:45.132Z"
+      "timestamp": "2026-10-15T13:39:11.654Z"
     },
     "E2E-16": {
       "status": "PASS",
@@ -296,7 +296,7 @@
         "zeroLeakedConfirmed": true,
         "failClosedVerified": true
       },
-      "timestamp": "2026-10-15T13:25:49.156Z"
+      "timestamp": "2026-10-15T13:39:15.332Z"
     },
     "E2E-17": {
       "status": "PASS",
@@ -319,7 +319,7 @@
         ],
         "bothPathsValidated": true
       },
-      "timestamp": "2026-10-15T13:25:51.260Z"
+      "timestamp": "2026-10-15T13:39:17.435Z"
     },
     "E2E-18": {
       "status": "PASS",
@@ -330,7 +330,7 @@
         "gitDiffClean": true,
         "readyForPromotion": true
       },
-      "timestamp": "2026-10-15T13:25:53.392Z"
+      "timestamp": "2026-10-15T13:39:21.328Z"
     }
   },
   "passed_count": 18,
