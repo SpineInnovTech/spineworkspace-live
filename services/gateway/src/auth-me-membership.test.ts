@@ -174,4 +174,44 @@ describe("public auth/me selected-tenant first login", () => {
     expect(await response.json()).toMatchObject({ tenant_id: null, needsTenantSelection: true, allowed_domains: [] });
     expect(raw.prepare("SELECT count(*) AS n FROM tenant_users").get()).toEqual({ n: 0 });
   });
+
+  it("handles new user without tenant in JWT fallback path without throwing 500", async () => {
+    identity.resolve.mockResolvedValue(null);
+    env.OAUTH_HS256_SECRET = "x".repeat(48);
+    const bearer = await signJWT({
+      iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com",
+      sub: principalId, email, role: "member", scope: "",
+      exp: Math.floor(Date.now() / 1000) + 600,
+    }, undefined, env.OAUTH_HS256_SECRET);
+    const response = await get("/api/v1/auth/me", { Authorization: `Bearer ${bearer}` });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      user: { id: principalId },
+      tenant: null,
+      tenant_id: null,
+      needsTenantSelection: false,
+      default_next: "/onboarding/welcome",
+    });
+  });
+
+  it("resolves single existing membership in JWT fallback path when token omits tenant", async () => {
+    seedMembership("active", principalId, "owner");
+    identity.resolve.mockResolvedValue(null);
+    env.OAUTH_HS256_SECRET = "x".repeat(48);
+    const bearer = await signJWT({
+      iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com",
+      sub: principalId, email, role: "owner", scope: "",
+      exp: Math.floor(Date.now() / 1000) + 600,
+    }, undefined, env.OAUTH_HS256_SECRET);
+    const response = await get("/api/v1/auth/me", { Authorization: `Bearer ${bearer}` });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body).toMatchObject({
+      user: { id: principalId, role: "owner" },
+      tenant: { id: tenantId },
+      tenant_id: tenantId,
+      work_profile: { role: "sales-manager" },
+      needs_work_profile: false,
+    });
+  });
 });

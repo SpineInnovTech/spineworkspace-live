@@ -2351,6 +2351,7 @@ const handler = {
     let user = { id: "", email: "" };
     let profile: {
       tenant_id: string | null;
+      requested_tenant_id?: string | null;
       org_id: string | null;
       team_id: string | null;
       role: string;
@@ -2599,6 +2600,7 @@ const handler = {
             // protected routes fail closed downstream (TENANT_REQUIRED).
             profile = {
               tenant_id: null,
+              requested_tenant_id: (typeof payload.tenant_id === "string" && payload.tenant_id) || null,
               org_id: null,
               team_id: null,
               role: "member",
@@ -2610,6 +2612,7 @@ const handler = {
             const storeProfile = profileFromMembershipRows(rows, payload.tenant_id);
             profile = {
               tenant_id: storeProfile.tenant_id,
+              requested_tenant_id: (typeof payload.tenant_id === "string" && payload.tenant_id) || null,
               org_id: null,
               team_id: null,
               role: storeProfile.role || "member",
@@ -2822,7 +2825,7 @@ const handler = {
           },
         });
       }
-      const entryTenantId = tenantId || null;
+      const entryTenantId = tenantId || (profile as { requested_tenant_id?: string | null })?.requested_tenant_id || null;
       const entryError = (error: string, status: number) => Response.json({ error }, {
         status,
         headers: {

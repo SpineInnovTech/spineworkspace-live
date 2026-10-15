@@ -22,6 +22,34 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-UI · SPINE-WORK · SPINE-PROJ · SPINE-OPS]** Full User Lifecycle: External Customer Signup, Auto-Provisioning & Returning User Workspace Continuity (2026-10-15).
+  - Delivers complete end-to-end user lifecycle for both new external customers and returning users:
+    - New External Customer Journey:
+      - Real signup via Descope Management API without pre-existing tenant claims.
+      - Session exchange (`POST /api/auth/session`) resolves user identity, detects absence of tenant, and calls Gateway `POST /api/v1/onboarding/workspace`.
+      - Gateway provisions external tenant (`tenant-<sub_slug>`), workspace (`ws-tenant-<sub_slug>`), and active `owner` membership in D1, plus canonical registration in Neon Postgres (`platform.tenants`).
+      - Sets canonical session cookie (`iw_session`) and directs user to `/onboarding/welcome?next=%2Fworkspace`.
+      - Onboarding flow (`GET` and `POST` on `/api/onboarding/start-workspace`) presents work roles, saves role (`sales-manager`), industry (`saas`), and organization (`Acme Cloud Corp`) into `tenant_users.metadata`.
+      - Host discovery (`GET /api/onboarding/host-discovery`) reports discovered host environments.
+      - User enters workspace and starts working: persists goal and plan steps (`POST /api/twin/work`) to canonical storage (Neon Postgres `spine.work_records` via deployed Pipeline Worker) and retrieves active work (`GET /api/twin/work`).
+    - Returning User Journey:
+      - Existing user signs in (`POST /api/auth/session`).
+      - Gateway `/api/v1/auth/me` detects existing membership and complete `work_profile` -> onboarding is completely skipped; user is directly routed to `/workspace`.
+      - Active work context is resumed from canonical storage without interruption.
+      - User accesses governed Inbox tool (`POST /api/workbench/tool/inbox.list`) via MCP JSON-RPC with verified bridge token.
+    - Repaired Gateway `/api/v1/auth/me` JWT fallback to use `mapDescopePrincipal` and `meResponseFromDescope` instead of failing with 500 when `tenant_id` was undefined in payload.
+    - Updated `services/pipeline/wrangler.toml` on `[env.test]` with correct account ID, Secrets Store binding for `DATABASE_URL_TEST`, and Hyperdrive binding ID `0a275ba61e2647efa1a47fd23dc96a35`, enabling canonical work persistence for external tenants.
+    - Deployed `pipeline-test` (version `809b17e4-d9a2-4877-b7dc-20452b2229be`) and `gateway-test` (version `be648c98-8cf5-4424-9262-ad094be4882c`).
+  - Proof:
+    - Full User Lifecycle Suite: 2/2 phases, all 10 checks passed (`scripts/verify-user-lifecycle-journey.mjs`).
+    - Real Browser Journey Integration Battery: 5/5 phases passed (`scripts/verify-real-browser-journey.mjs`).
+    - Full E2E Customer Journey Acceptance Suite: 18/18 tasks passed (`scripts/verify-e2e-customer-journey.mjs`).
+    - Gateway Membership & Entry Unit Tests: 25/25 passed (`src/auth-me-membership.test.ts`, `src/universal-entry-gateway.test.ts`).
+    - Pipeline Canonical & Ingestion Tests: 30/30 test files passed (262 tests passed).
+    - Architecture Boundaries: 26/26 passed (`node scripts/check-architecture-boundaries.mjs --strict`).
+    - Deployment Policy: 5/5 passed (`node --test scripts/check-deployment-policy.test.mjs`).
+    - Git formatting: clean (0 errors via `git diff --check`).
+
 - **[SPINE-VERIFY · SPINE-EXEC · SPINE-UI · SPINE-GOV · SPINE-CAP · SPINE-AUTH]** End-to-End Browser Customer Journey Gap Closure & Verification (2026-10-15).
   - Closed all transport, operational, and UI-level discrepancies between automated acceptance (E2E-01..E2E-18) and the real browser runtime:
     - Fail-Closed Capability Execution: Removed synthetic mock fallbacks and simulated receipts from `/api/capability/execute` (Rules R11, R22). Mutating capabilities strictly fail closed if Hermes or the deployed provider is unavailable.

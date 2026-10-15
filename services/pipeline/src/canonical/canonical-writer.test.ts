@@ -293,7 +293,7 @@ describe("G-22: canonical record/version/timeline + outbox atomicity", () => {
 
     const failing = makeNeonSql();
     const original = failing.sql;
-    const wrapped: NeonSqlFunction = (strings, ...values) => {
+    const wrapped: NeonSqlFunctionWithTransaction = (strings, ...values) => {
       const query = strings.join("?").trim().toUpperCase();
       if (query.includes("SPINE.WRITE_ENTITY")) return Promise.reject(new Error("fortress missing"));
       return original(strings, ...values);
