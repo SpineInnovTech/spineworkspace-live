@@ -22,6 +22,33 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-VERIFY · SPINE-EXEC · SPINE-MEM · SPINE-SEC · SPINE-ECO · SPINE-WORK]** Milestone S7: Customer Zero Independent Operational Acceptance Transaction (2026-10-15).
+  - Dedicated Milestone S7 Operational Transaction Runner (`scripts/verify-customer-zero-operational-transaction.mjs`):
+    - Established an independent, dedicated operational runner for Milestone S7 separate from the Milestone S6 8-gate conformance test script.
+    - Verified substantive live Business Context mutation in Neon Postgres (`spine.account.industry_vertical` transitioned `saas_active_customer_zero` -> `saas_enterprise_governed`) with live database readback verification.
+    - Confirmed multi-store durable reconciliation in remote Cloudflare D1 (`integratewise-spine-test` `action_audit` and `action_runs`) with `status = 'completed'` and `reconciled = true`.
+    - Authenticated canonical execution payload with server-side HMAC-SHA256 signature (`APPROVAL_SIGNING_SECRET`).
+  - Decisive Active Cross-Tenant & Cross-Domain Route Rejection:
+    - Tested active HTTP 403 rejection on Next.js route boundaries:
+      - Active caller from foreign tenant requesting Customer Zero work returns HTTP 403 `cross_tenant_access_denied`.
+      - Authenticated member restricted to `support` attempting to mutate `revenue` work returns HTTP 403 `unauthorized_domain_access`.
+      - Foreign tenant attempting to verify Customer Zero execution receipt returns HTTP 403 `tenant_access_denied`.
+  - Live Deployed Spine Network MCP Execution (Independent Claude Host):
+    - Successfully dispatched live JSON-RPC 2.0 requests from an independent Claude host session directly over the public internet to `https://mcp.test.spineworkspace.com/`.
+    - Executed semantic tools `get_my_continuity`, `get_work`, and `get_goals`, confirming deployed token validation, tenant resolution, and execution over the live deployed Cloudflare Worker.
+  - Edge Fail-Closed Perimeter Probes:
+    - Confirmed unauthenticated requests to `https://mcp.test.spineworkspace.com/` return HTTP 401 with `WWW-Authenticate: Bearer resource_metadata="..."`.
+    - Confirmed forged token signatures return HTTP 401 fail-closed.
+  - Proof:
+    - Milestone S7 Operational Acceptance: 4/4 Phases Passed (`npx tsx --tsconfig apps/web/tsconfig.json scripts/verify-customer-zero-operational-transaction.mjs`).
+    - Customer Zero Live Acceptance Gates: 8/8 PASSED LIVE (`npx tsx scripts/verify-customer-zero-live-gates.mjs`).
+    - Web Unit & Route Tests: 51/51 passed (`pnpm --filter @spineworkspace/web test lib/capability/receipt-verifier.test.ts app/api/capability/verify-receipt/route.test.ts components/workbench/registry/cross-tenant-isolation.test.ts`).
+    - Gateway Capabilities Suite: 17/17 passed (`pnpm --filter @spineworkspace/gateway test src/workbench-capabilities.test.ts`).
+    - Architecture Boundaries: 26/26 passed (`node scripts/check-architecture-boundaries.mjs --strict`).
+    - Deployment Policy: 5/5 passed (`node --test scripts/check-deployment-policy.test.mjs`).
+    - Git formatting: clean (0 errors via `git diff --check`).
+    - Evidence Artifacts: `docs/evidence/2026-10-15/operational-transaction/operational-evidence-report.json` and `docs/evidence/2026-10-15/operational-transaction/README.md`.
+
 - **[SPINE-VERIFY · SPINE-EXEC · SPINE-MEM · SPINE-SEC · SPINE-ECO]** Operational Deployed Verification: Authoritative D1 Action Runs Reconciliation, Cryptographic Manifest HMAC Binding, and Live Deployed Spine Network MCP Cross-Host Continuation (2026-10-15).
   - Deployed Spine Network MCP Cross-Host Continuity (Gate G):
     - Added live deployed worker verification to Gate G: mints an authentic HS256 JWT using `OAUTH_HS256_SECRET` for an independent Claude Desktop session (`iw-customer-zero`, `role: owner`).

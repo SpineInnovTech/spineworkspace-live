@@ -1,0 +1,105 @@
+{
+  "timestamp": "2026-10-15T03:10:31.260Z",
+  "target_tenant": "iw-customer-zero",
+  "phases": {
+    "Phase-1": {
+      "status": "PASS",
+      "name": "Real Context & Governed Execution Transaction",
+      "details": {
+        "workId": "work_cz_op_1792033831261",
+        "executionId": "exe_cz_op_1792033831261",
+        "actionId": "audit_exe_cz_op_1792033831261",
+        "neonBusinessMutation": {
+          "field": "industry_vertical",
+          "previousValue": "saas_active_customer_zero",
+          "newValue": "saas_enterprise_governed",
+          "affectedRows": 1,
+          "transitionVerified": true
+        },
+        "d1ActionAuditRecorded": true,
+        "d1ActionRunsCompleted": true,
+        "durableReconciliationConfirmed": true,
+        "manifestDigest": "40005178b98076e1b176d9eb2faa2123bae7505bc9dd3062f3b13535eff5117d",
+        "hmacSignature": "877162afa14491eeceedab85b5da4b916043474780c4d56c50b0135e551856d0",
+        "cryptographicallyVerified": true
+      },
+      "timestamp": "2026-10-15T03:11:09.811Z"
+    },
+    "Phase-2": {
+      "status": "PASS",
+      "name": "Decisive Active Cross-Tenant & Cross-Domain Rejection",
+      "details": {
+        "allDrillsPassed": true,
+        "drillsCount": 3,
+        "drills": [
+          {
+            "drill": "Active Cross-Tenant Twin Work Access",
+            "status": 403,
+            "error": "cross_tenant_access_denied",
+            "passed": true,
+            "verdict": "HTTP 403 cross_tenant_access_denied (actively rejected)"
+          },
+          {
+            "drill": "Active Cross-Domain Twin Work Access",
+            "status": 403,
+            "error": "unauthorized_domain_access",
+            "passed": true,
+            "verdict": "HTTP 403 unauthorized_domain_access (actively rejected)"
+          },
+          {
+            "drill": "Active Cross-Tenant Receipt Verification",
+            "status": 403,
+            "error": "tenant_access_denied",
+            "passed": true,
+            "verdict": "HTTP 403 tenant_access_denied (actively rejected)"
+          }
+        ]
+      },
+      "timestamp": "2026-10-15T03:11:09.818Z"
+    },
+    "Phase-3": {
+      "status": "PASS",
+      "name": "Live Deployed Spine Network MCP Execution (Independent Claude Host)",
+      "details": {
+        "deployedUrl": "https://mcp.test.spineworkspace.com/",
+        "hostClient": "claude-desktop",
+        "tokenSub": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "verifiedTenant": "iw-customer-zero",
+        "verifiedRole": "owner",
+        "toolsExecuted": [
+          "get_my_continuity",
+          "get_work",
+          "get_goals"
+        ],
+        "liveResponsesVerified": true
+      },
+      "timestamp": "2026-10-15T03:11:12.246Z"
+    },
+    "Phase-4": {
+      "status": "PASS",
+      "name": "Edge Fail-Closed Perimeter Probes",
+      "details": {
+        "allProbesPassed": true,
+        "probesCount": 2,
+        "probes": [
+          {
+            "probe": "Deployed MCP Unauthenticated Call",
+            "status": 401,
+            "wwwAuthenticate": "Bearer resource_metadata=\"https://mcp.spineworkspace.com/.well-known/oauth-protected-resource\"",
+            "passed": true,
+            "verdict": "HTTP 401 with WWW-Authenticate challenge (fail-closed)"
+          },
+          {
+            "probe": "Deployed MCP Forged Signature Token",
+            "status": 401,
+            "passed": true,
+            "verdict": "HTTP 401 Unauthorized (fail-closed)"
+          }
+        ]
+      },
+      "timestamp": "2026-10-15T03:11:12.328Z"
+    }
+  },
+  "passed_count": 4,
+  "total_phases": 4
+}
