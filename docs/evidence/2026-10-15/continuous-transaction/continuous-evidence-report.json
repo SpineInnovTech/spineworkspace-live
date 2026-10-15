@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-15T03:34:49.049Z",
+  "timestamp": "2026-10-15T04:29:39.234Z",
   "target_tenant": "iw-customer-zero",
   "account_id": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
   "stages": {
@@ -19,7 +19,7 @@
           "status": "healthy"
         }
       },
-      "timestamp": "2026-10-15T03:34:51.167Z"
+      "timestamp": "2026-10-15T04:29:41.503Z"
     },
     "Stage-2": {
       "status": "PASS",
@@ -27,132 +27,148 @@
       "details": {
         "accountId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
         "accountName": "Acme Demo",
-        "currentVertical": "saas_active_customer_zero",
-        "nextTargetVertical": "saas_enterprise_governed",
+        "currentVertical": "saas_enterprise_governed",
+        "nextTargetVertical": "saas_active_customer_zero",
         "status": "ACTIVE",
-        "updatedAt": "2026-10-15T03:29:56.457Z"
+        "updatedAt": "2026-10-15T04:28:04.514Z"
       },
-      "timestamp": "2026-10-15T03:34:53.067Z"
+      "timestamp": "2026-10-15T04:29:43.606Z"
     },
     "Stage-3": {
       "status": "PASS",
-      "name": "Adaptive Workbench Projection Assembly & Coverage",
+      "name": "Adaptive Workbench Projection Assembly & Evidence-Backed Coverage",
       "details": {
         "viewId": "account.360",
         "slicesCount": 4,
         "completeness": "complete",
         "executionStrategy": "parallel_federated",
-        "projectionClaim": "Account 360",
-        "eligibility": "READY",
+        "projectionClaim": "Account Overview",
+        "eligibility": "PARTIAL",
         "satisfiedDomains": [
           "customer",
-          "commercial",
-          "support",
           "communications",
-          "work",
+          "work"
+        ],
+        "missingRequiredDomains": [
+          "commercial",
+          "support"
+        ],
+        "missingSupportingDomains": [
           "product_usage",
           "outcomes"
         ],
-        "missingRequiredDomains": [],
-        "coverageScore": 1,
-        "confidenceScore": 1
+        "coverageScore": 0.6,
+        "confidenceScore": 0.42857142857142855,
+        "reason": "Account 360 is partial. Missing required domains: commercial, support.",
+        "discoveredConnectionsCount": 224,
+        "derivedCapabilitiesCount": 3
       },
-      "timestamp": "2026-10-15T03:34:53.068Z"
+      "timestamp": "2026-10-15T04:29:45.434Z"
     },
     "Stage-4": {
       "status": "PASS",
-      "name": "Adaptive Twin Formulates Unified work_id & goal_id",
+      "name": "Adaptive Twin Formulates Unified work_id & goal_id across Context Stores",
       "details": {
-        "unifiedWorkId": "work_cz_s8_1792035289049",
-        "unifiedGoalId": "goal_cz_s8_1792035289049",
+        "unifiedWorkId": "work_cz_s9_1792038579235",
+        "unifiedGoalId": "goal_cz_s9_1792038579235",
         "persistedInSpineEntities": true,
-        "activeContextUpdated": true
+        "activeContextUpdated": true,
+        "persistedInNeonWorkRecords": true,
+        "contextVersion": "1.0.0"
       },
-      "timestamp": "2026-10-15T03:34:59.024Z"
+      "timestamp": "2026-10-15T04:29:53.781Z"
     },
     "Stage-5": {
       "status": "PASS",
       "name": "Governed Capability Plan, Decision & Approval Token",
       "details": {
-        "planId": "xpl_eaab7617-99bd-427c-9cbb-340f967b49cf",
-        "decisionId": "gdc_09ff71f0875f6ada21250986dfa9b94a6b8ea71c0b6f7eac42bd53771f3c96e8",
+        "planId": "xpl_6c8fd1ff-46b0-4f22-9bd5-6ea57e48046a",
+        "decisionId": "gdc_a32a8b0a52bb6188ab28c1a88a897fd0e7e66044d4a42e54db246c4a0b49f8e1",
         "decisionStatus": "approval_required",
-        "executionId": "exe_cz_s8_1792035289049",
+        "executionId": "exe_cz_s9_1792038579235",
         "approvalTokenIssued": true
       },
-      "timestamp": "2026-10-15T03:35:03.280Z"
+      "timestamp": "2026-10-15T04:29:57.789Z"
     },
     "Stage-6": {
       "status": "PASS",
       "name": "Provider Mutation & Substantive Neon Readback",
       "details": {
         "accountId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
-        "previousVertical": "saas_active_customer_zero",
-        "newVertical": "saas_enterprise_governed",
+        "previousVertical": "saas_enterprise_governed",
+        "newVertical": "saas_active_customer_zero",
         "transitionVerified": true,
         "affectedRows": 1,
-        "neonUpdatedAt": "2026-10-15T03:35:06.646Z"
+        "neonUpdatedAt": "2026-10-15T04:30:01.297Z"
       },
-      "timestamp": "2026-10-15T03:35:11.669Z"
+      "timestamp": "2026-10-15T04:30:05.469Z"
     },
     "Stage-7": {
       "status": "PASS",
       "name": "Multi-Store Reconciliation & Independent Cryptographic Receipt Verification",
       "details": {
-        "actionId": "audit_exe_cz_s8_1792035289049",
-        "executionId": "exe_cz_s8_1792035289049",
-        "workId": "work_cz_s8_1792035289049",
+        "actionId": "audit_exe_cz_s9_1792038579235",
+        "executionId": "exe_cz_s9_1792038579235",
+        "workId": "work_cz_s9_1792038579235",
         "durableD1AuditConfirmed": true,
         "durableD1RunsConfirmed": true,
-        "manifestDigest": "57eeec33057884062bae7277daf81ca9f3d6ccecafc92cdbdfc135133d83d0e7",
-        "hmacSignature": "T4ViURaNNWRXJSuJ6xpGfbF2g3iVn6Y5s06sKmtRCog=",
+        "manifestDigest": "8451421101eea550088413d3511b1fbf3ebf6d7e020c17c5ead467eb1399eed9",
+        "hmacSignature": "KkBnf6iJ3uyDhZiDTSge6OQXZBlWPTdFKs5GuGGK/Q4=",
         "independentVerificationPassed": true,
-        "tamperResistanceVerified": true
+        "tamperResistanceVerified": true,
+        "routeLevelVerificationPassed": true,
+        "routeVerifiedStatus": 200,
+        "routeVerifiedReconciled": true
       },
-      "timestamp": "2026-10-15T03:35:19.218Z"
+      "timestamp": "2026-10-15T04:30:15.010Z"
     },
     "Stage-8": {
       "status": "PASS",
-      "name": "Unified Work Recovery via Authenticated Context Query",
+      "name": "Unified Work Recovery Across Authority Context Stores",
       "details": {
-        "recoveredWorkId": "work_cz_s8_1792035289049",
+        "recoveredWorkId": "work_cz_s9_1792038579235",
         "status": "active",
-        "linkedExecutionId": "exe_cz_s8_1792035289049",
-        "linkedGoalId": "goal_cz_s8_1792035289049",
-        "updatedAt": "2026-10-15 03:34:54"
+        "linkedExecutionId": "exe_cz_s9_1792038579235",
+        "linkedGoalId": "goal_cz_s9_1792038579235",
+        "d1UpdatedAt": "2026-10-15 04:29:47",
+        "neonStatus": "active",
+        "neonOwnerId": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "crossStoreReconciliationVerified": true
       },
-      "timestamp": "2026-10-15T03:35:21.120Z"
+      "timestamp": "2026-10-15T04:30:18.947Z"
     },
     "Stage-9": {
       "status": "PASS",
-      "name": "Second Host (Claude Desktop) Retrieval over Deployed Spine Network MCP",
+      "name": "Second Host (Claude Desktop) Retrieval over Deployed Spine Network MCP & Work Authority",
       "details": {
         "deployedEndpoint": "https://mcp.test.spineworkspace.com/",
         "hostClient": "claude-desktop",
         "authenticatedTenant": "iw-customer-zero",
         "authenticatedRole": "owner",
-        "unifiedWorkIdChecked": "work_cz_s8_1792035289049",
+        "unifiedWorkIdChecked": "work_cz_s9_1792038579235",
         "exactWorkRecovered": true,
+        "recoveredWorkTitle": "Align Enterprise Vertical",
+        "recoveredWorkStatus": "active",
         "toolsExecutedCount": 3,
         "tools": [
           "get_my_continuity",
-          "get_work",
-          "get_goals"
+          "get_active_context",
+          "twin_work_authority_get"
         ]
       },
-      "timestamp": "2026-10-15T03:35:23.345Z"
+      "timestamp": "2026-10-15T04:30:22.491Z"
     },
     "Stage-10": {
       "status": "PASS",
       "name": "Multi-Tenant Isolation with Authenticated Foreign Principal",
       "details": {
         "allDrillsPassed": true,
-        "drillsCount": 4,
+        "drillsCount": 6,
         "drills": [
           {
             "drill": "Deployed MCP Authenticated Foreign Principal Isolation",
             "callerTenant": "tenant_beta_adversary",
-            "targetWorkId": "work_cz_s8_1792035289049",
+            "targetWorkId": "work_cz_s9_1792038579235",
             "leaked": false,
             "passed": true,
             "verdict": "Zero Customer Zero records leaked to foreign caller (Rule R20 enforced at deployed edge)"
@@ -171,15 +187,29 @@
             "verdict": "HTTP 401 Unauthorized (fail-closed)"
           },
           {
-            "drill": "Next.js Route Boundary Cross-Tenant Work Denial",
+            "drill": "Next.js Route Boundary Cross-Tenant Work POST Denial",
             "status": 403,
             "error": "cross_tenant_access_denied",
             "passed": true,
             "verdict": "HTTP 403 cross_tenant_access_denied (actively rejected at route boundary)"
+          },
+          {
+            "drill": "Next.js Route Boundary Cross-Tenant Work GET Denial",
+            "status": 403,
+            "error": "cross_tenant_access_denied",
+            "passed": true,
+            "verdict": "HTTP 403 cross_tenant_access_denied (actively rejected at route boundary)"
+          },
+          {
+            "drill": "Next.js Route Boundary Cross-Tenant Receipt Verification Denial",
+            "status": 403,
+            "error": "tenant_access_denied",
+            "passed": true,
+            "verdict": "HTTP 403 cross_tenant_access_denied (actively rejected at receipt verification boundary)"
           }
         ]
       },
-      "timestamp": "2026-10-15T03:35:23.968Z"
+      "timestamp": "2026-10-15T04:30:23.301Z"
     }
   },
   "passed_count": 10,

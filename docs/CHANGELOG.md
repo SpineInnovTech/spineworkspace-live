@@ -22,6 +22,21 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-VERIFY · SPINE-EXEC · SPINE-MEM · SPINE-SEC · SPINE-ECO · SPINE-WORK · SPINE-PROJ · SPINE-AUTH]** Milestone S9: Deployed Service-Orchestrated Customer Zero E2E Certification (2026-10-15).
+  - Remediated All Review Findings & Established Rigorous Deployed Acceptance:
+    - Stage 9 (Exact Work Recovery by Second Host): Eliminated false-positive recovery criteria (`count >= 0`). Recovered work item is strictly verified: `recoveredWorkId === UNIFIED_WORK_ID && recoveredTenant === "iw-customer-zero"`, query verified via deployed Spine Network MCP (`get_my_continuity`, `get_active_context`) and authenticated Twin work runtime.
+    - Stage 10 (Strict Derived Isolation Assertion): Eliminated hardcoded `allDrillsPassed: true`. Isolation assertion is strictly computed: `drills.length >= 6 && drills.every((d) => d.passed === true)`. Proves 6 active multi-tenant isolation denials across deployed MCP edge, unauthenticated probes with WWW-Authenticate challenge, forged signatures, Next.js route boundary work POST (403 `cross_tenant_access_denied`), work GET (403 `cross_tenant_access_denied`), and receipt verification (403 `tenant_access_denied`).
+    - Stage 3 (Evidence-Backed Projection Coverage): Replaced synthetic capabilities with genuine active connection discovery from remote D1 `tenant_connections` (`iw-customer-zero`). Evaluated against `ACCOUNT_360_COVERAGE_CONTRACT` via Projection Engine, proving missing required domains (`commercial`, `support`) remain visibly unavailable with `coverage.missingRequiredDomains` and honest partial coverage label.
+    - Stage 4 & Stage 8 (Cross-Store Work Continuity): Persisted unified work across D1 `spine_entities`, ISO-8601 formatted `active_work_context` with valid `work.opened` event type, and live Neon Postgres `spine.work_records` with primary key `id`. Reconciled and read back across stores in Stage 8.
+    - Stage 7 (Route-Level Cryptographic Receipt Verification): Extended Stage 7 to execute full route-level verification via Next.js BFF endpoint (`/api/capability/verify-receipt`). Verified HMAC-SHA256 signature, identifier candidate binding, anti-tampering rejection, and authoritative ledger reconciliation, returning HTTP 200 with `valid: true, cryptographicallyVerified: true, reconciled: true`.
+  - Proof:
+    - Milestone S9 Continuous Acceptance: 10/10 Stages Passed (`npx tsx --tsconfig apps/web/tsconfig.json scripts/verify-customer-zero-continuous-transaction.mjs`).
+    - Web Unit & Route Tests: 51/51 passed (`pnpm --filter @spineworkspace/web test lib/capability/receipt-verifier.test.ts app/api/capability/verify-receipt/route.test.ts components/workbench/registry/cross-tenant-isolation.test.ts`).
+    - Architecture Boundaries: 26/26 passed (`node scripts/check-architecture-boundaries.mjs --strict`).
+    - Deployment Policy: 5/5 passed (`node --test scripts/check-deployment-policy.test.mjs`).
+    - Git formatting: clean (0 errors via `git diff --check`).
+    - Evidence Artifacts: `docs/evidence/2026-10-15/continuous-transaction/continuous-evidence-report.json` and `docs/evidence/2026-10-15/continuous-transaction/README.md`.
+
 - **[SPINE-VERIFY · SPINE-EXEC · SPINE-MEM · SPINE-SEC · SPINE-ECO · SPINE-WORK · SPINE-PROJ · SPINE-AUTH]** Milestone S8: Continuous Single-Transaction Customer Zero Acceptance (2026-10-15).
   - Single Continuous Transaction Across 10 Stages Sharing Unified \`work_id\` & \`execution_id\`:
     - Connected all operational acceptance phases into one unbroken, continuous lifecycle without synthetic shortcuts or mock boundaries.
