@@ -300,7 +300,7 @@ export async function executeFederatedProjection(
     viewId: request.viewId,
     resourceType: request.resourceType,
     composedAt: new Date().toISOString(),
-    executionStrategy: request.execution.strategy,
+    executionStrategy: request.execution?.strategy || "parallel_federated",
     slices,
     completeness: allSucceeded ? "complete" : "partial",
     continuityContext: {
