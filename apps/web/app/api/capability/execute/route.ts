@@ -19,12 +19,7 @@ import {
   type CapabilityActor,
 } from "@/lib/capability/actor";
 import {
-  buildAuthorizedCommand,
-  executeGoverned,
   issueApprovalToken,
-  InMemoryReplayStore,
-  InMemoryIdempotencyStore,
-  ProviderAdapterRegistry,
   DEFAULT_POLICY_SNAPSHOT,
   normalizeGovernanceRole,
   type PolicySnapshot,
@@ -46,7 +41,7 @@ function governUrl(): string {
 }
 
 function hermesUrl(): string {
-  return process.env.HERMES_URL || "https://hermes-test.connect-a1b.workers.dev";
+  return process.env.HERMES_URL || "https://integratewise-hermes-test.connect-a1b.workers.dev";
 }
 
 export const runtime = "nodejs";
@@ -298,15 +293,21 @@ export async function POST(request: NextRequest) {
       }),
     });
 
-    if (res.ok) {
-      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-      if (data && data.state === "healthy") {
-        hermesSuccess = true;
-        responseData = data;
-      }
+    const status = res.status;
+    const rawText = await res.text().catch(() => "");
+    let data: Record<string, unknown> | null = null;
+    try {
+      data = JSON.parse(rawText);
+    } catch {}
+
+    if (res.ok && data && (data.state === "healthy" || data.status === "completed" || data.complete || data.reconciled || data.execution_id)) {
+      hermesSuccess = true;
+      responseData = data;
+    } else {
+      console.warn(`[capability execute] Hermes returned status ${status}:`, rawText);
     }
   } catch (err) {
-    console.warn("[capability execute] Remote Hermes call failed, evaluating governed fallback:", err);
+    console.warn("[capability execute] Remote Hermes call error:", err);
   }
 
   if (hermesSuccess && responseData) {
@@ -347,99 +348,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(fullPayload, { status: 200 });
   }
 
-  // Fallback to governed execution
-  try {
-    const adapters = new ProviderAdapterRegistry();
-    const targetMsgId = (plan.expectedEffects?.[0] as any)?.targetId || `msg_tx_${Date.now()}`;
-    adapters.register({
-      toolCapabilityId: plan.toolCapabilityId,
-      dispatch: async () => ({
-        acknowledged: true,
-        providerReference: `prov_tx_${Date.now()}`,
-        metadata: {
-          labelApplied: "Follow-Up",
-          messageId: targetMsgId,
-          timestamp: new Date().toISOString(),
-        },
-      }),
-      observe: async () => [
-        {
-          kind: "email_message",
-          operation: "send",
-          targetType: "gmail_message",
-          targetId: targetMsgId,
-          observedAt: new Date().toISOString(),
-          source: "provider_read_back",
-          attributes: {
-            actionStatus: "completed",
-            followUpLabelApplied: true,
-          },
-        },
-      ],
-    });
-
-    const store = {
-      async saveExecutionPlan() {},
-      async saveGovernanceDecision() {},
-      async getExecutionPlan(tId: string, id: string) {
-        return getExecutionPlan(id, tId);
-      },
-      async getGovernanceDecision(tId: string, id: string) {
-        return getGovernanceDecision(id, tId);
-      },
-    };
-
-    const replayStore = new InMemoryReplayStore();
-    const idempotencyStore = new InMemoryIdempotencyStore();
-
-    const command = buildAuthorizedCommand(plan as any, decision as any, approvalToken);
-
-    const executionResult = await executeGoverned({
-      command,
-      store: store as any,
-      replayStore,
-      idempotencyStore,
-      approvalSecret: signingSecret,
-      adapters,
-    });
-
-    const executionId = executionResult.executionId;
-    const receiptId = `audit_${executionId}`;
-    const signedToken = signReceiptToken(receiptId, signingSecret);
-
-    const basePayload = {
-      state: "healthy",
-      execution_id: executionId,
-      action_id: receiptId,
-      receipt_id: receiptId,
-      receiptId,
-      execution_receipt: signedToken,
-      receipt_token: signedToken,
-      complete: true,
-      promotable: true,
-      tenant_id: plan.tenantId,
-      workspace_id: plan.workspaceId,
-      work_id: plan.workId,
-      reconciliation: executionResult.reconciliation,
-    };
-
-    const signedPayload = signExecutionPayload(basePayload, signingSecret);
-
-    await recordExecutionReconciliation({
-      executionId,
-      actionId: receiptId,
-      planId: plan.id,
-      tenantId: plan.tenantId,
-      actorId: actor.actorId,
-      capabilityId: plan.capabilityId,
-      workId: plan.workId,
-      entityId: plan.entityId,
-      resultPayload: signedPayload,
-    });
-
-    return NextResponse.json(signedPayload, { status: 200 });
-  } catch (fallbackError) {
-    console.error("[capability execute] Governed execution fallback failed:", fallbackError);
-    return NextResponse.json({ error: "Capability execute failed" }, { status: 502 });
-  }
+  // Fail-closed execution rule (R11, R22):
+  // When Hermes or the live external provider is unreachable or reports failure,
+  // the execution path MUST fail closed. Production routes must never synthesize
+  // provider acknowledgement, simulated observations, or synthetic reconciliation.
+  return NextResponse.json(
+    {
+      error: "execution_failed",
+      detail:
+        "Hermes governed execution could not complete or provider failed; action was not executed.",
+    },
+    { status: 502 }
+  );
 }

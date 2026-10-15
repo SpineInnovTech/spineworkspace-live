@@ -61,10 +61,14 @@ if (mcpSecret) {
 const governSecret = getInfisicalSecret("GOVERN_SERVICE_SECRET") || "iw-govern-service-secret-2026";
 process.env.GOVERN_SERVICE_SECRET = governSecret;
 
+const serviceSecret = getInfisicalSecret("SERVICE_SECRET") || "local-dev-service-secret-2026";
+process.env.SERVICE_SECRET = serviceSecret;
+
 const gatewayUrl = "https://gateway-test.connect-a1b.workers.dev";
 process.env.IW_GATEWAY_URL = gatewayUrl;
 process.env.GATEWAY_URL = gatewayUrl;
 
+process.env.HERMES_URL = "https://integratewise-hermes-test.connect-a1b.workers.dev";
 process.env.MCP_POOL_URL = "https://mcp.test.spineworkspace.com";
 
 // Descope Client Setup for Genuine IdP Session Generation
@@ -151,7 +155,15 @@ async function runBrowserJourney() {
   }
   const toolJson = await toolRes.json();
   console.log(`✓ Inbox items returned: ${toolJson.items?.length ?? 0} (total: ${toolJson.total ?? 0})`);
-  results.step2 = { status: "PASS", count: toolJson.items?.length ?? 0 };
+  if (!toolJson.items || toolJson.items.length === 0) {
+    throw new Error("Inbox returned zero items; expected authoritative email items from Spine");
+  }
+  const hasEmail = toolJson.items.some((item) => item.source === "email");
+  if (!hasEmail) {
+    throw new Error("Inbox items did not contain any items with source 'email'");
+  }
+  console.log(`✓ Confirmed authoritative email message surfaced in Workbench Inbox (${toolJson.items[0].subject})`);
+  results.step2 = { status: "PASS", count: toolJson.items.length, sampleEmail: toolJson.items[0] };
 
   // ---------------------------------------------------------------------------
   // Step 3: Governed Capability Preparation (POST /api/capability/prepare)

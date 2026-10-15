@@ -35,6 +35,7 @@ import {
 import {
   saveExecutionPlan,
   saveGovernanceDecision,
+  fetchAuthoritativeConnection,
 } from "@/lib/capability/authority-store";
 
 function governUrl(): string {
@@ -140,22 +141,53 @@ export async function POST(request: NextRequest) {
   // Canonical CapabilityFabric fallback
   if (governFailed) {
     try {
-      const registry = createCanonicalRegistry();
+      const defaultProvider = body.capability_id?.startsWith("email.") ? "gmail" : "google-workspace";
+      const authConn = fetchAuthoritativeConnection(
+        actor.tenantId,
+        body.preferred_provider || defaultProvider,
+        body.connection_id
+      );
+
+      if (!authConn) {
+        return NextResponse.json(
+          {
+            error: "connection_unavailable",
+            detail: `No healthy connection with valid granted scopes found for tenant ${actor.tenantId}`,
+          },
+          { status: 409 }
+        );
+      }
+
+      // Verify that the connection has required scopes for the capability
+      const requiredScope =
+        body.capability_id === "email.send"
+          ? "https://www.googleapis.com/auth/gmail.send"
+          : body.capability_id === "email.thread.read"
+          ? "https://www.googleapis.com/auth/gmail.readonly"
+          : null;
+
+      if (requiredScope && !authConn.grantedScopes.includes(requiredScope)) {
+        return NextResponse.json(
+          {
+            error: "insufficient_connection_scopes",
+            detail: `Connection ${authConn.id} does not possess required scope ${requiredScope}`,
+          },
+          { status: 409 }
+        );
+      }
 
       const candidateConnection: Connection = {
-        id: body.connection_id || `conn_${actor.tenantId}_gmail_live`,
+        id: authConn.id,
         tenantId: actor.tenantId,
         workspaceId: actor.workspaceId,
-        connectorId: "connector_gmail",
-        provider: body.preferred_provider || "gmail",
-        connectionType: "google_workspace",
-        status: "healthy",
-        grantedScopes: [
-          "https://www.googleapis.com/auth/gmail.send",
-          "https://www.googleapis.com/auth/gmail.modify",
-          "https://www.googleapis.com/auth/gmail.readonly",
-        ],
+        connectorId: authConn.connectorId,
+        provider: authConn.provider,
+        connectionType: authConn.connectionType,
+        status: authConn.status,
+        grantedScopes: authConn.grantedScopes,
       };
+
+      const registry = createCanonicalRegistry();
 
       const approverRoles = [
         "owner", "admin", "approver", "manager", "role:founder", "role:bizops",
@@ -180,7 +212,7 @@ export async function POST(request: NextRequest) {
           capabilityId: body.capability_id,
           input: body.input ?? {},
           connectionId: body.connection_id || candidateConnection.id,
-          preferredProvider: body.preferred_provider,
+          preferredProvider: body.preferred_provider || authConn.provider,
         },
         actor: {
           actorId: actor.actorId,
@@ -218,6 +250,8 @@ export async function POST(request: NextRequest) {
             connection_id: binding.id,
           },
         });
+      } else {
+        console.warn("[capability prepare] Prepared action unhealthy:", JSON.stringify(prepared));
       }
     } catch (fallbackError) {
       console.error("[capability prepare] Canonical fabric fallback error:", fallbackError);

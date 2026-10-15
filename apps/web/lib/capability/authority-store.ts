@@ -64,6 +64,9 @@ export async function saveExecutionPlan(plan: PreparedPlan): Promise<void> {
     executeD1Sql(
       `INSERT INTO action_runs (id, tenant_id, plan_id, status, actor_id, result, created_at, updated_at) VALUES ('${plan.id}', '${plan.tenantId}', '${plan.id}', 'authorized', '${plan.actorId}', '${serialized}', datetime('now'), datetime('now')) ON CONFLICT(id) DO UPDATE SET status = 'authorized', result = excluded.result;`
     );
+    executeD1Sql(
+      `INSERT INTO execution_plans (id, tenant_id, workspace_id, actor_id, capability_id, tool_capability_id, connection_id, idempotency_key, correlation_id, risk_class, reversibility, plan_hash, plan_json, created_at) VALUES ('${plan.id}', '${plan.tenantId}', '${plan.workspaceId}', '${plan.actorId}', '${plan.capabilityId}', '${plan.toolCapabilityId}', '${plan.connectionId}', '${plan.idempotencyKey}', '${(plan as any).correlationId || plan.id}', '${(plan as any).riskClass || "medium"}', '${(plan as any).reversibility || "irreversible"}', '${(plan as any).planHash || ""}', '${serialized}', datetime('now')) ON CONFLICT(id) DO UPDATE SET plan_json = excluded.plan_json;`
+    );
   } catch (err) {
     console.warn("[authority-store] D1 saveExecutionPlan error:", err);
   }
@@ -99,6 +102,9 @@ export async function saveGovernanceDecision(
     const serialized = JSON.stringify(decision).replace(/'/g, "''");
     executeD1Sql(
       `INSERT INTO action_proposals (id, tenant_id, action_type, parameters, status, created_at) VALUES ('${decision.id}', '${tenantId}', 'governed_decision', '${serialized}', '${decision.decision}', datetime('now')) ON CONFLICT(id) DO UPDATE SET parameters = excluded.parameters, status = excluded.status;`
+    );
+    executeD1Sql(
+      `INSERT INTO governance_decisions (id, tenant_id, workspace_id, actor_id, execution_plan_id, plan_hash, decision, reason_codes, policy_snapshot_id, decision_json, issued_at, expires_at) VALUES ('${decision.id}', '${tenantId}', '${(decision as any).workspaceId || "ws_customer_zero"}', '${(decision as any).actorId || ""}', '${(decision as any).executionPlanId || ""}', '${(decision as any).planHash || ""}', '${decision.decision}', '${JSON.stringify((decision as any).reasonCodes || [])}', '${(decision as any).policySnapshotId || ""}', '${serialized}', datetime('now'), NULL) ON CONFLICT(id) DO UPDATE SET decision_json = excluded.decision_json;`
     );
   } catch (err) {
     console.warn("[authority-store] D1 saveGovernanceDecision error:", err);
@@ -172,5 +178,105 @@ export async function recordExecutionReconciliation(options: {
     }
   } catch (err) {
     console.warn("[authority-store] D1 recordExecutionReconciliation error:", err);
+  }
+}
+
+export interface AuthoritativeConnection {
+  id: string;
+  tenantId: string;
+  workspaceId: string;
+  connectorId: string;
+  provider: string;
+  connectionType: string;
+  status: "healthy" | "degraded" | "expired" | "revoked" | "unavailable";
+  grantedScopes: readonly string[];
+}
+
+export function fetchAuthoritativeConnection(
+  tenantId: string,
+  preferredProvider?: string,
+  connectionId?: string
+): AuthoritativeConnection | null {
+  try {
+    let sql = `SELECT id, tenant_id, workspace_id, connector_id, connection_type, provider, granted_scopes, status FROM tenant_connections WHERE tenant_id = '${tenantId}' AND status = 'healthy'`;
+    if (connectionId) {
+      sql += ` AND id = '${connectionId}'`;
+    } else if (preferredProvider) {
+      if (
+        preferredProvider === "gmail" ||
+        preferredProvider === "google-workspace" ||
+        preferredProvider === "google_workspace"
+      ) {
+        sql += ` AND (provider IN ('gmail', 'google-workspace') OR connection_type IN ('google_workspace', 'google-workspace'))`;
+      } else {
+        sql += ` AND (provider = '${preferredProvider}' OR provider LIKE '%${preferredProvider}%' OR connection_type LIKE '%${preferredProvider}%')`;
+      }
+    }
+    sql += ` ORDER BY (CASE WHEN provider = 'gmail' THEN 1 WHEN id LIKE '%gmail%' THEN 2 ELSE 3 END), id LIMIT 1;`;
+    const rows = executeD1Sql(sql);
+    if (!rows || rows.length === 0) return null;
+
+    const row = rows[0];
+    let grantedScopes: string[] = [];
+    try {
+      const parsed = JSON.parse(row.granted_scopes || "[]");
+      if (Array.isArray(parsed)) grantedScopes = parsed;
+    } catch {
+      grantedScopes = [];
+    }
+
+    if (grantedScopes.length === 0) {
+      return null;
+    }
+
+    const normalizedProvider =
+      row.provider === "google-workspace" || row.connection_type === "google_workspace"
+        ? "gmail"
+        : row.provider;
+
+    const normalizedConnectionType =
+      row.connection_type === "google-workspace" ? "google_workspace" : row.connection_type;
+
+    return {
+      id: row.id,
+      tenantId: row.tenant_id,
+      workspaceId: row.workspace_id,
+      connectorId: row.connector_id,
+      provider: normalizedProvider,
+      connectionType: normalizedConnectionType,
+      status: row.status,
+      grantedScopes,
+    };
+  } catch (err) {
+    console.warn("[authority-store] fetchAuthoritativeConnection error:", err);
+    return null;
+  }
+}
+
+export function fetchAuthoritativeInboxItems(tenantId: string): any[] {
+  try {
+    const rows = executeD1Sql(
+      `SELECT id, entity_type, name, data, created_at FROM spine_entities WHERE tenant_id = '${tenantId}' AND entity_type IN ('email_message', 'inbox_item') ORDER BY created_at DESC LIMIT 25;`
+    );
+    if (!rows || rows.length === 0) return [];
+    return rows.map((r: any) => {
+      let data: any = {};
+      try {
+        data = typeof r.data === "string" ? JSON.parse(r.data) : r.data || {};
+      } catch {}
+      return {
+        id: r.id,
+        source: "email",
+        sender: data.sender || data.senderName || "Enterprise Customer",
+        subject: r.name || data.subject || "Customer Inquiry",
+        preview: data.preview || data.snippet || data.body || "",
+        timestamp: r.created_at || new Date().toISOString(),
+        urgency: data.urgency || "urgent",
+        linkedEntities: data.linkedEntities || [],
+      };
+    });
+  } catch (err) {
+    console.warn("[authority-store] fetchAuthoritativeInboxItems error:", err);
+    return [];
   }
 }

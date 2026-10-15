@@ -10,6 +10,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
 import { resolveCapabilityActor } from "@/lib/capability/actor";
+import { fetchAuthoritativeInboxItems } from "@/lib/capability/authority-store";
 
 export const dynamic = "force-dynamic";
 
@@ -167,7 +168,7 @@ export async function POST(
               : Array.isArray(parsed)
               ? parsed
               : [];
-            const items = rawSignals.map((s: any) => ({
+            const signalItems = rawSignals.map((s: any) => ({
               id: String(s.id || s.signal_id || `sig_${Math.random().toString(36).slice(2, 9)}`),
               source: s.source_type === "email" ? "email" : "signal",
               sender: String(s.source || s.department || "System Signal"),
@@ -190,6 +191,10 @@ export async function POST(
                   ]
                 : [],
             }));
+
+            // Include authoritative ingested emails/inbox items from Spine
+            const emailItems = tenantId ? fetchAuthoritativeInboxItems(tenantId) : [];
+            const items = [...emailItems, ...signalItems];
             return NextResponse.json({ items, total: items.length }, { status: 200 });
           }
 
