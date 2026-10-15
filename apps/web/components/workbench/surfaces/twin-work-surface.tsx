@@ -41,7 +41,10 @@ import { TwinWorkGraph } from "../twin/twin-work-graph";
 import { AgentActivity } from "../twin/agent-activity";
 import { ExecutionTimeline } from "../twin/execution-timeline";
 import { ArtifactInspector } from "../twin/artifact-inspector";
-import { verifyReceiptAuthenticity } from "@/lib/capability/receipt-verifier";
+import {
+  verifyReceiptCryptographically,
+  verifyReceiptViaServerBoundary,
+} from "@/lib/capability/receipt-verifier";
 
 export interface TwinWorkSurfaceProps {
   onBackToWorkbench?: () => void;
@@ -232,7 +235,7 @@ export function TwinWorkSurface({
           return;
         }
 
-        // Cryptographic receipt verification through verifyReceiptAuthenticity (EXEC-01, SEC-01)
+        // Cryptographic receipt verification through verifyReceiptCryptographically & server boundary (EXEC-01, SEC-01)
         const candidateReceipt =
           (data?.executed?.receipt as string) ||
           (data?.executed?.receipt_id as string) ||
@@ -241,7 +244,32 @@ export function TwinWorkSurface({
           (data?.receipt_id as string) ||
           data?.executed;
 
-        const verificationResult = verifyReceiptAuthenticity(candidateReceipt);
+        let verificationResult = verifyReceiptCryptographically(candidateReceipt);
+
+        // When in browser and candidate is present, delegate to server boundary for HMAC cryptographic verification
+        if (typeof window !== "undefined" && candidateReceipt) {
+          try {
+            const serverVerification = await verifyReceiptViaServerBoundary({
+              receiptId:
+                verificationResult.receiptId ||
+                (typeof candidateReceipt === "string" ? candidateReceipt : (candidateReceipt as Record<string, unknown>)?.receiptId as string) ||
+                "",
+              signature:
+                (data?.executed?.signature as string) ||
+                (data?.signature as string) ||
+                (typeof candidateReceipt === "object" && candidateReceipt !== null
+                  ? ((candidateReceipt as Record<string, unknown>)?.signature as string)
+                  : undefined),
+              executionPayload: data?.executed,
+            });
+            if (serverVerification && typeof serverVerification.valid === "boolean") {
+              verificationResult = serverVerification;
+            }
+          } catch {
+            // Fall back to local structural/hash verification if server endpoint is unreachable
+          }
+        }
+
         const hasValidReceipt = verificationResult.valid && !!verificationResult.receiptId;
         const verifiedReceipt = verificationResult.receiptId || "";
 

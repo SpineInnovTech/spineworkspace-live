@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
   verifyReceiptAuthenticity,
+  verifyReceiptCryptographically,
   isValidReceiptFormat,
   canonicalJsonString,
+  sha256Hex,
+  sha256Base64Url,
+  hmacSign,
+  verifyHmacSignature,
+  signActionReceipt,
+  signReceiptToken,
 } from "./receipt-verifier";
 import type { ActionReceipt } from "@spineworkspace/contracts";
+
+const TEST_SECRET = "test_signing_secret_key_abcdef1234567890";
 
 describe("Receipt Verifier (EXEC-01 & SEC-01)", () => {
   it("rejects null, undefined, or empty receipt inputs", () => {
@@ -25,17 +34,21 @@ describe("Receipt Verifier (EXEC-01 & SEC-01)", () => {
     expect(isValidReceiptFormat("unknown")).toBe(false);
   });
 
-  it("authenticates valid string receipt IDs", () => {
+  it("authenticates valid string receipt IDs as structurally valid", () => {
     const res = verifyReceiptAuthenticity("rcp_hermes_twin_verified_exec_01");
     expect(res.valid).toBe(true);
     expect(res.receiptId).toBe("rcp_hermes_twin_verified_exec_01");
+    expect(res.cryptographicallyVerified).toBe(false);
     expect(res.error).toBeUndefined();
   });
 
-  it("authenticates token-signed receipts <receiptId>.<signature>", () => {
-    const res = verifyReceiptAuthenticity("rcp_hermes_twin_verified_01.abcdef1234567890");
+  it("authenticates token-signed receipts <receiptId>.<signature> with HMAC verification", () => {
+    const receiptId = "rcp_hermes_twin_verified_01";
+    const signedToken = signReceiptToken(receiptId, TEST_SECRET);
+    const res = verifyReceiptCryptographically(signedToken, TEST_SECRET);
     expect(res.valid).toBe(true);
-    expect(res.receiptId).toBe("rcp_hermes_twin_verified_01");
+    expect(res.receiptId).toBe(receiptId);
+    expect(res.cryptographicallyVerified).toBe(true);
     expect(res.algorithm).toBe("HMAC-SHA256");
   });
 
@@ -45,44 +58,86 @@ describe("Receipt Verifier (EXEC-01 & SEC-01)", () => {
     expect(res.error).toBe("invalid_signed_receipt_token");
   });
 
+  it("rejects token-signed receipts with invalid cryptographic signature", () => {
+    const forgedToken = "rcp_hermes_twin_verified_01.forged_signature_not_matching_key_1234";
+    const res = verifyReceiptCryptographically(forgedToken, TEST_SECRET);
+    expect(res.valid).toBe(false);
+    expect(res.error).toBe("invalid_cryptographic_signature");
+  });
+
   it("authenticates structured ActionReceipt with cryptographic hash and signature", () => {
-    const receipt: ActionReceipt = {
+    const unsigned = {
+      receiptId: "rcpt_7f8e9d0a1b2c",
+      agent: "spine_twin",
+      action: "crm.account.update",
+      args: { accountId: "acc_123", status: "active" },
+      decision: "allow" as const,
+      policyId: "pol_exec",
+      policyVersion: "1.0",
+      destination: "crm.account",
+      responseHash: sha256Hex("response_data_ok"),
+      timestamp: new Date().toISOString(),
+    };
+
+    const signedReceipt = signActionReceipt(unsigned, TEST_SECRET);
+    const res = verifyReceiptCryptographically(signedReceipt, TEST_SECRET);
+
+    expect(res.valid).toBe(true);
+    expect(res.receiptId).toBe("rcpt_7f8e9d0a1b2c");
+    expect(res.cryptographicallyVerified).toBe(true);
+    expect(res.manifestDigest).toBe(signedReceipt.hash);
+  });
+
+  it("rejects structured ActionReceipt when payload args are tampered", () => {
+    const unsigned = {
+      receiptId: "rcpt_7f8e9d0a1b2c",
+      agent: "spine_twin",
+      action: "crm.account.update",
+      args: { accountId: "acc_123", status: "active" },
+      decision: "allow" as const,
+      policyId: "pol_exec",
+      policyVersion: "1.0",
+      destination: "crm.account",
+      responseHash: sha256Hex("response_data_ok"),
+      timestamp: new Date().toISOString(),
+    };
+
+    const signedReceipt = signActionReceipt(unsigned, TEST_SECRET);
+    // Tamper with arguments
+    (signedReceipt.args as Record<string, unknown>).status = "hacked";
+
+    const res = verifyReceiptCryptographically(signedReceipt, TEST_SECRET);
+    expect(res.valid).toBe(false);
+    expect(res.error).toBe("receipt_hash_mismatch");
+  });
+
+  it("rejects structured ActionReceipt with forged signature", () => {
+    const unsigned = {
       receiptId: "rcpt_7f8e9d0a1b2c",
       agent: "spine_twin",
       action: "crm.account.update",
       args: { accountId: "acc_123" },
-      decision: "allow",
+      decision: "allow" as const,
       policyId: "pol_exec",
       policyVersion: "1.0",
-      responseHash: "a".repeat(64),
-      hash: "b".repeat(64),
-      signature: "sig_hmac_sha256_unforgeable_signature_bytes_12345",
       timestamp: new Date().toISOString(),
     };
 
-    const res = verifyReceiptAuthenticity(receipt);
-    expect(res.valid).toBe(true);
-    expect(res.receiptId).toBe("rcpt_7f8e9d0a1b2c");
-    expect(res.manifestDigest).toBe("b".repeat(64));
+    const signedWithDifferentKey = signActionReceipt(unsigned, "wrong_signing_key_12345");
+    const res = verifyReceiptCryptographically(signedWithDifferentKey, TEST_SECRET);
+    expect(res.valid).toBe(false);
+    expect(res.error).toBe("invalid_cryptographic_signature");
   });
 
-  it("rejects structured ActionReceipt with invalid or missing hash", () => {
-    const receipt = {
-      receiptId: "rcpt_7f8e9d0a1b2c",
-      agent: "spine_twin",
-      action: "crm.account.update",
-      args: {},
-      decision: "allow",
-      policyId: "pol_exec",
-      policyVersion: "1.0",
-      hash: "not-a-sha256-hash",
-      signature: "sig_hmac_sha256_unforgeable_signature_bytes_12345",
-      timestamp: new Date().toISOString(),
-    };
+  it("computes RFC 7636 compliant PKCE S256 Base64URL digests", () => {
+    const verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
+    const challenge = sha256Base64Url(verifier);
 
-    const res = verifyReceiptAuthenticity(receipt);
-    expect(res.valid).toBe(false);
-    expect(res.error).toBe("invalid_receipt_hash_digest");
+    // RFC 7636 §4.2: BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))
+    // No URL unsafe characters (+, /, =), exactly 43 characters
+    expect(challenge).not.toMatch(/[+/=]/);
+    expect(challenge.length).toBe(43);
+    expect(challenge).toBe("E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
   });
 
   it("authenticates Hermes execution payload and validates reconciliation state", () => {
