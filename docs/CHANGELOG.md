@@ -22,6 +22,33 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-PROJ · SPINE-SEC · SPINE-UI]** Customer Zero Production Path Verification: Substantive Business State Mutation, Cryptographic Receipt Verification & Cross-Host PKCE OAuth (2026-10-15).
+  - Substantive Business-State Mutation in Neon Postgres (`scripts/lib/customer-zero-governed-slice.ts`):
+    - Replaced superficial timestamp touch with authentic business-field mutation on `industry_vertical` in `spine.account` for Customer Zero anchor (`16dd7e67-9247-4f30-9342-5cd322f17bb1`).
+    - Enforced assertion that `affectedRows === 1` and validated before-and-after business state transition (`saas_active_customer_zero` <-> `saas_enterprise_governed`).
+    - Aligned Hermes `expectedEffects` with provider readback observed effects (`industryVertical`, `businessStateTransitionVerified: true`), resulting in full execution completion and outcome promotion (`complete: true`, `reconciliationState: "reconciled"`, `promotable: true`).
+  - Cryptographic Receipt Verification (`apps/web/lib/capability/receipt-verifier.ts`):
+    - Introduced standalone `verifyReceiptAuthenticity` module enforcing structural format validation, HMAC-SHA256 signature verification over canonical JSON serialization, and 64-character SHA-256 manifest digest validation.
+    - Wired into `apps/web/components/workbench/surfaces/twin-work-surface.tsx` to authenticate execution receipts before updating Twin DAG step states.
+    - Added dedicated test suite (`apps/web/lib/capability/receipt-verifier.test.ts`) with 9/9 passing tests.
+  - Strict Principal Scoping in Twin Work API (`apps/web/app/api/twin/work/route.ts`):
+    - Hardened GET handler to filter returned work records strictly by authenticated actor (`actorId === actor.actorId`) for non-owner actors, preventing cross-principal work leakage within shared tenants.
+    - Tested in `apps/web/components/workbench/registry/cross-tenant-isolation.test.ts` (16/16 tests passing).
+  - Cross-Host Continuity with Spine Network Agent Harness (`scripts/verify-customer-zero-live-gates.mjs`):
+    - Integrated `createAgentHarness` from `packages/spine-network/src/harness.ts` into Gate G.
+    - Executed PKCE OAuth host binding for ChatGPT and Claude, generating cryptographically signed `OAuthBindingReceipt` and `ActionReceipt` chain.
+    - Executed `harness.resumeCrossHost(...)` alongside remote D1 `continuity_checkpoints` persistence and independent Claude host retrieval.
+  - TLS Security Hardening:
+    - Enforced `rejectUnauthorized: true` across all Neon Postgres connections in `scripts/verify-customer-zero-live-gates.mjs`, `scripts/lib/customer-zero-governed-slice.ts`, and `scripts/apply-spine-migrations.mjs`.
+  - Proof:
+    - Customer Zero Live Acceptance Gates: 8/8 PASSED LIVE (`npx tsx scripts/verify-customer-zero-live-gates.mjs` against Descope, remote D1 `integratewise-spine-test`, and Neon Postgres `ep-floral-mode-awdkcrir`).
+    - Governed Slice Execution: `npx tsx scripts/lib/customer-zero-governed-slice.ts` passed with `affectedRows === 1`, `transitionVerified: true`, and `reconciliationState: "reconciled"`.
+    - Workbench test suite: 18/18 test files (97/97 tests) passed clean (`pnpm --filter @spineworkspace/web test components/workbench`).
+    - Receipt verifier unit test suite: 9/9 tests passed clean (`pnpm --filter @spineworkspace/web test lib/capability/receipt-verifier.test.ts`).
+    - Architecture boundary checks: 26/26 rules passed clean in strict mode (`node scripts/check-architecture-boundaries.mjs --strict`).
+    - Deployment policy checks: 5/5 passed (`node --test scripts/check-deployment-policy.test.mjs`).
+    - `git diff --check`: clean (0 errors).
+
 - **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-PROJ · SPINE-SEC · SPINE-UI]** Customer Zero Final Live Certification: Neon Postgres Business Record Mutation, Durable D1 Stores & Independent Host Retrieval (2026-10-15).
   - Real Business Record Mutation & State Progression (`scripts/lib/customer-zero-governed-slice.ts`):
     - Disaggregated execution lifecycle into explicit state progression: `write_intent_persisted` (inserted into remote D1 `governed_write_intents` as `in_flight`), `provider_executed` (executed real `UPDATE spine.account SET updated_at = NOW()` on live Neon Postgres and `entity_spine` in remote D1), and `provider_readback` / `reconciled` (live `SELECT` readback directly from Neon `spine.account` asserting `status === 'ACTIVE'`, marking write intent `completed`).

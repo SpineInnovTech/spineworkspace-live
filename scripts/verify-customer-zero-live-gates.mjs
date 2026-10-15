@@ -24,6 +24,7 @@ import {
   evaluateWorkbenchProjectionCoverage,
   ACCOUNT_360_COVERAGE_CONTRACT,
 } from "../packages/projection-engine/src/index.ts";
+import { createAgentHarness } from "../packages/spine-network/src/harness.ts";
 
 const ROOT_DIR = process.cwd();
 const EVIDENCE_DATE = "2026-10-14";
@@ -104,7 +105,7 @@ async function executeNeonSql(sql, params = []) {
     throw new Error("NEON_CZ_TEST_DATABASE_URL not found in Infisical");
   }
 
-  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: false } });
+  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: true } });
   await client.connect();
   try {
     const res = await client.query(sql, params);
@@ -476,6 +477,18 @@ async function runGateF() {
       );
     }
 
+    if (!governedResult.businessMutation || !governedResult.businessMutation.transitionVerified) {
+      throw new Error(
+        `Gate F requires verified substantive business-field mutation in spine.account, got: ${JSON.stringify(governedResult.businessMutation)}`
+      );
+    }
+
+    if (governedResult.businessMutation.affectedRows !== 1) {
+      throw new Error(
+        `Gate F requires affectedRows === 1 in spine.account, got: ${governedResult.businessMutation?.affectedRows}`
+      );
+    }
+
     // 2. Persist real cryptographic audit receipt in remote D1 action_audit
     const actionId = `audit_${governedResult.executionId}`;
     executeD1Sql(
@@ -505,6 +518,7 @@ async function runGateF() {
       reconciled_at: new Date().toISOString(),
       governedChain: governedResult.chain,
       immutableDigest: governedResult.manifestDigest,
+      businessMutation: governedResult.businessMutation,
     };
 
     pass(gateId, gateName, executionReceipt);
@@ -523,6 +537,35 @@ async function runGateG() {
     const timestamp = Date.now();
     const checkpointId = `chk_cz_live_${timestamp}`;
     const continuityTokenId = `ctok_cz_live_${timestamp}`;
+
+    // 0. Use Spine Network Agent Harness for PKCE OAuth host binding & cross-host continuity resume
+    const harness = createAgentHarness({
+      tenantId: "iw-customer-zero",
+      workspaceId: "ws_customer_zero",
+    });
+
+    const chatgptBinding = await harness.bindHostOAuth({
+      host: "chatgpt",
+      subjectId: "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+      scopes: ["openid", "profile", "mcp:access"],
+    });
+
+    const claudeBinding = await harness.bindHostOAuth({
+      host: "claude",
+      subjectId: "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+      scopes: ["openid", "profile", "mcp:access"],
+    });
+
+    const harnessResume = await harness.resumeCrossHost({
+      originHostBindingId: chatgptBinding.hostBindingId,
+      destinationHostBindingId: claudeBinding.hostBindingId,
+      workItemId: "work_cz_live_continuity",
+      contextId: "ctx_cz_live_360",
+    });
+
+    if (!harnessResume.evidence || !harnessResume.actionReceipt) {
+      throw new Error("Agent harness cross-host resume failed to produce continuity evidence or action receipt");
+    }
 
     // 1. Ensure Claude is attested in remote D1 host_estate_reports along with ChatGPT
     executeD1Sql(`
@@ -569,6 +612,7 @@ async function runGateG() {
       accountId: "16dd7e67-9247-4f30-9342-5cd322f17bb1",
       stage: "reconciled",
       continuityTokenId,
+      harnessReceiptId: harnessResume.actionReceipt.receiptId,
     });
 
     const manifestDigest = createHash("sha256")
@@ -646,6 +690,12 @@ async function runGateG() {
       sharedContextTriad,
       attestedHosts: attestedHosts.map((h) => h.host),
       crossTenantQuarantined: true,
+      harnessBinding: {
+        chatgptBindingId: chatgptBinding.hostBindingId,
+        claudeBindingId: claudeBinding.hostBindingId,
+        resumeActionReceipt: harnessResume.actionReceipt.receiptId,
+        resumeEvidenceToken: harnessResume.evidence.continuityTokenId,
+      },
     });
   } catch (err) {
     fail(gateId, gateName, err.message);

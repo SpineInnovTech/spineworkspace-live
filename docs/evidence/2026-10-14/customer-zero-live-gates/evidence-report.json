@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-15T00:11:03.480Z",
+  "timestamp": "2026-10-15T00:56:38.634Z",
   "target_tenant": "iw-customer-zero",
   "gates": {
     "Gate-A": {
@@ -15,7 +15,7 @@
         ],
         "descopeProject": "P3KImUawqbaEhUX8Ihoep2ojGTNt"
       },
-      "timestamp": "2026-10-15T00:11:06.359Z"
+      "timestamp": "2026-10-15T00:56:41.331Z"
     },
     "Gate-B": {
       "status": "PASS",
@@ -27,7 +27,7 @@
         "status": "active",
         "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
       },
-      "timestamp": "2026-10-15T00:11:08.407Z"
+      "timestamp": "2026-10-15T00:56:43.933Z"
     },
     "Gate-C": {
       "status": "PASS",
@@ -43,7 +43,7 @@
           "authenticated": true
         }
       },
-      "timestamp": "2026-10-15T00:11:10.100Z"
+      "timestamp": "2026-10-15T00:56:45.611Z"
     },
     "Gate-D": {
       "status": "PASS",
@@ -55,7 +55,7 @@
         "probeEndpoint": "https://api.descope.com/v1/keys/P3KImUawqbaEhUX8Ihoep2ojGTNt",
         "httpStatus": 200,
         "tlsVerified": true,
-        "latencyMs": 286,
+        "latencyMs": 265,
         "data": {
           "status": "healthy",
           "endpointReachable": true,
@@ -63,10 +63,10 @@
           "keyAlg": "RS256",
           "scopesConfirmed": []
         },
-        "durationMs": 286,
+        "durationMs": 265,
         "ingestedToSpine": false
       },
-      "timestamp": "2026-10-15T00:11:12.044Z"
+      "timestamp": "2026-10-15T00:56:47.635Z"
     },
     "Gate-E": {
       "status": "PASS",
@@ -141,16 +141,16 @@
           "contextId": "ctx_crm.account",
           "contextVersion": "v1.4"
         },
-        "durationMs": 8964
+        "durationMs": 12467
       },
-      "timestamp": "2026-10-15T00:11:21.008Z"
+      "timestamp": "2026-10-15T00:57:00.103Z"
     },
     "Gate-F": {
       "status": "PASS",
       "name": "Governed Execution & Hermes Dispatch with Spine Reconciliation",
       "details": {
-        "actionId": "audit_exe_fa78c414-7674-459d-a048-da2a4d2543ce",
-        "executionId": "exe_fa78c414-7674-459d-a048-da2a4d2543ce",
+        "actionId": "audit_exe_b530ee70-3c90-43d6-9ac4-2c758dba8f47",
+        "executionId": "exe_b530ee70-3c90-43d6-9ac4-2c758dba8f47",
         "action": "crm.account.update",
         "entityId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
         "actor": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
@@ -159,9 +159,9 @@
         "persistedInRemoteD1": true,
         "reconciledToSpine": true,
         "promotable": true,
-        "reconciled_at": "2026-10-15T00:11:49.690Z",
+        "reconciled_at": "2026-10-15T00:57:36.009Z",
         "governedChain": {
-          "correlationId": "corr_cz_1792023081334",
+          "correlationId": "corr_cz_1792025825103",
           "tenantId": "iw-customer-zero",
           "workspaceId": "ws_customer_zero",
           "actorId": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
@@ -170,24 +170,31 @@
           "capabilityId": "spine.proof.echo",
           "toolCapabilityId": "spine.proof.echo@1",
           "connectionId": "conn_cz_live_echo",
-          "executionPlanId": "xpl_1a3c4c19-3416-48dc-a206-9605fa14303a",
-          "governanceDecisionId": "gdc_294c2fe924d494ca4d6441356fa72cc4b71e7ce8b027f128a2298e475d4d655e",
-          "executionId": "exe_fa78c414-7674-459d-a048-da2a4d2543ce",
-          "reconciliationId": "rec_358e5432-e05e-4501-92a5-6eba2166c0bc"
+          "executionPlanId": "xpl_be7f1a41-8e3e-434e-b2aa-28b114d62c1f",
+          "governanceDecisionId": "gdc_bc437869afb6e5ea4964b9ec60f1c2e630b0ccffb8079f94cbbbe994e923a4e5",
+          "executionId": "exe_b530ee70-3c90-43d6-9ac4-2c758dba8f47",
+          "reconciliationId": "rec_b345e491-e4f4-4516-b577-4a2516b1c6b7"
         },
-        "immutableDigest": "93f006258dc032e2333d5ef37c09024705b55887d22bcaef0bf98857119c5901"
+        "immutableDigest": "2efbfa7545a304123672467738477a63bc96471b83d0fcacd4df58f79e6c2b33",
+        "businessMutation": {
+          "field": "industry_vertical",
+          "previousValue": "saas_active_customer_zero",
+          "newValue": "saas_enterprise_governed",
+          "affectedRows": 1,
+          "transitionVerified": true
+        }
       },
-      "timestamp": "2026-10-15T00:11:49.690Z"
+      "timestamp": "2026-10-15T00:57:36.009Z"
     },
     "Gate-G": {
       "status": "PASS",
       "name": "Cross-Host Continuity Checkpoint (ChatGPT → Claude Resume)",
       "details": {
-        "checkpointId": "chk_cz_live_1792023109691",
-        "continuityTokenId": "ctok_cz_live_1792023109691",
+        "checkpointId": "chk_cz_live_1792025856010",
+        "continuityTokenId": "ctok_cz_live_1792025856010",
         "sourceHost": "chatgpt",
         "destinationHost": "claude",
-        "manifestDigest": "ef7c5e3be41e3254a02a318009cfc1b8463e579f6668dc8c47ae335d75e8fa27",
+        "manifestDigest": "dfa7171faf617a100d43ade61d700a4b8ce31152ea1753162dca0e96bea0a715",
         "resumedSession": "sess_chatgpt_live",
         "verifiedContinuity": true,
         "chatHistoryLeakage": false,
@@ -200,9 +207,14 @@
           "chatgpt",
           "claude"
         ],
-        "crossTenantQuarantined": true
+        "crossTenantQuarantined": true,
+        "harnessBinding": {
+          "chatgptBindingId": "host_bind_chatgpt_02897b7cc06bddc9",
+          "claudeBindingId": "host_bind_claude_02897b7cc06bddc9",
+          "resumeActionReceipt": "rcpt_5e90dc22-95b5-47c1-adcb-43056df69363"
+        }
       },
-      "timestamp": "2026-10-15T00:11:59.933Z"
+      "timestamp": "2026-10-15T00:57:46.554Z"
     },
     "Gate-H": {
       "status": "PASS",
@@ -233,7 +245,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-15T00:12:06.298Z"
+      "timestamp": "2026-10-15T00:57:53.440Z"
     }
   },
   "passed_count": 8,
