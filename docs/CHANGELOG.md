@@ -22,6 +22,21 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-DOC · SPINE-CTX · SPINE-UI · SPINE-TWIN · SPINE-GOV]** Three Adaptive Intelligence Layers Canonical Architecture & Target Operating Model (2026-10-15).
+  - Adopted ADR-2026-10-15-01 (`docs/canonical/adr/ADR-2026-10-15-01-three-adaptive-intelligence-layers.md`) and canonical document 35 (`docs/canonical/35-THREE-ADAPTIVE-INTELLIGENCE-LAYERS.md`).
+  - Formalized the Three Interconnected Adaptive Systems:
+    1. **Adaptive Spine Fabric**: Business truth and context (*"Context that evolves"*). Adapts to the business without silent schema mutation.
+    2. **Adaptive Workbench**: Human workspace and interaction (*"A workspace that adapts"*). Adapts across 5 dimensions (Role -> Industry -> Business Context -> Current Work -> User Preferences) without overwriting user layout custody.
+    3. **Adaptive Spine Twin**: AI reasoning and coordinated work (*"Intelligence that works with you"*). Orchestrates specialized agents through Agent Harness without bypassing governance, approval gates, or execution budgets.
+  - Specified the closed Eight-Stage Operating Loop: Observe -> Understand -> Adapt -> Propose -> Authorize -> Execute -> Reconcile -> Improve.
+  - Defined strict architectural distinction between dynamic UI rendering and true adaptive intelligence (requiring persistent state, feedback, measurement, policy constraints, and continuous improvement).
+  - Proof:
+    - Canonical specifications: `35-THREE-ADAPTIVE-INTELLIGENCE-LAYERS.md` and `ADR-2026-10-15-01` written and verified.
+    - Updated documentation indexes: `docs/canonical/README.md` and `docs/canon/README.md`.
+    - Architecture boundaries: 26/26 passed (`node scripts/check-architecture-boundaries.mjs --strict`).
+    - Deployment policy checks: 5/5 passed (`node --test scripts/check-deployment-policy.test.mjs`).
+    - `git diff --check`: clean (0 errors).
+
 - **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-PROJ · SPINE-SEC · SPINE-UI]** Customer Zero End-to-End Hardening: Cryptographic Receipt Boundary, RFC 7636 Base64URL PKCE & Fail-Closed Authority (2026-10-15).
   - Cryptographic Receipt Verification & Browser Safety Boundary (Rule R10 & Rule SEC-01):
     - Implemented constant-time HMAC-SHA256 signature verification (`verifyHmacSignature` using `timingSafeEqual`) and canonical payload hash verification (`verifyReceiptCryptographically`).

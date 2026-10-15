@@ -79,8 +79,10 @@ docs/canonical/
   18-CANONICAL-GLOSSARY.md
   19-PRIMITIVE-BOUNDARIES.md                         ✅ written
   20-AWS-ARCHITECTURE-MAPPING.md                     ✅ written
+  34-SPINE-FABRIC-ADAPTIVE-CONTEXT-INTELLIGENCE-ACIE.md ✅ written (ACIE engine)
+  35-THREE-ADAPTIVE-INTELLIGENCE-LAYERS.md              ✅ written (Fabric, Workbench, Twin)
   contracts/
-  adr/                                              ✅ includes ADR-2026-10-06-03 (mandatory 07 map), ADR-2026-10-07-01 (three adapter planes)
+  adr/                                              ✅ includes ADR-2026-10-06-03 (07 map), ADR-2026-10-07-01 (adapter planes), ADR-2026-10-15-01 (adaptive layers)
   archive/
 ```
 
