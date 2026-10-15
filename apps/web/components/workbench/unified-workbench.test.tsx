@@ -182,6 +182,7 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
         userRole="Account Success Lead"
         userDepartment="Customer Success"
         tenantSlug="spineworkspace"
+        records={TEST_RECORDS}
       />
     );
 
@@ -212,6 +213,7 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
     );
 
     expect(screen.getByText("Single Domain Lock")).toBeTruthy();
+    expect(screen.getByText("Spine Fabric: Standby")).toBeTruthy();
     expect(screen.queryByTestId("domain-switcher")).toBeNull();
   });
 

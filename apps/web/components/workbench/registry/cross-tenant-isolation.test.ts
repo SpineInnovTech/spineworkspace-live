@@ -465,6 +465,25 @@ describe("Multi-Tenant Isolation Conformance (SQL, Hermes, API Routes, Vector, R
       expect(data.error).toBe("unauthorized_domain_access");
       expect(data.message).toContain("Domain access violation");
     });
+
+    it("enforces principal ownership on GET queries for non-owner actors", async () => {
+      // Non-owner actor usr_tenant_alpha_101 queries work belonging to usr_other_victim
+      const foreignPrincipalGet = new NextRequest(
+        "https://app.spineworkspace.com/api/twin/work?tenantId=tenant_alpha_101&principalId=usr_other_victim",
+        {
+          method: "GET",
+          headers: {
+            "x-tenant-id": "tenant_alpha_101",
+            "x-test-role": "member",
+          },
+        }
+      );
+      const res = await twinWorkGET(foreignPrincipalGet);
+      expect(res.status).toBe(403);
+      const data = await res.json();
+      expect(data.error).toBe("forbidden_principal_access");
+      expect(data.message).toContain("Principal access violation");
+    });
   });
 
   // ── 4. Vector Embeddings & Semantic Retrieval Isolation ──

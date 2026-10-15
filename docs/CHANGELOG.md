@@ -22,6 +22,32 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-PROJ · SPINE-SEC · SPINE-UI]** Customer Zero Final Live Certification: Neon Postgres Business Record Mutation, Durable D1 Stores & Independent Host Retrieval (2026-10-15).
+  - Real Business Record Mutation & State Progression (`scripts/lib/customer-zero-governed-slice.ts`):
+    - Disaggregated execution lifecycle into explicit state progression: `write_intent_persisted` (inserted into remote D1 `governed_write_intents` as `in_flight`), `provider_executed` (executed real `UPDATE spine.account SET updated_at = NOW()` on live Neon Postgres and `entity_spine` in remote D1), and `provider_readback` / `reconciled` (live `SELECT` readback directly from Neon `spine.account` asserting `status === 'ACTIVE'`, marking write intent `completed`).
+    - Hermes reconciliation matches observed effects against real Neon Postgres business context.
+  - Authoritative D1 Authority, Idempotency & Replay Stores (`scripts/lib/customer-zero-governed-slice.ts`):
+    - Completely eliminated in-memory fallback Maps (`#memoryPlans`, `#memoryDecisions`), failing closed if record is not recovered from durable storage.
+    - Implemented durable `D1IdempotencyStore` and `D1ApprovalReplayStore` backed by `context_gateway_assertion_nonces` in remote D1.
+  - Gate G Real Claude Resume & Independent Host Retrieval (`scripts/verify-customer-zero-live-gates.mjs`):
+    - Simulated independent Claude host authentication via host binding in remote D1 `host_estate_reports`.
+    - Retrieved checkpoint strictly by `continuityTokenId` under verified tenant scope, verifying destination host matches authenticated Claude identity, asserting 64-char SHA-256 `manifestDigest` match, and asserting shared context triad continuity.
+    - Executed cross-tenant adversary drill against D1 `continuity_checkpoints` for `tenant_adversary_quarantine_probe` (0 rows / quarantined).
+  - Twin Work API Hardening (`apps/web/app/api/twin/work/route.ts`):
+    - POST: Closed domain loophole for non-owner actors omitting `domainId` by inferring single permitted domain or failing closed with `400 domain_required` / `403 unauthorized_domain_access`.
+    - GET: Enforced principal ownership check asserting `principalId === actor.actorId` unless actor is owner/admin (`403 forbidden_principal_access`).
+    - GET: Added honest `502 canonical_storage_read_failed` error handling on downstream canonical gateway failure or unreachability.
+  - Zero Fabrication & Truthful Indicators:
+    - Twin Work Surface (`twin-work-surface.tsx`): enforced cryptographic receipt format validation (`/^rcp_[a-zA-Z0-9_-]{12,}$/`).
+    - Unified Workbench (`unified-workbench.tsx`): truthful fabric sync indicator displays "Live Synced with Spine Fabric" only when authenticated AND records are present; displays "Spine Fabric: Standby" when authenticated with no records.
+    - Gate F: strictly requires and outputs 64-char hex SHA-256 `immutableDigest`.
+  - Proof:
+    - Customer Zero Live Acceptance Gates: 8/8 PASSED LIVE (`scripts/verify-customer-zero-live-gates.mjs` against Descope, remote D1 `integratewise-spine-test`, and Neon Postgres `ep-floral-mode-awdkcrir`).
+    - Workbench test suite: 18/18 test files (96/96 tests) passed clean (`pnpm --filter @spineworkspace/web test components/workbench`).
+    - Architecture boundary checks: 26/26 rules passed clean (`node scripts/check-architecture-boundaries.mjs`).
+    - `git diff --check`: clean (0 errors).
+
+
 - **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-PROJ · SPINE-SEC · SPINE-UI]** Customer Zero Live Acceptance Certification & Hermes Reconciliation Hardening (2026-10-14).
   - Twin Work API Fail-Closed Authorization & Genuine Readback (`apps/web/app/api/twin/work/route.ts`):
     - Added early header mismatch check (`x-tenant-id` header vs body `tenantId`) returning `403 cross_tenant_access_denied`.

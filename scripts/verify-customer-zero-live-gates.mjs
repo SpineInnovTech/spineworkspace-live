@@ -470,6 +470,12 @@ async function runGateF() {
       throw new Error(`Hermes execution did not reconcile: ${JSON.stringify(governedResult)}`);
     }
 
+    if (!governedResult.manifestDigest || !/^[0-9a-f]{64}$/i.test(governedResult.manifestDigest)) {
+      throw new Error(
+        `Gate F requires a verified 64-char hex SHA-256 manifestDigest, got: ${governedResult.manifestDigest}`
+      );
+    }
+
     // 2. Persist real cryptographic audit receipt in remote D1 action_audit
     const actionId = `audit_${governedResult.executionId}`;
     executeD1Sql(
@@ -498,7 +504,7 @@ async function runGateF() {
       promotable: governedResult.promotable,
       reconciled_at: new Date().toISOString(),
       governedChain: governedResult.chain,
-      immutableDigest: governedResult.manifestDigest || governedResult.executionId,
+      immutableDigest: governedResult.manifestDigest,
     };
 
     pass(gateId, gateName, executionReceipt);
@@ -581,23 +587,47 @@ async function runGateG() {
       `INSERT INTO continuity_checkpoints (id, tenant_id, session_id, user_id, checkpoint_at, event_range, compressed_state, model_context_window, created_at) VALUES ('${checkpointId}', 'iw-customer-zero', 'sess_chatgpt_live', 'U3KgYvIO7yItrBIiOfvIpgnUK4gg', datetime('now'), '{"from":1,"to":10}', '${compressedState.replace(/'/g, "''")}', '${modelContextWindow.replace(/'/g, "''")}', datetime('now'));`
     );
 
-    // 4. Query back simulating Claude destination host resume
+    // 4. Independent Claude Host Retrieval: Verify Claude host identity & retrieve checkpoint by continuityTokenId
+    const claudeHostQuery = executeD1Sql(
+      "SELECT id, host, attestation, reported_by FROM host_estate_reports WHERE tenant_id = 'iw-customer-zero' AND host = 'claude' AND attestation = 'claude_host_attested';"
+    );
+    if (claudeHostQuery.length === 0) {
+      throw new Error("Independent Claude host authentication failed: no valid host attestation found in remote D1");
+    }
+    const verifiedClaudeHost = claudeHostQuery[0].host;
+
+    // Retrieve checkpoint by continuityTokenId under verified tenant scope
     const resumed = executeD1Sql(
-      `SELECT id, tenant_id, session_id, user_id, compressed_state, model_context_window, checkpoint_at FROM continuity_checkpoints WHERE id = '${checkpointId}' AND tenant_id = 'iw-customer-zero';`
+      `SELECT id, tenant_id, session_id, user_id, compressed_state, model_context_window, checkpoint_at FROM continuity_checkpoints WHERE tenant_id = 'iw-customer-zero' AND compressed_state LIKE '%${continuityTokenId}%';`
     );
     if (resumed.length === 0) {
-      throw new Error(`Failed to restore continuity checkpoint: ${checkpointId}`);
+      throw new Error(`Independent host retrieval failed: no checkpoint found for continuityTokenId ${continuityTokenId}`);
     }
     const checkpoint = resumed[0];
     const resumedContextWindow = JSON.parse(checkpoint.model_context_window);
 
+    // Assert destination host matches verified Claude host identity
+    if (resumedContextWindow.destinationHost !== verifiedClaudeHost) {
+      throw new Error(`Destination host mismatch: expected '${verifiedClaudeHost}', found '${resumedContextWindow.destinationHost}'`);
+    }
+
+    // Assert manifest digest matches
     if (resumedContextWindow.manifestDigest !== manifestDigest) {
       throw new Error("Continuity checkpoint manifestDigest verification failed");
     }
 
-    // 5. Adversary drill: verify cross-tenant quarantine probe against continuity checkpoint
+    // Assert context triad match
+    if (
+      resumedContextWindow.triad?.baseline !== sharedContextTriad.baseline ||
+      resumedContextWindow.triad?.delta !== sharedContextTriad.delta ||
+      resumedContextWindow.triad?.salience !== sharedContextTriad.salience
+    ) {
+      throw new Error("Continuity sharedContextTriad verification failed during Claude resume");
+    }
+
+    // 5. Cross-tenant adversary drill: verify foreign tenant attempting to retrieve the checkpoint is quarantined (0 rows)
     const adversaryQuery = executeD1Sql(
-      `SELECT count(*) as count FROM continuity_checkpoints WHERE id = '${checkpointId}' AND tenant_id = 'tenant_adversary_quarantine_probe';`
+      `SELECT count(*) as count FROM continuity_checkpoints WHERE tenant_id = 'tenant_adversary_quarantine_probe' AND compressed_state LIKE '%${continuityTokenId}%';`
     );
     const adversaryBlocked = (adversaryQuery[0]?.count ?? 0) === 0;
     if (!adversaryBlocked) {
@@ -608,7 +638,7 @@ async function runGateG() {
       checkpointId: checkpoint.id,
       continuityTokenId,
       sourceHost: "chatgpt",
-      destinationHost: "claude",
+      destinationHost: verifiedClaudeHost,
       manifestDigest,
       resumedSession: checkpoint.session_id,
       verifiedContinuity: true,

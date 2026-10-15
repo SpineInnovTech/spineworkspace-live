@@ -87,10 +87,12 @@ export function UnifiedWorkbench({
     });
   }, [principalId, userRole, userDepartment, tenantSlug, membershipRoleId, entitlements]);
 
-  // Truthful Spine Fabric synchronization status (P0-5)
-  const isFabricConnected =
-    authStatus === "authenticated" ||
-    (records !== undefined && records.length > 0);
+  // Truthful Spine Fabric synchronization status (P0-5 / Zero Fabrication)
+  const isLiveSynced =
+    authStatus === "authenticated" &&
+    records !== undefined &&
+    records.length > 0;
+  const isStandby = authStatus === "authenticated" && (!records || records.length === 0);
   const isFabricConnecting = authStatus === "loading";
 
   // Active surface: "workbench" (S1) | "canvas" (S2) | "twin" (S3) | "library" (S4)
@@ -183,10 +185,15 @@ export function UnifiedWorkbench({
               </Badge>
             </div>
             <div className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5" data-testid="fabric-sync-status">
-              {isFabricConnected ? (
+              {isLiveSynced ? (
                 <>
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span>Live Synced with Spine Fabric</span>
+                </>
+              ) : isStandby ? (
+                <>
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-500/80" />
+                  <span>Spine Fabric: Standby</span>
                 </>
               ) : isFabricConnecting ? (
                 <>

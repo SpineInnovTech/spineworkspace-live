@@ -239,7 +239,8 @@ export function TwinWorkSurface({
           (data?.receipt as string) ||
           (data?.receipt_id as string);
 
-        const hasValidReceipt = typeof verifiedReceipt === "string" && verifiedReceipt.length > 5;
+        const hasValidReceipt =
+          typeof verifiedReceipt === "string" && /^rcp_[a-zA-Z0-9_-]{12,}$/.test(verifiedReceipt);
 
         // Independent reconciliation check (provider reality matched expected effects)
         const isReconciled =
