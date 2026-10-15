@@ -427,16 +427,18 @@ function BlueprintSidebarContent({
       )}
     >
       {/* 1. Header with Spine Workspace Logo & Name */}
-      <div className={cn("flex items-center gap-3 pb-3 pt-1", compact && "justify-center")}>
-        <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-sky-950/80 border border-sky-500/30 text-sky-400">
-          <Network className="size-4" />
-        </div>
+      <Link
+        href="/workspace"
+        aria-label="Spine Workspace home"
+        className={cn("flex items-center gap-2.5 pb-3 pt-1", compact && "justify-center")}
+      >
+        <SpineLogo variant="on-dark" className="size-8 shrink-0" />
         {!compact && (
           <span className="font-semibold text-white text-[15px] tracking-tight">
             Spine Workspace
           </span>
         )}
-      </div>
+      </Link>
 
       <div className="border-t border-slate-800/80 my-2" role="separator" />
 

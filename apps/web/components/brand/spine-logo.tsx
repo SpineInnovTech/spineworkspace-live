@@ -5,23 +5,25 @@ type SpineLogoProps = {
 };
 
 /**
- * SpineWorkspace logomark — the woven three-strand mark with the pink
- * Cognitive Twin / IQ hub node (canonical: public/spineworkspace-logomark-woven.svg).
- * Square viewBox for h-8 w-8 containers without clipping.
+ * SpineWorkspace logomark — the official mark, sourced verbatim from
+ * SpineInnovLabs/spinemarketing `components/spine-logo.tsx` (086c455) so the
+ * product shell and the marketing site render the same brand.
+ *
+ * Square viewBox so it works in square containers (h-8 w-8, size-5, etc.)
+ * without clipping; the mark is centered with padding top/bottom.
+ * "on-light" inherits `currentColor` (set it via a text-* class);
+ * "on-dark" renders white.
  */
 export function SpineLogo({
   className = "",
   variant = "on-light",
   "aria-hidden": ariaHidden = true,
 }: SpineLogoProps) {
-  const onDark = variant === "on-dark";
-  const strand = onDark ? "#FFFFFF" : "#3F3182";
-  const hubFill = onDark ? "rgba(255,255,255,0.08)" : "#F4F4F6";
-  const hubStroke = onDark ? "rgba(255,255,255,0.35)" : "#E2E8F0";
+  const fg = variant === "on-light" ? "currentColor" : "#ffffff";
 
   return (
     <svg
-      viewBox="0 0 40 40"
+      viewBox="0 0 83 83"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
@@ -29,21 +31,24 @@ export function SpineLogo({
       role={ariaHidden ? undefined : "img"}
     >
       {!ariaHidden ? <title>SpineWorkspace</title> : null}
-      {/* Outer hub circle */}
-      <circle cx="20" cy="20" r="16" fill={hubFill} stroke={hubStroke} strokeWidth="1.5" />
-      {/* Left strand */}
-      <path d="M14 26C14 22 14 18 14 14" stroke={strand} strokeWidth="2.4" strokeLinecap="round" />
-      {/* Right strand */}
-      <path d="M26 26C26 22 26 18 26 14" stroke={strand} strokeWidth="2.4" strokeLinecap="round" />
-      {/* Middle strand — top weave */}
-      <path d="M20 24C19 21.5 18.5 19 18.5 16.5" stroke={strand} strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M20 24C21 21.5 21.5 19 21.5 16.5" stroke={strand} strokeWidth="2.4" strokeLinecap="round" opacity="0.45" />
-      {/* Middle strand — bottom weave */}
-      <path d="M20 24C21 26.5 21.5 29 21.5 31" stroke={strand} strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M20 24C19 26.5 18.5 29 18.5 31" stroke={strand} strokeWidth="2.4" strokeLinecap="round" opacity="0.45" />
-      {/* Cognitive Twin / IQ hub node */}
-      <circle cx="27.5" cy="11.5" r="3" fill="#E94B8A" />
-      <circle cx="27.5" cy="11.5" r="4.5" stroke="#E94B8A" strokeWidth="1" opacity="0.25" />
+      <g transform="translate(0, 22.5)">
+        <path
+          d="M27.371.038c3.71-.255 7.157.776 9.945 3.29 3.97 3.582 4.86 5.286 4.892 10.605l.014 6.225c0 4.008-.204 7.938 2.884 11.108 1.909 1.812 3.853 2.758 6.435 2.767 11.319.043 11.49-9.369 10.708-18.045-.34-3.776.969-9.08 3.935-12.01a13.46 13.46 0 0 1 9.609-3.89l1.185.835c.04.577.02 1.313.021 1.904-2.365.897-3.464.7-5.246 1.306a8.54 8.54 0 0 0-4.85 4.265c-1.544 3.174-1.999 9.974-1.128 13.494.283 1.14.226.427-.032 1.386-.73 2.703-.198 5.142-1.847 7.744-1.7 2.68-5.38 5.336-8.44 6.128-5.504.75-7.354.562-11.872-2.98-8.821-6.915-1.41-17.975-6.52-26.398-5.107-8.421-18.442-3.92-18.44 5.574 0 1.437.476 2.589.325 4.054-.124 1.21-.755 1.548-1.007 2.729-1.608.112-2.724.01-4.44.263-.997 3.653-4.092 5.544-7.784 5.434-.395-.31-.88-.464-1.347-.668-1.469-.64-2.528-1.423-3.393-2.796a6.35 6.35 0 0 1-.816-4.81c.356-1.54 1.392-3.1 2.614-4.083.692-.556 1.707-.864 2.522-1.376 2.95-.11 5.839.164 7.114 3.263.397.964 1.291 2.112 2.461 1.763.95-.832.896-2.54.377-3.622.789-2.531.454-4.586 2.066-7.047C20.04 2.293 22.813 1.143 27.37.038"
+          fill={fg}
+        />
+        <path
+          d="M27.654 12.042c6.714-.04 8.617 4.097 7.32 10.156-1.822 1.857-2.004 2.387-4.612 3.361-.15 3.274.083 6.615-.06 9.885-.048 1.112-.235 1.555-1.042 2.23-.145.051-.466.09-.631.115-.56-.263-1.176-1.335-1.55-1.896-.178-3.623.263-6.548-.045-10.568-3.672-.598-6.151-5.181-4.652-8.657 1.313-3.045 2.583-3.459 5.272-4.626"
+          fill={fg}
+        />
+        <path
+          d="M51.179.131c.325-.021 1.743-.141 1.855.25.887 3.092.831 8.292.734 11.535 2.014 1.113 3.04 1.648 4.344 3.813 2.03 3.372.561 7.289-2.791 9.059-.68.358-1.478.473-2.226.883-1.867.667-5.54-1.286-6.522-2.93-1.067-1.788-1.425-2.978-1.073-5.04.589-3.438 2.661-4.248 5.186-5.994-.219-2.42-.394-9.52.493-11.576"
+          fill={fg}
+        />
+        <path
+          d="M74.22 12.151a6.856 6.856 0 0 1 8.045 5.377 6.857 6.857 0 1 1-8.045-5.377"
+          fill={fg}
+        />
+      </g>
     </svg>
   );
 }
