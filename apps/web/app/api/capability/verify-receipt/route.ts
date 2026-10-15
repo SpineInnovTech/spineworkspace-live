@@ -225,8 +225,8 @@ export async function POST(request: NextRequest) {
   }
 
   const requestedTenant =
-    (body as Record<string, unknown>).tenantId ||
-    (body as Record<string, unknown>).tenant_id ||
+    (body as unknown as Record<string, unknown>).tenantId ||
+    (body as unknown as Record<string, unknown>).tenant_id ||
     (executionPayload?.tenant_id as string) ||
     (executionPayload?.tenantId as string) ||
     ((executionPayload?.chain as Record<string, unknown> | undefined)?.tenantId as string);

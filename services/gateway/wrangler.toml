@@ -1,6 +1,6 @@
 # Default `wrangler deploy` (no --env) targets DEV only — not production.
 name = "spineworkspace-gateway"
-account_id = "3b815e3cd31a7ce892c2c65ea8873387"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 main = "src/index.ts"
 compatibility_date = "2026-07-14"
 compatibility_flags = ["nodejs_compat", "enable_ctx_exports"]
@@ -326,6 +326,7 @@ port = 8786
 # Any new warning is a real gap: fix it, do not widen this list.
 [env.test]
 name = "gateway-test"
+workers_dev = true
 routes = [
   { pattern = "gateway.test.spineworkspace.com", custom_domain = true },
   { pattern = "auth.test.spineworkspace.com", custom_domain = true },
@@ -558,7 +559,7 @@ database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 # per storage doctrine: test and prod never share canonical pools.
 [[env.test.hyperdrive]]
 binding = "HYPERDRIVE"
-id = "41b0649f6f274b589bccc9d2e6690637"
+id = "0a275ba61e2647efa1a47fd23dc96a35"
 
 # ═══════════════════════════════════════════════
 # PROD ENVIRONMENT
@@ -602,7 +603,7 @@ binding = "AI"
 # and prod never share canonical pools.
 [[env.prod.hyperdrive]]
 binding = "HYPERDRIVE"
-id = "41b0649f6f274b589bccc9d2e6690637"
+id = "61b606441e3946b59c8861154a315573"
 
 # Secrets Store Secrets for prod
 
