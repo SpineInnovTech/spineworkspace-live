@@ -239,9 +239,9 @@ class SpineContextMutationProviderAdapter implements ProviderAdapter {
       [targetVertical, proofAnchor, request.plan.tenantId]
     );
 
-    // Verify affected rows count and mutation effect
-    if (!updateRes || updateRes.length === 0) {
-      throw new Error(`Provider execution failed: zero rows affected in spine.account for account ${proofAnchor}`);
+    // Verify affected rows count and mutation effect (strictly 1 row affected)
+    if (!updateRes || updateRes.length !== 1) {
+      throw new Error(`Provider execution failed: expected exactly 1 row affected in spine.account for account ${proofAnchor}, got ${updateRes?.length ?? 0}`);
     }
     const mutatedAccount = updateRes[0];
     if (mutatedAccount.industry_vertical !== targetVertical) {
@@ -279,8 +279,8 @@ class SpineContextMutationProviderAdapter implements ProviderAdapter {
       [patchAnchor, request.plan.tenantId]
     );
 
-    if (neonRows.length === 0) {
-      throw new Error(`Provider readback failed: account ${patchAnchor} not found in live Neon spine.account`);
+    if (neonRows.length !== 1) {
+      throw new Error(`Provider readback failed: expected exactly 1 account row for ${patchAnchor} in live Neon spine.account, got ${neonRows.length}`);
     }
 
     const liveAccount = neonRows[0];

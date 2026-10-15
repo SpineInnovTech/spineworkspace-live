@@ -283,12 +283,25 @@ export async function GET(request: NextRequest) {
 
   let activeWork: Record<string, unknown> | null = null;
   try {
-    const res = await fetch(`${origin}/api/v1/spine/work?limit=10`, {
+    const queryParams = new URLSearchParams({ limit: "10", tenant_id: targetTenant });
+    if (!isOwnerOrFounder) {
+      queryParams.set("mine", "true");
+      queryParams.set("principal_id", actor.actorId);
+      if (actor.workspaceId) queryParams.set("workspace_id", actor.workspaceId);
+      if (domainId) queryParams.set("department", domainId);
+    } else {
+      if (principalId) queryParams.set("principal_id", principalId);
+      if (domainId) queryParams.set("department", domainId);
+    }
+    if (workId) queryParams.set("work_id", workId);
+
+    const res = await fetch(`${origin}/api/v1/spine/work?${queryParams.toString()}`, {
       method: "GET",
       cache: "no-store",
       headers: {
         "Content-Type": "application/json",
         "x-tenant-id": targetTenant,
+        "x-actor-id": actor.actorId,
         ...(authorization ? { Authorization: authorization } : {}),
       },
       signal: AbortSignal.timeout(5_000),
@@ -298,47 +311,57 @@ export async function GET(request: NextRequest) {
       const data = (await res.json()) as { data?: Record<string, unknown>[] };
       const rows = Array.isArray(data.data) ? data.data : [];
 
-      // Filter rows strictly by tenant, workspace, ownership, and domain
+      // Filter rows strictly by tenant, workspace, ownership, and domain (Fail Closed on missing metadata)
       const eligibleRows = rows.filter((r) => {
-        // Multi-tenant isolation (Rule R20)
-        if (r.tenant_id && r.tenant_id !== targetTenant) return false;
+        // Multi-tenant isolation (Rule R20: Tenant scoping is mandatory; missing tenant fails closed)
+        if (!r.tenant_id || r.tenant_id !== targetTenant) return false;
 
-        // Workspace boundary
-        if (r.workspace_id && actor.workspaceId && r.workspace_id !== actor.workspaceId) return false;
-
-        // Ownership boundary: For non-owners, the work record must belong to the actor
+        // Ownership boundary: For non-owners, the work record must belong to the actor (Fail Closed if missing)
         if (!isOwnerOrFounder) {
           const recordOwner =
             r.owner ||
+            r.owner_id ||
             r.principal_id ||
             (r.metadata as Record<string, unknown> | undefined)?.owner ||
             (r.metadata as Record<string, unknown> | undefined)?.actor_id ||
             (r.metadata as Record<string, unknown> | undefined)?.principal_id;
 
-          if (recordOwner && recordOwner !== actor.actorId) {
+          if (!recordOwner || recordOwner !== actor.actorId) {
             return false;
+          }
+
+          // Workspace boundary: Missing workspace fails closed when actor has workspace
+          const recordWorkspace =
+            r.workspace_id ||
+            (r.metadata as Record<string, unknown> | undefined)?.workspace_id ||
+            (r.metadata as Record<string, unknown> | undefined)?.workspace;
+
+          if (actor.workspaceId && (!recordWorkspace || recordWorkspace !== actor.workspaceId)) {
+            return false;
+          }
+
+          // Domain boundary: Missing domain fails closed when domain restrictions apply
+          if (permittedDomains !== null) {
+            const recordDomain =
+              r.domain_id ||
+              r.domain ||
+              (r.metadata as Record<string, unknown> | undefined)?.domain_id ||
+              (r.metadata as Record<string, unknown> | undefined)?.domain;
+
+            if (!recordDomain || !permittedDomains.includes(String(recordDomain))) {
+              return false;
+            }
           }
         } else if (principalId) {
           const recordOwner =
             r.owner ||
+            r.owner_id ||
             r.principal_id ||
             (r.metadata as Record<string, unknown> | undefined)?.owner ||
             (r.metadata as Record<string, unknown> | undefined)?.actor_id ||
             (r.metadata as Record<string, unknown> | undefined)?.principal_id;
 
-          if (recordOwner && recordOwner !== principalId) {
-            return false;
-          }
-        }
-
-        // Domain boundary: For non-owners, the work record must belong to permitted domains
-        if (permittedDomains !== null) {
-          const recordDomain =
-            r.domain_id ||
-            (r.metadata as Record<string, unknown> | undefined)?.domain_id ||
-            (r.metadata as Record<string, unknown> | undefined)?.domain;
-
-          if (recordDomain && !permittedDomains.includes(recordDomain as string)) {
+          if (!recordOwner || recordOwner !== principalId) {
             return false;
           }
         }

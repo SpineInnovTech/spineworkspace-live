@@ -501,6 +501,8 @@ describe("Multi-Tenant Isolation Conformance (SQL, Hermes, API Routes, Vector, R
               work_id: "work_own_user",
               tenant_id: "tenant_alpha_101",
               owner: "usr_tenant_alpha_101",
+              workspace_id: "ws_tenant_alpha_101",
+              domain_id: "account_success",
               status: "in_progress",
             },
           ],
@@ -515,6 +517,7 @@ describe("Multi-Tenant Isolation Conformance (SQL, Hermes, API Routes, Vector, R
             headers: {
               "x-tenant-id": "tenant_alpha_101",
               "x-test-role": "member",
+              "x-test-domain": "account_success",
             },
           }
         );
@@ -522,6 +525,62 @@ describe("Multi-Tenant Isolation Conformance (SQL, Hermes, API Routes, Vector, R
         expect(res.status).toBe(200);
         const data = await res.json();
         expect(data.active_work?.work_id).toBe("work_own_user");
+      } finally {
+        global.fetch = originalFetch;
+      }
+    });
+
+    it("fails closed and rejects records with missing ownership, workspace, or domain authority metadata", async () => {
+      const originalFetch = global.fetch;
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          data: [
+            // Missing owner
+            {
+              work_id: "work_missing_owner",
+              tenant_id: "tenant_alpha_101",
+              workspace_id: "ws_tenant_alpha_101",
+              domain_id: "account_success",
+              status: "in_progress",
+            },
+            // Missing workspace_id
+            {
+              work_id: "work_missing_workspace",
+              tenant_id: "tenant_alpha_101",
+              owner: "usr_tenant_alpha_101",
+              domain_id: "account_success",
+              status: "in_progress",
+            },
+            // Missing domain_id
+            {
+              work_id: "work_missing_domain",
+              tenant_id: "tenant_alpha_101",
+              owner: "usr_tenant_alpha_101",
+              workspace_id: "ws_tenant_alpha_101",
+              status: "in_progress",
+            },
+          ],
+        }),
+      }) as any;
+
+      try {
+        const memberGet = new NextRequest(
+          "https://app.spineworkspace.com/api/twin/work?tenantId=tenant_alpha_101",
+          {
+            method: "GET",
+            headers: {
+              "x-tenant-id": "tenant_alpha_101",
+              "x-test-role": "member",
+              "x-test-domain": "account_success",
+            },
+          }
+        );
+        const res = await twinWorkGET(memberGet);
+        expect(res.status).toBe(200);
+        const data = await res.json();
+        // All three records missing metadata MUST be rejected (fail-closed)
+        expect(data.active_work).toBeNull();
       } finally {
         global.fetch = originalFetch;
       }

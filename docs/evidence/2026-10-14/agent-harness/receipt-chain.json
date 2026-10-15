@@ -1,6 +1,6 @@
 [
   {
-    "receiptId": "rcpt_23bcd27e-2736-4d25-bd98-644a85f3429a",
+    "receiptId": "rcpt_8097eabb-3016-4a2f-845f-74bd1c8832fc",
     "agent": "one-access-oauth-chatgpt",
     "action": "host.oauth.bind",
     "args": {
@@ -18,12 +18,12 @@
     "policyVersion": "v1.0",
     "destination": "https://auth.spineworkspace.com/oauth/token",
     "responseHash": "8603ffc1fdc5884271cf963aee82ca2fff5bfe3082fe8eaed32fe27d812d5898",
-    "timestamp": "2026-10-14T15:27:34.560Z",
-    "hash": "71ae433de907c2cd731eeb24da4ebc888a73b1dd08c88a59afd395b19a2f93e6",
-    "signature": "Revu2I1q3jXLIWdw2PH51hJSETBYev40SRVHz7K+pHw="
+    "timestamp": "2026-10-15T01:16:25.027Z",
+    "hash": "3e7dd6e37d27a6c3d3104b23e76f4501183aa757d3e87efe195b7b6fc994fae1",
+    "signature": "E+Dg0U0js2nhADooplal6J8HTEDJGJpLheVySID2B4Q="
   },
   {
-    "receiptId": "rcpt_5cd914e1-de53-4997-b64b-33437a91af14",
+    "receiptId": "rcpt_271e0445-35c6-4dde-800d-f189a0d43d1c",
     "agent": "one-access-oauth-claude",
     "action": "host.oauth.bind",
     "args": {
@@ -41,13 +41,13 @@
     "policyVersion": "v1.0",
     "destination": "https://auth.spineworkspace.com/oauth/token",
     "responseHash": "b90f8422b3671292ab440d14f9bec80a338cc16580ac72558b5a4650749bc8bc",
-    "priorReceiptHash": "71ae433de907c2cd731eeb24da4ebc888a73b1dd08c88a59afd395b19a2f93e6",
-    "timestamp": "2026-10-14T15:27:34.561Z",
-    "hash": "3649ec4b70d3b4b5bfd5f946a8f96b9e330ffa8b77984dda612cbf6aa59990a8",
-    "signature": "iNRgFEM6oZqwn14QlTCgvHIv+qgYEDRdgjqRBgay5bw="
+    "priorReceiptHash": "3e7dd6e37d27a6c3d3104b23e76f4501183aa757d3e87efe195b7b6fc994fae1",
+    "timestamp": "2026-10-15T01:16:25.027Z",
+    "hash": "084faed0760b40d5dec36cc2d23cc848fb65906b7b3a1799aaaee148313abf8e",
+    "signature": "rYSzGDaMYNAot6hyOnhbQBpOZCi+qxnQha6oC/a80hE="
   },
   {
-    "receiptId": "rcpt_893f1a49-8e58-46a5-aafb-48d831d2226b",
+    "receiptId": "rcpt_66be26c5-24dd-466c-bcf0-b3f4168ea8f9",
     "agent": "host-agent-chatgpt",
     "action": "mcp.discover_capabilities",
     "args": {
@@ -59,13 +59,13 @@
     "policyVersion": "v1.0",
     "destination": "https://mcp.spineworkspace.com/mcp",
     "responseHash": "449f8cbc20b985c79c563ea9a153c78dc95868207a279eb468a1f5cc890c4770",
-    "priorReceiptHash": "3649ec4b70d3b4b5bfd5f946a8f96b9e330ffa8b77984dda612cbf6aa59990a8",
-    "timestamp": "2026-10-14T15:27:34.561Z",
-    "hash": "cbdd73454104bc088c7f949a59db5477d5ce2cdce19ada2be54c46861598d588",
-    "signature": "PH3JIuEeiSeG0I2b2pxh8uWujks7aAVEkCNAV3VVkFA="
+    "priorReceiptHash": "084faed0760b40d5dec36cc2d23cc848fb65906b7b3a1799aaaee148313abf8e",
+    "timestamp": "2026-10-15T01:16:25.027Z",
+    "hash": "4398adfde4c5cdbb41e76cfdb57cd7bba82535f870058cf32197b182306ff7d0",
+    "signature": "76ySDXkMDzBhYtaLxvJ6/19KpFT7KobPuN6LtTHZTcI="
   },
   {
-    "receiptId": "rcpt_ba5d3313-75ef-46a5-840a-23fddbebe96b",
+    "receiptId": "rcpt_523526ab-3a58-4ac6-955b-e8feabae4713",
     "agent": "agent-chatgpt",
     "action": "spine.context.read",
     "args": {
@@ -76,14 +76,14 @@
     "policyId": "policy_read_context",
     "policyVersion": "v1.0",
     "destination": "https://gateway.spineworkspace.com/api/v1/spine-network/tools/get_context",
-    "responseHash": "e4ce9e504ad57cf41c5fbaf9cac6a7c01f9f83831b533b6ce19e4f6742a2abde",
-    "priorReceiptHash": "cbdd73454104bc088c7f949a59db5477d5ce2cdce19ada2be54c46861598d588",
-    "timestamp": "2026-10-14T15:27:34.561Z",
-    "hash": "bd4c746b5050480aefea5c91c76be6c02e57c3709ff39621eeb872169ee27811",
-    "signature": "ON3jpwiTZjacEnoT6ajcK7MW1muxkqLqHtZXIRCFwik="
+    "responseHash": "2134f5f73dfb77c9645d445f4f113fdcd44988d507af3a9a31f1582ea9f72c4b",
+    "priorReceiptHash": "4398adfde4c5cdbb41e76cfdb57cd7bba82535f870058cf32197b182306ff7d0",
+    "timestamp": "2026-10-15T01:16:25.027Z",
+    "hash": "03adbb9756b6873bd71343d18a9c729e964a1a28c3f6d99d49230d5550f17f19",
+    "signature": "TSRvHsY6iZgb1yryWAgky/twwGiwl04jn6/ugIDImi8="
   },
   {
-    "receiptId": "rcpt_4a98cd81-074c-4923-858a-7aa5d0cac54f",
+    "receiptId": "rcpt_d87cbcc2-79d5-478d-ac74-7c8fb3e4c0bc",
     "agent": "agent-chatgpt",
     "action": "salesforce.approveRenewal",
     "args": {
@@ -94,14 +94,14 @@
     "policyId": "policy_plan_approval",
     "policyVersion": "v1.4",
     "destination": "https://api.salesforce.com/renewals",
-    "responseHash": "449703dfe304bdf1eced705fb2f5438efa23baf01d8e6600eafee7d988bde465",
-    "priorReceiptHash": "bd4c746b5050480aefea5c91c76be6c02e57c3709ff39621eeb872169ee27811",
-    "timestamp": "2026-10-14T15:27:34.561Z",
-    "hash": "c854d40832ab24bd0c400845c145c73e9a2aa338e7a385c97969f97eb38d2e8a",
-    "signature": "Enl2VbUZ1cdxitdlKKFt4rPFZvHQzdYv9AzL8dsAhMA="
+    "responseHash": "02f78051338923bfbf6205267dd3b00d3171be2c21de3abe0943eea5200d9713",
+    "priorReceiptHash": "03adbb9756b6873bd71343d18a9c729e964a1a28c3f6d99d49230d5550f17f19",
+    "timestamp": "2026-10-15T01:16:25.027Z",
+    "hash": "5cfe1cbcb83bde37cf1e047cfa34630574b0532fe3415bc967f86a607b509888",
+    "signature": "djhSnC+ZsMdKiQV0nSHDSsU8IKOdK1x/Hpts8ZDoiXI="
   },
   {
-    "receiptId": "rcpt_e5c8d9c5-a8d2-4e1c-84c9-30f3fe19d6f7",
+    "receiptId": "rcpt_eb61d547-990b-41ca-bad6-a1fa7c4ed1e5",
     "agent": "spine-runtime-hermes",
     "action": "spine.work.approve",
     "args": {
@@ -112,14 +112,14 @@
     "policyId": "policy_hermes_managed",
     "policyVersion": "v1.0",
     "destination": "https://gateway.spineworkspace.com/api/v1/spine/work",
-    "responseHash": "7c9bedad7aa9d3df936d6900066a461af28ae1b7fba381c5c2d74e4f8233cb5d",
-    "priorReceiptHash": "c854d40832ab24bd0c400845c145c73e9a2aa338e7a385c97969f97eb38d2e8a",
-    "timestamp": "2026-10-14T15:27:34.561Z",
-    "hash": "bb8ab1fe1020486f816eabca8cc838fe8abd6dc9dd9b1154cda37dbafa687b32",
-    "signature": "3wxHmFCi9hapQJw7bXNKpIBby+BFC9//ZtejHI2BUkQ="
+    "responseHash": "bba41aa6e6c24b012197582006ac139fd37ae88f85b7ad5e3f516dffea1cf918",
+    "priorReceiptHash": "5cfe1cbcb83bde37cf1e047cfa34630574b0532fe3415bc967f86a607b509888",
+    "timestamp": "2026-10-15T01:16:25.027Z",
+    "hash": "b1b92068abedcf44789dddc2b9374630cd7d8fc35b8c5cf622a0158e1b1e110f",
+    "signature": "qP1Y7Jt46OraJRZlwnd6RpSXn3kssyg39jS/wxGGcqc="
   },
   {
-    "receiptId": "rcpt_d1e9dc20-acf1-4653-b30c-e6cb19b65074",
+    "receiptId": "rcpt_699cd3ad-7045-42c6-871b-e604b93937c1",
     "agent": "agent-claude",
     "action": "spine.continuity.resume",
     "args": {
@@ -132,14 +132,14 @@
     "policyId": "policy_cross_host_continuity",
     "policyVersion": "v2.1",
     "destination": "https://mcp.spineworkspace.com/mcp",
-    "responseHash": "6e041f19e1699f1a72e0b00373176c210e25ea0201be16d5ebb03dc7b23e58f6",
-    "priorReceiptHash": "bb8ab1fe1020486f816eabca8cc838fe8abd6dc9dd9b1154cda37dbafa687b32",
-    "timestamp": "2026-10-14T15:27:34.561Z",
-    "hash": "d7ae0341fc22b3becd852d7211dae14118cebbfc467d8b00bb1e3c7b88905679",
-    "signature": "An8NozuNYWgCrHvaefqrkKrNeXCJJY+8AfFjFbQdA5g="
+    "responseHash": "66b7802fe589ed93da643c26917fed6c1d5f1be402df17ce59326c8b75e87fdb",
+    "priorReceiptHash": "b1b92068abedcf44789dddc2b9374630cd7d8fc35b8c5cf622a0158e1b1e110f",
+    "timestamp": "2026-10-15T01:16:25.028Z",
+    "hash": "a30fdc60cac443df357333e4181707280f13f3e68b42b17d644efeffe4abbd51",
+    "signature": "vYYTcMA0maFm/6xicnqt7ZgTHLPw4wcn42usEtaGHZc="
   },
   {
-    "receiptId": "rcpt_8ed194fc-595a-4f29-83dd-adfd1b76feb1",
+    "receiptId": "rcpt_ea70448a-d93b-493e-9bd8-d17733367f2a",
     "agent": "acie-rag-indexer",
     "action": "rag.ingest_document",
     "args": {
@@ -151,13 +151,13 @@
     "policyVersion": "v1.0",
     "destination": "https://knowledge.spineworkspace.com/v1/rag/ingest",
     "responseHash": "1ae4fac61e28aff7033041f5ca45d9cca6440bfdcd0586883cf1017736ee1acc",
-    "priorReceiptHash": "d7ae0341fc22b3becd852d7211dae14118cebbfc467d8b00bb1e3c7b88905679",
-    "timestamp": "2026-10-14T15:27:34.561Z",
-    "hash": "6542d73f28d9f59dd935269c7f47051cac5364b1001e039bec57e77fea514b7f",
-    "signature": "nb+OOJ5r9+3Dl+Q9U0JwgcSjNPQL/8hbjiHxUAceQfQ="
+    "priorReceiptHash": "a30fdc60cac443df357333e4181707280f13f3e68b42b17d644efeffe4abbd51",
+    "timestamp": "2026-10-15T01:16:25.028Z",
+    "hash": "459629498c8eda2b2269aeafcd35caccceee786019802b1b1ecf1ad1808b0524",
+    "signature": "chRZyWFCf/4Vw8zeldz3k2VfPvI36osRZhrg9NZIo0Q="
   },
   {
-    "receiptId": "rcpt_3739c7d7-43be-42d1-a78f-a4a8758109db",
+    "receiptId": "rcpt_0593e898-8e34-4aec-837e-6398ec89e388",
     "agent": "acie-rag-search",
     "action": "rag.hybrid_search",
     "args": {
@@ -168,9 +168,9 @@
     "policyVersion": "v1.0",
     "destination": "https://knowledge.spineworkspace.com/v1/rag/search",
     "responseHash": "c3f6fe9d315d5d8f1d16c60707ebb818d23e4c35b22a8bff81f257511eb38791",
-    "priorReceiptHash": "6542d73f28d9f59dd935269c7f47051cac5364b1001e039bec57e77fea514b7f",
-    "timestamp": "2026-10-14T15:27:34.561Z",
-    "hash": "3bfc00580cbde0aba074fd158e4eb8a2b9c78981d363dabd603cab48251c8983",
-    "signature": "jzyX2Vv40g1oSHx0Sqyri8m+bxbWP/jlZUIsyhNtxFM="
+    "priorReceiptHash": "459629498c8eda2b2269aeafcd35caccceee786019802b1b1ecf1ad1808b0524",
+    "timestamp": "2026-10-15T01:16:25.028Z",
+    "hash": "3f036804579b95e53bdd995d462531f86efd826e05b9d26ba9669422211418e4",
+    "signature": "kzBqnaZtA4J/cqbsJD60wkkyO9OOOi4/sF9K68DP4UQ="
   }
 ]

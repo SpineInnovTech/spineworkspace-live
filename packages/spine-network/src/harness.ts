@@ -6,7 +6,7 @@
  * and Agent G-style cryptographic receipt chaining.
  */
 
-import { createHash, createHmac } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type {
   ActionReceipt,
   PolicyDecisionReceipt,
@@ -43,9 +43,12 @@ export function canonicalJsonString(obj: unknown): string {
   if (Array.isArray(obj)) {
     return `[${obj.map((item) => canonicalJsonString(item)).join(",")}]`;
   }
-  const keys = Object.keys(obj as Record<string, unknown>).sort();
+  const rec = obj as Record<string, unknown>;
+  const keys = Object.keys(rec)
+    .filter((k) => rec[k] !== undefined)
+    .sort();
   const entries = keys.map(
-    (key) => `"${key}":${canonicalJsonString((obj as Record<string, unknown>)[key])}`
+    (key) => `"${key}":${canonicalJsonString(rec[key])}`
   );
   return `{${entries.join(",")}}`;
 }
@@ -54,13 +57,26 @@ export function sha256Hex(content: string): string {
   return createHash("sha256").update(content, "utf8").digest("hex");
 }
 
+/** RFC 7636 PKCE S256 Challenge: BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) */
+export function sha256Base64Url(content: string): string {
+  return createHash("sha256").update(content, "utf8").digest("base64url");
+}
+
 export function hmacSign(content: string, secretKey: string): string {
   return createHmac("sha256", secretKey).update(content, "utf8").digest("base64");
 }
 
 export function verifyHmacSignature(content: string, signature: string, secretKey: string): boolean {
-  const expected = hmacSign(content, secretKey);
-  return expected === signature;
+  if (!signature || !secretKey) return false;
+  try {
+    const expected = hmacSign(content, secretKey);
+    const expectedBuf = Buffer.from(expected, "utf8");
+    const actualBuf = Buffer.from(signature, "utf8");
+    if (expectedBuf.length !== actualBuf.length) return false;
+    return timingSafeEqual(expectedBuf, actualBuf);
+  } catch {
+    return false;
+  }
 }
 
 // ─── Harness Configuration & Factory ──────────────────────────────────────────
@@ -256,8 +272,8 @@ export function createAgentHarness(options: AgentHarnessOptions = {}): AgentHarn
     },
 
     async bindHostOAuth({ host, subjectId, scopes = ["spine:read", "memory:read", "tenant:read"], codeVerifier = "spine_pkce_verifier_secret_12345" }) {
-      // 1. Validate PKCE S256 challenge
-      const codeChallenge = sha256Hex(codeVerifier);
+      // 1. Validate RFC 7636 PKCE S256 challenge (BASE64URL-ENCODE(SHA256(ASCII(code_verifier))))
+      const codeChallenge = sha256Base64Url(codeVerifier);
       if (!codeChallenge) throw new Error("PKCE challenge derivation failed");
 
       const traceId = `trace_oauth_${crypto.randomUUID()}`;
@@ -280,7 +296,7 @@ export function createAgentHarness(options: AgentHarnessOptions = {}): AgentHarn
       appendActionReceipt(
         `one-access-oauth-${host}`,
         "host.oauth.bind",
-        { host, subjectId, scopes, codeChallengeMethod: "S256" },
+        { host, subjectId, scopes, codeChallengeMethod: "S256", codeChallenge },
         "allow",
         "policy_one_access_pkce",
         "v1.0",

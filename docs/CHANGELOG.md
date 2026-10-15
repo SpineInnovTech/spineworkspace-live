@@ -22,6 +22,32 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-PROJ · SPINE-SEC · SPINE-UI]** Customer Zero End-to-End Hardening: Cryptographic Receipt Boundary, RFC 7636 Base64URL PKCE & Fail-Closed Authority (2026-10-15).
+  - Cryptographic Receipt Verification & Browser Safety Boundary (Rule R10 & Rule SEC-01):
+    - Implemented constant-time HMAC-SHA256 signature verification (`verifyHmacSignature` using `timingSafeEqual`) and canonical payload hash verification (`verifyReceiptCryptographically`).
+    - Added BFF endpoint `POST /api/capability/verify-receipt` in `apps/web/app/api/capability/verify-receipt/route.ts` ensuring signing secrets remain strictly on the server and are never bundled into client browser JavaScript.
+    - Updated `TwinWorkSurface` to delegate verification to `/api/capability/verify-receipt` asynchronously while rejecting forged IDs, fabricated signatures, and tampered payloads.
+    - Expanded receipt verifier test suite to 12/12 passing tests, covering signature forgery, payload tampering, token verification, and RFC 7636 digests.
+  - Fail-Closed Twin Work Authority Metadata & Query Pushing:
+    - Updated `apps/web/app/api/twin/work/route.ts` to push authoritative query parameters (`mine=true`, `principal_id`, `workspace_id`, `department`) to `${origin}/api/v1/spine/work`.
+    - Enforced fail-closed filtering: records missing `owner`, `workspace_id`, or `domain_id` metadata are rejected for non-owner actors (`active_work: null`).
+    - Added unit test asserting fail-closed behavior in `components/workbench/registry/cross-tenant-isolation.test.ts` (17/17 tests passing).
+  - RFC 7636 Base64URL PKCE S256 Challenge & Constant-Time Verification:
+    - In `packages/spine-network/src/harness.ts`, replaced non-compliant hex SHA-256 with RFC 7636 §4.2 compliant Base64URL SHA-256 digest (`sha256Base64Url(codeVerifier)`).
+    - Upgraded `verifyHmacSignature` in `harness.ts` to use `timingSafeEqual` for constant-time HMAC comparison.
+    - Verified 10/10 Agent Harness scenarios and cryptographic receipt chaining via `scripts/verify-agent-harness.mjs`.
+  - Neon Business-State Mutation Assertions:
+    - In `scripts/lib/customer-zero-governed-slice.ts`, replaced loose `updateRes.length !== 0` with strict assertion `updateRes.length === 1` and `neonRows.length === 1`.
+  - Proof:
+    - Customer Zero Live Acceptance Gates: 8/8 PASSED LIVE (`npx tsx scripts/verify-customer-zero-live-gates.mjs`).
+    - Governed Slice Execution: `npx tsx scripts/lib/customer-zero-governed-slice.ts` passed with `affectedRows === 1`, `transitionVerified: true`, and `reconciliationState: "reconciled"`.
+    - Workbench test suite: 18/18 test files (98/98 tests) passed clean (`pnpm --filter @spineworkspace/web test components/workbench`).
+    - Receipt verifier unit test suite: 12/12 tests passed clean (`pnpm --filter @spineworkspace/web test lib/capability/receipt-verifier.test.ts`).
+    - Architecture boundary checks: 26/26 rules passed clean in strict mode (`node scripts/check-architecture-boundaries.mjs --strict`).
+    - Deployment policy checks: 5/5 passed (`node --test scripts/check-deployment-policy.test.mjs`).
+    - Agent harness suite: 10/10 scenarios passed clean (`node scripts/verify-agent-harness.mjs`).
+    - `git diff --check`: clean (0 errors).
+
 - **[SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-PROJ · SPINE-SEC · SPINE-UI]** Customer Zero Production Path Verification: Substantive Business State Mutation, Cryptographic Receipt Verification & Cross-Host PKCE OAuth (2026-10-15).
   - Substantive Business-State Mutation in Neon Postgres (`scripts/lib/customer-zero-governed-slice.ts`):
     - Replaced superficial timestamp touch with authentic business-field mutation on `industry_vertical` in `spine.account` for Customer Zero anchor (`16dd7e67-9247-4f30-9342-5cd322f17bb1`).
