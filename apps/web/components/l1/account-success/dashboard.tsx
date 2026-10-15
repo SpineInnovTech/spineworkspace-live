@@ -129,7 +129,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
       <ReadinessBar department="ops" />
 
       {/* Today Summary */}
-      <div className="bg-card border border-border rounded-xl p-5">
+      <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
         <div className="flex items-center gap-2 mb-4">
           <Calendar className="w-4 h-4 text-[var(--iw-success)]" />
           <h3 className="text-sm" style={{ fontWeight: 600 }}>
@@ -229,7 +229,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Health Distribution */}
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Health Distribution
           </h3>
@@ -258,7 +258,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
         </div>
 
         {/* Health Trend */}
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-1" style={{ fontWeight: 600 }}>
             Health Trend
           </h3>
@@ -296,7 +296,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
         </div>
 
         {/* Portfolio Breakdown */}
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <h3 className="text-sm mb-4" style={{ fontWeight: 600 }}>
             Portfolio Breakdown
           </h3>
@@ -343,7 +343,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Account Health Overview */}
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm" style={{ fontWeight: 600 }}>
               Top Accounts by ARR
@@ -393,7 +393,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
         {/* Activity Feed + Risk Alerts */}
         <div className="space-y-6">
           {/* Risk Alerts from Risk Register */}
-          <div className="bg-card border border-border rounded-xl p-5">
+          <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm" style={{ fontWeight: 600 }}>
                 Active Risk Alerts
@@ -442,7 +442,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
           </div>
 
           {/* Upcoming Renewals */}
-          <div className="bg-card border border-border rounded-xl p-5">
+          <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-5">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm" style={{ fontWeight: 600 }}>
                 Upcoming Renewals
@@ -501,7 +501,7 @@ function KPI({
   trend?: number;
 }) {
   return (
-    <div className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-shadow">
+    <div className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs text-muted-foreground">{title}</span>
         <div

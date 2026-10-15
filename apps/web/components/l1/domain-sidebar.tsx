@@ -45,7 +45,7 @@ export function DomainSidebar({
 
   return (
     <div
-      className={`flex flex-col bg-card border-r border-border transition duration-300 ${
+      className={`flex flex-col bg-white border-[#E8E8E9] border-r border-border transition duration-300 ${
         collapsed ? "w-16" : "w-60"
       }`}
     >

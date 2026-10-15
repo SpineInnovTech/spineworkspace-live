@@ -78,17 +78,17 @@ export function FounderProjectsView() {
       </div>
       <div className="max-w-2xl">
         {isLoading ? (
-          <div className="rounded-lg border border-border bg-card p-6 text-muted-foreground text-sm">
+          <div className="rounded-lg border border-border bg-white border-[#E8E8E9] p-6 text-muted-foreground text-sm">
             Loading…
           </div>
         ) : approvals.length > 0 ? (
           <PendingApprovalsCard
             approvals={approvals}
             onApprovalClick={setSelected}
-            className="rounded-lg border border-border bg-card"
+            className="rounded-lg border border-border bg-white border-[#E8E8E9]"
           />
         ) : (
-          <div className="rounded-lg border border-border bg-card p-6 text-muted-foreground text-sm">
+          <div className="rounded-lg border border-border bg-white border-[#E8E8E9] p-6 text-muted-foreground text-sm">
             No pending project recommendations. New prepared work appears here when signals warrant
             action.
           </div>

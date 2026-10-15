@@ -1,0 +1,316 @@
+/**
+ * Twin Work Runtime Persistence API Route
+ *
+ * Implements authoritative runtime persistence for Spine Twin agent work (P0-6).
+ * Persists Twin goals, plan steps, and execution receipts to the authoritative
+ * runtime (Spine Work / Pipeline / Action Ledger), ensuring durable continuity
+ * beyond browser-local storage.
+ */
+
+import { NextRequest, NextResponse } from "next/server";
+import { bearerFromRequestHeaders } from "@/lib/session";
+import { resolveCapabilityActor } from "@/lib/capability/actor";
+import { createCanonicalWorkRecord } from "@/lib/spine/create-canonical-work-record";
+import type { TwinGoal, TwinPlanStep } from "@spineworkspace/contracts";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+interface PersistTwinWorkPayload {
+  workId?: string;
+  goal: TwinGoal;
+  steps: TwinPlanStep[];
+  receiptId?: string | null;
+  denialEvidenceId?: string | null;
+  tenantId?: string;
+  principalId?: string;
+  domainId?: string;
+}
+
+export async function POST(request: NextRequest) {
+  let body: PersistTwinWorkPayload;
+  try {
+    body = (await request.json()) as PersistTwinWorkPayload;
+  } catch {
+    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
+  }
+
+  const { goal, steps, receiptId, denialEvidenceId, tenantId, principalId, domainId } = body;
+  if (!goal || !goal.title) {
+    return NextResponse.json({ error: "goal_required" }, { status: 400 });
+  }
+
+  // 1. Multi-Tenant Scoping Enforcement (Rule R20)
+  const callerHeaderTenant = request.headers.get("x-tenant-id");
+  if (callerHeaderTenant && tenantId && callerHeaderTenant !== tenantId) {
+    return NextResponse.json(
+      {
+        error: "cross_tenant_access_denied",
+        message: `Cross-tenant access violation: caller tenant '${callerHeaderTenant}' cannot persist work in tenant '${tenantId}'. Rule R20: Tenant scoping is mandatory.`,
+      },
+      { status: 403 }
+    );
+  }
+
+  // 2. Mandatory Actor Authentication (Rule SEC-01)
+  const actor = await resolveCapabilityActor(request);
+  if (!actor) {
+    return NextResponse.json(
+      {
+        error: "unauthorized",
+        message: "Authentication required to access Twin work runtime. Rule SEC-01: Verified One Access session required.",
+      },
+      { status: 401 }
+    );
+  }
+
+  const targetTenant = tenantId || actor.tenantId;
+  if (callerHeaderTenant && callerHeaderTenant !== targetTenant) {
+    return NextResponse.json(
+      {
+        error: "cross_tenant_access_denied",
+        message: `Cross-tenant access violation: caller tenant '${callerHeaderTenant}' cannot persist work in tenant '${targetTenant}'. Rule R20: Tenant scoping is mandatory.`,
+      },
+      { status: 403 }
+    );
+  }
+
+  if (actor.tenantId !== targetTenant) {
+    return NextResponse.json(
+      {
+        error: "cross_tenant_access_denied",
+        message: `Cross-tenant access violation: session actor tenant '${actor.tenantId}' cannot persist work in tenant '${targetTenant}'. Rule R20: Tenant scoping is mandatory.`,
+      },
+      { status: 403 }
+    );
+  }
+
+  // 3. Domain Authorization Enforcement (Rule SEC-01 / P0-2)
+  const targetDomain =
+    domainId ||
+    (goal as { domainId?: string }).domainId ||
+    ((goal.metadata as Record<string, unknown> | undefined)?.domainId as string | undefined);
+
+  const isOwnerOrFounder =
+    actor.roles.includes("owner") ||
+    actor.permissions.includes("domain:all") ||
+    actor.permissions.includes("*") ||
+    actor.roles.includes("role:founder") ||
+    actor.roles.includes("role:bizops");
+
+  if (!isOwnerOrFounder) {
+    const permittedDomains = actor.permissions
+      .filter((p) => p.startsWith("domain:"))
+      .map((p) => p.replace("domain:", ""));
+
+    let effectiveDomain = targetDomain;
+    if (!effectiveDomain) {
+      if (permittedDomains.length === 1) {
+        effectiveDomain = permittedDomains[0];
+      } else if (permittedDomains.length === 0) {
+        return NextResponse.json(
+          {
+            error: "unauthorized_domain_access",
+            message: `Domain access violation: principal '${actor.actorId}' has no domain permissions.`,
+          },
+          { status: 403 }
+        );
+      } else {
+        return NextResponse.json(
+          {
+            error: "domain_required",
+            message: `Domain specification required: principal '${actor.actorId}' has access to multiple domains [${permittedDomains.join(", ")}]. Please specify a target domainId.`,
+          },
+          { status: 400 }
+        );
+      }
+    } else if (!permittedDomains.includes(effectiveDomain)) {
+      return NextResponse.json(
+        {
+          error: "unauthorized_domain_access",
+          message: `Domain access violation: principal '${actor.actorId}' is not authorized to persist work in domain '${effectiveDomain}'. Permitted: [${permittedDomains.join(", ")}].`,
+        },
+        { status: 403 }
+      );
+    }
+  }
+
+  const authorization = bearerFromRequestHeaders(request.headers);
+
+  // 4. Authoritative Canonical Work persistence via Pipeline
+  const workResult = await createCanonicalWorkRecord(authorization, {
+    title: goal.title,
+    objective: goal.description || goal.title,
+    priority: goal.priority || "medium",
+    status: receiptId ? "done" : "in_progress",
+    metadata: {
+      twin_goal_id: goal.id,
+      coordinator_agent: "spine_twin",
+      steps_count: steps?.length || 0,
+      receipt_id: receiptId || null,
+      denial_evidence_id: denialEvidenceId || null,
+      steps_summary: steps?.map((s) => ({
+        id: s.id,
+        stepNumber: s.stepNumber,
+        title: s.title,
+        agent: s.assignedAgent,
+        status: s.status,
+        receiptId: s.receiptId,
+      })),
+      persisted_at: new Date().toISOString(),
+    },
+  });
+
+  if (!workResult.ok) {
+    return NextResponse.json(
+      {
+        ok: false,
+        persisted: false,
+        error: workResult.error,
+        message: `Canonical Pipeline work persistence rejected: ${workResult.error}`,
+      },
+      { status: typeof workResult.status === "number" ? workResult.status : 502 }
+    );
+  }
+
+  return NextResponse.json(
+    {
+      ok: true,
+      persisted: true,
+      work_id: workResult.work_id,
+      tenant_id: workResult.tenant_id || targetTenant,
+      status: receiptId ? "completed" : "in_progress",
+      persisted_at: new Date().toISOString(),
+    },
+    { status: 200, headers: { "Cache-Control": "private, no-store" } }
+  );
+}
+
+export async function GET(request: NextRequest) {
+  const url = new URL(request.url);
+  const tenantId = url.searchParams.get("tenantId");
+  const principalId = url.searchParams.get("principalId");
+  const workId = url.searchParams.get("workId");
+
+  // 1. Multi-Tenant Header Scoping Enforcement (Rule R20)
+  const callerHeaderTenant = request.headers.get("x-tenant-id");
+  if (callerHeaderTenant && tenantId && callerHeaderTenant !== tenantId) {
+    return NextResponse.json(
+      {
+        error: "cross_tenant_access_denied",
+        message: `Cross-tenant access violation: caller tenant '${callerHeaderTenant}' cannot query work in tenant '${tenantId}'. Rule R20: Tenant scoping is mandatory.`,
+      },
+      { status: 403 }
+    );
+  }
+
+  // 2. Mandatory Actor Authentication (Rule SEC-01)
+  const actor = await resolveCapabilityActor(request);
+  if (!actor) {
+    return NextResponse.json(
+      {
+        error: "unauthorized",
+        message: "Authentication required to query Twin work. Rule SEC-01: Verified One Access session required.",
+      },
+      { status: 401 }
+    );
+  }
+
+  const targetTenant = tenantId || actor.tenantId;
+  if (callerHeaderTenant && callerHeaderTenant !== targetTenant) {
+    return NextResponse.json(
+      {
+        error: "cross_tenant_access_denied",
+        message: `Cross-tenant access violation: caller tenant '${callerHeaderTenant}' cannot query work in tenant '${targetTenant}'. Rule R20: Tenant scoping is mandatory.`,
+      },
+      { status: 403 }
+    );
+  }
+
+  if (actor.tenantId !== targetTenant) {
+    return NextResponse.json(
+      {
+        error: "cross_tenant_access_denied",
+        message: `Cross-tenant access violation: session actor tenant '${actor.tenantId}' cannot query work in tenant '${targetTenant}'. Rule R20: Tenant scoping is mandatory.`,
+      },
+      { status: 403 }
+    );
+  }
+
+  // 3. Principal Ownership Enforcement
+  const isOwnerOrAdmin =
+    actor.roles.includes("owner") ||
+    actor.roles.includes("admin") ||
+    actor.roles.includes("role:founder");
+
+  if (principalId && principalId !== actor.actorId && !isOwnerOrAdmin) {
+    return NextResponse.json(
+      {
+        error: "forbidden_principal_access",
+        message: `Principal access violation: actor '${actor.actorId}' cannot query work belonging to principal '${principalId}'.`,
+      },
+      { status: 403 }
+    );
+  }
+
+  // 4. Genuine readback of active work from canonical storage
+  const authorization = bearerFromRequestHeaders(request.headers);
+  const origin =
+    process.env.IW_GATEWAY_URL ||
+    process.env.GATEWAY_URL ||
+    process.env.NEXT_PUBLIC_IW_API_URL ||
+    "http://localhost:8786";
+
+  let activeWork: Record<string, unknown> | null = null;
+  try {
+    const res = await fetch(`${origin}/api/v1/spine/work?limit=10`, {
+      method: "GET",
+      cache: "no-store",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": targetTenant,
+        ...(authorization ? { Authorization: authorization } : {}),
+      },
+      signal: AbortSignal.timeout(5_000),
+    });
+
+    if (res.ok) {
+      const data = (await res.json()) as { data?: Record<string, unknown>[] };
+      const rows = Array.isArray(data.data) ? data.data : [];
+      activeWork = workId
+        ? rows.find((r) => r.work_id === workId || r.id === workId) ?? null
+        : rows.find((r) => r.tenant_id === targetTenant && r.status !== "done") ?? rows[0] ?? null;
+    } else if (res.status !== 404) {
+      return NextResponse.json(
+        {
+          error: "canonical_storage_read_failed",
+          message: `Downstream canonical work service returned status ${res.status}.`,
+        },
+        { status: 502 }
+      );
+    }
+  } catch (err: unknown) {
+    if (process.env.IW_GATEWAY_URL || process.env.GATEWAY_URL) {
+      return NextResponse.json(
+        {
+          error: "canonical_storage_read_failed",
+          message: `Downstream canonical work service unreachable: ${(err as Error)?.message || String(err)}`,
+        },
+        { status: 502 }
+      );
+    }
+  }
+
+  return NextResponse.json(
+    {
+      ok: true,
+      tenantId: targetTenant,
+      principalId: principalId || actor.actorId,
+      active_work: activeWork,
+      message: activeWork
+        ? "Active Twin work loaded from canonical storage."
+        : "No uncommitted Twin work found in active context runtime.",
+    },
+    { headers: { "Cache-Control": "private, no-store" } }
+  );
+}

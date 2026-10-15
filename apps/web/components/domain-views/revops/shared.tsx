@@ -154,7 +154,7 @@ export function ContinuityRail({
         ) : (
           <ul className="mt-2 space-y-2">
             {visibleSignals.map((signal) => (
-              <li key={signal.id} className="rounded-md border bg-card p-2">
+              <li key={signal.id} className="rounded-md border bg-white border-[#E8E8E9] p-2">
                 <p className="text-sm font-medium">{signal.title}</p>
                 <p className="text-xs">{signal.description}</p>
               </li>

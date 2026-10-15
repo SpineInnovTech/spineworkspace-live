@@ -61,7 +61,7 @@ export function PipelineView() {
                 <div className="text-3xl font-bold mt-2">{metric.value}</div>
                 <div className="text-xs text-muted-foreground mt-1 flex items-center justify-between">
                   <span>Target: {metric.target}</span>
-                  {metric.health === 'critical' && <AlertTriangle className="h-3 w-3 text-danger" />}
+                  {metric.health === 'critical' && <AlertTriangle className="h-3 w-3 text-red-700" />}
                 </div>
               </CardContent>
             </Card>
@@ -104,7 +104,7 @@ export function PipelineView() {
                       <div className="font-bold text-sm">{deal.amount}</div>
                     </div>
                     <div className="flex items-center justify-between mt-2">
-                      <Badge variant="outline" className="text-danger bg-red-50 border-red-200 text-[10px]">
+                      <Badge variant="outline" className="text-red-700 bg-red-50 border-red-200 text-[10px]">
                         {deal.risk}
                       </Badge>
                       <span className="text-xs text-muted-foreground">{deal.owner}</span>

@@ -16,10 +16,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Building2, Search, Plus, TrendingUp, IndianRupee, Activity, ChevronRight } from "lucide-react"
 
 const statusColors: Record<string, string> = {
-  active: "bg-success/10 text-success border-emerald-500/20",
+  active: "bg-success/10 text-[#1BA784] border-emerald-500/20",
   onboarding: "bg-primary/10 text-primary border-primary/20",
   prospect: "bg-warning/10 text-warning border-warning/20",
-  churned: "bg-danger/10 text-danger border-danger/20",
+  churned: "bg-danger/10 text-red-700 border-danger/20",
   paused: "bg-slate-500/10 text-slate-500 border-slate-500/20",
 }
 
@@ -113,7 +113,7 @@ export function ClientsView() {
               Add Client
             </Button>
           </DialogTrigger>
-          <DialogContent className="bg-card border-border">
+          <DialogContent className="bg-white border-[#E8E8E9] border-border">
             <DialogHeader>
               <DialogTitle className="text-foreground">Add New Client</DialogTitle>
             </DialogHeader>
@@ -224,7 +224,7 @@ export function ClientsView() {
 
       {/* Stats */}
       <div className="grid grid-cols-4 gap-4">
-        <Card className="bg-card">
+        <Card className="bg-white border-[#E8E8E9]">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
               <Building2 className="h-6 w-6 text-primary" />
@@ -235,10 +235,10 @@ export function ClientsView() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-card">
+        <Card className="bg-white border-[#E8E8E9]">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-success/10 flex items-center justify-center">
-              <TrendingUp className="h-6 w-6 text-success" />
+              <TrendingUp className="h-6 w-6 text-[#1BA784]" />
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Active</p>
@@ -246,7 +246,7 @@ export function ClientsView() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-card">
+        <Card className="bg-white border-[#E8E8E9]">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-teal-500/10 flex items-center justify-center">
               <IndianRupee className="h-6 w-6 text-teal-500" />
@@ -257,7 +257,7 @@ export function ClientsView() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-card">
+        <Card className="bg-white border-[#E8E8E9]">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
               <Activity className="h-6 w-6 text-primary" />
@@ -307,7 +307,7 @@ export function ClientsView() {
         <div className="space-y-3">
           {filteredClients?.map((client: any) => (
             <Link key={client.id} href={`/clients/${client.id}`}>
-              <Card className="bg-card hover:bg-muted/50 transition-all cursor-pointer group">
+              <Card className="bg-white border-[#E8E8E9] hover:bg-muted/50 transition-all cursor-pointer group">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">

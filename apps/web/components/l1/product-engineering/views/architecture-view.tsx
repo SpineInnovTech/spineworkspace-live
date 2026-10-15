@@ -98,9 +98,9 @@ export function ArchitectureView() {
         >
           <CardHeader className="pb-2">
             <div className="flex items-center gap-2">
-              <Server className="h-5 w-5 text-success" />
+              <Server className="h-5 w-5 text-[#1BA784]" />
               <CardTitle className="text-lg">Backend API Layer</CardTitle>
-              <Badge variant="outline" className="ml-auto bg-success/10 text-success border-success/30">
+              <Badge variant="outline" className="ml-auto bg-success/10 text-[#1BA784] border-success/30">
                 Route Handlers
               </Badge>
             </div>
@@ -109,7 +109,7 @@ export function ArchitectureView() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Cron Jobs */}
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm font-medium text-success">
+                <div className="flex items-center gap-2 text-sm font-medium text-[#1BA784]">
                   <Clock className="h-4 w-4" />
                   Scheduled Jobs
                 </div>
@@ -119,7 +119,7 @@ export function ArchitectureView() {
                     { path: "/api/cron/daily-insights", desc: "Daily Summaries" },
                   ].map((item, i) => (
                     <div key={i} className="p-2 rounded bg-success/10 border border-success/20 text-xs">
-                      <code className="text-success">{item.path}</code>
+                      <code className="text-[#1BA784]">{item.path}</code>
                       <p className="text-muted-foreground mt-0.5">{item.desc}</p>
                     </div>
                   ))}
@@ -128,7 +128,7 @@ export function ArchitectureView() {
 
               {/* Webhooks */}
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm font-medium text-success">
+                <div className="flex items-center gap-2 text-sm font-medium text-[#1BA784]">
                   <Webhook className="h-4 w-4" />
                   Webhook Handlers
                 </div>
@@ -140,7 +140,7 @@ export function ArchitectureView() {
                     { path: "/api/webhooks/brainstorm", desc: "Brainstorm Sync" },
                   ].map((item, i) => (
                     <div key={i} className="p-2 rounded bg-success/10 border border-success/20 text-xs">
-                      <code className="text-success">{item.path}</code>
+                      <code className="text-[#1BA784]">{item.path}</code>
                       <p className="text-muted-foreground mt-0.5">{item.desc}</p>
                     </div>
                   ))}
@@ -149,7 +149,7 @@ export function ArchitectureView() {
 
               {/* Sync APIs */}
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm font-medium text-success">
+                <div className="flex items-center gap-2 text-sm font-medium text-[#1BA784]">
                   <RefreshCw className="h-4 w-4" />
                   Sync & Analysis
                 </div>
@@ -161,7 +161,7 @@ export function ArchitectureView() {
                     { path: "/api/website/track", desc: "Visitor Tracking" },
                   ].map((item, i) => (
                     <div key={i} className="p-2 rounded bg-success/10 border border-success/20 text-xs">
-                      <code className="text-success">{item.path}</code>
+                      <code className="text-[#1BA784]">{item.path}</code>
                       <p className="text-muted-foreground mt-0.5">{item.desc}</p>
                     </div>
                   ))}

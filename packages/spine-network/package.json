@@ -13,6 +13,7 @@
     }
   },
   "bin": {
+    "spineworkspace-mcp": "./dist/cli.js",
     "iw-spine-network": "./dist/cli.js"
   },
   "files": [
@@ -27,6 +28,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.27.1",
+    "@spineworkspace/contracts": "workspace:*",
     "zod": "^3.25.76"
   },
   "devDependencies": {

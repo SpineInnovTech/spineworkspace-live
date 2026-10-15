@@ -48,7 +48,7 @@
   --chart-4: var(--iw-warning);
   --chart-5: var(--iw-danger);
 
-  --radius: 8px;
+  --radius: 0.75rem;
 
   /* Sidebar — ice-blue rail, white active pill, white work pane (founder spec) */
   --sidebar: var(--iw-navy, #0A2540);            /* navy rail (blueprint) */

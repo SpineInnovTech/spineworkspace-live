@@ -157,7 +157,7 @@ export function BrainstormingView() {
         <Card className="hover:border-violet-500/50 transition-colors cursor-pointer">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-success/10 flex items-center justify-center">
-              <Plug className="h-5 w-5 text-success" />
+              <Plug className="h-5 w-5 text-[#1BA784]" />
             </div>
             <div>
               <div className="font-medium">Connected Apps</div>
@@ -407,7 +407,7 @@ export function BrainstormingView() {
                   <ul className="space-y-1">
                     {selectedSession.action_items.map((action: string, i: number) => (
                       <li key={i} className="flex items-start gap-2 text-sm">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-success" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#1BA784]" />
                         <span>{action}</span>
                       </li>
                     ))}

@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     environment: "node",
     exclude: ["**/node_modules/**", "**/.worktrees/**", "**/.kilo/**", "**/dist/**"],
+    setupFiles: [path.resolve(__dirname, "./vitest.setup.ts")],
   },
   resolve: {
     alias: {

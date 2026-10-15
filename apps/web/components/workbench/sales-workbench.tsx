@@ -1,41 +1,47 @@
-"use client"
+"use client";
 
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Plus } from "lucide-react"
+/**
+ * Sales Workbench — Commercial pipeline and deal-execution surface.
+ *
+ * Implements the Spine InnovLabs marketing design system tokens
+ * (#0176D3, #032D60, #1BA784, #E8E8E9, rounded-xl) and UI Bakery-style
+ * editable table, status pills, inline editing, and deal proposal review.
+ *
+ * ZERO-FIXTURE CANON:
+ * Pipeline records and KPIs hydrate from authorized Spine projections;
+ * no synthetic company names or hardcoded currencies.
+ */
+
+import { EditableDomainView } from "@/components/l1/shared/editable-domain-view";
+import type { OperationalKPI } from "@/components/l1/shared/editable-domain-view";
+
+const SALES_KPIS: OperationalKPI[] = [
+  { id: "kpi-1", label: "Active Pipeline", value: "—", subtext: "Awaiting projection", highlight: true },
+  { id: "kpi-2", label: "Win Rate", value: "—", subtext: "Awaiting projection" },
+  { id: "kpi-3", label: "Open Deals", value: "—", subtext: "Awaiting projection" },
+  { id: "kpi-4", label: "Sales Cycle", value: "—", subtext: "Awaiting projection" },
+];
 
 export function SalesWorkbench() {
   return (
-    <div className="w-full space-y-8">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Sales Workbench</h1>
-        <p className="text-muted-foreground">
-          Pipeline and opportunities render from authorized Spine projections when bound.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        {["Open Deals", "Win Rate", "Avg Deal Size", "Sales Cycle"].map((label) => (
-          <Card key={label} className="p-4">
-            <p className="text-sm text-muted-foreground mb-1">{label}</p>
-            <p className="text-2xl font-bold mb-1 text-muted-foreground">—</p>
-            <p className="text-xs text-muted-foreground">Awaiting projection data</p>
-          </Card>
-        ))}
-      </div>
-
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Active Opportunities</h2>
-          <Button size="sm" disabled>
-            <Plus className="w-4 h-4 mr-2" />
-            New Opportunity
-          </Button>
-        </div>
-        <Card className="p-6 text-center text-muted-foreground">
-          No opportunities loaded. Open a sales projection route or connect a CRM capability.
-        </Card>
-      </div>
-    </div>
-  )
+    <EditableDomainView
+      domainId="sales"
+      domainLabel="Sales & Revenue"
+      viewId="deals"
+      viewTitle="Sales Workbench"
+      viewDescription="Pipeline execution, deal velocity, and commercial proposals."
+      kpis={SALES_KPIS}
+      initialRecords={[]}
+      columns={[
+        { key: "id", label: "Deal ID", align: "left" },
+        { key: "title", label: "Opportunity / Account", align: "left" },
+        { key: "status", label: "Stage / Status", align: "left" },
+        { key: "amount", label: "Amount", align: "left" },
+        { key: "owner", label: "Owner", align: "left" },
+        { key: "date", label: "Target Close", align: "left" },
+      ]}
+    />
+  );
 }
+
+export default SalesWorkbench;

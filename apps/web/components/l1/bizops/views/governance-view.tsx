@@ -124,7 +124,7 @@ export function GovernanceView() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Lock className="h-5 w-5 text-danger" />
+              <Lock className="h-5 w-5 text-red-700" />
               Policy Gates
             </CardTitle>
           </CardHeader>
@@ -221,7 +221,7 @@ export function GovernanceView() {
             </div>
             <div className="p-4 border rounded-lg">
               <div className="flex items-center gap-2 mb-2">
-                <Lock className="h-5 w-5 text-danger" />
+                <Lock className="h-5 w-5 text-red-700" />
                 <h3 className="font-semibold">Policy Gates</h3>
               </div>
               <p className="text-sm text-muted-foreground">

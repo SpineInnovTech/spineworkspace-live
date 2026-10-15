@@ -66,7 +66,7 @@ export function Account360DomainView() {
       <div
         role="status"
         aria-label="Account 360 projection unavailable"
-        className="rounded-lg border bg-card p-4 text-sm text-muted-foreground"
+        className="rounded-lg border bg-white border-[#E8E8E9] p-4 text-sm text-muted-foreground"
       >
         No authorized projection is available for this Account view.
       </div>

@@ -1,0 +1,311 @@
+"use client";
+
+/**
+ * Role Workbench Surface (S1 — Default)
+ *
+ * Primary human operating surface presenting authorized domain views, KPIs,
+ * live Spine Fabric tables, and operational tasks.
+ *
+ * Domain Access Policy:
+ * - Regular user / Specialist: exactly one assigned primary domain (locked).
+ * - Founder / BizOps: all configured domain views (with domain switcher).
+ *
+ * Seamless Contextual AI:
+ * - Includes contextual "Ask Twin" / "Analyze in Twin" actions that transition
+ *   into the full Spine Twin surface (S3) carrying focal context.
+ * - NO persistent right-hand chat sidebar!
+ */
+
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Table as TableIcon,
+  Bot,
+  ExternalLink,
+  ChevronDown,
+  Lock,
+  Layers,
+  Sparkles,
+  Maximize2,
+  FileText,
+  Activity,
+  CheckCircle2,
+} from "lucide-react";
+import type { AuthorizedWorkbenchContext } from "@spineworkspace/contracts";
+import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
+import type { SelectedEntity } from "@/components/projections/projection-shell";
+import { ALL_CANONICAL_DOMAINS } from "../registry/role-domain-resolver";
+
+export interface RoleWorkbenchSurfaceProps {
+  authorizedContext: AuthorizedWorkbenchContext;
+  currentDomainId: string;
+  onChangeDomain?: (domainId: string) => void;
+  onOpenTwinWithContext?: (focalEntity: SelectedEntity) => void;
+  onOpenCanvas?: () => void;
+  records?: ProjectionRecord[];
+  onSelectEntity?: (entity: SelectedEntity) => void;
+  className?: string;
+}
+
+const KPIS = [
+  { label: "Portfolio ARR", value: "—", trend: "unbound", status: "unbound" },
+  { label: "Net Retention (NRR)", value: "—", trend: "unbound", status: "unbound" },
+  { label: "Avg Health Score", value: "—", trend: "unbound", status: "unbound" },
+  { label: "Renewals in 90d", value: "—", trend: "unbound", status: "unbound" },
+];
+
+export function RoleWorkbenchSurface({
+  authorizedContext,
+  currentDomainId,
+  onChangeDomain,
+  onOpenTwinWithContext,
+  onOpenCanvas,
+  records,
+  onSelectEntity,
+  className,
+}: RoleWorkbenchSurfaceProps) {
+  const displayRecords = records || [];
+  const currentDomainMeta =
+    ALL_CANONICAL_DOMAINS.find((d) => d.id === currentDomainId) || ALL_CANONICAL_DOMAINS[0];
+
+  const isMultiDomainAuthorized = authorizedContext.domainAccessMode === "all_domains";
+
+  return (
+    <div
+      className={cn("flex flex-col space-y-6 p-6 max-w-7xl mx-auto w-full", className)}
+      data-testid="role-workbench-surface"
+    >
+      {/* ── Domain Control Bar & Role Context ── */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/80 pb-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-bold tracking-tight text-foreground">
+              {currentDomainMeta.label}
+            </h2>
+            <Badge variant="outline" className="text-xs font-medium">
+              {currentDomainMeta.department}
+            </Badge>
+
+            {isMultiDomainAuthorized ? (
+              <Badge variant="secondary" className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-500/20">
+                All Domains Authorized
+              </Badge>
+            ) : (
+              <Badge variant="outline" className="text-[11px] text-muted-foreground flex items-center gap-1 font-mono">
+                <Lock className="h-3 w-3" />
+                Single Domain Lock
+              </Badge>
+            )}
+          </div>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Operational business context assembled from authoritative source providers.
+          </p>
+        </div>
+
+        {/* Domain Switcher (Founder / BizOps only) */}
+        <div className="flex items-center gap-2">
+          {isMultiDomainAuthorized && onChangeDomain && (
+            <div className="flex items-center gap-2" data-testid="domain-switcher">
+              <span className="text-xs font-semibold text-muted-foreground">Switch Domain:</span>
+              <select
+                aria-label="Switch Domain"
+                value={currentDomainId}
+                onChange={(e) => onChangeDomain(e.target.value)}
+                className="h-8 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-medium"
+              >
+                {ALL_CANONICAL_DOMAINS.map((domain) => (
+                  <option key={domain.id} value={domain.id}>
+                    {domain.label} ({domain.department})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {/* Contextual Ask Twin Trigger */}
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 text-xs font-medium flex items-center gap-1.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-50/40 dark:bg-indigo-950/20 hover:bg-indigo-100/50"
+            onClick={() =>
+              onOpenTwinWithContext?.(
+                displayRecords[0]
+                  ? {
+                      id: displayRecords[0].id,
+                      name: displayRecords[0].title,
+                      type: displayRecords[0].type || "Account",
+                    }
+                  : {
+                      id: `domain:${currentDomainMeta.id}`,
+                      name: currentDomainMeta.label,
+                      type: "Domain",
+                    }
+              )
+            }
+          >
+            <Bot className="h-3.5 w-3.5" />
+            <span>Ask Twin about {currentDomainMeta.label}</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* ── KPI Strip ── */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4" data-testid="kpi-strip">
+        {KPIS.map((kpi) => (
+          <Card key={kpi.label} className="border border-border/80 bg-card/60 shadow-xs">
+            <CardContent className="pt-4 pb-3.5 px-4 space-y-1">
+              <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
+                <span>{kpi.label}</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px]">
+                  {kpi.trend}
+                </span>
+              </div>
+              <div className="text-2xl font-bold tracking-tight text-foreground">
+                {kpi.value}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* ── Live Spine Fabric Table ── */}
+      <div className="rounded-2xl border border-border/80 bg-card/40 overflow-hidden space-y-3 p-5 shadow-xs">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <TableIcon className="h-4 w-4 text-primary" />
+            <h3 className="text-sm font-bold text-foreground">Spine Fabric Live View</h3>
+            {displayRecords.length > 0 ? (
+              <Badge
+                variant="outline"
+                className="text-[10px] font-normal border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+              >
+                ● Synced with Neon
+              </Badge>
+            ) : (
+              <Badge
+                variant="outline"
+                className="text-[10px] font-normal border-zinc-500/30 text-muted-foreground"
+              >
+                ○ Idle (Awaiting Context)
+              </Badge>
+            )}
+          </div>
+          <span className="text-xs text-muted-foreground">
+            {displayRecords.length} {displayRecords.length === 1 ? "record" : "records"}
+          </span>
+        </div>
+
+        {displayRecords.length === 0 ? (
+          <div
+            className="p-10 text-center text-xs text-muted-foreground border border-dashed rounded-xl bg-muted/10"
+            data-testid="zero-fabrication-empty-state"
+          >
+            No records found in this projection (Rule R11: Zero fabrication)
+          </div>
+        ) : (
+          <div className="border border-border/70 rounded-xl overflow-x-auto bg-background/50">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-muted/40 text-muted-foreground font-medium border-b border-border/70">
+                <tr>
+                  <th className="py-2.5 px-4">Entity Anchor</th>
+                  <th className="py-2.5 px-4">ARR</th>
+                  <th className="py-2.5 px-4">Health Score</th>
+                  <th className="py-2.5 px-4">Renewal Stage</th>
+                  <th className="py-2.5 px-4">BridgeKey</th>
+                  <th className="py-2.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/60">
+                {displayRecords.map((rec) => (
+                  <tr key={rec.id} className="hover:bg-muted/20 transition-colors">
+                    <td className="py-3 px-4 font-semibold text-foreground">
+                      {rec.title}
+                    </td>
+                    <td className="py-3 px-4 font-semibold text-foreground">
+                      {rec.metric || "—"}
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
+                        {rec.stage || "—"}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4">
+                      <Badge
+                        variant="secondary"
+                        className="text-[10px] py-0 px-2 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                      >
+                        {rec.status}
+                      </Badge>
+                    </td>
+                    <td className="py-3 px-4 font-mono text-[11px] text-muted-foreground">
+                      spine.{rec.type || "entity"}:{rec.id}
+                    </td>
+                    <td className="py-3 px-4 text-right space-x-1.5">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-6 text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-700"
+                        onClick={() =>
+                          onOpenTwinWithContext?.({
+                            id: rec.id,
+                            name: rec.title,
+                            type: rec.type,
+                          })
+                        }
+                      >
+                        <Bot className="h-3 w-3 mr-1" />
+                        Ask Twin
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-6 text-xs"
+                        onClick={() =>
+                          onSelectEntity?.({
+                            id: rec.id,
+                            name: rec.title,
+                            type: rec.type,
+                          })
+                        }
+                      >
+                        Inspect
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* ── Document Canvas Teaser / Quick Link ── */}
+      <div className="flex items-center justify-between p-4 rounded-xl border border-border/80 bg-card/60">
+        <div className="flex items-center gap-3">
+          <FileText className="h-5 w-5 text-indigo-500" />
+          <div>
+            <h4 className="text-sm font-semibold text-foreground">Collaborative Canvas Document</h4>
+            <p className="text-xs text-muted-foreground">
+              Document-first block workspace for {currentDomainMeta.label} shared with Spine Twin.
+            </p>
+          </div>
+        </div>
+
+        {onOpenCanvas && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="text-xs flex items-center gap-1.5"
+            onClick={onOpenCanvas}
+          >
+            <span>Open Canvas</span>
+            <Maximize2 className="h-3 w-3" />
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

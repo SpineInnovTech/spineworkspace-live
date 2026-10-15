@@ -53,7 +53,7 @@ export function MarketingEmailView() {
                 <div className="text-sm font-medium text-muted-foreground">{m.label}</div>
                 <div className="mt-2 flex items-baseline gap-2">
                   <div className="text-3xl font-bold tracking-tight">{m.value}</div>
-                  <span className={`text-sm font-medium ${m.trendUp ? "text-success" : "text-danger"}`}>
+                  <span className={`text-sm font-medium ${m.trendUp ? "text-[#1BA784]" : "text-red-700"}`}>
                     {m.trend}
                   </span>
                 </div>
@@ -110,8 +110,8 @@ export function MarketingEmailView() {
                             <Progress value={Number(clickRate)} className="h-1.5 mt-1" />
                           </div>
                           <div>
-                            <div className="text-muted-foreground mb-1 flex items-center gap-1"><AlertCircle className="h-3 w-3 text-danger"/> Bounces</div>
-                            <div className="font-semibold text-danger">{email.bounces.toLocaleString()}</div>
+                            <div className="text-muted-foreground mb-1 flex items-center gap-1"><AlertCircle className="h-3 w-3 text-red-700"/> Bounces</div>
+                            <div className="font-semibold text-red-700">{email.bounces.toLocaleString()}</div>
                           </div>
                         </div>
                       </div>
@@ -131,14 +131,14 @@ export function MarketingEmailView() {
                 <div>
                   <div className="flex justify-between text-sm mb-1">
                     <span className="text-muted-foreground">Domain Reputation</span>
-                    <span className="font-medium text-success">Excellent (98/100)</span>
+                    <span className="font-medium text-[#1BA784]">Excellent (98/100)</span>
                   </div>
                   <Progress value={98} className="h-2 [&>div]:bg-success" />
                 </div>
                 <div>
                   <div className="flex justify-between text-sm mb-1">
                     <span className="text-muted-foreground">Spam Complaint Rate</span>
-                    <span className="font-medium text-success">0.02%</span>
+                    <span className="font-medium text-[#1BA784]">0.02%</span>
                   </div>
                   <Progress value={2} className="h-2 [&>div]:bg-success" />
                 </div>

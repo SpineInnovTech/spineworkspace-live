@@ -142,9 +142,9 @@ export function CSAccountsView() {
   };
 
   const getHealthColor = (health: number) => {
-    if (health >= 8) return "text-success";
+    if (health >= 8) return "text-[#1BA784]";
     if (health >= 6) return "text-warning";
-    return "text-danger";
+    return "text-red-700";
   };
 
   const getStatusBadge = (statusLabel: string) => {

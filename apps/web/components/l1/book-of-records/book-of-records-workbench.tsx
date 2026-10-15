@@ -47,7 +47,7 @@ export function BookOfRecordsWorkbench() {
           <a
             key={id}
             href={`/workspace/work/book-of-records/${id}`}
-            className="rounded-2xl border border-border bg-card/75 p-4 shadow-[var(--wb-shadow-card)] transition-colors hover:bg-background/70"
+            className="rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-4 shadow-[var(--wb-shadow-card)] transition-colors hover:bg-background/70"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Icon className="h-4 w-4" />
@@ -57,7 +57,7 @@ export function BookOfRecordsWorkbench() {
           </a>
         ))}
       </section>
-      <section className="rounded-2xl border border-border bg-card/75 p-5">
+      <section className="rounded-2xl border border-border bg-white border-[#E8E8E9]/75 p-5">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
           <div>

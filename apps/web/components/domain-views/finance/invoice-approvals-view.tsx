@@ -105,7 +105,7 @@ export function InvoiceApprovalsView() {
             pending.map((row) => (
               <div
                 key={row.id}
-                className="flex items-center justify-between rounded-lg border p-4 bg-card hover:bg-muted/30 transition-colors"
+                className="flex items-center justify-between rounded-lg border p-4 bg-white border-[#E8E8E9] hover:bg-muted/30 transition-colors"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-medium truncate">

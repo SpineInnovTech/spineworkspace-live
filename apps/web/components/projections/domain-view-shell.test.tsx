@@ -925,7 +925,7 @@ describe("cs host alias resolution", () => {
 
     expect(screen.queryByText("Risk truth")).toBeNull();
     expect(screen.getByRole("status", { name: "Source freshness" })).toBeTruthy();
-    expect(screen.getByText("Globex Inc")).toBeTruthy();
+    expect(screen.getAllByText("Globex Inc").length).toBeGreaterThanOrEqual(1);
   });
 
   it("fails closed for an unreviewed view under the cs alias", () => {

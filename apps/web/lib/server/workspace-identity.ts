@@ -4,7 +4,8 @@ import { configuredGatewayOrigin, resolveGatewayFetcher } from "./gateway-transp
 
 export interface WorkspaceIdentity {
   userId: string; email: string | null; name: string | null;
-  tenantId: string | null; tenantName: string | null; membershipRole: string | null;
+  tenantId: string | null; tenantName: string | null; workspaceId: string | null;
+  membershipRole: string | null;
   roles: string[]; accessibleDomains: string[]; workProfile: WorkProfile | null;
   needsWorkspace: boolean; needsTenantSelection: boolean; needsWorkProfile: boolean;
   availableWorkRoles: WorkRole[];
@@ -25,6 +26,7 @@ export async function readWorkspaceIdentity(incoming: Headers): Promise<{ status
         name: "Visual QA",
         tenantId: "tenant-acme",
         tenantName: "Acme Corporation",
+        workspaceId: "wsp_acme",
         membershipRole: "admin",
         roles: ["admin"],
         workProfile: {
@@ -63,12 +65,17 @@ export async function readWorkspaceIdentity(incoming: Headers): Promise<{ status
     const tenant = record(body.tenant);
     const tenantId = stringValue(body.tenant_id);
     const membershipRole = stringValue(actor.role);
+    const workspaceId =
+      stringValue(body.workspace_id) ||
+      stringValue(body.workspaceId) ||
+      null;
     const workProfile = workProfileFromMetadata({ work_profile: body.work_profile });
     return { status: 200, user: {
       userId, email: stringValue(actor.email), name: stringValue(actor.name), tenantId, tenantName: stringValue(tenant.name),
+      workspaceId,
       membershipRole, roles: membershipRole ? [membershipRole] : [], workProfile,
       accessibleDomains: Array.isArray(body.allowed_domains) ? body.allowed_domains.filter((id): id is string => typeof id === "string") : [],
-      needsWorkspace: !tenantId && body.needsTenantSelection !== true,
+      needsWorkspace: (!workspaceId || !tenantId) && body.needsTenantSelection !== true,
       needsTenantSelection: body.needsTenantSelection === true,
       needsWorkProfile: Boolean(tenantId && (body.needs_work_profile === true || !workProfile)),
       availableWorkRoles: Array.isArray(body.available_work_roles) ? body.available_work_roles.flatMap((value) => {

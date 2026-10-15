@@ -150,7 +150,7 @@ function KPI({
   color?: string;
 }) {
   return (
-    <div className="p-3 border rounded-lg bg-card">
+    <div className="p-3 border rounded-lg bg-white border-[#E8E8E9]">
       <div className="flex items-center gap-1.5 mb-1">
         <span className={color}>{icon}</span>
         <span className="text-xs text-muted-foreground">{label}</span>

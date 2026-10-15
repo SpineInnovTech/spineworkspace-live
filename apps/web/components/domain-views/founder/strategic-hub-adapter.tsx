@@ -66,7 +66,7 @@ export function FounderStrategicHubAdapter(props: FounderStrategicHubAdapterProp
           const statement = metadataText(entity, "value", "description", "statement");
           const category = metadataText(entity, "category", "type");
           return (
-            <article key={entity.id} className="rounded-lg border bg-card p-4">
+            <article key={entity.id} className="rounded-lg border bg-white border-[#E8E8E9] p-4">
               <div className="flex items-start justify-between gap-2">
                 <button
                   type="button"

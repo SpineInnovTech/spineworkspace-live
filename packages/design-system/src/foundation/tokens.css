@@ -18,38 +18,40 @@
   color-scheme: light;
 
   /* ===== Surfaces ===== */
-  --iw-bg-primary: #F9FAFB;        /* Page background — off-white */
-  --iw-bg-secondary: #F3F4F6;      /* Slightly deeper sunken areas */
+  --iw-bg-primary: #F3F6F9;        /* Canvas surface — rgb(243 246 249) from marketing design system */
+  --iw-bg-secondary: #F8F8FA;      /* Subtle contrast / secondary surface */
   --iw-bg-card: #FFFFFF;            /* Card and panel surfaces */
   --iw-bg-elevated: #FFFFFF;        /* Popovers, dropdowns */
   --iw-bg-sunken: #F3F4F6;          /* Table backgrounds, disabled areas */
-  --iw-bg-hover: #F3F4F6;           /* Hover states */
+  --iw-bg-hover: #F3F6F9;           /* Hover states */
 
   /* ===== Borders ===== */
-  --iw-border: #E5E7EB;             /* Card borders, table lines, dividers */
+  --iw-border: #E8E8E9;             /* Card borders, table lines, dividers (rgb(232 232 233)) */
   --iw-border-strong: #D1D5DB;      /* Emphasized borders */
-  --iw-border-accent: rgba(30, 124, 232, 0.2); /* Blue accent border */
+  --iw-border-accent: rgba(1, 118, 211, 0.2); /* Blue accent border */
 
   /* ===== Text ===== */
-  --iw-text-primary: #0A2540;       /* Deep navy — headings, primary content (2026-10 hero design) */
+  --iw-text-primary: #032D60;       /* Deep navy — headings, primary content (rgb(3 45 96)) */
   --iw-text-secondary: #425466;     /* Navy-gray body text, descriptions */
   --iw-text-muted: #6B7C93;         /* Metadata, timestamps, labels */
   --iw-text-inverse: #FFFFFF;       /* Text on dark/colored backgrounds */
-  --iw-navy: #0A2540;               /* Brand navy — headlines, logo text */
+  --iw-navy: #032D60;               /* Brand navy — rgb(3 45 96) */
+  --iw-spine: #1BA784;              /* Brand Spine emerald — rgb(27 167 132) */
 
-  /* ===== Hero / glass surfaces (2026-10 design system) ===== */
+  /* ===== Hero / glass surfaces (marketing design system) ===== */
   --iw-bg-hero: linear-gradient(160deg, #EAF4FF 0%, #F7FBFF 55%, #FFFFFF 100%);
   --iw-glass: rgba(255, 255, 255, 0.72);
-  --iw-glass-border: rgba(30, 124, 232, 0.10);
+  --iw-glass-border: rgba(1, 118, 211, 0.10);
   --iw-ice: #EAF4FF;                 /* Ice-blue tint fills */
-  --iw-shadow-hero: 0 8px 30px rgba(30, 124, 232, 0.10), 0 2px 8px rgba(10, 37, 64, 0.06);
-  --iw-shadow-card-hover: 0 12px 40px rgba(30, 124, 232, 0.14), 0 2px 8px rgba(10, 37, 64, 0.08);
-  --iw-radius-hero: 16px;            /* Hero cards, auth panels */
+  --iw-shadow-hero: 0 8px 30px rgba(1, 118, 211, 0.10), 0 2px 8px rgba(3, 45, 96, 0.06);
+  --iw-shadow-card-hover: 0 12px 40px rgba(1, 118, 211, 0.14), 0 2px 8px rgba(3, 45, 96, 0.08);
+  --iw-radius-hero: 0.75rem;         /* 12px card radius matching marketing */
+  --iw-radius-card: 0.75rem;
 
   /* ===== Brand / primary action ===== */
-  --iw-primary: #1E7CE8;            /* SpineWorkspace blue — primary actions, links, accents */
-  --iw-primary-hover: #1668C9;      /* Darker blue for hover */
-  --iw-primary-soft: #EFF6FF;       /* Light blue tint — active sidebar, highlight boxes */
+  --iw-primary: #0176D3;            /* Primary brand blue — rgb(1 118 211) from marketing */
+  --iw-primary-hover: #0B5CAB;      /* Darker primary blue for hover — rgb(11 92 171) */
+  --iw-primary-soft: #EAF4FF;       /* Light blue tint — active pill, highlight boxes */
   --iw-primary-foreground: #FFFFFF; /* Text on primary backgrounds */
 
   /* ===== Status badges (exact from design image) ===== */

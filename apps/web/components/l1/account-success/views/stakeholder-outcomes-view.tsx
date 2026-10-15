@@ -53,14 +53,14 @@ export function StakeholderOutcomesView() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search..."
-            className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-card focus:outline-none focus:ring-1 focus:ring-primary/30 w-48"
+            className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border bg-white border-[#E8E8E9] focus:outline-none focus:ring-1 focus:ring-primary/30 w-48"
           />
         </div>
       </div>
 
       <div className="space-y-3">
         {filtered.map((o) => (
-          <div key={o.outcomeId} className="rounded-xl border border-border bg-card p-4 space-y-3">
+          <div key={o.outcomeId} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
                 <div

@@ -1,8 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import {
+  ListTasksResultSchema,
+  GetTaskResultSchema,
+} from "@modelcontextprotocol/sdk/types.js";
 
-import { createSpineMcpServer } from "./index.js";
+import {
+  createSpineMcpServer,
+  getSpineNetworkDiscovery,
+  createSpineMcpHttpTransport,
+} from "./index.js";
 
 const TOOL_CALLS: Array<{ name: string; args: Record<string, unknown> }> = [
   { name: "get_my_continuity", args: {} },
@@ -138,6 +146,116 @@ describe("IW-Spine-Network public entry contract", () => {
 
       expect(result.isError).toBe(true);
       expect(String(content[0]?.text)).toContain("Gateway error 403");
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+
+  it("publishes candidate ACIE RAG tools when enableAcieRagTools: true without altering default 29 ratified tools", async () => {
+    const server = createSpineMcpServer({
+      gatewayUrl: "https://gateway.example.test",
+      enableAcieRagTools: true,
+    });
+    const client = new Client({ name: "spine-rag-test", version: "1.0.0" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+
+    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+
+    try {
+      const { tools } = await client.listTools();
+      // 29 ratified + 4 candidate ACIE RAG tools = 33 tools
+      expect(tools).toHaveLength(33);
+      const toolNames = tools.map((t) => t.name);
+      expect(toolNames).toContain("rag_ingest_document");
+      expect(toolNames).toContain("rag_hybrid_search");
+      expect(toolNames).toContain("rag_get_entity_knowledge_graph");
+      expect(toolNames).toContain("rag_synthesize_context");
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+
+  it("exposes canonical server discovery with protocol 2026-07-28 and dual transports", () => {
+    const discovery = getSpineNetworkDiscovery({
+      gatewayUrl: "https://gateway.spineworkspace.com",
+    });
+
+    expect(discovery.name).toBe("spineworkspace-network");
+    expect(discovery.version).toBe("2.0.0");
+    expect(discovery.protocolSpecification).toBe("2026-07-28");
+    expect(discovery.supportedTransports).toEqual(["stdio", "streamable-http"]);
+    expect(discovery.capabilities.toolsCount).toBe(29);
+    expect(discovery.capabilities.candidateRagToolsCount).toBe(4);
+    expect(discovery.capabilities.tasksExtension).toBe(true);
+    expect(discovery.capabilities.governedExecution).toBe(true);
+    expect(discovery.endpoints.streamableHttpPath).toBe("/mcp");
+    expect(discovery.endpoints.authUrl).toBe("https://auth.spineworkspace.com");
+  });
+
+  it("initializes Web Standard Streamable HTTP transport for remote host connections", () => {
+    const transport = createSpineMcpHttpTransport({
+      sessionIdGenerator: () => "sess_test_123",
+      enableJsonResponse: true,
+    });
+
+    expect(transport).toBeDefined();
+    expect(typeof transport.handleRequest).toBe("function");
+    expect(typeof transport.start).toBe("function");
+    expect(typeof transport.close).toBe("function");
+  });
+
+  it("supports MCP Tasks extension listing and detail queries routed to Gateway work items", async () => {
+    vi.stubGlobal("fetch", async (input: string | URL | Request) => {
+      const url = new URL(typeof input === "string" ? input : (input as Request).url);
+      if (url.pathname === "/api/v1/work") {
+        return Response.json({
+          items: [
+            {
+              id: "work_renewal_001",
+              title: "Acme Renewal Review",
+              status: "active",
+              description: "Customer Zero renewal work item",
+              created_at: "2026-10-14T10:00:00Z",
+              updated_at: "2026-10-14T10:30:00Z",
+            },
+          ],
+        });
+      }
+      if (url.pathname.startsWith("/api/v1/work/work_renewal_001")) {
+        return Response.json({
+          id: "work_renewal_001",
+          title: "Acme Renewal Review",
+          status: "blocked",
+          description: "Customer Zero renewal work item waiting approval",
+          created_at: "2026-10-14T10:00:00Z",
+          updated_at: "2026-10-14T11:00:00Z",
+        });
+      }
+      return Response.json({ error: "not found" }, { status: 404 });
+    });
+
+    const { client, server } = await connectClient();
+
+    try {
+      // List tasks
+      const listResult = await client.request(
+        { method: "tasks/list", params: {} },
+        ListTasksResultSchema
+      );
+      const tasks = listResult.tasks;
+      expect(tasks).toHaveLength(1);
+      expect(tasks[0]?.taskId).toBe("work_renewal_001");
+      expect(tasks[0]?.status).toBe("working");
+
+      // Get task detail
+      const getResult = await client.request(
+        { method: "tasks/get", params: { taskId: "work_renewal_001" } },
+        GetTaskResultSchema
+      );
+      expect(getResult.taskId).toBe("work_renewal_001");
+      expect(getResult.status).toBe("input_required");
     } finally {
       await client.close();
       await server.close();

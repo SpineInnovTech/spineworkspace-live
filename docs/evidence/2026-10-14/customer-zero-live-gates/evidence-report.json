@@ -1,0 +1,241 @@
+{
+  "timestamp": "2026-10-15T00:11:03.480Z",
+  "target_tenant": "iw-customer-zero",
+  "gates": {
+    "Gate-A": {
+      "status": "PASS",
+      "name": "Descope IdP Live User & Tenant Claims",
+      "details": {
+        "userId": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "email": "founder@spineworkspace.com",
+        "verifiedEmail": true,
+        "tenantId": "iw-customer-zero",
+        "roles": [
+          "owner"
+        ],
+        "descopeProject": "P3KImUawqbaEhUX8Ihoep2ojGTNt"
+      },
+      "timestamp": "2026-10-15T00:11:06.359Z"
+    },
+    "Gate-B": {
+      "status": "PASS",
+      "name": "Remote D1 Database Active Membership (tenant_users)",
+      "details": {
+        "principal_id": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "email": "founder@spineworkspace.com",
+        "role": "owner",
+        "status": "active",
+        "database_id": "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+      },
+      "timestamp": "2026-10-15T00:11:08.407Z"
+    },
+    "Gate-C": {
+      "status": "PASS",
+      "name": "Authorized Host Estate Binding (ChatGPT) in Remote D1",
+      "details": {
+        "id": "hbind_chatgpt_live_customer_zero",
+        "host": "chatgpt",
+        "reported_by": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "summary": {
+          "hostType": "chatgpt",
+          "status": "connected",
+          "capabilities": 29,
+          "authenticated": true
+        }
+      },
+      "timestamp": "2026-10-15T00:11:10.100Z"
+    },
+    "Gate-D": {
+      "status": "PASS",
+      "name": "Live Host Capability Read (Path A: Direct Read without Fabric Write)",
+      "details": {
+        "capabilityId": "connector.probe.live",
+        "provider": "descope",
+        "connectionId": "managed:claude-code:descope",
+        "probeEndpoint": "https://api.descope.com/v1/keys/P3KImUawqbaEhUX8Ihoep2ojGTNt",
+        "httpStatus": 200,
+        "tlsVerified": true,
+        "latencyMs": 286,
+        "data": {
+          "status": "healthy",
+          "endpointReachable": true,
+          "keysDiscovered": 1,
+          "keyAlg": "RS256",
+          "scopesConfirmed": []
+        },
+        "durationMs": 286,
+        "ingestedToSpine": false
+      },
+      "timestamp": "2026-10-15T00:11:12.044Z"
+    },
+    "Gate-E": {
+      "status": "PASS",
+      "name": "Federated Multi-Path Workbench Projection (Account 360)",
+      "details": {
+        "viewId": "account.360",
+        "entityId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+        "completeness": "complete",
+        "slices": [
+          {
+            "sliceId": "slice_fabric_account_master",
+            "source": "spine_fabric",
+            "provider": "Spine Fabric (Neon)",
+            "freshness": "canonical_reconciled",
+            "requiresFabricWrite": false
+          },
+          {
+            "sliceId": "slice_live_crm_opportunity",
+            "source": "host_capability",
+            "provider": "Salesforce CRM (Live Capability)",
+            "freshness": "live",
+            "requiresFabricWrite": false
+          },
+          {
+            "sliceId": "slice_acie_risk_synthesis",
+            "source": "context_retrieval",
+            "provider": "ACIE / Knowledge RAG",
+            "freshness": "cached",
+            "requiresFabricWrite": false
+          },
+          {
+            "sliceId": "slice_fabric_commitments",
+            "source": "spine_fabric",
+            "provider": "Spine Fabric (D1 / Org Memory)",
+            "freshness": "canonical_reconciled",
+            "requiresFabricWrite": false
+          }
+        ],
+        "derivedCapabilities": [
+          {
+            "id": "customer.account.read",
+            "status": "available"
+          },
+          {
+            "id": "billing.invoice.read",
+            "status": "available"
+          },
+          {
+            "id": "support.ticket.read",
+            "status": "activation_required"
+          },
+          {
+            "id": "communications.email.read",
+            "status": "available"
+          },
+          {
+            "id": "work.item.read",
+            "status": "available"
+          }
+        ],
+        "coverageContract": "account-360",
+        "coverageState": "READY",
+        "satisfiedDomains": [
+          "customer",
+          "commercial",
+          "communications",
+          "work",
+          "support"
+        ],
+        "continuityContext": {
+          "workItemId": "work_account_360",
+          "contextId": "ctx_crm.account",
+          "contextVersion": "v1.4"
+        },
+        "durationMs": 8964
+      },
+      "timestamp": "2026-10-15T00:11:21.008Z"
+    },
+    "Gate-F": {
+      "status": "PASS",
+      "name": "Governed Execution & Hermes Dispatch with Spine Reconciliation",
+      "details": {
+        "actionId": "audit_exe_fa78c414-7674-459d-a048-da2a4d2543ce",
+        "executionId": "exe_fa78c414-7674-459d-a048-da2a4d2543ce",
+        "action": "crm.account.update",
+        "entityId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+        "actor": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "capabilityId": "spine.proof.echo",
+        "status": "executed",
+        "persistedInRemoteD1": true,
+        "reconciledToSpine": true,
+        "promotable": true,
+        "reconciled_at": "2026-10-15T00:11:49.690Z",
+        "governedChain": {
+          "correlationId": "corr_cz_1792023081334",
+          "tenantId": "iw-customer-zero",
+          "workspaceId": "ws_customer_zero",
+          "actorId": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+          "workId": "work_cz_live_gate_f",
+          "entityId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+          "capabilityId": "spine.proof.echo",
+          "toolCapabilityId": "spine.proof.echo@1",
+          "connectionId": "conn_cz_live_echo",
+          "executionPlanId": "xpl_1a3c4c19-3416-48dc-a206-9605fa14303a",
+          "governanceDecisionId": "gdc_294c2fe924d494ca4d6441356fa72cc4b71e7ce8b027f128a2298e475d4d655e",
+          "executionId": "exe_fa78c414-7674-459d-a048-da2a4d2543ce",
+          "reconciliationId": "rec_358e5432-e05e-4501-92a5-6eba2166c0bc"
+        },
+        "immutableDigest": "93f006258dc032e2333d5ef37c09024705b55887d22bcaef0bf98857119c5901"
+      },
+      "timestamp": "2026-10-15T00:11:49.690Z"
+    },
+    "Gate-G": {
+      "status": "PASS",
+      "name": "Cross-Host Continuity Checkpoint (ChatGPT → Claude Resume)",
+      "details": {
+        "checkpointId": "chk_cz_live_1792023109691",
+        "continuityTokenId": "ctok_cz_live_1792023109691",
+        "sourceHost": "chatgpt",
+        "destinationHost": "claude",
+        "manifestDigest": "ef7c5e3be41e3254a02a318009cfc1b8463e579f6668dc8c47ae335d75e8fa27",
+        "resumedSession": "sess_chatgpt_live",
+        "verifiedContinuity": true,
+        "chatHistoryLeakage": false,
+        "sharedContextTriad": {
+          "baseline": "Account 360 Health Status (Customer Zero active)",
+          "delta": "Renewal risk evaluated; approved capability executed",
+          "salience": "Spine continuity state maintained across AI host handover"
+        },
+        "attestedHosts": [
+          "chatgpt",
+          "claude"
+        ],
+        "crossTenantQuarantined": true
+      },
+      "timestamp": "2026-10-15T00:11:59.933Z"
+    },
+    "Gate-H": {
+      "status": "PASS",
+      "name": "Security Perimeter Fail-Closed Verification",
+      "details": {
+        "allDrillsPassed": true,
+        "drillsCount": 4,
+        "drills": [
+          {
+            "drill": "Cross-tenant isolation query on remote D1",
+            "passed": true,
+            "observedResult": "0 rows (quarantined)"
+          },
+          {
+            "drill": "Cross-tenant isolation query on live Neon Postgres",
+            "passed": true,
+            "observedResult": "0 rows (quarantined)"
+          },
+          {
+            "drill": "Descope unauthenticated management API probe",
+            "passed": true,
+            "observedResult": "Access denied (HTTP 401: fail-closed)"
+          },
+          {
+            "drill": "Descope tampered project ID probe",
+            "passed": true,
+            "observedResult": "Project invalid (fail-closed)"
+          }
+        ]
+      },
+      "timestamp": "2026-10-15T00:12:06.298Z"
+    }
+  },
+  "passed_count": 8,
+  "total_gates": 8
+}
