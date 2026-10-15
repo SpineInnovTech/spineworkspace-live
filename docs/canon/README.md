@@ -82,6 +82,16 @@ Then the mandatory behavioral contract:
 
 **[E2E-First Delivery Doctrine](E2E-FIRST-DELIVERY-DOCTRINE.md)** (2026-10-09): one verified and founder-accepted generic user journey has priority over routine secret rotation, API-key churn and optional credential/vault cleanup. Keep immediate verified security risks and genuinely blocking credentials contained with the smallest safe fix. This is an operational sequencing directive, not a change to the constitutional identity, governance or security model.
 
+## The three adaptive intelligence layers (ADR-2026-10-15-01)
+
+Spine Workspace is formally organized around three interconnected adaptive systems:
+1. **Adaptive Spine Fabric** — Understands and continuously evolves business context (*"Context that evolves"*).
+2. **Adaptive Workbench** — Adapts the working environment to the user, role, industry, goals, and available context (*"A workspace that adapts"*).
+3. **Adaptive Spine Twin** — Adapts intelligence, planning, agent coordination, and execution to the user's evolving work (*"Intelligence that works with you"*).
+
+> **One governed business context. One adaptive human workspace. One adaptive AI counterpart. Multiple specialized agents. One authorized execution system.**
+> See [`../canonical/35-THREE-ADAPTIVE-INTELLIGENCE-LAYERS.md`](../canonical/35-THREE-ADAPTIVE-INTELLIGENCE-LAYERS.md).
+
 ## The final architecture principle
 
 ```text
