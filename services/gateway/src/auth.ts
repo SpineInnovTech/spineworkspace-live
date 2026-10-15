@@ -20,7 +20,7 @@ const authIssuer = (env: { AUTH_ISSUER?: string }) => env?.AUTH_ISSUER || DEFAUL
 const authAudience = (env: { AUTH_AUDIENCE?: string }) => env?.AUTH_AUDIENCE || DEFAULT_AUTH_AUDIENCE;
 import { auditLog, extractClientIp } from "./lib/audit";
 import type { Env } from "./index";
-import type { VerifiedPrincipal } from "./descope-auth";
+import { mapDescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
 import { resolveIdentityProjectIdForRuntime } from "./effective-config-boot";
 import { resolveIdentityPrincipal } from "./identity-principal";
 import { tenantMembershipRowId } from "@spineworkspace/types";
@@ -356,45 +356,45 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
     return json({ error: result.error || "Invalid token" }, 401);
   }
 
-  const { sub: userId, tenant_id, role } = result.payload;
-
-  const tenantsDb = getTenantsDb(env);
-  if (!tenantsDb) return json({ error: "Database not available" }, 503);
-
-  const user = await tenantsDb
-    .prepare(
-      `SELECT tu.id, tu.email, tu.name, tu.role, tu.status, tu.metadata,
-              t.id as tenant_id, t.name as tenant_name, t.slug, t.plan, t.settings
-       FROM tenant_users tu
-       JOIN tenants t ON t.id = tu.tenant_id
-       WHERE tu.tenant_id = ? AND (tu.principal_id = ? OR (tu.id = ? AND COALESCE(tu.principal_id, '') = '')) AND tu.status = 'active'`
-    )
-    .bind(tenant_id, userId, userId)
-    .first();
-
-  if (!user) {
-    return json({ error: "membership_required" }, 403);
+  const userId = typeof result.payload.sub === "string" ? result.payload.sub : "";
+  if (!userId) {
+    return json({ error: "Invalid token subject" }, 401);
   }
 
-  const tenantId = (user as any).tenant_id as string;
-  return json(
-    buildMeResponse({
-      user: {
-        id: userId,
-        email: (user as any).email,
-        name: (user as any).name,
-        role: (user as any).role ?? role,
-      },
-      tenant: {
-        id: tenantId,
-        name: (user as any).tenant_name,
-        slug: (user as any).slug,
-        plan: (user as any).plan,
-      },
-      tenantId,
-      membershipMetadata: (user as { metadata?: unknown }).metadata ?? null,
-    })
-  );
+  const email = typeof result.payload.email === "string" ? result.payload.email : undefined;
+  const name = typeof result.payload.name === "string"
+    ? result.payload.name
+    : typeof result.payload.nickname === "string"
+      ? result.payload.nickname
+      : undefined;
+  const roles = Array.isArray(result.payload.roles)
+    ? (result.payload.roles as string[])
+    : typeof result.payload.role === "string"
+      ? [result.payload.role]
+      : [];
+  const selectedTenantId =
+    (typeof result.payload.tenant_id === "string" && result.payload.tenant_id) ||
+    (typeof result.payload.dct === "string" && result.payload.dct) ||
+    undefined;
+  const rawTenants = result.payload.tenants;
+  const tenants = Array.isArray(rawTenants)
+    ? rawTenants
+    : rawTenants && typeof rawTenants === "object"
+      ? Object.keys(rawTenants)
+      : selectedTenantId
+        ? [selectedTenantId]
+        : [];
+
+  const verifiedPrincipal = mapDescopePrincipal({
+    userId,
+    email,
+    name,
+    roles,
+    tenants,
+    selectedTenantId,
+  });
+
+  return meResponseFromDescope(verifiedPrincipal, env);
 }
 
 /**

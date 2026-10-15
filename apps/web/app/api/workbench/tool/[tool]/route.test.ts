@@ -1,0 +1,149 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { NextRequest } from "next/server";
+import { POST } from "./route";
+
+describe("Session-BFF Tool Proxy (/api/workbench/tool/[tool])", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("rejects tools not in the allowlist with 403", async () => {
+    const req = new NextRequest("http://localhost:3000/api/workbench/tool/dangerous.tool", {
+      method: "POST",
+      headers: { Authorization: "Bearer test-token" },
+      body: JSON.stringify({}),
+    });
+    const res = await POST(req, { params: Promise.resolve({ tool: "dangerous.tool" }) });
+    expect(res.status).toBe(403);
+    const json = await res.json();
+    expect(json.error).toBe("tool_not_allowed");
+  });
+
+  it("rejects requests missing session bearer token with 401", async () => {
+    const req = new NextRequest("http://localhost:3000/api/workbench/tool/inbox.list", {
+      method: "POST",
+      body: JSON.stringify({}),
+    });
+    const res = await POST(req, { params: Promise.resolve({ tool: "inbox.list" }) });
+    expect(res.status).toBe(401);
+    const json = await res.json();
+    expect(json.error).toBe("authentication_required");
+  });
+
+  it("forwards inbox.list to MCP JSON-RPC 2.0 and formats items", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          result: {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify({
+                  signals: [
+                    {
+                      id: "sig_101",
+                      title: "Critical quota deviation",
+                      summary: "Sales rep flagged quota risk for Q3.",
+                      severity: "urgent",
+                      department: "revops",
+                      entity_id: "acct_apex",
+                      entity_name: "Apex Corp",
+                      created_at: "2026-10-15T12:00:00Z",
+                    },
+                  ],
+                }),
+              },
+            ],
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      )
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const req = new NextRequest("http://localhost:3000/api/workbench/tool/inbox.list", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer test-session-bearer",
+        "x-tenant-id": "customer-zero",
+      },
+      body: JSON.stringify({ status: "all", limit: 20 }),
+    });
+
+    const res = await POST(req, { params: Promise.resolve({ tool: "inbox.list" }) });
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.items).toHaveLength(1);
+    expect(json.items[0].id).toBe("sig_101");
+    expect(json.items[0].subject).toBe("Critical quota deviation");
+    expect(json.items[0].urgency).toBe("urgent");
+    expect(json.items[0].linkedEntities[0].name).toBe("Apex Corp");
+
+    // Assert that the first fetch sent JSON-RPC 2.0 to MCP
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(init.method).toBe("POST");
+    const sentBody = JSON.parse(init.body);
+    expect(sentBody.jsonrpc).toBe("2.0");
+    expect(sentBody.method).toBe("tools/call");
+    expect(sentBody.params.name).toBe("get_signals");
+  });
+
+  it("falls back to REST /tool/[tool] if JSON-RPC call returns non-ok", async () => {
+    const fetchMock = vi
+      .fn()
+      // First call (JSON-RPC) returns 404
+      .mockResolvedValueOnce(new Response("Not Found", { status: 404 }))
+      // Second call (REST /tool/memory.read) returns mock memory
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            memory: {
+              scope: "org",
+              scopeId: "org_1",
+              entries: [{ id: "m1", key: "k1", value: "v1" }],
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const req = new NextRequest("http://localhost:3000/api/workbench/tool/memory.read", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer test-session-bearer",
+      },
+      body: JSON.stringify({ scope: "org" }),
+    });
+
+    const res = await POST(req, { params: Promise.resolve({ tool: "memory.read" }) });
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.memory.entries).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1][0]).toContain("/tool/memory.read");
+  });
+
+  it("passes through 401/403 authorization failures from MCP directly", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "forbidden" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const req = new NextRequest("http://localhost:3000/api/workbench/tool/memory.read", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer invalid-or-unauthorized-bearer",
+      },
+      body: JSON.stringify({ scope: "user" }),
+    });
+
+    const res = await POST(req, { params: Promise.resolve({ tool: "memory.read" }) });
+    expect(res.status).toBe(403);
+  });
+});

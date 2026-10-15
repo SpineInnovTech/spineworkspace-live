@@ -10,7 +10,10 @@ import { getProjection } from "@/lib/projection-registry/registry";
 
 /** Manifest view id → SSOT Work row id (inverse of spine bridge where needed). */
 const MANIFEST_TO_SSOT_VIEW: Record<string, Record<string, string>> = {
-  finance: { budget: "budgets" },
+  finance: {
+    budget: "budgets",
+    "accounts-receivable": "invoices",
+  },
   service: {
     sla: "sla-dashboard",
     "sla-tracker": "sla-dashboard",
@@ -18,6 +21,7 @@ const MANIFEST_TO_SSOT_VIEW: Record<string, Record<string, string>> = {
   },
   marketing: {
     "email-studio": "email-studio",
+    "lead-scoring": "leads",
   },
 };
 

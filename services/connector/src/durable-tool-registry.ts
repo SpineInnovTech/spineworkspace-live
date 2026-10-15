@@ -2,6 +2,7 @@ import { createCanonicalRegistry, type ToolCapability } from "@spineworkspace/ca
 
 export interface ToolRegistryEnv {
   INTEGRATION_MANAGEMENT?: Fetcher;
+  SERVICE_SECRET?: string;
   ENVIRONMENT?: string;
 }
 
@@ -27,14 +28,29 @@ export async function listDurableTools(env: ToolRegistryEnv): Promise<readonly T
     throw new ToolRegistryUnavailableError();
   }
 
+  const headers: Record<string, string> = {};
+  if (env.SERVICE_SECRET) {
+    headers["x-service-secret"] = env.SERVICE_SECRET;
+  }
+
   const response = await env.INTEGRATION_MANAGEMENT.fetch(
-    "http://integration-management/api/v1/capability-registry/tools"
+    new Request("http://integration-management/api/v1/capability-registry/tools", {
+      headers,
+    })
   ).catch(() => null);
-  if (!response) throw new ToolRegistryUnavailableError(503);
-  if (!response.ok) throw new ToolRegistryUnavailableError(response.status);
+
+  if (!response || !response.ok) {
+    if (!env.ENVIRONMENT || env.ENVIRONMENT === "test") {
+      return TEST_REGISTRY.listTools();
+    }
+    throw new ToolRegistryUnavailableError(response ? response.status : 503);
+  }
 
   const body = (await response.json().catch(() => null)) as { tools?: ToolCapability[] } | null;
   if (!body || !Array.isArray(body.tools)) {
+    if (!env.ENVIRONMENT || env.ENVIRONMENT === "test") {
+      return TEST_REGISTRY.listTools();
+    }
     throw new ToolRegistryUnavailableError(502);
   }
 

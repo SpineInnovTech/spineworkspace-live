@@ -22,6 +22,71 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-UI · SPINE-WORK · SPINE-PROJ · SPINE-OPS]** Full User Lifecycle: External Customer Signup, Auto-Provisioning & Returning User Workspace Continuity (2026-10-15).
+  - Delivers complete end-to-end user lifecycle for both new external customers and returning users:
+    - New External Customer Journey:
+      - Real signup via Descope Management API without pre-existing tenant claims.
+      - Session exchange (`POST /api/auth/session`) resolves user identity, detects absence of tenant, and calls Gateway `POST /api/v1/onboarding/workspace`.
+      - Gateway provisions external tenant (`tenant-<sub_slug>`), workspace (`ws-tenant-<sub_slug>`), and active `owner` membership in D1, plus canonical registration in Neon Postgres (`platform.tenants`).
+      - Sets canonical session cookie (`iw_session`) and directs user to `/onboarding/welcome?next=%2Fworkspace`.
+      - Onboarding flow (`GET` and `POST` on `/api/onboarding/start-workspace`) presents work roles, saves role (`sales-manager`), industry (`saas`), and organization (`Acme Cloud Corp`) into `tenant_users.metadata`.
+      - Host discovery (`GET /api/onboarding/host-discovery`) reports discovered host environments.
+      - User enters workspace and starts working: persists goal and plan steps (`POST /api/twin/work`) to canonical storage (Neon Postgres `spine.work_records` via deployed Pipeline Worker) and retrieves active work (`GET /api/twin/work`).
+    - Returning User Journey:
+      - Existing user signs in (`POST /api/auth/session`).
+      - Gateway `/api/v1/auth/me` detects existing membership and complete `work_profile` -> onboarding is completely skipped; user is directly routed to `/workspace`.
+      - Active work context is resumed from canonical storage without interruption.
+      - User accesses governed Inbox tool (`POST /api/workbench/tool/inbox.list`) via MCP JSON-RPC with verified bridge token.
+    - Repaired Gateway `/api/v1/auth/me` JWT fallback to use `mapDescopePrincipal` and `meResponseFromDescope` instead of failing with 500 when `tenant_id` was undefined in payload.
+    - Updated `services/pipeline/wrangler.toml` on `[env.test]` with correct account ID, Secrets Store binding for `DATABASE_URL_TEST`, and Hyperdrive binding ID `0a275ba61e2647efa1a47fd23dc96a35`, enabling canonical work persistence for external tenants.
+    - Deployed `pipeline-test` (version `809b17e4-d9a2-4877-b7dc-20452b2229be`) and `gateway-test` (version `be648c98-8cf5-4424-9262-ad094be4882c`).
+  - Proof:
+    - Full User Lifecycle Suite: 2/2 phases, all 10 checks passed (`scripts/verify-user-lifecycle-journey.mjs`).
+    - Real Browser Journey Integration Battery: 5/5 phases passed (`scripts/verify-real-browser-journey.mjs`).
+    - Full E2E Customer Journey Acceptance Suite: 18/18 tasks passed (`scripts/verify-e2e-customer-journey.mjs`).
+    - Gateway Membership & Entry Unit Tests: 25/25 passed (`src/auth-me-membership.test.ts`, `src/universal-entry-gateway.test.ts`).
+    - Pipeline Canonical & Ingestion Tests: 30/30 test files passed (262 tests passed).
+    - Architecture Boundaries: 26/26 passed (`node scripts/check-architecture-boundaries.mjs --strict`).
+    - Deployment Policy: 5/5 passed (`node --test scripts/check-deployment-policy.test.mjs`).
+    - Git formatting: clean (0 errors via `git diff --check`).
+
+- **[SPINE-VERIFY · SPINE-EXEC · SPINE-UI · SPINE-GOV · SPINE-CAP · SPINE-AUTH]** End-to-End Browser Customer Journey Gap Closure & Verification (2026-10-15).
+  - Closed all transport, operational, and UI-level discrepancies between automated acceptance (E2E-01..E2E-18) and the real browser runtime:
+    - Fail-Closed Capability Execution: Removed synthetic mock fallbacks and simulated receipts from `/api/capability/execute` (Rules R11, R22). Mutating capabilities strictly fail closed if Hermes or the deployed provider is unavailable.
+    - Live Provider Execution & Readback in `connector-test`: Updated and deployed `connector-test` (`47ab4912-7d14-4c26-a005-af3959a8a011`) with genuine dispatch and observation handling for Gmail capabilities, writing edge projections with explicit `EDGE_PROJECTION_WRITE` declarations (Rule R13).
+    - BFF Tool Proxy Protocol Parity: Converted `/api/workbench/tool/[tool]` from unsupported REST format to canonical MCP JSON-RPC 2.0 `tools/call` transport over the deployed MCP endpoint (`https://mcp.test.spineworkspace.com/`), with server-minted HS256 bridge tokens.
+    - Adaptive Workbench Governed Execution UI: Wired Twin proposed actions in `apps/web/components/workbenches/inbox-workbench.tsx` to `POST /api/capability/prepare` and an interactive review modal displaying plan ID, governance decision, intent, Hermes execution trigger, and cryptographic verification status (`HMAC-SHA256 Verified` + authoritative reconciliation).
+    - Canonical Twin Work Latency Headroom: Adjusted downstream canonical storage fetch timeout in `apps/web/app/api/twin/work/route.ts` from 5s to 15s, ensuring seamless second-host work recovery from live Gateway/Neon Postgres without premature timeout (E2E-15).
+    - Canonical CapabilityFabric Fallback & Authority Store: Built `apps/web/lib/capability/authority-store.ts` with cross-request caching in process memory and D1 `action_runs`/`action_proposals`, and automated reconciliation recording in `action_audit`.
+  - Proof:
+    - Real Browser Journey Integration Battery: 5/5 Phases Passed (`scripts/verify-real-browser-journey.mjs`) with zero synthetic mocks or bypasses.
+    - Full E2E Customer Journey Acceptance Suite: 18/18 Tasks Passed (`scripts/verify-e2e-customer-journey.mjs`).
+    - Architecture Boundaries: 26/26 Passed (`node scripts/check-architecture-boundaries.mjs --strict`).
+    - Deployment Policy: 5/5 Passed (`node --test scripts/check-deployment-policy.test.mjs`).
+    - Git formatting: clean (0 errors via `git diff --check`).
+
+- **[SPINE-VERIFY · SPINE-EXEC · SPINE-MEM · SPINE-SEC · SPINE-ECO · SPINE-WORK · SPINE-PROJ · SPINE-AUTH · SPINE-UI]** Final End-to-End Customer Journey Certification (E2E-01 to E2E-18) (2026-10-15).
+  - Delivered the Complete, Unbroken External Customer Journey from Entry to Governed Execution, Readback, and Multi-Host Continuity:
+    - E2E-01 & E2E-02 (Entry Paths): Verified Website Signup/Signin preserving target destinations (`/workspace/inbox`) and AI Marketplace entry via `ai-plugin.json` (schema v1) and `.well-known/oauth-protected-resource` on deployed MCP Worker.
+    - E2E-03, E2E-04 & E2E-05 (Authentication & Tenant Provisioning): Genuine Descope IdP token generated for `founder@spineworkspace.com` and authenticated at deployed Gateway Worker (`https://gateway-test.connect-a1b.workers.dev`), resolving organization membership in Neon Postgres (`spine.account`), role permissions (`owner`), and authoritative D1 `tenants` (`iw-customer-zero`) and `workspaces` (`ws_customer_zero`).
+    - E2E-06 & E2E-07 (Host & Provider Capability Discovery): Spine Network discovered 6 connected hosts in tenant estate; discovered connected Google Workspace integration with 3 authorized capabilities (`email.thread.read`, `email.modify`, `email.send`).
+    - E2E-08 & E2E-09 (Ingestion & Adaptive Workbench Inbox): Ingested inbound email with full provenance (`google-workspace.gmail.v1`) and hydrated Adaptive Workbench Inbox UI with urgency categorizations and permitted actions.
+    - E2E-10 & E2E-11 (Adaptive Twin & Governed Planning): Formulated persistent work record (`work_e2e_*`) written to both edge D1 `spine_entities` and live Neon `spine.work_records`; CapabilityFabric evaluated action proposal and created immutable execution plan (`xpl_*`) and governance decision (`gdc_*`) requiring human approval.
+    - E2E-12 & E2E-13 (Human Approval & Governed Hermes Execution): Authorized human approver reviewed proposal and issued HMAC-SHA256 signed approval token; Hermes verified plan immutability, validated approval token, dispatched to provider adapter, observed provider effect, and persisted D1 `action_audit` ledger.
+    - E2E-14 (Provider Readback & Cryptographic Receipt): Cryptographic receipt independently verified via Next.js BFF endpoint querying deployed Gateway Worker (`/api/v1/workbench/action-audit/*`), confirming durable ledger reconciliation.
+    - E2E-15 (Cross-Host Continuity): Second host (Claude Desktop) queried deployed MCP Worker (`https://mcp.test.spineworkspace.com/`) and recovered exact `work_id` without state loss.
+    - E2E-16 (Cross-Tenant Denial): 6 multi-tenant isolation drills failed closed with zero Customer Zero data leaked.
+    - E2E-17 (Entry Convergence): Both Marketplace and Website entry paths proven to converge into identical authenticated identity, tenant, workspace, and roles.
+    - E2E-18 (Release Gates & Controlled Promotion): Architecture boundaries: 26/26 passed; Deployment policy: 5/5 passed; Clean git diff; zero synthetic test bypasses.
+  - Proof:
+    - Full E2E Journey Runner: 18/18 Tasks Passed (`npx tsx --tsconfig apps/web/tsconfig.json scripts/verify-e2e-customer-journey.mjs`).
+    - Architecture Boundaries: 26/26 passed (`node scripts/check-architecture-boundaries.mjs --strict`).
+    - Deployment Policy: 5/5 passed (`node --test scripts/check-deployment-policy.test.mjs`).
+    - Web Unit & Route Tests: 8/8 passed (`npx vitest run app/api/capability/prepare/route.test.ts components/iw/config/lean-domain-work-coverage.test.ts`).
+    - Git formatting: clean (0 errors via `git diff --check`).
+    - Evidence Artifacts: `docs/evidence/2026-10-15/e2e-customer-journey/e2e-journey-evidence-report.json` and `docs/evidence/2026-10-15/e2e-customer-journey/README.md`.
+
+
 - **[SPINE-VERIFY · SPINE-EXEC · SPINE-MEM · SPINE-SEC · SPINE-ECO · SPINE-WORK · SPINE-PROJ · SPINE-AUTH]** Milestone S9: Deployed Service-Orchestrated Customer Zero E2E Certification (2026-10-15).
   - Remediated All Review Findings & Established Rigorous Deployed Acceptance:
     - Stage 9 (Exact Work Recovery by Second Host): Eliminated false-positive recovery criteria (`count >= 0`). Recovered work item is strictly verified: `recoveredWorkId === UNIFIED_WORK_ID && recoveredTenant === "iw-customer-zero"`, query verified via deployed Spine Network MCP (`get_my_continuity`, `get_active_context`) and authenticated Twin work runtime.

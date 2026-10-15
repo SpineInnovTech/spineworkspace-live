@@ -319,7 +319,7 @@ export async function GET(request: NextRequest) {
         "x-user-id": actor.actorId,
         ...(authorization ? { Authorization: authorization } : {}),
       },
-      signal: AbortSignal.timeout(5_000),
+      signal: AbortSignal.timeout(15_000),
     });
 
     if (res.ok) {

@@ -176,7 +176,8 @@ service = "spineworkspace-integration-management-mcp"
 
 [env.test]
 name = "connector-test"
-account_id = "3b815e3cd31a7ce892c2c65ea8873387"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+vars = { ENVIRONMENT = "test" }
 
 [[env.test.d1_databases]]
 binding = "EDGE_DB"
@@ -199,9 +200,9 @@ binding = "PIPELINE_QUEUE"
 queue = "knowledge-ingest-test"
 binding = "KNOWLEDGE_QUEUE"
 
-[[env.test.r2_buckets]]
-binding = "FILES"
-bucket_name = "spineworkspace-files-staging"
+# [[env.test.r2_buckets]] — R2 not enabled on account (10042)
+# binding = "FILES"
+# bucket_name = "spineworkspace-files-staging"
 
 [[env.test.services]]
 binding = "MCP"
@@ -218,11 +219,11 @@ service = "connector-sync-test"
 
 [[env.test.services]]
 binding = "LOADER"
-service = "spineworkspace-loader-staging"
+service = "integratewise-loader-staging"
 
 [[env.test.services]]
 binding = "STORE"
-service = "spineworkspace-store-staging"
+service = "integratewise-store-staging"
 
 [[env.test.services]]
 binding = "INTEGRATION_MANAGEMENT"
