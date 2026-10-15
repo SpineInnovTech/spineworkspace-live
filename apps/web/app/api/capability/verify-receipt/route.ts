@@ -17,6 +17,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { resolveCapabilityActor } from "@/lib/capability/actor";
+import { bearerFromRequestHeaders } from "@/lib/session";
 import {
   verifyReceiptCryptographically,
   isValidReceiptFormat,
@@ -28,6 +29,75 @@ export const runtime = "nodejs";
 function getServerSigningSecret(): string | null {
   const secret = process.env.APPROVAL_SIGNING_SECRET || process.env.HARNESS_SIGNING_SECRET;
   return secret && secret.trim().length > 0 ? secret.trim() : null;
+}
+
+async function resolveAuthoritativeReceiptRecord(
+  targetId: string,
+  actor: { tenantId: string; workspaceId?: string; actorId: string },
+  authorization: string | null
+): Promise<{ ok: boolean; receipt?: Record<string, unknown>; error?: string; status: number }> {
+  const gateway =
+    process.env.IW_GATEWAY_URL ||
+    process.env.GATEWAY_URL ||
+    process.env.NEXT_PUBLIC_IW_API_URL ||
+    "https://gateway.spineworkspace.com";
+
+  try {
+    const res = await fetch(
+      `${gateway.replace(/\/$/, "")}/api/v1/workbench/action-audit/${encodeURIComponent(targetId)}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": actor.tenantId,
+          "x-actor-id": actor.actorId,
+          ...(actor.workspaceId ? { "x-workspace-id": actor.workspaceId } : {}),
+          ...(authorization ? { Authorization: authorization } : {}),
+        },
+        cache: "no-store",
+      }
+    );
+
+    if (res.status === 404) {
+      return {
+        ok: false,
+        error: "receipt_not_found_in_authoritative_storage",
+        status: 404,
+      };
+    }
+    if (res.status === 403) {
+      return {
+        ok: false,
+        error: "tenant_access_denied",
+        status: 403,
+      };
+    }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: `HTTP_${res.status}` }));
+      return {
+        ok: false,
+        error: String((err as Record<string, unknown>).error || `storage_error_${res.status}`),
+        status: res.status,
+      };
+    }
+
+    const data = (await res.json()) as { ok?: boolean; receipt?: Record<string, unknown> };
+    if (!data.ok || !data.receipt) {
+      return {
+        ok: false,
+        error: "receipt_not_found_in_authoritative_storage",
+        status: 404,
+      };
+    }
+
+    return { ok: true, receipt: data.receipt, status: 200 };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "authoritative_storage_unreachable",
+      status: 502,
+    };
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -237,15 +307,63 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 6. Authoritative Reconciliation Check
-  const reconciliation = executionPayload?.reconciliation as Record<string, unknown> | undefined;
-  const isReconciled = executionPayload
-    ? (reconciliation?.state === "reconciled" || reconciliation?.state === "completed") &&
-      reconciliation?.matches !== false &&
-      (reconciliation?.matches === true || executionPayload.reconciled === true)
-    : true;
+  // 6. Authoritative Reconciliation Check Against Authoritative Storage (P0-3)
+  const authorization = bearerFromRequestHeaders(request.headers);
+  const authLookup = await resolveAuthoritativeReceiptRecord(targetId, actor, authorization);
 
-  if (executionPayload && !isReconciled) {
+  if (!authLookup.ok) {
+    return NextResponse.json(
+      {
+        valid: false,
+        receiptId: targetId,
+        cryptographicallyVerified: true,
+        reconciled: false,
+        error: authLookup.error || "authoritative_storage_resolution_failed",
+        message:
+          authLookup.status === 404
+            ? "Receipt does not exist in authoritative tenant ledger."
+            : authLookup.status === 403
+            ? "Receipt does not belong to authorized tenant."
+            : "Failed to resolve receipt from authoritative storage.",
+        verifiedAt: result.verifiedAt,
+      },
+      { status: authLookup.status === 404 ? 404 : authLookup.status === 403 ? 403 : 502 }
+    );
+  }
+
+  const storedReceipt = authLookup.receipt!;
+  if (storedReceipt.tenant_id && storedReceipt.tenant_id !== actor.tenantId) {
+    return NextResponse.json(
+      {
+        valid: false,
+        receiptId: targetId,
+        cryptographicallyVerified: true,
+        reconciled: false,
+        error: "tenant_access_denied",
+        message: `Receipt tenant '${storedReceipt.tenant_id}' does not match authenticated actor tenant '${actor.tenantId}'.`,
+        verifiedAt: result.verifiedAt,
+      },
+      { status: 403 }
+    );
+  }
+
+  if (storedReceipt.workspace_id && actor.workspaceId && storedReceipt.workspace_id !== actor.workspaceId) {
+    return NextResponse.json(
+      {
+        valid: false,
+        receiptId: targetId,
+        cryptographicallyVerified: true,
+        reconciled: false,
+        error: "workspace_access_denied",
+        message: `Receipt workspace '${storedReceipt.workspace_id}' does not match authenticated actor workspace '${actor.workspaceId}'.`,
+        verifiedAt: result.verifiedAt,
+      },
+      { status: 403 }
+    );
+  }
+
+  const isReconciled = storedReceipt.reconciled === true;
+  if (!isReconciled) {
     return NextResponse.json(
       {
         valid: false,
@@ -253,11 +371,33 @@ export async function POST(request: NextRequest) {
         cryptographicallyVerified: true,
         reconciled: false,
         error: "execution_not_reconciled",
-        message: "Execution has not been reconciled to Spine operational state.",
+        message: "Execution has not been reconciled in authoritative ledger.",
         verifiedAt: result.verifiedAt,
       },
       { status: 403 }
     );
+  }
+
+  if (executionPayload) {
+    const reconciliation = executionPayload.reconciliation as Record<string, unknown> | undefined;
+    if (
+      reconciliation?.state === "reconciliation_failed" ||
+      reconciliation?.matches === false ||
+      executionPayload.reconciled === false
+    ) {
+      return NextResponse.json(
+        {
+          valid: false,
+          receiptId: targetId,
+          cryptographicallyVerified: true,
+          reconciled: false,
+          error: "execution_not_reconciled",
+          message: "Execution payload reconciliation claims contradict authoritative state.",
+          verifiedAt: result.verifiedAt,
+        },
+        { status: 403 }
+      );
+    }
   }
 
   return NextResponse.json(
@@ -265,7 +405,7 @@ export async function POST(request: NextRequest) {
       valid: true,
       receiptId: targetId,
       cryptographicallyVerified: true,
-      reconciled: isReconciled,
+      reconciled: true,
       algorithm: result.algorithm || "HMAC-SHA256",
       manifestDigest: result.manifestDigest,
       verifiedAt: result.verifiedAt,

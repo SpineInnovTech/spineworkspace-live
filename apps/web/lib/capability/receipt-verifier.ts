@@ -19,6 +19,7 @@ export interface ReceiptVerificationResult {
   readonly receiptId: string | null;
   readonly algorithm?: string;
   readonly cryptographicallyVerified?: boolean;
+  readonly reconciled?: boolean;
   readonly verifiedAt: string;
   readonly error?: string;
   readonly manifestDigest?: string;
@@ -30,6 +31,7 @@ export interface VerifyReceiptRequestPayload {
   executionPayload?: Record<string, unknown>;
   signature?: string;
   token?: string;
+  workId?: string;
 }
 
 export const CANONICAL_RECEIPT_PREFIXES = ["rcp_", "rcpt_", "audit_", "exe_"] as const;
@@ -396,9 +398,7 @@ export function verifyReceiptCryptographically(
 
       const matches =
         verifyHmacSignature(payloadWithDigest, signature, effectiveKey) ||
-        verifyHmacSignature(payloadWithoutDigest, signature, effectiveKey) ||
-        (digest ? verifyHmacSignature(digest, signature, effectiveKey) : false) ||
-        verifyHmacSignature(candidateReceiptId, signature, effectiveKey);
+        verifyHmacSignature(payloadWithoutDigest, signature, effectiveKey);
 
       if (!matches) {
         return {
@@ -449,7 +449,7 @@ export async function verifyReceiptViaServerBoundary(
     });
 
     if (!res.ok) {
-      const err = await res.json().catch(() => ({ error: `HTTP_${res.status}` }));
+      const err = (await res.json().catch(() => ({ error: `HTTP_${res.status}` }))) as Record<string, unknown>;
       return {
         valid: false,
         receiptId: payload.receiptId,

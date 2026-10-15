@@ -17,20 +17,90 @@ vi.mock("@/lib/capability/actor", () => ({
       tenantId: "tenant_alpha_101",
       workspaceId: "ws_alpha_main",
       roles: ["member"],
-      permissions: ["domain:*", "work:read"],
+      permissions: ["domain:sales", "work:read"],
     };
   }),
 }));
 
-describe("POST /api/capability/verify-receipt (P0-1, P0-2, SEC-01, EXEC-01)", () => {
+describe("POST /api/capability/verify-receipt (P0-1, P0-2, P0-3, SEC-01, EXEC-01)", () => {
   const originalEnv = process.env;
+  const mockStorageRecords = new Map<
+    string,
+    { id: string; tenant_id: string; workspace_id?: string; status: string; reconciled: boolean }
+  >();
 
   beforeEach(() => {
-    process.env = { ...originalEnv, APPROVAL_SIGNING_SECRET: TEST_SECRET };
+    process.env = {
+      ...originalEnv,
+      APPROVAL_SIGNING_SECRET: TEST_SECRET,
+      IW_GATEWAY_URL: "https://gateway.test",
+    };
+    mockStorageRecords.clear();
+    mockStorageRecords.set("exe_customer_zero_gate_f_verified", {
+      id: "exe_customer_zero_gate_f_verified",
+      tenant_id: "tenant_alpha_101",
+      workspace_id: "ws_alpha_main",
+      status: "executed",
+      reconciled: true,
+    });
+    mockStorageRecords.set("rcp_hermes_twin_verified_01", {
+      id: "rcp_hermes_twin_verified_01",
+      tenant_id: "tenant_alpha_101",
+      workspace_id: "ws_alpha_main",
+      status: "executed",
+      reconciled: true,
+    });
+
+    vi.spyOn(global, "fetch").mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const urlStr = typeof input === "string" ? input : (input as URL).toString();
+      if (urlStr.includes("/api/v1/workbench/action-audit/")) {
+        const parts = urlStr.split("/api/v1/workbench/action-audit/");
+        const actionId = decodeURIComponent(parts[1]?.split("?")[0] || "");
+        const headers = init?.headers as Record<string, string> | undefined;
+        const tenantId = headers?.["x-tenant-id"] || "";
+        const record = mockStorageRecords.get(actionId);
+        if (!record) {
+          return new Response(JSON.stringify({ ok: false, error: "action_audit_not_found" }), {
+            status: 404,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (record.tenant_id !== tenantId) {
+          return new Response(JSON.stringify({ ok: false, error: "tenant_access_denied" }), {
+            status: 403,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        return new Response(JSON.stringify({ ok: true, receipt: record }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (urlStr.includes("/api/v1/workbench/actor")) {
+        const auth = (init?.headers as Record<string, string>)?.authorization;
+        const tenantHeader = (init?.headers as Record<string, string>)?.["x-tenant-id"];
+        if (auth === "Bearer invalid" || tenantHeader === "anonymous") {
+          return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401 });
+        }
+        return new Response(
+          JSON.stringify({
+            actor_id: "usr_alice",
+            actor_type: "human",
+            tenant_id: "tenant_alpha_101",
+            workspace_id: "ws_alpha_main",
+            roles: ["member"],
+            permissions: ["domain:sales", "work:read"],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response(JSON.stringify({ error: "not_found" }), { status: 404 });
+    });
   });
 
   afterEach(() => {
     process.env = originalEnv;
+    vi.clearAllMocks();
   });
 
   it("fails closed with HTTP 401 when request is unauthenticated", async () => {
@@ -313,5 +383,129 @@ describe("POST /api/capability/verify-receipt (P0-1, P0-2, SEC-01, EXEC-01)", ()
     expect(data.valid).toBe(true);
     expect(data.cryptographicallyVerified).toBe(true);
     expect(data.receiptId).toBe(receiptId);
+  });
+
+  it("P0-3: rejects signed token when receipt does not exist in authoritative storage with HTTP 404", async () => {
+    const receiptId = "rcp_unrecorded_in_storage_01";
+    // Cryptographically signed token exists
+    const token = signReceiptToken(receiptId, TEST_SECRET);
+
+    const req = new NextRequest("https://app.spineworkspace.com/api/capability/verify-receipt", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant_alpha_101",
+      },
+      body: JSON.stringify({
+        receiptId,
+        token,
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(404);
+    const data = await res.json();
+    expect(data.valid).toBe(false);
+    expect(data.error).toBe("receipt_not_found_in_authoritative_storage");
+    expect(data.message).toContain("Receipt does not exist in authoritative tenant ledger.");
+  });
+
+  it("P0-3: rejects signed execution payload when receipt does not exist in authoritative storage with HTTP 404", async () => {
+    const execution = {
+      execution_id: "exe_unrecorded_in_storage_02",
+      complete: true,
+      tenant_id: "tenant_alpha_101",
+      workspace_id: "ws_alpha_main",
+      reconciliation: { state: "reconciled", matches: true },
+    };
+    const signed = signExecutionPayload(execution, TEST_SECRET);
+
+    const req = new NextRequest("https://app.spineworkspace.com/api/capability/verify-receipt", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant_alpha_101",
+      },
+      body: JSON.stringify({
+        receiptId: "exe_unrecorded_in_storage_02",
+        executionPayload: signed,
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(404);
+    const data = await res.json();
+    expect(data.valid).toBe(false);
+    expect(data.error).toBe("receipt_not_found_in_authoritative_storage");
+  });
+
+  it("P0-3: rejects verification when authoritative storage reports receipt is unreconciled with HTTP 403", async () => {
+    const receiptId = "exe_unreconciled_in_ledger_03";
+    mockStorageRecords.set(receiptId, {
+      id: receiptId,
+      tenant_id: "tenant_alpha_101",
+      workspace_id: "ws_alpha_main",
+      status: "pending_reconciliation",
+      reconciled: false,
+    });
+
+    const execution = {
+      execution_id: receiptId,
+      complete: true,
+      tenant_id: "tenant_alpha_101",
+      workspace_id: "ws_alpha_main",
+      reconciliation: { state: "reconciled", matches: true }, // Client falsely claims reconciled
+    };
+    const signed = signExecutionPayload(execution, TEST_SECRET);
+
+    const req = new NextRequest("https://app.spineworkspace.com/api/capability/verify-receipt", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant_alpha_101",
+      },
+      body: JSON.stringify({
+        receiptId,
+        executionPayload: signed,
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(403);
+    const data = await res.json();
+    expect(data.valid).toBe(false);
+    expect(data.error).toBe("execution_not_reconciled");
+    expect(data.message).toContain("Execution has not been reconciled in authoritative ledger.");
+  });
+
+  it("P0-3: rejects verification when authoritative storage reports receipt belongs to foreign tenant with HTTP 403", async () => {
+    const receiptId = "rcp_foreign_tenant_ledger_04";
+    mockStorageRecords.set(receiptId, {
+      id: receiptId,
+      tenant_id: "tenant_other_999", // Stored under another tenant
+      workspace_id: "ws_other",
+      status: "executed",
+      reconciled: true,
+    });
+
+    const token = signReceiptToken(receiptId, TEST_SECRET);
+
+    const req = new NextRequest("https://app.spineworkspace.com/api/capability/verify-receipt", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant_alpha_101", // Caller is tenant_alpha_101
+      },
+      body: JSON.stringify({
+        receiptId,
+        token,
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(403);
+    const data = await res.json();
+    expect(data.valid).toBe(false);
+    expect(data.error).toBe("tenant_access_denied");
   });
 });

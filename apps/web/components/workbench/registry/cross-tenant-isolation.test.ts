@@ -34,7 +34,12 @@ vi.mock("@/lib/capability/actor", () => ({
     if (auth === "Bearer invalid" || tenantHeader === "anonymous") return null;
     const tenantId = tenantHeader || "tenant_alpha_101";
     const role = roleHeader || "owner";
-    const permissions = role === "owner" ? ["domain:all", "work:write", "work:read"] : domainHeader ? [`domain:${domainHeader}`, "work:write", "work:read"] : ["domain:*", "work:write", "work:read"];
+    const permissions =
+      role === "owner" || role === "admin"
+        ? ["domain:all", "work:write", "work:read"]
+        : domainHeader
+        ? [`domain:${domainHeader}`, "work:write", "work:read"]
+        : ["work:write", "work:read"];
     return {
       actorId: `usr_${tenantId}`,
       actorType: "human",
@@ -530,7 +535,45 @@ describe("Multi-Tenant Isolation Conformance (SQL, Hermes, API Routes, Vector, R
       }
     });
 
-    it("allows an ordinary member without domain restriction to recover their owned work record across domains", async () => {
+    it("strictly blocks an ordinary member without domain entitlement from querying work (HTTP 403)", async () => {
+      const memberWithoutDomainGet = new NextRequest(
+        "https://app.spineworkspace.com/api/twin/work?tenantId=tenant_alpha_101",
+        {
+          method: "GET",
+          headers: {
+            "x-tenant-id": "tenant_alpha_101",
+            "x-test-role": "member",
+            // No x-test-domain: ordinary member has NO domain entitlement
+          },
+        }
+      );
+      const res = await twinWorkGET(memberWithoutDomainGet);
+      expect(res.status).toBe(403);
+      const data = await res.json();
+      expect(data.error).toBe("unauthorized_domain_access");
+      expect(data.message).toContain("has no domain permissions");
+    });
+
+    it("strictly blocks an ordinary member assigned to domain A from querying work in domain B (HTTP 403)", async () => {
+      const crossDomainGet = new NextRequest(
+        "https://app.spineworkspace.com/api/twin/work?tenantId=tenant_alpha_101&domainId=engineering",
+        {
+          method: "GET",
+          headers: {
+            "x-tenant-id": "tenant_alpha_101",
+            "x-test-role": "member",
+            "x-test-domain": "sales", // Member only entitled to 'sales'
+          },
+        }
+      );
+      const res = await twinWorkGET(crossDomainGet);
+      expect(res.status).toBe(403);
+      const data = await res.json();
+      expect(data.error).toBe("unauthorized_domain_access");
+      expect(data.message).toContain("is not authorized to query work in domain 'engineering'");
+    });
+
+    it("allows an ordinary member with verified domain entitlement to recover their owned work record in that domain", async () => {
       const originalFetch = global.fetch;
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
@@ -550,13 +593,13 @@ describe("Multi-Tenant Isolation Conformance (SQL, Hermes, API Routes, Vector, R
 
       try {
         const memberGet = new NextRequest(
-          "https://app.spineworkspace.com/api/twin/work?tenantId=tenant_alpha_101",
+          "https://app.spineworkspace.com/api/twin/work?tenantId=tenant_alpha_101&domainId=engineering",
           {
             method: "GET",
             headers: {
               "x-tenant-id": "tenant_alpha_101",
               "x-test-role": "member",
-              // No x-test-domain: ordinary member with default domain:*
+              "x-test-domain": "engineering",
             },
           }
         );

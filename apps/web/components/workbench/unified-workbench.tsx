@@ -70,7 +70,7 @@ export function UnifiedWorkbench({
 
   const principalId = principalIdProp ?? authUser?.userId ?? "user_current";
   const userRole = userRoleProp ?? authUser?.workProfile?.role ?? authUser?.roles?.[0] ?? "Account Success Lead";
-  const userDepartment = userDepartmentProp ?? authUser?.workProfile?.department ?? "Customer Success";
+  const userDepartment = userDepartmentProp ?? (authUser?.workProfile as { department?: string } | undefined)?.department ?? "Customer Success";
   const tenantSlug = tenantSlugProp ?? authUser?.tenantId ?? "spineworkspace";
   const membershipRoleId = membershipRoleIdProp ?? (authUser?.membershipRole as "owner" | "admin" | "member" | undefined);
   const entitlements = entitlementsProp ?? (authUser?.roles?.map((r) => `role:${r}`) || []);

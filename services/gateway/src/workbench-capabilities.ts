@@ -2288,6 +2288,89 @@ async function governedLiveProofDiagnostics(
   });
 }
 
+async function getActionAuditRecord(
+  env: WorkbenchCapabilityEnv,
+  actor: WorkbenchCapabilityActor,
+  actionId: string
+): Promise<Response> {
+  if (!env.DB) return json({ error: "capability_service_unavailable" }, 503);
+
+  try {
+    const auditRow = await env.DB.prepare(
+      `SELECT id, tenant_id, action, entity_id, capability_id, provider, context_id, actor_id, created_at
+         FROM action_audit
+        WHERE (id = ? OR entity_id = ? OR context_id = ?) AND tenant_id = ?
+        ORDER BY created_at DESC
+        LIMIT 1`
+    )
+      .bind(actionId, actionId, actionId, actor.tenantId)
+      .first<{
+        id?: string;
+        tenant_id?: string;
+        action?: string;
+        entity_id?: string;
+        capability_id?: string;
+        provider?: string;
+        context_id?: string;
+        actor_id?: string;
+        created_at?: string;
+      }>();
+
+    const runRow = await env.DB.prepare(
+      `SELECT id, tenant_id, plan_id, status, actor_id, result, created_at
+         FROM action_runs
+        WHERE (id = ? OR plan_id = ?) AND tenant_id = ?
+        LIMIT 1`
+    )
+      .bind(actionId, actionId, actor.tenantId)
+      .first<{
+        id?: string;
+        tenant_id?: string;
+        plan_id?: string;
+        status?: string;
+        actor_id?: string;
+        result?: string;
+        created_at?: string;
+      }>();
+
+    if (!auditRow && !runRow) {
+      return json(
+        {
+          error: "action_audit_not_found",
+          message: "Receipt does not exist in authoritative tenant ledger.",
+        },
+        404
+      );
+    }
+
+    const isReconciled =
+      runRow?.status === "success" ||
+      runRow?.status === "authorized" ||
+      runRow?.status === "reconciled" ||
+      auditRow?.action?.includes("reconciled") ||
+      auditRow?.action?.includes("executed");
+
+    return json({
+      ok: true,
+      receipt: {
+        id: auditRow?.id || runRow?.id || actionId,
+        tenant_id: auditRow?.tenant_id || runRow?.tenant_id || actor.tenantId,
+        action: auditRow?.action || "workbench_capability.executed",
+        capability_id: auditRow?.capability_id ?? null,
+        actor_id: auditRow?.actor_id || runRow?.actor_id || actor.userId,
+        status: runRow?.status || "executed",
+        reconciled: !!isReconciled,
+        created_at: auditRow?.created_at || runRow?.created_at || new Date().toISOString(),
+      },
+    });
+  } catch (err) {
+    return json(
+      { error: "internal_error", message: err instanceof Error ? err.message : String(err) },
+      500
+    );
+  }
+}
+
 export async function routeWorkbenchCapabilityRequest(
   request: Request,
   env: WorkbenchCapabilityEnv,
@@ -2301,6 +2384,12 @@ export async function routeWorkbenchCapabilityRequest(
   if (path === "/api/v1/workbench/capabilities/resolve") {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     return resolveCapabilities(env, actor);
+  }
+
+  const actionAuditMatch = path.match(/^\/api\/v1\/workbench\/action-audit\/([^/]+)$/);
+  if (actionAuditMatch) {
+    if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+    return getActionAuditRecord(env, actor, decodeURIComponent(actionAuditMatch[1]));
   }
 
   const invokeMatch = path.match(/^\/api\/v1\/workbench\/capabilities\/([^/]+)\/invoke$/);

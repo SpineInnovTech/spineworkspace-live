@@ -3222,7 +3222,9 @@ const handler = {
     // connection id, remote endpoint, or execution action.
     if (
       url.pathname.startsWith("/api/v1/workbench/capabilities") ||
-      url.pathname.startsWith("/api/v1/workbench/capability-plans")
+      url.pathname.startsWith("/api/v1/workbench/capability-plans") ||
+      url.pathname.startsWith("/api/v1/workbench/action-audit") ||
+      url.pathname === "/api/v1/workbench/diagnostics/governed-live-proof"
     ) {
       const capabilityResponse = await routeWorkbenchCapabilityRequest(enrichedRequest, env, {
         tenantId,

@@ -217,4 +217,62 @@ describe("Receipt Verifier (EXEC-01 & SEC-01)", () => {
     expect(res.valid).toBe(false);
     expect(res.error).toMatch(/unreconciled_execution_state/);
   });
+
+  it("P0-2: strictly rejects execution payload when signature only authenticates candidateReceiptId", () => {
+    const receiptId = "exe_customer_zero_gate_f";
+    // Signature generated ONLY over receiptId (as in token issuance)
+    const tokenSignature = hmacSign(receiptId, TEST_SECRET);
+
+    // Attacker constructs execution claims using bare identifier signature
+    const forgedExecutionClaims = {
+      execution_id: receiptId,
+      action: "crm.account.unauthorized_mutation",
+      tenant_id: "iw-customer-zero",
+      complete: true,
+      signature: tokenSignature,
+      reconciliation: {
+        id: "rec_forged",
+        state: "reconciled",
+        matches: true,
+      },
+    };
+
+    const res = verifyReceiptCryptographically(forgedExecutionClaims, TEST_SECRET);
+    expect(res.valid).toBe(false);
+    expect(res.cryptographicallyVerified).toBe(false);
+    expect(res.error).toBe("invalid_cryptographic_signature");
+  });
+
+  it("P0-2: altering any business field in signed execution payload invalidates cryptographic verification", () => {
+    const legitimateExecution = {
+      execution_id: "exe_customer_zero_gate_f",
+      action: "crm.account.update",
+      tenant_id: "iw-customer-zero",
+      workspace_id: "ws_customer_zero",
+      complete: true,
+      reconciliation: {
+        id: "rec_legit",
+        state: "reconciled",
+        matches: true,
+      },
+    };
+
+    const signed = signExecutionPayload(legitimateExecution, TEST_SECRET);
+    expect(verifyReceiptCryptographically(signed, TEST_SECRET).valid).toBe(true);
+
+    // Tamper with action claim
+    const tamperedAction = { ...signed, action: "crm.account.delete" };
+    expect(verifyReceiptCryptographically(tamperedAction, TEST_SECRET).valid).toBe(false);
+
+    // Tamper with tenant boundary
+    const tamperedTenant = { ...signed, tenant_id: "iw-attacker-tenant" };
+    expect(verifyReceiptCryptographically(tamperedTenant, TEST_SECRET).valid).toBe(false);
+
+    // Tamper with reconciliation state
+    const tamperedReconciliation = {
+      ...signed,
+      reconciliation: { id: "rec_legit", state: "divergent", matches: false },
+    };
+    expect(verifyReceiptCryptographically(tamperedReconciliation, TEST_SECRET).valid).toBe(false);
+  });
 });
