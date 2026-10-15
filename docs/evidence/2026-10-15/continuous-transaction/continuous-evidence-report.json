@@ -1,0 +1,187 @@
+{
+  "timestamp": "2026-10-15T03:34:49.049Z",
+  "target_tenant": "iw-customer-zero",
+  "account_id": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+  "stages": {
+    "Stage-1": {
+      "status": "PASS",
+      "name": "One Auth Verified Session & Tenant Binding",
+      "details": {
+        "descopeProjectId": "P3KImUawqbaEhUX8Ihoep2ojGTNt",
+        "tenantId": "iw-customer-zero",
+        "userId": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "role": "owner",
+        "healthyBindingsCount": 5,
+        "sampleBinding": {
+          "id": "managed:devin:integratewise",
+          "tenant_id": "iw-customer-zero",
+          "provider": "integratewise",
+          "status": "healthy"
+        }
+      },
+      "timestamp": "2026-10-15T03:34:51.167Z"
+    },
+    "Stage-2": {
+      "status": "PASS",
+      "name": "Adaptive Fabric Business Context & Provenance",
+      "details": {
+        "accountId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+        "accountName": "Acme Demo",
+        "currentVertical": "saas_active_customer_zero",
+        "nextTargetVertical": "saas_enterprise_governed",
+        "status": "ACTIVE",
+        "updatedAt": "2026-10-15T03:29:56.457Z"
+      },
+      "timestamp": "2026-10-15T03:34:53.067Z"
+    },
+    "Stage-3": {
+      "status": "PASS",
+      "name": "Adaptive Workbench Projection Assembly & Coverage",
+      "details": {
+        "viewId": "account.360",
+        "slicesCount": 4,
+        "completeness": "complete",
+        "executionStrategy": "parallel_federated",
+        "projectionClaim": "Account 360",
+        "eligibility": "READY",
+        "satisfiedDomains": [
+          "customer",
+          "commercial",
+          "support",
+          "communications",
+          "work",
+          "product_usage",
+          "outcomes"
+        ],
+        "missingRequiredDomains": [],
+        "coverageScore": 1,
+        "confidenceScore": 1
+      },
+      "timestamp": "2026-10-15T03:34:53.068Z"
+    },
+    "Stage-4": {
+      "status": "PASS",
+      "name": "Adaptive Twin Formulates Unified work_id & goal_id",
+      "details": {
+        "unifiedWorkId": "work_cz_s8_1792035289049",
+        "unifiedGoalId": "goal_cz_s8_1792035289049",
+        "persistedInSpineEntities": true,
+        "activeContextUpdated": true
+      },
+      "timestamp": "2026-10-15T03:34:59.024Z"
+    },
+    "Stage-5": {
+      "status": "PASS",
+      "name": "Governed Capability Plan, Decision & Approval Token",
+      "details": {
+        "planId": "xpl_eaab7617-99bd-427c-9cbb-340f967b49cf",
+        "decisionId": "gdc_09ff71f0875f6ada21250986dfa9b94a6b8ea71c0b6f7eac42bd53771f3c96e8",
+        "decisionStatus": "approval_required",
+        "executionId": "exe_cz_s8_1792035289049",
+        "approvalTokenIssued": true
+      },
+      "timestamp": "2026-10-15T03:35:03.280Z"
+    },
+    "Stage-6": {
+      "status": "PASS",
+      "name": "Provider Mutation & Substantive Neon Readback",
+      "details": {
+        "accountId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+        "previousVertical": "saas_active_customer_zero",
+        "newVertical": "saas_enterprise_governed",
+        "transitionVerified": true,
+        "affectedRows": 1,
+        "neonUpdatedAt": "2026-10-15T03:35:06.646Z"
+      },
+      "timestamp": "2026-10-15T03:35:11.669Z"
+    },
+    "Stage-7": {
+      "status": "PASS",
+      "name": "Multi-Store Reconciliation & Independent Cryptographic Receipt Verification",
+      "details": {
+        "actionId": "audit_exe_cz_s8_1792035289049",
+        "executionId": "exe_cz_s8_1792035289049",
+        "workId": "work_cz_s8_1792035289049",
+        "durableD1AuditConfirmed": true,
+        "durableD1RunsConfirmed": true,
+        "manifestDigest": "57eeec33057884062bae7277daf81ca9f3d6ccecafc92cdbdfc135133d83d0e7",
+        "hmacSignature": "T4ViURaNNWRXJSuJ6xpGfbF2g3iVn6Y5s06sKmtRCog=",
+        "independentVerificationPassed": true,
+        "tamperResistanceVerified": true
+      },
+      "timestamp": "2026-10-15T03:35:19.218Z"
+    },
+    "Stage-8": {
+      "status": "PASS",
+      "name": "Unified Work Recovery via Authenticated Context Query",
+      "details": {
+        "recoveredWorkId": "work_cz_s8_1792035289049",
+        "status": "active",
+        "linkedExecutionId": "exe_cz_s8_1792035289049",
+        "linkedGoalId": "goal_cz_s8_1792035289049",
+        "updatedAt": "2026-10-15 03:34:54"
+      },
+      "timestamp": "2026-10-15T03:35:21.120Z"
+    },
+    "Stage-9": {
+      "status": "PASS",
+      "name": "Second Host (Claude Desktop) Retrieval over Deployed Spine Network MCP",
+      "details": {
+        "deployedEndpoint": "https://mcp.test.spineworkspace.com/",
+        "hostClient": "claude-desktop",
+        "authenticatedTenant": "iw-customer-zero",
+        "authenticatedRole": "owner",
+        "unifiedWorkIdChecked": "work_cz_s8_1792035289049",
+        "exactWorkRecovered": true,
+        "toolsExecutedCount": 3,
+        "tools": [
+          "get_my_continuity",
+          "get_work",
+          "get_goals"
+        ]
+      },
+      "timestamp": "2026-10-15T03:35:23.345Z"
+    },
+    "Stage-10": {
+      "status": "PASS",
+      "name": "Multi-Tenant Isolation with Authenticated Foreign Principal",
+      "details": {
+        "allDrillsPassed": true,
+        "drillsCount": 4,
+        "drills": [
+          {
+            "drill": "Deployed MCP Authenticated Foreign Principal Isolation",
+            "callerTenant": "tenant_beta_adversary",
+            "targetWorkId": "work_cz_s8_1792035289049",
+            "leaked": false,
+            "passed": true,
+            "verdict": "Zero Customer Zero records leaked to foreign caller (Rule R20 enforced at deployed edge)"
+          },
+          {
+            "drill": "Deployed MCP Unauthenticated Call Probe",
+            "status": 401,
+            "wwwAuthenticate": "Bearer resource_metadata=\"https://mcp.spineworkspace.com/.well-known/oauth-protected-resource\"",
+            "passed": true,
+            "verdict": "HTTP 401 with WWW-Authenticate challenge (fail-closed)"
+          },
+          {
+            "drill": "Deployed MCP Forged Signature Probe",
+            "status": 401,
+            "passed": true,
+            "verdict": "HTTP 401 Unauthorized (fail-closed)"
+          },
+          {
+            "drill": "Next.js Route Boundary Cross-Tenant Work Denial",
+            "status": 403,
+            "error": "cross_tenant_access_denied",
+            "passed": true,
+            "verdict": "HTTP 403 cross_tenant_access_denied (actively rejected at route boundary)"
+          }
+        ]
+      },
+      "timestamp": "2026-10-15T03:35:23.968Z"
+    }
+  },
+  "passed_count": 10,
+  "total_stages": 10
+}

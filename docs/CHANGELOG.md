@@ -22,6 +22,29 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-VERIFY · SPINE-EXEC · SPINE-MEM · SPINE-SEC · SPINE-ECO · SPINE-WORK · SPINE-PROJ · SPINE-AUTH]** Milestone S8: Continuous Single-Transaction Customer Zero Acceptance (2026-10-15).
+  - Single Continuous Transaction Across 10 Stages Sharing Unified \`work_id\` & \`execution_id\`:
+    - Connected all operational acceptance phases into one unbroken, continuous lifecycle without synthetic shortcuts or mock boundaries.
+    - Generated unified transaction context: \`workId\` (\`work_cz_s8_<timestamp>\`), \`goalId\`, \`executionId\`, \`actionId\`.
+    - Stage 1 (One Auth): Verified session and tenant binding in remote Cloudflare D1 \`tenant_connections\` (\`iw-customer-zero\`, \`U3KgYvIO7yItrBIiOfvIpgnUK4gg\`, role: \`owner\`).
+    - Stage 2 (Adaptive Fabric): Live Business Context & provenance query against live Neon Postgres (\`ep-floral-mode-awdkcrir\`) on \`spine.account\`.
+    - Stage 3 (Adaptive Workbench): Assembled Account 360 projection across multi-path execution slices and verified 100% Account 360 coverage contract via Projection Engine.
+    - Stage 4 (Adaptive Twin): Formulated unified work and goal entities and persisted into authoritative D1 \`spine_entities\` and \`active_work_context\`.
+    - Stage 5 (Governed Execution Chain): Formulated immutable execution plan in D1 \`action_runs\`, recorded decision in \`action_proposals\`, and issued cryptographic approval token.
+    - Stage 6 (Provider Mutation & Readback): Executed substantive mutation on \`spine.account.industry_vertical\` in live Neon Postgres with live readback verifying state transition.
+    - Stage 7 (Multi-Store Reconciliation & Cryptographic Receipt): Recorded completed reconciliation in D1 \`action_runs\` and \`action_audit\`, signed execution receipt with \`APPROVAL_SIGNING_SECRET\`, and independently verified via \`verifyReceiptCryptographically\` with anti-tamper rejection.
+    - Stage 8 (Unified Work Recovery): Recovered the unified \`work_id\` directly from authoritative D1 \`spine_entities\`.
+    - Stage 9 (Second Host - Claude Desktop Deployed MCP Retrieval): Dispatched live HTTP JSON-RPC 2.0 calls directly to \`https://mcp.test.spineworkspace.com/\` and verified recovery of the exact \`work_id\` from the Claude host session.
+    - Stage 10 (Multi-Tenant Isolation & Edge Perimeter Probes): Authenticated foreign-tenant token (\`tenant_beta_adversary\`) dispatched to live deployed MCP confirming zero Customer Zero records leaked; verified HTTP 401 fail-closed perimeter probes and Next.js route boundary rejections.
+  - Proof:
+    - Milestone S8 Continuous Acceptance: 10/10 Stages Passed (\`npx tsx --tsconfig apps/web/tsconfig.json scripts/verify-customer-zero-continuous-transaction.mjs\`).
+    - Web Unit & Route Tests: 51/51 passed (\`pnpm --filter @spineworkspace/web test lib/capability/receipt-verifier.test.ts app/api/capability/verify-receipt/route.test.ts components/workbench/registry/cross-tenant-isolation.test.ts\`).
+    - Gateway Capabilities Suite: 17/17 passed (\`pnpm --filter @spineworkspace/gateway test src/workbench-capabilities.test.ts\`).
+    - Architecture Boundaries: 26/26 passed (\`node scripts/check-architecture-boundaries.mjs --strict\`).
+    - Deployment Policy: 5/5 passed (\`node --test scripts/check-deployment-policy.test.mjs\`).
+    - Git formatting: clean (0 errors via \`git diff --check\`).
+    - Evidence Artifacts: \`docs/evidence/2026-10-15/continuous-transaction/continuous-evidence-report.json\` and \`docs/evidence/2026-10-15/continuous-transaction/README.md\`.
+
 - **[SPINE-VERIFY · SPINE-EXEC · SPINE-MEM · SPINE-SEC · SPINE-ECO · SPINE-WORK]** Milestone S7: Customer Zero Independent Operational Acceptance Transaction (2026-10-15).
   - Dedicated Milestone S7 Operational Transaction Runner (`scripts/verify-customer-zero-operational-transaction.mjs`):
     - Established an independent, dedicated operational runner for Milestone S7 separate from the Milestone S6 8-gate conformance test script.
