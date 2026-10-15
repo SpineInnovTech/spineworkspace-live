@@ -58,7 +58,7 @@ export async function verifyReceiptViaServerBoundary(
     });
 
     if (!res.ok) {
-      const err = await res.json().catch(() => ({ error: `HTTP_${res.status}` }));
+      const err = (await res.json().catch(() => ({ error: `HTTP_${res.status}` }))) as Record<string, unknown>;
       return {
         valid: false,
         receiptId: payload.receiptId,

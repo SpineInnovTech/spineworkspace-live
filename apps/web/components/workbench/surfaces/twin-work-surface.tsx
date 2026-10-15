@@ -65,7 +65,7 @@ export const UNASSIGNED_TWIN_GOAL: TwinGoal = {
   description:
     "Spine Twin is standing by. Compose an intent above or select an operational entity from the Workbench to orchestrate multi-agent tasks.",
   owner: "Spine Twin Counterpart",
-  status: "idle",
+  status: "active",
   priority: "p2",
   startedAt: "Standing by",
 };
@@ -199,7 +199,7 @@ export function TwinWorkSurface({
           }),
         });
 
-        const data = await response.json().catch(() => null);
+        const data = (await response.json().catch(() => null)) as Record<string, any> | null;
 
         if (!response.ok || !data?.success) {
           const errMsg =
@@ -535,7 +535,7 @@ export function TwinWorkSurface({
         {focalContext && (
           <div className="flex items-center gap-2 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-500/30 rounded-xl px-3 py-1.5 text-xs text-indigo-900 dark:text-indigo-200">
             <span className="font-semibold">Focal Context:</span>
-            <span className="font-mono">{focalContext.name}</span>
+            <span className="font-mono">{focalContext.name || focalContext.title}</span>
             <Badge variant="outline" className="text-[10px] py-0 px-1 font-mono">
               {focalContext.type}
             </Badge>

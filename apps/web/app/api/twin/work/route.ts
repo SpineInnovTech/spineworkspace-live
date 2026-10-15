@@ -88,8 +88,8 @@ export async function POST(request: NextRequest) {
   // 3. Domain Authorization Enforcement (Rule SEC-01 / P0-2)
   const targetDomain =
     domainId ||
-    (goal as { domainId?: string }).domainId ||
-    ((goal.metadata as Record<string, unknown> | undefined)?.domainId as string | undefined);
+    (goal as unknown as { domainId?: string }).domainId ||
+    ((goal as unknown as { metadata?: Record<string, unknown> }).metadata?.domainId as string | undefined);
 
   const hasUniversalDomainAccess =
     actor.roles.includes("owner") ||
@@ -102,10 +102,10 @@ export async function POST(request: NextRequest) {
 
   if (!hasUniversalDomainAccess) {
     const permittedDomains = actor.permissions
-      .filter((p) => p.startsWith("domain:"))
-      .map((p) => p.replace("domain:", ""));
+      .filter((p) => p.startsWith("domain:") && p !== "domain:*" && p !== "domain:all")
+      .map((p) => p.replace("domain:", "").toLowerCase().trim());
 
-    let effectiveDomain = targetDomain;
+    let effectiveDomain = targetDomain ? targetDomain.toLowerCase().trim() : undefined;
     if (!effectiveDomain) {
       if (permittedDomains.length === 1) {
         effectiveDomain = permittedDomains[0];
@@ -263,20 +263,32 @@ export async function GET(request: NextRequest) {
   }
 
   const domainId = url.searchParams.get("domainId");
+  const normalizedDomainId = domainId ? domainId.toLowerCase().trim() : null;
   const permittedDomains = hasUniversalDomainAccess
     ? null
     : actor.permissions
-        .filter((p) => p.startsWith("domain:"))
-        .map((p) => p.replace("domain:", ""));
+        .filter((p) => p.startsWith("domain:") && p !== "domain:*" && p !== "domain:all")
+        .map((p) => p.replace("domain:", "").toLowerCase().trim());
 
-  if (!hasUniversalDomainAccess && domainId && permittedDomains && !permittedDomains.includes(domainId)) {
-    return NextResponse.json(
-      {
-        error: "unauthorized_domain_access",
-        message: `Domain access violation: principal '${actor.actorId}' is not authorized to query work in domain '${domainId}'. Permitted: [${permittedDomains.join(", ")}].`,
-      },
-      { status: 403 }
-    );
+  if (!hasUniversalDomainAccess) {
+    if (permittedDomains && permittedDomains.length === 0) {
+      return NextResponse.json(
+        {
+          error: "unauthorized_domain_access",
+          message: `Domain access violation: principal '${actor.actorId}' has no domain permissions.`,
+        },
+        { status: 403 }
+      );
+    }
+    if (normalizedDomainId && permittedDomains && !permittedDomains.includes(normalizedDomainId)) {
+      return NextResponse.json(
+        {
+          error: "unauthorized_domain_access",
+          message: `Domain access violation: principal '${actor.actorId}' is not authorized to query work in domain '${normalizedDomainId}'. Permitted: [${permittedDomains.join(", ")}].`,
+        },
+        { status: 403 }
+      );
+    }
   }
 
   // 4. Genuine readback of active work from canonical storage with strict ownership filtering
@@ -354,7 +366,7 @@ export async function GET(request: NextRequest) {
               (r.metadata as Record<string, unknown> | undefined)?.domain_id ||
               (r.metadata as Record<string, unknown> | undefined)?.domain;
 
-            if (!recordDomain || !permittedDomains.includes(String(recordDomain))) {
+            if (!recordDomain || !permittedDomains.includes(String(recordDomain).toLowerCase().trim())) {
               return false;
             }
           }

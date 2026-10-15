@@ -22,6 +22,28 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-SEC · SPINE-GOV · SPINE-EXEC · SPINE-AUTH · SPINE-UI]** Production-Path Security & Evidence Binding: Restricted Member Domain Entitlements, Strict Manifest HMAC Binding, Authoritative Gateway Ledger Resolution, and Clean Type Safety (2026-10-15).
+  - P0-1: Restricted Member Domain Permissions & Enforced Granular Entitlements:
+    - In `apps/web/lib/capability/actor.ts`, eliminated blanket `domain:*` universal grants from `member`, `manager`, and `approver`. Domain permissions are strictly derived from verified Gateway claims (`actor.permissions`, `actor.accessible_domains` / `actor.accessibleDomains`, or `actor.department` / `actor.domain`).
+    - In `apps/web/app/api/twin/work/route.ts`, enforced strict domain validation: ordinary members querying or persisting work without an entitled domain receive HTTP 403 `unauthorized_domain_access`. Row filtering strictly enforces domain boundaries for non-owner actors.
+  - P0-2: Complete Execution Manifest Signature Binding:
+    - In `apps/web/lib/capability/receipt-verifier.ts`, restricted Case 2B signature authentication strictly to `payloadWithDigest` or `payloadWithoutDigest`. Removed single-field signatures (`candidateReceiptId` and bare `digest`), preventing payload tampering where an execution ID or receipt ID alone is signed while other payload fields are altered.
+  - P0-3: Authoritative Gateway Action Audit Resolution:
+    - In `services/gateway/src/workbench-capabilities.ts` and `services/gateway/src/index.ts`, introduced `GET /api/v1/workbench/action-audit/:actionId` resolving action execution records directly from D1 storage (`action_audit` and `action_runs`) under verified tenant context.
+    - In `apps/web/app/api/capability/verify-receipt/route.ts`, implemented `resolveAuthoritativeReceiptRecord` querying Gateway action audit storage. Validates receipt existence in the tenant's ledger (404), rejects cross-tenant/cross-workspace manipulation (403), and ensures the recorded execution outcome is genuinely reconciled before returning `reconciled: true`.
+  - P1-1 & P1-2: Complete TypeScript Conformance & Browser Isolation:
+    - Fully resolved all TypeScript typecheck diagnostics across `@spineworkspace/web` and `@spineworkspace/gateway` (`tsc --noEmit` exits 0).
+    - Maintained zero Node-crypto leakage in browser client bundles (`receipt-client.ts`).
+  - Proof:
+    - Customer Zero Live Acceptance Gates: 8/8 PASSED LIVE (`npx tsx scripts/verify-customer-zero-live-gates.mjs`).
+    - All Workbench Suites: 20/20 test files (132/132 tests) passed clean (`pnpm --filter @spineworkspace/web test lib/capability/receipt-verifier.test.ts app/api/capability/verify-receipt/route.test.ts components/workbench`).
+    - Gateway Capabilities Suite: 17/17 tests passed (`pnpm --filter @spineworkspace/gateway test src/workbench-capabilities.test.ts`).
+    - Cross-Tenant & Domain Isolation Suite: 20/20 tests passed (`pnpm --filter @spineworkspace/web test components/workbench/registry/cross-tenant-isolation.test.ts`).
+    - Architecture Boundaries: 26/26 passed (`node scripts/check-architecture-boundaries.mjs --strict`).
+    - Deployment Policy: 5/5 passed (`node --test scripts/check-deployment-policy.test.mjs`).
+    - Typecheck: 0 errors in `apps/web` and `services/gateway`.
+    - Git formatting: clean (0 errors via `git diff --check`).
+
 - **[SPINE-SEC · SPINE-GOV · SPINE-EXEC · SPINE-AUTH · SPINE-UI]** Production-Path Security Certification: Cryptographic Signature Enforcement, Fail-Closed Signing Secrets, Browser-Safe Receipt Boundary, and Member Work Recovery (2026-10-15).
   - P0-1: Enforced cryptographic HMAC signatures on Hermes execution payloads:
     - Added `signExecutionPayload` helper computing canonical manifest digests and HMAC-SHA256 signatures.

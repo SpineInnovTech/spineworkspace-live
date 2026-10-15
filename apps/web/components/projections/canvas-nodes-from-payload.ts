@@ -17,7 +17,7 @@ type EntityLike = {
 function statusFromEntity(status: string | null | undefined): CanvasNode["status"] {
   if (!status) return "active";
   const s = status.toLowerCase();
-  if (s.includes("risk") || s.includes("breach") || s.includes("fail")) return "at-risk";
+  if (s.includes("risk") || s.includes("breach") || s.includes("fail") || s.includes("attention")) return "at-risk";
   if (s.includes("complete") || s.includes("done") || s.includes("resolved")) return "completed";
   if (s.includes("draft") || s.includes("pending")) return "draft";
   return "active";
@@ -158,7 +158,7 @@ export function canvasNodesFromContextEnvelope(
       description: node.subtitle ?? (node.jsonbPayload?.description as string) ?? node.title,
       x: node.position.x,
       y: node.position.y,
-      status: node.status ?? "active",
+      status: statusFromEntity(node.status),
       tags,
       entityRef: node.id,
       connections: edgeMap.get(node.id),

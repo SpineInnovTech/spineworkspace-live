@@ -51,6 +51,8 @@ interface DbOptions {
   proposal?: Record<string, string | null> | null;
   approvalChanges?: number;
   entities?: SpineEntityRow[];
+  actionAudit?: Record<string, unknown> | null;
+  actionRun?: Record<string, unknown> | null;
 }
 
 function createDb(options: DbOptions = {}) {
@@ -83,6 +85,8 @@ function createDb(options: DbOptions = {}) {
             if (sql.includes("FROM active_work_context")) return options.context || null;
             if (sql.includes("FROM tenant_spine_config")) return options.runtimeConfig || null;
             if (sql.includes("FROM action_proposals")) return options.proposal || null;
+            if (sql.includes("FROM action_audit")) return options.actionAudit || null;
+            if (sql.includes("FROM action_runs")) return options.actionRun || null;
             if (sql.includes("SELECT id") && sql.includes("tenant_integrations")) {
               return (options.integrations || []).length ? { id: "connection-row" } : null;
             }
@@ -934,5 +938,51 @@ describe("Workbench Capability Fabric", () => {
     expect(response?.status).toBe(400);
     expect(body.error).toBe("approval_confirmation_required");
     expect(proxy).not.toHaveBeenCalled();
+  });
+
+  it("resolves authoritative action_audit record for authenticated tenant", async () => {
+    const { db } = createDb({
+      actionAudit: {
+        id: "audit_exe_test_01",
+        tenant_id: "tenant-a",
+        action: "workbench_capability.executed",
+        entity_id: "spine-acme",
+        capability_id: "salesforce.account.update",
+        provider: "salesforce",
+        actor_id: "user-1",
+        created_at: new Date().toISOString(),
+      },
+    });
+
+    const response = await routeWorkbenchCapabilityRequest(
+      new Request("https://app.spineworkspace.com/api/v1/workbench/action-audit/audit_exe_test_01", {
+        method: "GET",
+      }),
+      { DB: db as any },
+      actor
+    );
+    expect(response?.status).toBe(200);
+    const body = (await response?.json()) as any;
+    expect(body.ok).toBe(true);
+    expect(body.receipt.id).toBe("audit_exe_test_01");
+    expect(body.receipt.reconciled).toBe(true);
+  });
+
+  it("returns 404 when action_audit record does not exist in tenant ledger", async () => {
+    const { db } = createDb({
+      actionAudit: null,
+      actionRun: null,
+    });
+
+    const response = await routeWorkbenchCapabilityRequest(
+      new Request("https://app.spineworkspace.com/api/v1/workbench/action-audit/audit_missing_99", {
+        method: "GET",
+      }),
+      { DB: db as any },
+      actor
+    );
+    expect(response?.status).toBe(404);
+    const body = (await response?.json()) as any;
+    expect(body.error).toBe("action_audit_not_found");
   });
 });

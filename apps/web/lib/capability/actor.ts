@@ -24,6 +24,8 @@ function rolePermissions(role: string): string[] {
   switch (normalized) {
     case "owner":
     case "admin":
+    case "role:founder":
+    case "role:bizops":
       return [
         "work:read",
         "work:write",
@@ -44,7 +46,6 @@ function rolePermissions(role: string): string[] {
         "proposal:approve",
         "platform:governance:read",
         "twin:ask",
-        "domain:*",
       ];
     case "member":
     default:
@@ -52,7 +53,6 @@ function rolePermissions(role: string): string[] {
         "work:read",
         "work:write",
         "twin:ask",
-        "domain:*",
       ];
   }
 }
@@ -76,9 +76,17 @@ export async function resolveCapabilityActor(
       cache: "no-store",
     });
     if (!response.ok) return null;
-    const actor = await response.json() as {
-      actor_id?: unknown; actor_type?: unknown; tenant_id?: unknown;
-      workspace_id?: unknown; roles?: unknown; permissions?: unknown;
+    const actor = (await response.json()) as {
+      actor_id?: unknown;
+      actor_type?: unknown;
+      tenant_id?: unknown;
+      workspace_id?: unknown;
+      roles?: unknown;
+      permissions?: unknown;
+      accessible_domains?: unknown;
+      accessibleDomains?: unknown;
+      domain?: unknown;
+      department?: unknown;
     };
     if (typeof actor.actor_id !== "string" || !actor.actor_id ||
         actor.actor_type !== "human" ||
@@ -91,8 +99,32 @@ export async function resolveCapabilityActor(
     const gatewayPerms = Array.isArray(actor.permissions)
       ? actor.permissions.filter((p): p is string => typeof p === "string" && p.length > 0)
       : [];
+    const domainEntitlements: string[] = [];
+    const rawAccessible = actor.accessible_domains ?? actor.accessibleDomains;
+    if (Array.isArray(rawAccessible)) {
+      for (const d of rawAccessible) {
+        if (typeof d === "string" && d.trim().length > 0) {
+          domainEntitlements.push(`domain:${d.toLowerCase().trim()}`);
+        }
+      }
+    } else if (typeof rawAccessible === "string" && rawAccessible.trim().length > 0) {
+      for (const d of rawAccessible.split(",")) {
+        if (d.trim().length > 0) {
+          domainEntitlements.push(`domain:${d.toLowerCase().trim()}`);
+        }
+      }
+    }
+    if (typeof actor.domain === "string" && actor.domain.trim().length > 0) {
+      domainEntitlements.push(`domain:${actor.domain.toLowerCase().trim()}`);
+    }
+    if (typeof actor.department === "string" && actor.department.trim().length > 0) {
+      domainEntitlements.push(`domain:${actor.department.toLowerCase().trim()}`);
+    }
+
     const computedRolePerms = actor.roles.flatMap(rolePermissions);
-    const mergedPermissions = [...new Set([...gatewayPerms, ...computedRolePerms])];
+    const mergedPermissions = [
+      ...new Set([...gatewayPerms, ...domainEntitlements, ...computedRolePerms]),
+    ];
 
     return {
       actorId: actor.actor_id,
