@@ -237,13 +237,16 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // 3. Principal Ownership Enforcement
-  const isOwnerOrAdmin =
+  // 3. Principal Ownership & Domain Enforcement
+  const isOwnerOrFounder =
     actor.roles.includes("owner") ||
     actor.roles.includes("admin") ||
-    actor.roles.includes("role:founder");
+    actor.permissions.includes("domain:all") ||
+    actor.permissions.includes("*") ||
+    actor.roles.includes("role:founder") ||
+    actor.roles.includes("role:bizops");
 
-  if (principalId && principalId !== actor.actorId && !isOwnerOrAdmin) {
+  if (principalId && principalId !== actor.actorId && !isOwnerOrFounder) {
     return NextResponse.json(
       {
         error: "forbidden_principal_access",
@@ -253,7 +256,24 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // 4. Genuine readback of active work from canonical storage
+  const domainId = url.searchParams.get("domainId");
+  const permittedDomains = isOwnerOrFounder
+    ? null
+    : actor.permissions
+        .filter((p) => p.startsWith("domain:"))
+        .map((p) => p.replace("domain:", ""));
+
+  if (!isOwnerOrFounder && domainId && permittedDomains && !permittedDomains.includes(domainId)) {
+    return NextResponse.json(
+      {
+        error: "unauthorized_domain_access",
+        message: `Domain access violation: principal '${actor.actorId}' is not authorized to query work in domain '${domainId}'. Permitted: [${permittedDomains.join(", ")}].`,
+      },
+      { status: 403 }
+    );
+  }
+
+  // 4. Genuine readback of active work from canonical storage with strict ownership filtering
   const authorization = bearerFromRequestHeaders(request.headers);
   const origin =
     process.env.IW_GATEWAY_URL ||
@@ -277,9 +297,60 @@ export async function GET(request: NextRequest) {
     if (res.ok) {
       const data = (await res.json()) as { data?: Record<string, unknown>[] };
       const rows = Array.isArray(data.data) ? data.data : [];
-      activeWork = workId
-        ? rows.find((r) => r.work_id === workId || r.id === workId) ?? null
-        : rows.find((r) => r.tenant_id === targetTenant && r.status !== "done") ?? rows[0] ?? null;
+
+      // Filter rows strictly by tenant, workspace, ownership, and domain
+      const eligibleRows = rows.filter((r) => {
+        // Multi-tenant isolation (Rule R20)
+        if (r.tenant_id && r.tenant_id !== targetTenant) return false;
+
+        // Workspace boundary
+        if (r.workspace_id && actor.workspaceId && r.workspace_id !== actor.workspaceId) return false;
+
+        // Ownership boundary: For non-owners, the work record must belong to the actor
+        if (!isOwnerOrFounder) {
+          const recordOwner =
+            r.owner ||
+            r.principal_id ||
+            (r.metadata as Record<string, unknown> | undefined)?.owner ||
+            (r.metadata as Record<string, unknown> | undefined)?.actor_id ||
+            (r.metadata as Record<string, unknown> | undefined)?.principal_id;
+
+          if (recordOwner && recordOwner !== actor.actorId) {
+            return false;
+          }
+        } else if (principalId) {
+          const recordOwner =
+            r.owner ||
+            r.principal_id ||
+            (r.metadata as Record<string, unknown> | undefined)?.owner ||
+            (r.metadata as Record<string, unknown> | undefined)?.actor_id ||
+            (r.metadata as Record<string, unknown> | undefined)?.principal_id;
+
+          if (recordOwner && recordOwner !== principalId) {
+            return false;
+          }
+        }
+
+        // Domain boundary: For non-owners, the work record must belong to permitted domains
+        if (permittedDomains !== null) {
+          const recordDomain =
+            r.domain_id ||
+            (r.metadata as Record<string, unknown> | undefined)?.domain_id ||
+            (r.metadata as Record<string, unknown> | undefined)?.domain;
+
+          if (recordDomain && !permittedDomains.includes(recordDomain as string)) {
+            return false;
+          }
+        }
+
+        return true;
+      });
+
+      if (workId) {
+        activeWork = eligibleRows.find((r) => r.work_id === workId || r.id === workId) ?? null;
+      } else {
+        activeWork = eligibleRows.find((r) => r.status !== "done") ?? eligibleRows[0] ?? null;
+      }
     } else if (res.status !== 404) {
       return NextResponse.json(
         {

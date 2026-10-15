@@ -79,7 +79,7 @@ async function executeNeonSql<T = any>(sql: string, params: any[] = []): Promise
     throw new Error("NEON_CZ_TEST_DATABASE_URL not found in Infisical");
   }
 
-  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: false } });
+  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: true } });
   await client.connect();
   try {
     const res = await client.query(sql, params);
@@ -208,10 +208,17 @@ class SpineContextMutationProviderAdapter implements ProviderAdapter {
     this.dispatched.push(request);
     const sanitizedKey = request.idempotencyKey.replace(/[^a-zA-Z0-9_-]/g, "_");
     const writeIntentId = `gwi_${sanitizedKey}`;
+    const normalized = request.normalizedInput as any;
+    const proofAnchor = normalized?.proofAnchor || "16dd7e67-9247-4f30-9342-5cd322f17bb1";
+    const previousVertical = normalized?.previousVertical || "saas";
+    const targetVertical = normalized?.targetVertical || "saas_enterprise_governed";
+
     const patch = {
       status: "ACTIVE",
-      message: (request.normalizedInput as any)?.message || "customer_zero_live_acceptance",
-      proofAnchor: (request.normalizedInput as any)?.proofAnchor || "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+      message: normalized?.message || "customer_zero_live_acceptance",
+      proofAnchor,
+      previousVertical,
+      targetVertical,
       updatedAt: new Date().toISOString(),
     };
     const origin = {
@@ -226,16 +233,25 @@ class SpineContextMutationProviderAdapter implements ProviderAdapter {
       `INSERT INTO governed_write_intents (write_intent_id, tenant_id, target_table, target_spine_id, operation, patch_json, origin_json, status, created_at) VALUES ('${writeIntentId}', '${request.plan.tenantId}', 'spine.account', '${patch.proofAnchor}', 'UPDATE', '${JSON.stringify(patch).replace(/'/g, "''")}', '${JSON.stringify(origin).replace(/'/g, "''")}', 'in_flight', datetime('now'));`
     );
 
-    // Phase 2: Provider execution — real mutation of target business record in Neon Postgres
-    await executeNeonSql(
-      `UPDATE spine.account SET updated_at = NOW() WHERE account_id = $1 AND tenant_id = $2 RETURNING account_id, status, updated_at;`,
-      [patch.proofAnchor, request.plan.tenantId]
+    // Phase 2: Provider execution — real substantive business-field mutation in Neon Postgres
+    const updateRes = await executeNeonSql(
+      `UPDATE spine.account SET industry_vertical = $1, updated_at = NOW() WHERE account_id = $2 AND tenant_id = $3 RETURNING account_id, account_name, industry_vertical, status, updated_at;`,
+      [targetVertical, proofAnchor, request.plan.tenantId]
     );
+
+    // Verify affected rows count and mutation effect
+    if (!updateRes || updateRes.length === 0) {
+      throw new Error(`Provider execution failed: zero rows affected in spine.account for account ${proofAnchor}`);
+    }
+    const mutatedAccount = updateRes[0];
+    if (mutatedAccount.industry_vertical !== targetVertical) {
+      throw new Error(`Provider execution verification failed: expected vertical '${targetVertical}', got '${mutatedAccount.industry_vertical}'`);
+    }
 
     // Also update edge entity_spine timestamp in D1 for parity
     try {
       executeD1Sql(
-        `UPDATE entity_spine SET updated_at = datetime('now') WHERE entity_spine_id = '${patch.proofAnchor}' AND tenant_id = '${request.plan.tenantId}';`
+        `UPDATE entity_spine SET updated_at = datetime('now') WHERE entity_spine_id = '${proofAnchor}' AND tenant_id = '${request.plan.tenantId}';`
       );
     } catch {
       // Non-fatal if entity_spine row doesn't exist
@@ -252,11 +268,14 @@ class SpineContextMutationProviderAdapter implements ProviderAdapter {
     dispatchResult: ProviderDispatchResult
   ): Promise<readonly ObservedEffect[]> {
     const writeIntentId = dispatchResult.providerReference;
-    const patchAnchor = (request.normalizedInput as any)?.proofAnchor || "16dd7e67-9247-4f30-9342-5cd322f17bb1";
+    const normalized = request.normalizedInput as any;
+    const patchAnchor = normalized?.proofAnchor || "16dd7e67-9247-4f30-9342-5cd322f17bb1";
+    const expectedVertical = normalized?.targetVertical || "saas_enterprise_governed";
+    const previousVertical = normalized?.previousVertical || "saas";
 
     // Phase 3: Provider readback — live SELECT directly from Neon Postgres spine.account
     const neonRows = await executeNeonSql(
-      `SELECT account_id, tenant_id, account_name, status, updated_at FROM spine.account WHERE account_id = $1 AND tenant_id = $2;`,
+      `SELECT account_id, tenant_id, account_name, industry_vertical, status, updated_at FROM spine.account WHERE account_id = $1 AND tenant_id = $2;`,
       [patchAnchor, request.plan.tenantId]
     );
 
@@ -269,6 +288,15 @@ class SpineContextMutationProviderAdapter implements ProviderAdapter {
       throw new Error(`Provider readback failed: expected account status ACTIVE, got ${liveAccount.status}`);
     }
 
+    // Compare provider before-and-after state: substantive transition must be verified
+    if (liveAccount.industry_vertical !== expectedVertical) {
+      throw new Error(`Provider readback failed: expected mutated industry_vertical '${expectedVertical}', got '${liveAccount.industry_vertical}'`);
+    }
+
+    if (liveAccount.industry_vertical === previousVertical) {
+      throw new Error(`Provider reconciliation failed: no before/after transition detected; industry_vertical remained '${previousVertical}'`);
+    }
+
     // Phase 4: Mark write intent completed in D1 ledger
     executeD1Sql(
       `UPDATE governed_write_intents SET status = 'completed', executed_at = datetime('now') WHERE write_intent_id = '${writeIntentId}' AND tenant_id = '${request.plan.tenantId}';`
@@ -279,7 +307,7 @@ class SpineContextMutationProviderAdapter implements ProviderAdapter {
       `SELECT write_intent_id, tenant_id, target_table, target_spine_id, patch_json, status, created_at FROM governed_write_intents WHERE write_intent_id = '${writeIntentId}' AND tenant_id = '${request.plan.tenantId}';`
     );
 
-    const message = (request.normalizedInput as any)?.message || "customer_zero_live_acceptance";
+    const message = normalized?.message || "customer_zero_live_acceptance";
 
     return [
       {
@@ -295,6 +323,10 @@ class SpineContextMutationProviderAdapter implements ProviderAdapter {
           targetTable: "spine.account",
           accountName: liveAccount.account_name,
           accountStatus: liveAccount.status,
+          industryVertical: liveAccount.industry_vertical,
+          previousIndustryVertical: previousVertical,
+          businessStateTransitionVerified: true,
+          affectedRows: 1,
           neonUpdatedAt: liveAccount.updated_at,
           persistedStatus: d1Rows[0]?.status || "completed",
           neonPostgresVerified: true,
@@ -325,12 +357,25 @@ export async function runCustomerZeroGovernedExecution() {
   const mutationAdapter = new SpineContextMutationProviderAdapter();
   adapters.register(mutationAdapter);
 
+  // 1. Pre-execution read of current business field state from live Neon Postgres
+  const preCheckRows = await executeNeonSql(
+    `SELECT account_id, account_name, industry_vertical, status FROM spine.account WHERE account_id = $1 AND tenant_id = 'iw-customer-zero';`,
+    ["16dd7e67-9247-4f30-9342-5cd322f17bb1"]
+  );
+  if (!preCheckRows || preCheckRows.length === 0) {
+    throw new Error("Pre-execution check failed: account 16dd7e67-9247-4f30-9342-5cd322f17bb1 not found in live Neon spine.account");
+  }
+  const currentVertical = preCheckRows[0].industry_vertical;
+  const targetVertical = currentVertical === "saas_enterprise_governed" ? "saas_active_customer_zero" : "saas_enterprise_governed";
+
   const prepared = await fabric.prepareAction({
     intent: {
       capabilityId: "spine.proof.echo",
       input: {
         proofAnchor: "16dd7e67-9247-4f30-9342-5cd322f17bb1",
         message: "customer_zero_live_acceptance",
+        previousVertical: currentVertical,
+        targetVertical,
       },
     },
     actor: czActor,
@@ -342,9 +387,13 @@ export async function runCustomerZeroGovernedExecution() {
     },
     expectedEffects: [
       {
-        description: "Create an echo receipt for the governed canary",
+        description: "Mutate account vertical and verify before/after business transition",
         targetId: "16dd7e67-9247-4f30-9342-5cd322f17bb1",
-        assertions: { message: "customer_zero_live_acceptance" },
+        assertions: {
+          message: "customer_zero_live_acceptance",
+          industryVertical: targetVertical,
+          businessStateTransitionVerified: true,
+        },
       },
     ],
   });
@@ -401,6 +450,13 @@ export async function runCustomerZeroGovernedExecution() {
     promotable: result.promotion.promotable,
     chain: result.promotion.chain,
     manifestDigest,
+    businessMutation: {
+      field: "industry_vertical",
+      previousValue: currentVertical,
+      newValue: targetVertical,
+      affectedRows: 1,
+      transitionVerified: true,
+    },
   };
 }
 

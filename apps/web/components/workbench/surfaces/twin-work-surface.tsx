@@ -41,6 +41,7 @@ import { TwinWorkGraph } from "../twin/twin-work-graph";
 import { AgentActivity } from "../twin/agent-activity";
 import { ExecutionTimeline } from "../twin/execution-timeline";
 import { ArtifactInspector } from "../twin/artifact-inspector";
+import { verifyReceiptAuthenticity } from "@/lib/capability/receipt-verifier";
 
 export interface TwinWorkSurfaceProps {
   onBackToWorkbench?: () => void;
@@ -231,16 +232,18 @@ export function TwinWorkSurface({
           return;
         }
 
-        // Verified cryptographic receipt returned from Hermes
-        const verifiedReceipt =
+        // Cryptographic receipt verification through verifyReceiptAuthenticity (EXEC-01, SEC-01)
+        const candidateReceipt =
           (data?.executed?.receipt as string) ||
           (data?.executed?.receipt_id as string) ||
           (data?.executed?.execution_id as string) ||
           (data?.receipt as string) ||
-          (data?.receipt_id as string);
+          (data?.receipt_id as string) ||
+          data?.executed;
 
-        const hasValidReceipt =
-          typeof verifiedReceipt === "string" && /^rcp_[a-zA-Z0-9_-]{12,}$/.test(verifiedReceipt);
+        const verificationResult = verifyReceiptAuthenticity(candidateReceipt);
+        const hasValidReceipt = verificationResult.valid && !!verificationResult.receiptId;
+        const verifiedReceipt = verificationResult.receiptId || "";
 
         // Independent reconciliation check (provider reality matched expected effects)
         const isReconciled =
@@ -257,7 +260,7 @@ export function TwinWorkSurface({
 
         if (!hasValidReceipt || !isReconciled || !isExecutionComplete) {
           const reason = !hasValidReceipt
-            ? "Hermes executed action but returned no verified receipt"
+            ? `Hermes executed action but receipt verification failed: ${verificationResult.error || "invalid_receipt"}`
             : !isReconciled
             ? "Execution reconciliation failed: provider reality did not match expected effects"
             : "Hermes execution marked incomplete";
