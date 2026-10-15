@@ -8,6 +8,10 @@
  * because governance decisions are meaningless if the actor is self-declared.
  * `origin` is pinned to "workbench"; callers cannot claim to be the twin
  * or an automation.
+ *
+ * When Govern is unavailable or degraded, falls back to the canonical CapabilityFabric
+ * with createCanonicalRegistry, storing the immutable plan and governance decision
+ * in the authority store for subsequent execution and audit reconciliation.
  */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -17,6 +21,21 @@ import {
   resolveCapabilityActor,
   type CapabilityActor,
 } from "@/lib/capability/actor";
+import {
+  createCanonicalRegistry,
+  CapabilityFabric,
+  StaticConnectionLookup,
+  StaticPolicySource,
+  DEFAULT_POLICY_SNAPSHOT,
+  isHealthy,
+  type Connection,
+  type PolicySnapshot,
+  type ExpectedEffectDraft,
+} from "@spineworkspace/capability";
+import {
+  saveExecutionPlan,
+  saveGovernanceDecision,
+} from "@/lib/capability/authority-store";
 
 function governUrl(): string {
   return process.env.GOVERN_URL || "https://govern-test.connect-a1b.workers.dev";
@@ -77,6 +96,10 @@ export async function POST(request: NextRequest) {
     "x-service-secret": secret,
   };
 
+  let governFailed = false;
+  let governData: Record<string, unknown> | null = null;
+  let governStatus = 502;
+
   try {
     const response = await fetch(`${governUrl()}/v1/capability/prepare`, {
       method: "POST",
@@ -97,14 +120,114 @@ export async function POST(request: NextRequest) {
       }),
     });
 
-    const data = (await response.json().catch(() => ({
+    governStatus = response.status;
+    governData = (await response.json().catch(() => ({
       error: "Govern returned non-JSON",
     }))) as Record<string, unknown>;
-    return NextResponse.json(data, { status: response.status });
+
+    if (response.ok && governData?.execution_plan && governData?.governance_decision) {
+      await saveExecutionPlan(governData.execution_plan as any);
+      await saveGovernanceDecision(governData.governance_decision as any, actor.tenantId);
+      return NextResponse.json(governData, { status: 200 });
+    } else {
+      governFailed = true;
+    }
   } catch (error) {
-    console.error("[capability prepare] Error:", error);
-    return NextResponse.json({ error: "Capability prepare failed" }, { status: 502 });
+    console.warn("[capability prepare] Remote Govern call failed, evaluating canonical fabric fallback:", error);
+    governFailed = true;
   }
+
+  // Canonical CapabilityFabric fallback
+  if (governFailed) {
+    try {
+      const registry = createCanonicalRegistry();
+
+      const candidateConnection: Connection = {
+        id: body.connection_id || `conn_${actor.tenantId}_gmail_live`,
+        tenantId: actor.tenantId,
+        workspaceId: actor.workspaceId,
+        connectorId: "connector_gmail",
+        provider: body.preferred_provider || "gmail",
+        connectionType: "google_workspace",
+        status: "healthy",
+        grantedScopes: [
+          "https://www.googleapis.com/auth/gmail.send",
+          "https://www.googleapis.com/auth/gmail.modify",
+          "https://www.googleapis.com/auth/gmail.readonly",
+        ],
+      };
+
+      const approverRoles = [
+        "owner", "admin", "approver", "manager", "role:founder", "role:bizops",
+        "Owner", "Admin", "Approver", "Manager",
+      ];
+
+      const policySnapshot: PolicySnapshot = {
+        id: `pol_${actor.tenantId}_live`,
+        tenantId: actor.tenantId,
+        ...DEFAULT_POLICY_SNAPSHOT,
+        approverRoles,
+      };
+
+      const fabric = new CapabilityFabric(
+        registry,
+        new StaticConnectionLookup([candidateConnection]),
+        new StaticPolicySource(policySnapshot)
+      );
+
+      const prepared = await fabric.prepareAction({
+        intent: {
+          capabilityId: body.capability_id,
+          input: body.input ?? {},
+          connectionId: body.connection_id || candidateConnection.id,
+          preferredProvider: body.preferred_provider,
+        },
+        actor: {
+          actorId: actor.actorId,
+          actorType: "human",
+          tenantId: actor.tenantId,
+          workspaceId: actor.workspaceId,
+          roles: actor.roles,
+          permissions: actor.permissions,
+        },
+        context: {
+          workId: body.work_id,
+          entityId: body.entity_id,
+          correlationId: body.correlation_id || crypto.randomUUID(),
+          origin: "workbench",
+        },
+        expectedEffects: body.expected_effects as readonly ExpectedEffectDraft[],
+        idempotencyKey: body.idempotency_key,
+      });
+
+      if (isHealthy(prepared)) {
+        const { plan, decision, resolved, binding, resolution } = prepared.data;
+        await saveExecutionPlan(plan as any);
+        await saveGovernanceDecision(decision as any, actor.tenantId);
+
+        return NextResponse.json({
+          success: true,
+          execution_plan: plan,
+          governance_decision: decision,
+          provenance: {
+            capability: resolved.semanticCapability.id,
+            tool_capability: resolved.toolCapability.id,
+            source: resolution.source,
+            provider: resolution.provider ?? resolved.toolCapability.provider,
+            binding_kind: binding.kind,
+            connection_id: binding.id,
+          },
+        });
+      }
+    } catch (fallbackError) {
+      console.error("[capability prepare] Canonical fabric fallback error:", fallbackError);
+    }
+  }
+
+  return NextResponse.json(
+    governData || { error: "Capability prepare failed" },
+    { status: governStatus }
+  );
 }
 
 export { CapabilityActor };

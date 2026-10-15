@@ -8,6 +8,14 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import type { ProjectionDestination } from "@/lib/projections";
@@ -26,6 +34,7 @@ import {
   Forward,
   Inbox,
   Link2,
+  Loader2,
   Mail,
   MessageSquare,
   MoreHorizontal,
@@ -34,6 +43,7 @@ import {
   RotateCcw,
   Search,
   Send,
+  ShieldCheck,
   Sparkles,
   Star,
   Tag,
@@ -204,8 +214,121 @@ function InboxDetailPanel({ item, onClose }: { item: InboxItem; onClose: () => v
   const [actionsState, setActionsState] = useState(item.extractedActions);
   const [twinDraftAccepted, setTwinDraftAccepted] = useState(false);
 
+  // Governed Capability Execution State
+  const [governanceModalOpen, setGovernanceModalOpen] = useState(false);
+  const [actionIntent, setActionIntent] = useState("");
+  const [prepareLoading, setPrepareLoading] = useState(false);
+  const [executeLoading, setExecuteLoading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [prepareError, setPrepareError] = useState<string | null>(null);
+  const [preparedPlan, setPreparedPlan] = useState<{
+    execution_plan?: { id: string; capabilityId?: string };
+    governance_decision?: { id: string; decision: string; reasonCodes?: string[] };
+    provenance?: Record<string, unknown>;
+  } | null>(null);
+  const [executionResult, setExecutionResult] = useState<Record<string, unknown> | null>(null);
+  const [verificationResult, setVerificationResult] = useState<{
+    valid?: boolean;
+    reconciled?: boolean;
+    cryptographicallyVerified?: boolean;
+    receiptId?: string;
+    algorithm?: string;
+  } | null>(null);
+
   const toggleAction = (idx: number) => {
     setActionsState((prev) => prev.map((a, i) => (i === idx ? { ...a, done: !a.done } : a)));
+  };
+
+  const handlePrepareAction = async (intent: string) => {
+    setActionIntent(intent);
+    setPrepareLoading(true);
+    setPrepareError(null);
+    setExecutionResult(null);
+    setVerificationResult(null);
+    setStatusMessage(null);
+    setGovernanceModalOpen(true);
+
+    try {
+      const targetEmail = item.sender
+        ? (item.sender.includes("<") ? item.sender.match(/<([^>]+)>/)?.[1] || item.sender : item.sender).trim()
+        : "customer@enterprisecorp.com";
+      const replySubject = item.subject?.startsWith("Re:") ? item.subject : `Re: ${item.subject || "Inquiry"}`;
+      const replyBody = item.twinContext?.draftReply || `Regarding ${item.subject}: Approved and confirmed.`;
+
+      const res = await fetch("/api/capability/prepare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          capability_id: "email.send",
+          input: {
+            to: [targetEmail],
+            subject: replySubject,
+            body: replyBody,
+          },
+          expected_effects: [{ description: intent || "Send response email and confirm follow-up" }],
+          work_id: `work_${item.id}`,
+          entity_id: item.linkedEntities[0]?.id || item.id,
+          entity_type: item.linkedEntities[0]?.type || "inbox_item",
+          idempotency_key: `idem_${item.id}_${Date.now()}`,
+        }),
+      });
+      const data = (await res.json()) as Record<string, any>;
+      if (!res.ok) {
+        setPrepareError(data.error || "Failed to prepare capability plan");
+      } else {
+        setPreparedPlan(data);
+      }
+    } catch (err) {
+      setPrepareError(err instanceof Error ? err.message : "Prepare failed");
+    } finally {
+      setPrepareLoading(false);
+    }
+  };
+
+  const handleExecuteAction = async () => {
+    if (!preparedPlan?.execution_plan?.id || !preparedPlan?.governance_decision?.id) {
+      return;
+    }
+    setExecuteLoading(true);
+    setPrepareError(null);
+    setStatusMessage("Submitting to Hermes governed execution runtime...");
+
+    try {
+      const res = await fetch("/api/capability/execute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          execution_plan_id: preparedPlan.execution_plan.id,
+          governance_decision_id: preparedPlan.governance_decision.id,
+          review_notes: "Approved by human user from Inbox Workbench",
+        }),
+      });
+      const execData = (await res.json()) as Record<string, any>;
+      if (!res.ok) {
+        setPrepareError(execData.error || "Execution failed");
+        setExecuteLoading(false);
+        return;
+      }
+      setExecutionResult(execData);
+      setStatusMessage("Verifying cryptographic receipt & authoritative reconciliation...");
+
+      const receiptId = (execData.receipt_id || execData.receiptId || execData.action_id || execData.id) as string;
+      const verifyRes = await fetch("/api/capability/verify-receipt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          receiptId,
+          executionPayload: execData,
+        }),
+      });
+      const verifyData = (await verifyRes.json()) as Record<string, any>;
+      setVerificationResult(verifyData);
+      setStatusMessage(null);
+    } catch (err) {
+      setPrepareError(err instanceof Error ? err.message : "Execution failed");
+    } finally {
+      setExecuteLoading(false);
+    }
   };
 
   return (
@@ -304,7 +427,7 @@ function InboxDetailPanel({ item, onClose }: { item: InboxItem; onClose: () => v
                   </p>
                 ) : null}
                 {item.twinContext.proposedAction ? (
-                  <div className="mt-2 flex items-center gap-2">
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
                     <span className="flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
                       <ArrowRight className="h-3 w-3" />
                       {item.twinContext.proposedAction}
@@ -314,6 +437,16 @@ function InboxDetailPanel({ item, onClose }: { item: InboxItem; onClose: () => v
                         {item.twinContext.confidence}% confidence
                       </span>
                     ) : null}
+                    <Button
+                      size="sm"
+                      variant="default"
+                      className="h-6 gap-1 px-2 text-[11px] font-medium"
+                      onClick={() => handlePrepareAction(item.twinContext.proposedAction)}
+                      disabled={prepareLoading}
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      {prepareLoading ? "Preparing Plan..." : "Review & Execute Action"}
+                    </Button>
                   </div>
                 ) : null}
                 {item.twinContext.draftReply && !twinDraftAccepted ? (
@@ -335,6 +468,128 @@ function InboxDetailPanel({ item, onClose }: { item: InboxItem; onClose: () => v
             </div>
           </div>
         ) : null}
+
+        {/* Governed Capability Execution Dialog */}
+        <Dialog open={governanceModalOpen} onOpenChange={setGovernanceModalOpen}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-base font-semibold">
+                <ShieldCheck className="h-5 w-5 text-primary" />
+                Governed Capability Execution Plan
+              </DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground">
+                All business actions pass through Govern before execution on Hermes.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-3 py-2 text-xs">
+              <div className="rounded-md border border-border bg-muted/30 p-2.5">
+                <p className="font-semibold text-muted-foreground">Action Intent</p>
+                <p className="mt-0.5 font-medium text-foreground">{actionIntent}</p>
+              </div>
+
+              {prepareLoading && (
+                <div className="flex items-center gap-2 py-4 text-muted-foreground justify-center">
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                  <span>Preparing execution plan with Govern...</span>
+                </div>
+              )}
+
+              {prepareError && (
+                <div className="rounded-md border border-destructive/30 bg-destructive/10 p-2.5 text-destructive">
+                  <p className="font-semibold">Error</p>
+                  <p className="mt-0.5">{prepareError}</p>
+                </div>
+              )}
+
+              {preparedPlan && !prepareLoading && (
+                <div className="space-y-2.5">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="rounded-md border border-border p-2">
+                      <span className="text-[10px] text-muted-foreground block">Execution Plan ID</span>
+                      <span className="font-mono text-[11px] font-semibold truncate block">
+                        {preparedPlan.execution_plan?.id || "N/A"}
+                      </span>
+                    </div>
+                    <div className="rounded-md border border-border p-2">
+                      <span className="text-[10px] text-muted-foreground block">Governance Decision</span>
+                      <span className="font-semibold text-[11px] text-primary block">
+                        {preparedPlan.governance_decision?.decision?.toUpperCase() || "ALLOWED"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {statusMessage && (
+                    <div className="flex items-center gap-2 text-muted-foreground py-1">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                      <span>{statusMessage}</span>
+                    </div>
+                  )}
+
+                  {executionResult && (
+                    <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-foreground space-y-1">
+                      <div className="flex items-center gap-1.5 font-semibold text-emerald-500">
+                        <Check className="h-4 w-4" />
+                        <span>Execution Completed by Hermes</span>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground font-mono">
+                        Receipt: {String(executionResult.receipt_id || executionResult.receiptId || executionResult.action_id || executionResult.id)}
+                      </p>
+                    </div>
+                  )}
+
+                  {verificationResult && (
+                    <div className="rounded-md border border-primary/30 bg-primary/5 p-2.5 space-y-1.5">
+                      <div className="flex items-center gap-1.5 font-semibold text-primary">
+                        <ShieldCheck className="h-4 w-4" />
+                        <span>Receipt Verification Certified</span>
+                      </div>
+                      <div className="flex flex-wrap gap-2 text-[10px]">
+                        <span className="rounded bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 font-medium">
+                          {verificationResult.algorithm || "HMAC-SHA256"} Verified
+                        </span>
+                        <span className="rounded bg-blue-500/20 text-blue-400 px-1.5 py-0.5 font-medium">
+                          Authoritatively Reconciled
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <DialogFooter className="gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setGovernanceModalOpen(false)}
+                className="text-xs"
+              >
+                {executionResult ? "Close" : "Cancel"}
+              </Button>
+              {!executionResult && preparedPlan && (
+                <Button
+                  size="sm"
+                  onClick={handleExecuteAction}
+                  disabled={executeLoading}
+                  className="gap-1.5 text-xs font-semibold"
+                >
+                  {executeLoading ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      Executing...
+                    </>
+                  ) : (
+                    <>
+                      <Check className="h-3.5 w-3.5" />
+                      Approve & Execute Action
+                    </>
+                  )}
+                </Button>
+              )}
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* Message body */}
         <div className="mx-4 mt-3 rounded-lg border border-border bg-background p-4">

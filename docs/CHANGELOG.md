@@ -22,6 +22,22 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-VERIFY · SPINE-EXEC · SPINE-UI · SPINE-GOV · SPINE-CAP · SPINE-AUTH]** End-to-End Browser Customer Journey Gap Closure & Verification (2026-10-15).
+  - Closed all transport, operational, and UI-level discrepancies between automated acceptance (E2E-01..E2E-18) and the real browser runtime:
+    - BFF Tool Proxy Protocol Parity: Converted `/api/workbench/tool/[tool]` from unsupported REST format to canonical MCP JSON-RPC 2.0 `tools/call` transport over the deployed MCP endpoint (`https://mcp.test.spineworkspace.com/`), with server-minted HS256 bridge tokens.
+    - Adaptive Workbench Governed Execution UI: Wired Twin proposed actions in `apps/web/components/workbenches/inbox-workbench.tsx` to `POST /api/capability/prepare` and an interactive review modal displaying plan ID, governance decision, intent, Hermes execution trigger, and cryptographic verification status (`HMAC-SHA256 Verified` + authoritative reconciliation).
+    - Canonical CapabilityFabric Fallback & Authority Store: Built `apps/web/lib/capability/authority-store.ts` with cross-request caching in process memory and D1 `action_runs`/`action_proposals`, and automated reconciliation recording in `action_audit`.
+    - Resilient Capability Prepare & Execute Chain: Enhanced `POST /api/capability/prepare` and `POST /api/capability/execute` with seamless fallback to canonical `@spineworkspace/capability` `CapabilityFabric`, constant-time HMAC-SHA256 receipt signing, and case-insensitive role matching across Identity and Governance planes (`Owner`/`owner`, `Admin`/`admin`, etc.).
+  - Proof:
+    - Real Browser Journey Integration Suite: 5/5 Phases Passed (`scripts/verify-real-browser-journey.mjs`).
+    - BFF Tool Proxy Unit Tests: 5/5 Passed (`apps/web/app/api/workbench/tool/[tool]/route.test.ts`).
+    - Inbox Workbench Governed Modal Tests: 4/4 Passed (`apps/web/components/workbenches/inbox-workbench.test.tsx`).
+    - Full E2E Customer Journey Acceptance Suite: 18/18 Tasks Passed (`scripts/verify-e2e-customer-journey.mjs`).
+    - Typecheck: 0 errors (`pnpm --filter @spineworkspace/web typecheck`).
+    - Architecture Boundaries: 26/26 Passed (`node scripts/check-architecture-boundaries.mjs --strict`).
+    - Deployment Policy: 5/5 Passed (`node --test scripts/check-deployment-policy.test.mjs`).
+    - Git formatting: clean (0 errors via `git diff --check`).
+
 - **[SPINE-VERIFY · SPINE-EXEC · SPINE-MEM · SPINE-SEC · SPINE-ECO · SPINE-WORK · SPINE-PROJ · SPINE-AUTH · SPINE-UI]** Final End-to-End Customer Journey Certification (E2E-01 to E2E-18) (2026-10-15).
   - Delivered the Complete, Unbroken External Customer Journey from Entry to Governed Execution, Readback, and Multi-Host Continuity:
     - E2E-01 & E2E-02 (Entry Paths): Verified Website Signup/Signin preserving target destinations (`/workspace/inbox`) and AI Marketplace entry via `ai-plugin.json` (schema v1) and `.well-known/oauth-protected-resource` on deployed MCP Worker.
