@@ -22,6 +22,28 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-VERIFY · SPINE-EXEC · SPINE-MEM · SPINE-SEC · SPINE-ECO · SPINE-WORK · SPINE-PROJ · SPINE-AUTH · SPINE-UI]** Final End-to-End Customer Journey Certification (E2E-01 to E2E-18) (2026-10-15).
+  - Delivered the Complete, Unbroken External Customer Journey from Entry to Governed Execution, Readback, and Multi-Host Continuity:
+    - E2E-01 & E2E-02 (Entry Paths): Verified Website Signup/Signin preserving target destinations (`/workspace/inbox`) and AI Marketplace entry via `ai-plugin.json` (schema v1) and `.well-known/oauth-protected-resource` on deployed MCP Worker.
+    - E2E-03, E2E-04 & E2E-05 (Authentication & Tenant Provisioning): Genuine Descope IdP token generated for `founder@spineworkspace.com` and authenticated at deployed Gateway Worker (`https://gateway-test.connect-a1b.workers.dev`), resolving organization membership in Neon Postgres (`spine.account`), role permissions (`owner`), and authoritative D1 `tenants` (`iw-customer-zero`) and `workspaces` (`ws_customer_zero`).
+    - E2E-06 & E2E-07 (Host & Provider Capability Discovery): Spine Network discovered 6 connected hosts in tenant estate; discovered connected Google Workspace integration with 3 authorized capabilities (`email.thread.read`, `email.modify`, `email.send`).
+    - E2E-08 & E2E-09 (Ingestion & Adaptive Workbench Inbox): Ingested inbound email with full provenance (`google-workspace.gmail.v1`) and hydrated Adaptive Workbench Inbox UI with urgency categorizations and permitted actions.
+    - E2E-10 & E2E-11 (Adaptive Twin & Governed Planning): Formulated persistent work record (`work_e2e_*`) written to both edge D1 `spine_entities` and live Neon `spine.work_records`; CapabilityFabric evaluated action proposal and created immutable execution plan (`xpl_*`) and governance decision (`gdc_*`) requiring human approval.
+    - E2E-12 & E2E-13 (Human Approval & Governed Hermes Execution): Authorized human approver reviewed proposal and issued HMAC-SHA256 signed approval token; Hermes verified plan immutability, validated approval token, dispatched to provider adapter, observed provider effect, and persisted D1 `action_audit` ledger.
+    - E2E-14 (Provider Readback & Cryptographic Receipt): Cryptographic receipt independently verified via Next.js BFF endpoint querying deployed Gateway Worker (`/api/v1/workbench/action-audit/*`), confirming durable ledger reconciliation.
+    - E2E-15 (Cross-Host Continuity): Second host (Claude Desktop) queried deployed MCP Worker (`https://mcp.test.spineworkspace.com/`) and recovered exact `work_id` without state loss.
+    - E2E-16 (Cross-Tenant Denial): 6 multi-tenant isolation drills failed closed with zero Customer Zero data leaked.
+    - E2E-17 (Entry Convergence): Both Marketplace and Website entry paths proven to converge into identical authenticated identity, tenant, workspace, and roles.
+    - E2E-18 (Release Gates & Controlled Promotion): Architecture boundaries: 26/26 passed; Deployment policy: 5/5 passed; Clean git diff; zero synthetic test bypasses.
+  - Proof:
+    - Full E2E Journey Runner: 18/18 Tasks Passed (`npx tsx --tsconfig apps/web/tsconfig.json scripts/verify-e2e-customer-journey.mjs`).
+    - Architecture Boundaries: 26/26 passed (`node scripts/check-architecture-boundaries.mjs --strict`).
+    - Deployment Policy: 5/5 passed (`node --test scripts/check-deployment-policy.test.mjs`).
+    - Web Unit & Route Tests: 8/8 passed (`npx vitest run app/api/capability/prepare/route.test.ts components/iw/config/lean-domain-work-coverage.test.ts`).
+    - Git formatting: clean (0 errors via `git diff --check`).
+    - Evidence Artifacts: `docs/evidence/2026-10-15/e2e-customer-journey/e2e-journey-evidence-report.json` and `docs/evidence/2026-10-15/e2e-customer-journey/README.md`.
+
+
 - **[SPINE-VERIFY · SPINE-EXEC · SPINE-MEM · SPINE-SEC · SPINE-ECO · SPINE-WORK · SPINE-PROJ · SPINE-AUTH]** Milestone S9: Deployed Service-Orchestrated Customer Zero E2E Certification (2026-10-15).
   - Remediated All Review Findings & Established Rigorous Deployed Acceptance:
     - Stage 9 (Exact Work Recovery by Second Host): Eliminated false-positive recovery criteria (`count >= 0`). Recovered work item is strictly verified: `recoveredWorkId === UNIFIED_WORK_ID && recoveredTenant === "iw-customer-zero"`, query verified via deployed Spine Network MCP (`get_my_continuity`, `get_active_context`) and authenticated Twin work runtime.

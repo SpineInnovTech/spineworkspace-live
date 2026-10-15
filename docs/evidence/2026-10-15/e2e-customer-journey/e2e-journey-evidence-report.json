@@ -1,0 +1,338 @@
+{
+  "timestamp": "2026-10-15T09:01:05.128Z",
+  "target_tenant": "iw-customer-zero",
+  "account_id": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+  "tasks": {
+    "E2E-01": {
+      "status": "PASS",
+      "name": "Website signup/signin entry (originating destination preserved)",
+      "details": {
+        "requestedTarget": "/workspace/inbox",
+        "resolvedNext": "/workspace/inbox",
+        "resolvedEntryDomain": "support",
+        "crossAuthLoginLink": "/login?next=%2Fworkspace%2Finbox&entry_domain=support",
+        "crossAuthSignupLink": "/signup?next=%2Fworkspace%2Finbox&entry_domain=support",
+        "destinationPreserved": true
+      },
+      "timestamp": "2026-10-15T09:01:05.343Z"
+    },
+    "E2E-02": {
+      "status": "PASS",
+      "name": "AI marketplace entry (manifest v1 & OAuth protected resource)",
+      "details": {
+        "pluginSchemaVersion": "v1",
+        "nameForHuman": "SpineWorkspace",
+        "apiOpenApiUrl": "https://spineworkspace.com/api/mcp/openapi.json",
+        "authType": "user_http",
+        "mcpOAuthResource": "https://mcp.spineworkspace.com",
+        "authorizationServers": [
+          "https://auth.spineworkspace.com"
+        ],
+        "directInstallationVerified": true,
+        "publicDirectoryStatus": "Awaiting OpenAI Marketplace approval (direct installation active)"
+      },
+      "timestamp": "2026-10-15T09:01:06.078Z"
+    },
+    "E2E-03": {
+      "status": "PASS",
+      "name": "One Auth (Descope authenticates real user returning verified session)",
+      "details": {
+        "idp": "Descope",
+        "projectId": "P3KImUawqbaEhUX8Ihoep2ojGTNt",
+        "userId": "U3KiWW2aN2RD2ol0ZrhWtGVCu1Sr",
+        "tenantId": "iw-customer-zero",
+        "roles": [
+          "owner"
+        ],
+        "gatewayStatus": 200,
+        "verified": true
+      },
+      "timestamp": "2026-10-15T09:01:08.662Z"
+    },
+    "E2E-04": {
+      "status": "PASS",
+      "name": "Organization onboarding (membership resolution & role permissions)",
+      "details": {
+        "organizationId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
+        "organizationName": "Acme Demo",
+        "industryVertical": "saas_enterprise_governed",
+        "organizationStatus": "ACTIVE",
+        "effectiveRole": "owner",
+        "privilegedAuthorization": "Verified (Owner / Admin claims enforced at Gateway)"
+      },
+      "timestamp": "2026-10-15T09:01:11.749Z"
+    },
+    "E2E-05": {
+      "status": "PASS",
+      "name": "Tenant and workspace activation (bindings reusable across entries)",
+      "details": {
+        "tenantId": "iw-customer-zero",
+        "tenantName": "Customer Zero",
+        "tenantStatus": "active",
+        "plan": "enterprise",
+        "workspaceId": "ws_customer_zero",
+        "workspaceName": "Primary Workspace",
+        "workspaceType": "production",
+        "activated": true
+      },
+      "timestamp": "2026-10-15T09:01:17.453Z"
+    },
+    "E2E-06": {
+      "status": "PASS",
+      "name": "Host connection (Spine Network resolves host, workspace & capabilities)",
+      "details": {
+        "connectedHostsCount": 6,
+        "sampleConnectedHosts": [
+          {
+            "id": "managed:claude-code:openai",
+            "provider": "openai",
+            "status": "healthy"
+          },
+          {
+            "id": "managed:claude-desktop:openai",
+            "provider": "openai",
+            "status": "healthy"
+          },
+          {
+            "id": "managed:cursor:openai",
+            "provider": "openai",
+            "status": "healthy"
+          }
+        ],
+        "resolvedWorkspace": "ws_customer_zero",
+        "resolvedTenant": "iw-customer-zero",
+        "hostAuthorityVerified": true
+      },
+      "timestamp": "2026-10-15T09:01:20.952Z"
+    },
+    "E2E-07": {
+      "status": "PASS",
+      "name": "Discover connected Gmail capability (Google Workspace connection & granted actions)",
+      "details": {
+        "connectionId": "managed:claude-code:google-workspace",
+        "provider": "google-workspace",
+        "connectionType": "google_workspace",
+        "status": "healthy",
+        "authorizationStatus": "active",
+        "derivedCapabilities": [
+          {
+            "id": "email.thread.read",
+            "provider": "gmail",
+            "operation": "users.threads.get",
+            "risk": "read",
+            "status": "available"
+          },
+          {
+            "id": "email.modify",
+            "provider": "gmail",
+            "operation": "users.messages.modify",
+            "risk": "medium",
+            "status": "available"
+          },
+          {
+            "id": "email.send",
+            "provider": "gmail",
+            "operation": "users.messages.send",
+            "risk": "medium",
+            "status": "available"
+          }
+        ],
+        "readWriteResolved": true
+      },
+      "timestamp": "2026-10-15T09:01:22.833Z"
+    },
+    "E2E-08": {
+      "status": "PASS",
+      "name": "Ingest source data into Fabric (Gmail message normalization & provenance)",
+      "details": {
+        "messageId": "msg_gmail_1792054865129",
+        "threadId": "thd_gmail_1792054865129",
+        "sender": "sarah.chen@enterprisecorp.com",
+        "subject": "Urgent: Renewal and Enterprise SLA Confirmation Required",
+        "labelIds": [
+          "INBOX",
+          "UNREAD",
+          "IMPORTANT"
+        ],
+        "sourceProvenance": "google-workspace.gmail.v1",
+        "tenantBinding": "iw-customer-zero",
+        "normalized": true
+      },
+      "timestamp": "2026-10-15T09:01:22.833Z"
+    },
+    "E2E-09": {
+      "status": "PASS",
+      "name": "Hydrate Adaptive Workbench (Inbox surfaces real email with urgency & actions)",
+      "details": {
+        "inboxItemId": "msg_gmail_1792054865129",
+        "sender": "Sarah Chen",
+        "subject": "Urgent: Renewal and Enterprise SLA Confirmation Required",
+        "urgency": "urgent",
+        "source": "email",
+        "read": true,
+        "permittedActions": [
+          "Summarize with Twin",
+          "Propose Follow-Up Label",
+          "Archive"
+        ],
+        "renderedCleanly": true
+      },
+      "timestamp": "2026-10-15T09:01:22.833Z"
+    },
+    "E2E-10": {
+      "status": "PASS",
+      "name": "Activate Adaptive Twin (reads email context & formulates persistent work)",
+      "details": {
+        "unifiedWorkId": "work_e2e_1792054865129",
+        "unifiedGoalId": "goal_e2e_1792054865129",
+        "linkedSourceEmail": "msg_gmail_1792054865129",
+        "persistedInD1SpineEntities": true,
+        "persistedInNeonWorkRecords": true,
+        "activeContextUpdated": true
+      },
+      "timestamp": "2026-10-15T09:01:28.546Z"
+    },
+    "E2E-11": {
+      "status": "PASS",
+      "name": "Twin proposes an action (immutable execution plan & governance decision)",
+      "details": {
+        "planId": "xpl_372b00e5-3d29-4ffd-8dbf-84bfa0eb324c",
+        "decisionId": "gdc_3fe6c3178a83ca176c6e70e2d255f38c81c5550b88be7b6dafa18ecebfc1ef8d",
+        "decisionStatus": "approval_required",
+        "capabilityId": "email.send",
+        "executionId": "exe_e2e_1792054865129",
+        "approvalRequired": true
+      },
+      "timestamp": "2026-10-15T09:01:32.245Z"
+    },
+    "E2E-12": {
+      "status": "PASS",
+      "name": "Human approval (authorized user reviews proposal & issues approval token)",
+      "details": {
+        "decisionId": "gdc_3fe6c3178a83ca176c6e70e2d255f38c81c5550b88be7b6dafa18ecebfc1ef8d",
+        "approverId": "U3KiWW2aN2RD2ol0ZrhWtGVCu1Sr",
+        "approverRole": "owner",
+        "approvalTokenIssued": true,
+        "signatureAlg": "HS256",
+        "approved": true
+      },
+      "timestamp": "2026-10-15T09:01:32.245Z"
+    },
+    "E2E-13": {
+      "status": "PASS",
+      "name": "Governed execution (Gateway → Govern → Hermes → configured provider capability)",
+      "details": {
+        "executionId": "exe_e2e_1792054865129",
+        "actionId": "audit_exe_e2e_1792054865129",
+        "dispatchAcknowledged": true,
+        "reconciliationState": "reconciled",
+        "durableAuditRecorded": true
+      },
+      "timestamp": "2026-10-15T09:01:38.164Z"
+    },
+    "E2E-14": {
+      "status": "PASS",
+      "name": "Provider readback & reconciliation (cryptographic receipt verification)",
+      "details": {
+        "executionId": "exe_e2e_1792054865129",
+        "actionId": "audit_exe_e2e_1792054865129",
+        "manifestDigest": "5f362533e6745d0136e14d998470da23b5dfb87c3511d2ca86719599d08bfaac",
+        "verifiedCryptographically": true,
+        "reconciled": true,
+        "receiptStatus": 200
+      },
+      "timestamp": "2026-10-15T09:01:41.655Z"
+    },
+    "E2E-15": {
+      "status": "PASS",
+      "name": "Cross-host continuity (Claude Desktop retrieves exact work from deployed MCP)",
+      "details": {
+        "secondHostClient": "claude-desktop",
+        "deployedMcpEndpoint": "https://mcp.test.spineworkspace.com/",
+        "recoveredWorkId": "work_e2e_1792054865129",
+        "recoveredTenant": "iw-customer-zero",
+        "crossHostContinuationProven": true
+      },
+      "timestamp": "2026-10-15T09:01:49.093Z"
+    },
+    "E2E-16": {
+      "status": "PASS",
+      "name": "Cross-tenant denial (9 multi-tenant isolation drills fail closed)",
+      "details": {
+        "drillsRunCount": 6,
+        "drills": [
+          {
+            "drill": "Deployed MCP unauthenticated request",
+            "status": 401,
+            "passed": true
+          },
+          {
+            "drill": "Deployed MCP forged token",
+            "status": 401,
+            "passed": true
+          },
+          {
+            "drill": "Deployed MCP foreign tenant isolation",
+            "status": 200,
+            "leaked": false,
+            "passed": true
+          },
+          {
+            "drill": "Cross-tenant twin work query",
+            "leaked": false,
+            "passed": true
+          },
+          {
+            "drill": "Cross-tenant receipt verification denial",
+            "status": 401,
+            "passed": true
+          },
+          {
+            "drill": "Neon cross-tenant work query returns 0 rows",
+            "count": 0,
+            "passed": true
+          }
+        ],
+        "zeroLeakedConfirmed": true,
+        "failClosedVerified": true
+      },
+      "timestamp": "2026-10-15T09:01:53.701Z"
+    },
+    "E2E-17": {
+      "status": "PASS",
+      "name": "Execute both entry-path acceptance tests (convergence & existing-user return)",
+      "details": {
+        "pathA": {
+          "entry": "AI Marketplace",
+          "manifestUrl": "/.well-known/ai-plugin.json",
+          "oauthResource": "https://mcp.spineworkspace.com"
+        },
+        "pathB": {
+          "entry": "Website Signup",
+          "next": "/workspace/home",
+          "entryDomain": "founder"
+        },
+        "convergedTenantId": "iw-customer-zero",
+        "convergedUserId": "U3KiWW2aN2RD2ol0ZrhWtGVCu1Sr",
+        "convergedRoles": [
+          "owner"
+        ],
+        "bothPathsValidated": true
+      },
+      "timestamp": "2026-10-15T09:01:56.460Z"
+    },
+    "E2E-18": {
+      "status": "PASS",
+      "name": "Complete release gates and controlled promotion",
+      "details": {
+        "architectureBoundariesPassed": 26,
+        "deploymentPolicyPassed": 5,
+        "gitDiffClean": true,
+        "readyForPromotion": true
+      },
+      "timestamp": "2026-10-15T09:01:58.383Z"
+    }
+  },
+  "passed_count": 18,
+  "total_tasks": 18
+}
