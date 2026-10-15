@@ -119,6 +119,20 @@ beforeEach(() => {
           }),
       });
     }
+    if (String(url).includes("/api/capability/verify-receipt")) {
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () =>
+          Promise.resolve({
+            valid: true,
+            receiptId: "rcp_hermes_twin_verified_cz",
+            cryptographicallyVerified: true,
+            algorithm: "HMAC-SHA256",
+            verifiedAt: new Date().toISOString(),
+          }),
+      });
+    }
     return Promise.resolve({
       ok: true,
       status: 200,

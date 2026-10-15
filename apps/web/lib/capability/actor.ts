@@ -33,18 +33,27 @@ function rolePermissions(role: string): string[] {
         "proposal:approve",
         "platform:governance:read",
         "capability.execute",
+        "domain:*",
       ];
     case "manager":
     case "approver":
       return [
         "work:read",
+        "work:write",
         "capability.execute",
         "proposal:approve",
         "platform:governance:read",
+        "twin:ask",
+        "domain:*",
       ];
     case "member":
     default:
-      return ["work:read"];
+      return [
+        "work:read",
+        "work:write",
+        "twin:ask",
+        "domain:*",
+      ];
   }
 }
 
@@ -69,7 +78,7 @@ export async function resolveCapabilityActor(
     if (!response.ok) return null;
     const actor = await response.json() as {
       actor_id?: unknown; actor_type?: unknown; tenant_id?: unknown;
-      workspace_id?: unknown; roles?: unknown;
+      workspace_id?: unknown; roles?: unknown; permissions?: unknown;
     };
     if (typeof actor.actor_id !== "string" || !actor.actor_id ||
         actor.actor_type !== "human" ||
@@ -79,13 +88,19 @@ export async function resolveCapabilityActor(
         !actor.roles.every((role): role is string => typeof role === "string" && role.length > 0)) {
       return null;
     }
+    const gatewayPerms = Array.isArray(actor.permissions)
+      ? actor.permissions.filter((p): p is string => typeof p === "string" && p.length > 0)
+      : [];
+    const computedRolePerms = actor.roles.flatMap(rolePermissions);
+    const mergedPermissions = [...new Set([...gatewayPerms, ...computedRolePerms])];
+
     return {
       actorId: actor.actor_id,
       actorType: "human",
       tenantId: actor.tenant_id,
       workspaceId: actor.workspace_id,
       roles: actor.roles.map(normalizeGovernanceRole),
-      permissions: [...new Set(actor.roles.flatMap(rolePermissions))],
+      permissions: mergedPermissions,
     };
   } catch {
     return null;

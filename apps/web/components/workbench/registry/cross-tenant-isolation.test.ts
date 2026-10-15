@@ -34,7 +34,7 @@ vi.mock("@/lib/capability/actor", () => ({
     if (auth === "Bearer invalid" || tenantHeader === "anonymous") return null;
     const tenantId = tenantHeader || "tenant_alpha_101";
     const role = roleHeader || "owner";
-    const permissions = role === "owner" ? ["domain:all", "work:write", "work:read"] : domainHeader ? [`domain:${domainHeader}`, "work:write", "work:read"] : ["work:read"];
+    const permissions = role === "owner" ? ["domain:all", "work:write", "work:read"] : domainHeader ? [`domain:${domainHeader}`, "work:write", "work:read"] : ["domain:*", "work:write", "work:read"];
     return {
       actorId: `usr_${tenantId}`,
       actorType: "human",
@@ -525,6 +525,45 @@ describe("Multi-Tenant Isolation Conformance (SQL, Hermes, API Routes, Vector, R
         expect(res.status).toBe(200);
         const data = await res.json();
         expect(data.active_work?.work_id).toBe("work_own_user");
+      } finally {
+        global.fetch = originalFetch;
+      }
+    });
+
+    it("allows an ordinary member without domain restriction to recover their owned work record across domains", async () => {
+      const originalFetch = global.fetch;
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          data: [
+            {
+              work_id: "work_member_owned_engineering",
+              tenant_id: "tenant_alpha_101",
+              owner: "usr_tenant_alpha_101",
+              workspace_id: "ws_tenant_alpha_101",
+              domain_id: "engineering",
+              status: "in_progress",
+            },
+          ],
+        }),
+      }) as any;
+
+      try {
+        const memberGet = new NextRequest(
+          "https://app.spineworkspace.com/api/twin/work?tenantId=tenant_alpha_101",
+          {
+            method: "GET",
+            headers: {
+              "x-tenant-id": "tenant_alpha_101",
+              "x-test-role": "member",
+              // No x-test-domain: ordinary member with default domain:*
+            },
+          }
+        );
+        const res = await twinWorkGET(memberGet);
+        expect(res.status).toBe(200);
+        const data = await res.json();
+        expect(data.active_work?.work_id).toBe("work_member_owned_engineering");
       } finally {
         global.fetch = originalFetch;
       }

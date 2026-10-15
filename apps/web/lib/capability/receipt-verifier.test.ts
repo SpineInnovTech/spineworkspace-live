@@ -10,6 +10,7 @@ import {
   verifyHmacSignature,
   signActionReceipt,
   signReceiptToken,
+  signExecutionPayload,
 } from "./receipt-verifier";
 import type { ActionReceipt } from "@spineworkspace/contracts";
 
@@ -140,8 +141,8 @@ describe("Receipt Verifier (EXEC-01 & SEC-01)", () => {
     expect(challenge).toBe("E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
   });
 
-  it("authenticates Hermes execution payload and validates reconciliation state", () => {
-    const execution = {
+  it("authenticates Hermes execution payload structure and requires signature for cryptographic verification", () => {
+    const unsignedExecution = {
       execution_id: "exe_customer_zero_gate_f",
       state: "completed",
       complete: true,
@@ -153,10 +154,53 @@ describe("Receipt Verifier (EXEC-01 & SEC-01)", () => {
       manifestDigest: "c".repeat(64),
     };
 
-    const res = verifyReceiptAuthenticity(execution);
+    // Unsigned execution payload is structurally valid, but strictly cryptographicallyVerified: false (P0-1)
+    const res = verifyReceiptAuthenticity(unsignedExecution);
     expect(res.valid).toBe(true);
     expect(res.receiptId).toBe("exe_customer_zero_gate_f");
     expect(res.manifestDigest).toBe("c".repeat(64));
+    expect(res.cryptographicallyVerified).toBe(false);
+  });
+
+  it("authenticates signed execution payload with cryptographic HMAC signature (P0-1)", () => {
+    const execution = {
+      execution_id: "exe_customer_zero_gate_f",
+      state: "completed",
+      complete: true,
+      tenant_id: "iw-customer-zero",
+      workspace_id: "ws_customer_zero",
+      reconciliation: {
+        id: "rec_123",
+        state: "reconciled",
+        matches: true,
+      },
+      manifestDigest: "c".repeat(64),
+    };
+
+    const signed = signExecutionPayload(execution, TEST_SECRET);
+    expect(signed.signature).toBeDefined();
+
+    const res = verifyReceiptCryptographically(signed, TEST_SECRET);
+    expect(res.valid).toBe(true);
+    expect(res.receiptId).toBe("exe_customer_zero_gate_f");
+    expect(res.cryptographicallyVerified).toBe(true);
+    expect(res.algorithm).toBe("HMAC-SHA256");
+    expect(res.manifestDigest).toBe("c".repeat(64));
+  });
+
+  it("rejects signed execution payload when signature is forged or tampered (P0-1)", () => {
+    const execution = {
+      execution_id: "exe_customer_zero_gate_f",
+      state: "completed",
+      complete: true,
+      manifestDigest: "c".repeat(64),
+      signature: "forged_hmac_signature_invalid_12345",
+    };
+
+    const res = verifyReceiptCryptographically(execution, TEST_SECRET);
+    expect(res.valid).toBe(false);
+    expect(res.cryptographicallyVerified).toBe(false);
+    expect(res.error).toBe("invalid_cryptographic_signature");
   });
 
   it("rejects execution payload when reconciliation state failed or mismatched", () => {
