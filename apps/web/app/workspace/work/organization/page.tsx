@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function OrganizationWorkPage() {
-  return <BlueprintWorkbench initialShell="account-success" initialMode="workbench" />;
+  return <BlueprintWorkbench initialShell="founder-bizops" initialMode="workbench" />;
 }

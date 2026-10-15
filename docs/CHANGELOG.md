@@ -22,7 +22,30 @@ architecture decisions
 
 ## [Unreleased]
 
-- **[SPINE-UI · SPINE-AUTH · SPINE-EXEC · SPINE-VERIFY · SPINE-PROJ]** Canonical 10-Item Blueprint Sidebar, Governed Execution Engine, and Browser Automation Closure (2026-10-15).
+- **[SPINE-UI · SPINE-PROJ · SPINE-BRAND]** Authentic Spine Logo Vector, Role-Governed 13-Domain Projections, and Collapsible Sidebar Accordions (2026-10-15).
+  - Aligned Spine Logo to Canonical Brand Vector:
+    - Updated `apps/web/components/brand/spine-logo.tsx` with authentic 4-path woven data spine track (`#4154a3` / `#ffffff`) and hot pink cognitive node (`#eb4379`) matching the SVG from `spinemarketing` / `spineinnovtech.spineworkspace.com`.
+    - Proportioned sidebar logo display at `h-6 w-auto shrink-0`.
+  - Wired Canonical Route Handlers Directly to SSOT Views & Workbenches:
+    - `apps/web/app/workspace/home/page.tsx`: directly mounts `<HomeIASurface />`, connected to `/api/spine/business-context` and 10 domain dashboards.
+    - `apps/web/app/workspace/work/team/page.tsx`: directly mounts `<MyWorkWorkbench />` (`team_work`).
+    - `apps/web/app/workspace/work/organization/page.tsx`: mounts cross-domain executive cockpit (`founder-bizops`).
+  - Implemented Least-Cognitive-Overhead Role Projections:
+    - User onboarding role choice directly drives the visible domain views under `My Work`.
+    - Preserves universal surfaces (`Home`, `Recents`, `Personal`, `Communications`, `My Twin`, `Platform`, `Admin`).
+    - Dynamically resolves Blueprint shells for all onboarding roles (`sales`, `founder`, `cs-manager`, `engineering`, `marketing`, `finance`, `revops`, `support`).
+  - Expandable Sidebar Groups:
+    - Added collapsible sub-item accordions with smooth toggle chevrons in `apps/web/components/shell/ia-sidebar.tsx`:
+      - `Personal`: Notes, Knowledge Base, Brainstorming, Activity
+      - `Communications`: Email, Calendar, Meetings, Chat, Calls, Shared Documents
+      - `Platform`: Integration Manager, Marketplace, Capabilities, MCP Pool, AI Models
+      - `Admin`: Organizations, Users, Roles, Security, Billing
+  - Proof:
+    - `scripts/browser-automation-journey.mjs`: 100% checks passing in headless Google Chrome across all 4 phases.
+    - Vitest: 31/31 passing tests in `components/shell`.
+    - TypeScript: `pnpm --filter @spineworkspace/web typecheck` clean (0 errors).
+    - Linter / Whitespace: `git diff --check` clean (0 errors).
+
   - Implemented the Canonical 10-Item Sidebar Specification in `apps/web/components/shell/ia-sidebar.tsx` matching `sidebar-blueprint-specification.png`:
     - Fixed rail: `Home` (`/workspace`), `Recents` (`/workspace/recents`), `Personal` (`/workspace/personal`), `Communications` (`/workspace/communications`), `My Work` (`/workspace/work`, active vibrant royal blue `#1961c8` card with indented subitems `My Team` `/workspace/work/team` and `Organization` `/workspace/work/organization`), `My Twin` (`/workspace/twin`), `Platform` (`/workspace/platform`), `Admin` (`/workspace/admin`), and bottom pinned `Profile` (`/workspace/profile`).
     - Added comprehensive route handlers across all 8 navigation targets to guarantee zero 404s.

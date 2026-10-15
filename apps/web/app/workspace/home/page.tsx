@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { BlueprintWorkbench } from "@/components/workbench/blueprint";
+import { HomeIASurface } from "@/components/views/home-ia-surface";
 
 export const metadata: Metadata = {
   title: "Home – Daily Brief",
   description: "Your operational command centre - daily brief assembled by Twin every session",
 };
 
-export default function HomePage() {
-  return <BlueprintWorkbench />;
+export default async function HomePage() {
+  return <HomeIASurface />;
 }

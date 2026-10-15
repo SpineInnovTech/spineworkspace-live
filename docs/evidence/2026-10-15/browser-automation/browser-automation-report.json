@@ -1,24 +1,24 @@
 {
-  "timestamp": "2026-10-15T16:23:51.600Z",
+  "timestamp": "2026-10-15T17:32:55.773Z",
   "browser": "Google Chrome 130+ (Headless via Playwright)",
   "newUser": {
-    "email": "external_browser_1792081368555@test.spineworkspace.com",
-    "userId": "U3KjqY3qv8kw1DCWYIg3fxFRG8st",
+    "email": "external_browser_1792085512981@test.spineworkspace.com",
+    "userId": "U3Kjywvu6rIABwVcboVAIcwyNf0D",
     "onboardingSkipped": false,
     "role": "sales-manager",
     "industry": "saas"
   },
   "returningUser": {
-    "email": "external_browser_1792081368555@test.spineworkspace.com",
+    "email": "external_browser_1792085512981@test.spineworkspace.com",
     "destination": "/workspace",
     "onboardingSkipped": true,
     "inboxItemsReturned": 0,
     "executionProof": {
       "prepareStatus": 200,
-      "planId": "xpl_5f08fbf3-a983-4a3c-bbef-60c806b5b4f6",
-      "decisionId": "gdc_aa475c9a5e86a4779c816ae55e1e33f9fb4992819ccc0908e8dcae7ce1209d68",
+      "planId": "xpl_7f9fbb6f-1000-4efa-8b19-2eea1fd0eaf9",
+      "decisionId": "gdc_9cdeec5be788cf831a8e0257db57f443129ec722e0366df8e2539b92a541f9f6",
       "executeStatus": 200,
-      "receiptId": "rec_exe_74bfad97-606b-4265-9255-f3a5625d69b8",
+      "receiptId": "rec_exe_b57e6b54-15d2-40ce-aa5e-95c25d314d51",
       "verifyStatus": 200,
       "cryptographicProof": true,
       "reconciled": true

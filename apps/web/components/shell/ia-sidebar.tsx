@@ -394,6 +394,106 @@ function BlueprintNavItem({
   );
 }
 
+function BlueprintCollapsibleNavItem({
+  href,
+  label,
+  icon: Icon,
+  active,
+  compact,
+  children,
+  defaultExpanded = false,
+}: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  active: boolean;
+  compact: boolean;
+  children?: ReactNode;
+  defaultExpanded?: boolean;
+}) {
+  const [expanded, setExpanded] = useState(defaultExpanded || active);
+
+  if (compact) {
+    return (
+      <BlueprintNavItem
+        href={href}
+        label={label}
+        icon={Icon}
+        active={active}
+        compact={true}
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-0.5">
+      <div
+        className={cn(
+          "flex items-center justify-between rounded-lg transition-colors group pr-1",
+          active ? "bg-slate-800/80 text-white font-semibold" : "text-slate-300 hover:text-white hover:bg-slate-800/50"
+        )}
+      >
+        <Link
+          href={href}
+          title={label}
+          aria-label={label}
+          aria-current={active ? "page" : undefined}
+          className="flex flex-1 items-center gap-3 px-3 py-2 text-[14px] font-medium"
+        >
+          <Icon className="size-[18px] shrink-0 text-slate-300 group-hover:text-white" />
+          <span className="truncate">{label}</span>
+        </Link>
+        {children && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              setExpanded((v) => !v);
+            }}
+            className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-700/50 transition-colors"
+            aria-label={expanded ? `Collapse ${label}` : `Expand ${label}`}
+          >
+            <ChevronDown className={cn("size-3.5 transition-transform", !expanded && "-rotate-90")} />
+          </button>
+        )}
+      </div>
+
+      {expanded && children && (
+        <div className="pl-4 space-y-0.5 border-l border-slate-800/80 ml-5 my-0.5">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BlueprintSubNavItem({
+  href,
+  label,
+  icon: Icon,
+  active,
+}: {
+  href: string;
+  label: string;
+  icon?: LucideIcon;
+  active: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-[13px] transition-colors",
+        active
+          ? "bg-slate-800 text-white font-medium"
+          : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
+      )}
+    >
+      {Icon ? <Icon className="size-3.5 shrink-0 text-slate-400" /> : <span className="size-1 rounded-full bg-slate-400 shrink-0 ml-0.5 mr-1" />}
+      <span className="truncate">{label}</span>
+    </Link>
+  );
+}
+
 function BlueprintSidebarContent({
   compact,
   className,
@@ -432,7 +532,7 @@ function BlueprintSidebarContent({
         aria-label="Spine Workspace home"
         className={cn("flex items-center gap-2.5 pb-3 pt-1", compact && "justify-center")}
       >
-        <SpineLogo variant="on-dark" className="size-8 shrink-0" />
+        <SpineLogo variant="on-dark" className="h-6 w-auto shrink-0" />
         {!compact && (
           <span className="font-semibold text-white text-[15px] tracking-tight">
             Spine Workspace
@@ -458,20 +558,85 @@ function BlueprintSidebarContent({
           active={pathname === "/workspace/recents" || pathname === "/workspace/recent-work"}
           compact={compact}
         />
-        <BlueprintNavItem
+        <BlueprintCollapsibleNavItem
           href="/workspace/personal"
           label="Personal"
           icon={UserRound}
-          active={pathname.startsWith("/workspace/personal")}
+          active={pathname === "/workspace/personal" || pathname.startsWith("/workspace/personal")}
           compact={compact}
-        />
-        <BlueprintNavItem
+          defaultExpanded={pathname.startsWith("/workspace/personal")}
+        >
+          <BlueprintSubNavItem
+            href="/workspace/personal/notes"
+            label="Notes"
+            icon={NotebookPen}
+            active={pathname === "/workspace/personal/notes"}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/personal/knowledge"
+            label="Knowledge Base"
+            icon={BookOpen}
+            active={pathname === "/workspace/personal/knowledge"}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/personal/brainstorming"
+            label="Brainstorming"
+            icon={Layers3}
+            active={pathname === "/workspace/personal/brainstorming"}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/personal/activity"
+            label="Activity"
+            icon={Activity}
+            active={pathname === "/workspace/personal/activity"}
+          />
+        </BlueprintCollapsibleNavItem>
+
+        <BlueprintCollapsibleNavItem
           href="/workspace/communications"
           label="Communications"
           icon={MessageSquare}
-          active={pathname.startsWith("/workspace/communications")}
+          active={pathname === "/workspace/communications" || pathname.startsWith("/workspace/communications")}
           compact={compact}
-        />
+          defaultExpanded={pathname.startsWith("/workspace/communications")}
+        >
+          <BlueprintSubNavItem
+            href="/workspace/communications/email"
+            label="Email"
+            icon={Mail}
+            active={pathname === "/workspace/communications/email" || pathname === "/workspace/inbox"}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/communications/calendar"
+            label="Calendar"
+            icon={CalendarDays}
+            active={pathname === "/workspace/communications/calendar"}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/communications/meetings"
+            label="Meetings"
+            icon={UsersRound}
+            active={pathname === "/workspace/communications/meetings"}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/communications/chat"
+            label="Chat"
+            icon={MessageCircle}
+            active={pathname === "/workspace/communications/chat"}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/communications/calls"
+            label="Calls"
+            icon={Phone}
+            active={pathname === "/workspace/communications/calls"}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/communications/documents"
+            label="Shared Documents"
+            icon={FileText}
+            active={pathname === "/workspace/communications/documents"}
+          />
+        </BlueprintCollapsibleNavItem>
 
         {/* 3. Active Group Card: My Work */}
         {compact ? (
@@ -537,10 +702,9 @@ function BlueprintSidebarContent({
                   <span>Organization</span>
                 </Link>
 
-                {/* Additional authorized projection views if any */}
+                {/* Role-governed domain views (derived from onboarding work profile) */}
                 {workItems
                   .filter((item) => item.id !== "all-work" && item.id !== "inbox" && !item.planned)
-                  .slice(0, 3)
                   .map((item) => (
                     <Link
                       key={item.id}
@@ -569,20 +733,85 @@ function BlueprintSidebarContent({
           active={pathname === "/workspace/twin" || pathname.startsWith("/workspace/twin")}
           compact={compact}
         />
-        <BlueprintNavItem
+        <BlueprintCollapsibleNavItem
           href="/platform"
           label="Platform"
           icon={Network}
-          active={pathname.startsWith("/platform") || pathname === "/workspace/platform"}
+          active={pathname === "/platform" || pathname.startsWith("/platform") || pathname === "/workspace/platform"}
           compact={compact}
-        />
-        <BlueprintNavItem
+          defaultExpanded={pathname.startsWith("/platform")}
+        >
+          <BlueprintSubNavItem
+            href="/platform/integration-manager"
+            label="Integration Manager"
+            icon={GitMerge}
+            active={pathname === "/platform/integration-manager"}
+          />
+          <BlueprintSubNavItem
+            href="/platform/connector-marketplace"
+            label="Marketplace"
+            icon={Globe}
+            active={pathname === "/platform/connector-marketplace"}
+          />
+          <BlueprintSubNavItem
+            href="/platform/capability-manager"
+            label="Capabilities"
+            icon={Layers3}
+            active={pathname === "/platform/capability-manager"}
+          />
+          <BlueprintSubNavItem
+            href="/platform/mcp-pool"
+            label="MCP Pool"
+            icon={Database}
+            active={pathname === "/platform/mcp-pool"}
+          />
+          <BlueprintSubNavItem
+            href="/platform/ai-models"
+            label="AI Models"
+            icon={Radio}
+            active={pathname === "/platform/ai-models"}
+          />
+        </BlueprintCollapsibleNavItem>
+
+        <BlueprintCollapsibleNavItem
           href="/admin"
           label="Admin"
           icon={ShieldCheck}
-          active={pathname.startsWith("/admin") || pathname === "/workspace/admin"}
+          active={pathname === "/admin" || pathname.startsWith("/admin") || pathname === "/workspace/admin"}
           compact={compact}
-        />
+          defaultExpanded={pathname.startsWith("/admin")}
+        >
+          <BlueprintSubNavItem
+            href="/admin/organizations"
+            label="Organizations"
+            icon={Building2}
+            active={pathname === "/admin/organizations"}
+          />
+          <BlueprintSubNavItem
+            href="/admin/users"
+            label="Users"
+            icon={UserRound}
+            active={pathname === "/admin/users"}
+          />
+          <BlueprintSubNavItem
+            href="/admin/roles"
+            label="Roles"
+            icon={UserCog}
+            active={pathname === "/admin/roles"}
+          />
+          <BlueprintSubNavItem
+            href="/admin/security"
+            label="Security"
+            icon={Lock}
+            active={pathname === "/admin/security"}
+          />
+          <BlueprintSubNavItem
+            href="/admin/billing"
+            label="Billing"
+            icon={CreditCard}
+            active={pathname === "/admin/billing"}
+          />
+        </BlueprintCollapsibleNavItem>
       </nav>
 
       {/* 5. Bottom Separator + Profile */}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BlueprintWorkbench } from "@/components/workbench/blueprint";
+import { MyWorkWorkbench } from "@/components/workbenches/my-work-workbench";
 
 export const metadata: Metadata = {
   title: "My Team – Work | SpineWorkspace",
@@ -7,5 +7,18 @@ export const metadata: Metadata = {
 };
 
 export default function TeamWorkPage() {
-  return <BlueprintWorkbench initialShell="default" initialMode="workbench" />;
+  return (
+    <MyWorkWorkbench
+      destination={{
+        label: "My Team",
+        href: "/workspace/work/team",
+        entity: "team_work",
+        projection: "table",
+        capability: "work:read",
+        description: "Team-scoped work, assignments, priorities, and outcomes across the shared Spine",
+        syncModes: ["webhook", "connector"],
+        sourceSystems: ["spine-work"],
+      }}
+    />
+  );
 }

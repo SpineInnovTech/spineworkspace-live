@@ -62,7 +62,22 @@ export function BlueprintWorkbench({
     if (role.includes("success") || dept.includes("success") || dept.includes("cs")) {
       return "account-success";
     }
-    return "account-success";
+    if (role.includes("eng") || dept.includes("eng") || dept.includes("tech") || dept.includes("producteng")) {
+      return "product-engineering";
+    }
+    if (role.includes("market") || dept.includes("market")) {
+      return "marketing";
+    }
+    if (role.includes("finan") || dept.includes("finan")) {
+      return "finance";
+    }
+    if (role.includes("rev") || dept.includes("rev")) {
+      return "revops";
+    }
+    if (role.includes("support") || role.includes("service") || dept.includes("support") || dept.includes("service")) {
+      return "service";
+    }
+    return "default";
   }, [initialShell, user, department, profile]);
 
   const [activeMode, setActiveMode] = useState<BlueprintMode>(initialMode);
