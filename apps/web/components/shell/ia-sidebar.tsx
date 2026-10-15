@@ -19,7 +19,7 @@
  */
 
 import Link from "next/link";
-import { useId, useState, type ReactNode } from "react";
+import { Fragment, useId, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
   Activity, BarChart3, Bell, BookOpen, BriefcaseBusiness, Building2,
@@ -379,7 +379,7 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
     <div
       data-testid="ia-sidebar"
       className={cn(
-        "flex h-full flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar",
+        "flex h-full flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar scrollbar-thin scrollbar-thumb-sidebar-border/40 scrollbar-track-transparent",
         compact ? "w-16" : "w-60",
         className
       )}
@@ -390,7 +390,7 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
         {!compact && (
           <div>
             <p className="font-display text-[15px] font-semibold tracking-tight text-white">SpineWorkspace</p>
-            <p className="text-[11px] text-white/60">by Spine InnovTech</p>
+            <p className="text-[11px] text-white/60">by Spine InnovLabs</p>
           </div>
         )}
       </div>
@@ -407,22 +407,34 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
           </div>
         )}
 
-        <nav aria-label="Workspace sections" className="space-y-3">
-          {WORKBENCH_SHELL.map((group) => {
+        <nav aria-label="Workspace sections" className={cn("space-y-3", compact && "space-y-2")}>
+          {WORKBENCH_SHELL.map((group, groupIndex) => {
+            const separator = compact && groupIndex > 0 ? (
+              <div
+                key={`sep-${group.id}`}
+                role="separator"
+                aria-hidden="true"
+                className="my-1.5 border-t border-sidebar-border/30"
+              />
+            ) : null;
+
             if (group.id === "home") {
               return (
-                <section key={group.id} aria-label="Home">
-                  {group.items.map((item) => (
-                    <ProfileLink
-                      key={item.id}
-                      href={item.href}
-                      label={item.label}
-                      active={pathname === item.href}
-                      compact={compact}
-                      planned={item.status === "planned"}
-                    />
-                  ))}
-                </section>
+                <Fragment key={group.id}>
+                  {separator}
+                  <section aria-label="Home">
+                    {group.items.map((item) => (
+                      <ProfileLink
+                        key={item.id}
+                        href={item.href}
+                        label={item.label}
+                        active={pathname === item.href}
+                        compact={compact}
+                        planned={item.status === "planned"}
+                      />
+                    ))}
+                  </section>
+                </Fragment>
               );
             }
 
@@ -431,88 +443,97 @@ export function IASidebar({ compact = false, className }: { compact?: boolean; c
               // the domain package (resolver-composed workMenu) follows it.
               const workItems = workNavItems(profile);
               return (
-                <NavigationSection
-                  key={`work:${pathname}`}
-                  label={group.label}
-                  icon={GROUP_ICONS.work}
-                  compact={compact}
-                  active={pathname === "/workspace/my-work" || pathname.startsWith("/workspace/work/")}
-                  initiallyOpen
-                >
-                  {workItems.map((item) => (
-                    <ProfileLink
-                      key={item.id}
-                      href={item.href}
-                      label={item.label}
-                      active={pathname === item.href}
-                      compact={compact}
-                      planned={item.planned ?? false}
-                      inactiveBadge={item.inactiveBadge}
-                    />
-                  ))}
-                  {!profile && !compact && (
-                    <p
-                      className="px-3 py-2 text-xs text-muted-foreground"
-                      role={profileState === "denied" ? "status" : undefined}
-                    >
-                      {profileState === "denied"
-                        ? "This domain isn't granted to your account — domain work views are not available here."
-                        : profileState === "unavailable"
-                          ? "Domain work views are unavailable right now."
-                          : "Resolving work views…"}
-                    </p>
-                  )}
-                </NavigationSection>
+                <Fragment key={group.id}>
+                  {separator}
+                  <NavigationSection
+                    key={`work:${pathname}`}
+                    label={group.label}
+                    icon={GROUP_ICONS.work}
+                    compact={compact}
+                    active={pathname === "/workspace/my-work" || pathname.startsWith("/workspace/work/")}
+                    initiallyOpen
+                  >
+                    {workItems.map((item) => (
+                      <ProfileLink
+                        key={item.id}
+                        href={item.href}
+                        label={item.label}
+                        active={pathname === item.href}
+                        compact={compact}
+                        planned={item.planned ?? false}
+                        inactiveBadge={item.inactiveBadge}
+                      />
+                    ))}
+                    {!profile && !compact && (
+                      <p
+                        className="px-3 py-2 text-xs text-muted-foreground"
+                        role={profileState === "denied" ? "status" : undefined}
+                      >
+                        {profileState === "denied"
+                          ? "This domain isn't granted to your account — domain work views are not available here."
+                          : profileState === "unavailable"
+                            ? "Domain work views are unavailable right now."
+                            : "Resolving work views…"}
+                      </p>
+                    )}
+                  </NavigationSection>
+                </Fragment>
               );
             }
 
             if (group.sections) {
               const items = group.id === "platform" ? PLATFORM_ITEMS : canAdminister ? ADMIN_ITEMS : [];
               return (
+                <Fragment key={group.id}>
+                  {separator}
+                  <NavigationSection
+                    key={`${group.id}:${pathname}`}
+                    label={group.label}
+                    icon={GROUP_ICONS[group.id]}
+                    compact={compact}
+                    active={items.some((item) => pathname === item.href)}
+                  >
+                    {group.id === "administration" && !canAdminister && !compact ? (
+                      <p className="px-3 py-2 text-xs text-muted-foreground">Organization administrator access required.</p>
+                    ) : null}
+                    {group.sections.map((section) => (
+                      <SystemSubsection
+                        key={section.id}
+                        label={section.label}
+                        items={items.filter((item) => section.itemIds.includes(item.id))}
+                        pathname={pathname}
+                        compact={compact}
+                      />
+                    ))}
+                  </NavigationSection>
+                </Fragment>
+              );
+            }
+
+            return (
+              <Fragment key={group.id}>
+                {separator}
                 <NavigationSection
                   key={`${group.id}:${pathname}`}
                   label={group.label}
                   icon={GROUP_ICONS[group.id]}
                   compact={compact}
-                  active={items.some((item) => pathname === item.href)}
+                  active={group.items.some((item) => item.href === pathname)}
+                  initiallyOpen={group.id === "my-work"}
                 >
-                  {group.id === "administration" && !canAdminister && !compact ? (
-                    <p className="px-3 py-2 text-xs text-muted-foreground">Organization administrator access required.</p>
-                  ) : null}
-                  {group.sections.map((section) => (
-                    <SystemSubsection
-                      key={section.id}
-                      label={section.label}
-                      items={items.filter((item) => section.itemIds.includes(item.id))}
-                      pathname={pathname}
+                  {group.items.map((item) => (
+                    <ProfileLink
+                      key={item.id}
+                      href={item.href}
+                      label={item.label}
+                      active={pathname === item.href}
                       compact={compact}
+                      planned={item.status === "planned"}
+                      badge={group.id === "my-work" ? badgeFor(item.id) : undefined}
                     />
                   ))}
                 </NavigationSection>
-              );
-            }
-
-            return (
-              <NavigationSection
-                key={`${group.id}:${pathname}`}
-                label={group.label}
-                icon={GROUP_ICONS[group.id]}
-                compact={compact}
-                active={group.items.some((item) => item.href === pathname)}
-                initiallyOpen={group.id === "my-work"}
-              >
-                {group.items.map((item) => (
-                  <ProfileLink
-                    key={item.id}
-                    href={item.href}
-                    label={item.label}
-                    active={pathname === item.href}
-                    compact={compact}
-                    planned={item.status === "planned"}
-                    badge={group.id === "my-work" ? badgeFor(item.id) : undefined}
-                  />
-                ))}
-              </NavigationSection>
+              </Fragment>
             );
           })}
           </nav>

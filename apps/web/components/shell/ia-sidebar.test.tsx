@@ -57,16 +57,19 @@ describe("option-1 navigation", () => {
   });
 
   it("keeps authorized destinations named and the current page identifiable when compact", () => {
-    render(<IASidebar compact />);
+    const { container } = render(<IASidebar compact />);
     expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/workspace/home");
     expect(screen.getByRole("link", { name: "Inbox" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Founder overview" }).getAttribute("aria-current")).toBe("page");
     expect(screen.queryByRole("link", { name: "Administration" })).toBeNull();
+    expect(container.querySelectorAll('[role="separator"]').length).toBeGreaterThan(0);
   });
 
   it("lets users quiet a navigation group without losing its destinations", () => {
     render(<IASidebar />);
     expect(screen.getByText("SpineWorkspace")).toBeTruthy();
+    expect(screen.getByText("by Spine InnovLabs")).toBeTruthy();
+    expect(screen.queryByText(/InnovTech/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Collapse My Work" }));
     expect(screen.queryByRole("link", { name: "Inbox" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Expand My Work" }));

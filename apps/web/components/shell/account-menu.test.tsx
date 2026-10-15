@@ -53,7 +53,7 @@ beforeEach(() => {
   vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false, addListener: vi.fn(), removeListener: vi.fn() })));
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks(); localStorage.clear(); document.documentElement.className = ""; });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks(); window.localStorage?.clear?.(); document.documentElement.className = ""; });
 
 async function openSidebarAccount() {
   render(<ThemeProvider attribute="class" defaultTheme="light"><DescopeAuthProvider><IASidebar /></DescopeAuthProvider></ThemeProvider>);
@@ -82,16 +82,16 @@ describe("Workbench account menu", () => {
     fireEvent.keyDown(within(menu).getByRole("menuitem", { name: /Appearance/ }), { key: "ArrowRight" });
     fireEvent.click(await screen.findByRole("menuitemradio", { name: "Dark" }));
     await waitFor(() => expect(document.documentElement.classList.contains("dark")).toBe(true));
-    expect(localStorage.getItem("theme")).toBe("dark");
+    expect(window.localStorage.getItem("theme")).toBe("dark");
   });
 
   it("waits for server logout before clearing identity and requesting a full sign-in navigation", async () => {
     let finishLogout!: (response: { ok: boolean }) => void;
     vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { finishLogout = resolve; })));
-    localStorage.setItem("iw_api_token", "legacy-token");
-    localStorage.setItem("iw_auth_token", "legacy-token");
-    localStorage.setItem("iw_tenant_id", "legacy-tenant");
-    localStorage.setItem("unrelated-preference", "keep");
+    window.localStorage.setItem("iw_api_token", "legacy-token");
+    window.localStorage.setItem("iw_auth_token", "legacy-token");
+    window.localStorage.setItem("iw_tenant_id", "legacy-tenant");
+    window.localStorage.setItem("unrelated-preference", "keep");
     const menu = await openSidebarAccount();
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Log Out" }));
     expect(await screen.findByText("Logging out…")).toBeTruthy();
@@ -99,7 +99,7 @@ describe("Workbench account menu", () => {
     expect(state.replace).not.toHaveBeenCalled();
     expect(state.navigateToSignIn).not.toHaveBeenCalled();
     expect(state.clearIdentity).not.toHaveBeenCalled();
-    expect(localStorage.getItem("iw_api_token")).toBe("legacy-token");
+    expect(window.localStorage.getItem("iw_api_token")).toBe("legacy-token");
     finishLogout({ ok: true });
     await waitFor(() => expect(state.navigateToSignIn).toHaveBeenCalledOnce());
     expect(state.clearIdentity).toHaveBeenCalledTimes(1);
@@ -109,16 +109,16 @@ describe("Workbench account menu", () => {
     // Preview renders without an SDK provider and never invokes the SDK hook.
     expect(state.useDescope).not.toHaveBeenCalled();
     expect(state.sdkLogout).not.toHaveBeenCalled();
-    expect(localStorage.getItem("iw_api_token")).toBeNull();
-    expect(localStorage.getItem("iw_auth_token")).toBeNull();
-    expect(localStorage.getItem("iw_tenant_id")).toBeNull();
-    expect(localStorage.getItem("unrelated-preference")).toBe("keep");
+    expect(window.localStorage.getItem("iw_api_token")).toBeNull();
+    expect(window.localStorage.getItem("iw_auth_token")).toBeNull();
+    expect(window.localStorage.getItem("iw_tenant_id")).toBeNull();
+    expect(window.localStorage.getItem("unrelated-preference")).toBe("keep");
   });
 
   it("keeps identity and a retryable error visible if logout fails", async () => {
     vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "test-project");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503 }));
-    localStorage.setItem("iw_api_token", "legacy-token");
+    window.localStorage.setItem("iw_api_token", "legacy-token");
     const menu = await openSidebarAccount();
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Log Out" }));
     expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Couldn't log out. Try again.");
@@ -127,7 +127,7 @@ describe("Workbench account menu", () => {
     expect(state.navigateToSignIn).not.toHaveBeenCalled();
     expect(state.clearIdentity).not.toHaveBeenCalled();
     expect(state.sdkLogout).not.toHaveBeenCalled();
-    expect(localStorage.getItem("iw_api_token")).toBe("legacy-token");
+    expect(window.localStorage.getItem("iw_api_token")).toBe("legacy-token");
   });
 
   it("waits for remembered-session logout after server logout and before clearing identity", async () => {
