@@ -18,6 +18,7 @@
  */
 
 import { execSync } from "child_process";
+import { createHmac } from "crypto";
 import { join } from "path";
 import { createRequire } from "module";
 import { fileURLToPath } from "url";
@@ -99,6 +100,26 @@ function assert(condition, message) {
     process.exit(1);
   }
   console.log(`   ✓ ${message}`);
+}
+
+function mintMcpBridgeToken(actor, secret) {
+  const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT", kid: "iw-edge-key-1" })).toString("base64url");
+  const now = Math.floor(Date.now() / 1000);
+  const payload = Buffer.from(
+    JSON.stringify({
+      iss: "https://auth.spineworkspace.com",
+      aud: "https://mcp.spineworkspace.com",
+      sub: actor.actorId,
+      tenant_id: actor.tenantId,
+      role: actor.roles[0] || "member",
+      scope: "continuity:read continuity:think continuity:write continuity:approve mcp:resources tenant:read memory:read context:share",
+      iat: now,
+      exp: now + 300,
+    })
+  ).toString("base64url");
+  const data = `${header}.${payload}`;
+  const sig = createHmac("sha256", secret).update(data).digest("base64url");
+  return `${data}.${sig}`;
 }
 
 async function run() {
@@ -330,10 +351,60 @@ async function run() {
   }
   assert(inboxRes.status === 200, `Inbox list executed successfully (HTTP ${inboxRes.status})`);
 
+  console.log("\n5. Host-Based Execution: AI Host queries deployed MCP Server directly...");
+  const hostToken = mintMcpBridgeToken(
+    { actorId: userId, tenantId: provisionedTenantId, roles: ["owner"] },
+    process.env.OAUTH_HS256_SECRET
+  );
+  const mcpUrl = process.env.MCP_POOL_URL || "https://mcp.test.spineworkspace.com";
+
+  // 5a: Host lists available tools
+  const toolsListRes = await fetch(mcpUrl, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${hostToken}`,
+      "Content-Type": "application/json",
+      "x-tenant-id": provisionedTenantId,
+    },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: "host-tools-list",
+      method: "tools/list",
+      params: {},
+    }),
+  });
+  assert(toolsListRes.status === 200, `Host tools/list succeeded (HTTP ${toolsListRes.status})`);
+  const toolsListData = await toolsListRes.json();
+  const toolsCount = toolsListData.result?.tools?.length || 0;
+  assert(toolsCount >= 20, `Host discovered active MCP tool surface: ${toolsCount} tools available`);
+
+  // 5b: Host executes memory context query via MCP JSON-RPC
+  const memoryCallRes = await fetch(mcpUrl, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${hostToken}`,
+      "Content-Type": "application/json",
+      "x-tenant-id": provisionedTenantId,
+    },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: "host-tool-call",
+      method: "tools/call",
+      params: {
+        name: "get_permitted_memory",
+        arguments: { scope: "user" },
+      },
+    }),
+  });
+  assert(memoryCallRes.status === 200, `Host get_permitted_memory succeeded (HTTP ${memoryCallRes.status})`);
+  const memoryCallData = await memoryCallRes.json();
+  assert(Boolean(memoryCallData.result?.content), "Host received valid structured MCP memory response");
+
   console.log("\n================================================================================");
   console.log(" ✅ ALL LIFECYCLE CHECKS PASSED!");
   console.log("    - New External User: Signup → Auto-Provision → Role Choice → Host Discovery → Work Started");
   console.log("    - Returning User: Login → Onboarding Skipped → Workspace Direct → Work Context Resumed");
+  console.log("    - Host-Based Execution: AI Host Discovers Tools → Executes MCP Operations");
   console.log("================================================================================\n");
 }
 
