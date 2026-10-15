@@ -91,14 +91,16 @@ export async function POST(request: NextRequest) {
     (goal as { domainId?: string }).domainId ||
     ((goal.metadata as Record<string, unknown> | undefined)?.domainId as string | undefined);
 
-  const isOwnerOrFounder =
+  const hasUniversalDomainAccess =
     actor.roles.includes("owner") ||
+    actor.roles.includes("admin") ||
+    actor.permissions.includes("domain:*") ||
     actor.permissions.includes("domain:all") ||
     actor.permissions.includes("*") ||
     actor.roles.includes("role:founder") ||
     actor.roles.includes("role:bizops");
 
-  if (!isOwnerOrFounder) {
+  if (!hasUniversalDomainAccess) {
     const permittedDomains = actor.permissions
       .filter((p) => p.startsWith("domain:"))
       .map((p) => p.replace("domain:", ""));
@@ -238,15 +240,19 @@ export async function GET(request: NextRequest) {
   }
 
   // 3. Principal Ownership & Domain Enforcement
-  const isOwnerOrFounder =
+  const isOwnerOrAdmin =
     actor.roles.includes("owner") ||
     actor.roles.includes("admin") ||
-    actor.permissions.includes("domain:all") ||
-    actor.permissions.includes("*") ||
     actor.roles.includes("role:founder") ||
     actor.roles.includes("role:bizops");
 
-  if (principalId && principalId !== actor.actorId && !isOwnerOrFounder) {
+  const hasUniversalDomainAccess =
+    isOwnerOrAdmin ||
+    actor.permissions.includes("domain:*") ||
+    actor.permissions.includes("domain:all") ||
+    actor.permissions.includes("*");
+
+  if (principalId && principalId !== actor.actorId && !isOwnerOrAdmin) {
     return NextResponse.json(
       {
         error: "forbidden_principal_access",
@@ -257,13 +263,13 @@ export async function GET(request: NextRequest) {
   }
 
   const domainId = url.searchParams.get("domainId");
-  const permittedDomains = isOwnerOrFounder
+  const permittedDomains = hasUniversalDomainAccess
     ? null
     : actor.permissions
         .filter((p) => p.startsWith("domain:"))
         .map((p) => p.replace("domain:", ""));
 
-  if (!isOwnerOrFounder && domainId && permittedDomains && !permittedDomains.includes(domainId)) {
+  if (!hasUniversalDomainAccess && domainId && permittedDomains && !permittedDomains.includes(domainId)) {
     return NextResponse.json(
       {
         error: "unauthorized_domain_access",
@@ -284,7 +290,7 @@ export async function GET(request: NextRequest) {
   let activeWork: Record<string, unknown> | null = null;
   try {
     const queryParams = new URLSearchParams({ limit: "10", tenant_id: targetTenant });
-    if (!isOwnerOrFounder) {
+    if (!isOwnerOrAdmin) {
       queryParams.set("mine", "true");
       queryParams.set("principal_id", actor.actorId);
       if (actor.workspaceId) queryParams.set("workspace_id", actor.workspaceId);
@@ -317,7 +323,7 @@ export async function GET(request: NextRequest) {
         if (!r.tenant_id || r.tenant_id !== targetTenant) return false;
 
         // Ownership boundary: For non-owners, the work record must belong to the actor (Fail Closed if missing)
-        if (!isOwnerOrFounder) {
+        if (!isOwnerOrAdmin) {
           const recordOwner =
             r.owner ||
             r.owner_id ||

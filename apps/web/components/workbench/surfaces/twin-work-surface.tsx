@@ -42,9 +42,10 @@ import { AgentActivity } from "../twin/agent-activity";
 import { ExecutionTimeline } from "../twin/execution-timeline";
 import { ArtifactInspector } from "../twin/artifact-inspector";
 import {
-  verifyReceiptCryptographically,
+  isValidReceiptFormat,
   verifyReceiptViaServerBoundary,
-} from "@/lib/capability/receipt-verifier";
+  type ReceiptVerificationResult,
+} from "@/lib/capability/receipt-client";
 
 export interface TwinWorkSurfaceProps {
   onBackToWorkbench?: () => void;
@@ -235,7 +236,7 @@ export function TwinWorkSurface({
           return;
         }
 
-        // Cryptographic receipt verification through verifyReceiptCryptographically & server boundary (EXEC-01, SEC-01)
+        // Cryptographic receipt verification through server boundary (EXEC-01, SEC-01)
         const candidateReceipt =
           (data?.executed?.receipt as string) ||
           (data?.executed?.receipt_id as string) ||
@@ -244,16 +245,29 @@ export function TwinWorkSurface({
           (data?.receipt_id as string) ||
           data?.executed;
 
-        let verificationResult = verifyReceiptCryptographically(candidateReceipt);
+        const candidateReceiptId =
+          typeof candidateReceipt === "string"
+            ? candidateReceipt.split(".")[0]
+            : (candidateReceipt?.receiptId as string) ||
+              (candidateReceipt?.receipt_id as string) ||
+              (candidateReceipt?.execution_id as string) ||
+              (data?.executed?.receipt_id as string) ||
+              (data?.executed?.execution_id as string) ||
+              "";
 
-        // When in browser and candidate is present, delegate to server boundary for HMAC cryptographic verification
-        if (typeof window !== "undefined" && candidateReceipt) {
+        let verificationResult: ReceiptVerificationResult = {
+          valid: isValidReceiptFormat(candidateReceiptId),
+          receiptId: isValidReceiptFormat(candidateReceiptId) ? candidateReceiptId : null,
+          cryptographicallyVerified: false,
+          reconciled: false,
+          verifiedAt: new Date().toISOString(),
+        };
+
+        // When candidate is present, delegate to server boundary for HMAC cryptographic verification
+        if (candidateReceiptId) {
           try {
             const serverVerification = await verifyReceiptViaServerBoundary({
-              receiptId:
-                verificationResult.receiptId ||
-                (typeof candidateReceipt === "string" ? candidateReceipt : (candidateReceipt as Record<string, unknown>)?.receiptId as string) ||
-                "",
+              receiptId: candidateReceiptId,
               signature:
                 (data?.executed?.signature as string) ||
                 (data?.signature as string) ||
@@ -266,11 +280,14 @@ export function TwinWorkSurface({
               verificationResult = serverVerification;
             }
           } catch {
-            // Fall back to local structural/hash verification if server endpoint is unreachable
+            // Keep unverified fail-closed state if server endpoint is unreachable
           }
         }
 
-        const hasValidReceipt = verificationResult.valid && !!verificationResult.receiptId;
+        const hasValidReceipt =
+          verificationResult.valid === true &&
+          verificationResult.cryptographicallyVerified === true &&
+          !!verificationResult.receiptId;
         const verifiedReceipt = verificationResult.receiptId || "";
 
         // Independent reconciliation check (provider reality matched expected effects)
@@ -287,10 +304,10 @@ export function TwinWorkSurface({
           data?.success === true;
 
         if (!hasValidReceipt || !isReconciled || !isExecutionComplete) {
-          const reason = !hasValidReceipt
-            ? `Hermes executed action but receipt verification failed: ${verificationResult.error || "invalid_receipt"}`
-            : !isReconciled
+          const reason = !isReconciled
             ? "Execution reconciliation failed: provider reality did not match expected effects"
+            : !hasValidReceipt
+            ? `Hermes executed action but receipt verification failed: ${verificationResult.error || "invalid_receipt"}`
             : "Hermes execution marked incomplete";
           const denId = `den_reconciliation_${Date.now().toString(36)}`;
           setDenialEvidenceId(denId);

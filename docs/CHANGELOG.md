@@ -22,6 +22,30 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-SEC · SPINE-GOV · SPINE-EXEC · SPINE-AUTH · SPINE-UI]** Production-Path Security Certification: Cryptographic Signature Enforcement, Fail-Closed Signing Secrets, Browser-Safe Receipt Boundary, and Member Work Recovery (2026-10-15).
+  - P0-1: Enforced cryptographic HMAC signatures on Hermes execution payloads:
+    - Added `signExecutionPayload` helper computing canonical manifest digests and HMAC-SHA256 signatures.
+    - Updated `verifyReceiptCryptographically` in `apps/web/lib/capability/receipt-verifier.ts` to require valid HMAC signatures matching the server signing key before granting `cryptographicallyVerified: true`. Unsigned execution objects are strictly marked `cryptographicallyVerified: false`.
+    - Hardened BFF endpoint `POST /api/capability/verify-receipt`: enforces identifier binding (`body.receiptId` must match payload/token ID, blocking token substitution attacks), tenant/workspace scoping (`payloadTenant === actor.tenantId`), strict cryptographic verification, and authoritative reconciliation checks (`reconciled: true && matches === true`).
+  - P0-2: Eliminated published fallback secret key:
+    - Completely removed hardcoded fallback string `"spine_harness_egress_proxy_secret_key_2026"` from `verify-receipt/route.ts` and `receipt-verifier.ts`.
+    - Enforced fail-closed behavior: `/api/capability/verify-receipt` returns HTTP 500 (`signing_secret_not_configured`) when neither `APPROVAL_SIGNING_SECRET` nor `HARNESS_SIGNING_SECRET` is configured in the environment.
+  - P1-1: Restored browser/server architectural boundary (Rule R10):
+    - Created browser-safe client module `apps/web/lib/capability/receipt-client.ts` with zero `node:crypto` imports, exposing `isValidReceiptFormat` and `verifyReceiptViaServerBoundary`.
+    - Updated client component `TwinWorkSurface.tsx` to import solely from `receipt-client.ts`, requiring `verificationResult.cryptographicallyVerified === true` before completing DAG steps.
+  - P1-2: Fixed ordinary member work recovery:
+    - In `apps/web/lib/capability/actor.ts`, preserved Gateway permissions and granted workspace domain entitlements (`domain:*`) to members and managers by default.
+    - In `apps/web/app/api/twin/work/route.ts`, added `hasUniversalDomainAccess` check in both POST and GET routes, allowing non-restricted members to persist and query their owned work records without false 403 blocks.
+  - Proof:
+    - Customer Zero Live Acceptance Gates: 8/8 PASSED LIVE (`npx tsx scripts/verify-customer-zero-live-gates.mjs`).
+    - Dedicated Verify-Receipt Route Security Suite: 11/11 tests passed (`pnpm --filter @spineworkspace/web test app/api/capability/verify-receipt/route.test.ts`).
+    - Receipt Verifier Unit Suite: 14/14 tests passed (`pnpm --filter @spineworkspace/web test lib/capability/receipt-verifier.test.ts`).
+    - Cross-Tenant Isolation Suite: 18/18 tests passed (`pnpm --filter @spineworkspace/web test components/workbench/registry/cross-tenant-isolation.test.ts`).
+    - All Workbench Suites: 20/20 test files (124/124 tests) passed clean (`pnpm --filter @spineworkspace/web test lib/capability/receipt-verifier.test.ts app/api/capability/verify-receipt/route.test.ts components/workbench`).
+    - Architecture Boundaries: 26/26 passed (`node scripts/check-architecture-boundaries.mjs --strict`).
+    - Deployment Policy: 5/5 passed (`node --test scripts/check-deployment-policy.test.mjs`).
+    - Git formatting: clean (0 errors via `git diff --check`).
+
 - **[SPINE-DOC · SPINE-CTX · SPINE-UI · SPINE-TWIN · SPINE-GOV]** Three Adaptive Intelligence Layers Canonical Architecture & Target Operating Model (2026-10-15).
   - Adopted ADR-2026-10-15-01 (`docs/canonical/adr/ADR-2026-10-15-01-three-adaptive-intelligence-layers.md`) and canonical document 35 (`docs/canonical/35-THREE-ADAPTIVE-INTELLIGENCE-LAYERS.md`).
   - Formalized the Three Interconnected Adaptive Systems:

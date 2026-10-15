@@ -100,6 +100,31 @@ export function signReceiptToken(receiptId: string, secretKey: string): string {
 }
 
 /**
+ * Signs an execution payload using HMAC-SHA256 and computes the canonical manifest digest.
+ */
+export function signExecutionPayload(
+  payload: Record<string, unknown>,
+  secretKey: string
+): Record<string, unknown> {
+  const { signature: _sig, ...unsigned } = payload;
+  const manifestDigest =
+    typeof unsigned.manifestDigest === "string" && /^[0-9a-f]{64}$/i.test(unsigned.manifestDigest)
+      ? unsigned.manifestDigest
+      : typeof unsigned.immutableDigest === "string" && /^[0-9a-f]{64}$/i.test(unsigned.immutableDigest)
+      ? unsigned.immutableDigest
+      : sha256Hex(canonicalJsonString(unsigned));
+
+  const payloadToSign = canonicalJsonString({ ...unsigned, manifestDigest });
+  const signature = hmacSign(payloadToSign, secretKey);
+
+  return {
+    ...unsigned,
+    manifestDigest,
+    signature,
+  };
+}
+
+/**
  * Signs an ActionReceipt using HMAC-SHA256 and computes the canonical hash.
  */
 export function signActionReceipt(
@@ -139,9 +164,7 @@ export function verifyReceiptCryptographically(
   const effectiveKey =
     secretKey ||
     (typeof window === "undefined" && typeof process !== "undefined" && process?.env
-      ? process.env.APPROVAL_SIGNING_SECRET ||
-        process.env.HARNESS_SIGNING_SECRET ||
-        "spine_harness_egress_proxy_secret_key_2026"
+      ? process.env.APPROVAL_SIGNING_SECRET || process.env.HARNESS_SIGNING_SECRET || undefined
       : undefined);
 
   // Case 1: String receipt ID or token
@@ -175,6 +198,7 @@ export function verifyReceiptCryptographically(
           return {
             valid: false,
             receiptId,
+            cryptographicallyVerified: false,
             error: "invalid_cryptographic_signature",
             verifiedAt,
           };
@@ -192,6 +216,7 @@ export function verifyReceiptCryptographically(
       return {
         valid: false,
         receiptId,
+        cryptographicallyVerified: false,
         error: "signature_verification_key_required",
         verifiedAt,
       };
@@ -277,6 +302,7 @@ export function verifyReceiptCryptographically(
           return {
             valid: false,
             receiptId: actionReceipt.receiptId,
+            cryptographicallyVerified: false,
             error: "invalid_cryptographic_signature",
             verifiedAt,
           };
@@ -349,10 +375,49 @@ export function verifyReceiptCryptographically(
       };
     }
 
+    // Verify cryptographic signature: unsigned execution objects MUST NOT receive cryptographicallyVerified: true
+    const signature = typeof obj.signature === "string" ? obj.signature : null;
+    let cryptographicallyVerified = false;
+
+    if (signature) {
+      if (!effectiveKey) {
+        return {
+          valid: false,
+          receiptId: candidateReceiptId,
+          cryptographicallyVerified: false,
+          error: "signature_verification_key_required",
+          verifiedAt,
+        };
+      }
+
+      const { signature: _sig, cryptographicallyVerified: _cv, ...unsigned } = obj;
+      const payloadWithDigest = canonicalJsonString({ ...unsigned, manifestDigest: digest || undefined });
+      const payloadWithoutDigest = canonicalJsonString(unsigned);
+
+      const matches =
+        verifyHmacSignature(payloadWithDigest, signature, effectiveKey) ||
+        verifyHmacSignature(payloadWithoutDigest, signature, effectiveKey) ||
+        (digest ? verifyHmacSignature(digest, signature, effectiveKey) : false) ||
+        verifyHmacSignature(candidateReceiptId, signature, effectiveKey);
+
+      if (!matches) {
+        return {
+          valid: false,
+          receiptId: candidateReceiptId,
+          cryptographicallyVerified: false,
+          error: "invalid_cryptographic_signature",
+          verifiedAt,
+        };
+      }
+
+      cryptographicallyVerified = true;
+    }
+
     return {
       valid: true,
       receiptId: candidateReceiptId,
-      cryptographicallyVerified: !!digest,
+      cryptographicallyVerified,
+      algorithm: cryptographicallyVerified ? "HMAC-SHA256" : undefined,
       manifestDigest: digest || undefined,
       verifiedAt,
     };
