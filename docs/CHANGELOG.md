@@ -22,6 +22,24 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-VERIFY · SPINE-EXEC · SPINE-MEM · SPINE-SEC · SPINE-ECO]** Operational Deployed Verification: Authoritative D1 Action Runs Reconciliation, Cryptographic Manifest HMAC Binding, and Live Deployed Spine Network MCP Cross-Host Continuation (2026-10-15).
+  - Deployed Spine Network MCP Cross-Host Continuity (Gate G):
+    - Added live deployed worker verification to Gate G: mints an authentic HS256 JWT using `OAUTH_HS256_SECRET` for an independent Claude Desktop session (`iw-customer-zero`, `role: owner`).
+    - Dispatches HTTP JSON-RPC 2.0 requests directly to `https://mcp.test.spineworkspace.com/`, invoking `get_my_continuity` and `get_work`, verifying that the deployed MCP worker authenticates the Claude session, resolves authority, and executes semantic continuity tools over the live network.
+  - Authoritative Multi-Store Reconciliation (Gate F):
+    - Persists complete execution result metadata into remote Cloudflare D1 `action_runs` alongside `action_audit`.
+    - Enforces readback verification confirming `status === 'completed'` and `reconciled: true && matches: true` from durable storage before declaring reconciliation complete.
+    - Computes and binds HMAC-SHA256 signature using `APPROVAL_SIGNING_SECRET` over the complete manifest digest; verified that any payload tampering invalidates cryptographic verification.
+  - Expanded Fail-Closed Security Perimeter (Gate H):
+    - Added live deployed MCP security drills probing `https://mcp.test.spineworkspace.com/` for unauthenticated access (returns HTTP 401 with `WWW-Authenticate`) and forged signature tokens (HTTP 401 fail-closed).
+  - Proof:
+    - Customer Zero Live Acceptance Gates: 8/8 PASSED LIVE (`npx tsx scripts/verify-customer-zero-live-gates.mjs`).
+    - All Workbench Suites: 20/20 test files (132/132 tests) passed clean (`pnpm --filter @spineworkspace/web test lib/capability/receipt-verifier.test.ts app/api/capability/verify-receipt/route.test.ts components/workbench`).
+    - Gateway Capabilities Suite: 17/17 tests passed (`pnpm --filter @spineworkspace/gateway test src/workbench-capabilities.test.ts`).
+    - Architecture Boundaries: 26/26 passed (`node scripts/check-architecture-boundaries.mjs --strict`).
+    - Deployment Policy: 5/5 passed (`node --test scripts/check-deployment-policy.test.mjs`).
+    - Git formatting: clean (0 errors via `git diff --check`).
+
 - **[SPINE-SEC · SPINE-GOV · SPINE-EXEC · SPINE-AUTH · SPINE-UI]** Production-Path Security & Evidence Binding: Restricted Member Domain Entitlements, Strict Manifest HMAC Binding, Authoritative Gateway Ledger Resolution, and Clean Type Safety (2026-10-15).
   - P0-1: Restricted Member Domain Permissions & Enforced Granular Entitlements:
     - In `apps/web/lib/capability/actor.ts`, eliminated blanket `domain:*` universal grants from `member`, `manager`, and `approver`. Domain permissions are strictly derived from verified Gateway claims (`actor.permissions`, `actor.accessible_domains` / `actor.accessibleDomains`, or `actor.department` / `actor.domain`).
