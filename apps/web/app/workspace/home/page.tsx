@@ -1,5 +1,5 @@
-import { HomeIASurface } from "@/components/views/home-ia-surface";
 import type { Metadata } from "next";
+import { BlueprintWorkbench } from "@/components/workbench/blueprint";
 
 export const metadata: Metadata = {
   title: "Home – Daily Brief",
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <HomeIASurface />;
+  return <BlueprintWorkbench />;
 }

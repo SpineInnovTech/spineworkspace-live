@@ -2,28 +2,13 @@
 
 /**
  * Revenue Operations — Dashboard View
- *
- * Governed operational surface matching Spine InnovLabs marketing design system tokens
- * (#0176D3, #032D60, #1BA784) and UI Bakery-style editable table & decision workflows.
+ * Replicates the Blueprint Model for Revenue Operations Work Section.
  */
 
-import { EditableDomainView } from "@/components/l1/shared/editable-domain-view";
-import { getDomainViewPreset } from "@/components/l1/shared/domain-view-presets";
+import { DomainWorkShell } from "@/components/workbench/blueprint/shells/domain-work-shell";
 
 export function RevopsDashboardView() {
-  const preset = getDomainViewPreset("revops", "dashboard");
-  return (
-    <EditableDomainView
-      domainId="revops"
-      domainLabel="Revenue Operations"
-      viewId="dashboard"
-      viewTitle={preset.viewTitle}
-      viewDescription={preset.viewDescription}
-      kpis={preset.kpis}
-      initialRecords={preset.initialRecords}
-      heroRecord={preset.heroRecord}
-    />
-  );
+  return <DomainWorkShell domain="revops" />;
 }
 
 export default RevopsDashboardView;

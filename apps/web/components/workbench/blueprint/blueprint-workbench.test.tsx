@@ -1,0 +1,287 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { BlueprintWorkbench } from "./blueprint-workbench";
+import { BlueprintModeBar } from "./blueprint-mode-bar";
+import { AccountSuccessShell } from "./shells/account-success-shell";
+import { FounderBizOpsShell } from "./shells/founder-bizops-shell";
+import { SalesShell } from "./shells/sales-shell";
+import { CanvasMode } from "./modes/canvas-mode";
+import { GraphMode } from "./modes/graph-mode";
+import { TwinMode } from "./modes/twin-mode";
+
+// Mock auth hook and department provider
+vi.mock("@/lib/hooks/use-authenticated-user", () => ({
+  useAuthenticatedUser: () => ({
+    user: {
+      userId: "usr_test_1",
+      tenantId: "cust_zero_tenant",
+      roles: ["Account Success Lead"],
+      workProfile: { role: "Account Success Lead", projectionId: "account-success" },
+    },
+    status: "authenticated",
+  }),
+}));
+
+vi.mock("@/components/providers/department-provider", () => ({
+  useDepartment: () => ({
+    department: { slug: "account-success", name: "Account Success" },
+    profile: { projectionId: "account-success" },
+  }),
+}));
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("Blueprint Workbench Architecture", () => {
+  it("renders the master Blueprint Mode Bar with all 8 modes", () => {
+    const handleModeChange = vi.fn();
+    const handleShellChange = vi.fn();
+
+    render(
+      <BlueprintModeBar
+        activeMode="workbench"
+        onModeChange={handleModeChange}
+        activeShell="account-success"
+        onShellChange={handleShellChange}
+      />
+    );
+
+    expect(screen.getByTestId("mode-tab-workbench")).toBeDefined();
+    expect(screen.getByTestId("mode-tab-canvas")).toBeDefined();
+    expect(screen.getByTestId("mode-tab-table")).toBeDefined();
+    expect(screen.getByTestId("mode-tab-graph")).toBeDefined();
+    expect(screen.getByTestId("mode-tab-twin")).toBeDefined();
+    expect(screen.getByTestId("mode-tab-documents")).toBeDefined();
+    expect(screen.getByTestId("mode-tab-automations")).toBeDefined();
+    expect(screen.getByTestId("mode-tab-analytics")).toBeDefined();
+
+    fireEvent.click(screen.getByTestId("mode-tab-canvas"));
+    expect(handleModeChange).toHaveBeenCalledWith("canvas");
+
+    fireEvent.click(screen.getByTestId("mode-tab-graph"));
+    expect(handleModeChange).toHaveBeenCalledWith("graph");
+
+    fireEvent.click(screen.getByTestId("mode-tab-twin"));
+    expect(handleModeChange).toHaveBeenCalledWith("twin");
+  });
+
+  describe("Shell 1: Regular User Workbench Shell (Account Success)", () => {
+    it("renders the 4 canonical KPIs, Renewal Pipeline chart, My Accounts table, Top Renewal Risks, Spine Twin, and Active Work", () => {
+      const handleOpenCanvas = vi.fn();
+      render(<AccountSuccessShell onOpenCanvasForAccount={handleOpenCanvas} />);
+
+      // Title & Subtitle
+      expect(screen.getByText("Account Success Workbench")).toBeDefined();
+      expect(screen.getByText("One role → One domain view → Personalized workbench")).toBeDefined();
+
+      // 4 KPIs
+      expect(screen.getByText("$12.4M")).toBeDefined();
+      expect(screen.getByText("82")).toBeDefined();
+      expect(screen.getByText("12")).toBeDefined();
+      expect(screen.getByText("45")).toBeDefined();
+
+      // Accounts Table
+      expect(screen.getAllByText("Acme Corp").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Globex Corp").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Initech").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Umbrella Corp").length).toBeGreaterThan(0);
+
+      // Click Action -> switches to Canvas
+      const reviewBtn = screen.getByTestId("action-acc-acme");
+      fireEvent.click(reviewBtn);
+      expect(handleOpenCanvas).toHaveBeenCalledWith("Acme Corp");
+
+      // Top Renewal Risks
+      expect(screen.getByText("Top Renewal Risks")).toBeDefined();
+      expect(screen.getByText("Globex Corporation")).toBeDefined();
+
+      // Spine Twin Side Panel
+      expect(screen.getByText("Spine Twin")).toBeDefined();
+      expect(screen.getByText("Analyze renewal risks")).toBeDefined();
+
+      // Active Work
+      expect(screen.getByText("Context Assembly Agent")).toBeDefined();
+      expect(screen.getByText("Analyzing 12 accounts")).toBeDefined();
+    });
+  });
+
+  describe("Shell 2: Founder / Business Ops Workbench Shell", () => {
+    it("renders organization-wide ARR, NRR, Pipeline, Active Projects, Company Performance, Key Priorities, and Cross-Domain Insights", () => {
+      render(<FounderBizOpsShell />);
+
+      expect(screen.getByText("Organization Workbench")).toBeDefined();
+      expect(screen.getByText("All domains accessible → Cross-domain view → Organization workbench")).toBeDefined();
+
+      expect(screen.getByText("$48.2M")).toBeDefined();
+      expect(screen.getByText("92%")).toBeDefined();
+      expect(screen.getByText("$8.4M")).toBeDefined();
+      expect(screen.getByText("24")).toBeDefined();
+
+      expect(screen.getByText("Company Performance")).toBeDefined();
+      expect(screen.getByText("Key Priorities")).toBeDefined();
+      expect(screen.getByText("1. Q4 Revenue Target")).toBeDefined();
+      expect(screen.getByText("Cross-Domain Insights")).toBeDefined();
+      expect(screen.getByText("Recent Cross-Domain Activity")).toBeDefined();
+    });
+  });
+
+  describe("Shell 3: Sales User Workbench Shell", () => {
+    it("renders Sales pipeline, Open Opps, Commitments, Win Rate, Pipeline by Stage, Top Opportunities, and Recent Opportunities", () => {
+      render(<SalesShell />);
+
+      expect(screen.getByText("Sales Workbench")).toBeDefined();
+      expect(screen.getByText("One role → One domain view (Sales) → Personalized workbench")).toBeDefined();
+
+      expect(screen.getByText("$8.4M")).toBeDefined();
+      expect(screen.getByText("42")).toBeDefined();
+      expect(screen.getByText("$2.1M")).toBeDefined();
+      expect(screen.getByText("76%")).toBeDefined();
+
+      expect(screen.getByText("Pipeline by Stage")).toBeDefined();
+      expect(screen.getByText("Top Opportunities")).toBeDefined();
+      expect(screen.getByText("Recent Opportunities")).toBeDefined();
+      expect(screen.getByText("Today's Activities")).toBeDefined();
+    });
+  });
+
+  describe("Mode 5: Canvas Mode", () => {
+    it("renders Acme Corp Renewal Plan with Hero, Executive Summary callout, Account Details table with Review contract, and Renewal Timeline", () => {
+      const handleOpenGraph = vi.fn();
+      const handleOpenTwin = vi.fn();
+
+      render(<CanvasMode onOpenGraph={handleOpenGraph} onOpenTwin={handleOpenTwin} />);
+
+      expect(screen.getByText("Acme Corp — Renewal Plan")).toBeDefined();
+      expect(screen.getByTestId("canvas-hero")).toBeDefined();
+      expect(screen.getByText("Acme Corporation")).toBeDefined();
+
+      // Executive Summary
+      expect(screen.getByTestId("canvas-exec-summary")).toBeDefined();
+      expect(
+        screen.getByText(
+          "Acme Corp is a strategic customer with $1.2M ARR and 82 health score. 3 renewal risks identified with recommended interventions."
+        )
+      ).toBeDefined();
+
+      // Account Details table
+      expect(screen.getByTestId("canvas-account-details")).toBeDefined();
+      expect(screen.getByText("Sarah Chen")).toBeDefined();
+      expect(screen.getByText("Michael Torres")).toBeDefined();
+      expect(screen.getByText("Priya Desai")).toBeDefined();
+
+      // Review contract button opens contract modal
+      const reviewContractBtn = screen.getByTestId("btn-review-contract-c1");
+      fireEvent.click(reviewContractBtn);
+      expect(screen.getByText("Review Contract — Acme Corp")).toBeDefined();
+      expect(screen.getByText("MSA-2024-ACME")).toBeDefined();
+
+      // Renewal Timeline
+      expect(screen.getByTestId("canvas-renewal-timeline")).toBeDefined();
+      expect(screen.getByText("Contract Review")).toBeDefined();
+      expect(screen.getByText("Customer Call")).toBeDefined();
+      expect(screen.getByText("Proposal")).toBeDefined();
+      expect(screen.getAllByText("Close").length).toBeGreaterThan(0);
+
+      // Close the contract modal
+      const closeButtons = screen.getAllByRole("button", { name: "Close" });
+      fireEvent.click(closeButtons[0]);
+    });
+  });
+
+  describe("Mode 6: Graph Mode", () => {
+    it("renders interactive SVG Context Graph with Acme Corp hub, radial nodes, node inspector, and legend filters", () => {
+      const handleOpenCanvas = vi.fn();
+      render(<GraphMode onOpenCanvas={handleOpenCanvas} />);
+
+      expect(screen.getByText("Acme Corp — Context Graph")).toBeDefined();
+      expect(screen.getByTestId("context-graph-svg")).toBeDefined();
+      expect(screen.getByTestId("node-hub")).toBeDefined();
+
+      // Check node inspector defaults to Acme Corp hub
+      expect(screen.getByTestId("node-inspector")).toBeDefined();
+      expect(screen.getByText("Primary enterprise anchor customer with active multi-year contract and high strategic significance.")).toBeDefined();
+
+      // Click Sarah Chen node -> updates inspector
+      const sarahNode = screen.getByTestId("node-people");
+      fireEvent.click(sarahNode);
+      expect(screen.getByText("VP of Information Technology and executive sponsor for the SpineWorkspace deployment.")).toBeDefined();
+
+      // Legend & Filters
+      expect(screen.getByText("Legend & Filters")).toBeDefined();
+    });
+  });
+
+  describe("Mode 7: Twin Mode (Full Workbench)", () => {
+    it("renders Renewal Planning Active Work, 3/5 progress, checklist, Review Plan dialog, artifacts, and agent activity stream", () => {
+      const handleOpenCanvas = vi.fn();
+      render(<TwinMode onOpenCanvas={handleOpenCanvas} />);
+
+      expect(screen.getByText("Renewal Planning — Active Work")).toBeDefined();
+      expect(screen.getByText("Analyze renewal risks for Acme Corp and prepare an intervention plan.")).toBeDefined();
+      expect(screen.getByText("3 / 5 completed (60%)")).toBeDefined();
+
+      // Checklist steps
+      expect(screen.getByText("Context collected from CRM, documents and tickets")).toBeDefined();
+      expect(screen.getByText("Renewal risks analyzed")).toBeDefined();
+      expect(screen.getByText("Expansion opportunities identified")).toBeDefined();
+      expect(screen.getByText("Preparing intervention plan")).toBeDefined();
+      expect(screen.getByText("Awaiting your review and approval")).toBeDefined();
+
+      // Review Plan modal
+      const reviewBtn = screen.getByTestId("btn-review-plan");
+      fireEvent.click(reviewBtn);
+      expect(screen.getByText("Governed Review: Renewal Plan Intervention")).toBeDefined();
+      const cancelBtn = screen.getByRole("button", { name: "Cancel" });
+      fireEvent.click(cancelBtn);
+
+      // Artifacts
+      expect(screen.getByText("Generated Artifacts")).toBeDefined();
+      expect(screen.getByText("Renewal Analysis")).toBeDefined();
+      expect(screen.getByText("Risk Assessment")).toBeDefined();
+
+      // Agent Activity
+      expect(screen.getByText("Agent Activity")).toBeDefined();
+      expect(screen.getByText("Context Assembly Agent")).toBeDefined();
+      expect(screen.getByText("Evaluation Agent")).toBeDefined();
+    });
+  });
+
+  describe("Master BlueprintWorkbench Integration", () => {
+    it("mounts and switches between all modes dynamically", () => {
+      render(<BlueprintWorkbench initialMode="workbench" />);
+
+      // Starts in workbench shell
+      expect(screen.getByTestId("account-success-shell")).toBeDefined();
+
+      // Switch to Canvas Mode
+      fireEvent.click(screen.getByTestId("mode-tab-canvas"));
+      expect(screen.getByTestId("canvas-mode")).toBeDefined();
+
+      // Switch to Graph Mode
+      fireEvent.click(screen.getByTestId("mode-tab-graph"));
+      expect(screen.getByTestId("graph-mode")).toBeDefined();
+
+      // Switch to Twin Mode
+      fireEvent.click(screen.getByTestId("mode-tab-twin"));
+      expect(screen.getByTestId("twin-mode")).toBeDefined();
+
+      // Switch to Table Mode
+      fireEvent.click(screen.getByTestId("mode-tab-table"));
+      expect(screen.getByTestId("table-mode")).toBeDefined();
+
+      // Switch to Documents Mode
+      fireEvent.click(screen.getByTestId("mode-tab-documents"));
+      expect(screen.getByTestId("documents-mode")).toBeDefined();
+
+      // Switch to Automations Mode
+      fireEvent.click(screen.getByTestId("mode-tab-automations"));
+      expect(screen.getByTestId("automations-mode")).toBeDefined();
+
+      // Switch to Analytics Mode
+      fireEvent.click(screen.getByTestId("mode-tab-analytics"));
+      expect(screen.getByTestId("analytics-mode")).toBeDefined();
+    });
+  });
+});

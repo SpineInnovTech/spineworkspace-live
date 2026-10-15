@@ -2,27 +2,22 @@
 
 /**
  * Sales Operations — Dashboard View
- *
- * Governed operational surface matching Spine InnovLabs marketing design system tokens
- * (#0176D3, #032D60, #1BA784) and UI Bakery-style editable table & decision workflows.
+ * Replicates the Blueprint Model (Shell 3: Sales User Workbench Shell)
  */
 
-import { EditableDomainView } from "@/components/l1/shared/editable-domain-view";
-import { getDomainViewPreset } from "@/components/l1/shared/domain-view-presets";
+import { useRouter } from "next/navigation";
+import { SalesShell } from "@/components/workbench/blueprint/shells/sales-shell";
 
 export function SalesopsDashboardView() {
-  const preset = getDomainViewPreset("salesops", "dashboard");
+  const router = useRouter();
+
   return (
-    <EditableDomainView
-      domainId="salesops"
-      domainLabel="Sales Operations"
-      viewId="dashboard"
-      viewTitle={preset.viewTitle}
-      viewDescription={preset.viewDescription}
-      kpis={preset.kpis}
-      initialRecords={preset.initialRecords}
-      heroRecord={preset.heroRecord}
-    />
+    <div className="w-full h-full overflow-y-auto" data-testid="salesops-dashboard-view">
+      <SalesShell
+        onOpenCanvasForOpportunity={(opp) => router.push(`/workspace?mode=canvas&opportunity=${encodeURIComponent(opp)}`)}
+        onOpenTwinAction={(prompt) => router.push(`/workspace?mode=twin&prompt=${encodeURIComponent(prompt)}`)}
+      />
+    </div>
   );
 }
 

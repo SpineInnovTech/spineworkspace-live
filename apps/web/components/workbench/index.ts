@@ -33,3 +33,4 @@ export { TwinWorkGraph } from "./twin/twin-work-graph";
 export { AgentActivity } from "./twin/agent-activity";
 export { ExecutionTimeline } from "./twin/execution-timeline";
 export { ArtifactInspector } from "./twin/artifact-inspector";
+export * from "./blueprint";

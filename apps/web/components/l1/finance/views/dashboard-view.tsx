@@ -1,29 +1,14 @@
 "use client";
 
 /**
- * Finance & Billing — Dashboard View
- *
- * Governed operational surface matching Spine InnovLabs marketing design system tokens
- * (#0176D3, #032D60, #1BA784) and UI Bakery-style editable table & decision workflows.
+ * Finance — Dashboard View
+ * Replicates the Blueprint Model for Finance & Accounting Work Section.
  */
 
-import { EditableDomainView } from "@/components/l1/shared/editable-domain-view";
-import { getDomainViewPreset } from "@/components/l1/shared/domain-view-presets";
+import { DomainWorkShell } from "@/components/workbench/blueprint/shells/domain-work-shell";
 
 export function FinanceDashboardView() {
-  const preset = getDomainViewPreset("finance", "dashboard");
-  return (
-    <EditableDomainView
-      domainId="finance"
-      domainLabel="Finance & Billing"
-      viewId="dashboard"
-      viewTitle={preset.viewTitle}
-      viewDescription={preset.viewDescription}
-      kpis={preset.kpis}
-      initialRecords={preset.initialRecords}
-      heroRecord={preset.heroRecord}
-    />
-  );
+  return <DomainWorkShell domain="finance" />;
 }
 
 export default FinanceDashboardView;

@@ -22,6 +22,27 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI · SPINE-WORK · SPINE-PROJ]** Blueprint Model Implementation across Workbench & L1 Work Views (2026-10-15).
+  - Implemented the complete 7-surface architectural blueprint model directly in `apps/web`:
+    - Top Mode Bar: `[Workbench]` | `[Canvas]` | `[Table]` | `[Graph]` | `[Twin]` | `[Documents]` | `[Automations]` | `[Analytics]`, with shell selector, sync indicators, Customize, and Ask Twin actions.
+    - Shell 1 (Account Success Workbench): 4 KPIs ($12.4M Renewal Pipeline, 82 Customer Health, 12 At Risk, 45d Avg Days), Subtabs (`Overview`, `Renewals`, `Health`, `Risks`, `Commitments`, `Trends`), monthly stacked pipeline chart, Top Renewal Risks card, My Accounts actionable table, Spine Twin side panel with action pills, and Active Work card. Subtabs dynamically route to authentic L1 views (`SuccessPlansView`, `AccountHealthView`, `CSAtRiskView`, `CompanyGrowthView`, `InsightsView`).
+    - Shell 2 (Founder / Business Ops Workbench): Organization Workbench ($48.2M ARR, 92% NRR, $8.4M Pipeline, 24 Active Projects), Subtabs (`Overview`, `Financials`, `Customers`, `Product`, `Engineering`, `People`, `Operations`), Company Performance multi-series chart, Key Priorities with progress bars, Cross-Domain Insights, and Recent Cross-Domain Activity. Subtabs dynamically route to authentic L1 views (`MetricsView`, `CSAccountsView`, `ArchitectureView`, `ProjectsView`, `HumanResourcesView`, `OperationsCenterView`).
+    - Shell 3 (Sales User Workbench): Sales Workbench ($8.4M Pipeline, 42 Open Opps, $2.1M Commitments, 76% Win Rate), Subtabs (`Pipeline`, `Opportunities`, `Forecast`, `Activity`, `Accounts`), Pipeline by Stage chart, Top Opportunities list, Recent Opportunities table with stage badges, Spine Twin panel, and Today's Activities schedule. Subtabs dynamically route to authentic L1 views (`PipelineView`, `DealsView`, `SalesopsPerformanceView`, `SalesopsActivitiesView`, `ClientsView`).
+    - Mode 4 (Workbench Mode): Task management with checkboxes (Today, Week, Overdue), Recent Communications, Key Metrics, and Upcoming Meetings.
+    - Mode 5 (Canvas Mode): "Acme Corp — Renewal Plan" editable document with Hero banner, Executive Summary, Account Details table with Review Contract modal, and milestone Renewal Timeline.
+    - Mode 6 (Graph Mode): "Acme Corp — Context Graph" interactive SVG radial network with central hub, connected radial nodes, category filters, and Node Inspector card.
+    - Mode 7 (Twin Mode): Full Workbench Twin coordination surface with "Renewal Planning — Active Work", DAG milestone checklist, Review Plan modal, generated artifacts list, and live agent activity stream.
+    - Domain Work Shell & L1 Views Integration: Added `DomainWorkShell` and updated `apps/web/components/l1/*/views` (Account Success, SalesOps, BizOps, Product & Engineering, Marketing, Finance, RevOps, Service) and `WorkRegionSlots` to replicate the Blueprint model.
+  - Proof:
+    - `apps/web/components/workbench/blueprint/blueprint-workbench.test.tsx`: 8/8 tests pass (100%).
+    - `apps/web/components/workbench/unified-workbench.test.tsx`: 14/14 tests pass (100%).
+    - `apps/web/components/workbench/domain-workbenches.test.tsx`: 12/12 tests pass (100%).
+    - `apps/web/app/workspace/page.test.tsx`: 4/4 tests pass (100%).
+    - Total unit & integration tests: 75/75 passing.
+    - TypeScript typecheck: `pnpm --filter @spineworkspace/web typecheck` clean (0 errors).
+    - `git diff --check`: clean (0 errors).
+
+
 - **[SPINE-UI · SPINE-AUTH · SPINE-EXEC · SPINE-VERIFY · SPINE-OPS]** Real Browser Automation E2E Verification & Proof via Playwright + Google Chrome (2026-10-15).
   - Executed the complete end-to-end customer journey using headless Google Chrome 130+ driven by Playwright against the live Next.js application on `http://localhost:3000` connected to deployed workers (`gateway-test`, `integratewise-hermes-test`, `govern-test`, `mcp.test.spineworkspace.com`):
     - Phase 1: Real external customer signup, automatic tenant provisioning (`tenant-<sub_slug>`), interactive onboarding role selection (`sales-manager`, `saas`), active workspace entry, and persistent Twin Work creation (`POST /api/twin/work`) verified with screenshots.

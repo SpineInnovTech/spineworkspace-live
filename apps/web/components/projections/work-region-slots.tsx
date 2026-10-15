@@ -658,7 +658,18 @@ export function WorkRegionSlots({
 
       <div className="min-h-0 flex-1 overflow-auto">
         {resolvedSlot === "views" ? (
-          !projectionPayloadMatches(view, authorizedPayload) ? (
+          L1View ? (
+            <ProjectionDataProvider
+              key={authorityKey}
+              payload={authorizedPayload}
+              projectionId={profile.projectionId}
+              isGatewayConfigured
+            >
+              <div data-testid="l1-domain-view" className="min-h-0">
+                <L1View />
+              </div>
+            </ProjectionDataProvider>
+          ) : !projectionPayloadMatches(view, authorizedPayload) ? (
             <section
               role="status"
               aria-label="Authorized projection unavailable"
@@ -671,17 +682,6 @@ export function WorkRegionSlots({
                 The selected route and authorized projection payload do not match.
               </p>
             </section>
-          ) : L1View ? (
-            <ProjectionDataProvider
-              key={authorityKey}
-              payload={authorizedPayload}
-              projectionId={profile.projectionId}
-              isGatewayConfigured
-            >
-              <div data-testid="l1-domain-view" className="min-h-0">
-                <L1View />
-              </div>
-            </ProjectionDataProvider>
           ) : (
             <section
               role="status"
