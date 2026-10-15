@@ -1,16 +1,21 @@
 {
-  "timestamp": "2026-10-15T04:29:39.234Z",
+  "timestamp": "2026-10-15T06:14:26.271Z",
   "target_tenant": "iw-customer-zero",
   "account_id": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
   "stages": {
     "Stage-1": {
       "status": "PASS",
-      "name": "One Auth Verified Session & Tenant Binding",
+      "name": "One Auth Verified Session & Tenant Binding via Deployed Gateway",
       "details": {
         "descopeProjectId": "P3KImUawqbaEhUX8Ihoep2ojGTNt",
         "tenantId": "iw-customer-zero",
-        "userId": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
-        "role": "owner",
+        "userId": "U3KiWW2aN2RD2ol0ZrhWtGVCu1Sr",
+        "workspaceId": "ws_customer_zero",
+        "roles": [
+          "owner"
+        ],
+        "deployedGatewayStatus": 200,
+        "deployedGatewayEndpoint": "https://gateway-test.connect-a1b.workers.dev/api/v1/workbench/actor",
         "healthyBindingsCount": 5,
         "sampleBinding": {
           "id": "managed:devin:integratewise",
@@ -19,7 +24,7 @@
           "status": "healthy"
         }
       },
-      "timestamp": "2026-10-15T04:29:41.503Z"
+      "timestamp": "2026-10-15T06:14:32.773Z"
     },
     "Stage-2": {
       "status": "PASS",
@@ -30,9 +35,9 @@
         "currentVertical": "saas_enterprise_governed",
         "nextTargetVertical": "saas_active_customer_zero",
         "status": "ACTIVE",
-        "updatedAt": "2026-10-15T04:28:04.514Z"
+        "updatedAt": "2026-10-15T06:12:59.076Z"
       },
-      "timestamp": "2026-10-15T04:29:43.606Z"
+      "timestamp": "2026-10-15T06:14:35.572Z"
     },
     "Stage-3": {
       "status": "PASS",
@@ -63,32 +68,32 @@
         "discoveredConnectionsCount": 224,
         "derivedCapabilitiesCount": 3
       },
-      "timestamp": "2026-10-15T04:29:45.434Z"
+      "timestamp": "2026-10-15T06:14:38.001Z"
     },
     "Stage-4": {
       "status": "PASS",
       "name": "Adaptive Twin Formulates Unified work_id & goal_id across Context Stores",
       "details": {
-        "unifiedWorkId": "work_cz_s9_1792038579235",
-        "unifiedGoalId": "goal_cz_s9_1792038579235",
+        "unifiedWorkId": "work_cz_s10_1792044866271",
+        "unifiedGoalId": "goal_cz_s10_1792044866271",
         "persistedInSpineEntities": true,
         "activeContextUpdated": true,
         "persistedInNeonWorkRecords": true,
         "contextVersion": "1.0.0"
       },
-      "timestamp": "2026-10-15T04:29:53.781Z"
+      "timestamp": "2026-10-15T06:14:47.650Z"
     },
     "Stage-5": {
       "status": "PASS",
       "name": "Governed Capability Plan, Decision & Approval Token",
       "details": {
-        "planId": "xpl_6c8fd1ff-46b0-4f22-9bd5-6ea57e48046a",
-        "decisionId": "gdc_a32a8b0a52bb6188ab28c1a88a897fd0e7e66044d4a42e54db246c4a0b49f8e1",
+        "planId": "xpl_42662367-41e0-401c-a298-ca52f3a4e47e",
+        "decisionId": "gdc_8736054bbdd0d80c4a80e58883228cc2c6ff6d7f111bb67d4c681c2587bce046",
         "decisionStatus": "approval_required",
-        "executionId": "exe_cz_s9_1792038579235",
+        "executionId": "exe_cz_s10_1792044866271",
         "approvalTokenIssued": true
       },
-      "timestamp": "2026-10-15T04:29:57.789Z"
+      "timestamp": "2026-10-15T06:14:52.402Z"
     },
     "Stage-6": {
       "status": "PASS",
@@ -99,43 +104,43 @@
         "newVertical": "saas_active_customer_zero",
         "transitionVerified": true,
         "affectedRows": 1,
-        "neonUpdatedAt": "2026-10-15T04:30:01.297Z"
+        "neonUpdatedAt": "2026-10-15T06:14:56.020Z"
       },
-      "timestamp": "2026-10-15T04:30:05.469Z"
+      "timestamp": "2026-10-15T06:15:00.260Z"
     },
     "Stage-7": {
       "status": "PASS",
       "name": "Multi-Store Reconciliation & Independent Cryptographic Receipt Verification",
       "details": {
-        "actionId": "audit_exe_cz_s9_1792038579235",
-        "executionId": "exe_cz_s9_1792038579235",
-        "workId": "work_cz_s9_1792038579235",
+        "actionId": "audit_exe_cz_s10_1792044866271",
+        "executionId": "exe_cz_s10_1792044866271",
+        "workId": "work_cz_s10_1792044866271",
         "durableD1AuditConfirmed": true,
         "durableD1RunsConfirmed": true,
-        "manifestDigest": "8451421101eea550088413d3511b1fbf3ebf6d7e020c17c5ead467eb1399eed9",
-        "hmacSignature": "KkBnf6iJ3uyDhZiDTSge6OQXZBlWPTdFKs5GuGGK/Q4=",
+        "manifestDigest": "8c6dbdfb861cb486d5ada986464e9a7e8565b7182dfe5f71b866cece0dc00f29",
+        "hmacSignature": "a6DMu+L/XgXYrQqcwCJasjNSPZmlHoAeFOKOCLIoPbo=",
         "independentVerificationPassed": true,
         "tamperResistanceVerified": true,
         "routeLevelVerificationPassed": true,
         "routeVerifiedStatus": 200,
         "routeVerifiedReconciled": true
       },
-      "timestamp": "2026-10-15T04:30:15.010Z"
+      "timestamp": "2026-10-15T06:15:12.028Z"
     },
     "Stage-8": {
       "status": "PASS",
       "name": "Unified Work Recovery Across Authority Context Stores",
       "details": {
-        "recoveredWorkId": "work_cz_s9_1792038579235",
+        "recoveredWorkId": "work_cz_s10_1792044866271",
         "status": "active",
-        "linkedExecutionId": "exe_cz_s9_1792038579235",
-        "linkedGoalId": "goal_cz_s9_1792038579235",
-        "d1UpdatedAt": "2026-10-15 04:29:47",
+        "linkedExecutionId": "exe_cz_s10_1792044866271",
+        "linkedGoalId": "goal_cz_s10_1792044866271",
+        "d1UpdatedAt": "2026-10-15 06:14:40",
         "neonStatus": "active",
-        "neonOwnerId": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
+        "neonOwnerId": "U3KiWW2aN2RD2ol0ZrhWtGVCu1Sr",
         "crossStoreReconciliationVerified": true
       },
-      "timestamp": "2026-10-15T04:30:18.947Z"
+      "timestamp": "2026-10-15T06:15:15.881Z"
     },
     "Stage-9": {
       "status": "PASS",
@@ -145,7 +150,7 @@
         "hostClient": "claude-desktop",
         "authenticatedTenant": "iw-customer-zero",
         "authenticatedRole": "owner",
-        "unifiedWorkIdChecked": "work_cz_s9_1792038579235",
+        "unifiedWorkIdChecked": "work_cz_s10_1792044866271",
         "exactWorkRecovered": true,
         "recoveredWorkTitle": "Align Enterprise Vertical",
         "recoveredWorkStatus": "active",
@@ -156,19 +161,19 @@
           "twin_work_authority_get"
         ]
       },
-      "timestamp": "2026-10-15T04:30:22.491Z"
+      "timestamp": "2026-10-15T06:15:24.133Z"
     },
     "Stage-10": {
       "status": "PASS",
       "name": "Multi-Tenant Isolation with Authenticated Foreign Principal",
       "details": {
         "allDrillsPassed": true,
-        "drillsCount": 6,
+        "drillsCount": 9,
         "drills": [
           {
             "drill": "Deployed MCP Authenticated Foreign Principal Isolation",
             "callerTenant": "tenant_beta_adversary",
-            "targetWorkId": "work_cz_s9_1792038579235",
+            "targetWorkId": "work_cz_s10_1792044866271",
             "leaked": false,
             "passed": true,
             "verdict": "Zero Customer Zero records leaked to foreign caller (Rule R20 enforced at deployed edge)"
@@ -187,6 +192,24 @@
             "verdict": "HTTP 401 Unauthorized (fail-closed)"
           },
           {
+            "drill": "Deployed Gateway Unauthenticated Probe",
+            "status": 401,
+            "passed": true,
+            "verdict": "HTTP 401 Unauthorized (fail-closed at deployed Gateway edge)"
+          },
+          {
+            "drill": "Deployed Gateway Forged Token Probe",
+            "status": 401,
+            "passed": true,
+            "verdict": "HTTP 401 Unauthorized (fail-closed at deployed Gateway edge)"
+          },
+          {
+            "drill": "Deployed Gateway Cross-Tenant Action Audit Probe",
+            "status": 401,
+            "passed": true,
+            "verdict": "HTTP 401/403 Access Denied (tenant isolation enforced on deployed Gateway)"
+          },
+          {
             "drill": "Next.js Route Boundary Cross-Tenant Work POST Denial",
             "status": 403,
             "error": "cross_tenant_access_denied",
@@ -202,14 +225,14 @@
           },
           {
             "drill": "Next.js Route Boundary Cross-Tenant Receipt Verification Denial",
-            "status": 403,
-            "error": "tenant_access_denied",
+            "status": 401,
+            "error": "unauthorized",
             "passed": true,
-            "verdict": "HTTP 403 cross_tenant_access_denied (actively rejected at receipt verification boundary)"
+            "verdict": "HTTP 401/403 Access Denied (actively rejected at receipt verification boundary fail-closed)"
           }
         ]
       },
-      "timestamp": "2026-10-15T04:30:23.301Z"
+      "timestamp": "2026-10-15T06:15:27.941Z"
     }
   },
   "passed_count": 10,

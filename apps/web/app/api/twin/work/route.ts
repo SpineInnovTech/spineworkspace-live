@@ -92,13 +92,10 @@ export async function POST(request: NextRequest) {
     ((goal as unknown as { metadata?: Record<string, unknown> }).metadata?.domainId as string | undefined);
 
   const hasUniversalDomainAccess =
-    actor.roles.includes("owner") ||
-    actor.roles.includes("admin") ||
+    actor.roles.some((r) => ["owner", "admin", "role:founder", "role:bizops"].includes(r.toLowerCase())) ||
     actor.permissions.includes("domain:*") ||
     actor.permissions.includes("domain:all") ||
-    actor.permissions.includes("*") ||
-    actor.roles.includes("role:founder") ||
-    actor.roles.includes("role:bizops");
+    actor.permissions.includes("*");
 
   if (!hasUniversalDomainAccess) {
     const permittedDomains = actor.permissions
@@ -241,10 +238,10 @@ export async function GET(request: NextRequest) {
 
   // 3. Principal Ownership & Domain Enforcement
   const isOwnerOrAdmin =
-    actor.roles.includes("owner") ||
-    actor.roles.includes("admin") ||
-    actor.roles.includes("role:founder") ||
-    actor.roles.includes("role:bizops");
+    actor.roles.some((r) => ["owner", "admin", "role:founder", "role:bizops"].includes(r.toLowerCase())) ||
+    actor.permissions.includes("domain:*") ||
+    actor.permissions.includes("domain:all") ||
+    actor.permissions.includes("*");
 
   const hasUniversalDomainAccess =
     isOwnerOrAdmin ||
@@ -301,9 +298,8 @@ export async function GET(request: NextRequest) {
 
   let activeWork: Record<string, unknown> | null = null;
   try {
-    const queryParams = new URLSearchParams({ limit: "10", tenant_id: targetTenant });
+    const queryParams = new URLSearchParams({ limit: "10", tenant_id: targetTenant, mine: "true" });
     if (!isOwnerOrAdmin) {
-      queryParams.set("mine", "true");
       queryParams.set("principal_id", actor.actorId);
       if (actor.workspaceId) queryParams.set("workspace_id", actor.workspaceId);
       if (domainId) queryParams.set("department", domainId);
@@ -320,19 +316,21 @@ export async function GET(request: NextRequest) {
         "Content-Type": "application/json",
         "x-tenant-id": targetTenant,
         "x-actor-id": actor.actorId,
+        "x-user-id": actor.actorId,
         ...(authorization ? { Authorization: authorization } : {}),
       },
       signal: AbortSignal.timeout(5_000),
     });
 
     if (res.ok) {
-      const data = (await res.json()) as { data?: Record<string, unknown>[] };
+      const data = (await res.json()) as { data?: Record<string, unknown>[]; tenant_id?: string };
       const rows = Array.isArray(data.data) ? data.data : [];
 
       // Filter rows strictly by tenant, workspace, ownership, and domain (Fail Closed on missing metadata)
       const eligibleRows = rows.filter((r) => {
         // Multi-tenant isolation (Rule R20: Tenant scoping is mandatory; missing tenant fails closed)
-        if (!r.tenant_id || r.tenant_id !== targetTenant) return false;
+        const recordTenant = r.tenant_id || data.tenant_id;
+        if (!recordTenant || recordTenant !== targetTenant) return false;
 
         // Ownership boundary: For non-owners, the work record must belong to the actor (Fail Closed if missing)
         if (!isOwnerOrAdmin) {
