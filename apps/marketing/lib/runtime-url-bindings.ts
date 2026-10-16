@@ -4,8 +4,8 @@
  */
 
 import {
-  compiledUrlBinding,
-  type CompiledUrlBindingKey,
+    compiledUrlBinding,
+    type CompiledUrlBindingKey,
 } from "@spineworkspace/config/runtime-url-binding";
 
 function binding(name: CompiledUrlBindingKey, fallback: string): string {
@@ -24,22 +24,27 @@ export const SPINE_WORKSPACE_APP = binding(
   binding("NEXT_PUBLIC_WEB_URL", "https://app.spineworkspace.com"),
 );
 
-/** Product marketing apex (not InnovLabs parent site). */
+/** Product marketing apex (not the Spine InnovTech corporate site). */
 export const SPINE_WORKSPACE_APEX = binding(
   "SPINE_WORKSPACE_APEX",
   binding("NEXT_PUBLIC_SPINE_WORKSPACE_APEX", "https://spineworkspace.com"),
 );
 
-/** Parent company marketing — resolved public URL (pre-cutover host by default). */
+// Corporate (Spine InnovTech) marketing. Env var names keep the SPINE_INNOVLABS_*
+// spelling during the rename (Approach A) so deployed environments keep resolving;
+// the default fallback URLs below are the correct InnovTech hosts. Renaming the
+// env var names is a later coordinated ops change (NAME-03, docs/TRACEABILITY.md).
+
+/** Corporate marketing — resolved public URL (pre-cutover host by default). */
 export const SPINE_INNOVLABS_SITE = binding(
   "SPINE_INNOVLABS_SITE",
-  binding("NEXT_PUBLIC_SPINE_INNOVLABS_SITE", "https://spineinnovlabs.spineworkspace.com"),
+  binding("NEXT_PUBLIC_SPINE_INNOVLABS_SITE", "https://spineinnovtech.spineworkspace.com"),
 );
 
-/** InnovLabs apex after DNS cutover (static target; redirects are Worker-side). */
+/** Corporate apex after DNS cutover at launch (static target; redirects are Worker-side). */
 export const SPINE_INNOVLABS_CANONICAL_URL = binding(
   "SPINE_INNOVLABS_CANONICAL_URL",
-  binding("NEXT_PUBLIC_SPINE_INNOVLABS_CANONICAL_URL", "https://spineinnovlabs.com"),
+  binding("NEXT_PUBLIC_SPINE_INNOVLABS_CANONICAL_URL", "https://spineinnovtech.com"),
 );
 
 const WORKSPACE_DOMAIN = binding("SPINE_WORKSPACE_DOMAIN", "spineworkspace.com");
