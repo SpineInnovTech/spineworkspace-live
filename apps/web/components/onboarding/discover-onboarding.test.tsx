@@ -18,7 +18,7 @@ describe("role-first onboarding", () => {
     vi.stubGlobal("fetch", fetcher);
     render(<DiscoverOnboarding />);
     fireEvent.click(await screen.findByRole("radio", { name: "Personal Work" }));
-    fillContext(); fireEvent.click(screen.getByRole("button", { name: "Save role and explore connections" }));
+    fillContext(); fireEvent.click(screen.getByRole("button", { name: "Save role and continue" }));
     await screen.findByText("2 plugins reported · Other tool counts are unknown.");
     expect(screen.queryByText(/0 MCP servers/)).toBeNull();
   });
@@ -29,7 +29,7 @@ describe("role-first onboarding", () => {
     vi.stubGlobal("fetch", fetcher);
     render(<DiscoverOnboarding nextPath="/workspace/settings" />);
     fireEvent.click(await screen.findByRole("radio", { name: "Sales Representative" }));
-    fillContext(); fireEvent.click(screen.getByRole("button", { name: "Save role and explore connections" }));
+    fillContext(); fireEvent.click(screen.getByRole("button", { name: "Save role and continue" }));
     const continueButton = await screen.findByRole("button", { name: "Continue to workspace" });
     expect((continueButton as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(continueButton);
@@ -45,7 +45,7 @@ describe("role-first onboarding", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("button", { name: "Continue to workspace" })).toBeNull();
     expect(screen.queryByRole("radio", { name: "Founder / Executive" })).toBeNull();
-    const save = screen.getByRole("button", { name: "Save role and explore connections" });
+    const save = screen.getByRole("button", { name: "Save role and continue" });
     expect((save as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("radio", { name: "Sales Representative" }));
     expect((save as HTMLButtonElement).disabled).toBe(true);
@@ -63,7 +63,7 @@ describe("role-first onboarding", () => {
     vi.stubGlobal("fetch", fetcher);
     render(<DiscoverOnboarding />);
     fireEvent.click(await screen.findByRole("radio", { name: "Sales Representative" }));
-    fillContext(); fireEvent.click(screen.getByRole("button", { name: "Save role and explore connections" }));
+    fillContext(); fireEvent.click(screen.getByRole("button", { name: "Save role and continue" }));
     await screen.findByRole("alert");
     expect(screen.queryByText("No host reports yet")).toBeNull();
     expect(fetcher).toHaveBeenCalledTimes(2);
@@ -77,12 +77,26 @@ describe("role-first onboarding", () => {
     vi.stubGlobal("fetch", fetcher);
     render(<DiscoverOnboarding />);
     fireEvent.click(await screen.findByRole("radio", { name: "Personal Work" }));
-    fillContext(); fireEvent.click(screen.getByRole("button", { name: "Save role and explore connections" }));
+    fillContext(); fireEvent.click(screen.getByRole("button", { name: "Save role and continue" }));
     await screen.findByRole("alert");
     expect(screen.queryByText("No host reports yet")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Retry discovery" }));
     await screen.findByText("No host reports yet");
     await screen.findByText("Not reported");
     expect(screen.queryByText("Your environment is connected")).toBeNull();
+  });
+
+  it("tells a founder the account is already complete and reuses a reported host", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ availableWorkRoles: ["founder"], workProfile: null }))
+      .mockResolvedValueOnce(Response.json({ workProfile: { role: "founder", projectionId: "founderops" } }))
+      .mockResolvedValueOnce(Response.json({ hosts: [{ id: "grok", kind: "ai-agent", status: "discovered", mcpServers: 1, skills: 0, plugins: 0, agents: 0 }], externalAccounts: [] }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<DiscoverOnboarding />);
+    fireEvent.click(await screen.findByRole("radio", { name: "Founder / Executive" }));
+    fillContext();
+    fireEvent.click(screen.getByRole("button", { name: "Save role and continue" }));
+    expect(await screen.findByRole("heading", { name: "This account already has a host connection" })).toBeTruthy();
+    expect(screen.getByText(/As founder you see every domain from this one account/)).toBeTruthy();
+    expect(screen.getByText(/Do not connect the same host again/)).toBeTruthy();
   });
 });

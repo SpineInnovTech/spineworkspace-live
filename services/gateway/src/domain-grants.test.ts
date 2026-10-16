@@ -39,10 +39,12 @@ describe("One Access role → domain grants", () => {
     expect(allowedDomainsForRole("member")).toEqual(["account-success", "personal"]);
   });
 
-  it("a chosen work role narrows an owner to that projection plus Personal", () => {
-    const grant = roleGrantFor("owner", { work_profile: { role: "sales-rep" } });
-    expect(grant.departments).toEqual(["sales", "personal"]);
-    expect(grant.permissions).toEqual(roleGrantFor("owner").permissions);
+  it("a saved work role does not split an owner or admin account", () => {
+    for (const role of ["owner", "admin"] as const) {
+      const grant = roleGrantFor(role, { work_profile: { role: "sales-rep" } });
+      expect(grant.departments).toEqual([...ALL_DEPARTMENTS]);
+      expect(grant.permissions).toEqual(roleGrantFor(role).permissions);
+    }
   });
 
   it("role selection cannot add a domain absent from verified membership grants", () => {
@@ -57,8 +59,13 @@ describe("One Access role → domain grants", () => {
     }
   });
 
-  it("ignores a client-supplied projection id and resolves the registered work role", () => {
+  it("ignores a client-supplied projection id and keeps the owner's complete account", () => {
     expect(roleGrantFor("owner", { work_profile: { role: "cs-manager", projectionId: "finance" } }).departments)
+      .toEqual([...ALL_DEPARTMENTS]);
+  });
+
+  it("a member stays inside the membership grant when a projection id is posted", () => {
+    expect(roleGrantFor("member", { work_profile: { role: "cs-manager", projectionId: "finance" } }).departments)
       .toEqual(["account-success", "personal"]);
   });
 });

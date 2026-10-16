@@ -1,46 +1,59 @@
 "use client";
 
 import Link from "next/link";
-import { Bookmark, ExternalLink, FileText, FolderKanban, Sparkles } from "lucide-react";
+import { Bookmark, ExternalLink, FolderKanban, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { useMemoryRead } from "@/lib/spine-network/hooks";
+import { SpineNetworkError } from "@/lib/spine-network/client";
+import { MemorySurfaceState, type MemorySurfaceEntry } from "@/lib/spine-network/memory-surface";
 
-const BOOKMARKS = [
-  {
-    id: "bm-1",
-    title: "Acme Corp — 24-Month Renewal Master Agreement (Clause 14.2)",
-    category: "Saved Entity",
-    domain: "Legal / Account Success",
-    href: "/workspace/work",
-    updatedAt: "Saved 2h ago",
-  },
-  {
-    id: "bm-2",
-    title: "Q4 RevOps Global Forecast & Quota Attainment Model",
-    category: "Reference",
-    domain: "RevOps",
-    href: "/workspace/work/organization",
-    updatedAt: "Saved yesterday",
-  },
-  {
-    id: "bm-3",
-    title: "EU Data Residency Attestation Runbook (eu-central-1)",
-    category: "Knowledge Item",
-    domain: "Personal Knowledge Base",
-    href: "/workspace/personal/knowledge",
-    updatedAt: "Saved 3d ago",
-  },
-  {
-    id: "bm-4",
-    title: "Host-to-Host A2A Bridge Specification (ChatGPT · Claude · Kimi-K3)",
-    category: "Architecture Reference",
-    domain: "My Twin",
-    href: "/workspace/twin?tab=host-estate",
-    updatedAt: "Saved 5d ago",
-  },
-];
+interface BookmarkItem {
+  id: string;
+  title: string;
+  category: string;
+  domain: string;
+  href?: string;
+  updatedAt: string;
+}
+
+function toBookmark(entry: MemorySurfaceEntry): BookmarkItem | null {
+  if (typeof entry.value === "string" && entry.value.trim()) {
+    return {
+      id: entry.id,
+      title: entry.value.trim(),
+      category: entry.category ?? "Bookmark",
+      domain: "",
+      updatedAt: entry.timestamp,
+    };
+  }
+  if (typeof entry.value !== "object" || entry.value === null) return null;
+  const record = entry.value as Record<string, unknown>;
+  const title = typeof record.title === "string" ? record.title : typeof record.name === "string" ? record.name : null;
+  if (!title) return null;
+  const href = typeof record.href === "string" && record.href.startsWith("/") ? record.href : undefined;
+  return {
+    id: entry.id,
+    title,
+    category: typeof record.category === "string" ? record.category : "Bookmark",
+    domain: typeof record.domain === "string" ? record.domain : "",
+    href,
+    updatedAt: entry.timestamp,
+  };
+}
 
 export default function PersonalBookmarksPage() {
+  const { data, error, isLoading } = useMemoryRead({ scope: "user", category: "bookmark" });
+  const entries: MemorySurfaceEntry[] = Array.isArray(data.memory.entries)
+    ? (data.memory.entries as MemorySurfaceEntry[])
+    : [];
+  const bookmarks = entries.flatMap((entry) => {
+    const item = entry ? toBookmark(entry) : null;
+    return item ? [item] : [];
+  });
+  const denied = error instanceof SpineNetworkError && (error.status === 401 || error.status === 403);
+  const unavailable = Boolean(error) && !denied;
+
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-6" data-testid="personal-bookmarks-page">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
@@ -56,7 +69,7 @@ export default function PersonalBookmarksPage() {
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
-              Saved entities, references, links, and knowledge items — distinct from Pinned items in Recents.
+              Saved entities from the personal Spine. Distinct from pinned items in Recents.
             </p>
           </div>
         </div>
@@ -78,35 +91,46 @@ export default function PersonalBookmarksPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {BOOKMARKS.map((item) => (
-          <Card key={item.id} className="flex flex-col justify-between gap-3 border-border/80 bg-card/80 p-4">
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <Badge variant="secondary" className="text-[10px]">
-                  {item.category}
-                </Badge>
-                <span className="text-[11px] text-muted-foreground">{item.updatedAt}</span>
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading bookmarks from the personal Spine.</p>
+      ) : denied || unavailable ? (
+        <MemorySurfaceState
+          denied={denied}
+          deniedMessage="Access denied — the personal Spine did not permit this bookmark read."
+          unavailableMessage="Bookmarks are unavailable — the personal Spine read did not complete."
+          label="Bookmarks"
+        />
+      ) : bookmarks.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No bookmarks have been saved to the personal Spine.</p>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {bookmarks.map((item) => (
+            <Card key={item.id} className="flex flex-col justify-between gap-3 border-border/80 bg-card/80 p-4">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <Badge variant="secondary" className="text-[10px]">
+                    {item.category}
+                  </Badge>
+                  <span className="text-[11px] text-muted-foreground">{item.updatedAt}</span>
+                </div>
+                <h2 className="text-sm font-semibold text-foreground">{item.title}</h2>
+                {item.domain ? <p className="text-xs text-muted-foreground">{item.domain}</p> : null}
               </div>
-              <h2 className="text-sm font-semibold text-foreground">{item.title}</h2>
-              <p className="text-xs text-muted-foreground">{item.domain}</p>
-            </div>
-            <div className="flex items-center justify-between border-t border-border/50 pt-2.5 text-xs">
-              <span className="inline-flex items-center gap-1 text-muted-foreground">
-                <FileText className="size-3.5" />
-                <span>Personal Reference</span>
-              </span>
-              <Link
-                href={item.href}
-                className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-              >
-                <span>Open</span>
-                <ExternalLink className="size-3" />
-              </Link>
-            </div>
-          </Card>
-        ))}
-      </div>
+              {item.href ? (
+                <div className="flex items-center justify-end border-t border-border/50 pt-2.5 text-xs">
+                  <Link
+                    href={item.href}
+                    className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                  >
+                    <span>Open</span>
+                    <ExternalLink className="size-3" />
+                  </Link>
+                </div>
+              ) : null}
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { DatabaseSync as SqliteDatabase } from "node:sqlite";
 import { signJWT } from "./lib/jwt";
 import gateway from "./index";
+import { ALL_DEPARTMENTS, allowedDomainsForRole } from "./domain-grants";
 
 const identity = vi.hoisted(() => ({ resolve: vi.fn() }));
 vi.mock("./identity-principal", () => ({ resolveIdentityPrincipal: identity.resolve }));
@@ -141,11 +142,14 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
 
     const entry = await gateway.fetch(call("/api/v1/entry?domain=sales", "verified-fixture"), configured, ctx);
     expect(entry.status).toBe(200);
-    expect(await entry.json()).toMatchObject({ role: "owner", allowed_domains: ["sales", "personal"] });
+    expect(await entry.json()).toMatchObject({
+      role: "owner",
+      allowed_domains: allowedDomainsForRole("owner", { work_profile: { role: "sales-rep" } }),
+    });
     const me = await gateway.fetch(call("/api/v1/auth/me", "verified-fixture"), configured, ctx);
     expect(me.status).toBe(200);
     expect(await me.json()).toMatchObject({
-      work_profile: { role: "sales-rep", projectionId: "sales" }, allowed_domains: ["sales", "personal"],
+      work_profile: { role: "sales-rep", projectionId: "sales" }, allowed_domains: [...ALL_DEPARTMENTS],
     });
     const saved = raw.prepare("SELECT role, metadata FROM tenant_users WHERE principal_id = ?").get(principalId) as { role: string; metadata: string };
     expect(saved.role).toBe("owner");
@@ -196,7 +200,7 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     raw.close();
   });
 
-  it("limits an owner's entry to the saved Sales work profile and Personal", async () => {
+  it("keeps the owner's complete account when a Sales work profile is saved", async () => {
     const raw = sqliteDb();
     const e = env(raw);
     const bearer = await token("sales-owner", "sales-owner@example.test");
@@ -207,13 +211,16 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     const permitted = await gateway.fetch(call("/api/v1/entry?domain=sales", bearer), e, ctx);
     expect(permitted.status).toBe(200);
     expect(await permitted.json()).toMatchObject({
-      role: "owner", allowed_domains: ["sales", "personal"], requested_domain_permitted: true,
+      role: "owner",
+      allowed_domains: allowedDomainsForRole("owner", { work_profile: { role: "sales-rep" } }),
+      requested_domain_permitted: true,
     });
     const otherDomain = await gateway.fetch(call("/api/v1/entry?domain=finance", bearer, "GET", undefined, {
       "x-user-role": "owner", "x-iw-projection-hint": "finance",
     }), e, ctx);
     expect(await otherDomain.json()).toMatchObject({
-      allowed_domains: ["sales", "personal"], requested_domain_permitted: false,
+      allowed_domains: allowedDomainsForRole("owner", { work_profile: { role: "sales-rep" } }),
+      requested_domain_permitted: true,
     });
     raw.close();
   });

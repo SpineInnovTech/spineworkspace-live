@@ -1,14 +1,9 @@
 "use client";
 
-/**
- * Revenue Operations — Dashboard View
- * Replicates the Blueprint Model for Revenue Operations Work Section.
- */
-
-import { DomainWorkShell } from "@/components/workbench/blueprint/shells/domain-work-shell";
+import { ProjectionRecordList } from "@/components/projections/projection-record-list";
 
 export function RevopsDashboardView() {
-  return <DomainWorkShell domain="revops" />;
+  return <ProjectionRecordList label="Revenue operations" />;
 }
 
 export default RevopsDashboardView;

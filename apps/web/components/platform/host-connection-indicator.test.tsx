@@ -65,8 +65,8 @@ describe("HostConnectionIndicator", () => {
     render(<HostConnectionIndicator />);
     const trigger = await screen.findByRole("button", { name: /Host Connection Status/i });
     expect(trigger).toBeTruthy();
-    expect(screen.getByText("ChatGPT")).toBeTruthy();
-    expect(screen.getByText(/Host Verified/i)).toBeTruthy();
+    expect(await screen.findByText("ChatGPT")).toBeTruthy();
+    expect(screen.getByText(/Host reported/i)).toBeTruthy();
   });
 
   it("opens popover displaying the 3 core pillars of Host Connected Environment", async () => {
@@ -97,9 +97,9 @@ describe("HostConnectionIndicator", () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Governed Reconciled/i)).toBeTruthy();
-      expect(screen.getByText(/Cross-Host Continuity:/i)).toBeTruthy();
       expect(screen.getByText(/rcp_echo_plan_spine\.proof\.echo_123/i)).toBeTruthy();
     });
+    expect(screen.queryByText(/rcp_echo_live_/)).toBeNull();
   });
 
   it("navigates to Host Environments view when footer link is clicked", async () => {
@@ -111,5 +111,19 @@ describe("HostConnectionIndicator", () => {
     fireEvent.click(detailBtn);
 
     expect(mockPush).toHaveBeenCalledWith("/workspace/host-environments");
+  });
+
+  it("does not invent a host, and offers one connection only when none is reported", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ hosts: [], externalAccounts: [] }), { status: 200 }))
+    );
+    render(<HostConnectionIndicator />);
+    expect(await screen.findByText("No host")).toBeTruthy();
+    expect(screen.getByText(/Not connected/i)).toBeTruthy();
+    expect(screen.queryByText("ChatGPT")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Host Connection Status/i }));
+    expect(await screen.findByRole("button", { name: /Connect a host/i })).toBeTruthy();
+    expect(screen.queryByText(/Host connection reused/i)).toBeNull();
   });
 });

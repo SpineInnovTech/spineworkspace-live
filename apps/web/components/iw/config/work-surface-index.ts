@@ -265,7 +265,7 @@ export function listWorkSidebarModuleKeys(
 }
 
 /**
- * Legacy compatibility: flat domain-view inventory as nav rows (IW workspace-shell).
+ * Legacy compatibility: flat domain-view inventory as nav rows.
  * **Not** the product sidebar authority — see `composeWorkMenu` + `ia-sidebar`.
  */
 export function buildWorkSidebarNavItems(

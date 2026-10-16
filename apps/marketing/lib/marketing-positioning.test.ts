@@ -34,4 +34,11 @@ describe("Marketing Positioning", () => {
     expect(MARKETING_CAPABILITY_AREAS.map((a) => a.title)).toContain("Daily work");
     expect(MARKETING_CAPABILITY_AREAS.map((a) => a.title)).toContain("Your AI Twin");
   });
+
+  it("articulates the four foundational architectural pillars", () => {
+    expect(MARKETING_POSITIONING.pillars.zeroEngineering.headline).toContain("Ready on Day 1");
+    expect(MARKETING_POSITIONING.pillars.unifiedAccountGravity.headline).toContain("No Account Information Held Separate");
+    expect(MARKETING_POSITIONING.pillars.oneAuth.headline).toContain("One Auth");
+    expect(MARKETING_POSITIONING.pillars.hostConnections.headline).toContain("Connect Once, Continue Forever");
+  });
 });

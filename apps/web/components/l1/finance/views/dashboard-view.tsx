@@ -1,14 +1,9 @@
 "use client";
 
-/**
- * Finance — Dashboard View
- * Replicates the Blueprint Model for Finance & Accounting Work Section.
- */
-
-import { DomainWorkShell } from "@/components/workbench/blueprint/shells/domain-work-shell";
+import { ProjectionRecordList } from "@/components/projections/projection-record-list";
 
 export function FinanceDashboardView() {
-  return <DomainWorkShell domain="finance" />;
+  return <ProjectionRecordList label="Finance" />;
 }
 
 export default FinanceDashboardView;

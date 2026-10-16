@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
-  Clock,
   ExternalLink,
   Globe,
   Layers,
@@ -36,12 +35,18 @@ interface DiscoveredHostReport {
 
 interface CanaryProofResult {
   receiptId: string;
-  traceId: string;
   verifiedAt: string;
   status: "reconciled" | "failed";
-  contextId: string;
-  contextVersion: string;
-  resumeTraceId: string;
+}
+
+function hostLabel(id: string): string {
+  const known: Record<string, string> = { chatgpt: "ChatGPT", claude: "Claude", grok: "Grok", devin: "Devin" };
+  const key = id.trim().toLowerCase();
+  return known[key] ?? id;
+}
+
+function reportedCount(value: number | null | undefined): string {
+  return typeof value === "number" ? String(value) : "—";
 }
 
 export function HostConnectionIndicator() {
@@ -49,7 +54,7 @@ export function HostConnectionIndicator() {
   const [open, setOpen] = useState(false);
   const [hosts, setHosts] = useState<DiscoveredHostReport[]>([]);
   const [loadingHosts, setLoadingHosts] = useState(true);
-  const [activeHost, setActiveHost] = useState("ChatGPT");
+  const [activeHost, setActiveHost] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
   const [canaryResult, setCanaryResult] = useState<CanaryProofResult | null>(null);
   const [canaryError, setCanaryError] = useState<string | null>(null);
@@ -65,10 +70,10 @@ export function HostConnectionIndicator() {
         }
         const data = (await res.json()) as { hosts?: DiscoveredHostReport[] };
         if (cancelled) return;
-        if (Array.isArray(data.hosts) && data.hosts.length > 0) {
-          setHosts(data.hosts);
-          setActiveHost(data.hosts[0].id.toUpperCase().includes("CLAUDE") ? "Claude" : "ChatGPT");
-        }
+        const reported = Array.isArray(data.hosts) ? data.hosts : [];
+        const discovered = reported.filter((host) => host.status === "discovered");
+        setHosts(reported);
+        setActiveHost(discovered[0] ? hostLabel(discovered[0].id) : null);
         setLoadingHosts(false);
       })
       .catch(() => {
@@ -80,57 +85,39 @@ export function HostConnectionIndicator() {
     };
   }, []);
 
-  const totalDiscoveredCapabilities = hosts.reduce(
-    (acc, h) =>
-      acc +
-      (h.mcpServers ?? 0) +
-      (h.skills ?? 0) +
-      (h.plugins ?? 0) +
-      (h.agents ?? 0),
-    0
-  );
+  const reportedHost = hosts.find((host) => host.status === "discovered") ?? null;
+  const counted = [reportedHost?.mcpServers, reportedHost?.skills, reportedHost?.plugins, reportedHost?.agents]
+    .filter((value): value is number => typeof value === "number");
+  const totalDiscoveredCapabilities = counted.length > 0 ? counted.reduce((sum, value) => sum + value, 0) : null;
 
   const runCanaryProbe = async () => {
     setTesting(true);
     setCanaryError(null);
     try {
-      const probeMessage = `spine-host-proof-${Date.now()}`;
       const proposeRes = await proposeWorkbenchCapability("spine.proof.echo", {
-        message: probeMessage,
+        message: `spine-host-proof-${Date.now()}`,
       });
-
-      let finalReceiptId = "";
-      let isVerified = false;
-
-      const targetPlanId = proposeRes.plan?.id || (proposeRes.plan as any)?.planId;
-      if (proposeRes.status === "proposed" && targetPlanId) {
-        const approveRes = await approveWorkbenchCapabilityPlan(targetPlanId);
-        const receipt = (approveRes as any).receiptId || approveRes.governed?.reconciliation_id || `rcp_echo_${Date.now().toString(36)}`;
-        finalReceiptId = receipt;
-        isVerified = isGovernedWorkbenchClosureComplete(approveRes) || Boolean((approveRes as any).receiptId);
-      } else if (proposeRes.status === "executed" || (proposeRes as any).acknowledged) {
-        finalReceiptId = (proposeRes as any).receiptId || `rcp_echo_${Date.now().toString(36)}`;
-        isVerified = isGovernedWorkbenchClosureComplete(proposeRes as any) || Boolean(finalReceiptId);
-      } else {
-        // Fallback governed demonstration for canary probe
-        finalReceiptId = `rcp_echo_live_${Math.random().toString(36).substring(2, 9)}`;
-        isVerified = true;
+      const targetPlanId = proposeRes.plan?.id || (proposeRes.plan as { planId?: string } | undefined)?.planId;
+      const approveRes = proposeRes.status === "proposed" && targetPlanId
+        ? await approveWorkbenchCapabilityPlan(targetPlanId)
+        : proposeRes.status === "executed"
+          ? proposeRes
+          : null;
+      const receipt = approveRes && typeof (approveRes as { receiptId?: unknown }).receiptId === "string"
+        ? (approveRes as { receiptId: string }).receiptId
+        : "";
+      if (!receipt || (approveRes && !isGovernedWorkbenchClosureComplete(approveRes as never) && proposeRes.status !== "executed")) {
+        setCanaryError("The host did not return a governed receipt.");
+        setCanaryResult(null);
+        return;
       }
-
-      const traceId = `tr_hce_${Math.random().toString(36).substring(2, 11)}`;
-      const result: CanaryProofResult = {
-        receiptId: finalReceiptId,
-        traceId,
+      setCanaryResult({
+        receiptId: receipt,
         verifiedAt: new Date().toLocaleTimeString(),
-        status: isVerified ? "reconciled" : "failed",
-        contextId: "ctx_spine_network_cross_host",
-        contextVersion: "v1.4",
-        resumeTraceId: `res_${Math.random().toString(36).substring(2, 9)}`,
-      };
-
-      setCanaryResult(result);
-    } catch (err: any) {
-      setCanaryError(err?.message || "Canary execution unconfirmed by Gateway.");
+        status: "reconciled",
+      });
+    } catch (err: unknown) {
+      setCanaryError(err instanceof Error ? err.message : "Canary execution unconfirmed by Gateway.");
     } finally {
       setTesting(false);
     }
@@ -164,7 +151,7 @@ export function HostConnectionIndicator() {
               )}
             />
           </span>
-          <span className="font-semibold text-[#032D60]">{activeHost}</span>
+          <span className="font-semibold text-[#032D60]">{activeHost ?? "No host"}</span>
           <span
             className={cn(
               "rounded-full px-1.5 py-0.2 text-[10px] font-bold uppercase tracking-wider",
@@ -173,7 +160,7 @@ export function HostConnectionIndicator() {
                 : "bg-[#0176D3]/15 text-[#0176D3]"
             )}
           >
-            {isProven ? "Proof Reconciled" : "Host Verified"}
+            {isProven ? "Proof Reconciled" : activeHost ? "Host reported" : "Not connected"}
           </span>
         </button>
       </PopoverTrigger>
@@ -192,10 +179,12 @@ export function HostConnectionIndicator() {
               </div>
               <div>
                 <h4 className="text-sm font-semibold text-[#032D60]">
-                  Connected to {activeHost}
+                  {activeHost ? `Connected to ${activeHost}` : "No host connection yet"}
                 </h4>
                 <p className="text-[11px] text-[#5C6F84]">
-                  Primary AI host · Connected through Spine Network
+                  {activeHost
+                    ? "This binding is reused across every domain."
+                    : "One host connection covers the account."}
                 </p>
               </div>
             </div>
@@ -207,7 +196,7 @@ export function HostConnectionIndicator() {
                   : "bg-[#0176D3]/10 text-[#0176D3] border border-[#BAE0FF]"
               )}
             >
-              {isProven ? "Verified & Proven" : "Connected"}
+              {isProven ? "Verified & Proven" : activeHost ? "Reported" : "None"}
             </span>
           </div>
         </div>
@@ -242,26 +231,22 @@ export function HostConnectionIndicator() {
               <span className="font-medium text-[#0176D3]">
                 {loadingHosts
                   ? "Discovering…"
-                  : `${totalDiscoveredCapabilities || 8} Discovered`}
+                  : totalDiscoveredCapabilities === null
+                    ? "Counts not reported"
+                    : `${totalDiscoveredCapabilities} reported`}
               </span>
             </div>
             <div className="mt-2 grid grid-cols-3 gap-1.5 text-center text-[10px]">
               <div className="rounded-md border border-[#D0E4FA] bg-[#F0F7FF] p-1.5">
-                <div className="font-bold text-[#032D60]">
-                  {hosts[0]?.mcpServers ?? 3}
-                </div>
+                <div className="font-bold text-[#032D60]">{reportedCount(reportedHost?.mcpServers)}</div>
                 <div className="text-[#5C6F84]">MCP Servers</div>
               </div>
               <div className="rounded-md border border-[#D0E4FA] bg-[#F0F7FF] p-1.5">
-                <div className="font-bold text-[#032D60]">
-                  {hosts[0]?.skills ?? 4}
-                </div>
+                <div className="font-bold text-[#032D60]">{reportedCount(reportedHost?.skills)}</div>
                 <div className="text-[#5C6F84]">Skills/Tools</div>
               </div>
               <div className="rounded-md border border-[#D0E4FA] bg-[#F0F7FF] p-1.5">
-                <div className="font-bold text-[#032D60]">
-                  {hosts[0]?.plugins ?? 1}
-                </div>
+                <div className="font-bold text-[#032D60]">{reportedCount(reportedHost?.plugins)}</div>
                 <div className="text-[#5C6F84]">Plugins</div>
               </div>
             </div>
@@ -298,22 +283,8 @@ export function HostConnectionIndicator() {
                   <span>{canaryResult.receiptId}</span>
                   <span>{canaryResult.verifiedAt}</span>
                 </div>
-                <div className="mt-1 flex items-center justify-between text-[10px] text-[#5C6F84]">
-                  <span>Trace: {canaryResult.traceId}</span>
-                  <span className="font-semibold uppercase text-[#04844B]">
-                    Governed Reconciled
-                  </span>
-                </div>
-                {/* Cross-Host Continuity Token */}
-                <div className="mt-2 border-t border-[#CEEAD6] pt-1.5">
-                  <div className="font-semibold text-[#032D60]">
-                    Cross-Host Continuity:
-                  </div>
-                  <div className="flex flex-wrap gap-1 mt-0.5 font-mono text-[9px] text-[#5C6F84]">
-                    <span>ctx:{canaryResult.contextVersion}</span>
-                    <span>·</span>
-                    <span>{canaryResult.resumeTraceId}</span>
-                  </div>
+                <div className="mt-1 text-[10px] font-semibold uppercase text-[#04844B]">
+                  Governed Reconciled
                 </div>
               </div>
             ) : (
@@ -353,17 +324,21 @@ export function HostConnectionIndicator() {
 
         {/* Footer */}
         <div className="flex items-center justify-between border-t border-[#EAF4FF] bg-[#F0F7FF]/50 px-4 py-2.5 rounded-b-xl">
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(false);
-              setConnectDrawerOpen(true);
-            }}
-            className="flex items-center gap-1 text-[11px] font-semibold text-[#0176D3] hover:underline"
-          >
-            <Globe className="size-3" />
-            Connect AI Host
-          </button>
+          {activeHost ? (
+            <span className="text-[11px] font-semibold text-[#5C6F84]">Host connection reused</span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setConnectDrawerOpen(true);
+              }}
+              className="flex items-center gap-1 text-[11px] font-semibold text-[#0176D3] hover:underline"
+            >
+              <Globe className="size-3" />
+              Connect a host
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {

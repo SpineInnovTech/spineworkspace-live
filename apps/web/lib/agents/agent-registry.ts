@@ -504,7 +504,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
     ],
     samplePrompts: [
       "Evaluate Q4 pipeline risk and flag deals with missing economic buyers",
-      "Generate mutual action plan for Enterprise Acme Deal ($120k ARR)",
+      "Generate a mutual action plan for an open enterprise deal",
       "Analyze win-loss patterns against primary competitors from recent call notes",
     ],
   },

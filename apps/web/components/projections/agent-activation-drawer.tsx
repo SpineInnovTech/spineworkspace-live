@@ -392,7 +392,7 @@ export function AgentActivationDrawer({
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder={`Instruct ${currentAgent.name} (e.g. "Evaluate deal risk for Acme Corp and draft mitigation plan")...`}
+            placeholder={`Instruct ${currentAgent.name}. Describe the work for the Twin to propose.`}
             rows={3}
             className="w-full rounded-lg border border-border bg-background p-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           />

@@ -28,6 +28,7 @@ const InteractiveCanvasSurface = dynamic(
     })),
   { ssr: false }
 );
+import { AccountSuccessWorkSurface } from "@/components/projections/account-success-work-surface";
 import { canvasNodesFromPayload } from "@/components/projections/canvas-nodes-from-payload";
 import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
 import type { CanvasBlockDefinition } from "@/lib/projection-registry/registry";
@@ -605,13 +606,20 @@ export function WorkRegionSlots({
     publishRoutedDepartmentProfile(profile);
   }, [profile]);
 
+  const pairedWork = profile.projectionId === "account-success";
   const slots = useMemo(() => {
     // Views + Canvas + Memory are first-class on every Work host.
-    const available: SlotDef[] = [
-      { id: "views", label: "Views" },
-      { id: "canvas", label: "Canvas" },
-      { id: "memory", label: "Memory" },
-    ];
+    // Account Success keeps both surfaces on one page: Dashboard and Canvas.
+    const available: SlotDef[] = pairedWork
+      ? [
+          { id: "views", label: "Work" },
+          { id: "memory", label: "Memory" },
+        ]
+      : [
+          { id: "views", label: "Views" },
+          { id: "canvas", label: "Canvas" },
+          { id: "memory", label: "Memory" },
+        ];
     if (profile.skills.length > 0) available.push({ id: "skills", label: "Skills" });
     if (profile.agents.length > 0) available.push({ id: "agents", label: "Agents" });
     if (profile.workflows.length > 0) available.push({ id: "workflows", label: "Workflows" });
@@ -619,7 +627,7 @@ export function WorkRegionSlots({
       available.push({ id: "twin-ooda", label: "Twin OODA" });
     }
     return available;
-  }, [profile]);
+  }, [pairedWork, profile]);
 
   const [activeSlot, setActiveSlot] = useState<WorkSlotId>("views");
   const resolvedSlot = slots.some((slot) => slot.id === activeSlot) ? activeSlot : "views";
@@ -657,7 +665,17 @@ export function WorkRegionSlots({
       ) : null}
 
       <div className="min-h-0 flex-1 overflow-auto">
-        {resolvedSlot === "views" ? (
+        {resolvedSlot === "views" && pairedWork ? (
+          <AccountSuccessWorkSurface
+            profile={profile}
+            view={view}
+            authorizedPayload={authorizedPayload}
+            authorityKey={authorityKey}
+            L1View={L1View}
+            payloadMatches={projectionPayloadMatches(view, authorizedPayload)}
+          />
+        ) : null}
+        {resolvedSlot === "views" && !pairedWork ? (
           L1View ? (
             <ProjectionDataProvider
               key={authorityKey}

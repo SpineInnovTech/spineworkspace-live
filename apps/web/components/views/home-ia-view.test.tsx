@@ -140,6 +140,6 @@ describe("HomeIAView", () => {
     );
     render(<HomeIAView />);
     expect(await screen.findByText("No Business Context reported yet")).toBeTruthy();
-    expect(screen.getByText("No goals have been reported to the Spine for this workspace.")).toBeTruthy();
+    expect(screen.getByText(/No goals have been reported to the Spine for this workspace/)).toBeTruthy();
   });
 });

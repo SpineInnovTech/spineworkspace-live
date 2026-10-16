@@ -1,4 +1,14 @@
-# Deprecated / Absorbed
+# SpineWorkspace Connector (`apps/connector`)
 
-This app surface (`apps/connector`) has been absorbed into canonical **`apps/platform`** (Platform Control Surface at `platform.spineworkspace.com`).
-See [`docs/architecture/CANONICAL_REPO_TOPOLOGY.md`](../../docs/architecture/CANONICAL_REPO_TOPOLOGY.md).
+**Package:** `@spineworkspace/one-access-connector`
+**Host Binding:** `connector.spineworkspace.com`
+
+## Definite Use
+
+The connector marketplace and the connection lifecycle. The tray a person uses to add a tool.
+
+### Core Responsibilities
+- Add-a-tool user tray and connection onboarding flows.
+- Connection lifecycle management (connect, authorize, test, refresh, disconnect).
+- Provider connection health and sync status displays.
+- Connected ecosystem catalog presentation for end-user tool installation.

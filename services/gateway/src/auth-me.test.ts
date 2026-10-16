@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildMeResponse } from "./auth";
+import { ALL_DEPARTMENTS } from "./domain-grants";
 
 describe("buildMeResponse", () => {
   it("exposes tenant_id shapes that resolvePostAuthReturnTo reads", () => {
@@ -43,7 +44,7 @@ describe("buildMeResponse", () => {
       membershipMetadata: JSON.stringify({ work_profile: { role: "sales-manager" } }),
     });
     expect(body.work_profile).toEqual({ role: "sales-manager", projectionId: "sales" });
-    expect(body.allowed_domains).toEqual(["sales", "personal"]);
+    expect(body.allowed_domains).toEqual([...ALL_DEPARTMENTS]);
     expect(body.needs_work_profile).toBe(false);
     expect(body.available_work_roles).toEqual(expect.arrayContaining([expect.objectContaining({ role: "finance" })]));
   });

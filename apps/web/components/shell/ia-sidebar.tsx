@@ -32,6 +32,7 @@ import {
 import {
   WORKBENCH_SHELL,
   composeWorkMenu,
+  orgSpineNav,
   type ResolvedProjectionProfile,
   type ShellGroup,
   type ShellGroupId,
@@ -381,14 +382,14 @@ function BlueprintNavItem({
       aria-label={label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-3 rounded-lg text-[14px] font-medium transition-colors",
-        compact ? "size-10 justify-center mx-auto" : "px-3 py-2.5",
+        "flex items-center gap-3 rounded-lg text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+        compact ? "size-10 justify-center mx-auto" : "px-3 py-2",
         active
-          ? "bg-slate-800/80 text-white font-semibold"
-          : "text-slate-300 hover:text-white hover:bg-slate-800/50"
+          ? "bg-white/10 text-white"
+          : "text-[#c9d4e0] hover:bg-white/[0.06] hover:text-white"
       )}
     >
-      <Icon className="size-[18px] shrink-0 text-slate-300 group-hover:text-white" />
+      <Icon className="size-[18px] shrink-0 text-[#9eb0c4] group-hover:text-white" />
       {!compact && <span className="truncate">{label}</span>}
     </Link>
   );
@@ -430,7 +431,7 @@ function BlueprintCollapsibleNavItem({
       <div
         className={cn(
           "flex items-center justify-between rounded-lg transition-colors group pr-1",
-          active ? "bg-slate-800/80 text-white font-semibold" : "text-slate-300 hover:text-white hover:bg-slate-800/50"
+          active ? "bg-white/10 text-white" : "text-[#c9d4e0] hover:bg-white/[0.06] hover:text-white"
         )}
       >
         <Link
@@ -438,9 +439,9 @@ function BlueprintCollapsibleNavItem({
           title={label}
           aria-label={label}
           aria-current={active ? "page" : undefined}
-          className="flex flex-1 items-center gap-3 px-3 py-2 text-[14px] font-medium"
+          className="flex flex-1 items-center gap-3 px-3 py-2 text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
         >
-          <Icon className="size-[18px] shrink-0 text-slate-300 group-hover:text-white" />
+          <Icon className="size-[18px] shrink-0 text-[#9eb0c4] group-hover:text-white" />
           <span className="truncate">{label}</span>
         </Link>
         {children && (
@@ -482,10 +483,10 @@ function BlueprintSubNavItem({
     <Link
       href={href}
       className={cn(
-        "flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-[13px] transition-colors",
+        "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
         active
-          ? "bg-slate-800 text-white font-medium"
-          : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
+          ? "bg-white/10 font-medium text-white"
+          : "text-[#9eb0c4] hover:bg-white/[0.05] hover:text-white"
       )}
     >
       {Icon ? <Icon className="size-3.5 shrink-0 text-slate-400" /> : <span className="size-1 rounded-full bg-slate-400 shrink-0 ml-0.5 mr-1" />}
@@ -503,6 +504,7 @@ function BlueprintSidebarContent({
   department,
   canAdminister,
   navSummary,
+  accessibleDomains,
 }: {
   compact: boolean;
   className?: string;
@@ -512,17 +514,19 @@ function BlueprintSidebarContent({
   department: any;
   canAdminister: boolean;
   navSummary: any;
+  accessibleDomains: readonly string[];
 }) {
   const [workExpanded, setWorkExpanded] = useState(true);
   const isWorkActive = pathname.startsWith("/workspace/work") || pathname === "/workspace/my-work";
   const workItems = workNavItems(profile);
+  const orgDomains = orgSpineNav(accessibleDomains);
 
   return (
     <div
       data-testid="ia-sidebar-blueprint"
       className={cn(
-        "flex h-full flex-col overflow-y-auto bg-[#0c1a2e] text-slate-100 border-r border-slate-800 scrollbar-none",
-        compact ? "w-16 px-2 py-4" : "w-64 px-4 py-4",
+        "flex h-full flex-col overflow-y-auto border-r border-white/5 bg-[#071422] text-[#d5dee8] scrollbar-none",
+        compact ? "w-16 px-2 py-4" : "w-[17rem] px-3.5 py-4",
         className
       )}
     >
@@ -534,7 +538,7 @@ function BlueprintSidebarContent({
       >
         <SpineLogo variant="on-dark" className="h-6 w-auto shrink-0" />
         {!compact && (
-          <span className="font-semibold text-white text-[15px] tracking-tight">
+          <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">
             SpineWorkspace
           </span>
         )}
@@ -689,7 +693,7 @@ function BlueprintSidebarContent({
             <BriefcaseBusiness className="size-[18px]" />
           </Link>
         ) : (
-          <div className="my-2 rounded-xl bg-[#1961c8] text-white p-2.5 shadow-md shadow-blue-950/40">
+          <div className="my-2 rounded-2xl bg-[#1a56c4] p-2 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_16px_28px_-18px_rgba(0,0,0,0.7)]">
             {/* Header: Briefcase + My Work + Chevron */}
             <div className="flex items-center justify-between px-1 py-1">
               <Link
@@ -736,6 +740,22 @@ function BlueprintSidebarContent({
                   <Building2 className="size-4 shrink-0" />
                   <span>Organization</span>
                 </Link>
+
+                {orgDomains.map((domain) => (
+                  <Link
+                    key={domain.id}
+                    href={domain.href}
+                    className={cn(
+                      "flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors",
+                      pathname === domain.href
+                        ? "bg-white/20 text-white font-semibold"
+                        : "text-white/80 hover:text-white hover:bg-white/10"
+                    )}
+                  >
+                    <span className="size-1.5 rounded-full bg-white/70 ml-1 mr-1" />
+                    <span className="truncate">{domain.label}</span>
+                  </Link>
+                ))}
 
                 {/* Role-governed Authorized Domain Views (derived from onboarding work profile) */}
                 {workItems
@@ -1099,6 +1119,7 @@ export function IASidebar({
         department={department}
         canAdminister={canAdminister}
         navSummary={navSummary}
+        accessibleDomains={authUser?.accessibleDomains ?? []}
       />
     );
   }

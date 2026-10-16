@@ -178,14 +178,14 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
       controls={controls}
       onOpen={handleTwinOpen}
     >
-      <div className="flex h-dvh overflow-hidden bg-card">
+      <div className="flex h-dvh overflow-hidden bg-[#e6ebf1]">
         <a href="#workspace-content" className="sr-only z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to work</a>
         {/* Desktop Sidebar */}
         <nav
           aria-label="Workspace"
           className={cn(
-            "hidden shrink-0 md:flex flex-col transition-[width] duration-200 motion-reduce:transition-none",
-            isCollapsed ? "w-16" : "w-64"
+            "hidden shrink-0 flex-col transition-[width] duration-200 motion-reduce:transition-none md:flex",
+            isCollapsed ? "w-16" : "w-[17rem]"
           )}
         >
           <IASidebar compact={isCollapsed} variant="blueprint" />
@@ -215,7 +215,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
         {/* Shared work canvas */}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           {/* Top Bar */}
-          <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card px-4 md:px-6">
+          <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[#d5dbe3] bg-white px-4 md:px-6">
             <Button
               variant="ghost"
               size="icon"
@@ -289,7 +289,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
 
           {/* Content Area */}
           <div className="flex-1 flex flex-col overflow-hidden">
-            <main id="workspace-content" tabIndex={-1} className="min-w-0 flex-1 overflow-auto outline-none">{children}</main>
+            <main id="workspace-content" tabIndex={-1} className="min-w-0 flex-1 overflow-auto bg-[#e6ebf1] outline-none">{children}</main>
             <WorkbenchStatusBar />
           </div>
         </div>

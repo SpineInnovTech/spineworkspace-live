@@ -41,6 +41,40 @@ export function workProfileFromMetadata(value: unknown): WorkProfile | null {
   };
 }
 
+/** Org Spine lenses. Personal is a separate spine and stays out of this list. */
+export const ORG_SPINE_DOMAINS: readonly { id: string; label: string; homeView: string }[] = [
+  { id: "founderops", label: "Founder", homeView: "company-overview" },
+  { id: "founder", label: "Founder", homeView: "company-overview" },
+  { id: "account-success", label: "Customer Success", homeView: "dashboard" },
+  { id: "sales", label: "Sales", homeView: "dashboard" },
+  { id: "support", label: "Support", homeView: "dashboard" },
+  { id: "service", label: "Projects", homeView: "dashboard" },
+  { id: "marketing", label: "Marketing", homeView: "dashboard" },
+  { id: "content", label: "Content", homeView: "dashboard" },
+  { id: "campaigns", label: "Campaigns", homeView: "dashboard" },
+  { id: "operations", label: "Business Operations", homeView: "dashboard" },
+  { id: "businessops", label: "Business Operations", homeView: "dashboard" },
+  { id: "ops", label: "Operations", homeView: "dashboard" },
+  { id: "productengineering", label: "Technology", homeView: "dashboard" },
+  { id: "engineering", label: "Engineering", homeView: "dashboard" },
+  { id: "product", label: "Product", homeView: "dashboard" },
+  { id: "humanresources", label: "Human Resources", homeView: "dashboard" },
+  { id: "finance", label: "Finance", homeView: "dashboard" },
+  { id: "revops", label: "Revenue", homeView: "dashboard" },
+  { id: "legal", label: "Legal", homeView: "dashboard" },
+];
+
+/** Domains this account may open, in catalog order. Personal is omitted. */
+export function orgSpineNav(domainIds: readonly string[]): { id: string; label: string; href: string }[] {
+  const granted = new Set(domainIds.map((id) => id.trim().toLowerCase()).filter(Boolean));
+  const used = new Set<string>();
+  return ORG_SPINE_DOMAINS.flatMap((domain) => {
+    if (!granted.has(domain.id) || used.has(domain.label)) return [];
+    used.add(domain.label);
+    return [{ id: domain.id, label: domain.label, href: `/workspace/work/${domain.id}/${domain.homeView}` }];
+  });
+}
+
 export function workProfileHomePath(profile: WorkProfile): string {
   const option = workRoleOption(profile.role);
   return option ? `/workspace/work/${option.projectionId}/${option.homeView}` : "/workspace/my-work";

@@ -1,14 +1,9 @@
 "use client";
 
-/**
- * Customer Service & Support — Dashboard View
- * Replicates the Blueprint Model for Customer Support & Service Work Section.
- */
-
-import { DomainWorkShell } from "@/components/workbench/blueprint/shells/domain-work-shell";
+import { ProjectionRecordList } from "@/components/projections/projection-record-list";
 
 export function ServiceDashboardView() {
-  return <DomainWorkShell domain="service" />;
+  return <ProjectionRecordList label="Service" />;
 }
 
 export default ServiceDashboardView;
