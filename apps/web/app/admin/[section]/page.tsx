@@ -1,109 +1,105 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
+import { ADMIN_VIEWS } from "@/components/iw/views/admin";
+import { resolveAdminSection } from "@/lib/admin/section-routes";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 
-type AdminSectionCopy = { title: string; description: string };
-
-const ADMIN_COPY: Record<string, AdminSectionCopy> = {
-  organizations: {
-    title: "Organizations",
-    description: "Organization records are not loaded from the admin API on this page.",
-  },
-  users: {
-    title: "Users",
-    description: "User records are not loaded from the admin API on this page.",
-  },
-  roles: {
-    title: "Roles",
-    description: "Role records are not loaded from the admin API on this page.",
-  },
-  permissions: {
-    title: "Permissions",
-    description: "Permission grants are not loaded from the admin API on this page.",
-  },
-  audit: {
-    title: "Audit",
-    description: "Audit events are not loaded from the admin API on this page.",
-  },
-  billing: {
-    title: "Billing",
-    description: "Billing records are not loaded from the admin API on this page.",
-  },
-  deployments: {
-    title: "Deployments",
-    description: "Deployment revisions are not loaded from the admin API on this page.",
-  },
-  "api-keys": {
-    title: "API Keys",
-    description: "API keys are not loaded from the admin API on this page.",
-  },
-  security: {
-    title: "Security",
-    description: "Security posture is not loaded from the admin API on this page.",
-  },
-  admin: {
-    title: "Admin",
-    description: "Root admin commands are not wired on this page.",
-  },
-  "plan-usage": {
-    title: "Plan & Usage",
-    description: "Plan and usage meters are not loaded from the admin API on this page.",
-  },
+const SECTION_TO_VIEW_KEY: Record<string, keyof typeof ADMIN_VIEWS> = {
+  organizations: "organizations",
+  users: "users",
+  roles: "roles",
+  permissions: "permissions",
+  audit: "audit",
+  billing: "billing",
+  deployments: "deployments",
+  "api-keys": "api-keys",
+  security: "security",
+  admin: "admin",
+  "plan-usage": "paywall",
+  paywall: "paywall",
 };
 
-import { usePlatformHealth } from "@/lib/platform/hooks";
-import { resolveAdminSection } from "@/lib/admin/section-routes";
-import { SectionLedger } from "@/components/shell/section-ledger";
+const ADMIN_NAV_LINKS: Array<{ slug: string; label: string }> = [
+  { slug: "organizations", label: "Organizations" },
+  { slug: "users", label: "Users" },
+  { slug: "roles", label: "Roles" },
+  { slug: "permissions", label: "Permissions" },
+  { slug: "audit", label: "Audit" },
+  { slug: "billing", label: "Billing" },
+  { slug: "deployments", label: "Deployments" },
+  { slug: "api-keys", label: "API Keys" },
+  { slug: "security", label: "Security" },
+  { slug: "plan-usage", label: "Paywall & Plan" },
+];
 
 export default function AdminDynamicPage() {
   const params = useParams();
-  const { toast } = useToast();
   const sectionKey = resolveAdminSection(params?.section as string | undefined);
-  const config = ADMIN_COPY[sectionKey] ?? ADMIN_COPY.organizations;
-  const [searchQuery, setSearchQuery] = useState("");
-  const [notice, setNotice] = useState<string | null>(null);
-
-  const { isOnline: isGatewayOnline, isLoading: healthLoading } = usePlatformHealth();
-
-  const filteredItems: Array<{ id: string; title: string; description: string }> = [];
-
-  const freshness = healthLoading
-    ? "Checking whether the gateway is reachable."
-    : isGatewayOnline
-      ? "Gateway is reachable. Admin records are not loaded on this page."
-      : "Gateway is not reachable. No admin catalog was substituted.";
+  const viewKey = SECTION_TO_VIEW_KEY[sectionKey] ?? "organizations";
+  const ActiveAdminView = ADMIN_VIEWS[viewKey] ?? ADMIN_VIEWS.organizations;
 
   return (
-    <SectionLedger
-      title={config.title}
-      summary={config.description}
-      freshness={freshness}
-      query={searchQuery}
-      onQuery={setSearchQuery}
-      onRefresh={() => {
-        toast({
-          title: "Refreshed",
-          description: "Rechecked whether the admin API is reachable.",
-        });
-      }}
-      rows={filteredItems.map((item) => ({
-        id: item.id,
-        title: item.title,
-        description: item.description,
-        status: "Catalog",
-        meta: undefined,
-      }))}
-      notice={notice}
-      onInspect={(row) => {
-        setNotice(`${row.title} has no governed admin command on this page.`);
-      }}
-      empty={
-        searchQuery
-          ? `Nothing in ${config.title} matches that search.`
-          : `${config.title} has no rows yet.`
-      }
-    />
+    <div className="min-h-screen bg-background flex flex-col" data-testid={`admin-section-${sectionKey}`}>
+      <header className="border-b border-border bg-card px-6 py-4">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/workspace"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeft className="size-3.5" />
+              Back to Workspace
+            </Link>
+            <span className="text-border">|</span>
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="size-4 text-[#1961c8]" />
+              <span className="text-sm font-semibold text-foreground">
+                Spine Administration
+              </span>
+              <Badge variant="outline" className="text-[10px]">
+                One Access Governed
+              </Badge>
+            </div>
+          </div>
+          <Link
+            href="/workspace/admin"
+            className="text-xs font-medium text-[#1961c8] hover:underline"
+          >
+            Open In-Workspace Admin Hub →
+          </Link>
+        </div>
+
+        <nav
+          aria-label="Administration sections"
+          className="max-w-7xl mx-auto flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none"
+        >
+          {ADMIN_NAV_LINKS.map((item) => {
+            const isActive = sectionKey === item.slug;
+            return (
+              <Link
+                key={item.slug}
+                href={`/admin/${item.slug}`}
+                className={cn(
+                  "px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors",
+                  isActive
+                    ? "bg-[#1961c8] text-white shadow-sm"
+                    : "bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted"
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </header>
+
+      <main className="flex-1 p-6 max-w-7xl w-full mx-auto">
+        <ActiveAdminView />
+      </main>
+    </div>
   );
 }

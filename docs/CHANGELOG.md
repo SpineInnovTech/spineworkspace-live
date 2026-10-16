@@ -22,6 +22,25 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-TWIN · SPINE-UI · SPINE-ECO · SPINE-GOV]** Complete 7-Tab AI Workbench in `My Twin`, OpenWebUI Multi-Host Playground (`moonshotai/kimi-k3`), 10-App A2A Host Bridge, and Full Platform (12) + Admin (11) IA Reconciliation (2026-10-16).
+  - Upgraded `My Twin` (`apps/web/components/workbench/blueprint/modes/twin-mode.tsx`) into the **7-Tab Complete AI Workbench**:
+    - `Active Work & OODA`: Renewal Planning Active Work checklist, Governed Review Dialog, generated artifacts, agent activity stream, and interactive `<TwinWorkSurface />` (Intent Composer + OODA DAG + cryptographic receipt verifier).
+    - `AI Chat (OpenWebUI)`: Multi-model/multi-host AI Playground supporting `moonshotai/kimi-k3` (`reasoning_effort: "max"` via Cloudflare Workers AI / AI Gateway `env.AI.run`), `ChatGPT`, `Claude`, and `Perplexity`, with reasoning-effort selector (`standard`/`high`/`max`), active work threads, chain-of-thought traces, and 10 Connected Apps bridged via Agent-to-Agent (A2A) communication over Spine Fabric.
+    - `Host Estate & Plugins`: Host-Controlled Environment & Plugin Marketplace bridge (`ChatGPT Host`, `Claude Host (MCP)`, `Perplexity Host`, `Cloud / Kimi-K3 Runtime`) + `<HostEnvironmentsView />`.
+    - `Agent Fleet & Brain`: `<AgentRuntimeWiringPanel />` + `<TwinWorkbench />`.
+    - `Capabilities & MCP`: `<CapabilityManagerPanel />` + `<McpPoolPanel />`.
+    - `AI Models & Gateway`: Cloudflare Workers AI `moonshotai/kimi-k3` (`reasoning_effort: "max"`) status card + `<RealAiModelsView />`.
+    - `Memory & Continuity`: 4-Scope Memory & Continuity (`PLATFORM_VIEWS["memory-continuity"]`).
+  - Reconciled Full Old IA + Blueprint 10-Item Sidebar (`apps/web/components/shell/ia-sidebar.tsx`):
+    - Added all 7 `My Twin` sub-tabs, all 12 canonical `Platform` subsections (`Integration Manager`, `Connector Marketplace`, `Activation Hub`, `Capability Manager`, `MCP Pool`, `AI Models`, `Knowledge`, `Memory & Continuity`, `Automation`, `Pipelines`, `Governance`, `Observability`), all 10/11 canonical `Admin` subsections (`Organizations`, `Users`, `Roles`, `Permissions`, `Audit`, `Billing`, `Deployments`, `API Keys`, `Security`, `Paywall & Plan`), `Communications` (`Activity Feed` + 6 channels), and `My Work` execution surfaces (`Inbox`, `Tasks`, `My Queue`, `Approvals`, `Notifications`, `Recent Work`, `Favorites`).
+  - Ported Rich Operational Views into Workspace Platform & Admin Hubs:
+    - Replaced `redirect("/platform")` in `apps/web/app/workspace/platform/page.tsx` with an in-workspace 12-tab Platform Hub mounting `PLATFORM_VIEWS`, `HostEnvironmentsView`, and `SpineNetworkView`.
+    - Replaced `redirect("/admin")` in `apps/web/app/workspace/admin/page.tsx` and empty `SectionLedger` in `apps/web/app/admin/[section]/page.tsx` with `ADMIN_VIEWS` across all 11 administration sections.
+  - Proof:
+    - Vitest: 31/31 test files (159/159 tests) passing across `components/shell`, `components/workbench`, `app/platform`, and `app/admin`.
+    - TypeScript: `pnpm --filter @spineworkspace/web exec tsc --noEmit` clean (0 errors).
+    - Whitespace/Formatting: `git diff --check` clean (0 warnings).
+
 - **[SPINE-UI · SPINE-PROJ · SPINE-BRAND]** Authentic Spine Logo Vector, Role-Governed 13-Domain Projections, and Collapsible Sidebar Accordions (2026-10-15).
   - Aligned Spine Logo to Canonical Brand Vector:
     - Updated `apps/web/components/brand/spine-logo.tsx` with authentic 4-path woven data spine track (`#4154a3` / `#ffffff`) and hot pink cognitive node (`#eb4379`) matching the SVG from `spinemarketing` / `spineinnovtech.spineworkspace.com`.

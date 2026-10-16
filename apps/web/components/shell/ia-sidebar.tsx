@@ -601,10 +601,16 @@ function BlueprintSidebarContent({
           defaultExpanded={pathname.startsWith("/workspace/communications")}
         >
           <BlueprintSubNavItem
+            href="/workspace/communications/activity"
+            label="Activity Feed"
+            icon={Activity}
+            active={pathname === "/workspace/communications/activity"}
+          />
+          <BlueprintSubNavItem
             href="/workspace/communications/email"
             label="Email"
             icon={Mail}
-            active={pathname === "/workspace/communications/email" || pathname === "/workspace/inbox"}
+            active={pathname === "/workspace/communications/email"}
           />
           <BlueprintSubNavItem
             href="/workspace/communications/calendar"
@@ -720,27 +726,111 @@ function BlueprintSidebarContent({
                       <span className="truncate">{item.label}</span>
                     </Link>
                   ))}
+
+                {/* Personal Execution Workbenches (Inbox, Tasks, Queue, Approvals, Notifications, Recent Work, Favorites) */}
+                <div className="pt-1.5 mt-1.5 border-t border-white/15 space-y-0.5">
+                  <div className="px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/60">
+                    Execution Surfaces
+                  </div>
+                  {[
+                    { href: "/workspace/inbox", label: "Inbox", icon: Inbox },
+                    { href: "/workspace/tasks", label: "Tasks", icon: ListTodo },
+                    { href: "/workspace/queue", label: "My Queue", icon: Target },
+                    { href: "/workspace/approvals", label: "Approvals", icon: CheckSquare2 },
+                    { href: "/workspace/notifications", label: "Notifications", icon: Bell },
+                    { href: "/workspace/recent-work", label: "Recent Work", icon: History },
+                    { href: "/workspace/favorites", label: "Favorites", icon: Star },
+                  ].map((execItem) => {
+                    const ExecIcon = execItem.icon;
+                    return (
+                      <Link
+                        key={execItem.href}
+                        href={execItem.href}
+                        className={cn(
+                          "flex items-center gap-2 px-2.5 py-1 rounded-lg text-[12px] transition-colors",
+                          pathname === execItem.href
+                            ? "bg-white/20 text-white font-semibold"
+                            : "text-white/75 hover:text-white hover:bg-white/10"
+                        )}
+                      >
+                        <ExecIcon className="size-3.5 shrink-0 text-white/80" />
+                        <span className="truncate">{execItem.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>
         )}
 
         {/* 4. Lower Navigation Items: My Twin, Platform, Admin */}
-        <BlueprintNavItem
+        <BlueprintCollapsibleNavItem
           href="/workspace/twin"
           label="My Twin"
           icon={Sparkles}
           active={pathname === "/workspace/twin" || pathname.startsWith("/workspace/twin")}
           compact={compact}
-        />
+          defaultExpanded={pathname.startsWith("/workspace/twin")}
+        >
+          <BlueprintSubNavItem
+            href="/workspace/twin?tab=active-work"
+            label="Active Work & OODA"
+            icon={Target}
+            active={pathname === "/workspace/twin"}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/twin?tab=openwebui-chat"
+            label="AI Chat (OpenWebUI)"
+            icon={MessageCircle}
+            active={false}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/twin?tab=host-estate"
+            label="Host Estate & Plugins"
+            icon={Globe}
+            active={false}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/twin?tab=agent-fleet"
+            label="Agent Fleet & Brain"
+            icon={Sparkles}
+            active={false}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/twin?tab=capabilities-mcp"
+            label="Capabilities & MCP"
+            icon={Database}
+            active={false}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/twin?tab=ai-models"
+            label="AI Models & Gateway"
+            icon={Radio}
+            active={false}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/twin?tab=memory-continuity"
+            label="Memory & Continuity"
+            icon={History}
+            active={false}
+          />
+        </BlueprintCollapsibleNavItem>
+
         <BlueprintCollapsibleNavItem
           href="/platform"
           label="Platform"
           icon={Network}
           active={pathname === "/platform" || pathname.startsWith("/platform") || pathname === "/workspace/platform"}
           compact={compact}
-          defaultExpanded={pathname.startsWith("/platform")}
+          defaultExpanded={pathname.startsWith("/platform") || pathname === "/workspace/platform"}
         >
+          <BlueprintSubNavItem
+            href="/workspace/platform"
+            label="Platform Hub (Workspace)"
+            icon={Network}
+            active={pathname === "/workspace/platform"}
+          />
           <BlueprintSubNavItem
             href="/platform/integration-manager"
             label="Integration Manager"
@@ -749,13 +839,19 @@ function BlueprintSidebarContent({
           />
           <BlueprintSubNavItem
             href="/platform/connector-marketplace"
-            label="Marketplace"
+            label="Connector Marketplace"
             icon={Globe}
             active={pathname === "/platform/connector-marketplace"}
           />
           <BlueprintSubNavItem
+            href="/platform/activation-hub"
+            label="Activation Hub"
+            icon={Zap}
+            active={pathname === "/platform/activation-hub"}
+          />
+          <BlueprintSubNavItem
             href="/platform/capability-manager"
-            label="Capabilities"
+            label="Capability Manager"
             icon={Layers3}
             active={pathname === "/platform/capability-manager"}
           />
@@ -771,6 +867,42 @@ function BlueprintSidebarContent({
             icon={Radio}
             active={pathname === "/platform/ai-models"}
           />
+          <BlueprintSubNavItem
+            href="/platform/knowledge"
+            label="Knowledge"
+            icon={BookOpen}
+            active={pathname === "/platform/knowledge"}
+          />
+          <BlueprintSubNavItem
+            href="/platform/memory-continuity"
+            label="Memory & Continuity"
+            icon={History}
+            active={pathname === "/platform/memory-continuity"}
+          />
+          <BlueprintSubNavItem
+            href="/platform/automation"
+            label="Automation"
+            icon={Workflow}
+            active={pathname === "/platform/automation"}
+          />
+          <BlueprintSubNavItem
+            href="/platform/pipelines"
+            label="Pipelines"
+            icon={GitMerge}
+            active={pathname === "/platform/pipelines"}
+          />
+          <BlueprintSubNavItem
+            href="/platform/governance"
+            label="Governance"
+            icon={ShieldCheck}
+            active={pathname === "/platform/governance"}
+          />
+          <BlueprintSubNavItem
+            href="/platform/observability"
+            label="Observability"
+            icon={BarChart3}
+            active={pathname === "/platform/observability"}
+          />
         </BlueprintCollapsibleNavItem>
 
         <BlueprintCollapsibleNavItem
@@ -779,8 +911,14 @@ function BlueprintSidebarContent({
           icon={ShieldCheck}
           active={pathname === "/admin" || pathname.startsWith("/admin") || pathname === "/workspace/admin"}
           compact={compact}
-          defaultExpanded={pathname.startsWith("/admin")}
+          defaultExpanded={pathname.startsWith("/admin") || pathname === "/workspace/admin"}
         >
+          <BlueprintSubNavItem
+            href="/workspace/admin"
+            label="Admin Hub (Workspace)"
+            icon={Settings}
+            active={pathname === "/workspace/admin"}
+          />
           <BlueprintSubNavItem
             href="/admin/organizations"
             label="Organizations"
@@ -800,16 +938,46 @@ function BlueprintSidebarContent({
             active={pathname === "/admin/roles"}
           />
           <BlueprintSubNavItem
-            href="/admin/security"
-            label="Security"
-            icon={Lock}
-            active={pathname === "/admin/security"}
+            href="/admin/permissions"
+            label="Permissions"
+            icon={ShieldCheck}
+            active={pathname === "/admin/permissions"}
+          />
+          <BlueprintSubNavItem
+            href="/admin/audit"
+            label="Audit"
+            icon={FileText}
+            active={pathname === "/admin/audit"}
           />
           <BlueprintSubNavItem
             href="/admin/billing"
             label="Billing"
             icon={CreditCard}
             active={pathname === "/admin/billing"}
+          />
+          <BlueprintSubNavItem
+            href="/admin/deployments"
+            label="Deployments"
+            icon={Rocket}
+            active={pathname === "/admin/deployments"}
+          />
+          <BlueprintSubNavItem
+            href="/admin/api-keys"
+            label="API Keys"
+            icon={Key}
+            active={pathname === "/admin/api-keys"}
+          />
+          <BlueprintSubNavItem
+            href="/admin/security"
+            label="Security"
+            icon={Lock}
+            active={pathname === "/admin/security"}
+          />
+          <BlueprintSubNavItem
+            href="/admin/plan-usage"
+            label="Paywall & Plan"
+            icon={CircleDollarSign}
+            active={pathname === "/admin/plan-usage"}
           />
         </BlueprintCollapsibleNavItem>
       </nav>

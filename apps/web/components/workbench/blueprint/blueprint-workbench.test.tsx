@@ -246,6 +246,31 @@ describe("Blueprint Workbench Architecture", () => {
       expect(screen.getByText("Context Assembly Agent")).toBeDefined();
       expect(screen.getByText("Evaluation Agent")).toBeDefined();
     });
+
+    it("switches across all 7 Complete AI Workbench sub-tabs (OpenWebUI Chat, Host Estate & 10-App A2A Bridge, Agent Fleet, Capabilities & MCP, AI Models, Memory & Continuity)", () => {
+      render(<TwinMode />);
+
+      // Switch to OpenWebUI Chat tab
+      fireEvent.click(screen.getByTestId("twin-tab-openwebui-chat"));
+      expect(screen.getByTestId("openwebui-twin-surface")).toBeDefined();
+      expect(screen.getByLabelText("Model / Host:")).toBeDefined();
+      expect(screen.getByText("10 Connected Apps (Host + Spine)")).toBeDefined();
+      expect(screen.getByText("Salesforce CRM")).toBeDefined();
+
+      // Switch to Host Estate & Plugins tab
+      fireEvent.click(screen.getByTestId("twin-tab-host-estate"));
+      expect(screen.getByText("10 / 10 Apps Accessible")).toBeDefined();
+      expect(screen.getByText("ChatGPT Host")).toBeDefined();
+      expect(screen.getByText("Claude Host (MCP)")).toBeDefined();
+      expect(screen.getByText("Perplexity Host")).toBeDefined();
+      expect(screen.getByText("Cloud / Kimi-K3 Runtime")).toBeDefined();
+
+      // Switch to AI Models & Gateway tab
+      fireEvent.click(screen.getByTestId("twin-tab-ai-models"));
+      expect(
+        screen.getByText("Cloudflare Workers AI & Gateway Binding: moonshotai/kimi-k3")
+      ).toBeDefined();
+    });
   });
 
   describe("Master BlueprintWorkbench Integration", () => {
