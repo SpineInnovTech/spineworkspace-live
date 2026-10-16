@@ -22,6 +22,31 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-ECO · SPINE-TWIN · SPINE-CAP · SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC · SPINE-AUTH]** Cross-host continuity certification and Spine Network MCP anchor convergence (SN-01 through SN-05) (2026-10-16).
+  - **Spine MCP Server Legacy Deprecation & Security Enforcement (SN-03)**:
+    - Added explicit canonical deprecation notice in `services/mcp-connector/src/spine-mcp-server.ts` directing callers to the singular canonical Spine Network MCP (`continuity-bridge.ts` mounted at `/` and `/mcp` in `services/mcp-connector/src/index.ts`) in accordance with ADR-2026-10-10-01.
+    - Enforced fail-closed authentication in `dispatchSpineTool` (`if (!actor || !actor._authenticated) throw new Error("Forbidden: unauthenticated actor")`), preventing any unauthenticated or client-scoped truth paths.
+    - Added security unit tests in `services/mcp-connector/src/spine-mcp-server.test.ts` verifying unauthenticated actor rejection and tenant ID mismatch failure (130/130 tests passing in `@spineworkspace/mcp-connector`).
+  - **Cross-Host Continuity & Governed Execution Certification (SN-05)**:
+    - Built comprehensive 9-step cross-host certification script `scripts/verify-cross-host-continuity-transaction.mjs` verifying seamless coordination across distinct AI hosts:
+      * **Step 1**: Host A (ChatGPT simulation) independently authenticates via One Auth (`x-host-client: "chatgpt"`), initiates work item `work_xhost_...`, and posts active context checkpoint via deployed Spine Network MCP (`/v1/continuity-bridge/active-context`).
+      * **Step 2**: Host B (Claude/Devin simulation) independently authenticates via One Auth with its own distinct token (no session token sharing), explicitly queries `get_my_continuity({ work_id })` and `get_active_context`, and resumes the exact work context.
+      * **Step 3**: Action plan preparation via `POST /api/capability/prepare` with explicit semantic mapping `crm.task.create` $\to$ `github.issue.create@1`, emitting immutable `ExecutionPlan` and `GovernanceDecision` (`approval_required`).
+      * **Step 4**: Human authority (`founder@spineworkspace.com` / `role: "owner"`) reviews plan and issues cryptographically signed single-use HMAC-SHA256 approval token.
+      * **Step 5**: Host B submits governed execution via Hermes against external SaaS provider (GitHub Issues API) creating comment with transaction metadata.
+      * **Step 6**: Independent HTTPS `GET` readback from `https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues/comments/:id` verifying `source: "provider_read_back"`.
+      * **Step 7**: Multi-store reconciliation updating Neon Postgres (`spine.account`, `spine.decision_records`, `spine.work_records`) and Cloudflare D1 per `RESOURCE_AUTHORITY_MATRIX.md`.
+      * **Step 8**: Workbench observation and cryptographic receipt verification via Next.js BFF `POST /api/capability/verify-receipt` confirming signature and reconciliation status.
+      * **Step 9**: Security drills confirming single-use approval replay rejection (HTTP 409 `approval_token_replayed`), cross-tenant route denial (HTTP 403 `cross_tenant_access_denied`), and cross-tenant live MCP query zero-leak isolation.
+    - Generated certified evidence report in `docs/evidence/2026-10-16/cross-host-continuity/` with live external GitHub verification URL:
+      `https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6209711454`.
+  - **Proof**:
+    - `pnpm exec tsx scripts/verify-cross-host-continuity-transaction.mjs`: 9/9 steps PASS.
+    - `pnpm --filter @spineworkspace/mcp-connector test`: 14/14 suites, 130/130 tests PASS.
+    - `pnpm --filter @spineworkspace/web test lib/capability/__tests__/runtime-convergence-gates.test.ts lib/projection-registry/donor-runtime.test.tsx components/workbench/blueprint/blueprint-workbench.test.tsx`: 894/894 tests PASS.
+    - `pnpm --filter @spineworkspace/web typecheck`: 0 errors.
+    - `git diff --check`: clean.
+
 - **[SPINE-UI · SPINE-PROJ]** L1 domain views empty-state standardization, division-by-zero guards, and crash prevention (2026-10-16).
   - **Division-by-Zero / NaN Elimination**: Guarded payback period calculation in `initiatives-view.tsx`, average health and days-to-renewal in `account-master-view.tsx`, and engagement sentiment in `company-growth-view.tsx` to prevent `NaN` or `NaN.toFixed(1)` displays when datasets are empty.
   - **Safe Account Resolution & Undefined Crash Guard**: Safeguarded `getClientAdoption` in `product-client-view.tsx` with a typed `fallbackAccount` when an account ID present in capabilities, APIs, or value streams has no matching entry in `account_master`, preventing runtime `TypeError: Cannot read properties of undefined (reading 'accountId')`.

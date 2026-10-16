@@ -141,4 +141,46 @@ describe("Spine MCP Server — Operational Entity Queries (D1 spine_entities)", 
     expect(parsed.total_entities).toBe(2);
     expect(parsed.allowed_entity_types).toEqual(["account", "contact"]);
   });
+
+  it("fails closed when actor._authenticated is false", async () => {
+    const db = makeMockDb([]);
+    const env = {
+      CACHE_DB: db,
+      SPINE_ENCRYPTION_KEY: "test-key-32-bytes-long-super-secret",
+    } as any;
+
+    const unauthActor = makeActor({ _authenticated: false });
+    const server = createSpineMcpServer(unauthActor, env);
+
+    const res = await callTool(server, "spine.summary", {
+      tenant_id: "tenant-cz",
+      purpose: "test unauth rejection",
+      correlation_id: "corr-unauth",
+    });
+
+    expect(res.isError).toBe(true);
+    const parsed = JSON.parse(res.content[0].text);
+    expect(parsed.error).toContain("Forbidden: unauthenticated actor");
+  });
+
+  it("fails closed when tenant ID mismatches actor tenant", async () => {
+    const db = makeMockDb([]);
+    const env = {
+      CACHE_DB: db,
+      SPINE_ENCRYPTION_KEY: "test-key-32-bytes-long-super-secret",
+    } as any;
+
+    const actor = makeActor({ tenant_id: "tenant-cz" });
+    const server = createSpineMcpServer(actor, env);
+
+    const res = await callTool(server, "spine.summary", {
+      tenant_id: "foreign-tenant",
+      purpose: "test cross tenant",
+      correlation_id: "corr-cross",
+    });
+
+    expect(res.isError).toBe(true);
+    const parsed = JSON.parse(res.content[0].text);
+    expect(parsed.error).toContain("Forbidden: tenant ID mismatch");
+  });
 });

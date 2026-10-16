@@ -1,15 +1,22 @@
 /**
- * SpineWorkspace Spine MCP Server — Production
+ * @deprecated LEGACY / TEST-ONLY SURFACE.
  *
- * This is the MCP interface that Claude/ChatGPT/Perplexity connect to.
- * It reads from the encrypted Spine Vault — never raw D1 tables.
+ * Canonical architecture: ADR-2026-10-10-01 (Spine Network Unified Marketplace).
+ * The singular canonical MCP interface for Spine Workspace is Spine Network MCP
+ * (`continuity-bridge.ts`), mounted at `/` and `/mcp` in `services/mcp-connector/src/index.ts`.
+ *
+ * This file contains legacy vault-query and direct D1 entity-query tools preserved
+ * solely for backwards-compatible unit testing (`context-envelope.test.ts`,
+ * `spine-mcp-server.test.ts`). All external AI hosts (ChatGPT, Claude, Cursor, Devin,
+ * Copilot) connect to Spine Network MCP exposing the 29 ratified semantic tools.
  *
  * HARD RULES:
- * - AI clients NEVER see table structure, column names, or schema shape
- * - AI clients NEVER get raw SQL access
- * - All reads go through vault decrypt → schema resolver → projection
- * - All writes go through memory.propose → governance (never direct)
- * - Unconnected tools return "connector_not_available" — no workaround
+ * - Actor MUST be authenticated (`actor._authenticated === true`); fail closed otherwise.
+ * - AI clients NEVER see table structure, column names, or schema shape.
+ * - AI clients NEVER get raw SQL access.
+ * - All reads go through vault decrypt → schema resolver → projection.
+ * - All writes go through memory.propose → governance (never direct).
+ * - Unconnected tools return "connector_not_available" — no workaround.
  *
  * The schema resolver controls WHAT the AI can see based on:
  * - tenant_spine_config (what entity types exist for this tenant)
@@ -408,6 +415,11 @@ async function dispatchSpineTool(
   env: SpineMcpEnv,
   actor: SpineMcpActor
 ): Promise<unknown> {
+  // Fail-closed authentication check: actor must have been authenticated via Gateway / token
+  if (!actor || !actor._authenticated) {
+    throw new Error("Forbidden: unauthenticated actor");
+  }
+
   const tenantId = (args.tenant_id as string) || actor.tenant_id;
 
   // Tenant isolation — hard wall
