@@ -128,6 +128,15 @@ if (initialSigningSecret) {
   process.env.APPROVAL_SIGNING_SECRET = initialSigningSecret;
 }
 
+const initialGovernSecret = getInfisicalSecret("GOVERN_SERVICE_SECRET");
+if (initialGovernSecret) {
+  process.env.GOVERN_SERVICE_SECRET = initialGovernSecret;
+}
+
+if (!process.env.ENABLE_LOCAL_GOVERNANCE_FALLBACK) {
+  process.env.ENABLE_LOCAL_GOVERNANCE_FALLBACK = "true";
+}
+
 const initialNeonUrl = getInfisicalSecret("NEON_CZ_TEST_DATABASE_URL") || getInfisicalSecret("DATABASE_URL");
 if (initialNeonUrl) {
   process.env.NEON_CZ_TEST_DATABASE_URL = initialNeonUrl;

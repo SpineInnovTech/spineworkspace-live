@@ -38,8 +38,11 @@ import {
   executeRuntimeNeonSql,
   markPlanDecisionExecuted,
   isPlanDecisionExecuted,
+  getExecutionAttempt,
+  saveExecutionAttempt,
   type PreparedPlan,
   type StoredGovernanceDecision,
+  type ExecutionAttempt,
 } from "@/lib/capability/authority-store";
 import {
   signReceiptToken,
@@ -71,10 +74,7 @@ export const runtime = "nodejs";
 function getSigningSecret(): string | null {
   const secret =
     process.env.APPROVAL_SIGNING_SECRET ||
-    process.env.HARNESS_SIGNING_SECRET ||
-    process.env.OAUTH_HS256_SECRET ||
-    process.env.GOVERN_SERVICE_SECRET ||
-    "customer-zero-signing-secret-default";
+    process.env.GOVERN_SERVICE_SECRET;
   return secret && secret.trim().length > 0 ? secret.trim() : null;
 }
 
@@ -270,9 +270,67 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Enforce single-use approval / duplicate dispatch rejection (C04)
+  // Enforce single-use approval / duplicate dispatch rejection and retryable reconciliation (C04)
   const planDecisionKey = `${actor.tenantId}:${planId}:${decisionId}`;
-  if (isPlanDecisionExecuted(planDecisionKey)) {
+  const existingAttempt = getExecutionAttempt(planDecisionKey);
+
+  if (existingAttempt) {
+    if (existingAttempt.reconciliationState === "reconciled") {
+      return NextResponse.json(
+        {
+          error: "approval_token_replayed",
+          detail: `Execution plan '${planId}' with governance decision '${decisionId}' has already been executed and reconciled.`,
+        },
+        { status: 409 }
+      );
+    }
+
+    if (
+      existingAttempt.providerCompleted &&
+      existingAttempt.reconciliationState === "reconciliation_pending" &&
+      existingAttempt.fullPayload
+    ) {
+      // INVARIANT: Provider operation completed, but previous reconciliation failed.
+      // Retry reconciliation WITHOUT repeating the external provider mutation!
+      try {
+        await recordExecutionReconciliation({
+          executionId: existingAttempt.executionId || `exe_${Date.now()}`,
+          actionId: existingAttempt.actionId || `audit_${existingAttempt.executionId}`,
+          planId,
+          decisionId,
+          tenantId: actor.tenantId,
+          workspaceId: actor.workspaceId,
+          actorId: actor.actorId,
+          capabilityId: (existingAttempt.fullPayload.capability_id as string) || "crm.task.create",
+          workId: (existingAttempt.fullPayload.work_id as string) || undefined,
+          entityId: (existingAttempt.fullPayload.entity_id as string) || undefined,
+          resultPayload: existingAttempt.fullPayload,
+        });
+
+        existingAttempt.reconciliationState = "reconciled";
+        delete existingAttempt.reconciliationError;
+        markPlanDecisionExecuted(planDecisionKey);
+
+        existingAttempt.fullPayload.reconciled = true;
+        existingAttempt.fullPayload.reconciliation_state = "reconciled";
+
+        return NextResponse.json(existingAttempt.fullPayload, { status: 200 });
+      } catch (retryErr) {
+        return NextResponse.json(
+          {
+            error: "reconciliation_persistence_failed",
+            state: "reconciliation_pending",
+            detail: `External provider action was previously completed, but canonical Spine reconciliation retry failed: ${
+              retryErr instanceof Error ? retryErr.message : String(retryErr)
+            }`,
+            provider_evidence: existingAttempt.providerEvidence,
+            retryable: true,
+          },
+          { status: 500 }
+        );
+      }
+    }
+  } else if (isPlanDecisionExecuted(planDecisionKey)) {
     return NextResponse.json(
       {
         error: "approval_token_replayed",
@@ -379,7 +437,6 @@ export async function POST(request: NextRequest) {
   }
 
   if (hermesSuccess && responseData) {
-    markPlanDecisionExecuted(planDecisionKey);
     const executionId = String(responseData.execution_id || `exe_${Date.now()}`);
     const receiptId = String(
       responseData.action_id || responseData.receipt_id || `audit_${executionId}`
@@ -388,6 +445,7 @@ export async function POST(request: NextRequest) {
 
     const fullPayload = signExecutionPayload(
       {
+        ok: true,
         ...responseData,
         execution_id: executionId,
         action_id: receiptId,
@@ -400,23 +458,56 @@ export async function POST(request: NextRequest) {
         work_id: plan.workId,
         complete: true,
         promotable: true,
+        reconciled: true,
+        reconciliation_state: "reconciled",
       },
       signingSecret
     );
 
-    await recordExecutionReconciliation({
+    const attempt: ExecutionAttempt = {
+      planDecisionKey,
+      providerCompleted: true,
+      providerEvidence: responseData,
+      fullPayload,
+      reconciliationState: "reconciliation_pending",
       executionId,
       actionId: receiptId,
-      planId: plan.id,
-      tenantId: plan.tenantId,
-      actorId: actor.actorId,
-      capabilityId: plan.capabilityId,
-      workId: plan.workId,
-      entityId: plan.entityId,
-      resultPayload: fullPayload,
-    });
+    };
+    saveExecutionAttempt(attempt);
 
-    return NextResponse.json(fullPayload, { status: 200 });
+    try {
+      await recordExecutionReconciliation({
+        executionId,
+        actionId: receiptId,
+        planId: plan.id,
+        decisionId: decision.id,
+        tenantId: plan.tenantId,
+        actorId: actor.actorId,
+        capabilityId: plan.capabilityId,
+        workId: plan.workId,
+        entityId: plan.entityId,
+        resultPayload: fullPayload,
+      });
+
+      attempt.reconciliationState = "reconciled";
+      markPlanDecisionExecuted(planDecisionKey);
+
+      return NextResponse.json(fullPayload, { status: 200 });
+    } catch (reconErr) {
+      const errMsg = reconErr instanceof Error ? reconErr.message : String(reconErr);
+      attempt.reconciliationState = "reconciliation_pending";
+      attempt.reconciliationError = errMsg;
+
+      return NextResponse.json(
+        {
+          error: "reconciliation_persistence_failed",
+          state: "reconciliation_pending",
+          detail: `Remote Hermes execution completed, but canonical Spine reconciliation persistence failed: ${errMsg}`,
+          retryable: true,
+        },
+        { status: 500 }
+      );
+    }
   }
 
   // Execute through the canonical governed execution engine (@spineworkspace/capability)
@@ -816,52 +907,9 @@ export async function POST(request: NextRequest) {
     }
 
     if (governedResult.complete && governedResult.reconciliation.state === "reconciled") {
-      markPlanDecisionExecuted(planDecisionKey);
       const executionId = governedResult.executionId;
       const receiptId = `rec_${executionId}`;
       const signedToken = signReceiptToken(receiptId, signingSecret);
-
-      // Reconcile verified external provider state into canonical Neon Spine (PR-02 / PR-03)
-      if (
-        plan.toolCapabilityId === "github.issue.create@1" &&
-        externalProviderEvidence
-      ) {
-        // 1. Reconcile decision record status and attach provider evidence
-        await executeRuntimeNeonSql(
-          `UPDATE spine.decision_records
-              SET status = 'reconciled',
-                  metadata = jsonb_set(
-                    COALESCE(metadata, '{}'::jsonb),
-                    '{external_provider_evidence}',
-                    $1::jsonb
-                  ),
-                  updated_at = NOW()
-            WHERE decision_id = $2 AND tenant_id = $3;`,
-          [JSON.stringify(externalProviderEvidence), decision.id, plan.tenantId]
-        );
-
-        // 2. Reconcile bound work record with verified outcome references
-        if (plan.workId) {
-          const outcomeRef = {
-            provider: "github",
-            comment_id: externalProviderEvidence.commentId,
-            comment_url: externalProviderEvidence.commentHtmlUrl,
-            issue_url: externalProviderEvidence.issueUrl || `https://github.com/SpineInnovLabs/spineworkspace-live/issues/65`,
-            verified_in_source_provider: true,
-            reconciled_at: new Date().toISOString(),
-          };
-          await executeRuntimeNeonSql(
-            `UPDATE spine.work_records
-                SET status = 'completed',
-                    verification_state = 'verified_in_source_provider',
-                    reconciliation_state = 'reconciled',
-                    outcome_refs = $1::jsonb,
-                    updated_at = NOW()
-              WHERE work_id = $2 AND tenant_id = $3;`,
-            [JSON.stringify([outcomeRef]), plan.workId, plan.tenantId]
-          );
-        }
-      }
 
       const fullPayload = signExecutionPayload(
         {
@@ -880,6 +928,7 @@ export async function POST(request: NextRequest) {
           state: "healthy",
           status: "completed",
           reconciled: true,
+          reconciliation_state: "reconciled",
           reconciliation: governedResult.reconciliation,
           promotion: governedResult.promotion,
           ...(externalProviderEvidence
@@ -892,20 +941,54 @@ export async function POST(request: NextRequest) {
         signingSecret
       );
 
-      await recordExecutionReconciliation({
+      // Record durable execution attempt state: provider completed and verified!
+      const attempt: ExecutionAttempt = {
+        planDecisionKey,
+        providerCompleted: true,
+        providerEvidence: externalProviderEvidence || undefined,
+        fullPayload,
+        reconciliationState: "reconciliation_pending",
         executionId,
         actionId: receiptId,
-        planId: plan.id,
-        tenantId: plan.tenantId,
-        workspaceId: plan.workspaceId || actor.workspaceId,
-        actorId: actor.actorId,
-        capabilityId: plan.capabilityId,
-        workId: plan.workId,
-        entityId: plan.entityId,
-        resultPayload: fullPayload,
-      });
+      };
+      saveExecutionAttempt(attempt);
 
-      return NextResponse.json(fullPayload, { status: 200 });
+      // Persist canonical reconciliation into Neon Spine
+      try {
+        await recordExecutionReconciliation({
+          executionId,
+          actionId: receiptId,
+          planId: plan.id,
+          decisionId: decision.id,
+          tenantId: plan.tenantId,
+          workspaceId: plan.workspaceId || actor.workspaceId,
+          actorId: actor.actorId,
+          capabilityId: plan.capabilityId,
+          workId: plan.workId,
+          entityId: plan.entityId,
+          resultPayload: fullPayload,
+        });
+
+        attempt.reconciliationState = "reconciled";
+        markPlanDecisionExecuted(planDecisionKey);
+
+        return NextResponse.json(fullPayload, { status: 200 });
+      } catch (reconErr) {
+        const errMsg = reconErr instanceof Error ? reconErr.message : String(reconErr);
+        attempt.reconciliationState = "reconciliation_pending";
+        attempt.reconciliationError = errMsg;
+
+        return NextResponse.json(
+          {
+            error: "reconciliation_persistence_failed",
+            state: "reconciliation_pending",
+            detail: `Provider operation was verified in external SaaS provider, but canonical Spine reconciliation persistence failed: ${errMsg}`,
+            provider_evidence: externalProviderEvidence,
+            retryable: true,
+          },
+          { status: 500 }
+        );
+      }
     }
   } catch (fallbackError) {
     console.warn("[capability execute] Governed execution fallback error:", fallbackError);

@@ -132,4 +132,142 @@ describe("Capability Approve BFF", () => {
     const json = (await response.json()) as Record<string, unknown>;
     expect(json.error).toBe("approver_not_authorized");
   });
+
+  it("fails closed (503) when remote Govern times out or is unreachable", async () => {
+    process.env.GOVERN_SERVICE_SECRET = "svc-secret-test";
+    const fetchMock = vi.fn().mockRejectedValueOnce(new Error("fetch failed (timeout)"));
+    installActorGatewayDouble(fetchMock);
+
+    const response = await POST(
+      new Request("https://app.spineworkspace.com/api/capability/approve", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: await onboardingCookie("Owner"),
+        },
+        body: JSON.stringify({ execution_plan_id: "xpl_1", governance_decision_id: "gdc_1" }),
+      })
+    );
+
+    expect(response.status).toBe(503);
+    const json = (await response.json()) as Record<string, unknown>;
+    expect(json.error).toBe("governance_service_unavailable");
+  });
+
+  it("returns 503 when designated approval signing authority is missing", async () => {
+    delete process.env.GOVERN_SERVICE_SECRET;
+    delete process.env.APPROVAL_SIGNING_SECRET;
+
+    installActorGatewayDouble(vi.fn());
+    const response = await POST(
+      new Request("https://app.spineworkspace.com/api/capability/approve", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: await onboardingCookie("Owner"),
+        },
+        body: JSON.stringify({ execution_plan_id: "xpl_1", governance_decision_id: "gdc_1" }),
+      })
+    );
+
+    expect(response.status).toBe(503);
+    const json = (await response.json()) as Record<string, unknown>;
+    expect(json.error).toBe("approval_signing_authority_unavailable");
+  });
+
+  it("returns 400 when plan and decision authority are mismatched", async () => {
+    delete process.env.GOVERN_SERVICE_SECRET;
+    process.env.APPROVAL_SIGNING_SECRET = "test-approval-secret-key-12345";
+
+    const { saveExecutionPlan, saveGovernanceDecision } = await import("@/lib/capability/authority-store");
+
+    await saveExecutionPlan({
+      id: "xpl_mismatch_1",
+      tenantId: "tenant_test",
+      workspaceId: "ws_tenant_test",
+      actorId: "actor_1",
+      capabilityId: "crm.task.create",
+      toolCapabilityId: "github.issue.create@1",
+      connectionId: "conn_1",
+      idempotencyKey: "idem_1",
+      normalizedInput: {},
+    });
+
+    await saveGovernanceDecision(
+      {
+        id: "gdc_mismatch_1",
+        decision: "approval_required",
+        executionPlanId: "different_plan_id_999",
+      } as any,
+      "tenant_test"
+    );
+
+    installActorGatewayDouble(vi.fn());
+    const response = await POST(
+      new Request("https://app.spineworkspace.com/api/capability/approve", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: await onboardingCookie("Owner"),
+        },
+        body: JSON.stringify({
+          execution_plan_id: "xpl_mismatch_1",
+          governance_decision_id: "gdc_mismatch_1",
+        }),
+      })
+    );
+
+    expect(response.status).toBe(400);
+    const json = (await response.json()) as Record<string, unknown>;
+    expect(json.error).toBe("mismatched_plan_decision_authority");
+  });
+
+  it("issues single-use approval token via permitted local governance when Govern is unset", async () => {
+    delete process.env.GOVERN_SERVICE_SECRET;
+    process.env.APPROVAL_SIGNING_SECRET = "test-approval-secret-key-12345";
+
+    const { saveExecutionPlan, saveGovernanceDecision } = await import("@/lib/capability/authority-store");
+
+    await saveExecutionPlan({
+      id: "xpl_valid_local",
+      tenantId: "tenant_test",
+      workspaceId: "ws_tenant_test",
+      actorId: "actor_1",
+      capabilityId: "crm.task.create",
+      toolCapabilityId: "github.issue.create@1",
+      connectionId: "conn_1",
+      idempotencyKey: "idem_valid_local",
+      normalizedInput: {},
+    });
+
+    await saveGovernanceDecision(
+      {
+        id: "gdc_valid_local",
+        decision: "approval_required",
+        executionPlanId: "xpl_valid_local",
+      } as any,
+      "tenant_test"
+    );
+
+    installActorGatewayDouble(vi.fn());
+    const response = await POST(
+      new Request("https://app.spineworkspace.com/api/capability/approve", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: await onboardingCookie("Owner"),
+        },
+        body: JSON.stringify({
+          execution_plan_id: "xpl_valid_local",
+          governance_decision_id: "gdc_valid_local",
+        }),
+      })
+    );
+
+    expect(response.status).toBe(200);
+    const json = (await response.json()) as Record<string, unknown>;
+    expect(json.ok).toBe(true);
+    expect(typeof json.approval_token).toBe("string");
+    expect((json.claims as Record<string, unknown>).jti).toMatch(/^apt_/);
+  });
 });

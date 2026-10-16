@@ -187,6 +187,17 @@ export interface ToolCapability {
    * additive so existing tools/plans are unaffected. Not stamped into the plan.
    */
   readonly transport?: CapabilityTransport;
+
+  /**
+   * Optional governed semantic adaptation contract. Describes how an abstract
+   * business capability maps to this specific provider target entity/operation.
+   */
+  readonly governedSemanticAdapter?: {
+    readonly semanticRole: string;
+    readonly description: string;
+    readonly targetEntity: string;
+    readonly businessCapability: string;
+  };
 }
 
 /** Tenant-owned, credentialled instance of a connector definition. */

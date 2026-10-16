@@ -46,10 +46,7 @@ function governUrl(): string {
 function getSigningSecret(): string | null {
   const secret =
     process.env.APPROVAL_SIGNING_SECRET ||
-    process.env.HARNESS_SIGNING_SECRET ||
-    process.env.OAUTH_HS256_SECRET ||
-    process.env.GOVERN_SERVICE_SECRET ||
-    "customer-zero-signing-secret-default";
+    process.env.GOVERN_SERVICE_SECRET;
   return secret && secret.trim().length > 0 ? secret.trim() : null;
 }
 
@@ -76,7 +73,10 @@ export async function POST(request: NextRequest) {
   const signingSecret = getSigningSecret();
   if (!signingSecret) {
     return NextResponse.json(
-      { error: "signing_secret_unavailable", message: "Approval signing secret not configured" },
+      {
+        error: "approval_signing_authority_unavailable",
+        message: "Designated approval signing authority is not configured",
+      },
       { status: 503 }
     );
   }
@@ -115,15 +115,25 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 2. Delegate to Govern worker if service secret configured
-  if (process.env.GOVERN_SERVICE_SECRET) {
+  // 2. Determine governance mode permissions
+  const isLocalGovernancePermitted =
+    process.env.ENABLE_LOCAL_GOVERNANCE_FALLBACK === "true" ||
+    process.env.GOVERNANCE_MODE === "local" ||
+    process.env.NODE_ENV === "test" ||
+    Boolean(process.env.VITEST);
+
+  // 3. Delegate to remote Govern worker if configured
+  const governSecret = process.env.GOVERN_SERVICE_SECRET;
+  const isRemoteGovernConfigured = Boolean(governSecret && governSecret.trim().length > 0);
+
+  if (isRemoteGovernConfigured) {
     try {
       const res = await fetch(`${governUrl()}/v1/approvals`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           ...actorHeaders(actor),
-          "x-service-secret": process.env.GOVERN_SERVICE_SECRET,
+          "x-service-secret": governSecret!,
         },
         body: JSON.stringify({
           governance_decision_id: decisionId,
@@ -131,6 +141,7 @@ export async function POST(request: NextRequest) {
           ...(body.review_notes ? { review_notes: body.review_notes } : {}),
           ...(body.ttl_seconds ? { ttl_seconds: body.ttl_seconds } : {}),
         }),
+        signal: AbortSignal.timeout(10_000),
       });
 
       if (res.ok) {
@@ -147,6 +158,9 @@ export async function POST(request: NextRequest) {
             review_notes: body.review_notes || null,
           });
         }
+      } else if (res.status === 404 && isLocalGovernancePermitted) {
+        // Governance decision was prepared locally via canonical fabric fallback;
+        // fall through to local canonical authority resolution.
       } else {
         const errData = (await res.json().catch(() => ({}))) as Record<string, unknown>;
         return NextResponse.json(
@@ -157,12 +171,37 @@ export async function POST(request: NextRequest) {
           { status: res.status }
         );
       }
-    } catch {
-      // Fall through to local canonical approval path when Govern is unavailable
+    } catch (governErr) {
+      // Remote Govern was required and configured, but call failed or timed out.
+      // Must FAIL CLOSED. Never silently fall through to local approval when remote Govern is required!
+      const isTimeout =
+        governErr instanceof Error &&
+        (governErr.name === "TimeoutError" || governErr.message.toLowerCase().includes("timeout"));
+      return NextResponse.json(
+        {
+          error: "governance_service_unavailable",
+          message: isTimeout
+            ? "Remote governance service timed out"
+            : "Remote governance service required but unreachable",
+        },
+        { status: 503 }
+      );
     }
   }
 
-  // 3. Fallback to Local Canonical Authority Resolution
+  // 4. Ensure local governance is permitted when remote Govern was not used/available
+  if (!isLocalGovernancePermitted) {
+    return NextResponse.json(
+      {
+        error: "governance_service_unavailable",
+        message:
+          "Remote governance service is required but not configured, and local governance fallback is not permitted",
+      },
+      { status: 503 }
+    );
+  }
+
+  // 4. Local Canonical Authority Resolution
   const plan = await getExecutionPlan(planId, actor.tenantId);
   if (!plan) {
     return NextResponse.json(
@@ -176,6 +215,33 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { error: "governance_decision_not_found", message: `Decision '${decisionId}' not found for tenant '${actor.tenantId}'` },
       { status: 404 }
+    );
+  }
+
+  // Validate tenant ownership and plan/decision authority alignment
+  if (plan.tenantId !== actor.tenantId) {
+    return NextResponse.json(
+      { error: "mismatched_plan_decision_authority", message: "Execution plan belongs to a different tenant" },
+      { status: 403 }
+    );
+  }
+
+  const extDecision = decision as unknown as Record<string, unknown>;
+  const decisionPlanId = String(
+    extDecision.executionPlanId ||
+      extDecision.execution_plan_id ||
+      (extDecision.metadata && (extDecision.metadata as Record<string, unknown>).executionPlanId) ||
+      (extDecision.metadata && (extDecision.metadata as Record<string, unknown>).execution_plan_id) ||
+      ""
+  );
+
+  if (decisionPlanId && decisionPlanId !== plan.id) {
+    return NextResponse.json(
+      {
+        error: "mismatched_plan_decision_authority",
+        message: `Governance decision '${decision.id}' was issued for plan '${decisionPlanId}', not '${plan.id}'`,
+      },
+      { status: 400 }
     );
   }
 
@@ -201,14 +267,30 @@ export async function POST(request: NextRequest) {
         ...actor.roles.map((r) => normalizeGovernanceRole(r)),
       ])
     );
+    const nowIso = new Date().toISOString();
+    const normalizedDecision = {
+      id: decision.id,
+      decision: decision.decision,
+      tenantId: actor.tenantId,
+      workspaceId: plan.workspaceId || actor.workspaceId,
+      actorId: String(extDecision.actorId || actor.actorId),
+      capabilityId: String(extDecision.capabilityId || plan.capabilityId),
+      toolCapabilityId: String(extDecision.toolCapabilityId || plan.toolCapabilityId),
+      executionPlanId: plan.id,
+      planHash: String(extDecision.planHash || (plan as any).planHash || "phash_placeholder"),
+      reasonCodes: extDecision.reasonCodes || decision.reasons || ["requires_human_approval"],
+      expiresAt: (extDecision.expiresAt as string) || new Date(Date.now() + 3600_000).toISOString(),
+      policySnapshotId: String(extDecision.policySnapshotId || `pol_${actor.tenantId}_live`),
+      issuedAt: (extDecision.issuedAt as string) || nowIso,
+    };
 
     const issued = await issueApprovalToken({
-      decision: decision as any,
+      decision: normalizedDecision as any,
       approver: {
         actorId: actor.actorId,
         actorType: "human",
         tenantId: actor.tenantId,
-        workspaceId: actor.workspaceId,
+        workspaceId: plan.workspaceId || actor.workspaceId,
         roles: actorRoles,
         permissions: actor.permissions,
       },

@@ -486,6 +486,12 @@ const toolCapabilities: ToolCapability[] = [
     version: "1",
     connectionType: "github",
     operation: "issues.create",
+    governedSemanticAdapter: {
+      semanticRole: "crm_renewal_risk_intervention_escalation",
+      description: "Governed Semantic Adapter: Escalates a CRM task to a GitHub repository by resolving/creating an intervention tracking issue and posting an immutable governed execution comment with structured envelope metadata.",
+      targetEntity: "github_issue_comment",
+      businessCapability: "crm.task.create",
+    },
     inputSchema: {
       type: "object",
       required: ["accountId", "subject", "dueDate"],

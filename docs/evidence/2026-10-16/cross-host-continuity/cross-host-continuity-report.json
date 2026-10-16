@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-16T07:18:15.826Z",
+  "timestamp": "2026-10-16T07:57:42.382Z",
   "test_type": "Scripted Cross-Host Infrastructure Integration",
   "target_tenant": "iw-customer-zero",
   "account_id": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
@@ -11,15 +11,15 @@
       "status": "PASS",
       "name": "Host A (ChatGPT Simulation) Initiation & Active Context Checkpoint",
       "details": {
-        "initiatedWorkId": "work_xhost_1792135095826",
-        "initiatedGoalId": "goal_xhost_1792135095826",
+        "initiatedWorkId": "work_xhost_1792137462387",
+        "initiatedGoalId": "goal_xhost_1792137462387",
         "hostA": "chatgpt",
-        "checkpointEventId": "evt_chk_1792135095826",
+        "checkpointEventId": "evt_chk_1792137462387",
         "activeContextStatus": 202,
         "neonWorkPersistedViaApi": true,
         "neonStatus": "in_progress"
       },
-      "timestamp": "2026-10-16T07:18:27.938Z"
+      "timestamp": "2026-10-16T07:57:52.889Z"
     },
     "Step-2": {
       "status": "PASS",
@@ -27,19 +27,19 @@
       "details": {
         "hostB": "claude-desktop",
         "independentSessionTokenVerified": true,
-        "resumedWorkId": "work_xhost_1792135095826",
-        "activeContextCheckpointedWorkId": "work_xhost_1792135095826",
+        "resumedWorkId": "work_xhost_1792137462387",
+        "activeContextCheckpointedWorkId": "work_xhost_1792137462387",
         "continuityPayloadVerified": true,
         "sourceHostConfirmed": "chatgpt",
         "recoveredTitle": "Cross-Host Renewal Intervention Coordination"
       },
-      "timestamp": "2026-10-16T07:18:35.277Z"
+      "timestamp": "2026-10-16T07:58:00.153Z"
     },
     "Step-3": {
       "status": "PASS",
       "name": "Action Plan Preparation (Semantic Mapping: crm.task.create -> github.issue.create@1)",
       "details": {
-        "planId": "xpl_efdd260e-d562-47a7-be21-2cbccec7aef2",
+        "planId": "xpl_ab253f82-c65c-4366-8d72-de609b61c7ae",
         "capabilityId": "crm.task.create",
         "resolvedToolId": "github.issue.create@1",
         "connectionId": "managed:devin:github",
@@ -47,7 +47,7 @@
         "neonDecisionStatus": "approval_required",
         "persistedInD1": true
       },
-      "timestamp": "2026-10-16T07:18:43.645Z"
+      "timestamp": "2026-10-16T07:58:13.107Z"
     },
     "Step-4": {
       "status": "PASS",
@@ -58,39 +58,39 @@
         "approverEmail": "founder@spineworkspace.com",
         "approverRole": "owner",
         "tokenLength": 903,
-        "boundPlanId": "xpl_efdd260e-d562-47a7-be21-2cbccec7aef2",
-        "boundDecisionId": "gdc_c323977d2ef6e40c4b1556b6cc1dd216b3ba8996098b3df47f888f37f02bb623",
+        "boundPlanId": "xpl_ab253f82-c65c-4366-8d72-de609b61c7ae",
+        "boundDecisionId": "gdc_2b9e819dd3370c234f385b16692ae399859a56096371308b078e67b0cb8b5115",
         "neonDecisionState": "approved",
         "tokenTtlSeconds": 300
       },
-      "timestamp": "2026-10-16T07:18:48.018Z"
+      "timestamp": "2026-10-16T07:58:17.746Z"
     },
     "Step-5": {
       "status": "PASS",
       "name": "Host B Governed Execution via Hermes against External SaaS Provider (GitHub API)",
       "details": {
-        "executionId": "exe_ea12c781-0ef6-41cd-911b-c3a8982919c1",
+        "executionId": "exe_b4d67593-1d3d-41dc-beda-6ba4751bf837",
         "provider": "github",
-        "commentId": 6210257821,
-        "commentHtmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6210257821",
+        "commentId": 6210870992,
+        "commentHtmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6210870992",
         "reconciledStatus": true,
         "hasSignedReceipt": true
       },
-      "timestamp": "2026-10-16T07:18:53.713Z"
+      "timestamp": "2026-10-16T07:58:23.128Z"
     },
     "Step-6": {
       "status": "PASS",
       "name": "Independent HTTPS GET Readback from External SaaS Provider (source: provider_read_back)",
       "details": {
-        "verifiedCommentUrl": "https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues/comments/6210257821",
-        "htmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6210257821",
+        "verifiedCommentUrl": "https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues/comments/6210870992",
+        "htmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6210870992",
         "source": "provider_read_back",
         "readbackHttpStatus": 200,
         "bodyContainsWorkId": true,
         "bodyContainsAccountId": true,
         "author": "NirmalPrinceJ"
       },
-      "timestamp": "2026-10-16T07:18:54.316Z"
+      "timestamp": "2026-10-16T07:58:24.152Z"
     },
     "Step-7": {
       "status": "PASS",
@@ -99,26 +99,26 @@
         "neonWorkStatus": "completed",
         "neonVerificationState": "verified_in_source_provider",
         "neonReconciliationState": "reconciled",
-        "verifiedCommentId": 6210257821,
+        "verifiedCommentId": 6210870992,
         "neonDecisionReconciled": true,
         "decisionStatus": "reconciled",
         "d1ActionRunVerified": true,
         "d1RunStatus": "authorized"
       },
-      "timestamp": "2026-10-16T07:19:00.403Z"
+      "timestamp": "2026-10-16T07:58:30.294Z"
     },
     "Step-8": {
       "status": "PASS",
       "name": "Workbench Observation & Cryptographic Receipt Verification",
       "details": {
         "routeLevelReceiptVerified": true,
-        "manifestDigest": "ea076daebb752034de6c727285dba5cfc98600df8f343352b992a7d25042b7af",
+        "manifestDigest": "59d460c8d9436d9322c22f2c3ec7e98616a343274d9b797756cc7797f8c01781",
         "verifiedReconciled": true,
-        "workbenchObservedWorkId": "work_xhost_1792135095826",
+        "workbenchObservedWorkId": "work_xhost_1792137462387",
         "workbenchObservedStatus": "completed",
         "tamperResistanceEnforced": true
       },
-      "timestamp": "2026-10-16T07:19:07.955Z"
+      "timestamp": "2026-10-16T07:58:37.766Z"
     },
     "Step-9": {
       "status": "PASS",
@@ -147,7 +147,7 @@
           "zeroLeakVerified": true
         }
       },
-      "timestamp": "2026-10-16T07:19:11.077Z"
+      "timestamp": "2026-10-16T07:58:41.413Z"
     }
   },
   "passed_count": 9,

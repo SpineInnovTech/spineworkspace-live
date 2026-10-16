@@ -22,6 +22,31 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC · SPINE-CAP]** Governance fail-closed safety, durable reconciliation state machine, and semantic adapter alignment (P0-1 & P0-2 remediation) (2026-10-16).
+  - **P0-1 (Approval Signing Authority & Govern Fail-Closed Safety)**:
+    - Removed built-in signing secret fallbacks from runtime code in `apps/web/app/api/capability/approve/route.ts` and `execute/route.ts`. Uses strictly designated signing authority (`APPROVAL_SIGNING_SECRET` or `GOVERN_SERVICE_SECRET`).
+    - Returns HTTP 503 `approval_signing_authority_unavailable` when signing authority is unconfigured.
+    - Fails closed on remote Govern rejections or network timeouts (HTTP 503 `governance_service_unavailable`).
+    - Permits local governance only when explicitly configured (`ENABLE_LOCAL_GOVERNANCE_FALLBACK === "true"` or test environment).
+    - Enforces tenant and plan/decision alignment with HTTP 400 `mismatched_plan_decision_authority`.
+    - Added unit test cases covering all paths in `apps/web/app/api/capability/approve/route.test.ts` (9/9 PASS).
+  - **P0-2 (Canonical Reconciliation Durability & Idempotent Retry)**:
+    - In `apps/web/lib/capability/authority-store.ts`, rewrote `recordExecutionReconciliation()` with a resilient state machine:
+      1. Canonical Neon Postgres Business Context write executed first. If Neon persistence fails, state becomes `reconciliation_pending` and throws `ReconciliationPersistenceError`.
+      2. If Neon succeeds, Cloudflare D1 best-effort edge audit/cache sync is attempted; edge failures degrade gracefully without failing the canonical update.
+      3. Updated `spine.decision_records` status to `'reconciled'` in Neon and in-memory authority store.
+    - In `apps/web/app/api/capability/execute/route.ts`, if an execution attempt is in `reconciliation_pending`, retry requests re-attempt canonical reconciliation persistence using the verified retained provider outcome WITHOUT re-executing external SaaS provider mutations.
+    - Replay attempts on already reconciled plans reject with HTTP 409 `approval_token_replayed`.
+    - Added unit tests in `apps/web/app/api/capability/execute/route.test.ts` (6/6 PASS).
+  - **Semantic Capability Adapter Alignment**:
+    - Registered explicit `governedSemanticAdapter` on `github.issue.create@1` in `packages/capability/src/contracts.ts` and `catalog.ts`, describing renewal-risk intervention escalation mapping (`crm_renewal_risk_intervention_escalation`).
+  - **Proof**:
+    - `pnpm exec tsx scripts/verify-cross-host-continuity-transaction.mjs`: 9/9 steps PASS (real GitHub comment created, verified in HTTPS readback, multi-store reconciliation in Neon + D1 verified, all security drills PASS).
+    - `pnpm --filter @spineworkspace/web test app/api/capability`: 4/4 test files, 34/34 tests PASS.
+    - `pnpm --filter @spineworkspace/capability test`: 32/32 test files, 190/190 tests PASS.
+    - `pnpm --filter @spineworkspace/web typecheck`: 0 errors (clean).
+    - `git diff --check`: clean (exit 0).
+
 - **[SPINE-ECO · SPINE-TWIN · SPINE-CAP · SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC · SPINE-AUTH]** Scripted cross-host infrastructure integration & human authority governance alignment (SN-01 through SN-05 audit remediation) (2026-10-16).
   - **Audit Remediation & Finding Alignment**:
     - **Finding 1 (Scope & Qualification)**: Explicitly relabeled and qualified certification evidence as *Scripted Cross-Host Infrastructure Integration — PASS*, distinguishing simulated AI-host protocol clients (ChatGPT/Claude Desktop profile sessions) from third-party host OAuth app marketplace consent (handled out-of-band).

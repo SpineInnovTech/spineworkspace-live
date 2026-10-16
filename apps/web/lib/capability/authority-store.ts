@@ -47,13 +47,63 @@ export interface AuthoritativeConnection {
   grantedScopes: readonly string[];
 }
 
+export class ReconciliationPersistenceError extends Error {
+  readonly code = "reconciliation_persistence_failed";
+  readonly details?: Record<string, unknown>;
+
+  constructor(message: string, details?: Record<string, unknown>) {
+    super(message);
+    this.name = "ReconciliationPersistenceError";
+    this.details = details;
+  }
+}
+
+export interface ReconciliationRecord {
+  reconciled: boolean;
+  state?: "reconciled" | "reconciliation_pending" | "reconciliation_failed";
+  tenant_id: string;
+  workspace_id: string;
+  receipt?: Record<string, unknown>;
+  neonPersisted?: boolean;
+  edgePersisted?: boolean;
+  error?: string;
+  edgeError?: string;
+}
+
+export interface ExecutionAttempt {
+  planDecisionKey: string;
+  providerCompleted: boolean;
+  providerEvidence?: Record<string, unknown>;
+  fullPayload?: Record<string, unknown>;
+  reconciliationState: "reconciled" | "reconciliation_pending" | "reconciliation_failed";
+  reconciliationError?: string;
+  executionId?: string;
+  actionId?: string;
+}
+
 const globalPlans = new Map<string, PreparedPlan>();
 const globalDecisions = new Map<string, StoredGovernanceDecision>();
-const globalReconciliations = new Map<
-  string,
-  { reconciled: boolean; tenant_id: string; workspace_id: string; receipt?: Record<string, unknown> }
->();
+const globalReconciliations = new Map<string, ReconciliationRecord>();
 const executedPlanDecisions = new Set<string>();
+const executionAttempts = new Map<string, ExecutionAttempt>();
+
+let forceNeonFailureForTesting = false;
+
+export function setForceNeonFailureForTesting(force: boolean): void {
+  forceNeonFailureForTesting = force;
+}
+
+export function getExecutionAttempt(planDecisionKey: string): ExecutionAttempt | undefined {
+  return executionAttempts.get(planDecisionKey);
+}
+
+export function saveExecutionAttempt(attempt: ExecutionAttempt): void {
+  executionAttempts.set(attempt.planDecisionKey, attempt);
+}
+
+export function resetExecutionAttemptsForTesting(): void {
+  executionAttempts.clear();
+}
 
 export function markPlanDecisionExecuted(planDecisionKey: string): void {
   executedPlanDecisions.add(planDecisionKey);
@@ -95,6 +145,9 @@ export async function executeRuntimeNeonSql<T = Record<string, unknown>>(
   params: unknown[] = [],
   connectionStringOverride?: string
 ): Promise<T[]> {
+  if (forceNeonFailureForTesting) {
+    throw new Error("Forced Neon database write failure for testing");
+  }
   if (isTestEnv()) return [];
 
   const connStr = connectionStringOverride || resolveNeonConnectionString();
@@ -124,14 +177,19 @@ export async function executeRuntimeNeonSql<T = Record<string, unknown>>(
       });
 
       if (!response.ok) {
-        if (attempt === 2) return [];
+        if (attempt === 2) {
+          const errText = await response.text().catch(() => "");
+          throw new Error(`Neon SQL HTTP error (${response.status}): ${errText.slice(0, 200)}`);
+        }
         continue;
       }
 
       const data = (await response.json()) as { rows?: T[] };
       return Array.isArray(data.rows) ? data.rows : [];
-    } catch {
-      if (attempt === 2) return [];
+    } catch (err) {
+      if (attempt === 2) {
+        throw err;
+      }
     }
   }
   return [];
@@ -362,6 +420,7 @@ export async function recordExecutionReconciliation(options: {
   executionId: string;
   actionId: string;
   planId: string;
+  decisionId?: string;
   tenantId: string;
   workspaceId?: string;
   actorId: string;
@@ -369,11 +428,12 @@ export async function recordExecutionReconciliation(options: {
   workId?: string;
   entityId?: string;
   resultPayload: Record<string, unknown>;
-}): Promise<void> {
+}): Promise<ReconciliationRecord> {
   const {
     executionId,
     actionId,
     planId,
+    decisionId,
     tenantId,
     workspaceId,
     actorId,
@@ -385,36 +445,23 @@ export async function recordExecutionReconciliation(options: {
 
   const targetWs = workspaceId || `ws_${tenantId}`;
 
-  const reconEntry = {
+  const metadataPayload = {
+    ...resultPayload,
     reconciled: true,
     tenant_id: tenantId,
     workspace_id: targetWs,
-    receipt: resultPayload,
+    execution_id: executionId,
+    action_id: actionId,
+    plan_id: planId,
+    capability_id: capabilityId,
+    work_id: workId || null,
+    entity_id: entityId || null,
+    reconciled_at: new Date().toISOString(),
   };
 
-  globalReconciliations.set(executionId, reconEntry);
-  globalReconciliations.set(actionId, reconEntry);
-  globalReconciliations.set(`rec_${executionId}`, reconEntry);
-  if (actionId.startsWith("rec_")) {
-    globalReconciliations.set(actionId.replace(/^rec_/, ""), reconEntry);
-  }
-
+  // Step 1: Attempt canonical Business Context Spine persistence in Neon
   try {
-    const metadataPayload = {
-      ...resultPayload,
-      reconciled: true,
-      tenant_id: tenantId,
-      workspace_id: targetWs,
-      execution_id: executionId,
-      action_id: actionId,
-      plan_id: planId,
-      capability_id: capabilityId,
-      work_id: workId || null,
-      entity_id: entityId || null,
-      reconciled_at: new Date().toISOString(),
-    };
-
-    // 1. Persist durable reconciliation record in Neon spine.decision_records
+    // 1.1 Persist durable reconciliation record in Neon spine.decision_records
     await executeRuntimeNeonSql(
       `INSERT INTO spine.decision_records (
          id, decision_id, tenant_id, title, question, decision, rationale,
@@ -439,7 +486,34 @@ export async function recordExecutionReconciliation(options: {
       ]
     );
 
-    // 2. If a workId is bound, update canonical spine.work_records reconciliation & verification state
+    // 1.2 Update associated governance decision record to 'reconciled'
+    const targetDecisionId =
+      decisionId ||
+      (resultPayload.decision_id as string) ||
+      (resultPayload.governance_decision_id as string);
+    if (targetDecisionId) {
+      await executeRuntimeNeonSql(
+        `UPDATE spine.decision_records
+            SET status = 'reconciled',
+                updated_at = NOW()
+          WHERE decision_id = $1 AND tenant_id = $2;`,
+        [targetDecisionId, tenantId]
+      );
+      const inMemDec = globalDecisions.get(targetDecisionId);
+      if (inMemDec) {
+        (inMemDec as unknown as Record<string, unknown>).status = "reconciled";
+      }
+    } else if (planId) {
+      await executeRuntimeNeonSql(
+        `UPDATE spine.decision_records
+            SET status = 'reconciled',
+                updated_at = NOW()
+          WHERE question = $1 AND tenant_id = $2 AND status != 'reconciled';`,
+        [planId, tenantId]
+      );
+    }
+
+    // 1.3 If a workId is bound, update canonical spine.work_records reconciliation & verification state
     if (workId) {
       const providerEv = (resultPayload.external_provider_evidence ||
         resultPayload.providerEvidence ||
@@ -471,8 +545,35 @@ export async function recordExecutionReconciliation(options: {
         [JSON.stringify([outcomeRef]), workId, tenantId]
       );
     }
+  } catch (neonErr) {
+    const errorMsg = neonErr instanceof Error ? neonErr.message : String(neonErr);
+    console.error("[authority-store] Canonical Neon reconciliation persistence failed:", errorMsg);
 
-    // 3. Optional D1 HTTP API sync when CLOUDFLARE_D1_API_TOKEN is present
+    const pendingRecord: ReconciliationRecord = {
+      reconciled: false,
+      state: "reconciliation_pending",
+      tenant_id: tenantId,
+      workspace_id: targetWs,
+      receipt: resultPayload,
+      neonPersisted: false,
+      error: errorMsg,
+    };
+
+    globalReconciliations.set(executionId, pendingRecord);
+    globalReconciliations.set(actionId, pendingRecord);
+    globalReconciliations.set(`rec_${executionId}`, pendingRecord);
+
+    throw new ReconciliationPersistenceError(
+      `Failed to persist canonical reconciliation into Neon Business Context Spine: ${errorMsg}`,
+      { executionId, actionId, workId, tenantId, cause: errorMsg }
+    );
+  }
+
+  // Step 2: Canonical Neon write succeeded. Attempt edge D1 audit/cache sync (best-effort projection)
+  let edgePersisted = false;
+  let edgeError: string | undefined;
+
+  try {
     const serialized = JSON.stringify(resultPayload);
     await executeCloudflareD1HttpSql(
       `INSERT INTO execution_reconciliations (id, tenant_id, workspace_id, execution_id, execution_plan_id, state, result_json, reconciled_at)
@@ -486,9 +587,31 @@ export async function recordExecutionReconciliation(options: {
        ON CONFLICT(id) DO UPDATE SET action = excluded.action;`,
       [actionId, tenantId, actorId, capabilityId, entityId || "default", `ctx_${workId || executionId}`]
     );
-  } catch (err) {
-    console.warn("[authority-store] recordExecutionReconciliation error:", err);
+    edgePersisted = true;
+  } catch (edgeErr) {
+    edgeError = edgeErr instanceof Error ? edgeErr.message : String(edgeErr);
+    console.warn("[authority-store] Edge D1 reconciliation sync degraded:", edgeError);
   }
+
+  const completedRecord: ReconciliationRecord = {
+    reconciled: true,
+    state: "reconciled",
+    tenant_id: tenantId,
+    workspace_id: targetWs,
+    receipt: resultPayload,
+    neonPersisted: true,
+    edgePersisted,
+    ...(edgeError ? { edgeError } : {}),
+  };
+
+  globalReconciliations.set(executionId, completedRecord);
+  globalReconciliations.set(actionId, completedRecord);
+  globalReconciliations.set(`rec_${executionId}`, completedRecord);
+  if (actionId.startsWith("rec_")) {
+    globalReconciliations.set(actionId.replace(/^rec_/, ""), completedRecord);
+  }
+
+  return completedRecord;
 }
 
 export async function fetchAuthoritativeConnection(
@@ -699,11 +822,14 @@ export async function getAuthoritativeReconciliation(
         typeof row.metadata === "string"
           ? (JSON.parse(row.metadata) as Record<string, unknown>)
           : row.metadata || {};
-      const res = {
-        reconciled: row.status === "reconciled" || meta.reconciled === true,
+      const isReconciled = row.status === "reconciled" || meta.reconciled === true;
+      const res: ReconciliationRecord = {
+        reconciled: isReconciled,
+        state: isReconciled ? "reconciled" : "reconciliation_pending",
         tenant_id: row.tenant_id,
         workspace_id: String(meta.workspace_id || `ws_${row.tenant_id}`),
         receipt: meta,
+        neonPersisted: true,
       };
       globalReconciliations.set(targetId, res);
       return res;
@@ -725,11 +851,15 @@ export async function getAuthoritativeReconciliation(
     );
     if (d1Rows.length > 0) {
       const r = d1Rows[0];
-      const res = {
-        reconciled: r.state === "reconciled",
+      const isReconciled = r.state === "reconciled";
+      const res: ReconciliationRecord = {
+        reconciled: isReconciled,
+        state: isReconciled ? "reconciled" : "reconciliation_pending",
         tenant_id: r.tenant_id,
         workspace_id: r.workspace_id || `ws_${r.tenant_id}`,
         receipt: r.result_json ? (JSON.parse(r.result_json) as Record<string, unknown>) : (r as unknown as Record<string, unknown>),
+        neonPersisted: false,
+        edgePersisted: true,
       };
       globalReconciliations.set(targetId, res);
       return res;
