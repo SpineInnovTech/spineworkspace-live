@@ -4,7 +4,7 @@
  */
 
 import type { NextRequest } from "next/server";
-import { resolveCapabilityActor } from "@/lib/capability/actor";
+import { readSessionSubject, resolveCapabilityActor } from "@/lib/capability/actor";
 import { bearerFromRequestHeaders } from "@/lib/session";
 
 export function gatewayOrigin(): string {
@@ -39,12 +39,11 @@ export async function requireMarketplaceBffAuth(
     if (ensured.ok) {
       actor = await resolveCapabilityActor(request);
       if (!actor) {
-        return {
-          ok: true,
-          bearer,
-          tenantId: ensured.tenantId,
-          actorId: ensured.tenantId,
-        };
+        const actorId = readSessionSubject(bearer);
+        if (!actorId || !ensured.tenantId) {
+          return { ok: false, status: 401, error: "session_not_resolved" };
+        }
+        return { ok: true, bearer, tenantId: ensured.tenantId, actorId };
       }
     }
   }

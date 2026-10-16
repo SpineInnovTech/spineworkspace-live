@@ -32,11 +32,17 @@ through host composition, explicit delegated binding or a direct IW connector.
 
 ## Installation
 
-```bash
-# Via npm
-npm install -g iw-spine-network
+A host marketplace connects to the remote server. It does not install this package:
 
-# Via npx (no install needed)
+- Production: `https://mcp.spineworkspace.com`
+- Test: `https://mcp.test.spineworkspace.com`
+
+The signed-in account is the credential. The gateway resolves the tenant.
+
+This package is the local client for hosts that start a process, such as Cursor or Windsurf.
+
+```bash
+npm install -g iw-spine-network
 npx iw-spine-network
 ```
 
@@ -45,16 +51,13 @@ npx iw-spine-network
 ### CLI (stdio transport)
 
 ```bash
-# With environment variables
 export IW_GATEWAY_URL=https://gateway.spineworkspace.com
-export IW_API_KEY=your-api-key
-export IW_TENANT_ID=your-tenant-id
+export IW_SESSION="<session bearer from the signed-in account>"
 
-iw-spine-network
-
-# Or with command-line args
-iw-spine-network --gateway-url https://gateway.spineworkspace.com --api-key YOUR_KEY
+iw-spine-network --session "$IW_SESSION"
 ```
+
+`IW_API_KEY` and `--api-key` carry that same bearer for an existing MCP config.
 
 ### In your MCP config (e.g., Cursor, Windsurf)
 
@@ -66,7 +69,7 @@ iw-spine-network --gateway-url https://gateway.spineworkspace.com --api-key YOUR
       "args": ["-y", "iw-spine-network"],
       "env": {
         "IW_GATEWAY_URL": "https://gateway.spineworkspace.com",
-        "IW_API_KEY": "your-api-key"
+        "IW_SESSION": "<session bearer from the signed-in account>"
       }
     }
   }

@@ -28,7 +28,7 @@ describe("Capability actor authority", () => {
       headers: { cookie: `iw_session=verified-session; iw_onboarding=${cookie}` },
     }));
     expect(actor).toEqual({ actorId: "verified-user", actorType: "human", tenantId: "verified-tenant",
-      workspaceId: "verified-workspace", roles: ["Member"], permissions: ["work:read"] });
+      workspaceId: "verified-workspace", roles: ["Member"], permissions: ["work:read", "work:write", "twin:ask"] });
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ headers: { authorization: "Bearer verified-session" }, cache: "no-store" });
   });
 
@@ -36,6 +36,20 @@ describe("Capability actor authority", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 403 })));
     expect(await resolveCapabilityActor(new Request("https://app.spineworkspace.com", {
       headers: { authorization: "Bearer invalid-session" },
+    }))).toBeNull();
+  });
+
+  it("does not attach a tenant-less session to Customer Zero", async () => {
+    const payload = Buffer.from(JSON.stringify({
+      sub: "external-user",
+      exp: Math.floor(Date.now() / 1000) + 600,
+    })).toString("base64url");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 401 })));
+    expect(await resolveCapabilityActor(new Request("https://app.spineworkspace.com", {
+      headers: {
+        authorization: `Bearer header.${payload}.sig`,
+        "x-tenant-id": "iw-customer-zero",
+      },
     }))).toBeNull();
   });
 

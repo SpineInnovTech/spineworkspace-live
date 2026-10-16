@@ -2127,13 +2127,13 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.27.1
         version: 1.29.0(@cfworker/json-schema@4.1.1)(zod@3.25.76)
-      '@spineworkspace/contracts':
-        specifier: workspace:*
-        version: link:../contracts
       zod:
         specifier: ^3.25.76
         version: 3.25.76
     devDependencies:
+      '@spineworkspace/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@types/node':
         specifier: ^22.10.10
         version: 22.19.15
