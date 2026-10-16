@@ -100,7 +100,7 @@ check("R1", "Gateway cannot import connector internals", () => {
 // (internal UI components like @/components/l2/spine/* are fine — they're frontend)
 check("R2", "UI packages cannot import backend Spine services directly", () => {
   const violations = [];
-  const webDir = join(ROOT, "apps/web/src");
+  for (const webDir of ["apps/web/app", "apps/web/components"].map((dir) => join(ROOT, dir))) {
   scan(webDir, /\.(ts|tsx)$/, (file) => {
     const content = readFileSync(file, "utf-8");
     const lines = content.split("\n");
@@ -116,6 +116,7 @@ check("R2", "UI packages cannot import backend Spine services directly", () => {
       }
     }
   });
+  }
   return violations;
 });
 
@@ -172,7 +173,7 @@ check("R5", "Gateway never constructs SharedWorkbench directly", () => {
 // Operational Continuity Platform boundaries
 // ─────────────────────────────────────────────────────────────────────────────
 
-const APP_DIRS = ["apps/web/src", "apps/platform", "apps/activation"];
+const APP_DIRS = ["apps/web/app", "apps/web/components", "apps/platform", "apps/activation"];
 
 const PROVIDER_SDKS = [
   "googleapis",
@@ -245,7 +246,8 @@ check("R8", "Only the Pipeline writes canonical Spine entities", () => {
   const forbidden = [
     { dir: "services/hermes/src", label: "Hermes" },
     { dir: "packages/projection-engine/src", label: "Projection Engine" },
-    { dir: "apps/web/src", label: "Workbench" },
+    { dir: "apps/web/app", label: "Workbench" },
+    { dir: "apps/web/components", label: "Workbench" },
   ];
   for (const { dir, label } of forbidden) {
     scan(join(ROOT, dir), /\.(ts|tsx)$/, (file) => {

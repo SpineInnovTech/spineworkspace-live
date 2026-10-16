@@ -89,7 +89,7 @@ const STATE_CONFIG: Record<
     icon: Inbox,
     title: "No data yet",
     description:
-      "This projection has no data. Connect your tools and import data through the Connected Ecosystem to populate this workspace.",
+      "This view is ready. Records appear when Spine Fabric projects them for this account. A host connection is reused across every domain.",
     bgColor: "hsl(var(--muted))",
     iconColor: "hsl(var(--muted-foreground))",
     showRetry: false,

@@ -2,11 +2,23 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 interface NavSection {
   label: string;
   items: Array<{ label: string; href: string; icon: string }>;
 }
+
+const LIVE_ROUTES = new Set([
+  "/",
+  "/status",
+  "/organizations",
+  "/workspaces",
+  "/users",
+  "/connectors",
+  "/mcp-servers",
+  "/approvals",
+]);
 
 const NAV_SECTIONS: NavSection[] = [
   {
@@ -133,8 +145,9 @@ const NAV_SECTIONS: NavSection[] = [
 ];
 
 export function Sidebar() {
+  const pathname = usePathname();
   const [expandedSections, setExpandedSections] = useState<Set<string>>(
-    new Set(["Overview", "Organizations", "Identity & Access", "Integration Control"])
+    new Set(["Overview", "Organizations", "Identity & Access", "Integration Control", "MCP Management", "Governance"])
   );
 
   const toggleSection = (label: string) => {
@@ -154,7 +167,7 @@ export function Sidebar() {
         <h2 className="text-sm font-bold text-[var(--iw-text-primary)] uppercase tracking-wider">
           Platform Console
         </h2>
-        <p className="text-xs text-[var(--iw-text-muted)] mt-1">Admin Control Plane</p>
+        <p className="text-xs text-[var(--iw-text-muted)] mt-1">Founder Governance Seat</p>
       </div>
 
       {/* Navigation */}
@@ -170,16 +183,43 @@ export function Sidebar() {
             </button>
             {expandedSections.has(section.label) && (
               <div className="space-y-0.5">
-                {section.items.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="block px-4 py-2 text-sm text-[var(--iw-text-muted)] hover:text-[var(--iw-text-primary)] hover:bg-[var(--iw-bg-hover)] rounded transition-colors flex items-center gap-2"
-                  >
-                    <span>{item.icon}</span>
-                    <span>{item.label}</span>
-                  </Link>
-                ))}
+                {section.items.map((item) => {
+                  const isLive = LIVE_ROUTES.has(item.href);
+                  const isActive = pathname === item.href;
+
+                  if (isLive) {
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={`block px-4 py-2 text-sm rounded transition-colors flex items-center justify-between ${
+                          isActive
+                            ? "bg-[var(--iw-primary-soft)] text-[var(--iw-primary)] font-semibold"
+                            : "text-[var(--iw-text-primary)] hover:bg-[var(--iw-bg-hover)]"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span>{item.icon}</span>
+                          <span>{item.label}</span>
+                        </span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--iw-success)]" title="Live" />
+                      </Link>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={item.href}
+                      className="px-4 py-2 text-sm text-[var(--iw-text-muted)] opacity-50 flex items-center justify-between cursor-default"
+                      title="Preserved in navigation roadmap"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span>{item.icon}</span>
+                        <span>{item.label}</span>
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -188,13 +228,10 @@ export function Sidebar() {
 
       {/* Footer */}
       <div className="p-4 border-t border-[var(--iw-border)] space-y-2">
-        <p className="text-xs text-[var(--iw-text-muted)]">v1.0.0</p>
-        <a
-          href="#"
-          className="text-xs text-[var(--iw-info)] hover:text-[var(--iw-primary)] transition-colors"
-        >
-          Help & Support
-        </a>
+        <p className="text-xs text-[var(--iw-text-muted)] font-mono">v1.0.0 • 8 Live Surfaces</p>
+        <div className="text-[10px] text-[var(--iw-text-muted)]">
+          Spine InnovLabs Governance
+        </div>
       </div>
     </aside>
   );

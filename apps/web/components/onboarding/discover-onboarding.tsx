@@ -97,9 +97,9 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
         <div className="rounded-2xl border border-border bg-background p-6 shadow-sm sm:p-8 space-y-6">
           {!savedProfile ? <>
             <header className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Set up your workspace</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Ready on day one</p>
               <h1 className="text-2xl font-bold text-foreground">Choose your work role</h1>
-              <p className="text-sm text-muted-foreground">Your role shapes the Work views you see. Your organization’s permissions still decide what you can access.</p>
+              <p className="text-sm text-muted-foreground">Every domain is already projected from Spine Fabric. Your role chooses which views open first. A founder sees the complete account. Nothing here is engineered per department, and account information stays on this one account.</p>
               {tenantName ? <p className="text-sm">Current workspace: {tenantName}</p> : null}
             </header>
             {loading ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Loading your role options…</p> : null}
@@ -123,20 +123,22 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
                   </select>
                 </label>
               </div>
-              <p className="text-xs text-muted-foreground">These details describe your work. Entering an organization name does not join another tenant or change membership permissions.</p>
+              <p className="text-xs text-muted-foreground">The organization name labels this account. It does not create a second account, join another tenant, or change membership permissions.</p>
               <Button size="lg" onClick={() => void saveRole()} disabled={saving || !role || !industry || !organization.trim()} className="gap-2">
-                {saving ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}Save role and explore connections
+                {saving ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}Save role and continue
               </Button>
             </> : null}
           </> : <>
             <header className="space-y-2">
               <p className="text-sm font-semibold text-primary">{WORK_ROLE_OPTIONS.find((option) => option.role === savedProfile.role)?.label} · profile saved</p>
-              <h1 className="text-2xl font-bold">{discovering ? "Loading host reports" : discoveryError ? "Host discovery unavailable" : reported.length > 0 ? "Reported host environments" : "No host reports yet"}</h1>
-              <p className="text-sm text-muted-foreground">A host reports the tools it can actually use. Signing in to SpineWorkspace does not expose all tools or credentials from your device or AI host.</p>
+              <h1 className="text-2xl font-bold">{discovering ? "Loading host reports" : discoveryError ? "Host discovery unavailable" : reported.length > 0 ? "This account already has a host connection" : "No host reports yet"}</h1>
+              <p className="text-sm text-muted-foreground">One sign-in covers the account. A host connection is reused for every domain. SpineWorkspace does not open a second connection for a tool the host already has, and it does not copy the host’s credentials.</p>
+              {savedProfile.role === "founder" ? <p className="text-sm text-muted-foreground">As founder you see every domain from this one account. Each domain reads the same Spine Fabric.</p> : <p className="text-sm text-muted-foreground">Your role opens its views first. Those views read the same Spine Fabric as the rest of the account.</p>}
             </header>
             {discovering ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Checking reported environments…</p> : null}
             {discoveryError ? <div role="alert" className="space-y-3"><p className="text-sm text-destructive">{discoveryError}</p><Button variant="outline" onClick={() => void explore()}>Retry discovery</Button></div> : null}
-            {!discovering && !discoveryError && reported.length === 0 ? <p className="text-sm text-muted-foreground">No verified host report is available for this workspace. You can enter your role’s workspace and add an authorized connection from Connected Ecosystem.</p> : null}
+            {!discovering && !discoveryError && reported.length === 0 ? <p className="text-sm text-muted-foreground">The workspace is ready with no host report. Views stay empty until Spine Fabric retains something from one host connection. Add that connection once from Connected Ecosystem. The same binding is then reused.</p> : null}
+            {!discovering && !discoveryError && reported.length > 0 ? <p className="text-sm text-muted-foreground">These host reports are the account’s connections. Open the workspace. Do not connect the same host again.</p> : null}
             <ul className="space-y-3">
               {discovery?.hosts.map((host) => <li key={host.id} className="flex items-start gap-3 rounded-lg border p-4">
                 {host.status === "discovered" ? <CheckCircle className="size-5 text-primary" /> : <Globe className="size-5 text-muted-foreground" />}

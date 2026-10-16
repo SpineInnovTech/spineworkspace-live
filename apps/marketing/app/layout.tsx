@@ -1,4 +1,7 @@
 import type { Metadata, Viewport } from "next";
+
+import { marketingFontClassName } from "./fonts";
+
 import "./globals.css";
 import "./spine-theme.css";
 
@@ -28,10 +31,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "white" },
-    { media: "(prefers-color-scheme: dark)", color: "black" },
-  ],
+  themeColor: "#0a0f14",
 };
 
 export default function RootLayout({
@@ -40,7 +40,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className={`dark ${marketingFontClassName}`}>
       <body className="antialiased">
         {children}
       </body>

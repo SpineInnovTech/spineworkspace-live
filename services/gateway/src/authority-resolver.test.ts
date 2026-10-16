@@ -2,6 +2,7 @@ const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
   | (typeof import("node:sqlite"))["DatabaseSync"]
   | undefined;
 import { describe, expect, it } from "vitest";
+import { ALL_DEPARTMENTS } from "./domain-grants";
 import { AuthorityResolver } from "./index";
 
 /**
@@ -85,13 +86,14 @@ async function resolveWith(db: unknown) {
 }
 
 describe.skipIf(!DatabaseSync)("AuthorityResolver — deny by default, never auto-provision", () => {
-  it("uses the saved work role to narrow the actual projection authority", async () => {
+  it("keeps an owner's complete account when a work role is saved", async () => {
     const { raw, db } = sqliteDb([{ role: "owner", status: "active", metadata: JSON.stringify({ work_profile: { role: "sales-rep" } }) }]);
     const response = await resolveWith(db);
     const grant = await response.json() as { departmentIds: string[]; roleIds: string[]; effectiveCapabilities: string[] };
-    expect(grant.departmentIds).toEqual(["sales", "personal"]);
+    expect(grant.departmentIds).toEqual([...ALL_DEPARTMENTS]);
     expect(grant.roleIds).toContain("sales-rep");
-    expect(grant.effectiveCapabilities).not.toContain("finance.*");
+    expect(grant.effectiveCapabilities).toContain("sales.*");
+    expect(grant.effectiveCapabilities).toContain("finance.*");
     raw.close();
   });
   it("denies an unknown principal and creates no membership row", async () => {

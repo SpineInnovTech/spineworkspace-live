@@ -17,10 +17,36 @@ describe("marketing middleware — URL estate", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  it("redirects apex interior paths to home", async () => {
-    const response = await middleware(requestFor("spineworkspace.com", "/solutions/sales"));
+  it("serves the product story and solution doors on the apex", async () => {
+    for (const path of ["/", "/product", "/how-it-works", "/why", "/solutions", "/solutions/sales"]) {
+      const response = await middleware(requestFor("spineworkspace.com", path));
+      expect(response.status).toBe(200);
+      expect(response.headers.get("location")).toBeNull();
+    }
+  });
+
+  it("redirects unknown apex paths to home", async () => {
+    const response = await middleware(requestFor("spineworkspace.com", "/pricing"));
     expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe("https://spineworkspace.com/");
+  });
+
+  it("sends an unknown solution slug home", async () => {
+    const response = await middleware(requestFor("spineworkspace.com", "/solutions/manufacturing"));
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("https://spineworkspace.com/");
+  });
+
+  it("sends company, technology, and docs off the product host", async () => {
+    const company = await middleware(requestFor("spineworkspace.com", "/company"));
+    expect(company.status).toBe(302);
+    expect(company.headers.get("location")).toBe("https://spineinnovtech.spineworkspace.com/company");
+
+    const platform = await middleware(requestFor("spineworkspace.com", "/platform"));
+    expect(platform.headers.get("location")).toBe("https://spineinnovtech.spineworkspace.com/platform");
+
+    const docs = await middleware(requestFor("www.spineworkspace.com", "/docs"));
+    expect(docs.headers.get("location")).toBe("https://docs.spineworkspace.com/");
   });
 
   it("redirects apex /login and /signup to the app auth surface", async () => {
@@ -55,6 +81,9 @@ describe("marketing middleware — URL estate", () => {
   it("returns 404 for parent marketing host on workspace marketing deploy", async () => {
     const response = await middleware(requestFor("spineinnovlabs.spineworkspace.com", "/"));
     expect(response.status).toBe(404);
+
+    const innovtech = await middleware(requestFor("spineinnovtech.spineworkspace.com", "/"));
+    expect(innovtech.status).toBe(404);
   });
 
   it("returns 404 for work hosts that are not public lens doors", async () => {

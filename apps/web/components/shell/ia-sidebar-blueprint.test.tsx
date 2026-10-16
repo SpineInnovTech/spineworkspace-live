@@ -8,6 +8,7 @@ const state = vi.hoisted(() => ({
   pathname: "/workspace/work/team",
   resolved: true,
   membershipRole: "owner",
+  accessibleDomains: [] as string[],
 }));
 
 vi.mock("next/navigation", () => ({
@@ -18,7 +19,12 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/hooks/use-authenticated-user", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/hooks/use-authenticated-user")>()),
   useAuthenticatedUser: () => ({
-    user: { name: "Nirmal", email: "nirmal@spineworkspace.com", membershipRole: state.membershipRole },
+    user: {
+      name: "Nirmal",
+      email: "nirmal@spineworkspace.com",
+      membershipRole: state.membershipRole,
+      accessibleDomains: state.accessibleDomains,
+    },
     status: "authenticated",
     clearIdentity: vi.fn(),
     refreshIdentity: vi.fn(),
@@ -46,6 +52,7 @@ afterEach(() => {
   state.pathname = "/workspace/work/team";
   state.resolved = true;
   state.membershipRole = "owner";
+  state.accessibleDomains = [];
 });
 
 describe("Blueprint 10-Item Sidebar Specification", () => {
@@ -91,5 +98,21 @@ describe("Blueprint 10-Item Sidebar Specification", () => {
     expect(screen.getByRole("link", { name: "Bookmarks" }).getAttribute("href")).toBe(
       "/workspace/personal/bookmarks"
     );
+  });
+
+  it("projects granted org domains from the same account and keeps Personal separate", () => {
+    state.accessibleDomains = ["founderops", "founder", "sales", "finance", "personal", "account-success"];
+    render(<IASidebar variant="blueprint" />);
+
+    expect(screen.getByRole("link", { name: "Founder" }).getAttribute("href")).toBe(
+      "/workspace/work/founderops/company-overview"
+    );
+    expect(screen.getByRole("link", { name: "Sales" }).getAttribute("href")).toBe("/workspace/work/sales/dashboard");
+    expect(screen.getByRole("link", { name: "Finance" }).getAttribute("href")).toBe("/workspace/work/finance/dashboard");
+    expect(screen.getByRole("link", { name: "Customer Success" }).getAttribute("href")).toBe(
+      "/workspace/work/account-success/dashboard"
+    );
+    expect(screen.getAllByRole("link", { name: "Founder" })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Personal" }).getAttribute("href")).toBe("/workspace/personal");
   });
 });

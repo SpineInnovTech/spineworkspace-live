@@ -5,7 +5,10 @@
  *
  * Usage:
  *   npx iw-spine-network
- *   iw-spine-mcp --gateway-url https://gateway.spineworkspace.com --api-key YOUR_KEY
+ *   iw-spine-network --gateway-url https://gateway.spineworkspace.com --session "$IW_SESSION"
+ *
+ * The session bearer is the signed-in account. The gateway resolves the tenant.
+ * --api-key and IW_API_KEY are accepted as that same bearer.
  */
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -19,14 +22,15 @@ async function main() {
     process.env.IW_GATEWAY_URL ||
     "https://gateway.spineworkspace.com";
 
-  const apiKey = args.find((_, i, a) => a[i - 1] === "--api-key") || process.env.IW_API_KEY;
-
-  const tenantId = args.find((_, i, a) => a[i - 1] === "--tenant-id") || process.env.IW_TENANT_ID;
+  const session =
+    args.find((_, i, a) => a[i - 1] === "--session") ||
+    process.env.IW_SESSION ||
+    args.find((_, i, a) => a[i - 1] === "--api-key") ||
+    process.env.IW_API_KEY;
 
   const server = createSpineMcpServer({
     gatewayUrl,
-    apiKey,
-    tenantId,
+    apiKey: session,
   });
 
   const transport = new StdioServerTransport();

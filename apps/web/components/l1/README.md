@@ -18,7 +18,7 @@ components/l1/<domain>/
 | **Canonical view imports** | `components/domain-views/<pkg>/views/` | SSOT import path; re-exports L1 until migration completes |
 | **Projection adapters** | `components/domain-views/<pkg>/*-adapter.tsx` | `DomainViewAdapter` + donor runtime bindings |
 | **Spine projections** | `lib/projection-registry/` | Manifests, view-bindings, canvas, Twin, pipelines |
-| **IW shell** | `components/iw/` | Common sidebar: Home, My Work, Communications, Personal, Work (role SSOT), Platform (incl. Administration, Admin, Paywall) — `iw/config/nav.ts` |
+| **Workspace shell** | `components/shell/ia-app-shell.tsx` | Signed-in frame. Sidebar parent is `components/shell/ia-sidebar.tsx`. |
 | **Platform app** | `apps/platform/` | Integration Manager, marketplace, governance, admin APIs |
 
 ## Work (domain view modules in sidebar)

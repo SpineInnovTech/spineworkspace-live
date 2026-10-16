@@ -1,41 +1,16 @@
 import type { Metadata } from "next";
-import { BlueprintWorkbench } from "@/components/workbench/blueprint";
-import type { BlueprintMode, WorkbenchShellView } from "@/components/workbench/blueprint";
+import { HomeIASurface } from "@/components/views/home-ia-surface";
 
 export const metadata: Metadata = {
-  title: "Workbench | SpineWorkspace",
-  description: "Your personalized, role-based workbench with Canvas, Graph, and Twin.",
+  title: "Home | SpineWorkspace",
+  description: "Business context projected from Spine Fabric.",
 };
 
 export default async function WorkspacePage({
   searchParams,
 }: {
-  searchParams?: Promise<{ mode?: string; shell?: string }>;
-}) {
-  const params = await searchParams;
-  const validModes: BlueprintMode[] = [
-    "workbench",
-    "canvas",
-    "table",
-    "graph",
-    "twin",
-    "documents",
-    "automations",
-    "analytics",
-  ];
-  const initialMode = validModes.includes(params?.mode as BlueprintMode)
-    ? (params?.mode as BlueprintMode)
-    : "workbench";
-
-  const validShells: WorkbenchShellView[] = [
-    "account-success",
-    "founder-bizops",
-    "sales",
-    "default",
-  ];
-  const initialShell = validShells.includes(params?.shell as WorkbenchShellView)
-    ? (params?.shell as WorkbenchShellView)
-    : undefined;
-
-  return <BlueprintWorkbench initialMode={initialMode} initialShell={initialShell} />;
+  searchParams?: Promise<{ mode?: string }>;
+} = {}) {
+  await searchParams;
+  return <HomeIASurface />;
 }

@@ -457,7 +457,7 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
         content:
           liveData.source === "spine"
             ? `Business Context: ${goals.length} goal(s), ${signals.length} signal(s), ${workItems.length} active Work item(s) reported for this workspace. Ask me anything grounded in this context.`
-            : "No business context has been reported for this workspace yet. Once goals, signals, or work are published to the Spine, I can answer against them.",
+            : "No business context has been reported for this workspace yet. The workspace is ready. I answer once Spine Fabric projects goals, signals, or work for this account.",
         timestamp: "Just now",
       },
     ]);
@@ -643,7 +643,7 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
               sectionUnavailable
             ) : goals.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
-                No goals have been reported to the Spine for this workspace.
+                No goals have been reported to the Spine for this workspace. This view is ready and fills from Spine Fabric.
               </p>
             ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -703,7 +703,7 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
               sectionUnavailable
             ) : signals.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
-                No signals are pending — nothing needs attention.
+                No signals are pending. Nothing needs attention until Spine Fabric projects one.
               </p>
             ) : (
             <div className="space-y-2">
@@ -752,7 +752,7 @@ export function HomeIAView({ initial }: { initial?: HomeBusinessContextInitial }
               sectionUnavailable
             ) : workItems.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
-                No active work has been reported.
+                No active work has been reported. This view is ready and fills from Spine Fabric.
               </p>
             ) : (
             <div className="space-y-2">

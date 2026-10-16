@@ -17,37 +17,8 @@ export interface ArtifactInspectorProps {
   className?: string;
 }
 
-const DEFAULT_ARTIFACTS: AgentArtifactProposal[] = [
-  {
-    artifactId: "art-schema-acme-01",
-    workId: "work-renewal-2026",
-    producerAgentRole: "spine_schema_agent",
-    artifactType: "schema_proposal",
-    title: "BridgeKey Foreign Key Mapping: spine.account ↔ legal.clause",
-    version: 1,
-    contentSummary: "Normalized BridgeKey mapping linking Clause 14.2 residency constraint to Account Acme Corp.",
-    validationStatus: "validated_by_evaluator",
-    promotionStatus: "promoted",
-    promotedToRegistry: true,
-    createdAt: "12m ago",
-  },
-  {
-    artifactId: "art-plan-renewal-02",
-    workId: "work-renewal-2026",
-    producerAgentRole: "domain_specialist_agent",
-    artifactType: "intervention_plan",
-    title: "24-Month Renewal Addendum Proposal",
-    version: 2,
-    contentSummary: "Drafted $1.25M ARR renewal terms with dedicated eu-central-1 instance reservation.",
-    validationStatus: "validated_by_evaluator",
-    promotionStatus: "staged",
-    promotedToRegistry: false,
-    createdAt: "5m ago",
-  },
-];
-
 export function ArtifactInspector({
-  artifacts = DEFAULT_ARTIFACTS,
+  artifacts = [],
   className,
 }: ArtifactInspectorProps) {
   return (
@@ -60,6 +31,9 @@ export function ArtifactInspector({
         <span className="text-xs text-muted-foreground">{artifacts.length} Versioned Artifacts</span>
       </div>
 
+      {artifacts.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No data yet.</p>
+      ) : (
       <div className="space-y-3">
         {artifacts.map((art) => (
           <div
@@ -112,6 +86,7 @@ export function ArtifactInspector({
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }
