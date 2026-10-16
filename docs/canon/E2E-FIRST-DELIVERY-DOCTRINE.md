@@ -22,6 +22,12 @@ The user-facing product, not credentials administration or a green configuration
 
 **First proof:** Pick one realistic vertical slice and carry it from user entry to verified outcome. Do not require every service, role, sector, host or integration to work before that proof.
 
+**What is NOT a day-one entry feature.** A domain projection such as **Account 360** is an *output the Spine assembles over time* as agents gather and organize scattered context — it is not the entry experience and not a precondition for the journey. Day one is step 2: the user enters **one ready-to-work workspace** with authorized views, with no reengineering, setup wizard, or connector shopping required to begin. Do not gate the journey on a fully populated Account 360 (or any other rich domain view); gate it on *useful work from the first session*, with context deepening as the loop runs.
+
+**Reuse connections; do not reinvent them.** The journey must not rebuild integrations the user already has. The user keeps working in their **host environment** (ChatGPT, Claude, and similar) and through their **existing work connectors, apps, and MCP servers**. Connection ownership stays with the environment that created it — host-controlled → managed provider → IW-native (AGENTS.md Capability-First Connectivity Canon). The product's job is continuity *across* what is already connected, not a new integration silo.
+
+**Spine Network MCP is the continuity layer.** The Spine Network MCP / Plugin (package identifier `iw-spine-network`) is the single authenticated entry that threads the already-connected hosts and tools into one governed Business Context Spine and one continuous work loop. It is the continuity tool that connects everything already connected — not a second data plane, not a new memory authority, and not a replacement for the hosts' native capabilities. Agents use its governed Spine semantic tools (not raw servers) to collect, organize, and project context.
+
 **UAT distinction:** Seeded demo-tenant runs are valuable to diagnose and demonstrate a generic product path, but must be labeled seeded. Formal UAT sign-off requires real connected data and evidence under the applicable UAT-0 no-fixtures rule. Customer Zero is only a normal tenant, not a privileged product default.
 
 ## 3. Credentials work is on hold, not the product
@@ -54,3 +60,14 @@ Every agent or coding assistant working on the prioritized slice must:
 **Exit condition:** One complete, live-connected, authorized journey is demonstrated with reproducible entry, execution/reconciliation evidence, returning-user continuity, and explicit founder acceptance. Only then revisit deferred routine secret/key lifecycle work.
 
 **Working rule:** **E2E first. No credential churn as a substitute for a working product.**
+
+## 5. The primary difference the journey must demonstrate
+
+"People have data, tools have data, and AI builds its context" is true of every product on the market. It is not the differentiator and must not be presented as one. The journey above exists to demonstrate what is actually different and defensible:
+
+1. **Human and AI work on the same business context** — not the AI in a separate chat with its own private scratchpad. The same governed Spine context feeds both the human's and the AI's projection.
+2. **Agents do the hard work; the user keeps control.** Agents collect context from diversified, scattered tools, organize it into the Spine, project it by relevance, and surface **proposals plus the context behind them**. The user decides whether to act. The AI proposes; Governance enforces that the human decides on any consequential effect.
+3. **Useful from day one.** One workspace, ready to work in, with no reengineering — not a blank canvas the user must assemble.
+4. **We do not reinvent connections.** Hosts, connectors, apps, and MCP servers the user already has are reused in place. **Spine Network MCP establishes the continuity between the tools and hosts already connected.**
+
+The defensible position is therefore the **continuity + shared-context + governed-control layer on top of an ecosystem the user already owns** — not another AI assistant, not another integration marketplace, not another agent platform. Every E2E claim about this difference is subject to the Marketing Claim Validation Gate (`docs/marketing/MARKETING-CLAIM-VALIDATION-GATE.md`): until runtime-proven, cross-host continuity and "connected" states are **design intent**, not verified behavior. Current posture remains Customer Zero / Controlled Beta.

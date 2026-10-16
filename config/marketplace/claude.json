@@ -4,7 +4,7 @@
   "name": "io.github.spineworkspace/spine-network",
   "version": "1.0.0",
   "description": "Spine Network MCP — governed business context plus the actor's governed continuity memory, one remote MCP endpoint.",
-  "vendor": "Spine InnovLabs",
+  "vendor": "Spine InnovTech",
   "homepage": "https://spineworkspace.com/mcp",
   "documentation": "https://docs.spineworkspace.com/mcp",
   "support": "https://spineworkspace.com/support",

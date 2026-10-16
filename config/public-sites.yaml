@@ -1,23 +1,31 @@
-# Cross-host public marketing URLs (SSOT for apps/marketing ↔ InnovLabs marketing).
-# InnovLabs repo mirrors this file as config.yaml until repos share a package.
+# Cross-host public marketing URLs (SSOT for apps/marketing ↔ corporate marketing).
+# The corporate (Spine InnovTech) repo mirrors this file as config.yaml until repos share a package.
 # Trace: SPINE-OPS · SPINE-UI
 
 version: 1
 
 # Runtime flags — env vars override defaults (see url_rules).
 flags:
-  innovlabs_canonical_live:
+  innovtech_canonical_live:
     default: false
     from_env:
       CANONICAL_REDIRECTS_ENABLED: ["true", "1", "yes"]
+      # Primary env var. SPINE_INNOVLABS_CANONICAL_LIVE kept as a transitional
+      # alias so already-deployed environments keep working during the rename.
+      SPINE_INNOVTECH_CANONICAL_LIVE: ["true", "1", "yes"]
       SPINE_INNOVLABS_CANONICAL_LIVE: ["true", "1", "yes"]
 
 environments:
   prod:
-    spine_innovlabs:
-      public_url: https://spineinnovlabs.spineworkspace.com
-      canonical_url: https://spineinnovlabs.com
+    spine_innovtech:
+      # Live now on the subdomain; canonical apex spineinnovtech.com goes live at
+      # launch, gated by the innovtech_canonical_live flag (do not flip until the
+      # apex DNS is cut over).
+      public_url: https://spineinnovtech.spineworkspace.com
+      canonical_url: https://spineinnovtech.com
       legacy_redirect_hosts:
+        - spineinnovtech.spineworkspace.com
+        - www.spineinnovtech.com
         - spineinnovlabs.spineworkspace.com
         - www.spineinnovlabs.com
     spine_workspace:
@@ -27,9 +35,9 @@ environments:
       domain_root: spineworkspace.com
 
   test:
-    spine_innovlabs:
-      public_url: https://spineinnovlabs.spineworkspace.com
-      canonical_url: https://spineinnovlabs.com
+    spine_innovtech:
+      public_url: https://spineinnovtech.spineworkspace.com
+      canonical_url: https://spineinnovtech.com
     spine_workspace:
       apex: https://spineworkspace.com
       app: https://app.spineworkspace.com
@@ -37,9 +45,9 @@ environments:
       domain_root: spineworkspace.com
 
   dev:
-    spine_innovlabs:
-      public_url: https://spineinnovlabs-marketing-dev.workers.dev
-      canonical_url: https://spineinnovlabs.com
+    spine_innovtech:
+      public_url: https://spineinnovtech-marketing-dev.workers.dev
+      canonical_url: https://spineinnovtech.com
     spine_workspace:
       apex: https://spineworkspace.com
       app: https://app.spineworkspace.com
@@ -48,16 +56,16 @@ environments:
 
 # If/then/else URL resolution (first matching `if` wins; terminal `else` required).
 url_rules:
-  spine_innovlabs_site:
-    - if: { env: prod, innovlabs_canonical_live: true }
-      then_ref: environments.prod.spine_innovlabs.canonical_url
-    - if: { env: prod, innovlabs_canonical_live: false }
-      then_ref: environments.prod.spine_innovlabs.public_url
+  spine_innovtech_site:
+    - if: { env: prod, innovtech_canonical_live: true }
+      then_ref: environments.prod.spine_innovtech.canonical_url
+    - if: { env: prod, innovtech_canonical_live: false }
+      then_ref: environments.prod.spine_innovtech.public_url
     - if: { env: test }
-      then_ref: environments.test.spine_innovlabs.public_url
+      then_ref: environments.test.spine_innovtech.public_url
     - if: { env: dev }
-      then_ref: environments.dev.spine_innovlabs.public_url
-    - else_ref: environments.prod.spine_innovlabs.public_url
+      then_ref: environments.dev.spine_innovtech.public_url
+    - else_ref: environments.prod.spine_innovtech.public_url
 
   spine_workspace_apex:
     - if: { env: [prod, test, dev] }
@@ -75,5 +83,5 @@ url_rules:
     - else_ref: environments.prod.spine_workspace.auth
 
 navigation:
-  innovlabs_product_cta: spine_workspace.apex
-  workspace_footer_parent: spine_innovlabs_site
+  innovtech_product_cta: spine_workspace.apex
+  workspace_footer_parent: spine_innovtech_site

@@ -2,16 +2,17 @@
 
 **Host map:** `HOST-MAP.md`
 
-**Split (2026-10-06):**
+**Split (two sites, two repos — updated 2026-10-16):**
 
-- **Spine InnovLabs** — parent marketing at `https://spineinnovlabs.spineworkspace.com` (also `spineinnovlabs - marketing` repo): company, product catalog, blog, platform essays, solutions narrative.
-- **`apps/marketing` in this monorepo** — **SpineWorkspace only**: apex landing + per-lens sign-in doors on `*.spineworkspace.com`. No company catalog, no Account Brief homepage, no `/solutions/*` on apex.
+- **Corporate site** — separate "spine marketing" repo at `https://spineinnovtech.spineworkspace.com`: who we are, what we are, the company introduction, the full product catalog, blog, and platform essays. Owned by **Spine InnovTech** (parent company; legal entity Spine InnovTech Private Limited).
+- **`apps/marketing` in this monorepo** — the **SpineWorkspace product site** on `spineworkspace.com`: speaks for the product — what it is, the solutions it gives, the defensible moat, pricing, integrations, and contact. It also serves the per-lens sign-in doors on `*.spineworkspace.com`. The company story and product catalog stay on the corporate site; the product site attributes the company and links back to it.
 
 Read before changing `apps/marketing`:
 
-1. `APPS-MARKETING-CONTENT.md` — locked copy for apex + fifteen lens doors.
-2. `MARKETING-CLAIM-VALIDATION-GATE.md` — what may be claimed on the site.
-3. `../canonical/UI-DOCTRINE.md` — Activation Hub in-bench (not pre-login).
+1. `POSITIONING-DIFFERENTIATION.md` — the primary difference and why it is defensible (source for narrative/copy).
+2. `APPS-MARKETING-CONTENT.md` — locked copy for apex + fifteen lens doors.
+3. `MARKETING-CLAIM-VALIDATION-GATE.md` — what may be claimed on the site.
+4. `../canonical/UI-DOCTRINE.md` — Activation Hub in-bench (not pre-login).
 
 Implementation:
 

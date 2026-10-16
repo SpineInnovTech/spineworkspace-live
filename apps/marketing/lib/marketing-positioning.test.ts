@@ -1,9 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { MARKETING_CAPABILITY_AREAS, MARKETING_POSITIONING } from "./marketing-positioning";
 
 describe("Marketing Positioning", () => {
   it("has correct company name", () => {
-    expect(MARKETING_POSITIONING.companyName).toBe("Spine InnovLabs");
+    expect(MARKETING_POSITIONING.companyName).toBe("Spine InnovTech");
+    expect(MARKETING_POSITIONING.legalEntity).toBe("Spine InnovTech Private Limited");
   });
 
   it("has correct product name", () => {

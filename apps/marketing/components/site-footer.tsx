@@ -1,5 +1,6 @@
 import { COMPANY_SITE } from "@/lib/product-paths";
 import { PRODUCT_NAV } from "@/lib/product-story";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 export function SiteFooter() {
   return (
@@ -14,9 +15,12 @@ export function SiteFooter() {
       <p>
         SpineWorkspace is a{" "}
         <a href={COMPANY_SITE} rel="noopener noreferrer">
-          Spine InnovLabs
+          {MARKETING_POSITIONING.companyName}
         </a>{" "}
         product.
+      </p>
+      <p style={{ marginTop: "0.25rem", fontSize: "0.8125rem", opacity: 0.85 }}>
+        &copy; {new Date().getFullYear()} {MARKETING_POSITIONING.legalEntity}. All rights reserved.
       </p>
     </footer>
   );

@@ -325,3 +325,23 @@ Git history records intent and implementation proof. Runtime systems
 (execution traces, tenant audit events, provider outcome records, pipeline
 metrics, error monitoring, deployment logs) record what the deployed system
 actually did. This map links to runtime evidence; it never replaces it.
+
+## Parent company rename — Spine InnovLabs → Spine InnovTech Private Limited
+
+Founder decision 2026-10-16: the parent company is **Spine InnovTech Private
+Limited** (display **Spine InnovTech**). Recorded in
+`docs/canonical/adr/ADR-2026-10-16-01-spine-innovtech-parent-company-name.md`,
+superseding the "Spine InnovLabs" naming from ADR-2026-09-28-01.
+
+| ID | Requirement | Status | Acceptance |
+| --- | --- | --- | --- |
+| **NAME-01** | ADR records the founder decision and supersession | **Proven locally** | `ADR-2026-10-16-01`; supersedes ADR-2026-09-28-01 parent-name layer |
+| **NAME-02** | Authority docs corrected (canon `00`, `AGENTS.md`, `README.md`) | **Proven locally** | `grep -n InnovLabs` in those files shows only supersession notes + filename/clone-URL refs |
+| **NAME-03** | Mechanical sweep of remaining live references | **In progress** | Config + marketing-lib done (Approach A — internal keys `spine_innovtech*` renamed; emitted env var names `SPINE_INNOVLABS_*` kept stable with InnovTech default URLs + transitional flag alias; config `37/37`, marketing `47/47`, typecheck clean). Remaining: `18-CANONICAL-GLOSSARY.md`, broader docs copy, and the wire-level env var rename (NAME-05). `grep` should trend to zero outside historical ADRs, session memory, and the GitHub org/clone URL |
+| **NAME-05** | Wire-level env var rename `SPINE_INNOVLABS_* → SPINE_INNOVTECH_*` | **Pending** | Coordinated ops change: emit both names during a transition window, grep all apps for readers, then drop the legacy names + the `SPINE_INNOVLABS_CANONICAL_LIVE` flag alias |
+| **NAME-04** | `feat/marketing-product-site` legal line adds "Private Limited" + rebased onto current `dev` | **Pending** | `COMPANY_NAME`/footer read `Spine InnovTech Private Limited`; branch 0 behind `origin/dev` |
+
+**Deliberately not swept:** historical ADRs, `SpineInnovLabs - Memory/` session
+logs, prior evidence files (historical record), and the GitHub org / clone URL
+`github.com/SpineInnovLabs/...` (repo path, not a display name — unchanged by
+this decision).
