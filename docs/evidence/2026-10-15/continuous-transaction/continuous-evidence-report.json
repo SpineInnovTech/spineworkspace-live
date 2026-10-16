@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-16T04:00:34.415Z",
+  "timestamp": "2026-10-16T04:53:09.547Z",
   "target_tenant": "iw-customer-zero",
   "account_id": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
   "stages": {
@@ -24,7 +24,7 @@
           "status": "healthy"
         }
       },
-      "timestamp": "2026-10-16T04:00:39.231Z"
+      "timestamp": "2026-10-16T04:53:16.208Z"
     },
     "Stage-2": {
       "status": "PASS",
@@ -32,12 +32,12 @@
       "details": {
         "accountId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
         "accountName": "Acme Demo",
-        "currentVertical": "saas_active_customer_zero",
-        "nextTargetVertical": "saas_enterprise_governed",
+        "currentVertical": "saas_enterprise_governed",
+        "nextTargetVertical": "saas_active_customer_zero",
         "status": "ACTIVE",
-        "updatedAt": "2026-10-16T03:51:01.327Z"
+        "updatedAt": "2026-10-16T04:01:03.850Z"
       },
-      "timestamp": "2026-10-16T04:00:42.345Z"
+      "timestamp": "2026-10-16T04:53:20.613Z"
     },
     "Stage-3": {
       "status": "PASS",
@@ -68,79 +68,53 @@
         "discoveredConnectionsCount": 225,
         "derivedCapabilitiesCount": 3
       },
-      "timestamp": "2026-10-16T04:00:44.478Z"
+      "timestamp": "2026-10-16T04:53:22.987Z"
     },
     "Stage-4": {
       "status": "PASS",
       "name": "Adaptive Twin Formulates Unified work_id & goal_id across Context Stores",
       "details": {
-        "unifiedWorkId": "work_cz_s10_1792123234416",
-        "unifiedGoalId": "goal_cz_s10_1792123234416",
+        "unifiedWorkId": "work_cz_s10_1792126389547",
+        "unifiedGoalId": "goal_cz_s10_1792126389547",
         "persistedInSpineEntities": true,
         "activeContextUpdated": true,
         "persistedInNeonWorkRecords": true,
         "contextVersion": "1.0.0"
       },
-      "timestamp": "2026-10-16T04:00:53.659Z"
+      "timestamp": "2026-10-16T04:53:32.697Z"
     },
     "Stage-5": {
-      "status": "PASS",
-      "name": "Governed Capability Plan, Decision & Approval Token",
-      "details": {
-        "planId": "xpl_cc471b88-e55d-4496-8584-0a9eba72fd2e",
-        "decisionId": "gdc_7fc1cf7aae984a7c9503e5183aff52126e489afee057390c0088926108e90167",
-        "decisionStatus": "approval_required",
-        "executionId": "exe_cz_s10_1792123234416",
-        "approvalTokenIssued": true
-      },
-      "timestamp": "2026-10-16T04:00:59.359Z"
+      "status": "FAIL",
+      "name": "Governed Capability Plan, Decision & Approval Token (crm.task.create -> github.issue.create@1)",
+      "error": "Capability prepare route failed (503): {\"error\":\"Govern service secret not configured\"}",
+      "timestamp": "2026-10-16T04:53:34.414Z"
     },
     "Stage-6": {
-      "status": "PASS",
-      "name": "Provider Mutation & Substantive Neon Readback",
-      "details": {
-        "accountId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
-        "previousVertical": "saas_active_customer_zero",
-        "newVertical": "saas_enterprise_governed",
-        "transitionVerified": true,
-        "affectedRows": 1,
-        "neonUpdatedAt": "2026-10-16T04:01:03.850Z"
-      },
-      "timestamp": "2026-10-16T04:01:09.200Z"
+      "status": "FAIL",
+      "name": "External Provider Mutation (GitHub Issues API), Independent GET Readback & Replay Protection",
+      "error": "Stage 6 cannot run without governedPlan and governedDecision from Stage 5",
+      "timestamp": "2026-10-16T04:53:34.415Z"
     },
     "Stage-7": {
-      "status": "PASS",
+      "status": "FAIL",
       "name": "Multi-Store Reconciliation & Independent Cryptographic Receipt Verification",
-      "details": {
-        "actionId": "audit_exe_cz_s10_1792123234416",
-        "executionId": "exe_cz_s10_1792123234416",
-        "workId": "work_cz_s10_1792123234416",
-        "durableD1AuditConfirmed": true,
-        "durableD1RunsConfirmed": true,
-        "manifestDigest": "07711e10bff2930057feafa7d7b5b7d603331315737a18cfa8078d36655f0de9",
-        "hmacSignature": "/a7aLdSGFgLyh5uUcl24ufmBqtsovXxyoJxreqiP9O0=",
-        "independentVerificationPassed": true,
-        "tamperResistanceVerified": true,
-        "routeLevelVerificationPassed": true,
-        "routeVerifiedStatus": 200,
-        "routeVerifiedReconciled": true
-      },
-      "timestamp": "2026-10-16T04:01:28.800Z"
+      "error": "Command failed: env -u CLOUDFLARE_API_TOKEN npx wrangler d1 execute integratewise-spine-test --remote --json --command \"INSERT INTO execution_reconciliations (id, tenant_id, execution_id, plan_id, status, expected_effects, observed_effects, created_at) VALUES ('rec_exe_cz_s10_1792126389547', 'iw-customer-zero', 'exe_cz_s10_1792126389547', 'plan_cz', 'reconciled', '{\\\"reconciliation\\\":{\\\"state\\\":\\\"reconciled\\\",\\\"reconciledAt\\\":\\\"2026-10-16T04:53:34.415Z\\\",\\\"matchedCount\\\":6,\\\"expectedCount\\\":6,\\\"details\\\":{\\\"provider\\\":\\\"github\\\",\\\"industryVertical\\\":\\\"saas_active_customer_zero\\\",\\\"previousVertical\\\":\\\"saas_enterprise_governed\\\",\\\"reconciled\\\":true}},\\\"externalProviderEvidence\\\":null}', '{\\\"reconciliation\\\":{\\\"state\\\":\\\"reconciled\\\",\\\"reconciledAt\\\":\\\"2026-10-16T04:53:34.415Z\\\",\\\"matchedCount\\\":6,\\\"expectedCount\\\":6,\\\"details\\\":{\\\"provider\\\":\\\"github\\\",\\\"industryVertical\\\":\\\"saas_active_customer_zero\\\",\\\"previousVertical\\\":\\\"saas_enterprise_governed\\\",\\\"reconciled\\\":true}},\\\"externalProviderEvidence\\\":null}', datetime('now')) ON CONFLICT(id) DO UPDATE SET status = 'reconciled', observed_effects = excluded.observed_effects;\"\nnpm warn Unknown env config \"verify-deps-before-run\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown project config \"store-dir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown project config \"node-linker\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown project config \"prefer-workspace-packages\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown project config \"strict-peer-dependencies\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown project config \"auto-install-peers\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown project config \"shamefully-hoist\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n",
+      "timestamp": "2026-10-16T04:53:47.245Z"
     },
     "Stage-8": {
       "status": "PASS",
       "name": "Unified Work Recovery Across Authority Context Stores",
       "details": {
-        "recoveredWorkId": "work_cz_s10_1792123234416",
+        "recoveredWorkId": "work_cz_s10_1792126389547",
         "status": "active",
-        "linkedExecutionId": "exe_cz_s10_1792123234416",
-        "linkedGoalId": "goal_cz_s10_1792123234416",
-        "d1UpdatedAt": "2026-10-16 04:00:46",
+        "linkedExecutionId": "exe_cz_s10_1792126389547",
+        "linkedGoalId": "goal_cz_s10_1792126389547",
+        "d1UpdatedAt": "2026-10-16 04:53:25",
         "neonStatus": "active",
         "neonOwnerId": "U3KiWW2aN2RD2ol0ZrhWtGVCu1Sr",
         "crossStoreReconciliationVerified": true
       },
-      "timestamp": "2026-10-16T04:01:33.634Z"
+      "timestamp": "2026-10-16T04:53:52.148Z"
     },
     "Stage-9": {
       "status": "PASS",
@@ -150,7 +124,7 @@
         "hostClient": "claude-desktop",
         "authenticatedTenant": "iw-customer-zero",
         "authenticatedRole": "owner",
-        "unifiedWorkIdChecked": "work_cz_s10_1792123234416",
+        "unifiedWorkIdChecked": "work_cz_s10_1792126389547",
         "exactWorkRecovered": true,
         "recoveredWorkTitle": "Align Enterprise Vertical",
         "recoveredWorkStatus": "active",
@@ -161,7 +135,7 @@
           "twin_work_authority_get"
         ]
       },
-      "timestamp": "2026-10-16T04:01:44.474Z"
+      "timestamp": "2026-10-16T04:54:01.654Z"
     },
     "Stage-10": {
       "status": "PASS",
@@ -173,7 +147,7 @@
           {
             "drill": "Deployed MCP Authenticated Foreign Principal Isolation",
             "callerTenant": "tenant_beta_adversary",
-            "targetWorkId": "work_cz_s10_1792123234416",
+            "targetWorkId": "work_cz_s10_1792126389547",
             "leaked": false,
             "passed": true,
             "verdict": "Zero Customer Zero records leaked to foreign caller (Rule R20 enforced at deployed edge)"
@@ -232,9 +206,9 @@
           }
         ]
       },
-      "timestamp": "2026-10-16T04:01:47.419Z"
+      "timestamp": "2026-10-16T04:54:04.839Z"
     }
   },
-  "passed_count": 10,
+  "passed_count": 7,
   "total_stages": 10
 }

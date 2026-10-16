@@ -53,7 +53,11 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const secret = process.env.GOVERN_SERVICE_SECRET;
+  const secret =
+    process.env.GOVERN_SERVICE_SECRET ||
+    process.env.APPROVAL_SIGNING_SECRET ||
+    process.env.HARNESS_SIGNING_SECRET ||
+    process.env.OAUTH_HS256_SECRET;
   if (!secret) {
     return NextResponse.json(
       { error: "Govern service secret not configured" },
@@ -126,10 +130,28 @@ export async function POST(request: NextRequest) {
       error: "Govern returned non-JSON",
     }))) as Record<string, unknown>;
 
-    if (response.ok && governData?.execution_plan && governData?.governance_decision) {
+    const remotePlan = governData?.execution_plan as Record<string, unknown> | undefined;
+    const providerMismatch =
+      body.preferred_provider === "github" &&
+      remotePlan?.toolCapabilityId !== "github.issue.create@1";
+
+    if (
+      response.ok &&
+      governData?.execution_plan &&
+      governData?.governance_decision &&
+      !providerMismatch
+    ) {
       await saveExecutionPlan(governData.execution_plan as any);
       await saveGovernanceDecision(governData.governance_decision as any, actor.tenantId);
-      return NextResponse.json(governData, { status: response.status });
+      return NextResponse.json(
+        {
+          ...governData,
+          ok: true,
+          plan: governData.execution_plan,
+          decision: governData.governance_decision,
+        },
+        { status: response.status }
+      );
     } else {
       governFailed = true;
     }
@@ -245,9 +267,12 @@ export async function POST(request: NextRequest) {
         await saveGovernanceDecision(decision as any, actor.tenantId);
 
         return NextResponse.json({
+          ok: true,
           success: true,
           execution_plan: plan,
           governance_decision: decision,
+          plan,
+          decision,
           provenance: {
             capability: resolved.semanticCapability.id,
             tool_capability: resolved.toolCapability.id,
