@@ -10,6 +10,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { resolveCapabilityActor } from "@/lib/capability/actor";
+import { fetchAuthoritativeWork } from "@/lib/capability/authority-store";
 import { createCanonicalWorkRecord } from "@/lib/spine/create-canonical-work-record";
 import type { TwinGoal, TwinPlanStep } from "@spineworkspace/contracts";
 
@@ -409,6 +410,10 @@ export async function GET(request: NextRequest) {
         { status: 502 }
       );
     }
+  }
+
+  if (!activeWork) {
+    activeWork = fetchAuthoritativeWork(targetTenant, workId);
   }
 
   return NextResponse.json(

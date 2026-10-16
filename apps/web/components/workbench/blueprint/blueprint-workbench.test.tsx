@@ -9,6 +9,11 @@ import { SalesShell } from "./shells/sales-shell";
 import { CanvasMode } from "./modes/canvas-mode";
 import { GraphMode } from "./modes/graph-mode";
 import { TwinMode } from "./modes/twin-mode";
+import {
+  createDefaultWorkSession,
+  executeAndReconcileInterventionAsync,
+  resumeWorkSessionAsync,
+} from "./tenant-work-continuity";
 
 const authState = vi.hoisted(() => ({
   tenantId: "cust_zero_tenant",
@@ -431,6 +436,120 @@ describe("Blueprint Workbench Architecture", () => {
       expect(denialBanner.textContent).toContain("CROSS_TENANT_ACCESS_DENIED");
       expect(denialBanner.textContent).toContain("tenant_intruder_999");
       expect(denialBanner.textContent).toContain("work_cust_zero_tenant_globex-corporation");
+    });
+
+    it("executes server-authoritative prepare -> execute -> verify-receipt -> twin/work traversal and enforces HTTP 403 cross-tenant denial", async () => {
+      const fetchCalls: Array<{ url: string; method: string; tenantHeader: string | null }> = [];
+      const originalFetch = globalThis.fetch;
+
+      globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === "string" ? input : input.toString();
+        const method = init?.method || "GET";
+        const headers = (init?.headers as Record<string, string>) || {};
+        const tenantHeader = headers["x-tenant-id"] || null;
+        fetchCalls.push({ url, method, tenantHeader });
+
+        if (url === "/api/capability/prepare") {
+          return new Response(
+            JSON.stringify({
+              execution_plan: { id: "xpl_live_101" },
+              governance_decision: { id: "gdc_live_101", decision: "approval_required" },
+            }),
+            { status: 201 }
+          );
+        }
+        if (url === "/api/capability/execute") {
+          return new Response(
+            JSON.stringify({
+              execution_id: "exe_live_101",
+              receipt_id: "rcpt_live_101",
+              token: "rcpt_live_101.sig_hmac",
+              status: "reconciled",
+            }),
+            { status: 200 }
+          );
+        }
+        if (url === "/api/capability/verify-receipt") {
+          return new Response(
+            JSON.stringify({
+              valid: true,
+              cryptographicallyVerified: true,
+              reconciled: true,
+            }),
+            { status: 200 }
+          );
+        }
+        if (url === "/api/twin/work" && method === "POST") {
+          return new Response(JSON.stringify({ ok: true, work_id: "work_cust_zero_tenant_globex-corporation" }), {
+            status: 200,
+          });
+        }
+        if (url.startsWith("/api/twin/work?") && method === "GET") {
+          if (tenantHeader === "tenant_intruder_999") {
+            return new Response(
+              JSON.stringify({
+                error: "cross_tenant_access_denied",
+                message: "Rule R20: Tenant scoping is mandatory.",
+                ownerTenantId: "cust_zero_tenant",
+              }),
+              { status: 403 }
+            );
+          }
+          return new Response(
+            JSON.stringify({
+              ok: true,
+              tenantId: "cust_zero_tenant",
+              active_work: {
+                work_id: "work_cust_zero_tenant_globex-corporation",
+                status: "completed",
+                objective: "Globex renewal intervention",
+                metadata: {
+                  selectedAccount: "Globex Corporation",
+                  activeMode: "twin",
+                },
+              },
+            }),
+            { status: 200 }
+          );
+        }
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }) as typeof fetch;
+
+      try {
+        const session = createDefaultWorkSession("cust_zero_tenant", "Globex Corporation");
+        const reconciled = await executeAndReconcileInterventionAsync(session, "Nirmal (Owner)");
+
+        expect(reconciled.lifecycleStage).toBe("reconciled");
+        expect(fetchCalls.map((c) => `${c.method} ${c.url}`)).toEqual([
+          "POST /api/capability/prepare",
+          "POST /api/capability/execute",
+          "POST /api/capability/verify-receipt",
+          "POST /api/twin/work",
+        ]);
+
+        // Authorized tenant resumes work from server
+        const resumedOk = await resumeWorkSessionAsync(
+          "work_cust_zero_tenant_globex-corporation",
+          "cust_zero_tenant"
+        );
+        expect(resumedOk.ok).toBe(true);
+        if (resumedOk.ok) {
+          expect(resumedOk.session.selectedAccount).toBe("Globex Corporation");
+        }
+
+        // Foreign tenant receives server-side HTTP 403 CROSS_TENANT_ACCESS_DENIED
+        const resumedDenied = await resumeWorkSessionAsync(
+          "work_cust_zero_tenant_globex-corporation",
+          "tenant_intruder_999"
+        );
+        expect(resumedDenied.ok).toBe(false);
+        if (!resumedDenied.ok) {
+          expect(resumedDenied.code).toBe("CROSS_TENANT_ACCESS_DENIED");
+          expect(resumedDenied.requestingTenantId).toBe("tenant_intruder_999");
+        }
+      } finally {
+        globalThis.fetch = originalFetch;
+      }
     });
   });
 });

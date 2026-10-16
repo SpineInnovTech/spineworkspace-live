@@ -46,7 +46,7 @@ function isTestEnv(): boolean {
   return process.env.NODE_ENV === "test" || Boolean(process.env.VITEST);
 }
 
-function executeD1Sql(sql: string, maxRetries = 2, db = "spineworkspace-canonical-spine"): any[] {
+function executeD1Sql(sql: string, maxRetries = 2, db = "integratewise-spine-test"): any[] {
   if (isTestEnv()) return [];
 
   const repoRoot = process.env.REPO_ROOT || "/Users/nirmal/Github/spineworkspace-live";
@@ -56,8 +56,11 @@ function executeD1Sql(sql: string, maxRetries = 2, db = "spineworkspace-canonica
     PATH: `${process.env.HOME || "/Users/nirmal"}/.local/share/pnpm:/opt/homebrew/bin:/usr/local/bin:${pathEnv}`,
     CLOUDFLARE_ACCOUNT_ID: process.env.CLOUDFLARE_ACCOUNT_ID || "3b815e3cd31a7ce892c2c65ea8873387",
   };
+  delete env.CLOUDFLARE_API_TOKEN;
 
-  const targetDb = sql.includes("tenant_connections") ? "spineworkspace-spine-cache" : db;
+  const targetDb = sql.includes("tenant_connections")
+    ? (process.env.D1_CACHE_DB || "integratewise-spine-cache")
+    : (process.env.D1_SPINE_DB || db);
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
@@ -398,4 +401,41 @@ export function getAuthoritativeReconciliation(
     console.warn("[authority-store] getAuthoritativeReconciliation error:", err);
   }
   return null;
+}
+
+export function fetchAuthoritativeWork(
+  tenantId: string,
+  workId?: string | null
+): Record<string, unknown> | null {
+  try {
+    let sql = `SELECT id, tenant_id, entity_type, name, status, data, created_at, updated_at FROM spine_entities WHERE tenant_id = '${tenantId}'`;
+    if (workId) {
+      sql += ` AND id = '${workId}'`;
+    } else {
+      sql += ` AND entity_type = 'work' ORDER BY updated_at DESC`;
+    }
+    sql += ` LIMIT 1;`;
+    const rows = executeD1Sql(sql);
+    if (!rows || rows.length === 0) return null;
+    const row = rows[0];
+    let data: Record<string, unknown> = {};
+    try {
+      data = typeof row.data === "string" ? JSON.parse(row.data) : row.data || {};
+    } catch {}
+    return {
+      id: row.id,
+      work_id: row.id,
+      title: row.name || (data.title as string) || "Active Work",
+      status: row.status,
+      tenant_id: row.tenant_id,
+      data,
+      metadata: data,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      ...data,
+    };
+  } catch (err) {
+    console.warn("[authority-store] fetchAuthoritativeWork error:", err);
+    return null;
+  }
 }

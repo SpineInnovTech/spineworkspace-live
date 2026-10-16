@@ -22,6 +22,28 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-CTX · SPINE-PROJ · SPINE-TWIN · SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC]** Milestone S10 Deployed Service-Orchestrated Customer Zero E2E Certification (10/10 Live Stages) & Server-Authoritative Backend Execution Wiring (2026-10-16).
+  - Fixed D1 database identifier drift in `apps/web/lib/capability/authority-store.ts`:
+    - Updated `executeD1Sql` to target live remote Cloudflare D1 databases `integratewise-spine-test` (`a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1`) and `integratewise-spine-cache` (`ed1f534a-df1e-4783-8a74-8d6d70d067ff`), and stripped stale `CLOUDFLARE_API_TOKEN` from child process environments.
+    - Added `fetchAuthoritativeWork(tenantId, workId)` to query canonical work records from `spine_entities` in remote D1, and wired it as the authoritative fallback in `GET /api/twin/work` (`apps/web/app/api/twin/work/route.ts`).
+  - Wired `apps/web/components/workbench/blueprint/tenant-work-continuity.ts` to server-authoritative backend execution endpoints (`executeAndReconcileInterventionAsync` and `resumeWorkSessionAsync`):
+    - Traverses `POST /api/capability/prepare` $\to$ `POST /api/capability/execute` $\to$ `POST /api/capability/verify-receipt` $\to$ `POST /api/twin/work` and `GET /api/twin/work` with server-enforced HTTP 403 `cross_tenant_access_denied` (Rule R20).
+  - Executed `scripts/verify-customer-zero-continuous-transaction.mjs` end-to-end against live infrastructure (10/10 stages passed; unified `workId`: `work_cz_s10_1792123234416`, `executionId`: `exe_cz_s10_1792123234416`, `actionId`: `audit_exe_cz_s10_1792123234416`):
+    - **Stage 1 (One Auth)**: Genuine Descope IdP session token validated by deployed Gateway Worker (`https://gateway-test.connect-a1b.workers.dev/api/v1/workbench/actor` $\to$ `200 OK`, actor `U3KiWW2aN2RD2ol0ZrhWtGVCu1Sr`, tenant `iw-customer-zero`, role `owner`) + 5 healthy bindings in remote D1.
+    - **Stage 2 (Adaptive Fabric)**: Live Neon Postgres (`ep-floral-mode-awdkcrir`) read of `spine.account` (`16dd7e67-9247-4f30-9342-5cd322f17bb1`, `Acme Demo`).
+    - **Stage 3 (Adaptive Workbench Projection)**: Federated `account.360` projection assembly + evidence-backed coverage derived from 225 live D1 tenant connections.
+    - **Stage 4 (Adaptive Twin Work)**: Persisted unified `work_cz_s10_1792123234416` and `goal_cz_s10_1792123234416` across remote D1 `spine_entities`, `active_work_context`, and live Neon `spine.work_records`.
+    - **Stage 5 (Governed Plan & Approval)**: Immutable plan `xpl_af09b03b-...` in D1 `action_runs`, decision `gdc_7e1c3dd3...` in D1 `action_proposals`, and single-use HMAC approval token.
+    - **Stage 6 (Provider Mutation & Readback)**: Live Neon mutation on `spine.account.industry_vertical` (`saas_enterprise_governed` $\to$ `saas_active_customer_zero`, 1 row affected, readback verified) + D1 `governed_write_intents` completion.
+    - **Stage 7 (Multi-Store Reconciliation & Receipt)**: D1 `action_runs` + `action_audit` reconciliation + HMAC-SHA256 signature verification (`manifestDigest`: `07711e10bff2930057feafa7d7b5b7d603331315737a18cfa8078d36655f0de9`) + anti-tamper drill + Next.js `/api/capability/verify-receipt` (`200 OK`, `reconciled: true`).
+    - **Stage 8 (Unified Work Recovery)**: Cross-store recovery from remote D1 `spine_entities` and live Neon `spine.work_records`.
+    - **Stage 9 (Second Host Retrieval)**: Independent Claude Desktop host over deployed Spine Network MCP (`https://mcp.test.spineworkspace.com/`) + `GET /api/twin/work` recovered exact `work_cz_s10_1792123234416`.
+    - **Stage 10 (Multi-Tenant Isolation)**: 9/9 active adversary drills passed across deployed MCP, deployed Gateway, and Next.js route boundaries (`401 Unauthorized` fail-closed at edge; `403 cross_tenant_access_denied` on foreign tenant work POST/GET and receipt verification; zero Customer Zero records leaked to `tenant_beta_adversary`).
+  - Proof:
+    - Live Continuous Transaction: `pnpm exec tsx scripts/verify-customer-zero-continuous-transaction.mjs` $\to$ 10/10 stages passed (`docs/evidence/2026-10-15/continuous-transaction/continuous-evidence-report.json`).
+    - Vitest: 31/31 tests passing across `blueprint-workbench.test.tsx` (11/11) and `cross-tenant-isolation.test.ts` (20/20).
+    - TypeScript: `pnpm --filter @spineworkspace/web exec tsc --noEmit` clean (0 errors).
+
 - **[SPINE-UI · SPINE-TWIN · SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC]** 7-Step Account Success Renewal-Risk Acceptance Journey, Synchronized Workbench Modes (`Table → Graph → Canvas → Documents → Twin`), Governed Retrieval & Hermes Provider Readback Reconciliation, and Rule R20 Cross-Tenant Denial (2026-10-16).
   - Added `apps/web/components/workbench/blueprint/tenant-work-continuity.ts`:
     - Tenant-scoped connected account registry (`CONNECTED_ACCOUNTS` with `externalRecordId`, `sourceProvider`, `contractClause`, `riskSummary`, `recommendedIntervention`), `resolveAccountRecord`, `resolveTenantConnectedEstate(tenantId)`, `saveWorkSession`, `loadTenantWorkSession`, `resumeWorkSession(workId, requestingTenantId)` (enforcing Architecture Rule R20 `CROSS_TENANT_ACCESS_DENIED`), and `executeAndReconcileIntervention` (`providerReadbackStatus: "VERIFIED_IN_SOURCE_PROVIDER"`, `reconciliationState: "RECONCILED_AND_CANONICAL_UPDATED"`).

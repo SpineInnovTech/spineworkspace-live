@@ -41,7 +41,7 @@ import {
   ProviderAdapterRegistry,
   DEFAULT_POLICY_SNAPSHOT,
   isHealthy,
-} from "../packages/capability/src/index.js";
+} from "../packages/capability/src/index.ts";
 import { executeFederatedProjection } from "../apps/web/lib/workbench/federated-projection.ts";
 import {
   evaluateWorkbenchProjectionCoverage,
@@ -81,8 +81,9 @@ let cachedInfisicalEnv = null;
 function getInfisicalSecret(key) {
   if (!cachedInfisicalEnv) {
     try {
+      const tokenFlag = process.env.INFISICAL_TOKEN ? ` --token="${process.env.INFISICAL_TOKEN}"` : "";
       cachedInfisicalEnv = execSync(
-        "infisical export --env=prod --path=/ --projectId=6b21acb7-79c9-48bf-82e7-bf1a4dc9c031 --format=dotenv 2>/dev/null || true"
+        `infisical export --env=prod --path=/ --projectId=6b21acb7-79c9-48bf-82e7-bf1a4dc9c031 --format=dotenv${tokenFlag} 2>/dev/null || true`
       ).toString();
     } catch {
       cachedInfisicalEnv = "";

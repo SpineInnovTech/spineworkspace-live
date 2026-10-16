@@ -3,7 +3,8 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@spineworkspace/*": ["packages/*/src"]
+      "@spineworkspace/*": ["packages/*/src"],
+      "@/*": ["apps/web/*"]
     }
   },
   "files": [],
