@@ -107,7 +107,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
   - [x]* 4.5 Write normalize contract + ER-determinism unit tests (and negatives)
     - Contract: canonical output is provider-independent. Unit: one source id → one Account, or recorded confidence; ambiguous external id fails safely. Negative: cognitive-through-operational-ingestion and Normalizer-as-reasoner detected.
     - _Requirements: RCC-NORM-01, RCC-PIPE-01, RCC-INTAKE-01_
-  - [~] 4.6 RUNTIME VERIFY Path A ingestion and update evidence
+  - [ ] 4.6 RUNTIME VERIFY Path A ingestion and update evidence
     - Integration/live probe: real (non-fixture) source → Loader → Normalizer → Pipeline → (promotion) with provenance; reconnect/duplicate-webhook/stale-source/partial-failure/replay show observable retry/idempotency/provenance. Update the Loader/Normalizer and Pipeline/ER Verification Matrix rows and emit the per-phase template.
     - _Requirements: RCC-LOAD-01, RCC-NORM-01, RCC-PIPE-01, RCC-INTAKE-01_
 
@@ -131,11 +131,11 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
   - [x]* 5.5 Write writer-boundary + region/scope-distinction contract tests (and negatives)
     - Unit: canonical write only via promotion path. Contract: four-way distinction and entity-type neutrality hold. Negative: memory-as-truth conflation and domain-specialization detected.
     - _Requirements: RCC-SPINE-01, RCC-MEM-01, RCC-PLAT-01_
-  - [~] 5.6 RUNTIME VERIFY Spine + continuity and update evidence
+  - [ ] 5.6 RUNTIME VERIFY Spine + continuity and update evidence
     - Live probe: projection maps to Spine records; continuity resolves from Spine scope; promoted memory not readable as canonical truth. Update the Spine and Context/ContinuityBundle Verification Matrix rows.
     - _Requirements: RCC-SPINE-01, RCC-CONT-01, RCC-MEM-01, RCC-PLAT-01_
 
-- [~] 6. Checkpoint — ingestion + Spine authority proven
+- [ ] 6. Checkpoint — ingestion + Spine authority proven
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 7. Phase 4 — Business context, Spine Tools, context assembly / Membrane A, Continuity Bridge
@@ -154,7 +154,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
   - [x]* 7.4 Write active-context compat + egress-policy tests (and negatives)
     - Contract: `ActiveContextBundle` shape stable; no parallel context object. Security negative: egress without policy denied; Bridge credential-federation / durable-write detected.
     - _Requirements: RCC-CTX-01, RCC-TOOLS-01, RCC-BRIDGE-01_
-  - [~] 7.5 RUNTIME VERIFY context/tools/bridge and update evidence
+  - [ ] 7.5 RUNTIME VERIFY context/tools/bridge and update evidence
     - Live probe: Spine Tool responses carry evidence/provenance; governed bundle carries scope; multi-destination `ContinuityBundle` delivery. Update the Context/ContinuityBundle Verification Matrix row.
     - _Requirements: RCC-TOOLS-01, RCC-CTX-01, RCC-BRIDGE-01_
 
@@ -178,7 +178,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
   - [x]* 8.5 Write capability-resolution + single-router + reuse tests (and negatives)
     - Unit/contract: capability identity + plane provider-independent; Fabric emits route profile only. Negative: vendor-keyed id, concrete-model selection (INV-08), duplicate infrastructure detected.
     - _Requirements: RCC-CAP-01, RCC-OMNI-01, RCC-REUSE-01_
-  - [~] 8.6 RUNTIME VERIFY capability/routing and update evidence  # OmniRoute live probes PASS (6/6) — evidence/live-omniroute-probes.md; routing fallback/outage/cost-latency still open
+  - [ ] 8.6 RUNTIME VERIFY capability/routing and update evidence  # OmniRoute live probes PASS (6/6) — evidence/live-omniroute-probes.md; routing fallback/outage/cost-latency still open
     - Live probe: same capability resolves across sources; reuse INV-01/INV-04 family-contract + disclosure live checks; routing fallback/outage/policy-denial/cost-latency behavior. Update the Capability Fabric and OmniRoute Verification Matrix rows.
     - _Requirements: RCC-CAP-01, RCC-OMNI-01, RCC-ROUTE-01, RCC-REUSE-01_
 
@@ -210,7 +210,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
   - [x]* 9.7 Write proposal-only + trigger-resolution + governance fail-closed + plan-immutability + orchestrator unit tests
     - Twin proposal-only + single-trigger resolution; governance indeterminate→fail-closed; plan mutation changes hash + Hermes rejects mismatch; orchestrator emits envelope not canonical write; adapter ACK not treated as completion. Include negatives.
     - _Requirements: RCC-TWIN-01, RCC-TWINTRIG-01, RCC-GOV-01, RCC-PLAN-01, RCC-HERMES-01, RCC-ADPT-01_
-  - [~] 9.8 RUNTIME VERIFY cognition + governed execution and update evidence
+  - [ ] 9.8 RUNTIME VERIFY cognition + governed execution and update evidence
     - Live probe: no provider call from Twin; `NO_INFERENCE` default with no busy-loop; indeterminate-governance denial trace; stale-plan rejected at Hermes; dispatch trace with no canonical write; provider object id captured. Update the Twin, Governance, ExecutionPlan, Hermes, Adapter Verification Matrix rows.
     - _Requirements: RCC-TWIN-01, RCC-TWINTRIG-01, RCC-GOV-01, RCC-PLAN-01, RCC-HERMES-01, RCC-ADPT-01_
 
@@ -239,7 +239,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
   - [x]* 10.6 Write return-path wiring + idempotency + projection + grammar-neutrality tests (and negatives)
     - Unit: state → `PROMOTE/HOLD/REJECT/NO_OP` mapping in `return-path.ts`; idempotent re-ingestion. Contract: projection Spine-backed; grammar neutral. Negative: promote-on-partial, transform-not-spawn, UI→provider, account-specific primitive, completion-on-ACK.
     - _Requirements: RCC-RECON-01, RCC-PROMO-01, RCC-SYNC-01, RCC-PROJ-01, RCC-GRAMMAR-01_
-  - [~] 10.7 RUNTIME VERIFY closed loop and update evidence
+  - [ ] 10.7 RUNTIME VERIFY closed loop and update evidence
     - Live probe: verified-only completion trace; `promotable` derived from reconciliation state; replay/recovery convergence trace; projection refresh after invalidation; same interaction grammar across entity domains. Update the Reconciliation/Promotion and Projection/Workbench Verification Matrix rows.
     - _Requirements: RCC-RECON-01, RCC-PROMO-01, RCC-SYNC-01, RCC-PROJ-01, RCC-GRAMMAR-01_
 
@@ -248,7 +248,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - Read `services/gateway`, `services/govern`, `packages/auth`, `packages/rbac`, `services/conformance` (`authority.test.ts`, `live.test.ts`); classify each mandatory case: tenant A→B, user A→B private continuity, role A→B action, agent→restricted capability, AI→restricted field, AI→prohibited egress, unapproved proposal→execution, modified/stale plan→Hermes, expired binding, provider result→direct canonical write, cognitive record→type transform.
     - IF any case does not fail closed with a traceable audit event and zero restricted disclosure, record a finding and minimum-repair.
     - _Requirements: RCC-SEC-01_
-  - [~] 11.2 INSPECT + CLASSIFY observability and telemetry (correlated trace, no secrets)
+  - [ ] 11.2 INSPECT + CLASSIFY observability and telemetry (correlated trace, no secrets)
     - Read `services/telemetry`, `services/conformance/src/live.test.ts`, and reuse `INV-07`; confirm one correlated Path-B trace carries the required ids (`tenant_id`, `workspace_id`, `user_id`, `principal_id`, `agent_id`, `model_id`, `capability_id`, `proposal_id`, `approval_id`, `execution_plan_id`, `execution_id`, `connection_binding_id`, `correlation_id`, `trace_id`) and correlates to the Path-A outcome.
     - IF a secret/sensitive payload would be logged (app logs, worker errors, telemetry, queue/DLQ, provider errors, audit), redact via INV-07 and minimum-repair; ensure redacted references reproduce the claim at the audited SHA/env.
     - _Requirements: RCC-OBS-01_
@@ -259,7 +259,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
   - [x]* 11.4 Write mandatory authorization/isolation suite + secret-redaction + state→outcome mapping tests
     - Security suite covering all RCC-SEC-01 cases (fail-closed + audit + zero disclosure); INV-07 secret-in-log negative; failure state→outcome mapping unit tests.
     - _Requirements: RCC-SEC-01, RCC-OBS-01, RCC-FAIL-01_
-  - [~] 11.5 RUNTIME VERIFY cross-cutting and update evidence
+  - [ ] 11.5 RUNTIME VERIFY cross-cutting and update evidence
     - Live probe: isolation denial traces with zero cross-tenant effects; one correlated cross-path trace with no secrets; timeout/outage/recovery fail-closed traces. Update the Auth/Gateway (isolation) and reliability Verification Matrix rows.
     - _Requirements: RCC-SEC-01, RCC-OBS-01, RCC-FAIL-01_
 
@@ -280,30 +280,30 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - **Property 5: Plan-hash immutability (GATE-09)** — post-approval mutation changes `planHash`; Hermes accepts the untampered approved plan but rejects a mutated plan even with the stale approved hash reattached. Generators: `arbPlan()`, `arbMutation()`.
     - **Validates: RCC-PLAN-01, RCC-HERMES-01**
 
-- [~] 13. Checkpoint — all boundaries and properties verified
+- [ ] 13. Checkpoint — all boundaries and properties verified
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 14. Phase 10 — Closed-loop verification and certification
-  - [~] 14.1 Prove both runtime paths as one correlated loop (RCC-LOOP-01)
+  - [ ] 14.1 Prove both runtime paths as one correlated loop (RCC-LOOP-01)
     - Integration + live: Path A (`Authorized Connection → Loader → Normalizer → ER → Governance/Promotion → Spine → Projection`) with real discovery/provenance, and Path B (full cognition→execution→verification→reconciliation→promotion→projection-refresh), sharing one tenant/workspace, one authoritative Spine, and one correlated cross-path trace; reject single-path/component-demo/transport-success as an end-to-end pass.
     - _Requirements: RCC-LOOP-01_
-  - [~] 14.2 Execute the Account Follow-Up Loop CS-001 acceptance matrix — all rows
+  - [ ] 14.2 Execute the Account Follow-Up Loop CS-001 acceptance matrix — all rows
     - Run every CS-001 row over the same platform boundaries: happy path (one real Account ingested + one verified non-destructive CRM follow-up completed only after reconciliation) plus negatives — unauthorized user denied pre-execution, unapproved proposal never dispatched, stale/changed/expired/hash-mismatched plan rejected, duplicate dispatch → one logical external task, timeout → uncertain/pending-verification, non-2xx → preserved redacted failure, ambiguous outcome → reconciliation-required, replay/duplicate webhook → no duplicate canonical outcome, cross-tenant attempt prevented with zero effects, outage recovery convergence, and continuity handoff for a later authorized session. Capture per-row correlated sanitized evidence.
     - _Requirements: RCC-AFL-01_
-  - [~] 14.3 Prove at least one additional entity-domain scenario beyond accounts
+  - [ ] 14.3 Prove at least one additional entity-domain scenario beyond accounts
     - Exercise the identical platform invariants (`Context → Capability → Governance → Execution → return`) for a second canonical entity domain (e.g. Opportunity, Project, Incident, Customer, or Contract) to demonstrate entity-neutrality before broad platform certification.
     - _Requirements: RCC-PLAT-01, RCC-LOOP-01_
-  - [~] 14.4 Fill the Verification Matrix and emit per-phase evidence for every boundary/gate
+  - [ ] 14.4 Fill the Verification Matrix and emit per-phase evidence for every boundary/gate
     - Populate every Verification Matrix row (Code Evidence, Static Search, Test, Runtime Proof, negative/failure evidence) with status ∈ `NOT_STARTED | IN_PROGRESS | PARTIAL | PASS | FAIL | BLOCKED`; emit the fixed per-phase output template per boundary; classify each claim on the evidence ladder and never promote from documentation/history/mock/deploy-script alone.
     - _Requirements: RCC-CERT-01_
-  - [~] 14.5 Run the full conformance suite (static + live) and repo checks for aggregate evidence
+  - [ ] 14.5 Run the full conformance suite (static + live) and repo checks for aggregate evidence
     - Run `pnpm --filter @spineworkspace/conformance test`, `pnpm --filter @spineworkspace/conformance test:live` (`CONFORMANCE_LIVE=1`), and repo `typecheck`/`build`/`test` where relevant; require both positive AND negative evidence per gate; hold posture at `Customer Zero / Controlled Beta` until every gate is complete and both required scenarios pass.
     - _Requirements: RCC-CERT-01, RCC-GATE-01_
-  - [~] 14.6 Record the Definition of Done / 53-section certification decision
+  - [ ] 14.6 Record the Definition of Done / 53-section certification decision
     - Apply the Repair Discipline to any remaining findings (never edit canon); record the runtime-certification decision against the exact audited SHA, artifact, deployment, config versions, tenant/workspace, and trace; if any mandatory gate is unverified/failed, SHA cannot map to Git, critical behavior depends on mocks, or either path lacks a correlated trace, hold at Controlled Beta and do not declare GA.
     - _Requirements: RCC-CERT-01_
 
-- [~] 15. Final checkpoint — certification evidence complete
+- [ ] 15. Final checkpoint — certification evidence complete
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

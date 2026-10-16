@@ -22,6 +22,19 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-DOC · SPINE-UI · SPINE-ECO]** Adopt ADR-2026-10-16-01: Parent company name established as Spine InnovTech Private Limited (2026-10-16).
+  - **Canonical ADR Adoption**: Formally adopt `ADR-2026-10-16-01` (`docs/canonical/adr/ADR-2026-10-16-01-spine-innovtech-parent-company-name.md`), establishing `Spine InnovTech Private Limited` as legal firm name and `Spine InnovTech` as company display name, superseding `Spine InnovLabs`.
+  - **Positioning & Differentiation Canon**: Added authoritative `docs/marketing/POSITIONING-DIFFERENTIATION.md` outlining shared context, human governance, and Spine Network MCP continuity moat.
+  - **Marketing & Legal Alignment**:
+    - Updated `apps/marketing/lib/marketing-positioning.ts` with `companyName: "Spine InnovTech"` and `legalEntity: "Spine InnovTech Private Limited"`.
+    - Updated `apps/marketing/components/site-footer.tsx` with `{MARKETING_POSITIONING.companyName}` and copyright line `© {year} {MARKETING_POSITIONING.legalEntity}. All rights reserved.`
+    - Updated `apps/marketing/lib/product-paths.ts` pointing `COMPANY_SITE` to `https://spineinnovtech.spineworkspace.com`.
+    - Updated `config/public-sites.yaml`, `HOST-MAP.md`, and `packages/config/src/public-sites-bridge.ts`.
+  - **Proof**:
+    - `pnpm --filter @spineworkspace/marketing exec vitest run lib/marketing-positioning.test.ts`: 8/8 tests pass.
+    - `pnpm run check:architecture`: 24/24 architecture boundary checks pass (exit 0).
+    - `git diff --check`: clean (exit 0).
+
 - **[SPINE-AUTH · SPINE-ECO · SPINE-SEC · SPINE-GATEWAY]** Real Descope authentication migration across One Auth to Ecosystem boundary (Flow D) and decommissioning of mock/demo auth (2026-10-16).
   - **Mock Auth Decommissioning**:
     - Removed `DemoLoginButton` and conditional demo authentication UI from `apps/web/app/login/page.tsx`; login page renders exclusively `DescopeSignIn` across all environments.

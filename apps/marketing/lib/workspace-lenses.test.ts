@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  getLensFromHost,
-  LENS_HOST_LABELS,
-  lensSignInUrl,
-  SPINE_INNOVLABS_SITE,
-  WORKSPACE_LENS_DOORS,
+    getLensFromHost,
+    LENS_HOST_LABELS,
+    lensSignInUrl,
+    SPINE_INNOVLABS_SITE,
+    WORKSPACE_LENS_DOORS,
 } from "./workspace-lenses";
 
 describe("workspace lens doors", () => {
@@ -22,8 +22,9 @@ describe("workspace lens doors", () => {
     expect(getLensFromHost("spineworkspace.com")).toBeNull();
   });
 
-  it("points parent marketing at spineinnovlabs.spineworkspace.com", () => {
-    expect(SPINE_INNOVLABS_SITE).toBe("https://spineinnovlabs.spineworkspace.com");
+  it("points corporate marketing at spineinnovtech.spineworkspace.com", () => {
+    // Export name kept stable (Approach A); default value is the InnovTech host.
+    expect(SPINE_INNOVLABS_SITE).toBe("https://spineinnovtech.spineworkspace.com");
   });
 
   it("builds app-domain auth URLs with next and entry_domain hints", () => {

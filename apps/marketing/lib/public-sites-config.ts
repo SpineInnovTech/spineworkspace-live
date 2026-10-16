@@ -1,21 +1,19 @@
 import { findPlatformConfigRoot } from "@spineworkspace/config/platform-config";
 import {
-  loadPublicSitesDocument,
-  type PublicSitesDocument,
+    loadPublicSitesDocument,
+    type PublicSitesDocument,
 } from "@spineworkspace/config/public-sites-bridge";
 
 export type {
-  FlagSpec,
-  UrlRuleCondition,
-  UrlRuleStep,
-  UrlRulesMap,
+    FlagSpec,
+    UrlRuleCondition, UrlRulesMap, UrlRuleStep
 } from "@spineworkspace/config/resolve-url-rules";
 
 export type PublicSitesEnvironment = PublicSitesDocument["environments"][string];
 
 export type PublicSitesConfig = PublicSitesDocument & {
   navigation?: {
-    innovlabs_product_cta?: string;
+    innovtech_product_cta?: string;
     workspace_footer_parent?: string;
   };
 };
