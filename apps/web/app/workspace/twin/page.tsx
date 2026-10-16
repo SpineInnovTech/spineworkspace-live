@@ -1,11 +1,31 @@
 import type { Metadata } from "next";
-import { BlueprintWorkbench } from "@/components/workbench/blueprint";
+import { headers } from "next/headers";
+import { ProjectionRouteRuntime } from "@/components/projections/projection-route-runtime";
+import { TwinProjectionSurface } from "@/components/projections/twin-projection-surface";
+import { loadMyWorkProjection } from "@/lib/projection-route-loader";
 
 export const metadata: Metadata = {
-  title: "My Twin – AI Counterpart | SpineWorkspace",
-  description: "Dedicated AI counterpart: context, conversations, plans, agents, and artifacts.",
+  title: "My Twin | SpineWorkspace",
+  description: "Twin context projected from Spine Fabric.",
 };
 
-export default function TwinPage() {
-  return <BlueprintWorkbench initialMode="twin" />;
+export default async function TwinPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const [{ tab }, headerList] = await Promise.all([searchParams, headers()]);
+  const result = await loadMyWorkProjection({
+    requestHeaders: new Headers(headerList),
+  });
+  const requestedViewPath = result.status === "ready" ? result.view.path : "";
+  return (
+    <ProjectionRouteRuntime
+      result={result}
+      requestedViewPath={requestedViewPath}
+      readyContent={
+        result.status === "ready" ? <TwinProjectionSurface result={result} tab={tab} /> : undefined
+      }
+    />
+  );
 }

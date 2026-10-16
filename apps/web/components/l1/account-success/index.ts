@@ -17,6 +17,3 @@ export { IntelligenceOverlay } from "./intelligence-overlay";
 
 // Data types and utilities
 export { getPriorityColor, type CSMTask, type CSMContact } from "./csm-data";
-
-// Shell moved to _deprecated/domain-shells/
-// export { AccountSuccessShell } from "./shell";

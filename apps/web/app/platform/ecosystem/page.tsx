@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AppShell } from "@/components/app-shell";
 import { IntegrationHub } from "@/components/l1/bizops/integrations-view";
 
 export const dynamic = "force-dynamic";
@@ -13,10 +12,8 @@ export const metadata: Metadata = {
 
 export default function PlatformEcosystemPage() {
   return (
-    <AppShell>
-      <Suspense fallback={null}>
-        <IntegrationHub initialTab="estate" />
-      </Suspense>
-    </AppShell>
+    <Suspense fallback={null}>
+      <IntegrationHub initialTab="estate" />
+    </Suspense>
   );
 }

@@ -48,13 +48,15 @@ export const ROLE_GRANTS: Readonly<Record<string, RoleGrant>> = {
 
 export function roleGrantFor(role: string | null | undefined, membershipMetadata?: unknown): RoleGrant {
   const grant = role && Object.hasOwn(ROLE_GRANTS, role) ? ROLE_GRANTS[role] : ROLE_GRANTS.member;
+  const complete = { departments: [...grant.departments], permissions: [...grant.permissions] };
   // The one-argument form describes membership authority for policy and role
-  // options. Runtime projection callers supply the durable membership metadata
-  // and narrow it to the chosen role; missing choice exposes Personal only.
-  if (membershipMetadata === undefined) {
-    return { departments: [...grant.departments], permissions: [...grant.permissions] };
-  }
+  // options. A missing work profile exposes Personal only, so signup still
+  // chooses a landing lens before departmental projections open.
+  if (membershipMetadata === undefined) return complete;
   const profile = workProfileFromMetadata(membershipMetadata);
+  // Owner and admin keep every domain on the one account. The saved work
+  // role chooses where they land. It does not split the account.
+  if (profile && (role === "owner" || role === "admin")) return complete;
   const selected = profile ? [profile.projectionId, "personal"] : ["personal"];
   const allowed = canonicalDomainIds(grant.departments);
   return { departments: [...new Set(selected.filter((id) => allowed.includes(id)))], permissions: [...grant.permissions] };

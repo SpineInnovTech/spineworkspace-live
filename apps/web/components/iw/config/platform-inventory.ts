@@ -165,27 +165,15 @@ export const SHARED_PACKAGES: InventoryPackage[] = [
 
 export const ROUTE_GROUPS: RouteGroupInventory[] = [
   {
-    group: "(app)",
-    layout: "app/(app)/layout.tsx",
-    purpose: "Core app shell and authenticated work surfaces.",
-    status: "keep",
-  },
-  {
-    group: "(auth)",
-    layout: "app/(auth)/layout.tsx",
-    purpose: "Authentication routes and access flows.",
-    status: "keep",
-  },
-  {
-    group: "(site)",
-    layout: "app/(site)/layout.tsx",
-    purpose: "Public site and narrative landing surfaces.",
-    status: "keep",
-  },
-  {
     group: "root",
     layout: "app/layout.tsx",
     purpose: "Global providers and top-level app frame.",
+    status: "keep",
+  },
+  {
+    group: "workspace",
+    layout: "app/workspace/layout.tsx",
+    purpose: "Authenticated workbench frame.",
     status: "keep",
   },
 ];
@@ -198,33 +186,9 @@ export const LAYOUT_SHELLS: LayoutShellInventory[] = [
     status: "keep",
   },
   {
-    name: "AppGroupLayout",
-    file: "app/(app)/layout.tsx",
-    purpose: "Authenticated route group shell for workspace surfaces.",
-    status: "keep",
-  },
-  {
-    name: "AuthGroupLayout",
-    file: "app/(auth)/layout.tsx",
-    purpose: "Authentication route group shell.",
-    status: "keep",
-  },
-  {
-    name: "SiteGroupLayout",
-    file: "app/(site)/layout.tsx",
-    purpose: "Public route group shell.",
-    status: "keep",
-  },
-  {
-    name: "WorkspaceShell",
-    file: "components/iw/layouts/workspace-shell.tsx",
-    purpose: "Projection-driven shell for IW surfaces and role-routed views.",
-    status: "keep",
-  },
-  {
-    name: "DomainRouteShell",
-    file: "components/l1/domain-route-shell.tsx",
-    purpose: "L1 route composition shell for department domain views.",
+    name: "IAAppShell",
+    file: "components/shell/ia-app-shell.tsx",
+    purpose: "Workspace frame for signed-in work.",
     status: "keep",
   },
 ];

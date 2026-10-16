@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import gateway, { type Env } from "./index";
+import { ALL_DEPARTMENTS } from "./domain-grants";
 import { resetEffectiveConfigBootForTests } from "./effective-config-boot";
 import { signJWT } from "./lib/jwt";
 
@@ -94,7 +95,7 @@ describe("public auth/me selected-tenant first login", () => {
     const response = await get();
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
-      user: { role: "admin" }, allowed_domains: ["sales", "personal"], work_profile: { role: "sales-manager" },
+      user: { role: "admin" }, allowed_domains: [...ALL_DEPARTMENTS], work_profile: { role: "sales-manager" },
     });
     expect(raw.prepare("SELECT * FROM tenant_users").get()).toEqual(before);
   });

@@ -1,14 +1,9 @@
 "use client";
 
-/**
- * Marketing — Dashboard View
- * Replicates the Blueprint Model for Marketing Work Section.
- */
-
-import { DomainWorkShell } from "@/components/workbench/blueprint/shells/domain-work-shell";
+import { ProjectionRecordList } from "@/components/projections/projection-record-list";
 
 export function MarketingDashboardView() {
-  return <DomainWorkShell domain="marketing" />;
+  return <ProjectionRecordList label="Marketing" />;
 }
 
 export default MarketingDashboardView;

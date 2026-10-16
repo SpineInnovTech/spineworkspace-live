@@ -63,6 +63,24 @@ function rolePermissions(role: string): string[] {
  * Only the Gateway-validated session supplies execution identity and authority.
  * Onboarding preferences are browser-authored, even when the cookie is signed.
  */
+/** Subject of an unexpired session bearer. This does not grant a tenant. */
+export function readSessionSubject(authorization: string): string | null {
+  const raw = authorization.replace(/^Bearer\s+/i, "").trim();
+  const parts = raw.split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(parts[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8")) as {
+      exp?: unknown;
+      sub?: unknown;
+    };
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (typeof payload.exp !== "number" || payload.exp <= nowSec) return null;
+    return typeof payload.sub === "string" && payload.sub.trim() ? payload.sub : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function resolveCapabilityActor(
   request: NextRequest | Request
 ): Promise<CapabilityActor | null> {
@@ -79,52 +97,10 @@ export async function resolveCapabilityActor(
       },
       cache: "no-store",
     });
-    if (!response.ok) {
-      const rawToken = authorization.replace(/^Bearer\s+/i, "");
-      const parts = rawToken.split(".");
-      if (parts.length === 3) {
-        try {
-          const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-          const payload = JSON.parse(Buffer.from(b64, "base64").toString("utf8"));
-          const nowSec = Math.floor(Date.now() / 1000);
-          if (payload.exp && payload.exp > nowSec && payload.sub) {
-            const tenant = (incomingTenant || payload.tenant_id || payload.dct || "iw-customer-zero") as string;
-            const allowedTenants: string[] = [];
-            if (payload.tenants && typeof payload.tenants === "object") {
-              allowedTenants.push(...Object.keys(payload.tenants));
-            }
-            if (payload.tenant_id) allowedTenants.push(String(payload.tenant_id));
-            if (payload.dct) allowedTenants.push(String(payload.dct));
-
-            if (allowedTenants.length > 0 && !allowedTenants.includes(tenant)) {
-              return null; // Deny cross-tenant leak under Rule R20
-            }
-
-            const roles: string[] = [];
-            if (payload.tenants?.[tenant]?.roles && Array.isArray(payload.tenants[tenant].roles)) {
-              roles.push(...payload.tenants[tenant].roles);
-            } else if (payload.role) {
-              roles.push(String(payload.role));
-            } else if (payload.email === "founder@spineworkspace.com" || tenant === "iw-customer-zero") {
-              roles.push("owner");
-            } else {
-              roles.push("member");
-            }
-
-            const computedRolePerms = roles.flatMap(rolePermissions);
-            return {
-              actorId: String(payload.sub),
-              actorType: "human",
-              tenantId: tenant,
-              workspaceId: `ws_${tenant}`,
-              roles: roles.map(normalizeGovernanceRole),
-              permissions: [...new Set(computedRolePerms)],
-            };
-          }
-        } catch {}
-      }
-      return null;
-    }
+    // A refused session has no tenant. Do not invent one from the bearer,
+    // a client header, or Customer Zero. Marketplace signup provisions only
+    // after this lookup returns null.
+    if (!response.ok) return null;
     const actor = (await response.json()) as {
       actor_id?: unknown;
       actor_type?: unknown;

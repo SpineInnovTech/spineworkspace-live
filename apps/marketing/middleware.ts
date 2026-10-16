@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { estateProjectionLabels } from "@spineworkspace/workbench-config";
 
+import { companyRedirectFor, isApexProductPath } from "./lib/product-paths";
 import { subdomainWorkspaceUrl } from "./lib/runtime-url-bindings";
 import {
   AUTH_ORIGIN,
@@ -37,8 +38,8 @@ export function middleware(request: NextRequest) {
 
   const isApex = !subdomain || subdomain === "www";
 
-  // Parent marketing (`spineinnovlabs.spineworkspace.com`) is a separate deploy — not this app.
-  if (subdomain === "spineinnovlabs") {
+  // Parent marketing is a separate deploy — not this app.
+  if (subdomain === "spineinnovlabs" || subdomain === "spineinnovtech") {
     return new NextResponse(null, { status: 404 });
   }
 
@@ -49,7 +50,11 @@ export function middleware(request: NextRequest) {
     if (url.pathname === "/signup" || url.pathname.startsWith("/signup/")) {
       return NextResponse.redirect(new URL(url.pathname + url.search, SPINE_WORKSPACE_APP), 302);
     }
-    if (url.pathname !== "/") {
+    const companyDestination = companyRedirectFor(url.pathname);
+    if (companyDestination) {
+      return NextResponse.redirect(companyDestination, 302);
+    }
+    if (!isApexProductPath(url.pathname)) {
       return NextResponse.redirect(new URL("/", url), 302);
     }
     return NextResponse.next();

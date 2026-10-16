@@ -233,6 +233,55 @@ describe("WorkRegionSlots", () => {
     expect(screen.getByTestId("canvas-surface")).toBeTruthy();
   });
 
+  it("shows the Account Success dashboard and canvas together", async () => {
+    const user = userEvent.setup();
+    const profile = baseProfile();
+    profile.projectionId = "account-success";
+    profile.dimensions.hostname = "cs.spineworkspace.com";
+    profile.capabilities = ["cs.account.read"];
+    const selected = { ...view, id: "dashboard", path: "dashboard", label: "Accounts", entity: "account" };
+    profile.selectedView = selected;
+    const entityPayload = {
+      ...payloadFor(profile, selected),
+      workbench: {
+        ...payloadFor(profile, selected).workbench,
+        projection_id: "account-success",
+        entities: {
+          account: [{ id: "acct-1", name: "Northwind", entity_type: "account", status: "open" }],
+        },
+        twinContext: {
+          recent_proposals: [
+            { id: "draft-1", title: "Renewal note", description: "Draft a check-in.", status: "pending" },
+          ],
+        },
+      },
+    };
+    render(
+      <WorkRegionSlots
+        authorityKey="k-cs"
+        profile={profile}
+        view={selected}
+        authorizedPayload={entityPayload}
+        activeContext={null}
+        activeContextState="not_requested"
+      />
+    );
+    expect(screen.getByTestId("account-success-work")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Dashboard" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Canvas" })).toBeTruthy();
+    expect(screen.getByText(/This role can read them\./)).toBeTruthy();
+    expect(screen.getByText("Northwind")).toBeTruthy();
+    expect(screen.getByLabelText("Page notes")).toBeTruthy();
+    expect(screen.getByText("Renewal note")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Views" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Canvas" })).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Memory" }));
+    expect(screen.getByRole("region", { name: "Memory" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Work" }));
+    expect(screen.getByRole("region", { name: "Dashboard" })).toBeTruthy();
+  });
+
   it("prefers registered L1 domain views over DomainViewShell", () => {
     const profile = baseProfile();
     profile.projectionId = "content";
@@ -329,7 +378,6 @@ describe("WorkRegionSlots", () => {
     ["finance", "finance.spineworkspace.com"],
     ["support", "support.spineworkspace.com"],
     ["engineering", "productengineering.spineworkspace.com"],
-    ["account-success", "cs.spineworkspace.com"],
   ] as const)(
     "Work host %s always mounts Views · Canvas · Memory (not sales-only)",
     async (projectionId, hostname) => {

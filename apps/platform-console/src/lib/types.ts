@@ -12,11 +12,11 @@ export interface Organization {
   id: string;
   name: string;
   slug: string;
-  plan: "trial" | "starter" | "growth" | "enterprise";
-  status: EntityStatus;
-  tenantCount: number;
-  createdAt: string;
-  region: string;
+  plan?: string;
+  status?: EntityStatus;
+  tenantCount?: number;
+  createdAt?: string;
+  region?: string;
 }
 
 export interface Tenant {
@@ -32,25 +32,25 @@ export interface Tenant {
 
 export interface WorkspaceItem {
   id: string;
-  tenantId: string;
-  name: string;
-  status: EntityStatus;
-  profile: string;
-  connectedConnectors: number;
-  createdAt: string;
+  tenantId?: string;
+  name?: string;
+  status?: EntityStatus;
+  profile?: string;
+  connectedConnectors?: number;
+  createdAt?: string;
 }
 
 // ─── Identity ────────────────────────────────────────────────────────────────
 export interface PlatformUser {
   id: string;
-  email: string;
+  email?: string;
   name: string;
-  role: string;
-  status: EntityStatus;
-  orgId: string;
-  lastSeen: string;
-  mfaEnabled: boolean;
-  identityProvider: "clerk" | "descope" | "saml" | "oidc";
+  role?: string;
+  status?: EntityStatus;
+  orgId?: string;
+  lastSeen?: string;
+  mfaEnabled?: boolean;
+  identityProvider?: string;
 }
 
 export interface ServiceAccount {
@@ -64,7 +64,7 @@ export interface ServiceAccount {
 }
 
 // ─── Connectors ──────────────────────────────────────────────────────────────
-export type ConnectorHealth = "healthy" | "degraded" | "offline" | "unknown";
+export type ConnectorHealth = "healthy" | "degraded" | "offline" | "unhealthy" | "unknown";
 export type ConnectorAuthType = "oauth2" | "api_key" | "basic" | "mcp" | "none";
 
 export interface ConnectorRegistryEntry {
@@ -85,11 +85,11 @@ export interface ConnectionInstance {
   id: string;
   connectorId: string;
   connectorName: string;
-  tenantId: string;
-  tenantName: string;
-  status: "connected" | "error" | "pending" | "suspended";
+  tenantId?: string;
+  tenantName?: string;
+  status: "connected" | "error" | "pending" | "suspended" | string;
   health: ConnectorHealth;
-  lastSync: string;
+  lastSync?: string;
   errorMessage?: string;
 }
 
@@ -97,13 +97,13 @@ export interface ConnectionInstance {
 export interface McpServer {
   id: string;
   name: string;
-  type: "platform" | "connector" | "custom";
-  status: EntityStatus;
-  health: HealthStatus;
-  toolCount: number;
-  activeConnections: number;
-  lastHeartbeat: string;
-  version: string;
+  type?: string;
+  status?: EntityStatus;
+  health?: HealthStatus;
+  toolCount?: number;
+  activeConnections?: number;
+  lastHeartbeat?: string;
+  version?: string;
 }
 
 // ─── Workers / Runtime ───────────────────────────────────────────────────────
@@ -169,15 +169,15 @@ export type ApprovalState = "pending" | "approved" | "denied" | "expired";
 
 export interface PendingApproval {
   id: string;
-  title: string;
-  description: string;
-  requestedBy: string;
-  requestedAt: string;
-  capability: string;
-  risk: "low" | "medium" | "high";
-  confidence: number;
-  state: ApprovalState;
-  tenantId: string;
+  title?: string;
+  description?: string;
+  requestedBy?: string;
+  requestedAt?: string;
+  capability?: string;
+  risk?: "low" | "medium" | "high" | "critical";
+  confidence?: number;
+  state?: ApprovalState;
+  tenantId?: string;
 }
 
 export interface AuditEntry {
@@ -223,11 +223,15 @@ export interface ModelEntry {
 export interface ServiceHealth {
   service: string;
   status: HealthStatus;
-  latencyP50: number;
-  latencyP99: number;
-  errorRate: number;
-  uptime: string;
+  latencyP50?: number;
+  latencyP99?: number;
+  errorRate?: number;
+  uptime?: string;
   lastIncident?: string;
+  /** One readiness sample in milliseconds. Not a percentile. */
+  sampleMs?: number;
+  /** Probe note from the response: an HTTP status or the returned error string. */
+  detail?: string;
 }
 
 export interface Alert {

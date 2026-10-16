@@ -3,9 +3,6 @@
  * All data from Spine SSOT sales projection — context-aware rendering.
  */
 import { useState } from "react";
-import { 
-  TrendingUp,
-  TrendingDown} from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -757,81 +754,44 @@ export function TeamView() {
 
 /* ═══════════ Operating Metrics ═══════════ */
 export function MetricsView() {
-  const metrics = [
-    {
-      category: "Revenue",
-      items: [
-        { label: "ARR", value: "$2.14M", trend: 8.2, period: "vs Q4" },
-        { label: "MRR", value: "$178K", trend: 6.1, period: "vs last month" },
-        { label: "NRR", value: "108%", trend: 2.3, period: "expanding" },
-        { label: "GRR", value: "94%", trend: -0.5, period: "vs Q4" },
-      ]},
-    {
-      category: "Efficiency",
-      items: [
-        { label: "CAC", value: "$12.4K", trend: -8.0, period: "improving" },
-        { label: "LTV:CAC", value: "4.2x", trend: 12.0, period: "vs Q4" },
-        { label: "Payback Period", value: "14mo", trend: -2.0, period: "months" },
-        { label: "Magic Number", value: "0.82", trend: 5.0, period: "vs Q4" },
-      ]},
-    {
-      category: "Pipeline",
-      items: [
-        { label: "Pipeline Created", value: "$1.8M", trend: 15.0, period: "this Q" },
-        { label: "Pipeline Coverage", value: "3.2x", trend: 0.4, period: "vs target 3x" },
-        { label: "Avg Sales Cycle", value: "34d", trend: -3.0, period: "days faster" },
-        { label: "Win Rate", value: "38%", trend: 5.0, period: "vs Q4" },
-      ]},
-  ];
+  const { data: proj } = useHydrateProjection<{
+    kpis?: Array<Record<string, unknown>>;
+    metrics?: Array<Record<string, unknown>>;
+  }>("revops");
+  const source = Array.isArray(proj?.kpis) ? proj.kpis : Array.isArray(proj?.metrics) ? proj.metrics : [];
+  const items = source.flatMap((entry, index) => {
+    const label =
+      typeof entry.label === "string" ? entry.label : typeof entry.name === "string" ? entry.name : null;
+    if (!label) return [];
+    const value =
+      typeof entry.value === "string" || typeof entry.value === "number"
+        ? String(entry.value)
+        : typeof entry.currentValue === "number"
+          ? String(entry.currentValue)
+          : "";
+    return [{ id: typeof entry.id === "string" ? entry.id : `${label}-${index}`, label, value }];
+  });
 
   return (
     <div className="p-6 space-y-6 overflow-y-auto h-full">
       <h2 className="text-lg" style={{ fontWeight: 600 }}>
         Operating Metrics
       </h2>
-      <p className="text-xs text-muted-foreground">
-        Key business metrics across revenue, efficiency, and pipeline health
-      </p>
-
-      {metrics.map((cat) => (
-        <div key={cat.category}>
-          <h3
-            className="text-xs uppercase tracking-wider text-muted-foreground mb-3"
-            style={{ fontWeight: 600 }}
-          >
-            {cat.category}
-          </h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {cat.items.map((m) => (
-              <div
-                key={m.label}
-                className="bg-white border-[#E8E8E9] border border-border rounded-xl p-4 hover:shadow-md transition-shadow"
-              >
-                <p className="text-xs text-muted-foreground mb-1">{m.label}</p>
-                <p className="text-xl" style={{ fontWeight: 700 }}>
-                  {m.value}
-                </p>
-                <div className="flex items-center gap-1 mt-1">
-                  {m.trend >= 0 ? (
-                    <TrendingUp className="w-3 h-3" style={{ color: "var(--iw-success)" }} />
-                  ) : (
-                    <TrendingDown className="w-3 h-3" style={{ color: "var(--iw-danger)" }} />
-                  )}
-                  <span
-                    className="text-[10px]"
-                    style={{
-                      color: m.trend >= 0 ? "var(--iw-success)" : "var(--iw-danger)",
-                      fontWeight: 500}}
-                  >
-                    {m.trend >= 0 ? "+" : ""}
-                    {m.trend}% {m.period}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+      <p className="text-xs text-muted-foreground">Key business metrics reported by Spine Fabric.</p>
+      {items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No data yet.</p>
+      ) : (
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {items.map((item) => (
+            <div key={item.id} className="rounded-xl border border-[#E8E8E9] border-border bg-white p-4">
+              <p className="mb-1 text-xs text-muted-foreground">{item.label}</p>
+              <p className="text-xl" style={{ fontWeight: 700 }}>
+                {item.value || "—"}
+              </p>
+            </div>
+          ))}
         </div>
-      ))}
+      )}
     </div>
   );
 }

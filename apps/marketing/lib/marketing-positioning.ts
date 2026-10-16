@@ -28,6 +28,24 @@ export const MARKETING_POSITIONING = {
     href: "/solutions",
     label: "Explore solutions",
   },
+  pillars: {
+    zeroEngineering: {
+      headline: "Ready on Day 1 — Zero Re-Engineering",
+      body: "Other platforms demand months of developer pipelines, custom ETLs, and UI construction. SpineWorkspace projects all 13 business domains directly from Spine Fabric out of the box.",
+    },
+    unifiedAccountGravity: {
+      headline: "No Account Information Held Separate",
+      body: "Every deal, ticket, feature, contract, and invoice references the universal Account anchor. Founders and operators get an unbroken 360° operational view.",
+    },
+    oneAuth: {
+      headline: "One Auth Across the Entire Estate",
+      body: "A single verified identity boundary across the Human Workbench, Founder Console, Platform Controls, and external AI hosts.",
+    },
+    hostConnections: {
+      headline: "Connect Once, Continue Forever",
+      body: "No connection reinvention per agent. External hosts (ChatGPT, Claude, Cursor, Devin) connect through the Spine Network MCP under One Auth without credential sprawl.",
+    },
+  },
 } as const;
 
 export const MARKETING_CAPABILITY_AREAS = [

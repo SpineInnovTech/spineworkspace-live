@@ -36,9 +36,9 @@ export type ProtocolSpecification = (typeof SUPPORTED_PROTOCOL_SPECIFICATIONS)[n
 const ConfigSchema = z.object({
   /** Gateway base URL — all Spine operations route through here */
   gatewayUrl: z.string().default("https://gateway.spineworkspace.com"),
-  /** API key for authenticated requests */
+  /** Session bearer for the signed-in account. The gateway resolves the tenant. */
   apiKey: z.string().optional(),
-  /** Tenant ID for multi-tenant isolation */
+  /** Optional tenant already resolved by the gateway. The CLI does not set this. */
   tenantId: z.string().optional(),
   /** Optional flag to enable candidate ACIE RAG intelligence tools alongside ratified 29 tools */
   enableAcieRagTools: z.boolean().default(false),
@@ -740,5 +740,3 @@ export function createSpineMcpServer(config: Partial<Config> = {}): Server {
 
 export { TOOLS, TOOL_DEFINITIONS, TOOL_DEFINITIONS as RATIFIED_PUBLIC_TOOLS, ConfigSchema };
 export type { Config };
-
-export * from "./harness";
