@@ -8,11 +8,8 @@ import { WORKSPACE_LENS_DOORS } from "@/lib/workspace-lenses";
 
 type Props = { params: Promise<{ hostLabel: string }> };
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return WORKSPACE_LENS_DOORS.map((lens) => ({ hostLabel: lens.hostLabel }));
-}
+// This worker has assets and no prerender cache. A static fallback of false 404s.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { hostLabel } = await params;
