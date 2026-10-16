@@ -58,7 +58,7 @@ let gatewayServer: GovernedGatewayHttpServer | undefined;
 function buildPipelineBinding() {
   const pipelineWaitUntil = executionContext();
   const pipelineEnv = {
-    DATABASE_URL: "postgres://mock",
+    DATABASE_URL: "postgresql://mock:mock@localhost.localdomain/mock",
     CACHE_DB: {
       prepare: () => ({ bind: () => ({ run: async () => ({}) }) }),
     },
