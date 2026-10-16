@@ -22,6 +22,20 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-OPS · SPINE-UI · SPINE-CAP · SPINE-DOC]** Codebase alignment: Rule R18 brand terminology cleanup and capability registry validator synchronization (2026-10-16).
+  - **Rule R18 Brand Terminology Alignment**:
+    - Replaced non-compact brand spelling ("Spine Workspace") with canonical compact brand name ("SpineWorkspace") across user-facing surfaces per ADR-2026-09-28-01: `apps/web/app/api/capability/execute/route.ts`, `apps/web/components/settings/settings-surface.tsx`, `apps/web/components/shell/ia-sidebar.tsx`, and `apps/web/components/shell/ia-sidebar-blueprint.test.tsx`.
+    - Restored `pnpm run check:architecture` to 100% green across all 24 architectural boundary rules.
+  - **Capability Registry Validator Synchronization**:
+    - Aligned `scripts/validate-mcp-registry.mjs` with `scripts/validate-capability-registry.mjs` to support all five canonical route kinds (`mcp_pool`, `connector`, `host`, `iw_native`, `spine_canonical`, `spine_cache`).
+    - Synchronized `coverage` metadata in `config/capabilities/capability-registry.json` to match exact counts: 85 persisted integrations, 170 semantic capabilities, and 130 MCP candidate routes.
+  - **Proof**:
+    - `pnpm run check:architecture`: all 24 rules PASS (exit 0).
+    - `pnpm run validate:config`: `validate-mcp-registry` OK (85 persisted, 170 semantic capabilities); `validate-capability-registry` OK (exit 0).
+    - `pnpm run check:deployment-policy && pnpm run check:governed-url-literals && pnpm run check:infrastructure-config-fabric && pnpm run check:developer-entry-points-alignment`: all PASS (exit 0).
+    - `pnpm --filter @spineworkspace/web test components/shell/ia-sidebar-blueprint.test.tsx`: 3/3 tests PASS.
+    - `git diff --check`: clean (exit 0).
+
 - **[SPINE-DOC · SPINE-ECO · SPINE-MEM · SPINE-CAP · SPINE-GOV]** Authoritative forensic recovery and architecture synthesis: Kiro May–July 2026 recovery, hierarchy of ownership, and real cross-host interoperability (2026-10-16).
   - **Canonical Forensic Synthesis (`36-SPINE-CONTINUITY-AND-MCP-FORENSIC-RECOVERY.md`)**:
     - Traced historical Kiro v3.7 RC1 to commit `8d8f34ff8c9d` (June 20, 2026, PR #20 by Nirmal): confirmed all core components (`HandoffPackageSchema`, `HandoffTimeoutDO`, outcome ingestion, multi-agent mesh, L4 Memory Hub, L7 Approval Center, and verification theses) are active on `main`.

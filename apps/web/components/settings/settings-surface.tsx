@@ -185,7 +185,7 @@ export function SettingsSurface() {
         {selected === "plan-usage" ? (
           <Section title="Plan & Usage" description="Personal seat, AI token usage, and workspace plan visibility.">
             <div className="space-y-2 rounded-lg border border-border p-4 text-sm">
-              <p className="font-medium text-foreground">Enterprise Spine Workspace Seat</p>
+              <p className="font-medium text-foreground">Enterprise SpineWorkspace Seat</p>
               <p className="text-xs text-muted-foreground">
                 Includes full access to all authorized L1 domain projections, 8 workbench modes, and Multi-Host Twin (ChatGPT · Claude · Perplexity · Kimi-K3).
               </p>
@@ -195,7 +195,7 @@ export function SettingsSurface() {
         {selected === "help-support" ? (
           <Section title="Help & Support" description="Documentation, keyboard shortcuts, and support channels.">
             <div className="space-y-2 rounded-lg border border-border p-4 text-sm">
-              <p className="font-medium text-foreground">Spine Workspace Operating Guide</p>
+              <p className="font-medium text-foreground">SpineWorkspace Operating Guide</p>
               <p className="text-xs text-muted-foreground">
                 Press <kbd className="rounded border bg-accent px-1.5 py-0.5 text-xs">⌘ K</kbd> anywhere to jump across views or invoke My Twin for guided assistance.
               </p>

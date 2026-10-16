@@ -53,7 +53,7 @@ describe("Blueprint 10-Item Sidebar Specification", () => {
     render(<IASidebar variant="blueprint" />);
 
     // Brand Header
-    expect(screen.getByText("Spine Workspace")).toBeTruthy();
+    expect(screen.getByText("SpineWorkspace")).toBeTruthy();
 
     // Top primary navigation items
     expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/workspace");

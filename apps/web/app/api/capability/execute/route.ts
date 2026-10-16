@@ -585,7 +585,7 @@ export async function POST(request: NextRequest) {
           }
 
           const structuredEnvelope = [
-            `### Spine Workspace Governed Renewal-Risk Intervention`,
+            `### SpineWorkspace Governed Renewal-Risk Intervention`,
             `- **Account ID:** \`${accountId}\``,
             `- **Work ID:** \`${workId}\``,
             `- **Execution Plan ID:** \`${plan.id}\``,

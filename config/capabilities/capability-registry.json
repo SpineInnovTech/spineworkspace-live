@@ -78,9 +78,9 @@
     "resolution": "just_in_time_inside_trust_boundary"
   },
   "coverage": {
-    "persisted_integrations": 86,
-    "semantic_capabilities": 91,
-    "mcp_candidate_routes": 111,
+    "persisted_integrations": 85,
+    "semantic_capabilities": 170,
+    "mcp_candidate_routes": 130,
     "connector_candidate_routes": 16,
     "integrations_without_semantic_mapping": 26,
     "unmapped_integrations": [

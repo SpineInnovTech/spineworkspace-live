@@ -526,16 +526,16 @@ function BlueprintSidebarContent({
         className
       )}
     >
-      {/* 1. Header with Spine Workspace Logo & Name */}
+      {/* 1. Header with SpineWorkspace Logo & Name */}
       <Link
         href="/workspace"
-        aria-label="Spine Workspace home"
+        aria-label="SpineWorkspace home"
         className={cn("flex items-center gap-2.5 pb-3 pt-1", compact && "justify-center")}
       >
         <SpineLogo variant="on-dark" className="h-6 w-auto shrink-0" />
         {!compact && (
           <span className="font-semibold text-white text-[15px] tracking-tight">
-            Spine Workspace
+            SpineWorkspace
           </span>
         )}
       </Link>

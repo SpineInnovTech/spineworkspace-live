@@ -170,7 +170,7 @@ for (const id of projected) if (!expected.has(id)) fail(`.mcp.json: unexpected s
 const capabilityRegistry = read("config/capabilities/capability-registry.json");
 const semanticCapabilities = capabilityRegistry.semantic_capabilities ?? [];
 const semanticIds = new Set();
-const routeKinds = new Set(["connector", "mcp_pool"]);
+const routeKinds = new Set(["mcp_pool", "connector", "host", "iw_native", "spine_canonical", "spine_cache"]);
 let mcpCandidateRoutes = 0;
 let connectorCandidateRoutes = 0;
 
@@ -199,7 +199,7 @@ for (const capability of semanticCapabilities) {
       } else if (!byId.has(route.integration_id)) {
         fail(`${capability.id}: mcp_pool route references unknown integration "${route.integration_id}"`);
       }
-    } else {
+    } else if (route.route_kind === "connector") {
       connectorCandidateRoutes += 1;
       if (!route.provider) fail(`${capability.id}: connector route missing provider`);
     }
