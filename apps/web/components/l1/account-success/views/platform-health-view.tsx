@@ -104,8 +104,19 @@ export function PlatformHealthView() {
       </div>
 
       {/* Metric Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-        {filtered.map((m) => {
+      {filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground rounded-xl border border-dashed border-border bg-muted/10">
+          <Activity className="w-10 h-10 mb-3 opacity-40 text-iw-slate-mid" />
+          <p className="text-sm font-medium">No platform health metrics found</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {platformHealthData.length === 0
+              ? "Connect telemetry or platform monitoring to observe SLA and KPI metrics."
+              : "No metrics match the current filter criteria."}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          {filtered.map((m) => {
           const pct =
             m.targetValue !== 0 ? Math.min(100, (m.currentValue / m.targetValue) * 100) : 0;
           const _isInverse = m.metricName.includes("Error") || m.metricName.includes("Threat"); // lower is better
@@ -222,6 +233,7 @@ export function PlatformHealthView() {
           );
         })}
       </div>
+      )}
     </div>
   );
 }

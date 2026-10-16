@@ -87,8 +87,19 @@ export function EngagementLogView() {
       </div>
 
       {/* Timeline */}
-      <div className="space-y-3">
-        {filtered.map((e) => (
+      {filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground rounded-xl border border-dashed border-border bg-muted/10">
+          <MessageSquare className="w-10 h-10 mb-3 opacity-40 text-iw-forest" />
+          <p className="text-sm font-medium">No engagements found</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {engagementLogData.length === 0
+              ? "Connect meeting notes, emails, or call logs to record customer touchpoints."
+              : "No engagements match the current filter criteria."}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((e) => (
           <div
             key={e.engagementId}
             className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3"
@@ -214,6 +225,7 @@ export function EngagementLogView() {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }

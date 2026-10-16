@@ -129,7 +129,46 @@ function getClientAdoption(accountId: string, data: ReturnType<typeof useProduct
   const objectives = data.strategicObjectivesData.filter((o) => o.account === accountId);
   const outcomes = data.stakeholderOutcomesData.filter((o) => o.account === accountId);
   const initiatives = data.initiativesData.filter((i) => i.account === accountId);
-  const account = data.accountMasterData.find((a) => a.accountId === accountId)!;
+  const fallbackAccount: AccountMaster = {
+    accountId,
+    accountName: accountId,
+    csmNarrative: "No account profile linked.",
+    industryVertical: "General",
+    industrySubSector: "General",
+    contractType: "Standard",
+    contractStartDate: "—",
+    contractEndDate: "—",
+    renewalDate: "—",
+    daysToRenewal: 0,
+    renewalRiskLevel: "Medium",
+    arr: 0,
+    acv: 0,
+    customerSuccessManager: "Unassigned",
+    accountExecutive: "Unassigned",
+    solutionsArchitect: "Unassigned",
+    executiveSponsorCustomer: "Unassigned",
+    executiveSponsorMuleSoft: "Unassigned",
+    healthScore: 0,
+    healthScoreTrend3M: "Stable",
+    healthScoreChange: 0,
+    spRating: "—",
+    customerAnnualRevenue: 0,
+    employeeCount: 0,
+    geography: "Global",
+    country: "Global",
+    primaryContactName: "—",
+    primaryContactEmail: "—",
+    primaryContactRole: "—",
+    accountStatus: "Active",
+    lastEngagementDate: "—",
+    nextEngagementDue: "—",
+    engagementCadence: "—",
+    createdDate: "—",
+    lastModified: "—",
+    modifiedBy: "—",
+    dataSource: "system",
+  };
+  const account = data.accountMasterData.find((a) => a.accountId === accountId) ?? fallbackAccount;
 
   const avgMaturity =
     caps.length > 0
@@ -396,8 +435,17 @@ export function ProductClientView() {
         </div>
 
         {viewMode === "grid" ? (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            {clientAdoptions.map((ca) => {
+          clientAdoptions.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-16 text-muted-foreground rounded-xl border border-dashed border-border bg-muted/10">
+              <Sparkles className="w-10 h-10 mb-3 opacity-40" />
+              <p className="text-sm font-medium">No client adoptions tracked</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Connect your capabilities, APIs, or value stream sources to analyze adoption depth.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {clientAdoptions.map((ca) => {
               const isExpanded = expandedClient === ca.account.accountId;
               return (
                 <div
@@ -709,6 +757,7 @@ export function ProductClientView() {
               );
             })}
           </div>
+          )
         ) : (
           /* Table view */
           <div className="rounded-xl border border-border bg-white border-[#E8E8E9] overflow-hidden">
@@ -740,11 +789,21 @@ export function ProductClientView() {
                   </tr>
                 </thead>
                 <tbody>
-                  {clientAdoptions.map((ca) => (
-                    <tr
-                      key={ca.account.accountId}
-                      className="border-b border-border/50 hover:bg-secondary/20 transition-colors"
-                    >
+                  {clientAdoptions.length === 0 ? (
+                    <tr>
+                      <td colSpan={11} className="py-12 text-center text-muted-foreground">
+                        <p className="text-sm font-medium">No client adoptions tracked</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Connect your capabilities, APIs, or value stream sources to view client adoption metrics.
+                        </p>
+                      </td>
+                    </tr>
+                  ) : (
+                    clientAdoptions.map((ca) => (
+                      <tr
+                        key={ca.account.accountId}
+                        className="border-b border-border/50 hover:bg-secondary/20 transition-colors"
+                      >
                       <td className="px-3 py-2.5">
                         <p className="text-foreground" style={{ fontWeight: 600 }}>
                           {ca.account.accountName}
@@ -816,7 +875,8 @@ export function ProductClientView() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                  ))
+                )}
                 </tbody>
               </table>
             </div>

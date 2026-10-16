@@ -84,8 +84,19 @@ export function StrategicObjectivesView() {
         </div>
       </div>
 
-      <div className="space-y-3">
-        {filtered.map((o) => (
+      {filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground rounded-xl border border-dashed border-border bg-muted/10">
+          <Target className="w-10 h-10 mb-3 opacity-40 text-iw-forest-mid" />
+          <p className="text-sm font-medium">No strategic objectives found</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {strategicObjectivesData.length === 0
+              ? "Connect executive strategy or account plans to map strategic objectives."
+              : "No objectives match the current filter criteria."}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((o) => (
           <div
             key={o.objectiveId}
             className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3"
@@ -274,6 +285,7 @@ export function StrategicObjectivesView() {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }

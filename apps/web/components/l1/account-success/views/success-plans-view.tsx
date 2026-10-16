@@ -57,8 +57,19 @@ export function SuccessPlansView() {
         </div>
       </div>
 
-      <div className="space-y-4">
-        {filtered.map((s) => (
+      {filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground rounded-xl border border-dashed border-border bg-muted/10">
+          <FileText className="w-10 h-10 mb-3 opacity-40 text-emerald-500" />
+          <p className="text-sm font-medium">No success plans found</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {successPlanData.length === 0
+              ? "Connect executive planning or create a success plan to track milestones and QBRs."
+              : "No success plans match the current filter criteria."}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {filtered.map((s) => (
           <div
             key={s.successPlanId}
             className="rounded-xl border border-border bg-white border-[#E8E8E9] overflow-hidden"
@@ -218,6 +229,7 @@ export function SuccessPlansView() {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }

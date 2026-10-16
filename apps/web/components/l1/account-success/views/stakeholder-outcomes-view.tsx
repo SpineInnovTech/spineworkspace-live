@@ -58,20 +58,32 @@ export function StakeholderOutcomesView() {
         </div>
       </div>
 
-      <div className="space-y-3">
-        {filtered.map((o) => (
-          <div key={o.outcomeId} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3 min-w-0">
-                <div
-                  className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--iw-forest-mid)] to-[var(--iw-gold)] flex items-center justify-center text-white text-xs flex-shrink-0"
-                  style={{ fontWeight: 700 }}
-                >
-                  {o.stakeholderName
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")}
-                </div>
+      {filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground rounded-xl border border-dashed border-border bg-muted/10">
+          <Target className="w-10 h-10 mb-3 opacity-40 text-iw-forest-mid" />
+          <p className="text-sm font-medium">No stakeholder outcomes found</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {stakeholderOutcomesData.length === 0
+              ? "Connect stakeholder intelligence or record customer outcomes to track progress."
+              : "No outcomes match the current filter criteria."}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((o) => (
+            <div key={o.outcomeId} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div
+                    className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--iw-forest-mid)] to-[var(--iw-gold)] flex items-center justify-center text-white text-xs flex-shrink-0"
+                    style={{ fontWeight: 700 }}
+                  >
+                    {(o.stakeholderName || "U")
+                      .split(" ")
+                      .map((n) => n[0])
+                      .filter(Boolean)
+                      .join("")}
+                  </div>
                 <div className="min-w-0">
                   <p className="text-sm text-foreground" style={{ fontWeight: 600 }}>
                     {o.stakeholderName}
@@ -158,6 +170,7 @@ export function StakeholderOutcomesView() {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }

@@ -211,11 +211,23 @@ export function ApiPortfolioView() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((a) => (
-                  <tr
-                    key={a.apiId}
-                    className="border-b border-border/50 hover:bg-secondary/20 transition-colors"
-                  >
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan={10} className="py-12 text-center text-muted-foreground">
+                      <p className="text-sm font-medium">No APIs found</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {apiPortfolioData.length === 0
+                          ? "Connect your API management gateway to view API portfolio metrics."
+                          : "No APIs match the current filter criteria."}
+                      </p>
+                    </td>
+                  </tr>
+                ) : (
+                  filtered.map((a) => (
+                    <tr
+                      key={a.apiId}
+                      className="border-b border-border/50 hover:bg-secondary/20 transition-colors"
+                    >
                     <td className="px-3 py-2.5">
                       <div>
                         <span className="text-foreground" style={{ fontWeight: 600 }}>
@@ -322,7 +334,8 @@ export function ApiPortfolioView() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                ))
+              )}
               </tbody>
             </table>
           </div>

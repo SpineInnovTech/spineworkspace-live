@@ -129,7 +129,10 @@ export function AccountMasterView() {
           },
           {
             label: "Avg Health",
-            value: `${Math.round(accountMasterData.reduce((s, a) => s + a.healthScore, 0) / accountMasterData.length)}`,
+            value:
+              accountMasterData.length > 0
+                ? `${Math.round(accountMasterData.reduce((s, a) => s + a.healthScore, 0) / accountMasterData.length)}`
+                : "—",
             color: "var(--iw-success)",
           },
           {
@@ -139,7 +142,10 @@ export function AccountMasterView() {
           },
           {
             label: "Avg Days to Renewal",
-            value: `${Math.round(accountMasterData.reduce((s, a) => s + a.daysToRenewal, 0) / accountMasterData.length)}`,
+            value:
+              accountMasterData.length > 0
+                ? `${Math.round(accountMasterData.reduce((s, a) => s + a.daysToRenewal, 0) / accountMasterData.length)}`
+                : "—",
             color: "var(--iw-primary)",
           },
         ].map((c) => (
@@ -201,14 +207,27 @@ export function AccountMasterView() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((a) => (
-                <AccountRow
-                  key={a.accountId}
-                  account={a}
-                  expanded={expandedId === a.accountId}
-                  onToggle={() => setExpandedId(expandedId === a.accountId ? null : a.accountId)}
-                />
-              ))}
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={9} className="py-12 text-center text-muted-foreground">
+                    <p className="text-sm font-medium">No accounts found</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {accountMasterData.length === 0
+                        ? "Connect your CRM or data provider to populate account intelligence."
+                        : "No accounts match the current filter criteria."}
+                    </p>
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((a) => (
+                  <AccountRow
+                    key={a.accountId}
+                    account={a}
+                    expanded={expandedId === a.accountId}
+                    onToggle={() => setExpandedId(expandedId === a.accountId ? null : a.accountId)}
+                  />
+                ))
+              )}
             </tbody>
           </table>
         </div>

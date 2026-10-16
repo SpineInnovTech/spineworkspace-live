@@ -115,18 +115,30 @@ export function InitiativesView() {
         <div className="rounded-xl border border-border bg-white border-[#E8E8E9] p-3">
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Avg Payback</p>
           <p className="text-xl mt-1 text-foreground" style={{ fontWeight: 700 }}>
-            {Math.round(
-              initiativesData.reduce((s, i) => s + i.expectedPaybackMonths, 0) /
-                initiativesData.length
-            )}
-            mo
+            {initiativesData.length > 0
+              ? `${Math.round(
+                  initiativesData.reduce((s, i) => s + i.expectedPaybackMonths, 0) /
+                    initiativesData.length
+                )}mo`
+              : "—"}
           </p>
         </div>
       </div>
 
       {/* Initiative Cards */}
-      <div className="space-y-3">
-        {filtered.map((ini) => (
+      {filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground rounded-xl border border-dashed border-border bg-muted/10">
+          <Rocket className="w-10 h-10 mb-3 opacity-40" />
+          <p className="text-sm font-medium">No initiatives found</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {initiativesData.length === 0
+              ? "Connect project tracking or create an initiative to track investments and outcomes."
+              : "No initiatives match the current filter criteria."}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((ini) => (
           <div
             key={ini.initiativeId}
             className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3"
@@ -282,6 +294,7 @@ export function InitiativesView() {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }

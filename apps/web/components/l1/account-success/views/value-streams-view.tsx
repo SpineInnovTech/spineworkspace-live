@@ -109,8 +109,19 @@ export function ValueStreamsView() {
       </div>
 
       {/* Stream Cards */}
-      <div className="space-y-3">
-        {filtered.map((v) => (
+      {filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground rounded-xl border border-dashed border-border bg-muted/10">
+          <Zap className="w-10 h-10 mb-3 opacity-40 text-iw-gold" />
+          <p className="text-sm font-medium">No value streams found</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {valueStreamsData.length === 0
+              ? "Connect business process or integration data to map value streams."
+              : "No value streams match the current filter criteria."}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((v) => (
           <div key={v.streamId} className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -256,6 +267,7 @@ export function ValueStreamsView() {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }

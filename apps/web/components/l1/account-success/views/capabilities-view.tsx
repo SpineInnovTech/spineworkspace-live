@@ -86,8 +86,19 @@ export function CapabilitiesView() {
         </div>
       </div>
 
-      <div className="space-y-3">
-        {filtered.map((c) => (
+      {filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground rounded-xl border border-dashed border-border bg-muted/10">
+          <Layers className="w-10 h-10 mb-3 opacity-40 text-iw-forest" />
+          <p className="text-sm font-medium">No capabilities found</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {capabilitiesData.length === 0
+              ? "Connect platform assessment sources to view capabilities and maturity gaps."
+              : "No capabilities match the current filter criteria."}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((c) => (
           <div
             key={c.capabilityId}
             className="rounded-xl border border-border bg-white border-[#E8E8E9] p-4 space-y-3"
@@ -267,6 +278,7 @@ export function CapabilitiesView() {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }

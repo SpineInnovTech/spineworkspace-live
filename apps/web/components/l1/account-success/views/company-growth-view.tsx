@@ -123,16 +123,18 @@ function useCompanyMetrics() {
     // Engagements
     const totalEngagements = engagementLogData.length;
     const avgSentiment =
-      engagementLogData.reduce((s, e) => {
-        const scores: Record<string, number> = {
-          "Very Positive": 5,
-          Positive: 4,
-          Neutral: 3,
-          Negative: 2,
-          Concerning: 1,
-        };
-        return s + (scores[e.sentiment] || 3);
-      }, 0) / engagementLogData.length;
+      engagementLogData.length > 0
+        ? engagementLogData.reduce((s, e) => {
+            const scores: Record<string, number> = {
+              "Very Positive": 5,
+              Positive: 4,
+              Neutral: 3,
+              Negative: 2,
+              Concerning: 1,
+            };
+            return s + (scores[e.sentiment] || 3);
+          }, 0) / engagementLogData.length
+        : 0;
 
     // Risks
     const openRisks = riskRegisterData.filter((r) => r.status !== "Resolved").length;
@@ -843,7 +845,10 @@ function OperationsTab({ m }: { m: ReturnType<typeof useCompanyMetrics> }) {
             label: "Engagements",
             value: m.totalEngagements.toString(),
             color: "var(--iw-primary)",
-            sub: `Avg sentiment ${m.avgSentiment.toFixed(1)}/5`,
+            sub:
+              m.totalEngagements > 0
+                ? `Avg sentiment ${m.avgSentiment.toFixed(1)}/5`
+                : "No engagements recorded",
           },
           {
             label: "Open Risks",

@@ -111,11 +111,23 @@ export function TaskManagerView() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((t) => (
-                <tr
-                  key={t.taskId}
-                  className={`border-b border-border/50 hover:bg-secondary/20 transition-colors ${t.status === "Overdue" ? "bg-iw-red/[0.03]" : ""}`}
-                >
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-12 text-center text-muted-foreground">
+                    <p className="text-sm font-medium">No tasks found</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {taskManagerData.length === 0
+                        ? "Connect your task tracker or create tasks to organize customer success actions."
+                        : "No tasks match the current filter criteria."}
+                    </p>
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((t) => (
+                  <tr
+                    key={t.taskId}
+                    className={`border-b border-border/50 hover:bg-secondary/20 transition-colors ${t.status === "Overdue" ? "bg-iw-red/[0.03]" : ""}`}
+                  >
                   <td className="px-3 py-2.5">
                     <div className="flex items-center gap-2">
                       <CheckSquare
@@ -216,7 +228,8 @@ export function TaskManagerView() {
                     </div>
                   </td>
                 </tr>
-              ))}
+              ))
+            )}
             </tbody>
           </table>
         </div>
