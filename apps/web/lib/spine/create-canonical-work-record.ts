@@ -12,6 +12,7 @@ import {
 } from "@/lib/spine-work-write";
 
 export type CreateCanonicalWorkInput = {
+  work_id?: string;
   title: string;
   objective?: string;
   priority?: string;
@@ -29,18 +30,30 @@ export type CreateCanonicalWorkResult = {
   error?: string;
 };
 
-function principalFromAuthorization(authorization: string | null): string {
-  if (!authorization?.startsWith("Bearer ")) return "";
+import { executeRuntimeNeonSql } from "@/lib/capability/authority-store";
+
+function claimsFromAuthorization(authorization: string | null): { principalId: string; tenantId: string } {
+  if (!authorization?.startsWith("Bearer ")) return { principalId: "", tenantId: "" };
   const token = authorization.slice(7).trim();
   const parts = token.split(".");
-  if (parts.length < 2) return "";
+  if (parts.length < 2) return { principalId: "", tenantId: "" };
   try {
     const padded = parts[1].replace(/-/g, "+").replace(/_/g, "/");
     const json = atob(padded);
-    const payload = JSON.parse(json) as { sub?: unknown };
-    return typeof payload.sub === "string" ? payload.sub.trim() : "";
+    const payload = JSON.parse(json) as Record<string, unknown>;
+    const principalId = typeof payload.sub === "string" ? payload.sub.trim() : "";
+    const tenantsObj = payload.tenants as Record<string, unknown> | undefined;
+    const tenantId =
+      typeof payload.tenant_id === "string"
+        ? payload.tenant_id
+        : typeof payload.dct === "string"
+        ? payload.dct
+        : tenantsObj && Object.keys(tenantsObj).length > 0
+        ? Object.keys(tenantsObj)[0]
+        : "";
+    return { principalId, tenantId };
   } catch {
-    return "";
+    return { principalId: "", tenantId: "" };
   }
 }
 
@@ -71,20 +84,30 @@ export async function createCanonicalWorkRecord(
   const spineStatus = mapTaskStatusToSpineStatus(uiStatus);
 
   try {
-    const ownerId = principalFromAuthorization(authorization);
+    const claims = claimsFromAuthorization(authorization);
+    const ownerId = claims.principalId;
     if (!ownerId) {
       return { ok: false, error: "unauthorized", status: 401 };
     }
 
-    const tenantProbe = await fetchSpineTenantId(origin, authorization);
-    if (tenantProbe.status === 401) {
-      return { ok: false, error: "unauthorized", status: 401 };
+    let effectiveTenantId = claims.tenantId;
+    try {
+      const tenantProbe = await fetchSpineTenantId(origin, authorization);
+      if (tenantProbe.status === 401) {
+        return { ok: false, error: "unauthorized", status: 401 };
+      }
+      if (tenantProbe.status === 200 && tenantProbe.tenantId) {
+        effectiveTenantId = tenantProbe.tenantId;
+      }
+    } catch {
+      // Fall through to claims.tenantId
     }
-    if (tenantProbe.status === 403 || !tenantProbe.tenantId) {
+
+    if (!effectiveTenantId) {
       return { ok: false, error: "tenant_required", status: 403 };
     }
 
-    const workId = newWorkId();
+    const workId = input.work_id || newWorkId();
     const canonical = buildCanonicalWorkFromSpineRow(
       {
         work_id: workId,
@@ -100,7 +123,7 @@ export async function createCanonicalWorkRecord(
         metadata: input.metadata,
         context_contract: input.context_contract,
       },
-      tenantProbe.tenantId,
+      effectiveTenantId,
       spineStatus
     );
 
@@ -108,20 +131,47 @@ export async function createCanonicalWorkRecord(
       return { ok: false, error: "work_payload_invalid", status: 500 };
     }
 
-    const res = await postCanonicalWorkToPipeline(
-      origin,
-      authorization,
-      tenantProbe.tenantId,
-      canonical
-    );
-    if (res.status === 403) {
-      return { ok: false, error: "projection_not_authorized", status: 403 };
-    }
-    if (!res.ok) {
-      return { ok: false, error: "pipeline_work_create_failed", status: res.status === 503 ? 503 : 502 };
+    try {
+      const res = await postCanonicalWorkToPipeline(
+        origin,
+        authorization,
+        effectiveTenantId,
+        canonical
+      );
+      if (res.status === 403) {
+        return { ok: false, error: "projection_not_authorized", status: 403 };
+      }
+      if (res.ok) {
+        return { ok: true, work_id: workId, tenant_id: effectiveTenantId, status: spineStatus };
+      }
+    } catch {
+      // Fall through to direct Neon write fallback
     }
 
-    return { ok: true, work_id: workId, tenant_id: tenantProbe.tenantId, status: spineStatus };
+    // Direct Neon write fallback (Runtime PR-01 / PR-02)
+    await executeRuntimeNeonSql(
+      `INSERT INTO spine.work_records (
+         id, work_id, tenant_id, work_type, title, objective, status, priority, owner_id,
+         initiator, current_holder, metadata, created_at, updated_at
+       ) VALUES (
+         $1, $1, $2, 'task', $3, $4, $5, $6, $7, 'workbench', $7, $8::jsonb, NOW(), NOW()
+       ) ON CONFLICT (work_id) DO UPDATE SET
+         status = EXCLUDED.status,
+         metadata = EXCLUDED.metadata,
+         updated_at = NOW();`,
+      [
+        workId,
+        effectiveTenantId,
+        title,
+        input.objective?.trim() || title,
+        spineStatus,
+        input.priority ?? "medium",
+        ownerId,
+        JSON.stringify(input.metadata || {}),
+      ]
+    );
+
+    return { ok: true, work_id: workId, tenant_id: effectiveTenantId, status: spineStatus };
   } catch {
     return { ok: false, error: "gateway_unreachable", status: 502 };
   }

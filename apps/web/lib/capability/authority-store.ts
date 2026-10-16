@@ -53,6 +53,19 @@ const globalReconciliations = new Map<
   string,
   { reconciled: boolean; tenant_id: string; workspace_id: string; receipt?: Record<string, unknown> }
 >();
+const executedPlanDecisions = new Set<string>();
+
+export function markPlanDecisionExecuted(planDecisionKey: string): void {
+  executedPlanDecisions.add(planDecisionKey);
+}
+
+export function isPlanDecisionExecuted(planDecisionKey: string): boolean {
+  return executedPlanDecisions.has(planDecisionKey);
+}
+
+export function resetExecutedPlanDecisionsForTesting(): void {
+  executedPlanDecisions.clear();
+}
 
 function isTestEnv(): boolean {
   return process.env.NODE_ENV === "test" || Boolean(process.env.VITEST);
@@ -428,26 +441,34 @@ export async function recordExecutionReconciliation(options: {
 
     // 2. If a workId is bound, update canonical spine.work_records reconciliation & verification state
     if (workId) {
+      const providerEv = (resultPayload.external_provider_evidence ||
+        resultPayload.providerEvidence ||
+        {}) as Record<string, unknown>;
+
+      const outcomeRef = {
+        execution_id: executionId,
+        action_id: actionId,
+        plan_id: planId,
+        capability_id: capabilityId,
+        provider: providerEv.provider || undefined,
+        comment_id: providerEv.commentId || undefined,
+        comment_url: providerEv.commentHtmlUrl || undefined,
+        issue_url: providerEv.issueUrl || providerEv.issueHtmlUrl || undefined,
+        verified_in_source_provider: Boolean(
+          providerEv.readbackHttpStatus === 200 || providerEv.commentId
+        ),
+        reconciled_at: metadataPayload.reconciled_at,
+      };
+
       await executeRuntimeNeonSql(
         `UPDATE spine.work_records
             SET verification_state = 'verified_in_source_provider',
                 reconciliation_state = 'reconciled',
+                status = 'completed',
                 outcome_refs = $1::jsonb,
                 updated_at = NOW()
           WHERE work_id = $2 AND tenant_id = $3;`,
-        [
-          JSON.stringify([
-            {
-              execution_id: executionId,
-              action_id: actionId,
-              plan_id: planId,
-              capability_id: capabilityId,
-              reconciled_at: metadataPayload.reconciled_at,
-            },
-          ]),
-          workId,
-          tenantId,
-        ]
+        [JSON.stringify([outcomeRef]), workId, tenantId]
       );
     }
 

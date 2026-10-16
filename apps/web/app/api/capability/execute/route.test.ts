@@ -9,6 +9,7 @@ process.env.GOVERN_URL = "https://govern.test";
 process.env.HERMES_URL = "https://hermes.test";
 
 import { POST } from "./route";
+import { resetExecutedPlanDecisionsForTesting } from "@/lib/capability/authority-store";
 
 async function onboardingCookie(role = "Manager") {
   const value = await encodeOnboardingState({
@@ -47,6 +48,7 @@ function decisionResponse(decision: string): Record<string, unknown> {
 
 describe("Capability Execute BFF", () => {
   afterEach(() => {
+    resetExecutedPlanDecisionsForTesting();
     vi.restoreAllMocks();
   });
 

@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
 
-  const { goal, steps, receiptId, denialEvidenceId, tenantId, principalId, domainId } = body;
+  const { goal, steps, receiptId, denialEvidenceId, tenantId, principalId, domainId, workId } = body;
   if (!goal || !goal.title) {
     return NextResponse.json({ error: "goal_required" }, { status: 400 });
   }
@@ -139,11 +139,13 @@ export async function POST(request: NextRequest) {
 
   // 4. Authoritative Canonical Work persistence via Pipeline
   const workResult = await createCanonicalWorkRecord(authorization, {
+    work_id: workId,
     title: goal.title,
     objective: goal.description || goal.title,
     priority: goal.priority || "medium",
     status: receiptId ? "done" : "in_progress",
     metadata: {
+      work_id: workId,
       twin_goal_id: goal.id,
       coordinator_agent: "spine_twin",
       steps_count: steps?.length || 0,

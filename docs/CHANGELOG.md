@@ -22,30 +22,25 @@ architecture decisions
 
 ## [Unreleased]
 
-- **[SPINE-ECO · SPINE-TWIN · SPINE-CAP · SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC · SPINE-AUTH]** Cross-host continuity certification and Spine Network MCP anchor convergence (SN-01 through SN-05) (2026-10-16).
-  - **Spine MCP Server Legacy Deprecation & Security Enforcement (SN-03)**:
-    - Added explicit canonical deprecation notice in `services/mcp-connector/src/spine-mcp-server.ts` directing callers to the singular canonical Spine Network MCP (`continuity-bridge.ts` mounted at `/` and `/mcp` in `services/mcp-connector/src/index.ts`) in accordance with ADR-2026-10-10-01.
-    - Enforced fail-closed authentication in `dispatchSpineTool` (`if (!actor || !actor._authenticated) throw new Error("Forbidden: unauthenticated actor")`), preventing any unauthenticated or client-scoped truth paths.
-    - Added security unit tests in `services/mcp-connector/src/spine-mcp-server.test.ts` verifying unauthenticated actor rejection and tenant ID mismatch failure (130/130 tests passing in `@spineworkspace/mcp-connector`).
-  - **Cross-Host Continuity & Governed Execution Certification (SN-05)**:
-    - Built comprehensive 9-step cross-host certification script `scripts/verify-cross-host-continuity-transaction.mjs` verifying seamless coordination across distinct AI hosts:
-      * **Step 1**: Host A (ChatGPT simulation) independently authenticates via One Auth (`x-host-client: "chatgpt"`), initiates work item `work_xhost_...`, and posts active context checkpoint via deployed Spine Network MCP (`/v1/continuity-bridge/active-context`).
-      * **Step 2**: Host B (Claude/Devin simulation) independently authenticates via One Auth with its own distinct token (no session token sharing), explicitly queries `get_my_continuity({ work_id })` and `get_active_context`, and resumes the exact work context.
-      * **Step 3**: Action plan preparation via `POST /api/capability/prepare` with explicit semantic mapping `crm.task.create` $\to$ `github.issue.create@1`, emitting immutable `ExecutionPlan` and `GovernanceDecision` (`approval_required`).
-      * **Step 4**: Human authority (`founder@spineworkspace.com` / `role: "owner"`) reviews plan and issues cryptographically signed single-use HMAC-SHA256 approval token.
-      * **Step 5**: Host B submits governed execution via Hermes against external SaaS provider (GitHub Issues API) creating comment with transaction metadata.
-      * **Step 6**: Independent HTTPS `GET` readback from `https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues/comments/:id` verifying `source: "provider_read_back"`.
-      * **Step 7**: Multi-store reconciliation updating Neon Postgres (`spine.account`, `spine.decision_records`, `spine.work_records`) and Cloudflare D1 per `RESOURCE_AUTHORITY_MATRIX.md`.
-      * **Step 8**: Workbench observation and cryptographic receipt verification via Next.js BFF `POST /api/capability/verify-receipt` confirming signature and reconciliation status.
-      * **Step 9**: Security drills confirming single-use approval replay rejection (HTTP 409 `approval_token_replayed`), cross-tenant route denial (HTTP 403 `cross_tenant_access_denied`), and cross-tenant live MCP query zero-leak isolation.
-    - Generated certified evidence report in `docs/evidence/2026-10-16/cross-host-continuity/` with live external GitHub verification URL:
-      `https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6209711454`.
+- **[SPINE-ECO · SPINE-TWIN · SPINE-CAP · SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC · SPINE-AUTH]** Scripted cross-host infrastructure integration & human authority governance alignment (SN-01 through SN-05 audit remediation) (2026-10-16).
+  - **Audit Remediation & Finding Alignment**:
+    - **Finding 1 (Scope & Qualification)**: Explicitly relabeled and qualified certification evidence as *Scripted Cross-Host Infrastructure Integration — PASS*, distinguishing simulated AI-host protocol clients (ChatGPT/Claude Desktop profile sessions) from third-party host OAuth app marketplace consent (handled out-of-band).
+    - **Finding 2 (Governed Human Authority)**: Built dedicated human authority approval endpoint (`POST /api/capability/approve` in `apps/web/app/api/capability/approve/route.ts`) enforcing Rule GOV-02 and Rule SEC-01. Evaluates approver identity against policy snapshot roles (`owner`, `admin`, `approver`, `manager`, `role:founder`, `role:bizops`). Rejects unauthorized actors with HTTP 403 `approver_not_authorized` and mints cryptographically signed single-use HMAC-SHA256 tokens for authorized actors while updating `spine.decision_records`. Added unit tests in `apps/web/app/api/capability/approve/route.test.ts` (5/5 PASS).
+    - **Finding 3 (Semantic Provider Readback Reconciliation)**: Eliminated arbitrary account vertical mutations (`spine.account.industry_vertical`) during GitHub tool execution. Constrained reconciliation strictly to attributes authoritatively verified from provider readback (`spine.decision_records` and `spine.work_records` updated with `verification_state = 'verified_in_source_provider'`, `reconciliation_state = 'reconciled'`, and `outcome_refs` carrying exact comment ID, comment URL, issue URL, and timestamp).
+    - **Finding 4 (Assertion & Integration Hardening)**:
+      * Removed direct SQL shortcuts in Step 1: Work record created via runtime API `POST /api/twin/work` and active context posted via deployed Spine Network MCP.
+      * Strictly validated `get_my_continuity` payload in Step 2: verified `workId`, `entityId`, and `metadata.source === "chatgpt"`.
+      * Expanded security drills in Step 9: verified single-use token replay rejection (HTTP 409), expired token denial (HTTP 400), cross-tenant route denial (HTTP 403 `cross_tenant_access_denied`), foreign active work zero-leak isolation, and live MCP tool multi-tenant isolation.
+  - **Cross-Host Continuity & Governed Execution Verification**:
+    - Executed full 9-step cross-host infrastructure integration battery in `scripts/verify-cross-host-continuity-transaction.mjs` against live Neon Postgres (`ep-floral-mode-awdkcrir`), remote Cloudflare D1 (`integratewise-spine-test`), deployed MCP Worker (`mcp.test.spineworkspace.com`), and GitHub REST API (`https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues/65`).
+    - Real GitHub comment verified: `https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6210151559`.
+    - Generated evidence report in `docs/evidence/2026-10-16/cross-host-continuity/README.md` and `cross-host-continuity-report.json`.
   - **Proof**:
-    - `pnpm exec tsx scripts/verify-cross-host-continuity-transaction.mjs`: 9/9 steps PASS.
+    - `node scripts/verify-cross-host-continuity-transaction.mjs`: 9/9 steps PASS.
+    - `pnpm --filter @spineworkspace/web test app/api/capability`: 4/4 test files, 29/29 tests PASS (`approve/route.test.ts` 5/5, `execute/route.test.ts` 5/5, `prepare/route.test.ts` 4/4, `verify-receipt/route.test.ts` 15/15).
+    - `pnpm --filter @spineworkspace/web test lib/projection-registry/donor-runtime.test.tsx`: 877/877 tests PASS.
     - `pnpm --filter @spineworkspace/mcp-connector test`: 14/14 suites, 130/130 tests PASS.
-    - `pnpm --filter @spineworkspace/web test lib/capability/__tests__/runtime-convergence-gates.test.ts lib/projection-registry/donor-runtime.test.tsx components/workbench/blueprint/blueprint-workbench.test.tsx`: 894/894 tests PASS.
-    - `pnpm --filter @spineworkspace/web typecheck`: 0 errors.
-    - `git diff --check`: clean.
+    - `git diff --check`: clean (exit 0).
 
 - **[SPINE-UI · SPINE-PROJ]** L1 domain views empty-state standardization, division-by-zero guards, and crash prevention (2026-10-16).
   - **Division-by-Zero / NaN Elimination**: Guarded payback period calculation in `initiatives-view.tsx`, average health and days-to-renewal in `account-master-view.tsx`, and engagement sentiment in `company-growth-view.tsx` to prevent `NaN` or `NaN.toFixed(1)` displays when datasets are empty.

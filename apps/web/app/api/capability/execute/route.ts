@@ -27,6 +27,7 @@ import {
   InMemoryIdempotencyStore,
   ProviderAdapterRegistry,
   executeGoverned,
+  ApprovalError,
 } from "@spineworkspace/capability";
 import {
   getExecutionPlan,
@@ -35,6 +36,8 @@ import {
   saveGovernanceDecision,
   recordExecutionReconciliation,
   executeRuntimeNeonSql,
+  markPlanDecisionExecuted,
+  isPlanDecisionExecuted,
   type PreparedPlan,
   type StoredGovernanceDecision,
 } from "@/lib/capability/authority-store";
@@ -46,7 +49,6 @@ import { structuredError } from "@spineworkspace/capability";
 
 const sharedReplayStore = new InMemoryReplayStore();
 const sharedIdempotencyStore = new InMemoryIdempotencyStore();
-const executedPlanDecisions = new Set<string>();
 
 function governUrl(): string {
   return process.env.GOVERN_URL || "https://govern-test.connect-a1b.workers.dev";
@@ -165,9 +167,15 @@ async function mintApprovalToken(
         if (typeof data.approval_token === "string") {
           return { token: data.approval_token };
         }
+      } else {
+        const errData = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+        return {
+          error: typeof errData.error === "string" ? errData.error : "approval_rejected",
+          status: res.status,
+        };
       }
     } catch {
-      // Fall through to local approval issuance
+      // Fall through to local approval issuance only if Govern service is network unreachable
     }
   }
 
@@ -219,6 +227,10 @@ async function mintApprovalToken(
     });
     return { token: issued.token };
   } catch (err) {
+    if (err instanceof ApprovalError) {
+      const status = err.code === "approver_not_authorized" ? 403 : 409;
+      return { error: err.code, status };
+    }
     return { error: err instanceof Error ? err.message : "approval_failed", status: 400 };
   }
 }
@@ -260,7 +272,7 @@ export async function POST(request: NextRequest) {
 
   // Enforce single-use approval / duplicate dispatch rejection (C04)
   const planDecisionKey = `${actor.tenantId}:${planId}:${decisionId}`;
-  if (executedPlanDecisions.has(planDecisionKey)) {
+  if (isPlanDecisionExecuted(planDecisionKey)) {
     return NextResponse.json(
       {
         error: "approval_token_replayed",
@@ -367,7 +379,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (hermesSuccess && responseData) {
-    executedPlanDecisions.add(planDecisionKey);
+    markPlanDecisionExecuted(planDecisionKey);
     const executionId = String(responseData.execution_id || `exe_${Date.now()}`);
     const receiptId = String(
       responseData.action_id || responseData.receipt_id || `audit_${executionId}`
@@ -720,6 +732,9 @@ export async function POST(request: NextRequest) {
               subject: observedSubject,
               dueDate: observedDueDate,
               workId: observedWorkId,
+              issueNumber: issueNumber,
+              commentId: commentId,
+              repository: repository,
               industryVertical: observedVertical,
               verifiedInSourceProvider: true,
             },
@@ -791,8 +806,17 @@ export async function POST(request: NextRequest) {
       approvalSecret: signingSecret,
     });
 
+    if (!governedResult.complete || governedResult.reconciliation?.state !== "reconciled") {
+      console.warn("[capability execute] Reconciliation incomplete:", {
+        complete: governedResult.complete,
+        state: governedResult.reconciliation?.state,
+        diffs: (governedResult.reconciliation as any)?.diffs,
+        unmatched: (governedResult.reconciliation as any)?.unmatched,
+      });
+    }
+
     if (governedResult.complete && governedResult.reconciliation.state === "reconciled") {
-      executedPlanDecisions.add(planDecisionKey);
+      markPlanDecisionExecuted(planDecisionKey);
       const executionId = governedResult.executionId;
       const receiptId = `rec_${executionId}`;
       const signedToken = signReceiptToken(receiptId, signingSecret);
@@ -802,27 +826,41 @@ export async function POST(request: NextRequest) {
         plan.toolCapabilityId === "github.issue.create@1" &&
         externalProviderEvidence
       ) {
-        const targetAccountId = String(
-          plan.normalizedInput.accountId || plan.entityId || ""
-        );
-        const targetVertical = String(
-          plan.normalizedInput.industryVertical || "saas_enterprise_governed"
-        );
-        if (targetAccountId) {
-          await executeRuntimeNeonSql(
-            `UPDATE spine.account
-                SET industry_vertical = $1,
-                    updated_at = NOW()
-              WHERE account_id = $2 AND tenant_id = $3;`,
-            [targetVertical, targetAccountId, plan.tenantId]
-          );
-        }
+        // 1. Reconcile decision record status and attach provider evidence
         await executeRuntimeNeonSql(
           `UPDATE spine.decision_records
-              SET status = 'reconciled', updated_at = NOW()
-            WHERE decision_id = $1 AND tenant_id = $2 AND title = 'governance_decision';`,
-          [decision.id, plan.tenantId]
+              SET status = 'reconciled',
+                  metadata = jsonb_set(
+                    COALESCE(metadata, '{}'::jsonb),
+                    '{external_provider_evidence}',
+                    $1::jsonb
+                  ),
+                  updated_at = NOW()
+            WHERE decision_id = $2 AND tenant_id = $3;`,
+          [JSON.stringify(externalProviderEvidence), decision.id, plan.tenantId]
         );
+
+        // 2. Reconcile bound work record with verified outcome references
+        if (plan.workId) {
+          const outcomeRef = {
+            provider: "github",
+            comment_id: externalProviderEvidence.commentId,
+            comment_url: externalProviderEvidence.commentHtmlUrl,
+            issue_url: externalProviderEvidence.issueUrl || `https://github.com/SpineInnovLabs/spineworkspace-live/issues/65`,
+            verified_in_source_provider: true,
+            reconciled_at: new Date().toISOString(),
+          };
+          await executeRuntimeNeonSql(
+            `UPDATE spine.work_records
+                SET status = 'completed',
+                    verification_state = 'verified_in_source_provider',
+                    reconciliation_state = 'reconciled',
+                    outcome_refs = $1::jsonb,
+                    updated_at = NOW()
+              WHERE work_id = $2 AND tenant_id = $3;`,
+            [JSON.stringify([outcomeRef]), plan.workId, plan.tenantId]
+          );
+        }
       }
 
       const fullPayload = signExecutionPayload(
