@@ -40,10 +40,10 @@ async function resolveAuthoritativeReceiptRecord(
   actor: { tenantId: string; workspaceId?: string; actorId: string },
   authorization: string | null
 ): Promise<{ ok: boolean; receipt?: Record<string, unknown>; error?: string; status: number }> {
-  // 1. Check D1 authoritative storage first
-  const d1Record = getAuthoritativeReconciliation(targetId, actor.tenantId);
-  if (d1Record) {
-    return { ok: true, receipt: d1Record, status: 200 };
+  // 1. Check authoritative runtime storage first
+  const runtimeRecord = await getAuthoritativeReconciliation(targetId, actor.tenantId);
+  if (runtimeRecord) {
+    return { ok: true, receipt: runtimeRecord, status: 200 };
   }
 
   const gateway =

@@ -141,8 +141,12 @@ export async function POST(request: NextRequest) {
   // Canonical CapabilityFabric fallback
   if (governFailed) {
     try {
-      const defaultProvider = body.capability_id?.startsWith("email.") ? "gmail" : "google-workspace";
-      const authConn = fetchAuthoritativeConnection(
+      const defaultProvider = body.capability_id?.startsWith("email.")
+        ? "gmail"
+        : body.capability_id === "crm.task.create"
+        ? "github"
+        : "google-workspace";
+      const authConn = await fetchAuthoritativeConnection(
         actor.tenantId,
         body.preferred_provider || defaultProvider,
         body.connection_id
@@ -164,6 +168,9 @@ export async function POST(request: NextRequest) {
           ? "https://www.googleapis.com/auth/gmail.send"
           : body.capability_id === "email.thread.read"
           ? "https://www.googleapis.com/auth/gmail.readonly"
+          : body.capability_id === "crm.task.create" &&
+            (body.preferred_provider === "github" || authConn.provider === "github")
+          ? "repo"
           : null;
 
       if (requiredScope && !authConn.grantedScopes.includes(requiredScope)) {

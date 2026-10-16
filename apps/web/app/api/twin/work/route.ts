@@ -413,7 +413,7 @@ export async function GET(request: NextRequest) {
   }
 
   if (!activeWork) {
-    activeWork = fetchAuthoritativeWork(targetTenant, workId);
+    activeWork = await fetchAuthoritativeWork(targetTenant, workId);
   }
 
   return NextResponse.json(

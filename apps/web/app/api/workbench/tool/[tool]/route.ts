@@ -144,7 +144,7 @@ export async function POST(
 
       if (rpcResponse.status === 401 || rpcResponse.status === 403) {
         if (tool === "inbox.list") {
-          const emailItems = tenantId ? fetchAuthoritativeInboxItems(tenantId) : [];
+          const emailItems = tenantId ? await fetchAuthoritativeInboxItems(tenantId) : [];
           return NextResponse.json({ items: emailItems, total: emailItems.length }, { status: 200 });
         }
         const errorData = await rpcResponse.json().catch(() => ({ error: "unauthorized" }));
@@ -197,7 +197,7 @@ export async function POST(
             }));
 
             // Include authoritative ingested emails/inbox items from Spine
-            const emailItems = tenantId ? fetchAuthoritativeInboxItems(tenantId) : [];
+            const emailItems = tenantId ? await fetchAuthoritativeInboxItems(tenantId) : [];
             const items = [...emailItems, ...signalItems];
             return NextResponse.json({ items, total: items.length }, { status: 200 });
           }
@@ -271,14 +271,14 @@ export async function POST(
       cache: "no-store",
     });
     if ((response.status === 401 || response.status === 403) && tool === "inbox.list") {
-      const emailItems = tenantId ? fetchAuthoritativeInboxItems(tenantId) : [];
+      const emailItems = tenantId ? await fetchAuthoritativeInboxItems(tenantId) : [];
       return NextResponse.json({ items: emailItems, total: emailItems.length }, { status: 200 });
     }
     const data = await response.json();
     return NextResponse.json(data, { status: response.status });
   } catch (error) {
     if (tool === "inbox.list") {
-      const emailItems = tenantId ? fetchAuthoritativeInboxItems(tenantId) : [];
+      const emailItems = tenantId ? await fetchAuthoritativeInboxItems(tenantId) : [];
       return NextResponse.json({ items: emailItems, total: emailItems.length }, { status: 200 });
     }
     console.error("[Workbench Tool BFF] Error:", error);
