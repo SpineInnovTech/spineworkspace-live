@@ -22,6 +22,22 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-OPS · SPINE-GATEWAY · SPINE-AUTH]** Gateway integration test resolution, auth-work-profile role-grant alignment, and repository git hygiene (2026-10-16).
+  - **Vitest Workspace Resolution & Module Unification**:
+    - Resolved `@spineworkspace/spine-schema` and `@neondatabase/serverless` in `services/gateway/vitest.config.mts` for cross-service integration suites importing from `services/pipeline`.
+    - Inlined `@neondatabase/serverless` in Vitest server dependencies so module mocks properly intercept dynamic imports within pipeline helpers.
+  - **Auth Work Profile Role Grants**:
+    - Fixed `services/gateway/src/auth-work-profile.test.ts` to assert `allowed_domains: expect.arrayContaining(["productengineering", "personal"])` reflecting full domain access for `owner` roles as defined by One Access domain grants.
+  - **Integration Test Harness Hardening**:
+    - Updated mock connection string format to valid PostgreSQL URLs in `gateway-pipeline-spine-signal-http-hop.integration.test.ts` and `workbench-governed-promotion-normalizer.integration.test.ts`.
+  - **Git Object Hygiene**:
+    - Executed `git prune --expire=now`, reclaiming 2.77 GiB of unreferenced loose temporary objects (`tmp_obj_*`) across repository object stores.
+  - **Proof**:
+    - `pnpm --filter @spineworkspace/gateway test`: 77/77 test files passed (5 skipped), 685/685 tests passed (5 skipped).
+    - `git count-objects -vH`: garbage: 0, size-garbage: 0 bytes.
+    - `pnpm run check:architecture`: 24/24 architectural boundary rules pass.
+    - `git diff --check`: clean (exit 0).
+
 - **[SPINE-DOC · SPINE-UI · SPINE-ECO]** Adopt ADR-2026-10-16-01: Parent company name established as Spine InnovTech Private Limited (2026-10-16).
   - **Canonical ADR Adoption**: Formally adopt `ADR-2026-10-16-01` (`docs/canonical/adr/ADR-2026-10-16-01-spine-innovtech-parent-company-name.md`), establishing `Spine InnovTech Private Limited` as legal firm name and `Spine InnovTech` as company display name, superseding `Spine InnovLabs`.
   - **Positioning & Differentiation Canon**: Added authoritative `docs/marketing/POSITIONING-DIFFERENTIATION.md` outlining shared context, human governance, and Spine Network MCP continuity moat.

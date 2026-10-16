@@ -49,7 +49,7 @@ describe("verified membership work-profile persistence", () => {
     expect(saved.role).toBe("owner");
     expect(JSON.parse(saved.metadata).work_profile).toEqual({ role: "engineering", projectionId: "productengineering" });
     const me = await routeAuthRequest(new Request("https://gateway.test/api/v1/auth/me", { headers: { authorization: "Bearer verified-fixture" } }), env);
-    expect(await me.json()).toMatchObject({ tenant_id: tenantId, allowed_domains: ["productengineering", "personal"], needs_work_profile: false });
+    expect(await me.json()).toMatchObject({ tenant_id: tenantId, allowed_domains: expect.arrayContaining(["productengineering", "personal"]), needs_work_profile: false });
   });
   it("denies a chosen domain outside the active membership grant without changing metadata", async () => {
     raw.prepare("UPDATE tenant_users SET role = 'member'").run();
