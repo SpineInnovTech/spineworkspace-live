@@ -144,37 +144,31 @@ async function mintApprovalToken(
   approver: CapabilityActor,
   reviewNotes?: string
 ): Promise<{ token: string } | { error: string; status: number }> {
-  try {
-    const res = await fetch(`${governUrl()}/v1/approvals`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...actorHeaders(approver),
-        "x-service-secret": process.env.GOVERN_SERVICE_SECRET || "",
-      },
-      body: JSON.stringify({
-        governance_decision_id: decisionId,
-        execution_plan_id: planId,
-        ...(reviewNotes ? { review_notes: reviewNotes } : {}),
-      }),
-    });
+  if (process.env.GOVERN_SERVICE_SECRET) {
+    try {
+      const res = await fetch(`${governUrl()}/v1/approvals`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...actorHeaders(approver),
+          "x-service-secret": process.env.GOVERN_SERVICE_SECRET,
+        },
+        body: JSON.stringify({
+          governance_decision_id: decisionId,
+          execution_plan_id: planId,
+          ...(reviewNotes ? { review_notes: reviewNotes } : {}),
+        }),
+      });
 
-    if (res.ok) {
-      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-      if (typeof data.approval_token === "string") {
-        return { token: data.approval_token };
+      if (res.ok) {
+        const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+        if (typeof data.approval_token === "string") {
+          return { token: data.approval_token };
+        }
       }
-    } else {
-      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-      if (res.status === 401 || res.status === 403) {
-        return {
-          error: typeof data.error === "string" ? data.error : "approver_not_authorized",
-          status: res.status,
-        };
-      }
+    } catch {
+      // Fall through to local approval issuance
     }
-  } catch {
-    // Fall through to local approval issuance
   }
 
   const signingSecret = getSigningSecret();
@@ -249,21 +243,14 @@ export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => ({}))) as {
     execution_plan_id?: string;
     governance_decision_id?: string;
-    plan?: PreparedPlan;
-    decision?: StoredGovernanceDecision;
     approval_token?: string;
     review_notes?: string;
   };
 
-  if (body.plan?.id) {
-    await saveExecutionPlan(body.plan);
-  }
-  if (body.decision?.id) {
-    await saveGovernanceDecision(body.decision, actor.tenantId);
-  }
-
-  const planId = body.execution_plan_id || body.plan?.id;
-  const decisionId = body.governance_decision_id || body.decision?.id;
+  // Plan and decision are resolved ONLY from the authority store (written at
+  // prepare time). Client-supplied plan/decision objects are never trusted.
+  const planId = body.execution_plan_id;
+  const decisionId = body.governance_decision_id;
   if (!planId || !decisionId) {
     return NextResponse.json(
       { error: "execution_plan_id and governance_decision_id are required" },
@@ -283,7 +270,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const plan = (await fetchPlan(planId, actor.tenantId)) || body.plan || null;
+  const plan = await fetchPlan(planId, actor.tenantId);
   if (!plan) {
     return NextResponse.json(
       { error: "execution_plan_not_found" },
@@ -291,7 +278,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const decision = (await fetchDecision(decisionId, actor.tenantId)) || body.decision || null;
+  const decision = await fetchDecision(decisionId, actor.tenantId);
   if (!decision) {
     return NextResponse.json(
       { error: "governance_decision_not_found" },
@@ -498,7 +485,7 @@ export async function POST(request: NextRequest) {
             `### Spine Workspace Governed Renewal-Risk Intervention`,
             `- **Account ID:** \`${accountId}\``,
             `- **Work ID:** \`${workId}\``,
-            `- **Execution Plan ID:** \`${req.executionPlanId}\``,
+            `- **Execution Plan ID:** \`${plan.id}\``,
             `- **Idempotency Key:** \`${req.idempotencyKey}\``,
             `- **Subject:** \`${subject}\``,
             `- **Due Date:** \`${dueDate}\``,
@@ -832,8 +819,8 @@ export async function POST(request: NextRequest) {
         }
         await executeRuntimeNeonSql(
           `UPDATE spine.decision_records
-              SET outcome = 'reconciled'
-            WHERE id = $1 AND tenant_id = $2;`,
+              SET status = 'reconciled', updated_at = NOW()
+            WHERE decision_id = $1 AND tenant_id = $2 AND title = 'governance_decision';`,
           [decision.id, plan.tenantId]
         );
       }

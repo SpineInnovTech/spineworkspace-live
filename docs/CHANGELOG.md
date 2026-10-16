@@ -22,6 +22,33 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-CTX · SPINE-PROJ · SPINE-TWIN · SPINE-CAP · SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC · SPINE-OPS]** Spine Workspace Runtime Convergence & External SaaS Provider Reconciliation Certification (PR-01 through PR-06) (2026-10-16).
+  - **PR-01 (Zero-CLI Web Runtime & Authority Client — Gate G1)**:
+    - Completely eliminated all `child_process`, `execSync`, and `wrangler d1 execute` invocations from `apps/web/lib/capability/authority-store.ts` and throughout `apps/web/app/api/*`.
+    - Replaced CLI bridges with `executeRuntimeNeonSql` (parameterized SQL-over-HTTPS via Neon's REST endpoint) and `executeCloudflareD1HttpSql` (Cloudflare D1 REST API over HTTPS), making `apps/web` fully production-compatible on edge/serverless runtimes without node child processes.
+  - **PR-02 (Canonical Resource Authority Matrix & Neon Seeding — Gate G2)**:
+    - Authored canonical specification [`docs/canonical/RESOURCE_AUTHORITY_MATRIX.md`](file:///Users/nirmal/Github/spineworkspace-live/docs/canonical/RESOURCE_AUTHORITY_MATRIX.md) establishing exact ownership across external source providers, Neon Postgres (`spine.account`, `spine.work_records`, `spine.decision_records`, `platform.connector_connections`), and Cloudflare D1 (`tenant_connections`, `action_runs`, `action_audit`).
+    - Seeded authoritative tenant connections in Neon Postgres `platform.connector_connections` for Customer Zero with `managed:devin:github` (`repo`, `repo.read`), `managed:google-workspace`, and `managed:devin:devin-cli-nirmal`.
+  - **PR-03 (External Provider Capability Execution, Readback & Replay Protection — Gate G3)**:
+    - Registered canonical tool capability `github.issue.create@1` mapped to semantic capability `crm.task.create` in `packages/capability/src/catalog.ts` (`provider: "github"`, `connectionType: "github"`, `riskClass: "medium"`, `reversibility: "compensatable"`).
+    - Wired real external SaaS provider adapter in `apps/web/app/api/capability/execute/route.ts` dispatching real HTTPS `POST`/`PATCH` mutations against `https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues/65` and `POST /issues/65/comments`.
+    - Implemented independent HTTPS `GET` readback against `api.github.com` extracting authoritative observed fields (`source: "provider_read_back"`).
+    - Enforced single-use approval token replay protection rejecting replayed or duplicate execution requests with HTTP 409 `approval_token_replayed`.
+    - Canonical Neon Spine reconciliation (`spine.account`, `spine.work_records`, `spine.decision_records`) triggered strictly upon verified `reconciled` status.
+  - **PR-04 (10/10 Deployed Service-Orchestrated Customer Zero E2E Certification — Gate G4)**:
+    - Updated `scripts/verify-customer-zero-continuous-transaction.mjs` to execute real external GitHub mutation and independent readback within the continuous transaction pipeline.
+    - Verified 10/10 stages passed end-to-end with live external GitHub URLs (`https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6208621107`) and generated full evidence package in `docs/evidence/2026-10-15/continuous-transaction/`.
+  - **PR-05 & PR-06 (L1 Workbench Projection Parity & CI Conformance Gates — Gate G5 & G6)**:
+    - Authored Vitest architecture conformance suite `apps/web/lib/capability/__tests__/runtime-convergence-gates.test.ts` (6/6 tests passing) enforcing zero-CLI runtime in `apps/web`, capability resolution, single-use replay rejection, cryptographic HMAC receipt verification, anti-tamper rejection, and projection coverage.
+  - Proof:
+    - Live E2E Certification: `pnpm exec tsx scripts/verify-customer-zero-continuous-transaction.mjs` $\to$ 10/10 stages passed.
+    - Architecture Conformance: `pnpm --filter @spineworkspace/web exec vitest run lib/capability/__tests__/runtime-convergence-gates.test.ts` $\to$ 6/6 passed.
+    - Capability Suite: `pnpm --filter @spineworkspace/capability test` $\to$ 32/32 suites, 190/190 tests passed.
+    - Blueprint Workbench Suite: `pnpm --filter @spineworkspace/web exec vitest run components/workbench/blueprint/blueprint-workbench.test.tsx` $\to$ 11/11 passed.
+    - TypeScript: `pnpm --filter @spineworkspace/web exec tsc --noEmit` $\to$ 0 errors.
+    - Git Check: `git diff --check` clean.
+
+
 - **[SPINE-AUTH · SPINE-CTX · SPINE-PROJ · SPINE-TWIN · SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC]** Milestone S10 Deployed Service-Orchestrated Customer Zero E2E Certification (10/10 Live Stages) & Server-Authoritative Backend Execution Wiring (2026-10-16).
   - Fixed D1 database identifier drift in `apps/web/lib/capability/authority-store.ts`:
     - Updated `executeD1Sql` to target live remote Cloudflare D1 databases `integratewise-spine-test` (`a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1`) and `integratewise-spine-cache` (`ed1f534a-df1e-4783-8a74-8d6d70d067ff`), and stripped stale `CLOUDFLARE_API_TOKEN` from child process environments.

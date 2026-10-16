@@ -202,10 +202,10 @@ export async function saveExecutionPlan(plan: PreparedPlan): Promise<void> {
         plan.toolCapabilityId,
         plan.connectionId,
         plan.idempotencyKey,
-        (plan as Record<string, unknown>).correlationId || plan.id,
-        (plan as Record<string, unknown>).riskClass || "medium",
-        (plan as Record<string, unknown>).reversibility || "compensatable",
-        (plan as Record<string, unknown>).planHash || "",
+        (plan as unknown as Record<string, unknown>).correlationId || plan.id,
+        (plan as unknown as Record<string, unknown>).riskClass || "medium",
+        (plan as unknown as Record<string, unknown>).reversibility || "compensatable",
+        (plan as unknown as Record<string, unknown>).planHash || "",
         JSON.stringify(plan),
       ]
     );
@@ -258,7 +258,7 @@ export async function saveGovernanceDecision(
   globalDecisions.set(decision.id, decision);
   try {
     const recordId = `dec_${decision.id}`;
-    const extDecision = decision as Record<string, unknown>;
+    const extDecision = decision as unknown as Record<string, unknown>;
     await executeRuntimeNeonSql(
       `INSERT INTO spine.decision_records (
          id, decision_id, tenant_id, title, question, decision, rationale,

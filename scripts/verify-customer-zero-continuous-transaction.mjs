@@ -664,7 +664,7 @@ async function runStage5() {
 
     // 4. Verify authoritative decision record was persisted in Neon spine.decision_records via HTTP runtime client
     const neonDecisionRows = await executeNeonSql(
-      `SELECT id, tenant_id, work_id, title, outcome FROM spine.decision_records WHERE id = $1 AND tenant_id = 'iw-customer-zero';`,
+      `SELECT id, decision_id, tenant_id, decision, status FROM spine.decision_records WHERE decision_id = $1 AND tenant_id = 'iw-customer-zero' AND title = 'governance_decision';`,
       [governedDecision.id]
     );
     if (!neonDecisionRows || neonDecisionRows.length === 0) {
@@ -724,8 +724,6 @@ async function runStage6() {
     const executeBody = {
       execution_plan_id: governedPlan.id,
       governance_decision_id: governedDecision.id,
-      plan: governedPlan,
-      decision: governedDecision,
     };
 
     const executeReq = new NextRequest("http://localhost:3000/api/capability/execute", {
@@ -912,7 +910,7 @@ async function runStage7() {
       `SELECT id, tenant_id, status, result FROM action_runs WHERE id = '${UNIFIED_EXECUTION_ID}' AND tenant_id = 'iw-customer-zero';`
     );
     const neonDecisionRows = await executeNeonSql(
-      `SELECT id, outcome, rationale FROM spine.decision_records WHERE id = $1 AND tenant_id = 'iw-customer-zero';`,
+      `SELECT id, decision_id, tenant_id, decision, status FROM spine.decision_records WHERE decision_id = $1 AND tenant_id = 'iw-customer-zero' AND title = 'governance_decision';`,
       [governedDecision.id]
     );
 
@@ -922,7 +920,7 @@ async function runStage7() {
     if (!runRows || runRows.length === 0 || runRows[0].status !== "reconciled") {
       throw new Error(`Durable reconciliation check failed in action_runs for ${UNIFIED_EXECUTION_ID}`);
     }
-    if (!neonDecisionRows || neonDecisionRows.length === 0 || neonDecisionRows[0].outcome !== "reconciled") {
+    if (!neonDecisionRows || neonDecisionRows.length === 0 || neonDecisionRows[0].status !== "reconciled") {
       throw new Error(`Durable reconciliation check failed in Neon spine.decision_records for ${governedDecision.id}`);
     }
 

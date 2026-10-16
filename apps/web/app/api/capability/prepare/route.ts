@@ -53,17 +53,10 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const secret =
-    process.env.GOVERN_SERVICE_SECRET ||
-    process.env.APPROVAL_SIGNING_SECRET ||
-    process.env.HARNESS_SIGNING_SECRET ||
-    process.env.OAUTH_HS256_SECRET;
-  if (!secret) {
-    return NextResponse.json(
-      { error: "Govern service secret not configured" },
-      { status: 503 }
-    );
-  }
+  // Never substitute another secret (e.g. the approval signing secret) for the
+  // Govern service secret. Without it, skip remote Govern and use the canonical
+  // in-process CapabilityFabric path.
+  const secret = process.env.GOVERN_SERVICE_SECRET || null;
 
   const body = (await request.json().catch(() => ({}))) as {
     capability_id?: string;
@@ -94,18 +87,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...actorHeaders(actor),
-    ...(body.correlation_id ? { "x-correlation-id": body.correlation_id } : {}),
-    "x-service-secret": secret,
-  };
-
   let governFailed = false;
   let governData: Record<string, unknown> | null = null;
   let governStatus = 502;
 
   try {
+    if (!secret) {
+      throw new Error("GOVERN_SERVICE_SECRET not configured; using canonical fabric path");
+    }
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      ...actorHeaders(actor),
+      ...(body.correlation_id ? { "x-correlation-id": body.correlation_id } : {}),
+      "x-service-secret": secret,
+    };
     const response = await fetch(`${governUrl()}/v1/capability/prepare`, {
       method: "POST",
       headers,
