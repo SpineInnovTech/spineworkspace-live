@@ -22,7 +22,12 @@ architecture decisions
 
 ## [Unreleased]
 
-- **[SPINE-ECO · SPINE-MEM · SPINE-CAP · SPINE-GOV · SPINE-EXEC · SPINE-DOC]** Spine Workspace Continuity and MCP platform convergence (Gates G1–G5 complete) (2026-10-16).
+- **[SPINE-DOC · SPINE-ECO · SPINE-MEM · SPINE-CAP · SPINE-GOV]** Authoritative forensic recovery and architecture synthesis: Kiro May–July 2026 recovery, hierarchy of ownership, and real cross-host interoperability (2026-10-16).
+  - **Canonical Forensic Synthesis (`36-SPINE-CONTINUITY-AND-MCP-FORENSIC-RECOVERY.md`)**:
+    - Traced historical Kiro v3.7 RC1 to commit `8d8f34ff8c9d` (June 20, 2026, PR #20 by Nirmal): confirmed all core components (`HandoffPackageSchema`, `HandoffTimeoutDO`, outcome ingestion, multi-agent mesh, L4 Memory Hub, L7 Approval Center, and verification theses) are active on `main`.
+    - Documented why the 1,769-file reference branch was not merged wholesale per June 30, 2026 `ALL_BRANCHES_ANALYSIS.md` (commit `bed7c2d29c13`), choosing surgical cherry-picking over branch bloat.
+    - Ratified the hierarchy of ownership ("Who Holds What") and the strict three-tier capability resolution order: 1. Host-native capability → 2. Managed live provider → 3. SpineWorkspace adapter.
+    - Documented real client configuration and interactive OAuth 2.0 PKCE flow for Claude Desktop (`claude_desktop_config.json`) and ChatGPT Custom GPT / Enterprise Connectors.
   - **Tool Registry SSOT (Gate G2)**:
     - Standardized single public external MCP surface on Spine Network MCP (`iw-spine-network`) with 29 ratified tools across `server.json`, runtime `tools/list`, and marketplace listing.
     - Purged stale comments and descriptions citing "19 tools" or "24 tools" from `services/mcp-connector/src/continuity-bridge.ts`, `packages/skills/src/mcp-pool/SKILL.md`, `mcp/server.json`, and `infrastructure/README.md`.
