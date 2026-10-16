@@ -2,6 +2,7 @@ import {
   membershipTenantIdsFromClaims,
   resolveActiveTenantFromMembership,
 } from "@spineworkspace/types";
+import { verifyJWT } from "./lib/jwt";
 
 /**
  * Descope auth adapter — Gateway backend validation only.
@@ -125,21 +126,17 @@ export async function resolveDescopePrincipal(
       : typeof env.DESCOPE_MANAGEMENT_KEY === "string"
         ? env.DESCOPE_MANAGEMENT_KEY
         : undefined;
-  if (!managementKey) return null;
 
+  // 1. Try Descope node-sdk validation (local/Node environment)
   try {
-    // Dynamic import to avoid hard dependency in environments where node-sdk is unavailable.
     const { default: createDescopeClient } = await import("@descope/node-sdk");
-    const client = createDescopeClient({ projectId, managementKey });
+    const client = createDescopeClient(managementKey ? { projectId, managementKey } : { projectId });
 
     try {
       const result = await client.validateSession(bearerToken);
       if (result && result.token) {
         const token = result.token;
 
-        // Descope session JWTs carry `tenants` as an object map:
-        // { "<tenantId>": { roles: [...], permissions: [...] } }. Normalize to
-        // the tenant-id list the mapper contract expects.
         const rawTenants = (token as unknown as Record<string, unknown>).tenants;
         const tenants = Array.isArray(rawTenants)
           ? rawTenants
@@ -158,21 +155,19 @@ export async function resolveDescopePrincipal(
             (typeof tokenRecord.dct === "string" && tokenRecord.dct) ||
             (typeof tokenRecord.tenant_id === "string" && tokenRecord.tenant_id) ||
             undefined,
+          hostAdapter: (token as any).host_adapter || undefined,
         };
         return mapDescopePrincipal(principal, {
           surface: "spineworkspace-web",
         });
       }
     } catch {
-      // Not a user session — fall through to the host access-key path.
+      // Not a user session or token validation failed via SDK; check access key or JWKS
     }
 
     // Host Identity Federation (canon 26): an opaque non-JWT token may be a
-    // Descope access key (iw-host-<host>). Exchange it for a session JWT;
-    // the key id becomes the machine principal, dct carries the tenant, and
-    // the principal is tagged "host" so RBAC grants report-only writes.
-    if (!bearerToken.includes(".")) {
-      // node-sdk returns { jwt, token } — token is the already-decoded claims.
+    // Descope access key (iw-host-<host>).
+    if (!bearerToken.includes(".") && managementKey) {
       const exchanged = await (client as any).exchangeAccessKey?.(bearerToken);
       const claims = exchanged?.token;
       if (claims) {
@@ -195,9 +190,53 @@ export async function resolveDescopePrincipal(
         });
       }
     }
-    return null;
-  } catch (err) {
-    console.error("[Gateway] Descope session validation failed:", err);
-    return null;
+  } catch {
+    // node-sdk unavailable or threw, fall through to JWKS
   }
+
+  // 2. Direct edge-native JWKS verification for Descope session JWTs
+  if (bearerToken.includes(".")) {
+    try {
+      const result = await verifyJWT(
+        bearerToken,
+        "https://auth.spineworkspace.com",
+        "https://app.spineworkspace.com",
+        undefined,
+        undefined,
+        { descopeProjectId: projectId }
+      );
+      if (result.valid && result.payload) {
+        const payload = result.payload;
+        const rawTenants = payload.tenants;
+        const tenants = Array.isArray(rawTenants)
+          ? rawTenants
+          : rawTenants && typeof rawTenants === "object"
+            ? Object.keys(rawTenants)
+            : [];
+        const principal: DescopePrincipal = {
+          userId: (payload.sub as string) || "",
+          email: (payload.email as string) || "",
+          name: (payload.name as string) || (payload.nickname as string) || "",
+          roles: Array.isArray(payload.roles)
+            ? (payload.roles as string[])
+            : typeof payload.role === "string"
+              ? [payload.role]
+              : [],
+          tenants,
+          selectedTenantId:
+            (typeof payload.dct === "string" && payload.dct) ||
+            (typeof payload.tenant_id === "string" && payload.tenant_id) ||
+            undefined,
+          hostAdapter: typeof payload.host_adapter === "string" ? payload.host_adapter : undefined,
+        };
+        return mapDescopePrincipal(principal, {
+          surface: "spineworkspace-web",
+        });
+      }
+    } catch (err) {
+      console.error("[Gateway] Descope JWKS verification failed:", err);
+    }
+  }
+
+  return null;
 }

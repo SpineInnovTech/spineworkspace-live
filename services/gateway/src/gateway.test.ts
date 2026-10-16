@@ -95,6 +95,83 @@ beforeAll(async () => {
 // HELPERS
 // =============================================================================
 
+let currentMockUser: { id: string; email?: string } | null = null;
+let currentMockProfile: { tenant_id?: string; role?: string } | null = null;
+
+function createMockDb() {
+  return {
+    prepare: vi.fn((sql: string) => {
+      let boundArgs: any[] = [];
+      const stmt = {
+        bind: vi.fn((...args: any[]) => {
+          boundArgs = args;
+          return stmt;
+        }),
+        first: vi.fn(async () => {
+          if (sql.includes("FROM workspaces")) {
+            return null;
+          }
+          if (sql.includes("FROM tenant_users")) {
+            if (currentMockProfile) {
+              return currentMockProfile.tenant_id
+                ? {
+                    id: currentMockUser?.id || "user-1",
+                    tenant_id: currentMockProfile.tenant_id,
+                    role: currentMockProfile.role || "member",
+                  }
+                : null;
+            }
+            const principalId = (boundArgs[0] as string) || "user-1";
+            const role = principalId.includes("owner")
+              ? "owner"
+              : principalId.includes("viewer")
+                ? "viewer"
+                : principalId.includes("host")
+                  ? "host"
+                  : "member";
+            return { id: principalId, tenant_id: "t1", role };
+          }
+          return null;
+        }),
+        all: vi.fn(async () => {
+          if (sql.includes("FROM tenant_users")) {
+            if (currentMockProfile) {
+              return currentMockProfile.tenant_id
+                ? {
+                    results: [
+                      {
+                        id: currentMockUser?.id || "user-1",
+                        tenant_id: currentMockProfile.tenant_id,
+                        role: currentMockProfile.role || "member",
+                      },
+                    ],
+                  }
+                : { results: [] };
+            }
+            const principalId = (boundArgs[0] as string) || "user-1";
+            const role = principalId.includes("owner")
+              ? "owner"
+              : principalId.includes("viewer")
+                ? "viewer"
+                : principalId.includes("host")
+                  ? "host"
+                  : "member";
+            return {
+              results: [
+                { id: principalId, tenant_id: "t1", role },
+                { id: principalId, tenant_id: "tenant-A", role },
+              ],
+            };
+          }
+          return { results: [] };
+        }),
+        run: vi.fn(async () => ({ meta: { changes: 1 } })),
+      };
+      return stmt;
+    }),
+  } as any;
+}
+
 function testPublicJwk(): string | undefined {
   // Tokens in this suite are signed with the test RSA key above; the Gateway
   // verifies legacy JWTs against OAUTH_PUBLIC_JWK when provided (tests/dev).
@@ -106,6 +183,7 @@ function testPublicJwk(): string | undefined {
 
 function createMockEnv(overrides: Record<string, unknown> = {}) {
   return {
+    DB: createMockDb(),
     CONNECTOR: { fetch: vi.fn(() => new Response("connector ok")) },
     MCP_CONNECTOR: { fetch: vi.fn(() => new Response("mcp connector ok")) },
     CONNECTOR_SYNC: { fetch: vi.fn(() => new Response("connector-sync ok")) },
@@ -174,6 +252,8 @@ function mockSupabaseAuth(
   user: { id: string; email?: string } | null,
   profile: { tenant_id?: string; role?: string } | null = null
 ) {
+  currentMockUser = user;
+  currentMockProfile = profile;
   globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
     const url =
       typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
@@ -196,6 +276,8 @@ describe("Gateway", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     globalThis.fetch = originalFetch;
+    currentMockUser = null;
+    currentMockProfile = null;
   });
 
   describe("trusted capability actor", () => {
@@ -417,6 +499,18 @@ describe("Gateway", () => {
             return Promise.resolve([]);
           },
           prepare: (sql: string) => {
+            if (sql.includes("tenant_users")) {
+              return {
+                ...statement,
+                bind: () => ({
+                  ...statement,
+                  first: async () => ({ id: "user-1", tenant_id: "t1", role: "member" }),
+                  all: async () => ({ results: [{ id: "user-1", tenant_id: "t1", role: "member" }] }),
+                }),
+                first: async () => ({ id: "user-1", tenant_id: "t1", role: "member" }),
+                all: async () => ({ results: [{ id: "user-1", tenant_id: "t1", role: "member" }] }),
+              };
+            }
             if (sql.includes("SELECT id FROM workspaces WHERE tenant_id")) {
               return {
                 ...statement,
@@ -1003,6 +1097,9 @@ describe("Gateway", () => {
               return null;
             },
             all: async () => {
+              if (sql.includes("FROM tenant_users")) {
+                return { results: [{ id: "user-1", tenant_id: "t1", role: "member" }] };
+              }
               if (sql.includes("FROM tenant_integrations")) {
                 return {
                   results: [
@@ -1072,6 +1169,9 @@ describe("Gateway", () => {
               return null;
             },
             all: async () => {
+              if (sql.includes("FROM tenant_users")) {
+                return { results: [{ id: "user-1", tenant_id: "t1", role: "member" }] };
+              }
               if (sql.includes("FROM tenant_integrations")) {
                 return {
                   results: [
@@ -1110,6 +1210,97 @@ describe("Gateway", () => {
       expect(body.activeWorkContext).toMatchObject({ state: "active", contextId: "work:sales" });
       expect(JSON.stringify(body)).not.toContain("t1:slack-private-connection");
       expect(env.CONNECTOR.fetch).not.toHaveBeenCalled();
+    });
+
+    it("authenticates Connected Ecosystem with genuine Descope session token", async () => {
+      const db = {
+        prepare: (sql: string) => ({
+          bind: (..._args: unknown[]) => ({
+            first: async () => {
+              if (sql.includes("FROM tenant_users")) {
+                return {
+                  id: "descope-user-1",
+                  principal_id: "descope-user-1",
+                  status: "active",
+                  tenant_id: "t1",
+                  role: "member",
+                };
+              }
+              if (sql.includes("FROM tenant_spine_config")) return null;
+              if (sql.includes("FROM active_work_context")) return null;
+              return null;
+            },
+            all: async () => {
+              if (sql.includes("FROM tenant_users")) {
+                return { results: [{ id: "descope-user-1", tenant_id: "t1", role: "member" }] };
+              }
+              if (sql.includes("FROM tenant_integrations")) {
+                return {
+                  results: [
+                    {
+                      provider_config_key: "github",
+                      nango_connection_id: "t1:github-conn",
+                      status: "active",
+                      metadata: "{}",
+                    },
+                  ],
+                };
+              }
+              return { results: [] };
+            },
+            run: async () => ({ meta: { changes: 1 } }),
+          }),
+        }),
+      } as any;
+      const env = createMockEnv({
+        DB: db,
+        AUTH_PROVIDER_PROJECT_ID: "P3KImUawqbaEhUX8Ihoep2ojGTNt",
+      });
+      const resolveIdentitySpy = vi.spyOn(
+        await import("./identity-principal"),
+        "resolveIdentityPrincipal"
+      ).mockResolvedValueOnce({
+        userId: "descope-user-1",
+        email: "user@example.com",
+        tenantId: "t1",
+        membershipTenantIds: ["t1"],
+        roles: ["member"],
+        needsTenantSelection: false,
+      });
+
+      const req = new Request(
+        "https://gateway.spineworkspace.com/api/v1/workbench/connected-ecosystem",
+        {
+          headers: { Authorization: "Bearer descope.valid.session.jwt" },
+        }
+      );
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as any;
+      expect(body.routes).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ capabilityId: "repo.pr.read", provider: "github" }),
+        ])
+      );
+      resolveIdentitySpy.mockRestore();
+    });
+
+    it("rejects Connected Ecosystem with mock or unsigned token when Descope auth is configured", async () => {
+      const env = createMockEnv({
+        AUTH_PROVIDER_PROJECT_ID: "P3KImUawqbaEhUX8Ihoep2ojGTNt",
+      });
+      const req = new Request(
+        "https://gateway.spineworkspace.com/api/v1/workbench/connected-ecosystem",
+        {
+          headers: { Authorization: "Bearer demo.unsigned.token" },
+        }
+      );
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+      expect(res.status).toBe(401);
+      const body = (await res.json()) as any;
+      expect(body.error).toBe("Invalid identity session token");
     });
   });
 

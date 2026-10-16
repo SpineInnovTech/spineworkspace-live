@@ -22,6 +22,28 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-ECO · SPINE-SEC · SPINE-GATEWAY]** Real Descope authentication migration across One Auth to Ecosystem boundary (Flow D) and decommissioning of mock/demo auth (2026-10-16).
+  - **Mock Auth Decommissioning**:
+    - Removed `DemoLoginButton` and conditional demo authentication UI from `apps/web/app/login/page.tsx`; login page renders exclusively `DescopeSignIn` across all environments.
+    - Decommissioned `apps/web/app/api/auth/demo-login/route.ts` to fail closed unconditionally with HTTP 403 Forbidden (`mock_auth_decommissioned`).
+    - Purged `demo_session` cookie setting from `apps/web/lib/supabase/proxy.ts`.
+    - Made `verifyDemoHarnessToken` in `services/gateway/src/demo-harness-auth.ts` fail closed unconditionally. Removed demo token verification and user fabrication bypass from `services/gateway/src/index.ts`.
+  - **Descope Real Auth Verification Hardening**:
+    - Removed blocker in `services/gateway/src/descope-auth.ts` that required `DESCOPE_MANAGEMENT_KEY` for session token validation, enabling edge-native RS256 JWKS verification across all workers configured with `DESCOPE_PROJECT_ID` (`P3KImUawqbaEhUX8Ihoep2ojGTNt`).
+    - Retained host access key exchange via `@descope/node-sdk` when `managementKey` is available.
+    - Updated `services/gateway/src/auth.ts` to check `DESCOPE_PROJECT_ID` without demanding management key for identity queries.
+  - **Connected Ecosystem (Flow D) & Test Alignment**:
+    - Aligned `services/gateway/src/gateway.test.ts`, `services/gateway/src/universal-entry-gateway.test.ts`, and `services/gateway/src/demo-harness-external-tenant.test.ts` to decouple from demo harness issuer tokens and use real signed identity sessions and Descope verification.
+    - Added dedicated test coverage in `gateway.test.ts` verifying Connected Ecosystem authentication via genuine Descope session tokens (HTTP 200 with routes) and rejection of mock/unsigned tokens (HTTP 401).
+  - **Proof**:
+    - `pnpm --filter @spineworkspace/gateway test`: 77/77 test files passed (5 skipped), 684/684 tests passed (5 skipped).
+    - `pnpm --filter @spineworkspace/web test app/api/auth`: 2/2 test files passed, 10/10 tests passed.
+    - `pnpm --filter @spineworkspace/web test lib/mock-auth.test.ts`: 4/4 tests passed (fail-closed verified).
+    - `pnpm run check:architecture`: all 24 architectural boundary rules pass.
+    - `pnpm run validate:config`: OK (85 persisted integrations, 170 semantic capabilities).
+    - `git diff --check`: clean (exit 0).
+
+
 - **[SPINE-OPS · SPINE-UI · SPINE-CAP · SPINE-DOC]** Codebase alignment: Rule R18 brand terminology cleanup and capability registry validator synchronization (2026-10-16).
   - **Rule R18 Brand Terminology Alignment**:
     - Replaced non-compact brand spelling ("Spine Workspace") with canonical compact brand name ("SpineWorkspace") across user-facing surfaces per ADR-2026-09-28-01: `apps/web/app/api/capability/execute/route.ts`, `apps/web/components/settings/settings-surface.tsx`, `apps/web/components/shell/ia-sidebar.tsx`, and `apps/web/components/shell/ia-sidebar-blueprint.test.tsx`.

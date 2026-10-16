@@ -63,7 +63,6 @@ import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
 import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
 import { handleCapabilityStatusRequest } from "./capability-status";
-import { verifyDemoHarnessToken } from "./demo-harness-auth";
 import type { VerifiedPrincipal } from "./descope-auth";
 import { resolveIdentityPrincipal } from "./identity-principal";
 import { profileFromMembershipRows } from "./tenant-membership-profile";
@@ -2385,53 +2384,9 @@ const handler = {
     } else if (authHeader && authHeader.startsWith("Bearer ")) {
       const bearerToken = authHeader.replace("Bearer ", "");
 
-      // 0. Dev-only demo harness token (NOT a production auth path). Accepted
-      //    only outside prod, only when DEMO_AUTH_SECRET is provisioned, and
-      //    only when the HMAC signature verifies. An unsigned token that merely
-      //    claims iss=demo-dev-only returns null and falls through to Descope /
-      //    legacy validation, which rejects it.
-      const demoClaims =
-        env.ENVIRONMENT !== "prod"
-          ? await verifyDemoHarnessToken(bearerToken, env.DEMO_AUTH_SECRET)
-          : null;
-
-      if (demoClaims) {
-        user = { id: demoClaims.sub, email: demoClaims.email };
-        // Demo harness identities resolve like any other user: membership from
-        // the tenant store, never from email domain onto Customer Zero.
-        profile = await fetchProfileByEmail(user.email, env);
-        if ((!profile || !profile.tenant_id) && env.DB) {
-          const memberships = await listPrincipalMemberships(env.DB, user.id);
-          if (memberships.length > 1) {
-            profile = {
-              tenant_id: null,
-              org_id: null,
-              team_id: null,
-              role: "member",
-              needsTenantSelection: true,
-            };
-          } else if (memberships.length === 1) {
-            profile = {
-              tenant_id: memberships[0].tenantId as any,
-              org_id: null,
-              team_id: null,
-              role: memberships[0].role,
-            };
-          }
-        }
-        if (!profile || !profile.tenant_id) {
-          profile = {
-            tenant_id: null,
-            org_id: null,
-            team_id: null,
-            role: "member",
-            needsTenantSelection: Boolean(profile?.needsTenantSelection),
-          };
-        }
-      } else if (
-        (env.AUTH_PROVIDER_PROJECT_ID || env.DESCOPE_PROJECT_ID) &&
-        env.DESCOPE_MANAGEMENT_KEY
-      ) {
+      // 1. Descope real auth — Flow D identity authority.
+      // Validates Descope session tokens (RS256/ES384) or host access keys.
+      if (env.AUTH_PROVIDER_PROJECT_ID || env.DESCOPE_PROJECT_ID) {
         const descopePrincipal = await resolveIdentityPrincipal(bearerToken, env);
         if (!descopePrincipal) {
           return new Response(JSON.stringify({ error: "Invalid identity session token" }), {

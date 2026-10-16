@@ -15,9 +15,9 @@
  * resolved server-side from the verified credential.
  */
 
-import { Suspense, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import { Loader2, FlaskConical } from "lucide-react";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { crossAuthLink, resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
 import { DescopeSignIn } from "@/components/auth/descope-flow";
@@ -52,63 +52,6 @@ const DOMAIN_LABELS: Record<string, string> = {
   legal: "Legal",
   "book-of-records": "Book of Records",
 };
-
-/* ─── Demo Login Button (dev only) ──────────────────────────────── */
-
-function DemoLoginButton({
-  entryDomain,
-  resolvedNext,
-}: {
-  entryDomain: string | null;
-  resolvedNext?: string;
-}) {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-
-  const handleDemoLogin = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/auth/demo-login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ entryDomain, returnTo: resolvedNext }),
-      });
-      const data = (await res.json()) as {
-        authenticated?: boolean;
-        returnTo?: string;
-      };
-      if (data.authenticated) {
-        router.replace(data.returnTo || "/workspace/home");
-      }
-    } catch (err) {
-      console.error("Demo login failed:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="space-y-2">
-      <p className="text-xs text-warning font-medium">Development mode</p>
-      <button
-        onClick={handleDemoLogin}
-        disabled={loading}
-        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-warning/50 bg-warning/10 text-sm font-medium text-warning hover:bg-warning/20 transition disabled:opacity-50"
-      >
-        {loading ? (
-          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-        ) : (
-          <FlaskConical className="w-3.5 h-3.5" />
-        )}
-        Demo Login{entryDomain ? ` (${entryDomain})` : ""}
-      </button>
-      <p className="text-[10px] text-muted-foreground">
-        Gateway validates on every request — this only sets a local session
-        cookie
-      </p>
-    </div>
-  );
-}
 
 /* ─── Login content ─────────────────────────────────────────────── */
 
@@ -156,17 +99,6 @@ function LoginContent() {
         <div className="rounded-lg border border-border bg-card p-4">
           <DescopeSignIn next={resolvedNext} />
         </div>
-
-        {/* Demo login — dev harness only */}
-        {process.env.NODE_ENV !== "production" &&
-          process.env.NEXT_PUBLIC_DEMO_AUTH_ENABLED === "true" && (
-            <div className="rounded-lg border border-dashed border-warning/50 p-4">
-              <DemoLoginButton
-                entryDomain={entryDomain}
-                resolvedNext={resolvedNext}
-              />
-            </div>
-          )}
 
         {/* Footer links */}
         <div className="text-xs text-muted-foreground space-y-1.5">

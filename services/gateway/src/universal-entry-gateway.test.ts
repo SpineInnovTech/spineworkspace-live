@@ -3,7 +3,6 @@ const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
   | undefined;
 import { describe, expect, it, vi } from "vitest";
 import type { DatabaseSync as SqliteDatabase } from "node:sqlite";
-import { DEMO_HARNESS_ISSUER, signDemoHarnessSegment } from "./demo-harness-auth";
 import { signJWT } from "./lib/jwt";
 import gateway from "./index";
 
@@ -89,15 +88,25 @@ function d1(raw: SqliteDatabase) {
 
 const SECRET = "x".repeat(48);
 async function token(sub: string, email: string): Promise<string> {
-  const enc = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
-  const header = enc({ alg: "HS256", typ: "JWT" });
-  const payload = enc({ iss: DEMO_HARNESS_ISSUER, sub, email, exp: Math.floor(Date.now() / 1000) + 600 });
-  return `${header}.${payload}.${await signDemoHarnessSegment(SECRET, `${header}.${payload}`)}`;
+  return signJWT(
+    {
+      iss: "https://auth.spineworkspace.com",
+      aud: "https://app.spineworkspace.com",
+      sub,
+      email,
+      tenant_id: "",
+      role: "member",
+      scope: "",
+      exp: Math.floor(Date.now() / 1000) + 600,
+    },
+    undefined,
+    SECRET
+  );
 }
 function env(raw: SqliteDatabase) {
   return {
     ENVIRONMENT: "test",
-    DEMO_AUTH_SECRET: SECRET,
+    OAUTH_HS256_SECRET: SECRET,
     DB: d1(raw),
     PROJECTION_INLINE_RESOLVERS: "true",
     RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn(async () => undefined) },

@@ -335,7 +335,7 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
 
   // When Descope is configured (gateway-test / prod), accept Descope sessions
   // first so post-auth routing (apps/web resolvePostAuthReturnTo) works.
-  const descopeConfigured = Boolean(env.DESCOPE_PROJECT_ID && env.DESCOPE_MANAGEMENT_KEY);
+  const descopeConfigured = Boolean(env.DESCOPE_PROJECT_ID || env.AUTH_PROVIDER_PROJECT_ID);
   if (descopeConfigured) {
     const principal = await resolveIdentityPrincipal(token, env);
     if (principal) {

@@ -3,12 +3,12 @@ const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
   | undefined;
 import { describe, expect, it, vi } from "vitest";
 import type { DatabaseSync as SqliteDatabase } from "node:sqlite";
-import { DEMO_HARNESS_ISSUER, signDemoHarnessSegment } from "./demo-harness-auth";
+import { signJWT } from "./lib/jwt";
 import gateway from "./index";
 
 /**
- * Seeded-UAT any-user path: a non-Customer-Zero identity (here via the dev-only
- * demo harness) must land in its OWN tenant + workspace through onboarding,
+ * Seeded-UAT any-user path: a non-Customer-Zero identity (via verified identity
+ * session) must land in its OWN tenant + workspace through onboarding,
  * never in Customer Zero. Store shape mirrors the live test D1.
  */
 const DDL = `
@@ -65,22 +65,26 @@ function d1(raw: SqliteDatabase) {
 const SECRET = "x".repeat(48);
 
 async function demoToken(sub: string, email: string): Promise<string> {
-  const enc = (value: object) =>
-    Buffer.from(JSON.stringify(value)).toString("base64url");
-  const header = enc({ alg: "HS256", typ: "JWT" });
-  const payload = enc({
-    iss: DEMO_HARNESS_ISSUER,
-    sub,
-    email,
-    exp: Math.floor(Date.now() / 1000) + 600,
-  });
-  return `${header}.${payload}.${await signDemoHarnessSegment(SECRET, `${header}.${payload}`)}`;
+  return signJWT(
+    {
+      iss: "https://auth.spineworkspace.com",
+      aud: "https://app.spineworkspace.com",
+      sub,
+      email,
+      tenant_id: "",
+      role: "member",
+      scope: "",
+      exp: Math.floor(Date.now() / 1000) + 600,
+    },
+    undefined,
+    SECRET
+  );
 }
 
 function env(raw: SqliteDatabase) {
   return {
     ENVIRONMENT: "test",
-    DEMO_AUTH_SECRET: SECRET,
+    OAUTH_HS256_SECRET: SECRET,
     DB: d1(raw),
     RATE_LIMITS: { get: vi.fn(async () => "0"), put: vi.fn(async () => undefined) },
     ALLOWED_ORIGINS: "http://localhost:3099",
@@ -97,7 +101,7 @@ function call(path: string, token: string, method = "GET") {
   });
 }
 
-describe.skipIf(!DatabaseSync)("demo harness: non-Customer-Zero identity → own tenant + workspace", () => {
+describe.skipIf(!DatabaseSync)("verified identity onboarding: non-Customer-Zero identity → own tenant + workspace", () => {
   it("onboards into its own tenant, and the actor carries the provisioned workspace id", async () => {
     const raw = sqliteDb();
     const token = await demoToken("demo-uat-acme", "owner@demo-uat-acme.example");

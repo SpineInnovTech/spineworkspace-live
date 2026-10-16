@@ -17,19 +17,6 @@ export async function updateSession(request: NextRequest) {
 
   const response = NextResponse.next({ request });
 
-  // Demo session cookie is set ONLY in an explicitly authorized, non-production
-  // demo environment (see isMockAuthEnabled). Production must never receive a
-  // demo_session cookie, so an unauthenticated production request is not turned
-  // into a "signed in" demo user. This mirrors isDemoSession's fail-closed gate.
-  if (isMockAuthEnabled() && !request.cookies.has("demo_session")) {
-    response.cookies.set("demo_session", "true", {
-      path: "/",
-      maxAge: 60 * 60 * 24, // 1 day (demo only; not a persistent production credential)
-      httpOnly: true,
-      sameSite: "lax",
-    });
-  }
-
   // Redirect legacy auth pages to home - no login needed
   if (
     request.nextUrl.pathname.startsWith("/auth/") &&
