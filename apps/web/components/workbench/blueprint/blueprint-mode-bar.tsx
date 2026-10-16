@@ -52,13 +52,13 @@ export interface BlueprintModeBarProps {
 
 const MODES: { id: BlueprintMode; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "workbench", label: "Workbench", icon: LayoutDashboard },
-  { id: "canvas", label: "Canvas", icon: FileText },
   { id: "table", label: "Table", icon: TableIcon },
-  { id: "graph", label: "Graph", icon: Share2 },
-  { id: "twin", label: "Twin", icon: Bot },
+  { id: "canvas", label: "Canvas", icon: FileText },
   { id: "documents", label: "Documents", icon: FileCode },
-  { id: "automations", label: "Automations", icon: Workflow },
+  { id: "graph", label: "Graph", icon: Share2 },
   { id: "analytics", label: "Analytics", icon: BarChart3 },
+  { id: "automations", label: "Automations", icon: Workflow },
+  { id: "twin", label: "Twin", icon: Bot },
 ];
 
 export function BlueprintModeBar({

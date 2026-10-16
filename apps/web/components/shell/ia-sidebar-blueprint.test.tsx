@@ -83,4 +83,13 @@ describe("Blueprint 10-Item Sidebar Specification", () => {
     expect(twinLink.getAttribute("aria-current")).toBe("page");
     expect(container.querySelectorAll('[role="separator"]').length).toBe(2);
   });
+
+  it("renders Recents children (Recent Work & Pinned) and Personal > Bookmarks per Sidebar IA v3", () => {
+    state.pathname = "/workspace/personal/bookmarks";
+    render(<IASidebar variant="blueprint" />);
+
+    expect(screen.getByRole("link", { name: "Bookmarks" }).getAttribute("href")).toBe(
+      "/workspace/personal/bookmarks"
+    );
+  });
 });

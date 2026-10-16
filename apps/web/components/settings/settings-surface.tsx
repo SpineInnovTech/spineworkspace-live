@@ -10,11 +10,16 @@ import Link from "next/link";
 import { useTheme } from "next-themes";
 import {
   ArrowLeft,
+  Bell,
   Building2,
   Cable,
+  CircleDollarSign,
+  HelpCircle,
   Keyboard,
+  Lock,
   Search,
   SlidersHorizontal,
+  Sparkles,
   UserRound,
   Users,
 } from "lucide-react";
@@ -30,9 +35,15 @@ interface SettingsItem {
 }
 
 const SETTINGS_ITEMS: SettingsItem[] = [
+  { id: "my-profile", label: "My Profile", icon: UserRound, group: "Personal" },
   { id: "preferences", label: "Preferences", icon: SlidersHorizontal, group: "Personal" },
+  { id: "notifications", label: "Notifications", icon: Bell, group: "Personal" },
+  { id: "security-sessions", label: "Security & Sessions", icon: Lock, group: "Personal" },
+  { id: "ai-memory", label: "Personal AI & Memory Preferences", icon: Sparkles, group: "Personal" },
+  { id: "personal-connections", label: "Connected Accounts", icon: Cable, group: "Personal" },
+  { id: "plan-usage", label: "Plan & Usage", icon: CircleDollarSign, group: "Personal" },
+  { id: "help-support", label: "Help & Support", icon: HelpCircle, group: "Personal" },
   { id: "shortcuts", label: "Keyboard shortcuts", icon: Keyboard, group: "Personal" },
-  { id: "personal-connections", label: "Connections", icon: Cable, group: "Personal" },
   { id: "org-general", label: "General", icon: Building2, group: "Organization" },
   { id: "org-connections", label: "Connections", icon: Cable, group: "Organization" },
   { id: "membership", label: "Membership", icon: Users, group: "Organization" },
@@ -119,7 +130,78 @@ export function SettingsSurface() {
             <button type="button" className="shrink-0 text-primary hover:underline" onClick={() => void refreshIdentity()}>Retry</button>
           </div>
         ) : null}
+        {selected === "my-profile" ? (
+          <Section title="My Profile" description="Name, title, role, timezone, and personal identity details.">
+            <dl className="space-y-3 rounded-lg border border-border p-4 text-sm">
+              <div>
+                <dt className="text-muted-foreground">Name</dt>
+                <dd className="font-medium text-foreground">{user?.name ?? "Unavailable"}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Email</dt>
+                <dd className="font-medium text-foreground">{user?.email ?? "Unavailable"}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Active Work Projection Role</dt>
+                <dd className="font-medium text-foreground">{displayValue(user?.workProfile?.role)}</dd>
+              </div>
+            </dl>
+          </Section>
+        ) : null}
         {selected === "preferences" ? <PreferencesSection /> : null}
+        {selected === "notifications" ? (
+          <Section title="Notifications" description="Channel, urgency, and digest notification rules.">
+            <div className="space-y-2 rounded-lg border border-border p-4 text-sm">
+              <p className="font-medium text-foreground">Real-time Signal & Approval Alerts</p>
+              <p className="text-xs text-muted-foreground">
+                High-priority SLA breaches, pending Hermes approvals, and My Twin handoffs are delivered to your workspace notification center.
+              </p>
+            </div>
+          </Section>
+        ) : null}
+        {selected === "security-sessions" ? (
+          <Section title="Security & Sessions" description="Passkeys, MFA, active sessions, and device management.">
+            <div className="space-y-2 rounded-lg border border-border p-4 text-sm">
+              <p className="font-medium text-foreground">One Access Governed Session</p>
+              <p className="text-xs text-muted-foreground">
+                Authenticated via Spine One Access with tenant-scoped claim enforcement (Rule R20).
+              </p>
+            </div>
+          </Section>
+        ) : null}
+        {selected === "ai-memory" ? (
+          <Section title="Personal AI & Memory Preferences" description="My Twin tone, default model preference, and personal memory controls.">
+            <div className="space-y-2 rounded-lg border border-border p-4 text-sm">
+              <p className="font-medium text-foreground">Default Model & Continuity Boundary</p>
+              <p className="text-xs text-muted-foreground">
+                Default reasoning engine: <code className="font-mono text-primary">moonshotai/kimi-k3</code> (<code className="font-mono">reasoning_effort: max</code>). Personal continuity memory is isolated from organizational Business Context until explicitly promoted.
+              </p>
+              <Link href="/workspace/twin?tab=memory-continuity" className="inline-block text-xs font-medium text-primary hover:underline">
+                Open My Twin Memory & Continuity →
+              </Link>
+            </div>
+          </Section>
+        ) : null}
+        {selected === "plan-usage" ? (
+          <Section title="Plan & Usage" description="Personal seat, AI token usage, and workspace plan visibility.">
+            <div className="space-y-2 rounded-lg border border-border p-4 text-sm">
+              <p className="font-medium text-foreground">Enterprise Spine Workspace Seat</p>
+              <p className="text-xs text-muted-foreground">
+                Includes full access to all authorized L1 domain projections, 8 workbench modes, and Multi-Host Twin (ChatGPT · Claude · Perplexity · Kimi-K3).
+              </p>
+            </div>
+          </Section>
+        ) : null}
+        {selected === "help-support" ? (
+          <Section title="Help & Support" description="Documentation, keyboard shortcuts, and support channels.">
+            <div className="space-y-2 rounded-lg border border-border p-4 text-sm">
+              <p className="font-medium text-foreground">Spine Workspace Operating Guide</p>
+              <p className="text-xs text-muted-foreground">
+                Press <kbd className="rounded border bg-accent px-1.5 py-0.5 text-xs">⌘ K</kbd> anywhere to jump across views or invoke My Twin for guided assistance.
+              </p>
+            </div>
+          </Section>
+        ) : null}
         {selected === "shortcuts" ? (
           <Section title="Keyboard shortcuts" description="Workspace navigation and command shortcuts.">
             <dl className="flex items-center justify-between gap-4 rounded-lg border border-border px-4 py-3 text-sm">

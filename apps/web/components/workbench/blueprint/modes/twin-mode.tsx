@@ -54,11 +54,14 @@ export interface TwinModeProps {
 export type TwinWorkbenchTabId =
   | "active-work"
   | "openwebui-chat"
-  | "host-estate"
+  | "sessions-projects"
   | "agent-fleet"
+  | "plans-goals"
+  | "host-estate"
+  | "artifacts-canvas"
+  | "memory-continuity"
   | "capabilities-mcp"
-  | "ai-models"
-  | "memory-continuity";
+  | "ai-models";
 
 const TWIN_WORKBENCH_TABS: Array<{
   id: TwinWorkbenchTabId;
@@ -66,13 +69,16 @@ const TWIN_WORKBENCH_TABS: Array<{
   icon: typeof Bot;
   badge?: string;
 }> = [
-  { id: "active-work", label: "Active Work & OODA", icon: Workflow, badge: "Live" },
-  { id: "openwebui-chat", label: "AI Chat (OpenWebUI)", icon: MessageSquare, badge: "Kimi-K3 / Hosts" },
-  { id: "host-estate", label: "Host Estate & Plugins", icon: Globe, badge: "10 Apps" },
-  { id: "agent-fleet", label: "Agent Fleet & Brain", icon: Cpu, badge: "6 Agents" },
-  { id: "capabilities-mcp", label: "Capabilities & MCP", icon: Layers },
-  { id: "ai-models", label: "AI Models & Gateway", icon: Radio },
+  { id: "active-work", label: "Workbench", icon: Workflow, badge: "Live" },
+  { id: "openwebui-chat", label: "Chat", icon: MessageSquare, badge: "Kimi-K3 / Hosts" },
+  { id: "sessions-projects", label: "Sessions & Projects", icon: Layers, badge: "17 Caps" },
+  { id: "agent-fleet", label: "Agents", icon: Cpu, badge: "13 Domains" },
+  { id: "plans-goals", label: "Plans & Goals", icon: Brain, badge: "OODA" },
+  { id: "host-estate", label: "Context & Knowledge", icon: Globe, badge: "10 Apps" },
+  { id: "artifacts-canvas", label: "Artifacts & Canvas", icon: FileCode, badge: "4 Docs" },
   { id: "memory-continuity", label: "Memory & Continuity", icon: Database },
+  { id: "capabilities-mcp", label: "Approvals & Execution", icon: ShieldCheck },
+  { id: "ai-models", label: "Settings", icon: Radio },
 ];
 
 interface PlanStep {
@@ -938,10 +944,120 @@ export function TwinMode({
         </div>
       )}
 
-      {/* ── TAB 7: MEMORY & CONTINUITY ── */}
+      {/* ── TAB: MEMORY & CONTINUITY ── */}
       {activeSubTab === "memory-continuity" && (
         <div className="space-y-6">
           <MemoryContinuitySurface />
+        </div>
+      )}
+
+      {/* ── TAB: SESSIONS & PROJECTS + 17 TWIN CAPABILITIES (TWN-01..TWN-17) ── */}
+      {activeSubTab === "sessions-projects" && (
+        <div className="space-y-6" data-testid="twin-sessions-projects">
+          <Card className="p-6 border-border/80 bg-card/70 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-foreground">Persistent Sessions, Project Spaces & 17 Twin Capabilities</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Multi-turn conversation threads, project workspaces, and canonical Twin capabilities (TWN-01 through TWN-17).
+                </p>
+              </div>
+              <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/20">
+                17 / 17 Twin Capabilities Active
+              </Badge>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              {[
+                { code: "TWN-01", name: "Multi-turn Conversation & Project Spaces", tab: "Chat · Sessions & Projects" },
+                { code: "TWN-02", name: "Role & Context-Aware Reasoning", tab: "Chat · Context & Knowledge" },
+                { code: "TWN-03", name: "Work Decomposition & Structured Plans", tab: "Workbench · Plans & Goals" },
+                { code: "TWN-04", name: "Specialized Domain Agent Orchestration", tab: "Workbench · Agents" },
+                { code: "TWN-05", name: "Governed Tool & Connector Invocation", tab: "Workbench · Approvals" },
+                { code: "TWN-06", name: "Artifact Generation & Co-Editing", tab: "Artifacts & Canvas" },
+                { code: "TWN-07", name: "Approval & Policy Gate Preparation", tab: "Approvals & Execution" },
+                { code: "TWN-08", name: "Personal & Workspace Memory Continuity", tab: "Memory & Continuity" },
+                { code: "TWN-09", name: "Cross-Mode Handoff (Table / Canvas / Graph)", tab: "Workbench · Artifacts" },
+                { code: "TWN-10", name: "Proactive Signal & Risk Surfacing", tab: "Chat · Workbench · Home" },
+                { code: "TWN-11", name: "Meeting, Email & Communication Synthesis", tab: "Chat · Context & Knowledge" },
+                { code: "TWN-12", name: "KPI, Forecast & Scenario Analysis", tab: "Workbench · Analytics" },
+                { code: "TWN-13", name: "Knowledge Retrieval & Grounded Answers", tab: "Chat · Context & Knowledge" },
+                { code: "TWN-14", name: "Automation & Workflow Authoring Assistance", tab: "Workbench · Automations" },
+                { code: "TWN-15", name: "Execution Verification & Outcome Review", tab: "Approvals · Plans & Goals" },
+                { code: "TWN-16", name: "Model, Tool & Memory Preference Control", tab: "Settings · Profile" },
+                { code: "TWN-17", name: "Human-AI Handoff & Collaborative Checkpoints", tab: "Workbench · My Work" },
+              ].map((cap) => (
+                <div key={cap.code} className="rounded-lg border border-border/80 bg-background/70 p-3 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <Badge variant="secondary" className="font-mono text-[10px]">
+                      {cap.code}
+                    </Badge>
+                    <span className="text-[10px] text-emerald-600 font-semibold">Ready</span>
+                  </div>
+                  <p className="font-semibold text-foreground">{cap.name}</p>
+                  <p className="text-[11px] text-muted-foreground">{cap.tab}</p>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* ── TAB: PLANS & GOALS (OODA MATRIX) ── */}
+      {activeSubTab === "plans-goals" && (
+        <div className="space-y-6" data-testid="twin-plans-goals">
+          <Card className="p-6 border-border/80 bg-card/70 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-bold text-foreground">Structured Plans, Milestones & OODA Loop Matrix</h2>
+                <p className="text-xs text-muted-foreground">
+                  Observe → Orient → Decide → Act → Verify across all 13 Spine domains.
+                </p>
+              </div>
+              <Button size="sm" onClick={() => setReviewDialogOpen(true)}>
+                Review Active Plan
+              </Button>
+            </div>
+            <TwinWorkSurface />
+          </Card>
+        </div>
+      )}
+
+      {/* ── TAB: ARTIFACTS & CANVAS ── */}
+      {activeSubTab === "artifacts-canvas" && (
+        <div className="space-y-6" data-testid="twin-artifacts-canvas">
+          <Card className="p-6 border-border/80 bg-card/70 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-bold text-foreground">Generated Artifacts & Shared Canvas Outputs</h2>
+                <p className="text-xs text-muted-foreground">
+                  Reports, tables, canvases, drafts, and structured outputs co-authored with Spine Twin.
+                </p>
+              </div>
+              <Button size="sm" variant="outline" onClick={onOpenCanvas}>
+                Open Interactive Canvas
+              </Button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              {ARTIFACTS.map((art) => (
+                <div
+                  key={art.id}
+                  className="p-4 rounded-lg border border-border/80 bg-muted/30 flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <FileText className="size-4 text-indigo-500" />
+                    <div>
+                      <p className="font-semibold text-foreground">{art.title}</p>
+                      <p className="text-[11px] text-muted-foreground">{art.pages}</p>
+                    </div>
+                  </div>
+                  <Badge variant="outline" className="text-[10px]">
+                    {art.status}
+                  </Badge>
+                </div>
+              ))}
+            </div>
+          </Card>
         </div>
       )}
 

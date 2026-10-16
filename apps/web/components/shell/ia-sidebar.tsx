@@ -22,7 +22,7 @@ import Link from "next/link";
 import { Fragment, useId, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
-  Activity, BarChart3, Bell, BookOpen, BriefcaseBusiness, Building2,
+  Activity, BarChart3, Bell, Bookmark, BookOpen, BriefcaseBusiness, Building2,
   CalendarDays, CheckSquare2, ChevronDown, CircleDollarSign, CircleUser, CreditCard, Database,
   FileText, GitMerge, Globe, History, Home, Inbox, Key, Layers3,
   ListTodo, Lock, Mail, MessageCircle, MessageSquare, Network, NotebookPen, Phone,
@@ -551,13 +551,36 @@ function BlueprintSidebarContent({
           active={pathname === "/workspace" || pathname === "/workspace/home"}
           compact={compact}
         />
-        <BlueprintNavItem
+        <BlueprintCollapsibleNavItem
           href="/workspace/recents"
           label="Recents"
           icon={History}
-          active={pathname === "/workspace/recents" || pathname === "/workspace/recent-work"}
+          active={
+            pathname === "/workspace/recents" ||
+            pathname === "/workspace/recent-work" ||
+            pathname === "/workspace/favorites"
+          }
           compact={compact}
-        />
+          defaultExpanded={
+            pathname === "/workspace/recents" ||
+            pathname === "/workspace/recent-work" ||
+            pathname === "/workspace/favorites"
+          }
+        >
+          <BlueprintSubNavItem
+            href="/workspace/recent-work"
+            label="Recent Work"
+            icon={History}
+            active={pathname === "/workspace/recent-work"}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/favorites"
+            label="Pinned"
+            icon={Star}
+            active={pathname === "/workspace/favorites"}
+          />
+        </BlueprintCollapsibleNavItem>
+
         <BlueprintCollapsibleNavItem
           href="/workspace/personal"
           label="Personal"
@@ -583,6 +606,12 @@ function BlueprintSidebarContent({
             label="Brainstorming"
             icon={Layers3}
             active={pathname === "/workspace/personal/brainstorming"}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/personal/bookmarks"
+            label="Bookmarks"
+            icon={Bookmark}
+            active={pathname === "/workspace/personal/bookmarks"}
           />
           <BlueprintSubNavItem
             href="/workspace/personal/activity"
@@ -680,7 +709,7 @@ function BlueprintSidebarContent({
               </button>
             </div>
 
-            {/* Subitems */}
+            {/* Subitems: My Team, Organization, Authorized Domain Views & In-Page Personal Execution Lists */}
             {workExpanded && (
               <div className="pt-2 pl-4 space-y-1">
                 <Link
@@ -708,7 +737,7 @@ function BlueprintSidebarContent({
                   <span>Organization</span>
                 </Link>
 
-                {/* Role-governed domain views (derived from onboarding work profile) */}
+                {/* Role-governed Authorized Domain Views (derived from onboarding work profile) */}
                 {workItems
                   .filter((item) => item.id !== "all-work" && item.id !== "inbox" && !item.planned)
                   .map((item) => (
@@ -727,10 +756,10 @@ function BlueprintSidebarContent({
                     </Link>
                   ))}
 
-                {/* Personal Execution Workbenches (Inbox, Tasks, Queue, Approvals, Notifications, Recent Work, Favorites) */}
+                {/* Personal Execution Lists (Sidebar IA v3 R51-R62) */}
                 <div className="pt-1.5 mt-1.5 border-t border-white/15 space-y-0.5">
                   <div className="px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/60">
-                    Execution Surfaces
+                    Execution Lists
                   </div>
                   {[
                     { href: "/workspace/inbox", label: "Inbox", icon: Inbox },
@@ -738,8 +767,6 @@ function BlueprintSidebarContent({
                     { href: "/workspace/queue", label: "My Queue", icon: Target },
                     { href: "/workspace/approvals", label: "Approvals", icon: CheckSquare2 },
                     { href: "/workspace/notifications", label: "Notifications", icon: Bell },
-                    { href: "/workspace/recent-work", label: "Recent Work", icon: History },
-                    { href: "/workspace/favorites", label: "Favorites", icon: Star },
                   ].map((execItem) => {
                     const ExecIcon = execItem.icon;
                     return (
@@ -774,45 +801,63 @@ function BlueprintSidebarContent({
           defaultExpanded={pathname.startsWith("/workspace/twin")}
         >
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=active-work"
-            label="Active Work & OODA"
-            icon={Target}
-            active={pathname === "/workspace/twin"}
-          />
-          <BlueprintSubNavItem
             href="/workspace/twin?tab=openwebui-chat"
-            label="AI Chat (OpenWebUI)"
+            label="Chat"
             icon={MessageCircle}
             active={false}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=host-estate"
-            label="Host Estate & Plugins"
-            icon={Globe}
+            href="/workspace/twin?tab=sessions-projects"
+            label="Sessions & Projects"
+            icon={Layers3}
             active={false}
           />
           <BlueprintSubNavItem
+            href="/workspace/twin?tab=active-work"
+            label="Workbench"
+            icon={BriefcaseBusiness}
+            active={pathname === "/workspace/twin"}
+          />
+          <BlueprintSubNavItem
             href="/workspace/twin?tab=agent-fleet"
-            label="Agent Fleet & Brain"
+            label="Agents"
             icon={Sparkles}
             active={false}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=capabilities-mcp"
-            label="Capabilities & MCP"
-            icon={Database}
+            href="/workspace/twin?tab=plans-goals"
+            label="Plans & Goals"
+            icon={Target}
             active={false}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=ai-models"
-            label="AI Models & Gateway"
-            icon={Radio}
+            href="/workspace/twin?tab=host-estate"
+            label="Context & Knowledge"
+            icon={BookOpen}
+            active={false}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/twin?tab=artifacts-canvas"
+            label="Artifacts & Canvas"
+            icon={FileText}
             active={false}
           />
           <BlueprintSubNavItem
             href="/workspace/twin?tab=memory-continuity"
             label="Memory & Continuity"
             icon={History}
+            active={false}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/twin?tab=capabilities-mcp"
+            label="Approvals & Execution"
+            icon={ShieldCheck}
+            active={false}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/twin?tab=ai-models"
+            label="Settings"
+            icon={Settings}
             active={false}
           />
         </BlueprintCollapsibleNavItem>
@@ -827,10 +872,13 @@ function BlueprintSidebarContent({
         >
           <BlueprintSubNavItem
             href="/workspace/platform"
-            label="Platform Hub (Workspace)"
+            label="Platform Hub"
             icon={Network}
             active={pathname === "/workspace/platform"}
           />
+          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            Connected Ecosystem
+          </div>
           <BlueprintSubNavItem
             href="/platform/integration-manager"
             label="Integration Manager"
@@ -849,6 +897,9 @@ function BlueprintSidebarContent({
             icon={Zap}
             active={pathname === "/platform/activation-hub"}
           />
+          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            Capability & AI Infra
+          </div>
           <BlueprintSubNavItem
             href="/platform/capability-manager"
             label="Capability Manager"
@@ -867,6 +918,9 @@ function BlueprintSidebarContent({
             icon={Radio}
             active={pathname === "/platform/ai-models"}
           />
+          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            Spine Intelligence
+          </div>
           <BlueprintSubNavItem
             href="/platform/knowledge"
             label="Knowledge"
@@ -879,6 +933,9 @@ function BlueprintSidebarContent({
             icon={History}
             active={pathname === "/platform/memory-continuity"}
           />
+          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            Automation & Data
+          </div>
           <BlueprintSubNavItem
             href="/platform/automation"
             label="Automation"
@@ -891,6 +948,9 @@ function BlueprintSidebarContent({
             icon={GitMerge}
             active={pathname === "/platform/pipelines"}
           />
+          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            Trust & Operations
+          </div>
           <BlueprintSubNavItem
             href="/platform/governance"
             label="Governance"
@@ -915,10 +975,13 @@ function BlueprintSidebarContent({
         >
           <BlueprintSubNavItem
             href="/workspace/admin"
-            label="Admin Hub (Workspace)"
+            label="Admin Hub"
             icon={Settings}
             active={pathname === "/workspace/admin"}
           />
+          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            Organization & People
+          </div>
           <BlueprintSubNavItem
             href="/admin/organizations"
             label="Organizations"
@@ -926,22 +989,37 @@ function BlueprintSidebarContent({
             active={pathname === "/admin/organizations"}
           />
           <BlueprintSubNavItem
+            href="/admin/workspaces"
+            label="Workspaces"
+            icon={Layers3}
+            active={pathname === "/admin/workspaces"}
+          />
+          <BlueprintSubNavItem
             href="/admin/users"
-            label="Users"
+            label="Users & Teams"
             icon={UserRound}
             active={pathname === "/admin/users"}
           />
+          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            Access & Security
+          </div>
           <BlueprintSubNavItem
             href="/admin/roles"
-            label="Roles"
+            label="Roles & Permissions"
             icon={UserCog}
-            active={pathname === "/admin/roles"}
+            active={pathname === "/admin/roles" || pathname === "/admin/permissions"}
           />
           <BlueprintSubNavItem
-            href="/admin/permissions"
-            label="Permissions"
+            href="/admin/security"
+            label="Identity & Security"
+            icon={Lock}
+            active={pathname === "/admin/security"}
+          />
+          <BlueprintSubNavItem
+            href="/admin/policies"
+            label="Policies & Compliance"
             icon={ShieldCheck}
-            active={pathname === "/admin/permissions"}
+            active={pathname === "/admin/policies"}
           />
           <BlueprintSubNavItem
             href="/admin/audit"
@@ -949,11 +1027,20 @@ function BlueprintSidebarContent({
             icon={FileText}
             active={pathname === "/admin/audit"}
           />
+          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            Billing & Operations
+          </div>
           <BlueprintSubNavItem
             href="/admin/billing"
-            label="Billing"
+            label="Billing & Licensing"
             icon={CreditCard}
-            active={pathname === "/admin/billing"}
+            active={pathname === "/admin/billing" || pathname === "/admin/plan-usage"}
+          />
+          <BlueprintSubNavItem
+            href="/admin/api-keys"
+            label="API Access"
+            icon={Key}
+            active={pathname === "/admin/api-keys"}
           />
           <BlueprintSubNavItem
             href="/admin/deployments"
@@ -962,22 +1049,10 @@ function BlueprintSidebarContent({
             active={pathname === "/admin/deployments"}
           />
           <BlueprintSubNavItem
-            href="/admin/api-keys"
-            label="API Keys"
-            icon={Key}
-            active={pathname === "/admin/api-keys"}
-          />
-          <BlueprintSubNavItem
-            href="/admin/security"
-            label="Security"
-            icon={Lock}
-            active={pathname === "/admin/security"}
-          />
-          <BlueprintSubNavItem
-            href="/admin/plan-usage"
-            label="Paywall & Plan"
-            icon={CircleDollarSign}
-            active={pathname === "/admin/plan-usage"}
+            href="/admin/settings"
+            label="Settings"
+            icon={Settings}
+            active={pathname === "/admin/settings"}
           />
         </BlueprintCollapsibleNavItem>
       </nav>

@@ -22,6 +22,23 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI · SPINE-TWIN · SPINE-ECO · SPINE-GOV]** Full Alignment with `Spine_Workspace_Sidebar_IA_v3_Updated.xlsx` (9 Primary Global Sidebar Entries, 10 `My Twin` Internal Tabs + 17 Twin Capabilities `TWN-01`..`TWN-17`, 5 Platform Categories, 3 Admin Categories, Personal Bookmarks, and 9 Profile Menu Sections) (2026-10-16).
+  - Updated `BlueprintSidebarContent` in `apps/web/components/shell/ia-sidebar.tsx` to match `Shared Shell` R1–R35 & `Sidebar IA v3`:
+    - `Recents` (`/workspace/recents`) expandable with `Recent Work` (`/workspace/recent-work`) and `Pinned` (`/workspace/favorites`).
+    - `Personal` (`/workspace/personal`) expandable with 5 children: `Notes`, `Knowledge Base`, `Brainstorming`, `Bookmarks` (`/workspace/personal/bookmarks`), and `Activity`.
+    - `Communications` (`/workspace/communications`) expandable with 7 children (`Activity Feed`, `Email`, `Calendar`, `Meetings`, `Chat`, `Calls`, `Shared Documents`).
+    - `My Work` (`/workspace/work`) active Royal Blue card with `My Team` (`/workspace/work/team`), `Organization` (`/workspace/work/organization`), role-governed `Authorized Domain Views`, and personal execution lists.
+    - `My Twin` (`/workspace/twin`) expandable with all 10 canonical internal tabs (`Chat`, `Sessions & Projects`, `Workbench`, `Agents`, `Plans & Goals`, `Context & Knowledge`, `Artifacts & Canvas`, `Memory & Continuity`, `Approvals & Execution`, `Settings`).
+    - `Platform` (`/platform` & `/workspace/platform`) organized into the 5 canonical categories (`Connected Ecosystem`, `Capability & AI Infrastructure`, `Spine Intelligence`, `Automation & Data`, `Trust & Operations`).
+    - `Admin` (`/admin` & `/workspace/admin`) organized into the 3 canonical categories (`Organization & People`, `Access & Security`, `Billing & Operations`) and 11 views (`Organizations`, `Workspaces`, `Users & Teams`, `Roles & Permissions`, `Identity & Security`, `Policies & Compliance`, `Audit`, `Billing & Licensing`, `API Access`, `Deployments`, `Settings`).
+  - Reordered Workbench Mode Bar (`apps/web/components/workbench/blueprint/blueprint-mode-bar.tsx`) to the canonical sequence: `Workbench · Table · Canvas · Documents · Graph · Analytics · Automations · Twin`.
+  - Expanded `TwinMode` (`apps/web/components/workbench/blueprint/modes/twin-mode.tsx`) to all 10 canonical internal tabs and rendered all 17 Twin Capabilities (`TWN-01` through `TWN-17`).
+  - Added `apps/web/app/workspace/personal/bookmarks/page.tsx` and expanded `apps/web/components/settings/settings-surface.tsx` with the 9 canonical Profile Menu sections (`My Profile`, `Preferences`, `Notifications`, `Security & Sessions`, `Personal AI & Memory Preferences`, `Connected Accounts`, `Plan & Usage`, `Help & Support`).
+  - Proof:
+    - Vitest: 32/32 test files (165/165 tests) passing across `components/shell`, `components/workbench`, `components/settings`, `app/platform`, and `app/admin`.
+    - TypeScript: `pnpm --filter @spineworkspace/web exec tsc --noEmit` clean (0 errors).
+    - Whitespace/Formatting: `git diff --check` clean (0 warnings).
+
 - **[SPINE-TWIN · SPINE-UI · SPINE-ECO · SPINE-GOV]** Complete 7-Tab AI Workbench in `My Twin`, OpenWebUI Multi-Host Playground (`moonshotai/kimi-k3`), 10-App A2A Host Bridge, and Full Platform (12) + Admin (11) IA Reconciliation (2026-10-16).
   - Upgraded `My Twin` (`apps/web/components/workbench/blueprint/modes/twin-mode.tsx`) into the **7-Tab Complete AI Workbench**:
     - `Active Work & OODA`: Renewal Planning Active Work checklist, Governed Review Dialog, generated artifacts, agent activity stream, and interactive `<TwinWorkSurface />` (Intent Composer + OODA DAG + cryptographic receipt verifier).

@@ -10,14 +10,17 @@ import { ArrowLeft, ShieldCheck } from "lucide-react";
 
 const SECTION_TO_VIEW_KEY: Record<string, keyof typeof ADMIN_VIEWS> = {
   organizations: "organizations",
+  workspaces: "admin",
   users: "users",
   roles: "roles",
   permissions: "permissions",
+  policies: "permissions",
   audit: "audit",
   billing: "billing",
   deployments: "deployments",
   "api-keys": "api-keys",
   security: "security",
+  settings: "admin",
   admin: "admin",
   "plan-usage": "paywall",
   paywall: "paywall",
@@ -25,15 +28,16 @@ const SECTION_TO_VIEW_KEY: Record<string, keyof typeof ADMIN_VIEWS> = {
 
 const ADMIN_NAV_LINKS: Array<{ slug: string; label: string }> = [
   { slug: "organizations", label: "Organizations" },
-  { slug: "users", label: "Users" },
-  { slug: "roles", label: "Roles" },
-  { slug: "permissions", label: "Permissions" },
+  { slug: "workspaces", label: "Workspaces" },
+  { slug: "users", label: "Users & Teams" },
+  { slug: "roles", label: "Roles & Permissions" },
+  { slug: "security", label: "Identity & Security" },
+  { slug: "policies", label: "Policies & Compliance" },
   { slug: "audit", label: "Audit" },
-  { slug: "billing", label: "Billing" },
+  { slug: "billing", label: "Billing & Licensing" },
+  { slug: "api-keys", label: "API Access" },
   { slug: "deployments", label: "Deployments" },
-  { slug: "api-keys", label: "API Keys" },
-  { slug: "security", label: "Security" },
-  { slug: "plan-usage", label: "Paywall & Plan" },
+  { slug: "settings", label: "Settings" },
 ];
 
 export default function AdminDynamicPage() {

@@ -247,7 +247,7 @@ describe("Blueprint Workbench Architecture", () => {
       expect(screen.getByText("Evaluation Agent")).toBeDefined();
     });
 
-    it("switches across all 7 Complete AI Workbench sub-tabs (OpenWebUI Chat, Host Estate & 10-App A2A Bridge, Agent Fleet, Capabilities & MCP, AI Models, Memory & Continuity)", () => {
+    it("switches across all 10 canonical My Twin sub-tabs (Workbench, Chat, Sessions & Projects, Agents, Plans & Goals, Context & Knowledge, Artifacts & Canvas, Memory & Continuity, Approvals & Execution, Settings)", () => {
       render(<TwinMode />);
 
       // Switch to OpenWebUI Chat tab
@@ -257,7 +257,18 @@ describe("Blueprint Workbench Architecture", () => {
       expect(screen.getByText("10 Connected Apps (Host + Spine)")).toBeDefined();
       expect(screen.getByText("Salesforce CRM")).toBeDefined();
 
-      // Switch to Host Estate & Plugins tab
+      // Switch to Sessions & Projects tab (17 Twin Capabilities TWN-01..TWN-17)
+      fireEvent.click(screen.getByTestId("twin-tab-sessions-projects"));
+      expect(screen.getByTestId("twin-sessions-projects")).toBeDefined();
+      expect(screen.getByText("17 / 17 Twin Capabilities Active")).toBeDefined();
+      expect(screen.getByText("TWN-01")).toBeDefined();
+      expect(screen.getByText("TWN-17")).toBeDefined();
+
+      // Switch to Plans & Goals tab
+      fireEvent.click(screen.getByTestId("twin-tab-plans-goals"));
+      expect(screen.getByTestId("twin-plans-goals")).toBeDefined();
+
+      // Switch to Context & Knowledge (Host Estate & Plugins) tab
       fireEvent.click(screen.getByTestId("twin-tab-host-estate"));
       expect(screen.getByText("10 / 10 Apps Accessible")).toBeDefined();
       expect(screen.getByText("ChatGPT Host")).toBeDefined();
@@ -265,7 +276,11 @@ describe("Blueprint Workbench Architecture", () => {
       expect(screen.getByText("Perplexity Host")).toBeDefined();
       expect(screen.getByText("Cloud / Kimi-K3 Runtime")).toBeDefined();
 
-      // Switch to AI Models & Gateway tab
+      // Switch to Artifacts & Canvas tab
+      fireEvent.click(screen.getByTestId("twin-tab-artifacts-canvas"));
+      expect(screen.getByTestId("twin-artifacts-canvas")).toBeDefined();
+
+      // Switch to Settings (AI Models & Gateway) tab
       fireEvent.click(screen.getByTestId("twin-tab-ai-models"));
       expect(
         screen.getByText("Cloudflare Workers AI & Gateway Binding: moonshotai/kimi-k3")

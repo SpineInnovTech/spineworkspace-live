@@ -22,31 +22,46 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+type PlatformCategory =
+  | "Connected Ecosystem"
+  | "Capability & AI Infrastructure"
+  | "Spine Intelligence"
+  | "Automation & Data"
+  | "Trust & Operations";
+
 type PlatformTabKey =
   | keyof typeof PLATFORM_VIEWS
   | "activation-hub"
   | "spine-network";
 
+const PLATFORM_CATEGORIES: PlatformCategory[] = [
+  "Connected Ecosystem",
+  "Capability & AI Infrastructure",
+  "Spine Intelligence",
+  "Automation & Data",
+  "Trust & Operations",
+];
+
 const PLATFORM_TABS: Array<{
   id: PlatformTabKey;
   label: string;
-  group: "Ecosystem" | "Spine" | "Runtime";
+  category: PlatformCategory;
   icon: LucideIcon;
 }> = [
-  { id: "connected-ecosystem", label: "Connected Ecosystem", group: "Ecosystem", icon: Network },
-  { id: "integration-manager", label: "Integration Manager", group: "Ecosystem", icon: GitMerge },
-  { id: "connector-marketplace", label: "Connector Marketplace", group: "Ecosystem", icon: Globe },
-  { id: "activation-hub", label: "Activation & Host Estate", group: "Ecosystem", icon: Zap },
-  { id: "capability-manager", label: "Capability Manager", group: "Spine", icon: Layers3 },
-  { id: "mcp-pool", label: "MCP Pool", group: "Spine", icon: Database },
-  { id: "ai-models", label: "AI Models & Gateway", group: "Spine", icon: Radio },
-  { id: "knowledge", label: "Knowledge", group: "Spine", icon: BookOpen },
-  { id: "memory-continuity", label: "Memory & Continuity", group: "Spine", icon: History },
-  { id: "spine-network", label: "Spine Data Fabric", group: "Spine", icon: Network },
-  { id: "automation", label: "Automation", group: "Runtime", icon: Workflow },
-  { id: "pipelines", label: "Pipelines", group: "Runtime", icon: GitMerge },
-  { id: "governance", label: "Governance", group: "Runtime", icon: ShieldCheck },
-  { id: "observability", label: "Observability", group: "Runtime", icon: BarChart3 },
+  { id: "connected-ecosystem", label: "Connected Ecosystem", category: "Connected Ecosystem", icon: Network },
+  { id: "integration-manager", label: "Integration Manager", category: "Connected Ecosystem", icon: GitMerge },
+  { id: "connector-marketplace", label: "Connector Marketplace", category: "Connected Ecosystem", icon: Globe },
+  { id: "activation-hub", label: "Activation Hub & Host Discovery", category: "Connected Ecosystem", icon: Zap },
+  { id: "capability-manager", label: "Capability Manager & Tool Registry", category: "Capability & AI Infrastructure", icon: Layers3 },
+  { id: "mcp-pool", label: "MCP Pool", category: "Capability & AI Infrastructure", icon: Database },
+  { id: "ai-models", label: "AI Models & Agent Registry", category: "Capability & AI Infrastructure", icon: Radio },
+  { id: "knowledge", label: "Knowledge & Context Assembly", category: "Spine Intelligence", icon: BookOpen },
+  { id: "memory-continuity", label: "Memory & Continuity", category: "Spine Intelligence", icon: History },
+  { id: "spine-network", label: "Entity & Schema Mapping (Spine Fabric)", category: "Spine Intelligence", icon: Network },
+  { id: "automation", label: "Automation & Workflows", category: "Automation & Data", icon: Workflow },
+  { id: "pipelines", label: "Pipelines & Runtime Jobs", category: "Automation & Data", icon: GitMerge },
+  { id: "governance", label: "Governance & Policy Gates", category: "Trust & Operations", icon: ShieldCheck },
+  { id: "observability", label: "Observability, Health & Usage", category: "Trust & Operations", icon: BarChart3 },
 ];
 
 export default function WorkspacePlatformPage() {
@@ -61,42 +76,60 @@ export default function WorkspacePlatformPage() {
 
   return (
     <div className="flex flex-col h-full bg-background overflow-auto" data-testid="workspace-platform-hub">
-      <div className="border-b border-border bg-card px-6 py-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <div className="border-b border-border bg-card px-6 py-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-lg font-bold tracking-tight text-foreground">
                 Spine Platform &amp; Connected Ecosystem
               </h1>
               <Badge variant="secondary" className="text-[11px]">
-                12 Canonical Subsections
+                5 Categories · 26 Platform Views
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Ecosystem discovery, Spine capabilities &amp; MCP pool, 4-scope continuity memory, and governed runtime execution
+              Connected Ecosystem · Capability &amp; AI Infrastructure · Spine Intelligence · Automation &amp; Data · Trust &amp; Operations
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-          {PLATFORM_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
+        {/* 5 Canonical Platform Categories */}
+        <div className="flex flex-wrap gap-2">
+          {PLATFORM_CATEGORIES.map((cat) => {
+            const catTabs = PLATFORM_TABS.filter((t) => t.category === cat);
+            const isCatActive = catTabs.some((t) => t.id === activeTab);
             return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
+              <div
+                key={cat}
                 className={cn(
-                  "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors",
-                  isActive
-                    ? "bg-[#1961c8] text-white shadow-sm"
-                    : "bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted"
+                  "flex items-center gap-1 rounded-xl border px-2.5 py-1.5",
+                  isCatActive ? "border-primary/40 bg-primary/5" : "border-border/70 bg-muted/20"
                 )}
               >
-                <Icon className="size-3.5 shrink-0" />
-                <span>{tab.label}</span>
-              </button>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground pr-1">
+                  {cat}:
+                </span>
+                {catTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={cn(
+                        "flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors",
+                        isActive
+                          ? "bg-[#1961c8] text-white shadow-sm"
+                          : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                      )}
+                    >
+                      <Icon className="size-3 shrink-0" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             );
           })}
         </div>
