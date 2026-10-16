@@ -10,14 +10,15 @@
 Canonical identity (ADR-2026-09-28-01): **SpineWorkspace** is the single
 identity — company-facing brand, product, and platform (compact form is
 canonical everywhere; "Spine Workspace" is informal prose only).
-**Spine InnovLabs** is the parent company / org name — the entity layer
-above SpineWorkspace (founder direction 2026-09-30).
+**Spine InnovTech Private Limited** (display: **Spine InnovTech**) is the
+parent company / org name — the entity layer above SpineWorkspace
+(ADR-2026-10-16-01, superseding the earlier "Spine InnovLabs" name).
 Code identifiers keep `@spineworkspace/*`, repo/service names, and the
 `spineworkspace` tenant slug. Leftover `integratewise-*` Cloudflare resource
 names are inventory IDs, not product DNS. `integratewise.ai` is not a live host.
 
-**Agent declaration (mandatory):** "I have read the SpineInnovLabs constitutional documents"
-Parent = Spine InnovLabs. Product = SpineWorkspace (`spineworkspace.com`).
+**Agent declaration (mandatory):** "I have read the Spine InnovTech constitutional documents"
+Parent = Spine InnovTech Private Limited. Product = SpineWorkspace (`spineworkspace.com`).
 
 > **SpineWorkspace:** the self-organizing shared workspace where humans and AI work from the same governed business context, each with its own continuity memory — the workspace around continuously assembled business context is the product.
 >
@@ -42,7 +43,7 @@ Read and follow [`docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md`](docs/canon/E2E-FIR
 Before proposing or implementing anything that touches product behavior,
 schemas, projections, connectors, memory, governance, or execution:
 
-1. `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md` — constitutional product rule (SpineWorkspace / Spine InnovLabs)
+1. `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md` — constitutional product rule (SpineWorkspace / Spine InnovTech)
 2. `docs/canonical/07-FULL-ARCHITECTURE-ASCII-MAP-AND-FLOWS.md` — **full architecture ASCII map** (YAML boot-first, flows A–D, linking, entry, execution; mandatory after `00`)
 3. `docs/canonical/CONTEXT-FIRST-MASTER-IMPLEMENTATION-PLAN.md` — execution plan after `07` (Context Assembly is the product mechanism; ADR-2026-10-08-01). A merged PR is not product completion.
 4. `docs/canon/README.md` — agent-ready operating pack index (step-by-step companions to `07`)

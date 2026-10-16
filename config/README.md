@@ -52,4 +52,4 @@ gateway.test.spineworkspace.com
 gateway.spineworkspace.com
 ```
 
-Public product hosts are always under `spineworkspace.com` (SpineWorkspace). Parent is Spine InnovLabs. `integratewise.ai` is a retired domain, not a live host. The compiler rejects `gateway.{env}.integratewise.ai` and any other owned product hostname off `domain.root`. Host access keys bind to an explicit Descope tenant (`--host-tenant` or YAML `identity.descope.hostTenant`); they never default to Customer Zero.
+Public product hosts are always under `spineworkspace.com` (SpineWorkspace). Parent is Spine InnovTech (legal entity Spine InnovTech Private Limited). `integratewise.ai` is a retired domain, not a live host. The compiler rejects `gateway.{env}.integratewise.ai` and any other owned product hostname off `domain.root`. Host access keys bind to an explicit Descope tenant (`--host-tenant` or YAML `identity.descope.hostTenant`); they never default to Customer Zero.

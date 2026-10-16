@@ -1,39 +1,60 @@
-# apps/marketing — Spine Workspace site content
+# apps/marketing — SpineWorkspace product site content
 
-This site is not Spine InnovLabs. The parent lists the products. Choosing Spine Workspace opens this site.
+This is the **SpineWorkspace product site** on `spineworkspace.com`. It is not the corporate
+site. The corporate site (separate "spine marketing" repo, `spineinnovtech.spineworkspace.com`)
+covers who we are, what we are, the company introduction, and the full product catalog. This
+site speaks for the **product**: what SpineWorkspace is, the solutions it gives, and the
+defensible moat. Choosing SpineWorkspace from the corporate catalog opens this site.
 
-This site has two surfaces only:
+This site has these surfaces:
 
-1. A simple landing page at the apex, `spineworkspace.com`.
-2. A sign-in and sign-up door on each operating subdomain.
+1. The product home and product pages at the apex `spineworkspace.com` (product, solutions,
+   platform, integrations, pricing, contact — see `PRODUCT-SITE-COPY-PACK.md`).
+2. A sign-in and sign-up door on each operating subdomain (`{lens}.spineworkspace.com`).
 
-Same workspace. Same tenant. Same governed business context. The subdomain selects the work lens. It does not create a separate product.
+Same workspace. Same tenant. Same governed business context. The subdomain selects the work
+lens. It does not create a separate product.
 
-Doctrine on every surface: Context you own. AI you rent. Approval in between. Humans govern. AI helps. Spine preserves continuity.
+Doctrine on every surface: Context you own. AI you rent. Approval in between. Humans govern.
+AI helps. Spine preserves continuity. The defensible difference (reuse connections, shared
+context, user decides, Spine Network MCP continuity) is sourced from
+`POSITIONING-DIFFERENTIATION.md`.
 
-Do not promise complete context, unrestricted access, universal connectivity, or an Account 360 on day one. Do not put a fabricated dashboard on the landing page. Do not ask for connectors before sign-in.
+Do not promise complete context, unrestricted access, universal connectivity, or an **Account
+360 on day one** — Account 360 is an output the Spine assembles over time, never an entry
+feature. Do not put a fabricated dashboard on the landing page. Do not ask for connectors
+before sign-in. All claims are bound by `MARKETING-CLAIM-VALIDATION-GATE.md`.
 
 Host spelling: `support.spineworkspace.com`, not `suppport`. `ops.spineworkspace.com`, not `Ops`.
 
 ---
 
-## Landing page — `spineworkspace.com`
+## Product home — `spineworkspace.com`
 
 Category: The connected workspace for people and AI
 
 Headline: Your work already has the data. SpineWorkspace gives it context.
 
-Support: A connected workspace where people and their AI Twin work from the same governed business context — across the tools the company already uses.
+Support: A connected workspace where people and their AI Twin work from the same governed
+business context — across the tools and hosts the company already uses. We don't reinvent your
+connections; Spine Network MCP establishes continuity across what's already connected.
 
-Primary: Start Workspace Free
+Primary: Start your workspace
 Secondary: See how work comes together
 Confidence: Context you own. AI you rent. Approval in between.
 
-No product screenshot. No logo wall. No Account 360.
+No product screenshot presented as live state. No logo wall. No Account 360 on the home page.
 
-One short problem line: The work is already in the tools. The context between them keeps disappearing.
+Problem line: The work is already in the tools. The context between them keeps disappearing.
 
-One proof line: Nothing consequential runs until you accept it.
+Difference line (the moat): The human and the AI work on the same business context. Agents do
+the hard work of gathering context from scattered tools and hosts; the user decides what
+happens. Useful from day one, with no reengineering.
+
+Proof line: Nothing consequential runs until you accept it.
+
+The product pages (full copy in `PRODUCT-SITE-COPY-PACK.md`): `/product`, `/platform`,
+`/solutions` + `/solutions/[hostLabel]`, `/integrations`, `/pricing`, `/contact`.
 
 Lens entry, as text links, not a second homepage:
 
@@ -41,15 +62,19 @@ Account Success · Technical Account Success · Business Operations · Finance �
 
 Each link goes to that subdomain’s sign-in.
 
-Footer: Spine Workspace is a Spine InnovLabs product. Parent link returns to Spine InnovLabs. Trust link states: historical recall does not grant authority. No control-plane navigation.
+Footer: SpineWorkspace is a product of Spine InnovTech Private Limited. The corporate link
+returns to the Spine InnovTech corporate site. Trust link states: historical recall does not
+grant authority. No control-plane navigation.
 
 How work comes together, one section, not a catalog:
 
-Sign in through the lens you work in. Land in My Work. Discovery reads the host the company already uses. The Twin prepares. A person or policy grants the exact scope. The connected system acts. The result is verified.
+Sign in through the lens you work in. Land in My Work. Discovery reads the host the company
+already uses. The Twin prepares. A person or policy grants the exact scope. The connected
+system acts. The result is verified.
 
-Day 1: My Work, Today, tasks, lists, connect sources.
+Day 1: a ready-to-work workspace — My Work, Today, tasks, lists, connect sources. No reengineering.
 As context grows: signals, risks, relationships.
-When evidence is sufficient: account or entity synthesis.
+When evidence is sufficient: account or entity synthesis (e.g. Account 360).
 
 Close: Stop rebuilding context every morning.
 
@@ -59,7 +84,7 @@ Close: Stop rebuilding context every morning.
 
 Every subdomain uses this frame. Only the lens name, the work line, and the examples change.
 
-Title: Sign in to {Lens} · Spine Workspace
+Title: Sign in to {Lens} · SpineWorkspace
 
 Headline: {Lens}. Same workspace. Your work.
 
@@ -259,4 +284,9 @@ Example: blocked work with a named owner. Source: Work.
 
 ## What this site does not contain
 
-Company about, portfolio, blog, changelog, platform console, Spine Fabric essay, pricing tables with invented numbers, certification marks, and a full Account 360 as the first screen. Those stay on Spine InnovLabs, or they wait until the claim is real.
+Company "about" and story, the full product catalog/portfolio, the corporate blog, platform
+console, and company changelog — those live on the corporate Spine InnovTech site, and the
+product site links to them. This product site also never carries: pricing tables with invented
+numbers, certification marks it hasn't earned, a fabricated command center, or a full Account
+360 presented as the day-one first screen. The product site's own `/pricing` states real entry
+terms only; unproven claims wait until the claim is real (`MARKETING-CLAIM-VALIDATION-GATE.md`).

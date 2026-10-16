@@ -7,25 +7,25 @@ import { resolveFlags, resolveUrlRule, resolvedPublicSites } from "./resolve-pub
 describe("resolve-public-site-urls", () => {
   const config = loadPublicSitesConfig();
 
-  it("prod uses public_url when innovlabs_canonical_live is false", () => {
+  it("prod uses public_url when innovtech_canonical_live is false", () => {
     const flags = resolveFlags(config.flags, { CANONICAL_REDIRECTS_ENABLED: "false" });
-    expect(flags.innovlabs_canonical_live).toBe(false);
-    expect(resolveUrlRule("spine_innovlabs_site", config, "prod", flags)).toBe(
-      "https://spineinnovlabs.spineworkspace.com",
+    expect(flags.innovtech_canonical_live).toBe(false);
+    expect(resolveUrlRule("spine_innovtech_site", config, "prod", flags)).toBe(
+      "https://spineinnovtech.spineworkspace.com",
     );
   });
 
   it("prod uses canonical_url when CANONICAL_REDIRECTS_ENABLED is true", () => {
     const flags = resolveFlags(config.flags, { CANONICAL_REDIRECTS_ENABLED: "true" });
-    expect(resolveUrlRule("spine_innovlabs_site", config, "prod", flags)).toBe(
-      "https://spineinnovlabs.com",
+    expect(resolveUrlRule("spine_innovtech_site", config, "prod", flags)).toBe(
+      "https://spineinnovtech.com",
     );
   });
 
-  it("dev innovlabs host comes from dev environment slice", () => {
+  it("dev innovtech host comes from dev environment slice", () => {
     const flags = resolveFlags(config.flags, {});
-    expect(resolveUrlRule("spine_innovlabs_site", config, "dev", flags)).toBe(
-      "https://spineinnovlabs-marketing-dev.workers.dev",
+    expect(resolveUrlRule("spine_innovtech_site", config, "dev", flags)).toBe(
+      "https://spineinnovtech-marketing-dev.workers.dev",
     );
   });
 

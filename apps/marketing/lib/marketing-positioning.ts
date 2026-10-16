@@ -1,6 +1,7 @@
 /** Canonical public language for the marketing application. */
 export const MARKETING_POSITIONING = {
-  companyName: "Spine InnovLabs",
+  companyName: "Spine InnovTech",
+  legalEntity: "Spine InnovTech Private Limited",
   productName: "SpineWorkspace",
   category: "The connected workspace for people and AI",
   platformCategory: "Operational Continuity Platform",

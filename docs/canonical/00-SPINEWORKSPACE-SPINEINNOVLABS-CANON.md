@@ -1,4 +1,4 @@
-# SpineWorkspace / Spine InnovLabs — Canon
+# SpineWorkspace / Spine InnovTech — Canon
 
 **Class:** CANON — this is the only document permitted to redefine architecture.
 **Status:** CURRENT
@@ -30,14 +30,16 @@ SPINEWORKSPACE
 > The workspace where humans and AI work on the same business context, with separate continuity,
 > governed execution, and one continuous work loop.
 
-**Spine InnovLabs**
+**Spine InnovTech Private Limited** (display: **Spine InnovTech**)
 
 > The parent company and org — the entity layer above SpineWorkspace. The identity, connectivity,
 > discovery, activation, Spine, capabilities, governance, execution and continuity required to make
 > SpineWorkspace possible come from the platform layer beneath the product.
 
-SpineWorkspace is the product and the platform. Spine InnovLabs is the parent company and org.
-Never use Spine InnovLabs as the product name; never use SpineWorkspace as the parent company name.
+SpineWorkspace is the product and the platform. Spine InnovTech Private Limited is the parent
+company and org (display name **Spine InnovTech**; legal/copyright line **© Spine InnovTech
+Private Limited**). Never use Spine InnovTech as the product name; never use SpineWorkspace as the
+parent company name. "Spine InnovLabs" is superseded (ADR-2026-10-16-01).
 
 **Core principle**
 
@@ -86,7 +88,7 @@ recorded in [`17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](17-IMPLEMENTATIO
 | Term                                         | Definition                                                                                                                         |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | **SpineWorkspace**                           | The product. The workspace where humans and AI work on shared business context.                                                    |
-| **Spine InnovLabs**                         | Parent company / org name — the entity layer above SpineWorkspace (ADR-2026-09-28-01, founder direction 2026-09-30). The platform beneath the product is SpineWorkspace itself. |
+| **Spine InnovTech Private Limited**          | Parent company / org name — the entity layer above SpineWorkspace (ADR-2026-10-16-01, superseding ADR-2026-09-28-01). Display name **Spine InnovTech**; legal/copyright line **© Spine InnovTech Private Limited. All rights reserved.** "Spine InnovLabs" is retired. The platform beneath the product is SpineWorkspace itself. |
 | **Human Workbench**                          | The primary human operating experience.                                                                                            |
 | **AI Workbench**                             | The AI operating environment over the same Business Context Spine.                                                                 |
 | **Twin**                                     | The human-facing contextual AI coworker, operating **inside** the AI Workbench. Twin _is not_ the AI Workbench.                    |
