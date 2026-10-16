@@ -22,6 +22,23 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI · SPINE-TWIN · SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC]** 7-Step Account Success Renewal-Risk Acceptance Journey, Synchronized Workbench Modes (`Table → Graph → Canvas → Documents → Twin`), Governed Retrieval & Hermes Provider Readback Reconciliation, and Rule R20 Cross-Tenant Denial (2026-10-16).
+  - Added `apps/web/components/workbench/blueprint/tenant-work-continuity.ts`:
+    - Tenant-scoped connected account registry (`CONNECTED_ACCOUNTS` with `externalRecordId`, `sourceProvider`, `contractClause`, `riskSummary`, `recommendedIntervention`), `resolveAccountRecord`, `resolveTenantConnectedEstate(tenantId)`, `saveWorkSession`, `loadTenantWorkSession`, `resumeWorkSession(workId, requestingTenantId)` (enforcing Architecture Rule R20 `CROSS_TENANT_ACCESS_DENIED`), and `executeAndReconcileIntervention` (`providerReadbackStatus: "VERIFIED_IN_SOURCE_PROVIDER"`, `reconciliationState: "RECONCILED_AND_CANONICAL_UPDATED"`).
+  - Synchronized active account context (`selectedAccount`) and reconciled execution state (`reconciledReceipt`) across `BlueprintWorkbench` (`apps/web/components/workbench/blueprint/blueprint-workbench.tsx`) and all mode surfaces:
+    - `TableMode` (`apps/web/components/workbench/blueprint/modes/table-mode.tsx`): interactive row selection (`select-account-${id}`) and synchronized `Open Canvas` transition.
+    - `CanvasMode` (`apps/web/components/workbench/blueprint/modes/canvas-mode.tsx`): dynamic `${account} — Renewal Plan`, source provider record ID, and executive summary.
+    - `GraphMode` (`apps/web/components/workbench/blueprint/modes/graph-mode.tsx`): dynamic `${account} — Context Graph` and central hub entity node.
+    - `DocumentsMode` (`apps/web/components/workbench/blueprint/modes/documents-mode.tsx`): dynamic `Governed Documents & Contracts — ${account}` and account-scoped MSA/renewal strategy artifacts.
+    - `TwinMode` (`apps/web/components/workbench/blueprint/modes/twin-mode.tsx`):
+      - `Workbench` (`active-work` tab): active account badge, dynamic work goal, retrieved source evidence (`contractClause`), renewal risk explanation (`riskSummary`), proposed intervention (`recommendedIntervention`), and live reconciled execution receipt.
+      - `Context & Knowledge` (`host-estate` tab): governed context retrieval panel with tenant authorization check (R20) and retrieved source contract evidence.
+      - `Approvals & Execution` (`capabilities-mcp` tab): interactive `Approve & Dispatch via Hermes` pipeline emitting verified provider readback (`VERIFIED_IN_SOURCE_PROVIDER`) and canonical Spine reconciliation (`RECONCILED_AND_CANONICAL_UPDATED`).
+  - Proof:
+    - Vitest: 32/32 test files (166/166 tests) passing, including the 7-step end-to-end acceptance test in `apps/web/components/workbench/blueprint/blueprint-workbench.test.tsx`.
+    - TypeScript: `pnpm --filter @spineworkspace/web exec tsc --noEmit` clean (0 errors).
+    - Whitespace/Formatting: `git diff --check` clean (0 warnings).
+
 - **[SPINE-UI · SPINE-TWIN · SPINE-ECO · SPINE-GOV]** Full Alignment with `Spine_Workspace_Sidebar_IA_v3_Updated.xlsx` (9 Primary Global Sidebar Entries, 10 `My Twin` Internal Tabs + 17 Twin Capabilities `TWN-01`..`TWN-17`, 5 Platform Categories, 3 Admin Categories, Personal Bookmarks, and 9 Profile Menu Sections) (2026-10-16).
   - Updated `BlueprintSidebarContent` in `apps/web/components/shell/ia-sidebar.tsx` to match `Shared Shell` R1–R35 & `Sidebar IA v3`:
     - `Recents` (`/workspace/recents`) expandable with `Recent Work` (`/workspace/recent-work`) and `Pinned` (`/workspace/favorites`).

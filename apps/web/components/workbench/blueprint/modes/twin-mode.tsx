@@ -44,8 +44,19 @@ import { RealAiModelsView } from "@/components/iw/views/ai-models-view";
 import { CapabilityManagerPanel } from "@/components/platform/capability-manager-panel";
 import { McpPoolPanel } from "@/components/platform/mcp-pool-panel";
 import { PLATFORM_VIEWS } from "@/components/iw/views/platform";
+import {
+  createDefaultWorkSession,
+  executeAndReconcileIntervention,
+  resolveAccountRecord,
+  resolveTenantConnectedEstate,
+  type ReconciledExecutionReceipt,
+} from "../tenant-work-continuity";
 
 export interface TwinModeProps {
+  selectedAccount?: string;
+  tenantId?: string;
+  reconciledReceipt?: ReconciledExecutionReceipt | null;
+  onExecuteAndReconcile?: () => void;
   onOpenCanvas?: () => void;
   initialSubTab?: TwinWorkbenchTabId;
   className?: string;
@@ -217,6 +228,10 @@ const INITIAL_CHAT_TURNS: ChatTurn[] = [
 ];
 
 export function TwinMode({
+  selectedAccount = "Acme Corp",
+  tenantId = "cust_zero_tenant",
+  reconciledReceipt = null,
+  onExecuteAndReconcile,
   onOpenCanvas,
   initialSubTab = "active-work",
   className,
@@ -232,9 +247,14 @@ export function TwinMode({
     }
   }, []);
 
+  const accountRecord = resolveAccountRecord(selectedAccount);
+  const tenantEstate = resolveTenantConnectedEstate(tenantId);
+
   const [steps, setSteps] = useState<PlanStep[]>(STEPS);
   const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
-  const [isApproved, setIsApproved] = useState(false);
+  const [localReceipt, setLocalReceipt] = useState<ReconciledExecutionReceipt | null>(reconciledReceipt);
+  const effectiveReceipt = reconciledReceipt ?? localReceipt;
+  const isApproved = Boolean(effectiveReceipt);
 
   // OpenWebUI Chat state
   const [selectedModel, setSelectedModel] = useState<string>("moonshotai/kimi-k3");
@@ -247,7 +267,10 @@ export function TwinMode({
   const progressPercent = Math.round((completedCount / steps.length) * 100);
 
   const handleApprovePlan = () => {
-    setIsApproved(true);
+    const baseSession = createDefaultWorkSession(tenantId, accountRecord.account);
+    const reconciled = executeAndReconcileIntervention(baseSession);
+    setLocalReceipt(reconciled.reconciledReceipt);
+    onExecuteAndReconcile?.();
     setSteps((prev) =>
       prev.map((s) =>
         s.id === "s4" || s.id === "s5" ? { ...s, status: "completed" } : s
@@ -359,6 +382,13 @@ export function TwinMode({
                 </h1>
                 <Badge
                   variant="outline"
+                  data-testid="twin-active-account-badge"
+                  className="text-xs bg-primary/10 text-primary border-primary/20"
+                >
+                  Active Account: {accountRecord.account}
+                </Badge>
+                <Badge
+                  variant="outline"
                   className={cn(
                     "text-xs font-semibold px-2.5 py-0.5",
                     isApproved
@@ -370,7 +400,7 @@ export function TwinMode({
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                AI coordination, plans, agent work and artifacts
+                AI coordination, plans, agent work and artifacts · Tenant: {tenantEstate.organizationName}
               </p>
             </div>
 
@@ -417,10 +447,64 @@ export function TwinMode({
                     <Brain className="size-3.5" />
                     <span>Work Goal</span>
                   </span>
-                  <p className="text-sm font-semibold text-foreground">
-                    Analyze renewal risks for Acme Corp and prepare an intervention plan.
+                  <p className="text-sm font-semibold text-foreground" data-testid="twin-work-goal">
+                    Analyze renewal risks for {accountRecord.account} and prepare an intervention plan.
                   </p>
                 </div>
+
+                {/* Governed Evidence Retrieval, Risk Explanation & Proposed Intervention */}
+                <div
+                  className="rounded-xl border border-border/80 bg-background/70 p-4 space-y-3 text-xs"
+                  data-testid="twin-evidence-proposal-card"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold uppercase tracking-wider text-muted-foreground">
+                      Retrieved Source Evidence ({accountRecord.sourceProvider} · {accountRecord.externalRecordId})
+                    </span>
+                    <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-600 border-emerald-500/20">
+                      Governed Context Verified
+                    </Badge>
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="text-foreground font-medium" data-testid="twin-risk-explanation">
+                      {accountRecord.riskSummary}
+                    </p>
+                    <p className="text-primary font-semibold" data-testid="twin-proposed-intervention">
+                      Proposed Intervention: {accountRecord.recommendedIntervention}
+                    </p>
+                  </div>
+                </div>
+
+                {effectiveReceipt && (
+                  <div
+                    className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2 text-xs"
+                    data-testid="twin-reconciled-receipt"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                        <CheckCircle2 className="size-4" />
+                        <span>Provider Readback &amp; Reconciled Execution Receipt</span>
+                      </span>
+                      <Badge className="bg-emerald-600 text-white font-mono text-[10px]">
+                        {effectiveReceipt.receiptId}
+                      </Badge>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                      <div>
+                        <span className="text-muted-foreground">Source Readback: </span>
+                        <span className="font-mono font-semibold text-foreground">
+                          {effectiveReceipt.providerReadbackStatus} ({effectiveReceipt.sourceProvider})
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Reconciliation: </span>
+                        <span className="font-mono font-semibold text-emerald-600">
+                          {effectiveReceipt.reconciliationState}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs font-medium">
@@ -482,6 +566,16 @@ export function TwinMode({
                   >
                     <ShieldCheck className="size-3.5" />
                     <span>Review Plan</span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={handleApprovePlan}
+                    data-testid="btn-approve-execute-hermes"
+                    className="h-8 text-xs font-medium gap-1.5 border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10"
+                  >
+                    <CheckCircle2 className="size-3.5" />
+                    <span>{isApproved ? "Re-Verify Source Provider" : "Approve & Execute via Hermes"}</span>
                   </Button>
                   <Button
                     size="sm"
@@ -836,9 +930,59 @@ export function TwinMode({
         </div>
       )}
 
-      {/* ── TAB 3: HOST ESTATE, PLUGIN MARKETPLACE & 10-APP A2A BRIDGE ── */}
+      {/* ── TAB 3: CONTEXT & KNOWLEDGE (GOVERNED RETRIEVAL + HOST ESTATE) ── */}
       {activeSubTab === "host-estate" && (
         <div className="space-y-6">
+          {/* Governed Context & Evidence Retrieval Panel */}
+          <Card
+            className="p-6 border-border/80 bg-card/80 space-y-4"
+            data-testid="twin-governed-retrieval-panel"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-foreground">
+                  Governed Context Retrieval — {accountRecord.account} ({accountRecord.externalRecordId})
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Tenant-scoped evidence assembled from {accountRecord.sourceProvider}, Zendesk Support, and Legal R2 Vault for {tenantEstate.organizationName}.
+                </p>
+              </div>
+              <Badge variant="outline" className="text-xs bg-emerald-500/10 text-emerald-600 border-emerald-500/20">
+                R20 Tenant Verified ({tenantEstate.tenantId})
+              </Badge>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div className="rounded-lg border border-border bg-background/70 p-3.5 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-foreground">{accountRecord.sourceProvider}</span>
+                  <Badge variant="secondary" className="font-mono text-[10px]">{accountRecord.externalRecordId}</Badge>
+                </div>
+                <p className="text-muted-foreground">
+                  ARR: <strong className="text-foreground">{accountRecord.arr}</strong> · Health: <strong className="text-foreground">{accountRecord.healthScore} ({accountRecord.health})</strong> · Renewal: {accountRecord.renewal}
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-background/70 p-3.5 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-foreground">Zendesk Support Telemetry</span>
+                  <Badge variant="secondary" className="font-mono text-[10px]">{accountRecord.openTickets} Open</Badge>
+                </div>
+                <p className="text-muted-foreground">
+                  {accountRecord.criticalTickets} critical SLA tickets flagged prior to renewal window. Stakeholder: {accountRecord.owner}.
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-background/70 p-3.5 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-foreground">Legal R2 Contract Vault</span>
+                  <Badge variant="secondary" className="font-mono text-[10px]">Verified</Badge>
+                </div>
+                <p className="text-muted-foreground">
+                  {accountRecord.contractClause}
+                </p>
+              </div>
+            </div>
+          </Card>
+
           <Card className="p-6 border-primary/20 bg-gradient-to-r from-indigo-500/5 via-background to-emerald-500/5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
@@ -907,9 +1051,67 @@ export function TwinMode({
         </div>
       )}
 
-      {/* ── TAB 5: CAPABILITIES & MCP POOL ── */}
+      {/* ── TAB 5: APPROVALS & EXECUTION (GOVERNED PIPELINE + CAPABILITIES & MCP) ── */}
       {activeSubTab === "capabilities-mcp" && (
         <div className="space-y-8">
+          <Card
+            className="p-6 border-border/80 bg-card/80 space-y-4"
+            data-testid="twin-approvals-execution-pipeline"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-bold text-foreground">
+                  Governed Approval, Hermes Dispatch &amp; Provider Readback — {accountRecord.account}
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Capability → Governance → Hermes → {accountRecord.sourceProvider} ({accountRecord.externalRecordId}) → Provider Readback → Reconciled Receipt
+                </p>
+              </div>
+              <Button
+                size="sm"
+                onClick={handleApprovePlan}
+                data-testid="btn-approve-dispatch-hermes"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 text-xs"
+              >
+                <ShieldCheck className="size-3.5" />
+                <span>{effectiveReceipt ? "Re-Verify Provider Readback" : "Approve, Dispatch & Verify Readback"}</span>
+              </Button>
+            </div>
+
+            <div className="rounded-lg border border-border bg-background/70 p-4 space-y-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-foreground">
+                  Action Proposal: {accountRecord.recommendedIntervention}
+                </span>
+                <Badge variant="outline" className="font-mono text-[10px]">
+                  cs.renewal.intervene + legal.contract.attest
+                </Badge>
+              </div>
+              <p className="text-muted-foreground">
+                Target Record: <code className="font-mono text-primary">{accountRecord.externalRecordId}</code> in {accountRecord.sourceProvider} · Policy Gate: <strong className="text-emerald-600">Policy G-2026-CS</strong>
+              </p>
+            </div>
+
+            {effectiveReceipt && (
+              <div
+                className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2 text-xs"
+                data-testid="approvals-reconciled-receipt"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                    Reconciled Execution Receipt: {effectiveReceipt.receiptId}
+                  </span>
+                  <Badge className="bg-emerald-600 text-white text-[10px]">
+                    {effectiveReceipt.providerReadbackStatus}
+                  </Badge>
+                </div>
+                <p className="text-muted-foreground">
+                  Work ID: <code className="font-mono">{effectiveReceipt.workId}</code> · Provider: <strong>{effectiveReceipt.sourceProvider}</strong> ({effectiveReceipt.externalRecordId}) · State: <strong>{effectiveReceipt.reconciliationState}</strong>
+                </p>
+              </div>
+            )}
+          </Card>
+
           <div className="space-y-3">
             <h2 className="text-lg font-bold text-foreground">Governed Capability Fabric</h2>
             <CapabilityManagerPanel />

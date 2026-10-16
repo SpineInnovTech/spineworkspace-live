@@ -30,7 +30,10 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 
+import { resolveAccountRecord } from "../tenant-work-continuity";
+
 export interface CanvasModeProps {
+  selectedAccount?: string;
   onOpenGraph?: () => void;
   onOpenTwin?: () => void;
   className?: string;
@@ -68,10 +71,18 @@ const CONTACTS: ContactItem[] = [
   },
 ];
 
-export function CanvasMode({ onOpenGraph, onOpenTwin, className }: CanvasModeProps) {
+export function CanvasMode({
+  selectedAccount = "Acme Corp",
+  onOpenGraph,
+  onOpenTwin,
+  className,
+}: CanvasModeProps) {
   const [selectedContact, setSelectedContact] = useState<ContactItem | null>(null);
   const [contractDialogOpen, setContractDialogOpen] = useState(false);
   const [activeMilestone, setActiveMilestone] = useState<number>(2); // 0-indexed: Proposal is active
+
+  const accountRecord = resolveAccountRecord(selectedAccount);
+  const isDefaultAcme = accountRecord.account === "Acme Corp";
 
   const handleReviewContract = (contact: ContactItem) => {
     setSelectedContact(contact);
@@ -87,15 +98,15 @@ export function CanvasMode({ onOpenGraph, onOpenTwin, className }: CanvasModePro
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-border/80">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              Acme Corp — Renewal Plan
+            <h1 className="text-2xl font-bold tracking-tight text-foreground" data-testid="canvas-account-title">
+              {accountRecord.account} — Renewal Plan
             </h1>
             <Badge variant="outline" className="text-xs font-mono uppercase bg-muted/60">
               Draft
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Editable document-style workbench with live components
+            Editable document-style workbench with live components · Source: {accountRecord.sourceProvider} ({accountRecord.externalRecordId})
           </p>
         </div>
 
@@ -141,17 +152,19 @@ export function CanvasMode({ onOpenGraph, onOpenTwin, className }: CanvasModePro
         >
           <div className="flex items-center gap-4">
             <div className="flex size-14 items-center justify-center rounded-xl bg-blue-600/30 border border-blue-400/40 text-blue-300 font-bold text-xl tracking-wider shadow-inner">
-              ACME
+              {accountRecord.account.slice(0, 4).toUpperCase()}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-foreground">Acme Corporation</h2>
+                <h2 className="text-lg font-bold text-foreground">{accountRecord.canonicalName}</h2>
                 <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[10px]">
                   Strategic Account
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                $1.2M ARR · Enterprise Tier · Contract MSA-2024 · Dec 15, 2025 Renewal
+                {isDefaultAcme
+                  ? "$1.2M ARR · Enterprise Tier · Contract MSA-2024 · Dec 15, 2025 Renewal"
+                  : `${accountRecord.arr} ARR · Enterprise Tier · ${accountRecord.contractClause} · ${accountRecord.renewal} Renewal`}
               </p>
             </div>
           </div>
@@ -178,7 +191,9 @@ export function CanvasMode({ onOpenGraph, onOpenTwin, className }: CanvasModePro
             <span>Executive Summary</span>
           </div>
           <p className="text-xs text-foreground/90 leading-relaxed font-medium">
-            Acme Corp is a strategic customer with $1.2M ARR and 82 health score. 3 renewal risks identified with recommended interventions.
+            {isDefaultAcme
+              ? "Acme Corp is a strategic customer with $1.2M ARR and 82 health score. 3 renewal risks identified with recommended interventions."
+              : accountRecord.riskSummary}
           </p>
         </div>
 

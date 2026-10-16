@@ -22,7 +22,10 @@ import {
   ExternalLink,
 } from "lucide-react";
 
+import { resolveAccountRecord } from "../tenant-work-continuity";
+
 export interface GraphModeProps {
+  selectedAccount?: string;
   onOpenCanvas?: () => void;
   onOpenTwin?: (entityName: string) => void;
   className?: string;
@@ -205,11 +208,41 @@ const CATEGORIES = [
   { id: "renewals", label: "Renewals", color: "bg-red-500" },
 ];
 
-export function GraphMode({ onOpenCanvas, onOpenTwin, className }: GraphModeProps) {
+export function GraphMode({
+  selectedAccount = "Acme Corp",
+  onOpenCanvas,
+  onOpenTwin,
+  className,
+}: GraphModeProps) {
   const [selectedNodeId, setSelectedNodeId] = useState<string>("hub");
   const [activeFilters, setActiveFilters] = useState<string[]>(CATEGORIES.map((c) => c.id));
 
-  const selectedNode = NODES.find((n) => n.id === selectedNodeId) ?? NODES[0];
+  const accountRecord = resolveAccountRecord(selectedAccount);
+  const isDefaultAcme = accountRecord.account === "Acme Corp";
+
+  const dynamicNodes: GraphNode[] = NODES.map((node) => {
+    if (node.id === "hub") {
+      return {
+        ...node,
+        label: accountRecord.account,
+        sublabel: isDefaultAcme ? "$1.2M ARR" : `${accountRecord.arr} ARR`,
+        details: {
+          title: accountRecord.canonicalName,
+          description: isDefaultAcme
+            ? "Primary enterprise anchor customer with active multi-year contract and high strategic significance."
+            : accountRecord.riskSummary,
+          metrics: [
+            { label: "ARR", value: accountRecord.arr },
+            { label: "Health", value: `${accountRecord.healthScore} (${accountRecord.health})` },
+            { label: "Source ID", value: accountRecord.externalRecordId },
+          ],
+        },
+      };
+    }
+    return node;
+  });
+
+  const selectedNode = dynamicNodes.find((n) => n.id === selectedNodeId) ?? dynamicNodes[0];
 
   const toggleFilter = (catId: string) => {
     setActiveFilters((prev) =>
@@ -217,8 +250,8 @@ export function GraphMode({ onOpenCanvas, onOpenTwin, className }: GraphModeProp
     );
   };
 
-  const hubNode = NODES[0];
-  const radialNodes = NODES.slice(1).filter((n) => activeFilters.includes(n.category));
+  const hubNode = dynamicNodes[0];
+  const radialNodes = dynamicNodes.slice(1).filter((n) => activeFilters.includes(n.category));
 
   return (
     <div
@@ -229,15 +262,15 @@ export function GraphMode({ onOpenCanvas, onOpenTwin, className }: GraphModeProp
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-border/80">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              Acme Corp — Context Graph
+            <h1 className="text-2xl font-bold tracking-tight text-foreground" data-testid="graph-account-title">
+              {accountRecord.account} — Context Graph
             </h1>
             <Badge variant="outline" className="text-xs bg-muted/60">
               Interactive Relationship Lineage
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Visual relationship graph with business context and cross-domain connections
+            Visual relationship graph with business context and cross-domain connections · Source: {accountRecord.sourceProvider}
           </p>
         </div>
 

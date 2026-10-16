@@ -10,12 +10,17 @@ import { CanvasMode } from "./modes/canvas-mode";
 import { GraphMode } from "./modes/graph-mode";
 import { TwinMode } from "./modes/twin-mode";
 
+const authState = vi.hoisted(() => ({
+  tenantId: "cust_zero_tenant",
+}));
+
 // Mock auth hook and department provider
 vi.mock("@/lib/hooks/use-authenticated-user", () => ({
   useAuthenticatedUser: () => ({
     user: {
       userId: "usr_test_1",
-      tenantId: "cust_zero_tenant",
+      name: "Nirmal",
+      tenantId: authState.tenantId,
       roles: ["Account Success Lead"],
       workProfile: { role: "Account Success Lead", projectionId: "account-success" },
     },
@@ -32,6 +37,8 @@ vi.mock("@/components/providers/department-provider", () => ({
 
 afterEach(() => {
   cleanup();
+  authState.tenantId = "cust_zero_tenant";
+  window.localStorage.clear();
 });
 
 describe("Blueprint Workbench Architecture", () => {
@@ -322,6 +329,108 @@ describe("Blueprint Workbench Architecture", () => {
       // Switch to Analytics Mode
       fireEvent.click(screen.getByTestId("mode-tab-analytics"));
       expect(screen.getByTestId("analytics-mode")).toBeDefined();
+    });
+
+    it("proves the 7-step Account Success renewal-risk journey: One Auth org resolution, connected account loading, synchronized modes (Table -> Graph -> Canvas -> Documents -> Twin), governed evidence retrieval & intervention proposal, Hermes execution & provider readback reconciliation, sign-out/sign-in continuity, and R20 cross-tenant denial", () => {
+      // STEP 1: Sign in through One Auth and resolve the authorized organization and default account
+      const { unmount } = render(<BlueprintWorkbench initialMode="table" />);
+      expect(screen.getByTestId("resolved-tenant-org").textContent).toContain(
+        "Spine InnovLabs (Customer Zero) (cust_zero_tenant)"
+      );
+
+      // STEP 2: Select an actual connected account (Globex Corporation, sf_acc_002_globex) in Table Mode
+      fireEvent.click(screen.getByTestId("select-account-2"));
+      expect(screen.getByTestId("table-active-account-badge").textContent).toContain(
+        "Active Account: Globex Corporation"
+      );
+      expect(screen.getByTestId("active-account-context-pill").textContent).toContain(
+        "sf_acc_002_globex"
+      );
+
+      // STEP 3: Switch between Table -> Graph -> Canvas -> Documents -> Twin while retaining Globex Corporation context
+      fireEvent.click(screen.getByTestId("mode-tab-graph"));
+      expect(screen.getByTestId("graph-account-title").textContent).toBe(
+        "Globex Corporation — Context Graph"
+      );
+
+      fireEvent.click(screen.getByTestId("mode-tab-canvas"));
+      expect(screen.getByTestId("canvas-account-title").textContent).toBe(
+        "Globex Corporation — Renewal Plan"
+      );
+      expect(screen.getByTestId("canvas-exec-summary").textContent).toContain(
+        "Globex Corporation ($950,000 ARR, Health 48 - At Risk)"
+      );
+
+      fireEvent.click(screen.getByTestId("mode-tab-documents"));
+      expect(screen.getByTestId("documents-account-title").textContent).toContain(
+        "Governed Documents & Contracts — Globex Corporation"
+      );
+
+      fireEvent.click(screen.getByTestId("mode-tab-twin"));
+      expect(screen.getByTestId("twin-active-account-badge").textContent).toContain(
+        "Active Account: Globex Corporation"
+      );
+      expect(screen.getByTestId("twin-work-goal").textContent).toBe(
+        "Analyze renewal risks for Globex Corporation and prepare an intervention plan."
+      );
+
+      // STEP 4: Have Twin retrieve governed evidence, explain renewal risk, and propose an intervention
+      expect(screen.getByTestId("twin-risk-explanation").textContent).toContain(
+        "28% usage drop in Q3, 4 critical SLA tickets"
+      );
+      expect(screen.getByTestId("twin-proposed-intervention").textContent).toContain(
+        "Dispatch executive sponsor recovery playbook"
+      );
+
+      // Also verify Context & Knowledge tab performs governed retrieval for Globex Corporation
+      fireEvent.click(screen.getByTestId("twin-tab-host-estate"));
+      expect(screen.getByTestId("twin-governed-retrieval-panel").textContent).toContain(
+        "Governed Context Retrieval — Globex Corporation (sf_acc_002_globex)"
+      );
+
+      // STEP 5 & 6: Approve the proposed action in Approvals & Execution, dispatch via Hermes, verify against source provider, and obtain a reconciled receipt
+      fireEvent.click(screen.getByTestId("twin-tab-capabilities-mcp"));
+      expect(screen.getByTestId("twin-approvals-execution-pipeline").textContent).toContain(
+        "Governed Approval, Hermes Dispatch & Provider Readback — Globex Corporation"
+      );
+      fireEvent.click(screen.getByTestId("btn-approve-dispatch-hermes"));
+
+      const receiptEl = screen.getByTestId("approvals-reconciled-receipt");
+      expect(receiptEl.textContent).toContain("rcpt_cust_zero_tenant_2_verified");
+      expect(receiptEl.textContent).toContain("VERIFIED_IN_SOURCE_PROVIDER");
+      expect(receiptEl.textContent).toContain("RECONCILED_AND_CANONICAL_UPDATED");
+      expect(screen.getByTestId("context-bar-reconciled-badge").textContent).toContain(
+        "rcpt_cust_zero_tenant_2_verified"
+      );
+
+      // STEP 7A: Simulate sign-out and sign-in for the same authorized tenant — work and reconciled receipt resume seamlessly
+      unmount();
+      const { unmount: unmountResumed } = render(
+        <BlueprintWorkbench
+          initialMode="twin"
+          resumeWorkId="work_cust_zero_tenant_globex-corporation"
+        />
+      );
+      expect(screen.getByTestId("twin-active-account-badge").textContent).toContain(
+        "Active Account: Globex Corporation"
+      );
+      expect(screen.getByTestId("twin-reconciled-receipt").textContent).toContain(
+        "rcpt_cust_zero_tenant_2_verified"
+      );
+      unmountResumed();
+
+      // STEP 7B: Verify cross-tenant denial (Rule R20) when an unauthorized tenant attempts to resume the work session
+      authState.tenantId = "tenant_intruder_999";
+      render(
+        <BlueprintWorkbench
+          initialMode="twin"
+          resumeWorkId="work_cust_zero_tenant_globex-corporation"
+        />
+      );
+      const denialBanner = screen.getByTestId("cross-tenant-denial-banner");
+      expect(denialBanner.textContent).toContain("CROSS_TENANT_ACCESS_DENIED");
+      expect(denialBanner.textContent).toContain("tenant_intruder_999");
+      expect(denialBanner.textContent).toContain("work_cust_zero_tenant_globex-corporation");
     });
   });
 });

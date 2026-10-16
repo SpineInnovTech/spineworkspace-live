@@ -6,26 +6,39 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FileText, FileCode, ShieldCheck, Download, Plus, ArrowRight } from "lucide-react";
 
+import { resolveAccountRecord } from "../tenant-work-continuity";
+
 export interface DocumentsModeProps {
+  selectedAccount?: string;
   onOpenCanvas?: () => void;
   className?: string;
 }
 
-const DOCS = [
-  { id: "d1", title: "Acme Corp — 2026 Customer Renewal Strategy", type: "Canvas Document", status: "Active", updated: "2h ago" },
-  { id: "d2", title: "Master Services Agreement (MSA-2024)", type: "Governed Contract", status: "Verified", updated: "Yesterday" },
-  { id: "d3", title: "Q3 Business Review & Telemetry Deck", type: "Presentation", status: "Final", updated: "3 days ago" },
-  { id: "d4", title: "Sovereign Clause 14.2 Compliance Audit", type: "Legal Evidence", status: "Signed", updated: "1 week ago" },
-];
+export function DocumentsMode({
+  selectedAccount = "Acme Corp",
+  onOpenCanvas,
+  className,
+}: DocumentsModeProps) {
+  const accountRecord = resolveAccountRecord(selectedAccount);
+  const docs = [
+    { id: "d1", title: `${accountRecord.account} — 2026 Customer Renewal Strategy`, type: "Canvas Document", status: "Active", updated: "2h ago" },
+    { id: "d2", title: `Master Services Agreement (${accountRecord.contractClause})`, type: "Governed Contract", status: "Verified", updated: "Yesterday" },
+    { id: "d3", title: `${accountRecord.account} — Q3 Business Review & Telemetry Deck`, type: "Presentation", status: "Final", updated: "3 days ago" },
+    { id: "d4", title: "Sovereign Clause 14.2 Compliance Audit", type: "Legal Evidence", status: "Signed", updated: "1 week ago" },
+  ];
 
-export function DocumentsMode({ onOpenCanvas, className }: DocumentsModeProps) {
   return (
     <div className={cn("space-y-6 p-6 max-w-7xl mx-auto w-full", className)} data-testid="documents-mode">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-border/80">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Governed Documents & Contracts
-          </h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground" data-testid="documents-account-title">
+              Governed Documents & Contracts — {accountRecord.account}
+            </h1>
+            <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/20">
+              {accountRecord.externalRecordId}
+            </Badge>
+          </div>
           <p className="text-xs text-muted-foreground mt-0.5">
             Living canvas documents, master agreements, and cryptographic verification evidence
           </p>
@@ -37,7 +50,7 @@ export function DocumentsMode({ onOpenCanvas, className }: DocumentsModeProps) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {DOCS.map((doc) => (
+        {docs.map((doc) => (
           <Card
             key={doc.id}
             onClick={onOpenCanvas}
