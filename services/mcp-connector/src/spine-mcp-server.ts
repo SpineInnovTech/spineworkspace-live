@@ -27,30 +27,102 @@ import { requireContextEnvelope, ContextEnvelopeError } from "./context-envelope
 // Vault and crypto functions inlined to avoid cross-service imports
 // (Original in services/pipeline/src/spine/vault.ts and crypto.ts)
 
-// Placeholder: vault operations will be called via service binding to pipeline
+// Edge-resident operational entity store queries against spine_entities in D1
 async function vaultSearch(
-  _db: any,
+  db: D1Database,
   _key: string,
-  _tenantId: string,
-  _filter: any,
-  _limit: number
+  tenantId: string,
+  filter: { entity_type?: string; status?: string; name_contains?: string },
+  limit: number = 20
 ): Promise<any[]> {
-  // TODO: Call pipeline service binding for vault reads
-  return [];
+  if (!db) return [];
+  try {
+    let query =
+      "SELECT id, name, entity_type, status, payload, updated_at FROM spine_entities WHERE tenant_id = ?";
+    const bindings: any[] = [tenantId];
+    if (filter.entity_type) {
+      query += " AND LOWER(entity_type) = LOWER(?)";
+      bindings.push(filter.entity_type);
+    }
+    if (filter.status) {
+      query += " AND status = ?";
+      bindings.push(filter.status);
+    }
+    if (filter.name_contains) {
+      query += " AND name LIKE ?";
+      bindings.push(`%${filter.name_contains}%`);
+    }
+    query += " ORDER BY updated_at DESC LIMIT ?";
+    bindings.push(limit);
+
+    const rows = await db.prepare(query).bind(...bindings).all();
+    return (rows.results || []).map((r: any) => {
+      let data = {};
+      try {
+        data = typeof r.payload === "string" ? JSON.parse(r.payload) : r.payload || {};
+      } catch {
+        data = {};
+      }
+      return {
+        id: r.id,
+        name: r.name,
+        entity_type: r.entity_type,
+        status: r.status,
+        data,
+        updated_at: r.updated_at,
+      };
+    });
+  } catch {
+    return [];
+  }
 }
 
 async function vaultRead(
-  _db: any,
+  db: D1Database,
   _key: string,
-  _tenantId: string,
+  tenantId: string,
   _source: string,
-  _sourceId: string
+  sourceId: string
 ): Promise<any | null> {
-  return null;
+  if (!db) return null;
+  try {
+    const row = await db
+      .prepare(
+        "SELECT id, name, entity_type, status, payload, updated_at FROM spine_entities WHERE tenant_id = ? AND (source_record_id = ? OR id = ?) LIMIT 1"
+      )
+      .bind(tenantId, sourceId, sourceId)
+      .first<any>();
+    if (!row) return null;
+    let data = {};
+    try {
+      data = typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload || {};
+    } catch {
+      data = {};
+    }
+    return {
+      id: row.id,
+      name: row.name,
+      entity_type: row.entity_type,
+      status: row.status,
+      data,
+      updated_at: row.updated_at,
+    };
+  } catch {
+    return null;
+  }
 }
 
-async function vaultCount(_db: any, _tenantId: string): Promise<number> {
-  return 0;
+async function vaultCount(db: D1Database, tenantId: string): Promise<number> {
+  if (!db) return 0;
+  try {
+    const countRow = await db
+      .prepare("SELECT COUNT(*) as c FROM spine_entities WHERE tenant_id = ?")
+      .bind(tenantId)
+      .first<{ c: number }>();
+    return countRow?.c ?? 0;
+  } catch {
+    return 0;
+  }
 }
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -65,7 +137,7 @@ interface SpineMcpEnv {
   PIPELINE?: Fetcher;
 }
 
-interface SpineMcpActor {
+export interface SpineMcpActor {
   tenant_id: string;
   user_id: string;
   email: string;

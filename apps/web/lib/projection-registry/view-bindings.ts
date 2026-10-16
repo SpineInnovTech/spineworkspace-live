@@ -308,6 +308,12 @@ export const ACCOUNT_SUCCESS_VIEW_DISPOSITIONS: readonly AccountSuccessDispositi
     rationale:
       "No donor source exists in the registry to verify. Requires canonical contract verification before any binding decision.",
   },
+  {
+    viewId: "customer-onboarding",
+    disposition: "defer",
+    rationale:
+      "Proposed candidate view in workbook catalog (PV-CUSTOMER_SUCCESS-001); deferred until a canonical onboarding projection and verified donor adapter are bound.",
+  },
 ];
 
 /**
@@ -394,6 +400,12 @@ export const MARKETING_VIEW_DISPOSITIONS: readonly MarketingDispositionRecord[] 
     disposition: "defer",
     rationale:
       "Donor-catalog-appended id, not a canonical manifest view: 'blog' (table/'Content') duplicates the canonical content surface (table/content_asset), which is bound to marketing.content. Binding this alias would create a parallel registry entry for the same domain surface, so it defers to the canonical view and fails closed rather than rendering a duplicate.",
+  },
+  {
+    viewId: "lead-scoring",
+    disposition: "defer",
+    rationale:
+      "Proposed candidate view in workbook catalog (PV-MARKETING-005); deferred until a canonical scoring projection and verified donor source are declared.",
   },
 ];
 
@@ -694,6 +706,12 @@ export const SALES_VIEW_DISPOSITIONS: readonly SalesDispositionRecord[] = [
     disposition: "defer",
     rationale:
       "Donor-catalog-appended id, not a canonical manifest view: the appended entity ('Sales Context') is a display label, not a canonical entity kind, and the donor SalesHubView is a deal-CRUD hub duplicating the bound pipeline/deals surfaces. Deferred rather than fabricating a sales_context entity or double-binding the same domain surface.",
+  },
+  {
+    viewId: "leads-and-qualification",
+    disposition: "defer",
+    rationale:
+      "Proposed candidate view in workbook catalog (PV-SALES-001); deferred until a canonical qualification contract and verified donor source are declared.",
   },
 ];
 
@@ -1448,6 +1466,12 @@ export const FINANCE_VIEW_DISPOSITIONS: readonly FinanceDispositionRecord[] = [
     rationale:
       "Donor-catalog-appended id, not a canonical manifest view: 'budget' (table/'Budget') duplicates the canonical budgets surface (table/budget), which is bound to finance.budgets. Binding this alias would create a parallel registry entry for the same domain surface, so it defers to the canonical view and fails closed rather than rendering a duplicate.",
   },
+  {
+    viewId: "accounts-receivable",
+    disposition: "defer",
+    rationale:
+      "Proposed candidate view in workbook catalog (PV-FINANCE-004); deferred until a canonical AR projection and verified donor source are declared.",
+  },
 ];
 
 /**
@@ -1661,6 +1685,12 @@ export const PRODUCT_ENGINEERING_VIEW_DISPOSITIONS: readonly ProductEngineeringD
       disposition: "defer",
       rationale:
         "Donor-catalog-appended id, not a canonical manifest view: 'feedback' (table/'Feedback') has a donor export in product-views.tsx, but the canonical manifest declares no feedback surface for this projection. Deferred until the canonical manifest declares the surface — donor vocabulary alone does not create product surface identity.",
+    },
+    {
+      viewId: "technical-debt",
+      disposition: "defer",
+      rationale:
+        "Proposed candidate view in workbook catalog (PV-ENGINEERING-003); deferred until a canonical technical debt projection and verified donor source are declared.",
     },
   ];
 
@@ -1877,6 +1907,12 @@ export const REVOPS_VIEW_DISPOSITIONS: readonly RevOpsDispositionRecord[] = [
     rationale:
       "Donor-catalog-appended id, not a canonical manifest view: 'attribution' (dashboard/'Attribution') was appended by the donor catalog but the canonical RevOps manifest declares no attribution surface. Deferred until the canonical manifest declares the view — catalog vocabulary alone does not create product surface identity.",
   },
+  {
+    viewId: "cross-team-handoffs",
+    disposition: "defer",
+    rationale:
+      "Proposed candidate view in workbook catalog (PV-REVOPS-014); deferred until a canonical handoff projection and verified donor source are declared.",
+  },
 ];
 
 /**
@@ -1924,6 +1960,12 @@ export const SUPPORT_VIEW_DISPOSITIONS: readonly SupportDispositionRecord[] = [
     disposition: "defer",
     rationale:
       "Donor-catalog-appended id, not a canonical manifest view: 'sessions' (feed/'Support Session') was appended by the donor catalog but the canonical Support manifest declares no sessions surface. Deferred until the canonical manifest declares the view — catalog vocabulary alone does not create product surface identity.",
+  },
+  {
+    viewId: "case-management",
+    disposition: "defer",
+    rationale:
+      "Proposed candidate view in workbook catalog (PV-SUPPORT-003); deferred until a canonical case management projection and verified donor source are declared.",
   },
 ];
 
@@ -2257,6 +2299,7 @@ export const HUMANRESOURCES_VIEW_DISPOSITIONS: readonly HumanResourcesDispositio
   "performance",
   "payroll",
   "compliance",
+  "employee-directory",
 ].map((viewId) => ({
   viewId,
   disposition: "defer" as const,
@@ -2387,6 +2430,12 @@ export const LEGAL_VIEW_DISPOSITIONS: readonly LegalDispositionRecord[] = [
     disposition: "defer",
     rationale:
       "No donor source carries risk-record vocabulary in components/l1 at a21b905 — 'at_risk' appears only as a status string on contract/certificate/regulation records in legal-compliance-view, not as a standalone risk entity surface. Deferred until a canonical risk contract or donor evidence exists; the view fails closed rather than fabricating a risk register from status labels.",
+  },
+  {
+    viewId: "contract-repository",
+    disposition: "defer",
+    rationale:
+      "Proposed candidate view in workbook catalog (PV-LEGAL-003); deferred until a canonical contract repository projection and verified donor source are declared.",
   },
   ...["ip-portfolio", "disputes", "audits"].map((viewId) => ({
     viewId,
@@ -2721,6 +2770,12 @@ export const OPERATIONS_VIEW_DISPOSITIONS: readonly OperationsDispositionRecord[
     disposition: "preserve",
     rationale:
       "Canonical governed Work surface — renders Spine work entities verbatim (status, finding, evidence refs, last execution) plus the Twin proposal seam through the canonical operational view and selected-entity detail. No donor carries governed Work vocabulary; a donor adapter would reduce canonical fidelity, so the canonical renderer remains the surface.",
+  },
+  {
+    viewId: "capacity-planning",
+    disposition: "defer",
+    rationale:
+      "Proposed candidate view in workbook catalog (PV-OPERATIONS-006); deferred until a canonical capacity planning projection and verified donor source are declared.",
   },
 ];
 
@@ -4002,6 +4057,12 @@ export const FOUNDER_VIEW_DISPOSITIONS: readonly FounderDispositionRecord[] = [
     disposition: "defer",
     rationale:
       "No donor source carries agent-run vocabulary anywhere in components/l1 at a21b905 — no agent_run entity surface exists in the local donor pool. Deferred until a canonical agent-run contract or donor evidence exists; the view fails closed rather than fabricating an activity feed.",
+  },
+  {
+    viewId: "company-goals-and-okrs",
+    disposition: "defer",
+    rationale:
+      "Proposed candidate view in workbook catalog (PV-EXECUTIVE-003); deferred until a canonical executive goals projection and verified donor source are declared.",
   },
   ...[
     "cockpit",

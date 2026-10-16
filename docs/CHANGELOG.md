@@ -22,6 +22,11 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-PROJ · SPINE-ECO · SPINE-OPS]** Dead code elimination, Spine MCP entity query activation, and donor runtime view disposition closure (2026-10-16).
+  - **Donor Runtime View Disposition Closure**: Resolved 11 candidate views (`customer-onboarding`, `leads-and-qualification`, `lead-scoring`, `accounts-receivable`, `technical-debt`, `cross-team-handoffs`, `case-management`, `employee-directory`, `contract-repository`, `capacity-planning`, `company-goals-and-okrs`) in `apps/web/lib/projection-registry/view-bindings.ts`, explicitly recording their deferred disposition in accordance with the workbook catalog candidates. Restored `donor-runtime.test.tsx` from 11 failures to 877/877 passing tests.
+  - **Spine MCP Operational Entity Queries**: Replaced placeholder stubs (`return []`, `return null`, `return 0`) in `services/mcp-connector/src/spine-mcp-server.ts` (`vaultSearch`, `vaultRead`, `vaultCount`) with live, tenant-isolated parameterized D1 queries against `spine_entities`. Added comprehensive test suite `src/spine-mcp-server.test.ts` (3/3 passing).
+  - **Proof**: `pnpm --filter @spineworkspace/web exec vitest run donor-runtime` (877/877 PASS), `pnpm --filter @spineworkspace/mcp-connector test` (14/14 suites, 128/128 PASS).
+
 - **[SPINE-AUTH · SPINE-CTX · SPINE-PROJ · SPINE-TWIN · SPINE-CAP · SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC · SPINE-OPS]** Spine Workspace Runtime Convergence & External SaaS Provider Reconciliation Certification (PR-01 through PR-06) (2026-10-16).
   - **PR-01 (Zero-CLI Web Runtime & Authority Client — Gate G1)**:
     - Completely eliminated all `child_process`, `execSync`, and `wrangler d1 execute` invocations from `apps/web/lib/capability/authority-store.ts` and throughout `apps/web/app/api/*`.
