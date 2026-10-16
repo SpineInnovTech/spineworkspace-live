@@ -1,6 +1,6 @@
 {
   "deprecated": true,
-  "description": "IW-Spine-Network MCP — deprecated standalone server definition. Replaced by the canonical remote runtime at services/mcp-connector/server.json, which connects to https://mcp.spineworkspace.com via streamable-http with OAuth authentication. All 19 tools (get_active_context, get_my_continuity, ask_twin, assign_twin, prepare_action, approve_action, store_in_spine, etc.) are now served from the remote runtime. This file is kept for reference only and will be removed in a future release.",
+  "description": "IW-Spine-Network MCP — deprecated standalone server definition. Replaced by the canonical remote runtime at services/mcp-connector/server.json, which connects to https://mcp.spineworkspace.com via streamable-http with OAuth authentication. All 29 tools (get_active_context, get_my_continuity, ask_twin, assign_twin, prepare_action, approve_action, store_in_spine, get_goals, get_kpis, get_signals, etc.) are now served from the remote runtime. This file is kept for reference only and will be removed in a future release.",
   "name": "spineworkspace-spine-network",
   "version": "1.0.0",
   "author": "SpineWorkspace",

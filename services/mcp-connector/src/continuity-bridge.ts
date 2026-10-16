@@ -609,7 +609,7 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
 
 /**
  * Provider-specific operations remain inside the capability fabric. Public
- * clients express semantic intent through the 19 Spine tools and never select
+ * clients express semantic intent through the 29 ratified Spine Network tools and never select
  * a provider operation directly.
  */
 export const INTERNAL_PROVIDER_CAPABILITY_TOOL_DEFINITIONS: Tool[] = [

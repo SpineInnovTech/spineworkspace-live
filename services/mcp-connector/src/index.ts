@@ -519,7 +519,7 @@ app.post("/invoke", async (c) => {
     {
       error: "deprecated_surface",
       message:
-        "Use the IW-Continuity-Bridge MCP endpoint at POST /. Raw invocation is not part of the public contract.",
+        "Use the Spine Network MCP endpoint at POST /. Raw invocation is not part of the public contract.",
     },
     410
   );

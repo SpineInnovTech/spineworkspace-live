@@ -97,7 +97,7 @@ Every capability resolve checks 4 layers:
 | MCP Pool access | Full (all 4 MCPs)        | None                 |
 | Spine MCP       | Yes (25 caps)            | No                   |
 | Local LLM tools | Yes                      | No                   |
-| MCP Connector   | Full 19 tools + internal | 19 public tools only |
+| MCP Connector   | Full 29 tools + internal | 29 public tools only |
 
 ## Registration
 

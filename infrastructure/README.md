@@ -170,7 +170,7 @@ tools:
 
 - Connector definition (name, description, authentication)
 - Plugin-directory package (MCP app UI, skills and optional templates)
-- MCP-marketplace package (remote 19 tools, optional UI, browser Workbench)
+- MCP-marketplace package (remote 29 tools, optional UI, browser Workbench)
 - Capabilities exposed in each distribution
 - Endpoints (auth, API, MCP, marketplace)
 - Rate limits and quotas

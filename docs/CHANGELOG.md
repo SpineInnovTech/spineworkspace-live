@@ -22,6 +22,24 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-ECO · SPINE-MEM · SPINE-CAP · SPINE-GOV · SPINE-EXEC · SPINE-DOC]** Spine Workspace Continuity and MCP platform convergence (Gates G1–G5 complete) (2026-10-16).
+  - **Tool Registry SSOT (Gate G2)**:
+    - Standardized single public external MCP surface on Spine Network MCP (`iw-spine-network`) with 29 ratified tools across `server.json`, runtime `tools/list`, and marketplace listing.
+    - Purged stale comments and descriptions citing "19 tools" or "24 tools" from `services/mcp-connector/src/continuity-bridge.ts`, `packages/skills/src/mcp-pool/SKILL.md`, `mcp/server.json`, and `infrastructure/README.md`.
+    - Standardized error message in `services/mcp-connector/src/index.ts` to reference "Spine Network MCP endpoint at POST /".
+  - **Continuity Storage & Multi-Agent Archeology (Gates G1 & G3)**:
+    - Verified historical Kiro Continuity Bridge (`kiro/continuity-bridge-v3.7`) and June 2026 commits (`bed7c2d29`, `5262310cc`, `2e512e092`): multi-agent communication and catalog tools (`agent.*`, `connector.*`) remain intact in `services/mcp-connector/src/agent/` as internal agent coordination primitives, cleanly separated from the public 29-tool facade.
+    - Verified durable context checkpointing and retrieval chain: `active_work_context` in D1 stores `work_id`, `route`, `view_id`, `entity_type`, `entity_id`; `services/continuity` (`/v1/continuity/assemble`) reads governed `org_memory`, `personal_memory`, and `tenant_spine_config`.
+  - **Scripted Cross-Host Continuity Battery (Gate G5)**:
+    - Re-verified complete 9-step cross-host infrastructure battery (`scripts/verify-cross-host-continuity-transaction.mjs`): **9/9 steps PASS** against real Neon Postgres, remote D1, deployed MCP, and external GitHub SaaS API.
+  - **Proof**:
+    - `pnpm exec tsx scripts/verify-cross-host-continuity-transaction.mjs`: 9/9 steps PASS.
+    - `pnpm --filter @spineworkspace/mcp-connector test`: 14/14 test files, 130/130 tests PASS.
+    - `pnpm --filter @spineworkspace/web test app/api/capability`: 4/4 test files, 34/34 tests PASS.
+    - `pnpm --filter @spineworkspace/capability test`: 32/32 test files, 190/190 tests PASS.
+    - `git diff --check`: clean (exit 0).
+
+
 - **[SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC · SPINE-CAP]** Governance fail-closed safety, durable reconciliation state machine, and semantic adapter alignment (P0-1 & P0-2 remediation) (2026-10-16).
   - **P0-1 (Approval Signing Authority & Govern Fail-Closed Safety)**:
     - Removed built-in signing secret fallbacks from runtime code in `apps/web/app/api/capability/approve/route.ts` and `execute/route.ts`. Uses strictly designated signing authority (`APPROVAL_SIGNING_SECRET` or `GOVERN_SERVICE_SECRET`).
