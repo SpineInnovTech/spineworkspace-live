@@ -138,7 +138,7 @@ describe("Workbench promotion → normalizer execution-outcome gate", () => {
     const quarantineWrites: { sql: string; params: unknown[] }[] = [];
     await handleExecutionOutcome(promotionMessage, {
       D1: makeQuarantineDb(quarantineWrites),
-      DATABASE_URL: "postgres://test/local",
+      DATABASE_URL: "postgresql://user:password@host.neon.tech/neondb",
     } as never);
 
     expect(quarantineWrites).toHaveLength(0);
