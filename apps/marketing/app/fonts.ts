@@ -1,16 +1,10 @@
-import { Atkinson_Hyperlegible, Fraunces } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 
-const briefDisplay = Fraunces({
+const marketingSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
-  variable: "--font-ab-display",
+  variable: "--font-marketing",
 });
 
-const briefText = Atkinson_Hyperlegible({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  display: "swap",
-  variable: "--font-ab-text",
-});
-
-export const marketingFontClassName = `${briefDisplay.variable} ${briefText.variable}`;
+export const marketingFontClassName = marketingSans.variable;

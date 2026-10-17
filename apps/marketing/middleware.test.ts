@@ -26,9 +26,27 @@ describe("marketing middleware — URL estate", () => {
   });
 
   it("redirects unknown apex paths to home", async () => {
-    const response = await middleware(requestFor("spineworkspace.com", "/pricing"));
+    const response = await middleware(requestFor("spineworkspace.com", "/this-page-does-not-exist"));
     expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe("https://spineworkspace.com/");
+  });
+
+  it("serves the new product-site pages on the apex", async () => {
+    for (const path of [
+      "/product/workbench",
+      "/product/platform",
+      "/connect/hosts",
+      "/security",
+      "/pricing",
+      "/features",
+      "/faq",
+      "/contact",
+      "/solutions/account-success",
+    ]) {
+      const response = await middleware(requestFor("spineworkspace.com", path));
+      expect(response.status).toBe(200);
+      expect(response.headers.get("location")).toBeNull();
+    }
   });
 
   it("sends an unknown solution slug home", async () => {

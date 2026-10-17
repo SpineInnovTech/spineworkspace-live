@@ -49,6 +49,11 @@ function checkRepository(root) {
   const manifest = JSON.parse(readFileSync(path.join(root, "config/deployments/cloudflare-workers-builds.json"), "utf8"));
   const errors = validateBindings(manifest);
   const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+  const webWranglerSource = readFileSync(path.join(root, "apps/web/wrangler.jsonc"), "utf8");
+  for (const environment of ["test", "prod"]) {
+    const definitions = [...webWranglerSource.matchAll(new RegExp(`^ {4}"${environment}"\\s*:`, "gm"))];
+    if (definitions.length !== 1) errors.push(`Web Wrangler must define env.${environment} exactly once (found ${definitions.length})`);
+  }
   if (manifest.packageManager !== pkg.packageManager) errors.push("Native package-manager pin differs from repository");
   if (manifest.nodeVersion !== readFileSync(path.join(root, ".node-version"), "utf8").trim()) errors.push("Native Node version differs from repository");
   for (const binding of manifest.bindings) {
