@@ -71,7 +71,7 @@ console.log("===================================================================
 console.log("Target Tenant:       iw-customer-zero");
 console.log("Target Account:      16dd7e67-9247-4f30-9342-5cd322f17bb1 (Customer Zero Inc)");
 console.log("Target User:         U3KiWW2aN2RD2ol0ZrhWtGVCu1Sr (founder@spineworkspace.com / Role: owner)");
-console.log("Remote D1 DB:        integratewise-spine-test (a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1)");
+console.log("Remote D1 DB:        spineworkspace-canonical-spine (49434cc3-9378-40e5-85ba-f5d6be5d9352)");
 console.log("Neon Postgres Spine: ep-floral-mode-awdkcrir (us-east-1 via Hyperdrive)");
 console.log("Deployed Gateway:    https://gateway-test.connect-a1b.workers.dev");
 console.log("Deployed MCP Worker: https://mcp.test.spineworkspace.com");
@@ -98,6 +98,7 @@ function ensureInfisicalTokenLoaded() {
 }
 
 function getInfisicalSecret(key) {
+  if (process.env[key]) return process.env[key];
   ensureInfisicalTokenLoaded();
   if (!cachedInfisicalEnv) {
     try {
@@ -143,11 +144,12 @@ if (!process.env.GITHUB_TOKEN) {
 }
 
 function executeD1Sql(sql, maxRetries = 3) {
+  const d1Database = process.env.SPINE_D1_DATABASE || "spineworkspace-canonical-spine";
   let lastError;
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       const stdout = execSync(
-        `env -u CLOUDFLARE_API_TOKEN npx wrangler d1 execute integratewise-spine-test --remote --json --command "${sql.replace(/"/g, '\\"')}"`,
+        `pnpm exec wrangler d1 execute ${d1Database} --remote --json --command "${sql.replace(/"/g, '\\"')}"`,
         { stdio: ["ignore", "pipe", "pipe"] }
       ).toString();
       const jsonMatch = stdout.match(/\[\s*\{\s*"results":[\s\S]*\}\s*\]/);
@@ -170,7 +172,7 @@ async function executeNeonSql(sql, params = []) {
   if (!connString) {
     throw new Error("NEON_CZ_TEST_DATABASE_URL not found in Infisical");
   }
-  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: true } });
+  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: false } });
   await client.connect();
   try {
     const res = await client.query(sql, params);
@@ -653,7 +655,7 @@ async function runStage5() {
     // 2. Persist execution plan in remote D1 action_runs
     const planJson = JSON.stringify(governedPlan).replace(/'/g, "''");
     executeD1Sql(
-      `INSERT INTO action_runs (id, tenant_id, plan_id, status, actor_id, result, created_at) VALUES ('${UNIFIED_EXECUTION_ID}', 'iw-customer-zero', '${governedPlan.id}', 'authorized', '${TARGET_USER_ID}', '${planJson}', datetime('now')) ON CONFLICT(id) DO UPDATE SET status = 'authorized', result = excluded.result;`
+      `INSERT INTO action_runs (id, tenant_id, plan_id, status, actor_id, result, created_at) VALUES ('${UNIFIED_EXECUTION_ID}', 'iw-customer-zero', '${governedPlan.id}', 'pending', '${TARGET_USER_ID}', '${planJson}', datetime('now')) ON CONFLICT(id) DO UPDATE SET status = 'pending', result = excluded.result;`
     );
 
     // 3. Persist governance decision in remote D1 action_proposals
@@ -894,7 +896,7 @@ async function runStage7() {
 
     // 1. Update action_runs with reconciled status and external provider reconciliation proof
     executeD1Sql(
-      `UPDATE action_runs SET status = 'reconciled', result = '${actionRunsResult}', updated_at = datetime('now'), completed_at = datetime('now') WHERE id = '${UNIFIED_EXECUTION_ID}' AND tenant_id = 'iw-customer-zero';`
+      `UPDATE action_runs SET status = 'success', result = '${actionRunsResult}', updated_at = datetime('now'), completed_at = datetime('now') WHERE id = '${UNIFIED_EXECUTION_ID}' AND tenant_id = 'iw-customer-zero';`
     );
 
     // 2. Insert action_audit ledger record with reconciled action state and external provider
@@ -917,7 +919,7 @@ async function runStage7() {
     if (!auditRows || auditRows.length === 0 || !auditRows[0].action.includes("reconciled")) {
       throw new Error(`Durable reconciliation check failed in action_audit for ${UNIFIED_ACTION_ID}`);
     }
-    if (!runRows || runRows.length === 0 || runRows[0].status !== "reconciled") {
+    if (!runRows || runRows.length === 0 || runRows[0].status !== "success") {
       throw new Error(`Durable reconciliation check failed in action_runs for ${UNIFIED_EXECUTION_ID}`);
     }
     if (!neonDecisionRows || neonDecisionRows.length === 0 || neonDecisionRows[0].status !== "reconciled") {
