@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   computeSemanticSchemaAlignment,
+  detectCrossDomainConflicts,
+  evaluateDomainSpecialistInvestigation,
   evaluateSemanticTriage,
   redactSchemaCandidate,
   resolveCanonicalSemanticGroup,
   synthesizeCollaborationBrief,
   synthesizeLearnedProfilePatch,
+  type CanonicalBusinessDomain,
   type TuningRun,
 } from "./adaptive-intelligence-core";
 
@@ -87,6 +90,90 @@ describe("Universal Adaptive Runtime Modernization — Schema, Triage, Collabora
       expect.arrayContaining(["account:acc-77", "kpi:grr", "ticket:inc-12", "deal:opp-88"])
     );
     expect(brief.confidence_state).toBe("high_confidence");
+  });
+
+  it("evaluates all 13 canonical business domains + isolates Personal boundary, and detects cross-domain conflicts for TwinOrchestrator", () => {
+    const allDomains: CanonicalBusinessDomain[] = [
+      "Executive",
+      "CustomerSuccess",
+      "Sales",
+      "RevOps",
+      "Support",
+      "Marketing",
+      "Finance",
+      "Product",
+      "Engineering",
+      "People",
+      "Legal",
+      "Operations",
+      "Platform",
+    ];
+
+    for (const domain of allDomains) {
+      const finding = evaluateDomainSpecialistInvestigation({
+        domain,
+        accountId: "acc_enterprise_1",
+        workId: `work_${domain.toLowerCase()}_1`,
+        signalSummary: `${domain} KPI movement detected on account:acc_enterprise_1`,
+      });
+      expect(finding.domain).toBe(domain);
+      expect(finding.personal_boundary_isolated).toBe(false);
+      expect(finding.proposed_intents.length).toBeGreaterThan(0);
+    }
+
+    // Personal boundary must never leak into account-level Business Context
+    const personalFinding = evaluateDomainSpecialistInvestigation({
+      domain: "Personal",
+      accountId: "acc_enterprise_1",
+      workId: "work_personal_1",
+      signalSummary: "Private personal reflection note",
+    });
+    expect(personalFinding.personal_boundary_isolated).toBe(true);
+    expect(personalFinding.account_id).toBe("personal_workspace_only");
+
+    // Cross-domain conflict: Finance dunning vs Support P1 SLA breach on the same account
+    const financeFinding = evaluateDomainSpecialistInvestigation({
+      domain: "Finance",
+      accountId: "acc_meridian_42",
+      workId: "work_fin_42",
+      signalSummary: "Invoice overdue 45 days; initiate dunning collection on account:acc_meridian_42",
+    });
+    const supportFinding = evaluateDomainSpecialistInvestigation({
+      domain: "Support",
+      accountId: "acc_meridian_42",
+      workId: "work_sup_42",
+      signalSummary: "P1 outage and SLA breach escalation on ticket:inc-900 for account:acc_meridian_42",
+    });
+
+    const conflicts = detectCrossDomainConflicts([
+      financeFinding,
+      supportFinding,
+      personalFinding,
+    ]);
+    expect(conflicts).toHaveLength(1);
+    expect(conflicts[0].conflict_type).toBe("commercial_collection_vs_active_escalation");
+    expect(conflicts[0].domains_involved).toEqual(expect.arrayContaining(["Finance", "Support"]));
+
+    const conflictBrief = synthesizeCollaborationBrief(
+      "Account acc_meridian_42 Cross-Domain Sync",
+      [
+        {
+          from: "agent:finance",
+          to: "agent:coworker",
+          message: "Invoice is overdue on account:acc_meridian_42, scheduling dunning notice.",
+          sent_at: "2026-10-18T00:00:00.000Z",
+        },
+        {
+          from: "agent:support",
+          to: "agent:coworker",
+          message: "Active P1 SLA breach escalation on account:acc_meridian_42 ticket:inc-900.",
+          sent_at: "2026-10-18T00:01:00.000Z",
+        },
+      ]
+    );
+    expect(conflictBrief.cross_domain_conflicts).toHaveLength(1);
+    expect(conflictBrief.review_required).toBe(true);
+    expect(conflictBrief.proposed_intents.length).toBeGreaterThanOrEqual(2);
   });
 
   it("produces staged, versioned LearnedProfilePatch with observational_verified evidence class", () => {

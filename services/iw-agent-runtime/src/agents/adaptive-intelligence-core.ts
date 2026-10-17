@@ -54,6 +54,65 @@ export interface SemanticTriageEvaluation {
   classification_mode: "ai_semantic" | "deterministic_fallback";
 }
 
+export type CanonicalBusinessDomain =
+  | "Executive"
+  | "CustomerSuccess"
+  | "Sales"
+  | "RevOps"
+  | "Support"
+  | "Marketing"
+  | "Finance"
+  | "Product"
+  | "Engineering"
+  | "People"
+  | "Legal"
+  | "Operations"
+  | "Platform"
+  | "Personal";
+
+export interface DomainProposedIntent {
+  domain: CanonicalBusinessDomain;
+  account_id: string;
+  capability_key: string;
+  action_type:
+    | "dunning"
+    | "escalation_pause"
+    | "renewal_intervention"
+    | "incident_mitigation"
+    | "pipeline_progression"
+    | "contract_review"
+    | "capacity_rebalance"
+    | "context_note";
+  mutating: boolean;
+  summary: string;
+}
+
+export interface DomainSpecialistFinding {
+  domain: CanonicalBusinessDomain;
+  account_id: string;
+  work_id: string;
+  kpi_family: string;
+  severity: "critical" | "high" | "medium" | "low";
+  root_cause_hypothesis: string;
+  bridge_keys: ExtractedBridgeKeys;
+  proposed_intents: DomainProposedIntent[];
+  personal_boundary_isolated: boolean;
+  confidence_state: "high_confidence" | "medium_confidence" | "low_confidence";
+  review_required: boolean;
+  redactions_applied: number;
+}
+
+export interface CrossDomainConflict {
+  account_id: string;
+  domains_involved: CanonicalBusinessDomain[];
+  conflict_type:
+    | "commercial_collection_vs_active_escalation"
+    | "expansion_outreach_vs_churn_risk"
+    | "mutating_intent_contention";
+  summary: string;
+  resolution_recommendation: string;
+}
+
 export interface CollaborationMessage {
   from: string;
   to: string;
@@ -69,6 +128,8 @@ export interface CollaborationBrief {
   risks: string[];
   open_questions: string[];
   evidence_refs: string[];
+  cross_domain_conflicts: CrossDomainConflict[];
+  proposed_intents: DomainProposedIntent[];
   confidence_state: "high_confidence" | "medium_confidence" | "low_confidence";
   review_required: boolean;
   redactions_applied: number;
@@ -570,9 +631,217 @@ export function evaluateSemanticTriage(
   };
 }
 
+const DOMAIN_KPI_FAMILY_MAP: Record<CanonicalBusinessDomain, string> = {
+  Executive: "enterprise_goal_trajectory",
+  CustomerSuccess: "customer_health_renewal",
+  Sales: "pipeline_conversion_velocity",
+  RevOps: "forecast_revenue_quality",
+  Support: "service_reliability_sla",
+  Marketing: "demand_attribution_efficiency",
+  Finance: "cash_collections_efficiency",
+  Product: "adoption_feature_impact",
+  Engineering: "delivery_incident_velocity",
+  People: "workforce_capacity_retention",
+  Legal: "contract_obligation_compliance",
+  Operations: "operational_throughput_sla",
+  Platform: "ecosystem_capability_health",
+  Personal: "personal_continuity_isolated",
+};
+
+export function evaluateDomainSpecialistInvestigation(params: {
+  domain: CanonicalBusinessDomain;
+  accountId: string;
+  workId: string;
+  signalSummary: string;
+  metadata?: Record<string, unknown>;
+}): DomainSpecialistFinding {
+  const { sanitized, redactionsApplied } = redactTriageText(params.signalSummary);
+  const bridgeKeys = extractTriageBridgeKeys(sanitized, {
+    account_id: params.accountId,
+    ...params.metadata,
+  });
+  const effectiveAccountId = bridgeKeys.account_id || params.accountId || "unanchored_account";
+
+  if (params.domain === "Personal") {
+    return {
+      domain: "Personal",
+      account_id: "personal_workspace_only",
+      work_id: params.workId,
+      kpi_family: DOMAIN_KPI_FAMILY_MAP.Personal,
+      severity: "low",
+      root_cause_hypothesis: `[Personal Boundary] ${sanitized}`,
+      bridge_keys: {},
+      proposed_intents: [
+        {
+          domain: "Personal",
+          account_id: "personal_workspace_only",
+          capability_key: "personal.notes.append",
+          action_type: "context_note",
+          mutating: false,
+          summary: "Update personal workspace note without promoting to organizational Business Context.",
+        },
+      ],
+      personal_boundary_isolated: true,
+      confidence_state: "high_confidence",
+      review_required: false,
+      redactions_applied: redactionsApplied,
+    };
+  }
+
+  const lower = sanitized.toLowerCase();
+  const isCritical = /\b(p1|sev1|outage|breach|churn|overdue 60|critical|blocker)\b/i.test(sanitized);
+  const isHigh = /\b(at-risk|escalation|overdue|dunning|delay|drop|spike|warning)\b/i.test(sanitized);
+  const severity: DomainSpecialistFinding["severity"] = isCritical
+    ? "critical"
+    : isHigh
+      ? "high"
+      : "medium";
+
+  const proposed_intents: DomainProposedIntent[] = [];
+
+  if (params.domain === "Finance" && /\b(overdue|invoice|dunning|collection|unpaid|ar)\b/i.test(lower)) {
+    proposed_intents.push({
+      domain: "Finance",
+      account_id: effectiveAccountId,
+      capability_key: "finance.invoice.send_dunning_notice",
+      action_type: "dunning",
+      mutating: true,
+      summary: `Send governed dunning/collection follow-up for ${effectiveAccountId}.`,
+    });
+  } else if (
+    (params.domain === "Support" || params.domain === "Engineering") &&
+    /\b(p1|sev1|incident|outage|sla|breach|escalation|ticket)\b/i.test(lower)
+  ) {
+    proposed_intents.push({
+      domain: params.domain,
+      account_id: effectiveAccountId,
+      capability_key:
+        params.domain === "Support"
+          ? "support.escalation.mitigate_sla"
+          : "engineering.incident.mitigate_p1",
+      action_type: "incident_mitigation",
+      mutating: true,
+      summary: `Mitigate active ${params.domain} escalation/incident on ${effectiveAccountId} and pause commercial collection friction.`,
+    });
+  } else if (
+    params.domain === "CustomerSuccess" &&
+    /\b(renewal|churn|health|at-risk|adoption|qbr)\b/i.test(lower)
+  ) {
+    proposed_intents.push({
+      domain: "CustomerSuccess",
+      account_id: effectiveAccountId,
+      capability_key: "cs.renewal.create_save_plan",
+      action_type: "renewal_intervention",
+      mutating: true,
+      summary: `Launch executive renewal save intervention for ${effectiveAccountId}.`,
+    });
+  } else if (params.domain === "Sales" && /\b(upsell|expansion|deal|pipeline|quote|proposal)\b/i.test(lower)) {
+    proposed_intents.push({
+      domain: "Sales",
+      account_id: effectiveAccountId,
+      capability_key: "sales.deal.advance_expansion",
+      action_type: "pipeline_progression",
+      mutating: true,
+      summary: `Advance expansion/pipeline motion for ${effectiveAccountId}.`,
+    });
+  } else {
+    proposed_intents.push({
+      domain: params.domain,
+      account_id: effectiveAccountId,
+      capability_key: `${params.domain.toLowerCase()}.context.record_finding`,
+      action_type: "context_note",
+      mutating: false,
+      summary: `Record ${params.domain} specialist finding for ${effectiveAccountId}.`,
+    });
+  }
+
+  return {
+    domain: params.domain,
+    account_id: effectiveAccountId,
+    work_id: params.workId,
+    kpi_family: DOMAIN_KPI_FAMILY_MAP[params.domain],
+    severity,
+    root_cause_hypothesis: `[${params.domain}] ${sanitized}`,
+    bridge_keys: bridgeKeys,
+    proposed_intents,
+    personal_boundary_isolated: false,
+    confidence_state: Object.keys(bridgeKeys).length > 0 ? "high_confidence" : "medium_confidence",
+    review_required: severity === "critical" || severity === "high" || redactionsApplied > 0,
+    redactions_applied: redactionsApplied,
+  };
+}
+
+export function detectCrossDomainConflicts(
+  findings: DomainSpecialistFinding[]
+): CrossDomainConflict[] {
+  const conflicts: CrossDomainConflict[] = [];
+  const businessFindings = findings.filter((f) => !f.personal_boundary_isolated && f.domain !== "Personal");
+
+  const byAccount = new Map<string, DomainSpecialistFinding[]>();
+  for (const f of businessFindings) {
+    const list = byAccount.get(f.account_id) ?? [];
+    list.push(f);
+    byAccount.set(f.account_id, list);
+  }
+
+  for (const [accountId, acctFindings] of byAccount.entries()) {
+    const hasDunning = acctFindings.some((f) =>
+      f.proposed_intents.some((i) => i.action_type === "dunning")
+    );
+    const activeEscalation = acctFindings.filter(
+      (f) =>
+        (f.domain === "Support" || f.domain === "Engineering" || f.domain === "CustomerSuccess") &&
+        (f.severity === "critical" || f.severity === "high") &&
+        f.proposed_intents.some(
+          (i) => i.action_type === "incident_mitigation" || i.action_type === "renewal_intervention"
+        )
+    );
+
+    if (hasDunning && activeEscalation.length > 0) {
+      const domains = Array.from(
+        new Set<CanonicalBusinessDomain>(["Finance", ...activeEscalation.map((e) => e.domain)])
+      );
+      conflicts.push({
+        account_id: accountId,
+        domains_involved: domains,
+        conflict_type: "commercial_collection_vs_active_escalation",
+        summary: `Finance dunning/collection outreach on ${accountId} conflicts with active ${domains
+          .filter((d) => d !== "Finance")
+          .join("/")} escalation.`,
+        resolution_recommendation:
+          "Pause automated dunning notice until P1/critical support or renewal escalation is resolved; route unified proposal to TwinOrchestrator for human approval.",
+      });
+    }
+
+    const hasExpansion = acctFindings.some((f) =>
+      f.proposed_intents.some((i) => i.action_type === "pipeline_progression")
+    );
+    const hasChurnRisk = acctFindings.some(
+      (f) =>
+        f.domain === "CustomerSuccess" &&
+        (f.severity === "critical" || f.severity === "high") &&
+        f.proposed_intents.some((i) => i.action_type === "renewal_intervention")
+    );
+
+    if (hasExpansion && hasChurnRisk) {
+      conflicts.push({
+        account_id: accountId,
+        domains_involved: ["Sales", "CustomerSuccess"],
+        conflict_type: "expansion_outreach_vs_churn_risk",
+        summary: `Sales expansion outreach on ${accountId} conflicts with active CustomerSuccess renewal/churn intervention.`,
+        resolution_recommendation:
+          "Sequence executive renewal stabilization before commercial expansion pitch via TwinOrchestrator.",
+      });
+    }
+  }
+
+  return conflicts;
+}
+
 export function synthesizeCollaborationBrief(
   topic: string,
-  messages: CollaborationMessage[]
+  messages: CollaborationMessage[],
+  domainFindings: DomainSpecialistFinding[] = []
 ): CollaborationBrief {
   let redactionsApplied = 0;
   const participants = new Set<string>();
@@ -624,6 +893,47 @@ export function synthesizeCollaborationBrief(
     }
   }
 
+  // Synthesize cross-domain conflicts from explicit domainFindings + message content
+  const inferredFindings: DomainSpecialistFinding[] = [...domainFindings];
+  for (const m of messages) {
+    const senderLower = m.from.toLowerCase();
+    const accountRef =
+      m.message.match(/\baccount:([A-Za-z0-9_.-]+)\b/i)?.[1] ??
+      topic.match(/\baccount:([A-Za-z0-9_.-]+)\b/i)?.[1] ??
+      "shared_account";
+    if (senderLower.includes("finance") && /\b(dunning|overdue|collection|invoice)\b/i.test(m.message)) {
+      inferredFindings.push(
+        evaluateDomainSpecialistInvestigation({
+          domain: "Finance",
+          accountId: accountRef,
+          workId: `work_collab_${accountRef}`,
+          signalSummary: m.message,
+        })
+      );
+    } else if (
+      (senderLower.includes("support") || senderLower.includes("eng")) &&
+      /\b(p1|sev1|outage|sla|breach|escalation|incident)\b/i.test(m.message)
+    ) {
+      inferredFindings.push(
+        evaluateDomainSpecialistInvestigation({
+          domain: senderLower.includes("support") ? "Support" : "Engineering",
+          accountId: accountRef,
+          workId: `work_collab_${accountRef}`,
+          signalSummary: m.message,
+        })
+      );
+    }
+  }
+
+  const crossDomainConflicts = detectCrossDomainConflicts(inferredFindings);
+  for (const conflict of crossDomainConflicts) {
+    risks.push(`[Cross-Domain Conflict] ${conflict.summary}`);
+  }
+
+  const proposedIntents = inferredFindings
+    .filter((f) => !f.personal_boundary_isolated)
+    .flatMap((f) => f.proposed_intents);
+
   const structuredSignalCount =
     decisions.length + commitments.length + risks.length + openQuestions.length;
   const confidence_state: CollaborationBrief["confidence_state"] =
@@ -641,9 +951,14 @@ export function synthesizeCollaborationBrief(
     risks,
     open_questions: openQuestions,
     evidence_refs: [...evidenceRefs],
+    cross_domain_conflicts: crossDomainConflicts,
+    proposed_intents: proposedIntents,
     confidence_state,
     review_required:
-      confidence_state === "low_confidence" || risks.length > 0 || redactionsApplied > 0,
+      confidence_state === "low_confidence" ||
+      risks.length > 0 ||
+      crossDomainConflicts.length > 0 ||
+      redactionsApplied > 0,
     redactions_applied: redactionsApplied,
   };
 }

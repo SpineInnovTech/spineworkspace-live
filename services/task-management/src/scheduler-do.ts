@@ -16,6 +16,12 @@ import { DurableObject } from "cloudflare:workers";
 import { TaskStore } from "./store";
 import type { ScheduledTask, AlarmPayload } from "./types";
 import { nextCronRun } from "./cron";
+import {
+  enqueueTaskAlarm,
+  popDueTaskAlarms,
+  requiresGovernedSchedulePreparation,
+  resolveScheduledTaskWorkId,
+} from "./scheduler-queue";
 
 // =============================================================================
 // ENV
@@ -26,6 +32,7 @@ interface Bindings {
   TASK_QUEUE: Queue;
   DLQ: Queue;
   MCP_POOL: Fetcher;
+  GOVERN?: Fetcher;
   /**
    * Opt-in shared secret for the MCP Pool's bearer guard. When set, Pool-bound
    * fetches forward `Authorization: Bearer <key>`; when unset, no header is
@@ -53,36 +60,52 @@ export class SchedulerDO extends DurableObject<Env, {}> {
   // ── Lifecycle ────────────────────────────────────────────────────────────
 
   /**
-   * Alarm fires when a previously scheduled task is due.
-   * Payload is stored in DO storage because Cloudflare alarms pass
-   * only retry metadata, not custom JSON.
+   * Alarm fires when one or more previously scheduled tasks are due.
+   * Uses a durable ordered queue ("alarm:queue") so concurrent schedules never
+   * overwrite each other's alarms, while maintaining backwards compatibility
+   * with legacy single-item "alarm:payload" entries.
    */
   async alarm({ retryCount = 0 }: { retryCount?: number } = {}): Promise<void> {
-    const payload = await this.ctx.storage.get<AlarmPayload>("alarm:payload");
-    if (!payload) {
-      console.warn("[SchedulerDO] Alarm fired without payload — clearing alarm");
+    const storedQueue = (await this.ctx.storage.get<AlarmPayload[]>("alarm:queue")) ?? [];
+    const legacyPayload = await this.ctx.storage.get<AlarmPayload>("alarm:payload");
+    const mergedQueue =
+      legacyPayload && !storedQueue.some((item) => item.taskId === legacyPayload.taskId)
+        ? [...storedQueue, legacyPayload]
+        : storedQueue;
+
+    if (mergedQueue.length === 0) {
+      console.warn("[SchedulerDO] Alarm fired without queued tasks — clearing alarm");
       return;
     }
 
-    console.log(`[SchedulerDO] Alarm fired task=${payload.taskId} retry=${retryCount}`);
-
-    const task = await this.getTask(payload.taskId);
-    if (!task) {
-      console.warn(`[SchedulerDO] Task not found: ${payload.taskId}`);
+    const { due, remaining, nextAlarmMs } = popDueTaskAlarms(mergedQueue, Date.now());
+    await this.ctx.storage.put("alarm:queue", remaining);
+    if (remaining.length > 0) {
+      await this.ctx.storage.put("alarm:payload", remaining[0]);
+      if (nextAlarmMs !== null) {
+        this.stateAlarm(Math.max(1, nextAlarmMs));
+      }
+    } else {
       await this.ctx.storage.delete("alarm:payload");
-      return;
     }
 
-    if (!task.enabled || task.status === "paused") {
-      console.log(`[SchedulerDO] Task ${task.id} disabled/paused, skipping`);
-      await this.ctx.storage.delete("alarm:payload");
-      return;
+    for (const payload of due) {
+      const effectiveRetry = payload.retryCount ?? retryCount;
+      console.log(`[SchedulerDO] Alarm fired task=${payload.taskId} retry=${effectiveRetry}`);
+
+      const task = await this.getTask(payload.taskId);
+      if (!task) {
+        console.warn(`[SchedulerDO] Task not found: ${payload.taskId}`);
+        continue;
+      }
+
+      if (!task.enabled || task.status === "paused") {
+        console.log(`[SchedulerDO] Task ${task.id} disabled/paused, skipping`);
+        continue;
+      }
+
+      await this.dispatchTask(task, effectiveRetry);
     }
-
-    // Clear consumed payload so next alarm is independent
-    await this.ctx.storage.delete("alarm:payload");
-
-    await this.dispatchTask(task, retryCount);
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -171,18 +194,18 @@ export class SchedulerDO extends DurableObject<Env, {}> {
 
       if (retryCount < maxRetries) {
         const delayMs = this.calculateBackoff(retryCount, task.retryPolicy);
+        const scheduledAt = new Date(Date.now() + delayMs).toISOString();
         console.warn(
           `[SchedulerDO] Task ${task.id} failed, retry ${retryCount + 1}/${maxRetries} in ${delayMs}ms: ${errorMsg}`
         );
 
-        await this.ctx.storage.put("alarm:payload", {
+        await this.enqueueAlarmEntry({
           taskId: task.id,
-          scheduledAt: new Date().toISOString(),
+          scheduledAt,
           retryCount: retryCount + 1,
         });
 
         await this.markTaskFailed(task.id, `Retry ${retryCount + 1} scheduled: ${errorMsg}`);
-        this.stateAlarm(Date.now() + delayMs, { retryCount: retryCount + 1 });
 
         await this.logExecution(task, "failed", retryCount, correlationId, null, errorMsg);
         await this.dispatchNotification(task, "retry", errorMsg);
@@ -199,6 +222,55 @@ export class SchedulerDO extends DurableObject<Env, {}> {
   // ── Capability invocation ────────────────────────────────────────────────
 
   private async invokeCapability(task: ScheduledTask, correlationId: string): Promise<unknown> {
+    const workId = resolveScheduledTaskWorkId(task, correlationId);
+
+    // Runtime Invariants 9, 10 & 11: Consequential or approval-gated scheduled
+    // capabilities must prepare through Govern with a durable work_id first.
+    if (requiresGovernedSchedulePreparation(task) && this.env.GOVERN) {
+      const governResp = await this.env.GOVERN.fetch(
+        new Request("https://govern.internal/v1/capability/prepare", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tenant_id: task.tenantId,
+            workspace_id: task.workspaceId ?? "default",
+            work_id: workId,
+            capability_key: task.capability,
+            actor: {
+              actor_id: task.ownerId,
+              actor_type: "automation",
+            },
+            payload: {
+              ...task.input,
+              taskId: task.id,
+              correlationId,
+              workId,
+            },
+          }),
+        })
+      );
+
+      if (governResp.ok) {
+        const decision = (await governResp.json()) as {
+          approval_state?: string;
+          proposal_id?: string;
+          decision?: string;
+        };
+        if (
+          decision.approval_state === "approval_required" ||
+          decision.decision === "deny" ||
+          task.governancePolicy === "require_approval"
+        ) {
+          return {
+            status: decision.decision === "deny" ? "denied_by_governance" : "awaiting_approval",
+            workId,
+            proposalId: decision.proposal_id ?? `prop_${correlationId.slice(0, 8)}`,
+            capability: task.capability,
+          };
+        }
+      }
+    }
+
     // Opt-in: forward the Pool bearer secret only when this worker has it
     // provisioned; the Pool's guard is dormant without its own copy.
     const poolAuth = this.env.MCP_POOL_API_KEY ? `Bearer ${this.env.MCP_POOL_API_KEY}` : undefined;
@@ -213,11 +285,14 @@ export class SchedulerDO extends DurableObject<Env, {}> {
           args: {
             ...task.input,
             taskId: task.id,
+            workId,
+            work_id: workId,
             correlationId,
           },
           context: {
             tenantId: task.tenantId,
             userId: task.ownerId,
+            workId,
             correlationId,
           },
         }),
@@ -250,6 +325,18 @@ export class SchedulerDO extends DurableObject<Env, {}> {
 
   // ── Scheduling ───────────────────────────────────────────────────────────
 
+  private async enqueueAlarmEntry(entry: AlarmPayload): Promise<void> {
+    const existingQueue = (await this.ctx.storage.get<AlarmPayload[]>("alarm:queue")) ?? [];
+    const { queue, nextAlarmMs } = enqueueTaskAlarm(existingQueue, entry);
+    await this.ctx.storage.put("alarm:queue", queue);
+    if (queue.length > 0) {
+      await this.ctx.storage.put("alarm:payload", queue[0]);
+    }
+    if (nextAlarmMs !== null) {
+      this.stateAlarm(Math.max(Date.now() + 1, nextAlarmMs));
+    }
+  }
+
   private async scheduleNext(task: ScheduledTask): Promise<void> {
     if (!task.enabled) return;
 
@@ -271,26 +358,19 @@ export class SchedulerDO extends DurableObject<Env, {}> {
     }
 
     if (nextRunAt) {
-      const delayMs = new Date(nextRunAt).getTime() - Date.now();
       await this.updateNextRun(task.id, nextRunAt);
-
-      if (delayMs > 0) {
-        await this.ctx.storage.put("alarm:payload", {
-          taskId: task.id,
-          scheduledAt: nextRunAt,
-          retryCount: 0,
-        });
-        this.stateAlarm(delayMs);
-      } else {
-        this.stateAlarm(1);
-      }
+      await this.enqueueAlarmEntry({
+        taskId: task.id,
+        scheduledAt: nextRunAt,
+        retryCount: 0,
+      });
 
       console.log(`[SchedulerDO] Task ${task.id} next run at ${nextRunAt}`);
     }
   }
 
   private stateAlarm(ms: number, _opts?: { retryCount?: number }): void {
-    // retryCount is stored in DO storage (alarm:payload), not in setAlarm options
+    // retryCount is stored in DO storage (alarm:queue), not in setAlarm options
     const setPromise = this.ctx.storage.setAlarm(ms);
     this.ctx.waitUntil(setPromise);
   }

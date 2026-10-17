@@ -74,6 +74,27 @@ export const SKILLS = {
     description:
       "Configure Hermes Agent as the sole Twin runtime while preserving IW continuity, capability, auth, governance, and reconciliation boundaries",
   },
+  "capability-fabric-lifecycle": {
+    id: "capability-fabric-lifecycle",
+    version: "1.0.0",
+    pack: "mcp",
+    description:
+      "Unified lifecycle across Providers, Apps, Tools, Plugins, and MCPs — discover, normalize, govern, and bind without carrying raw credentials",
+  },
+  "governed-workflow-automation": {
+    id: "governed-workflow-automation",
+    version: "1.0.0",
+    pack: "core",
+    description:
+      "Event- and schedule-driven workflow orchestration across Webhooks, Hooks, Schedules, Workflows, and Automations with work_id and Govern -> Hermes routing",
+  },
+  "cognitive-model-routing": {
+    id: "cognitive-model-routing",
+    version: "1.0.0",
+    pack: "core",
+    description:
+      "Multi-provider cognitive model routing with pre-inference redaction, token budget enforcement, and learned tier preferences",
+  },
 } as const;
 
 export const PACKS = {
@@ -85,6 +106,8 @@ export const PACKS = {
       "projection-surface",
       "agent-roles",
       "hermes-twin-runtime",
+      "governed-workflow-automation",
+      "cognitive-model-routing",
     ],
   },
   auth: {
@@ -93,7 +116,7 @@ export const PACKS = {
   },
   mcp: {
     name: "@spineworkspace/skill-pack-mcp",
-    skills: ["mcp-pool"],
+    skills: ["mcp-pool", "capability-fabric-lifecycle"],
   },
   canvas: {
     name: "@spineworkspace/skill-pack-canvas",
@@ -111,6 +134,9 @@ export const PACKS = {
       "jsonb-canvas",
       "agent-roles",
       "hermes-twin-runtime",
+      "capability-fabric-lifecycle",
+      "governed-workflow-automation",
+      "cognitive-model-routing",
     ],
   },
 } as const;
@@ -137,7 +163,7 @@ export function getSkillPacks(skillId: SkillId): PackId[] {
 }
 
 /**
- * Task-specific workflow recipes composed from the 9 canonical product skills
+ * Task-specific workflow recipes composed from the canonical product skills
  * and coordinated through the shared SpineAgentWork contract.
  */
 export interface WorkflowRecipe {
@@ -161,7 +187,13 @@ export const WORKFLOW_RECIPES = {
   "discovery.runtime-inventory": {
     id: "discovery.runtime-inventory",
     agentRole: "discovery",
-    skills: ["host-connectors", "one-auth", "mcp-pool", "hermes-twin-runtime"],
+    skills: [
+      "capability-fabric-lifecycle",
+      "host-connectors",
+      "one-auth",
+      "mcp-pool",
+      "hermes-twin-runtime",
+    ],
     inputContract: ["tenantId", "userId", "hostEstateReport"],
     permittedTools: [
       "report_connected_connectors",
@@ -208,13 +240,14 @@ export const WORKFLOW_RECIPES = {
     handoffConditions: [
       "provenance_attached",
       "triage_scored_before_promotion",
+      "cross_domain_conflicts_flagged",
       "twin_brief_ready",
     ],
   },
   "autotuner.outcome-evaluation": {
     id: "autotuner.outcome-evaluation",
     agentRole: "autotuner",
-    skills: ["agent-roles", "hermes-twin-runtime", "ooda"],
+    skills: ["agent-roles", "hermes-twin-runtime", "ooda", "cognitive-model-routing"],
     inputContract: ["tenantId", "userId", "target", "feedback", "outcomeReceipt"],
     permittedTools: ["twin.profile.read", "twin.profile.update", "twin.outcomes.read"],
     expectedEvidence: ["tuning_runs", "learned_profile_version"],
@@ -247,14 +280,72 @@ export const WORKFLOW_RECIPES = {
   "domain.goal-impact-analysis": {
     id: "domain.goal-impact-analysis",
     agentRole: "role-based",
-    skills: ["projection-surface", "spine-schema", "ooda"],
+    skills: ["projection-surface", "spine-schema", "ooda", "agent-roles"],
     inputContract: ["tenantId", "domainId", "accountId", "goalIds", "kpiSnapshots"],
     permittedTools: ["spine.entity.get", "spine.entity.list", "signal.list", "proposal.list"],
     expectedEvidence: ["kpi_signal_links", "signal_records", "work_records"],
     outputArtifactType: "risk_assessment",
     handoffConditions: [
       "grounded_in_canonical_account_anchor",
+      "cross_domain_conflicts_evaluated",
       "handed_to_twin_via_spine_agent_work",
+    ],
+  },
+  "capability.fabric-lifecycle": {
+    id: "capability.fabric-lifecycle",
+    agentRole: "discovery",
+    skills: ["capability-fabric-lifecycle", "host-connectors", "mcp-pool", "one-auth"],
+    inputContract: ["tenantId", "workspaceId", "hostAssets", "capabilityRoutes"],
+    permittedTools: [
+      "connectors.install",
+      "connectors.configure",
+      "webhooks.register",
+      "schemas.register",
+      "schemas.normalize",
+    ],
+    expectedEvidence: [
+      "host_environment_inventory",
+      "capability_route_descriptors",
+      "connection_bindings",
+    ],
+    outputArtifactType: "mapping_proposal",
+    handoffConditions: [
+      "discovery_distinct_from_eligibility",
+      "zero_credential_storage_in_spine",
+      "confirmed_health_and_authority_before_route_activation",
+    ],
+  },
+  "workflow.governed-automation": {
+    id: "workflow.governed-automation",
+    agentRole: "hermes_runtime",
+    skills: ["governed-workflow-automation", "hermes-twin-runtime", "ooda", "spine-schema"],
+    inputContract: ["tenantId", "workId", "triggerType", "scheduleOrEvent", "capabilityId"],
+    permittedTools: [
+      "tasks.schedule",
+      "tasks.run",
+      "prepare_action_proposal",
+      "execute_approved_action",
+    ],
+    expectedEvidence: ["scheduled_tasks", "task_execution_log", "governance_decisions"],
+    outputArtifactType: "intervention_plan",
+    handoffConditions: [
+      "durable_alarm_queue_ordered_by_next_run_at",
+      "work_id_attached_to_every_scheduled_dispatch",
+      "mutating_capabilities_routed_via_govern_prepare",
+    ],
+  },
+  "model.cognitive-routing": {
+    id: "model.cognitive-routing",
+    agentRole: "autotuner",
+    skills: ["cognitive-model-routing", "agent-roles", "hermes-twin-runtime"],
+    inputContract: ["tenantId", "taskComplexity", "activeContextBundle", "learnedProfile"],
+    permittedTools: ["ai.generate", "twin.profile.read"],
+    expectedEvidence: ["redaction_receipt", "context_budget_allocation", "model_route_trace"],
+    outputArtifactType: "receipt_record",
+    handoffConditions: [
+      "pre_inference_redaction_completed",
+      "typed_context_budget_enforced",
+      "fail_closed_activation_required_when_unbound",
     ],
   },
 } as const satisfies Record<string, WorkflowRecipe>;
@@ -265,7 +356,10 @@ export type WorkflowRecipeId =
   | "coworker.context-gathering"
   | "autotuner.outcome-evaluation"
   | "hermes.verified-handoff"
-  | "domain.goal-impact-analysis";
+  | "domain.goal-impact-analysis"
+  | "capability.fabric-lifecycle"
+  | "workflow.governed-automation"
+  | "model.cognitive-routing";
 
 export function getWorkflowRecipe(id: WorkflowRecipeId): WorkflowRecipe {
   return WORKFLOW_RECIPES[id];

@@ -1,26 +1,12 @@
 import { Agent, callable } from "agents";
 import type { Env } from "../types";
-import { redactTriageText } from "./triage-agent";
+import {
+  synthesizeCollaborationBrief,
+  type CollaborationBrief,
+  type CollaborationMessage,
+} from "./adaptive-intelligence-core";
 
-export interface CollaborationMessage {
-  from: string;
-  to: string;
-  message: string;
-  sent_at: string;
-}
-
-export interface CollaborationBrief {
-  topic: string;
-  participants: string[];
-  decisions: string[];
-  commitments: string[];
-  risks: string[];
-  open_questions: string[];
-  evidence_refs: string[];
-  confidence_state: "high_confidence" | "medium_confidence" | "low_confidence";
-  review_required: boolean;
-  redactions_applied: number;
-}
+export { synthesizeCollaborationBrief, type CollaborationBrief, type CollaborationMessage };
 
 interface Collaboration {
   id: string;
@@ -34,71 +20,6 @@ interface Collaboration {
 interface CollaborationLogState {
   collaborations: Collaboration[];
   updated_at: string;
-}
-
-export function synthesizeCollaborationBrief(
-  topic: string,
-  messages: CollaborationMessage[]
-): CollaborationBrief {
-  let redactionsApplied = 0;
-  const participants = new Set<string>();
-  const decisions: string[] = [];
-  const commitments: string[] = [];
-  const risks: string[] = [];
-  const openQuestions: string[] = [];
-  const evidenceRefs = new Set<string>();
-
-  for (const m of messages) {
-    participants.add(m.from);
-    if (m.to) participants.add(m.to);
-    const { sanitized, redactionsApplied: count } = redactTriageText(m.message);
-    redactionsApplied += count;
-
-    // Extract inline evidence/entity refs (e.g. account:acc-1, deal:d-2, sig:s-3, kpi:nrr)
-    const refMatches = sanitized.match(/\b(?:account|deal|ticket|sig|signal|kpi|work|goal|doc|kb):[A-Za-z0-9_.-]+\b/gi);
-    if (refMatches) {
-      for (const ref of refMatches) evidenceRefs.add(ref);
-    }
-
-    const sentences = sanitized
-      .split(/(?<=[.!?])\s+|\n+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    for (const sentence of sentences) {
-      if (/\b(decided|agreed|approved|confirmed|selected|resolved to)\b/i.test(sentence)) {
-        decisions.push(`[${m.from}] ${sentence}`);
-      } else if (/\b(will|commit|action item|owner:|assigned to|by friday|by tomorrow|next step)\b/i.test(sentence)) {
-        commitments.push(`[${m.from}] ${sentence}`);
-      } else if (/\b(risk|blocker|blocked|warning|at-risk|churn|delay|concern|vulnerability)\b/i.test(sentence)) {
-        risks.push(`[${m.from}] ${sentence}`);
-      } else if (sentence.endsWith("?") || /\b(open question|unclear|tbd|need to verify)\b/i.test(sentence)) {
-        openQuestions.push(`[${m.from}] ${sentence}`);
-      }
-    }
-  }
-
-  const structuredSignalCount =
-    decisions.length + commitments.length + risks.length + openQuestions.length;
-  const confidence_state: CollaborationBrief["confidence_state"] =
-    messages.length > 0 && structuredSignalCount >= 2 && evidenceRefs.size > 0
-      ? "high_confidence"
-      : messages.length > 0 && structuredSignalCount >= 1
-        ? "medium_confidence"
-        : "low_confidence";
-
-  return {
-    topic,
-    participants: [...participants],
-    decisions,
-    commitments,
-    risks,
-    open_questions: openQuestions,
-    evidence_refs: [...evidenceRefs],
-    confidence_state,
-    review_required: confidence_state === "low_confidence" || risks.length > 0 || redactionsApplied > 0,
-    redactions_applied: redactionsApplied,
-  };
 }
 
 /**

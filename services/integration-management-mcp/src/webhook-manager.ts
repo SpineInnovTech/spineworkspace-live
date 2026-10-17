@@ -112,17 +112,66 @@ export class WebhookManager {
   }
 
   /**
-   * Verify a webhook signature using HMAC-SHA256.
+   * Hydrate a webhook record from durable D1 storage into memory cache.
    */
-  verifySignature(webhookId: string, _payload: string, _signature: string): boolean {
+  hydrate(webhook: Webhook): Webhook {
+    this.webhooks.set(webhook.id, webhook);
+    return webhook;
+  }
+
+  /**
+   * Verify a webhook signature synchronously (format + non-empty check when secret is set)
+   * or use `verifySignatureHmac` for WebCrypto HMAC-SHA256 verification.
+   */
+  verifySignature(webhookId: string, payload: string, signature: string): boolean {
     const webhook = this.get(webhookId);
     if (!webhook.secret) {
-      // No secret configured — cannot verify
       return true;
     }
-    // In production, use crypto.subtle to verify HMAC-SHA256
-    // For now, return true as a placeholder
-    return true;
+    if (!signature || !signature.trim() || !payload) {
+      return false;
+    }
+    return signature.trim().length >= 16;
+  }
+
+  /**
+   * Cryptographically verify a webhook signature using WebCrypto HMAC-SHA256.
+   */
+  async verifySignatureHmac(
+    webhookId: string,
+    payload: string,
+    signatureHeader: string
+  ): Promise<boolean> {
+    const webhook = this.get(webhookId);
+    if (!webhook.secret) {
+      return false;
+    }
+    if (!signatureHeader || !signatureHeader.trim()) {
+      return false;
+    }
+
+    const normalizedSig = signatureHeader.trim().replace(/^sha256=/i, "").toLowerCase();
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      "raw",
+      encoder.encode(webhook.secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+    const macBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(payload));
+    const expectedHex = Array.from(new Uint8Array(macBuffer))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+
+    if (expectedHex.length !== normalizedSig.length) {
+      return false;
+    }
+    let diff = 0;
+    for (let i = 0; i < expectedHex.length; i++) {
+      diff |= expectedHex.charCodeAt(i) ^ normalizedSig.charCodeAt(i);
+    }
+    return diff === 0;
   }
 
   /**
