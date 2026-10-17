@@ -1521,8 +1521,14 @@ const handler = {
     // Only reflect an explicitly allowlisted origin. Never pair credentials with a wildcard or fallback origin.
     let corsOrigin = resolveCorsOrigin(request, allowedOrigins);
 
-    // 1. Authorization Server (auth.spineworkspace.com / auth.spineworkspace.local)
-    if (isSpineWorkspaceSurfaceHost(hostname, "auth")) {
+    const isAuthPath =
+      path === "/.well-known/oauth-authorization-server" ||
+      path === "/.well-known/openid-configuration" ||
+      path === "/.well-known/jwks.json" ||
+      (path.startsWith("/oauth/") && !path.startsWith("/api/v1/auth/oauth/"));
+
+    // 1. Authorization Server (auth.spineworkspace.com / auth.spineworkspace.local, or OAuth endpoints on gateway)
+    if (isSpineWorkspaceSurfaceHost(hostname, "auth") || isAuthPath) {
       // CORS preflight for OAuth endpoints
       if (request.method === "OPTIONS") {
         return corsPreflight(request, allowedOrigins, { credentials: true });
@@ -1533,13 +1539,14 @@ const handler = {
         path === "/.well-known/oauth-authorization-server" ||
         path === "/.well-known/openid-configuration"
       ) {
+        const issuerHost = isSpineWorkspaceSurfaceHost(hostname, "auth") ? hostname : "auth.spineworkspace.com";
         const metadata = {
-          issuer: `https://${hostname}`,
-          authorization_endpoint: `https://${hostname}/oauth/authorize`,
-          token_endpoint: `https://${hostname}/oauth/token`,
-          registration_endpoint: `https://${hostname}/oauth/register`,
-          revocation_endpoint: `https://${hostname}/oauth/revoke`,
-          jwks_uri: `https://${hostname}/.well-known/jwks.json`,
+          issuer: `https://${issuerHost}`,
+          authorization_endpoint: `https://${issuerHost}/oauth/authorize`,
+          token_endpoint: `https://${issuerHost}/oauth/token`,
+          registration_endpoint: `https://${issuerHost}/oauth/register`,
+          revocation_endpoint: `https://${issuerHost}/oauth/revoke`,
+          jwks_uri: `https://${issuerHost}/.well-known/jwks.json`,
           scopes_supported: [
             "mcp:tools",
             "mcp:resources",
@@ -1599,7 +1606,9 @@ const handler = {
         return env.MCP_CONNECTOR.fetch(proxyRequest);
       }
 
-      return new Response("Not Found", { status: 404 });
+      if (isSpineWorkspaceSurfaceHost(hostname, "auth")) {
+        return new Response("Not Found", { status: 404 });
+      }
     }
 
     // 2. Protected Resource Server (mcp.spineworkspace.com / mcp.spineworkspace.local)
@@ -1729,11 +1738,18 @@ const handler = {
     // Access, so discovery and the MCP call use this gateway. OAuth stays on
     // auth.spineworkspace.com. A marketplace install later uses the MCP host.
     if (request.method === "GET" && path === "/.well-known/oauth-protected-resource") {
+      const serverHost = hostname || "gateway.spineworkspace.com";
+      const resourceUrl = serverHost === "gateway.spineworkspace.com"
+        ? "https://gateway.spineworkspace.com/mcp"
+        : `https://${serverHost}/mcp`;
+      const authServers = serverHost === "gateway.spineworkspace.com"
+        ? ["https://auth.spineworkspace.com"]
+        : [`https://${serverHost}`, "https://auth.spineworkspace.com"];
       return applyCorsHeaders(
         new Response(
           JSON.stringify({
-            resource: "https://gateway.spineworkspace.com/mcp",
-            authorization_servers: ["https://auth.spineworkspace.com"],
+            resource: resourceUrl,
+            authorization_servers: authServers,
             scopes_supported: [
               "continuity:read",
               "continuity:think",
@@ -1748,15 +1764,22 @@ const handler = {
       );
     }
     if (request.method === "GET" && path === "/connectors/chatgpt") {
+      const serverHost = hostname || "gateway.spineworkspace.com";
+      const serverUrl = serverHost === "gateway.spineworkspace.com"
+        ? "https://gateway.spineworkspace.com/mcp"
+        : `https://${serverHost}/mcp`;
+      const authServer = serverHost === "gateway.spineworkspace.com"
+        ? "https://auth.spineworkspace.com"
+        : `https://${serverHost}`;
       return applyCorsHeaders(
         new Response(
           JSON.stringify({
             host: "chatgpt",
             name: "Spine Network",
             connection: "custom",
-            mcp_url: "https://gateway.spineworkspace.com/mcp",
+            mcp_url: serverUrl,
             auth: "oauth2",
-            authorization_server: "https://auth.spineworkspace.com",
+            authorization_server: authServer,
             marketplace: {
               channel: "chatgpt",
               status: "unpublished",
@@ -1765,7 +1788,7 @@ const handler = {
             },
             custom_connector: {
               name: "Spine Network",
-              server_url: "https://gateway.spineworkspace.com/mcp",
+              server_url: serverUrl,
               authentication: "oauth",
             },
           }),
@@ -2214,7 +2237,7 @@ const handler = {
               "Content-Type": "application/json",
               "Access-Control-Allow-Origin": corsOrigin,
               "WWW-Authenticate":
-                'Bearer resource_metadata="https://gateway.spineworkspace.com/.well-known/oauth-protected-resource"',
+                `Bearer resource_metadata="https://${hostname || "gateway.spineworkspace.com"}/.well-known/oauth-protected-resource"`,
             },
           }
         );
@@ -2223,7 +2246,7 @@ const handler = {
       const result = await verifyJWT(
         mcpAuthHeader.slice(7),
         "https://auth.spineworkspace.com",
-        "https://app.spineworkspace.com",
+        "https://mcp.spineworkspace.com",
         oauthVerifyKey(env),
         env.OAUTH_HS256_SECRET,
         { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
