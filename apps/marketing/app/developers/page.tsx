@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+
+import { ContentPage } from "@/components/content-page";
+import { ProductFrame } from "@/components/product-frame";
+import { CONNECT_RESOURCE_PAGES } from "@/lib/page-content-2";
+
+const page = CONNECT_RESOURCE_PAGES.developers;
+
+export const metadata: Metadata = { title: page.seoTitle, description: page.metaDescription };
+
+export default function DevelopersPage() {
+  return (
+    <ProductFrame>
+      <ContentPage page={page} />
+    </ProductFrame>
+  );
+}

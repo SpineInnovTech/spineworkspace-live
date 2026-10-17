@@ -1,11 +1,48 @@
 import { LENS_HOST_LABELS } from "./workspace-lenses";
+import { SOLUTION_DOCS } from "./solutions-and-resources";
 
 /** Company host named for this product site. The InnovLabs binding stays separate. */
 export const COMPANY_SITE = "https://spineinnovtech.spineworkspace.com";
 
 export const DOCS_SITE = "https://docs.spineworkspace.com/";
 
-const PRODUCT_EXACT = new Set(["/", "/product", "/how-it-works", "/why", "/solutions"]);
+/** Top-level product-site pages served by this app on the apex host. */
+const PRODUCT_EXACT = new Set([
+  "/",
+  "/product",
+  "/how-it-works",
+  "/why",
+  "/solutions",
+  // Product detail pages
+  "/product/how-it-works",
+  "/product/workbench",
+  "/product/fabric",
+  "/product/twin",
+  "/product/network-mcp",
+  "/product/runtime",
+  "/product/platform",
+  "/product/one-access",
+  "/product/activation",
+  "/product/connector",
+  "/product/canvas",
+  "/product/context-and-memory",
+  "/product/approvals",
+  "/product/agents",
+  "/product/mobile-desktop",
+  // Connect
+  "/connect/hosts",
+  "/connect/integrations",
+  "/marketplace",
+  // Resources
+  "/security",
+  "/developers",
+  "/pricing",
+  "/get-started",
+  "/features",
+  "/use-cases",
+  "/faq",
+  "/contact",
+]);
 
 function barePath(pathname: string): string {
   if (pathname.length > 1 && pathname.endsWith("/")) return pathname.slice(0, -1);
@@ -16,7 +53,9 @@ export function isApexProductPath(pathname: string): boolean {
   const path = barePath(pathname);
   if (PRODUCT_EXACT.has(path)) return true;
   const match = /^\/solutions\/([a-z0-9-]+)$/.exec(path);
-  return Boolean(match && LENS_HOST_LABELS.has(match[1]));
+  if (!match) return false;
+  const slug = match[1];
+  return LENS_HOST_LABELS.has(slug) || Object.prototype.hasOwnProperty.call(SOLUTION_DOCS, slug);
 }
 
 /** Company, technology, profile, and docs leave this host. */
