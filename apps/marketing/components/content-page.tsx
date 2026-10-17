@@ -35,7 +35,8 @@ function Block({ block }: { block: ContentBlock }) {
         <ul className="ws-capabilities">
           {block.items.map((item) => (
             <li key={item.term}>
-              <strong>{item.term}.</strong> {item.body}
+              <strong>{item.term}</strong>
+              <span>{item.body}</span>
             </li>
           ))}
         </ul>

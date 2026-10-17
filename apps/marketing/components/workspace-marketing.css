@@ -915,3 +915,85 @@
 @media (max-width: 719px) {
   .ws-form { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   Design-system reconciliation + content hierarchy
+   globals.css sets body{font-family:DM Sans} and a flat
+   --background. Inside the marketing shell we win deliberately:
+   the aurora shows through, and our display/text fonts apply.
+   ============================================================ */
+
+/* Let the fixed aurora on .ws-site show through the body paint. */
+body:has(.ws-site) {
+  background: transparent !important;
+}
+
+/* Marketing typography wins inside the shell. */
+.ws-site,
+.ws-site p,
+.ws-site li,
+.ws-site a,
+.ws-site span,
+.ws-site input,
+.ws-site select,
+.ws-site textarea,
+.ws-site button {
+  font-family: var(--font-ab-text, system-ui, sans-serif);
+}
+
+.ws-site h1,
+.ws-site h2,
+.ws-site h3,
+.ws-site .ws-logo {
+  font-family: var(--font-ab-display, Georgia, serif);
+}
+
+/* Give section content air so pages stop reading as one wall. */
+.ws-story-section > * + * { margin-top: 1rem; }
+
+/* Definition / capability items: a real card with a title line
+   separated from a shorter, dimmer body — not a paragraph in a box. */
+.ws-capabilities li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.25rem 1.3rem;
+}
+
+.ws-capabilities li strong {
+  display: block;
+  font-family: var(--font-ab-display, Georgia, serif);
+  font-size: 1.05rem;
+  font-weight: 560;
+  line-height: 1.25;
+  color: var(--ws-text);
+  letter-spacing: -0.01em;
+}
+
+/* Trim the trailing period we inline after a card title. */
+.ws-capabilities li strong { white-space: normal; }
+
+.ws-capabilities li {
+  color: var(--ws-text-dim);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.ws-capabilities li > span {
+  color: var(--ws-text-soft);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* Lead paragraph: larger, calmer, capped width. */
+.ws-lead { max-width: 60ch; }
+
+/* Section headings get a subtle accent tick so the eye finds structure. */
+.ws-block-h2 {
+  padding-left: 0.9rem;
+  border-left: 3px solid transparent;
+  border-image: linear-gradient(180deg, var(--ws-accent), var(--ws-accent-3)) 1;
+}
+
+/* Prose inside a section stays readable, not a wall. */
+.ws-story-section > .ws-prose { max-width: 64ch; }
