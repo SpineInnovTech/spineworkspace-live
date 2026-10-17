@@ -374,42 +374,39 @@ first-line imports). Until it is eliminated or rescoped:
 
 ---
 
-## Branching discipline — three lanes, merge up only
+## Branching discipline — three lanes, merge up only (Git Branch Lifecycle Policy)
 
-The repo has exactly three long-lived branches:
+The repo has exactly three permanent branches:
 
+```text
+main      ← RELEASED: production release baseline (PRs only, from staging)
+staging   ← VALIDATING: release validation (PRs only, from dev)
+dev       ← COMPLETE / IMPLEMENTED: integration branch (PRs only, from feature branches)
+feature/* ← ACTIVE: short-lived (feat/… fix/… chore/… docs/… refactor/… test/… perf/… build/…)
+archive/* ← EXCEPTIONAL: only for valuable, unmerged historical work requiring preservation
 ```
-main      ← release (production deploys; PRs only, from staging)
-staging   ← pre-prod integration; PRs only, from dev
-dev       ← integration; PRs only, from feature branches
-feature/* ← short-lived: feat/… fix/… chore/… docs/… refactor/… test/… perf/… build/…
-```
 
-Rules (they apply to every agent working in this repo):
+### Permanent Branch Policy & Lifecycle Status Definitions
 
-1. **Cut every feature branch from `dev`, never from `main` or `staging`.**
-2. **Before creating any feature branch, run `scripts/branch-guard.sh pre-branch`.**
-   It fails unless: `dev` contains current `origin/main`, **`dev` has no
-   promotion debt to `main`** (or a `dev→staging` / `staging→main` PR is already
-   open), there are **zero open PRs**, and there are no unmerged local feature
-   branches (merged leftovers are only warned). Sync with
-   `git checkout dev && git merge main && git push`.
-3. **PRs go up one lane at a time:** `feature → dev`, `dev → staging`,
-   `staging → main`. Never `feature → main`, `feature → staging`, or `dev → main`.
-   Run `scripts/branch-guard.sh check-pr <base>` before `gh pr create`.
-4. **Close/resolve every open PR and local feature branch before starting new
-   work** — merge each through its proper lane; do not shortcut into `main`.
-   **No parallel integration fixes:** if an integration train (feature → `dev`)
-   is not yet promoted to `main`, do **not** create another feature branch to
-   resolve conflicts or fix integration drift — finish **`dev → staging → main`**
-   for that train first (`branch-guard.sh` enforces promotion debt).
-5. **Testing gates:** feature→dev needs the affected local suites green;
-   dev→staging needs CI green (when available) + affected suites;
-   staging→main needs `live-verification` (manual workflow) green for
-   journey-relevant changes.
-6. **Delete feature branches after merge.** Keep only `main`, `staging`, `dev`.
-7. Commits on a feature branch follow the commit convention below; merge commits
-   into `staging` and `main` must reference the evidence (test run, PR number).
+| Branch / Stage | Policy / Meaning | Lifecycle Status |
+| :--- | :--- | :--- |
+| `feat/*`, `fix/*`, `docs/*`, `test/*`, `chore/*`, `refactor/*`, `perf/*`, `build/*` | Active feature/fix branch with implementation or review in progress; **deleted automatically upon merge into `dev`** (`delete_branch_on_merge: true`) | **Active** (`ACTIVE`) |
+| PR merged into `dev` | Feature implementation integrated; head branch deleted | **Implemented** (`COMPLETE`) |
+| Promoted to `staging` | Release validation and pre-production checks | **Validated** (`VALIDATING`) |
+| Promoted to `main` | Production release baseline and verified deployment | **Released** (`RELEASED`) |
+| `archive/*` | Exceptional — reserved exclusively for valuable, unmerged historical work | **Archived** |
+
+> **Standing rule:** Merged work lives in Git history. Active work lives in feature branches. Only exceptional unfinished work belongs in `archive/*`. The branch list shows active work; merged PRs and commits show completed work; release evidence shows what is actually deployed.
+
+### Five Standing Rules (apply to every human and agent)
+
+1. **One feature, one branch, one PR:** Cut every feature branch from `dev`, never from `main` or `staging`. Before creating any feature branch, run `scripts/branch-guard.sh pre-branch`. It fails unless: `dev` contains current `origin/main`, **`dev` has no promotion debt to `main`** (or a `dev→staging` / `staging→main` PR is already open), there are **zero open PRs**, and there are no unmerged local feature branches. Sync with `git checkout dev && git merge main && git push`.
+2. **Merge feature PRs exclusively into `dev`, then promote up one lane at a time:** `feature → dev`, `dev → staging`, `staging → main`. Never `feature → main`, `feature → staging`, or `dev → main`. Run `scripts/branch-guard.sh check-pr <base>` before `gh pr create`. Close/resolve every open PR and local feature branch before starting new work — no parallel integration fixes while a promotion train (`dev → staging → main`) is incomplete.
+3. **Delete feature branches automatically after successful merge into `dev`:** GitHub repository setting `delete_branch_on_merge: true` is enabled on `SpineInnovLabs/spineworkspace-live`. Also delete local feature branches immediately after merge.
+4. **Preserve `dev`, `staging`, and `main` permanently:** Never delete or force-push the three long-lived lanes.
+   - **Testing gates:** `feature → dev` requires affected local suites green; `dev → staging` requires CI green (when available) + affected suites; `staging → main` requires `live-verification` green for journey-relevant changes.
+   - Commits on a feature branch follow the commit convention below; merge commits into `staging` and `main` must reference the evidence (test run, PR number).
+5. **Archive only exceptional unfinished work requiring preservation:** Never archive completed/merged branches. Never delete a branch containing unique, unmerged work merely because it is old — establish whether its changes are incorporated or intentionally superseded first.
 
 Bootstrap exception: the branch-setup commits that introduced this policy were
 pushed directly to `main`. Everything after them follows the lanes.
