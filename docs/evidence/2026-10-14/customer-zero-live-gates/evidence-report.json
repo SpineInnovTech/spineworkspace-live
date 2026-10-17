@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-17T00:47:52.517Z",
+  "timestamp": "2026-10-17T03:58:57.131Z",
   "target_tenant": "iw-customer-zero",
   "gates": {
     "Gate-A": {
@@ -15,7 +15,7 @@
         ],
         "descopeProject": "P3KImUawqbaEhUX8Ihoep2ojGTNt"
       },
-      "timestamp": "2026-10-17T00:47:53.446Z"
+      "timestamp": "2026-10-17T03:58:57.888Z"
     },
     "Gate-B": {
       "status": "PASS",
@@ -27,7 +27,7 @@
         "status": "active",
         "database_id": "49434cc3-9378-40e5-85ba-f5d6be5d9352"
       },
-      "timestamp": "2026-10-17T00:47:54.926Z"
+      "timestamp": "2026-10-17T03:58:59.531Z"
     },
     "Gate-C": {
       "status": "PASS",
@@ -42,7 +42,7 @@
           "capabilities": 29
         }
       },
-      "timestamp": "2026-10-17T00:47:56.316Z"
+      "timestamp": "2026-10-17T03:59:01.471Z"
     },
     "Gate-D": {
       "status": "PASS",
@@ -54,7 +54,7 @@
         "probeEndpoint": "https://api.descope.com/v1/keys/P3KImUawqbaEhUX8Ihoep2ojGTNt",
         "httpStatus": 200,
         "tlsVerified": true,
-        "latencyMs": 278,
+        "latencyMs": 887,
         "data": {
           "status": "healthy",
           "endpointReachable": true,
@@ -67,10 +67,10 @@
             "tenant:read"
           ]
         },
-        "durationMs": 278,
+        "durationMs": 887,
         "ingestedToSpine": false
       },
-      "timestamp": "2026-10-17T00:47:57.974Z"
+      "timestamp": "2026-10-17T03:59:03.922Z"
     },
     "Gate-E": {
       "status": "PASS",
@@ -145,16 +145,16 @@
           "contextId": "ctx_crm.account",
           "contextVersion": "v1.4"
         },
-        "durationMs": 7479
+        "durationMs": 11730
       },
-      "timestamp": "2026-10-17T00:48:05.453Z"
+      "timestamp": "2026-10-17T03:59:15.653Z"
     },
     "Gate-F": {
       "status": "PASS",
       "name": "Governed Execution & Hermes Dispatch with Spine State Mutation (Component Proof)",
       "details": {
-        "actionId": "audit_exe_f226f324-f007-4801-8a52-766a6c71b70e",
-        "executionId": "exe_f226f324-f007-4801-8a52-766a6c71b70e",
+        "actionId": "audit_exe_05fc9b2e-e523-48ee-8743-3b593a287b7b",
+        "executionId": "exe_05fc9b2e-e523-48ee-8743-3b593a287b7b",
         "action": "crm.account.update",
         "entityId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
         "actor": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
@@ -166,9 +166,9 @@
         "durableReconciliationVerified": true,
         "reconciledToSpine": true,
         "promotable": true,
-        "reconciled_at": "2026-10-17T00:48:36.207Z",
+        "reconciled_at": "2026-10-17T03:59:53.310Z",
         "governedChain": {
-          "correlationId": "corr_cz_1792198088139",
+          "correlationId": "corr_cz_1792209559286",
           "tenantId": "iw-customer-zero",
           "workspaceId": "ws_customer_zero",
           "actorId": "U3KgYvIO7yItrBIiOfvIpgnUK4gg",
@@ -177,33 +177,33 @@
           "capabilityId": "spine.proof.echo",
           "toolCapabilityId": "spine.proof.echo@1",
           "connectionId": "conn_cz_live_echo",
-          "executionPlanId": "xpl_f101ea01-89fa-4de7-af1f-e2f6142185ea",
-          "governanceDecisionId": "gdc_b6a36b171f43854bd517eea86d0fa1da6a371c241e01b2243311e02dbb162b1a",
-          "executionId": "exe_f226f324-f007-4801-8a52-766a6c71b70e",
-          "reconciliationId": "rec_090245cc-2484-4a14-9e05-a31f5e5236af"
+          "executionPlanId": "xpl_265bc134-cb3b-4673-9be3-69755c557029",
+          "governanceDecisionId": "gdc_5311c7a50880aee39f632fa8d9e46d59a1853c40f2dd412738ca6d131c51435e",
+          "executionId": "exe_05fc9b2e-e523-48ee-8743-3b593a287b7b",
+          "reconciliationId": "rec_f61c089b-f35a-49b4-b1a4-399fab8370c9"
         },
-        "immutableDigest": "c52771585fe4a14dcf23a27e2a21c0624de8c48a8f3d257ad0517384717f7174",
-        "hmacSignature": "8bb39a71f7a99a3a4885df2f706fdf29eabeb4f42a3860202945088f612abf2c",
+        "immutableDigest": "6265457d56020b31a57f8c11f7554e8e66ad6f821349510c68f49fed398a84f1",
+        "hmacSignature": "4a63a29b7acf53183c1a1a4d77d51c8c11ded62c1db9d64f7ac1855b33af91cc",
         "cryptographicallyVerified": true,
         "businessMutation": {
           "field": "industry_vertical",
-          "previousValue": "saas_active_customer_zero",
-          "newValue": "saas_enterprise_governed",
+          "previousValue": "saas_enterprise_governed",
+          "newValue": "saas_active_customer_zero",
           "affectedRows": 1,
           "transitionVerified": true
         }
       },
-      "timestamp": "2026-10-17T00:48:36.207Z"
+      "timestamp": "2026-10-17T03:59:53.310Z"
     },
     "Gate-G": {
       "status": "PASS",
       "name": "Cross-Host Continuity Checkpoint (ChatGPT → Claude Resume)",
       "details": {
-        "checkpointId": "chk_cz_live_1792198116208",
-        "continuityTokenId": "ctok_cz_live_1792198116208",
+        "checkpointId": "chk_cz_live_1792209593310",
+        "continuityTokenId": "ctok_cz_live_1792209593310",
         "sourceHost": "chatgpt",
         "destinationHost": "claude",
-        "manifestDigest": "655d73bf87c19ecf2a27a46b8d7e981e76549c884bc9f38214ffc40c8b566c1b",
+        "manifestDigest": "c0422e4bf979c254a9d4eb9ba0e131a556359e85314d2a6db874944c91c20057",
         "resumedSession": "sess_chatgpt_live",
         "verifiedContinuity": true,
         "chatHistoryLeakage": false,
@@ -224,17 +224,17 @@
         "harnessBinding": {
           "chatgptBindingId": "host_bind_chatgpt_02897b7cc06bddc9",
           "claudeBindingId": "host_bind_claude_02897b7cc06bddc9",
-          "resumeActionReceipt": "rcpt_e8b00e3e-8edb-4ea3-86f6-f33a8f99d1da"
+          "resumeActionReceipt": "rcpt_5df79bb7-d43e-41ca-a79f-731e79ebc233"
         }
       },
-      "timestamp": "2026-10-17T00:48:46.455Z"
+      "timestamp": "2026-10-17T04:00:04.789Z"
     },
     "Gate-H": {
       "status": "PASS",
       "name": "Security Perimeter Fail-Closed Verification",
       "details": {
         "allDrillsPassed": true,
-        "drillsCount": 5,
+        "drillsCount": 6,
         "drills": [
           {
             "drill": "Cross-tenant isolation query on remote D1",
@@ -252,6 +252,11 @@
             "observedResult": "Access denied (HTTP 401: fail-closed)"
           },
           {
+            "drill": "Descope tampered project ID probe",
+            "passed": true,
+            "observedResult": "Access denied (fail-closed)"
+          },
+          {
             "drill": "Deployed Spine Network MCP unauthenticated probe (https://mcp.test.spineworkspace.com)",
             "passed": true,
             "observedResult": "HTTP 401 (WWW-Authenticate: fail-closed)"
@@ -263,7 +268,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-17T00:48:50.864Z"
+      "timestamp": "2026-10-17T04:00:21.151Z"
     }
   },
   "passed_count": 8,

@@ -39,10 +39,11 @@ function getServerSigningSecret(): string | null {
 async function resolveAuthoritativeReceiptRecord(
   targetId: string,
   actor: { tenantId: string; workspaceId?: string; actorId: string },
-  authorization: string | null
+  authorization: string | null,
+  workId?: string | null
 ): Promise<{ ok: boolean; receipt?: Record<string, unknown>; error?: string; status: number }> {
   // 1. Check authoritative runtime storage first
-  const runtimeRecord = await getAuthoritativeReconciliation(targetId, actor.tenantId);
+  const runtimeRecord = await getAuthoritativeReconciliation(targetId, actor.tenantId, workId);
   if (runtimeRecord) {
     return { ok: true, receipt: runtimeRecord, status: 200 };
   }
@@ -339,7 +340,18 @@ export async function POST(request: NextRequest) {
 
   // 6. Authoritative Reconciliation Check Against Authoritative Storage (P0-3)
   const authorization = bearerFromRequestHeaders(request.headers);
-  const authLookup = await resolveAuthoritativeReceiptRecord(targetId, actor, authorization);
+  const effectiveWorkId =
+    workId ||
+    (executionPayload?.work_id as string) ||
+    (executionPayload?.workId as string) ||
+    ((executionPayload?.metadata as Record<string, unknown> | undefined)?.work_id as string) ||
+    null;
+  const authLookup = await resolveAuthoritativeReceiptRecord(
+    targetId,
+    actor,
+    authorization,
+    effectiveWorkId
+  );
 
   if (!authLookup.ok) {
     return NextResponse.json(
