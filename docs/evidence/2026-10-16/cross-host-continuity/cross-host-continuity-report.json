@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-16T08:15:07.582Z",
+  "timestamp": "2026-10-17T06:48:20.713Z",
   "test_type": "Scripted Cross-Host Infrastructure Integration",
   "target_tenant": "iw-customer-zero",
   "account_id": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
@@ -11,15 +11,15 @@
       "status": "PASS",
       "name": "Host A (ChatGPT Simulation) Initiation & Active Context Checkpoint",
       "details": {
-        "initiatedWorkId": "work_xhost_1792138507587",
-        "initiatedGoalId": "goal_xhost_1792138507587",
+        "initiatedWorkId": "work_xhost_1792219700715",
+        "initiatedGoalId": "goal_xhost_1792219700715",
         "hostA": "chatgpt",
-        "checkpointEventId": "evt_chk_1792138507587",
+        "checkpointEventId": "evt_chk_1792219700715",
         "activeContextStatus": 202,
         "neonWorkPersistedViaApi": true,
         "neonStatus": "in_progress"
       },
-      "timestamp": "2026-10-16T08:15:20.912Z"
+      "timestamp": "2026-10-17T06:48:42.055Z"
     },
     "Step-2": {
       "status": "PASS",
@@ -27,19 +27,19 @@
       "details": {
         "hostB": "claude-desktop",
         "independentSessionTokenVerified": true,
-        "resumedWorkId": "work_xhost_1792138507587",
-        "activeContextCheckpointedWorkId": "work_xhost_1792138507587",
+        "resumedWorkId": "work_xhost_1792219700715",
+        "activeContextCheckpointedWorkId": "work_xhost_1792219700715",
         "continuityPayloadVerified": true,
         "sourceHostConfirmed": "chatgpt",
         "recoveredTitle": "Cross-Host Renewal Intervention Coordination"
       },
-      "timestamp": "2026-10-16T08:15:28.986Z"
+      "timestamp": "2026-10-17T06:48:55.484Z"
     },
     "Step-3": {
       "status": "PASS",
       "name": "Action Plan Preparation (Semantic Mapping: crm.task.create -> github.issue.create@1)",
       "details": {
-        "planId": "xpl_bc1037c7-ab22-488e-b00b-e7a65d4553b6",
+        "planId": "xpl_033f8c7a-ef4f-42b4-933e-59d4fd27c557",
         "capabilityId": "crm.task.create",
         "resolvedToolId": "github.issue.create@1",
         "connectionId": "managed:devin:github",
@@ -47,50 +47,52 @@
         "neonDecisionStatus": "approval_required",
         "persistedInD1": true
       },
-      "timestamp": "2026-10-16T08:15:46.197Z"
+      "timestamp": "2026-10-17T06:49:15.435Z"
     },
     "Step-4": {
       "status": "PASS",
       "name": "Human Authority Approval Flow (Rule GOV-02: Role Verification & Governed Mint)",
       "details": {
-        "unauthorizedDenialVerified": true,
-        "unauthorizedHttpStatus": 403,
+        "unauthenticatedDenialVerified": true,
+        "unauthenticatedHttpStatus": 401,
+        "unapprovedExecutionDenialVerified": true,
+        "unapprovedExecutionHttpStatus": 403,
         "approverEmail": "founder@spineworkspace.com",
         "approverRole": "owner",
         "tokenLength": 903,
-        "boundPlanId": "xpl_bc1037c7-ab22-488e-b00b-e7a65d4553b6",
-        "boundDecisionId": "gdc_41ada53511b29f19b564fd7a694a610524abb650ebaadfd39bb63cc8fb301f68",
+        "boundPlanId": "xpl_033f8c7a-ef4f-42b4-933e-59d4fd27c557",
+        "boundDecisionId": "gdc_2bc485f49acdbae89c743f2d9a2943f180d63750c0d3dcd368dc94dcf6f20762",
         "neonDecisionState": "approved",
         "tokenTtlSeconds": 300
       },
-      "timestamp": "2026-10-16T08:15:53.860Z"
+      "timestamp": "2026-10-17T06:49:34.092Z"
     },
     "Step-5": {
       "status": "PASS",
       "name": "Host B Governed Execution via Hermes against External SaaS Provider (GitHub API)",
       "details": {
-        "executionId": "exe_8c156eeb-6b75-4e4f-892c-24f0ef01c26b",
+        "executionId": "exe_bb507925-0a69-4d97-b427-52d2e2190b81",
         "provider": "github",
-        "commentId": 6211164623,
-        "commentHtmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6211164623",
+        "commentId": 6230871559,
+        "commentHtmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6230871559",
         "reconciledStatus": true,
         "hasSignedReceipt": true
       },
-      "timestamp": "2026-10-16T08:16:02.084Z"
+      "timestamp": "2026-10-17T06:49:54.457Z"
     },
     "Step-6": {
       "status": "PASS",
       "name": "Independent HTTPS GET Readback from External SaaS Provider (source: provider_read_back)",
       "details": {
-        "verifiedCommentUrl": "https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues/comments/6211164623",
-        "htmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6211164623",
+        "verifiedCommentUrl": "https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues/comments/6230871559",
+        "htmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6230871559",
         "source": "provider_read_back",
         "readbackHttpStatus": 200,
         "bodyContainsWorkId": true,
         "bodyContainsAccountId": true,
         "author": "NirmalPrinceJ"
       },
-      "timestamp": "2026-10-16T08:16:02.918Z"
+      "timestamp": "2026-10-17T06:49:55.290Z"
     },
     "Step-7": {
       "status": "PASS",
@@ -99,26 +101,26 @@
         "neonWorkStatus": "completed",
         "neonVerificationState": "verified_in_source_provider",
         "neonReconciliationState": "reconciled",
-        "verifiedCommentId": 6211164623,
+        "verifiedCommentId": 6230871559,
         "neonDecisionReconciled": true,
         "decisionStatus": "reconciled",
         "d1ActionRunVerified": true,
-        "d1RunStatus": "authorized"
+        "d1RunStatus": "success"
       },
-      "timestamp": "2026-10-16T08:16:10.027Z"
+      "timestamp": "2026-10-17T06:50:03.849Z"
     },
     "Step-8": {
       "status": "PASS",
       "name": "Workbench Observation & Cryptographic Receipt Verification",
       "details": {
         "routeLevelReceiptVerified": true,
-        "manifestDigest": "46e3abf8a4712ef5a14f31a1090f08f169cf40622c7853d7a53f8d56a187ef3f",
+        "manifestDigest": "ebd12a515179f42028c6af242cce35e285c6436e2cdef6fbbc27d50a0e4c3272",
         "verifiedReconciled": true,
-        "workbenchObservedWorkId": "work_xhost_1792138507587",
+        "workbenchObservedWorkId": "work_xhost_1792219700715",
         "workbenchObservedStatus": "completed",
         "tamperResistanceEnforced": true
       },
-      "timestamp": "2026-10-16T08:16:17.766Z"
+      "timestamp": "2026-10-17T06:50:17.802Z"
     },
     "Step-9": {
       "status": "PASS",
@@ -139,7 +141,7 @@
         },
         "crossTenantTargetQueryZeroLeak": {
           "status": "PASS",
-          "httpStatus": 403,
+          "httpStatus": 401,
           "zeroLeakVerified": true
         },
         "crossTenantMcpIsolation": {
@@ -147,7 +149,7 @@
           "zeroLeakVerified": true
         }
       },
-      "timestamp": "2026-10-16T08:16:21.810Z"
+      "timestamp": "2026-10-17T06:50:33.959Z"
     }
   },
   "passed_count": 9,

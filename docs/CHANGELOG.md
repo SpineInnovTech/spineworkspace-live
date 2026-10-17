@@ -22,6 +22,36 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-ECO · SPINE-GOV · SPINE-AUTH · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC]** Milestone S6: Spine Network MCP Private Host Connectivity & End-to-End Cross-Host Continuity Certification (9/9 Steps Green) (2026-10-17).
+  - **Gateway MCP Request Routing**:
+    - Expanded `isContinuityBridge` in `services/gateway/src/index.ts` to properly route `/mcp`, `/mcp/*`, `/tools`, `/tools/*`, `/sessions`, `/sessions/*`, `/config/mcp-server`, `/config/*`, `/v1/mcp/*`, and `/v1/continuity-bridge/*` to `env.MCP_CONNECTOR` instead of falling through to the generic data connector worker.
+    - Updated `services/gateway/src/oauth.test.ts` to assert that `/mcp` and `/tools` routes dispatch to `env.MCP_CONNECTOR.fetch`.
+  - **MCP Connector Descope Token Verification**:
+    - Threaded `descopeProjectId: env.DESCOPE_PROJECT_ID` into `verifyAuth` and `verifyJWT` across `services/mcp-connector/src/handlers/tools.ts`, `services/mcp-connector/src/index.ts`, and `services/mcp-connector/src/lib/oauth-middleware.ts`, enabling valid Descope session JWTs to authenticate directly against Descope JWKS.
+  - **Cross-Host Continuity & Governed Infrastructure Battery (9/9 Steps PASS)**:
+    - Executed and certified `scripts/verify-cross-host-continuity-transaction.mjs` with zero synthetic mocks across live cloud infrastructure:
+      - **Step 1**: Host A (ChatGPT Simulation) Initiation & Active Context Checkpoint (`get_my_continuity`).
+      - **Step 2**: Host B (Claude Desktop Simulation) Independent Auth & Explicit Context Resumption.
+      - **Step 3**: Action Plan Preparation (`crm.task.create -> github.issue.create@1`).
+      - **Step 4**: Human Authority Approval Flow (Rule GOV-02: Negative unauthenticated 401, negative unapproved execution 403 `approval_token_required`, authorized founder single-use token mint, and Neon `spine.decision_records` persistence).
+      - **Step 5**: Governed Execution via Hermes against External SaaS Provider (live GitHub Issue mutation).
+      - **Step 6**: Independent HTTPS GET Readback from External SaaS Provider (`source: provider_read_back`, verifying exact `workId` and `accountId`).
+      - **Step 7**: Multi-Store Reconciliation (Neon `spine.work_records` completed + verified in source provider, `spine.decision_records` reconciled, and Cloudflare D1 `action_runs` completed).
+      - **Step 8**: Workbench Observation & Cryptographic Receipt Verification (`POST /api/capability/verify-receipt` and `GET /api/twin/work`).
+      - **Step 9**: Security Drills (Single-use replay 409, expired approval token rejection, and cross-tenant route & MCP isolation drills with 0 data leaks).
+  - **Governed Engine Cold-Start Resilience**:
+    - Increased remote governance service timeout in `apps/web/app/api/capability/approve/route.ts` from 10s to 25s for reliable cross-region cold-start resilience.
+    - Added automatic retry loops to `mintDescopeSession` and `executeNeonSql` to gracefully handle transient network or serverless scale-to-zero wake-up events.
+  - **Proof**:
+    - `scripts/verify-cross-host-continuity-transaction.mjs`: 9/9 PASS.
+    - `scripts/verify-customer-zero-continuous-transaction.mjs`: 10/10 PASS.
+    - `scripts/verify-customer-zero-live-gates.mjs`: 8/8 PASS.
+    - `scripts/verify-spine-network-mcp.mjs`: 8/8 PASS (TEST A through TEST H).
+    - `pnpm --filter gateway test`: 77 passed, 5 skipped (integration only), 685/685 tests green.
+    - `pnpm --filter @spineworkspace/mcp-connector test`: 14 passed, 130/130 tests green.
+    - `pnpm run test:governed-chain`: 15/15 tasks passed (FULL TURBO).
+    - `git diff --check`: clean (exit 0).
+
 - **[SPINE-AUTH · SPINE-SEC · SPINE-OPS]** Decommission of demo auth secret, elimination of self-signed test token signing, and enforcement of authentic Descope session JWTs across gateway and verification harnesses (2026-10-17).
   - **Gateway Demo Secret Decommission**:
     - Removed `DEMO_AUTH_SECRET?: string;` from `Env` interface in `services/gateway/src/index.ts`.
