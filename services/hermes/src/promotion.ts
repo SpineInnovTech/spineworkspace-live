@@ -104,6 +104,27 @@ export async function recordPromotionFailure(
   );
 }
 
+export async function recordContextInvalidationReceipt(
+  tenantId: string,
+  correlationId: string,
+  invalidationKeys: string[],
+  env: PromotionEnv
+): Promise<{ tenantId: string; correlationId: string; invalidationKeys: string[]; invalidatedAt: string }> {
+  const receipt = {
+    tenantId,
+    correlationId,
+    invalidationKeys,
+    invalidatedAt: new Date().toISOString(),
+  };
+  if (env.EXECUTION_META && invalidationKeys.length > 0) {
+    const key = `invalidation:receipt:${tenantId}:${correlationId}`;
+    await env.EXECUTION_META.put(key, JSON.stringify(receipt), {
+      expirationTtl: 86_400 * 7,
+    });
+  }
+  return receipt;
+}
+
 /** Promotion Law: reconciled outcomes are handed to the Pipeline, not written to Spine here. */
 export async function promoteOutcome(
   result: GovernedExecutionResult,
@@ -115,7 +136,15 @@ export async function promoteOutcome(
   const message = buildPromotionQueueMessage(result);
   const outcome = await submitPromotionToPipeline(message, env);
 
-  if (outcome.ok) return;
+  if (outcome.ok) {
+    await recordContextInvalidationReceipt(
+      message.tenant_id,
+      message.correlation_id,
+      message.projection_invalidation_keys,
+      env
+    );
+    return;
+  }
 
   if (outcome.retryable) {
     if (env.OUTCOMES_QUEUE) {

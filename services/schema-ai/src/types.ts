@@ -87,6 +87,12 @@ export interface NormalizedEntityType {
   confidence: number;
   lifecycleEvents?: LifecycleEvent[];
   industryRelevance?: number;
+  governanceState?: "staging" | "approved";
+  confidenceState?: "high_confidence" | "medium_confidence" | "low_confidence";
+  reviewRequired?: boolean;
+  lossyWarnings?: string[];
+  bridgeKeyMappings?: Record<string, string>;
+  redactionsApplied?: number;
 }
 
 export interface NormalizedField {
@@ -96,6 +102,10 @@ export interface NormalizedField {
   role: FieldRole;
   required: boolean;
   description?: string;
+  semanticCanonical?: string;
+  bridgeKeyTarget?: string;
+  confidence?: number;
+  lossyWarning?: string;
 }
 
 export type FieldRole =

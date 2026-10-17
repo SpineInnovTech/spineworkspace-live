@@ -1,3 +1,4 @@
+import { redactBeforeInference } from "../../../packages/context-contracts/src/active-context";
 import type { Env, TwinContext, Reasoning } from "./types";
 
 export async function reasonAboutContext(
@@ -5,18 +6,22 @@ export async function reasonAboutContext(
   env: Env,
   tenantId: string
 ): Promise<Reasoning> {
-  // Twin does NOT run inference. It delegates to Intelligence worker.
+  // Twin does NOT run inference directly. It delegates to Intelligence worker
+  // using the pre-redacted, typed-budgeted ActiveContextBundle representation.
+  const inferenceContextBlock =
+    context.renderedInferenceContext ??
+    JSON.stringify(redactBeforeInference(context).redacted, null, 2);
+
   const systemPrompt = `You are the Twin Cognitive Orchestrator.
 
-You observe system state and reason about what should happen next.
-You do NOT execute actions. You reason and propose.
+You observe governed ActiveContextBundle state across 6 typed sections and reason about what should happen next.
+You do NOT execute actions directly. You reason and propose governed actions linked to Work, Goals, KPIs, and Capabilities.
 
-Current context:
+Current context summary:
 - Time: ${context.timestamp}
 - Pending signals: ${context.signals.length}
 - Pending proposals: ${context.proposals.length}
 - Time triggers: ${JSON.stringify(context.timeTriggers)}
-- Spine status: ${JSON.stringify(context.spineChanges)}
 
 Respond with JSON:
 {
@@ -30,13 +35,17 @@ Respond with JSON:
       "impact": "expected outcome",
       "risk": "what could go wrong",
       "requiresApproval": true|false,
-      "suggestedApprover": "founder|governance_bot|auto"
+      "suggestedApprover": "founder|governance_bot|auto",
+      "workId": "optional workId",
+      "goalId": "optional goalId",
+      "kpiId": "optional kpiId",
+      "capabilityId": "optional capabilityId",
+      "accountId": "optional accountId"
     }
   ],
   "priority": "critical|high|normal|low"
 }`;
 
-  // Use /v1/test/rag which has Workers AI fallback
   const response = await env.INTELLIGENCE.fetch(
     new Request("http://internal/v1/test/rag", {
       method: "POST",
@@ -46,14 +55,13 @@ Respond with JSON:
         "cf-worker": "twin-orchestrator",
       },
       body: JSON.stringify({
-        question: `Analyze this system state and suggest next actions:\n${JSON.stringify(context, null, 2)}\n\nRespond with JSON matching this schema:\n${systemPrompt}`,
+        question: `Analyze this governed system state and suggest next actions:\n${inferenceContextBlock}\n\nRespond with JSON matching this schema:\n${systemPrompt}`,
         tier: "balanced",
       }),
     })
   );
 
   if (!response.ok) {
-    // Intelligence worker failed. Return safe default reasoning.
     return {
       observations: ["Intelligence worker unavailable"],
       risks: ["Cannot reason about current state"],
@@ -64,11 +72,14 @@ Respond with JSON:
 
   const result: any = await response.json();
 
-  // Parse reasoning from AI response
   try {
     const content =
       result.data?.response || result.data?.content || result.content || result.response || "{}";
     const parsed = JSON.parse(content);
+    const workRoot = (context.assembled?.workRoot ?? {}) as Record<string, unknown>;
+    const businessContext = (context.assembled?.businessContext ?? {}) as Record<string, unknown>;
+    const selection = (context.assembled?.selection ?? {}) as Record<string, unknown>;
+
     return {
       observations: parsed.observations || [],
       risks: parsed.risks || [],
@@ -81,10 +92,21 @@ Respond with JSON:
         risk: a.risk || "",
         requiresApproval: true,
         suggestedApprover: a.suggestedApprover || "founder",
+        workId: a.workId || (typeof workRoot.workId === "string" ? workRoot.workId : undefined),
+        goalId: a.goalId || (typeof businessContext.goalId === "string" ? businessContext.goalId : undefined),
+        kpiId: a.kpiId,
+        capabilityId: a.capabilityId,
+        accountId:
+          a.accountId ||
+          (typeof workRoot.accountId === "string"
+            ? workRoot.accountId
+            : typeof selection.entityId === "string"
+              ? selection.entityId
+              : undefined),
       })),
       priority: parsed.priority || "normal",
     };
-  } catch (e) {
+  } catch (_e) {
     return {
       observations: ["Failed to parse reasoning"],
       risks: ["AI response malformed"],
