@@ -31,7 +31,6 @@
  * none may name Customer Zero. --reset deletes by exact demo tenant id only.
  */
 
-import { createHmac } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { provisionExternalWorkspace } from "../../services/gateway/src/external-workspace";
 import {
@@ -425,24 +424,16 @@ function customerZeroFingerprint(tables: Set<string>): Record<string, number> {
   );
 }
 
-function signDemoToken(secret: string): string {
-  const enc = (v: object) => Buffer.from(JSON.stringify(v)).toString("base64url");
-  const header = enc({ alg: "HS256", typ: "JWT" });
-  const payload = enc({ iss: "demo-dev-only", sub: DEMO.principalId, email: DEMO.email, exp: Math.floor(Date.now() / 1000) + 600 });
-  const sig = createHmac("sha256", secret).update(`${header}.${payload}`).digest("base64url");
-  return `${header}.${payload}.${sig}`;
-}
-
 async function provision(): Promise<Record<string, unknown>> {
   const mode = option("provision") ?? "function";
   if (mode === "gateway") {
     const url = option("gateway-url");
-    const secret = process.env.DEMO_AUTH_SECRET;
-    if (!url || !secret) throw new Error("--provision=gateway needs --gateway-url and $DEMO_AUTH_SECRET");
+    const bearer = process.env.UAT_BEARER;
+    if (!url || !bearer) throw new Error("--provision=gateway needs --gateway-url and $UAT_BEARER (Descope session JWT). Self-signed demo tokens are decommissioned.");
     if (/gateway\.spineworkspace\.com|spineworkspace-gateway/.test(url)) throw new Error("refusing: prod gateway url");
     const res = await fetch(new URL("/api/v1/onboarding/workspace", url), {
       method: "POST",
-      headers: { Authorization: `Bearer ${signDemoToken(secret)}`, "content-type": "application/json" },
+      headers: { Authorization: `Bearer ${bearer}`, "content-type": "application/json" },
       body: "{}",
     });
     const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
