@@ -98,10 +98,10 @@ describe("EntityAssembler — D1 spine read into the canvas", () => {
   it("uses a source Name when the canonical name column is empty", () => {
     const view = mapSpineEntityToView({
       canonical_id: "acct-1",
-      entity_type: "Account",
+      entity_type: "organization",
       tenant_id: "tenant-from-principal",
       version: 1,
-      valid_from: 1,
+      valid_from: "2026-01-01T00:00:00.000Z",
       valid_until: null,
       payload: { Name: "Acme Corp", source_tool: "salesforce", source_id: "001xx" },
       evidence_refs: [],
@@ -110,8 +110,8 @@ describe("EntityAssembler — D1 spine read into the canvas", () => {
         tags: [],
         labels: {},
         custom: {},
-        created_at: 1,
-        updated_at: 1,
+        created_at: "2026-01-01T00:00:00.000Z",
+        updated_at: "2026-01-01T00:00:00.000Z",
         created_by: "system",
         updated_by: "system",
       },
