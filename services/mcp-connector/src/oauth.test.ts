@@ -537,6 +537,27 @@ describe("Consent chain E2E — session-bound authorization", () => {
     expect((await confirm(e2eEnv(), jwt)).status).toBe(401);
   });
 
+  it("302 — resolves tenant from D1 tenant_users when Descope JWT omits dct (EUJ-04)", async () => {
+    const jwt = await makeSessionJwt({ sub: "U_db_member", dct: undefined, tenants: {} });
+    const dbWithMembership = {
+      prepare: vi.fn((sql: string) => ({
+        bind: vi.fn((...binds: unknown[]) => ({
+          first: vi.fn(async () =>
+            sql.includes("oauth_clients") && binds[0] === clientRow.client_id ? clientRow : null
+          ),
+          all: vi.fn(async () =>
+            sql.includes("FROM tenant_users") && binds[0] === "U_db_member"
+              ? { results: [{ tenant_id: "iw-customer-zero" }] }
+              : { results: [] }
+          ),
+          run: vi.fn(async () => ({})),
+        })),
+      })),
+    } as any;
+    const env = e2eEnv({ DB: dbWithMembership });
+    expect((await confirm(env, jwt)).status).toBe(302);
+  });
+
   it("403 — verified session but tenant mismatch", async () => {
     const jwt = await makeSessionJwt({ dct: "other-tenant" });
     expect((await confirm(e2eEnv(), jwt)).status).toBe(403);

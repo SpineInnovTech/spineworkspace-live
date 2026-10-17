@@ -709,7 +709,94 @@ export async function completeManagedConnectionChain(
     console.warn(`[host-projection] connectors row skipped for ${provider}:`, err);
   }
 
-  // 4. Hydration trigger — only for newly projected connections, mirroring
+  // 4. Ecosystem Graph persistence into spine_entities + spine_entity_links
+  //    (replaces manual scripts/persist-ecosystem-graph.mjs for runtime reports).
+  try {
+    const rootSourceId = actor.tenantId;
+    const providerSourceId = `provider:${provider}`;
+    const routeSourceId = `route:${host}:${provider}`;
+    const rootEntityId = `ent_eco_tenant_${actor.tenantId}`;
+    const providerEntityId = `ent_eco_prov_${actor.tenantId}_${provider}`;
+    const routeEntityId = `ent_eco_route_${actor.tenantId}_${host}_${provider}`;
+
+    await db
+      .prepare(
+        `INSERT INTO spine_entities (id, tenant_id, entity_type, source, source_id, name, status, data, created_at, updated_at)
+         VALUES (?, ?, 'ecosystem.tenant', 'ecosystem-resolver', ?, ?, 'active', ?, ?, ?)
+         ON CONFLICT(tenant_id, source, source_id) DO UPDATE SET status = 'active', updated_at = excluded.updated_at`
+      )
+      .bind(
+        rootEntityId,
+        actor.tenantId,
+        rootSourceId,
+        actor.tenantId,
+        JSON.stringify({ updated_at: now }),
+        now,
+        now
+      )
+      .run();
+
+    await db
+      .prepare(
+        `INSERT INTO spine_entities (id, tenant_id, entity_type, source, source_id, name, status, data, created_at, updated_at)
+         VALUES (?, ?, 'ecosystem.provider', 'ecosystem-resolver', ?, ?, 'active', ?, ?, ?)
+         ON CONFLICT(tenant_id, source, source_id) DO UPDATE SET status = 'active', data = excluded.data, updated_at = excluded.updated_at`
+      )
+      .bind(
+        providerEntityId,
+        actor.tenantId,
+        providerSourceId,
+        provider,
+        JSON.stringify({ canonical_key: provider, connection_type: connectionTypeFor(provider) }),
+        now,
+        now
+      )
+      .run();
+
+    await db
+      .prepare(
+        `INSERT INTO spine_entities (id, tenant_id, entity_type, source, source_id, name, status, data, created_at, updated_at)
+         VALUES (?, ?, 'ecosystem.connection_route', 'ecosystem-resolver', ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(tenant_id, source, source_id) DO UPDATE SET status = excluded.status, data = excluded.data, updated_at = excluded.updated_at`
+      )
+      .bind(
+        routeEntityId,
+        actor.tenantId,
+        routeSourceId,
+        `${host}/${provider}`,
+        status === "active" ? "active" : "degraded",
+        JSON.stringify({
+          provider_id: provider,
+          host,
+          connection_ref: connectionRef,
+          scopes,
+          route_status: status,
+        }),
+        now,
+        now
+      )
+      .run();
+
+    await db
+      .prepare(
+        `INSERT OR IGNORE INTO spine_entity_links (id, tenant_id, from_entity_id, to_entity_id, link_type, metadata, created_at)
+         VALUES (?, ?, ?, ?, 'tenant_has_provider', '{}', ?)`
+      )
+      .bind(`lnk_${rootEntityId}_${providerEntityId}`, actor.tenantId, rootEntityId, providerEntityId, now)
+      .run();
+
+    await db
+      .prepare(
+        `INSERT OR IGNORE INTO spine_entity_links (id, tenant_id, from_entity_id, to_entity_id, link_type, metadata, created_at)
+         VALUES (?, ?, ?, ?, 'provider_has_route', '{}', ?)`
+      )
+      .bind(`lnk_${providerEntityId}_${routeEntityId}`, actor.tenantId, providerEntityId, routeEntityId, now)
+      .run();
+  } catch {
+    // Non-fatal on stores without spine_entities / spine_entity_links
+  }
+
+  // 5. Hydration trigger — only for newly projected connections, mirroring
   //    auth.created → creamy. connector-sync resolves entity types from
   //    tenant_spine_config itself and rejects unsupported providers honestly.
   if (triggerHydration && env.CONNECTOR_SYNC && status === "active") {
