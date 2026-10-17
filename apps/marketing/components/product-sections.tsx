@@ -10,7 +10,7 @@ import {
   USE_STEPS,
 } from "@/lib/product-story";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
-import { lensSignUpUrl, WORKSPACE_LENS_DOORS } from "@/lib/workspace-lenses";
+import { lensOrigin, lensSignUpUrl, WORKSPACE_LENS_DOORS } from "@/lib/workspace-lenses";
 
 export function PainHero({ secondaryHref }: { secondaryHref: string }) {
   return (
@@ -84,7 +84,7 @@ export function SolutionGrid() {
     <ul className="ws-solution-grid">
       {WORKSPACE_LENS_DOORS.map((lens) => (
         <li key={lens.hostLabel}>
-          <a className="ws-solution-cell" href={`/solutions/${lens.hostLabel}`}>
+          <a className="ws-solution-cell" href={lensOrigin(lens.hostLabel)}>
             <strong>{lens.title}</strong>
             <span>{lens.workLine}</span>
           </a>

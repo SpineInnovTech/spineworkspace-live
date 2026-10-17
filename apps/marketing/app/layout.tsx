@@ -10,28 +10,12 @@ export const metadata: Metadata = {
   description:
     "A connected workspace where people and their AI Twin work from the same governed business context — across the tools the company already uses.",
   generator: "SpineWorkspace",
-  icons: {
-    icon: [
-      {
-        url: "/icon-light-32x32.png",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/icon-dark-32x32.png",
-        media: "(prefers-color-scheme: dark)",
-      },
-      {
-        url: "/icon.svg",
-        type: "image/svg+xml",
-      },
-    ],
-    apple: "/apple-icon.png",
-  },
+  icons: { icon: "/icon.svg" },
 };
 
 export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: "#0a0f14",
+  colorScheme: "light",
+  themeColor: "#F3F6F9",
 };
 
 export default function RootLayout({
@@ -40,10 +24,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`dark ${marketingFontClassName}`}>
-      <body className="antialiased">
-        {children}
-      </body>
+    <html lang="en" className={marketingFontClassName}>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }
