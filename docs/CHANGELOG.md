@@ -22,6 +22,23 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-SEC · SPINE-OPS]** Decommission of demo auth secret, elimination of self-signed test token signing, and enforcement of authentic Descope session JWTs across gateway and verification harnesses (2026-10-17).
+  - **Gateway Demo Secret Decommission**:
+    - Removed `DEMO_AUTH_SECRET?: string;` from `Env` interface in `services/gateway/src/index.ts`.
+    - Removed `signDemoHarnessSegment` and base64url encoding helpers from `services/gateway/src/demo-harness-auth.ts`.
+    - Converted `verifyDemoHarnessToken` to return `null` unconditionally, ensuring no self-signed or mock token can ever be validated as an authorized session.
+    - Verified `services/gateway/src/index.ts` `verifyJWT` strictly enforces authentic issuers (`descope` / `spineworkspace`), failing closed with HTTP 401 (`Invalid issuer: demo-dev-only`).
+    - Updated `services/gateway/src/demo-harness-auth.test.ts` to test rejection of forged demo tokens with local HMAC test-signing.
+  - **UAT & Verification Harness Real-Auth Enforcement**:
+    - Removed `demoToken()` and `$DEMO_AUTH_SECRET` fallbacks from `scripts/uat/dry-run-demo-tenant.ts`.
+    - Integrated authentic Descope session token minting via `@descope/node-sdk` using `DESCOPE_MANAGEMENT_KEY` and `DESCOPE_PROJECT_ID` (`client.management.jwt.signIn`), matching canonical S10 harnesses.
+    - Removed self-signed token generation from `scripts/uat/seed-demo-tenant.ts`; `--provision=gateway` strictly requires authentic `$UAT_BEARER`.
+    - Removed `$DEMO_AUTH_SECRET` from `scripts/verify/gateway-substrate-live.sh`, adding fail-closed validation for demo tokens and requiring real bearer tokens.
+  - **Proof**:
+    - `pnpm --filter gateway test`: 77 passed, 5 skipped (integration only), 685/685 tests green.
+    - `pnpm run test:governed-chain`: 15/15 tasks passed (FULL TURBO).
+    - `git diff --check`: clean (exit 0).
+
 - **[SPINE-EXEC · SPINE-GOV · SPINE-AUTH · SPINE-VERIFY · SPINE-SEC]** Customer Zero continuous transaction certification (Milestone S10 10/10), distributed D1 replay/idempotency stores, P0 TLS verification, human approval enforcement, and multi-store bidirectional reconciliation (2026-10-17).
   - **P0 Neon TLS Strict Verification**:
     - Enforced `rejectUnauthorized: true` across `apps/web/lib/capability/authority-store.ts`, `scripts/lib/customer-zero-governed-slice.ts`, and verification harnesses against live Neon Postgres (0 unverified occurrences remain).
