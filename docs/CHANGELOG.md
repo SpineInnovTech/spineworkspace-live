@@ -22,6 +22,18 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-DOC · SPINE-OPS]** Codify permanent Git Branch Lifecycle Policy, enable GitHub automatic head-branch deletion (`delete_branch_on_merge: true`), and reconcile historical remote branches (2026-10-17).
+  - **GitHub Repository Settings**:
+    - Enabled `delete_branch_on_merge: true` on `SpineInnovLabs/spineworkspace-live` so merged feature branches are automatically deleted upon PR merge into `dev`.
+  - **Git Branch Lifecycle Policy (`AGENTS.md`)**:
+    - Codified the five standing branch lifecycle rules (`One feature, one branch, one PR`, `Merge feature PRs exclusively into dev`, `Delete feature branches automatically after merge`, `Preserve dev, staging, and main permanently`, and `Archive only exceptional unfinished work requiring preservation`).
+    - Defined canonical branch lifecycle statuses: **Active** (open feature branch), **Implemented** (merged into `dev`), **Validated** (promoted to `staging`), and **Released** (promoted to `main`).
+  - **Historical Branch Reconciliation**:
+    - Audited all remote branches against `origin/main`, deleting 39 fully merged historical branches (`0` unique unmerged commits) and 2 superseded marketing archive branches (`archive/marketing-product-site`, `archive/public-product-solutions-host-boundary-20261008`) after promoting `feat/marketing-magic-ui-redesign` (`197a8c021`, PR #493) and `fix/prod-web-descope-config-20261017` (`58700deaa`, PR #497) to `main` (`ba79ed31f`).
+  - **Proof**:
+    - `gh api repos/SpineInnovLabs/spineworkspace-live --jq .delete_branch_on_merge`: `true`.
+    - `git diff --check`: clean (exit 0).
+
 - **[SPINE-ECO · SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC]** Milestone S7: Real Host Activation & Cross-Host Governed Product Certification (7/7 Stages Green) (2026-10-17).
   - **Gateway & MCP OAuth Audience Reconciliation**:
     - Reconciled JWT audience verification in `services/gateway/src/index.ts` so requests targeting MCP routes (`/mcp`, `/tools`, `/sessions`, `/config`, `/v1/mcp`, `/v1/continuity-bridge`) accept `https://mcp.spineworkspace.com` while Workbench routes continue to enforce `https://app.spineworkspace.com`.
