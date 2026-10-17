@@ -721,6 +721,7 @@ export async function completeManagedConnectionChain(
 
     await db
       .prepare(
+        // EDGE_PROJECTION_WRITE: edge serving projection for host connector tenant entity (ADR-2026-09-15-01 §2)
         `INSERT INTO spine_entities (id, tenant_id, entity_type, source, source_id, name, status, data, created_at, updated_at)
          VALUES (?, ?, 'ecosystem.tenant', 'ecosystem-resolver', ?, ?, 'active', ?, ?, ?)
          ON CONFLICT(tenant_id, source, source_id) DO UPDATE SET status = 'active', updated_at = excluded.updated_at`
@@ -738,6 +739,7 @@ export async function completeManagedConnectionChain(
 
     await db
       .prepare(
+        // EDGE_PROJECTION_WRITE: edge serving projection for host connector provider entity (ADR-2026-09-15-01 §2)
         `INSERT INTO spine_entities (id, tenant_id, entity_type, source, source_id, name, status, data, created_at, updated_at)
          VALUES (?, ?, 'ecosystem.provider', 'ecosystem-resolver', ?, ?, 'active', ?, ?, ?)
          ON CONFLICT(tenant_id, source, source_id) DO UPDATE SET status = 'active', data = excluded.data, updated_at = excluded.updated_at`
@@ -755,6 +757,7 @@ export async function completeManagedConnectionChain(
 
     await db
       .prepare(
+        // EDGE_PROJECTION_WRITE: edge serving projection for host connector route entity (ADR-2026-09-15-01 §2)
         `INSERT INTO spine_entities (id, tenant_id, entity_type, source, source_id, name, status, data, created_at, updated_at)
          VALUES (?, ?, 'ecosystem.connection_route', 'ecosystem-resolver', ?, ?, ?, ?, ?, ?)
          ON CONFLICT(tenant_id, source, source_id) DO UPDATE SET status = excluded.status, data = excluded.data, updated_at = excluded.updated_at`
