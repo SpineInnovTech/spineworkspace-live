@@ -364,6 +364,8 @@ export async function executeMultiPathAccountSuccessWorkflow(
       targetEntity: accountId,
       parameters: { stage: "SLA Amendment Approved", renewalProbability: 95 },
       reconciledToFabric: true,
+      simulationFixture: true,
+      executionMode: "offline_resilience_simulation",
     };
   });
 

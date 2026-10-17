@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 /**
- * Milestone S6 — Customer Zero 8-Gate Live Acceptance Verification
+ * Milestone S6 — Customer Zero Component & Infrastructure Integration Proofs
  *
- * Exercises all 8 acceptance gates (Gates A–H) for Customer Zero on TEST (iw-customer-zero)
+ * Exercises component and infrastructure integration gates (Gates A–H) for Customer Zero on TEST (iw-customer-zero)
  * in accordance with docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md and Milestone S6.
  *
- * All 8 gates execute REAL live operations against:
+ * Verifies live component and storage integration against:
  *   - Descope IdP Project P3KImUawqbaEhUX8Ihoep2ojGTNt
  *   - Cloudflare Remote D1 database integratewise-spine-test (a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1)
  *   - Neon Postgres Business Context Spine (ep-floral-mode-awdkcrir-pooler)
  *
- * ZERO in-memory mock objects. Zero fabricated test claims.
+ * Note: Gate F uses the internal spine context adapter (spine.proof.echo) to verify Hermes dispatch,
+ * D1 intents ledger, Neon mutation, and cryptographic receipt verification.
  */
 
 import { execSync } from "node:child_process";
@@ -32,7 +33,7 @@ const EVIDENCE_DIR = join(ROOT_DIR, "docs/evidence", EVIDENCE_DATE, "customer-ze
 mkdirSync(EVIDENCE_DIR, { recursive: true });
 
 console.log("======================================================================");
-console.log("   Milestone S6: Customer Zero 8-Gate Live Acceptance Verification   ");
+console.log("   Milestone S6: Customer Zero Component & Infrastructure Proofs     ");
 console.log("======================================================================");
 console.log(`Target Tenant:       iw-customer-zero`);
 console.log(`Descope Project:     P3KImUawqbaEhUX8Ihoep2ojGTNt`);
@@ -470,7 +471,7 @@ async function runGateE() {
 // ─────────────────────────────────────────────────────────────────────────────
 async function runGateF() {
   const gateId = "Gate-F";
-  const gateName = "Governed Execution & Hermes Dispatch with Spine Reconciliation";
+  const gateName = "Governed Execution & Hermes Dispatch with Spine State Mutation (Component Proof)";
   try {
     // 1. Invoke real governed capability execution through Hermes / @spineworkspace/capability
     const governedResultRaw = execSync(
