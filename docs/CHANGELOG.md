@@ -22,6 +22,31 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-ECO · SPINE-AUTH · SPINE-GOV · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC]** Milestone S7: Real Host Activation & Cross-Host Governed Product Certification (7/7 Stages Green) (2026-10-17).
+  - **Gateway & MCP OAuth Audience Reconciliation**:
+    - Reconciled JWT audience verification in `services/gateway/src/index.ts` so requests targeting MCP routes (`/mcp`, `/tools`, `/sessions`, `/config`, `/v1/mcp`, `/v1/continuity-bridge`) accept `https://mcp.spineworkspace.com` while Workbench routes continue to enforce `https://app.spineworkspace.com`.
+    - Forwarded `x-forwarded-host` and `x-forwarded-by` from `services/gateway/src/index.ts` and updated `services/mcp-connector/src/index.ts` (`resolveHost`, `isAuthorizationServerHost`) so gateway-proxied OAuth flows properly resolve authorization server routing.
+  - **D1 REST API Permission vs. Replay Constraint Disambiguation**:
+    - Updated `executeCloudflareD1Raw` in `apps/web/lib/capability/authority-store.ts` to detect Cloudflare REST API permission/authentication errors (`401`, `403`, codes `7500`, `7403`, `10000`) and return `executed: false` instead of `executed: true, success: false`, preventing `DurableD1ApprovalReplayStore` from misinterpreting read-only API token responses as SQLite `UNIQUE constraint` replay errors.
+  - **Real Host Activation Certification Battery (7/7 Stages PASS)**:
+    - Created and certified `scripts/verify-milestone-s7-real-host-activation.mjs` against live cloud infrastructure with zero mocks (`docs/evidence/2026-10-17/real-host-activation/`):
+      - **Stage 1 (ChatGPT Custom Connector Discovery & Manifest Registration)**: Verified `GET /connectors/chatgpt` and `GET /.well-known/oauth-protected-resource` on `https://gateway-test.connect-a1b.workers.dev`.
+      - **Stage 2 (Actual Host-Initiated OAuth Handshake — One Auth)**: Completed RFC 7591 dynamic client registration (`dyn_9ea78a5049f84b7d`), PKCE S256 `/oauth/authorize` redirect (`302`), authenticated Descope consent binding (`founder@spineworkspace.com` / `U3KiWW2aN2RD2ol0ZrhWtGVCu1Sr` $\to$ `iw-customer-zero`), `/oauth/token` PKCE exchange (`200`), and refresh token rotation (`200`).
+      - **Stage 3 (Real Host Tool Discovery & Invocation)**: Discovered all 29 ratified tools via JSON-RPC `tools/list` on `https://mcp.test.spineworkspace.com/` using the host OAuth token and executed `get_business_context` (`200`) and `get_my_continuity` (`200`).
+      - **Stage 4 (Second Real AI Host Connection — Claude Desktop & Context Resumption)**: Persisted unified work `work_s7_1792238397817` and goal `goal_s7_1792238397817` from `chatgpt` (`POST /api/twin/work`) and resumed the exact governed context from `claude-desktop` via MCP `get_work` and `GET /api/twin/work`.
+      - **Stage 5 (Host-Originated Governed Action, Human Approval & Hermes Execution)**: Prepared plan `xpl_31111cf4-dc1c-4203-b34b-ff4efd0d4c69` (`crm.task.create` $\to$ `github.issue.create@1`), evaluated governance decision `gdc_169bcc0558098226693d32631a924c83fb413e12950d923c929d08a785c377cf` (`approval_required`), verified unauthenticated caller rejection (`401`) and unauthorized `member` role rejection (`403 approver_not_authorized` for `member@spineworkspace.com`), minted single-use HMAC-SHA256 human owner approval token, executed `exe_s7_1792238397817` via Hermes creating live GitHub comment `6233642153` on issue `#498`, verified independent HTTPS GET readback (`source: "provider_read_back"`), and reconciled in Neon Postgres `spine.decision_records` (`status: "reconciled"`).
+      - **Stage 6 (Web Entry Journey & Cross-Entry Continuity — Entry B)**: Verified D1 `tenant_users` row `tu_founder_cz`, Gateway `/api/v1/workbench/actor` resolution, and Neon `spine.account` (`16dd7e67-9247-4f30-9342-5cd322f17bb1`, `Acme Demo`, `ACTIVE`).
+      - **Stage 7 (Live Security Drills with Real Host Sessions)**: Verified single-use approval token replay rejection (`409 approval_token_replayed`), cross-tenant header override denial (`403 cross_tenant_access_denied`), expired OAuth JWT rejection (`401`), and RFC 7009 token revocation (`200 { revoked: true }` on `auth.spineworkspace.com/oauth/revoke` and `404` shadow-AS refusal on `mcp.test.spineworkspace.com/oauth/revoke`).
+  - **What Remains Unproven**:
+    - Public marketplace listing submission for ChatGPT Connectors / Claude Integrations (intentionally gated after private connector S7 certification).
+  - **Proof**:
+    - `scripts/verify-milestone-s7-real-host-activation.mjs`: 7/7 PASS (`docs/evidence/2026-10-17/real-host-activation/real-host-activation-report.json`).
+    - Live GitHub mutation & readback: `https://github.com/SpineInnovLabs/spineworkspace-live/issues/498#issuecomment-6233642153`.
+    - `pnpm --filter gateway test`: 685/685 tests green.
+    - `pnpm --filter @spineworkspace/mcp-connector test`: 130/130 tests green.
+    - `pnpm run test:governed-chain`: 15/15 tasks passed.
+    - `git diff --check`: clean (exit 0).
+
 - **[SPINE-ECO · SPINE-GOV · SPINE-AUTH · SPINE-EXEC · SPINE-VERIFY · SPINE-SEC]** Milestone S6: Spine Network MCP Private Host Connectivity & End-to-End Cross-Host Continuity Certification (9/9 Steps Green) (2026-10-17).
   - **Gateway MCP Request Routing**:
     - Expanded `isContinuityBridge` in `services/gateway/src/index.ts` to properly route `/mcp`, `/mcp/*`, `/tools`, `/tools/*`, `/sessions`, `/sessions/*`, `/config/mcp-server`, `/config/*`, `/v1/mcp/*`, and `/v1/continuity-bridge/*` to `env.MCP_CONNECTOR` instead of falling through to the generic data connector worker.
