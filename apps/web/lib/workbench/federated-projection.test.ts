@@ -41,7 +41,7 @@ describe("Federated Projection Engine & Multi-Path Execution", () => {
 
       const response = await executeFederatedProjection(request);
       expect(response.viewId).toBe("communications.inbox");
-      expect(response.completeness).toBe("complete");
+      expect(response.completeness).toBe("partial");
       expect(response.slices).toHaveLength(2);
 
       const liveRes = response.slices.find((s) => s.source === "host_capability");
@@ -53,6 +53,7 @@ describe("Federated Projection Engine & Multi-Path Execution", () => {
       expect(fabricRes?.freshness).toBe("canonical_reconciled");
       // Rule R11: Unbound by default with zero fabricated records
       expect((fabricRes?.data as any)?.status).toBe("unbound");
+      expect(fabricRes?.verified).toBe(false);
 
       // Verify bound projection resolution when slice resolvers are provided
       const boundResponse = await executeFederatedProjection(request, {
@@ -63,7 +64,9 @@ describe("Federated Projection Engine & Multi-Path Execution", () => {
           }),
         },
       });
+      expect(boundResponse.completeness).toBe("complete");
       const boundFabricRes = boundResponse.slices.find((s) => s.source === "spine_fabric");
+      expect(boundFabricRes?.verified).toBe(true);
       expect((boundFabricRes?.data as any)?.accountId).toBe("acct_live_01");
     });
 

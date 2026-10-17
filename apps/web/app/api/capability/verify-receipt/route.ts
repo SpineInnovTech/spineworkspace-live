@@ -31,7 +31,8 @@ function getServerSigningSecret(): string | null {
   const secret =
     process.env.APPROVAL_SIGNING_SECRET ||
     process.env.HARNESS_SIGNING_SECRET ||
-    process.env.OAUTH_HS256_SECRET;
+    process.env.OAUTH_HS256_SECRET ||
+    process.env.SERVICE_SECRET;
   return secret && secret.trim().length > 0 ? secret.trim() : null;
 }
 

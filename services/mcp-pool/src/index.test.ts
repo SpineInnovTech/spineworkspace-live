@@ -75,4 +75,18 @@ describe("MCP Pool internal control-plane surface", () => {
     expect(response.status).toBe(200);
     expect(payload.success).toBe(true);
   });
+
+  it("reports ready in production without TASK_MANAGEMENT when other required bindings are present", async () => {
+    const prodEnv = {
+      PROVIDER_MANAGEMENT: okFetcher,
+      INTEGRATION_MANAGEMENT: okFetcher,
+      SPINE: okFetcher,
+      ENVIRONMENT: "production",
+    };
+    const response = await app.request("/ready", undefined, prodEnv);
+    const payload = (await response.json()) as { success: boolean };
+
+    expect(response.status).toBe(200);
+    expect(payload.success).toBe(true);
+  });
 });

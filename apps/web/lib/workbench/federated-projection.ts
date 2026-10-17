@@ -251,10 +251,21 @@ export async function executeFederatedProjection(
 ): Promise<FederatedProjectionResponse> {
   const specs = planViewProjections(request, liveHostResolverOrOptions);
 
+  function isSliceUnbound(data: unknown): boolean {
+    if (data === null || data === undefined) return true;
+    if (typeof data === "object" && data !== null) {
+      if ("status" in data && (data as { status?: string }).status === "unbound") {
+        return true;
+      }
+    }
+    return false;
+  }
+
   // Parallel resolution of all slices — no path blocks another
   const settled = await Promise.allSettled(
     specs.map(async (spec) => {
       const data = await spec.resolver();
+      const unbound = isSliceUnbound(data);
       const evidence: FederatedSliceEvidence = {
         sliceId: spec.sliceId,
         componentKey: spec.componentKey,
@@ -267,7 +278,8 @@ export async function executeFederatedProjection(
             ? "cached"
             : "canonical_reconciled",
         observedAt: new Date().toISOString(),
-        verified: true,
+        verified: !unbound,
+        evidenceState: unbound ? "declared" : "readback_verified",
         requiresFabricWrite: spec.requiresFabricWrite,
         data,
       };
@@ -288,13 +300,16 @@ export async function executeFederatedProjection(
       freshness: "cached",
       observedAt: new Date().toISOString(),
       verified: false,
+      evidenceState: "failed",
       requiresFabricWrite: false,
       data: null,
       error: res.reason instanceof Error ? res.reason.message : String(res.reason),
     };
   });
 
-  const allSucceeded = slices.every((s) => !s.error);
+  const allVerified = slices.every((s) => s.verified && !s.error);
+  const pureFallback = slices.every((s) => !s.verified && !s.error);
+  const completeness = allVerified ? "complete" : pureFallback ? "fallback" : "partial";
 
   return {
     viewId: request.viewId,
@@ -302,7 +317,7 @@ export async function executeFederatedProjection(
     composedAt: new Date().toISOString(),
     executionStrategy: request.execution?.strategy || "adaptive",
     slices,
-    completeness: allSucceeded ? "complete" : "partial",
+    completeness,
     continuityContext: {
       workItemId: `work_${request.viewId.replace(/\./g, "_")}`,
       contextId: `ctx_${request.resourceType}`,

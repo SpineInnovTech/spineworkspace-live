@@ -22,6 +22,37 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-GOV · SPINE-SEC · SPINE-CAP · SPINE-PROJ · SPINE-UI]** Resolution of QA audit findings: honest projection trust semantics, MCP Pool production readiness contract, fail-closed projection guards, and S5 authorization closure (2026-10-17).
+  - **MCP Pool Production Ready Contract (F-07)**:
+    - Updated `/ready` endpoint in `services/mcp-pool/src/index.ts` to exclude `TASK_MANAGEMENT` from required service bindings when `ENVIRONMENT === "production"`, aligning with `wrangler.toml` production configuration where `task-management` is not bound.
+    - Added unit test in `services/mcp-pool/src/index.test.ts` verifying production readiness without `TASK_MANAGEMENT`.
+  - **Federated Projection Honest Trust Semantics (F-05)**:
+    - Updated `executeFederatedProjection` in `apps/web/lib/workbench/federated-projection.ts` to distinguish unbound and fallback states from verified source data.
+    - Unbound slices (`status: "unbound"`, null, or unconfigured fallback) now strictly set `verified: false` and `evidenceState: "declared"`.
+    - Projection `completeness` resolves as `"complete"` only when all slices are verified without error; resolves as `"fallback"` when all slices are unverified defaults; and `"partial"` when partially verified or containing error states.
+    - Updated `apps/web/lib/workbench/federated-projection.test.ts` to assert honest trust semantics (9/9 passed).
+  - **Fail-Closed Projection Mismatch Enforcement**:
+    - Updated `apps/web/components/projections/work-region-slots.tsx` and `apps/web/components/projections/account-success-work-surface.tsx` to verify `projectionPayloadMatches(view, authorizedPayload)` before rendering `L1View`.
+    - If the route and authorized payload mismatch, rendering immediately fails closed with `Authorized projection unavailable` rather than rendering unauthorized/mismatched data. All 174 test suites (1905 tests) in `apps/web` pass.
+  - **Network View & Durable Orchestrator Scenario Labelling (F-06)**:
+    - Added honest `Sample Scenario Preview` badge and section headers to benchmark network metrics in `apps/web/components/platform/spine-network-view.tsx`.
+    - Marked offline workflow execution in `apps/web/lib/workbench/durable-parallel-orchestrator.ts` as `simulationFixture: true` and `executionMode: "offline_resilience_simulation"`.
+  - **S5 Governed Connector & Agent Authority Integration (F-08 & PR #448)**:
+    - Integrated and merged PR #448 into `dev`:
+      - `packages/capability/src/s5-authority-closure.test.ts`: Covers revoked connector bindings, agent delegation ceilings, and in-scope bounded delegation through the Hermes pre-dispatch gate (3/3 passed).
+      - `services/mcp-pool/src/s5-cross-tenant-ingress.test.ts`: Covers cross-tenant MCP invocation denial before resolving any downstream Cloudflare service binding (1/1 passed).
+  - **Harness Gate Taxonomy & Local Env Fallback (F-04)**:
+    - Honestly labeled Gate F in `scripts/verify-customer-zero-live-gates.mjs` as component/infrastructure integration proof.
+    - Added `.env` and `DATABASE_URL` fallback to `scripts/lib/customer-zero-governed-slice.ts` and `scripts/verify-customer-zero-operational-transaction.mjs` to eliminate hung interactive login prompts.
+  - **Proof**:
+    - `pnpm run test:governed-chain`: 15/15 packages and services pass (exit 0).
+    - `pnpm --filter web test`: 174/174 test files pass, 1905/1905 tests pass (exit 0).
+    - `pnpm --filter @spineworkspace/mcp-pool test`: 4/4 test files pass, 22/22 tests pass (exit 0).
+    - `pnpm run check:architecture`: 24/24 architectural boundaries pass (exit 0).
+    - `node scripts/check-deployment-policy.mjs`: passed (exit 0).
+    - `git diff --check`: clean (exit 0).
+
+
 - **[SPINE-OPS · SPINE-GATEWAY · SPINE-AUTH]** Gateway integration test resolution, auth-work-profile role-grant alignment, and repository git hygiene (2026-10-16).
   - **Vitest Workspace Resolution & Module Unification**:
     - Resolved `@spineworkspace/spine-schema` and `@neondatabase/serverless` in `services/gateway/vitest.config.mts` for cross-service integration suites importing from `services/pipeline`.

@@ -110,12 +110,10 @@ app.post("/health/check", requireApiKey, async (c) => {
 });
 
 app.get("/ready", (c) => {
-  const requiredBindings = [
-    "PROVIDER_MANAGEMENT",
-    "INTEGRATION_MANAGEMENT",
-    "TASK_MANAGEMENT",
-    "SPINE",
-  ];
+  const isProduction = c.env.ENVIRONMENT === "production";
+  const requiredBindings = isProduction
+    ? ["PROVIDER_MANAGEMENT", "INTEGRATION_MANAGEMENT", "SPINE"]
+    : ["PROVIDER_MANAGEMENT", "INTEGRATION_MANAGEMENT", "TASK_MANAGEMENT", "SPINE"];
   const missing = requiredBindings.filter((b) => !c.env[b as keyof Bindings]);
   if (missing.length > 0) {
     return c.json(

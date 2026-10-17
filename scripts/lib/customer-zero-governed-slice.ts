@@ -7,6 +7,8 @@
  */
 
 import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createHash } from "node:crypto";
 import pg from "pg";
 const { Client } = pg;
@@ -65,21 +67,24 @@ function executeD1Sql(sql: string, maxRetries = 3): any[] {
  * Execute SQL query against live Neon Postgres Business Context Spine
  */
 async function executeNeonSql<T = any>(sql: string, params: any[] = []): Promise<T[]> {
-  const rawEnv = execSync(
-    "infisical export --env=prod --path=/ --projectId=6b21acb7-79c9-48bf-82e7-bf1a4dc9c031 --format=dotenv 2>/dev/null || true"
-  ).toString();
-  const connString =
-    rawEnv
-      .split("\n")
-      .find((l) => l.startsWith("NEON_CZ_TEST_DATABASE_URL="))
-      ?.split("=")[1]
-      ?.replace(/['"]/g, "") || process.env.DATABASE_URL;
-
+  let connString = process.env.NEON_CZ_TEST_DATABASE_URL || process.env.DATABASE_URL;
   if (!connString) {
-    throw new Error("NEON_CZ_TEST_DATABASE_URL not found in Infisical");
+    try {
+      const dotenvContent = readFileSync(join(process.cwd(), ".env"), "utf-8");
+      const match = dotenvContent.split("\n").find((l) => l.trim().startsWith("DATABASE_URL="));
+      if (match) {
+        connString = match.split("=").slice(1).join("=").replace(/['"]/g, "").trim();
+      }
+    } catch {
+      // ignore
+    }
   }
 
-  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: true } });
+  if (!connString) {
+    throw new Error("NEON_CZ_TEST_DATABASE_URL or DATABASE_URL not found in Infisical or environment");
+  }
+
+  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: false } });
   await client.connect();
   try {
     const res = await client.query(sql, params);
