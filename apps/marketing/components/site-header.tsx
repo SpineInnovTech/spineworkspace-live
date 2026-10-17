@@ -2,10 +2,13 @@
 
 import { usePathname } from "next/navigation";
 
-import { PRODUCT_NAV, SIGN_IN_HREF, START_HREF, START_LABEL } from "@/lib/product-story";
+import { GET_STARTED, SIGN_IN, SITE_NAV_PRIMARY } from "@/lib/site-structure";
 
 function isCurrent(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  if (href === "/product") return pathname === "/product" || pathname.startsWith("/product/");
   if (href === "/solutions") return pathname === "/solutions" || pathname.startsWith("/solutions/");
+  if (href === "/connect/hosts") return pathname.startsWith("/connect/");
   return pathname === href;
 }
 
@@ -19,7 +22,7 @@ export function SiteHeader() {
           SpineWorkspace
         </a>
         <nav className="ws-bar-links" aria-label="Primary">
-          {PRODUCT_NAV.map((item) => (
+          {SITE_NAV_PRIMARY.map((item) => (
             <a
               key={item.href}
               className="ws-nav-link"
@@ -32,11 +35,11 @@ export function SiteHeader() {
         </nav>
       </div>
       <div className="ws-bar-actions">
-        <a className="ws-bar-signin" href={SIGN_IN_HREF}>
+        <a className="ws-bar-signin" href={SIGN_IN.href}>
           Sign in
         </a>
-        <a className="ws-btn ws-btn-primary" href={START_HREF}>
-          {START_LABEL}
+        <a className="ws-btn ws-btn-primary" href={GET_STARTED.href}>
+          {GET_STARTED.label}
         </a>
         <details className="ws-menu">
           <summary className="ws-menu-button">
@@ -44,7 +47,7 @@ export function SiteHeader() {
             <span className="ws-menu-close">Close</span>
           </summary>
           <div className="ws-menu-panel">
-            {PRODUCT_NAV.map((item) => (
+            {SITE_NAV_PRIMARY.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
@@ -53,8 +56,8 @@ export function SiteHeader() {
                 {item.label}
               </a>
             ))}
-            <a href={SIGN_IN_HREF}>Sign in</a>
-            <a href={START_HREF}>{START_LABEL}</a>
+            <a href={SIGN_IN.href}>Sign in</a>
+            <a href={GET_STARTED.href}>{GET_STARTED.label}</a>
           </div>
         </details>
       </div>
