@@ -266,11 +266,6 @@ export interface Env {
   DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
   /** Clerk secret key for server-side session validation. */
   CLERK_SECRET_KEY?: string | { get(): Promise<string> };
-  /**
-   * HMAC secret for the dev-only demo harness token (apps/web demo-login).
-   * Unset → the demo path is closed. Never provisioned on prod.
-   */
-  DEMO_AUTH_SECRET?: string;
   /** Hyperdrive pool to the Neon Business Context Spine (TCP Postgres). */
   HYPERDRIVE?: Hyperdrive;
   /**

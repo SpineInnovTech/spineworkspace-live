@@ -13,24 +13,6 @@ export interface DemoHarnessClaims {
   email: string;
 }
 
-function bytesToBase64Url(bytes: Uint8Array): string {
-  let binary = "";
-  for (const b of bytes) binary += String.fromCharCode(b);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-export async function signDemoHarnessSegment(secret: string, signingInput: string): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(signingInput));
-  return bytesToBase64Url(new Uint8Array(digest));
-}
-
 export async function verifyDemoHarnessToken(
   _token: string,
   _secret?: string,
