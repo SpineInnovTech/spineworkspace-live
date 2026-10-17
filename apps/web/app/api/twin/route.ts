@@ -83,7 +83,7 @@ async function resolveTwinOrient(request: Request, anchor: ReturnType<typeof ext
 
 async function callLocalCapabilityRoute(
   request: Request,
-  path: "/api/capability/prepare" | "/api/capability/execute",
+  path: "/api/capability/prepare" | "/api/capability/execute" | "/api/capability/approve",
   body: Record<string, unknown>
 ): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
   const url = new URL(path, request.url);
@@ -130,7 +130,7 @@ async function runGovernedCapability(
   }
 
   const executionPlan = prepared.data.execution_plan as { id?: string } | undefined;
-  const governanceDecision = prepared.data.governance_decision as { id?: string } | undefined;
+  const governanceDecision = prepared.data.governance_decision as { id?: string; decision?: string } | undefined;
   if (!executionPlan?.id || !governanceDecision?.id) {
     return NextResponse.json(
       { error: "capability_prepare_incomplete", detail: prepared.data },
@@ -138,9 +138,29 @@ async function runGovernedCapability(
     );
   }
 
+  let approvalToken: string | undefined;
+  if (governanceDecision.decision === "approval_required") {
+    const approved = await callLocalCapabilityRoute(request, "/api/capability/approve", {
+      execution_plan_id: executionPlan.id,
+      governance_decision_id: governanceDecision.id,
+      review_notes: "Approved via Twin human action",
+    });
+    if (!approved.ok || !approved.data.approval_token) {
+      return NextResponse.json(
+        {
+          error: approved.data.error || "capability_approval_failed",
+          detail: approved.data,
+        },
+        { status: approved.status || 403 }
+      );
+    }
+    approvalToken = approved.data.approval_token as string;
+  }
+
   const executed = await callLocalCapabilityRoute(request, "/api/capability/execute", {
     execution_plan_id: executionPlan.id,
     governance_decision_id: governanceDecision.id,
+    ...(approvalToken ? { approval_token: approvalToken } : {}),
   });
 
   return NextResponse.json(

@@ -158,6 +158,19 @@ describe("Twin BFF authority and execution", () => {
           )
         );
       }
+      if (url.includes("/api/capability/approve")) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              ok: true,
+              approval_token: "apt_twin",
+              execution_plan_id: plan.id,
+              governance_decision_id: "gdc_twin",
+            }),
+            { status: 200 }
+          )
+        );
+      }
       if (url.includes("/api/capability/execute")) {
         return Promise.resolve(
           new Response(
@@ -239,10 +252,17 @@ describe("Twin BFF authority and execution", () => {
     expect(prepareBody.capability_id).toBe("slack.message.send");
     expect(prepareBody.work_id).toBe("wrk_twin");
 
+    const localApprove = fetchMock.mock.calls.find((c) =>
+      String(c[0]).includes("/api/capability/approve")
+    );
+    expect(localApprove).toBeDefined();
+
     const localExecute = fetchMock.mock.calls.find((c) =>
       String(c[0]).includes("/api/capability/execute")
     );
     expect(localExecute).toBeDefined();
+    const executeBody = JSON.parse((localExecute![1] as RequestInit).body as string) as Record<string, unknown>;
+    expect(executeBody.approval_token).toBe("apt_twin");
   });
 
   it("fails closed when a Twin proposal has no executable capability intent", async () => {
