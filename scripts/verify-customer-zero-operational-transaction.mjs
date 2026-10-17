@@ -41,7 +41,7 @@ console.log("===================================================================
 console.log("   Milestone S7: Customer Zero Operational Acceptance Transaction    ");
 console.log("======================================================================");
 console.log("Target Tenant:       iw-customer-zero");
-console.log("Remote D1 DB:        integratewise-spine-test (a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1)");
+console.log(`Remote D1 DB:        spineworkspace-canonical-spine (49434cc3-9378-40e5-85ba-f5d6be5d9352)`);
 console.log("Neon Postgres Spine: ep-floral-mode-awdkcrir (us-east-1)");
 console.log("Deployed MCP Worker: https://mcp.test.spineworkspace.com");
 console.log(`Evidence Directory:  ${EVIDENCE_DIR}`);
@@ -73,16 +73,19 @@ const initialSigningSecret =
   "cz-test-approval-signing-secret-not-production";
 if (initialSigningSecret) {
   process.env.APPROVAL_SIGNING_SECRET = initialSigningSecret;
-  process.env.OAUTH_HS256_SECRET = initialSigningSecret;
   process.env.SERVICE_SECRET = initialSigningSecret;
+}
+if (!process.env.OAUTH_HS256_SECRET) {
+  process.env.OAUTH_HS256_SECRET = getInfisicalSecret("OAUTH_HS256_SECRET") || initialSigningSecret;
 }
 
 function executeD1Sql(sql, maxRetries = 3) {
+  const d1Database = process.env.SPINE_D1_DATABASE || "spineworkspace-canonical-spine";
   let lastError;
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       const stdout = execSync(
-        `env -u CLOUDFLARE_API_TOKEN npx wrangler d1 execute integratewise-spine-test --remote --json --command "${sql.replace(/"/g, '\\"')}"`,
+        `pnpm exec wrangler d1 execute ${d1Database} --remote --json --command "${sql.replace(/"/g, '\\"')}"`,
         { stdio: ["ignore", "pipe", "pipe"] }
       ).toString();
       const jsonMatch = stdout.match(/\[\s*\{\s*"results":[\s\S]*\}\s*\]/);
@@ -187,7 +190,7 @@ async function runPhase1() {
     }).replace(/'/g, "''");
 
     executeD1Sql(
-      `INSERT INTO action_runs (id, tenant_id, plan_id, status, actor_id, result, created_at, completed_at) VALUES ('${actionId}', '${governedResult.chain.tenantId}', '${executionId}', 'completed', '${governedResult.actorId}', '${runResultJson}', datetime('now'), datetime('now'));`
+      `INSERT INTO action_runs (id, tenant_id, plan_id, status, actor_id, result, created_at, completed_at) VALUES ('${actionId}', '${governedResult.chain.tenantId}', '${executionId}', 'success', '${governedResult.actorId}', '${runResultJson}', datetime('now'), datetime('now'));`
     );
 
     // 3. Independent readback from remote D1 to verify durable completion
@@ -199,7 +202,7 @@ async function runPhase1() {
     }
     const runRecord = verifiedRuns[0];
     const parsedRunResult = JSON.parse(runRecord.result || "{}");
-    if (runRecord.status !== "completed" || parsedRunResult.reconciled !== true || parsedRunResult.matches !== true) {
+    if (runRecord.status !== "success" || parsedRunResult.reconciled !== true || parsedRunResult.matches !== true) {
       throw new Error(`Authoritative action_runs record is not reconciled: status=${runRecord.status}`);
     }
 
@@ -614,7 +617,7 @@ async function main() {
   const readmeContent = `# Milestone S7: Customer Zero Operational Acceptance Report\n
 - **Date:** ${EVIDENCE_DATE}
 - **Tenant:** \`iw-customer-zero\`
-- **Target:** Deployed Cloudflare Worker (\`https://mcp.test.spineworkspace.com\`) & Remote Databases (\`integratewise-spine-test\` + Neon Postgres Spine)
+- **Target:** Deployed Cloudflare Worker (\`https://mcp.test.spineworkspace.com\`) & Remote Databases (\`spineworkspace-canonical-spine\` + Neon Postgres Spine)
 - **Result:** ${operationalEvidence.passed_count}/${operationalEvidence.total_phases} Phases Passed\n
 ## Phase Results
 | Phase | Name | Result | Key Operational Evidence |

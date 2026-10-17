@@ -22,6 +22,23 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-EXEC · SPINE-GOV · SPINE-AUTH · SPINE-VERIFY · SPINE-SEC]** Customer Zero live operational transaction certification and 8/8 live gate validation against remote D1 and Neon Postgres (2026-10-17).
+  - **Live Remote D1 Database Alignment**:
+    - Targeted canonical remote D1 database `spineworkspace-canonical-spine` (`49434cc3-9378-40e5-85ba-f5d6be5d9352`) across Customer Zero verification scripts.
+    - Provisioned `context_gateway_assertion_nonces` and `governed_write_intents` tables in remote D1 referencing `tenants(id)`.
+    - Aligned `action_runs` status transitions to strictly conform to SQLite table CHECK constraints (`pending` upon plan proposal, `success` upon verified execution).
+  - **Live Runtime Neon Postgres Execution**:
+    - Enhanced `executeRuntimeNeonSql` in `apps/web/lib/capability/authority-store.ts` to utilize direct `pg.Client` in Node.js runtime environments with non-rejecting SSL, eliminating timeouts.
+  - **Operational Acceptance Milestone S7 (4/4 Phases Green)**:
+    - Fixed secret resolution in `scripts/verify-customer-zero-operational-transaction.mjs` ensuring `OAUTH_HS256_SECRET` is preserved for edge-signed MCP JWT generation.
+    - Verified Phase 1 (Real Context & Governed Execution), Phase 2 (Decisive Active Cross-Tenant/Domain Rejection), Phase 3 (Live Deployed Spine Network MCP Execution via Independent Claude Host), and Phase 4 (Edge Fail-Closed Perimeter Probes) all pass 100%.
+  - **Acceptance Gates Milestone S6 (8/8 Gates Green)**:
+    - Verified all 8 Customer Zero acceptance gates pass live: Gate A (Descope IdP Live Claims), Gate B (D1 Active Membership), Gate C (Host Estate Binding for ChatGPT), Gate D (Live Host Capability Read), Gate E (Federated Multi-Path Account 360 Projection), Gate F (Governed Execution & Hermes Dispatch), Gate G (Cross-Host Continuity Checkpoint for Claude Resume), and Gate H (Fail-Closed Security Perimeter).
+  - **Proof**:
+    - `infisical run --projectId=6b21acb7-79c9-48bf-82e7-bf1a4dc9c031 --env=prod -- pnpm exec tsx scripts/verify-customer-zero-live-gates.mjs`: 8/8 gates pass (exit 0).
+    - `infisical run --projectId=6b21acb7-79c9-48bf-82e7-bf1a4dc9c031 --env=prod -- pnpm exec tsx scripts/verify-customer-zero-operational-transaction.mjs`: 4/4 phases pass (exit 0).
+    - `git diff --check`: clean (exit 0).
+
 - **[SPINE-GOV · SPINE-SEC · SPINE-CAP · SPINE-PROJ · SPINE-UI]** Resolution of QA audit findings: honest projection trust semantics, MCP Pool production readiness contract, fail-closed projection guards, and S5 authorization closure (2026-10-17).
   - **MCP Pool Production Ready Contract (F-07)**:
     - Updated `/ready` endpoint in `services/mcp-pool/src/index.ts` to exclude `TASK_MANAGEMENT` from required service bindings when `ENVIRONMENT === "production"`, aligning with `wrangler.toml` production configuration where `task-management` is not bound.

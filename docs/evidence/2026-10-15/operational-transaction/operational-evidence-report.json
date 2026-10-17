@@ -1,29 +1,29 @@
 {
-  "timestamp": "2026-10-15T03:10:31.260Z",
+  "timestamp": "2026-10-17T00:48:58.108Z",
   "target_tenant": "iw-customer-zero",
   "phases": {
     "Phase-1": {
       "status": "PASS",
       "name": "Real Context & Governed Execution Transaction",
       "details": {
-        "workId": "work_cz_op_1792033831261",
-        "executionId": "exe_cz_op_1792033831261",
-        "actionId": "audit_exe_cz_op_1792033831261",
+        "workId": "work_cz_op_1792198138109",
+        "executionId": "exe_cz_op_1792198138109",
+        "actionId": "audit_exe_cz_op_1792198138109",
         "neonBusinessMutation": {
           "field": "industry_vertical",
-          "previousValue": "saas_active_customer_zero",
-          "newValue": "saas_enterprise_governed",
+          "previousValue": "saas_enterprise_governed",
+          "newValue": "saas_active_customer_zero",
           "affectedRows": 1,
           "transitionVerified": true
         },
         "d1ActionAuditRecorded": true,
         "d1ActionRunsCompleted": true,
         "durableReconciliationConfirmed": true,
-        "manifestDigest": "40005178b98076e1b176d9eb2faa2123bae7505bc9dd3062f3b13535eff5117d",
-        "hmacSignature": "877162afa14491eeceedab85b5da4b916043474780c4d56c50b0135e551856d0",
+        "manifestDigest": "866646eea968ba3be43053e2b847a6930498e9be0ce609c01828bbbc6d0eabb7",
+        "hmacSignature": "1b32099ceeabd0355eef9bc72bfb925effe21fbbcc392a3a0b05fb91af9aee4b",
         "cryptographicallyVerified": true
       },
-      "timestamp": "2026-10-15T03:11:09.811Z"
+      "timestamp": "2026-10-17T00:49:28.554Z"
     },
     "Phase-2": {
       "status": "PASS",
@@ -55,7 +55,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-15T03:11:09.818Z"
+      "timestamp": "2026-10-17T00:49:28.558Z"
     },
     "Phase-3": {
       "status": "PASS",
@@ -73,7 +73,7 @@
         ],
         "liveResponsesVerified": true
       },
-      "timestamp": "2026-10-15T03:11:12.246Z"
+      "timestamp": "2026-10-17T00:49:30.689Z"
     },
     "Phase-4": {
       "status": "PASS",
@@ -97,7 +97,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-15T03:11:12.328Z"
+      "timestamp": "2026-10-17T00:49:30.865Z"
     }
   },
   "passed_count": 4,
