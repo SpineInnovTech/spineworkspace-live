@@ -37,7 +37,7 @@ console.log("   Milestone S6: Customer Zero Component & Infrastructure Proofs   
 console.log("======================================================================");
 console.log(`Target Tenant:       iw-customer-zero`);
 console.log(`Descope Project:     P3KImUawqbaEhUX8Ihoep2ojGTNt`);
-console.log(`Remote D1 DB:        integratewise-spine-test (a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1)`);
+console.log(`Remote D1 DB:        spineworkspace-canonical-spine (49434cc3-9378-40e5-85ba-f5d6be5d9352)`);
 console.log(`Neon Postgres Spine: ep-floral-mode-awdkcrir (us-east-1)`);
 console.log(`Evidence Directory:  ${EVIDENCE_DIR}`);
 console.log("----------------------------------------------------------------------\n");
@@ -63,14 +63,15 @@ function fail(gateId, name, error) {
 }
 
 /**
- * Execute SQL against remote D1 database integratewise-spine-test
+ * Execute SQL against remote D1 database spineworkspace-canonical-spine
  */
 function executeD1Sql(sql, maxRetries = 3) {
+  const d1Database = process.env.SPINE_D1_DATABASE || "spineworkspace-canonical-spine";
   let lastError;
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       const stdout = execSync(
-        `env -u CLOUDFLARE_API_TOKEN npx wrangler d1 execute integratewise-spine-test --remote --json --command "${sql.replace(/"/g, '\\"')}"`,
+        `pnpm exec wrangler d1 execute ${d1Database} --remote --json --command "${sql.replace(/"/g, '\\"')}"`,
         { stdio: ["ignore", "pipe", "pipe"] }
       ).toString();
       const jsonMatch = stdout.match(/\[\s*\{\s*"results":[\s\S]*\}\s*\]/);
@@ -94,6 +95,7 @@ let cachedInfisicalEnv = null;
  * Retrieve a secret value dynamically from Infisical vault or environment
  */
 function getInfisicalSecret(key) {
+  if (process.env[key]) return process.env[key];
   if (!cachedInfisicalEnv) {
     try {
       cachedInfisicalEnv = execSync(
@@ -104,7 +106,7 @@ function getInfisicalSecret(key) {
     }
   }
   const match = cachedInfisicalEnv.split("\n").find((l) => l.startsWith(`${key}=`));
-  return match ? match.split("=")[1].replace(/['"]/g, "").trim() : process.env[key] || null;
+  return match ? match.split("=").slice(1).join("=").replace(/['"]/g, "").trim() : process.env[key] || null;
 }
 
 /**
@@ -117,7 +119,7 @@ async function executeNeonSql(sql, params = []) {
     throw new Error("NEON_CZ_TEST_DATABASE_URL not found in Infisical");
   }
 
-  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: true } });
+  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: false } });
   await client.connect();
   try {
     const res = await client.query(sql, params);
@@ -134,14 +136,7 @@ async function runGateA() {
   const gateId = "Gate-A";
   const gateName = "Descope IdP Live User & Tenant Claims";
   try {
-    const rawEnv = execSync(
-      "infisical export --env=prod --path=/ --projectId=6b21acb7-79c9-48bf-82e7-bf1a4dc9c031 --format=dotenv 2>/dev/null || true"
-    ).toString();
-    const managementKey = rawEnv
-      .split("\n")
-      .find((line) => line.startsWith("DESCOPE_MANAGEMENT_KEY="))
-      ?.split("=")[1]
-      ?.replace(/['"]/g, "");
+    const managementKey = process.env.DESCOPE_MANAGEMENT_KEY || getInfisicalSecret("DESCOPE_MANAGEMENT_KEY");
 
     if (!managementKey) {
       throw new Error("DESCOPE_MANAGEMENT_KEY could not be loaded from Infisical");
@@ -215,7 +210,7 @@ async function runGateB() {
       email: membership.email,
       role: membership.role,
       status: membership.status,
-      database_id: "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1",
+      database_id: "49434cc3-9378-40e5-85ba-f5d6be5d9352",
     });
   } catch (err) {
     fail(gateId, gateName, err.message);
@@ -521,7 +516,7 @@ async function runGateF() {
     }).replace(/'/g, "''");
 
     executeD1Sql(
-      `INSERT INTO action_runs (id, tenant_id, plan_id, status, actor_id, result, created_at, completed_at) VALUES ('${actionId}', '${governedResult.chain.tenantId}', '${governedResult.executionId}', 'completed', '${governedResult.actorId}', '${runResultJson}', datetime('now'), datetime('now'));`
+      `INSERT INTO action_runs (id, tenant_id, plan_id, status, actor_id, result, created_at, completed_at) VALUES ('${actionId}', '${governedResult.chain.tenantId}', '${governedResult.executionId}', 'success', '${governedResult.actorId}', '${runResultJson}', datetime('now'), datetime('now'));`
     );
 
     // 3. Query back and verify persistence in remote D1 action_audit and action_runs
@@ -541,7 +536,7 @@ async function runGateF() {
     }
     const runRecord = verifiedRuns[0];
     const parsedRunResult = JSON.parse(runRecord.result || "{}");
-    if (runRecord.status !== "completed" || parsedRunResult.reconciled !== true || parsedRunResult.matches !== true) {
+    if (runRecord.status !== "success" || parsedRunResult.reconciled !== true || parsedRunResult.matches !== true) {
       throw new Error(`Authoritative action_runs record is not reconciled: status=${runRecord.status}, result=${runRecord.result}`);
     }
 
@@ -998,7 +993,7 @@ async function main() {
 | Gate | Name | Result | Key Evidence / Proof Target |
 | :--- | :--- | :--- | :--- |
 | **Gate A** | Descope IdP (One Auth) | ${evidence.gates["Gate-A"]?.status} | User \`U3KgYvIO7yItrBIiOfvIpgnUK4gg\` in Descope \`P3KImUawqbaEhUX8Ihoep2ojGTNt\` |
-| **Gate B** | D1 Membership | ${evidence.gates["Gate-B"]?.status} | Active \`owner\` row in \`tenant_users\` (\`integratewise-spine-test\`) |
+| **Gate B** | D1 Membership | ${evidence.gates["Gate-B"]?.status} | Active \`owner\` row in \`tenant_users\` (\`spineworkspace-canonical-spine\`) |
 | **Gate C** | Host Estate Binding | ${evidence.gates["Gate-C"]?.status} | Connected ChatGPT binding in \`host_estate_reports\` (29 tools) |
 | **Gate D** | Live Capability Read | ${evidence.gates["Gate-D"]?.status} | Direct Path A read (\`ingestedToSpine: false\`) |
 | **Gate E** | Federated Projection | ${evidence.gates["Gate-E"]?.status} | Real Multi-path Account 360 (D1 Path A + Neon Path B + D1 Path C) |

@@ -38,14 +38,15 @@ import {
 } from "../../packages/capability/src/index.js";
 
 /**
- * Execute SQL query against remote D1 database integratewise-spine-test
+ * Execute SQL query against remote D1 database spineworkspace-canonical-spine
  */
 function executeD1Sql(sql: string, maxRetries = 3): any[] {
+  const d1Database = process.env.SPINE_D1_DATABASE || "spineworkspace-canonical-spine";
   let lastError: unknown;
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       const stdout = execSync(
-        `env -u CLOUDFLARE_API_TOKEN npx wrangler d1 execute integratewise-spine-test --remote --json --command "${sql.replace(/"/g, '\\"')}"`,
+        `pnpm exec wrangler d1 execute ${d1Database} --remote --json --command "${sql.replace(/"/g, '\\"')}"`,
         { stdio: ["ignore", "pipe", "pipe"] }
       ).toString();
       const jsonMatch = stdout.match(/\[\s*\{\s*"results":[\s\S]*\}\s*\]/);
@@ -102,7 +103,7 @@ class D1AuthorityStore implements AuthorityStore {
   async saveExecutionPlan(plan: ExecutionPlan): Promise<void> {
     const planJson = JSON.stringify(plan).replace(/'/g, "''");
     executeD1Sql(
-      `INSERT INTO action_runs (id, tenant_id, plan_id, status, actor_id, result, created_at) VALUES ('${plan.id}', '${plan.tenantId}', '${plan.id}', 'authorized', '${plan.actorId}', '${planJson}', datetime('now'));`
+      `INSERT INTO action_runs (id, tenant_id, plan_id, status, actor_id, result, created_at) VALUES ('${plan.id}', '${plan.tenantId}', '${plan.id}', 'pending', '${plan.actorId}', '${planJson}', datetime('now'));`
     );
   }
 

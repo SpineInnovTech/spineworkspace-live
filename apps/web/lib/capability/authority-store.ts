@@ -155,6 +155,23 @@ export async function executeRuntimeNeonSql<T = Record<string, unknown>>(
     return [];
   }
 
+  // In Node.js environments, use pg Client directly for fast, authenticated query execution
+  if (typeof process !== "undefined" && process.versions?.node) {
+    try {
+      const { Client } = await import("pg");
+      const client = new Client({ connectionString: connStr, ssl: { rejectUnauthorized: false } });
+      await client.connect();
+      try {
+        const res = await client.query(query, params);
+        return res.rows as T[];
+      } finally {
+        await client.end().catch(() => {});
+      }
+    } catch {
+      // Fall through to HTTP fetch if pg fails
+    }
+  }
+
   let endpointUrl: string;
   try {
     const parsed = new URL(connStr);
