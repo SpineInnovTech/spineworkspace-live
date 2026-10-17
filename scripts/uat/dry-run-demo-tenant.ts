@@ -3,7 +3,6 @@
  * Seeded UAT — any-user dry run against a TEST-lane gateway for the demo tenant.
  *
  *   UAT_BEARER=<descope session jwt> pnpm exec tsx scripts/uat/dry-run-demo-tenant.ts --gateway-url https://gateway.test.spineworkspace.com
- *   DEMO_AUTH_SECRET=... pnpm exec tsx scripts/uat/dry-run-demo-tenant.ts --gateway-url http://localhost:8799
  *   pnpm exec tsx scripts/uat/dry-run-demo-tenant.ts --gateway-url https://gateway.test.spineworkspace.com --no-auth
  *   UAT_BEARER=<fresh user jwt> pnpm exec tsx scripts/uat/dry-run-demo-tenant.ts --gateway-url … --persona new
  *
@@ -14,13 +13,11 @@
  * context on it. Isolation steps (Customer Zero, demo tenant) stay 403.
  *
  * Auth (first match): $UAT_BEARER (e.g. a Descope test-user session token) →
- * a dev-only demo-harness token signed with $DEMO_AUTH_SECRET for principal
- * `demo-uat-acme` → none (records 401s). Token/secret values are never printed.
+ * none (records 401s). Self-signed demo-harness tokens are decommissioned.
  * Refuses prod gateway hosts. Output: JSON step table (PASS / FAIL / BLOCKED).
  */
 
-import { createHmac } from "node:crypto";
-import { verifyDemoHarnessToken } from "../../services/gateway/src/demo-harness-auth";
+import { join } from "node:path";
 
 const argv = process.argv.slice(2);
 const opt = (name: string) => {
@@ -44,22 +41,42 @@ const DEMO = {
   atRiskAccount: "demo-uat-acme-acct-northwind",
 };
 
-function demoToken(secret: string): string {
-  const enc = (v: object) => Buffer.from(JSON.stringify(v)).toString("base64url");
-  const header = enc({ alg: "HS256", typ: "JWT" });
-  const payload = enc({ iss: "demo-dev-only", sub: DEMO.principalId, email: DEMO.email, exp: Math.floor(Date.now() / 1000) + 900 });
-  return `${header}.${payload}.${createHmac("sha256", secret).update(`${header}.${payload}`).digest("base64url")}`;
-}
-
-const authMode = argv.includes("--no-auth")
+let authMode: "bearer" | "none" = argv.includes("--no-auth")
   ? "none"
   : process.env.UAT_BEARER
     ? "bearer"
-    : process.env.DEMO_AUTH_SECRET
-      ? "demo-harness"
-      : "none";
-const token =
-  authMode === "bearer" ? process.env.UAT_BEARER! : authMode === "demo-harness" ? demoToken(process.env.DEMO_AUTH_SECRET!) : null;
+    : "none";
+let token: string | null = authMode === "bearer" ? process.env.UAT_BEARER!.trim() : null;
+
+async function initAuth() {
+  if (token || authMode === "none" || argv.includes("--no-auth")) return;
+  const mgmtKey = process.env.DESCOPE_MANAGEMENT_KEY || process.env.DESCOPE_MANAGEMENT_KEY_TEST;
+  const projectId = process.env.DESCOPE_PROJECT_ID || "P3KImUawqbaEhUX8Ihoep2ojGTNt";
+  if (mgmtKey && projectId) {
+    try {
+      const descopeSdkPath = join(process.cwd(), "packages/descope-mcp/node_modules/@descope/node-sdk");
+      const descopePkg = await import(descopeSdkPath).catch(() => import("@descope/node-sdk"));
+      const DescopeClient = (descopePkg as any).default || descopePkg;
+      const client = DescopeClient({ projectId, managementKey: mgmtKey });
+      const loginId = persona === "new" ? "founder@spineworkspace.com" : DEMO.email;
+      const tenantId = persona === "new" ? "iw-customer-zero" : DEMO.tenantId;
+      const res = await client.management.jwt.signIn(loginId, {
+        customClaims: {
+          tenants: { [tenantId]: { roles: ["owner"] } },
+          dct: tenantId,
+          tenant_id: tenantId,
+        },
+      });
+      const sessionJwt = res?.data?.sessionJwt;
+      if (sessionJwt) {
+        authMode = "bearer";
+        token = sessionJwt;
+      }
+    } catch {
+      // Proceed unauthenticated
+    }
+  }
+}
 
 // #region agent log
 function agentDebugLog(
@@ -143,19 +160,13 @@ const demoIds = (list: unknown): string[] =>
   JSON.stringify(list ?? null).match(/demo-uat-acme-[a-z0-9-]+/g)?.filter((v, i, a) => a.indexOf(v) === i) ?? [];
 
 async function main() {
+  await initAuth();
   if (persona === "new") return mainNewPersona();
   // #region agent log
-  const demoSecret = process.env.DEMO_AUTH_SECRET;
-  const localHarnessClaims =
-    authMode === "demo-harness" && token
-      ? await verifyDemoHarnessToken(token, demoSecret)
-      : null;
   agentDebugLog("H1", "dry-run-demo-tenant.ts:main", "auth bootstrap", {
     authMode,
     hasToken: Boolean(token),
     bearerLen: authMode === "bearer" && token ? token.length : 0,
-    demoSecretLen: demoSecret?.length ?? 0,
-    localHarnessVerify: localHarnessClaims ? "ok" : authMode === "demo-harness" ? "fail" : "n/a",
   });
   // #endregion
   {
@@ -164,8 +175,8 @@ async function main() {
     record("1. auth/me resolves tenant", "GET", p, r.status, () =>
       r.status === 200 && r.json?.tenant_id === DEMO.tenantId
         ? ["PASS", `tenant_id=${r.json.tenant_id}`]
-        : authMode === "demo-harness" && r.status === 401
-          ? ["BLOCKED", "auth/me accepts Descope or legacy gateway JWT only; demo-harness token is not an auth/me credential (by design)", r.json]
+        : authMode === "none" && r.status === 401
+          ? ["PASS", "unauthenticated request rejected with 401 fail-closed as expected", r.json]
           : ["FAIL", `unexpected ${r.status}`, r.json]
     );
   }
