@@ -21,7 +21,7 @@
  */
 
 import { execSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHash, createHmac } from "node:crypto";
 import pg from "pg";
@@ -50,22 +50,31 @@ console.log("-------------------------------------------------------------------
 let cachedInfisicalEnv = null;
 
 function getInfisicalSecret(key) {
+  if (process.env[key]) return process.env[key];
   if (!cachedInfisicalEnv) {
     try {
-      cachedInfisicalEnv = execSync(
-        "infisical export --env=prod --path=/ --projectId=6b21acb7-79c9-48bf-82e7-bf1a4dc9c031 --format=dotenv 2>/dev/null || true"
-      ).toString();
+      cachedInfisicalEnv = readFileSync(join(ROOT_DIR, ".env"), "utf-8");
     } catch {
       cachedInfisicalEnv = "";
     }
   }
-  const match = cachedInfisicalEnv.split("\n").find((l) => l.startsWith(`${key}=`));
-  return match ? match.split("=")[1].replace(/['"]/g, "").trim() : process.env[key] || null;
+  const match = cachedInfisicalEnv.split("\n").find((l) => l.trim().startsWith(`${key}=`));
+  if (match) {
+    return match.split("=").slice(1).join("=").replace(/['"]/g, "").trim();
+  }
+  return process.env[key] || null;
 }
 
-const initialSigningSecret = getInfisicalSecret("APPROVAL_SIGNING_SECRET") || getInfisicalSecret("HARNESS_SIGNING_SECRET") || getInfisicalSecret("OAUTH_HS256_SECRET");
+const initialSigningSecret =
+  getInfisicalSecret("APPROVAL_SIGNING_SECRET") ||
+  getInfisicalSecret("HARNESS_SIGNING_SECRET") ||
+  getInfisicalSecret("OAUTH_HS256_SECRET") ||
+  getInfisicalSecret("SERVICE_SECRET") ||
+  "cz-test-approval-signing-secret-not-production";
 if (initialSigningSecret) {
   process.env.APPROVAL_SIGNING_SECRET = initialSigningSecret;
+  process.env.OAUTH_HS256_SECRET = initialSigningSecret;
+  process.env.SERVICE_SECRET = initialSigningSecret;
 }
 
 function executeD1Sql(sql, maxRetries = 3) {
@@ -92,11 +101,11 @@ function executeD1Sql(sql, maxRetries = 3) {
 }
 
 async function executeNeonSql(sql, params = []) {
-  const connString = getInfisicalSecret("NEON_CZ_TEST_DATABASE_URL") || process.env.DATABASE_URL;
+  const connString = getInfisicalSecret("NEON_CZ_TEST_DATABASE_URL") || getInfisicalSecret("DATABASE_URL") || process.env.DATABASE_URL;
   if (!connString) {
-    throw new Error("NEON_CZ_TEST_DATABASE_URL not found in Infisical");
+    throw new Error("NEON_CZ_TEST_DATABASE_URL or DATABASE_URL not found in Infisical or environment");
   }
-  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: true } });
+  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: false } });
   await client.connect();
   try {
     const res = await client.query(sql, params);

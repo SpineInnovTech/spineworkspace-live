@@ -52,7 +52,11 @@ export function AccountSuccessWorkSurface({
               : "This role can read them."}
           </p>
         </header>
-        {L1View ? (
+        {!payloadMatches ? (
+          <p role="status" aria-label="Authorized projection unavailable" className="px-6 py-8 text-sm text-muted-foreground">
+            The selected route and authorized projection payload do not match.
+          </p>
+        ) : L1View ? (
           <ProjectionDataProvider
             key={authorityKey}
             payload={authorizedPayload}
@@ -63,10 +67,6 @@ export function AccountSuccessWorkSurface({
               <L1View />
             </div>
           </ProjectionDataProvider>
-        ) : !payloadMatches ? (
-          <p role="status" aria-label="Authorized projection unavailable" className="px-6 py-8 text-sm text-muted-foreground">
-            The selected route and authorized projection payload do not match.
-          </p>
         ) : (
           <p role="status" aria-label="Domain view unavailable" className="px-6 py-8 text-sm text-muted-foreground">
             {view.label} is not a registered domain view for {profile.projectionId}.
