@@ -141,7 +141,7 @@ export async function POST(request: NextRequest) {
           ...(body.review_notes ? { review_notes: body.review_notes } : {}),
           ...(body.ttl_seconds ? { ttl_seconds: body.ttl_seconds } : {}),
         }),
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(25_000),
       });
 
       if (res.ok) {

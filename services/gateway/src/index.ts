@@ -1182,7 +1182,17 @@ async function routeConnectorRequest(request: Request, env: Env): Promise<Respon
     rewrittenPath === "/api/v1/spine-network" ||
     rewrittenPath.startsWith("/api/v1/spine-network/") ||
     rewrittenPath === "/v1/spine-network" ||
-    rewrittenPath.startsWith("/v1/spine-network/");
+    rewrittenPath.startsWith("/v1/spine-network/") ||
+    rewrittenPath === "/mcp" ||
+    rewrittenPath.startsWith("/mcp/") ||
+    rewrittenPath === "/tools" ||
+    rewrittenPath.startsWith("/tools/") ||
+    rewrittenPath === "/sessions" ||
+    rewrittenPath.startsWith("/sessions/") ||
+    rewrittenPath === "/config/mcp-server" ||
+    rewrittenPath.startsWith("/config/") ||
+    rewrittenPath.startsWith("/v1/mcp/") ||
+    rewrittenPath.startsWith("/v1/continuity-bridge/");
 
   // Workbench → Gateway → IW-Spine-Network MCP. The connector is the single
   // deployed host for the semantic facade; identity arrives in trusted headers

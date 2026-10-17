@@ -1292,6 +1292,7 @@ export async function verifyAuth(
     OAUTH_PUBLIC_JWK?: string;
     OAUTH_HS256_SECRET?: string | { get(): Promise<string> };
     GATEWAY_CONNECTOR_AUTH_SECRET?: string;
+    DESCOPE_PROJECT_ID?: string;
   },
   tenantHeader: string | null,
   userHeader: string | null,
@@ -1398,7 +1399,8 @@ export async function verifyAuth(
         env.OAUTH_ISSUER?.trim() || "https://auth.spineworkspace.com",
         env.OAUTH_RESOURCE?.trim() || "https://mcp.spineworkspace.com",
         verifyKey,
-        (env as any).OAUTH_HS256_SECRET
+        (env as any).OAUTH_HS256_SECRET,
+        { descopeProjectId: env.DESCOPE_PROJECT_ID }
       );
       if (result.valid && result.payload) {
         log.info("SpineWorkspace OAuth token verification successful", {
