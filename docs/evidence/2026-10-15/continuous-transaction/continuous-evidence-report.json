@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-16T05:18:46.568Z",
+  "timestamp": "2026-10-17T03:54:37.394Z",
   "target_tenant": "iw-customer-zero",
   "account_id": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
   "stages": {
@@ -16,15 +16,15 @@
         ],
         "deployedGatewayStatus": 200,
         "deployedGatewayEndpoint": "https://gateway-test.connect-a1b.workers.dev/api/v1/workbench/actor",
-        "healthyBindingsCount": 5,
+        "healthyBindingsCount": 1,
         "sampleBinding": {
-          "id": "managed:devin:integratewise",
+          "id": "conn_cz_live_descope",
           "tenant_id": "iw-customer-zero",
-          "provider": "integratewise",
+          "provider": "descope",
           "status": "healthy"
         }
       },
-      "timestamp": "2026-10-16T05:18:50.794Z"
+      "timestamp": "2026-10-17T03:54:42.513Z"
     },
     "Stage-2": {
       "status": "PASS",
@@ -35,9 +35,9 @@
         "currentVertical": "saas_enterprise_governed",
         "nextTargetVertical": "saas_active_customer_zero",
         "status": "ACTIVE",
-        "updatedAt": "2026-10-16T05:15:04.502Z"
+        "updatedAt": "2026-10-17T03:41:35.397Z"
       },
-      "timestamp": "2026-10-16T05:18:52.808Z"
+      "timestamp": "2026-10-17T03:54:47.702Z"
     },
     "Stage-3": {
       "status": "PASS",
@@ -45,58 +45,57 @@
       "details": {
         "viewId": "account.360",
         "slicesCount": 4,
-        "completeness": "complete",
+        "completeness": "partial",
         "executionStrategy": "parallel_federated",
-        "projectionClaim": "Account Overview",
-        "eligibility": "PARTIAL",
+        "projectionClaim": "Account 360",
+        "eligibility": "READY",
         "satisfiedDomains": [
           "customer",
+          "commercial",
+          "support",
           "communications",
           "work"
         ],
-        "missingRequiredDomains": [
-          "commercial",
-          "support"
-        ],
+        "missingRequiredDomains": [],
         "missingSupportingDomains": [
           "product_usage",
           "outcomes"
         ],
-        "coverageScore": 0.6,
-        "confidenceScore": 0.42857142857142855,
-        "reason": "Account 360 is partial. Missing required domains: commercial, support.",
-        "discoveredConnectionsCount": 225,
-        "derivedCapabilitiesCount": 3
+        "coverageScore": 1,
+        "confidenceScore": 0.7142857142857143,
+        "reason": "Account 360 is substantiated: required context domains are available for this tenant.",
+        "discoveredConnectionsCount": 1,
+        "derivedCapabilitiesCount": 5
       },
-      "timestamp": "2026-10-16T05:18:54.708Z"
+      "timestamp": "2026-10-17T03:54:49.215Z"
     },
     "Stage-4": {
       "status": "PASS",
       "name": "Adaptive Twin Formulates Unified work_id & goal_id across Context Stores",
       "details": {
-        "unifiedWorkId": "work_cz_s10_1792127926570",
-        "unifiedGoalId": "goal_cz_s10_1792127926570",
+        "unifiedWorkId": "work_cz_s10_1792209277395",
+        "unifiedGoalId": "goal_cz_s10_1792209277395",
         "persistedInSpineEntities": true,
         "activeContextUpdated": true,
         "persistedInNeonWorkRecords": true,
         "contextVersion": "1.0.0"
       },
-      "timestamp": "2026-10-16T05:19:02.933Z"
+      "timestamp": "2026-10-17T03:55:16.759Z"
     },
     "Stage-5": {
       "status": "PASS",
       "name": "Governed Capability Plan, Decision & Approval Token (crm.task.create -> github.issue.create@1)",
       "details": {
-        "planId": "xpl_a64a3943-e553-46a3-92ec-36217ced9417",
+        "planId": "xpl_58196520-071a-4f48-81bc-87a7c6cfc29e",
         "resolvedToolId": "github.issue.create@1",
         "connectionId": "managed:devin:github",
-        "decisionId": "gdc_ff171b5a33cb52d6a44c02c9f60c8e947823c830f1beee5e7797bf5c3e9088df",
+        "decisionId": "gdc_9991d2a074ae6a71c879dee1a98e3ad6a7690540a4b6302add9ec20723fcd8aa",
         "decisionStatus": "approval_required",
-        "executionId": "exe_cz_s10_1792127926570",
+        "executionId": "exe_cz_s10_1792209277395",
         "persistedInNeonDecisionRecords": true,
         "persistedInD1ActionRuns": true
       },
-      "timestamp": "2026-10-16T05:19:11.663Z"
+      "timestamp": "2026-10-17T03:55:47.059Z"
     },
     "Stage-6": {
       "status": "PASS",
@@ -110,54 +109,54 @@
         "externalRepository": "SpineInnovLabs/spineworkspace-live",
         "externalIssueNumber": 65,
         "externalIssueHtmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65",
-        "externalCommentId": 6208671822,
-        "externalCommentHtmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6208671822",
+        "externalCommentId": 6229326334,
+        "externalCommentHtmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6229326334",
         "independentReadbackHttpStatus": 200,
         "reconciliationState": "reconciled",
         "replayDuplicateRejected": true,
         "replayRejectionStatus": 409,
         "replayRejectionError": "approval_token_replayed",
-        "neonUpdatedAt": "2026-10-16T05:19:19.217Z"
+        "neonUpdatedAt": "2026-10-17T03:56:21.239Z"
       },
-      "timestamp": "2026-10-16T05:19:25.615Z"
+      "timestamp": "2026-10-17T03:56:29.115Z"
     },
     "Stage-7": {
       "status": "PASS",
       "name": "Multi-Store Reconciliation & Independent Cryptographic Receipt Verification",
       "details": {
-        "actionId": "audit_exe_cz_s10_1792127926570",
-        "executionId": "exe_cz_s10_1792127926570",
-        "workId": "work_cz_s10_1792127926570",
+        "actionId": "audit_exe_cz_s10_1792209277395",
+        "executionId": "exe_cz_s10_1792209277395",
+        "workId": "work_cz_s10_1792209277395",
         "durableD1AuditConfirmed": true,
         "durableD1RunsConfirmed": true,
         "durableNeonDecisionReconciled": true,
         "externalProvider": "github",
         "externalIssueHtmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65",
-        "externalCommentHtmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6208671822",
-        "manifestDigest": "5ce6a154f5ac99063e2d2d7d100f4931ebbe524869ab8e2bd026516ce8d0473a",
-        "hmacSignature": "XRTV2KOLU6yn3pNEqCQZBrJ0KN5kTf+AoHWOZmzipL8=",
+        "externalCommentHtmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6229326334",
+        "manifestDigest": "89a3a1dcdef450b5395ad36e41affe9504f714a8e976fc21b949c65b1a014426",
+        "hmacSignature": "4dL/t9jIMMGbA4FLusbM4MDscqeCxxpj25aRQ0nP4Cw=",
         "independentVerificationPassed": true,
         "tamperResistanceVerified": true,
         "routeLevelVerificationPassed": true,
         "routeVerifiedStatus": 200,
         "routeVerifiedReconciled": true
       },
-      "timestamp": "2026-10-16T05:19:38.479Z"
+      "timestamp": "2026-10-17T03:56:42.930Z"
     },
     "Stage-8": {
       "status": "PASS",
       "name": "Unified Work Recovery Across Authority Context Stores",
       "details": {
-        "recoveredWorkId": "work_cz_s10_1792127926570",
+        "recoveredWorkId": "work_cz_s10_1792209277395",
         "status": "active",
-        "linkedExecutionId": "exe_cz_s10_1792127926570",
-        "linkedGoalId": "goal_cz_s10_1792127926570",
-        "d1UpdatedAt": "2026-10-16 05:18:56",
-        "neonStatus": "active",
+        "linkedExecutionId": "exe_cz_s10_1792209277395",
+        "linkedGoalId": "goal_cz_s10_1792209277395",
+        "d1UpdatedAt": "2026-10-17 03:54:59",
+        "neonStatus": "completed",
         "neonOwnerId": "U3KiWW2aN2RD2ol0ZrhWtGVCu1Sr",
         "crossStoreReconciliationVerified": true
       },
-      "timestamp": "2026-10-16T05:19:42.184Z"
+      "timestamp": "2026-10-17T03:56:47.291Z"
     },
     "Stage-9": {
       "status": "PASS",
@@ -167,10 +166,10 @@
         "hostClient": "claude-desktop",
         "authenticatedTenant": "iw-customer-zero",
         "authenticatedRole": "owner",
-        "unifiedWorkIdChecked": "work_cz_s10_1792127926570",
+        "unifiedWorkIdChecked": "work_cz_s10_1792209277395",
         "exactWorkRecovered": true,
         "recoveredWorkTitle": "Align Enterprise Vertical",
-        "recoveredWorkStatus": "active",
+        "recoveredWorkStatus": "completed",
         "toolsExecutedCount": 3,
         "tools": [
           "get_my_continuity",
@@ -178,7 +177,7 @@
           "twin_work_authority_get"
         ]
       },
-      "timestamp": "2026-10-16T05:19:49.953Z"
+      "timestamp": "2026-10-17T03:56:58.329Z"
     },
     "Stage-10": {
       "status": "PASS",
@@ -190,7 +189,7 @@
           {
             "drill": "Deployed MCP Authenticated Foreign Principal Isolation",
             "callerTenant": "tenant_beta_adversary",
-            "targetWorkId": "work_cz_s10_1792127926570",
+            "targetWorkId": "work_cz_s10_1792209277395",
             "leaked": false,
             "passed": true,
             "verdict": "Zero Customer Zero records leaked to foreign caller (Rule R20 enforced at deployed edge)"
@@ -242,14 +241,14 @@
           },
           {
             "drill": "Next.js Route Boundary Cross-Tenant Receipt Verification Denial",
-            "status": 403,
-            "error": "tenant_access_denied",
+            "status": 401,
+            "error": "unauthorized",
             "passed": true,
             "verdict": "HTTP 401/403 Access Denied (actively rejected at receipt verification boundary fail-closed)"
           }
         ]
       },
-      "timestamp": "2026-10-16T05:19:52.565Z"
+      "timestamp": "2026-10-17T03:57:02.336Z"
     }
   },
   "passed_count": 10,

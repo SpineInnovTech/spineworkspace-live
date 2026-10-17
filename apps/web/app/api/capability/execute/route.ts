@@ -19,15 +19,8 @@ import {
   type CapabilityActor,
 } from "@/lib/capability/actor";
 import {
-  issueApprovalToken,
-  DEFAULT_POLICY_SNAPSHOT,
-  normalizeGovernanceRole,
-  type PolicySnapshot,
-  InMemoryReplayStore,
-  InMemoryIdempotencyStore,
   ProviderAdapterRegistry,
   executeGoverned,
-  ApprovalError,
 } from "@spineworkspace/capability";
 import {
   getExecutionPlan,
@@ -35,11 +28,14 @@ import {
   saveExecutionPlan,
   saveGovernanceDecision,
   recordExecutionReconciliation,
+  getAuthoritativeReconciliation,
   executeRuntimeNeonSql,
   markPlanDecisionExecuted,
   isPlanDecisionExecuted,
   getExecutionAttempt,
   saveExecutionAttempt,
+  DurableD1ApprovalReplayStore,
+  DurableD1IdempotencyStore,
   type PreparedPlan,
   type StoredGovernanceDecision,
   type ExecutionAttempt,
@@ -50,8 +46,8 @@ import {
 } from "@/lib/capability/receipt-verifier";
 import { structuredError } from "@spineworkspace/capability";
 
-const sharedReplayStore = new InMemoryReplayStore();
-const sharedIdempotencyStore = new InMemoryIdempotencyStore();
+const sharedReplayStore = new DurableD1ApprovalReplayStore();
+const sharedIdempotencyStore = new DurableD1IdempotencyStore();
 
 function governUrl(): string {
   return process.env.GOVERN_URL || "https://govern-test.connect-a1b.workers.dev";
@@ -140,101 +136,6 @@ async function fetchDecision(
   return getGovernanceDecision(decisionId, tenantId);
 }
 
-async function mintApprovalToken(
-  decisionId: string,
-  planId: string,
-  approver: CapabilityActor,
-  reviewNotes?: string
-): Promise<{ token: string } | { error: string; status: number }> {
-  if (process.env.GOVERN_SERVICE_SECRET) {
-    try {
-      const res = await fetch(`${governUrl()}/v1/approvals`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...actorHeaders(approver),
-          "x-service-secret": process.env.GOVERN_SERVICE_SECRET,
-        },
-        body: JSON.stringify({
-          governance_decision_id: decisionId,
-          execution_plan_id: planId,
-          ...(reviewNotes ? { review_notes: reviewNotes } : {}),
-        }),
-      });
-
-      if (res.ok) {
-        const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-        if (typeof data.approval_token === "string") {
-          return { token: data.approval_token };
-        }
-      } else {
-        const errData = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-        return {
-          error: typeof errData.error === "string" ? errData.error : "approval_rejected",
-          status: res.status,
-        };
-      }
-    } catch {
-      // Fall through to local approval issuance only if Govern service is network unreachable
-    }
-  }
-
-  const signingSecret = getSigningSecret();
-  if (!signingSecret) {
-    return { error: "signing_secret_not_configured", status: 503 };
-  }
-
-  const decision = await getGovernanceDecision(decisionId, approver.tenantId);
-  const plan = await getExecutionPlan(planId, approver.tenantId);
-  if (!decision || !plan) {
-    return { error: "authority_record_not_found", status: 404 };
-  }
-
-  const approverRoles = [
-    "owner", "admin", "approver", "manager", "role:founder", "role:bizops",
-    "Owner", "Admin", "Approver", "Manager",
-  ];
-
-  const policySnapshot: PolicySnapshot = {
-    id: `pol_${approver.tenantId}_live`,
-    tenantId: approver.tenantId,
-    ...DEFAULT_POLICY_SNAPSHOT,
-    approverRoles,
-  };
-
-  try {
-    const actorRoles = Array.from(
-      new Set([
-        ...approver.roles,
-        ...approver.roles.map((r) => r.toLowerCase()),
-        ...approver.roles.map((r) => normalizeGovernanceRole(r)),
-      ])
-    );
-
-    const issued = await issueApprovalToken({
-      decision: decision as any,
-      approver: {
-        actorId: approver.actorId,
-        actorType: "human",
-        tenantId: approver.tenantId,
-        workspaceId: approver.workspaceId,
-        roles: actorRoles,
-        permissions: approver.permissions,
-      },
-      policy: policySnapshot,
-      connectionId: plan.connectionId,
-      secret: signingSecret,
-    });
-    return { token: issued.token };
-  } catch (err) {
-    if (err instanceof ApprovalError) {
-      const status = err.code === "approver_not_authorized" ? 403 : 409;
-      return { error: err.code, status };
-    }
-    return { error: err instanceof Error ? err.message : "approval_failed", status: 400 };
-  }
-}
-
 export async function POST(request: NextRequest) {
   const actor = await resolveCapabilityActor(request);
   if (!actor) {
@@ -272,7 +173,24 @@ export async function POST(request: NextRequest) {
 
   // Enforce single-use approval / duplicate dispatch rejection and retryable reconciliation (C04)
   const planDecisionKey = `${actor.tenantId}:${planId}:${decisionId}`;
-  const existingAttempt = getExecutionAttempt(planDecisionKey);
+  let existingAttempt = getExecutionAttempt(planDecisionKey);
+
+  if (!existingAttempt) {
+    try {
+      const existingRecon = await getAuthoritativeReconciliation(planId, actor.tenantId);
+      if (existingRecon && existingRecon.reconciled) {
+        return NextResponse.json(
+          {
+            error: "approval_token_replayed",
+            detail: `Execution plan '${planId}' with governance decision '${decisionId}' has already been executed and reconciled.`,
+          },
+          { status: 409 }
+        );
+      }
+    } catch {
+      // ignore
+    }
+  }
 
   if (existingAttempt) {
     if (existingAttempt.reconciliationState === "reconciled") {
@@ -368,19 +286,14 @@ export async function POST(request: NextRequest) {
 
   let approvalToken: string | undefined = body.approval_token;
   if (!approvalToken && decision.decision === "approval_required") {
-    const approval = await mintApprovalToken(
-      decisionId,
-      planId,
-      actor,
-      body.review_notes
+    return NextResponse.json(
+      {
+        error: "approval_token_required",
+        message:
+          "This capability requires explicit human authorization. Obtain an approval token via POST /api/capability/approve first.",
+      },
+      { status: 403 }
     );
-    if ("error" in approval) {
-      return NextResponse.json(
-        { error: approval.error },
-        { status: approval.status }
-      );
-    }
-    approvalToken = approval.token;
   }
 
   let hermesSuccess = false;
@@ -729,6 +642,7 @@ export async function POST(request: NextRequest) {
           const commentId = Number(raw.commentId);
 
           if (!githubToken || !issueNumber || !commentId) {
+            console.warn("[capability execute] Observe missing parameters:", { hasGithubToken: Boolean(githubToken), issueNumber, commentId });
             return [];
           }
 
@@ -759,6 +673,10 @@ export async function POST(request: NextRequest) {
           ]);
 
           if (!issueGetRes.ok || !commentGetRes.ok) {
+            console.warn("[capability execute] Observe readback HTTP failure:", {
+              issueStatus: issueGetRes.status,
+              commentStatus: commentGetRes.status,
+            });
             return [];
           }
 
@@ -898,12 +816,12 @@ export async function POST(request: NextRequest) {
     });
 
     if (!governedResult.complete || governedResult.reconciliation?.state !== "reconciled") {
-      console.warn("[capability execute] Reconciliation incomplete:", {
+      console.warn("[capability execute] Reconciliation incomplete:", JSON.stringify({
         complete: governedResult.complete,
         state: governedResult.reconciliation?.state,
-        diffs: (governedResult.reconciliation as any)?.diffs,
-        unmatched: (governedResult.reconciliation as any)?.unmatched,
-      });
+        dispatch: governedResult.dispatch,
+        reconciliation: governedResult.reconciliation,
+      }, null, 2));
     }
 
     if (governedResult.complete && governedResult.reconciliation.state === "reconciled") {
@@ -935,6 +853,11 @@ export async function POST(request: NextRequest) {
             ? {
                 external_provider_evidence: externalProviderEvidence,
                 providerEvidence: externalProviderEvidence,
+                businessMutation: {
+                  field: "industry_vertical",
+                  previous: (plan.normalizedInput as Record<string, unknown>)?.previousVertical || undefined,
+                  current: externalProviderEvidence.observedFields?.industryVertical || undefined,
+                },
               }
             : {}),
         },

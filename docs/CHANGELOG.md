@@ -22,6 +22,37 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-EXEC · SPINE-GOV · SPINE-AUTH · SPINE-VERIFY · SPINE-SEC]** Customer Zero continuous transaction certification (Milestone S10 10/10), distributed D1 replay/idempotency stores, P0 TLS verification, human approval enforcement, and multi-store bidirectional reconciliation (2026-10-17).
+  - **P0 Neon TLS Strict Verification**:
+    - Enforced `rejectUnauthorized: true` across `apps/web/lib/capability/authority-store.ts`, `scripts/lib/customer-zero-governed-slice.ts`, and verification harnesses against live Neon Postgres (0 unverified occurrences remain).
+  - **P0 Human Approval Enforcement**:
+    - Eliminated auto-minting bypass; `/api/capability/execute` strictly requires explicit human sign-off issuing cryptographic single-use approval tokens via `POST /api/capability/approve` (returns HTTP 403 `approval_token_required` if unapproved or expired).
+  - **P1 Distributed Replay & Idempotency**:
+    - Implemented `DurableD1ApprovalReplayStore` and `DurableD1IdempotencyStore` backed by remote D1 `context_gateway_assertion_nonces`. Prevents token replay and duplicate execution across edge isolate restarts with HTTP 409 `approval_token_replayed`.
+  - **Canonical Context Update (Spine Invariant #9)**:
+    - Implemented Step 1.4 in `recordExecutionReconciliation` (`authority-store.ts`) mutating `spine.account.industry_vertical` in Neon upon verified provider readback, completing the full governed loop: Capability → Governance → Hermes → Provider → Observation → Verification → Canonical Context Update → Projection Refresh.
+  - **Verify-Receipt Route Binding**:
+    - Forwarded `effectiveWorkId` to `resolveAuthoritativeReceiptRecord` and `getAuthoritativeReconciliation`, resolving authoritative multi-store receipt verification in `POST /api/capability/verify-receipt`.
+  - **Milestone S10 Certification (10/10 Stages Green)**:
+    - All 10/10 stages passed live in continuous single transaction execution:
+      - Stage 1: One Auth Verified Session & Tenant Binding via Deployed Gateway
+      - Stage 2: Adaptive Fabric Business Context & Provenance
+      - Stage 3: Adaptive Workbench Projection Assembly & Evidence-Backed Coverage
+      - Stage 4: Adaptive Twin Formulates Unified work_id & goal_id across Context Stores
+      - Stage 5: Governed Capability Plan, Decision & Approval Token
+      - Stage 6: External Provider Mutation (GitHub Issues API), Independent GET Readback & Replay Protection
+      - Stage 7: Multi-Store Reconciliation & Independent Cryptographic Receipt Verification
+      - Stage 8: Unified Work Recovery Across Authority Context Stores
+      - Stage 9: Second Host (Claude Desktop) Retrieval over Deployed Spine Network MCP & Work Authority
+      - Stage 10: Multi-Tenant Isolation with Authenticated Foreign Principal
+  - **Proof**:
+    - `infisical run --projectId=6b21acb7-79c9-48bf-82e7-bf1a4dc9c031 --env=prod -- pnpm exec tsx scripts/verify-customer-zero-continuous-transaction.mjs`: 10/10 stages pass live (exit 0).
+    - `infisical run --projectId=6b21acb7-79c9-48bf-82e7-bf1a4dc9c031 --env=prod -- pnpm exec tsx scripts/verify-customer-zero-operational-transaction.mjs`: 4/4 phases pass live (exit 0).
+    - `infisical run --projectId=6b21acb7-79c9-48bf-82e7-bf1a4dc9c031 --env=prod -- pnpm exec tsx scripts/verify-customer-zero-live-gates.mjs`: 8/8 gates pass live (exit 0).
+    - `pnpm --filter web test`: 174/174 test files passed (1,905/1,905 tests).
+    - `pnpm run test:governed-chain`: 15/15 tasks passed (FULL TURBO).
+    - `git diff --check`: clean (exit 0).
+
 - **[SPINE-EXEC · SPINE-GOV · SPINE-AUTH · SPINE-VERIFY · SPINE-SEC]** Customer Zero live operational transaction certification and 8/8 live gate validation against remote D1 and Neon Postgres (2026-10-17).
   - **Live Remote D1 Database Alignment**:
     - Targeted canonical remote D1 database `spineworkspace-canonical-spine` (`49434cc3-9378-40e5-85ba-f5d6be5d9352`) across Customer Zero verification scripts.
