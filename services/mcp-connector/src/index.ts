@@ -84,10 +84,13 @@ function externalOAuthEnabled(env: Bindings): boolean {
   return (env.MCP_EXTERNAL_OAUTH_ENABLED || "").trim().toLowerCase() === "true";
 }
 
-function isAuthorizationServerHost(requestUrl: string, env: Bindings): boolean {
+function isAuthorizationServerHost(requestUrl: string, env: Bindings, req?: any): boolean {
+  if (req && (req.header?.("x-forwarded-by") === "spineworkspace-gateway" || req.header?.("cf-worker") === "spineworkspace-gateway")) {
+    return true;
+  }
   const requestHost = new URL(requestUrl).hostname;
   const issuerHost = new URL(resolveOAuthIssuer(requestHost, env.OAUTH_ISSUER)).hostname;
-  return requestHost === issuerHost;
+  return requestHost === issuerHost || requestHost.startsWith("auth.");
 }
 
 async function isTrustedGatewayRequest(c: any): Promise<boolean> {
@@ -225,7 +228,7 @@ app.get("/.well-known/oauth-protected-resource", (c) => {
 });
 
 app.get("/.well-known/oauth-authorization-server", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   const url = new URL(c.req.url);
   return c.json(authorizationServerMetadata(url, c.env), 200, {
     "Access-Control-Allow-Origin": "*",
@@ -233,7 +236,7 @@ app.get("/.well-known/oauth-authorization-server", (c) => {
 });
 
 app.get("/.well-known/openid-configuration", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   const url = new URL(c.req.url);
   return c.json(authorizationServerMetadata(url, c.env), 200, {
     "Access-Control-Allow-Origin": "*",
@@ -241,14 +244,14 @@ app.get("/.well-known/openid-configuration", (c) => {
 });
 
 app.get("/.well-known/jwks.json", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   return c.json(jwksDocument(), 200, {
     "Access-Control-Allow-Origin": "*",
   });
 });
 
 app.get("/oauth/authorize", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json(
       {
@@ -265,31 +268,31 @@ app.get("/oauth/authorize", (c) => {
 });
 
 app.get("/oauth/login", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) return c.json({ error: "private_alpha_only" }, 403);
   return handleOAuthLogin(c.req.raw, c.env);
 });
 
 app.get("/oauth/callback", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) return c.json({ error: "private_alpha_only" }, 403);
   return handleOAuthCallback(c.req.raw, c.env);
 });
 
 app.get("/oauth/logout", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   return handleOAuthLogout(c.req.raw, c.env);
 });
 
 app.post("/oauth/authorize/confirm", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json({ error: "private_alpha_only" }, 403);
   }
   return handleAuthorizeConfirm(c.req.raw, c.env);
 });
 app.post("/oauth/token", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json({ error: "private_alpha_only" }, 403);
   }
@@ -299,7 +302,7 @@ app.post("/oauth/token", (c) => {
 // OAuth 2.0 Dynamic Client Registration (RFC 7591)
 // Required by MCP spec for clients like Kiro, Claude Desktop, Cursor to auto-register
 app.post("/oauth/register", async (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json(
       {
@@ -377,7 +380,7 @@ app.post("/oauth/register", async (c) => {
 
 // OAuth 2.0 Token Revocation (RFC 7009)
 app.post("/oauth/revoke", async (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json({ error: "private_alpha_only" }, 403);
   }

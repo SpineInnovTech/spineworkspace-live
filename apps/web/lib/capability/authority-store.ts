@@ -267,9 +267,18 @@ export async function executeCloudflareD1Raw(options: {
     };
 
     if (!response.ok || payload.success === false) {
+      const errCode = payload.errors?.[0]?.code;
       const errMsg = payload.errors?.[0]?.message || `HTTP ${response.status}`;
+      const isAuthOrPermissionFailure =
+        response.status === 401 ||
+        response.status === 403 ||
+        errCode === 7500 ||
+        errCode === 7403 ||
+        errCode === 10000 ||
+        errMsg.includes("do not have permission") ||
+        errMsg.includes("not authorized");
       return {
-        executed: true,
+        executed: !isAuthOrPermissionFailure,
         success: false,
         error: errMsg,
       };
@@ -286,7 +295,7 @@ export async function executeCloudflareD1Raw(options: {
     };
   } catch (err) {
     return {
-      executed: true,
+      executed: false,
       success: false,
       error: err instanceof Error ? err.message : String(err),
     };
@@ -333,6 +342,7 @@ export class DurableD1ApprovalReplayStore {
         // Unique constraint violation on nonce: replay rejected!
         return false;
       }
+      this.inMemoryFallback.set(jti, expiresAtEpochMs);
       executeCloudflareD1Raw({
         sql: `INSERT INTO approval_token_uses (jti, expires_at_ms, used_at) VALUES (?, ?, datetime('now')) ON CONFLICT(jti) DO NOTHING;`,
         params: [jti, expiresAtEpochMs],
@@ -340,7 +350,7 @@ export class DurableD1ApprovalReplayStore {
       return true;
     }
 
-    // In unit test environment or when D1 credentials are not configured, fall back to in-memory store
+    // In unit test environment or when D1 write credentials are not configured, fall back to in-memory store
     if (this.inMemoryFallback.has(jti)) {
       return false;
     }
