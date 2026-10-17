@@ -359,10 +359,10 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
 
       const res = await gateway.fetch(req, env, createMockCtx());
       expect(res.status).toBe(200);
-      expect(env.CONNECTOR.fetch).toHaveBeenCalledTimes(1);
+      expect(env.MCP_CONNECTOR.fetch).toHaveBeenCalledTimes(1);
 
       // Verify headers forwarded to connector
-      const forwardedReq = env.CONNECTOR.fetch.mock.calls[0][0] as Request;
+      const forwardedReq = env.MCP_CONNECTOR.fetch.mock.calls[0][0] as Request;
       expect(forwardedReq.headers.get("x-tenant-id")).toBe("tenant-test-101");
       expect(forwardedReq.headers.get("x-user-id")).toBe("mcp-client");
       expect(forwardedReq.headers.get("cf-worker")).toBe("spineworkspace-gateway");

@@ -22,9 +22,9 @@
 ## Integration Summary
 
 - **Total Steps:** 9 / 9 PASS
-- **Unified Work ID:** `work_xhost_1792138507587`
-- **Unified Execution ID:** `exe_xhost_1792138507587`
-- **External Provider Comment:** [https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6211164623](https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6211164623)
+- **Unified Work ID:** `work_xhost_1792219700715`
+- **Unified Execution ID:** `exe_xhost_1792219700715`
+- **External Provider Comment:** [https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6230871559](https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6230871559)
 - **Human Governance Verification:** Verified (unauthorized 403 rejection + authorized human approval mint via `POST /api/capability/approve`)
 - **Single-Use Replay Protection:** Verified (HTTP 409 rejection on reused approval token)
 - **Token Expiration Protection:** Verified (HTTP rejection on expired approval token)

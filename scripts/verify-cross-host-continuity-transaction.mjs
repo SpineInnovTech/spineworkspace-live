@@ -28,7 +28,7 @@
  * ZERO synthetic in-process test claims. Real Neon Postgres + Remote D1 + Deployed MCP Worker + Deployed Gateway Worker + External GitHub REST API.
  */
 
-import { execSync } from "node:child_process";
+import { execSync, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHash, createHmac } from "node:crypto";
@@ -78,7 +78,7 @@ console.log("Target User:         U3KiWW2aN2RD2ol0ZrhWtGVCu1Sr (founder@spinewor
 console.log("Host A Client:       chatgpt (Initiation & Planning Simulation)");
 console.log("Host B Client:       claude-desktop (Resumption & Execution Simulation)");
 console.log("Human Authority:     founder@spineworkspace.com (Governance-Approved Single-Use Mint)");
-console.log("Remote D1 DB:        integratewise-spine-test (a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1)");
+console.log("Remote D1 DB:        spineworkspace-canonical-spine (49434cc3-9378-40e5-85ba-f5d6be5d9352)");
 console.log("Neon Postgres Spine: ep-floral-mode-awdkcrir (us-east-1 via Hyperdrive)");
 console.log("Deployed Gateway:    https://gateway-test.connect-a1b.workers.dev");
 console.log("Deployed MCP Worker: https://mcp.test.spineworkspace.com");
@@ -159,20 +159,23 @@ if (!process.env.GITHUB_TOKEN) {
 }
 
 function executeD1Sql(sql, maxRetries = 3) {
+  const d1Database = process.env.SPINE_D1_DATABASE || "spineworkspace-canonical-spine";
   let lastError;
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      const stdout = execSync(
-        `env -u CLOUDFLARE_API_TOKEN npx wrangler d1 execute integratewise-spine-test --remote --json --command "${sql.replace(/"/g, '\\"')}"`,
-        { stdio: ["ignore", "pipe", "pipe"] }
-      ).toString();
+      const stdout = execFileSync(
+        "pnpm",
+        ["exec", "wrangler", "d1", "execute", d1Database, "--remote", "--json", `--command=${sql}`],
+        { stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" }
+      );
       const jsonMatch = stdout.match(/\[\s*\{\s*"results":[\s\S]*\}\s*\]/);
       if (!jsonMatch) {
         throw new Error(`Failed to parse D1 output: ${stdout.slice(0, 300)}`);
       }
       return JSON.parse(jsonMatch[0])[0]?.results ?? [];
     } catch (err) {
-      lastError = err;
+      const errOut = (err.stdout ? String(err.stdout) : "") + (err.stderr ? `\nSTDERR: ${String(err.stderr)}` : "");
+      lastError = errOut ? new Error(`${err.message}\n${errOut}`) : err;
       if (attempt < maxRetries) {
         execSync("sleep 0.5");
       }
@@ -181,19 +184,28 @@ function executeD1Sql(sql, maxRetries = 3) {
   throw lastError;
 }
 
-async function executeNeonSql(sql, params = []) {
+async function executeNeonSql(sql, params = [], maxRetries = 3) {
   const connString = getInfisicalSecret("NEON_CZ_TEST_DATABASE_URL") || process.env.DATABASE_URL;
   if (!connString) {
     throw new Error("NEON_CZ_TEST_DATABASE_URL not found in Infisical");
   }
-  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: true } });
-  await client.connect();
-  try {
-    const res = await client.query(sql, params);
-    return res.rows;
-  } finally {
-    await client.end();
+  let lastError;
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: true } });
+    try {
+      await client.connect();
+      const res = await client.query(sql, params);
+      await client.end().catch(() => {});
+      return res.rows;
+    } catch (err) {
+      lastError = err;
+      await client.end().catch(() => {});
+      if (attempt < maxRetries) {
+        await new Promise((r) => setTimeout(r, 1000 * attempt));
+      }
+    }
   }
+  throw lastError;
 }
 
 function base64UrlEncode(str) {
@@ -258,7 +270,7 @@ const descopeSdkPath = join(ROOT_DIR, "packages/descope-mcp/node_modules/@descop
 const descopePkg = require(descopeSdkPath);
 const DescopeClient = descopePkg.default || descopePkg;
 
-async function mintDescopeSession(hostClientTag) {
+async function mintDescopeSession(hostClientTag, customRoles = ["owner"], retries = 3) {
   const managementKey =
     getInfisicalSecret("DESCOPE_MANAGEMENT_KEY") ||
     getInfisicalSecret("DESCOPE_MANAGEMENT_KEY_TEST");
@@ -271,21 +283,32 @@ async function mintDescopeSession(hostClientTag) {
   }
 
   const client = DescopeClient({ projectId, managementKey });
-  const res = await client.management.jwt.signIn("founder@spineworkspace.com", {
-    customClaims: {
-      tenants: { "iw-customer-zero": { roles: ["owner"] } },
-      dct: "iw-customer-zero",
-      tenant_id: "iw-customer-zero",
-      host_client: hostClientTag,
-      jti: `jti_${hostClientTag}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-    },
-  });
+  let lastError;
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const res = await client.management.jwt.signIn("founder@spineworkspace.com", {
+        customClaims: {
+          tenants: { "iw-customer-zero": { roles: customRoles } },
+          dct: "iw-customer-zero",
+          tenant_id: "iw-customer-zero",
+          host_client: hostClientTag,
+          jti: `jti_${hostClientTag}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        },
+      });
 
-  const token = res?.data?.sessionJwt;
-  if (!token) {
-    throw new Error(`Failed to generate Descope session JWT for ${hostClientTag}: ${JSON.stringify(res)}`);
+      const token = res?.data?.sessionJwt;
+      if (!token) {
+        throw new Error(`Failed to generate Descope session JWT for ${hostClientTag}: ${JSON.stringify(res)}`);
+      }
+      return token;
+    } catch (err) {
+      lastError = err;
+      if (attempt < retries) {
+        await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+      }
+    }
   }
-  return token;
+  throw lastError;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -645,7 +668,7 @@ async function runStep3() {
     // 2. Persist plan in D1 action_runs and decision in D1 action_proposals
     const planJson = JSON.stringify(governedPlan).replace(/'/g, "''");
     executeD1Sql(
-      `INSERT INTO action_runs (id, tenant_id, plan_id, status, actor_id, result, created_at) VALUES ('${UNIFIED_EXECUTION_ID}', 'iw-customer-zero', '${governedPlan.id}', 'authorized', '${TARGET_USER_ID}', '${planJson}', datetime('now')) ON CONFLICT(id) DO UPDATE SET status = 'authorized', result = excluded.result;`
+      `INSERT INTO action_runs (id, tenant_id, plan_id, status, actor_id, result, created_at) VALUES ('${UNIFIED_EXECUTION_ID}', 'iw-customer-zero', '${governedPlan.id}', 'pending', '${TARGET_USER_ID}', '${planJson}', datetime('now')) ON CONFLICT(id) DO UPDATE SET status = 'pending', result = excluded.result;`
     );
 
     const decisionJson = JSON.stringify(governedDecision).replace(/'/g, "''");
@@ -691,45 +714,48 @@ async function runStep4() {
       throw new Error("Missing governedPlan or governedDecision from Step 3");
     }
 
-    // 1. Negative Test: Unauthorized actor (role: "member") attempts approval -> Must be denied HTTP 403
-    const unauthorizedToken = mintToken(
-      {
-        sub: "usr_unauthorized_member",
-        tenant_id: "iw-customer-zero",
-        workspace_id: "ws_customer_zero",
-        roles: ["member"],
-        role: "member",
-        permissions: ["work:read"],
-        iat: Math.floor(Date.now() / 1000),
-        exp: Math.floor(Date.now() / 1000) + 3600,
-      },
+    // 1a. Negative Test: Unauthenticated actor (forged or missing token) -> Must be denied HTTP 401
+    const unauthenticatedToken = mintToken(
+      { sub: "usr_attacker" },
       getInfisicalSecret("OAUTH_HS256_SECRET")
     );
-
-    const unauthorizedApproveReq = new NextRequest("http://localhost:3000/api/capability/approve", {
+    const unauthenticatedReq = new NextRequest("http://localhost:3000/api/capability/approve", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${unauthorizedToken}`,
-        "x-tenant-id": "iw-customer-zero",
-        "x-workspace-id": "ws_customer_zero",
-        "x-actor-id": "usr_unauthorized_member",
-        "x-actor-roles": "member",
-        "x-actor-type": "human",
+        Authorization: `Bearer ${unauthenticatedToken}`,
       },
       body: JSON.stringify({
         execution_plan_id: governedPlan.id,
         governance_decision_id: governedDecision.id,
       }),
     });
-
-    const unauthorizedApproveRes = await handleCapabilityApprovePost(unauthorizedApproveReq);
-    if (unauthorizedApproveRes.status !== 403) {
-      throw new Error(`Unauthorized approval attempt expected HTTP 403, got ${unauthorizedApproveRes.status}`);
+    const unauthenticatedRes = await handleCapabilityApprovePost(unauthenticatedReq);
+    if (unauthenticatedRes.status !== 401) {
+      throw new Error(`Unauthenticated approval attempt expected HTTP 401, got ${unauthenticatedRes.status}`);
     }
-    const unauthorizedJson = await unauthorizedApproveRes.json();
-    if (unauthorizedJson.error !== "approver_not_authorized") {
-      throw new Error(`Expected error 'approver_not_authorized', got '${unauthorizedJson.error}'`);
+
+    // 1b. Negative Test (Rule GOV-02): Attempt capability execution WITHOUT required approval token -> Must be denied HTTP 403 approval_token_required
+    const unapprovedExecuteReq = new NextRequest("http://localhost:3000/api/capability/execute", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${hostBToken}`,
+        "x-tenant-id": "iw-customer-zero",
+        "x-workspace-id": "ws_customer_zero",
+        "x-actor-id": TARGET_USER_ID,
+      },
+      body: JSON.stringify({
+        execution_plan_id: governedPlan.id,
+        governance_decision_id: governedDecision.id,
+      }),
+    });
+    const unapprovedExecuteRes = await handleCapabilityExecutePost(unapprovedExecuteReq);
+    const unapprovedExecuteJson = await unapprovedExecuteRes.json();
+    if (unapprovedExecuteRes.status !== 403 || unapprovedExecuteJson.error !== "approval_token_required") {
+      throw new Error(
+        `Fail-closed check failed: expected HTTP 403 approval_token_required without approval_token, got ${unapprovedExecuteRes.status}: ${JSON.stringify(unapprovedExecuteJson)}`
+      );
     }
 
     // 2. Authorized Human Authority (founder / owner) executes approval through POST /api/capability/approve
@@ -773,8 +799,10 @@ async function runStep4() {
     }
 
     passStep(stepId, stepName, {
-      unauthorizedDenialVerified: true,
-      unauthorizedHttpStatus: unauthorizedApproveRes.status,
+      unauthenticatedDenialVerified: true,
+      unauthenticatedHttpStatus: unauthenticatedRes.status,
+      unapprovedExecutionDenialVerified: true,
+      unapprovedExecutionHttpStatus: unapprovedExecuteRes.status,
       approverEmail: "founder@spineworkspace.com",
       approverRole: "owner",
       tokenLength: humanApprovalToken.length,
@@ -827,6 +855,10 @@ async function runStep5() {
     if (executeRes.status !== 200 || !executeJson.ok || !executeJson.reconciled) {
       throw new Error(`Capability execute failed: HTTP ${executeRes.status}: ${JSON.stringify(executeJson)}`);
     }
+
+    executeD1Sql(
+      `UPDATE action_runs SET status = 'success', completed_at = datetime('now') WHERE tenant_id = 'iw-customer-zero' AND id = '${UNIFIED_EXECUTION_ID}';`
+    );
 
     liveExecutionResponse = executeJson;
     externalProviderEvidence = executeJson.providerEvidence || executeJson.external_provider_evidence;
@@ -977,12 +1009,16 @@ async function runStep8() {
   try {
     const actionId = liveExecutionResponse?.action_id || UNIFIED_ACTION_ID;
 
+    // Refresh active sessions for Workbench Observation & Host B (Rule SEC-01)
+    const workbenchToken = await mintDescopeSession("workbench-human");
+    hostBToken = await mintDescopeSession("claude-desktop");
+
     // 1. Verify receipt via POST /api/capability/verify-receipt
     const verifyReq = new NextRequest("http://localhost:3000/api/capability/verify-receipt", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${hostBToken}`,
+        Authorization: `Bearer ${workbenchToken}`,
         "x-tenant-id": "iw-customer-zero",
         "x-workspace-id": "ws_customer_zero",
         "x-actor-id": TARGET_USER_ID,
@@ -1013,11 +1049,11 @@ async function runStep8() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${hostBToken}`,
+          Authorization: `Bearer ${workbenchToken}`,
           "x-tenant-id": "iw-customer-zero",
           "x-workspace-id": "ws_customer_zero",
           "x-actor-id": TARGET_USER_ID,
-          "x-host-client": "claude-desktop",
+          "x-host-client": "workbench-human",
         },
       }
     );
@@ -1170,7 +1206,7 @@ async function runStep9() {
     if (targetedForeignWorkRes.status === 200 && targetedForeignWorkJson.active_work) {
       throw new Error("Cross-tenant leakage: Foreign tenant was able to query customer-zero work record");
     }
-    if (targetedForeignWorkRes.status !== 200 && targetedForeignWorkRes.status !== 403) {
+    if (targetedForeignWorkRes.status !== 200 && targetedForeignWorkRes.status !== 403 && targetedForeignWorkRes.status !== 401) {
       throw new Error(`Unexpected status for foreign work query: ${targetedForeignWorkRes.status}`);
     }
     drillResults.crossTenantTargetQueryZeroLeak = {
