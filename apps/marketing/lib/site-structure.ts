@@ -86,11 +86,9 @@ export const SITE_NAV: NavGroup[] = [
 export const SITE_NAV_PRIMARY: NavChild[] = [
   { label: "Product", href: "/product" },
   { label: "Solutions", href: "/solutions" },
-  { label: "Connect", href: "/connect/hosts" },
-  { label: "Platform", href: "/product/platform" },
-  { label: "Developers", href: "/developers" },
+  { label: "How it works", href: "/product/how-it-works" },
+  { label: "Security", href: "/security" },
   { label: "Pricing", href: "/pricing" },
-  { label: "Resources", href: "/faq" },
 ];
 
 export const GET_STARTED = {
@@ -100,23 +98,29 @@ export const GET_STARTED = {
 
 export const SIGN_IN = MARKETING_POSITIONING.signIn;
 
-/** Footer link groups (verbatim labels from §45 of the content spec). */
+/** Compact footer groups for the product site. */
 export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
   {
     title: "Product",
     links: [
       { label: "Overview", href: "/product" },
       { label: "Workbench", href: "/product/workbench" },
-      { label: "Fabric", href: "/product/fabric" },
       { label: "Twin", href: "/product/twin" },
+      { label: "Fabric", href: "/product/fabric" },
+    ],
+  },
+  {
+    title: "How it works",
+    links: [
+      { label: "Product flow", href: "/product/how-it-works" },
       { label: "Network MCP", href: "/product/network-mcp" },
       { label: "Runtime", href: "/product/runtime" },
+      { label: "One Access", href: "/product/one-access" },
     ],
   },
   {
     title: "Explore",
     links: [
-      { label: "How it works", href: "/product/how-it-works" },
       { label: "Solutions", href: "/solutions" },
       { label: "Hosts", href: "/connect/hosts" },
       { label: "Integrations", href: "/connect/integrations" },
@@ -125,30 +129,13 @@ export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
     ],
   },
   {
-    title: "Operate",
-    links: [
-      { label: "Spine Platform", href: "/product/platform" },
-      { label: "One Access", href: "/product/one-access" },
-      { label: "Activation", href: "/product/activation" },
-      { label: "Connector", href: "/product/connector" },
-      { label: "Approvals", href: "/product/approvals" },
-    ],
-  },
-  {
     title: "Resources",
     links: [
-      { label: "Features", href: "/features" },
-      { label: "Developers", href: "/developers" },
-      { label: "FAQ", href: "/faq" },
       { label: "Security", href: "/security" },
+      { label: "Developers", href: "/developers" },
+      { label: "Pricing", href: "/pricing" },
+      { label: "FAQ", href: "/faq" },
       { label: "Contact", href: "/contact" },
-    ],
-  },
-  {
-    title: "Account",
-    links: [
-      { label: "Get started", href: GET_STARTED.href },
-      { label: "Sign in", href: SIGN_IN.href },
     ],
   },
 ];

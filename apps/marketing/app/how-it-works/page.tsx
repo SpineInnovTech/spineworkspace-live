@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 
+import { ContentPage } from "@/components/content-page";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote, HowToUse } from "@/components/product-sections";
+import { PRODUCT_PAGES } from "@/lib/page-content";
+
+const page = PRODUCT_PAGES["how-it-works"];
 
 export const metadata: Metadata = {
-  title: "How it works — SpineWorkspace",
-  description:
-    "Sign in through the lens you work in. Land in My Work. Discovery reads the host. The Twin prepares. A person grants the scope. The result is verified.",
+  title: page.seoTitle,
+  description: page.metaDescription,
 };
 
 export default function HowItWorksPage() {
   return (
     <ProductFrame>
-      <HowToUse id="how-it-works" />
-      <ClaimNote />
+      <ContentPage page={page} />
     </ProductFrame>
   );
 }
