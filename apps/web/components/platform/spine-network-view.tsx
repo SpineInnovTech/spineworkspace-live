@@ -191,6 +191,9 @@ export function SpineNetworkView() {
               <span className="rounded-full border border-[#CEEAD6] bg-[#E6F4EA] px-2.5 py-0.5 text-xs font-semibold text-[#04844B]">
                 Active Network
               </span>
+              <span className="rounded-full border border-[#D0E4FA] bg-[#F0F7FF] px-2.5 py-0.5 text-xs font-semibold text-[#0176D3]">
+                Acme Scenario Preview
+              </span>
             </div>
             <p className="mt-1 text-sm text-[#5C6F84]">
               Federated execution plane connecting independent AI hosts, live host capabilities, Spine Fabric,
@@ -247,8 +250,16 @@ export function SpineNetworkView() {
           </div>
         </div>
 
-        {/* 5 Network Effect Analytics Cards */}
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        {/* 5 Network Effect Analytics Cards (Scenario Preview) */}
+        <div className="mt-6 flex items-center justify-between">
+          <span className="text-xs font-medium uppercase tracking-wider text-[#5C6F84]">
+            Simulated Network Benchmark Metrics (Preview Scenario)
+          </span>
+          <span className="text-[11px] text-[#5C6F84]">
+            Live metrics resolve through gateway/spine when connected
+          </span>
+        </div>
+        <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <div className="rounded-lg border border-[#D0E4FA] bg-white p-4 shadow-2xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-[#5C6F84]">Active Hosts</span>
