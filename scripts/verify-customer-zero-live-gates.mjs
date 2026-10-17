@@ -119,7 +119,7 @@ async function executeNeonSql(sql, params = []) {
     throw new Error("NEON_CZ_TEST_DATABASE_URL not found in Infisical");
   }
 
-  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: false } });
+  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: true } });
   await client.connect();
   try {
     const res = await client.query(sql, params);
@@ -921,6 +921,13 @@ async function runGateH() {
     } catch {
       descopeTamperBlocked = true;
     }
+    drills.push({
+      drill: "Descope tampered project ID probe",
+      passed: descopeTamperBlocked,
+      observedResult: "Access denied (fail-closed)",
+    });
+    if (!descopeTamperBlocked) throw new Error("Descope tampered project probe was not blocked");
+
     // Drill 5: Live deployed Spine Network MCP unauthenticated probe
     const unauthMcpRes = await fetch("https://mcp.test.spineworkspace.com/", {
       method: "POST",

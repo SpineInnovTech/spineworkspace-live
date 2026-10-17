@@ -85,7 +85,7 @@ async function executeNeonSql<T = any>(sql: string, params: any[] = []): Promise
     throw new Error("NEON_CZ_TEST_DATABASE_URL or DATABASE_URL not found in Infisical or environment");
   }
 
-  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: false } });
+  const client = new Client({ connectionString: connString, ssl: { rejectUnauthorized: true } });
   await client.connect();
   try {
     const res = await client.query(sql, params);

@@ -159,7 +159,7 @@ export async function executeRuntimeNeonSql<T = Record<string, unknown>>(
   if (typeof process !== "undefined" && process.versions?.node) {
     try {
       const { Client } = await import("pg");
-      const client = new Client({ connectionString: connStr, ssl: { rejectUnauthorized: false } });
+      const client = new Client({ connectionString: connStr, ssl: { rejectUnauthorized: true } });
       await client.connect();
       try {
         const res = await client.query(query, params);
@@ -212,21 +212,34 @@ export async function executeRuntimeNeonSql<T = Record<string, unknown>>(
   return [];
 }
 
-/**
- * Optional Cloudflare D1 HTTP REST API client when `CLOUDFLARE_D1_API_TOKEN` is configured.
- * Uses pure HTTPS `fetch` — never invokes a local CLI binary.
- */
-async function executeCloudflareD1HttpSql<T = Record<string, unknown>>(
-  sql: string,
-  params: unknown[] = [],
-  databaseId?: string
-): Promise<T[]> {
-  if (isTestEnv()) return [];
+export interface D1RawExecutionResult {
+  executed: boolean;
+  success: boolean;
+  changes?: number;
+  error?: string;
+  results?: Record<string, unknown>[];
+}
 
-  const apiToken = process.env.CLOUDFLARE_D1_API_TOKEN;
+/**
+ * Low-level Cloudflare D1 HTTP REST API client.
+ * Returns execution metadata (changes, success, errors) to distinguish
+ * unique constraint violations from operational failures.
+ */
+export async function executeCloudflareD1Raw(options: {
+  sql: string;
+  params?: unknown[];
+  databaseId?: string;
+}): Promise<D1RawExecutionResult> {
+  if (isTestEnv()) return { executed: false, success: false };
+
+  const apiToken = process.env.CLOUDFLARE_D1_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN;
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || "3b815e3cd31a7ce892c2c65ea8873387";
-  const dbId = databaseId || process.env.D1_SPINE_DB_ID || "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1";
-  if (!apiToken) return [];
+  const dbId =
+    options.databaseId ||
+    process.env.D1_SPINE_DB_ID ||
+    process.env.D1_DATABASE_ID ||
+    "49434cc3-9378-40e5-85ba-f5d6be5d9352";
+  if (!apiToken) return { executed: false, success: false };
 
   try {
     const response = await fetch(
@@ -237,18 +250,154 @@ async function executeCloudflareD1HttpSql<T = Record<string, unknown>>(
           Authorization: `Bearer ${apiToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ sql, params }),
+        body: JSON.stringify({ sql: options.sql, params: options.params || [] }),
         cache: "no-store",
         signal: AbortSignal.timeout(10_000),
       }
     );
-    if (!response.ok) return [];
-    const payload = (await response.json()) as {
-      result?: Array<{ results?: T[] }>;
+
+    const payload = (await response.json().catch(() => ({}))) as {
+      success?: boolean;
+      errors?: Array<{ code: number; message: string }>;
+      result?: Array<{
+        results?: Record<string, unknown>[];
+        success?: boolean;
+        meta?: { changes?: number; rows_written?: number };
+      }>;
     };
-    return payload.result?.[0]?.results ?? [];
-  } catch {
-    return [];
+
+    if (!response.ok || payload.success === false) {
+      const errMsg = payload.errors?.[0]?.message || `HTTP ${response.status}`;
+      return {
+        executed: true,
+        success: false,
+        error: errMsg,
+      };
+    }
+
+    const firstResult = payload.result?.[0];
+    const changes = firstResult?.meta?.changes ?? firstResult?.meta?.rows_written ?? 0;
+
+    return {
+      executed: true,
+      success: true,
+      changes,
+      results: firstResult?.results ?? [],
+    };
+  } catch (err) {
+    return {
+      executed: true,
+      success: false,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+/**
+ * Cloudflare D1 HTTP REST API client when `CLOUDFLARE_D1_API_TOKEN` is configured.
+ * Uses pure HTTPS `fetch` — never invokes a local CLI binary.
+ */
+export async function executeCloudflareD1HttpSql<T = Record<string, unknown>>(
+  sql: string,
+  params: unknown[] = [],
+  databaseId?: string
+): Promise<T[]> {
+  const raw = await executeCloudflareD1Raw({ sql, params, databaseId });
+  if (raw.executed && raw.success && raw.results) {
+    return raw.results as T[];
+  }
+  return [];
+}
+
+/**
+ * Distributed Approval Replay Store backed by remote D1 `context_gateway_assertion_nonces`.
+ * Ensures single-use approval token consumption persists across isolates and worker restarts.
+ */
+export class DurableD1ApprovalReplayStore {
+  private inMemoryFallback = new Map<string, number>();
+
+  constructor(private readonly defaultTenantId: string = "iw-customer-zero") {}
+
+  async consume(jti: string, expiresAtEpochMs: number): Promise<boolean> {
+    const nonce = `jti_${jti.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
+    const expiresAtIso = new Date(expiresAtEpochMs).toISOString();
+
+    const d1Result = await executeCloudflareD1Raw({
+      sql: `INSERT INTO context_gateway_assertion_nonces (nonce, tenant_id, principal_id, expires_at, created_at)
+            VALUES (?, ?, 'hermes_replay_guard', ?, datetime('now'));`,
+      params: [nonce, this.defaultTenantId, expiresAtIso],
+    });
+
+    if (d1Result.executed) {
+      if (!d1Result.success) {
+        // Unique constraint violation on nonce: replay rejected!
+        return false;
+      }
+      executeCloudflareD1Raw({
+        sql: `INSERT INTO approval_token_uses (jti, expires_at_ms, used_at) VALUES (?, ?, datetime('now')) ON CONFLICT(jti) DO NOTHING;`,
+        params: [jti, expiresAtEpochMs],
+      }).catch(() => {});
+      return true;
+    }
+
+    // In unit test environment or when D1 credentials are not configured, fall back to in-memory store
+    if (this.inMemoryFallback.has(jti)) {
+      return false;
+    }
+    this.inMemoryFallback.set(jti, expiresAtEpochMs);
+    return true;
+  }
+}
+
+/**
+ * Distributed Idempotency Store backed by remote D1 `context_gateway_assertion_nonces`.
+ */
+export class DurableD1IdempotencyStore {
+  private inMemoryFallback = new Map<string, string>();
+
+  async claim(tenantId: string, idempotencyKey: string, executionId: string): Promise<boolean> {
+    const nonce = `idem_${idempotencyKey.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
+    const d1Result = await executeCloudflareD1Raw({
+      sql: `INSERT INTO context_gateway_assertion_nonces (nonce, tenant_id, principal_id, expires_at, created_at)
+            VALUES (?, ?, ?, datetime('now', '+1 day'), datetime('now'));`,
+      params: [nonce, tenantId, executionId],
+    });
+
+    if (d1Result.executed) {
+      if (d1Result.success) {
+        executeCloudflareD1Raw({
+          sql: `INSERT INTO execution_idempotency (tenant_id, idempotency_key, execution_id, claimed_at)
+                VALUES (?, ?, ?, datetime('now')) ON CONFLICT(tenant_id, idempotency_key) DO NOTHING;`,
+          params: [tenantId, idempotencyKey, executionId],
+        }).catch(() => {});
+        return true;
+      }
+      const existing = await this.lookup(tenantId, idempotencyKey);
+      return existing === executionId;
+    }
+
+    const key = `${tenantId}:${idempotencyKey}`;
+    const existing = this.inMemoryFallback.get(key);
+    if (existing) {
+      return existing === executionId;
+    }
+    this.inMemoryFallback.set(key, executionId);
+    return true;
+  }
+
+  async lookup(tenantId: string, idempotencyKey: string): Promise<string | null> {
+    const nonce = `idem_${idempotencyKey.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
+    const d1Result = await executeCloudflareD1Raw({
+      sql: `SELECT principal_id FROM context_gateway_assertion_nonces WHERE nonce = ? AND tenant_id = ? LIMIT 1;`,
+      params: [nonce, tenantId],
+    });
+
+    if (d1Result.executed && d1Result.success && d1Result.results && d1Result.results.length > 0) {
+      return (d1Result.results[0]?.principal_id as string) ?? null;
+    }
+
+    const key = `${tenantId}:${idempotencyKey}`;
+    return this.inMemoryFallback.get(key) ?? null;
   }
 }
 
@@ -562,6 +711,26 @@ export async function recordExecutionReconciliation(options: {
         [JSON.stringify([outcomeRef]), workId, tenantId]
       );
     }
+
+    // 1.4 If an entityId (account) is bound and target industryVertical was observed/reconciled, update spine.account
+    const providerEv = (resultPayload.external_provider_evidence ||
+      resultPayload.providerEvidence ||
+      {}) as Record<string, unknown>;
+    const observedFields = (providerEv.observedFields || {}) as Record<string, unknown>;
+    const targetVertical =
+      (observedFields.industryVertical as string) ||
+      ((resultPayload.businessMutation as any)?.current as string) ||
+      ((resultPayload.businessMutation as any)?.to as string);
+
+    if (entityId && targetVertical) {
+      await executeRuntimeNeonSql(
+        `UPDATE spine.account
+            SET industry_vertical = $1,
+                updated_at = NOW()
+          WHERE account_id = $2 AND tenant_id = $3;`,
+        [targetVertical, entityId, tenantId]
+      );
+    }
   } catch (neonErr) {
     const errorMsg = neonErr instanceof Error ? neonErr.message : String(neonErr);
     console.error("[authority-store] Canonical Neon reconciliation persistence failed:", errorMsg);
@@ -802,13 +971,15 @@ export async function fetchAuthoritativeInboxItems(tenantId: string): Promise<Re
 
 export async function getAuthoritativeReconciliation(
   targetId: string,
-  tenantId: string
+  tenantId: string,
+  workId?: string | null
 ): Promise<{ reconciled: boolean; tenant_id: string; workspace_id: string; receipt?: Record<string, unknown> } | null> {
   const cleanId = targetId.replace(/^rec_/, "");
   const inMem =
     globalReconciliations.get(targetId) ||
     globalReconciliations.get(cleanId) ||
-    globalReconciliations.get(`rec_${cleanId}`);
+    globalReconciliations.get(`rec_${cleanId}`) ||
+    (workId ? globalReconciliations.get(workId) : undefined);
 
   if (inMem && inMem.tenant_id === tenantId) {
     return inMem;
@@ -827,10 +998,22 @@ export async function getAuthoritativeReconciliation(
          FROM spine.decision_records
         WHERE tenant_id = $1
           AND title = 'execution_reconciliation'
-          AND (decision_id = $2 OR decision_id = $3 OR question = $2 OR question = $3 OR id = $4)
+          AND (
+            decision_id = $2
+            OR decision_id = $3
+            OR question = $2
+            OR question = $3
+            OR id = $4
+            OR ($5::text IS NOT NULL AND work_id = $5)
+            OR work_id = $2
+            OR metadata->>'action_id' = $2
+            OR metadata->>'actionId' = $2
+            OR metadata->>'execution_id' = $2
+            OR metadata->>'executionId' = $2
+          )
         ORDER BY updated_at DESC
         LIMIT 1;`,
-      [tenantId, targetId, cleanId, `recon_${cleanId}`]
+      [tenantId, targetId, cleanId, `recon_${cleanId}`, workId || null]
     );
 
     if (rows.length > 0) {
@@ -880,6 +1063,67 @@ export async function getAuthoritativeReconciliation(
       };
       globalReconciliations.set(targetId, res);
       return res;
+    }
+
+    // 3. Check D1 action_runs ledger for verified execution status
+    const runRows = await executeCloudflareD1HttpSql<{
+      id: string;
+      tenant_id: string;
+      status: string;
+      result?: string;
+    }>(
+      `SELECT id, tenant_id, status, result
+         FROM action_runs
+        WHERE (id = ? OR id = ?) AND tenant_id = ?
+        LIMIT 1;`,
+      [targetId, cleanId, tenantId]
+    );
+    if (runRows.length > 0) {
+      const run = runRows[0];
+      const isSuccess = run.status === "success";
+      let meta: Record<string, unknown> = {};
+      try {
+        if (run.result) meta = JSON.parse(run.result);
+      } catch {
+        meta = {};
+      }
+      const runRes: ReconciliationRecord = {
+        reconciled: isSuccess,
+        state: isSuccess ? "reconciled" : "reconciliation_pending",
+        tenant_id: run.tenant_id,
+        workspace_id: `ws_${run.tenant_id}`,
+        receipt: meta,
+        neonPersisted: false,
+        edgePersisted: true,
+      };
+      globalReconciliations.set(targetId, runRes);
+      return runRes;
+    }
+
+    // 4. Check D1 action_audit ledger for reconciled action record
+    const auditRows = await executeCloudflareD1HttpSql<{
+      id: string;
+      tenant_id: string;
+      action: string;
+    }>(
+      `SELECT id, tenant_id, action
+         FROM action_audit
+        WHERE id = ? AND tenant_id = ?
+        LIMIT 1;`,
+      [targetId, tenantId]
+    );
+    if (auditRows.length > 0 && auditRows[0].action.includes("reconciled")) {
+      const auditRes: ReconciliationRecord = {
+        reconciled: true,
+        state: "reconciled",
+        tenant_id: auditRows[0].tenant_id,
+        workspace_id: `ws_${auditRows[0].tenant_id}`,
+        receipt: { action: auditRows[0].action },
+        neonPersisted: false,
+        edgePersisted: true,
+      };
+      globalReconciliations.set(targetId, auditRes);
+      return auditRes;
     }
   } catch (err) {
     console.warn("[authority-store] getAuthoritativeReconciliation error:", err);
