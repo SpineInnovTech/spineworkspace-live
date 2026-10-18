@@ -596,7 +596,7 @@ workflows:
           requires:
             - deploy-release
 
-  # Native scheduled trigger in CircleCI Project Settings: 21:00 UTC daily,
+  # Native scheduled trigger in CircleCI Project Settings: 18:30 UTC daily (12:00 AM IST midnight),
   # main branch, release_mode=daily. Ordinary pushes cannot enter this path.
   daily-production:
     when:

@@ -11,7 +11,7 @@ Status: **candidate, NOT activated**. Date: 2026-10-18. Owner: Platform Engineer
 - Cloudflare Workers are the runtime and deployment target, **not** a separate
   build engine. Disable all Cloudflare Workers Builds push triggers after a
   healthy CircleCI release/rollback has been demonstrated.
-- Schedule **daily at the 02:30 Asia/Kolkata window** while stabilizing; move
+- Schedule **daily at the 12:00 AM IST (midnight) window (18:30 UTC)** while stabilizing; move
   to weekly only after traffic data and change-failure rate support it.
 - Emergency hotfix and exact-version rollback are human-approved CircleCI modes.
 - Zero changed deployable services => no production build or publish.
@@ -33,11 +33,11 @@ Status: **candidate, NOT activated**. Date: 2026-10-18. Owner: Platform Engineer
 4. In Project Settings > Triggers, configure **one CircleCI native schedule**:
    - Pipeline config: `.circleci/config.yml`
    - Branch: `main`
-   - Cron: `0 21 * * *` **UTC** (nominal 02:30 IST the following date)
+   - Cron: `30 18 * * *` **UTC** (nominal 12:00 AM IST midnight)
    - Parameter: `release_mode=daily`
    - Actor: scheduling system, if compatible with context restrictions.
    CircleCI's native scheduler executes within a time window, so it does not
-   guarantee an exact 02:30:00 start. Monitor actual start and lag.
+   guarantee an exact 12:00:00 AM start. Monitor actual start and lag.
 5. Do **not** enable the schedule until an initial production-baseline Git tag
    is verified against the actual deployed version inventory. Use an immutable
    `spine-prod-YYYYMMDDTHHMMSSZ-<12-char-SHA>` tag. If no approved tag exists,
