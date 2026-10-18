@@ -423,7 +423,7 @@ function filesystemServer(repoPath: string): McpServer {
  * Bridge path points to the monorepo scripts directory.
  */
 export function buildDevManifest(opts?: { repoRoot?: string }): McpPoolManifest {
-  const repoRoot = opts?.repoRoot ?? "/Users/nirmal/Github/spineworkspace-live";
+  const repoRoot = opts?.repoRoot ?? process.env.REPO_ROOT ?? process.cwd();
   const bridgePath = `${repoRoot}/scripts/spineworkspace-mcp-bridge.mjs`;
 
   return {

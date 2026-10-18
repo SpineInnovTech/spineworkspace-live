@@ -55,8 +55,8 @@ fi
 
 # Test 5: Package builds
 echo ""
-echo "5. Checking package builds..."
-cd /Users/nirmal/Github/spineworkspace-live
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT_DIR"
 if pnpm run build --filter=@spineworkspace/omni-router 2>&1 | grep -q "passed"; then
   echo "   PASS: Omni Router builds"
 else

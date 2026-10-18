@@ -209,7 +209,7 @@ function walkDir(dir: string): string[] {
   return files;
 }
 
-const ROOT = "/Users/nirmal/Github/spineworkspace-live";
+const ROOT = process.env.REPO_ROOT || process.cwd();
 let changed = 0;
 let total = 0;
 
