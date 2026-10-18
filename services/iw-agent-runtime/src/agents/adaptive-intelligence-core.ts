@@ -56,22 +56,24 @@ export interface SemanticTriageEvaluation {
 
 export type CanonicalBusinessDomain =
   | "Executive"
-  | "CustomerSuccess"
   | "Sales"
   | "RevOps"
+  | "CustomerSuccess"
   | "Support"
   | "Marketing"
   | "Finance"
+  | "Operations"
   | "Product"
   | "Engineering"
   | "People"
   | "Legal"
-  | "Operations"
-  | "Platform"
-  | "Personal";
+  | "Platform";
+
+export type WorkspaceBoundary = "business" | "personal";
+export type WorkspaceDomain = CanonicalBusinessDomain | "Personal";
 
 export interface DomainProposedIntent {
-  domain: CanonicalBusinessDomain;
+  domain: WorkspaceDomain;
   account_id: string;
   capability_key: string;
   action_type:
@@ -88,7 +90,7 @@ export interface DomainProposedIntent {
 }
 
 export interface DomainSpecialistFinding {
-  domain: CanonicalBusinessDomain;
+  domain: WorkspaceDomain;
   account_id: string;
   work_id: string;
   kpi_family: string;
@@ -645,11 +647,10 @@ const DOMAIN_KPI_FAMILY_MAP: Record<CanonicalBusinessDomain, string> = {
   Legal: "contract_obligation_compliance",
   Operations: "operational_throughput_sla",
   Platform: "ecosystem_capability_health",
-  Personal: "personal_continuity_isolated",
 };
 
 export function evaluateDomainSpecialistInvestigation(params: {
-  domain: CanonicalBusinessDomain;
+  domain: WorkspaceDomain;
   accountId: string;
   workId: string;
   signalSummary: string;
@@ -667,7 +668,7 @@ export function evaluateDomainSpecialistInvestigation(params: {
       domain: "Personal",
       account_id: "personal_workspace_only",
       work_id: params.workId,
-      kpi_family: DOMAIN_KPI_FAMILY_MAP.Personal,
+      kpi_family: "personal_continuity_isolated",
       severity: "low",
       root_cause_hypothesis: `[Personal Boundary] ${sanitized}`,
       bridge_keys: {},
@@ -775,9 +776,12 @@ export function detectCrossDomainConflicts(
   findings: DomainSpecialistFinding[]
 ): CrossDomainConflict[] {
   const conflicts: CrossDomainConflict[] = [];
-  const businessFindings = findings.filter((f) => !f.personal_boundary_isolated && f.domain !== "Personal");
+  const businessFindings = findings.filter(
+    (f): f is DomainSpecialistFinding & { domain: CanonicalBusinessDomain } =>
+      !f.personal_boundary_isolated && f.domain !== "Personal"
+  );
 
-  const byAccount = new Map<string, DomainSpecialistFinding[]>();
+  const byAccount = new Map<string, Array<DomainSpecialistFinding & { domain: CanonicalBusinessDomain }>>();
   for (const f of businessFindings) {
     const list = byAccount.get(f.account_id) ?? [];
     list.push(f);

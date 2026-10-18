@@ -51,6 +51,8 @@
       "crm.deal.update",
       "crm.opportunity.read",
       "crm.record.manage",
+      "crm.task.create",
+      "crm.task.read",
       "email.read",
       "email.search",
       "email.send",
