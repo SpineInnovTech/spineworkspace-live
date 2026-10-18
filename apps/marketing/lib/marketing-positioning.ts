@@ -2,15 +2,21 @@
 export const MARKETING_POSITIONING = {
   companyName: "Spine InnovTech",
   legalEntity: "Spine InnovTech Private Limited",
-  productName: "SpineWorkspace",
+  productName: "Spine Workspace",
   category: "The connected workspace for people and AI",
   platformCategory: "Operational Continuity Platform",
   tagline: "Context you own. AI you rent. Approval in between.",
   summary:
-    "A connected workspace where people and their AI Twin work from the same governed business context — across the tools the company already uses.",
+    "Keep your AI host and tools. Spine Workspace brings people and their AI Twin together around permitted business context and living memory.",
+  hero: {
+    headline: "Keep Your AI. Keep Your Tools.",
+    accent: "Connect Your Work.",
+    lead: "Keep the AI host and tools you already use. Spine Workspace brings permitted business context and living memory into one shared workspace for people and AI.",
+    accessNote: "Host connections depend on supported integrations and your permissions.",
+  },
   doctrine: {
     headline: "Your work already has the data.",
-    subhead: "SpineWorkspace gives it context.",
+    subhead: "Spine Workspace gives it context.",
     humansGovern: "Humans govern. AI helps. Spine preserves continuity.",
   },
   access: {
@@ -31,20 +37,20 @@ export const MARKETING_POSITIONING = {
   },
   pillars: {
     zeroEngineering: {
-      headline: "Ready on Day 1 — Zero Re-Engineering",
-      body: "Other platforms demand months of developer pipelines, custom ETLs, and UI construction. SpineWorkspace projects all 13 business domains directly from Spine Fabric out of the box.",
+      headline: "Start with useful work",
+      body: "Begin with My Work, tasks, lists, and queues. Domain context grows as authorized sources, evidence, and workspace readiness allow.",
     },
     unifiedAccountGravity: {
-      headline: "No Account Information Held Separate",
-      body: "Every deal, ticket, feature, contract, and invoice references the universal Account anchor. Founders and operators get an unbroken 360° operational view.",
+      headline: "Keep account context linked",
+      body: "Link permitted deals, tickets, contracts, and invoices through account relationships when their sources supply them. Missing evidence remains visible.",
     },
     oneAuth: {
-      headline: "One Auth Across the Entire Estate",
-      body: "A single verified identity boundary across the Human Workbench, Founder Console, Platform Controls, and external AI hosts.",
+      headline: "One Auth, scoped access",
+      body: "One Auth resolves your identity and workspace. Host, source, and resource permissions still apply, along with the consent each connection requires.",
     },
     hostConnections: {
-      headline: "Connect Once, Continue Forever",
-      body: "No connection reinvention per agent. External hosts (ChatGPT, Claude, Cursor, Devin) connect through the Spine Network MCP under One Auth without credential sprawl.",
+      headline: "Keep your host and its boundaries",
+      body: "Spine Network MCP exposes governed Spine capabilities to compatible AI hosts. Reusing a host-owned tool connection requires a supported, authorized route; credentials stay with their owner.",
     },
   },
 } as const;

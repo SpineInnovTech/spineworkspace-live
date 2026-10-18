@@ -60,7 +60,7 @@ export const MARKETING_ROUTE_OVERRIDES: Record<string, MarketingPageContent> = {
     eyebrow: MARKETING_POSITIONING.category,
     title: "A shared workspace for daily work, knowledge, and your Twin.",
     description:
-      "SpineWorkspace organizes governed business context around Work—not another dashboard or chatbot. Start in the bench, discover authorized capabilities through your host, and grow context as evidence arrives.",
+      "Spine Workspace organizes governed business context around Work—not another dashboard or chatbot. Start in the bench, discover authorized capabilities through your host, and grow context as evidence arrives.",
     points: [
       "My Work, tasks, lists, and queues on day one",
       "Twin assistance within approval boundaries",
@@ -73,7 +73,7 @@ export const MARKETING_ROUTE_OVERRIDES: Record<string, MarketingPageContent> = {
     eyebrow: MARKETING_POSITIONING.category,
     title: "A shared workspace for daily work, knowledge, and your Twin.",
     description:
-      "SpineWorkspace organizes governed business context around Work. Arrive in the working bench; discover the authorized ecosystem; let context mature with evidence.",
+      "Spine Workspace organizes governed business context around Work. Arrive in the working bench; discover the authorized ecosystem; let context mature with evidence.",
     points: [
       "Work as the coordination unit",
       "Host-first connection reuse where authorized",
@@ -83,7 +83,7 @@ export const MARKETING_ROUTE_OVERRIDES: Record<string, MarketingPageContent> = {
     ctaHref: MARKETING_POSITIONING.access.href,
   },
   solutions: {
-    eyebrow: "SpineWorkspace solutions",
+    eyebrow: "Spine Workspace solutions",
     title: "One workspace. Different work lenses.",
     description:
       "Operating functions and industries are examples of how teams orient work—not separate products. Each lens emphasizes the same workspace with role-relevant context.",
@@ -126,7 +126,7 @@ export const MARKETING_ROUTE_OVERRIDES: Record<string, MarketingPageContent> = {
     eyebrow: "Compatibility",
     title: "Use the connections you already have.",
     description:
-      "When a host already holds an authorized tool connection, SpineWorkspace is designed to use that route. Native records stay with source systems; Spine preserves normalized context and continuity references.",
+      "When a host already holds an authorized tool connection, Spine Workspace is designed to use that route. Native records stay with source systems; Spine preserves normalized context and continuity references.",
     points: [
       "Host-controlled capability preferred",
       "Discovered ≠ automatically executable",
@@ -190,7 +190,7 @@ export const MARKETING_ROUTE_OVERRIDES: Record<string, MarketingPageContent> = {
     ctaHref: MARKETING_POSITIONING.access.href,
   },
   auth: {
-    eyebrow: "SpineWorkspace",
+    eyebrow: "Spine Workspace",
     title: "Continue your work with shared context.",
     description: "Sign in to the governed workspace. Your Twin, work, and continuity boundaries resolve with your profile.",
     points: [
@@ -205,7 +205,7 @@ export const MARKETING_ROUTE_OVERRIDES: Record<string, MarketingPageContent> = {
 
 export const MARKETING_DEFAULT_PAGE: MarketingPageContent = {
   eyebrow: MARKETING_POSITIONING.productName,
-  title: "Your work already has the data. SpineWorkspace gives it context.",
+  title: "Your work already has the data. Spine Workspace gives it context.",
   description: MARKETING_POSITIONING.summary,
   points: [
     "Daily work, knowledge, Twin, and approvals in one bench",

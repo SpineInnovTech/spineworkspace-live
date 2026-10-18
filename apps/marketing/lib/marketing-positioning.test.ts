@@ -8,7 +8,7 @@ describe("Marketing Positioning", () => {
   });
 
   it("has correct product name", () => {
-    expect(MARKETING_POSITIONING.productName).toBe("SpineWorkspace");
+    expect(MARKETING_POSITIONING.productName).toBe("Spine Workspace");
   });
 
   it("has work-centered category", () => {
@@ -36,10 +36,10 @@ describe("Marketing Positioning", () => {
     expect(MARKETING_CAPABILITY_AREAS.map((a) => a.title)).toContain("Your AI Twin");
   });
 
-  it("articulates the four foundational architectural pillars", () => {
-    expect(MARKETING_POSITIONING.pillars.zeroEngineering.headline).toContain("Ready on Day 1");
-    expect(MARKETING_POSITIONING.pillars.unifiedAccountGravity.headline).toContain("No Account Information Held Separate");
+  it("keeps architectural pillar copy within connection and evidence boundaries", () => {
+    expect(MARKETING_POSITIONING.pillars.zeroEngineering.body).toContain("authorized sources");
+    expect(MARKETING_POSITIONING.pillars.unifiedAccountGravity.body).toContain("Missing evidence");
     expect(MARKETING_POSITIONING.pillars.oneAuth.headline).toContain("One Auth");
-    expect(MARKETING_POSITIONING.pillars.hostConnections.headline).toContain("Connect Once, Continue Forever");
+    expect(MARKETING_POSITIONING.pillars.hostConnections.body).toContain("supported, authorized route");
   });
 });

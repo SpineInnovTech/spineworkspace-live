@@ -111,10 +111,10 @@ export function Difference() {
     <section className="ws-story-section" aria-labelledby="difference">
       <h2 id="difference">The difference</h2>
       <p className="ws-prose">
-        Other tools hold a slice of the work. Other AI sessions start blank. A platform project asks for
-        months of pipelines before a person can see today’s queue. SpineWorkspace starts in My Work, uses
-        the host the company already connected, and keeps approval on the exact scope. Discovered does
-        not mean allowed. A denied grant is not routed around.
+        Spine Workspace starts in My Work and is designed to reuse capabilities a compatible host
+        exposes and permits. Your tools keep their authority; Spine links the context around the work.
+        Approval applies to the exact scope. Discovered does not mean allowed. A denied grant is not
+        routed around.
       </p>
     </section>
   );

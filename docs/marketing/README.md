@@ -2,10 +2,12 @@
 
 **Host map:** `HOST-MAP.md`
 
+**Public spelling (founder instruction, 18 Oct 2026):** Spine Workspace. Technical package names, domains, resource names, and identifiers retain `spineworkspace`. Historical canon and ADR titles are not rewritten by this public-copy update.
+
 **Split (two sites, two repos — updated 2026-10-16):**
 
 - **Corporate site** — separate "spine marketing" repo at `https://spineinnovtech.spineworkspace.com`: who we are, what we are, the company introduction, the full product catalog, blog, and platform essays. Owned by **Spine InnovTech** (parent company; legal entity Spine InnovTech Private Limited).
-- **`apps/marketing` in this monorepo** — the **SpineWorkspace product site** on `spineworkspace.com`: speaks for the product — what it is, the solutions it gives, the defensible moat, pricing, integrations, and contact. It also serves the per-lens sign-in doors on `*.spineworkspace.com`. The company story and product catalog stay on the corporate site; the product site attributes the company and links back to it.
+- **`apps/marketing` in this monorepo** — the **Spine Workspace product site** on `spineworkspace.com`: speaks for the product — what it is, the solutions it gives, the defensible moat, pricing, integrations, and contact. It also serves the per-lens sign-in doors on `*.spineworkspace.com`. The company story and product catalog stay on the corporate site; the product site attributes the company and links back to it.
 
 Read before changing `apps/marketing`:
 
@@ -17,10 +19,13 @@ Read before changing `apps/marketing`:
 Implementation:
 
 - `apps/marketing/lib/workspace-lenses.ts` — lens hosts, copy, auth return URLs.
-- `apps/marketing/components/workspace-landing.tsx` — `spineworkspace.com` apex.
+- `apps/marketing/app/page.tsx` — apex/lens route selection and positioning metadata.
+- `apps/marketing/components/product-home.tsx` — current apex homepage, inside `ProductFrame`.
+- `apps/marketing/components/workspace-preview.tsx` — eight-view illustrative preview.
+- `apps/marketing/lib/marketing-positioning.ts` — shared product name, hero copy, doctrine, and entry links.
 - `apps/marketing/components/lens-auth-door.tsx` — `{lens}.spineworkspace.com` doors.
 - `apps/marketing/middleware.ts` — apex path guard, lens auth redirects, misrouted work hosts → 404.
 
-Legacy `marketing-route.tsx` / `workspace-homepage.tsx` remain in tree but are **not** routed from apex.
+Legacy `workspace-landing.tsx`, `marketing-route.tsx`, and `workspace-homepage.tsx` remain in tree but are **not** routed from apex.
 
 Continuity: `node scripts/marketing-sync-supermemory.mjs` when configured.

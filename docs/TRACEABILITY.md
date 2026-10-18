@@ -33,6 +33,12 @@ statuses. Historical validation is context, not go-live evidence.
 
 ## TEST lane go-live — tiered gaps (7 October 2026)
 
+### Public marketing presentation — 18 October 2026
+
+| Scope | Evidence | Boundary | Status |
+| --- | --- | --- | --- |
+| Marketing positioning, responsive components and preview navigation | [Marketing verification](evidence/2026-10-18/marketing-positioning-update.md): 52 unit tests; nine local-production browser checks; nine deployed TEST browser cases including one isolated browser-start retry; strict architecture and full monorepo build pass | Public presentation only. Production activation is recorded separately; no host interoperability or authenticated business-outcome certification. | Demonstrated |
+
 Structured E2E gap analysis for Cloudflare **`[env.test]`** (`gateway.test.spineworkspace.com`,
 `spineworkspace-workbench-test`, test D1 / Neon pool) — **not** Customer Zero, **not** staging/production
 release certification.

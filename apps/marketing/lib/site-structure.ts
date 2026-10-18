@@ -1,8 +1,8 @@
 /**
  * Full product-site navigation, footer, and CTA library.
  * Copy is taken verbatim from the approved product-site content edition
- * (17 Oct 2026), with the brand rendered as "SpineWorkspace" per repo canon
- * (ADR-2026-09-28-01). New routes are additive; existing routes are preserved.
+ * (17 Oct 2026), with the brand rendered as "Spine Workspace" per the approved public-copy update (18 Oct 2026)
+ * (approved public-copy update, 18 Oct 2026). New routes are additive; existing routes are preserved.
  */
 
 import { MARKETING_POSITIONING } from "./marketing-positioning";
@@ -141,4 +141,4 @@ export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
 ];
 
 export const FOOTER_BRAND_DESCRIPTION =
-  "SpineWorkspace brings governed business context to the people and AI working across your existing tools.";
+  "Spine Workspace brings governed business context to the people and AI working across your existing tools.";

@@ -6,7 +6,7 @@ import { ClaimNote } from "@/components/product-sections";
 import { USE_CASES } from "@/lib/solutions-and-resources";
 
 export const metadata: Metadata = {
-  title: "Use Cases | SpineWorkspace in Everyday Work",
+  title: "Use Cases | Spine Workspace in Everyday Work",
   description:
     "See how governed business context supports account reviews, inbox triage, refund decisions, continuity, and cross-host collaboration.",
 };

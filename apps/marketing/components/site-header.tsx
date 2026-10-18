@@ -19,9 +19,9 @@ function isCurrent(pathname: string, href: string): boolean {
 
 function Brand() {
   return (
-    <Link className="ws-logo" href="/" aria-label="SpineWorkspace home">
+    <Link className="ws-logo" href="/" aria-label="Spine Workspace home">
       <BrandMark />
-      <span>SpineWorkspace</span>
+      <span>Spine Workspace</span>
     </Link>
   );
 }

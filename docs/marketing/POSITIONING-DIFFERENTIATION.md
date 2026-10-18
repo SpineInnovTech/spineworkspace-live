@@ -1,4 +1,4 @@
-# Positioning & Differentiation — SpineWorkspace
+# Positioning & Differentiation — Spine Workspace
 
 **Status:** Canon-aligned positioning statement (source for marketing + narrative)
 **Authority:** Subordinate to `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md` and the claim rules in `MARKETING-CLAIM-VALIDATION-GATE.md`. Positioning, not a product-behavior claim.
@@ -13,6 +13,14 @@
 This is true of every assistant, copilot, and agent platform in the market. It is table stakes. We do not lead with it and we do not claim it as a differentiator.
 
 ---
+
+## Primary public message
+
+**Keep Your AI. Keep Your Tools. Connect Your Work.**
+
+Spine Workspace works alongside the user's existing tools. Supported integrations bring permitted
+business context into the shared workspace. This positioning does not claim universal host support,
+automatic inheritance of private host connectors, or unrestricted memory sharing.
 
 ## The primary difference
 
@@ -33,7 +41,7 @@ This is true of every assistant, copilot, and agent platform in the market. It i
 
 - The user keeps working in their **host environment** (ChatGPT, Claude, and similar) and through their **existing connectors, apps, and MCP servers**.
 - Connection ownership stays with the environment that created it: **host-controlled → managed provider → IW-native** (AGENTS.md Capability-First Connectivity Canon). We federate; we do not rebuild.
-- **Spine Network MCP is the continuity layer** (`iw-spine-network`): the single authenticated entry that threads already-connected hosts and tools into one governed Business Context Spine and one continuous work loop. It is the continuity tool that connects everything already connected — not a second data plane, not a new memory authority, and not a replacement for a host's native capabilities.
+- **Spine Network MCP is the continuity layer** (`iw-spine-network`): the single authenticated entry that threads already-connected hosts and tools into one governed Business Context Spine and one continuous work loop. It is designed to preserve permitted continuity across supported connections — not a second data plane, not a new memory authority, and not a replacement for a host's native capabilities.
 
 The moat is the **continuity + shared-context + governed-control layer on top of an ecosystem the user already owns** — not another AI assistant, integration marketplace, or agent platform.
 
@@ -53,4 +61,4 @@ The moat is the **continuity + shared-context + governed-control layer on top of
 
 ## One-paragraph version
 
-SpineWorkspace is one workspace where a person and their AI work on the **same** governed business context. Agents do the heavy lifting — pulling context from the scattered tools and hosts the user already uses, organizing it into the Spine, and surfacing proposals with the evidence behind them — while the user stays in control and decides what actually happens. We do not reinvent the user's connections: their ChatGPT, Claude, connectors, apps, and MCP servers are reused in place, and **Spine Network MCP establishes continuity across everything already connected**. The result is useful from day one, without reengineering, and defensible because it is a continuity and governed-control layer on top of the ecosystem the user already owns — not another assistant, marketplace, or agent platform.
+Spine Workspace is one workspace where a person and their AI work on the **same** governed business context. Agents do the heavy lifting — pulling context from the scattered tools and hosts the user already uses, organizing it into the Spine, and surfacing proposals with the evidence behind them — while the user stays in control and decides what actually happens. We do not reinvent the user's connections: compatible hosts, connectors, apps, and MCP servers can be reused where their capabilities are exposed and authorized. **Spine Network MCP gives compatible hosts access to governed Spine context; host-owned connection reuse requires a supported route and its own permissions**. The result is useful from day one, without reengineering, and defensible because it is a continuity and governed-control layer on top of the ecosystem the user already owns — not another assistant, marketplace, or agent platform.

@@ -1,11 +1,11 @@
 /**
  * FAQ, use-cases, and solutions copy — verbatim from the approved product-site
- * content edition (17 Oct 2026). Brand = "SpineWorkspace" per repo canon.
+ * content edition (17 Oct 2026). Brand = "Spine Workspace" per the approved public-copy update (18 Oct 2026).
  */
 
 export const FAQ_ITEMS: { q: string; a: string }[] = [
-  { q: "What is SpineWorkspace?", a: "SpineWorkspace is the business-context workspace where humans and AI work together. It relates authorized information and capabilities from existing tools, presents role-relevant context, and supports governed action and continuity." },
-  { q: "Is SpineWorkspace another CRM, project manager, or integration platform?", a: "No. It works alongside authoritative source systems, helping users understand relationships and work across them. It does not require replacing their business applications." },
+  { q: "What is Spine Workspace?", a: "Spine Workspace is the business-context workspace where humans and AI work together. It relates authorized information and capabilities from existing tools, presents role-relevant context, and supports governed action and continuity." },
+  { q: "Is Spine Workspace another CRM, project manager, or integration platform?", a: "No. It works alongside authoritative source systems, helping users understand relationships and work across them. It does not require replacing their business applications." },
   { q: "What is Spine Fabric?", a: "Spine Fabric is the governed layer for business context, source relationships, signals, provenance, decisions, and continuity used by Spine surfaces and authorized host integrations." },
   { q: "What is the difference between Spine Workbench and Spine Twin?", a: "Workbench is the human workspace for viewing, deciding, collaborating, and acting. Twin is the AI counterpart that helps assemble and reason over permitted context and prepare governed work." },
   { q: "What is Spine Network MCP?", a: "It is the governed MCP interface that lets compatible AI hosts access selected Spine context and capabilities after authentication and authorization." },
@@ -18,8 +18,8 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
   { q: "How do I know an action actually happened?", a: "An action can have an execution record, provider observation, and supported readback or reconciliation. The interface should distinguish verified completion from accepted, pending, failed, or unresolved work." },
   { q: "Can a team member see every department?", a: "No. Role, membership, workspace, and organizational policy determine visibility. Broad domain access is a deliberately authorized responsibility." },
   { q: "Can Spine Twin use an AI model I already have?", a: "Available model and host paths depend on current integration support and workspace policy. Do not assume all models or providers are universally available." },
-  { q: "Does SpineWorkspace work without a host connection?", a: "Some workspace functionality may be available without a connected AI host, but connected business context and host-specific capabilities require their relevant authorization and data paths. The interface should show what is and is not active." },
-  { q: "Is SpineWorkspace ready for my enterprise identity provider?", a: "Identity and federation support varies by deployment and current One Auth configuration. Contact the team to confirm requirements such as SSO, lifecycle management, and administrative controls." },
+  { q: "Does Spine Workspace work without a host connection?", a: "Some workspace functionality may be available without a connected AI host, but connected business context and host-specific capabilities require their relevant authorization and data paths. The interface should show what is and is not active." },
+  { q: "Is Spine Workspace ready for my enterprise identity provider?", a: "Identity and federation support varies by deployment and current One Auth configuration. Contact the team to confirm requirements such as SSO, lifecycle management, and administrative controls." },
   { q: "What is Spine Platform?", a: "Spine Platform is the administrative control plane for tenants, workspaces, connections, MCP networks, capabilities, policy, approvals, and environment operations. Workbench is where most people do their daily work; Platform is for authorized configuration and oversight." },
   { q: "What is the Platform Console?", a: "The Platform Console is the estate-operating view for authorized founders and platform operators. It organizes organization/user administration, service health, alerts, approvals, and change context. Actual data availability depends on the connected control services." },
   { q: "What is One Access Console?", a: "It is the operator-facing view for host discovery, identity grants, capability matrices, access states, and publication controls. It complements One Auth rather than replacing the identity provider." },
@@ -77,10 +77,10 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
   "account-success": {
     slug: "account-success",
     name: "Account Success",
-    seoTitle: "Account Success Workspace | SpineWorkspace",
+    seoTitle: "Account Success Workspace | Spine Workspace",
     metaDescription: "Understand account health, relationships, history, risks, and commitments with authorized context across customer-facing tools.",
     title: "Know the account, not just the record.",
-    lead: "A CRM field cannot tell the whole customer story. The important signal may be in a meeting, a support escalation, an unanswered commitment, or a change in stakeholder ownership. SpineWorkspace relates these fragments into a contextual account view, grounded in accessible sources.",
+    lead: "A CRM field cannot tell the whole customer story. The important signal may be in a meeting, a support escalation, an unanswered commitment, or a change in stakeholder ownership. Spine Workspace relates these fragments into a contextual account view, grounded in accessible sources.",
     body: [
       "Account context: Identity, hierarchy, responsible teams, current state, and relevant signals.",
       "Relationship context: Stakeholders, interactions, and the work connecting them.",
@@ -93,7 +93,7 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
   "business-operations": {
     slug: "business-operations",
     name: "Business Operations",
-    seoTitle: "Business Operations Workspace | SpineWorkspace",
+    seoTitle: "Business Operations Workspace | Spine Workspace",
     metaDescription: "Follow cross-functional work, dependencies, ownership, exceptions, and governed actions with shared business context.",
     title: "See the process between the tools.",
     lead: "Operational work rarely stays in one queue. A customer issue becomes a finance check, a service task, an approval, and a leadership update. Without shared context, each handoff recreates the same investigation.",
@@ -109,7 +109,7 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
   revenue: {
     slug: "revenue",
     name: "Revenue and Customer Lifecycle",
-    seoTitle: "Revenue Context | SpineWorkspace",
+    seoTitle: "Revenue Context | Spine Workspace",
     metaDescription: "Connect customer conversations, pipeline activity, ownership, handoffs, and commitments without replacing existing revenue systems.",
     title: "Revenue work continues after the deal moves stages.",
     lead: "The customer story passes through marketing, sales, RevOps, onboarding, customer success, support, and finance. Each transition is a chance to lose context.",
@@ -118,13 +118,13 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
       "At handoff: Carry forward stated needs, decisions, stakeholders, and commitments.",
       "After onboarding: Relate adoption signals, support concerns, open deliverables, and customer conversations.",
       "At renewal or expansion: Review the account history behind risk and opportunity signals.",
-      "SpineWorkspace does not replace your CRM or dictate your revenue methodology. It makes the authorized cross-system context easier to use.",
+      "Spine Workspace does not replace your CRM or dictate your revenue methodology. It makes the authorized cross-system context easier to use.",
     ],
   },
   founders: {
     slug: "founders",
     name: "Founders and Leadership",
-    seoTitle: "Founder and Leadership Workspace | SpineWorkspace",
+    seoTitle: "Founder and Leadership Workspace | Spine Workspace",
     metaDescription: "Connect goals, critical work, account signals, decisions, and cross-functional context in a role-aware leadership workspace.",
     title: "The operating picture behind every decision.",
     lead: "Founders and leaders do not need another wall of metrics. They need to understand which business facts are changing, what those changes affect, and who can move the next action forward.",
@@ -137,7 +137,7 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
   teams: {
     slug: "teams",
     name: "Teams and Role-Based Work",
-    seoTitle: "Role-Based Team Workspaces | SpineWorkspace",
+    seoTitle: "Role-Based Team Workspaces | Spine Workspace",
     metaDescription: "Give each functional team the connected business context, priorities, and authorized actions relevant to its role.",
     title: "One business context. The right view for every role.",
     lead: "Spine Workbench adapts the presentation of shared context to the user, role, department, and permitted scope. A function gets the details it needs without becoming an unrestricted window into every other team.",
@@ -161,7 +161,7 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
   finance: {
     slug: "finance",
     name: "Finance and Billing",
-    seoTitle: "Finance and Billing Workspace | SpineWorkspace",
+    seoTitle: "Finance and Billing Workspace | Spine Workspace",
     metaDescription: "Bring invoices, approvals, budgets, expenses, banking, revenue, subscriptions, and finance decisions into governed business context.",
     title: "Understand the financial work behind the numbers.",
     lead: "An invoice may affect a customer commitment. A subscription change may influence the account relationship. An approval may delay delivery. Finance needs a view of the operational story—not an isolated spreadsheet.",
@@ -170,13 +170,13 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
       "Banking, revenue, and subscriptions: Relate transaction and recurring-revenue context to the right organization or account, as supported by connected systems.",
       "Budgets, expenses, forecasting, and reports: Put financial planning and actual activity beside accountable operational work.",
       "Compliance, payroll, tax, and investments: Organize specialized workflows behind appropriate access restrictions. Sensitive finance and people data must remain tightly scoped.",
-      "A better question: \u201CWhich outstanding financial approvals affect current customer commitments, and who can resolve them?\u201D SpineWorkspace can help relate these work items when authorized records are available; it does not replace accounting systems.",
+      "A better question: \u201CWhich outstanding financial approvals affect current customer commitments, and who can resolve them?\u201D Spine Workspace can help relate these work items when authorized records are available; it does not replace accounting systems.",
     ],
   },
   procurement: {
     slug: "procurement",
     name: "Procurement and Sourcing",
-    seoTitle: "Procurement Workspace | SpineWorkspace",
+    seoTitle: "Procurement Workspace | Spine Workspace",
     metaDescription: "Connect procurement requests, vendor context, contracts, purchasing, renewals, approvals, and spend insights with accountable work.",
     title: "Every purchase has a decision, dependency, and owner.",
     lead: "Procurement is not only a purchase order. It connects requirements, budget approval, supplier relationships, contracts, delivery, compliance, and renewal decisions.",
@@ -192,10 +192,10 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
   marketing: {
     slug: "marketing",
     name: "Marketing and Demand Generation",
-    seoTitle: "Marketing Workspace | SpineWorkspace",
+    seoTitle: "Marketing Workspace | Spine Workspace",
     metaDescription: "Connect campaigns, audiences, content, email, attribution, launches, and lead context to downstream business work.",
     title: "See how a campaign connects to the work it creates.",
-    lead: "Content lives in one tool, campaigns in another, and customer outcomes in a third. SpineWorkspace gives marketing a place to relate the work without pretending that every downstream result was caused by one click.",
+    lead: "Content lives in one tool, campaigns in another, and customer outcomes in a third. Spine Workspace gives marketing a place to relate the work without pretending that every downstream result was caused by one click.",
     body: [
       "Campaigns and calendar: Coordinate launches, dates, owners, and dependencies.",
       "Audiences and leads: Connect permitted audience and lead context to the accounts and customer journeys that matter.",
@@ -208,7 +208,7 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
   "product-engineering": {
     slug: "product-engineering",
     name: "Product and Engineering",
-    seoTitle: "Product and Engineering Workspace | SpineWorkspace",
+    seoTitle: "Product and Engineering Workspace | Spine Workspace",
     metaDescription: "Relate roadmap, features, bugs, sprints, architecture, reviews, releases, deployments, incidents, and customer impact.",
     title: "Connect what you build to the reason it matters.",
     lead: "Product priorities, support signals, engineering work, releases, and customer commitments often live in separate systems. A connected context helps teams understand why a change matters and what depends on it.",
@@ -224,7 +224,7 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
   "service-support": {
     slug: "service-support",
     name: "Customer Service and Support",
-    seoTitle: "Customer Service and Support Workspace | SpineWorkspace",
+    seoTitle: "Customer Service and Support Workspace | Spine Workspace",
     metaDescription: "Bring tickets, customer context, escalation history, sessions, satisfaction signals, SLAs, and knowledge into one service work surface.",
     title: "Every service request has a customer story behind it.",
     lead: "A ticket may look routine until it is related to a renewal, a previous outage, or an unresolved commitment. Support teams need the relevant account story without searching every system from the beginning.",
@@ -239,7 +239,7 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
   "it-administration": {
     slug: "it-administration",
     name: "IT and Platform Administration",
-    seoTitle: "IT Administration Workspace | SpineWorkspace",
+    seoTitle: "IT Administration Workspace | Spine Workspace",
     metaDescription: "Connect access requests, devices, inventory, licensing, vendors, security, network, incidents, policies, and audit work.",
     title: "Make the operational estate understandable, not just observable.",
     lead: "IT decisions affect people, services, devices, software, credentials, and compliance obligations. Their relationships matter as much as their individual statuses.",
@@ -255,7 +255,7 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
   "personal-workspace": {
     slug: "personal-workspace",
     name: "Personal Workspace",
-    seoTitle: "Personal Workspace | SpineWorkspace",
+    seoTitle: "Personal Workspace | Spine Workspace",
     metaDescription: "Organize Today, personal tasks, notes, bookmarks, brainstorming, insights, and knowledge alongside permitted work context.",
     title: "Your own work deserves continuity too.",
     lead: "Professional work crosses personal planning, notes, ideas, calendar commitments, and team responsibilities. A personal workspace helps keep the thread without automatically turning private thinking into organizational knowledge.",
@@ -271,7 +271,7 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
   "technical-account-success": {
     slug: "technical-account-success",
     name: "Technical Account Success",
-    seoTitle: "Technical Account Success | SpineWorkspace",
+    seoTitle: "Technical Account Success | Spine Workspace",
     metaDescription: "Connect customer goals with integration health, technical escalations, support history, and engineering accountability.",
     title: "Technical health is part of account health.",
     lead: "A customer may be satisfied with the relationship and still be blocked by an integration issue, missing capability, or repeated production incident. Technical Account Success needs both the customer context and the technical evidence.",
@@ -286,10 +286,10 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
   "knowledge-records": {
     slug: "knowledge-records",
     name: "Knowledge and Book of Records",
-    seoTitle: "Knowledge and Book of Records | SpineWorkspace",
+    seoTitle: "Knowledge and Book of Records | Spine Workspace",
     metaDescription: "Keep notes, knowledge, decisions, lineage, reconciliation, snapshots, and approved organizational understanding connected to work.",
     title: "Knowledge is most useful when you can trace its origin.",
-    lead: "An answer becomes more trustworthy when you can inspect the document, decision, relationship, and observation behind it. SpineWorkspace treats knowledge as a connected, governed work product.",
+    lead: "An answer becomes more trustworthy when you can inspect the document, decision, relationship, and observation behind it. Spine Workspace treats knowledge as a connected, governed work product.",
     body: [
       "Knowledge work: Gather documents, notes, references, and useful context; propose new shared knowledge when evidence is sufficient.",
       "Book of Records: Inspect entities, decisions, episodes, lineage, reconciliation, snapshots, and audit-related work without obscuring source authority.",
@@ -300,7 +300,7 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
   "people-legal": {
     slug: "people-legal",
     name: "People and Legal Operations",
-    seoTitle: "People and Legal Operations | SpineWorkspace",
+    seoTitle: "People and Legal Operations | Spine Workspace",
     metaDescription: "Organize authorized people processes, legal reviews, contracts, commitments, and approvals with strong role and privacy boundaries.",
     title: "Sensitive work needs context—and stronger boundaries.",
     lead: "People and Legal teams frequently coordinate confidential reviews, contracts, obligations, requests, and approvals across functions. The surrounding business context matters, but broad sharing is not the answer.",
@@ -313,8 +313,8 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
 };
 
 export const SOLUTION_OVERVIEW = {
-  seoTitle: "Solutions | SpineWorkspace for Connected Teams",
+  seoTitle: "Solutions | Spine Workspace for Connected Teams",
   metaDescription: "Discover context-led workflows for account success, revenue, operations, founders, and cross-functional teams.",
   title: "Built for the work that crosses teams.",
-  lead: "Most important business outcomes do not belong to one application. They cross departments, conversations, approvals, and systems. SpineWorkspace helps each role see the part they own without losing the larger story.",
+  lead: "Most important business outcomes do not belong to one application. They cross departments, conversations, approvals, and systems. Spine Workspace helps each role see the part they own without losing the larger story.",
 } as const;

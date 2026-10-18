@@ -6,9 +6,9 @@ import { ClaimNote } from "@/components/product-sections";
 import { FAQ_ITEMS } from "@/lib/solutions-and-resources";
 
 export const metadata: Metadata = {
-  title: "FAQs | SpineWorkspace",
+  title: "FAQs | Spine Workspace",
   description:
-    "Answers about SpineWorkspace, host connections, Spine Network MCP, business context, approvals, source systems, and access.",
+    "Answers about Spine Workspace, host connections, Spine Network MCP, business context, approvals, source systems, and access.",
 };
 
 const FAQ_GROUPS = [
