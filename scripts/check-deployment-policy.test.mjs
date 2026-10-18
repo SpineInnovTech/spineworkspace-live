@@ -71,3 +71,16 @@ jobs:
   assert.equal(hasPushTrigger(workflow), true);
   assert.equal(publishesDeployment(workflow), true);
 });
+
+test("rejects push-triggered legacy ECS deployment", () => {
+  const workflow = `on:
+  push:
+    branches: [main]
+jobs:
+  release:
+    steps:
+      - run: aws ecs update-service --cluster platform --service web --task-definition next
+`;
+  assert.equal(hasPushTrigger(workflow), true);
+  assert.equal(publishesDeployment(workflow), true);
+});

@@ -32,6 +32,19 @@
 version: 2.1
 
 parameters:
+  release_mode:
+    type: enum
+    enum: [ci, daily, hotfix, rollback]
+    default: ci
+  release_service:
+    type: string
+    default: ""
+  release_reason:
+    type: string
+    default: ""
+  rollback_version_id:
+    type: string
+    default: ""
   deploy_component:
     type: enum
     enum: ["", "bootstrap", "services", "gateway", "pages"]
@@ -412,12 +425,38 @@ jobs:
             circleci run release update spineworkspace-release --status=FAILED
           when: on_fail
 
+
+  production-orchestrator:
+    # Dedicated CircleCI-only build/deploy executor, preserving legacy release
+    # marker workflows while adding the founder's scheduled production policy.
+    executor: node
+    environment:
+      RELEASE_MODE: << pipeline.parameters.release_mode >>
+      RELEASE_SERVICE: << pipeline.parameters.release_service >>
+      RELEASE_REASON: << pipeline.parameters.release_reason >>
+      ROLLBACK_VERSION_ID: << pipeline.parameters.rollback_version_id >>
+    steps:
+      - checkout
+      - setup_pnpm
+      - run:
+          name: Changed-service gates, CircleCI build, controlled Cloudflare release
+          no_output_timeout: 30m
+          command: bash scripts/release/circleci-production.sh
+      - store_artifacts:
+          path: /tmp/spine-production-release
+          destination: production-release-evidence
+
 workflows:
   ci:
     when:
-      equal: ["", << pipeline.parameters.deploy_component >>]
+      and:
+        - equal: ["", << pipeline.parameters.deploy_component >>]
+        - equal: [ci, << pipeline.parameters.release_mode >>]
     jobs:
-      - gate
+      - gate:
+          filters:
+            branches:
+              ignore: [main, staging]
 
   bootstrap-environments:
     when:
@@ -556,3 +595,56 @@ workflows:
       - release-smart-validation:
           requires:
             - deploy-release
+
+  # Native scheduled trigger in CircleCI Project Settings: 18:30 UTC daily (12:00 AM IST midnight),
+  # main branch, release_mode=daily. Ordinary pushes cannot enter this path.
+  daily-production:
+    when:
+      and:
+        - equal: [daily, << pipeline.parameters.release_mode >>]
+        - equal: [schedule, << pipeline.trigger.type >>]
+    jobs:
+      - production-orchestrator:
+          context: spine-production
+          serial-group: << pipeline.project.slug >>/production
+          filters:
+            branches:
+              only: main
+
+  emergency-hotfix:
+    when:
+      equal: [hotfix, << pipeline.parameters.release_mode >>]
+    jobs:
+      - approve-emergency:
+          type: approval
+          filters:
+            branches:
+              only: main
+      - production-orchestrator:
+          name: publish-emergency
+          context: spine-production
+          serial-group: << pipeline.project.slug >>/production
+          requires:
+            - approve-emergency
+          filters:
+            branches:
+              only: main
+
+  explicit-rollback:
+    when:
+      equal: [rollback, << pipeline.parameters.release_mode >>]
+    jobs:
+      - approve-rollback:
+          type: approval
+          filters:
+            branches:
+              only: main
+      - production-orchestrator:
+          name: rollback-explicit-version
+          context: spine-production
+          serial-group: << pipeline.project.slug >>/production
+          requires:
+            - approve-rollback
+          filters:
+            branches:
+              only: main
