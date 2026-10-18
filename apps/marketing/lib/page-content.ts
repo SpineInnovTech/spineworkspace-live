@@ -1,7 +1,7 @@
 /**
  * Structured, verbatim page copy for the product marketing site.
  * Source: approved product-site content edition (17 Oct 2026). Brand rendered
- * as "SpineWorkspace" per repo canon. No fabricated metrics, screenshots, or
+ * as "Spine Workspace" per the approved public-copy update (18 Oct 2026). No fabricated metrics, screenshots, or
  * availability/certification claims — the spec forbids them; views are
  * described as product surfaces, not proven live data.
  */
@@ -33,17 +33,16 @@ export type SitePage = {
 };
 
 const SIGNUP = "https://app.spineworkspace.com/signup";
-const LOGIN = "https://app.spineworkspace.com/login";
 
 export const PRODUCT_PAGES: Record<string, SitePage> = {
   // ---------------------------------------------------------------- /product
   product: {
     slug: "product",
-    seoTitle: "Product | SpineWorkspace",
+    seoTitle: "Product | Spine Workspace",
     metaDescription:
       "Discover Spine Workbench, Spine Twin, Spine Fabric, Spine Network MCP, and governed execution in a business-context workspace.",
     title: "A workspace built around business context.",
-    lead: "SpineWorkspace connects the facts, relationships, decisions, and work scattered across your authorized business tools. It brings that context to the people and AI surfaces that need it, with policy and accountability in the loop.",
+    lead: "Spine Workspace connects the facts, relationships, decisions, and work scattered across your authorized business tools. It brings that context to the people and AI surfaces that need it, with policy and accountability in the loop.",
     blocks: [
       { kind: "h2", text: "One product, distinct responsibilities" },
       {
@@ -71,11 +70,11 @@ export const PRODUCT_PAGES: Record<string, SitePage> = {
   // -------------------------------------------------- /product/how-it-works
   "how-it-works": {
     slug: "how-it-works",
-    seoTitle: "How SpineWorkspace Works | Context to Governed Action",
+    seoTitle: "How Spine Workspace Works | Context to Governed Action",
     metaDescription:
       "Follow the journey from One Auth and connected environments to Spine Fabric, role-based views, governed actions, and source-system reconciliation.",
     title: "From scattered signals to work that keeps moving.",
-    lead: "SpineWorkspace follows a simple principle: understand the source, preserve the context, respect authority, and verify the result.",
+    lead: "Spine Workspace follows a simple principle: understand the source, preserve the context, respect authority, and verify the result.",
     blocks: [
       { kind: "h3", text: "Step 1: Establish who is working" },
       { kind: "prose", text: "One Auth connects identity to the right tenant and workspace. Your role, membership, permissions, and host relationship determine what context and capabilities may be used." },
@@ -195,7 +194,7 @@ export const PRODUCT_PAGES: Record<string, SitePage> = {
       "Connect compatible AI hosts to governed business context and authorized capabilities through Spine Network MCP.",
     eyebrow: "The connection between AI hosts and business context",
     title: "Your AI host can do more when it knows the business.",
-    lead: "Spine Network MCP gives compatible AI hosts a governed route to the business context and capabilities permitted in your SpineWorkspace. It helps a host work with context that extends beyond its current conversation—without assuming access to every app in your organization.",
+    lead: "Spine Network MCP gives compatible AI hosts a governed route to the business context and capabilities permitted in your Spine Workspace. It helps a host work with context that extends beyond its current conversation—without assuming access to every app in your organization.",
     blocks: [
       { kind: "h2", text: "One governed interface" },
       { kind: "prose", text: "Where supported, Spine Network MCP lets a host discover available Spine capabilities, request context, inspect relevant relationships or work, propose actions, and receive authorized outcomes." },

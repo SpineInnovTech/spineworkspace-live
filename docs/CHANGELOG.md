@@ -22,6 +22,16 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI · SPINE-ECO · SPINE-DOC]** Refine public marketing positioning and responsive components (2026-10-18).
+  - Lead with "Keep Your AI. Keep Your Tools. Connect Your Work." and use the founder-requested "Spine Workspace" public spelling while preserving technical identifiers.
+  - Qualify host connections by supported integrations and permissions; preserve existing page sections, visuals, navigation, claim notes, and authentication destinations.
+  - Restore hero and shared-page typography spacing, reflow preview controls across phone/tablet/desktop widths, retain phone document/analytics content, and separate graph nodes.
+  - Add keyboard-operable preview tabs and nine browser regression checks covering responsive geometry, all eight modes, and existing navigation.
+  - Align the R18 spelling check with the explicit public-site direction only under `apps/marketing/`, retain enforcement elsewhere, repair its undefined pattern reference, and run three regression tests in CI.
+  - **Proof:** marketing unit tests 52/52; independent TypeScript checking; changed marketing source ESLint 24/24; local production browser checks 9/9; deployed TEST browser cases 9/9 including one isolated browser-start retry; Cloudflare TEST build and dry run; monorepo build 50/50; governed chain 15/15; configuration tests 20/20; R18 regressions 3/3 and strict boundaries pass.
+  - **Boundary:** full marketing lint retains seven pre-existing errors in untouched legacy components. Browser previews are illustrative; these changes do not certify third-party host interoperability. Deployment status is recorded separately.
+  - **Evidence:** [local validation and claim boundaries](evidence/2026-10-18/marketing-positioning-update.md).
+
 - **[SPINE-DOC · SPINE-OPS]** Codify permanent Git Branch Lifecycle Policy, enable GitHub automatic head-branch deletion (`delete_branch_on_merge: true`), and reconcile historical remote branches (2026-10-17).
   - **GitHub Repository Settings**:
     - Enabled `delete_branch_on_merge: true` on `SpineInnovLabs/spineworkspace-live` so merged feature branches are automatically deleted upon PR merge into `dev`.

@@ -1,7 +1,7 @@
 /**
  * Structured verbatim copy — part 2: remaining product pages, connect pages,
  * and resource pages. Source: approved product-site content edition (17 Oct
- * 2026). Brand = "SpineWorkspace" per repo canon. No fabricated proof.
+ * 2026). Brand = "Spine Workspace" per the approved public-copy update (18 Oct 2026). No fabricated proof.
  */
 
 import type { SitePage } from "./page-content";
@@ -38,7 +38,7 @@ export const PRODUCT_PAGES_2: Record<string, SitePage> = {
 
   "one-access": {
     slug: "one-access",
-    seoTitle: "One Auth and One Access | SpineWorkspace",
+    seoTitle: "One Auth and One Access | Spine Workspace",
     metaDescription:
       "Unify entry through identity, organization and workspace resolution, consent, host binding, grants, and permission-aware capabilities.",
     eyebrow: "Identity and access for people and AI hosts",
@@ -64,7 +64,7 @@ export const PRODUCT_PAGES_2: Record<string, SitePage> = {
 
   activation: {
     slug: "activation",
-    seoTitle: "Workspace Activation | Get Started With SpineWorkspace",
+    seoTitle: "Workspace Activation | Get Started With Spine Workspace",
     metaDescription:
       "Configure organization context, goals, roles, host discovery, connector permissions, and workspace readiness before moving into daily work.",
     eyebrow: "Your first workspace journey",
@@ -94,7 +94,7 @@ export const PRODUCT_PAGES_2: Record<string, SitePage> = {
 
   connector: {
     slug: "connector",
-    seoTitle: "Connector Management | SpineWorkspace",
+    seoTitle: "Connector Management | Spine Workspace",
     metaDescription:
       "Discover, authorize, test, monitor, and manage supported host-native and workspace connections with clear capability and health states.",
     eyebrow: "The connection lifecycle",
@@ -143,7 +143,7 @@ export const PRODUCT_PAGES_2: Record<string, SitePage> = {
 
   "context-and-memory": {
     slug: "context-and-memory",
-    seoTitle: "Context and Continuity | SpineWorkspace",
+    seoTitle: "Context and Continuity | Spine Workspace",
     metaDescription:
       "Keep business entities, decisions, knowledge, source lineage, reconciliation, and organizational memory distinct and governed.",
     eyebrow: "Memory with provenance",
@@ -170,7 +170,7 @@ export const PRODUCT_PAGES_2: Record<string, SitePage> = {
 
   approvals: {
     slug: "approvals",
-    seoTitle: "Approvals and Governed Actions | SpineWorkspace",
+    seoTitle: "Approvals and Governed Actions | Spine Workspace",
     metaDescription:
       "Review proposed actions, inspect evidence and scope, approve consequential changes, and track observed and reconciled outcomes.",
     eyebrow: "Human authority in the workflow",
@@ -196,7 +196,7 @@ export const PRODUCT_PAGES_2: Record<string, SitePage> = {
 
   agents: {
     slug: "agents",
-    seoTitle: "Twin Goals and Agent Coordination | SpineWorkspace",
+    seoTitle: "Twin Goals and Agent Coordination | Spine Workspace",
     metaDescription:
       "Give Spine Twin business goals, connected entity context, reviewable plans, delegated work, and human-approved execution boundaries.",
     eyebrow: "Context-aware AI coordination",
@@ -218,9 +218,9 @@ export const PRODUCT_PAGES_2: Record<string, SitePage> = {
 
   "mobile-desktop": {
     slug: "mobile-desktop",
-    seoTitle: "SpineWorkspace Across Devices | Mobile and Desktop",
+    seoTitle: "Spine Workspace Across Devices | Mobile and Desktop",
     metaDescription:
-      "Explore SpineWorkspace's mobile and desktop direction for attention, notifications, approvals, and contextual work beyond the browser.",
+      "Explore Spine Workspace's mobile and desktop direction for attention, notifications, approvals, and contextual work beyond the browser.",
     eyebrow: "Continuity across work surfaces",
     title: "Business context should not depend on an open browser tab.",
     lead: "The working environment changes throughout the day. A critical approval may arrive while you are away from your desk. A task started on the web may need attention from a desktop or mobile companion.",
@@ -241,11 +241,11 @@ export const PRODUCT_PAGES_2: Record<string, SitePage> = {
 export const CONNECT_RESOURCE_PAGES: Record<string, SitePage> = {
   "connect/hosts": {
     slug: "connect/hosts",
-    seoTitle: "Connect AI Hosts | SpineWorkspace",
+    seoTitle: "Connect AI Hosts | Spine Workspace",
     metaDescription:
-      "Link supported AI hosts to your SpineWorkspace with One Auth, Spine Network MCP, and governed access to permitted business context.",
+      "Link supported AI hosts to your Spine Workspace with One Auth, Spine Network MCP, and governed access to permitted business context.",
     title: "Your host is where you work. Spine is where context continues.",
-    lead: "Your AI host may already connect to documents, messages, tools, and MCP servers. SpineWorkspace can complement that environment by creating a governed bridge to linked business context and continuity.",
+    lead: "Your AI host may already connect to documents, messages, tools, and MCP servers. Spine Workspace can complement that environment by creating a governed bridge to linked business context and continuity.",
     blocks: [
       { kind: "h2", text: "What \u201Chost connected\u201D actually means" },
       { kind: "defs", items: [
@@ -272,11 +272,11 @@ export const CONNECT_RESOURCE_PAGES: Record<string, SitePage> = {
 
   "connect/integrations": {
     slug: "connect/integrations",
-    seoTitle: "Apps and Integrations | SpineWorkspace",
+    seoTitle: "Apps and Integrations | Spine Workspace",
     metaDescription:
       "Work with authorized business apps, tools, and host-native connectors while keeping source systems authoritative.",
     title: "Keep your tools. Connect the work between them.",
-    lead: "The goal is not to rebuild your software stack inside another application. SpineWorkspace relates the permitted records, signals, and capabilities that already live across it.",
+    lead: "The goal is not to rebuild your software stack inside another application. Spine Workspace relates the permitted records, signals, and capabilities that already live across it.",
     blocks: [
       { kind: "h2", text: "A connection is not a data copy" },
       { kind: "prose", text: "Where supported, Spine can work through the host's existing connector. Other integrations may use an approved workspace-level connection or capability adapter. The integration model depends on the provider, host, tenant policy, and authorized scopes." },
@@ -301,7 +301,7 @@ export const CONNECT_RESOURCE_PAGES: Record<string, SitePage> = {
     slug: "marketplace",
     seoTitle: "Spine Marketplace | Hosts, Capabilities and Extensions",
     metaDescription:
-      "Discover supported SpineWorkspace connections, MCP capabilities, and extensions with clear activation and authorization boundaries.",
+      "Discover supported Spine Workspace connections, MCP capabilities, and extensions with clear activation and authorization boundaries.",
     title: "Extend your workspace without losing the context.",
     lead: "Spine Marketplace is the home for supported connections, host entry points, capability extensions, and ecosystem integrations. Each listing should make clear what it does, what it needs, and which workspaces can activate it.",
     blocks: [
@@ -320,11 +320,11 @@ export const CONNECT_RESOURCE_PAGES: Record<string, SitePage> = {
 
   security: {
     slug: "security",
-    seoTitle: "Security and Governance | SpineWorkspace",
+    seoTitle: "Security and Governance | Spine Workspace",
     metaDescription:
-      "Learn how SpineWorkspace approaches identity, tenant boundaries, scoped capabilities, human approvals, and observable execution.",
+      "Learn how Spine Workspace approaches identity, tenant boundaries, scoped capabilities, human approvals, and observable execution.",
     title: "Business context is useful only when it is governed.",
-    lead: "Connecting information and AI actions introduces responsibility. SpineWorkspace is designed around explicit identity, scoped authority, source provenance, and accountable execution.",
+    lead: "Connecting information and AI actions introduces responsibility. Spine Workspace is designed around explicit identity, scoped authority, source provenance, and accountable execution.",
     blocks: [
       { kind: "h3", text: "Identity and workspace boundaries" },
       { kind: "prose", text: "One Auth establishes the user and workspace context. The applicable role, tenant membership, host relationship, and policies constrain what can be discovered and used." },
@@ -348,9 +348,9 @@ export const CONNECT_RESOURCE_PAGES: Record<string, SitePage> = {
     slug: "developers",
     seoTitle: "Developers | Spine Network MCP and Capability Architecture",
     metaDescription:
-      "Build around governed business capabilities, host connections, resource models, and contextual projections with SpineWorkspace.",
+      "Build around governed business capabilities, host connections, resource models, and contextual projections with Spine Workspace.",
     title: "Build capabilities around business intent, not vendor lock-in.",
-    lead: "SpineWorkspace is designed to separate a business operation from the provider endpoint that happens to implement it.",
+    lead: "Spine Workspace is designed to separate a business operation from the provider endpoint that happens to implement it.",
     blocks: [
       { kind: "h3", text: "Describe the intent" },
       { kind: "prose", text: "An operation such as crm.account.update expresses a business capability. A provider adapter maps that capability to a supported resource and operation through explicit configuration, resource types, and traits." },
@@ -377,21 +377,21 @@ export const CONNECT_RESOURCE_PAGES: Record<string, SitePage> = {
 
   pricing: {
     slug: "pricing",
-    seoTitle: "Pricing and Access | SpineWorkspace",
+    seoTitle: "Pricing and Access | Spine Workspace",
     metaDescription:
-      "Explore SpineWorkspace access for individuals, teams, and organizations, with supported connections and governed capabilities.",
+      "Explore Spine Workspace access for individuals, teams, and organizations, with supported connections and governed capabilities.",
     title: "Start with context. Grow with your team.",
     lead: "Every organization has a different combination of hosts, users, data sources, governance needs, and operating workflows. Choose the access model that fits the way your work is connected.",
     blocks: [
       { kind: "cards", items: [
-        { title: "Explore SpineWorkspace", body: "For an individual or an initial team evaluating role-aware Workbench, an authorized host connection, and connected business context." },
+        { title: "Explore Spine Workspace", body: "For an individual or an initial team evaluating role-aware Workbench, an authorized host connection, and connected business context." },
         { title: "Team and organization deployment", body: "For teams that need shared workspaces, role-aware context, approvals, administrative controls, and defined capability access." },
         { title: "Enterprise requirements", body: "For organizations evaluating federated identity, more complex policy boundaries, deployment considerations, and integration needs." },
       ] },
       { kind: "h2", text: "Pricing FAQ" },
       { kind: "defs", items: [
-        { term: "How much does SpineWorkspace cost?", body: "Published prices and included quotas will appear here when commercial plans are finalized. Until then, contact the team for current access and deployment options." },
-        { term: "Does SpineWorkspace include subscriptions to my AI host or business apps?", body: "No. Host, provider, and model charges are governed by their own commercial terms and your configuration." },
+        { term: "How much does Spine Workspace cost?", body: "Published prices and included quotas will appear here when commercial plans are finalized. Until then, contact the team for current access and deployment options." },
+        { term: "Does Spine Workspace include subscriptions to my AI host or business apps?", body: "No. Host, provider, and model charges are governed by their own commercial terms and your configuration." },
         { term: "Does every plan include every connector?", body: "Availability depends on host support, adapter readiness, workspace configuration, and your permissions. Plan entitlements are published only after they are finalized." },
       ] },
     ],
@@ -401,11 +401,11 @@ export const CONNECT_RESOURCE_PAGES: Record<string, SitePage> = {
 
   "get-started": {
     slug: "get-started",
-    seoTitle: "Get Started | SpineWorkspace",
+    seoTitle: "Get Started | Spine Workspace",
     metaDescription:
-      "Start SpineWorkspace from the product website or connect Spine Network MCP from a compatible AI host.",
+      "Start Spine Workspace from the product website or connect Spine Network MCP from a compatible AI host.",
     title: "Your workspace starts where your work already is.",
-    lead: "Choose the path that fits how you want to begin. Both paths lead to an authenticated, authorized SpineWorkspace.",
+    lead: "Choose the path that fits how you want to begin. Both paths lead to an authenticated, authorized Spine Workspace.",
     blocks: [
       { kind: "h2", text: "Option 1: Start from the product website" },
       { kind: "prose", text: "Best for: People and teams setting up their first workspace." },
@@ -434,11 +434,11 @@ export const CONNECT_RESOURCE_PAGES: Record<string, SitePage> = {
 
   features: {
     slug: "features",
-    seoTitle: "Features | Explore SpineWorkspace",
+    seoTitle: "Features | Explore Spine Workspace",
     metaDescription:
-      "Browse SpineWorkspace capabilities across daily work, domain views, One Auth, Activation, Connector, Platform, Twin, Fabric, MCP, and governed action.",
+      "Browse Spine Workspace capabilities across daily work, domain views, One Auth, Activation, Connector, Platform, Twin, Fabric, MCP, and governed action.",
     title: "More than one feature. An entire workspace for connected business work.",
-    lead: "The feature directory organizes the different ways SpineWorkspace supports individuals, teams, administrators, and AI hosts. Availability depends on the current environment, connected sources, permissions, and product release.",
+    lead: "The feature directory organizes the different ways Spine Workspace supports individuals, teams, administrators, and AI hosts. Availability depends on the current environment, connected sources, permissions, and product release.",
     blocks: [
       { kind: "cards", items: [
         { title: "Daily work", body: "My Work · Today · Inbox · Tasks · My Queue · Approvals · Notifications · Recent Work · Favorites · Bookmarks · Activity · Workspace search · Profile and settings · Templates." },

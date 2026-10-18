@@ -91,11 +91,11 @@ export function ProductHome() {
           <div className="ws-home-hero-copy">
             <p className="ws-eyebrow">{MARKETING_POSITIONING.category}</p>
             <h1 id="home-title" className="ws-home-title">
-              Your work already has the data. <em>SpineWorkspace gives it context.</em>
+              {MARKETING_POSITIONING.hero.headline} <em>{MARKETING_POSITIONING.hero.accent}</em>
             </h1>
             <p className="ws-home-lead">
-              A connected workspace where people and their AI Twin work from the same governed
-              business context—across the tools and hosts the company already uses.
+              {MARKETING_POSITIONING.hero.lead}
+              <span className="ws-host-note">{MARKETING_POSITIONING.hero.accessNote}</span>
             </p>
             <div className="ws-cta-row">
               <a className="ws-btn ws-btn-primary" href={MARKETING_POSITIONING.access.href}>
@@ -120,9 +120,12 @@ export function ProductHome() {
         <div className="ws-section-intro ws-section-intro-row">
           <div>
             <p className="ws-eyebrow">The shared business thread</p>
-            <h2 id="context-layer-title">Context links the tools to the work.</h2>
+            <h2 id="context-layer-title">Keep your tools. Share the business context.</h2>
           </div>
-          <p>Authorized inputs become role-aware views, proposals, and governed actions.</p>
+          <p>
+            Your applications stay where they are. Supported, authorized inputs become role-aware
+            views, proposals, and governed actions.
+          </p>
         </div>
         <PageHeroVisual slug="home" />
       </section>

@@ -5,9 +5,9 @@ import { FeatureGlyph } from "@/components/marketing-visuals";
 import { ProductFrame } from "@/components/product-frame";
 
 export const metadata: Metadata = {
-  title: "Contact SpineWorkspace | Product and Enterprise Inquiries",
+  title: "Contact Spine Workspace | Product and Enterprise Inquiries",
   description:
-    "Talk to the SpineWorkspace team about an organization deployment, AI-host connection, integration, or security requirement.",
+    "Talk to the Spine Workspace team about an organization deployment, AI-host connection, integration, or security requirement.",
 };
 
 const STARTING_POINTS = [

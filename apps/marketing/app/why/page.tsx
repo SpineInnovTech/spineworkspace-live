@@ -6,9 +6,9 @@ import type { SitePage } from "@/lib/page-content";
 
 const page: SitePage = {
   slug: "why",
-  seoTitle: "Why SpineWorkspace | Shared Context With Human Control",
+  seoTitle: "Why Spine Workspace | Shared Context With Human Control",
   metaDescription:
-    "See why SpineWorkspace brings people and AI into one governed business context without replacing existing tools and connections.",
+    "See why Spine Workspace brings people and AI into one governed business context without replacing existing tools and connections.",
   eyebrow: "The product difference",
   title: "The human and the AI work on the same business context.",
   lead:
@@ -36,7 +36,7 @@ const page: SitePage = {
     {
       kind: "prose",
       text:
-        "SpineWorkspace reuses authorized hosts, connectors, apps, and MCP servers. Spine Network MCP establishes continuity across what is already connected without copying provider credentials into a new silo.",
+        "Spine Workspace is designed to reuse supported, authorized hosts, connectors, apps, and MCP servers. Spine Network MCP gives compatible hosts access to governed Spine context. Reusing a host-owned connection requires a supported route and its own permissions; provider credentials stay with their owner.",
     },
     { kind: "h2", text: "Useful from the first workday" },
     {
