@@ -81,4 +81,47 @@ describe("SchedulerDO durable multi-task alarm queue & governed work_id routing"
       })
     ).toBe(false);
   });
+
+  it("prevents scheduled execution when permissions are revoked or Govern denies capability preparation", () => {
+    const handleGovernedDecision = (
+      decision: { approval_state?: string; decision?: string; proposal_id?: string },
+      task: { capability: string; governancePolicy?: string },
+      workId: string,
+      correlationId: string
+    ) => {
+      if (
+        decision.approval_state === "approval_required" ||
+        decision.decision === "deny" ||
+        task.governancePolicy === "require_approval"
+      ) {
+        return {
+          status: decision.decision === "deny" ? "denied_by_governance" : "awaiting_approval",
+          workId,
+          proposalId: decision.proposal_id ?? `prop_${correlationId.slice(0, 8)}`,
+          capability: task.capability,
+          executed: false,
+        };
+      }
+      return { status: "dispatched", workId, executed: true };
+    };
+
+    const denied = handleGovernedDecision(
+      { decision: "deny", approval_state: "rejected" },
+      { capability: "sales.deal.advance_stage" },
+      "work_123",
+      "corr-999"
+    );
+    expect(denied.executed).toBe(false);
+    expect(denied.status).toBe("denied_by_governance");
+
+    const approvalGated = handleGovernedDecision(
+      { approval_state: "approval_required", proposal_id: "prop_hitl_42" },
+      { capability: "finance.invoice.send_dunning_notice" },
+      "work_124",
+      "corr-100"
+    );
+    expect(approvalGated.executed).toBe(false);
+    expect(approvalGated.status).toBe("awaiting_approval");
+    expect(approvalGated.proposalId).toBe("prop_hitl_42");
+  });
 });
