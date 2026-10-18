@@ -6,16 +6,17 @@
  * Requires .env at repo root with: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  * Requires apps/web dev server on http://localhost:3000
  */
-import { chromium } from "/Users/nirmal/Github/spineworkspace-live/apps/web/node_modules/playwright/index.mjs";
-import { mkdirSync, readFileSync } from "fs";
+import { chromium } from "@playwright/test";
+import { existsSync, mkdirSync, readFileSync } from "fs";
 import { join } from "path";
 
-const ROOT = "/Users/nirmal/Github/spineworkspace-live";
+const ROOT = process.env.REPO_ROOT || process.cwd();
 const OUT = "/tmp/iw-shots";
 mkdirSync(OUT, { recursive: true });
 
 // Load .env
-const envText = readFileSync(join(ROOT, ".env"), "utf8");
+const envFile = join(ROOT, ".env");
+const envText = existsSync(envFile) ? readFileSync(envFile, "utf8") : "";
 const env = Object.fromEntries(
   envText
     .split("\n")

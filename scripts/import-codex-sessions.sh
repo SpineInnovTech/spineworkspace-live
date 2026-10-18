@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# Import Codex sessions from iCloud to repository
-SOURCE_DIR="/Users/nirmal/Library/Mobile Documents/com~apple~CloudDocs/Documents/Codex"
-TARGET_DIR="/Users/nirmal/Github/spineworkspace-live/docs/codex-sessions"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SOURCE_DIR="${SOURCE_DIR:-${HOME}/Library/Mobile Documents/com~apple~CloudDocs/Documents/Codex}"
+TARGET_DIR="${TARGET_DIR:-${REPO_ROOT}/docs/codex-sessions}"
 
 # Create target directory if it doesn't exist
 mkdir -p "$TARGET_DIR"

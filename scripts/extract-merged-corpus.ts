@@ -20,10 +20,17 @@ import { createHash } from "node:crypto";
 const TENANT_ID = "iw-customer-zero";
 const D1_DB = "spineworkspace-spine-cache";
 
+const MEMORY_ROOT = process.env.MEMORY_ROOT || (process.env.HOME ? join(process.env.HOME, "Github/SpineWorkspace - Memory") : "");
 const MERGED_FILES = [
-  "/Users/nirmal/Github/SpineWorkspace - Memory/Organisational memory/10 AI/merged-session-output.txt",
-  "/Users/nirmal/Github/SpineWorkspace - Memory/Conversation memory/01 Product & Engineering/06-Company-Memory/00-Baseline-Knowledge/00-Original-Material/02-Logs-and-Run-Notes/Work-Logs/Root-Cleanup-2026-05-23/merged_files (3).txt",
-  "/Users/nirmal/Github/SpineWorkspace - Memory/Conversation memory/01 Product & Engineering/06-Company-Memory/00-Baseline-Knowledge/00-Original-Material/02-Logs-and-Run-Notes/Work-Logs/Root-Cleanup-2026-05-23/merged_files (4).txt",
+  join(MEMORY_ROOT, "Organisational memory/10 AI/merged-session-output.txt"),
+  join(
+    MEMORY_ROOT,
+    "Conversation memory/01 Product & Engineering/06-Company-Memory/00-Baseline-Knowledge/00-Original-Material/02-Logs-and-Run-Notes/Work-Logs/Root-Cleanup-2026-05-23/merged_files (3).txt"
+  ),
+  join(
+    MEMORY_ROOT,
+    "Conversation memory/01 Product & Engineering/06-Company-Memory/00-Baseline-Knowledge/00-Original-Material/02-Logs-and-Run-Notes/Work-Logs/Root-Cleanup-2026-05-23/merged_files (4).txt"
+  ),
 ];
 
 interface ExtractedSession {
@@ -235,7 +242,7 @@ function executeBatch(statements: string[], label: string): void {
   try {
     execSync(
       `unset CLOUDFLARE_API_TOKEN && wrangler d1 execute ${D1_DB} --remote --file="${tmpFile}" --yes`,
-      { cwd: "/Users/nirmal/Github/spineworkspace-live", stdio: "pipe", timeout: 60000 }
+      { cwd: process.env.REPO_ROOT || process.cwd(), stdio: "pipe", timeout: 60000 }
     );
     console.log(`  ✅ ${label}`);
   } catch (err: any) {
@@ -296,8 +303,7 @@ async function main() {
     executeBatch(batch, `batch ${batchNum}/${totalBatches} (${batch.length} sessions)`);
   }
 
-  // Write summary to .iw/memory/decisions/
-  const summaryPath = "/Users/nirmal/.iw-memory/memory/decisions/2026-06-05_corpus-extraction.md";
+  const summaryPath = process.env.SUMMARY_PATH || (process.env.HOME ? join(process.env.HOME, ".iw-memory/memory/decisions/2026-06-05_corpus-extraction.md") : "./2026-06-05_corpus-extraction.md");
   const summary = `---
 promote: true
 confidence: 0.9

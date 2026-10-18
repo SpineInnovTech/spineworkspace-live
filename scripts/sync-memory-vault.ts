@@ -25,7 +25,7 @@ if (!TENANT_ID) {
 }
 const FOUNDER_USER_ID = "nirmal";
 const D1_DB = "spineworkspace-spine-cache";
-const MEMORY_ROOT = "/Users/nirmal/.iw-memory";
+const MEMORY_ROOT = process.env.MEMORY_ROOT || (process.env.HOME ? join(process.env.HOME, ".iw-memory") : "./.iw-memory");
 const CONV_PATH = join(MEMORY_ROOT, "memory", "conversational");
 const DECISIONS_PATH = join(MEMORY_ROOT, "memory", "decisions");
 const ORG_PATH = join(MEMORY_ROOT, "memory", "org");
@@ -107,7 +107,7 @@ function executeBatch(statements: string[], label: string): void {
   try {
     execSync(
       `unset CLOUDFLARE_API_TOKEN && wrangler d1 execute ${D1_DB} --remote --file="${tmpFile}" --yes`,
-      { cwd: "/Users/nirmal/Github/spineworkspace-live", stdio: "pipe", timeout: 60000 }
+      { cwd: process.env.REPO_ROOT || process.cwd(), stdio: "pipe", timeout: 60000 }
     );
     console.log(`  ✅ ${label}: ${statements.length} statements executed successfully`);
   } catch (err: any) {

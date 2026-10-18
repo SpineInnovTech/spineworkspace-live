@@ -3,7 +3,7 @@ import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-const MARKETING_IMG_DIR = "/Users/nirmal/Github/spinemarketing-workbench-screenshots/public/images/workbench";
+const MARKETING_IMG_DIR = process.env.MARKETING_IMG_DIR || (process.env.HOME ? path.join(process.env.HOME, "Github/spinemarketing-workbench-screenshots/public/images/workbench") : "/tmp/workbench/ops");
 const TARGET_DIR = path.join(MARKETING_IMG_DIR, "ops");
 fs.mkdirSync(TARGET_DIR, { recursive: true });
 

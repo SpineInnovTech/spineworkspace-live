@@ -13,7 +13,7 @@ import { readdir, readFile, stat } from "fs/promises";
 import { join, relative, basename, dirname } from "path";
 import { randomUUID } from "crypto";
 
-const ORG_MEMORY_ROOT = "/Users/nirmal/Github/SpineWorkspace - Memory/Organisational memory";
+const ORG_MEMORY_ROOT = process.env.ORG_MEMORY_ROOT || (process.env.HOME ? join(process.env.HOME, "Github/SpineWorkspace - Memory/Organisational memory") : "");
 const MCP_URL = "https://mcp.spineworkspace.com";
 const TENANT_ID = "iw-customer-zero";
 const CLIENT_ID = "kiro-iw";

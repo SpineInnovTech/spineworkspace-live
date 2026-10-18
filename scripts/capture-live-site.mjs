@@ -2,7 +2,7 @@
 /**
  * Capture live SpineWorkspace marketing site: screenshots + scroll video.
  */
-import { chromium } from "/Users/nirmal/Github/spineworkspace-live/apps/web/node_modules/playwright/index.mjs";
+import { chromium } from "@playwright/test";
 import { mkdirSync } from "fs";
 
 const OUT = "/tmp/iw-site/shots";

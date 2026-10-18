@@ -131,7 +131,7 @@ const DEFAULT_AGENTS: Omit<Agent, "id" | "tenant_id" | "created_at" | "updated_a
     status: "active",
     capabilities: ["code_audit", "typescript_verification", "architecture_alignment"],
     config: {
-      target_workspace: "/Users/nirmal/Github/spineworkspace-live",
+      target_workspace: process.env.REPO_ROOT || ".",
     },
     last_heartbeat: new Date().toISOString(),
   },

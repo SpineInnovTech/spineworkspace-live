@@ -4,7 +4,7 @@
  * Requires: pnpm dev running on http://localhost:3000
  * Usage:    node scripts/capture-unauth-shots.mjs
  */
-import { chromium } from "/Users/nirmal/Github/spineworkspace-live/apps/web/node_modules/playwright/index.mjs";
+import { chromium } from "@playwright/test";
 import { mkdirSync } from "fs";
 import { join } from "path";
 

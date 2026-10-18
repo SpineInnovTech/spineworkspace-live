@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Capture frames from Loom video via Playwright
-import { chromium } from "/Users/nirmal/Github/spineworkspace-live/apps/web/node_modules/playwright/index.mjs";
+import { chromium } from "@playwright/test";
 import { mkdirSync } from "fs";
 
 const URL = "https://www.loom.com/share/167f3f5f13f14b3d824e5df8beee15c1";
