@@ -39,6 +39,13 @@ export async function POST(request: NextRequest) {
   const option = workRoleOption((body as { role?: unknown }).role);
   if (!option) return json({ error: "work_role_invalid" }, 400);
   try {
+    const initialIdentity = await readWorkspaceIdentity(request.headers);
+    if (initialIdentity.user && !initialIdentity.user.tenantId && !initialIdentity.user.needsTenantSelection) {
+      await (await resolveGatewayFetcher())(`${origin}/api/v1/onboarding/workspace`, {
+        method: "POST", headers: { authorization: bearer, "content-type": "application/json" },
+        body: "{}", cache: "no-store", signal: AbortSignal.timeout(12000),
+      }).catch(() => null);
+    }
     const response = await (await resolveGatewayFetcher())(`${origin}/api/v1/auth/update`, {
       method: "PATCH", headers: { authorization: bearer, "content-type": "application/json" },
       body: JSON.stringify({ work_profile: body }), cache: "no-store", signal: AbortSignal.timeout(8000),

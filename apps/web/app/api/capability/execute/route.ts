@@ -856,7 +856,7 @@ export async function POST(request: NextRequest) {
                 businessMutation: {
                   field: "industry_vertical",
                   previous: (plan.normalizedInput as Record<string, unknown>)?.previousVertical || undefined,
-                  current: externalProviderEvidence.observedFields?.industryVertical || undefined,
+                  current: (externalProviderEvidence.observedFields as Record<string, unknown>)?.industryVertical || undefined,
                 },
               }
             : {}),

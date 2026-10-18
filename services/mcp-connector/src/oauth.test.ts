@@ -558,6 +558,34 @@ describe("Consent chain E2E — session-bound authorization", () => {
     expect((await confirm(env, jwt)).status).toBe(302);
   });
 
+  it("302 — auto-provisions external tenant when new external user authorizes host first (EUJ-04)", async () => {
+    const jwt = await makeSessionJwt({ sub: "U_fresh_external", email: "fresh@example.com", dct: undefined, tenants: {} });
+    let provisionCalled = false;
+    const dbNewUser = {
+      prepare: vi.fn((sql: string) => ({
+        bind: vi.fn((...binds: unknown[]) => ({
+          first: vi.fn(async () => {
+            if (sql.includes("oauth_clients") && binds[0] === clientRow.client_id) return { ...clientRow, tenant_id: "" };
+            if (sql.includes("SELECT tenant_id FROM tenant_users")) return { tenant_id: "tenant-u-fresh-external" };
+            return null;
+          }),
+          all: vi.fn(async () => {
+            if (sql.includes("FROM tenant_users") && !provisionCalled) return { results: [] };
+            if (sql.includes("FROM tenant_users") && provisionCalled) return { results: [{ tenant_id: "tenant-u-fresh-external" }] };
+            return { results: [] };
+          }),
+          run: vi.fn(async () => {
+            if (sql.includes("INSERT OR IGNORE INTO tenant_users")) provisionCalled = true;
+            return {};
+          }),
+        })),
+      })),
+    } as any;
+    const env = e2eEnv({ DB: dbNewUser });
+    const res = await confirm(env, jwt);
+    expect(res.status).toBe(302);
+  });
+
   it("403 — verified session but tenant mismatch", async () => {
     const jwt = await makeSessionJwt({ dct: "other-tenant" });
     expect((await confirm(e2eEnv(), jwt)).status).toBe(403);
