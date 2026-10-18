@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import {
   BarChart3,
   Bot,
@@ -180,25 +180,47 @@ function ActiveView({ view }: { view: ViewId }) {
 
 export function WorkspacePreview() {
   const [activeView, setActiveView] = useState<ViewId>("workbench");
+  const previewId = useId();
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let nextIndex: number;
+    switch (event.key) {
+      case "ArrowRight": nextIndex = (index + 1) % VIEWS.length; break;
+      case "ArrowLeft": nextIndex = (index - 1 + VIEWS.length) % VIEWS.length; break;
+      case "Home": nextIndex = 0; break;
+      case "End": nextIndex = VIEWS.length - 1; break;
+      default: return;
+    }
+
+    event.preventDefault();
+    setActiveView(VIEWS[nextIndex].id);
+    tabRefs.current[nextIndex]?.focus();
+  }
 
   return (
     <div className="ws-workspace-preview">
       <div className="ws-workspace-preview-top">
         <div className="ws-preview-window-dots" aria-hidden="true"><span /><span /><span /></div>
-        <span>SpineWorkspace · My Work</span>
+        <span>Spine Workspace · My Work</span>
         <span className="ws-preview-label">Illustrative interface · no live data</span>
       </div>
 
       <div className="ws-preview-view-tabs" role="tablist" aria-label="Workbench views">
-        {VIEWS.map((view) => {
+        {VIEWS.map((view, index) => {
           const Icon = view.icon;
           return (
             <button
               type="button"
               role="tab"
+              id={`${previewId}-${view.id}`}
+              aria-controls={`${previewId}-panel`}
               aria-selected={activeView === view.id}
+              tabIndex={activeView === view.id ? 0 : -1}
               className={activeView === view.id ? "is-active" : ""}
               onClick={() => setActiveView(view.id)}
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
+              ref={(element) => { tabRefs.current[index] = element; }}
               key={view.id}
             >
               <Icon size={12} /> {view.label}
@@ -230,7 +252,13 @@ export function WorkspacePreview() {
           <span className="ws-preview-profile"><CircleUserRound size={14} /> Profile</span>
         </aside>
 
-        <section className="ws-preview-main" role="tabpanel" aria-label={`${activeView} view`}>
+        <section
+          className="ws-preview-main"
+          role="tabpanel"
+          id={`${previewId}-panel`}
+          aria-labelledby={`${previewId}-${activeView}`}
+          tabIndex={0}
+        >
           <div className="ws-preview-search"><Search size={13} /> Find a work view</div>
           <header className="ws-preview-context">
             <div><span>Account Success · Role-aware view</span><h3>Customer review</h3></div>

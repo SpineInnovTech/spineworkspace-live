@@ -11,8 +11,8 @@ export function SiteFooter() {
     <footer className="ws-footer">
       <div className="ws-footer-callout">
         <div>
-          <p className="ws-eyebrow">The connected workspace for people and AI</p>
-          <h2>Your work already has the data.</h2>
+          <p className="ws-eyebrow">{MARKETING_POSITIONING.category}</p>
+          <h2>{MARKETING_POSITIONING.hero.headline} {MARKETING_POSITIONING.hero.accent}</h2>
           <p>Give people and AI the same governed business context.</p>
         </div>
         <a className="ws-btn ws-btn-primary" href={GET_STARTED.href}>
@@ -22,9 +22,9 @@ export function SiteFooter() {
 
       <div className="ws-footer-top">
         <div className="ws-footer-brand">
-          <Link className="ws-logo" href="/" aria-label="SpineWorkspace home">
+          <Link className="ws-logo" href="/" aria-label="Spine Workspace home">
             <BrandMark />
-            <span>SpineWorkspace</span>
+            <span>Spine Workspace</span>
           </Link>
           <p className="ws-footer-desc">{FOOTER_BRAND_DESCRIPTION}</p>
         </div>
@@ -47,7 +47,7 @@ export function SiteFooter() {
 
       <div className="ws-footer-base">
         <p>
-          SpineWorkspace is built by{" "}
+          Spine Workspace is built by{" "}
           <a href={COMPANY_SITE} rel="noopener noreferrer">{MARKETING_POSITIONING.companyName}</a>.
         </p>
         <p>&copy; {new Date().getFullYear()} {MARKETING_POSITIONING.legalEntity}. All rights reserved.</p>

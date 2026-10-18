@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start -p 5001",
     "test": "vitest run middleware.test.ts lib/*.test.ts",
+    "test:e2e": "playwright test --config=playwright.config.ts",
     "verify:auth-entry": "node scripts/verify-auth-entry.mjs",
     "typecheck": "tsc --noEmit",
     "build:cf:test": "opennextjs-cloudflare build --env test",

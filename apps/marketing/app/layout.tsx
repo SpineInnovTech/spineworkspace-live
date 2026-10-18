@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
 
 import { marketingFontClassName } from "./fonts";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 import "./globals.css";
 import "./spine-theme.css";
 
 export const metadata: Metadata = {
-  title: "SpineWorkspace — The connected workspace for people and AI",
-  description:
-    "A connected workspace where people and their AI Twin work from the same governed business context — across the tools the company already uses.",
-  generator: "SpineWorkspace",
+  title: `${MARKETING_POSITIONING.productName} — ${MARKETING_POSITIONING.category}`,
+  description: MARKETING_POSITIONING.summary,
+  generator: MARKETING_POSITIONING.productName,
   icons: { icon: "/icon.svg" },
 };
 

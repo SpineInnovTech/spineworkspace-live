@@ -20,9 +20,9 @@ export function LensAuthDoor({ lens, fontClassName }: Props) {
     <div className={`ws-site ws-door ${fontClassName ?? ""}`}>
       <a className="ws-skip" href="#content">Skip to content</a>
       <header className="ws-door-header">
-        <a className="ws-logo" href={SPINE_WORKSPACE_APEX} aria-label="SpineWorkspace home">
+        <a className="ws-logo" href={SPINE_WORKSPACE_APEX} aria-label="Spine Workspace home">
           <BrandMark />
-          <span>SpineWorkspace</span>
+          <span>Spine Workspace</span>
         </a>
         <span className="ws-lens-badge">{lens.title}</span>
       </header>
@@ -67,7 +67,7 @@ export function LensAuthDoor({ lens, fontClassName }: Props) {
       <footer className="ws-door-footer">
         <p>{MARKETING_POSITIONING.tagline}</p>
         <p>
-          SpineWorkspace is built by{" "}
+          Spine Workspace is built by{" "}
           <a href={COMPANY_SITE} rel="noopener noreferrer">{MARKETING_POSITIONING.companyName}</a>.
         </p>
       </footer>

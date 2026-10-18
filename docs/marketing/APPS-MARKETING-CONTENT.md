@@ -1,15 +1,15 @@
-# apps/marketing — SpineWorkspace product site content
+# apps/marketing — Spine Workspace product site content
 
-This is the **SpineWorkspace product site** on `spineworkspace.com`. It is not the corporate
+This is the **Spine Workspace product site** on `spineworkspace.com`. It is not the corporate
 site. The corporate site (separate "spine marketing" repo, `spineinnovtech.spineworkspace.com`)
 covers who we are, what we are, the company introduction, and the full product catalog. This
-site speaks for the **product**: what SpineWorkspace is, the solutions it gives, and the
-defensible moat. Choosing SpineWorkspace from the corporate catalog opens this site.
+site speaks for the **product**: what Spine Workspace is, the solutions it gives, and the
+defensible moat. Choosing Spine Workspace from the corporate catalog opens this site.
 
 This site has these surfaces:
 
 1. The product home and product pages at the apex `spineworkspace.com` (product, solutions,
-   platform, integrations, pricing, contact — see `PRODUCT-SITE-COPY-PACK.md`).
+   platform, integrations, pricing, contact — see `apps/marketing/lib/page-content.ts` and `page-content-2.ts`).
 2. A sign-in and sign-up door on each operating subdomain (`{lens}.spineworkspace.com`).
 
 Same workspace. Same tenant. Same governed business context. The subdomain selects the work
@@ -33,11 +33,13 @@ Host spelling: `support.spineworkspace.com`, not `suppport`. `ops.spineworkspace
 
 Category: The connected workspace for people and AI
 
-Headline: Your work already has the data. SpineWorkspace gives it context.
+Headline: Keep Your AI. Keep Your Tools. Connect Your Work.
 
-Support: A connected workspace where people and their AI Twin work from the same governed
-business context — across the tools and hosts the company already uses. We don't reinvent your
-connections; Spine Network MCP establishes continuity across what's already connected.
+Support: Keep the AI host and tools you already use. Spine Workspace brings permitted business
+context and living memory into one shared workspace for people and AI.
+
+Nearby qualification: Host connections depend on supported integrations and your permissions.
+Adding Spine Network MCP does not automatically expose a host's private connectors.
 
 Primary: Start your workspace
 Secondary: See how work comes together
@@ -53,7 +55,7 @@ happens. Useful from day one, with no reengineering.
 
 Proof line: Nothing consequential runs until you accept it.
 
-The product pages (full copy in `PRODUCT-SITE-COPY-PACK.md`): `/product`, `/platform`,
+The product pages (copy in `apps/marketing/lib/page-content.ts`, `page-content-2.ts`, and `solutions-and-resources.ts`): `/product`, `/platform`,
 `/solutions` + `/solutions/[hostLabel]`, `/integrations`, `/pricing`, `/contact`.
 
 Lens entry, as text links, not a second homepage:
@@ -62,14 +64,14 @@ Account Success · Technical Account Success · Business Operations · Finance �
 
 Each link goes to that subdomain’s sign-in.
 
-Footer: SpineWorkspace is a product of Spine InnovTech Private Limited. The corporate link
+Footer: Spine Workspace is a product of Spine InnovTech Private Limited. The corporate link
 returns to the Spine InnovTech corporate site. Trust link states: historical recall does not
 grant authority. No control-plane navigation.
 
 How work comes together, one section, not a catalog:
 
-Sign in through the lens you work in. Land in My Work. Discovery reads the host the company
-already uses. The Twin prepares. A person or policy grants the exact scope. The connected
+Sign in through the lens you work in. Land in My Work. Discovery reads supported capabilities the host
+exposes and permissions allow. The Twin prepares. A person or policy grants the exact scope. The connected
 system acts. The result is verified.
 
 Day 1: a ready-to-work workspace — My Work, Today, tasks, lists, connect sources. No reengineering.
@@ -84,7 +86,7 @@ Close: Stop rebuilding context every morning.
 
 Every subdomain uses this frame. Only the lens name, the work line, and the examples change.
 
-Title: Sign in to {Lens} · SpineWorkspace
+Title: Sign in to {Lens} · Spine Workspace
 
 Headline: {Lens}. Same workspace. Your work.
 
