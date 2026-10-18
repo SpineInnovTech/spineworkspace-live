@@ -1266,6 +1266,7 @@ describe("Gateway", () => {
         membershipTenantIds: ["t1"],
         roles: ["member"],
         needsTenantSelection: false,
+        surface: "spineworkspace-web",
       });
 
       const req = new Request(

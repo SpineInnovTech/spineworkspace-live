@@ -99,7 +99,12 @@ export function validateUserTenantAccess(client: OAuthClient, userTenantId: stri
     throw new Error("User tenant is required for OAuth consent");
   }
 
-  // v1: Single-tenant model. Client is bound to exactly one tenant.
+  // Dynamic/unpinned clients bind to the authorizing user's tenant
+  if (!client.tenant_id) {
+    return userTenantId;
+  }
+
+  // Pinned single-tenant clients: User's tenant MUST match client's registered tenant_id
   if (userTenantId !== client.tenant_id) {
     throw new Error(
       `User's workspace (${userTenantId}) is not authorized for this client (bound to ${client.tenant_id})`
