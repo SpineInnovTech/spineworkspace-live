@@ -8,12 +8,101 @@ export interface DomainAgentActivation {
   signalRefs: string[];
 }
 
+const DOMAIN_CLUSTER_MAP: Record<string, string[]> = {
+  revenue: ["sales", "marketing", "revops", "revenue"],
+  account_success: ["customer_success", "account_success"],
+  product_service: ["engineering", "product", "support", "product_service"],
+  operations: ["finance", "revops", "operations"],
+  internal: ["people", "legal", "executive", "internal"],
+};
+
 const CANONICAL_DOMAIN_AGENT_CATALOG: ReadonlyArray<{
   domainAgentId: string;
   domain: string;
   departments: readonly string[];
   keywords: RegExp;
 }> = [
+  // ── 13 Canonical Business Domains ──
+  {
+    domainAgentId: "domain:executive",
+    domain: "executive",
+    departments: ["executive", "founder", "leadership", "board"],
+    keywords: /\b(arr|mrr|runway|burn|ebitda|board|investor|strategy)\b/i,
+  },
+  {
+    domainAgentId: "domain:sales",
+    domain: "sales",
+    departments: ["sales", "commercial", "growth"],
+    keywords: /\b(deal|pipeline|opportunity|lead|quote|expansion|upsell|win_rate)\b/i,
+  },
+  {
+    domainAgentId: "domain:revops",
+    domain: "revops",
+    departments: ["revops", "revenue_operations"],
+    keywords: /\b(forecast|quota|attainment|territory|pipeline_coverage)\b/i,
+  },
+  {
+    domainAgentId: "domain:customer_success",
+    domain: "customer_success",
+    departments: ["customer_success", "cs", "account_management", "renewals", "tam"],
+    keywords: /\b(renewal|churn|nrr|grr|adoption|health_score|onboarding|qbr|champion)\b/i,
+  },
+  {
+    domainAgentId: "domain:support",
+    domain: "support",
+    departments: ["support", "service", "helpdesk"],
+    keywords: /\b(ticket|sla|csat|first_response|resolution_time|backlog)\b/i,
+  },
+  {
+    domainAgentId: "domain:marketing",
+    domain: "marketing",
+    departments: ["marketing", "demand", "content"],
+    keywords: /\b(campaign|cac|mql|sql|attribution|impressions|funnel)\b/i,
+  },
+  {
+    domainAgentId: "domain:finance",
+    domain: "finance",
+    departments: ["finance", "accounting", "billing", "treasury"],
+    keywords: /\b(invoice|payment|dunning|ar_aging|cash|collections|margin)\b/i,
+  },
+  {
+    domainAgentId: "domain:operations",
+    domain: "operations",
+    departments: ["operations", "bizops", "procurement"],
+    keywords: /\b(process|cycle_time|throughput|vendor|procurement|efficiency)\b/i,
+  },
+  {
+    domainAgentId: "domain:product",
+    domain: "product",
+    departments: ["product", "design", "ux"],
+    keywords: /\b(feature|adoption|roadmap|spec|backlog|engagement|dau|mau)\b/i,
+  },
+  {
+    domainAgentId: "domain:engineering",
+    domain: "engineering",
+    departments: ["engineering", "devops", "sre", "tech"],
+    keywords: /\b(incident|deploy|sprint|bug|latency|uptime|mttr|repository|pr)\b/i,
+  },
+  {
+    domainAgentId: "domain:people",
+    domain: "people",
+    departments: ["people", "hr", "talent", "recruiting"],
+    keywords: /\b(hiring|attrition|headcount|engagement|comp_band|employee)\b/i,
+  },
+  {
+    domainAgentId: "domain:legal",
+    domain: "legal",
+    departments: ["legal", "compliance", "regulatory"],
+    keywords: /\b(contract|clause|obligation|nda|terms|compliance|audit)\b/i,
+  },
+  {
+    domainAgentId: "domain:platform",
+    domain: "platform",
+    departments: ["platform", "infrastructure", "it", "ecosystem"],
+    keywords: /\b(connector|mcp|integration|health|sync|capability|token)\b/i,
+  },
+
+  // ── Canonical Domain Clusters (Backward-Compatibility) ──
   {
     domainAgentId: "domain:revenue",
     domain: "revenue",
@@ -33,17 +122,13 @@ const CANONICAL_DOMAIN_AGENT_CATALOG: ReadonlyArray<{
     keywords: /\b(incident|ticket|sla|csat|deploy|sprint|bug|outage|feature|latency)\b/i,
   },
   {
-    domainAgentId: "domain:operations",
-    domain: "operations",
-    departments: ["finance", "revops", "operations", "bizops", "procurement"],
-    keywords: /\b(invoice|payment|forecast|quota|margin|burn|runway|billing|ar_aging)\b/i,
-  },
-  {
     domainAgentId: "domain:internal",
     domain: "internal",
     departments: ["hr", "people", "legal", "compliance", "executive", "founder", "leadership"],
     keywords: /\b(contract|clause|obligation|hiring|attrition|board|governance|policy)\b/i,
   },
+
+  // ── Personal Boundary (Private Workspace Boundary) ──
   {
     domainAgentId: "domain:personal",
     domain: "personal",
@@ -73,9 +158,23 @@ export function resolveActiveDomainAgents(params: {
   const roleLower = (params.role ?? "").toLowerCase();
   const activations: DomainAgentActivation[] = [];
 
+  const isClusterDomain = (domain: string): boolean => {
+    return domain in DOMAIN_CLUSTER_MAP;
+  };
+
+  const isDomainPermitted = (domain: string): boolean => {
+    const domainLower = domain.toLowerCase();
+    if (!allowedSet || allowedSet.has("*")) {
+      // When unrestricted, use the 13 canonical domains + personal boundary (suppress duplicate cluster aliases)
+      return !isClusterDomain(domainLower);
+    }
+    // When tenant explicitly allows a domain, check exact match
+    return allowedSet.has(domainLower);
+  };
+
   for (const entry of CANONICAL_DOMAIN_AGENT_CATALOG) {
     // Enforce tenant entitlement boundary if allowedDomains is specified
-    if (allowedSet && !allowedSet.has(entry.domain) && !allowedSet.has("*")) {
+    if (!isDomainPermitted(entry.domain)) {
       continue;
     }
 

@@ -7,6 +7,8 @@ import type { Env } from "./types";
 import { normalizeSchema } from "../../schema-ai/src/normalizer";
 import {
   computeSemanticSchemaAlignment,
+  detectCrossDomainConflicts,
+  evaluateDomainSpecialistInvestigation,
   evaluateSemanticTriage,
   synthesizeCollaborationBrief,
   synthesizeLearnedProfilePatch,
@@ -309,7 +311,10 @@ describe("Universal 9-Step Product Loop — Multi-Tenant, Multi-Role, Zero-Hardc
       expect(collabBrief.evidence_refs).toContain(`account:${scenario.entityId}`);
 
       // ── Step 6: Twin Reasoning & Single-Authority Govern Preparation ──
-      const reasoning = await reasonAboutContext(context, env, scenario.tenantId);
+      context.collaborationBrief = collabBrief as unknown as Record<string, unknown>;
+      const reasoning = await reasonAboutContext(context, env, scenario.tenantId, {
+        collaborationBrief: collabBrief,
+      });
       const proposals = await generateProposals(reasoning, env, scenario.tenantId);
       expect(proposals).toHaveLength(1);
       expect(proposals[0].id).toBe(`gov-plan-${scenario.tenantId}`);
@@ -318,6 +323,9 @@ describe("Universal 9-Step Product Loop — Multi-Tenant, Multi-Role, Zero-Hardc
       expect(proposals[0].action.workId).toBe(scenario.workId);
       expect(proposals[0].action.goalId).toBe(scenario.goalId);
       expect(proposals[0].action.kpiId).toBe(scenario.kpiId);
+      expect(proposals[0].action.evidenceRefs).toEqual(
+        expect.arrayContaining([`account:${scenario.entityId}`])
+      );
 
       // ── Step 7: Human Approval & Hermes Dispatch ──
       const unapprovedDispatch = await dispatchApproved(proposals, env);
@@ -409,4 +417,176 @@ describe("Universal 9-Step Product Loop — Multi-Tenant, Multi-Role, Zero-Hardc
       expect(learnedPatch.preferred_format).toBe(scenario.expectedFormat);
     });
   }
+
+  it("verifies the full cross-domain coordination sequence: Domain Agents → Coworker → Structured CollaborationBrief → Twin → Govern → Hermes", async () => {
+    const actSend = vi.fn();
+    const env: Env = {
+      TWIN_STATE: {} as Env["TWIN_STATE"],
+      TWIN_SERVICE_PRINCIPAL_ID: "svc:twin-orchestrator",
+      GATEWAY_CONNECTOR_AUTH_SECRET: "gw-secret",
+      GATEWAY: {
+        fetch: vi.fn(async () =>
+          new Response(
+            JSON.stringify({
+              contextId: "ctx-meridian",
+              tenantId: "tenant-meridian",
+              selection: { entityId: "acc_meridian_42", entityType: "account" },
+              workRoot: {
+                workId: "work_meridian_sync",
+                accountId: "acc_meridian_42",
+                entityId: "acc_meridian_42",
+                goalId: "goal_retention",
+                kpiIds: ["kpi_dso", "kpi_sla"],
+              },
+              businessContext: { goalId: "goal_retention" },
+              evidence: { signals: [] },
+              policy: {
+                role: "Operations Lead",
+                department: "Finance",
+                approvalRequiredCapabilities: ["finance.invoice.send_dunning_notice"],
+              },
+              capabilities: [],
+              knowledge: { items: [] },
+              memory: { entity: [] },
+              freshness: { status: "fresh", overall: "live" },
+            })
+          )
+        ),
+      } as unknown as Fetcher,
+      INTELLIGENCE: {
+        fetch: vi.fn(async () =>
+          new Response(
+            JSON.stringify({
+              content: JSON.stringify({
+                observations: ["Overdue invoice and active P1 incident detected"],
+                risks: ["Cross-domain friction between billing and support escalation"],
+                suggestedActions: [
+                  {
+                    type: "act_dispatch",
+                    target: "finance.invoice.send_dunning_notice",
+                    capabilityId: "finance.invoice.send_dunning_notice",
+                    workId: "work_meridian_sync",
+                    accountId: "acc_meridian_42",
+                    reasoning: "Send dunning notice for overdue balance",
+                    impact: "Collect receivables",
+                    risk: "Customer churn if dunning is sent during active P1 outage",
+                    requiresApproval: true,
+                    suggestedApprover: "founder",
+                  },
+                ],
+                priority: "high",
+              }),
+            })
+          )
+        ),
+      } as unknown as Fetcher,
+      GOVERN: {
+        fetch: vi.fn(async () =>
+          new Response(
+            JSON.stringify({
+              planId: "gov-plan-meridian-conflict",
+              verdict: "require_approval",
+            })
+          )
+        ),
+      } as unknown as Fetcher,
+      MCP_CONNECTOR: { fetch: vi.fn(async () => new Response(JSON.stringify({ status: "ok" }))) } as unknown as Fetcher,
+      PIPELINE: { fetch: vi.fn() } as unknown as Fetcher,
+      CONTINUITY: { fetch: vi.fn() } as unknown as Fetcher,
+      COORDINATION_QUEUE: { send: vi.fn() } as unknown as Queue,
+      PROPOSAL_QUEUE: { send: vi.fn() } as unknown as Queue,
+      ACT_QUEUE: { send: actSend } as unknown as Queue,
+      CACHE: { get: vi.fn(async () => null), put: vi.fn() } as unknown as KVNamespace,
+      D1: {} as D1Database,
+    };
+
+    // 1. Domain Agents produce findings on the SAME account (Finance vs Support)
+    const financeFinding = evaluateDomainSpecialistInvestigation({
+      domain: "Finance",
+      accountId: "acc_meridian_42",
+      workId: "work_fin_42",
+      signalSummary: "Invoice overdue 45 days; initiate dunning collection on account:acc_meridian_42",
+    });
+    const supportFinding = evaluateDomainSpecialistInvestigation({
+      domain: "Support",
+      accountId: "acc_meridian_42",
+      workId: "work_sup_42",
+      signalSummary: "P1 outage and SLA breach escalation on ticket:inc-900 for account:acc_meridian_42",
+    });
+
+    // 2. Coworker synthesizes structured CollaborationBrief, flags conflict and provides handling recommendation
+    const brief = synthesizeCollaborationBrief(
+      "Account acc_meridian_42 Friction Review",
+      [
+        {
+          from: "agent:finance",
+          to: "agent:coworker",
+          message: "Invoice is overdue on account:acc_meridian_42, scheduling dunning notice.",
+          sent_at: "2026-10-18T00:00:00.000Z",
+        },
+        {
+          from: "agent:support",
+          to: "agent:coworker",
+          message: "Active P1 SLA breach escalation on account:acc_meridian_42 ticket:inc-900.",
+          sent_at: "2026-10-18T00:01:00.000Z",
+        },
+      ],
+      [financeFinding, supportFinding]
+    );
+
+    expect(brief.cross_domain_conflicts).toHaveLength(1);
+    expect(brief.cross_domain_conflicts[0].conflict_type).toBe(
+      "commercial_collection_vs_active_escalation"
+    );
+    expect(brief.cross_domain_conflicts[0].resolution_recommendation).toContain(
+      "Pause automated dunning notice"
+    );
+
+    // 3. Twin context consumes Coworker brief
+    const context = await buildTwinContext(env, "tenant-meridian");
+    context.collaborationBrief = brief as unknown as Record<string, unknown>;
+
+    // 4. Twin reasoning incorporates conflict, flags risk, annotates action with handling recommendation
+    const reasoning = await reasonAboutContext(context, env, "tenant-meridian", {
+      collaborationBrief: brief,
+    });
+    expect(
+      reasoning.observations.some((o) => o.includes("Cross-Domain Conflict on acc_meridian_42"))
+    ).toBe(true);
+    expect(reasoning.risks.some((r) => r.includes("Cross-domain friction"))).toBe(true);
+    expect(reasoning.suggestedActions[0].conflictRefs).toEqual([
+      "commercial_collection_vs_active_escalation",
+    ]);
+    expect(reasoning.suggestedActions[0].handlingRecommendation).toContain(
+      "Pause automated dunning notice"
+    );
+
+    // Coworker does NOT unilaterally delete the action — it preserves governance visibility
+    expect(reasoning.suggestedActions).toHaveLength(1);
+
+    // 5. Govern creates single authoritative proposal
+    const proposals = await generateProposals(reasoning, env, "tenant-meridian");
+    expect(proposals).toHaveLength(1);
+    expect(proposals[0].id).toBe("gov-plan-meridian-conflict");
+    expect(proposals[0].status).toBe("pending");
+    expect(proposals[0].action.conflictRefs).toEqual([
+      "commercial_collection_vs_active_escalation",
+    ]);
+
+    // 6. Human evaluates and approves; Hermes dispatches with full context
+    proposals[0].status = "approved";
+    proposals[0].approvedBy = "usr_ops_lead";
+    proposals[0].approvedAt = "2026-10-18T00:10:00.000Z";
+
+    const dispatched = await dispatchApproved(proposals, env);
+    expect(dispatched).toEqual(["gov-plan-meridian-conflict"]);
+    expect(actSend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        proposal_id: "gov-plan-meridian-conflict",
+        govern_plan_id: "gov-plan-meridian-conflict",
+        work_id: "work_meridian_sync",
+        capability_id: "finance.invoice.send_dunning_notice",
+      })
+    );
+  });
 });
