@@ -29,6 +29,9 @@ export interface Bindings {
    *  Secrets Store bindings resolve asynchronously — accept either the raw
    *  string (tests/plain secrets) or the SecretsStoreSecret handle. */
   DATABASE_URL?: string | { get(): Promise<string> };
+  /** Optional D1 database for durable connector/sync/webhook/schema state across Worker restarts. */
+  DB?: D1Database;
+  INTEGRATION_DB?: D1Database;
 }
 
 // ── Managers ──
@@ -36,6 +39,59 @@ const connectorManager = new ConnectorManager();
 const syncManager = new SyncJobManager(connectorManager);
 const webhookManager = new WebhookManager();
 const schemaManager = new SchemaManager();
+
+async function persistIntegrationRecordToD1(
+  env: Bindings | undefined,
+  capability: string,
+  args: Record<string, unknown>,
+  result: unknown
+): Promise<boolean> {
+  const db = env?.DB ?? env?.INTEGRATION_DB;
+  if (!db || !result || typeof result !== "object") return false;
+
+  const isMutating =
+    /^(connectors\.(install|configure|enable|disable)|sync\.(start|complete|cancel|retry)|webhooks\.(register|pause|resume)|schemas\.(register|normalize)|discovery\.(register|connect))$/.test(
+      capability
+    );
+  if (!isMutating) return false;
+
+  const rec = result as Record<string, unknown>;
+  const recordKey =
+    (typeof rec.id === "string" && rec.id) ||
+    (typeof rec.integrationManagerId === "string" && rec.integrationManagerId) ||
+    `${capability}_${Date.now()}`;
+  const tenantId =
+    (typeof rec.tenantId === "string" && rec.tenantId) ||
+    (typeof args?.tenantId === "string" && args.tenantId) ||
+    "default";
+  const [recordType] = capability.split(".");
+  const sanitizedPayload = { ...rec };
+  if ("secret" in sanitizedPayload) {
+    delete sanitizedPayload.secret;
+  }
+
+  try {
+    await db
+      .prepare(
+        `INSERT INTO integration_state_records (record_key, record_type, tenant_id, payload_json, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5)
+         ON CONFLICT(record_key) DO UPDATE SET
+           payload_json = excluded.payload_json,
+           updated_at = excluded.updated_at`
+      )
+      .bind(
+        recordKey,
+        recordType,
+        tenantId,
+        JSON.stringify(sanitizedPayload),
+        new Date().toISOString()
+      )
+      .run();
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 async function capabilityRegistry(
   env?: Bindings
@@ -380,11 +436,17 @@ function buildApp(_env: Bindings) {
       platform: body.platform as any,
       config: body.config ?? {},
     });
+    const persisted = await persistIntegrationRecordToD1(
+      c.env,
+      "discovery.register",
+      { tenantId },
+      entry
+    );
 
     return c.json({
       success: true,
       authoritative: false,
-      persistence: "process_memory",
+      persistence: persisted ? "d1_durable" : "process_memory",
       tool: entry,
     });
   });
@@ -400,7 +462,7 @@ function buildApp(_env: Bindings) {
     return c.json({
       success: true,
       authoritative: false,
-      persistence: "process_memory",
+      persistence: c.env?.DB || c.env?.INTEGRATION_DB ? "d1_durable" : "process_memory",
       tools,
       total: tools.length,
     });
@@ -426,7 +488,11 @@ function buildApp(_env: Bindings) {
 
     try {
       const result = await handler(args);
-      return c.json({ result });
+      const persisted = await persistIntegrationRecordToD1(c.env, capability, args ?? {}, result);
+      return c.json({
+        result,
+        persistence: persisted ? "d1_durable" : "process_memory",
+      });
     } catch (e: any) {
       return c.json({ error: e.message }, 400);
     }

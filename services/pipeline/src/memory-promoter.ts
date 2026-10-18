@@ -496,6 +496,8 @@ export async function promote(event: SpineWriteEvent, env: PromoterEnv): Promise
       (d.actor as string) ||
       event.source ||
       null;
+    const bridgeKeys = extractMemoryBridgeKeys(event);
+    const relatedIds = [...new Set([event.entity_id, ...Object.values(bridgeKeys)])];
     await db
       .prepare(
         `INSERT INTO org_memory
@@ -516,10 +518,11 @@ export async function promote(event: SpineWriteEvent, env: PromoterEnv): Promise
           source: event.source,
           entity_type: event.entity_type,
           signals: score.signals,
+          bridge_keys: bridgeKeys,
         }),
         now,
         now,
-        JSON.stringify([event.entity_id]),
+        JSON.stringify(relatedIds),
         JSON.stringify(event.domain ? [event.domain] : []),
         "org",
         event.entity_id,
@@ -557,15 +560,81 @@ export async function promote(event: SpineWriteEvent, env: PromoterEnv): Promise
   return score.governanceState === "approved";
 }
 
-function buildMemoryContent(event: SpineWriteEvent, score: PromotionScore): string {
+const MEMORY_BRIDGE_KEY_FIELDS = [
+  "account_id",
+  "linked_deal_id",
+  "linked_ticket_id",
+  "linked_contact_id",
+  "linked_feature_id",
+  "linked_initiative_id",
+  "linked_contract_id",
+  "linked_invoice_id",
+  "work_id",
+  "goal_id",
+  "kpi_id",
+] as const;
+
+export function extractMemoryBridgeKeys(event: SpineWriteEvent): Record<string, string> {
+  const d = (event.data || {}) as Record<string, unknown>;
+  const evObj =
+    d.evidence && typeof d.evidence === "object" && !Array.isArray(d.evidence)
+      ? (d.evidence as Record<string, unknown>)
+      : {};
+  const out: Record<string, string> = {};
+  for (const key of MEMORY_BRIDGE_KEY_FIELDS) {
+    const val = d[key] ?? evObj[key];
+    if (typeof val === "string" && val.trim()) {
+      out[key] = val.trim();
+    }
+  }
+  return out;
+}
+
+function redactMemoryText(raw: string): string {
+  return raw
+    .replace(/\bBearer\s+[A-Za-z0-9._~+/-]{16,}=*/gi, "[REDACTED_CREDENTIAL]")
+    .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{3,}\b/g, "[REDACTED_CREDENTIAL]")
+    .replace(
+      /\b(sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{16,})\b/g,
+      "[REDACTED_CREDENTIAL]"
+    )
+    .replace(/\b\d{3}-\d{2}-\d{4}\b/g, "[REDACTED_SSN]");
+}
+
+export function buildMemoryContent(event: SpineWriteEvent, score: PromotionScore): string {
   const d = event.data || {};
   const facts: string[] = [];
   if (d.status) facts.push(`status=${d.status}`);
-  for (const k of ["arr", "revenue", "amount", "due_date", "owner", "assignee", "priority"]) {
+  if (d.outcome_status) facts.push(`outcome=${d.outcome_status}`);
+  for (const k of [
+    "arr",
+    "mrr",
+    "revenue",
+    "amount",
+    "health_score",
+    "due_date",
+    "renewal_date",
+    "owner",
+    "assignee",
+    "priority",
+    "stage",
+  ]) {
     if (d[k] !== undefined && d[k] !== null) facts.push(`${k}=${d[k]}`);
   }
+  const bridgeKeys = extractMemoryBridgeKeys(event);
+  for (const [bk, bv] of Object.entries(bridgeKeys)) {
+    facts.push(`${bk}=${bv}`);
+  }
   const factStr = facts.length ? ` (${facts.join(", ")})` : "";
-  return `${event.entity_type} "${event.name || event.entity_id}"${factStr} — ${score.signals.join("/")}.`;
+  const rawNarrative =
+    typeof d.summary === "string" && d.summary.trim()
+      ? ` ${d.summary.trim()}`
+      : typeof d.rationale === "string" && d.rationale.trim()
+        ? ` ${d.rationale.trim()}`
+        : "";
+  return redactMemoryText(
+    `${event.entity_type} "${event.name || event.entity_id}"${factStr}${rawNarrative} — ${score.signals.join("/")}.`
+  );
 }
 
 /**

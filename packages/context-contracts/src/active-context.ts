@@ -463,3 +463,314 @@ export interface ActiveContextBundle {
   canonicalSpine?: CanonicalSpineContext | null;
   expiresAt: string;
 }
+
+// ─── Pre-Inference Redaction & Typed Context Budget Allocation ──────────────
+
+const CREDENTIAL_FIELD_RE =
+  /^(access_token|refresh_token|id_token|client_secret|api_key|apikey|api_secret|private_key|password|password_hash|secret|secret_key|authorization|cookie|session_token|webhook_secret|signing_secret|management_key|.*_(secret|api_key|access_token|refresh_token|private_key|password))$/i;
+
+const INLINE_SECRET_PATTERNS: ReadonlyArray<{ pattern: RegExp; replacement: string }> = [
+  { pattern: /\bBearer\s+[A-Za-z0-9._~+/-]{16,}=*/gi, replacement: "[REDACTED_CREDENTIAL]" },
+  {
+    pattern: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{3,}\b/g,
+    replacement: "[REDACTED_CREDENTIAL]",
+  },
+  {
+    pattern:
+      /\b(sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{16,}|AIza[0-9A-Za-z_-]{30,})\b/g,
+    replacement: "[REDACTED_CREDENTIAL]",
+  },
+  {
+    pattern:
+      /\b(api[_-]?key|access[_-]?token|client[_-]?secret|password|authorization)\s*[:=]\s*["']?[A-Za-z0-9._~+/-]{12,}["']?/gi,
+    replacement: "[REDACTED_CREDENTIAL]",
+  },
+  {
+    pattern: /\b\d{3}-\d{2}-\d{4}\b/g,
+    replacement: "[REDACTED_SSN]",
+  },
+];
+
+export interface PreInferenceRedactionResult<T = unknown> {
+  redacted: T;
+  redactionCount: number;
+  redactedPaths: string[];
+}
+
+export function redactTextBeforeInference(text: string): {
+  text: string;
+  redactionCount: number;
+} {
+  if (!text) return { text: "", redactionCount: 0 };
+  let redactionCount = 0;
+  let current = text;
+  for (const { pattern, replacement } of INLINE_SECRET_PATTERNS) {
+    current = current.replace(pattern, () => {
+      redactionCount += 1;
+      return replacement;
+    });
+  }
+  return { text: current, redactionCount };
+}
+
+/**
+ * Redacts sensitive tokens, credentials, and policy-redacted fields BEFORE
+ * untrusted content is sent to any model inference endpoint.
+ */
+export function redactBeforeInference<T = unknown>(
+  value: T,
+  extraRedactedFields: readonly string[] = [],
+  path = "root"
+): PreInferenceRedactionResult<T> {
+  const extraSet = new Set(extraRedactedFields.map((f) => f.toLowerCase()));
+  let redactionCount = 0;
+  const redactedPaths: string[] = [];
+
+  function walk(node: unknown, currentPath: string): unknown {
+    if (typeof node === "string") {
+      const res = redactTextBeforeInference(node);
+      if (res.redactionCount > 0) {
+        redactionCount += res.redactionCount;
+        redactedPaths.push(currentPath);
+      }
+      return res.text;
+    }
+    if (Array.isArray(node)) {
+      return node.map((item, idx) => walk(item, `${currentPath}[${idx}]`));
+    }
+    if (node && typeof node === "object") {
+      const out: Record<string, unknown> = {};
+      for (const [key, val] of Object.entries(node as Record<string, unknown>)) {
+        const keyPath = `${currentPath}.${key}`;
+        if (CREDENTIAL_FIELD_RE.test(key) || extraSet.has(key.toLowerCase())) {
+          redactionCount += 1;
+          redactedPaths.push(keyPath);
+          out[key] = "[REDACTED_CREDENTIAL]";
+        } else {
+          out[key] = walk(val, keyPath);
+        }
+      }
+      return out;
+    }
+    return node;
+  }
+
+  const redacted = walk(value, path) as T;
+  return { redacted, redactionCount, redactedPaths };
+}
+
+export interface ContextSectionBudgets {
+  maxKpis: number;
+  maxRelatedEntities: number;
+  maxSignalsAndEvidence: number;
+  maxKnowledgeItems: number;
+  maxMemoryItemsPerScope: number;
+  maxCapabilities: number;
+  maxUncertaintyItems: number;
+}
+
+export const DEFAULT_CONTEXT_SECTION_BUDGETS: ContextSectionBudgets = {
+  maxKpis: 12,
+  maxRelatedEntities: 15,
+  maxSignalsAndEvidence: 15,
+  maxKnowledgeItems: 10,
+  maxMemoryItemsPerScope: 8,
+  maxCapabilities: 20,
+  maxUncertaintyItems: 10,
+};
+
+export interface BudgetedActiveContextSelection {
+  contractVersion: typeof ACTIVE_CONTEXT_CONTRACT_VERSION;
+  tenantId: string;
+  contextId: string;
+  workAndObjectives: {
+    workRoot: WorkRootContext | null;
+    businessContext: BusinessContextAlignment | null;
+    ranking: ContextRanking | null;
+    sourceRefs: string[];
+  };
+  canonicalEntities: {
+    selection: SelectionContext;
+    entityContext: EntityContext;
+    canonicalSpine: CanonicalSpineContext | null;
+    relatedEntityCount: number;
+    sourceRefs: string[];
+  };
+  signalsAndKpiEvidence: {
+    items: EvidenceItem[];
+    aiOutputs: EvidenceBoundOutput[];
+    sourceRefs: string[];
+  };
+  knowledgeAndContinuity: {
+    knowledgeItems: KnowledgeItem[];
+    completeness: KnowledgeContext["completeness"];
+    missingSources: string[];
+    memory: MemoryScopes;
+    sourceRefs: string[];
+  };
+  capabilitiesAndPolicy: {
+    capabilities: EffectiveCapability[];
+    policy: PolicySnapshot;
+  };
+  provenanceAndUncertainty: {
+    receipt: ContextAssemblyReceipt;
+    freshness: FreshnessSummary;
+    uncertainty: UncertaintySummary;
+    redactionsApplied: number;
+    redactedPaths: string[];
+    sourceRefs: string[];
+  };
+}
+
+/**
+ * Allocates context budgets across the 6 typed, authorized sections of an
+ * ActiveContextBundle, preserving sourceRefs and evidenceIds throughout and
+ * applying pre-inference credential/field redaction before any model boundary.
+ */
+export function allocateActiveContextBudget(
+  bundle: ActiveContextBundle,
+  budgets: Partial<ContextSectionBudgets> = {}
+): BudgetedActiveContextSelection {
+  const cfg: ContextSectionBudgets = { ...DEFAULT_CONTEXT_SECTION_BUDGETS, ...budgets };
+  const policyRedacted = bundle.policy?.redactedFields ?? [];
+  const preRedacted = redactBeforeInference(bundle, policyRedacted, "bundle");
+  const safe = preRedacted.redacted;
+
+  const trimmedBusinessContext: BusinessContextAlignment | null = safe.businessContext
+    ? {
+        ...safe.businessContext,
+        kpis: (safe.businessContext.kpis ?? []).slice(0, cfg.maxKpis),
+      }
+    : null;
+
+  const workRefs = new Set<string>();
+  if (safe.workRoot?.workId) workRefs.add(`work:${safe.workRoot.workId}`);
+  if (trimmedBusinessContext?.objectiveId) workRefs.add(`objective:${trimmedBusinessContext.objectiveId}`);
+  if (trimmedBusinessContext?.goalId) workRefs.add(`goal:${trimmedBusinessContext.goalId}`);
+  for (const c of safe.ranking?.contributions ?? []) {
+    for (const ref of c.evidenceRefs ?? []) workRefs.add(ref);
+  }
+
+  const entityRefs = new Set<string>();
+  if (safe.selection?.entityId) entityRefs.add(`entity:${safe.selection.entityId}`);
+  if (safe.canonicalSpine?.entityId) entityRefs.add(`neon:${safe.canonicalSpine.entityId}`);
+  const relatedCount = Array.isArray((safe.entity360 as unknown as Record<string, unknown>)?.relationships)
+    ? Math.min(
+        ((safe.entity360 as unknown as { relationships: unknown[] }).relationships ?? []).length,
+        cfg.maxRelatedEntities
+      )
+    : 0;
+
+  const prioritizedEvidence = [...(safe.evidence?.items ?? [])]
+    .sort((a, b) => {
+      const freshOrder = { live: 0, recent: 1, stale: 2, historical: 3 };
+      return (freshOrder[a.freshness] ?? 4) - (freshOrder[b.freshness] ?? 4);
+    })
+    .slice(0, cfg.maxSignalsAndEvidence);
+  const allowedEvidenceIds = new Set(prioritizedEvidence.map((e) => e.evidenceId));
+  const validAiOutputs = (safe.evidence?.aiOutputs ?? []).filter((out) =>
+    out.evidenceIds.every((id) => allowedEvidenceIds.has(id))
+  );
+  const evidenceRefs = new Set<string>(prioritizedEvidence.map((e) => e.sourceRef).filter(Boolean));
+
+  const knowledgeItems = (safe.knowledge?.items ?? []).slice(0, cfg.maxKnowledgeItems);
+  const memory: MemoryScopes = {
+    work: (safe.memory?.work ?? []).slice(0, cfg.maxMemoryItemsPerScope),
+    entity: (safe.memory?.entity ?? []).slice(0, cfg.maxMemoryItemsPerScope),
+    organization: (safe.memory?.organization ?? []).slice(0, cfg.maxMemoryItemsPerScope),
+    user: (safe.memory?.user ?? []).slice(0, cfg.maxMemoryItemsPerScope),
+    session: (safe.memory?.session ?? []).slice(0, cfg.maxMemoryItemsPerScope),
+  };
+  const continuityRefs = new Set<string>();
+  for (const k of knowledgeItems) {
+    for (const r of k.sourceRefs ?? []) continuityRefs.add(r);
+  }
+  for (const scope of Object.values(memory)) {
+    for (const m of scope) {
+      for (const r of m.sourceRefs ?? []) continuityRefs.add(r);
+    }
+  }
+
+  const capabilities = (safe.capabilities ?? []).slice(0, cfg.maxCapabilities);
+  const uncertainty: UncertaintySummary = {
+    items: (safe.uncertainty?.items ?? []).slice(0, cfg.maxUncertaintyItems),
+    unresolvedLinkCount: safe.uncertainty?.unresolvedLinkCount ?? 0,
+  };
+
+  const allProvenanceRefs = new Set<string>([
+    ...(safe.receipt?.sourceRefs ?? []),
+    ...(safe.freshness?.sources ?? []).map((s) => s.sourceRef),
+    ...workRefs,
+    ...entityRefs,
+    ...evidenceRefs,
+    ...continuityRefs,
+  ]);
+
+  return {
+    contractVersion: ACTIVE_CONTEXT_CONTRACT_VERSION,
+    tenantId: safe.tenantId,
+    contextId: safe.contextId,
+    workAndObjectives: {
+      workRoot: safe.workRoot ?? null,
+      businessContext: trimmedBusinessContext,
+      ranking: safe.ranking ?? null,
+      sourceRefs: [...workRefs],
+    },
+    canonicalEntities: {
+      selection: safe.selection,
+      entityContext: safe.entityContext,
+      canonicalSpine: safe.canonicalSpine ?? null,
+      relatedEntityCount: relatedCount,
+      sourceRefs: [...entityRefs],
+    },
+    signalsAndKpiEvidence: {
+      items: prioritizedEvidence,
+      aiOutputs: validAiOutputs,
+      sourceRefs: [...evidenceRefs],
+    },
+    knowledgeAndContinuity: {
+      knowledgeItems,
+      completeness: safe.knowledge?.completeness ?? "none",
+      missingSources: safe.knowledge?.missingSources ?? [],
+      memory,
+      sourceRefs: [...continuityRefs],
+    },
+    capabilitiesAndPolicy: {
+      capabilities,
+      policy: safe.policy,
+    },
+    provenanceAndUncertainty: {
+      receipt: safe.receipt,
+      freshness: safe.freshness,
+      uncertainty,
+      redactionsApplied: preRedacted.redactionCount,
+      redactedPaths: preRedacted.redactedPaths,
+      sourceRefs: [...allProvenanceRefs],
+    },
+  };
+}
+
+/**
+ * Converts a typed, budgeted, pre-redacted BudgetedActiveContextSelection into
+ * a deterministic prompt representation ONLY at the final model inference boundary.
+ */
+export function renderInferenceContextFromBundle(
+  selection: BudgetedActiveContextSelection
+): string {
+  const sections: string[] = [
+    `[CONTEXT_CONTRACT=${selection.contractVersion} tenant=${selection.tenantId} contextId=${selection.contextId}]`,
+    `=== 1. CURRENT WORK & OBJECTIVE CHAIN ===`,
+    JSON.stringify(selection.workAndObjectives),
+    `=== 2. CANONICAL ENTITIES & RELATIONSHIPS ===`,
+    JSON.stringify(selection.canonicalEntities),
+    `=== 3. SIGNALS & KPI EVIDENCE ===`,
+    JSON.stringify(selection.signalsAndKpiEvidence),
+    `=== 4. KNOWLEDGE & CONTINUITY ===`,
+    JSON.stringify(selection.knowledgeAndContinuity),
+    `=== 5. CAPABILITIES & POLICY ===`,
+    JSON.stringify(selection.capabilitiesAndPolicy),
+    `=== 6. PROVENANCE, FRESHNESS & UNCERTAINTY ===`,
+    JSON.stringify(selection.provenanceAndUncertainty),
+  ];
+  return sections.join("\n");
+}

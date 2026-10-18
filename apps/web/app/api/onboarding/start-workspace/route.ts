@@ -8,9 +8,23 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
 export async function GET(request: NextRequest) {
-  const identity = await readWorkspaceIdentity(request.headers);
+  let identity = await readWorkspaceIdentity(request.headers);
   if (!identity.user) return json({ error: identity.status === 401 ? "authentication_required" : "workspace_unavailable" }, identity.status);
-  const user = identity.user;
+  let user = identity.user;
+  if (!user.tenantId && !user.needsTenantSelection) {
+    const bearer = bearerFromRequestHeaders(request.headers);
+    const origin = configuredGatewayOrigin();
+    if (bearer && origin) {
+      const provisioned = await (await resolveGatewayFetcher())(`${origin}/api/v1/onboarding/workspace`, {
+        method: "POST", headers: { authorization: bearer, "content-type": "application/json" },
+        body: "{}", cache: "no-store", signal: AbortSignal.timeout(12000),
+      }).catch(() => null);
+      if (provisioned?.ok) {
+        identity = await readWorkspaceIdentity(request.headers);
+        if (identity.user) user = identity.user;
+      }
+    }
+  }
   if (!user.tenantId || user.needsTenantSelection) return json({ error: user.needsTenantSelection ? "tenant_selection_required" : "membership_required" }, 409);
   return json({ workProfile: user.workProfile, availableWorkRoles: user.availableWorkRoles, tenantName: user.tenantName });
 }

@@ -16,10 +16,11 @@ describe("verified membership work-profile persistence", () => {
     tenantId = randomUUID(); principalId = randomUUID();
     beforeWrite = null;
     raw = new DatabaseSync(":memory:");
-    raw.exec(`CREATE TABLE tenants (id TEXT PRIMARY KEY, name TEXT, slug TEXT, plan TEXT);
+    raw.exec(`CREATE TABLE tenants (id TEXT PRIMARY KEY, name TEXT, slug TEXT, plan TEXT, updated_at TEXT);
       CREATE TABLE tenant_users (id TEXT PRIMARY KEY, tenant_id TEXT, principal_id TEXT, email TEXT,
-        name TEXT, role TEXT, status TEXT, metadata TEXT, department TEXT, updated_at TEXT);`);
-    raw.prepare("INSERT INTO tenants VALUES (?, 'Example organization', 'example', 'free')").run(tenantId);
+        name TEXT, role TEXT, status TEXT, metadata TEXT, department TEXT, updated_at TEXT);
+      CREATE TABLE tenant_spine_config (tenant_id TEXT PRIMARY KEY, domains TEXT, industry TEXT, schema_version TEXT, subscription_tier TEXT, created_at TEXT, updated_at TEXT);`);
+    raw.prepare("INSERT INTO tenants VALUES (?, 'Example organization', 'example', 'free', NULL)").run(tenantId);
     raw.prepare("INSERT INTO tenant_users VALUES (?, ?, ?, 'member@example.test', 'Member', 'owner', 'active', '{}', NULL, NULL)")
       .run(randomUUID(), tenantId, principalId);
     const db = { prepare(sql: string) { return { bind(...args: Array<string | number | null>) { return {
@@ -90,14 +91,19 @@ describe("verified membership work-profile persistence", () => {
   });
   it("persists organization and industry as descriptive context without changing membership or losing other metadata", async () => {
     raw.prepare("UPDATE tenant_users SET metadata = ?").run(JSON.stringify({ preference: "retain", membership_source: "verified_identity" }));
-    const response = await update({ work_profile: { role: "sales-rep", organization: "Example organization", industry: "saas" } });
+    const response = await update({ work_profile: { role: "sales-rep", organization: "Spine InnovTech", industry: "saas" } });
     expect(response.status).toBe(200);
     const me = await routeAuthRequest(new Request("https://gateway.test/api/v1/auth/me", { headers: { authorization: "Bearer verified-fixture" } }), env);
     expect(await me.json()).toMatchObject({ user: { role: "owner" }, tenant_id: tenantId, work_profile: {
-      role: "sales-rep", projectionId: "sales", organization: "Example organization", industry: "saas",
+      role: "sales-rep", projectionId: "sales", organization: "Spine InnovTech", industry: "saas",
     } });
     const saved = raw.prepare("SELECT metadata FROM tenant_users").get() as { metadata: string };
     expect(JSON.parse(saved.metadata)).toMatchObject({ preference: "retain", membership_source: "verified_identity" });
+    const tenantRow = raw.prepare("SELECT name FROM tenants WHERE id = ?").get(tenantId) as { name: string };
+    expect(tenantRow.name).toBe("Spine InnovTech");
+    const spineCfg = raw.prepare("SELECT domains, industry FROM tenant_spine_config WHERE tenant_id = ?").get(tenantId) as { domains: string; industry: string };
+    expect(spineCfg.industry).toBe("saas");
+    expect(JSON.parse(spineCfg.domains)).toEqual(expect.arrayContaining(["sales", "personal"]));
   });
   it("does not bind a selected tenant by matching another principal's email", async () => {
     identity.resolve.mockResolvedValue({ userId: randomUUID(), email: "member@example.test", tenantId, roles: ["owner"] });
