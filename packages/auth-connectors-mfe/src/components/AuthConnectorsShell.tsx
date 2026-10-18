@@ -104,7 +104,8 @@ export function AuthConnectorsShell({
 
   const handleAuthSuccess = (userData: unknown) => {
     onAuthSuccess?.(userData);
-    if (userData.metadata?.onboardingComplete === false) {
+    const userRecord = userData as { metadata?: { onboardingComplete?: boolean } } | null;
+    if (userRecord?.metadata?.onboardingComplete === false) {
       setView("onboarding");
     } else {
       setView("connectors");

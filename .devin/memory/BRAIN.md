@@ -42,15 +42,22 @@ Workbench. `apps/web` = sole frontend. UI is the primary P0.
   other value formats. Repo `.infisical.json` points here.
 - AWS Secrets Manager/SSM migration deferred to the AWS dev move.
 
-## Agent-fleet disposition (commit `f9245f2f`)
+## Agent-fleet disposition (commit `f9245f2f` + updated 2026-10-18)
 
 - Donor report reconciled — **no port required**.
 - Preserved: 7 core + 18 domain twins + 4 subagents taxonomy, activation
   drawer, OODA action grammar, continuity-gated activation, model-routing
   abstraction.
-- GAP: platform fleet page renders demo `initialAgents` — no authoritative
-  per-agent runtime contract exists (iw-agent-runtime + twin-orchestrator
-  checked). Wiring it is a separate architectural design, not a fix.
+- **Canonical Blueprint 37 Ratified (`docs/canonical/37-AGENTIC-TRANSFORMATION-AND-COORDINATION-BLUEPRINT.md`):**
+  - **Two Roles of Hermes:** Hermes Agent (cognitive Twin runtime, `One Human ↔ One Twin`, domain agents delegated via `agents.delegate`) vs Hermes Execution Plane (`services/hermes/`, sole executor of `POST /execute` via `AuthorizedExecutionCommand` after `Govern` approval).
+  - **Core Agent Modernization:** Triage, Discovery, Schema, Twin, Coworker, Auto-Tuner, Context Assembly mapped to `@spineworkspace/skills` replacing static shell scripts.
+  - **Host Connected Environment:** 11 surfaces (Providers, Models, Apps, Tools, Plugins, MCPs, Schedules, Workflows, Automations, Hooks, Webhooks) governed via CapabilityFabric -> Govern -> Hermes.
+  - **13 Domain Agents:** Mapped to Spine tables, `KPI_FAMILY_REGISTRY`, signal triggers, and work templates.
+  - **4 Immediate Implementation Steps:**
+    1. Parameterize `DomainSpecialistAgent` in `services/iw-agent-runtime/` using `DOMAIN_COVERAGE_REGISTRY` & `agent-roles` skill.
+    2. Upgrade `CollaborationLogAgent.getSummary()` from line-count stub to multi-agent semantic synthesis.
+    3. Wire `TwinAgent.propose()` directly to `services/intelligence` -> `services/govern` -> `services/hermes`.
+    4. Route `SchedulerDO.alarm()` and KPI breaches to `TriageAgent` to enforce `work_id` tracking.
 - `mimo` is unverified external vocabulary — never add to the model catalog
   without approved OmniRoute/provider support.
 - 29 registry definitions ≠ 29 active agents; runtime availability is

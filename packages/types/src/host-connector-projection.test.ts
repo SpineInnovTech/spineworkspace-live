@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  completeManagedConnectionChain,
   normalizeAccountKey,
   projectHostConnector,
   projectHostObject,
@@ -30,6 +31,8 @@ function createDb() {
   const rows = new Map<string, Row>();
   const objects = new Map<string, FabricRow>();
   const tenantConnections: { id: string; provider: string }[] = [];
+  const spineEntities = new Map<string, { id: string; tenant_id: string; type: string; data: string }>();
+  const spineLinks = new Map<string, { id: string; tenant_id: string; source_id: string; target_id: string; link_type: string }>();
   const db: D1DatabaseLike = {
     prepare(sql: string) {
       return {
@@ -59,6 +62,14 @@ function createDb() {
               } else if (sql.startsWith("INSERT INTO tenant_connections")) {
                 const [id, _t, _w, _c, _ct, provider] = binds as string[];
                 tenantConnections.push({ id, provider });
+              } else if (sql.includes("INSERT INTO spine_entities")) {
+                const [id, tenant, sourceId, name, data] = binds as string[];
+                const typeMatch = sql.match(/'(ecosystem\.[a-z_]+)'/);
+                spineEntities.set(id, { id, tenant_id: tenant, type: typeMatch?.[1] || "", data: data || name || sourceId });
+              } else if (sql.includes("INTO spine_entity_links")) {
+                const [id, tenant, source_id, target_id] = binds as string[];
+                const linkMatch = sql.match(/'([a-z_]+_has_[a-z_]+)'/);
+                spineLinks.set(id, { id, tenant_id: tenant, source_id, target_id, link_type: linkMatch?.[1] || "" });
               } else if (sql.startsWith("INSERT INTO tenant_fabric_objects")) {
                 const [id, tenant, type, key, , _status, bindings, meta] = binds as string[];
                 objects.set(`${tenant}|${key}`, {
@@ -117,7 +128,7 @@ function createDb() {
       };
     },
   };
-  return { db, rows, objects, tenantConnections };
+  return { db, rows, objects, tenantConnections, spineEntities, spineLinks };
 }
 
 const actor = { tenantId: "t1", userId: "u1" };
@@ -136,6 +147,37 @@ describe("host connector projection — account-aware dedup", () => {
     expect(accounts["work@acme.com"].hosts.sort()).toEqual(["claude", "devin"]);
     // host-independent ref — the same account collapses to one connection id
     expect(accounts["work@acme.com"].connection_ref).toBe("managed:apollo:work@acme.com");
+  });
+
+  it("projects ecosystem.tenant, ecosystem.provider, and ecosystem.connection_route into spine_entities", async () => {
+    const { db, spineEntities, spineLinks } = createDb();
+    const res = await projectHostConnector(
+      db,
+      actor,
+      { provider: "github", status: "connected", account_label: "nirmpapri@gmail.com" },
+      { host: "cursor", origin: "host_composed" }
+    );
+    await completeManagedConnectionChain(
+      { DB: db },
+      actor,
+      "github",
+      res.connection_id!,
+      "cursor",
+      "connected",
+      ["repo"],
+      false
+    );
+    expect(spineEntities.get("ent_eco_tenant_t1")?.type).toBe("ecosystem.tenant");
+    expect(spineEntities.get("ent_eco_prov_t1_github")?.type).toBe("ecosystem.provider");
+    expect(spineEntities.get("ent_eco_route_t1_cursor_github")?.type).toBe(
+      "ecosystem.connection_route"
+    );
+    expect(spineLinks.get("lnk_ent_eco_tenant_t1_ent_eco_prov_t1_github")?.link_type).toBe(
+      "tenant_has_provider"
+    );
+    expect(
+      spineLinks.get("lnk_ent_eco_prov_t1_github_ent_eco_route_t1_cursor_github")?.link_type
+    ).toBe("provider_has_route");
   });
 
   it("keeps two different accounts of one provider as separate pieces", async () => {

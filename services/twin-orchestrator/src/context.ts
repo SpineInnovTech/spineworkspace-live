@@ -1,3 +1,10 @@
+import {
+  ACTIVE_CONTEXT_CONTRACT_VERSION,
+  allocateActiveContextBudget,
+  buildContextAssemblyReceipt,
+  renderInferenceContextFromBundle,
+  type ActiveContextBundle,
+} from "../../../packages/context-contracts/src/active-context";
 import type { Env, TwinContext } from "./types";
 
 const TWIN_SCOPES = ["memory", "entity", "evidence", "knowledge", "capabilities"] as const;
@@ -20,12 +27,134 @@ function asArray(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
+function coerceActiveContextBundle(
+  assembled: Record<string, unknown>,
+  tenantId: string,
+  nowIso: string
+): ActiveContextBundle {
+  const memory = asRecord(assembled.memory);
+  const evidence = asRecord(assembled.evidence);
+  const knowledge = asRecord(assembled.knowledge);
+  const policy = asRecord(assembled.policy);
+  const freshness = asRecord(assembled.freshness);
+  const uncertainty = asRecord(assembled.uncertainty);
+  const receipt = asRecord(assembled.receipt);
+  const selection = asRecord(assembled.selection);
+  const entityContext = asRecord(assembled.entityContext);
+
+  const rawSignals = asArray(evidence.items ?? evidence.signals ?? assembled.signals);
+  const normalizedEvidenceItems = rawSignals.map((item, idx) => {
+    const r = asRecord(item);
+    return {
+      evidenceId: String(r.evidenceId ?? r.id ?? `ev-${idx}`),
+      kind: (r.kind as "signal" | "metric" | "activity" | "document" | "outcome" | "external") ?? "signal",
+      label: String(r.label ?? r.title ?? r.type ?? `Signal ${idx + 1}`),
+      value: r.value as string | number | boolean | null | undefined,
+      sourceRef: String(r.sourceRef ?? r.id ?? `sig:${idx}`),
+      observedAt: String(r.observedAt ?? r.created_at ?? nowIso),
+      freshness: (r.freshness as "live" | "recent" | "stale" | "historical") ?? "live",
+    };
+  });
+
+  return {
+    contractVersion: ACTIVE_CONTEXT_CONTRACT_VERSION,
+    contextId: String(assembled.contextId ?? `ctx-${tenantId}`),
+    tenantId,
+    selection: {
+      domain: String(selection.domain ?? "workspace"),
+      view: String(selection.view ?? "overview"),
+      entityType: String(selection.entityType ?? "account"),
+      entityId: String(selection.entityId ?? tenantId),
+      workId: typeof selection.workId === "string" ? selection.workId : undefined,
+    },
+    entityContext: {
+      entityType: String(entityContext.entityType ?? "account"),
+      entityId: String(entityContext.entityId ?? tenantId),
+      label: String(entityContext.label ?? tenantId),
+      status: String(entityContext.status ?? "active"),
+      owner: typeof entityContext.owner === "string" ? entityContext.owner : null,
+      updatedAt: String(entityContext.updatedAt ?? nowIso),
+      summary: asRecord(entityContext.summary ?? entityContext),
+    },
+    entity360: (asRecord(assembled.entity360) as unknown as ActiveContextBundle["entity360"]) ?? {
+      account: null,
+      subscription: null,
+      contacts: [],
+      deals: [],
+      tickets: [],
+      activities: [],
+      signals: [],
+      situations: [],
+      healthComponents: null,
+      EmptyStateReason: null,
+    },
+    canonicalSpine: (assembled.canonicalSpine as ActiveContextBundle["canonicalSpine"]) ?? undefined,
+    workRoot: (assembled.workRoot as ActiveContextBundle["workRoot"]) ?? null,
+    businessContext: (assembled.businessContext as ActiveContextBundle["businessContext"]) ?? null,
+    ranking: (assembled.ranking as ActiveContextBundle["ranking"]) ?? undefined,
+    knowledge: {
+      items: asArray(knowledge.items ?? knowledge.results) as ActiveContextBundle["knowledge"]["items"],
+      completeness:
+        (knowledge.completeness as ActiveContextBundle["knowledge"]["completeness"]) ?? "partial",
+      missingSources: asArray(knowledge.missingSources).map(String),
+    },
+    memory: {
+      work: asArray(memory.work) as ActiveContextBundle["memory"]["work"],
+      entity: asArray(memory.entity ?? memory.results) as ActiveContextBundle["memory"]["entity"],
+      organization: asArray(memory.organization) as ActiveContextBundle["memory"]["organization"],
+      user: asArray(memory.user) as ActiveContextBundle["memory"]["user"],
+      session: asArray(memory.session) as ActiveContextBundle["memory"]["session"],
+    },
+    evidence: {
+      items: normalizedEvidenceItems,
+      aiOutputs: asArray(evidence.aiOutputs) as ActiveContextBundle["evidence"]["aiOutputs"],
+    },
+    capabilities: asArray(assembled.capabilities) as ActiveContextBundle["capabilities"],
+    policy: {
+      policyId: String(policy.policyId ?? "default-policy"),
+      policyVersion: String(policy.policyVersion ?? "1.0"),
+      role: String(policy.role ?? "member"),
+      department: String(policy.department ?? "general"),
+      allowedPlanes: (asArray(policy.allowedPlanes) as ActiveContextBundle["policy"]["allowedPlanes"]) ?? [
+        "Spine",
+        "Know",
+        "Mem",
+        "Act",
+        "Gov",
+      ],
+      redactedFields: asArray(policy.redactedFields).map(String),
+      approvalRequiredCapabilities: asArray(policy.approvalRequiredCapabilities).map(String),
+    },
+    freshness: {
+      overall: (freshness.overall as ActiveContextBundle["freshness"]["overall"]) ?? "live",
+      assembledAt: String(freshness.assembledAt ?? nowIso),
+      sources: asArray(freshness.sources) as ActiveContextBundle["freshness"]["sources"],
+    },
+    uncertainty: {
+      items: asArray(uncertainty.items) as ActiveContextBundle["uncertainty"]["items"],
+      unresolvedLinkCount: Number(uncertainty.unresolvedLinkCount ?? 0),
+    },
+    receipt:
+      receipt.policyId && receipt.assembledAt
+        ? (receipt as unknown as ActiveContextBundle["receipt"])
+        : buildContextAssemblyReceipt({
+            pin: { configSha: null, configAuthority: "unknown" },
+            policyId: String(policy.policyId ?? "default-policy"),
+            policyVersion: String(policy.policyVersion ?? "1.0"),
+            assembledAt: nowIso,
+            sourceRefs: normalizedEvidenceItems.map((e) => e.sourceRef),
+          }),
+  };
+}
+
 /**
- * Twin Orient reads ActiveContextBundle through Gateway context:fetch.
+ * Twin Orient reads ActiveContextBundle through Gateway context:fetch,
+ * allocates typed section budgets, and produces a pre-redacted inference context.
  * Direct MCP / D1 / Neon / Vectorize reads are not Twin's assembly path.
  */
 export async function buildTwinContext(env: Env, tenantId: string): Promise<TwinContext> {
   const now = new Date();
+  const nowIso = now.toISOString();
   const tid = tenantId.trim();
   if (!tid) {
     throw new Error("TENANT_REQUIRED: Twin has no verified tenant binding");
@@ -72,6 +201,10 @@ export async function buildTwinContext(env: Env, tenantId: string): Promise<Twin
   const capabilities = asArray(assembled.capabilities);
   const freshness = asRecord(assembled.freshness);
 
+  const bundle = coerceActiveContextBundle(assembled, tid, nowIso);
+  const budgeted = allocateActiveContextBudget(bundle);
+  const renderedInferenceContext = renderInferenceContextFromBundle(budgeted);
+
   const timeTriggers = [];
   const hour = now.getHours();
   const lastBrief = await env.CACHE?.get("last_morning_brief");
@@ -80,10 +213,12 @@ export async function buildTwinContext(env: Env, tenantId: string): Promise<Twin
   }
 
   return {
-    timestamp: now.toISOString(),
+    timestamp: nowIso,
     assembled,
+    budgetedContext: budgeted as unknown as Record<string, unknown>,
+    renderedInferenceContext,
     memory,
-    signals: asArray(evidence.signals ?? assembled.signals),
+    signals: asArray(evidence.signals ?? evidence.items ?? assembled.signals),
     proposals: capabilities.filter((item) => asRecord(item).role === "agent_proposal"),
     spineChanges: assembled.canonicalSpine ?? assembled.entityContext ?? {},
     operationsHealth: {

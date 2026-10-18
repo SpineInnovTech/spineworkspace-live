@@ -21,6 +21,32 @@ describe("durable role selection before discovery", () => {
     expect(await response.json()).toMatchObject({ availableWorkRoles: ["sales-rep", "personal"], workProfile: null });
     expect(upstream.fetch.mock.calls[0][0]).toContain("/api/v1/auth/me");
   });
+  it("auto-provisions workspace when a verified user has no tenant yet (EUJ-02)", async () => {
+    upstream.fetch
+      .mockResolvedValueOnce(Response.json({
+        user: { id: "new-principal", email: "prince.nir90@gmail.com", name: "Prince Nirmal", role: "member" },
+        tenant_id: null,
+        needs_tenant_selection: false,
+        available_work_roles: [],
+        allowed_domains: [],
+      }))
+      .mockResolvedValueOnce(Response.json({ success: true, tenant_id: "tenant-new-principal" }, { status: 201 }))
+      .mockResolvedValueOnce(Response.json({
+        user: { id: "new-principal", email: "prince.nir90@gmail.com", name: "Prince Nirmal", role: "owner" },
+        tenant_id: "tenant-new-principal",
+        tenant: { id: "tenant-new-principal", name: "Prince Nirmal Workspace" },
+        available_work_roles: [{ role: "founder" }, { role: "sales-rep" }, { role: "personal" }],
+        allowed_domains: ["personal"],
+      }));
+    const response = await routes.GET(new NextRequest("https://app.test/api/onboarding/start-workspace", { headers: { cookie: "DS=verified-session" } }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      availableWorkRoles: ["founder", "sales-rep", "personal"],
+      tenantName: "Prince Nirmal Workspace",
+    });
+    expect(upstream.fetch.mock.calls[1][0]).toContain("/api/v1/onboarding/workspace");
+    expect(upstream.fetch.mock.calls[2][0]).toContain("/api/v1/auth/me");
+  });
   it("saves the role for the verified tenant and returns its home instead of a forbidden entry hint", async () => {
     upstream.fetch.mockResolvedValueOnce(Response.json({ success: true, work_profile: { role: "sales-rep", projectionId: "sales" } }))
       .mockResolvedValueOnce(Response.json({ ...identity, work_profile: { role: "sales-rep", projectionId: "sales" }, allowed_domains: ["sales", "personal"] }));

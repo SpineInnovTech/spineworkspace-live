@@ -138,6 +138,30 @@ export async function verifyDescopeSessionToken(
   }
 }
 
+async function resolvePrincipalTenantFromDb(
+  db: D1Database,
+  principalId: string
+): Promise<string | undefined> {
+  if (!principalId) return undefined;
+  try {
+    const rows =
+      (
+        await db
+          .prepare(
+            `SELECT DISTINCT tenant_id FROM tenant_users
+             WHERE (principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))
+               AND status = 'active'`
+          )
+          .bind(principalId, principalId)
+          .all<{ tenant_id?: string }>()
+      ).results ?? [];
+    const tenantIds = rows.map((r) => r.tenant_id).filter((t): t is string => Boolean(t));
+    return tenantIds.length === 1 ? tenantIds[0] : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function authorizationServerMetadata(url: URL, env: OAuthAuthServerEnv) {
   const issuer = issuerForRequest(url, env);
   return {
@@ -497,6 +521,9 @@ export async function handleOAuthCallback(request: Request, env: OAuthAuthServer
   const tokenBody = (await tokenRes.json()) as { id_token?: string; access_token?: string };
   const principal = await verifyDescopeSessionToken(tokenBody.id_token || "", projectId)
     || await verifyDescopeSessionToken(tokenBody.access_token || "", projectId);
+  if (principal && !principal.tenantId && env.DB) {
+    principal.tenantId = await resolvePrincipalTenantFromDb(env.DB, principal.sub);
+  }
   if (!principal?.tenantId) {
     return new Response("Could not verify your signed-in workspace.", { status: 401 });
   }
@@ -604,6 +631,9 @@ export async function handleAuthorizeConfirm(
         );
       }
       const principal = await verifyDescopeSessionToken(sessionToken, projectId);
+      if (principal && !principal.tenantId && env.DB) {
+        principal.tenantId = await resolvePrincipalTenantFromDb(env.DB, principal.sub);
+      }
       if (!principal?.tenantId) {
         return new Response(
           "Invalid or expired session — consent requires a signed-in workspace member.",

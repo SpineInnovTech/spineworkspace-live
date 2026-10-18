@@ -1,12 +1,12 @@
 import { Agent, callable } from "agents";
 import type { Env } from "../types";
+import {
+  synthesizeCollaborationBrief,
+  type CollaborationBrief,
+  type CollaborationMessage,
+} from "./adaptive-intelligence-core";
 
-interface CollaborationMessage {
-  from: string;
-  to: string;
-  message: string;
-  sent_at: string;
-}
+export { synthesizeCollaborationBrief, type CollaborationBrief, type CollaborationMessage };
 
 interface Collaboration {
   id: string;
@@ -25,8 +25,7 @@ interface CollaborationLogState {
 /**
  * Collaboration Log Agent
  * Lightweight multi-agent collaboration surface. Records threads between runtime
- * agents and summarizes outcomes. Does not execute actions on behalf of other
- * agents — it is a coordination-visible log and summarizer.
+ * agents and summarizes outcomes into structured CollaborationBriefs.
  */
 export class CollaborationLogAgent extends Agent<Env, CollaborationLogState> {
   initialState: CollaborationLogState = {
@@ -83,10 +82,11 @@ export class CollaborationLogAgent extends Agent<Env, CollaborationLogState> {
     message: string;
   }) {
     const now = new Date().toISOString();
+    const { sanitized } = redactTriageText(params.message);
     const message: CollaborationMessage = {
       from: params.from,
       to: params.to,
-      message: params.message,
+      message: sanitized,
       sent_at: now,
     };
 
@@ -123,14 +123,18 @@ export class CollaborationLogAgent extends Agent<Env, CollaborationLogState> {
     }
 
     const messages = collab.messages.slice(-20);
+    const brief = synthesizeCollaborationBrief(collab.topic, messages);
     const summary =
       messages.length === 0
         ? "No messages yet."
-        : `Thread "${collab.topic}" has ${messages.length} recent messages between ${[
-            ...new Set(messages.map((m) => m.from)),
-          ].join(", ")}.`;
+        : `Thread "${collab.topic}" (${messages.length} messages across ${brief.participants.join(", ")}): ${brief.decisions.length} decisions, ${brief.commitments.length} commitments, ${brief.risks.length} risks, ${brief.open_questions.length} open questions.`;
 
-    return { collaboration_id, summary, message_count: messages.length };
+    return {
+      collaboration_id,
+      summary,
+      message_count: messages.length,
+      brief,
+    };
   }
 
   @callable()
