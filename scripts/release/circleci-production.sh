@@ -14,6 +14,9 @@ fail() { echo "RELEASE BLOCKED: $*" >&2; exit 1; }
 
 [[ "${CIRCLE_BRANCH:-}" == main ]] || fail "Production requires protected main branch"
 [[ "${CI:-}" == true ]] || fail "Production execution requires CI"
+[[ -n "${CLOUDFLARE_API_TOKEN:-}" ]] || fail "Missing restricted production Cloudflare authorization"
+[[ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]] || fail "Missing production Cloudflare account ID"
+[[ "${CLOUDFLARE_ACCOUNT_ID}" == "3b815e3cd31a7ce892c2c65ea8873387" ]] || fail "Unexpected Cloudflare target account"
 
 config_for() {
   case "$1" in
@@ -82,9 +85,6 @@ if [[ "$MODE" == rollback ]]; then
 fi
 
 [[ "$MODE" == daily || "$MODE" == hotfix ]] || fail "Unknown release mode: $MODE"
-[[ -n "${CLOUDFLARE_API_TOKEN:-}" ]] || fail "Missing restricted production Cloudflare authorization"
-[[ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]] || fail "Missing production Cloudflare account ID"
-[[ "${CLOUDFLARE_ACCOUNT_ID}" == "3b815e3cd31a7ce892c2c65ea8873387" ]] || fail "Unexpected Cloudflare target account"
 
 git fetch --tags origin
 RELEASE_MODE="$MODE" node scripts/release/circleci-release-plan.mjs --output "$REPORT_DIR/plan.json"
