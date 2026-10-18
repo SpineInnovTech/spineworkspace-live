@@ -21,7 +21,7 @@ extract_json_value_alt() {
 
 # Extract from opencode.json
 echo "Extracting from opencode.json..."
-CLOUDFLARE_ACCOUNT_ID=$(grep -o 'a1bbbb12a32cdbb68dd170b09fe8b5f3' /Users/nirmal/.config/opencode/opencode.json 2>/dev/null | head -1)
+CLOUDFLARE_ACCOUNT_ID=$(grep -o 'a1bbbb12a32cdbb68dd170b09fe8b5f3' "${HOME}/.config/opencode/opencode.json" 2>/dev/null | head -1)
 if [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
   echo "  ✓ Cloudflare Account ID found: ${CLOUDFLARE_ACCOUNT_ID:0:10}..."
 else
@@ -33,7 +33,7 @@ echo ""
 echo "Extracting from zed/settings.json..."
 
 # Extract OmniRoute API key
-OMNIROUTE_KEY=$(grep -o 'sk-[a-f0-9-]*' /Users/nirmal/.config/zed/settings.json 2>/dev/null | head -1)
+OMNIROUTE_KEY=$(grep -o 'sk-[a-f0-9-]*' "${HOME}/.config/zed/settings.json" 2>/dev/null | head -1)
 if [ -n "$OMNIROUTE_KEY" ]; then
   echo "  ✓ OmniRoute API key found: ${OMNIROUTE_KEY:0:20}..."
   echo "export OMNIROUTE_API_KEY=\"$OMNIROUTE_KEY\""
@@ -43,7 +43,7 @@ else
 fi
 
 # Extract Dashcope API key (if present)
-DASHCOPE_KEY=$(grep -o 'dashscope.*' /Users/nirmal/.config/zed/settings.json 2>/dev/null | head -1)
+DASHCOPE_KEY=$(grep -o 'dashscope.*' "${HOME}/.config/zed/settings.json" 2>/dev/null | head -1)
 if [ -n "$DASHCOPE_KEY" ]; then
   echo "  - Dashcope configuration found (check settings for API key)"
 fi

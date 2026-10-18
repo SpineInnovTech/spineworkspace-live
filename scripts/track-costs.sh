@@ -2,7 +2,7 @@
 # Cost Tracking Script for Minimal Billing
 # Tracks token usage and costs by model
 
-COST_FILE="/Users/nirmal/.kiro-costs.json"
+COST_FILE="${COST_FILE:-${HOME}/.kiro-costs.json}"
 
 # Initialize cost file if not exists
 if [ ! -f "$COST_FILE" ]; then

@@ -1,7 +1,10 @@
 const fs = require("fs");
 const path = require("path");
+const os = require("os");
 const crypto = require("crypto");
 const { createClient } = require("@supabase/supabase-js");
+
+const HOME_DIR = process.env.HOME || os.homedir();
 
 // Load environment variables from .env
 function loadEnv() {
@@ -64,7 +67,7 @@ const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 // ----------------------------------------------------
 async function ingestPastes() {
   console.log("\n--- Starting Ingest: Pastes (.hermes/pastes/*.txt) ---");
-  const pastesDir = "/Users/nirmal/.hermes/pastes";
+  const pastesDir = path.join(HOME_DIR, ".hermes/pastes");
   if (!fs.existsSync(pastesDir)) {
     console.log(`Pastes directory ${pastesDir} does not exist. Skipping.`);
     return;
@@ -135,7 +138,7 @@ function findWireJsonlFiles(dir, fileList = []) {
 // ----------------------------------------------------
 async function ingestKimiSessions() {
   console.log("\n--- Starting Ingest: Kimi Sessions (.kimi/sessions/**/wire.jsonl) ---");
-  const sessionsDir = "/Users/nirmal/.kimi/sessions";
+  const sessionsDir = path.join(HOME_DIR, ".kimi/sessions");
   if (!fs.existsSync(sessionsDir)) {
     console.log(`Kimi sessions directory ${sessionsDir} does not exist. Skipping.`);
     return;
@@ -320,7 +323,7 @@ async function ingestKimiSessions() {
 // ----------------------------------------------------
 async function ingestMonitorLogs() {
   console.log("\n--- Starting Ingest: Monitor Logs (.iw/logs/*.log) ---");
-  const logsDir = "/Users/nirmal/.iw/logs";
+  const logsDir = path.join(HOME_DIR, ".iw/logs");
   if (!fs.existsSync(logsDir)) {
     console.log(`Monitor logs directory ${logsDir} does not exist. Skipping.`);
     return;
@@ -426,7 +429,7 @@ async function ingestMonitorLogs() {
 // ----------------------------------------------------
 async function ingestHermesSync() {
   console.log("\n--- Starting Ingest: Hermes Sync (logs/hermes-sync.log) ---");
-  const syncLogPath = "/Users/nirmal/logs/hermes-sync.log";
+  const syncLogPath = path.join(HOME_DIR, "logs/hermes-sync.log");
   if (!fs.existsSync(syncLogPath)) {
     console.log(`Hermes sync log file ${syncLogPath} does not exist. Skipping.`);
     return;

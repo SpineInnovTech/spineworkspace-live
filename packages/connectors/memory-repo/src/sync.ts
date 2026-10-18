@@ -6,7 +6,7 @@ import * as dotenv from "dotenv";
 // Load the environment variables from the monorepo root .env file
 dotenv.config({ path: path.join(__dirname, "../../../.env") });
 
-const VAULT_PATH = process.env.VAULT_PATH || "/Users/nirmal/.iw-memory";
+const VAULT_PATH = process.env.VAULT_PATH || (process.env.HOME ? path.join(process.env.HOME, ".iw-memory") : path.join(process.cwd(), ".iw-memory"));
 const PIPELINE_URL = process.env.PIPELINE_URL || "https://pipeline.spineworkspace.com";
 const TENANT_ID = process.env.TENANT_ID || "11111111-1111-1111-1111-111111111111";
 const API_KEY = process.env.PIPELINE_API_KEY || "";

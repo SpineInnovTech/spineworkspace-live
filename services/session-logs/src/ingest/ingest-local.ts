@@ -14,6 +14,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { syncSessionsToSupermemory } from "./supermemory-sync";
 
@@ -359,7 +360,7 @@ function scanDevinSessions(devinDir: string): ParsedSession[] {
 async function ingestAllSessions() {
   console.log("=== Session Logs Local Ingestion ===\n");
 
-  const homeDir = process.env.HOME || "/Users/nirmal";
+  const homeDir = process.env.HOME || os.homedir();
   const repoRoot = path.resolve(__dirname, "../../../..");
 
   // Define source paths

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { getProjectionFixture } from "../tests/visual/fixtures/account-projections.ts";
 
-const MARKETING_ROOT = "/Users/nirmal/Github/spinemarketing-workbench-screenshots";
+const MARKETING_ROOT = process.env.MARKETING_ROOT || (process.env.HOME ? path.join(process.env.HOME, "Github/spinemarketing-workbench-screenshots") : "/tmp/workbench-screenshots");
 const DEST_IMAGE_DIR = path.join(MARKETING_ROOT, "public/images/workbench");
 const PROVENANCE_PATH = path.join(MARKETING_ROOT, "docs/WORKBENCH-SCREENSHOT-PROVENANCE.md");
 const BASE_URL = process.env.BASE_URL || "http://localhost:3000";

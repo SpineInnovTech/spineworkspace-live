@@ -6,7 +6,8 @@ echo "=== MCP Configuration Export ==="
 echo ""
 
 # Create export directory
-EXPORT_DIR="/Users/nirmal/Github/spineworkspace-live/mcp-export"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+EXPORT_DIR="${EXPORT_DIR:-$REPO_ROOT/mcp-export}"
 mkdir -p "$EXPORT_DIR"
 
 # Function to extract server names from JSON using jq

@@ -15,8 +15,8 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
-const MEMORY_ROOT = "/Users/nirmal/Github/SpineWorkspace - Memory";
-const OUTPUT_DIR = "/Users/nirmal/.iw-memory/memory/org";
+const MEMORY_ROOT = process.env.MEMORY_ROOT || (process.env.HOME ? join(process.env.HOME, "Github/SpineWorkspace - Memory") : "");
+const OUTPUT_DIR = process.env.OUTPUT_DIR || (process.env.HOME ? join(process.env.HOME, ".iw-memory/memory/org") : "./.iw-memory/memory/org");
 
 const MERGED_FILES = [
   join(MEMORY_ROOT, "Organisational memory/10 AI/merged-session-output.txt"),
