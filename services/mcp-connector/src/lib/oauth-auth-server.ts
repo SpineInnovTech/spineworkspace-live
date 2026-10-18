@@ -10,6 +10,7 @@
  */
 
 import { signJWT, PUBLIC_JWK } from "../../../gateway/src/lib/jwt";
+import { provisionExternalWorkspace } from "../../../gateway/src/external-workspace";
 import { MCP_OAUTH_SCOPES } from "./oauth-constants";
 import {
   getClient,
@@ -158,6 +159,25 @@ async function resolvePrincipalTenantFromDb(
     const tenantIds = rows.map((r) => r.tenant_id).filter((t): t is string => Boolean(t));
     return tenantIds.length === 1 ? tenantIds[0] : undefined;
   } catch {
+    return undefined;
+  }
+}
+
+async function resolveOrCreatePrincipalTenantFromDb(
+  db: D1Database,
+  principal: { sub: string; email?: string }
+): Promise<string | undefined> {
+  if (!principal.sub) return undefined;
+  try {
+    const existing = await resolvePrincipalTenantFromDb(db, principal.sub);
+    if (existing) return existing;
+    const provisioned = await provisionExternalWorkspace(db, {
+      userId: principal.sub,
+      email: principal.email || "",
+    });
+    return provisioned?.tenantId;
+  } catch (err) {
+    console.error("[oauth-auth-server] failed to resolve or create principal tenant:", err);
     return undefined;
   }
 }
@@ -522,7 +542,7 @@ export async function handleOAuthCallback(request: Request, env: OAuthAuthServer
   const principal = await verifyDescopeSessionToken(tokenBody.id_token || "", projectId)
     || await verifyDescopeSessionToken(tokenBody.access_token || "", projectId);
   if (principal && !principal.tenantId && env.DB) {
-    principal.tenantId = await resolvePrincipalTenantFromDb(env.DB, principal.sub);
+    principal.tenantId = await resolveOrCreatePrincipalTenantFromDb(env.DB, principal);
   }
   if (!principal?.tenantId) {
     return new Response("Could not verify your signed-in workspace.", { status: 401 });
@@ -632,7 +652,7 @@ export async function handleAuthorizeConfirm(
       }
       const principal = await verifyDescopeSessionToken(sessionToken, projectId);
       if (principal && !principal.tenantId && env.DB) {
-        principal.tenantId = await resolvePrincipalTenantFromDb(env.DB, principal.sub);
+        principal.tenantId = await resolveOrCreatePrincipalTenantFromDb(env.DB, principal);
       }
       if (!principal?.tenantId) {
         return new Response(

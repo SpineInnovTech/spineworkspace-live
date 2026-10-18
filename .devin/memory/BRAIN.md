@@ -48,13 +48,15 @@ Workbench. `apps/web` = sole frontend. UI is the primary P0.
 - Preserved: 7 core + 18 domain twins + 4 subagents taxonomy, activation
   drawer, OODA action grammar, continuity-gated activation, model-routing
   abstraction.
-- **Permanent Branch Release Baseline (Synced at `e39ac4d13` across `main`, `staging`, `dev`):**
+- **Permanent Branch Release Baseline (Synced at `66a622829` across `main`, `staging`, `dev`):**
+  - **PR #519 / #520 / #521 (Agentic Modernization & Runtime Skills):**
+    - Corrected domain inventory to exactly 13 canonical business domains (`Executive`, `Sales`, `RevOps`, `CustomerSuccess`, `Support`, `Marketing`, `Finance`, `Operations`, `Product`, `Engineering`, `People`, `Legal`, `Platform`) + strictly isolated `Personal` workspace boundary.
+    - End-to-end multi-agent coordination sequence certified: `Domain Agents → Structured CollaborationBrief → Twin → Govern → Hermes`. Collaboration briefs surface conflicting cross-domain recommendations (partitioned strictly by `account_id`) with non-unilateral advisory handling.
+    - Canonical Hermes/Twin runtime boundaries preserved (single proposal authority, zero duplicate `DomainSpecialistAgent` or shadow Twin runtimes).
+    - Rule R18 strictly satisfied (zero banned `\bCoworker\b` tokens across all production source files).
+    - Passed all CI hard gates (Configuration Fabric bootstrap, Governed execution chain, Validate build) and merged up the permanent hierarchy (`feat → dev → staging → main`).
   - **PR #507 / #508 / #509:** Integrated full multi-tenant business lifecycle (Blueprint 37 ratification, Context-first assembly, 13-domain specialists, Model routing, Work/Governance integration).
-  - **PR #510 / #511 / #512:** Hardened and certified the **Four Critical Production Checks**:
-    1. *Webhooks:* Fail-closed signature verification on empty/missing secrets; D1 state hydration for cold starts / worker restarts; strict multi-tenant isolation on reads.
-    2. *Scheduler:* Multi-task alarm ordering; governance denial (`deny`) and approval gates (`approval_required`) strictly halt capability execution in `SchedulerDO`.
-    3. *Hermes:* External capability execution decoupling; provider acknowledgment sends unconfirmed promotion messages to Pipeline; canonical reconciliation occurs strictly upon verified evidence refs and cache invalidation.
-    4. *Domain Agents:* Dynamic context-driven 13-domain synthesis via bridge keys; strict Personal boundary isolation.
+  - **PR #510 / #511 / #512:** Hardened and certified the **Four Critical Production Checks** (Webhooks fail-closed/D1 hydration, Scheduler multi-alarm/governance denial, Hermes provider decoupling/reconciliation, 13-Domain synthesis).
   - **PR #513 / #514 / #515:** Marketing positioning and responsive workspace previews promoted to production.
 - **Canonical Blueprint 37 Ratified (`docs/canonical/37-AGENTIC-TRANSFORMATION-AND-COORDINATION-BLUEPRINT.md`):**
   - **Two Roles of Hermes:** Hermes Agent (cognitive Twin runtime, `One Human ↔ One Twin`, domain agents delegated via `agents.delegate`) vs Hermes Execution Plane (`services/hermes/`, sole executor of `POST /execute` via `AuthorizedExecutionCommand` after `Govern` approval).

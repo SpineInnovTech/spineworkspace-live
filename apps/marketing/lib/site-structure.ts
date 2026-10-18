@@ -6,6 +6,7 @@
  */
 
 import { MARKETING_POSITIONING } from "./marketing-positioning";
+import { SITE_LINKS } from "./site-links";
 
 export type NavChild = { label: string; href: string };
 export type NavGroup = { label: string; href?: string; children?: NavChild[] };
@@ -97,6 +98,7 @@ export const GET_STARTED = {
 } as const;
 
 export const SIGN_IN = MARKETING_POSITIONING.signIn;
+export const OPEN_WORKSPACE = { label: "Open workspace", href: SITE_LINKS.workspace } as const;
 
 /** Compact footer groups for the product site. */
 export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
