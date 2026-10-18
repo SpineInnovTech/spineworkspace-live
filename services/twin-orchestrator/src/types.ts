@@ -4,6 +4,7 @@ export interface Env {
 
   // Service Bindings
   GATEWAY?: Fetcher;
+  GOVERN?: Fetcher;
   INTELLIGENCE: Fetcher;
   MCP_CONNECTOR: Fetcher;
   PIPELINE: Fetcher;
@@ -42,6 +43,8 @@ export interface Env {
 export interface TwinContext {
   timestamp: string;
   assembled?: Record<string, unknown>;
+  budgetedContext?: Record<string, unknown>;
+  renderedInferenceContext?: string;
   memory: any;
   signals: any[];
   proposals: any[];
@@ -72,6 +75,12 @@ export interface ProposedAction {
   risk: string;
   requiresApproval: boolean;
   suggestedApprover: "founder" | "governance_bot" | "auto";
+  workId?: string;
+  goalId?: string;
+  kpiId?: string;
+  capabilityId?: string;
+  accountId?: string;
+  evidenceRefs?: string[];
 }
 
 export interface Proposal {
@@ -81,6 +90,9 @@ export interface Proposal {
   createdAt: string;
   approvedBy?: string;
   approvedAt?: string;
+  governPlanId?: string;
+  governVerdict?: "allow" | "require_approval" | "deny";
+  authority?: "govern";
 }
 
 export interface TwinCheckpoint {

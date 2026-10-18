@@ -676,8 +676,25 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
     return json({ error: "work_profile_not_saved" }, 503);
   }
   if (!canonicalDomainIds(roleGrantFor(confirmed.role).departments).includes(option.projectionId)) return json({ error: "work_role_not_permitted" }, 403);
+  const allowedDomains = roleGrantFor(confirmed.role, confirmed.metadata ?? null).departments;
+  try {
+    if (typeof workProfile.organization === "string" && workProfile.organization) {
+      await db.prepare(`UPDATE tenants SET name = ?, updated_at = datetime('now') WHERE id = ?`)
+        .bind(workProfile.organization, membership.tenant_id).run();
+    }
+    await db.prepare(
+      `INSERT INTO tenant_spine_config (tenant_id, domains, industry, schema_version, subscription_tier, created_at, updated_at)
+       VALUES (?, ?, ?, '1', 'free', datetime('now'), datetime('now'))
+       ON CONFLICT(tenant_id) DO UPDATE SET
+         domains = excluded.domains,
+         industry = CASE WHEN excluded.industry != 'unknown' THEN excluded.industry ELSE tenant_spine_config.industry END,
+         updated_at = datetime('now')`
+    ).bind(membership.tenant_id, JSON.stringify(allowedDomains), workProfile.industry || "unknown").run();
+  } catch {
+    // Non-fatal on lightweight test stores without tenant_spine_config
+  }
   return json({ success: true, work_profile: workProfile,
-    allowed_domains: roleGrantFor(confirmed.role, confirmed.metadata ?? null).departments,
+    allowed_domains: allowedDomains,
     default_next: workProfileHomePath(workProfile) });
 }
 

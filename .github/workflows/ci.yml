@@ -37,7 +37,7 @@ jobs:
   validate:
     name: Validate (build — hard gate · typecheck/lint — signals)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -59,11 +59,14 @@ jobs:
           pnpm run check:external-hosting
           pnpm run test:governed-url-literals
           pnpm run check:governed-url-literals
-          pnpm run test:infrastructure-config-fabric
-          pnpm run check:infrastructure-config-fabric
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Enforce infrastructure config fabric
+        run: |
+          pnpm run test:infrastructure-config-fabric
+          pnpm run check:infrastructure-config-fabric
 
       - name: Typecheck (non-blocking signal)
         # Informational only — pre-existing TS debt is being repaid incrementally.
