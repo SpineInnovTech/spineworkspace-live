@@ -28,6 +28,8 @@ import { profileFromMembershipRows } from "./tenant-membership-profile";
 import { canonicalDomainIds, WORK_ROLE_OPTIONS, workProfileFromMetadata, workProfileHomePath, workRoleOption } from "@spineworkspace/workbench-config";
 import { roleGrantFor } from "./domain-grants";
 import { ensureVerifiedTenantMembership } from "./tenant-membership-sync";
+import { provisionExternalWorkspace } from "./external-workspace";
+import { ensureCanonicalTenant } from "./canonical-registration";
 
 // A legacy row id can link a principal only while explicit authority is absent.
 const SQL_VERIFIED_PRINCIPAL_MATCH = "(principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))";
@@ -648,9 +650,26 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
     selectedTenantId = typeof verified.payload.tenant_id === "string" ? verified.payload.tenant_id : null;
   }
   if (!principalId) return json({ error: "authentication_required" }, 401);
-  const rows = (await db.prepare(`SELECT id, tenant_id, role, metadata FROM tenant_users
+  let rows = (await db.prepare(`SELECT id, tenant_id, role, metadata FROM tenant_users
     WHERE ${SQL_VERIFIED_PRINCIPAL_MATCH} AND status = 'active'`).bind(principalId, principalId)
     .all<{ id: string; tenant_id: string; role: string; metadata?: string }>()).results ?? [];
+  if (rows.length === 0 && !selectedTenantId) {
+    try {
+      const email = principal && "email" in principal && typeof principal.email === "string" ? principal.email : "";
+      const provisioned = await provisionExternalWorkspace(db, {
+        userId: principalId,
+        email,
+      });
+      if (provisioned?.tenantId) {
+        selectedTenantId = provisioned.tenantId;
+        rows = (await db.prepare(`SELECT id, tenant_id, role, metadata FROM tenant_users
+          WHERE ${SQL_VERIFIED_PRINCIPAL_MATCH} AND status = 'active'`).bind(principalId, principalId)
+          .all<{ id: string; tenant_id: string; role: string; metadata?: string }>()).results ?? [];
+      }
+    } catch {
+      // Fall through to existing error handling
+    }
+  }
   if (selectedTenantId && !rows.some((row) => row.tenant_id === selectedTenantId)) {
     return json({ error: "membership_required" }, 403);
   }
@@ -690,6 +709,12 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
          industry = CASE WHEN excluded.industry != 'unknown' THEN excluded.industry ELSE tenant_spine_config.industry END,
          updated_at = datetime('now')`
     ).bind(membership.tenant_id, JSON.stringify(allowedDomains), workProfile.industry || "unknown").run();
+    if (env.HYPERDRIVE) {
+      await ensureCanonicalTenant(env.HYPERDRIVE, {
+        tenantId: membership.tenant_id,
+        name: workProfile.organization || undefined,
+      }).catch(() => null);
+    }
   } catch {
     // Non-fatal on lightweight test stores without tenant_spine_config
   }
