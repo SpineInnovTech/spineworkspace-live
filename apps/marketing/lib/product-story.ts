@@ -11,7 +11,7 @@ export const PRODUCT_NAV = [
 export const USE_STEPS = [
   "Sign in through the lens you work in.",
   "Land in My Work.",
-  "Discovery reads the host the company already uses.",
+  "Discovery reads supported capabilities the host exposes and permissions allow.",
   "The Twin prepares.",
   "A person or policy grants the exact scope.",
   "The connected system acts.",

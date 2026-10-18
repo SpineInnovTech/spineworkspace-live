@@ -191,7 +191,7 @@ export function ContentPage({ page }: { page: SitePage }) {
     <>
       <section className="ws-page-hero" aria-labelledby="page-title">
         <div className="ws-page-hero-copy">
-          <p className="ws-eyebrow">{page.eyebrow ?? "SpineWorkspace"}</p>
+          <p className="ws-eyebrow">{page.eyebrow ?? "Spine Workspace"}</p>
           <h1 id="page-title" className="ws-page-title">{page.title}</h1>
           {page.lead ? <p className="ws-page-lead">{page.lead}</p> : null}
           <div className="ws-cta-row">

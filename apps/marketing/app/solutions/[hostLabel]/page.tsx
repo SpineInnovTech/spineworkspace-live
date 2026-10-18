@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (solution) return { title: solution.seoTitle, description: solution.metaDescription };
 
   const lens = WORKSPACE_LENS_DOORS.find((item) => item.hostLabel === hostLabel);
-  if (lens) return { title: `${lens.title} — SpineWorkspace`, description: lens.workLine };
-  return { title: "Solution — SpineWorkspace" };
+  if (lens) return { title: `${lens.title} — Spine Workspace`, description: lens.workLine };
+  return { title: "Solution — Spine Workspace" };
 }
 
 function splitDetail(line: string): { title?: string; body: string } {
