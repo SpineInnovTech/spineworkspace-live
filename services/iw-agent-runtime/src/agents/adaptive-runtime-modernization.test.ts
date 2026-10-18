@@ -176,6 +176,45 @@ describe("Universal Adaptive Runtime Modernization — Schema, Triage, Collabora
     expect(conflictBrief.proposed_intents.length).toBeGreaterThanOrEqual(2);
   });
 
+  it("enforces account-scoped conflict isolation: two unrelated accounts with similar risks never conflict", () => {
+    // Account Alpha has overdue invoice & dunning in Finance
+    const alphaFinanceFinding = evaluateDomainSpecialistInvestigation({
+      domain: "Finance",
+      accountId: "acc_alpha_101",
+      workId: "work_fin_alpha",
+      signalSummary: "Invoice overdue 60 days; initiate dunning collection on account:acc_alpha_101",
+    });
+
+    // Account Beta has active P1 SLA breach and escalation in Support
+    const betaSupportFinding = evaluateDomainSpecialistInvestigation({
+      domain: "Support",
+      accountId: "acc_beta_202",
+      workId: "work_sup_beta",
+      signalSummary: "P1 outage and SLA breach escalation on ticket:inc-999 for account:acc_beta_202",
+    });
+
+    // Passing findings from unrelated accounts MUST NOT trigger cross-domain conflict
+    const conflicts = detectCrossDomainConflicts([alphaFinanceFinding, betaSupportFinding]);
+    expect(conflicts).toHaveLength(0);
+
+    // Coworker brief for separate accounts does NOT report false-positive cross-account conflict
+    const separateAccountsBrief = synthesizeCollaborationBrief("Unrelated Accounts Cross-Domain Review", [
+      {
+        from: "agent:finance",
+        to: "agent:coworker",
+        message: "Invoice overdue on account:acc_alpha_101, sending dunning notice.",
+        sent_at: "2026-10-18T01:00:00.000Z",
+      },
+      {
+        from: "agent:support",
+        to: "agent:coworker",
+        message: "Critical P1 outage on account:acc_beta_202 ticket:inc-999.",
+        sent_at: "2026-10-18T01:01:00.000Z",
+      },
+    ]);
+    expect(separateAccountsBrief.cross_domain_conflicts).toHaveLength(0);
+  });
+
   it("produces staged, versioned LearnedProfilePatch with observational_verified evidence class", () => {
     const runs: TuningRun[] = [
       {

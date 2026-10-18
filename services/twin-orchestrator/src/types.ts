@@ -52,6 +52,7 @@ export interface TwinContext {
   operationsHealth: any;
   timeTriggers: any[];
   vectorSearch: any[];
+  collaborationBrief?: Record<string, unknown>;
 }
 
 export interface Reasoning {
@@ -81,6 +82,8 @@ export interface ProposedAction {
   capabilityId?: string;
   accountId?: string;
   evidenceRefs?: string[];
+  conflictRefs?: string[];
+  handlingRecommendation?: string;
 }
 
 export interface Proposal {

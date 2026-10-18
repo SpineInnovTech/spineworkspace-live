@@ -49,6 +49,8 @@
       "observability.audit.read",
       "observability.dashboard.read",
       "observability.error.read",
+      "observability.experience.monitor",
+      "observability.logs.export",
       "observability.query",
       "secrets.metadata.read"
     ],
@@ -61,6 +63,8 @@
       "eligible": [
         "cloudflare-api",
         "cloudflare-audit-logs",
+        "cloudflare-dex",
+        "cloudflare-logpush",
         "cloudflare-observability",
         "descope",
         "infisical",
