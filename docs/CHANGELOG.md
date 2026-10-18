@@ -22,6 +22,13 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI · SPINE-ECO · SPINE-DOC]** Connect corporate discovery, product discovery, and existing workspace entry (2026-10-18).
+  - Resolve cross-site URLs through existing compiled bindings, add Open workspace on desktop and phone, preserve signup/login exports, and restrict auth return hints to workspace paths.
+  - Link the company attribution with explicit referral tags and add product-only canonical URLs, sitemap, and robots metadata.
+  - **Proof:** marketing tests 56/56; independent typecheck; changed-file lint; local production build; browser checks 11/11; all 45 sitemap routes return 200; strict architecture boundaries and whitespace checks pass.
+  - **Boundary:** working branch only; signed-in sessions and host interoperability remain outside this public-site check. Seven pre-existing lint errors remain in untouched components.
+  - **Evidence:** [website integration validation](evidence/2026-10-18/corporate-product-site-integration.md).
+
 - **[SPINE-UI · SPINE-ECO · SPINE-DOC]** Refine public marketing positioning and responsive components (2026-10-18).
   - Lead with "Keep Your AI. Keep Your Tools. Connect Your Work." and use the founder-requested "Spine Workspace" public spelling while preserving technical identifiers.
   - Qualify host connections by supported integrations and permissions; preserve existing page sections, visuals, navigation, claim notes, and authentication destinations.
