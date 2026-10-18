@@ -101,3 +101,15 @@ arrives, if a pipeline fails, or if rollback leaves any service unhealthy.
 
 The source change alone **does not** activate CircleCI or disable live Cloudflare
 deployments. Do not claim live cutover complete before these checks are green.
+
+## External CI status integration finding (2026-10-18)
+
+GitHub commit-status inspection on the release PR surfaced numerous historical
+Vercel status contexts, including integratewise legacy projects and projects
+whose current deployments are blocked or pending. The connected Vercel account
+returned no projects for this exact Git repository, so those statuses may
+belong to other Vercel teams/accounts. **Do not delete another team's projects
+or installed app** to silence checks. Identify ownership and remove this
+repository from their Git integrations with the appropriate admin before
+claiming CircleCI is the exclusive live build path. Keep a read-only snapshot
+of existing required checks first to avoid making PRs unmergeable.
