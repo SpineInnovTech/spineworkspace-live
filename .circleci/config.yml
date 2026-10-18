@@ -602,7 +602,7 @@ workflows:
     when:
       and:
         - equal: [daily, << pipeline.parameters.release_mode >>]
-        - equal: [scheduled_pipeline, << pipeline.trigger_source >>]
+        - equal: [schedule, << pipeline.trigger.type >>]
     jobs:
       - production-orchestrator:
           context: spine-production

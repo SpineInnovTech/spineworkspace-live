@@ -44,8 +44,8 @@ Status: **candidate, NOT activated**. Date: 2026-10-18. Owner: Platform Engineer
    daily execution fails closed instead of guessing from yesterday's commit.
 6. Restrict pipeline trigger access: ordinary Git push uses
    `release_mode=ci`, which has no production credentials. Scheduled release
-   requires the CircleCI `scheduled_pipeline` trigger source. Manual `hotfix`
-   or `rollback` requires approval plus the restricted context.
+   requires the CircleCI native schedule trigger (`pipeline.trigger.type: schedule`).
+   Manual `hotfix` or `rollback` requires approval plus the restricted context.
 7. Migrate GitHub branch required checks only after the CircleCI PR check has
    passed for the same SHA. Keep GitHub PR CI until that migration is verified;
    then remove duplicate GitHub build execution (retaining lightweight policy
