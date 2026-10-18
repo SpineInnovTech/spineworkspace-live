@@ -48,16 +48,19 @@ Workbench. `apps/web` = sole frontend. UI is the primary P0.
 - Preserved: 7 core + 18 domain twins + 4 subagents taxonomy, activation
   drawer, OODA action grammar, continuity-gated activation, model-routing
   abstraction.
+- **Permanent Branch Release Baseline (Synced at `e39ac4d13` across `main`, `staging`, `dev`):**
+  - **PR #507 / #508 / #509:** Integrated full multi-tenant business lifecycle (Blueprint 37 ratification, Context-first assembly, 13-domain specialists, Model routing, Work/Governance integration).
+  - **PR #510 / #511 / #512:** Hardened and certified the **Four Critical Production Checks**:
+    1. *Webhooks:* Fail-closed signature verification on empty/missing secrets; D1 state hydration for cold starts / worker restarts; strict multi-tenant isolation on reads.
+    2. *Scheduler:* Multi-task alarm ordering; governance denial (`deny`) and approval gates (`approval_required`) strictly halt capability execution in `SchedulerDO`.
+    3. *Hermes:* External capability execution decoupling; provider acknowledgment sends unconfirmed promotion messages to Pipeline; canonical reconciliation occurs strictly upon verified evidence refs and cache invalidation.
+    4. *Domain Agents:* Dynamic context-driven 13-domain synthesis via bridge keys; strict Personal boundary isolation.
+  - **PR #513 / #514 / #515:** Marketing positioning and responsive workspace previews promoted to production.
 - **Canonical Blueprint 37 Ratified (`docs/canonical/37-AGENTIC-TRANSFORMATION-AND-COORDINATION-BLUEPRINT.md`):**
   - **Two Roles of Hermes:** Hermes Agent (cognitive Twin runtime, `One Human ↔ One Twin`, domain agents delegated via `agents.delegate`) vs Hermes Execution Plane (`services/hermes/`, sole executor of `POST /execute` via `AuthorizedExecutionCommand` after `Govern` approval).
   - **Core Agent Modernization:** Triage, Discovery, Schema, Twin, Coworker, Auto-Tuner, Context Assembly mapped to `@spineworkspace/skills` replacing static shell scripts.
   - **Host Connected Environment:** 11 surfaces (Providers, Models, Apps, Tools, Plugins, MCPs, Schedules, Workflows, Automations, Hooks, Webhooks) governed via CapabilityFabric -> Govern -> Hermes.
   - **13 Domain Agents:** Mapped to Spine tables, `KPI_FAMILY_REGISTRY`, signal triggers, and work templates.
-  - **4 Immediate Implementation Steps:**
-    1. Parameterize `DomainSpecialistAgent` in `services/iw-agent-runtime/` using `DOMAIN_COVERAGE_REGISTRY` & `agent-roles` skill.
-    2. Upgrade `CollaborationLogAgent.getSummary()` from line-count stub to multi-agent semantic synthesis.
-    3. Wire `TwinAgent.propose()` directly to `services/intelligence` -> `services/govern` -> `services/hermes`.
-    4. Route `SchedulerDO.alarm()` and KPI breaches to `TriageAgent` to enforce `work_id` tracking.
 - `mimo` is unverified external vocabulary — never add to the model catalog
   without approved OmniRoute/provider support.
 - 29 registry definitions ≠ 29 active agents; runtime availability is
