@@ -126,7 +126,7 @@ export class WebhookManager {
   verifySignature(webhookId: string, payload: string, signature: string): boolean {
     const webhook = this.get(webhookId);
     if (!webhook.secret) {
-      return true;
+      return false;
     }
     if (!signature || !signature.trim() || !payload) {
       return false;

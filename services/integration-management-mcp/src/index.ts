@@ -103,8 +103,42 @@ async function capabilityRegistry(
   return new NeonCapabilityRegistryStore(neon(url));
 }
 
+async function hydrateIntegrationStateFromD1(
+  env: Bindings | undefined,
+  recordType: string,
+  tenantId?: string
+): Promise<number> {
+  const db = env?.DB;
+  if (!db) return 0;
+  try {
+    let query = `SELECT record_key, payload_json FROM integration_state_records WHERE record_type = ?1`;
+    const params: unknown[] = [recordType];
+    if (tenantId) {
+      query += ` AND tenant_id = ?2`;
+      params.push(tenantId);
+    }
+    const stmt = db.prepare(query);
+    const rows = await (params.length > 1 ? stmt.bind(params[0], params[1]) : stmt.bind(params[0])).all();
+    let count = 0;
+    if (rows.results && Array.isArray(rows.results)) {
+      for (const row of rows.results as Array<{ record_key: string; payload_json: string }>) {
+        try {
+          const payload = JSON.parse(row.payload_json);
+          if (recordType === "webhooks") {
+            webhookManager.hydrate(payload);
+            count++;
+          }
+        } catch {}
+      }
+    }
+    return count;
+  } catch {
+    return 0;
+  }
+}
+
 // ── Tool dispatch ──
-type ToolHandler = (args: unknown) => unknown | Promise<unknown>;
+type ToolHandler = (args: unknown, env?: Bindings) => unknown | Promise<unknown>;
 
 const toolMap: Record<string, ToolHandler> = {
   // Connector lifecycle
@@ -196,12 +230,14 @@ const toolMap: Record<string, ToolHandler> = {
     const a = args as any;
     return webhookManager.remove(a.webhookId);
   },
-  "webhooks.list": (args) => {
+  "webhooks.list": async (args, env) => {
     const a = args as any;
+    await hydrateIntegrationStateFromD1(env, "webhooks", a.tenantId);
     return webhookManager.list(a.tenantId, a.connectorId, a.provider, a.eventType);
   },
-  "webhooks.findByEvent": (args) => {
+  "webhooks.findByEvent": async (args, env) => {
     const a = args as any;
+    await hydrateIntegrationStateFromD1(env, "webhooks", a.tenantId);
     return webhookManager.findByEvent(a.provider, a.eventType, a.tenantId);
   },
   "webhooks.stats": (args) => {
@@ -487,7 +523,7 @@ function buildApp(_env: Bindings) {
     if (!handler) return c.json({ error: `Unknown capability: ${capability}` }, 400);
 
     try {
-      const result = await handler(args);
+      const result = await handler(args, c.env);
       const persisted = await persistIntegrationRecordToD1(c.env, capability, args ?? {}, result);
       return c.json({
         result,
