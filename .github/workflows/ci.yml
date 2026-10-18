@@ -20,8 +20,8 @@ name: CI — Build & Validate
 on:
   pull_request:
     branches: [main, staging, dev]
-  push:
-    branches: [main, staging]
+  # Main/staging pushes must not start a GitHub-hosted monorepo build.
+  # Existing PR checks remain until CircleCI CI is established as required.
 
 concurrency:
   group: ci-${{ github.ref }}

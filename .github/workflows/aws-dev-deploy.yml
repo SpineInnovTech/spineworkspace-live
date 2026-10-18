@@ -1,8 +1,7 @@
 name: AWS Dev Deploy
 
 on:
-  push:
-    branches: [main]
+  # Legacy AWS workflow is manual-only; no build/deploy on main merges.
   workflow_dispatch:
     inputs:
       service:

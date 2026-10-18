@@ -1,3 +1,9 @@
+> **2026-10-18 policy update:** The current repository includes CircleCI configuration.
+> For current scheduled-production policy and activation gates, see
+> [CircleCI daily release policy](./circleci-daily-release-policy.md).
+> The instructions below describe the historical October 9 cutover and must
+> not be used to disable CircleCI under the founder's new release decision.
+
 # CircleCI deployment setup — retired
 
 Retired for `SpineInnovLabs/spineworkspace-live` on 2026-10-09 under the user's explicit
