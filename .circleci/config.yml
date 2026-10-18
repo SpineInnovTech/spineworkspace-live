@@ -186,12 +186,17 @@ jobs:
       - checkout
       - setup_pnpm
       - run:
-          name: Enforce manual deployment policy (hard gate)
+          name: Enforce manual deployment policy & release planning (hard gate)
           command: |
             pnpm run test:deployment-policy
             pnpm run check:deployment-policy
             pnpm run test:external-hosting
             pnpm run check:external-hosting
+            pnpm run test:governed-url-literals
+            pnpm run check:governed-url-literals
+            pnpm run test:infrastructure-config-fabric
+            pnpm run check:infrastructure-config-fabric
+            node --test scripts/release/circleci-release-plan.test.mjs
       - run:
           name: Typecheck (non-blocking signal)
           no_output_timeout: 25m
@@ -249,6 +254,15 @@ jobs:
             # (4) + mcp-connector CAPABILITIES-undefined at discovery-tools.ts:108 (2).
             # Promote to hard gate once those land.
             pnpm run test:governed-chain || echo "governed chain failed — non-blocking signal (pre-existing test debt, see comment)"
+      - run:
+          name: Collect CI gate evidence
+          when: always
+          command: |
+            mkdir -p /tmp/circleci-gate-results
+            echo "CI gate completed at $(date -u +%Y-%m-%dT%H:%M:%SZ) on commit ${CIRCLE_SHA1:-local}" > /tmp/circleci-gate-results/summary.txt
+      - store_artifacts:
+          path: /tmp/circleci-gate-results
+          destination: ci-gate-evidence
 
   release-validate:
     parameters:

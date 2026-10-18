@@ -10,6 +10,32 @@ export const SERVICES = [
   "mcp-pool", "context-fetch", "gateway", "web",
 ];
 
+export const SERVICE_DEPENDENT_MAP = {
+  admin: "gateway",
+  billing: "gateway",
+  tenants: "gateway",
+  normalizer: "pipeline",
+  loader: "connector-sync",
+  context: "context-fetch",
+  "task-management": "workflow",
+  "twin-orchestrator": "intelligence",
+  "twin-local": "intelligence",
+  "provider-management-mcp": "mcp-pool",
+  "integration-management-mcp": "mcp-pool",
+  "ai-provider-mcp": "mcp-pool",
+  "deployment-mcp": "mcp-pool",
+};
+
+export const FOUNDATIONAL_FABRIC_SERVICES = new Set([
+  "spine", "projection", "signals", "one-access",
+]);
+
+export const INTERNAL_SERVICES = new Set([
+  "schema-ai", "conformance", "folder-watcher", "huggingface-inference",
+  "marketplace-installation", "session-logs", "store", "telemetry",
+  "workbench", "agent-registry", "core-engine",
+]);
+
 const CONSERVATIVE_SHARED_PREFIXES = ["packages/", "config/", "scripts/", ".circleci/"];
 const CONSERVATIVE_SHARED_FILES = new Set([
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json",
@@ -18,25 +44,54 @@ const CONSERVATIVE_SHARED_FILES = new Set([
 
 export function selectTargets(changedPaths) {
   const paths = [...new Set(changedPaths.map((name) => name.trim()).filter(Boolean))];
-  const shared = paths.some((name) =>
-    CONSERVATIVE_SHARED_FILES.has(name) ||
-    CONSERVATIVE_SHARED_PREFIXES.some((prefix) => name.startsWith(prefix))
-  );
+  const shared = paths.some((name) => {
+    if (
+      CONSERVATIVE_SHARED_FILES.has(name) ||
+      CONSERVATIVE_SHARED_PREFIXES.some((prefix) => name.startsWith(prefix))
+    ) {
+      return true;
+    }
+    const match = name.match(/^services\/([^/]+)\//);
+    return match && FOUNDATIONAL_FABRIC_SERVICES.has(match[1]);
+  });
+
   const unmapped = paths.filter((name) => {
     const match = name.match(/^services\/([^/]+)\//);
-    return match && !SERVICES.includes(match[1]) &&
-      !["admin", "billing", "tenants"].includes(match[1]);
+    if (!match) return false;
+    const svc = match[1];
+    return (
+      !SERVICES.includes(svc) &&
+      !(svc in SERVICE_DEPENDENT_MAP) &&
+      !FOUNDATIONAL_FABRIC_SERVICES.has(svc) &&
+      !INTERNAL_SERVICES.has(svc)
+    );
   });
+
   // Unknown changed backend services must not silently disappear from a release.
   if (unmapped.length) {
     throw new Error(`Unmapped service changes require release-inventory review: ${unmapped.join(", ")}`);
   }
+
   if (shared) return [...SERVICES];
-  return SERVICES.filter((service) => paths.some((name) => {
-    if (service === "web") return name.startsWith("apps/web/");
-    if (service === "gateway" && /^(services\/(admin|billing|tenants)\/)/.test(name)) return true;
-    return name.startsWith(`services/${service}/`);
-  }));
+
+  const targets = new Set();
+  for (const name of paths) {
+    if (name.startsWith("apps/web/")) {
+      targets.add("web");
+      continue;
+    }
+    const match = name.match(/^services\/([^/]+)\//);
+    if (match) {
+      const svc = match[1];
+      if (SERVICES.includes(svc)) {
+        targets.add(svc);
+      } else if (svc in SERVICE_DEPENDENT_MAP) {
+        targets.add(SERVICE_DEPENDENT_MAP[svc]);
+      }
+    }
+  }
+
+  return SERVICES.filter((s) => targets.has(s));
 }
 
 function git(...args) {

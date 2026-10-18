@@ -35,7 +35,8 @@ info() {
   echo -e "${BLUE}ℹ${NC} $1"
 }
 
-cd /Users/nirmal/Github/spineworkspace-live/spineworkspace-complete
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 
 # 1. Node modules (10 points)
 echo "📦 Checking dependencies..."

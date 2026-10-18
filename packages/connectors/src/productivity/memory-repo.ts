@@ -47,7 +47,7 @@ export class MemoryRepoConnector extends BaseConnector {
    */
   async testConnection(): Promise<boolean> {
     try {
-      const vaultPath = this.config.vaultPath || "/Users/nirmal/.iw-memory";
+      const vaultPath = this.config.vaultPath || process.env.VAULT_PATH || (process.env.HOME ? path.join(process.env.HOME, ".iw-memory") : path.join(process.cwd(), ".iw-memory"));
       return fs.existsSync(vaultPath) && fs.statSync(vaultPath).isDirectory();
     } catch {
       return false;
@@ -58,7 +58,7 @@ export class MemoryRepoConnector extends BaseConnector {
    * Recursively scan the local filesystem vault and retrieve all memory documents
    */
   async scanVault(): Promise<MemoryDocument[]> {
-    const vaultPath = this.config.vaultPath || "/Users/nirmal/.iw-memory";
+    const vaultPath = this.config.vaultPath || process.env.VAULT_PATH || (process.env.HOME ? path.join(process.env.HOME, ".iw-memory") : path.join(process.cwd(), ".iw-memory"));
     const documents: MemoryDocument[] = [];
 
     if (!fs.existsSync(vaultPath)) {

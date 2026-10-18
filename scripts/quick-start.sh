@@ -12,7 +12,8 @@ echo -e "${BLUE}🚀 SpineWorkspace Quick Start${NC}"
 echo "============================"
 echo ""
 
-cd /Users/nirmal/Github/spineworkspace-live/spineworkspace-complete/apps/web
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT/apps/web"
 
 # Check node modules
 if [ ! -d "node_modules" ]; then

@@ -17,7 +17,7 @@ import { createHash } from "node:crypto";
 
 const TENANT_ID = "iw-customer-zero";
 const D1_DB = "spineworkspace-spine-cache";
-const MEMORY_ROOT = "/Users/nirmal/Github/SpineWorkspace - Memory";
+const MEMORY_ROOT = process.env.MEMORY_ROOT || (process.env.HOME ? join(process.env.HOME, "Github/SpineWorkspace - Memory") : "");
 const ORG_MEMORY_PATH = join(MEMORY_ROOT, "Organisational memory");
 const CONV_MEMORY_PATH = join(MEMORY_ROOT, "Conversation memory");
 
@@ -190,7 +190,7 @@ function executeBatch(statements: string[], label: string): void {
   try {
     execSync(
       `unset CLOUDFLARE_API_TOKEN && wrangler d1 execute ${D1_DB} --remote --file="${tmpFile}" --yes`,
-      { cwd: "/Users/nirmal/Github/spineworkspace-live", stdio: "pipe", timeout: 60000 }
+      { cwd: process.env.REPO_ROOT || process.cwd(), stdio: "pipe", timeout: 60000 }
     );
     console.log(`  ✅ ${label}: ${statements.length} statements executed`);
   } catch (err: any) {

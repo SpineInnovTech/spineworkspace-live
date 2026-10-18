@@ -1,6 +1,6 @@
 #!/bin/bash
-cd /Users/nirmal/Documents/kimi/workspace/spineworkspace/packages/api
-/Users/nirmal/.npm-global/bin/wrangler tail --config wrangler.toml --format pretty > /tmp/wrangler-tail.log 2>&1 &
+cd "$(dirname "$0")"
+wrangler tail --config wrangler.toml --format pretty > /tmp/wrangler-tail.log 2>&1 &
 WRANGLER_PID=$!
 sleep 3
 curl -s -X POST https://hub-controller-api.connect-a1b.workers.dev/api/auth/register -H "Content-Type: application/json" -d '{"email":"test2@spineworkspace.com","password":"TestPass123!","name":"Test User"}' > /dev/null
