@@ -40,12 +40,16 @@
       "crm.account.read",
       "email.send",
       "evidence.get",
+      "finance.budget.reconcile",
+      "finance.burn.forecast",
       "finance.invoice.manage",
       "finance.ledger.read",
       "finance.payment.read",
       "finance.payment.refund",
       "finance.refund.issue",
-      "finance.subscription.manage"
+      "finance.rev_rec.schedule",
+      "finance.subscription.manage",
+      "finance.tax.calculate"
     ],
     "lifecycle_eligible_states": [
       "authenticated",

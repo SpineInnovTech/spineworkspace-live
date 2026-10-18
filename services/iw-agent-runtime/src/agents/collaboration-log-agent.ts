@@ -1,6 +1,7 @@
 import { Agent, callable } from "agents";
 import type { Env } from "../types";
 import {
+  redactTriageText,
   synthesizeCollaborationBrief,
   type CollaborationBrief,
   type CollaborationMessage,

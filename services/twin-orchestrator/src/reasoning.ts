@@ -1,11 +1,55 @@
 import { redactBeforeInference } from "../../../packages/context-contracts/src/active-context";
 import type { Env, TwinContext, Reasoning } from "./types";
 
+export interface CollaborationBriefInput {
+  topic?: string;
+  participants?: string[];
+  decisions?: string[];
+  commitments?: string[];
+  risks?: string[];
+  open_questions?: string[];
+  evidence_refs?: string[];
+  cross_domain_conflicts?: Array<{
+    account_id: string;
+    domains_involved: string[];
+    conflict_type: string;
+    summary: string;
+    resolution_recommendation: string;
+  }>;
+}
+
 export async function reasonAboutContext(
   context: TwinContext,
   env: Env,
-  tenantId: string
+  tenantId: string,
+  options?: {
+    collaborationBrief?: CollaborationBriefInput;
+  }
 ): Promise<Reasoning> {
+  const brief = (options?.collaborationBrief ?? context.collaborationBrief) as CollaborationBriefInput | undefined;
+  const conflicts = brief?.cross_domain_conflicts ?? [];
+
+  const collabSection = brief
+    ? `\n\n=== STRUCTURED COLLABORATION BRIEF ===
+Topic: ${brief.topic ?? "Cross-domain collaboration"}
+Participants: ${(brief.participants ?? []).join(", ")}
+Decisions: ${(brief.decisions ?? []).join("; ") || "None"}
+Commitments: ${(brief.commitments ?? []).join("; ") || "None"}
+Cross-Domain Risks & Conflicts:
+${
+  conflicts.length > 0
+    ? conflicts
+        .map(
+          (c) =>
+            `- [CONFLICT on ${c.account_id}] (${c.conflict_type}): ${c.summary}. Recommended handling: ${c.resolution_recommendation}`
+        )
+        .join("\n")
+    : (brief.risks ?? []).join("; ") || "None"
+}
+Open Questions: ${(brief.open_questions ?? []).join("; ") || "None"}
+Evidence References: ${(brief.evidence_refs ?? []).join(", ") || "None"}`
+    : "";
+
   // Twin does NOT run inference directly. It delegates to Intelligence worker
   // using the pre-redacted, typed-budgeted ActiveContextBundle representation.
   const inferenceContextBlock =
@@ -55,7 +99,7 @@ Respond with JSON:
         "cf-worker": "twin-orchestrator",
       },
       body: JSON.stringify({
-        question: `Analyze this governed system state and suggest next actions:\n${inferenceContextBlock}\n\nRespond with JSON matching this schema:\n${systemPrompt}`,
+        question: `Analyze this governed system state and suggest next actions:\n${inferenceContextBlock}${collabSection}\n\nRespond with JSON matching this schema:\n${systemPrompt}`,
         tier: "balanced",
       }),
     })
@@ -80,31 +124,50 @@ Respond with JSON:
     const businessContext = (context.assembled?.businessContext ?? {}) as Record<string, unknown>;
     const selection = (context.assembled?.selection ?? {}) as Record<string, unknown>;
 
+    const conflictObservations = conflicts.map(
+      (c) => `[Cross-Domain Conflict on ${c.account_id}]: ${c.summary} (Involved: ${c.domains_involved.join(", ")})`
+    );
+    const conflictRisks = conflicts.map(
+      (c) => `Cross-domain friction on ${c.account_id}: ${c.resolution_recommendation}`
+    );
+
     return {
-      observations: parsed.observations || [],
-      risks: parsed.risks || [],
-      suggestedActions: (parsed.suggestedActions || []).map((a: any, i: number) => ({
-        id: `action-${Date.now()}-${i}`,
-        type: a.type || "governance_action",
-        target: a.target || "unknown",
-        reasoning: a.reasoning || "",
-        impact: a.impact || "",
-        risk: a.risk || "",
-        requiresApproval: true,
-        suggestedApprover: a.suggestedApprover || "founder",
-        workId: a.workId || (typeof workRoot.workId === "string" ? workRoot.workId : undefined),
-        goalId: a.goalId || (typeof businessContext.goalId === "string" ? businessContext.goalId : undefined),
-        kpiId: a.kpiId,
-        capabilityId: a.capabilityId,
-        accountId:
+      observations: [...conflictObservations, ...(parsed.observations || [])],
+      risks: [...conflictRisks, ...(parsed.risks || [])],
+      suggestedActions: (parsed.suggestedActions || []).map((a: any, i: number) => {
+        const actionAccountId =
           a.accountId ||
           (typeof workRoot.accountId === "string"
             ? workRoot.accountId
             : typeof selection.entityId === "string"
               ? selection.entityId
-              : undefined),
-      })),
-      priority: parsed.priority || "normal",
+              : undefined);
+
+        const matchingConflict = conflicts.find((c) => c.account_id === actionAccountId);
+        const actionReasoning = matchingConflict
+          ? `${a.reasoning || ""} [Cross-domain conflict detected: ${matchingConflict.summary}. Handling recommendation: ${matchingConflict.resolution_recommendation}]`.trim()
+          : (a.reasoning || "");
+
+        return {
+          id: `action-${Date.now()}-${i}`,
+          type: a.type || "governance_action",
+          target: a.target || "unknown",
+          reasoning: actionReasoning,
+          impact: a.impact || "",
+          risk: a.risk || "",
+          requiresApproval: matchingConflict ? true : (a.requiresApproval ?? true),
+          suggestedApprover: a.suggestedApprover || "founder",
+          workId: a.workId || (typeof workRoot.workId === "string" ? workRoot.workId : undefined),
+          goalId: a.goalId || (typeof businessContext.goalId === "string" ? businessContext.goalId : undefined),
+          kpiId: a.kpiId,
+          capabilityId: a.capabilityId,
+          accountId: actionAccountId,
+          evidenceRefs: brief?.evidence_refs ?? a.evidenceRefs,
+          conflictRefs: matchingConflict ? [matchingConflict.conflict_type] : undefined,
+          handlingRecommendation: matchingConflict ? matchingConflict.resolution_recommendation : undefined,
+        };
+      }),
+      priority: conflicts.length > 0 ? "high" : (parsed.priority || "normal"),
     };
   } catch (_e) {
     return {

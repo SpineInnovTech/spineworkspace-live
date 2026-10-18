@@ -53,6 +53,8 @@ function coerceActiveContextBundle(
       sourceRef: String(r.sourceRef ?? r.id ?? `sig:${idx}`),
       observedAt: String(r.observedAt ?? r.created_at ?? nowIso),
       freshness: (r.freshness as "live" | "recent" | "stale" | "historical") ?? "live",
+      authority: "derived" as const,
+      redacted: false,
     };
   });
 
@@ -61,12 +63,14 @@ function coerceActiveContextBundle(
     contextId: String(assembled.contextId ?? `ctx-${tenantId}`),
     tenantId,
     selection: {
+      entityId: String(selection.entityId ?? tenantId),
+      entityType: typeof selection.entityType === "string" ? selection.entityType : "account",
+      fields: {},
       domain: String(selection.domain ?? "workspace"),
       view: String(selection.view ?? "overview"),
-      entityType: String(selection.entityType ?? "account"),
-      entityId: String(selection.entityId ?? tenantId),
       workId: typeof selection.workId === "string" ? selection.workId : undefined,
-    },
+      ...selection,
+    } as unknown as ActiveContextBundle["selection"],
     entityContext: {
       entityType: String(entityContext.entityType ?? "account"),
       entityId: String(entityContext.entityId ?? tenantId),
@@ -75,19 +79,9 @@ function coerceActiveContextBundle(
       owner: typeof entityContext.owner === "string" ? entityContext.owner : null,
       updatedAt: String(entityContext.updatedAt ?? nowIso),
       summary: asRecord(entityContext.summary ?? entityContext),
-    },
-    entity360: (asRecord(assembled.entity360) as unknown as ActiveContextBundle["entity360"]) ?? {
-      account: null,
-      subscription: null,
-      contacts: [],
-      deals: [],
-      tickets: [],
-      activities: [],
-      signals: [],
-      situations: [],
-      healthComponents: null,
-      EmptyStateReason: null,
-    },
+      ...entityContext,
+    } as unknown as ActiveContextBundle["entityContext"],
+    entity360: (asRecord(assembled.entity360) as unknown as ActiveContextBundle["entity360"]) ?? null,
     canonicalSpine: (assembled.canonicalSpine as ActiveContextBundle["canonicalSpine"]) ?? undefined,
     workRoot: (assembled.workRoot as ActiveContextBundle["workRoot"]) ?? null,
     businessContext: (assembled.businessContext as ActiveContextBundle["businessContext"]) ?? null,
@@ -106,30 +100,31 @@ function coerceActiveContextBundle(
       session: asArray(memory.session) as ActiveContextBundle["memory"]["session"],
     },
     evidence: {
-      items: normalizedEvidenceItems,
+      items: normalizedEvidenceItems as unknown as ActiveContextBundle["evidence"]["items"],
       aiOutputs: asArray(evidence.aiOutputs) as ActiveContextBundle["evidence"]["aiOutputs"],
     },
     capabilities: asArray(assembled.capabilities) as ActiveContextBundle["capabilities"],
     policy: {
       policyId: String(policy.policyId ?? "default-policy"),
-      policyVersion: String(policy.policyVersion ?? "1.0"),
+      version: String(policy.policyVersion ?? policy.version ?? "1.0"),
+      evaluatedAt: String(policy.evaluatedAt ?? nowIso),
+      maximumRelationshipDepth: Number(policy.maximumRelationshipDepth ?? 1),
       role: String(policy.role ?? "member"),
       department: String(policy.department ?? "general"),
-      allowedPlanes: (asArray(policy.allowedPlanes) as ActiveContextBundle["policy"]["allowedPlanes"]) ?? [
-        "Spine",
-        "Know",
-        "Mem",
-        "Act",
-        "Gov",
-      ],
+      allowedPlanes: asArray(policy.allowedPlanes) ?? ["Spine", "Know", "Mem", "Act", "Gov"],
       redactedFields: asArray(policy.redactedFields).map(String),
       approvalRequiredCapabilities: asArray(policy.approvalRequiredCapabilities).map(String),
-    },
+      allowDegradedEntity360: true,
+      allowedScopes: ["entity", "memory"],
+      ...policy,
+    } as unknown as ActiveContextBundle["policy"],
     freshness: {
-      overall: (freshness.overall as ActiveContextBundle["freshness"]["overall"]) ?? "live",
+      status: (freshness.status as ActiveContextBundle["freshness"]["status"]) ?? "live",
+      overall: (freshness.overall as string) ?? "live",
       assembledAt: String(freshness.assembledAt ?? nowIso),
       sources: asArray(freshness.sources) as ActiveContextBundle["freshness"]["sources"],
-    },
+      ...freshness,
+    } as unknown as ActiveContextBundle["freshness"],
     uncertainty: {
       items: asArray(uncertainty.items) as ActiveContextBundle["uncertainty"]["items"],
       unresolvedLinkCount: Number(uncertainty.unresolvedLinkCount ?? 0),
@@ -140,11 +135,11 @@ function coerceActiveContextBundle(
         : buildContextAssemblyReceipt({
             pin: { configSha: null, configAuthority: "unknown" },
             policyId: String(policy.policyId ?? "default-policy"),
-            policyVersion: String(policy.policyVersion ?? "1.0"),
+            policyVersion: String(policy.policyVersion ?? policy.version ?? "1.0"),
             assembledAt: nowIso,
             sourceRefs: normalizedEvidenceItems.map((e) => e.sourceRef),
           }),
-  };
+  } as unknown as ActiveContextBundle;
 }
 
 /**
