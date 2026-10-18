@@ -1,4 +1,6 @@
 import { estateProjectionIdForLabel } from "@spineworkspace/workbench-config";
+import { appAuthUrl } from "./site-links";
+export { appAuthUrl } from "./site-links";
 
 import {
   AUTH_ORIGIN,
@@ -204,18 +206,6 @@ export function lensPostAuthNextPath(hostLabel: string): string {
 /** Post-auth entry: same tenant, lens selected in the app shell (host is non-authoritative hint). */
 export function lensAuthReturnUrl(hostLabel: string): string {
   return `${SPINE_WORKSPACE_APP}${lensPostAuthNextPath(hostLabel)}`;
-}
-
-/** Canonical app-domain auth surface (`next` + optional `entry_domain`). */
-export function appAuthUrl(
-  target: "login" | "signup",
-  options?: { next?: string; entryDomain?: string | null },
-): string {
-  const params = new URLSearchParams();
-  const next = options?.next ?? "/workspace/my-work";
-  params.set("next", next);
-  if (options?.entryDomain) params.set("entry_domain", options.entryDomain);
-  return `${SPINE_WORKSPACE_APP}/${target}?${params.toString()}`;
 }
 
 export function lensSignInUrl(hostLabel: string): string {

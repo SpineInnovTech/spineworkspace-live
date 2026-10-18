@@ -5,6 +5,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { COMPANY_SITE } from "@/lib/product-paths";
 import { FOOTER_BRAND_DESCRIPTION, FOOTER_GROUPS, GET_STARTED } from "@/lib/site-structure";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
+import { referralUrl } from "@/lib/site-links";
 
 export function SiteFooter() {
   return (
@@ -48,7 +49,7 @@ export function SiteFooter() {
       <div className="ws-footer-base">
         <p>
           Spine Workspace is built by{" "}
-          <a href={COMPANY_SITE} rel="noopener noreferrer">{MARKETING_POSITIONING.companyName}</a>.
+          <a href={referralUrl(COMPANY_SITE, "spineworkspace")} rel="noopener noreferrer">{MARKETING_POSITIONING.companyName}</a>.
         </p>
         <p>&copy; {new Date().getFullYear()} {MARKETING_POSITIONING.legalEntity}. All rights reserved.</p>
       </div>

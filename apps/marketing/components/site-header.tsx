@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { BrandMark } from "@/components/brand-mark";
-import { GET_STARTED, SIGN_IN, SITE_NAV_PRIMARY } from "@/lib/site-structure";
+import { GET_STARTED, OPEN_WORKSPACE, SITE_NAV_PRIMARY } from "@/lib/site-structure";
 
 function isCurrent(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -46,7 +46,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ws-bar-actions">
-          <a className="ws-bar-signin" href={SIGN_IN.href}>Sign in</a>
+          <a className="ws-bar-signin" href={OPEN_WORKSPACE.href}>{OPEN_WORKSPACE.label}</a>
           <a className="ws-btn ws-btn-primary ws-bar-cta" href={GET_STARTED.href}>
             {GET_STARTED.label} <ArrowRight size={15} />
           </a>
@@ -65,7 +65,7 @@ export function SiteHeader() {
                   {item.label}
                 </Link>
               ))}
-              <a href={SIGN_IN.href}>Sign in</a>
+              <a href={OPEN_WORKSPACE.href}>{OPEN_WORKSPACE.label}</a>
               <a href={GET_STARTED.href}>Get started</a>
             </nav>
           </details>

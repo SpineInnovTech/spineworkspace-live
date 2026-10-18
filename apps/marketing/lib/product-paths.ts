@@ -1,10 +1,11 @@
 import { LENS_HOST_LABELS } from "./workspace-lenses";
 import { SOLUTION_DOCS } from "./solutions-and-resources";
+import { SITE_LINKS } from "./site-links";
 
-/** Company host named for this product site. The InnovLabs binding stays separate. */
-export const COMPANY_SITE = "https://spineinnovtech.spineworkspace.com";
+/** Company host resolved through the existing compiled public URL bindings. */
+export const COMPANY_SITE = SITE_LINKS.corporate;
 
-export const DOCS_SITE = "https://docs.spineworkspace.com/";
+export const DOCS_SITE = SITE_LINKS.documentation;
 
 /** Top-level product-site pages served by this app on the apex host. */
 const PRODUCT_EXACT = new Set([
@@ -43,6 +44,14 @@ const PRODUCT_EXACT = new Set([
   "/faq",
   "/contact",
 ]);
+
+/** Public product pages only; auth entry redirects do not belong in the sitemap. */
+export function productSitemapPaths(): string[] {
+  return [...new Set([
+    ...PRODUCT_EXACT,
+    ...Object.keys(SOLUTION_DOCS).map((slug) => `/solutions/${slug}`),
+  ])].filter((path) => path !== "/get-started");
+}
 
 function barePath(pathname: string): string {
   if (pathname.length > 1 && pathname.endsWith("/")) return pathname.slice(0, -1);

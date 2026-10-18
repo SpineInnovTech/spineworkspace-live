@@ -1,4 +1,6 @@
 /** Canonical public language for the marketing application. */
+import { SITE_LINKS } from "./site-links";
+
 export const MARKETING_POSITIONING = {
   companyName: "Spine InnovTech",
   legalEntity: "Spine InnovTech Private Limited",
@@ -20,11 +22,11 @@ export const MARKETING_POSITIONING = {
     humansGovern: "Humans govern. AI helps. Spine preserves continuity.",
   },
   access: {
-    href: "https://app.spineworkspace.com/signup?next=%2Fworkspace%2Fmy-work",
+    href: SITE_LINKS.signup,
     label: "Start Workspace Free",
   },
   signIn: {
-    href: "https://app.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work",
+    href: SITE_LINKS.login,
     label: "Sign in",
   },
   secondaryCta: {
