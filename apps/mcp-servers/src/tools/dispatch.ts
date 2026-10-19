@@ -48,10 +48,18 @@ function internalHeaders(
     "x-tenant-id": principal.tenantId,
     "x-user-id": principal.userId,
     "x-request-id": principal.requestId,
+    "x-workspace-id": principal.orgId || principal.tenantId,
+    "x-actor-id": principal.userId,
+    "x-actor-type": principal.authMethod === "service_token" ? "service" : "human",
+    "x-actor-roles": principal.roles?.join(",") || "user",
+    "x-actor-permissions": principal.permissions?.join(",") || "",
   };
+  if (principal.workId) h["x-work-id"] = principal.workId;
+  if (principal.accountId) h["x-account-id"] = principal.accountId;
   if (env.GATEWAY_CONNECTOR_AUTH_SECRET) {
     h["cf-worker"] = "spine-mcp-gateway";
     h["x-iw-gateway-auth"] = env.GATEWAY_CONNECTOR_AUTH_SECRET;
+    h["x-service-secret"] = env.GATEWAY_CONNECTOR_AUTH_SECRET;
   }
   return h;
 }
@@ -115,6 +123,7 @@ export async function dispatchTool(
     }
 
     // ── Knowledge Bank ──
+    case "spine_kb_search":
     case "iw_kb_search": {
       const r = await svc(env.KNOWLEDGE, "KNOWLEDGE", "POST", "/knowledge/search", principal, env, {
         query: args.query,
@@ -135,6 +144,7 @@ export async function dispatchTool(
         })),
       };
     }
+    case "spine_kb_list_recent":
     case "iw_kb_list_recent": {
       const r = await svc(
         env.SPINE,
@@ -155,6 +165,7 @@ export async function dispatchTool(
         })),
       };
     }
+    case "spine_kb_get":
     case "iw_kb_get": {
       const r = await svc(
         env.KNOWLEDGE,
@@ -178,6 +189,7 @@ export async function dispatchTool(
         updated_at: doc.created_at,
       };
     }
+    case "spine_kb_write":
     case "iw_kb_write": {
       return svc(env.KNOWLEDGE, "KNOWLEDGE", "POST", "/v1/knowledge/ingest", principal, env, {
         tenant_id: await uuidFromString(principal.tenantId),
@@ -189,6 +201,7 @@ export async function dispatchTool(
     }
 
     // ── Memory ──
+    case "spine_memory_read":
     case "iw_memory_read": {
       if (str(args.session_id)) {
         const r = await svc(
@@ -233,6 +246,7 @@ export async function dispatchTool(
         })),
       };
     }
+    case "spine_memory_write":
     case "iw_memory_write": {
       const r = await svc(
         env.CONTINUITY,
@@ -255,6 +269,7 @@ export async function dispatchTool(
       const ev = (r as any).data?.event ?? (r as any).data ?? r;
       return { id: ev.id ?? ev.event_id, created_at: ev.created_at };
     }
+    case "spine_org_memory_search":
     case "iw_org_memory_search": {
       const r = await svc(
         env.KNOWLEDGE,
@@ -277,6 +292,7 @@ export async function dispatchTool(
       if (str(args.category)) items = items.filter((m: any) => m.category === args.category);
       return { items };
     }
+    case "spine_proposal_list":
     case "iw_proposal_list": {
       // Canonical proposals surface: INTELLIGENCE /v1/proposals (governApp)
       // — the governed_proposals D1 store, NOT the Slack triage bot.
@@ -306,6 +322,7 @@ export async function dispatchTool(
         })),
       };
     }
+    case "spine_signal_list":
     case "iw_signal_list": {
       const r = await svc(
         env.SIGNALS,
@@ -331,6 +348,7 @@ export async function dispatchTool(
     }
 
     // ── Spine entities ──
+    case "spine_entity_get":
     case "iw_spine_entity_get": {
       // entity360 first (richest projection), then fall back to entity scan.
       const e360 = await svc(
@@ -364,6 +382,7 @@ export async function dispatchTool(
         updated_at: entity.valid_from,
       };
     }
+    case "spine_entity_list":
     case "iw_spine_entity_list": {
       const limit = num(args.limit, 20);
       const offset = num(args.offset, 0);
@@ -389,6 +408,7 @@ export async function dispatchTool(
         count: all.length,
       };
     }
+    case "spine_entity_search":
     case "iw_spine_entity_search": {
       const r = await svc(
         env.SPINE,
@@ -421,6 +441,7 @@ export async function dispatchTool(
         })),
       };
     }
+    case "spine_semantic_search":
     case "iw_semantic_search": {
       const r = await svc(env.KNOWLEDGE, "KNOWLEDGE", "POST", "/knowledge/search", principal, env, {
         query: args.query,
@@ -444,6 +465,7 @@ export async function dispatchTool(
     }
 
     // ── Twin ──
+    case "spine_twin_chat":
     case "iw_twin_chat": {
       const r = await svc(env.TWIN, "TWIN", "POST", "/v1/chat/completions", principal, env, {
         messages: [{ role: "user", content: args.message }],
@@ -457,6 +479,7 @@ export async function dispatchTool(
         proposals: [],
       };
     }
+    case "spine_twin_brief":
     case "iw_twin_brief": {
       const r = await svc(env.SPINE, "SPINE", "GET", "/api/v1/spine/workbench", principal, env);
       if (r.error) return r;
@@ -485,6 +508,7 @@ export async function dispatchTool(
     }
 
     // ── Workflows / AI ──
+    case "spine_workflow_trigger":
     case "iw_workflow_trigger": {
       const workflow = str(args.workflow) ?? "twin-session";
       return svc(
@@ -624,20 +648,125 @@ export async function dispatchTool(
       );
     }
     case "spine_connector_call": {
-      return svc(
-        env.CONNECTOR,
-        "CONNECTOR",
+      const capability = str(args.capability) ? String(args.capability) : "";
+      const provider = str(args.provider) ? String(args.provider) : "";
+      const connectionId = str(args.connection_id) ? String(args.connection_id) : undefined;
+      const approvalToken = str(args.approval_token) ? String(args.approval_token) : undefined;
+      const executionPlanId = str(args.execution_plan_id) ? String(args.execution_plan_id) : undefined;
+      const governanceDecisionId = str(args.governance_decision_id) ? String(args.governance_decision_id) : undefined;
+      const params = (args.params as Record<string, unknown>) ?? {};
+
+      if (!capability) {
+        return { error: "capability required for spine_connector_call" };
+      }
+
+      // If an approved execution plan and single-use token are provided, dispatch directly to Hermes
+      if (approvalToken && executionPlanId && governanceDecisionId && env.HERMES) {
+        const command = {
+          execution_plan_id: executionPlanId,
+          tenant_id: principal.tenantId,
+          workspace_id: principal.orgId || principal.tenantId,
+          actor_id: principal.userId,
+          governance_decision_id: governanceDecisionId,
+          approval_token: approvalToken,
+          capability_id: capability,
+          tool_capability_id: str(args.tool_capability_id) ? String(args.tool_capability_id) : capability,
+          connection_id: connectionId ?? "",
+          idempotency_key: str(args.idempotency_key) ? String(args.idempotency_key) : crypto.randomUUID(),
+          normalized_input: params,
+        };
+        return svc(env.HERMES, "HERMES", "POST", "/execute", principal, env, command);
+      }
+
+      // Consequential execution invariant: Prepare through GOVERN
+      if (!env.GOVERN) {
+        return {
+          error: "Governance service unavailable. Consequential capability execution cannot be prepared.",
+        };
+      }
+
+      const preparePayload = {
+        capability_id: capability,
+        input: params,
+        connection_id: connectionId,
+        preferred_provider: provider || undefined,
+        expected_effects: [
+          {
+            description: `Execute capability ${capability}${provider ? ` via provider ${provider}` : ""}`,
+            assertions: params,
+          },
+        ],
+        evidence: [],
+        correlation_id: principal.requestId,
+        origin: "mcp" as const,
+        work_id: principal.workId,
+        entity_id: principal.accountId,
+        entity_type: principal.accountId ? "account" : undefined,
+        idempotency_key: str(args.idempotency_key) ? String(args.idempotency_key) : crypto.randomUUID(),
+      };
+
+      const prepRes = await svc(
+        env.GOVERN,
+        "GOVERN",
         "POST",
-        "/internal/capability/dispatch",
+        "/v1/capability/prepare",
         principal,
         env,
-        {
-          tenant_id: principal.tenantId,
-          provider: args.provider,
-          capability: args.capability,
-          params: args.params ?? {},
-        }
+        preparePayload
       );
+
+      if (prepRes.error) {
+        return prepRes;
+      }
+
+      const plan = prepRes.execution_plan as Record<string, unknown> | undefined;
+      const decision = prepRes.governance_decision as Record<string, unknown> | undefined;
+      const verdict = decision?.decision ?? decision?.verdict ?? "approval_required";
+
+      if (verdict === "blocked" || verdict === "deny") {
+        return {
+          status: "denied",
+          verdict: "deny",
+          message: "Capability execution denied by governance policy",
+          governance_decision_id: decision?.id,
+          reasons: decision?.reasonCodes ?? decision?.reasons,
+        };
+      }
+
+      if (verdict === "approval_required" || verdict === "require_approval") {
+        const planId = plan?.id ?? "";
+        return {
+          status: "pending_approval",
+          verdict: "require_approval",
+          execution_plan_id: planId,
+          governance_decision_id: decision?.id,
+          approval_url: `https://app.spineworkspace.com/workspace/approvals?planId=${encodeURIComponent(String(planId))}`,
+          message:
+            "This action is consequential and requires human approval before execution. " +
+            "Review and approve the plan at the approval URL, then invoke spine_connector_call with the issued approval_token.",
+          plan,
+          decision,
+        };
+      }
+
+      // If verdict === "allowed" / "allow", dispatch through Hermes if available
+      if ((verdict === "allowed" || verdict === "allow") && env.HERMES && plan && decision) {
+        const command = {
+          execution_plan_id: String(plan.id),
+          tenant_id: principal.tenantId,
+          workspace_id: principal.orgId || principal.tenantId,
+          actor_id: principal.userId,
+          governance_decision_id: String(decision.id),
+          capability_id: capability,
+          tool_capability_id: String(plan.toolCapabilityId ?? capability),
+          connection_id: String(plan.connectionId ?? connectionId ?? ""),
+          idempotency_key: String(plan.idempotencyKey ?? crypto.randomUUID()),
+          normalized_input: (plan.normalizedInput as Record<string, unknown>) ?? params,
+        };
+        return svc(env.HERMES, "HERMES", "POST", "/execute", principal, env, command);
+      }
+
+      return prepRes;
     }
     case "govern_list_approvals": {
       return svc(
@@ -654,14 +783,20 @@ export async function dispatchTool(
         env.GOVERN,
         "GOVERN",
         "POST",
-        `/v1/approvals/${encodeURIComponent(String(args.approval_id))}/decide`,
+        `/v1/approvals/${encodeURIComponent(String(args.approval_id ?? args.decision_id ?? args.plan_id))}/decide`,
         principal,
         env,
-        { decision: args.decision, reason: args.reason, decided_by: principal.userId }
+        {
+          decision: args.decision,
+          reason: args.reason,
+          decided_by: principal.userId,
+          governance_decision_id: args.governance_decision_id,
+          execution_plan_id: args.execution_plan_id,
+        }
       );
     }
     case "a2a_delegate": {
-      return svc(env.HERMES, "HERMES", "POST", "/execute", principal, env, {
+      return svc(env.HERMES, "HERMES", "POST", "/orchestrate", principal, env, {
         task: args.task,
         agent: args.agent,
         tenant_id: principal.tenantId,
@@ -716,7 +851,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "context", readOnlyHint: true, riskLevel: "low" },
   },
   {
-    name: "iw_kb_search",
+    name: "spine_kb_search",
     description: "Semantic search over the Knowledge Bank. Returns titles, excerpts, article IDs.",
     inputSchema: {
       type: "object",
@@ -731,7 +866,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "knowledge", readOnlyHint: true, riskLevel: "low" },
   },
   {
-    name: "iw_kb_get",
+    name: "spine_kb_get",
     description: "Retrieve a KB article by ID.",
     inputSchema: {
       type: "object",
@@ -741,7 +876,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "knowledge", readOnlyHint: true, riskLevel: "low" },
   },
   {
-    name: "iw_kb_list_recent",
+    name: "spine_kb_list_recent",
     description: "List recently updated KB articles, optionally filtered by topic.",
     inputSchema: {
       type: "object",
@@ -750,7 +885,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "knowledge", readOnlyHint: true, riskLevel: "low" },
   },
   {
-    name: "iw_kb_write",
+    name: "spine_kb_write",
     description:
       "Create or update a KB article (Markdown). WRITE — capture decisions and learnings.",
     inputSchema: {
@@ -767,7 +902,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "knowledge", readOnlyHint: false, riskLevel: "medium" },
   },
   {
-    name: "iw_memory_read",
+    name: "spine_memory_read",
     description: "Read conversational memory entries; filter by session_id or role.",
     inputSchema: {
       type: "object",
@@ -780,7 +915,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "memory", readOnlyHint: true, riskLevel: "low" },
   },
   {
-    name: "iw_memory_write",
+    name: "spine_memory_write",
     description: "Write a conversational memory entry (session capture, handoffs, system events).",
     inputSchema: {
       type: "object",
@@ -795,7 +930,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "memory", readOnlyHint: false, riskLevel: "medium" },
   },
   {
-    name: "iw_org_memory_search",
+    name: "spine_org_memory_search",
     description: "Search approved org memory (decisions, patterns, learnings, commitments).",
     inputSchema: {
       type: "object",
@@ -809,7 +944,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "memory", readOnlyHint: true, riskLevel: "low" },
   },
   {
-    name: "iw_proposal_list",
+    name: "spine_proposal_list",
     description:
       "List memory proposals in the governance queue (candidate → staging → approved/rejected).",
     inputSchema: {
@@ -826,7 +961,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "governance", readOnlyHint: true, riskLevel: "low" },
   },
   {
-    name: "iw_signal_list",
+    name: "spine_signal_list",
     description: "List intelligence signals (risks, opportunities, trends, anomalies).",
     inputSchema: {
       type: "object",
@@ -842,7 +977,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "signals", readOnlyHint: true, riskLevel: "low" },
   },
   {
-    name: "iw_spine_entity_get",
+    name: "spine_entity_get",
     description: "Retrieve a single Spine entity by ID with full payload (entity360 preferred).",
     inputSchema: {
       type: "object",
@@ -856,7 +991,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "spine", readOnlyHint: true, riskLevel: "low" },
   },
   {
-    name: "iw_spine_entity_list",
+    name: "spine_entity_list",
     description: "List Spine entities of a given type with full payload.",
     inputSchema: {
       type: "object",
@@ -871,7 +1006,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "spine", readOnlyHint: true, riskLevel: "low" },
   },
   {
-    name: "iw_spine_entity_search",
+    name: "spine_entity_search",
     description: "Search Spine entities — returns full payload + metadata.",
     inputSchema: {
       type: "object",
@@ -886,7 +1021,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "spine", readOnlyHint: true, riskLevel: "low" },
   },
   {
-    name: "iw_semantic_search",
+    name: "spine_semantic_search",
     description: "Cross-content semantic search across KB, Spine entities, org memory, signals.",
     inputSchema: {
       type: "object",
@@ -901,7 +1036,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "search", readOnlyHint: true, riskLevel: "low" },
   },
   {
-    name: "iw_twin_chat",
+    name: "spine_twin_chat",
     description: "Send a message to the SpineWorkspace Twin (context-grounded reasoning).",
     inputSchema: {
       type: "object",
@@ -916,7 +1051,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "twin", readOnlyHint: false, riskLevel: "medium" },
   },
   {
-    name: "iw_twin_brief",
+    name: "spine_twin_brief",
     description: "Generate a morning brief — signals, pending proposals, tasks, context.",
     inputSchema: {
       type: "object",
@@ -930,7 +1065,7 @@ export const TOOL_CATALOG = [
     annotations: { category: "twin", readOnlyHint: true, riskLevel: "low" },
   },
   {
-    name: "iw_workflow_trigger",
+    name: "spine_workflow_trigger",
     description: "Trigger a durable workflow (twin-session, memory-consolidation).",
     inputSchema: {
       type: "object",
@@ -1025,17 +1160,23 @@ export const TOOL_CATALOG = [
   },
   {
     name: "spine_connector_call",
-    description: "Dispatch a capability to a connected provider through the connector service.",
+    description:
+      "Dispatch a capability to a connected provider through the governed capability pipeline. Consequential mutations require human approval.",
     inputSchema: {
       type: "object",
       properties: {
-        provider: { type: "string" },
-        capability: { type: "string" },
-        params: { type: "object" },
+        provider: { type: "string", description: "Target provider (e.g. salesforce, github, hubspot)" },
+        capability: { type: "string", description: "Canonical semantic capability ID (e.g. crm.account.update)" },
+        params: { type: "object", description: "Input parameters for the capability" },
+        connection_id: { type: "string", description: "Optional specific connection ID" },
+        approval_token: { type: "string", description: "Single-use approval token issued by Governance" },
+        execution_plan_id: { type: "string", description: "Execution plan ID for pre-approved dispatch" },
+        governance_decision_id: { type: "string", description: "Governance decision ID for pre-approved dispatch" },
+        idempotency_key: { type: "string", description: "Optional client idempotency key" },
       },
-      required: ["provider", "capability"],
+      required: ["capability"],
     },
-    annotations: { category: "connector", readOnlyHint: false, riskLevel: "medium" },
+    annotations: { category: "connector", readOnlyHint: false, riskLevel: "high" },
   },
   {
     name: "govern_list_approvals",
@@ -1083,7 +1224,25 @@ export const TOOL_CATALOG = [
 ] as const;
 
 /** Tool names handled by the dispatch table (spinetools + fabric surface). */
-export const DISPATCHED_TOOLS: ReadonlySet<string> = new Set(TOOL_CATALOG.map((t) => t.name));
+export const DISPATCHED_TOOLS: ReadonlySet<string> = new Set<string>([
+  ...TOOL_CATALOG.map((t) => t.name),
+  "iw_kb_search",
+  "iw_kb_get",
+  "iw_kb_list_recent",
+  "iw_kb_write",
+  "iw_memory_read",
+  "iw_memory_write",
+  "iw_org_memory_search",
+  "iw_proposal_list",
+  "iw_signal_list",
+  "iw_spine_entity_get",
+  "iw_spine_entity_list",
+  "iw_spine_entity_search",
+  "iw_semantic_search",
+  "iw_twin_chat",
+  "iw_twin_brief",
+  "iw_workflow_trigger",
+]);
 
 // ─── REST compatibility map (iw-mcppool /api/* contract) ─────────────────────
 
