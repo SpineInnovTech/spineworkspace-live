@@ -6,6 +6,7 @@ import { MarketingPageHero } from "@/components/marketing-page-hero";
 import { FeatureGlyph } from "@/components/marketing-visuals";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote } from "@/components/product-sections";
+import { DomainWorkbenchPreview } from "@/components/domain-workbench-preview";
 import { illustrativeText } from "@/lib/product-story";
 import { SOLUTION_DOCS } from "@/lib/solutions-and-resources";
 import { lensSignUpUrl, WORKSPACE_LENS_DOORS } from "@/lib/workspace-lenses";
@@ -48,10 +49,28 @@ export default async function SolutionPage({ params }: Props) {
           secondary={{ label: "All solutions", href: "/solutions" }}
         />
 
-        <section className="ws-content-section" aria-labelledby="solution-details-title">
+        {/* Dedicated Domain Workbench View — Segregated to this specific solution */}
+        <section className="ws-content-section ws-content-section-soft" aria-labelledby="workbench-preview-title">
           <div className="ws-content-section-inner">
             <header className="ws-content-section-heading">
               <span>01</span>
+              <div>
+                <h2 id="workbench-preview-title">Live Workbench View · Governed Projection</h2>
+                <p className="text-sm text-gray-500 mt-1">
+                  Dedicated operational workspace for {solution.name}. Connects source records, priority signals, and Twin proposals in role context.
+                </p>
+              </div>
+            </header>
+            <div className="mt-6">
+              <DomainWorkbenchPreview hostLabel={hostLabel} />
+            </div>
+          </div>
+        </section>
+
+        <section className="ws-content-section" aria-labelledby="solution-details-title">
+          <div className="ws-content-section-inner">
+            <header className="ws-content-section-heading">
+              <span>02</span>
               <h2 id="solution-details-title">Keep the full business thread.</h2>
             </header>
             <div className="ws-solution-detail-grid">
@@ -104,10 +123,28 @@ export default async function SolutionPage({ params }: Props) {
         secondary={{ label: "All solutions", href: "/solutions" }}
       />
 
-      <section className="ws-content-section" aria-labelledby="lens-context-title">
+      {/* Dedicated Domain Workbench View */}
+      <section className="ws-content-section ws-content-section-soft" aria-labelledby="workbench-preview-title">
         <div className="ws-content-section-inner">
           <header className="ws-content-section-heading">
             <span>01</span>
+            <div>
+              <h2 id="workbench-preview-title">Live Workbench View · Governed Projection</h2>
+              <p className="text-sm text-gray-500 mt-1">
+                Dedicated operational workspace for {lens.title}. Connects source records, priority signals, and Twin proposals in role context.
+              </p>
+            </div>
+          </header>
+          <div className="mt-6">
+            <DomainWorkbenchPreview hostLabel={hostLabel} />
+          </div>
+        </div>
+      </section>
+
+      <section className="ws-content-section" aria-labelledby="lens-context-title">
+        <div className="ws-content-section-inner">
+          <header className="ws-content-section-heading">
+            <span>02</span>
             <h2 id="lens-context-title">Your responsibility shapes the view.</h2>
           </header>
           <div className="ws-lens-detail-grid">
