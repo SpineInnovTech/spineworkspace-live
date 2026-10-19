@@ -2,6 +2,7 @@ import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 
 import { FeatureGlyph, PageHeroVisual } from "@/components/marketing-visuals";
 import { WorkspacePreview } from "@/components/workspace-preview";
+import { OrbitalHeroBanner } from "@/components/orbital-hero-banner";
 import { ClaimNote } from "@/components/product-sections";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { lensOrigin, WORKSPACE_LENS_DOORS } from "@/lib/workspace-lenses";
@@ -107,13 +108,24 @@ export function ProductHome() {
             <p className="ws-home-promise">AI builds the context. Humans keep the authority.</p>
             <p className="ws-confidence-line">{MARKETING_POSITIONING.tagline}</p>
           </div>
-          <WorkspacePreview />
+          <div className="mt-8 w-full max-w-6xl mx-auto">
+            <OrbitalHeroBanner mode="product" />
+          </div>
         </div>
         <ul className="ws-home-principles" aria-label="Product principles">
           <li><Check size={15} /> Shared governed context</li>
           <li><Check size={15} /> Scoped memory</li>
           <li><ShieldCheck size={15} /> Human authority</li>
         </ul>
+      </section>
+
+      <section className="ws-home-section" aria-labelledby="preview-title">
+        <div className="ws-section-intro">
+          <p className="ws-eyebrow">Interactive Workbench Explorer</p>
+          <h2 id="preview-title">Experience how work lives across views</h2>
+          <p>Explore how the same business context stays linked across table, canvas, graph, and twin surfaces.</p>
+        </div>
+        <WorkspacePreview />
       </section>
 
       <section className="ws-home-section" id="how-it-works" aria-labelledby="work-flow-title">
