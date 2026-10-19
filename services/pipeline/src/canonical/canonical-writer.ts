@@ -793,7 +793,13 @@ export class CanonicalSpineWriter {
  */
 export async function resolveDatabaseUrl(env: {
   DATABASE_URL?: unknown;
+  HYPERDRIVE?: { connectionString?: string } | unknown;
 }): Promise<string | undefined> {
+  // E2E-G12: Prefer pooled Cloudflare Hyperdrive connection string when bound to prevent Neon connection pool exhaustion
+  const hyperdrive = (env as any).HYPERDRIVE;
+  if (hyperdrive && typeof hyperdrive.connectionString === "string" && hyperdrive.connectionString.trim()) {
+    return hyperdrive.connectionString.trim();
+  }
   const v = (env as any).DATABASE_URL;
   if (!v) return undefined;
   if (typeof v === "string") return v;
