@@ -20,6 +20,8 @@ export const SERVICE_DEPENDENT_MAP = {
   "task-management": "workflow",
   "twin-orchestrator": "intelligence",
   "twin-local": "intelligence",
+  "schema-ai": "intelligence",
+  "webhook-ingress": "mcp-connector",
   "provider-management-mcp": "mcp-pool",
   "integration-management-mcp": "mcp-pool",
   "ai-provider-mcp": "mcp-pool",
@@ -27,11 +29,11 @@ export const SERVICE_DEPENDENT_MAP = {
 };
 
 export const FOUNDATIONAL_FABRIC_SERVICES = new Set([
-  "spine", "projection", "signals", "one-access",
+  "spine", "projection", "signals", "one-access", "govern", "capability",
 ]);
 
 export const INTERNAL_SERVICES = new Set([
-  "schema-ai", "conformance", "folder-watcher", "huggingface-inference",
+  "conformance", "folder-watcher", "huggingface-inference",
   "marketplace-installation", "session-logs", "store", "telemetry",
   "workbench", "agent-registry", "core-engine",
 ]);

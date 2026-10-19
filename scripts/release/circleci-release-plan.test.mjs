@@ -20,12 +20,16 @@ test("gateway dependencies trigger the gateway release", () => {
 
 test("dependent services map to their owning release target", () => {
   assert.deepEqual(selectTargets(["services/twin-orchestrator/src/index.ts"]), ["intelligence"]);
+  assert.deepEqual(selectTargets(["services/schema-ai/src/index.ts"]), ["intelligence"]);
   assert.deepEqual(selectTargets(["services/normalizer/src/normalize.ts"]), ["pipeline"]);
   assert.deepEqual(selectTargets(["services/integration-management-mcp/src/index.ts"]), ["mcp-pool"]);
+  assert.deepEqual(selectTargets(["services/webhook-ingress/src/index.ts"]), ["mcp-connector"]);
 });
 
 test("foundational fabric changes conservatively select all mapped services", () => {
   assert.deepEqual(selectTargets(["services/spine/src/index.ts"]), SERVICES);
+  assert.deepEqual(selectTargets(["services/govern/src/index.ts"]), SERVICES);
+  assert.deepEqual(selectTargets(["services/capability/src/index.ts"]), SERVICES);
 });
 
 test("internal or non-deployable services do not trigger releases", () => {
