@@ -7,9 +7,14 @@
 export const HOST_PUSH_PROVIDERS = ["gmail", "google-calendar"] as const;
 export type HostPushProvider = (typeof HOST_PUSH_PROVIDERS)[number];
 
-const ENTITY_TYPE: Record<HostPushProvider, string> = {
+const ENTITY_TYPE: Record<string, string> = {
   gmail: "email",
   "google-calendar": "calendar_event",
+  github: "code_repository",
+  slack: "message_thread",
+  jira: "ticket",
+  salesforce: "account",
+  hubspot: "account",
 };
 
 const FORBIDDEN_FIELDS = new Set([
@@ -23,7 +28,7 @@ const FORBIDDEN_FIELDS = new Set([
 ]);
 
 export interface HostPushInput {
-  provider: HostPushProvider;
+  provider: string;
   provider_object_id: string;
   title: string;
   body?: string;
@@ -41,12 +46,13 @@ export function forbiddenCredentialField(body: Record<string, unknown>): string 
 export function parseHostPush(body: Record<string, unknown>): HostPushInput | string {
   const forbidden = forbiddenCredentialField(body);
   if (forbidden) return `provider credentials are not accepted (${forbidden})`;
-  const provider = body.provider;
-  if (provider !== "gmail" && provider !== "google-calendar") return "unsupported_provider";
-  const providerObjectId = String(body.provider_object_id || "").trim();
-  const title = String(body.title || "").trim();
+  const rawProvider = body.provider;
+  if (!rawProvider || typeof rawProvider !== "string" || !rawProvider.trim()) return "unsupported_provider";
+  const provider = rawProvider.trim().toLowerCase();
+  const providerObjectId = String(body.provider_object_id || body.id || "").trim();
+  const title = String(body.title || body.name || body.subject || "").trim();
   const host = String(body.host || "").trim();
-  const observedAt = String(body.observed_at || "").trim();
+  const observedAt = String(body.observed_at || body.timestamp || new Date().toISOString()).trim();
   if (!providerObjectId || !title || !host || !observedAt) return "missing_required_fields";
   if (Number.isNaN(Date.parse(observedAt))) return "invalid_observed_at";
   return {
@@ -92,8 +98,8 @@ export async function hostIngestionSignatureMatches(
   return diff === 0;
 }
 
-export function hostPushEntityType(provider: HostPushProvider): string {
-  return ENTITY_TYPE[provider];
+export function hostPushEntityType(provider: string): string {
+  return ENTITY_TYPE[provider.toLowerCase()] || `host_${provider.toLowerCase().replace(/[^a-z0-9_]/g, "_")}`;
 }
 
 /** Stable id so a replay updates the same Spine row. */
