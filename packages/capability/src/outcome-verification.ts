@@ -220,6 +220,15 @@ async function projectionObservedEffects(
   return observed;
 }
 
+export interface VerifyOutcomeOptions {
+  /**
+   * E2E-G05: Immediate targeted point read-back hook.
+   * Triggered when edge projection read-back hasn't caught up post-dispatch.
+   * Allows direct entity point lookup against the source provider or cache.
+   */
+  pointReadBack?: (targetId: string, effect: Effect) => Promise<ObservedEffect | null>;
+}
+
 export async function verifyOutcome(
   db: D1Like,
   tenantId: string,
@@ -235,7 +244,8 @@ export async function verifyOutcome(
     };
   },
   dispatchedAt: string,
-  now: string
+  now: string,
+  options?: VerifyOutcomeOptions
 ): Promise<OutcomeVerification> {
   let payload: HandoffPayload = {};
   try {
@@ -248,7 +258,20 @@ export async function verifyOutcome(
 
   const reporter = reporterObservedEffects(body);
   const projection = await projectionObservedEffects(db, tenantId, expected, dispatchedAt);
-  const observedEffects = [...projection, ...reporter];
+  const pointObserved: ObservedEffect[] = [];
+  if (options?.pointReadBack && projection.length === 0) {
+    for (const effect of expected) {
+      if (effect.targetId) {
+        try {
+          const res = await options.pointReadBack(effect.targetId, effect);
+          if (res) pointObserved.push(res);
+        } catch {
+          // ignore non-fatal point read-back failure
+        }
+      }
+    }
+  }
+  const observedEffects = [...projection, ...pointObserved, ...reporter];
 
   const comparison = compareEffects({
     expectedEffects: expected,

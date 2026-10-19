@@ -1441,7 +1441,7 @@ async function processCreamyLayer(
       if (db) {
         await stampSpineReadAnchors(db, {
           tenantId: job.tenantId,
-          workspaceId: job.tenantId,
+          workspaceId: "",
           entityTypes,
           complete: !syncResult.next_cursor,
           producer: "loader:creamy",
@@ -1488,6 +1488,20 @@ async function processCreamyLayer(
   job.extractedCount = extracted.length;
   job.completedAt = new Date().toISOString();
   await saveJob(env, job);
+
+  // E2E-G07: Stamp spine_read_cache anchor on successful materialization pass
+  const edgeDb = env.EDGE_DB;
+  if (edgeDb && entityTypes.length > 0) {
+    await stampSpineReadAnchors(edgeDb, {
+      tenantId: job.tenantId,
+      workspaceId: "",
+      entityTypes,
+      complete: true,
+      producer: "loader:creamy",
+    }).catch((err: unknown) => {
+      console.warn(`[Loader] spine_read_cache anchor on job completion (non-fatal):`, err);
+    });
+  }
 
   console.log(`[Loader] Creamy layer complete for job ${job.jobId}: ${extracted.length} records`);
 }

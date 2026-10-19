@@ -17,6 +17,30 @@
   },
   "adapters": [
     {
+      "id": "openai-chatgpt",
+      "kind": "ai-host",
+      "name": "OpenAI ChatGPT & Deep Research",
+      "mcp": {
+        "paths": [],
+        "extractor": "serverMap",
+        "key": "mcpServers"
+      },
+      "skills": [],
+      "plugins": [],
+      "context_files": [],
+      "agents": [],
+      "chat_stores": [],
+      "memory_stores": [],
+      "accounts": [
+        {
+          "provider": "openai",
+          "extractor": "codexAuthMode"
+        }
+      ],
+      "auth": "oauth2:authorization_code",
+      "requiredSecretRefs": []
+    },
+    {
       "id": "claude-code",
       "kind": "ai-agent",
       "mcp": {
