@@ -168,5 +168,23 @@ for service in "${TARGETS[@]}"; do
 done
 
 pnpm run release:verify
+
+cat <<EOF > "$REPORT_DIR/release-receipt.json"
+{
+  "schema": "spineworkspace/production-release-receipt/v1",
+  "status": "SUCCESS",
+  "tag": "$TAG",
+  "sha": "$SHA",
+  "mode": "$MODE",
+  "services": $(node -e 'const p=require(process.argv[1]);console.log(JSON.stringify(p.services))' "$REPORT_DIR/plan.json"),
+  "deployedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "circleci": {
+    "buildNum": "${CIRCLE_BUILD_NUM:-local}",
+    "workflowId": "${CIRCLE_WORKFLOW_ID:-local}",
+    "pipelineId": "${CIRCLE_PIPELINE_ID:-local}"
+  }
+}
+EOF
+
 git push origin "refs/tags/$TAG" || fail "Production tag could not be persisted"
 echo "SUCCESS: immutable production release $TAG"
