@@ -328,6 +328,7 @@ const DISCOVERY_PATHS = new Set([
   "/api/v1/platform/services",
   "/api/v1/platform/endpoints",
   "/api/v1/platform/openapi.json",
+  "/api/v1/openapi.json",
 ]);
 
 export function isPlatformDiscoveryPath(path: string): boolean {
