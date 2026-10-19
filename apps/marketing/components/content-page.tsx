@@ -1,6 +1,7 @@
 import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 
 import { FeatureGlyph, PageHeroVisual } from "@/components/marketing-visuals";
+import { ClaimNote } from "@/components/product-sections";
 import { WorkspacePreview } from "@/components/workspace-preview";
 import type { ContentBlock, SitePage } from "@/lib/page-content";
 
@@ -262,6 +263,8 @@ export function ContentPage({ page }: { page: SitePage }) {
           ) : null}
         </div>
       </section>
+
+      <ClaimNote />
     </>
   );
 }

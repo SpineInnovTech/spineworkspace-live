@@ -32,7 +32,7 @@ export type SitePage = {
   secondaryCta?: PageCta;
 };
 
-const SIGNUP = "https://app.spineworkspace.com/signup";
+const SIGNUP = "https://app.spineworkspace.com/signup?next=%2Fworkspace%2Fmy-work";
 
 export const PRODUCT_PAGES: Record<string, SitePage> = {
   // ---------------------------------------------------------------- /product
@@ -41,6 +41,7 @@ export const PRODUCT_PAGES: Record<string, SitePage> = {
     seoTitle: "Product | Spine Workspace",
     metaDescription:
       "Discover Spine Workbench, Spine Twin, Spine Fabric, Spine Network MCP, and governed execution in a business-context workspace.",
+    eyebrow: "Product overview",
     title: "A workspace built around business context.",
     lead: "Spine Workspace connects the facts, relationships, decisions, and work scattered across your authorized business tools. It brings that context to the people and AI surfaces that need it, with policy and accountability in the loop.",
     blocks: [
@@ -73,9 +74,11 @@ export const PRODUCT_PAGES: Record<string, SitePage> = {
     seoTitle: "How Spine Workspace Works | Context to Governed Action",
     metaDescription:
       "Follow the journey from One Auth and connected environments to Spine Fabric, role-based views, governed actions, and source-system reconciliation.",
+    eyebrow: "Product flow",
     title: "From scattered signals to work that keeps moving.",
     lead: "Spine Workspace follows a simple principle: understand the source, preserve the context, respect authority, and verify the result.",
     blocks: [
+      { kind: "h2", text: "Six governed steps from identity to verified outcome" },
       { kind: "h3", text: "Step 1: Establish who is working" },
       { kind: "prose", text: "One Auth connects identity to the right tenant and workspace. Your role, membership, permissions, and host relationship determine what context and capabilities may be used." },
       { kind: "h3", text: "Step 2: Discover an authorized environment" },
@@ -121,7 +124,7 @@ export const PRODUCT_PAGES: Record<string, SitePage> = {
       { kind: "prose", text: "Switch between personal, team, and organization perspectives when your role permits it. Domain-specific views can surface the details needed by Sales, Customer Success, Finance, Operations, Engineering, and other teams without giving every user unrestricted visibility." },
       { kind: "h2", text: "A canvas for the way work actually happens" },
       { kind: "prose", text: "Combine documents, structured records, connected views, relevant context, and capability-backed actions in one place. Context should remain connected to its source, even when the presentation changes." },
-      { kind: "note", text: "Live Workbench Views are authentic application captures, shown only where the deployed environment and permissions support them. No fabricated accounts or real-time-refresh claims." },
+      { kind: "note", text: "Workbench views reflect the connected sources and permissions active in your workspace, keeping source lineage and freshness visible." },
     ],
     primaryCta: { label: "Open your workspace", href: SIGNUP },
     secondaryCta: { label: "Explore Spine Fabric", href: "/product/fabric" },
