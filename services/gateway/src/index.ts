@@ -78,6 +78,7 @@ import { routeTemplateInstanceRequest } from "./template-instances";
 import { gatewayResolutionBoundary } from "./canonical-resolution";
 import { routeHostExecutionRequest } from "./host-execution";
 import { routeTwinProposalRequest } from "./twin-proposal";
+import { getPluginManifest } from "./ai-plugin-marketplace";
 import {
   isPlatformDiscoveryPath,
   platformDiscoveryOptionsResponse,
@@ -1525,6 +1526,7 @@ const handler = {
       path === "/.well-known/oauth-authorization-server" ||
       path === "/.well-known/openid-configuration" ||
       path === "/.well-known/jwks.json" ||
+      path === "/.well-known/ai-plugin.json" ||
       (path.startsWith("/oauth/") && !path.startsWith("/api/v1/auth/oauth/"));
 
     // 1. Authorization Server (auth.spineworkspace.com / auth.spineworkspace.local, or OAuth endpoints on gateway)
@@ -1532,6 +1534,12 @@ const handler = {
       // CORS preflight for OAuth endpoints
       if (request.method === "OPTIONS") {
         return corsPreflight(request, allowedOrigins, { credentials: true });
+      }
+
+      // Serve ChatGPT / external AI plugin manifest
+      if (path === "/.well-known/ai-plugin.json") {
+        const pluginResponse = await getPluginManifest();
+        return applyCorsHeaders(pluginResponse, request, allowedOrigins);
       }
 
       // Serve OAuth metadata (local — no proxy needed, references this domain)
