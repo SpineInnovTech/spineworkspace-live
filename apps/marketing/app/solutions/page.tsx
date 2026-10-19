@@ -5,6 +5,7 @@ import { MarketingPageHero } from "@/components/marketing-page-hero";
 import { FeatureGlyph } from "@/components/marketing-visuals";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote } from "@/components/product-sections";
+import { SITE_LINKS } from "@/lib/site-links";
 import { SOLUTION_DOCS, SOLUTION_OVERVIEW } from "@/lib/solutions-and-resources";
 import { lensOrigin, WORKSPACE_LENS_DOORS } from "@/lib/workspace-lenses";
 
@@ -36,7 +37,7 @@ export default function SolutionsPage() {
         title={SOLUTION_OVERVIEW.title}
         lead={SOLUTION_OVERVIEW.lead}
         visualSlug="solutions"
-        primary={{ label: "Start your workspace", href: "https://app.spineworkspace.com/signup" }}
+        primary={{ label: "Start your workspace", href: SITE_LINKS.signup }}
         secondary={{ label: "See use cases", href: "/use-cases" }}
       />
 

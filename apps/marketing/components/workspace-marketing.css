@@ -2723,3 +2723,202 @@
 @media (min-width: 760px) {
   .ws-home-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Magic UI Mega-Menu & Uniform Hero Banner System */
+.ws-site {
+  overflow-x: clip;
+}
+
+.ws-bar-links {
+  gap: 0.35rem;
+}
+
+.ws-nav-item {
+  position: relative;
+}
+
+.ws-nav-link {
+  padding: 0 0.65rem;
+  border-radius: var(--ws-radius-sm);
+}
+
+.ws-nav-trigger {
+  gap: 0.32rem;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ws-nav-link:hover,
+.ws-nav-trigger[aria-expanded="true"] {
+  color: var(--ws-text);
+  background: color-mix(in srgb, var(--ws-accent) 8%, transparent);
+}
+
+.ws-nav-chevron {
+  color: var(--ws-text-muted);
+  transition: transform 180ms ease;
+}
+
+.ws-nav-chevron.is-open {
+  transform: rotate(180deg);
+  color: var(--ws-accent);
+}
+
+.ws-mega-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 60;
+  padding: 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--ws-accent) 24%, var(--ws-border-strong));
+  border-radius: var(--ws-radius-lg);
+  background: color-mix(in srgb, var(--ws-panel-raised) 96%, var(--iw-ice));
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow:
+    0 24px 60px color-mix(in srgb, var(--iw-navy) 18%, transparent),
+    0 4px 16px color-mix(in srgb, var(--ws-accent) 10%, transparent);
+}
+
+.ws-mega-panel-wide {
+  width: min(38rem, calc(100vw - 2rem));
+}
+
+.ws-mega-panel-compact {
+  width: min(19.5rem, calc(100vw - 2rem));
+}
+
+.ws-nav-item:last-child .ws-mega-panel {
+  left: auto;
+  right: 0;
+}
+
+.ws-mega-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0.5rem 0.65rem;
+  margin-bottom: 0.45rem;
+  border-bottom: 1px solid var(--ws-border);
+}
+
+.ws-mega-panel-head > span {
+  color: var(--ws-text-muted);
+  font-family: var(--iw-font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ws-mega-panel-head > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--ws-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ws-mega-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.2rem;
+}
+
+.ws-mega-grid-wide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ws-mega-link {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--ws-radius-sm);
+  color: var(--ws-text-soft);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.ws-mega-link svg {
+  opacity: 0;
+  color: var(--ws-accent);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.ws-mega-link:hover,
+.ws-mega-link[aria-current="page"] {
+  color: var(--ws-text);
+  background: var(--ws-accent-soft);
+}
+
+.ws-mega-link:hover svg,
+.ws-mega-link[aria-current="page"] svg {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+.ws-menu-divider {
+  height: 1px;
+  margin: 0.3rem 0.4rem;
+  background: var(--ws-border);
+}
+
+/* Uniform Magic UI Hero Banner treatments across all product pages */
+.ws-home-hero .ws-eyebrow,
+.ws-page-hero .ws-eyebrow,
+.ws-door-copy .ws-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.34rem 0.78rem;
+  border: 1px solid color-mix(in srgb, var(--ws-accent) 26%, var(--ws-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--iw-ice) 72%, var(--ws-panel));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.ws-home-hero .ws-eyebrow::before,
+.ws-page-hero .ws-eyebrow::before,
+.ws-door-copy .ws-eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ws-accent);
+  box-shadow: 0 0 8px var(--ws-accent);
+}
+
+.ws-site .ws-page-lead {
+  margin-top: 1.5rem;
+}
+
+.ws-page-hero .ws-flow-board,
+.ws-door-visual .ws-flow-board {
+  border-color: color-mix(in srgb, var(--ws-accent) 28%, var(--ws-border-strong));
+  box-shadow:
+    0 24px 64px color-mix(in srgb, var(--iw-navy) 14%, transparent),
+    0 6px 20px color-mix(in srgb, var(--ws-accent) 12%, transparent);
+}
+
+@media (min-width: 980px) {
+  .ws-page-hero {
+    min-height: 560px;
+    align-items: center;
+    padding: clamp(4.25rem, 7vw, 6rem) 0;
+  }
+
+  .ws-door-shell {
+    min-height: 580px;
+    align-items: center;
+  }
+}

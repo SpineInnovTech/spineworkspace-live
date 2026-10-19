@@ -9,7 +9,7 @@ export const MARKETING_POSITIONING = {
   platformCategory: "Operational Continuity Platform",
   tagline: "Context you own. AI you rent. Approval in between.",
   summary:
-    "One workbench for people and AI. Spine Workspace brings authorized business context into shared work, where AI prepares and humans retain decision authority.",
+    "One workbench for people and AI. Spine Workspace brings authorized business context into shared work, where your AI Twin prepares and humans retain decision authority.",
   hero: {
     headline: "One workbench for",
     accent: "people and AI.",

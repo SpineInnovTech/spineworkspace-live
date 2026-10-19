@@ -97,6 +97,9 @@ export function ProductHome() {
               <a className="ws-btn ws-btn-primary" href="/product/workbench">
                 See the workbench <ArrowRight size={16} />
               </a>
+              <a className="ws-btn ws-btn-secondary" href="#how-it-works">
+                See how work comes together
+              </a>
               <a className="ws-btn ws-btn-secondary" href="/contact">
                 Start a pilot
               </a>

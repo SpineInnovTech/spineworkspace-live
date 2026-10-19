@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { MarketingPageHero } from "@/components/marketing-page-hero";
 import { FeatureGlyph } from "@/components/marketing-visuals";
 import { ProductFrame } from "@/components/product-frame";
+import { ClaimNote } from "@/components/product-sections";
+import { SITE_LINKS } from "@/lib/site-links";
 
 export const metadata: Metadata = {
   title: "Contact Spine Workspace | Product and Enterprise Inquiries",
@@ -25,6 +27,8 @@ export default function ContactPage() {
         title="Let’s understand the work you need to connect."
         lead="Tell us where context breaks today: across accounts, handoffs, systems, AI hosts, or approval workflows."
         visualSlug="connect"
+        primary={{ label: "Start your workspace", href: SITE_LINKS.signup }}
+        secondary={{ label: "Explore product", href: "/product" }}
       />
 
       <section className="ws-content-section" aria-labelledby="contact-form-title">
@@ -96,6 +100,8 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+
+      <ClaimNote />
     </ProductFrame>
   );
 }
