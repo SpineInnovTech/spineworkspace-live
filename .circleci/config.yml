@@ -94,6 +94,12 @@ executors:
     environment:
       COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
       TURBO_TELEMETRY_DISABLED: "1"
+  node-browsers:
+    docker:
+      - image: cimg/node:22.19-browsers
+    environment:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      TURBO_TELEMETRY_DISABLED: "1"
 
 commands:
   setup_pnpm:
@@ -188,6 +194,7 @@ jobs:
       - run:
           name: Enforce manual deployment policy & release planning (hard gate)
           command: |
+            mkdir -p /tmp/circleci-test-results
             pnpm run test:deployment-policy
             pnpm run check:deployment-policy
             pnpm run test:external-hosting
@@ -196,7 +203,7 @@ jobs:
             pnpm run check:governed-url-literals
             pnpm run test:infrastructure-config-fabric
             pnpm run check:infrastructure-config-fabric
-            node --test scripts/release/circleci-release-plan.test.mjs
+            node --test --test-reporter=junit --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs
       - run:
           name: Typecheck (non-blocking signal)
           no_output_timeout: 25m
@@ -208,7 +215,7 @@ jobs:
             pnpm exec turbo lint || echo "lint failed — non-blocking signal (mirrors typecheck policy)"
       - run:
           name: Proof echo effect contract (hard gate)
-          command: pnpm --filter @spineworkspace/capability exec vitest run src/catalog-proof-echo.test.ts
+          command: pnpm --filter @spineworkspace/capability exec vitest run src/catalog-proof-echo.test.ts --reporter=junit --outputFile=/tmp/circleci-test-results/catalog-proof-echo.xml
       - run:
           name: Configuration Fabric bootstrap F0/F2 (hard gate)
           command: pnpm run fabric:check
@@ -263,6 +270,8 @@ jobs:
       - store_artifacts:
           path: /tmp/circleci-gate-results
           destination: ci-gate-evidence
+      - store_test_results:
+          path: /tmp/circleci-test-results
 
   release-validate:
     parameters:
