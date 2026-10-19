@@ -38,14 +38,14 @@ export async function getPluginManifest(): Promise<Response> {
     auth: {
       type: "oauth",
       client_url: "https://auth.spineworkspace.com",
-      scope: "iw:connect iw:search iw:act iw:reason iw:sync",
+      scope: "spineworkspace:connect spine:read spine:write work:read",
       authorization_url: "https://auth.spineworkspace.com/oauth/authorize",
       token_url: "https://auth.spineworkspace.com/oauth/token",
       pkce_required: true,
     },
     api: {
       type: "openapi",
-      url: "https://gateway.spineworkspace.com/api/v1/openapi.json",
+      url: "https://gateway.spineworkspace.com/api/v1/platform/openapi.json",
     },
     logo_url: "https://cdn.spineworkspace.com/logo.png",
     contact_email: "support@spineworkspace.com",

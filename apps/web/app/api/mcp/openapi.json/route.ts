@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       description:
         "One MCP connection to all your business data. Spine-native verbs over all connected systems.",
     },
-    servers: [{ url: baseUrl }],
+    servers: [{ url: "https://mcp-gateway.spineworkspace.com" }, { url: baseUrl }],
     paths: {
       "/api/mcp": {
         get: {
@@ -88,7 +88,7 @@ export async function GET(request: Request) {
           type: "http",
           scheme: "bearer",
           description:
-            "SpineWorkspace API key. Format: iw_<tenantId>_<secret>. Get yours at spineworkspace.com/settings/api-keys.",
+            "SpineWorkspace Bearer Token or Session Credential. Authenticate via One Access (auth.spineworkspace.com).",
         },
       },
       schemas: {

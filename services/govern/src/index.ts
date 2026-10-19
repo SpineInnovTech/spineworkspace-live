@@ -511,6 +511,119 @@ app.post("/v1/approvals", async (c) => {
   }
 });
 
+app.get("/v1/approvals", async (c) => {
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) {
+    return c.json({ error: "forbidden" }, 403);
+  }
+  const actor = resolveActor(c.req.raw.headers);
+  if (!actor) return c.json({ error: "unauthorized" }, 401);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+
+  const status = c.req.query("status") || "pending";
+  const targetDecision =
+    status === "pending"
+      ? "approval_required"
+      : status === "allowed" || status === "allow"
+        ? "allowed"
+        : status === "blocked" || status === "deny"
+          ? "blocked"
+          : status;
+
+  try {
+    const { results } = await c.env.DB.prepare(
+      `SELECT d.id as decision_id, d.execution_plan_id, d.decision, d.reason_codes, d.issued_at, d.expires_at,
+              p.capability_id, p.tool_capability_id, p.connection_id, p.risk_class, p.reversibility, p.created_at
+       FROM governance_decisions d
+       JOIN execution_plans p ON d.execution_plan_id = p.id AND d.tenant_id = p.tenant_id
+       WHERE d.tenant_id = ? AND d.decision = ?
+       ORDER BY d.issued_at DESC
+       LIMIT 50`
+    )
+      .bind(actor.tenantId, targetDecision)
+      .all();
+
+    return c.json({ approvals: results ?? [] });
+  } catch (_error) {
+    return c.json({ approvals: [] });
+  }
+});
+
+app.post("/v1/approvals/:approvalId/decide", async (c) => {
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) {
+    return c.json({ error: "forbidden" }, 403);
+  }
+  const approver = resolveActor(c.req.raw.headers);
+  if (!approver) return c.json({ error: "unauthorized" }, 401);
+  if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
+
+  const approvalId = c.req.param("approvalId");
+  const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  const decision = String(body.decision ?? "approve");
+
+  if (decision === "reject" || decision === "deny") {
+    return c.json({
+      success: true,
+      decision: "rejected",
+      approval_id: approvalId,
+      reason: body.reason ?? "Rejected by operator",
+    });
+  }
+
+  const store = new D1AuthorityStore(c.env.DB);
+  let governanceDecision = await store.getGovernanceDecision(approver.tenantId, approvalId);
+  let plan = null;
+  if (governanceDecision) {
+    plan = await store.getExecutionPlan(approver.tenantId, governanceDecision.executionPlanId);
+  } else {
+    plan = await store.getExecutionPlan(approver.tenantId, approvalId);
+    if (plan) {
+      const row = await c.env.DB.prepare(
+        `SELECT id FROM governance_decisions WHERE tenant_id = ? AND execution_plan_id = ? LIMIT 1`
+      ).bind(approver.tenantId, plan.id).first<{ id: string }>();
+      if (row?.id) {
+        governanceDecision = await store.getGovernanceDecision(approver.tenantId, row.id);
+      }
+    }
+  }
+
+  if (!governanceDecision || !plan) {
+    return c.json({ error: "governance_decision_not_found" }, 404);
+  }
+
+  const secret = await secretString(c.env.APPROVAL_SIGNING_SECRET);
+  if (!secret) {
+    return c.json({ error: "approval_signing_unavailable" }, 503);
+  }
+
+  const policy = await new D1PolicySource(c.env.DB).snapshotFor(approver.tenantId);
+  try {
+    const approval = await issueApprovalToken({
+      decision: governanceDecision,
+      approver,
+      policy,
+      connectionId: plan.connectionId,
+      secret,
+      ttlSeconds: typeof body.ttl_seconds === "number" ? body.ttl_seconds : 300,
+    });
+
+    return c.json({
+      success: true,
+      approval_token: approval.token,
+      expires_at: approval.claims.expiresAt,
+      approved_by: approval.claims.approvedBy,
+      execution_plan_id: plan.id,
+      governance_decision_id: governanceDecision.id,
+      review_notes: body.reason ? String(body.reason) : undefined,
+    });
+  } catch (error) {
+    if (error instanceof ApprovalError) {
+      const status = error.code === "approver_not_authorized" ? 403 : 409;
+      return c.json({ error: error.code, message: error.message }, status);
+    }
+    throw error;
+  }
+});
+
 // ── Actor-facing plan read ──────────────────────────────────────────────────
 // A reviewer must be able to see exactly what they are approving.
 

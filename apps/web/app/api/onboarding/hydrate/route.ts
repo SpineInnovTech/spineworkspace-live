@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { ONBOARDING_COOKIE, decodeOnboardingState } from "@/lib/onboarding/server-state";
 import { traceHeaders } from "@/lib/trace";
+import { bearerFromRequestHeaders } from "@/lib/session";
 
 export const runtime = "nodejs";
 
@@ -17,16 +18,20 @@ function gatewayOrigin(): string {
 async function gatewayFetch<T>(
   path: string,
   tenantId: string,
-  init?: { method?: string; body?: unknown }
+  init?: { method?: string; body?: unknown; bearer?: string | null }
 ): Promise<{ ok: boolean; status: number; payload: T | null }> {
   try {
+    const headers: Record<string, string> = {
+      "content-type": "application/json",
+      "x-tenant-id": tenantId,
+      ...traceHeaders(init?.method ?? "GET"),
+    };
+    if (init?.bearer) {
+      headers["authorization"] = init.bearer;
+    }
     const res = await fetch(`${gatewayOrigin()}${path}`, {
       method: init?.method ?? "GET",
-      headers: {
-        "content-type": "application/json",
-        "x-tenant-id": tenantId,
-        ...traceHeaders(init?.method ?? "GET"),
-      },
+      headers,
       ...(init?.body ? { body: JSON.stringify(init.body) } : {}),
     });
     const payload = (await res.json().catch(() => null)) as T | null;
@@ -46,6 +51,7 @@ async function gatewayFetch<T>(
  * reconciled entity state (GET below).
  */
 export async function POST(request: NextRequest) {
+  const bearer = bearerFromRequestHeaders(request.headers);
   const state = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
   const tenantId = state?.tenantId;
   if (!tenantId) {
@@ -70,7 +76,7 @@ export async function POST(request: NextRequest) {
     const outcome = await gatewayFetch<{ success?: boolean; error?: string }>(
       `/api/v1/connector/sync/${encodeURIComponent(provider)}/${encodeURIComponent(tenantId)}`,
       tenantId,
-      { method: "POST" }
+      { method: "POST", bearer }
     );
     results.push({
       provider,
@@ -93,6 +99,7 @@ export async function POST(request: NextRequest) {
  * This — not the trigger response — is what hydration completion means.
  */
 export async function GET(request: NextRequest) {
+  const bearer = bearerFromRequestHeaders(request.headers);
   const state = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
   const tenantId = state?.tenantId;
   if (!tenantId) {
@@ -101,12 +108,14 @@ export async function GET(request: NextRequest) {
 
   const entities = await gatewayFetch<{ total?: number; creamy?: boolean; entities?: unknown[] }>(
     "/api/v1/pipeline/entities?limit=1",
-    tenantId
+    tenantId,
+    { bearer }
   );
 
   const syncStatus = await gatewayFetch<{ connectors?: Array<{ id?: string; status?: string }> }>(
     "/api/v1/connectors/sync-status",
-    tenantId
+    tenantId,
+    { bearer }
   );
 
   return NextResponse.json({
