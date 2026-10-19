@@ -7,7 +7,7 @@ import { WORK_ROLE_OPTIONS, workProfileFromMetadata, workProfileEntryPath, type 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
-import { Loader2, ArrowRight, CheckCircle, Globe } from "lucide-react";
+import { Loader2, ArrowRight, CheckCircle, Globe, Copy, Check, ExternalLink, Sparkles } from "lucide-react";
 
 interface HostReport {
   id: string; kind: string; status: "discovered" | "declared" | "unavailable";
@@ -37,6 +37,17 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
   const [discovery, setDiscovery] = useState<DiscoveryResult | null>(null);
   const [discovering, setDiscovering] = useState(false);
   const [discoveryError, setDiscoveryError] = useState<string | null>(null);
+  const [copiedMcpUrl, setCopiedMcpUrl] = useState(false);
+
+  const copyMcp = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText("https://mcp-gateway.spineworkspace.com/mcp");
+      setCopiedMcpUrl(true);
+      setTimeout(() => setCopiedMcpUrl(false), 2000);
+    } catch {
+      // ignore clipboard error
+    }
+  }, []);
 
   const loadChoices = useCallback(async () => {
     setLoading(true); setRoleError(null);
@@ -137,7 +148,41 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
             </header>
             {discovering ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Checking reported environments…</p> : null}
             {discoveryError ? <div role="alert" className="space-y-3"><p className="text-sm text-destructive">{discoveryError}</p><Button variant="outline" onClick={() => void explore()}>Retry discovery</Button></div> : null}
-            {!discovering && !discoveryError && reported.length === 0 ? <p className="text-sm text-muted-foreground">The workspace is ready with no host report. Views stay empty until Spine Fabric retains something from one host connection. Add that connection once from Connected Ecosystem. The same binding is then reused.</p> : null}
+            {!discovering && !discoveryError && reported.length === 0 ? (
+              <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-4">
+                <div className="flex items-center gap-2 text-primary font-semibold text-sm">
+                  <Sparkles className="size-4" />
+                  <span>Connect your first AI Host or Data Source</span>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  SpineWorkspace connects once to your existing tools and host environment. Add the Governed MCP endpoint to ChatGPT, Claude, or Cursor to begin automatic discovery:
+                </p>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <code className="flex-1 rounded-md border border-border bg-background px-3 py-2 text-xs font-mono select-all break-all">
+                    https://mcp-gateway.spineworkspace.com/mcp
+                  </code>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void copyMcp()}
+                    className="gap-2 shrink-0"
+                  >
+                    {copiedMcpUrl ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
+                    {copiedMcpUrl ? "Copied" : "Copy MCP URL"}
+                  </Button>
+                </div>
+                <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 text-xs text-muted-foreground">
+                  <span>Prefer connecting SaaS systems first?</span>
+                  <a
+                    href="/workspace/connected-ecosystem"
+                    className="text-primary hover:underline inline-flex items-center gap-1 font-medium"
+                  >
+                    Connected Ecosystem <ExternalLink className="size-3" />
+                  </a>
+                </div>
+              </div>
+            ) : null}
             {!discovering && !discoveryError && reported.length > 0 ? <p className="text-sm text-muted-foreground">These host reports are the account’s connections. Open the workspace. Do not connect the same host again.</p> : null}
             <ul className="space-y-3">
               {discovery?.hosts.map((host) => <li key={host.id} className="flex items-start gap-3 rounded-lg border p-4">

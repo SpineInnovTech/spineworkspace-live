@@ -240,4 +240,30 @@ describe("verifyOutcome", () => {
     expect(v.state).toBe("reconciliation_failed");
     expect(v.mismatchReasons.join(",")).toContain("no_observed_effect");
   });
+
+  it("E2E-G05: reconciles immediately via targeted pointReadBack when edge projection is stale", async () => {
+    const db = createDb([]); // No edge projection row yet
+    const v = await verifyOutcome(
+      db as never,
+      "t1",
+      PKG,
+      { status: "success" },
+      DISPATCHED,
+      NOW,
+      {
+        pointReadBack: async (targetId) => ({
+          kind: "crm_account",
+          operation: "update",
+          targetType: "salesforce_account",
+          targetId,
+          observedAt: NOW,
+          source: "provider_read_back",
+        }),
+      }
+    );
+    expect(v.state).toBe("reconciled");
+    expect(v.verifiedAt).toBe(NOW);
+    expect(v.matchedCount).toBe(1);
+    expect(v.observationSources).toContain("provider_read_back");
+  });
 });
