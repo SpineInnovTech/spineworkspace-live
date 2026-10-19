@@ -2,11 +2,16 @@ version: 2.1
 
 commands:
   setup_pnpm:
-    description: Install pnpm pinned by packageManager + cached frozen install
+    description: Install pnpm pinned by packageManager via npm (image corepack is key-rotation-broken) + cached install
     steps:
       - run:
-          name: Install pinned pnpm
+          name: Install pnpm
           command: |
+            # cimg's bundled corepack predates npm's registry key rotation and
+            # dies on signature verification ("Cannot find matching keyid");
+            # its root-owned /usr/local/bin shims also block plain enable
+            # (EACCES on unlink). Skip corepack: install exactly the pin from
+            # package.json#packageManager through npm instead.
             wanted="$(node -p "require('./package.json').packageManager.split('@')[1]")"
             if ! pnpm --version 2>/dev/null | grep -qx "${wanted}"; then
               sudo rm -f /usr/local/bin/pnpm /usr/local/bin/pnpx
@@ -15,13 +20,13 @@ commands:
             pnpm --version
       - restore_cache:
           keys:
-            - pnpm-v2-{{ checksum "pnpm-lock.yaml" }}
-            - pnpm-v2-
+            - pnpm-v1-{{ checksum "pnpm-lock.yaml" }}
+            - pnpm-v1-
       - run:
-          name: Install dependencies (frozen lockfile)
+          name: Install dependencies (frozen)
           command: pnpm install --frozen-lockfile
       - save_cache:
-          key: pnpm-v2-{{ checksum "pnpm-lock.yaml" }}
+          key: pnpm-v1-{{ checksum "pnpm-lock.yaml" }}
           paths:
             - ~/.local/share/pnpm/store
 
@@ -32,9 +37,46 @@ executors:
     environment:
       COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
       TURBO_TELEMETRY_DISABLED: "1"
-
 jobs:
-  deploy-affected-prod:
+  bootstrap-deploy-environments:
+    executor: node
+    environment:
+      COMPONENT_NAME: "<< pipeline.deploy.component_name >>"
+      ENVIRONMENT_NAME: "<< pipeline.deploy.environment_name >>"
+      NAMESPACE: "<< pipeline.deploy.namespace >>"
+      TARGET_VERSION: "<< pipeline.deploy.target_version >>"
+    steps:
+      - checkout
+      - run:
+          name: Plan release markers for env × component matrix
+          command: |
+            set -euo pipefail
+            # Registers Smart Deploy environments and components (plan only; no publish).
+            for env in dev test prod; do
+              for component in services gateway pages; do
+                echo "Planning bootstrap-${component}-${env} @ ${env}…"
+                circleci run release plan "bootstrap-${component}-${env}" \
+                  --environment-name="${env}" \
+                  --namespace="spineworkspace" \
+                  --component-name="${component}" \
+                  --target-version="${CIRCLE_SHA1}"
+              done
+            done
+      - run:
+          name: Update deployment status to failed
+          command: circleci run release update --status=FAILED
+          when: on_fail
+  cancel-bootstrap-deploy-environments:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - run:
+          name: Update planned release to CANCELED
+          command: |
+            circleci run release update bootstrap-deploy-environments \
+              --status=CANCELED
+
+  deploy-release:
     executor: node
     environment:
       COMPONENT_NAME: "<< pipeline.deploy.component_name >>"
@@ -47,29 +89,34 @@ jobs:
       - run:
           name: Plan release
           command: |
-            circleci run release plan deploy-affected-prod \
+            circleci run release plan spineworkspace-release \
               --environment-name="${ENVIRONMENT_NAME}" \
-              --namespace="${NAMESPACE:-spineworkspace}" \
-              --component-name="${COMPONENT_NAME:-spineworkspace}" \
+              --namespace="${NAMESPACE}" \
+              --component-name="${COMPONENT_NAME}" \
               --target-version="${TARGET_VERSION}"
+            touch /tmp/cc_release_planned
       - run:
-          name: Selective Deploy Changed Components (Prod / External)
-          command: bash scripts/circleci/deploy-affected.sh prod
+          name: Publish selected surface
+          command: bash scripts/circleci/publish-surface.sh
       - run:
           name: Update deployment status to failed
-          command: circleci run release update deploy-affected-prod --status=FAILED
+          command: |
+            if [ ! -f /tmp/cc_release_planned ]; then
+              exit 0
+            fi
+            circleci run release update spineworkspace-release --status=FAILED
           when: on_fail
-  cancel-deploy-affected-prod:
+  cancel-deploy-release:
     docker:
       - image: cimg/base:stable
     steps:
       - run:
           name: Update planned release to CANCELED
           command: |
-            circleci run release update deploy-affected-prod \
+            circleci run release update deploy-release \
               --status=CANCELED
 
-  deploy-affected-test:
+  production-orchestrator:
     executor: node
     environment:
       COMPONENT_NAME: "<< pipeline.deploy.component_name >>"
@@ -82,81 +129,46 @@ jobs:
       - run:
           name: Plan release
           command: |
-            circleci run release plan deploy-affected-test \
-              --environment-name="${ENVIRONMENT_NAME}" \
-              --namespace="${NAMESPACE:-spineworkspace}" \
-              --component-name="${COMPONENT_NAME:-spineworkspace}" \
-              --target-version="${TARGET_VERSION}"
+            circleci run release plan \
+              --environment-name=${ENVIRONMENT_NAME} \
+              --namespace=${NAMESPACE} \
+              --component-name=${COMPONENT_NAME} \
+              --target-version=${TARGET_VERSION}
       - run:
-          name: Selective Deploy Changed Components (Test / Customer Zero)
-          command: bash scripts/circleci/deploy-affected.sh test
+          name: Changed-service gates, CircleCI build, controlled Cloudflare release
+          no_output_timeout: 30m
+          command: bash scripts/release/circleci-production.sh
+      - store_artifacts:
+          path: /tmp/spine-production-release
+          destination: production-release-evidence
       - run:
           name: Update deployment status to failed
-          command: circleci run release update deploy-affected-test --status=FAILED
+          command: circleci run release update --status=FAILED
           when: on_fail
-  cancel-deploy-affected-test:
+  cancel-production-orchestrator:
     docker:
       - image: cimg/base:stable
     steps:
       - run:
           name: Update planned release to CANCELED
           command: |
-            circleci run release update deploy-affected-test \
+            circleci run release update production-orchestrator \
               --status=CANCELED
-
-  manual-deploy:
-    executor: node
-    environment:
-      COMPONENT_NAME: "<< pipeline.deploy.component_name >>"
-      ENVIRONMENT_NAME: "<< pipeline.deploy.environment_name >>"
-      NAMESPACE: "<< pipeline.deploy.namespace >>"
-      TARGET_VERSION: "<< pipeline.deploy.target_version >>"
-    steps:
-      - checkout
-      - setup_pnpm
-      - run:
-          name: Plan a deploy
-          command: |
-            circleci run release plan manual-deploy \
-              --environment-name="${ENVIRONMENT_NAME}" \
-              --namespace="${NAMESPACE:-spineworkspace}" \
-              --component-name="${COMPONENT_NAME:-spineworkspace}" \
-              --target-version="${TARGET_VERSION}"
-      - run:
-          name: Execute deployment
-          command: |
-            bash scripts/circleci/publish-target.sh \
-              "${COMPONENT_NAME}" \
-              "${ENVIRONMENT_NAME}" \
-              "false"
-      - run:
-          name: Update planned deploy to FAILED
-          command: circleci run release update manual-deploy --status=FAILED
-          when: on_fail
-  cancel-manual-deploy:
-    docker:
-      - image: cimg/base:stable
-    steps:
-      - run:
-          name: Update planned release to CANCELED
-          command: |
-            circleci run release update manual-deploy \
-              --status=CANCELED
-  manual-deploy-release:
+  bootstrap-deploy-environments-bootstrap-component-env-release:
     type: release
-    plan_name: manual-deploy
+    plan_name: bootstrap-${component}-${env}
     validation:
       enabled: true
       auto_rollback_on_failure: true
-  deploy-affected-test-release:
+  deploy-release-spineworkspace-release-release:
     type: release
-    plan_name: deploy-affected-test
+    plan_name: spineworkspace-release
     validation:
       enabled: true
       auto_rollback_on_failure: true
-  deploy-affected-prod-release:
+  production-orchestrator-release:
     type: release
-    plan_name: deploy-affected-prod
+    plan_name: production-orchestrator
     validation:
       enabled: true
       auto_rollback_on_failure: true
@@ -165,39 +177,33 @@ jobs:
 workflows:
   deploy:
     jobs:
-      - deploy-affected-prod:
+      - bootstrap-deploy-environments
+      - bootstrap-deploy-environments-bootstrap-component-env-release:
+          requires:
+            - bootstrap-deploy-environments
+      - cancel-bootstrap-deploy-environments:
+          requires:
+            - bootstrap-deploy-environments:
+              - canceled
+      - deploy-release
+      - deploy-release-spineworkspace-release-release:
+          requires:
+            - deploy-release
+      - cancel-deploy-release:
+          requires:
+            - deploy-release:
+              - canceled
+      - production-orchestrator:
           filters:
             branches:
               only: main
-      - deploy-affected-prod-release:
+      - production-orchestrator-release:
           requires:
-            - deploy-affected-prod
+            - production-orchestrator
           filters:
             branches:
               only: main
-      - cancel-deploy-affected-prod:
+      - cancel-production-orchestrator:
           requires:
-            - deploy-affected-prod:
-              - canceled
-      - deploy-affected-test:
-          filters:
-            branches:
-              only: dev
-      - deploy-affected-test-release:
-          requires:
-            - deploy-affected-test
-          filters:
-            branches:
-              only: dev
-      - cancel-deploy-affected-test:
-          requires:
-            - deploy-affected-test:
-              - canceled
-      - manual-deploy
-      - manual-deploy-release:
-          requires:
-            - manual-deploy
-      - cancel-manual-deploy:
-          requires:
-            - manual-deploy:
+            - production-orchestrator:
               - canceled
