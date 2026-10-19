@@ -9,11 +9,11 @@ export const MARKETING_POSITIONING = {
   platformCategory: "Operational Continuity Platform",
   tagline: "Context you own. AI you rent. Approval in between.",
   summary:
-    "Keep your AI host and tools. Spine Workspace brings people and their AI Twin together around permitted business context and living memory.",
+    "One workbench for people and AI. Spine Workspace brings authorized business context into shared work, where your AI Twin prepares and humans retain decision authority.",
   hero: {
-    headline: "Keep Your AI. Keep Your Tools.",
-    accent: "Connect Your Work.",
-    lead: "Keep the AI host and tools you already use. Spine Workspace brings permitted business context and living memory into one shared workspace for people and AI.",
+    headline: "One workbench for",
+    accent: "people and AI.",
+    lead: "Spine Workspace gives your team and AI assistants one shared business context, scoped to what each is allowed to see—so AI can prepare the work, and people can review, decide, and approve.",
     accessNote: "Host connections depend on supported integrations and your permissions.",
   },
   doctrine: {
@@ -31,7 +31,7 @@ export const MARKETING_POSITIONING = {
   },
   secondaryCta: {
     href: "#how-it-works",
-    label: "See how work comes together",
+    label: "See how it works",
   },
   solutionsCta: {
     href: "/solutions",

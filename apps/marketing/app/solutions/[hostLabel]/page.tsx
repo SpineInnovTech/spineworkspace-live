@@ -35,6 +35,7 @@ export default async function SolutionPage({ params }: Props) {
   const solution = SOLUTION_DOCS[hostLabel];
 
   if (solution) {
+    const signupHref = lensSignUpUrl(hostLabel);
     return (
       <ProductFrame>
         <MarketingPageHero
@@ -43,7 +44,7 @@ export default async function SolutionPage({ params }: Props) {
           title={solution.title}
           lead={solution.lead}
           visualSlug={hostLabel}
-          primary={{ label: "Get started", href: "https://app.spineworkspace.com/signup" }}
+          primary={{ label: "Get started", href: signupHref }}
           secondary={{ label: "All solutions", href: "/solutions" }}
         />
 
@@ -77,7 +78,7 @@ export default async function SolutionPage({ params }: Props) {
             <h2 id="solution-final-title">Bring the right context to the next decision.</h2>
           </div>
           <div className="ws-cta-row">
-            <a className="ws-btn ws-btn-primary" href="https://app.spineworkspace.com/signup">
+            <a className="ws-btn ws-btn-primary" href={signupHref}>
               Start your workspace <ArrowRight size={16} />
             </a>
             <a className="ws-btn ws-btn-secondary" href="/solutions">All solutions</a>
