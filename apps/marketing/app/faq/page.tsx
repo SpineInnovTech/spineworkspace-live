@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { MarketingPageHero } from "@/components/marketing-page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote } from "@/components/product-sections";
+import { SITE_LINKS } from "@/lib/site-links";
 import { FAQ_ITEMS } from "@/lib/solutions-and-resources";
 
 export const metadata: Metadata = {
@@ -36,7 +37,7 @@ export default function FaqPage() {
         title="Questions worth answering clearly."
         lead="Start with the product, then go deeper into connections, authority, operations, and access."
         visualSlug="access"
-        primary={{ label: "Get started", href: "https://app.spineworkspace.com/signup" }}
+        primary={{ label: "Get started", href: SITE_LINKS.signup }}
         secondary={{ label: "Contact the team", href: "/contact" }}
       />
 

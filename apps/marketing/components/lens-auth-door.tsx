@@ -2,8 +2,10 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";
 import { PageHeroVisual } from "@/components/marketing-visuals";
+import { ClaimNote } from "@/components/product-sections";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { COMPANY_SITE } from "@/lib/product-paths";
+import { referralUrl } from "@/lib/site-links";
 import type { WorkspaceLens } from "@/lib/workspace-lenses";
 import {
   lensSignInUrl,
@@ -64,11 +66,15 @@ export function LensAuthDoor({ lens, fontClassName }: Props) {
         </section>
       </main>
 
+      <div className="ws-story">
+        <ClaimNote />
+      </div>
+
       <footer className="ws-door-footer">
         <p>{MARKETING_POSITIONING.tagline}</p>
         <p>
           Spine Workspace is built by{" "}
-          <a href={COMPANY_SITE} rel="noopener noreferrer">{MARKETING_POSITIONING.companyName}</a>.
+          <a href={referralUrl(COMPANY_SITE, "spineworkspace")} rel="noopener noreferrer">{MARKETING_POSITIONING.companyName}</a>.
         </p>
       </footer>
     </div>

@@ -33,17 +33,28 @@ Host spelling: `support.spineworkspace.com`, not `suppport`. `ops.spineworkspace
 
 Category: The connected workspace for people and AI
 
-Headline: Keep Your AI. Keep Your Tools. Connect Your Work.
+Headline: One workbench for people and AI.
 
-Support: Keep the AI host and tools you already use. Spine Workspace brings permitted business
-context and living memory into one shared workspace for people and AI.
+Support: Spine Workspace gives your team and AI assistants one shared business context,
+scoped to what each is allowed to see. AI prepares the work; people review, decide, and approve.
+Supporting line: AI builds the context. Humans keep the authority.
 
-Nearby qualification: Host connections depend on supported integrations and your permissions.
-Adding Spine Network MCP does not automatically expose a host's private connectors.
-
-Primary: Start your workspace
-Secondary: See how work comes together
+Primary: See the workbench
+Secondary: Start a pilot
 Confidence: Context you own. AI you rent. Approval in between.
+
+Homepage order:
+1. Hero — one shared human–AI Workbench
+2. How it works — AI prepares, people review, authorized action executes
+3. Governance — human authority, context permissions, memory boundaries
+4. Ecosystem — keep your tools, keep your AI, one connected work loop
+5. Day-one readiness — My Work first, growing context from permitted sources
+6. Proof — clearly labeled illustrative account follow-up, without invented live state
+7. Conversion — evaluate Spine on one real workflow
+
+Support sections may follow the proof: Workbench/Twin/Fabric, platform layers, and work lenses.
+Near ecosystem claims: Host connections depend on supported integrations and permissions.
+Spine Network MCP does not automatically expose a host's private connectors.
 
 No product screenshot presented as live state. No logo wall. No Account 360 on the home page.
 

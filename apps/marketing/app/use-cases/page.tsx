@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { MarketingPageHero } from "@/components/marketing-page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote } from "@/components/product-sections";
+import { SITE_LINKS } from "@/lib/site-links";
 import { USE_CASES } from "@/lib/solutions-and-resources";
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export default function UseCasesPage() {
         title="Keep the meaning when work changes hands."
         lead="See how one source-linked business thread can support understanding, review, action, and follow-through."
         visualSlug="workbench"
-        primary={{ label: "Start your workspace", href: "https://app.spineworkspace.com/signup" }}
+        primary={{ label: "Start your workspace", href: SITE_LINKS.signup }}
         secondary={{ label: "Explore solutions", href: "/solutions" }}
       />
 
@@ -34,7 +35,7 @@ export default function UseCasesPage() {
             {USE_CASES.map((useCase, index) => (
               <article className="ws-usecase" key={useCase.title}>
                 <p className="ws-usecase-index">Use case {String(index + 1).padStart(2, "0")}</p>
-                <h2 className="ws-block-h2">{useCase.title}</h2>
+                <h3 className="ws-block-h2">{useCase.title}</h3>
                 <div className="ws-usecase-flow">
                   <p><strong>Situation</strong>{useCase.situation}</p>
                   <p><strong>With Spine</strong>{useCase.withSpine}</p>
