@@ -4,7 +4,7 @@
 **Lifecycle:** Draft — review required; no automatic approval  
 **Owner:** Documentation Governance; review owners: Founder/Architecture, Platform, Security, Product  
 **Repositories reviewed:** `SpineInnovTech/spineworkspace-live` main at `11bad1f2ca12154b9de18fdd3fa394b31a2613d6`; `SpineInnovTech/spinemarketing` main at `f64449a8a2b90fccf22c01e8d5dfe21f6196c744`  
-**Register write:** Coda **NOT UPDATED** — connector returned `User input required but current turn is running in a non-interactive mode`. Proposed row deltas: [2026-10-19 register delta](register-deltas/2026-10-19.md).  
+**Register write:** Coda **NOT UPDATED** — connector returned `User input required but current turn is running in a non-interactive mode`. Proposed register deltas are recorded below; no Coda mutation is claimed.  
 **Method:** read current Founder Canon, canonical README, implementation alignment register, MCP catalog, CI configuration and release policy, onboarding evidence, security/architecture search results, and marketing commit history. Code/commit evidence is not equivalent to live deployment verification.
 
 ## Changes detected since the 2026-10-12 maintenance baseline
@@ -16,6 +16,20 @@
 5. **Onboarding evidence is mixed, not universally complete.** Oct 11 role-first profile evidence reports local/browser tests but expressly marks live Descope, provider-owned host discovery, original source ingestion, projection, governed action, and second-tenant proof unverified for that scenario. A separate Oct 14 Customer Zero evidence file reports 8/8 live acceptance gates. These are different scopes and should not be collapsed into one global "100% complete" claim.
 6. **Marketplace public catalog is versioned.** `33-SPINE-NETWORK-MCP-CATALOG-MODEL.md` states 29 ratified public semantic tools and candidate expansion contracts; archived 19-tool descriptions are historical. `36` still carries local `file:///Users/...` paths unsuitable for shared docs.
 7. **Marketing product narrative changed (Oct 16–17).** `spinemarketing` added interactive Workbench previews, storyboard frames and updated responsive framing. Public screenshot and "live" claims must remain traceable to authenticated real-data evidence rather than design assets.
+
+## Canonical Document Register — proposed deltas (not applied to Coda)
+
+| Concern | Proposed lifecycle | Evidence-supported note |
+| --- | --- | --- |
+| Parent-company identity / Founder Canon | Review; preserve existing explicit approval if present | Oct 16 ADR supersedes Spine InnovLabs parent naming; stale statement persists in doc 36. |
+| Production Release Policy | Review | Oct 18 CircleCI policy is candidate/not activated; Oct 19 code receipts exist; actual schedule and rollback remain unverified; 00:00 vs 02:30 IST conflict. |
+| One Auth / External Onboarding | Review | Oct 11 role-first local verification does not prove full external live journey; Oct 14 Customer Zero gates are a different scope. |
+| Spine Network MCP catalog | Review | 29 ratified public semantic tools; expansion proposals remain unratified. |
+| Canonical Glossary | Review unless already Approved | File 18 exists; remove stale "Missing" classifications. |
+| Threat Model / Data Contracts / Artifact Fabric | Draft or Missing pending exact register lookup | Supporting fragments exist, but a current reviewed governing document was not established by this targeted audit. |
+| Weekly Maintenance 2026-10-19 | Draft | This report is evidence only. |
+
+**Coda reconciliation:** obtain exact table URI, row IDs and current cells; update only evidence-backed notes/status after review; read back changed rows. Never downgrade an already Approved row automatically.
 
 ## Unresolved contradictions and required actions
 
