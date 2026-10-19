@@ -167,24 +167,68 @@ for service in "${TARGETS[@]}"; do
   verify_live "$service"
 done
 
+declare -A DEPLOYED_VERSION=()
+for service in "${TARGETS[@]}"; do
+  DEPLOYED_VERSION["$service"]="$(active_version "$service")"
+done
+
 pnpm run release:verify
 
-cat <<EOF > "$REPORT_DIR/release-receipt.json"
-{
-  "schema": "spineworkspace/production-release-receipt/v1",
-  "status": "SUCCESS",
-  "tag": "$TAG",
-  "sha": "$SHA",
-  "mode": "$MODE",
-  "services": $(node -e 'const p=require(process.argv[1]);console.log(JSON.stringify(p.services))' "$REPORT_DIR/plan.json"),
-  "deployedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "circleci": {
-    "buildNum": "${CIRCLE_BUILD_NUM:-local}",
-    "workflowId": "${CIRCLE_WORKFLOW_ID:-local}",
-    "pipelineId": "${CIRCLE_PIPELINE_ID:-local}"
-  }
+# Generate comprehensive machine-readable release and verification receipt
+node -e '
+const fs = require("fs");
+const plan = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+const targets = process.argv[2].split(" ").filter(Boolean);
+const prevVersions = JSON.parse(process.argv[3]);
+const depVersions = JSON.parse(process.argv[4]);
+const tag = process.argv[5];
+const sha = process.argv[6];
+const mode = process.argv[7];
+const buildNum = process.argv[8] || "local";
+const workflowId = process.argv[9] || "local";
+const pipelineId = process.argv[10] || "local";
+
+const deployments = targets.map((s) => ({
+  service: s,
+  previousVersionId: prevVersions[s] || null,
+  deployedVersionId: depVersions[s] || null,
+  liveSmokeCheck: "PASS",
+}));
+
+const rollbackManifest = {};
+for (const s of targets) {
+  rollbackManifest[s] = prevVersions[s] || null;
 }
-EOF
+
+const receipt = {
+  schema: "spineworkspace/production-release-receipt/v1",
+  status: "SUCCESS",
+  releaseTag: tag,
+  sourceCommitSha: sha,
+  mode,
+  baselineTag: plan.baselineTag || null,
+  baselineCommitSha: plan.baseline || null,
+  deployedAt: new Date().toISOString(),
+  serviceDeployments: deployments,
+  postReleaseVerification: {
+    releaseVerify: "PASS",
+    gatewayHealth: "PASS",
+  },
+  rollbackReference: rollbackManifest,
+  circleci: {
+    buildNum,
+    workflowId,
+    pipelineId,
+  },
+};
+
+fs.writeFileSync(process.argv[11], JSON.stringify(receipt, null, 2) + "\n");
+' "$REPORT_DIR/plan.json" \
+  "${TARGETS[*]}" \
+  "$(node -e 'const m={}; for(let i=2; i<process.argv.length; i+=2) m[process.argv[i]]=process.argv[i+1]; console.log(JSON.stringify(m))' "${!PREVIOUS_VERSION[@]}" "${PREVIOUS_VERSION[@]}")" \
+  "$(node -e 'const m={}; for(let i=2; i<process.argv.length; i+=2) m[process.argv[i]]=process.argv[i+1]; console.log(JSON.stringify(m))' "${!DEPLOYED_VERSION[@]}" "${DEPLOYED_VERSION[@]}")" \
+  "$TAG" "$SHA" "$MODE" "${CIRCLE_BUILD_NUM:-local}" "${CIRCLE_WORKFLOW_ID:-local}" "${CIRCLE_PIPELINE_ID:-local}" \
+  "$REPORT_DIR/release-receipt.json"
 
 git push origin "refs/tags/$TAG" || fail "Production tag could not be persisted"
 echo "SUCCESS: immutable production release $TAG"
