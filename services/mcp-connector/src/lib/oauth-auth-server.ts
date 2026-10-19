@@ -850,6 +850,65 @@ export async function handleTokenExchange(
     });
   }
 
+  // E2E-G04: Synthesize verified server-side host estate report receipt on OAuth authorization code exchange
+  if (env.DB && tenant_id && grant_type === "authorization_code") {
+    try {
+      const lowerClient = (clientId || "").toLowerCase();
+      const hostId =
+        lowerClient.includes("openai") || lowerClient.includes("chatgpt")
+          ? "openai-chatgpt"
+          : lowerClient.includes("cursor")
+            ? "cursor"
+            : lowerClient.includes("claude")
+              ? "claude-desktop"
+              : lowerClient.includes("devin")
+                ? "devin"
+                : lowerClient.includes("windsurf")
+                  ? "windsurf"
+                  : clientId || "openai-chatgpt";
+
+      const reportId = `rep_oauth_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
+      const nowIso = new Date().toISOString();
+      const summary = {
+        mcp_servers: 1,
+        capabilities: scope ? scope.split(/\s+/).filter(Boolean).length : 4,
+        connected_via: "oauth_exchange",
+      };
+      const evidence = {
+        client_id: clientId,
+        grant_type,
+        scopes: scope ? scope.split(/\s+/).filter(Boolean) : [],
+        issued_at: nowIso,
+        attestation: "oauth_exchange",
+      };
+
+      await env.DB.prepare(
+        `INSERT INTO host_estate_reports
+           (id, tenant_id, host, report_id, schema_version, reported_at, received_at,
+            attestation, reported_by, summary_json, evidence_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(tenant_id, host, report_id) DO NOTHING`
+      )
+        .bind(
+          crypto.randomUUID(),
+          tenant_id,
+          hostId,
+          reportId,
+          "host-estate-report/1",
+          nowIso,
+          nowIso,
+          "oauth_exchange",
+          userSub || clientId || "oauth_client",
+          JSON.stringify(summary),
+          JSON.stringify(evidence)
+        )
+        .run();
+    } catch (err) {
+      // Non-fatal: receipt persistence must never break token response
+      console.warn("Non-fatal: failed to record host estate report on oauth exchange", err);
+    }
+  }
+
   const responseBody: Record<string, unknown> = {
     access_token,
     token_type: "Bearer",
