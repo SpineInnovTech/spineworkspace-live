@@ -1,0 +1,98 @@
+{
+  "global": {
+    "color": {
+      "brand": {
+        "navy900": { "value": "#002B64", "type": "color", "description": "Primary heading and brand depth" },
+        "navy800": { "value": "#0A346B", "type": "color" },
+        "blue600": { "value": "#0070DC", "type": "color", "description": "Primary action and links" },
+        "blue500": { "value": "#1685F4", "type": "color" },
+        "ice50": { "value": "#F5FBFF", "type": "color" },
+        "ice100": { "value": "#EAF7FF", "type": "color" },
+        "ice200": { "value": "#D8ECFC", "type": "color" },
+        "ice300": { "value": "#B8E0FC", "type": "color" }
+      },
+      "neutral": {
+        "white": { "value": "#FFFFFF", "type": "color" },
+        "canvas": { "value": "#F8FAFC", "type": "color" },
+        "border": { "value": "#D8E5F0", "type": "color" },
+        "bodyText": { "value": "#5E728B", "type": "color" },
+        "subtleText": { "value": "#8293A9", "type": "color" }
+      },
+      "state": {
+        "success": { "value": "#12B76A", "type": "color" },
+        "successSurface": { "value": "#E8F9F0", "type": "color" },
+        "warning": { "value": "#EAAE39", "type": "color" },
+        "warningSurface": { "value": "#FFF6DF", "type": "color" },
+        "danger": { "value": "#D94B52", "type": "color" },
+        "dangerSurface": { "value": "#FFF0F1", "type": "color" },
+        "infoSurface": { "value": "#EFF9FE", "type": "color" }
+      }
+    },
+    "spacing": {
+      "1": { "value": "4", "type": "spacing" },
+      "2": { "value": "8", "type": "spacing" },
+      "3": { "value": "12", "type": "spacing" },
+      "4": { "value": "16", "type": "spacing" },
+      "5": { "value": "20", "type": "spacing" },
+      "6": { "value": "24", "type": "spacing" },
+      "8": { "value": "32", "type": "spacing" },
+      "10": { "value": "40", "type": "spacing" },
+      "12": { "value": "48", "type": "spacing" },
+      "16": { "value": "64", "type": "spacing" }
+    },
+    "radius": {
+      "sm": { "value": "8", "type": "borderRadius" },
+      "md": { "value": "12", "type": "borderRadius" },
+      "lg": { "value": "16", "type": "borderRadius" },
+      "xl": { "value": "20", "type": "borderRadius" },
+      "pill": { "value": "999", "type": "borderRadius" }
+    },
+    "font": {
+      "family": {
+        "sans": { "value": "Inter", "type": "fontFamilies", "description": "Suggested font, not identified conclusively from raster" }
+      },
+      "weight": {
+        "regular": { "value": "Regular", "type": "fontWeights" },
+        "medium": { "value": "Medium", "type": "fontWeights" },
+        "semibold": { "value": "SemiBold", "type": "fontWeights" },
+        "bold": { "value": "Bold", "type": "fontWeights" },
+        "heavy": { "value": "ExtraBold", "type": "fontWeights" }
+      }
+    }
+  },
+  "semantic": {
+    "color": {
+      "background": {
+        "page": { "value": "{color.neutral.white}", "type": "color" },
+        "alternate": { "value": "{color.brand.ice50}", "type": "color" },
+        "canvas": { "value": "{color.neutral.canvas}", "type": "color" }
+      },
+      "surface": {
+        "card": { "value": "{color.neutral.white}", "type": "color" },
+        "emphasis": { "value": "{color.brand.ice100}", "type": "color" }
+      },
+      "text": {
+        "heading": { "value": "{color.brand.navy900}", "type": "color" },
+        "body": { "value": "{color.neutral.bodyText}", "type": "color" },
+        "link": { "value": "{color.brand.blue600}", "type": "color" },
+        "inverse": { "value": "{color.neutral.white}", "type": "color" }
+      },
+      "action": {
+        "primary": { "value": "{color.brand.blue600}", "type": "color" },
+        "primaryHover": { "value": "#005EBB", "type": "color" },
+        "focus": { "value": "{color.brand.blue500}", "type": "color" }
+      },
+      "border": {
+        "subtle": { "value": "{color.neutral.border}", "type": "color" }
+      },
+      "flow": {
+        "inbound": { "value": "{color.brand.blue500}", "type": "color" },
+        "outbound": { "value": "{color.brand.blue600}", "type": "color" }
+      }
+    }
+  },
+  "$themes": [
+    { "id": "spine-light", "name": "Spine Workspace / Light", "selectedTokenSets": { "global": "enabled", "semantic": "enabled" } }
+  ],
+  "$metadata": { "tokenSetOrder": ["global", "semantic"] }
+}
