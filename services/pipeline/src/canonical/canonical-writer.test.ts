@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   CanonicalSpineWriter,
   validateBoundaryGuard,
+  resolveDatabaseUrl,
   type NeonSqlFunction,
   type NeonSqlFunctionWithTransaction,
 } from "./canonical-writer";
@@ -384,5 +385,28 @@ describe("Truth gate: mapping conflicts and legacy quarantine", () => {
     const joined = seen.join("\n");
     expect(joined).toContain("_unmapped");
     expect(joined).toContain("Custom_Totally_Unknown__c");
+  });
+
+  describe("resolveDatabaseUrl", () => {
+    it("E2E-G12: prefers pooled Hyperdrive connection string over raw DATABASE_URL", async () => {
+      const pooled = "postgres://pooled-user:pass@hyperdrive.cloudflare.com:5432/db";
+      const direct = "postgres://direct-user:pass@ep-direct.neon.tech/db";
+      const resolved = await resolveDatabaseUrl({
+        HYPERDRIVE: { connectionString: pooled },
+        DATABASE_URL: direct,
+      });
+      expect(resolved).toBe(pooled);
+    });
+
+    it("falls back to DATABASE_URL string or secret object when HYPERDRIVE is absent", async () => {
+      const direct = "postgres://direct-user:pass@ep-direct.neon.tech/db";
+      expect(await resolveDatabaseUrl({ DATABASE_URL: direct })).toBe(direct);
+      expect(
+        await resolveDatabaseUrl({
+          DATABASE_URL: { get: async () => direct },
+        })
+      ).toBe(direct);
+      expect(await resolveDatabaseUrl({})).toBeUndefined();
+    });
   });
 });
