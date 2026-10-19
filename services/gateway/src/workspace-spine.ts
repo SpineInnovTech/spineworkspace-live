@@ -136,6 +136,9 @@ export async function routeWorkspaceSpineRequest(
   if ((path === "/initialize-spine" || path === "/initialize") && request.method === "POST") {
     return hydrateSpineSchema(request, env, tenantId);
   }
+  if ((path === "/seed-day-one" || path === "/seed-day-one/") && request.method === "POST") {
+    return seedDayOneWorkspace(env, tenantId);
+  }
   if ((path === "/connectors" || path === "/connectors/") && request.method === "GET") {
     // Return the full catalog (available + connected status) so the tray is complete.
     return getConnectorCatalog(env, tenantId);
@@ -750,6 +753,91 @@ async function hydrateSpineSchema(
       connectors: connectorConfigs,
     },
     syncJobs,
+  });
+}
+
+/**
+ * E2E-G10: Seed day-one structural welcome records for tenants without external connections.
+ * Seeds 1 Root Goal, 1 Operational KPI, and 1 Guided Welcome Work item.
+ */
+export async function seedDayOneWorkspace(env: WorkspaceEnv, tenantId: string): Promise<Response> {
+  const existing = await env.DB.prepare(
+    `SELECT count(*) as count FROM spine_entities WHERE tenant_id = ?`
+  ).bind(tenantId).first<{ count: number }>();
+
+  if (existing && existing.count > 0) {
+    return json({ seeded: false, reason: "entities_already_exist", count: existing.count });
+  }
+
+  const now = new Date().toISOString();
+  const goalId = `goal_welcome_${crypto.randomUUID().slice(0, 8)}`;
+  const kpiId = `kpi_welcome_${crypto.randomUUID().slice(0, 8)}`;
+  const workId = `work_welcome_${crypto.randomUUID().slice(0, 8)}`;
+
+  const goalMeta = {
+    title: "Connect Primary Business Ecosystem",
+    description: "Establish governed connection with AI host or core system of record to assemble business context.",
+    status: "active",
+    source: "welcome_guide",
+  };
+
+  const kpiMeta = {
+    name: "Connected Source Coverage",
+    target_value: 100,
+    current_value: 0,
+    unit: "%",
+    status: "attention_required",
+    linked_goal_id: goalId,
+    source: "welcome_guide",
+  };
+
+  const workMeta = {
+    title: "Connect your first host or system of record",
+    objective: "Connect your first host (ChatGPT / Cursor / Claude) or system of record to begin context assembly",
+    status: "active",
+    linked_goal_id: goalId,
+    linked_kpi_id: kpiId,
+    source: "welcome_guide",
+  };
+
+  const stmts = [
+    env.DB.prepare(
+      `INSERT INTO spine_entities (id, tenant_id, entity_type, name, status, metadata, data, source_tool, source, source_id, created_at, updated_at)
+       VALUES (?, ?, 'goal', ?, 'active', ?, ?, 'welcome_guide', 'welcome_guide', ?, ?, ?)`
+    ).bind(goalId, tenantId, goalMeta.title, JSON.stringify(goalMeta), JSON.stringify(goalMeta), goalId, now, now),
+
+    env.DB.prepare(
+      `INSERT INTO spine_entities (id, tenant_id, entity_type, name, status, metadata, data, source_tool, source, source_id, created_at, updated_at)
+       VALUES (?, ?, 'metric', ?, 'attention_required', ?, ?, 'welcome_guide', 'welcome_guide', ?, ?, ?)`
+    ).bind(kpiId, tenantId, kpiMeta.name, JSON.stringify(kpiMeta), JSON.stringify(kpiMeta), kpiId, now, now),
+
+    env.DB.prepare(
+      `INSERT INTO spine_entities (id, tenant_id, entity_type, name, status, metadata, data, source_tool, source, source_id, created_at, updated_at)
+       VALUES (?, ?, 'work', ?, 'active', ?, ?, 'welcome_guide', 'welcome_guide', ?, ?, ?)`
+    ).bind(workId, tenantId, workMeta.title, JSON.stringify(workMeta), JSON.stringify(workMeta), workId, now, now),
+
+    env.DB.prepare(
+      `INSERT INTO entity_spine (entity_spine_id, tenant_id, canonical_type, canonical_key, display_label, lifecycle_state,
+         attributes_json, classifications_json, source_summary_json, created_at, updated_at)
+       VALUES (?, ?, 'work', ?, ?, 'active', ?, '["welcome_guide"]', '{"sources":["welcome_guide"]}', ?, ?)`
+    ).bind(workId, tenantId, `welcome:${workId}`, workMeta.title, JSON.stringify(workMeta), now, now),
+  ];
+
+  if (env.DB.batch) {
+    await env.DB.batch(stmts);
+  } else {
+    for (const stmt of stmts) {
+      await stmt.run();
+    }
+  }
+
+  return json({
+    seeded: true,
+    records: {
+      goal: { id: goalId, title: goalMeta.title },
+      kpi: { id: kpiId, name: kpiMeta.name, target: 100, current: 0 },
+      work: { id: workId, title: workMeta.title },
+    },
   });
 }
 

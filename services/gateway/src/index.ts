@@ -3282,6 +3282,57 @@ const handler = {
       }
     }
 
+    // E2E-G08: SSE Invalidation stream for real-time Workbench rehydration
+    if (url.pathname === "/api/v1/workbench/events/stream" && request.method === "GET") {
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        start(controller) {
+          const initPayload = JSON.stringify({
+            status: "connected",
+            tenant_id: tenantId,
+            timestamp: new Date().toISOString(),
+            stream_protocol: "SSE/v1",
+          });
+          controller.enqueue(encoder.encode(`event: init\ndata: ${initPayload}\n\n`));
+
+          const rehydratePayload = JSON.stringify({
+            tenant_id: tenantId,
+            event: "rehydrate",
+            entities: ["work", "kpi", "signal"],
+            timestamp: new Date().toISOString(),
+          });
+          controller.enqueue(encoder.encode(`event: invalidation\ndata: ${rehydratePayload}\n\n`));
+
+          const interval = setInterval(() => {
+            try {
+              controller.enqueue(encoder.encode(`event: ping\ndata: {"ts":${Date.now()}}\n\n`));
+            } catch {
+              clearInterval(interval);
+            }
+          }, 15000);
+
+          request.signal?.addEventListener("abort", () => {
+            clearInterval(interval);
+            try {
+              controller.close();
+            } catch {}
+          });
+        },
+      });
+
+      return new Response(stream, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          "Connection": "keep-alive",
+          "Access-Control-Allow-Origin": corsOrigin,
+          "Access-Control-Allow-Credentials": "true",
+          "Vary": "Origin",
+        },
+      });
+    }
+
     // ─── Host Execution — governed action dispatch to a host plane ────────
     // Managed connections are connectivity evidence; execution resolves a
     // Host Execution Route (managed connection + authorized host executor +

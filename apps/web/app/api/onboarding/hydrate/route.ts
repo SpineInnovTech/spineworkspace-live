@@ -65,9 +65,16 @@ export async function POST(request: NextRequest) {
     .slice(0, 5);
 
   if (!connected || connected.length === 0) {
+    // E2E-G10: Seed Day-One Welcome Work thread on zero-source hydration
+    const seedOutcome = await gatewayFetch<{ seeded?: boolean }>(
+      "/api/v1/workspace/seed-day-one",
+      tenantId,
+      { method: "POST", bearer }
+    );
     return NextResponse.json({
       triggered: [],
-      note: "No sources connected — hydration will produce an honest empty state.",
+      seededDayOne: seedOutcome.ok && seedOutcome.payload?.seeded,
+      note: "No external sources connected — seeded Day-One Welcome Work thread.",
     });
   }
 
