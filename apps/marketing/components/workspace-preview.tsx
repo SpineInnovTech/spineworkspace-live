@@ -70,10 +70,18 @@ function WorkbenchView() {
           <div className="ws-preview-work-row" key={row.title}>
             <span className="ws-preview-row-icon"><Icon size={14} /></span>
             <div><strong>{row.title}</strong><span>{row.detail}</span></div>
-            <span className="ws-preview-row-state">Visible state</span>
+            <span className="ws-preview-row-state">Source linked</span>
           </div>
         );
       })}
+      <div className="ws-preview-twin-card ws-preview-twin-inline">
+        <div className="ws-preview-twin-head">
+          <span><Bot size={15} /></span>
+          <div><strong>Spine Twin · Proposal</strong><small>Prepared from permitted account context</small></div>
+        </div>
+        <p>Prepare an account follow-up with the support history and recent decisions attached for review.</p>
+        <div className="ws-preview-review"><ShieldCheck size={14} /> Human review · awaiting approval</div>
+      </div>
     </div>
   );
 }
@@ -202,7 +210,7 @@ export function WorkspacePreview() {
     <div className="ws-workspace-preview">
       <div className="ws-workspace-preview-top">
         <div className="ws-preview-window-dots" aria-hidden="true"><span /><span /><span /></div>
-        <span>Spine Workspace · My Work</span>
+        <span>Spine Workspace · Shared Workbench</span>
         <span className="ws-preview-label">Illustrative interface · no live data</span>
       </div>
 
