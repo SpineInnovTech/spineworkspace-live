@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { Check, ShieldCheck, Sparkles, Target, Layers } from "lucide-react";
 
 interface OrbitalHeroBannerProps {
@@ -22,32 +21,6 @@ export function OrbitalHeroBanner({ mode = "product" }: OrbitalHeroBannerProps) 
       />
       <div className="absolute -right-20 -top-20 w-96 h-96 rounded-full bg-[#B8E0FC]/40 blur-3xl pointer-events-none" />
       <div className="absolute -left-20 -bottom-20 w-96 h-96 rounded-full bg-[#D8ECFC]/40 blur-3xl pointer-events-none" />
-
-      {/* Top Banner Navigation Bar */}
-      <div className="relative z-20 flex items-center justify-between pb-4 border-b border-[#D8E5F0]/70 mb-6">
-        <div className="flex items-center gap-3">
-          <Image
-            src="/images/spine-logo-mark.png"
-            alt="Spine Logo Mark"
-            width={36}
-            height={32}
-            className="h-7 w-auto object-contain"
-            priority
-          />
-          <span className="text-base md:text-lg font-bold tracking-tight text-[#002B64]">
-            Spine
-            <span className="text-[#0070DC]">
-              {isCorporate ? " InnovTech" : "Workspace"}
-            </span>
-          </span>
-        </div>
-
-        <div className="flex items-center gap-4 text-xs">
-          <span className="font-mono text-xs font-semibold text-[#002B64]">
-            {isCorporate ? "spineinnovtech.spineworkspace.com" : "spineworkspace.com"}
-          </span>
-        </div>
-      </div>
 
       {/* Main 2-Column Hero Body */}
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -171,8 +144,8 @@ export function OrbitalHeroBanner({ mode = "product" }: OrbitalHeroBannerProps) 
           {/* 2. Vertical Spine Fabric Conduit Capsule */}
           <div className="relative z-20 flex flex-col items-center mx-1 shrink-0">
             <div className="w-9 sm:w-10 h-64 sm:h-72 rounded-full bg-gradient-to-b from-[#E0F2FE] via-[#BAE6FD] to-[#E0F2FE] border-2 border-[#38BDF8] shadow-md shadow-[#0284c7]/20 flex flex-col items-center justify-between py-3 relative overflow-hidden">
-              <div className="w-5 h-5 rounded-full bg-white border border-[#38BDF8] flex items-center justify-center p-0.5 shadow-sm">
-                <Image src="/images/spine-logo-mark.png" alt="Spine" width={16} height={16} className="w-full h-full object-contain" />
+              <div className="w-5 h-5 rounded-full bg-white border border-[#38BDF8] flex items-center justify-center shadow-xs">
+                <Layers className="w-3 h-3 text-[#0070DC]" />
               </div>
 
               <span className="text-[9px] sm:text-[10px] font-black tracking-widest text-[#002B64] [writing-mode:vertical-lr] rotate-180 uppercase select-none">
@@ -210,7 +183,9 @@ export function OrbitalHeroBanner({ mode = "product" }: OrbitalHeroBannerProps) 
               {/* Header */}
               <div className="flex items-center justify-between pb-1.5 border-b border-[#D8E5F0]/60">
                 <div className="flex items-center gap-1.5">
-                  <Image src="/images/spine-logo-mark.png" alt="Spine" width={16} height={14} className="h-3.5 w-auto object-contain" />
+                  <div className="w-4 h-4 rounded-md bg-[#0070DC] text-white flex items-center justify-center text-[9px] font-bold">
+                    W
+                  </div>
                   <span className="text-[11px] font-bold text-[#002B64]">Spine Workbench</span>
                   <span className="inline-flex items-center gap-1 text-[8px] font-semibold text-[#12B76A] bg-[#E8F9F0] px-1 py-0.2 rounded-full border border-[#12B76A]/20">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#12B76A]" /> Connected
