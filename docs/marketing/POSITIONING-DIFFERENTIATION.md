@@ -16,11 +16,16 @@ This is true of every assistant, copilot, and agent platform in the market. It i
 
 ## Primary public message
 
-**Keep Your AI. Keep Your Tools. Connect Your Work.**
+**One workbench for people and AI.**
 
-Spine Workspace works alongside the user's existing tools. Supported integrations bring permitted
-business context into the shared workspace. This positioning does not claim universal host support,
-automatic inheritance of private host connectors, or unrestricted memory sharing.
+**AI builds the context. Humans keep the authority.**
+
+The homepage introduces one shared human–AI Workbench first, followed by the approval,
+context and memory boundaries, and then the customer's ecosystem. "Keep your tools.
+Keep your AI. Connect your ecosystem." is the connectivity section, not the hero.
+Supported integrations bring permitted business context into shared work; this does not
+claim universal host support, automatic inheritance of private host connectors,
+or unrestricted memory sharing.
 
 ## The primary difference
 
