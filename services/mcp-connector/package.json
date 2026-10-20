@@ -17,14 +17,14 @@
   "dependencies": {
     "@spineworkspace/connector-utils": "workspace:*",
     "@spineworkspace/types": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.27.1",
-    "hono": "^4.12.4",
+    "@modelcontextprotocol/sdk": "^1.31.0",
+    "hono": "^4.13.11",
     "zod": "^3.24.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",
     "typescript": "^5.5.0",
-    "vitest": "^2.1.0",
+    "vitest": "^5.0.5",
     "wrangler": "4.76.0"
   }
 }
