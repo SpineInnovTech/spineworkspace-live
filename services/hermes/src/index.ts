@@ -389,7 +389,7 @@ app.post("/execute", async (c) => {
   console.log(
     formatTraceLog(
       traceCtx,
-      `Hermes executed capability ${command.capabilityId} state=${result.state} complete=${result.complete}`
+      `Hermes executed capability ${command.capabilityId} state=${result.reconciliation.state} complete=${result.complete}`
     )
   );
 

@@ -62,7 +62,7 @@ export async function findReusableConnectorEcosystem(
   if (integration?.nango_connection_id) {
     const status = (integration.status || "").toLowerCase();
     const managed = isManagedConnectionRef(integration.nango_connection_id);
-    if (managed && status !== "revoked") {
+    if (managed && REUSABLE_INTEGRATION_STATUS.has(status)) {
       return {
         provider: integration.provider_config_key || key,
         connectionRef: integration.nango_connection_id,

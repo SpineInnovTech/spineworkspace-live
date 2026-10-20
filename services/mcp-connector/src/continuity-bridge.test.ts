@@ -300,10 +300,10 @@ describe("store_in_spine host-observation branch", () => {
         via: "iw-spine-network",
         connected: true,
         reconnection_required: false,
-        available: true,
-        authorized: true,
+        available: false,
+        authorized: false,
         executed: false,
-        execution_route: "governed",
+        execution_route: null,
         discovery: "spine_network_mcp",
       }),
     ]);
@@ -325,9 +325,9 @@ describe("store_in_spine host-observation branch", () => {
         same_host: false,
         connected: true,
         reconnection_required: false,
-        available: true,
-        authorized: true,
-        execution_route: "governed",
+        available: false,
+        authorized: false,
+        execution_route: null,
       })
     );
 
@@ -349,7 +349,7 @@ describe("store_in_spine host-observation branch", () => {
       })
     );
 
-    // Cross-host invocation routes through Spine Governed Execution without demanding reconnection
+    // Cross-host invocation refuses without delegation, but preserves known connection (no re-auth prompted)
     const crossHostPrepared = (await dispatchBridgeTool(
       "prepare_action",
       { capability_id: "host.salesforce.read", intent: "read the latest mail" },
@@ -357,9 +357,10 @@ describe("store_in_spine host-observation branch", () => {
       { ...actor, host_adapter: "claude" },
       log as any
     )) as any;
-    expect(crossHostPrepared.status).toBe("governed_route_ready");
+    expect(crossHostPrepared.status).toBe("not_executable");
     expect(crossHostPrepared.reconnection_required).toBe(false);
-    expect(crossHostPrepared.reason_codes).toContain("cross_host_governed_route");
+    expect(crossHostPrepared.reason_codes).toContain("host_credential_not_delegated");
+    expect(crossHostPrepared.reason_codes).toContain("no_reachable_host_route");
 
     // Owner executes locally
     const owner = (await dispatchBridgeTool(
@@ -373,7 +374,7 @@ describe("store_in_spine host-observation branch", () => {
     expect(owner.reconnection_required).toBe(false);
     expect(owner.reason_codes).toContain("credential_stays_on_host");
 
-    // Unconnected provider fails closed honestly
+    // Unconnected provider fails closed honestly with reconnection_required: true
     const notFound = (await dispatchBridgeTool(
       "prepare_action",
       { capability_id: "host.nonexistent.read", intent: "read unknown" },
@@ -396,7 +397,7 @@ describe("store_in_spine host-observation branch", () => {
       },
     ];
     const db = {
-      prepare: (sql: string) => ({
+      prepare: (_sql: string) => ({
         bind: (..._args: unknown[]) => ({
           all: async () => ({ results: rows }),
         }),
@@ -432,12 +433,12 @@ describe("store_in_spine host-observation branch", () => {
       {
         provider_config_key: "github",
         status: "active",
-        metadata: JSON.stringify({ host: "chatgpt", origin: "host_composed" }),
+        metadata: JSON.stringify({ origin: "host_delegated", host: "chatgpt" }),
         nango_connection_id: "managed:chatgpt:github",
       },
     ];
     const db = {
-      prepare: (sql: string) => ({
+      prepare: (_sql: string) => ({
         bind: (..._args: unknown[]) => ({
           all: async () => ({ results: rows }),
         }),
@@ -454,6 +455,7 @@ describe("store_in_spine host-observation branch", () => {
       )
     );
 
+    // With Governance bound: prepares through governance
     const result = (await dispatchBridgeTool(
       "prepare_action",
       { capability_id: "host.github.read", intent: "read issues" },
@@ -467,6 +469,78 @@ describe("store_in_spine host-observation branch", () => {
     expect(result.execution_plan_ref).toBe("plan-gh-123");
     expect(result.governance_decision_ref).toBe("dec-gh-456");
     expect(governFetch).toHaveBeenCalledOnce();
+
+    // Without Governance bound: returns explicit unavailable state, not a fake ready plan
+    const noGovernResult = (await dispatchBridgeTool(
+      "prepare_action",
+      { capability_id: "host.github.read", intent: "read issues" },
+      { DB: db } as any,
+      { ...actor, workspace_id: "ws-1", host_adapter: "gemini" },
+      log as any
+    )) as any;
+
+    expect(noGovernResult.status).toBe("unavailable");
+    expect(noGovernResult.reason_codes).toContain("governance_unavailable");
+  });
+
+  it("enforces workspace-scoped isolation for tenant connections", async () => {
+    const allRows = [
+      {
+        provider_config_key: "salesforce",
+        status: "active",
+        metadata: JSON.stringify({ origin: "managed" }),
+        nango_connection_id: "conn-salesforce-global",
+        workspace_id: null,
+      },
+      {
+        provider_config_key: "github",
+        status: "active",
+        metadata: JSON.stringify({ origin: "managed" }),
+        nango_connection_id: "conn-github-secret",
+        workspace_id: "ws-secret",
+      },
+    ];
+
+    const db = {
+      prepare: (_sql: string) => ({
+        bind: (...params: unknown[]) => ({
+          all: async () => {
+            const workspaceId = params.length > 1 ? params[1] : null;
+            const filtered = allRows.filter((r) => {
+              if (workspaceId) {
+                return r.workspace_id === null || r.workspace_id === workspaceId;
+              }
+              return r.workspace_id === null;
+            });
+            return { results: filtered };
+          },
+        }),
+      }),
+    };
+
+    // Actor in ws-other cannot discover ws-secret's integration
+    const otherResult = (await dispatchBridgeTool(
+      "get_available_actions",
+      {},
+      { DB: db } as any,
+      { ...actor, workspace_id: "ws-other", host_adapter: "claude" },
+      log as any
+    )) as any;
+    expect(otherResult.available_actions).toHaveLength(1);
+    expect(otherResult.available_actions[0].provider).toBe("salesforce");
+
+    // Actor in ws-secret discovers both global and secret integrations
+    const secretResult = (await dispatchBridgeTool(
+      "get_available_actions",
+      {},
+      { DB: db } as any,
+      { ...actor, workspace_id: "ws-secret", host_adapter: "claude" },
+      log as any
+    )) as any;
+    expect(secretResult.available_actions).toHaveLength(2);
+    expect(new Set(secretResult.available_actions.map((a: any) => a.provider))).toEqual(
+      new Set(["salesforce", "github"])
+    );
   });
 
   it("keeps the ordinary memory-proposal path when no host provenance is supplied", async () => {

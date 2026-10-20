@@ -75,6 +75,22 @@ describe("connector ecosystem reuse", () => {
     expect(reuse?.resolutionPath).toBe("adk_orchestrator");
   });
 
+  it("does not reuse an expired, revoked, degraded, or pending managed connection", async () => {
+    for (const status of ["expired", "revoked", "pending", "degraded"]) {
+      const db = mockDb({
+        integrations: [
+          {
+            provider_config_key: "github",
+            nango_connection_id: "managed:claude:github",
+            status,
+          },
+        ],
+      });
+      const reuse = await findReusableConnectorEcosystem(db as any, "t1", "github");
+      expect(reuse).toBeNull();
+    }
+  });
+
   it("allowsFreshConnectorAuthorize only for disconnected states", () => {
     expect(allowsFreshConnectorAuthorize("revoked")).toBe(true);
     expect(allowsFreshConnectorAuthorize("connected")).toBe(false);
