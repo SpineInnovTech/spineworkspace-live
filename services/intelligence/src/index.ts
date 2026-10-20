@@ -289,13 +289,6 @@ export default {
         });
       }
     }
-      } catch (err: any) {
-        return new Response(JSON.stringify({ error: err.message }), {
-          status: 500,
-          headers: { "Content-Type": "application/json" },
-        });
-      }
-    }
 
     // Evolutionary Memory ingestion route
     if (url.pathname === "/v1/memory/evolution" && request.method === "POST") {
