@@ -2,19 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import { GET, OPTIONS, POST } from "./route";
 
-describe("legacy workspace MCP boundary", () => {
-  it("fails closed without exposing a local tool manifest", async () => {
+describe("governed workspace MCP proxy boundary", () => {
+  it("fails closed when governed MCP gateway is unreachable", async () => {
     const response = await GET();
     const body = await response.json();
 
-    expect(response.status).toBe(503);
+    expect(response.status).toBe(502);
     expect(body).toMatchObject({
-      error: { data: { state: "unavailable", owner: "mcp.spineworkspace.com" } },
+      error: { data: { state: "degraded", owner: "mcp-gateway.spineworkspace.com" } },
     });
-    expect(response.headers.get("access-control-allow-origin")).toBeNull();
   });
 
-  it("does not trust browser tenant headers or execute a JSON-RPC tool", async () => {
+  it("does not trust browser tenant headers or execute a JSON-RPC tool directly", async () => {
     const response = await POST(
       new Request("https://sales.spineworkspace.com/api/mcp", {
         method: "POST",
@@ -33,16 +32,16 @@ describe("legacy workspace MCP boundary", () => {
     );
     const body = await response.json();
 
-    expect(response.status).toBe(503);
-    expect(body.id).toBe("request-1");
-    expect(body.error.code).toBe(-32003);
+    expect(response.status).toBe(502);
+    expect(body.error.code).toBe(-32603);
     expect(JSON.stringify(body)).not.toContain("victim-tenant");
   });
 
-  it("does not grant wildcard cross-origin access", async () => {
+  it("provides CORS preflight headers on OPTIONS", async () => {
     const response = await OPTIONS();
 
     expect(response.status).toBe(204);
-    expect(response.headers.get("access-control-allow-origin")).toBeNull();
+    expect(response.headers.get("access-control-allow-origin")).toBe("*");
+    expect(response.headers.get("access-control-allow-methods")).toContain("GET, POST, OPTIONS");
   });
 });

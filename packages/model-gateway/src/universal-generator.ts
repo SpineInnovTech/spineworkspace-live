@@ -30,9 +30,12 @@ export class UniversalAISDKGenerator {
     const result = await generateText({
       model,
       system: request.systemPrompt,
-      prompt: request.prompt,
+      ...(request.messages && request.messages.length > 0
+        ? { messages: request.messages as any }
+        : { prompt: request.prompt }),
       maxOutputTokens: request.maxTokens,
       temperature: request.temperature,
+      maxRetries: 0,
     });
 
     let cost = 0;
@@ -65,9 +68,12 @@ export class UniversalAISDKGenerator {
     const result = await streamText({
       model,
       system: request.systemPrompt,
-      prompt: request.prompt,
+      ...(request.messages && request.messages.length > 0
+        ? { messages: request.messages as any }
+        : { prompt: request.prompt }),
       maxOutputTokens: request.maxTokens,
       temperature: request.temperature,
+      maxRetries: 0,
     });
 
     for await (const chunk of result.textStream) {
