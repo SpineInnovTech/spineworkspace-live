@@ -1406,6 +1406,9 @@ importers:
       '@spineworkspace/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@spineworkspace/model-gateway':
+        specifier: workspace:*
+        version: link:../model-gateway
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
@@ -1897,6 +1900,18 @@ importers:
 
   packages/model-gateway:
     dependencies:
+      '@ai-sdk/anthropic':
+        specifier: ^4.0.34
+        version: 4.0.34(zod@3.25.76)
+      '@ai-sdk/google':
+        specifier: ^4.0.37
+        version: 4.0.37(zod@3.25.76)
+      '@ai-sdk/openai':
+        specifier: ^4.0.58
+        version: 4.0.58(zod@3.25.76)
+      '@spineworkspace/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@spineworkspace/omni-router':
         specifier: workspace:*
         version: link:../omni-router
@@ -1906,6 +1921,9 @@ importers:
       '@spineworkspace/types':
         specifier: workspace:*
         version: link:../types
+      ai:
+        specifier: ^7.0.47
+        version: 7.0.92(zod@3.25.76)
       hono:
         specifier: ^4.13.7
         version: 4.13.9

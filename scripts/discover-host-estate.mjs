@@ -326,6 +326,31 @@ const PROVIDER_EXTRACTORS = {
   opencodeProviders: (path) => fromOpencode(path).providers,
 };
 
+const MODEL_EXTRACTORS = {
+  hostModel: (path) => {
+    const data = readJson(path);
+    if (!data || typeof data !== "object") return [];
+    const models = [];
+    const rawModel =
+      data.model ||
+      data["cursor.model"] ||
+      data["aiService.model"] ||
+      data.defaultModel ||
+      data.active_model ||
+      data.selectedModel;
+
+    if (typeof rawModel === "string" && rawModel.trim()) {
+      models.push({
+        model_id: rawModel.trim(),
+        is_active_model: true,
+        enumeration_complete: false,
+        attestation_level: "self_reported",
+      });
+    }
+    return models;
+  },
+};
+
 function loadAdapters() {
   const files = [ADAPTERS_PATH];
   if (process.env.IW_HOST_ADAPTERS) {
@@ -360,6 +385,10 @@ for (const a of loadAdapters()) {
     model_providers: (a.model_providers || []).map((p) => ({
       extractor: p.extractor,
       path: resolvePath(p.path),
+    })),
+    models: (a.models || []).map((m) => ({
+      extractor: m.extractor,
+      path: resolvePath(m.path),
     })),
     accounts: (a.accounts || []).map((acc) => ({
       provider: acc.provider,
@@ -514,6 +543,21 @@ for (const [host, spec] of Object.entries(ESTATE)) {
     for (const c of combos) {
       estate.model_providers.push(c);
       addNode("model_profile", c, host, tilde(p), {});
+    }
+  }
+
+  for (const src of spec.models || []) {
+    const extract = MODEL_EXTRACTORS[src.extractor];
+    if (!extract || (src.path && !existsSync(src.path))) continue;
+    for (const m of extract(src.path) || []) {
+      estate.models = estate.models || [];
+      estate.models.push(m.model_id);
+      addNode("model_profile", `model:${host}:${m.model_id}`, host, m.model_id, {
+        model_id: m.model_id,
+        is_active_model: m.is_active_model ?? true,
+        enumeration_complete: m.enumeration_complete ?? false,
+        attestation_level: m.attestation_level ?? "self_reported",
+      });
     }
   }
 

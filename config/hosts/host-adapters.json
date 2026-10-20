@@ -13,7 +13,8 @@
     "codexAuthMode": "~/.codex/auth.json auth_mode → account kind",
     "ghAccountsYaml": "~/.config/gh/hosts.yml users + active user",
     "opencodeProviders": "opencode.json .provider keys",
-    "modelRoutingToml": "model-routing.toml iw-* combo strings"
+    "modelRoutingToml": "model-routing.toml iw-* combo strings",
+    "hostModel": "extracts active observed model from host configuration"
   },
   "adapters": [
     {
@@ -31,6 +32,12 @@
       "agents": [],
       "chat_stores": [],
       "memory_stores": [],
+      "models": [
+        {
+          "extractor": "hostModel",
+          "path": "~/.codex/config.json"
+        }
+      ],
       "accounts": [
         {
           "provider": "openai",
@@ -80,6 +87,12 @@
           "path": "~/.claude/projects"
         }
       ],
+      "models": [
+        {
+          "extractor": "hostModel",
+          "path": "~/.claude.json"
+        }
+      ],
       "accounts": [
         {
           "provider": "anthropic",
@@ -102,6 +115,12 @@
         "extractor": "serverMap",
         "key": "mcpServers"
       },
+      "models": [
+        {
+          "extractor": "hostModel",
+          "path": "~/Library/Application Support/Claude/claude_desktop_config.json"
+        }
+      ],
       "auth": "descope-accesskey:DESCOPE_HOST_KEY_CLAUDE_DESKTOP via local-mcppool (X-IW-Host)",
       "requiredSecretRefs": []
     },
@@ -115,6 +134,12 @@
         "extractor": "serverMap",
         "key": "mcpServers"
       },
+      "models": [
+        {
+          "extractor": "hostModel",
+          "path": "~/Library/Application Support/Cursor/User/settings.json"
+        }
+      ],
       "skills": [
         "~/.cursor/skills"
       ],
@@ -259,6 +284,12 @@
           "path": "{repo}/.devin/memory"
         }
       ],
+      "models": [
+        {
+          "extractor": "hostModel",
+          "path": "~/.devin/config.json"
+        }
+      ],
       "chat_stores": [
         {
           "name": "summaries",
@@ -360,6 +391,12 @@
       "agents": [],
       "chat_stores": [],
       "memory_stores": [],
+      "models": [
+        {
+          "extractor": "hostModel",
+          "path": "~/.gemini/config.json"
+        }
+      ],
       "accounts": [
         {
           "provider": "google",
@@ -384,6 +421,12 @@
       "agents": [],
       "chat_stores": [],
       "memory_stores": [],
+      "models": [
+        {
+          "extractor": "hostModel",
+          "path": "~/.gemini/config.json"
+        }
+      ],
       "accounts": [
         {
           "provider": "google",

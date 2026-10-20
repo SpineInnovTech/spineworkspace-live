@@ -13,3 +13,42 @@ export type {
 } from "./tool-runtime-port";
 
 export { ToolRuntimeAdapter } from "./tool-runtime-adapter";
+
+// ─── Scoped Connected Model Routes & Dynamic Resolution ───────────────────────
+
+export { resolveConnectedModelRoute } from "./connected-model-routes";
+
+export {
+  createAISDKLanguageModel,
+  resolveProviderBaseUrl,
+  DEFAULT_PROVIDER_BASE_URLS,
+} from "./ai-sdk-factory";
+export type { ResolvedModelCredential } from "./ai-sdk-factory";
+
+export { UniversalAISDKGenerator } from "./universal-generator";
+export type { UniversalGeneratorOptions } from "./universal-generator";
+
+export {
+  convertOpenRouterCatalog,
+  convertWorkersAICatalog,
+  convertStandardProviderCatalog,
+} from "./providers/catalog-adapter";
+export type { TenantRouteContext } from "./providers/catalog-adapter";
+
+export type {
+  ModelRoute,
+  ModelRoutingAuthority,
+  IntelligenceRequirements,
+  IntelligenceCapabilityFloor,
+  ModelRouteResolution,
+  ModelSourceKind,
+  ModelExecutionMode,
+  ModelDriverType,
+  ModelCostBasis,
+  ModelTier,
+  ModelRequest,
+  ModelResponse,
+  ModelChunk,
+  ModelGateway,
+} from "@spineworkspace/contracts/infrastructure";
+

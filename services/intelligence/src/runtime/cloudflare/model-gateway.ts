@@ -2,7 +2,11 @@
  * Intelligence service composition — wires Cloudflare bindings to ModelGateway port.
  */
 
-import type { ModelGateway } from "@spineworkspace/contracts/infrastructure";
+import type {
+  ModelGateway,
+  ModelRoute,
+  ModelRoutingAuthority,
+} from "@spineworkspace/contracts/infrastructure";
 import {
   createCloudflareModelGateway,
   type AiSearchBinding,
@@ -10,7 +14,7 @@ import {
 } from "@spineworkspace/cloudflare-adapters";
 
 export interface IntelligenceModelEnv {
-  AI: CloudflareAiBinding;
+  AI?: CloudflareAiBinding;
   OPENROUTER_API_KEY?: string;
   OPENAI_API_KEY?: string;
   XAI_API_KEY?: string;
@@ -21,7 +25,13 @@ export interface IntelligenceModelEnv {
   AI_SEARCH?: AiSearchBinding;
 }
 
-export function createModelGatewayFromEnv(env: IntelligenceModelEnv): ModelGateway {
+export function createModelGatewayFromEnv(
+  env: IntelligenceModelEnv,
+  options?: {
+    availableRoutes?: ModelRoute[];
+    authority?: ModelRoutingAuthority;
+  }
+): ModelGateway {
   return createCloudflareModelGateway({
     ai: env.AI,
     openRouterApiKey: env.OPENROUTER_API_KEY,
@@ -32,5 +42,7 @@ export function createModelGatewayFromEnv(env: IntelligenceModelEnv): ModelGatew
     aiGatewayId: env.AI_GATEWAY_ID,
     aiGatewayAccountId: env.AI_GATEWAY_ACCOUNT_ID,
     aiSearch: env.AI_SEARCH,
+    availableRoutes: options?.availableRoutes,
+    authority: options?.authority,
   });
 }

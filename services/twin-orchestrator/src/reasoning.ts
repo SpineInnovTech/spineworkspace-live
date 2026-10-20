@@ -96,6 +96,8 @@ Respond with JSON:
       headers: {
         "Content-Type": "application/json",
         "x-tenant-id": tenantId,
+        "x-work-id": String((context.assembled?.workRoot as Record<string, unknown>)?.workId || ""),
+        "x-service-auth": env.SERVICE_SECRET || "",
         "cf-worker": "twin-orchestrator",
       },
       body: JSON.stringify({
@@ -148,6 +150,8 @@ Respond with JSON:
           ? `${a.reasoning || ""} [Cross-domain conflict detected: ${matchingConflict.summary}. Handling recommendation: ${matchingConflict.resolution_recommendation}]`.trim()
           : (a.reasoning || "");
 
+        const isConsequential = a.type === "act_dispatch" || a.type === "governance_action";
+
         return {
           id: `action-${Date.now()}-${i}`,
           type: a.type || "governance_action",
@@ -155,7 +159,7 @@ Respond with JSON:
           reasoning: actionReasoning,
           impact: a.impact || "",
           risk: a.risk || "",
-          requiresApproval: matchingConflict ? true : (a.requiresApproval ?? true),
+          requiresApproval: isConsequential || Boolean(matchingConflict) || (a.requiresApproval ?? true),
           suggestedApprover: a.suggestedApprover || "founder",
           workId: a.workId || (typeof workRoot.workId === "string" ? workRoot.workId : undefined),
           goalId: a.goalId || (typeof businessContext.goalId === "string" ? businessContext.goalId : undefined),
