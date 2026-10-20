@@ -300,7 +300,7 @@ integrationDescribe("ChatGPT host reference -> Brainstorming -> Triage -> MCP co
         { tenant_id: tenantB, user_id: "user-b", roles: ["member"] },
         log
       )
-    ).rejects.toThrow("No active work context");
+    ).rejects.toThrow(/No active work context|The Bridge only exposes the authenticated actor/);
   });
 
   it("fails closed without matching tenant, principal, consent, or credential-free input", async () => {

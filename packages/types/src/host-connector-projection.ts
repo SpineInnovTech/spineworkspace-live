@@ -161,6 +161,46 @@ export interface HostReportObject {
   metadata?: unknown;
 }
 
+/**
+ * Observed model profile metadata reported by a connected host or inference provider.
+ * Follows the Host-Derived Model Fabric contract: verbatim IDs, no invented catalogs.
+ */
+export interface HostReportModelProfileMetadata {
+  model_id: string; // opaque verbatim string as returned by provider/host
+  display_name?: string;
+  provider_id?: string;
+  driver_type?: "anthropic" | "google" | "openai" | "openai-compatible" | "custom";
+  base_url?: string;
+  context_window?: number;
+  max_output_tokens?: number;
+  capabilities?: string[];
+  modalities?: string[];
+  tier_class?: "frontier" | "balanced" | "fast" | "free";
+  cost_basis?: {
+    inputPerMillion?: number;
+    outputPerMillion?: number;
+    currency?: string;
+  };
+  attestation_level?: "self_reported" | "server_verified" | "curated";
+  is_active_model?: boolean;
+  enumeration_complete?: boolean;
+  discovered_via?: "host_report" | "provider_catalog" | "curated" | "dynamic_discovery";
+  [key: string]: unknown;
+}
+
+/**
+ * Observed model provider metadata reported by a connected host or inference gateway.
+ */
+export interface HostReportModelProviderMetadata {
+  provider_id: string;
+  driver_type?: "anthropic" | "google" | "openai" | "openai-compatible" | "custom";
+  base_url?: string;
+  catalog_endpoint?: string;
+  available_models?: string[];
+  attestation_level?: "self_reported" | "server_verified" | "curated";
+  [key: string]: unknown;
+}
+
 /** Object types recognized by the continuity graph. Others are still stored
  *  (persist broadly) but flagged via outcome for review. */
 export const FABRIC_OBJECT_TYPES = new Set([
