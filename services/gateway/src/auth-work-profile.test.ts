@@ -112,4 +112,28 @@ describe("verified membership work-profile persistence", () => {
     expect((await update({ work_profile: { role: "sales-rep" } })).status).toBe(403);
     expect(raw.prepare("SELECT metadata FROM tenant_users").get()).toEqual({ metadata: "{}" });
   });
+  it("allows a member to select their own standard work role and persists allowed_domains (J-02)", async () => {
+    raw.prepare("UPDATE tenant_users SET role = 'member'").run();
+    const response = await update({ work_profile: { role: "sales-rep" } });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body).toMatchObject({
+      work_profile: { role: "sales-rep", projectionId: "sales" },
+      allowed_domains: expect.arrayContaining(["sales", "personal"]),
+      default_next: "/workspace/work/sales/dashboard",
+    });
+    const saved = raw.prepare("SELECT role, metadata FROM tenant_users WHERE tenant_id = ? AND principal_id = ?")
+      .get(tenantId, principalId) as { role: string; metadata: string };
+    expect(saved.role).toBe("member");
+    const meta = JSON.parse(saved.metadata);
+    expect(meta.work_profile).toEqual({ role: "sales-rep", projectionId: "sales" });
+    expect(meta.allowed_domains).toEqual(expect.arrayContaining(["sales", "personal"]));
+
+    const me = await routeAuthRequest(new Request("https://gateway.test/api/v1/auth/me", { headers: { authorization: "Bearer verified-fixture" } }), env);
+    expect(await me.json()).toMatchObject({
+      tenant_id: tenantId,
+      allowed_domains: expect.arrayContaining(["sales", "personal"]),
+      needs_work_profile: false,
+    });
+  });
 });

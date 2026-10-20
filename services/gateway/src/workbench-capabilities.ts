@@ -74,6 +74,7 @@ interface ActiveWorkbenchContext {
   contextId: string;
   route: string;
   viewId: string;
+  workId?: string;
   entityType?: string;
   entityId?: string;
   eventId: string;
@@ -117,6 +118,7 @@ interface CapabilityPlanExecution {
     contextId: string;
     route: string;
     viewId: string;
+    workId?: string;
     entityType?: string;
     entityId?: string;
     eventId: string;
@@ -593,7 +595,7 @@ async function getActiveContext(
   try {
     row = await db
       .prepare(
-        `SELECT context_id, route, view_id, entity_type, entity_id, event_id, expires_at, metadata
+        `SELECT context_id, route, view_id, entity_type, entity_id, work_id, event_id, expires_at, metadata
            FROM active_work_context
           WHERE tenant_id = ? AND user_id = ? AND expires_at > ?
           LIMIT 1`
@@ -620,6 +622,7 @@ async function getActiveContext(
     contextId: row.context_id || "",
     route: row.route || "/",
     viewId: row.view_id || "workspace",
+    workId: row.work_id || undefined,
     entityType: row.entity_type || undefined,
     entityId: row.entity_id || undefined,
     eventId: row.event_id || "",
@@ -949,6 +952,7 @@ function canonicalJson(value: unknown): string {
   if (value && typeof value === "object") {
     const record = value as Record<string, unknown>;
     return `{${Object.keys(record)
+      .filter((key) => record[key] !== undefined)
       .sort()
       .map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`)
       .join(",")}}`;
@@ -1761,6 +1765,7 @@ async function preparePlan(
         contextId: activeContext.contextId,
         route: activeContext.route,
         viewId: activeContext.viewId,
+        ...(activeContext.workId ? { workId: activeContext.workId } : {}),
         entityType: activeContext.entityType,
         entityId: activeContext.entityId,
         eventId: activeContext.eventId,
@@ -2042,6 +2047,7 @@ async function approvePlan(
           salesforceAccountRef,
           semanticCapabilityId: semanticId,
           workspaceId: deriveWorkspaceId(actor),
+          workId: execution.activeContext.workId,
         });
       } else {
         throw new CapabilityError(
