@@ -23,6 +23,10 @@ import type {
   ProviderDispatchResult,
 } from "@spineworkspace/capability";
 import { structuredError } from "@spineworkspace/capability";
+import {
+  injectTraceContextToHeaders,
+  resolveMultiTenantTraceContext,
+} from "@spineworkspace/context-contracts";
 
 export interface McpPoolBinding {
   fetch(input: Request): Promise<Response>;
@@ -45,7 +49,7 @@ export class MCPPoolCapabilityAdapter implements ProviderCapabilityAdapter {
     const res = await this.pool.fetch(
       new Request("https://mcp-pool/invoke", {
         method: "POST",
-        headers: this.headers(),
+        headers: this.headers(request),
         body: JSON.stringify({
           capability: request.toolCapabilityId,
           args: request.normalizedInput,
@@ -105,10 +109,26 @@ export class MCPPoolCapabilityAdapter implements ProviderCapabilityAdapter {
     return Array.isArray(raw?.observed_effects) ? raw!.observed_effects : [];
   }
 
-  private headers(): Record<string, string> {
-    return {
+  private headers(request?: ProviderDispatch): Record<string, string> {
+    const headers = new Headers({
       "content-type": "application/json",
-      authorization: `Bearer ${this.poolApiKey}`,
-    };
+      ...(this.poolApiKey ? { authorization: `Bearer ${this.poolApiKey}` } : {}),
+    });
+    if (request) {
+      const traceCtx = resolveMultiTenantTraceContext({
+        traceId: request.plan.correlationId,
+        tenantId: request.plan.tenantId,
+        workspaceId: request.plan.workspaceId,
+        principalId: request.plan.actorId,
+        connectorId: request.connectionId || request.toolCapabilityId,
+        accountId: request.plan.entityId,
+      });
+      injectTraceContextToHeaders(headers, traceCtx, { asChildSpan: true });
+    }
+    const result: Record<string, string> = {};
+    headers.forEach((val, key) => {
+      result[key] = val;
+    });
+    return result;
   }
 }

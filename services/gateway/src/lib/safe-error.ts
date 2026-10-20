@@ -7,12 +7,18 @@
  * operators can join the client report to the Worker log line.
  */
 
+import { parseTraceparent } from "@spineworkspace/context-contracts";
+
 const SAFE_CORRELATION_ID = /^[A-Za-z0-9._:-]{1,128}$/;
 
-/** Reuse a well-formed inbound correlation id / cf-ray, else mint a UUID. */
+/** Reuse a well-formed inbound correlation id / traceparent / cf-ray, else mint a UUID. */
 export function resolveCorrelationId(request?: Request | null): string {
   try {
     const headers = request?.headers;
+    const tp = headers?.get("traceparent");
+    const parsed = parseTraceparent(tp);
+    if (parsed?.traceId) return parsed.traceId;
+
     for (const name of ["x-correlation-id", "x-request-id", "cf-ray"]) {
       const value = headers?.get(name)?.trim();
       if (value && SAFE_CORRELATION_ID.test(value)) return value;

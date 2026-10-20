@@ -16,6 +16,10 @@ import type {
   ProviderDispatchResult,
 } from "@spineworkspace/capability";
 import { structuredError } from "@spineworkspace/capability";
+import {
+  injectTraceContextToHeaders,
+  resolveMultiTenantTraceContext,
+} from "@spineworkspace/context-contracts";
 
 export interface ConnectorBinding {
   fetch(input: Request): Promise<Response>;
@@ -112,7 +116,7 @@ export class ConnectorCapabilityAdapter implements ProviderCapabilityAdapter {
   }
 
   private headers(request: ProviderDispatch): Record<string, string> {
-    return {
+    const headers = new Headers({
       "content-type": "application/json",
       "x-service-secret": this.serviceSecret,
       "x-tenant-id": request.plan.tenantId,
@@ -121,6 +125,22 @@ export class ConnectorCapabilityAdapter implements ProviderCapabilityAdapter {
       "x-correlation-id": request.plan.correlationId,
       "x-execution-plan-id": request.plan.id,
       "x-idempotency-key": request.idempotencyKey,
-    };
+    });
+
+    const traceCtx = resolveMultiTenantTraceContext({
+      traceId: request.plan.correlationId,
+      tenantId: request.plan.tenantId,
+      workspaceId: request.plan.workspaceId,
+      principalId: request.plan.actorId,
+      connectorId: request.connectionId || request.toolCapabilityId,
+      accountId: request.plan.entityId,
+    });
+    injectTraceContextToHeaders(headers, traceCtx, { asChildSpan: true });
+
+    const result: Record<string, string> = {};
+    headers.forEach((val, key) => {
+      result[key] = val;
+    });
+    return result;
   }
 }
