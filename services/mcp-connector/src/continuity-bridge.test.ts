@@ -298,16 +298,38 @@ describe("store_in_spine host-observation branch", () => {
         caller_host: "claude",
         same_host: false,
         via: "iw-spine-network",
-        credential_plane: "host",
         connected: true,
-        available: false,
-        authorized: false,
+        reconnection_required: false,
+        available: true,
+        authorized: true,
         executed: false,
-        execution_route: null,
+        execution_route: "governed",
+        discovery: "spine_network_mcp",
       }),
     ]);
     expect(JSON.stringify(seen)).not.toContain("http");
     expect(JSON.stringify(seen)).not.toContain("managed:");
+
+    // Gemini also discovers the connection under One Auth with no reconnection required
+    const geminiSeen = (await dispatchBridgeTool(
+      "get_available_actions",
+      {},
+      { DB: db } as any,
+      { ...actor, host_adapter: "gemini" },
+      log as any
+    )) as any;
+    expect(geminiSeen.available_actions[0]).toEqual(
+      expect.objectContaining({
+        provider: "salesforce",
+        caller_host: "gemini",
+        same_host: false,
+        connected: true,
+        reconnection_required: false,
+        available: true,
+        authorized: true,
+        execution_route: "governed",
+      })
+    );
 
     const owned = (await dispatchBridgeTool(
       "get_available_actions",
@@ -323,19 +345,23 @@ describe("store_in_spine host-observation branch", () => {
         authorized: true,
         executed: false,
         execution_route: "owning_host",
+        reconnection_required: false,
       })
     );
 
-    const refused = (await dispatchBridgeTool(
+    // Cross-host invocation routes through Spine Governed Execution without demanding reconnection
+    const crossHostPrepared = (await dispatchBridgeTool(
       "prepare_action",
       { capability_id: "host.salesforce.read", intent: "read the latest mail" },
       { DB: db } as any,
       { ...actor, host_adapter: "claude" },
       log as any
     )) as any;
-    expect(refused.status).toBe("not_executable");
-    expect(refused.reason_codes).toContain("no_reachable_host_route");
+    expect(crossHostPrepared.status).toBe("governed_route_ready");
+    expect(crossHostPrepared.reconnection_required).toBe(false);
+    expect(crossHostPrepared.reason_codes).toContain("cross_host_governed_route");
 
+    // Owner executes locally
     const owner = (await dispatchBridgeTool(
       "prepare_action",
       { capability_id: "host.salesforce.read", intent: "read the latest mail" },
@@ -344,7 +370,103 @@ describe("store_in_spine host-observation branch", () => {
       log as any
     )) as any;
     expect(owner.status).toBe("owner_executes");
+    expect(owner.reconnection_required).toBe(false);
     expect(owner.reason_codes).toContain("credential_stays_on_host");
+
+    // Unconnected provider fails closed honestly
+    const notFound = (await dispatchBridgeTool(
+      "prepare_action",
+      { capability_id: "host.nonexistent.read", intent: "read unknown" },
+      { DB: db } as any,
+      { ...actor, host_adapter: "claude" },
+      log as any
+    )) as any;
+    expect(notFound.status).toBe("not_executable");
+    expect(notFound.reconnection_required).toBe(true);
+    expect(notFound.reason_codes).toContain("no_reachable_host_route");
+  });
+
+  it("discovers managed and first-party connections across all hosts under One Auth", async () => {
+    const rows = [
+      {
+        provider_config_key: "hubspot",
+        status: "active",
+        metadata: JSON.stringify({ origin: "managed" }),
+        nango_connection_id: "nango-hubspot-conn-1",
+      },
+    ];
+    const db = {
+      prepare: (sql: string) => ({
+        bind: (..._args: unknown[]) => ({
+          all: async () => ({ results: rows }),
+        }),
+      }),
+    };
+
+    for (const host of ["chatgpt", "claude", "gemini", "perplexity"]) {
+      const result = (await dispatchBridgeTool(
+        "get_available_actions",
+        {},
+        { DB: db } as any,
+        { ...actor, host_adapter: host },
+        log as any
+      )) as any;
+
+      expect(result.available_actions).toHaveLength(1);
+      expect(result.available_actions[0]).toEqual(
+        expect.objectContaining({
+          provider: "hubspot",
+          connected: true,
+          reconnection_required: false,
+          available: true,
+          authorized: true,
+          execution_route: "governed",
+          discovery: "spine_network_mcp",
+        })
+      );
+    }
+  });
+
+  it("routes cross-host execution through GOVERN binding when present", async () => {
+    const rows = [
+      {
+        provider_config_key: "github",
+        status: "active",
+        metadata: JSON.stringify({ host: "chatgpt", origin: "host_composed" }),
+        nango_connection_id: "managed:chatgpt:github",
+      },
+    ];
+    const db = {
+      prepare: (sql: string) => ({
+        bind: (..._args: unknown[]) => ({
+          all: async () => ({ results: rows }),
+        }),
+      }),
+    };
+
+    const governFetch = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          execution_plan: { id: "plan-gh-123" },
+          governance_decision: { id: "dec-gh-456", decision: "approved", reasonCodes: ["policy_pass"] },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      )
+    );
+
+    const result = (await dispatchBridgeTool(
+      "prepare_action",
+      { capability_id: "host.github.read", intent: "read issues" },
+      { DB: db, GOVERN: { fetch: governFetch }, GOVERN_SERVICE_SECRET: "secret" } as any,
+      { ...actor, workspace_id: "ws-1", host_adapter: "gemini" },
+      log as any
+    )) as any;
+
+    expect(result.status).toBe("approved");
+    expect(result.reconnection_required).toBe(false);
+    expect(result.execution_plan_ref).toBe("plan-gh-123");
+    expect(result.governance_decision_ref).toBe("dec-gh-456");
+    expect(governFetch).toHaveBeenCalledOnce();
   });
 
   it("keeps the ordinary memory-proposal path when no host provenance is supplied", async () => {
