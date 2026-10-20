@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-17T06:52:51.866Z",
+  "timestamp": "2026-10-20T07:36:28.443Z",
   "target_tenant": "iw-customer-zero",
   "account_id": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
   "stages": {
@@ -24,7 +24,7 @@
           "status": "healthy"
         }
       },
-      "timestamp": "2026-10-17T06:52:57.444Z"
+      "timestamp": "2026-10-20T07:36:32.843Z"
     },
     "Stage-2": {
       "status": "PASS",
@@ -32,12 +32,12 @@
       "details": {
         "accountId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
         "accountName": "Acme Demo",
-        "currentVertical": "saas_active_customer_zero",
-        "nextTargetVertical": "saas_enterprise_governed",
+        "currentVertical": "saas_enterprise_governed",
+        "nextTargetVertical": "saas_active_customer_zero",
         "status": "ACTIVE",
-        "updatedAt": "2026-10-17T06:52:00.415Z"
+        "updatedAt": "2026-10-17T12:01:27.220Z"
       },
-      "timestamp": "2026-10-17T06:53:01.855Z"
+      "timestamp": "2026-10-20T07:36:35.633Z"
     },
     "Stage-3": {
       "status": "PASS",
@@ -67,96 +67,96 @@
         "discoveredConnectionsCount": 1,
         "derivedCapabilitiesCount": 5
       },
-      "timestamp": "2026-10-17T06:53:09.214Z"
+      "timestamp": "2026-10-20T07:36:37.400Z"
     },
     "Stage-4": {
       "status": "PASS",
       "name": "Adaptive Twin Formulates Unified work_id & goal_id across Context Stores",
       "details": {
-        "unifiedWorkId": "work_cz_s10_1792219971867",
-        "unifiedGoalId": "goal_cz_s10_1792219971867",
+        "unifiedWorkId": "work_cz_s10_1792481788443",
+        "unifiedGoalId": "goal_cz_s10_1792481788443",
         "persistedInSpineEntities": true,
         "activeContextUpdated": true,
         "persistedInNeonWorkRecords": true,
         "contextVersion": "1.0.0"
       },
-      "timestamp": "2026-10-17T06:53:29.211Z"
+      "timestamp": "2026-10-20T07:36:47.801Z"
     },
     "Stage-5": {
       "status": "PASS",
       "name": "Governed Capability Plan, Decision & Approval Token (crm.task.create -> github.issue.create@1)",
       "details": {
-        "planId": "xpl_e801c73e-d3b3-4a2f-af2e-0c7cc118d5b5",
+        "planId": "xpl_56042332-e858-46cd-9f5f-1c4ef7f4063b",
         "resolvedToolId": "github.issue.create@1",
         "connectionId": "managed:devin:github",
-        "decisionId": "gdc_3e66d912f68094532e21cb3fb138099ed15c30809c61c148b29f675313369a19",
+        "decisionId": "gdc_853ad12243dab7f21bdedd58af4dd19b51d1ae852622af030afffadb16c7620f",
         "decisionStatus": "approval_required",
-        "executionId": "exe_cz_s10_1792219971867",
+        "executionId": "exe_cz_s10_1792481788443",
         "persistedInNeonDecisionRecords": true,
         "persistedInD1ActionRuns": true
       },
-      "timestamp": "2026-10-17T06:53:47.613Z"
+      "timestamp": "2026-10-20T07:37:07.935Z"
     },
     "Stage-6": {
       "status": "PASS",
       "name": "External Provider Mutation (GitHub Issues API), Independent GET Readback & Replay Protection",
       "details": {
         "accountId": "16dd7e67-9247-4f30-9342-5cd322f17bb1",
-        "previousVertical": "saas_active_customer_zero",
-        "newVertical": "saas_enterprise_governed",
+        "previousVertical": "saas_enterprise_governed",
+        "newVertical": "saas_active_customer_zero",
         "transitionVerified": true,
         "externalProvider": "github",
         "externalRepository": "SpineInnovLabs/spineworkspace-live",
         "externalIssueNumber": 65,
-        "externalIssueHtmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65",
-        "externalCommentId": 6230908995,
-        "externalCommentHtmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6230908995",
+        "externalIssueHtmlUrl": "https://github.com/SpineInnovTech/spineworkspace-live/pull/65",
+        "externalCommentId": 6285897732,
+        "externalCommentHtmlUrl": "https://github.com/SpineInnovTech/spineworkspace-live/pull/65#issuecomment-6285897732",
         "independentReadbackHttpStatus": 200,
         "reconciliationState": "reconciled",
         "replayDuplicateRejected": true,
         "replayRejectionStatus": 409,
         "replayRejectionError": "approval_token_replayed",
-        "neonUpdatedAt": "2026-10-17T06:54:22.840Z"
+        "neonUpdatedAt": "2026-10-20T07:37:49.301Z"
       },
-      "timestamp": "2026-10-17T06:54:29.874Z"
+      "timestamp": "2026-10-20T07:37:58.954Z"
     },
     "Stage-7": {
       "status": "PASS",
       "name": "Multi-Store Reconciliation & Independent Cryptographic Receipt Verification",
       "details": {
-        "actionId": "audit_exe_cz_s10_1792219971867",
-        "executionId": "exe_cz_s10_1792219971867",
-        "workId": "work_cz_s10_1792219971867",
+        "actionId": "audit_exe_cz_s10_1792481788443",
+        "executionId": "exe_cz_s10_1792481788443",
+        "workId": "work_cz_s10_1792481788443",
         "durableD1AuditConfirmed": true,
         "durableD1RunsConfirmed": true,
         "durableNeonDecisionReconciled": true,
         "externalProvider": "github",
-        "externalIssueHtmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65",
-        "externalCommentHtmlUrl": "https://github.com/SpineInnovLabs/spineworkspace-live/pull/65#issuecomment-6230908995",
-        "manifestDigest": "1a026bf32755c2931fc0f3d1a0c0fdaa2fd30c9a190973ee9f661a21fc44c7cb",
-        "hmacSignature": "a9/zAHwkpCn2rDXu1gRR0fs86pZYUwgPJpsJ6qt3gnA=",
+        "externalIssueHtmlUrl": "https://github.com/SpineInnovTech/spineworkspace-live/pull/65",
+        "externalCommentHtmlUrl": "https://github.com/SpineInnovTech/spineworkspace-live/pull/65#issuecomment-6285897732",
+        "manifestDigest": "cb5f4ea894326df8f8b39fb3b2ea8d0c9d5f63806e3c873cb2174cf9c4c9374c",
+        "hmacSignature": "IaGroKspk+lYzs/vVaucfjhqzsTGkKLCQGXFHDFwzqM=",
         "independentVerificationPassed": true,
         "tamperResistanceVerified": true,
         "routeLevelVerificationPassed": true,
         "routeVerifiedStatus": 200,
         "routeVerifiedReconciled": true
       },
-      "timestamp": "2026-10-17T06:54:43.164Z"
+      "timestamp": "2026-10-20T07:38:19.448Z"
     },
     "Stage-8": {
       "status": "PASS",
       "name": "Unified Work Recovery Across Authority Context Stores",
       "details": {
-        "recoveredWorkId": "work_cz_s10_1792219971867",
+        "recoveredWorkId": "work_cz_s10_1792481788443",
         "status": "active",
-        "linkedExecutionId": "exe_cz_s10_1792219971867",
-        "linkedGoalId": "goal_cz_s10_1792219971867",
-        "d1UpdatedAt": "2026-10-17 06:53:15",
+        "linkedExecutionId": "exe_cz_s10_1792481788443",
+        "linkedGoalId": "goal_cz_s10_1792481788443",
+        "d1UpdatedAt": "2026-10-20 07:36:39",
         "neonStatus": "completed",
         "neonOwnerId": "U3KiWW2aN2RD2ol0ZrhWtGVCu1Sr",
         "crossStoreReconciliationVerified": true
       },
-      "timestamp": "2026-10-17T06:54:47.001Z"
+      "timestamp": "2026-10-20T07:38:24.334Z"
     },
     "Stage-9": {
       "status": "PASS",
@@ -166,7 +166,7 @@
         "hostClient": "claude-desktop",
         "authenticatedTenant": "iw-customer-zero",
         "authenticatedRole": "owner",
-        "unifiedWorkIdChecked": "work_cz_s10_1792219971867",
+        "unifiedWorkIdChecked": "work_cz_s10_1792481788443",
         "exactWorkRecovered": true,
         "recoveredWorkTitle": "Align Enterprise Vertical",
         "recoveredWorkStatus": "completed",
@@ -177,7 +177,7 @@
           "twin_work_authority_get"
         ]
       },
-      "timestamp": "2026-10-17T06:54:57.920Z"
+      "timestamp": "2026-10-20T07:38:35.642Z"
     },
     "Stage-10": {
       "status": "PASS",
@@ -189,7 +189,7 @@
           {
             "drill": "Deployed MCP Authenticated Foreign Principal Isolation",
             "callerTenant": "tenant_beta_adversary",
-            "targetWorkId": "work_cz_s10_1792219971867",
+            "targetWorkId": "work_cz_s10_1792481788443",
             "leaked": false,
             "passed": true,
             "verdict": "Zero Customer Zero records leaked to foreign caller (Rule R20 enforced at deployed edge)"
@@ -248,7 +248,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-17T06:55:06.495Z"
+      "timestamp": "2026-10-20T07:38:40.408Z"
     }
   },
   "passed_count": 10,
