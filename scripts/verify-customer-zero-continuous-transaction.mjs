@@ -99,7 +99,14 @@ function ensureInfisicalTokenLoaded() {
 }
 
 function getInfisicalSecret(key) {
-  if (process.env[key]) return process.env[key];
+  if (process.env[key]) {
+    // If a legacy/retired Cloudflare account tag is present in the caller's shell, prefer the canonical account from Infisical
+    if (key === "CLOUDFLARE_ACCOUNT_ID" && process.env[key] === "a1bbbb12a32cdbb68dd170b09fe8b5f3") {
+      // allow fallback to Infisical
+    } else {
+      return process.env[key];
+    }
+  }
   ensureInfisicalTokenLoaded();
   if (!cachedInfisicalEnv) {
     try {
@@ -129,6 +136,21 @@ if (initialNeonUrl) {
   process.env.DATABASE_URL = initialNeonUrl;
 }
 
+const initialCfToken = getInfisicalSecret("CLOUDFLARE_API_TOKEN");
+if (initialCfToken && !process.env.CLOUDFLARE_API_TOKEN) {
+  process.env.CLOUDFLARE_API_TOKEN = initialCfToken;
+}
+
+const initialCfAccountId = getInfisicalSecret("CLOUDFLARE_ACCOUNT_ID");
+if (initialCfAccountId && (!process.env.CLOUDFLARE_ACCOUNT_ID || process.env.CLOUDFLARE_ACCOUNT_ID === "a1bbbb12a32cdbb68dd170b09fe8b5f3")) {
+  process.env.CLOUDFLARE_ACCOUNT_ID = initialCfAccountId;
+}
+
+const initialGovernSecret = getInfisicalSecret("GOVERN_SERVICE_SECRET");
+if (initialGovernSecret && !process.env.GOVERN_SERVICE_SECRET) {
+  process.env.GOVERN_SERVICE_SECRET = initialGovernSecret;
+}
+
 if (!process.env.GITHUB_TOKEN) {
   const infisicalGhToken = getInfisicalSecret("GITHUB_TOKEN") || getInfisicalSecret("GH_TOKEN");
   if (infisicalGhToken) {
@@ -152,7 +174,7 @@ function executeD1Sql(sql, maxRetries = 3) {
       const stdout = execFileSync(
         "pnpm",
         ["exec", "wrangler", "d1", "execute", d1Database, "--remote", "--json", `--command=${sql}`],
-        { stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" }
+        { stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", env: process.env }
       );
       const jsonMatch = stdout.match(/\[\s*\{\s*"results":[\s\S]*\}\s*\]/);
       if (!jsonMatch) {
