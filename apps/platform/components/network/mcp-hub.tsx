@@ -58,7 +58,7 @@ const AI_PLATFORMS = [
     steps: [
       "Open your project's .cursor/ directory (or ~/.cursor/)",
       "Create or edit mcp.json with the config snippet below",
-      "Restart Cursor — IW tools appear in the Composer tool panel",
+      "Restart Cursor — SpineWorkspace tools appear in the Composer tool panel",
     ],
     configFn: (url: string, key: string) =>
       JSON.stringify(
@@ -131,12 +131,12 @@ const AI_PLATFORMS = [
     description: "Any MCP-compatible client can connect. Use the JSON-RPC 2.0 endpoint directly.",
     steps: [
       "Send a POST to /api/mcp with Content-Type: application/json",
-      "Include Authorization: Bearer iw_<tenantId>_<secret> header",
+      "Include Authorization: Bearer spineworkspace_<tenantId>_<secret> header",
       'Call method: "tools/list" to enumerate all Spine verbs',
       'Call method: "tools/call" with { name, arguments } to execute any tool',
     ],
     configFn: (url: string) =>
-      `curl -X POST ${url}/api/mcp \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer iw_YOUR_TENANT_ID_YOUR_SECRET" \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`,
+      `curl -X POST ${url}/api/mcp \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer spineworkspace_YOUR_TENANT_ID_YOUR_SECRET" \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`,
     configLang: "bash",
     configLabel: "cURL example",
   },
@@ -331,7 +331,7 @@ function ToolRow({ tool }: { tool: (typeof spineTools)[number] }) {
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export function McpHub() {
-  const [apiKey, setApiKey] = useState("iw_YOUR_TENANT_ID_YOUR_SECRET");
+  const [apiKey, setApiKey] = useState("spineworkspace_YOUR_API_KEY");
   const serverUrl =
     typeof window !== "undefined" ? window.location.origin : PLATFORM_ORIGIN;
   const mcpEndpoint = `${serverUrl}/api/mcp`;
@@ -380,7 +380,7 @@ export function McpHub() {
             type="text"
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
-            placeholder="iw_YOUR_TENANT_ID_YOUR_SECRET"
+            placeholder="spineworkspace_YOUR_API_KEY"
             className="flex-1 rounded-lg border border-border bg-card px-3 py-2 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             aria-label="API key"
           />

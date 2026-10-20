@@ -20,7 +20,7 @@
 
 import Link from "next/link";
 import { Fragment, useId, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   Activity, BarChart3, Bell, Bookmark, BookOpen, BriefcaseBusiness, Building2,
   CalendarDays, CheckSquare2, ChevronDown, CircleDollarSign, CircleUser, CreditCard, Database,
@@ -517,6 +517,8 @@ function BlueprintSidebarContent({
   accessibleDomains: readonly string[];
 }) {
   const [workExpanded, setWorkExpanded] = useState(true);
+  const searchParams = useSearchParams();
+  const currentTab = searchParams?.get("tab") || "active-work";
   const isWorkActive = pathname.startsWith("/workspace/work") || pathname === "/workspace/my-work";
   const workItems = workNavItems(profile);
   const orgDomains = orgSpineNav(accessibleDomains);
@@ -824,61 +826,61 @@ function BlueprintSidebarContent({
             href="/workspace/twin?tab=openwebui-chat"
             label="Chat"
             icon={MessageCircle}
-            active={false}
+            active={pathname === "/workspace/twin" && currentTab === "openwebui-chat"}
           />
           <BlueprintSubNavItem
             href="/workspace/twin?tab=sessions-projects"
             label="Sessions & Projects"
             icon={Layers3}
-            active={false}
+            active={pathname === "/workspace/twin" && currentTab === "sessions-projects"}
           />
           <BlueprintSubNavItem
             href="/workspace/twin?tab=active-work"
             label="Workbench"
             icon={BriefcaseBusiness}
-            active={pathname === "/workspace/twin"}
+            active={pathname === "/workspace/twin" && currentTab === "active-work"}
           />
           <BlueprintSubNavItem
             href="/workspace/twin?tab=agent-fleet"
             label="Agents"
             icon={Sparkles}
-            active={false}
+            active={pathname === "/workspace/twin" && currentTab === "agent-fleet"}
           />
           <BlueprintSubNavItem
             href="/workspace/twin?tab=plans-goals"
             label="Plans & Goals"
             icon={Target}
-            active={false}
+            active={pathname === "/workspace/twin" && currentTab === "plans-goals"}
           />
           <BlueprintSubNavItem
             href="/workspace/twin?tab=host-estate"
             label="Context & Knowledge"
             icon={BookOpen}
-            active={false}
+            active={pathname === "/workspace/twin" && currentTab === "host-estate"}
           />
           <BlueprintSubNavItem
             href="/workspace/twin?tab=artifacts-canvas"
             label="Artifacts & Canvas"
             icon={FileText}
-            active={false}
+            active={pathname === "/workspace/twin" && currentTab === "artifacts-canvas"}
           />
           <BlueprintSubNavItem
             href="/workspace/twin?tab=memory-continuity"
             label="Memory & Continuity"
             icon={History}
-            active={false}
+            active={pathname === "/workspace/twin" && currentTab === "memory-continuity"}
           />
           <BlueprintSubNavItem
             href="/workspace/twin?tab=capabilities-mcp"
             label="Approvals & Execution"
             icon={ShieldCheck}
-            active={false}
+            active={pathname === "/workspace/twin" && currentTab === "capabilities-mcp"}
           />
           <BlueprintSubNavItem
             href="/workspace/twin?tab=ai-models"
             label="Settings"
             icon={Settings}
-            active={false}
+            active={pathname === "/workspace/twin" && currentTab === "ai-models"}
           />
         </BlueprintCollapsibleNavItem>
 
