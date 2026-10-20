@@ -22,9 +22,12 @@ export interface TenantModelGatewayEnv {
   XAI_API_KEY?: string;
   CLOUDFLARE_API_TOKEN?: string;
   CF_AI_TOKEN?: string;
+  CLOUDFLARE_ACCOUNT_ID?: string;
+  CF_ACCOUNT_ID?: string;
   AI_GATEWAY_ID?: string;
   AI_GATEWAY_ACCOUNT_ID?: string;
   AI_SEARCH?: unknown;
+  [key: string]: unknown;
 }
 
 export interface TenantModelGatewayOptions {
