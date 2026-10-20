@@ -26,6 +26,11 @@ import {
   type AuthorizedExecutionCommand,
   type GovernedExecutionResult,
 } from "@spineworkspace/capability";
+import {
+  formatTraceLog,
+  resolveMultiTenantTraceContext,
+  createTraceparent,
+} from "@spineworkspace/context-contracts";
 
 import {
   GovernApprovalReplayStore,
@@ -244,6 +249,27 @@ app.post("/execute", async (c) => {
     normalizedInput: parsed.data.normalized_input,
   };
 
+  const traceCtx = resolveMultiTenantTraceContext({
+    headers: c.req.raw.headers,
+    traceId: requestId,
+    tenantId: command.tenantId,
+    workspaceId: command.workspaceId,
+    principalId: command.actorId,
+    connectorId: command.connectionId || command.toolCapabilityId,
+    accountId:
+      ((command.normalizedInput as Record<string, unknown>)?.accountId as string) ||
+      ((command.normalizedInput as Record<string, unknown>)?.account_id as string) ||
+      ((command.normalizedInput as Record<string, unknown>)?.entityId as string) ||
+      undefined,
+  });
+
+  console.log(
+    formatTraceLog(
+      traceCtx,
+      `Hermes executing capability ${command.capabilityId} on tool ${command.toolCapabilityId}`
+    )
+  );
+
   const store = new GovernAuthorityStore(c.env.GOVERN, c.env.SERVICE_SECRET);
 
   // Route selection reads the APPROVED plan: the route is stamped into the
@@ -311,6 +337,17 @@ app.post("/execute", async (c) => {
     });
   } catch (error) {
     if (error instanceof AuthorityError) {
+      console.error(
+        formatTraceLog(
+          traceCtx,
+          `Hermes authority error code=${error.code} message=${error.message}`
+        )
+      );
+      c.header(
+        "traceparent",
+        createTraceparent(traceCtx.traceId, traceCtx.spanId, traceCtx.sampled !== false)
+      );
+      c.header("x-correlation-id", traceCtx.traceId);
       return c.json(
         {
           state: "failed",
@@ -326,6 +363,17 @@ app.post("/execute", async (c) => {
       );
     }
     if (error instanceof GovernUnavailableError) {
+      console.error(
+        formatTraceLog(
+          traceCtx,
+          `Hermes governance unavailable message=${error.message}`
+        )
+      );
+      c.header(
+        "traceparent",
+        createTraceparent(traceCtx.traceId, traceCtx.spanId, traceCtx.sampled !== false)
+      );
+      c.header("x-correlation-id", traceCtx.traceId);
       return c.json(
         {
           state: "failed",
@@ -337,6 +385,19 @@ app.post("/execute", async (c) => {
     }
     throw error;
   }
+
+  console.log(
+    formatTraceLog(
+      traceCtx,
+      `Hermes executed capability ${command.capabilityId} state=${result.state} complete=${result.complete}`
+    )
+  );
+
+  c.header(
+    "traceparent",
+    createTraceparent(traceCtx.traceId, traceCtx.spanId, traceCtx.sampled !== false)
+  );
+  c.header("x-correlation-id", traceCtx.traceId);
 
   // Record the reconciliation as evidence, then hand the outcome to the
   // Pipeline. Hermes performs no canonical Spine write of its own.
