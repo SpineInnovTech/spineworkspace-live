@@ -45,7 +45,14 @@ export class UniversalAISDKGenerator {
       }
 
       if (systemParts.length > 0) {
-        system = system ? `${system}\n\n${systemParts.join("\n\n")}` : systemParts.join("\n\n");
+        const uniqueParts: string[] = system ? [system.trim()] : [];
+        for (const part of systemParts) {
+          const trimmed = part.trim();
+          if (trimmed && !uniqueParts.includes(trimmed)) {
+            uniqueParts.push(trimmed);
+          }
+        }
+        system = uniqueParts.join("\n\n");
       }
 
       return {

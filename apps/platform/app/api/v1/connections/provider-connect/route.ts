@@ -169,6 +169,10 @@ export async function POST(request: Request) {
         { id: "meta-llama/Llama-3.3-70B-Instruct-Turbo", name: "Llama 3.3 70B Turbo", context: 131_072 },
         { id: "deepseek-ai/DeepSeek-R1", name: "DeepSeek R1 (Together)", context: 64_000 },
       ],
+      togetherai: [
+        { id: "meta-llama/Llama-3.3-70B-Instruct-Turbo", name: "Llama 3.3 70B Turbo", context: 131_072 },
+        { id: "deepseek-ai/DeepSeek-R1", name: "DeepSeek R1 (Together)", context: 64_000 },
+      ],
       fireworks: [
         { id: "accounts/fireworks/models/llama-v3p3-70b-instruct", name: "Llama 3.3 70B (Fireworks)", context: 131_072 },
         { id: "accounts/fireworks/models/deepseek-r1", name: "DeepSeek R1 (Fireworks)", context: 64_000 },

@@ -160,6 +160,10 @@ export async function POST(request: NextRequest) {
           { id: "meta-llama/Llama-3.3-70B-Instruct-Turbo", name: "Llama 3.3 70B Turbo", context: 131_072 },
           { id: "deepseek-ai/DeepSeek-R1", name: "DeepSeek R1 (Together)", context: 64_000 },
         ],
+        togetherai: [
+          { id: "meta-llama/Llama-3.3-70B-Instruct-Turbo", name: "Llama 3.3 70B Turbo", context: 131_072 },
+          { id: "deepseek-ai/DeepSeek-R1", name: "DeepSeek R1 (Together)", context: 64_000 },
+        ],
         fireworks: [
           { id: "accounts/fireworks/models/llama-v3p3-70b-instruct", name: "Llama 3.3 70B (Fireworks)", context: 131_072 },
           { id: "accounts/fireworks/models/deepseek-r1", name: "DeepSeek R1 (Fireworks)", context: 64_000 },
@@ -212,6 +216,10 @@ export async function POST(request: NextRequest) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "x-tenant-id": tenantId,
+            ...(request.headers.get("authorization")
+              ? { Authorization: request.headers.get("authorization")! }
+              : {}),
             Cookie: request.headers.get("cookie") || "",
           },
           body: JSON.stringify({
