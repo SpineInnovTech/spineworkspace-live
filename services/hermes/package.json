@@ -17,7 +17,8 @@
     "@spineworkspace/types": "workspace:*",
     "hono": "^4.12.4",
     "zod": "^3.24.0",
-    "@spineworkspace/capability": "workspace:*"
+    "@spineworkspace/capability": "workspace:*",
+    "@spineworkspace/context-contracts": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",

@@ -130,6 +130,10 @@ import {
 } from "./request-authority";
 import { ensureCanonicalTenant, persistManualWorkCanonical } from "./canonical-registration";
 import { handleContinuityStatus } from "./continuity-status";
+import {
+  injectTraceContextToHeaders,
+  resolveMultiTenantTraceContext,
+} from "@spineworkspace/context-contracts";
 
 function oauthVerifyKey(env: Env): JsonWebKey | undefined {
   if (!env.OAUTH_PUBLIC_JWK) return undefined;
@@ -459,9 +463,15 @@ function createForwardRequest(
   request: Request,
   headers: HeadersInit = request.headers
 ) {
+  const reqHeaders = new Headers(headers);
+  const traceCtx = resolveMultiTenantTraceContext({
+    headers: reqHeaders,
+  });
+  injectTraceContextToHeaders(reqHeaders, traceCtx, { asChildSpan: true });
+
   const init: RequestInit & { duplex?: "half" } = {
     method: request.method,
-    headers,
+    headers: reqHeaders,
   };
 
   if (request.method !== "GET" && request.method !== "HEAD" && request.body) {
@@ -714,6 +724,11 @@ async function routeRequest(
       if (target === "MCP_POOL" && env.MCP_POOL_API_KEY) {
         reqHeaders.set("Authorization", `Bearer ${env.MCP_POOL_API_KEY}`);
       }
+      const traceCtx = resolveMultiTenantTraceContext({
+        headers: reqHeaders,
+        tenantId: tenantId || undefined,
+      });
+      injectTraceContextToHeaders(reqHeaders, traceCtx, { asChildSpan: true });
       const forwardReq = new Request(request, { headers: reqHeaders });
       return resilientFetch(serviceName, fetcher, forwardReq, tenantId);
     }
