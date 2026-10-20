@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS, INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS } from "./continuity-bridge";
 
 const root = (relative: string) =>
-  JSON.parse(readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8"));
+  JSON.parse(readFileSync(fileURLToPath(new URL(relative, import.meta.url).href), "utf8"));
 
 describe("Spine Network unified marketplace distribution", () => {
   const listing = root("../../../marketplace/apps/iw-spine-network.json") as {
