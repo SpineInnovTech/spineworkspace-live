@@ -20,6 +20,8 @@ export interface TenantModelGatewayEnv {
   ANTHROPIC_API_KEY?: string;
   GOOGLE_API_KEY?: string;
   XAI_API_KEY?: string;
+  CLOUDFLARE_API_TOKEN?: string;
+  CF_AI_TOKEN?: string;
   AI_GATEWAY_ID?: string;
   AI_GATEWAY_ACCOUNT_ID?: string;
   AI_SEARCH?: unknown;
@@ -39,6 +41,14 @@ export interface TenantModelGatewayOptions {
   dataClassification?: "public" | "internal" | "confidential" | "restricted" | "personal";
   capabilityFloor?: IntelligenceCapabilityFloor;
   credentialsByProvider?: Record<string, ResolvedModelCredential>;
+  resolveCredential?: (
+    route: ModelRoute
+  ) => Promise<ResolvedModelCredential | undefined> | ResolvedModelCredential | undefined;
+  onUsageIncrement?: (info: {
+    tenantId: string;
+    newUsage: number;
+    route: ModelRoute;
+  }) => Promise<void> | void;
 }
 
 function deriveRoutesFromEnv(tenantId: string, env: TenantModelGatewayEnv): {
@@ -56,9 +66,8 @@ function deriveRoutesFromEnv(tenantId: string, env: TenantModelGatewayEnv): {
       model_id: "gpt-4o",
       provider_id: "openai",
       driver_type: "openai",
-      source_kind: "tenant_provider",
+      source_kind: "platform_managed",
       execution_mode: "direct_inference",
-      tenant_id: tenantId,
       capabilities: ["chat", "coding", "vision", "tools", "reasoning"],
       tier_class: "frontier",
       context_window: 128_000,
@@ -78,9 +87,8 @@ function deriveRoutesFromEnv(tenantId: string, env: TenantModelGatewayEnv): {
       model_id: "claude-3-5-sonnet-20241022",
       provider_id: "anthropic",
       driver_type: "anthropic",
-      source_kind: "tenant_provider",
+      source_kind: "platform_managed",
       execution_mode: "direct_inference",
-      tenant_id: tenantId,
       capabilities: ["chat", "coding", "vision", "tools", "reasoning"],
       tier_class: "frontier",
       context_window: 200_000,
@@ -100,9 +108,8 @@ function deriveRoutesFromEnv(tenantId: string, env: TenantModelGatewayEnv): {
       model_id: "gemini-1.5-flash",
       provider_id: "google",
       driver_type: "google",
-      source_kind: "tenant_provider",
+      source_kind: "platform_managed",
       execution_mode: "direct_inference",
-      tenant_id: tenantId,
       capabilities: ["chat", "coding", "vision", "tools"],
       tier_class: "fast",
       context_window: 1_000_000,
@@ -123,9 +130,8 @@ function deriveRoutesFromEnv(tenantId: string, env: TenantModelGatewayEnv): {
       provider_id: "xai",
       driver_type: "openai-compatible",
       base_url: "https://api.x.ai/v1",
-      source_kind: "tenant_provider",
+      source_kind: "platform_managed",
       execution_mode: "direct_inference",
-      tenant_id: tenantId,
       capabilities: ["chat", "coding", "vision", "tools", "reasoning"],
       tier_class: "frontier",
       context_window: 128_000,
@@ -183,13 +189,16 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
 
       const requirements: IntelligenceRequirements = {
         intent: request.metadata?.intent || options.intent || "reasoning",
+        preferredModelId: (request.metadata?.preferredModelId as string) || request.model,
         capabilityFloor: {
           minTier:
             request.tier === "critical"
               ? "frontier"
               : request.tier === "balanced"
                 ? "balanced"
-                : options.capabilityFloor?.minTier,
+                : request.tier === "fast"
+                  ? "fast"
+                  : options.capabilityFloor?.minTier,
           requiredCapabilities: options.capabilityFloor?.requiredCapabilities,
           requiredModalities: options.capabilityFloor?.requiredModalities,
           minContextWindow: options.capabilityFloor?.minContextWindow,
@@ -219,6 +228,14 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
             currentUsageCount: options.currentOnboardingUsage ?? 0,
             dataClassification: requirements.dataClassification,
           });
+          if (env.OPENROUTER_API_KEY?.trim()) {
+            credentials.openrouter = { apiKey: env.OPENROUTER_API_KEY.trim() };
+          }
+          if (env.CLOUDFLARE_API_TOKEN?.trim() || (env as any).CF_AI_TOKEN?.trim()) {
+            credentials["cloudflare-workers-ai"] = {
+              apiKey: (env.CLOUDFLARE_API_TOKEN || (env as any).CF_AI_TOKEN)!.trim(),
+            };
+          }
         }
       }
 
@@ -254,14 +271,40 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
       }
 
       const selectedRoute = resolution.route;
-      const credential = credentials[selectedRoute.provider_id];
+      let credential =
+        (selectedRoute.connection_id ? credentials[selectedRoute.connection_id] : undefined) ||
+        credentials[selectedRoute.provider_id] ||
+        credentials[selectedRoute.provider_id.toLowerCase()] ||
+        (selectedRoute.driver_type ? credentials[selectedRoute.driver_type] : undefined);
+
+      if (!credential?.apiKey && options.resolveCredential) {
+        const resolved = await options.resolveCredential(selectedRoute);
+        if (resolved) {
+          credential = resolved;
+        }
+      }
 
       const generator = new UniversalAISDKGenerator({
         route: selectedRoute,
         credential,
       });
 
-      return await generator.generate(request);
+      const response = await generator.generate(request);
+
+      if (selectedRoute.source_kind === "platform_free" && options.onUsageIncrement) {
+        try {
+          const newUsage = (options.currentOnboardingUsage ?? 0) + 1;
+          await options.onUsageIncrement({
+            tenantId,
+            newUsage,
+            route: selectedRoute,
+          });
+        } catch (e) {
+          console.warn("[TenantModelGateway] Failed to record onboarding usage increment:", e);
+        }
+      }
+
+      return response;
     },
 
     async *stream(request: ModelRequest): AsyncIterable<ModelChunk> {
@@ -277,13 +320,16 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
 
       const requirements: IntelligenceRequirements = {
         intent: request.metadata?.intent || options.intent || "reasoning",
+        preferredModelId: (request.metadata?.preferredModelId as string) || request.model,
         capabilityFloor: {
           minTier:
             request.tier === "critical"
               ? "frontier"
               : request.tier === "balanced"
                 ? "balanced"
-                : options.capabilityFloor?.minTier,
+                : request.tier === "fast"
+                  ? "fast"
+                  : options.capabilityFloor?.minTier,
           requiredCapabilities: options.capabilityFloor?.requiredCapabilities,
           requiredModalities: options.capabilityFloor?.requiredModalities,
           minContextWindow: options.capabilityFloor?.minContextWindow,
@@ -311,6 +357,14 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
             currentUsageCount: options.currentOnboardingUsage ?? 0,
             dataClassification: requirements.dataClassification,
           });
+          if (env.OPENROUTER_API_KEY?.trim()) {
+            credentials.openrouter = { apiKey: env.OPENROUTER_API_KEY.trim() };
+          }
+          if (env.CLOUDFLARE_API_TOKEN?.trim() || (env as any).CF_AI_TOKEN?.trim()) {
+            credentials["cloudflare-workers-ai"] = {
+              apiKey: (env.CLOUDFLARE_API_TOKEN || (env as any).CF_AI_TOKEN)!.trim(),
+            };
+          }
         }
       }
 
@@ -333,7 +387,18 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
       }
 
       const selectedRoute = resolution.route;
-      const credential = credentials[selectedRoute.provider_id];
+      let credential =
+        (selectedRoute.connection_id ? credentials[selectedRoute.connection_id] : undefined) ||
+        credentials[selectedRoute.provider_id] ||
+        credentials[selectedRoute.provider_id.toLowerCase()] ||
+        (selectedRoute.driver_type ? credentials[selectedRoute.driver_type] : undefined);
+
+      if (!credential?.apiKey && options.resolveCredential) {
+        const resolved = await options.resolveCredential(selectedRoute);
+        if (resolved) {
+          credential = resolved;
+        }
+      }
 
       const generator = new UniversalAISDKGenerator({
         route: selectedRoute,
@@ -342,6 +407,19 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
 
       for await (const chunk of generator.stream(request)) {
         yield chunk;
+      }
+
+      if (selectedRoute.source_kind === "platform_free" && options.onUsageIncrement) {
+        try {
+          const newUsage = (options.currentOnboardingUsage ?? 0) + 1;
+          await options.onUsageIncrement({
+            tenantId,
+            newUsage,
+            route: selectedRoute,
+          });
+        } catch (e) {
+          console.warn("[TenantModelGateway] Failed to record onboarding usage increment:", e);
+        }
       }
     },
   };

@@ -235,23 +235,36 @@ export function convertStandardProviderCatalog(
         : modelId;
 
     const idLower = modelId.toLowerCase();
-    const capabilities: string[] = ["chat"];
-    if (
-      idLower.includes("reason") ||
-      idLower.includes("deepseek-r1") ||
-      idLower.includes("o1") ||
-      idLower.includes("o3") ||
-      idLower.includes("thinking")
-    ) {
-      capabilities.push("reasoning");
-    }
-    if (idLower.includes("code") || idLower.includes("coder")) {
-      capabilities.push("coding");
-    }
-    if (idLower.includes("vision") || idLower.includes("vl") || idLower.includes("gemini")) {
-      capabilities.push("vision");
-    }
-    capabilities.push("tools");
+    const capabilities: string[] =
+      Array.isArray(model.capabilities) && model.capabilities.length > 0
+        ? (model.capabilities as string[])
+        : (() => {
+            const caps: string[] = ["chat"];
+            if (
+              idLower.includes("reason") ||
+              idLower.includes("deepseek-r1") ||
+              idLower.includes("o1") ||
+              idLower.includes("o3") ||
+              idLower.includes("thinking")
+            ) {
+              caps.push("reasoning");
+            }
+            if (idLower.includes("code") || idLower.includes("coder")) {
+              caps.push("coding");
+            }
+            if (idLower.includes("vision") || idLower.includes("vl") || idLower.includes("gemini")) {
+              caps.push("vision");
+            }
+            caps.push("tools");
+            return caps;
+          })();
+
+    const modalities: string[] =
+      Array.isArray(model.modalities) && model.modalities.length > 0
+        ? (model.modalities as string[])
+        : capabilities.includes("vision")
+        ? ["text", "image"]
+        : ["text"];
 
     const contextLength =
       typeof model.context_window === "number"
@@ -284,14 +297,14 @@ export function convertStandardProviderCatalog(
       source_kind: "tenant_provider",
       execution_mode: "direct_inference",
       tenant_id: context.tenantId,
-      workspace_id: context.workspaceId,
+      workspace_id: context.workspaceId || undefined,
       connection_id: context.connectionId,
       actor_id: context.actorId,
       capabilities,
       tier_class: tierClass,
       context_window: contextLength,
       max_output_tokens: maxOutputTokens,
-      modalities: capabilities.includes("vision") ? ["text", "image"] : ["text"],
+      modalities,
       observed_at: now,
       discovered_via: "provider_catalog",
       attestation_level: "server_verified",

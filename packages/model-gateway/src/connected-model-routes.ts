@@ -60,7 +60,7 @@ export function resolveConnectedModelRoute(
 
   for (const route of routes) {
     // 1. Tenant & workspace boundary
-    if (route.source_kind !== "platform_free") {
+    if (route.source_kind !== "platform_free" && route.source_kind !== "platform_managed") {
       if (!route.tenant_id || route.tenant_id !== authority.tenantId) {
         continue;
       }
@@ -193,6 +193,19 @@ export function resolveConnectedModelRoute(
     };
   }
 
+  const matchesPreferred = (r: ModelRoute): boolean => {
+    if (!requirements.preferredModelId) return false;
+    const pref = requirements.preferredModelId.toLowerCase().trim();
+    const modelId = r.model_id.toLowerCase().trim();
+    const routeId = r.route_id.toLowerCase().trim();
+    return (
+      modelId === pref ||
+      routeId === pref ||
+      modelId.endsWith(`/${pref}`) ||
+      modelId.includes(pref)
+    );
+  };
+
   // Step 2: Host-first capability rule (Mode A: host_execution)
   if (authority.activeHost) {
     const activeHostNorm = authority.activeHost.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -209,7 +222,15 @@ export function resolveConnectedModelRoute(
       );
     });
     if (hostCandidates.length > 0) {
-      // Pick best host candidate (e.g. highest tier or first)
+      // Pick best host candidate (prefer preferredModelId, then highest tier)
+      hostCandidates.sort((a, b) => {
+        const prefA = matchesPreferred(a) ? 1 : 0;
+        const prefB = matchesPreferred(b) ? 1 : 0;
+        if (prefB !== prefA) return prefB - prefA;
+        const tierA = a.tier_class ? TIER_ORDER[a.tier_class] ?? 0 : 0;
+        const tierB = b.tier_class ? TIER_ORDER[b.tier_class] ?? 0 : 0;
+        return tierB - tierA;
+      });
       const selectedHostRoute = hostCandidates[0];
       return {
         state: "resolved_host",
@@ -221,12 +242,17 @@ export function resolveConnectedModelRoute(
 
   // Step 3: Tenant-authorized direct inference (Mode B: direct_inference)
   const tenantProviderCandidates = eligibleCandidates.filter(
-    (r) => r.source_kind === "tenant_provider" && r.execution_mode === "direct_inference"
+    (r) =>
+      (r.source_kind === "tenant_provider" || r.source_kind === "platform_managed") &&
+      r.execution_mode === "direct_inference"
   );
 
   if (tenantProviderCandidates.length > 0) {
-    // Sort by tier_class desc, then healthy over degraded
+    // Sort by preferredModelId match, then tier_class desc, then healthy over degraded
     tenantProviderCandidates.sort((a, b) => {
+      const prefA = matchesPreferred(a) ? 1 : 0;
+      const prefB = matchesPreferred(b) ? 1 : 0;
+      if (prefB !== prefA) return prefB - prefA;
       const tierA = a.tier_class ? TIER_ORDER[a.tier_class] ?? 0 : 0;
       const tierB = b.tier_class ? TIER_ORDER[b.tier_class] ?? 0 : 0;
       if (tierB !== tierA) return tierB - tierA;
@@ -247,6 +273,11 @@ export function resolveConnectedModelRoute(
   );
 
   if (platformFreeCandidates.length > 0) {
+    platformFreeCandidates.sort((a, b) => {
+      const prefA = matchesPreferred(a) ? 1 : 0;
+      const prefB = matchesPreferred(b) ? 1 : 0;
+      return prefB - prefA;
+    });
     return {
       state: "resolved_platform_free",
       route: platformFreeCandidates[0],
@@ -255,6 +286,11 @@ export function resolveConnectedModelRoute(
   }
 
   // Step 5: Fallback to any remaining eligible route (e.g. other_inference)
+  eligibleCandidates.sort((a, b) => {
+    const prefA = matchesPreferred(a) ? 1 : 0;
+    const prefB = matchesPreferred(b) ? 1 : 0;
+    return prefB - prefA;
+  });
   return {
     state: "resolved_provider",
     route: eligibleCandidates[0],

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { resolveActor } from "@/lib/server/session";
-import { upsertConnection } from "@/lib/server/store";
+import { listConnections, saveProviderCredential, upsertConnection } from "@/lib/server/store";
 import {
   convertStandardProviderCatalog,
   convertOpenRouterCatalog,
@@ -12,6 +12,7 @@ export interface ProviderConnectRequestBody {
   provider_id: string;
   api_key: string;
   base_url?: string;
+  workspace_id?: string;
   custom_models?: Array<{
     id: string;
     name?: string;
@@ -96,7 +97,7 @@ export async function POST(request: Request) {
   if (providerId === "openrouter" && body.custom_models) {
     routes = convertOpenRouterCatalog(body.custom_models as any, {
       tenantId,
-      workspaceId: "default",
+      workspaceId: body.workspace_id,
       connectionId: credentialRef,
       baseUrl: body.base_url || "https://openrouter.ai/api/v1",
     });
@@ -113,7 +114,7 @@ export async function POST(request: Request) {
       })),
       {
         tenantId,
-        workspaceId: "default",
+        workspaceId: body.workspace_id,
         connectionId: credentialRef,
         baseUrl: body.base_url,
       }
@@ -200,7 +201,7 @@ export async function POST(request: Request) {
       })),
       {
         tenantId,
-        workspaceId: "default",
+        workspaceId: body.workspace_id,
         connectionId: credentialRef,
         baseUrl: body.base_url,
       }
@@ -212,6 +213,17 @@ export async function POST(request: Request) {
     apiKey.length > 8
       ? `${apiKey.slice(0, 3)}...${apiKey.slice(-4)}`
       : "***";
+
+  // Persist plaintext credential in platform store (governed secret plane)
+  saveProviderCredential({
+    credentialRef,
+    tenantId,
+    providerId,
+    apiKey,
+    baseUrl: body.base_url,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
 
   // Persist shared connection in platform store
   const connection = upsertConnection({
@@ -243,4 +255,20 @@ export async function POST(request: Request) {
     },
     { status: 201 }
   );
+}
+
+export async function GET(request: Request) {
+  const actor = await resolveActor(request);
+  if (!actor) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const allConnections = listConnections(actor.tenantId);
+  const inferenceConnections = allConnections.filter(
+    (c) => c.provider.startsWith("inference-") || c.scopes.includes("inference")
+  );
+
+  return NextResponse.json({
+    connections: inferenceConnections,
+  });
 }

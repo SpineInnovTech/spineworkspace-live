@@ -121,6 +121,33 @@ export function InferenceProvidersCard() {
   );
   const [connectedList, setConnectedList] = useState<ConnectedProviderState[]>([]);
 
+  useEffect(() => {
+    let mounted = true;
+    async function loadConnections() {
+      try {
+        const res = await fetch("/api/connections/provider-connect");
+        if (!res.ok) return;
+        const data = (await res.json()) as any;
+        if (data.connections && Array.isArray(data.connections) && mounted) {
+          const list: ConnectedProviderState[] = data.connections.map((c: any) => ({
+            providerId: c.metadata?.providerId || c.provider.replace(/^inference-/, ""),
+            credentialRef: c.metadata?.credentialRef || "",
+            keyHint: c.metadata?.keyHint || "***",
+            modelCount: Number(c.metadata?.modelCount) || 1,
+            connectedAt: c.connectedAt ? new Date(c.connectedAt).toLocaleTimeString() : "active",
+          }));
+          setConnectedList(list);
+        }
+      } catch {
+        // Hydration fallback
+      }
+    }
+    loadConnections();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const handleConnect = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!apiKey.trim()) return;

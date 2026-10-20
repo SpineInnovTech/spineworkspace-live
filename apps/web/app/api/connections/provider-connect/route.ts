@@ -12,6 +12,7 @@ export interface ProviderConnectRequestBody {
   provider_id: string;
   api_key: string;
   base_url?: string;
+  workspace_id?: string;
   custom_models?: Array<{
     id: string;
     name?: string;
@@ -88,7 +89,7 @@ export async function POST(request: NextRequest) {
     if (providerId === "openrouter" && body.custom_models) {
       routes = convertOpenRouterCatalog(body.custom_models as any, {
         tenantId,
-        workspaceId: "default",
+        workspaceId: body.workspace_id,
         connectionId: credentialRef,
         baseUrl: body.base_url || "https://openrouter.ai/api/v1",
       });
@@ -105,7 +106,7 @@ export async function POST(request: NextRequest) {
         })),
         {
           tenantId,
-          workspaceId: "default",
+          workspaceId: body.workspace_id,
           connectionId: credentialRef,
           baseUrl: body.base_url,
         }
@@ -191,7 +192,7 @@ export async function POST(request: NextRequest) {
         })),
         {
           tenantId,
-          workspaceId: "default",
+          workspaceId: body.workspace_id,
           connectionId: credentialRef,
           baseUrl: body.base_url,
         }
@@ -217,6 +218,7 @@ export async function POST(request: NextRequest) {
             provider_id: providerId,
             api_key: apiKey,
             base_url: body.base_url,
+            workspace_id: body.workspace_id,
             custom_models: body.custom_models,
           }),
         });
@@ -253,5 +255,34 @@ export async function POST(request: NextRequest) {
       { error: err.message || "Failed to connect inference provider" },
       { status: 500 }
     );
+  }
+}
+
+export async function GET(request: NextRequest) {
+  const platformUrl = process.env.PLATFORM_API_URL || process.env.NEXT_PUBLIC_PLATFORM_URL;
+  if (!platformUrl) {
+    return NextResponse.json({ connections: [] });
+  }
+
+  try {
+    const res = await fetch(`${platformUrl}/api/v1/connections/provider-connect`, {
+      method: "GET",
+      headers: {
+        Cookie: request.headers.get("cookie") || "",
+        "x-tenant-id":
+          request.headers.get("x-tenant-id") ||
+          request.cookies.get("iw_tenant_id")?.value ||
+          "",
+      },
+    });
+
+    if (!res.ok) {
+      return NextResponse.json({ connections: [] });
+    }
+
+    const data = await res.json();
+    return NextResponse.json(data);
+  } catch {
+    return NextResponse.json({ connections: [] });
   }
 }
