@@ -19,6 +19,16 @@ export { ToolRuntimeAdapter } from "./tool-runtime-adapter";
 export { resolveConnectedModelRoute } from "./connected-model-routes";
 
 export {
+  createAISDKLanguageModel,
+  resolveProviderBaseUrl,
+  DEFAULT_PROVIDER_BASE_URLS,
+} from "./ai-sdk-factory";
+export type { ResolvedModelCredential } from "./ai-sdk-factory";
+
+export { UniversalAISDKGenerator } from "./universal-generator";
+export type { UniversalGeneratorOptions } from "./universal-generator";
+
+export {
   convertOpenRouterCatalog,
   convertWorkersAICatalog,
   convertStandardProviderCatalog,

@@ -300,4 +300,87 @@ describe("resolveConnectedModelRoute", () => {
       );
     }
   });
+
+  it("9. enforces maxStalenessMs freshness gate filtering out stale routes", () => {
+    const staleTime = new Date(Date.now() - 3600 * 1000).toISOString(); // 1 hour ago
+    const freshTime = new Date(Date.now() - 10 * 1000).toISOString(); // 10 seconds ago
+
+    const staleRoute: ModelRoute = {
+      ...sampleRoutes[1],
+      route_id: "route_stale",
+      observed_at: staleTime,
+    };
+    const freshRoute: ModelRoute = {
+      ...sampleRoutes[1],
+      route_id: "route_fresh",
+      observed_at: freshTime,
+    };
+
+    const authorityNoHost: ModelRoutingAuthority = {
+      ...baseAuthority,
+      activeHost: undefined,
+    };
+
+    const requirements: IntelligenceRequirements = {
+      intent: "reasoning",
+      maxStalenessMs: 30 * 1000, // 30 seconds max staleness
+    };
+
+    // Stale only -> should be unavailable
+    const resultStaleOnly = resolveConnectedModelRoute(authorityNoHost, requirements, [staleRoute]);
+    expect(resultStaleOnly.state).toBe("unavailable");
+
+    // Both provided -> fresh one chosen
+    const resultWithFresh = resolveConnectedModelRoute(authorityNoHost, requirements, [
+      staleRoute,
+      freshRoute,
+    ]);
+    expect(resultWithFresh.state).toBe("resolved_provider");
+    if (resultWithFresh.state === "resolved_provider") {
+      expect(resultWithFresh.route.route_id).toBe("route_fresh");
+    }
+  });
+
+  it("10. prevents tenant boundary bypass for non-platform_free routes with undefined tenant_id", () => {
+    const unassignedRoute: ModelRoute = {
+      ...sampleRoutes[1],
+      route_id: "route_unassigned_tenant",
+      tenant_id: undefined, // undefined tenant_id must never leak to tenant_alpha
+    };
+
+    const requirements: IntelligenceRequirements = {
+      intent: "reasoning",
+    };
+
+    const result = resolveConnectedModelRoute(baseAuthority, requirements, [unassignedRoute]);
+    expect(result.state).toBe("unavailable");
+  });
+
+  it("11. excludes routes with undefined context_window when minContextWindow is required (INV-03)", () => {
+    const noContextWindowRoute: ModelRoute = {
+      ...sampleRoutes[1],
+      route_id: "route_no_ctx_window",
+      context_window: undefined, // unknown context window
+    };
+
+    const authorityNoHost: ModelRoutingAuthority = {
+      ...baseAuthority,
+      activeHost: undefined,
+    };
+
+    const requirements: IntelligenceRequirements = {
+      intent: "reasoning",
+      capabilityFloor: {
+        minContextWindow: 128_000,
+      },
+    };
+
+    const result = resolveConnectedModelRoute(authorityNoHost, requirements, [
+      noContextWindowRoute,
+    ]);
+    expect(result.state).toBe("activation_required");
+    if (result.state === "activation_required") {
+      expect(result.reason).toContain("cannot satisfy the required capability floor");
+    }
+  });
 });

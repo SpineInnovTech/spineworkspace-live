@@ -61,7 +61,7 @@ export function resolveConnectedModelRoute(
   for (const route of routes) {
     // 1. Tenant & workspace boundary
     if (route.source_kind !== "platform_free") {
-      if (route.tenant_id && route.tenant_id !== authority.tenantId) {
+      if (!route.tenant_id || route.tenant_id !== authority.tenantId) {
         continue;
       }
       if (
@@ -89,12 +89,23 @@ export function resolveConnectedModelRoute(
       }
     }
 
-    // 4. Health status
+    // 4. Freshness and staleness check
+    if (requirements.maxStalenessMs !== undefined) {
+      if (!route.observed_at) {
+        continue;
+      }
+      const observedTime = new Date(route.observed_at).getTime();
+      if (Number.isNaN(observedTime) || now - observedTime > requirements.maxStalenessMs) {
+        continue;
+      }
+    }
+
+    // 5. Health status
     if (route.health_status === "unhealthy") {
       continue;
     }
 
-    // 5. Data Privacy Gate
+    // 6. Data Privacy Gate
     if (route.source_kind === "platform_free") {
       if (isPersonalScope || isRestrictedScope) {
         hadPersonalDataPrivacyRejection = true;
@@ -102,7 +113,7 @@ export function resolveConnectedModelRoute(
       }
     }
 
-    // 6. Capability Floor Gate
+    // 7. Capability Floor Gate
     if (requirements.capabilityFloor) {
       const floor = requirements.capabilityFloor;
 
@@ -131,9 +142,9 @@ export function resolveConnectedModelRoute(
         }
       }
 
-      // Min context window
-      if (floor.minContextWindow && route.context_window) {
-        if (route.context_window < floor.minContextWindow) {
+      // Min context window (unknown context window never satisfies floor; INV-03)
+      if (floor.minContextWindow !== undefined) {
+        if (!route.context_window || route.context_window < floor.minContextWindow) {
           hadFloorExclusion = true;
           continue;
         }
@@ -184,11 +195,19 @@ export function resolveConnectedModelRoute(
 
   // Step 2: Host-first capability rule (Mode A: host_execution)
   if (authority.activeHost) {
-    const hostCandidates = eligibleCandidates.filter(
-      (r) =>
-        r.source_kind === "host" &&
-        (r.host_adapter === authority.activeHost || r.provider_id === authority.activeHost)
-    );
+    const activeHostNorm = authority.activeHost.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const hostCandidates = eligibleCandidates.filter((r) => {
+      if (r.source_kind !== "host") return false;
+      const hostAdapterNorm = (r.host_adapter || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const providerIdNorm = (r.provider_id || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      return (
+        r.host_adapter === authority.activeHost ||
+        r.provider_id === authority.activeHost ||
+        (hostAdapterNorm && hostAdapterNorm.includes(activeHostNorm)) ||
+        (providerIdNorm && providerIdNorm.includes(activeHostNorm)) ||
+        (activeHostNorm && hostAdapterNorm && activeHostNorm.includes(hostAdapterNorm))
+      );
+    });
     if (hostCandidates.length > 0) {
       // Pick best host candidate (e.g. highest tier or first)
       const selectedHostRoute = hostCandidates[0];

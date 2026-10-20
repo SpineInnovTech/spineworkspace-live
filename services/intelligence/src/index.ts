@@ -168,8 +168,19 @@ export default {
       );
     }
 
+    // Service authentication guard for internal test and agent endpoints
+    const serviceAuth = request.headers.get("x-service-auth");
+    const isDevelopment = (env as any).ENVIRONMENT === "development" || (env as any).ENVIRONMENT === "test";
+    const serviceAuthValid = isDevelopment || !(env as any).SERVICE_SECRET || serviceAuth === (env as any).SERVICE_SECRET;
+
     // TEST: Manual morning brief trigger
     if (url.pathname === "/v1/test/morning-brief" && request.method === "POST") {
+      if (!serviceAuthValid) {
+        return new Response(JSON.stringify({ error: "Unauthorized Service Access" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
       try {
         await handleMorningBriefTrigger(env);
         return new Response(
@@ -186,6 +197,12 @@ export default {
 
     // TEST: AI Search RAG query
     if (url.pathname === "/v1/test/rag" && request.method === "POST") {
+      if (!serviceAuthValid) {
+        return new Response(JSON.stringify({ error: "Unauthorized Service Access" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
       try {
         const { routeAI } = await import("./lib/ai-router");
         const { createModelGatewayFromEnv } = await import("./runtime/cloudflare/model-gateway");
@@ -217,6 +234,12 @@ export default {
 
     // OpenRouter Agent endpoint for Twin orchestration
     if (url.pathname === "/v1/ai/agent" && request.method === "POST") {
+      if (!serviceAuthValid) {
+        return new Response(JSON.stringify({ error: "Unauthorized Service Access" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
       try {
         const body = (await request.json()) as {
           model?: string;
@@ -227,107 +250,45 @@ export default {
           route?: string;
         };
 
-        // Host-First agent routing: ChatGPT takes charge first, then Grok, Google, falling back to OpenRouter free
-        const candidateHosts: Array<{ provider: string; model: string; url: string; key: string }> = [];
-        if (env.OPENAI_API_KEY) {
-          candidateHosts.push({
-            provider: "chatgpt",
-            model: body.model || "gpt-4o",
-            url: "https://api.openai.com/v1/chat/completions",
-            key: env.OPENAI_API_KEY,
-          });
-        }
-        if (env.XAI_API_KEY) {
-          candidateHosts.push({
-            provider: "grok",
-            model: "grok-2",
-            url: "https://api.x.ai/v1/chat/completions",
-            key: env.XAI_API_KEY,
-          });
-        }
-        if (env.GOOGLE_API_KEY) {
-          candidateHosts.push({
-            provider: "google",
-            model: "gemini-1.5-flash",
-            url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-            key: env.GOOGLE_API_KEY,
-          });
-        }
+        const { createModelGatewayFromEnv } = await import("./runtime/cloudflare/model-gateway");
+        const gateway = createModelGatewayFromEnv(env as any);
 
-        let response: Response | null = null;
-        let activeProvider = "openrouter-agent";
-        let activeModel = body.model || "openrouter/free";
+        const prompt = (body.messages || []).map((m) => `${m.role}: ${m.content}`).join("\n\n");
+        const systemMessage = (body.messages || []).find((m) => m.role === "system")?.content;
 
-        for (const host of candidateHosts) {
-          try {
-            const res = await fetch(host.url, {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${host.key}`,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                model: host.model,
-                messages: body.messages,
-                temperature: body.temperature || 0.7,
-                max_tokens: body.max_tokens || 1000,
-              }),
-            });
-            if (res.ok) {
-              response = res;
-              activeProvider = host.provider;
-              activeModel = host.model;
-              break;
-            }
-            console.warn(`[intelligence/agent] Host ${host.provider} limits exhausted or HTTP ${res.status}. Failing over...`);
-          } catch (err: any) {
-            console.warn(`[intelligence/agent] Host ${host.provider} failed (${err.message}). Failing over...`);
-          }
-        }
-
-        if (!response && env.OPENROUTER_API_KEY) {
-          const gatewayId = env.AI_GATEWAY_ID || "iw-cognition";
-          const accountId = env.AI_GATEWAY_ACCOUNT_ID || "a1bbbb12a32cdbb68dd170b09fe8b5f3";
-          const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/openrouter`;
-          response = await fetch(`${gatewayUrl}/chat/completions`, {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-              "Content-Type": "application/json",
-              "HTTP-Referer": "https://spineworkspace.com",
-              "X-Title": "SpineWorkspace Twin Orchestrator",
-            },
-            body: JSON.stringify({
-              model: body.model || "openrouter/free",
-              messages: body.messages,
-              temperature: body.temperature || 0.7,
-              max_tokens: body.max_tokens || 1000,
-              transforms: body.transforms || ["middleware"],
-              route: body.route || "ecosystem",
-            }),
-          });
-        }
-
-        if (!response || !response.ok) {
-          throw new Error(`All connected agent model routes failed or unavailable`);
-        }
-
-        const data = (await response.json()) as any;
-        const content = data.choices?.[0]?.message?.content || "";
+        const result = await gateway.generate({
+          prompt,
+          systemPrompt: systemMessage,
+          maxTokens: body.max_tokens || 1000,
+          temperature: body.temperature || 0.7,
+          metadata: {
+            tenantId: request.headers.get("x-tenant-id") || "default-tenant",
+            userId: request.headers.get("x-user-id") || "system",
+            workId: request.headers.get("x-work-id") || undefined,
+            intent: "agent",
+          },
+        });
 
         return new Response(
           JSON.stringify({
             success: true,
-            content,
-            model: data.model,
-            provider: "openrouter-agent",
-            usage: data.usage,
+            content: result.content,
+            model: result.model,
+            provider: result.provider,
+            cost: result.cost,
           }),
           {
             status: 200,
             headers: { "Content-Type": "application/json" },
           }
         );
+      } catch (err: any) {
+        return new Response(JSON.stringify({ error: err.message }), {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
       } catch (err: any) {
         return new Response(JSON.stringify({ error: err.message }), {
           status: 500,
@@ -663,7 +624,7 @@ export default {
                 "x-tenant-id": tenantId,
                 "x-user-id": principalId,
                 "x-correlation-id": correlationId,
-                "x-service-auth": env.SERVICE_SECRET || "internal-default",
+                "x-service-auth": env.SERVICE_SECRET || "",
               },
               body: JSON.stringify({
                 action_type: aiAnalysis.recommended_action,
@@ -693,7 +654,7 @@ export default {
                   "x-tenant-id": tenantId,
                   "x-user-id": principalId,
                   "x-correlation-id": correlationId,
-                  "x-service-auth": env.SERVICE_SECRET || "internal-default",
+                  "x-service-auth": env.SERVICE_SECRET || "",
                 },
                 body: JSON.stringify({
                   tenant_id: tenantId,
