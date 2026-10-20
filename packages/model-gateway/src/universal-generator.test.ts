@@ -68,7 +68,7 @@ describe("ai-sdk-factory", () => {
       attestation_level: "server_verified",
     };
 
-    const model = createAISDKLanguageModel(route, { apiKey: "test-key" });
+    const model = createAISDKLanguageModel(route, { apiKey: "test-key" }) as any;
     expect(model).toBeDefined();
     expect(model.modelId).toBe("meta-llama/llama-3.3-70b-instruct:free");
     expect(model.provider).toContain("openrouter");
@@ -87,7 +87,7 @@ describe("ai-sdk-factory", () => {
       attestation_level: "server_verified",
     };
 
-    const model = createAISDKLanguageModel(route, { apiKey: "sk-ant-test" });
+    const model = createAISDKLanguageModel(route, { apiKey: "sk-ant-test" }) as any;
     expect(model).toBeDefined();
     expect(model.modelId).toBe("claude-3-5-sonnet-20241022");
     expect(model.provider).toBe("anthropic.messages");
@@ -106,7 +106,7 @@ describe("ai-sdk-factory", () => {
       attestation_level: "server_verified",
     };
 
-    const model = createAISDKLanguageModel(route, { apiKey: "test-key" });
+    const model = createAISDKLanguageModel(route, { apiKey: "test-key" }) as any;
     expect(model).toBeDefined();
     expect(model.modelId).toBe("gemini-2.0-flash-exp");
   });
