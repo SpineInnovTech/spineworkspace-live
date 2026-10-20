@@ -98,8 +98,7 @@ function ensureInfisicalTokenLoaded() {
   }
 }
 
-function getInfisicalSecret(key) {
-  if (process.env[key]) return process.env[key];
+function getInfisicalSecret(key, preferInfisical = true) {
   ensureInfisicalTokenLoaded();
   if (!cachedInfisicalEnv) {
     try {
@@ -112,7 +111,9 @@ function getInfisicalSecret(key) {
     }
   }
   const match = cachedInfisicalEnv.split("\n").find((l) => l.startsWith(`${key}=`));
-  return match ? match.slice(key.length + 1).replace(/['"]/g, "").trim() : process.env[key] || null;
+  const infisicalVal = match ? match.slice(key.length + 1).replace(/['"]/g, "").trim() : null;
+  if (preferInfisical && infisicalVal) return infisicalVal;
+  return process.env[key] || infisicalVal || null;
 }
 
 const initialSigningSecret =
@@ -127,6 +128,21 @@ const initialNeonUrl = getInfisicalSecret("NEON_CZ_TEST_DATABASE_URL") || getInf
 if (initialNeonUrl) {
   process.env.NEON_CZ_TEST_DATABASE_URL = initialNeonUrl;
   process.env.DATABASE_URL = initialNeonUrl;
+}
+
+const initialCfToken = getInfisicalSecret("CLOUDFLARE_API_TOKEN");
+if (initialCfToken) {
+  process.env.CLOUDFLARE_API_TOKEN = initialCfToken;
+}
+
+const initialCfAccountId = getInfisicalSecret("CLOUDFLARE_ACCOUNT_ID");
+if (initialCfAccountId) {
+  process.env.CLOUDFLARE_ACCOUNT_ID = initialCfAccountId;
+}
+
+const initialGovernSecret = getInfisicalSecret("GOVERN_SERVICE_SECRET");
+if (initialGovernSecret) {
+  process.env.GOVERN_SERVICE_SECRET = initialGovernSecret;
 }
 
 if (!process.env.GITHUB_TOKEN) {
@@ -152,7 +168,7 @@ function executeD1Sql(sql, maxRetries = 3) {
       const stdout = execFileSync(
         "pnpm",
         ["exec", "wrangler", "d1", "execute", d1Database, "--remote", "--json", `--command=${sql}`],
-        { stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" }
+        { stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", env: process.env }
       );
       const jsonMatch = stdout.match(/\[\s*\{\s*"results":[\s\S]*\}\s*\]/);
       if (!jsonMatch) {
