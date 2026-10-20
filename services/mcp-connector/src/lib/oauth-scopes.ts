@@ -105,7 +105,7 @@ const UNSCOPED_BRIDGE_READ_TOOLS = new Set([
   "get_impact_summary",
 ]);
 
-export type ContinuityBridgeDistributionProfile = "chatgpt" | "claude" | "perplexity" | "internal";
+export type ContinuityBridgeDistributionProfile = "chatgpt" | "claude" | "gemini" | "perplexity" | "internal";
 
 const BRIDGE_DISTRIBUTION_PROFILES: Record<
   Exclude<ContinuityBridgeDistributionProfile, "internal">,
@@ -126,6 +126,20 @@ const BRIDGE_DISTRIBUTION_PROFILES: Record<
     publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
   },
   claude: {
+    allowed: [
+      "get_active_context",
+      "get_my_continuity",
+      "get_available_actions",
+      "ask_twin",
+      "assign_twin",
+      "get_prepared_work",
+      "prepare_action",
+      "approve_action",
+      "store_in_spine",
+    ],
+    publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
+  },
+  gemini: {
     allowed: [
       "get_active_context",
       "get_my_continuity",

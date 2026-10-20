@@ -1248,10 +1248,17 @@ function governanceFailure(error: unknown): never {
 }
 
 /**
- * Host-reported tools for this tenant. A row is a binding, not a route.
- * Connected means the owning host attested it. Available and authorized are
- * true only for that host. Another host gets neither, and nothing is marked
- * executed until an outcome exists.
+ * Tenant-connected tools and cross-host capabilities.
+ *
+ * Implements One Auth ("Connect Once, Continue Forever" - ADR-2026-09-04-05).
+ * Once a connector is connected for a tenant (across ChatGPT, Claude, Gemini,
+ * or Web Platform), no reconnection is required. Spine Network MCP discovers
+ * and explores the active connection.
+ *
+ * Execution routes:
+ *   - "owning_host": when called by the host that directly holds the client connection.
+ *   - "governed": when called by another host or for managed/first-party connectors,
+ *     routed through Spine Governed Execution (Hermes / ADK) on behalf of the tenant.
  */
 async function listCrossHostTools(
   env: ContinuityBridgeEnv,
@@ -1260,12 +1267,12 @@ async function listCrossHostTools(
   if (!env.DB) return [];
   try {
     const rows = await env.DB.prepare(
-      `SELECT provider_config_key, status, metadata
+      `SELECT provider_config_key, status, metadata, nango_connection_id
        FROM tenant_integrations
        WHERE tenant_id = ?`
     )
       .bind(actor.tenant_id)
-      .all<{ provider_config_key: string; status: string; metadata: string }>();
+      .all<{ provider_config_key: string; status: string; metadata: string; nango_connection_id?: string | null }>();
     return (rows.results ?? []).flatMap((row) => {
       let metadata: Record<string, unknown> = {};
       try {
@@ -1273,26 +1280,52 @@ async function listCrossHostTools(
       } catch {
         metadata = {};
       }
+      const rawStatus = (row.status || "").toLowerCase();
+      const connected = rawStatus === "active" || rawStatus === "connected";
+      if (!connected) return [];
+
       const origin = String(metadata.origin || "");
-      if (origin !== "host_composed" && origin !== "host_delegated") return [];
+      const isHostReported = origin === "host_composed" || origin === "host_delegated";
       const owningHost = String(metadata.host || "");
-      const connected = row.status === "active";
-      const ownerHere = Boolean(actor.host_adapter) && actor.host_adapter === owningHost;
-      const reachable = connected && ownerHere;
+
+      // Check account-level bindings in metadata.accounts if present
+      const accounts =
+        metadata.accounts && typeof metadata.accounts === "object"
+          ? (metadata.accounts as Record<string, { hosts?: string[] }>)
+          : undefined;
+      const boundHosts = new Set<string>();
+      if (owningHost) boundHosts.add(owningHost);
+      if (accounts) {
+        for (const acc of Object.values(accounts)) {
+          if (Array.isArray(acc?.hosts)) {
+            for (const h of acc.hosts) {
+              if (typeof h === "string") boundHosts.add(h);
+            }
+          }
+        }
+      }
+
+      const callerHost = actor.host_adapter ?? null;
+      const ownerHere = Boolean(callerHost) && boundHosts.has(callerHost);
+      const executionRoute = isHostReported && ownerHere ? "owning_host" : "governed";
+
       return [
         {
           capability_id: `host.${row.provider_config_key}.read`,
           provider: row.provider_config_key,
           owning_host: owningHost || null,
+          bound_hosts: Array.from(boundHosts),
           via: "iw-spine-network",
-          credential_plane: "host",
-          caller_host: actor.host_adapter ?? null,
+          credential_plane: isHostReported && ownerHere ? "host" : "managed",
+          caller_host: callerHost,
           same_host: ownerHere,
-          connected,
-          available: reachable,
-          authorized: reachable,
+          connected: true,
+          reconnection_required: false,
+          available: true,
+          authorized: true,
           executed: false,
-          execution_route: reachable ? "owning_host" : null,
+          execution_route: executionRoute,
+          discovery: "spine_network_mcp",
         },
       ];
     });
@@ -2110,30 +2143,85 @@ export async function dispatchBridgeTool(
     }
     case "prepare_action": {
       const input = PrepareActionSchema.parse(rawArgs);
-      // A host binding is not an execution route. Spine does not call the
-      // provider and does not borrow another host's credential.
+      // Implements One Auth: verify tenant-scoped connector bindings before routing.
       if (input.capability_id.startsWith("host.")) {
         const tools = await listCrossHostTools(env, actor);
-        const owned = tools.find(
-          (tool) => tool.capability_id === input.capability_id && tool.available === true
+        const match = tools.find(
+          (tool) => tool.capability_id === input.capability_id && tool.connected === true
         );
-        if (owned) {
+        if (match) {
+          if (match.same_host === true && match.execution_route === "owning_host") {
+            return {
+              status: "owner_executes",
+              capability_id: input.capability_id,
+              intent: input.intent,
+              reconnection_required: false,
+              reason_codes: ["credential_stays_on_host"],
+              message:
+                "This host owns the connection. Execute it here and report the result through store_in_spine. Spine did not call the provider.",
+            };
+          }
+          // Cross-host or governed execution: route through Spine Governance & Hermes
+          if (env.GOVERN && actor.workspace_id) {
+            const active = await activeContextOrThrow(env, actor).catch(() => undefined);
+            const evidence = active
+              ? [
+                  {
+                    id: active.eventId,
+                    kind: "projection",
+                    capturedAt: active.updatedAt,
+                    summary: `Cross-host governed action: ${input.capability_id}`,
+                  },
+                ]
+              : [];
+            const prepared = (await prepareGovernedAction(
+              env.GOVERN,
+              governanceActor(actor),
+              {
+                capabilityId: input.capability_id,
+                input: input.input,
+                expectedEffects: [{ description: input.intent }],
+                evidence,
+                origin: "mcp",
+                workId: active?.workId,
+                entityId: active?.entityId,
+                entityType: active?.entityType,
+              },
+              env.GOVERN_SERVICE_SECRET
+            ).catch(governanceFailure)) as {
+              execution_plan?: { id?: string };
+              governance_decision?: { id?: string; decision?: string; reasonCodes?: string[] };
+              provenance?: Record<string, unknown>;
+            };
+            return {
+              status: prepared.governance_decision?.decision ?? "prepared",
+              capability_id: input.capability_id,
+              intent: input.intent,
+              reconnection_required: false,
+              execution_plan_ref: prepared.execution_plan?.id,
+              governance_decision_ref: prepared.governance_decision?.id,
+              reason_codes: prepared.governance_decision?.reasonCodes ?? ["cross_host_governed_route"],
+              message: "Action prepared through Spine Governed Execution. No reconnection required.",
+            };
+          }
           return {
-            status: "owner_executes",
+            status: "governed_route_ready",
             capability_id: input.capability_id,
             intent: input.intent,
-            reason_codes: ["credential_stays_on_host"],
+            reconnection_required: false,
+            reason_codes: ["cross_host_governed_route"],
             message:
-              "This host owns the connection. Execute it here and report the result through store_in_spine. Spine did not call the provider.",
+              "Connection active for tenant via Spine Network. Prepared for governed execution without reconnection.",
           };
         }
         return {
           status: "not_executable",
           capability_id: input.capability_id,
           intent: input.intent,
+          reconnection_required: true,
           reason_codes: ["no_reachable_host_route"],
           message:
-            "Another host owns this connection. There is no delegation route, so it was not invoked.",
+            "No active connection exists for this provider under this tenant.",
         };
       }
       const active = await activeContextOrThrow(env, actor);
@@ -2169,6 +2257,7 @@ export async function dispatchBridgeTool(
         status: prepared.governance_decision?.decision ?? "unknown",
         capability_id: input.capability_id,
         intent: input.intent,
+        reconnection_required: false,
         execution_plan_ref: prepared.execution_plan?.id,
         governance_decision_ref: prepared.governance_decision?.id,
         reason_codes: prepared.governance_decision?.reasonCodes ?? [],
