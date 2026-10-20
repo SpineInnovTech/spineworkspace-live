@@ -98,7 +98,15 @@ function ensureInfisicalTokenLoaded() {
   }
 }
 
-function getInfisicalSecret(key, preferInfisical = true) {
+function getInfisicalSecret(key) {
+  if (process.env[key]) {
+    // If a legacy/retired Cloudflare account tag is present in the caller's shell, prefer the canonical account from Infisical
+    if (key === "CLOUDFLARE_ACCOUNT_ID" && process.env[key] === "a1bbbb12a32cdbb68dd170b09fe8b5f3") {
+      // allow fallback to Infisical
+    } else {
+      return process.env[key];
+    }
+  }
   ensureInfisicalTokenLoaded();
   if (!cachedInfisicalEnv) {
     try {
@@ -111,9 +119,7 @@ function getInfisicalSecret(key, preferInfisical = true) {
     }
   }
   const match = cachedInfisicalEnv.split("\n").find((l) => l.startsWith(`${key}=`));
-  const infisicalVal = match ? match.slice(key.length + 1).replace(/['"]/g, "").trim() : null;
-  if (preferInfisical && infisicalVal) return infisicalVal;
-  return process.env[key] || infisicalVal || null;
+  return match ? match.slice(key.length + 1).replace(/['"]/g, "").trim() : process.env[key] || null;
 }
 
 const initialSigningSecret =
@@ -131,17 +137,17 @@ if (initialNeonUrl) {
 }
 
 const initialCfToken = getInfisicalSecret("CLOUDFLARE_API_TOKEN");
-if (initialCfToken) {
+if (initialCfToken && !process.env.CLOUDFLARE_API_TOKEN) {
   process.env.CLOUDFLARE_API_TOKEN = initialCfToken;
 }
 
 const initialCfAccountId = getInfisicalSecret("CLOUDFLARE_ACCOUNT_ID");
-if (initialCfAccountId) {
+if (initialCfAccountId && (!process.env.CLOUDFLARE_ACCOUNT_ID || process.env.CLOUDFLARE_ACCOUNT_ID === "a1bbbb12a32cdbb68dd170b09fe8b5f3")) {
   process.env.CLOUDFLARE_ACCOUNT_ID = initialCfAccountId;
 }
 
 const initialGovernSecret = getInfisicalSecret("GOVERN_SERVICE_SECRET");
-if (initialGovernSecret) {
+if (initialGovernSecret && !process.env.GOVERN_SERVICE_SECRET) {
   process.env.GOVERN_SERVICE_SECRET = initialGovernSecret;
 }
 
