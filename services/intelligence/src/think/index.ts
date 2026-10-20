@@ -12,6 +12,7 @@ import {
   type SuccessIntelligenceResponse,
   SignalAnalyzer,
 } from "@spineworkspace/types";
+import { createTenantModelGateway } from "@spineworkspace/model-gateway";
 
 type Bindings = {
   // Primary data source (truth database)
@@ -1000,8 +1001,13 @@ app.get("/v1/accelerator/registry", async (c) => {
  * Uses OpenRouter when available, falls back to structured extraction.
  */
 app.post("/v1/summarize", async (c) => {
-  const body = (await c.req.json()) as { sessions?: any[]; content?: string; type?: string };
-  const openRouterKey = c.env.OPENROUTER_API_KEY;
+  const body = (await c.req.json()) as {
+    sessions?: any[];
+    content?: string;
+    type?: string;
+    tenant_id?: string;
+  };
+  const tenantId = body.tenant_id || c.req.header("x-tenant-id") || "default";
 
   const contentToSummarize =
     body.content ||
@@ -1009,46 +1015,32 @@ app.post("/v1/summarize", async (c) => {
       .map((s: any) => s.summary || s.content || JSON.stringify(s))
       .join("\n---\n");
 
-  if (openRouterKey && contentToSummarize.length > 0) {
+  if (contentToSummarize.length > 0) {
     try {
-      const aiRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${openRouterKey}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": "https://spineworkspace.com",
-        },
-        body: JSON.stringify({
-          model: "openrouter/free",
-          messages: [
-            {
-              role: "system",
-              content:
-                "You are a concise summarizer. Produce a structured summary with key_points, decisions, and action_items arrays. Return valid JSON only.",
-            },
-            {
-              role: "user",
-              content: `Summarize the following:\n\n${contentToSummarize.slice(0, 8000)}`,
-            },
-          ],
-          max_tokens: 1024,
-        }),
+      const gateway = createTenantModelGateway({
+        tenantId,
+        env: c.env as any,
+        intent: "summarization",
       });
 
-      if (aiRes.ok) {
-        const data = (await aiRes.json()) as any;
-        const text = data.choices?.[0]?.message?.content || "";
-        try {
-          const parsed = JSON.parse(text);
-          return c.json({
-            summary: parsed.summary || text,
-            key_points: parsed.key_points || [],
-            decisions: parsed.decisions || [],
-            action_items: parsed.action_items || [],
-          });
-        } catch {
-          return c.json({ summary: text, key_points: [], decisions: [], action_items: [] });
-        }
+      const response = await gateway.generate({
+        prompt: `Summarize the following:\n\n${contentToSummarize.slice(0, 8000)}`,
+        systemPrompt:
+          "You are a concise summarizer. Produce a structured summary with key_points, decisions, and action_items arrays. Return valid JSON only with keys: summary, key_points, decisions, action_items.",
+        maxTokens: 1024,
+      });
+
+      const text = response.content || "";
+      try {
+        const parsed = JSON.parse(text);
+        return c.json({
+          summary: parsed.summary || text,
+          key_points: parsed.key_points || [],
+          decisions: parsed.decisions || [],
+          action_items: parsed.action_items || [],
+        });
+      } catch {
+        return c.json({ summary: text, key_points: [], decisions: [], action_items: [] });
       }
     } catch {
       /* fall through to fallback */
@@ -1071,8 +1063,12 @@ app.post("/v1/summarize", async (c) => {
  * 3i. EXTRACT-PATTERNS — Used by Memory Consolidator to find recurring patterns.
  */
 app.post("/v1/extract-patterns", async (c) => {
-  const body = (await c.req.json()) as { memories?: any[]; content?: string };
-  const openRouterKey = c.env.OPENROUTER_API_KEY;
+  const body = (await c.req.json()) as {
+    memories?: any[];
+    content?: string;
+    tenant_id?: string;
+  };
+  const tenantId = body.tenant_id || c.req.header("x-tenant-id") || "default";
 
   const content =
     body.content ||
@@ -1080,43 +1076,32 @@ app.post("/v1/extract-patterns", async (c) => {
       .map((m: any) => m.summary || m.content || JSON.stringify(m))
       .join("\n---\n");
 
-  if (openRouterKey && content.length > 0) {
+  if (content.length > 0) {
     try {
-      const aiRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${openRouterKey}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": "https://spineworkspace.com",
-        },
-        body: JSON.stringify({
-          model: "openrouter/free",
-          messages: [
-            {
-              role: "system",
-              content:
-                "Extract recurring patterns, best practices, and common themes. Return JSON with patterns[], best_practices[], and themes[] arrays.",
-            },
-            { role: "user", content: `Analyze for patterns:\n\n${content.slice(0, 8000)}` },
-          ],
-          max_tokens: 1024,
-        }),
+      const gateway = createTenantModelGateway({
+        tenantId,
+        env: c.env as any,
+        intent: "extraction",
       });
 
-      if (aiRes.ok) {
-        const data = (await aiRes.json()) as any;
-        const text = data.choices?.[0]?.message?.content || "";
-        try {
-          const parsed = JSON.parse(text);
-          return c.json({
-            summary: text,
-            patterns: parsed.patterns || [],
-            best_practices: parsed.best_practices || [],
-            themes: parsed.themes || [],
-          });
-        } catch {
-          return c.json({ summary: text, patterns: [], best_practices: [], themes: [] });
-        }
+      const response = await gateway.generate({
+        prompt: `Analyze for patterns:\n\n${content.slice(0, 8000)}`,
+        systemPrompt:
+          "Extract recurring patterns, best practices, and common themes. Return JSON with patterns[], best_practices[], and themes[] arrays.",
+        maxTokens: 1024,
+      });
+
+      const text = response.content || "";
+      try {
+        const parsed = JSON.parse(text);
+        return c.json({
+          summary: text,
+          patterns: parsed.patterns || [],
+          best_practices: parsed.best_practices || [],
+          themes: parsed.themes || [],
+        });
+      } catch {
+        return c.json({ summary: text, patterns: [], best_practices: [], themes: [] });
       }
     } catch {
       /* fall through */

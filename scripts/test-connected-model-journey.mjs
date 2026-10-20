@@ -16,6 +16,8 @@ import {
   convertOpenRouterCatalog,
   convertWorkersAICatalog,
   convertStandardProviderCatalog,
+  getGovernedBootstrapRoutes,
+  createTenantModelGateway,
 } from "../packages/model-gateway/src/index.ts";
 
 function assert(condition, message) {
@@ -206,5 +208,48 @@ assert(ingestedRoutes.length === 1, "Catalog item must be ingested");
 assert(ingestedRoutes[0].source_kind === "platform_free", "Free router model must be platform_free");
 assert(ingestedRoutes[0].model_id === "meta-llama/llama-3.3-70b-instruct:free", "Preserved verbatim ID");
 console.log("   ✓ Dynamic provider catalog ingestion verified.\n");
+
+// 6. Governed Platform Bootstrap Route Provider
+console.log("6. Verifying governed platform bootstrap routes during onboarding...");
+const bootstrapRoutes = getGovernedBootstrapRoutes({ tenantId: "tenant-onboarding", currentUsageCount: 5 });
+assert(bootstrapRoutes.length >= 2, "Bootstrap routes must include Workers AI and OpenRouter free");
+assert(bootstrapRoutes[0].source_kind === "platform_free", "Bootstrap route must be platform_free");
+assert(bootstrapRoutes[0].quota_remaining === 45, "Allowance decrement must be tracked");
+
+const exhaustedRoutes = getGovernedBootstrapRoutes({ tenantId: "tenant-onboarding", currentUsageCount: 50, maxAllowance: 50 });
+assert(exhaustedRoutes.length === 0, "Exhausted onboarding allowance returns zero routes to force activation");
+console.log("   ✓ Governed onboarding bootstrap allowance verified.\n");
+
+// 7. Universal Tenant Model Gateway Factory (Backend Services)
+console.log("7. Verifying backend tenant model gateway factory...");
+const gateway = createTenantModelGateway({
+  tenantId: "tenant-alpha",
+  env: {
+    OPENAI_API_KEY: "sk-mock-key-for-test",
+  },
+  intent: "reasoning",
+});
+assert(typeof gateway.generate === "function", "Gateway must provide generate()");
+assert(typeof gateway.stream === "function", "Gateway must provide stream()");
+console.log("   ✓ Universal tenant model gateway factory verified.\n");
+
+// 8. Direct Inference Provider Catalog Conversion
+console.log("8. Verifying direct provider onboarding catalog conversion...");
+const directRoutes = convertStandardProviderCatalog(
+  "anthropic",
+  "anthropic",
+  [
+    { id: "claude-3-5-sonnet-20241022", name: "Claude 3.5 Sonnet", context_window: 200000 },
+    { id: "claude-3-5-haiku-20241022", name: "Claude 3.5 Haiku", context_window: 200000 },
+  ],
+  {
+    tenantId: "tenant-alpha",
+    connectionId: "managed:tenant:tenant-alpha:provider:anthropic",
+  }
+);
+assert(directRoutes.length === 2, "Two direct anthropic routes created");
+assert(directRoutes[0].driver_type === "anthropic", "Driver type mapped correctly");
+assert(directRoutes[0].execution_mode === "direct_inference", "Execution mode must be direct_inference");
+console.log("   ✓ Direct inference provider catalog conversion verified.\n");
 
 console.log("🎉 ALL E2E CONNECTED MODEL JOURNEY CHECKS PASSED!\n");

@@ -35,8 +35,8 @@
       "endpoint": "https://mcp.spineworkspace.com/mcp",
       "headers": {
         "Authorization": "Bearer ${DESCOPE_HOST_KEY_<HOST>}",
-        "X-Tenant-ID": "iw-customer-zero",
-        "X-Organization-ID": "spineworkspace"
+        "X-Tenant-ID": "${SPINE_TENANT_ID:-dev}",
+        "X-Organization-ID": "${SPINE_ORGANIZATION_ID:-spineworkspace}"
       },
       "auth": {
         "scheme": "descope-access-key",

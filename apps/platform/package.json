@@ -11,7 +11,9 @@
   "dependencies": {
     "@spineworkspace/config": "workspace:*",
     "@spineworkspace/connectors": "workspace:*",
+    "@spineworkspace/contracts": "workspace:*",
     "@spineworkspace/design-system": "workspace:*",
+    "@spineworkspace/model-gateway": "workspace:*",
     "@spineworkspace/omni-router": "workspace:*",
     "@spineworkspace/projection-contracts": "workspace:*",
     "clsx": "^2.1.1",

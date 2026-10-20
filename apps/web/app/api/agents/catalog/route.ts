@@ -6,6 +6,7 @@ import {
   DOMAIN_SPECIALIZED_AGENTS,
   SPECIALIZED_SUBAGENTS,
 } from "@/lib/agents/agent-registry";
+import { resolveAgentsForRole } from "@/lib/agents/role-agent-resolver";
 import {
   catalogInventorySummary,
   resolveAgentRuntimeBinding,
@@ -17,8 +18,13 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   const authenticated = Boolean(bearerFromRequestHeaders(request.headers));
+  const roleParam = request.nextUrl.searchParams.get("role") ?? request.headers.get("x-work-role");
 
-  const agents = ALL_SPINEWORKSPACE_AGENTS.map((agent) => {
+  const sourceAgents = roleParam
+    ? resolveAgentsForRole(roleParam)
+    : ALL_SPINEWORKSPACE_AGENTS;
+
+  const agents = sourceAgents.map((agent) => {
     const binding = resolveAgentRuntimeBinding(agent.id);
     return {
       ...agent,

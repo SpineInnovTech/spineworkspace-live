@@ -132,3 +132,13 @@ $$\text{Capability} \longrightarrow \text{Governance} \longrightarrow \text{Herm
 ### 20. Do Not Reinvent Architecture Vocabulary
 - Extend existing canonical contracts/ADRs/gap register.
 - Before adding a new runtime abstraction, check whether an equivalent Spine/One Access/Capability/Governance/Work/Context contract already exists.
+
+### 21. Governed Model Routing Invariant (Backend Intelligence & Agent Swarms)
+- Never use raw `fetch()` or direct, unmediated provider SDK clients for LLM generation/inference in backend workers or agent pipelines.
+- All model execution across intelligence, twin orchestrators, and background tasks must resolve through `@spineworkspace/model-gateway` via `createTenantModelGateway(env, tenantId, options)` or governed bootstrap routes.
+- This guarantees tenant isolation, token quota accounting, credential security, and host-derived model precedence.
+
+### 22. Direct Edge SQL Write Annotation Invariant (Rule R13)
+- The Business Context Spine pipeline is the canonical write authority. Direct SQL writes in edge services (e.g. `services/gateway`) to edge projection tables must not be introduced unannotated.
+- If an edge write is strictly necessary for local cache or onboarding projection, it MUST be annotated with `// EDGE_PROJECTION_WRITE` directly above the query to satisfy the architectural conformance checker (`pnpm check:architecture`).
+

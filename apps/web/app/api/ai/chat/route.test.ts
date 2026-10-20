@@ -1,16 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { fetchAiBoundedContext, generateText } = vi.hoisted(() => ({
+const { fetchAiBoundedContext, mockGenerate } = vi.hoisted(() => ({
   fetchAiBoundedContext: vi.fn(),
-  generateText: vi.fn(),
+  mockGenerate: vi.fn(),
 }));
 
 vi.mock("@/lib/ai-bounded-context", () => ({
   fetchAiBoundedContext,
 }));
 
-vi.mock("ai", () => ({
-  generateText,
+vi.mock("@spineworkspace/model-gateway", () => ({
+  resolveConnectedModelRoute: vi.fn(() => ({
+    state: "available",
+    route: {
+      route_id: "openai:gpt-4o-mini",
+      model_id: "gpt-4o-mini",
+      provider_id: "openai",
+      source_kind: "tenant_provider",
+    },
+  })),
+  UniversalAISDKGenerator: vi.fn().mockImplementation(() => ({
+    generate: mockGenerate,
+  })),
 }));
 
 import { POST } from "./route";
@@ -18,8 +29,8 @@ import { POST } from "./route";
 describe("AI chat authority convergence (G18)", () => {
   beforeEach(() => {
     fetchAiBoundedContext.mockReset();
-    generateText.mockReset();
-    generateText.mockResolvedValue({ text: "Grounded answer" });
+    mockGenerate.mockReset();
+    mockGenerate.mockResolvedValue({ content: "Grounded answer" });
   });
 
   it("rejects untrusted identity fields in request body", async () => {
@@ -49,7 +60,7 @@ describe("AI chat authority convergence (G18)", () => {
 
     expect(response.status).toBe(503);
     expect(await response.json()).toMatchObject({ context_state: "degraded" });
-    expect(generateText).not.toHaveBeenCalled();
+    expect(mockGenerate).not.toHaveBeenCalled();
   });
 
   it("uses authorized bounded context for model prompt", async () => {
@@ -73,9 +84,10 @@ describe("AI chat authority convergence (G18)", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(generateText).toHaveBeenCalled();
+    expect(mockGenerate).toHaveBeenCalled();
     const body = await response.json();
     expect(body.context_state).toBe("authorized_bounded");
     expect(body.authority).toBe("trusted_server_context");
+    expect(body.response).toBe("Grounded answer");
   });
 });

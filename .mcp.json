@@ -6,8 +6,8 @@
       "url": "https://mcp.spineworkspace.com/mcp",
       "headers": {
         "Authorization": "Bearer ${input:descope_host_key_devin}",
-        "X-Tenant-ID": "iw-customer-zero",
-        "X-Organization-ID": "spineworkspace"
+        "X-Tenant-ID": "${env:SPINE_TENANT_ID:-dev}",
+        "X-Organization-ID": "${env:SPINE_ORGANIZATION_ID:-spineworkspace}"
       }
     },
     "github": {

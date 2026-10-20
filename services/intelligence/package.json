@@ -18,6 +18,7 @@
     "@spineworkspace/cloudflare-adapters": "workspace:*",
     "@spineworkspace/contracts": "workspace:*",
     "@spineworkspace/lib": "workspace:*",
+    "@spineworkspace/model-gateway": "workspace:*",
     "@spineworkspace/types": "workspace:*",
     "hono": "^4.12.4",
     "supermemory": "^4.25.4",
