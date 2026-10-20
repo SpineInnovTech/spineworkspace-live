@@ -21,7 +21,12 @@ import type {
   TwinTriggerAction,
   WorkbenchContinuityResponse,
 } from "@spineworkspace/types";
-import { completeManagedConnectionChain, projectHostConnector, workbenchSurfaceForEntity } from "@spineworkspace/types";
+import {
+  completeManagedConnectionChain,
+  isManagedConnectionRef,
+  projectHostConnector,
+  workbenchSurfaceForEntity,
+} from "@spineworkspace/types";
 import type { Bindings, Log } from "./handlers/tools";
 import { proposeMemory } from "./handlers/tools";
 import { adapterSecretRefs, isKnownAdapter, resolveSecretRefs } from "./infisical";
@@ -1260,19 +1265,52 @@ function governanceFailure(error: unknown): never {
  *   - "governed": when called by another host or for managed/first-party connectors,
  *     routed through Spine Governed Execution (Hermes / ADK) on behalf of the tenant.
  */
+/**
+ * Tenant-connected tools and cross-host capabilities.
+ *
+ * Implements One Auth ("Connect Once, Continue Forever" - ADR-2026-09-04-05).
+ * Once a connector is connected for a tenant, it is discovered across hosts so
+ * no reconnection is required.
+ *
+ * Authority Separation (Connected ≠ Available ≠ Authorized ≠ Executable):
+ *   - "connected": true for any verified active connection binding under the tenant/workspace.
+ *   - "reconnection_required": false (the connection is known; no parallel OAuth flow).
+ *   - "available" & "authorized": true ONLY when an eligible execution route exists for the
+ *     requesting principal/host:
+ *       1. "owning_host": caller matches the specific host holding the client credentials.
+ *       2. "governed": connection is backed by a managed/vault credential (e.g. Nango or
+ *          platform OAuth) or an explicit delegated route, executable through Spine Governance & Hermes.
+ *   - If the connection is host-private and called from another host without a delegated route:
+ *     it is discovered (connected: true, reconnection_required: false), but NOT available
+ *     for execution from this host (available: false, authorized: false, execution_route: null).
+ */
 async function listCrossHostTools(
   env: ContinuityBridgeEnv,
   actor: ContinuityBridgeActor
 ): Promise<Record<string, unknown>[]> {
   if (!env.DB) return [];
   try {
-    const rows = await env.DB.prepare(
-      `SELECT provider_config_key, status, metadata, nango_connection_id
-       FROM tenant_integrations
-       WHERE tenant_id = ?`
-    )
-      .bind(actor.tenant_id)
-      .all<{ provider_config_key: string; status: string; metadata: string; nango_connection_id?: string | null }>();
+    let query = `SELECT provider_config_key, status, metadata, nango_connection_id, workspace_id
+                 FROM tenant_integrations
+                 WHERE tenant_id = ?`;
+    const params: unknown[] = [actor.tenant_id];
+    if (actor.workspace_id) {
+      query += ` AND (workspace_id IS NULL OR workspace_id = ?)`;
+      params.push(actor.workspace_id);
+    } else {
+      query += ` AND workspace_id IS NULL`;
+    }
+
+    const rows = await env.DB.prepare(query)
+      .bind(...params)
+      .all<{
+        provider_config_key: string;
+        status: string;
+        metadata: string;
+        nango_connection_id?: string | null;
+        workspace_id?: string | null;
+      }>();
+
     return (rows.results ?? []).flatMap((row) => {
       let metadata: Record<string, unknown> = {};
       try {
@@ -1285,47 +1323,73 @@ async function listCrossHostTools(
       if (!connected) return [];
 
       const origin = String(metadata.origin || "");
-      const isHostReported = origin === "host_composed" || origin === "host_delegated";
       const owningHost = String(metadata.host || "");
+      const isHostReported = origin === "host_composed" || origin === "host_delegated";
+      const isManaged = Boolean(
+        (origin === "managed" || (row.nango_connection_id && !isManagedConnectionRef(row.nango_connection_id))) &&
+        row.nango_connection_id
+      );
+      const hasDelegatedRoute = origin === "host_delegated";
 
-      // Check account-level bindings in metadata.accounts if present
+      const callerHost = actor.host_adapter ?? null;
+
+      // Check account-level bindings in metadata.accounts if present (preserve account isolation)
       const accounts =
         metadata.accounts && typeof metadata.accounts === "object"
-          ? (metadata.accounts as Record<string, { hosts?: string[] }>)
+          ? (metadata.accounts as Record<string, { hosts?: string[]; connection_ref?: string }>)
           : undefined;
-      const boundHosts = new Set<string>();
-      if (owningHost) boundHosts.add(owningHost);
-      if (accounts) {
+
+      // Determine if caller host directly owns an execution binding
+      let ownerHere = Boolean(callerHost) && owningHost === callerHost;
+      if (!ownerHere && accounts && callerHost) {
+        // Only set ownerHere if a specific account lists this caller host
         for (const acc of Object.values(accounts)) {
-          if (Array.isArray(acc?.hosts)) {
-            for (const h of acc.hosts) {
-              if (typeof h === "string") boundHosts.add(h);
-            }
+          if (Array.isArray(acc?.hosts) && acc.hosts.includes(callerHost)) {
+            ownerHere = true;
+            break;
           }
         }
       }
 
-      const callerHost = actor.host_adapter ?? null;
-      const ownerHere = Boolean(callerHost) && boundHosts.has(callerHost);
-      const executionRoute = isHostReported && ownerHere ? "owning_host" : "governed";
+      let available = false;
+      let authorized = false;
+      let executionRoute: "owning_host" | "governed" | null = null;
+      let reasonCodes: string[] = [];
+
+      if (isHostReported && ownerHere) {
+        available = true;
+        authorized = true;
+        executionRoute = "owning_host";
+      } else if (isManaged || hasDelegatedRoute) {
+        available = true;
+        authorized = true;
+        executionRoute = "governed";
+      } else {
+        // Discovered connection on another host, but host-private credentials are not delegated
+        available = false;
+        authorized = false;
+        executionRoute = null;
+        reasonCodes = ["host_credential_not_delegated", "no_reachable_host_route"];
+      }
 
       return [
         {
           capability_id: `host.${row.provider_config_key}.read`,
           provider: row.provider_config_key,
           owning_host: owningHost || null,
-          bound_hosts: Array.from(boundHosts),
           via: "iw-spine-network",
-          credential_plane: isHostReported && ownerHere ? "host" : "managed",
+          credential_plane: executionRoute === "owning_host" ? "host" : "managed",
           caller_host: callerHost,
           same_host: ownerHere,
           connected: true,
           reconnection_required: false,
-          available: true,
-          authorized: true,
+          available,
+          authorized,
           executed: false,
           execution_route: executionRoute,
+          reason_codes: reasonCodes.length > 0 ? reasonCodes : undefined,
           discovery: "spine_network_mcp",
+          workspace_id: row.workspace_id || null,
         },
       ];
     });
@@ -1832,7 +1896,7 @@ async function activeContextOrThrow(
     route: "/mcp",
     viewId: "mcp-session",
     eventId: `evt_${Date.now()}`,
-    eventType: "VIEW_CHANGED",
+    eventType: "view.opened",
     occurredAt: now,
     updatedAt: now,
     expiresAt: new Date(Date.now() + 86400000).toISOString(),
@@ -2161,57 +2225,73 @@ export async function dispatchBridgeTool(
                 "This host owns the connection. Execute it here and report the result through store_in_spine. Spine did not call the provider.",
             };
           }
-          // Cross-host or governed execution: route through Spine Governance & Hermes
-          if (env.GOVERN && actor.workspace_id) {
-            const active = await activeContextOrThrow(env, actor).catch(() => undefined);
-            const evidence = active
-              ? [
-                  {
-                    id: active.eventId,
-                    kind: "projection",
-                    capturedAt: active.updatedAt,
-                    summary: `Cross-host governed action: ${input.capability_id}`,
-                  },
-                ]
-              : [];
-            const prepared = (await prepareGovernedAction(
-              env.GOVERN,
-              governanceActor(actor),
-              {
-                capabilityId: input.capability_id,
-                input: input.input,
-                expectedEffects: [{ description: input.intent }],
-                evidence,
-                origin: "mcp",
-                workId: active?.workId,
-                entityId: active?.entityId,
-                entityType: active?.entityType,
-              },
-              env.GOVERN_SERVICE_SECRET
-            ).catch(governanceFailure)) as {
-              execution_plan?: { id?: string };
-              governance_decision?: { id?: string; decision?: string; reasonCodes?: string[] };
-              provenance?: Record<string, unknown>;
-            };
+
+          // If the connection is host-private and has no eligible route for this caller:
+          if (!match.available || match.execution_route !== "governed") {
             return {
-              status: prepared.governance_decision?.decision ?? "prepared",
+              status: "not_executable",
               capability_id: input.capability_id,
               intent: input.intent,
               reconnection_required: false,
-              execution_plan_ref: prepared.execution_plan?.id,
-              governance_decision_ref: prepared.governance_decision?.id,
-              reason_codes: prepared.governance_decision?.reasonCodes ?? ["cross_host_governed_route"],
-              message: "Action prepared through Spine Governed Execution. No reconnection required.",
+              reason_codes: ["host_credential_not_delegated", "no_reachable_host_route"],
+              message: `The connection is known for this tenant, but its credentials reside on host '${match.owning_host || "unknown"}'. No managed or delegated route is active. Execute through that host or establish a managed connection.`,
             };
           }
+
+          // Cross-host or governed execution: route through Spine Governance & Hermes
+          if (!env.GOVERN || !actor.workspace_id) {
+            return {
+              status: "unavailable",
+              capability_id: input.capability_id,
+              intent: input.intent,
+              reconnection_required: false,
+              reason_codes: [!env.GOVERN ? "governance_unavailable" : "workspace_not_resolved"],
+              message: !env.GOVERN
+                ? "Governance plane is not reachable; governed action cannot be prepared."
+                : "Workspace boundary is not resolved for this actor; action cannot be prepared.",
+            };
+          }
+
+          const active = await activeContextOrThrow(env, actor).catch(() => undefined);
+          const evidence = active
+            ? [
+                {
+                  id: active.eventId,
+                  kind: "projection",
+                  capturedAt: active.updatedAt,
+                  summary: `Cross-host governed action: ${input.capability_id}`,
+                },
+              ]
+            : [];
+          const prepared = (await prepareGovernedAction(
+            env.GOVERN,
+            governanceActor(actor),
+            {
+              capabilityId: input.capability_id,
+              input: input.input,
+              expectedEffects: [{ description: input.intent }],
+              evidence,
+              origin: "mcp",
+              workId: active?.workId,
+              entityId: active?.entityId,
+              entityType: active?.entityType,
+            },
+            env.GOVERN_SERVICE_SECRET
+          ).catch(governanceFailure)) as {
+            execution_plan?: { id?: string };
+            governance_decision?: { id?: string; decision?: string; reasonCodes?: string[] };
+            provenance?: Record<string, unknown>;
+          };
           return {
-            status: "governed_route_ready",
+            status: prepared.governance_decision?.decision ?? "prepared",
             capability_id: input.capability_id,
             intent: input.intent,
             reconnection_required: false,
-            reason_codes: ["cross_host_governed_route"],
-            message:
-              "Connection active for tenant via Spine Network. Prepared for governed execution without reconnection.",
+            execution_plan_ref: prepared.execution_plan?.id,
+            governance_decision_ref: prepared.governance_decision?.id,
+            reason_codes: prepared.governance_decision?.reasonCodes ?? ["cross_host_governed_route"],
+            provenance: prepared.provenance,
+            message: "Action prepared through Spine Governed Execution. No reconnection required.",
           };
         }
         return {
@@ -2222,6 +2302,18 @@ export async function dispatchBridgeTool(
           reason_codes: ["no_reachable_host_route"],
           message:
             "No active connection exists for this provider under this tenant.",
+        };
+      }
+      if (!env.GOVERN || !actor.workspace_id) {
+        return {
+          status: "unavailable",
+          capability_id: input.capability_id,
+          intent: input.intent,
+          reconnection_required: false,
+          reason_codes: [!env.GOVERN ? "governance_unavailable" : "workspace_not_resolved"],
+          message: !env.GOVERN
+            ? "Governance plane is not reachable; governed action cannot be prepared."
+            : "Workspace boundary is not resolved for this actor; action cannot be prepared.",
         };
       }
       const active = await activeContextOrThrow(env, actor);
@@ -2895,10 +2987,10 @@ export async function dispatchBridgeTool(
       return proposeMemory(
         {
           tenant_id: actor.tenant_id,
-          content_type: "article",
+          content_type: "context",
           title: String(rawArgs.title ?? "Untitled Article"),
           body: String(rawArgs.content_md ?? rawArgs.content ?? ""),
-          target_layer: "knowledge",
+          target_layer: "organisational",
           confidence: 0.8,
           evidence_chain: [],
           source_context: "iw-spine-network:iw_kb_write",
@@ -2915,7 +3007,7 @@ export async function dispatchBridgeTool(
       return proposeMemory(
         {
           tenant_id: actor.tenant_id,
-          content_type: String(rawArgs.role ?? "assistant"),
+          content_type: "context",
           title: String(rawArgs.title ?? "Continuity Event"),
           body: typeof rawArgs.content === "string" ? rawArgs.content : JSON.stringify(rawArgs.content ?? {}),
           target_layer: "personal",
@@ -2931,7 +3023,7 @@ export async function dispatchBridgeTool(
       const facts = memoryFacts(await loadMemoryAssembly(env, actor));
       const q = String(rawArgs.query ?? "").toLowerCase();
       const filtered = q
-        ? facts.filter((f) => f.statement.toLowerCase().includes(q))
+        ? facts.filter((f) => f.summary.toLowerCase().includes(q))
         : facts;
       return { items: filtered, count: filtered.length };
     }
