@@ -13,3 +13,25 @@ export type {
 } from "./tool-runtime-port";
 
 export { ToolRuntimeAdapter } from "./tool-runtime-adapter";
+
+// ─── Scoped Connected Model Routes & Dynamic Resolution ───────────────────────
+
+export { resolveConnectedModelRoute } from "./connected-model-routes";
+
+export type {
+  ModelRoute,
+  ModelRoutingAuthority,
+  IntelligenceRequirements,
+  IntelligenceCapabilityFloor,
+  ModelRouteResolution,
+  ModelSourceKind,
+  ModelExecutionMode,
+  ModelDriverType,
+  ModelCostBasis,
+  ModelTier,
+  ModelRequest,
+  ModelResponse,
+  ModelChunk,
+  ModelGateway,
+} from "@spineworkspace/contracts/infrastructure";
+

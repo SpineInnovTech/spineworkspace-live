@@ -15,8 +15,10 @@
     "isolatedModules": true,
     "noEmit": false,
     "paths": {
-      "@spineworkspace/*": ["../*"],
-      "@spineworkspace/types": ["../types/src/index.ts"]
+      "@spineworkspace/contracts/infrastructure": ["../contracts/src/infrastructure/index.ts"],
+      "@spineworkspace/contracts": ["../contracts/src/index.ts"],
+      "@spineworkspace/types": ["../types/src/index.ts"],
+      "@spineworkspace/*": ["../*"]
     }
   },
   "include": ["src/**/*"],
