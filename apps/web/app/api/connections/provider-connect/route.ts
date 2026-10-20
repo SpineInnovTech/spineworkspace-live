@@ -169,6 +169,28 @@ export async function POST(request: NextRequest) {
         ? `${apiKey.slice(0, 3)}...${apiKey.slice(-4)}`
         : "***";
 
+    // Proxy registration to platform server store to persist connection state and vault reference
+    const platformUrl = process.env.PLATFORM_API_URL || process.env.NEXT_PUBLIC_PLATFORM_URL;
+    if (platformUrl) {
+      try {
+        await fetch(`${platformUrl}/api/v1/connections/provider-connect`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: request.headers.get("cookie") || "",
+          },
+          body: JSON.stringify({
+            provider_id: providerId,
+            api_key: apiKey,
+            base_url: body.base_url,
+            custom_models: body.custom_models,
+          }),
+        });
+      } catch {
+        // Fallback to returning credentialRef for client session
+      }
+    }
+
     return NextResponse.json(
       {
         success: true,

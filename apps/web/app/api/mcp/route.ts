@@ -5,13 +5,13 @@ const MCP_GATEWAY_URL =
   process.env.NEXT_PUBLIC_MCP_GATEWAY_URL ||
   "https://mcp-gateway.spineworkspace.com/mcp";
 
-export async function GET(request: Request) {
+export async function GET(request?: Request) {
   try {
     const res = await fetch(MCP_GATEWAY_URL, {
       method: "GET",
       headers: {
-        ...(request.headers.get("authorization") ? { authorization: request.headers.get("authorization")! } : {}),
-        ...(request.headers.get("content-type") ? { "content-type": request.headers.get("content-type")! } : {}),
+        ...(request?.headers?.get("authorization") ? { authorization: request.headers.get("authorization")! } : {}),
+        ...(request?.headers?.get("content-type") ? { "content-type": request.headers.get("content-type")! } : {}),
       },
     });
     const data = await res.json().catch(() => null);

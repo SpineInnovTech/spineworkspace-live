@@ -9,6 +9,7 @@ export interface BootstrapRouteOptions {
   currentUsageCount?: number;
   maxAllowance?: number;
   openRouterBaseUrl?: string;
+  dataClassification?: "public" | "internal" | "confidential" | "restricted" | "personal";
 }
 
 /**
@@ -25,35 +26,18 @@ export function getGovernedBootstrapRoutes(options: BootstrapRouteOptions): Mode
   const currentUsage = options.currentUsageCount ?? 0;
   const remaining = Math.max(0, maxAllowance - currentUsage);
 
-  // If allowance is exhausted, zero routes are provided -> forces host or provider activation
-  if (remaining <= 0) {
+  // If allowance is exhausted, or data is confidential/restricted, zero routes are provided
+  if (
+    remaining <= 0 ||
+    options.dataClassification === "confidential" ||
+    options.dataClassification === "restricted"
+  ) {
     return [];
   }
 
   const now = new Date().toISOString();
 
   const routes: ModelRoute[] = [
-    {
-      route_id: "bootstrap:cf-workers-ai",
-      model_id: BOOTSTRAP_WORKERS_AI_MODEL,
-      display_name: "Llama 3.3 70B (Platform Onboarding Tier)",
-      provider_id: "cloudflare-workers-ai",
-      driver_type: "openai-compatible",
-      source_kind: "platform_free",
-      execution_mode: "direct_inference",
-      tenant_id: options.tenantId,
-      capabilities: ["chat", "coding", "reasoning", "tools"],
-      tier_class: "free",
-      context_window: 128_000,
-      modalities: ["text"],
-      quota_remaining: remaining,
-      cost_basis: { inputPerMillion: 0, outputPerMillion: 0, currency: "USD" },
-      observed_at: now,
-      discovered_via: "curated",
-      attestation_level: "server_verified",
-      authorization_state: "authorized",
-      health_status: "healthy",
-    },
     {
       route_id: "bootstrap:openrouter-free",
       model_id: BOOTSTRAP_OPENROUTER_MODEL,
@@ -67,6 +51,28 @@ export function getGovernedBootstrapRoutes(options: BootstrapRouteOptions): Mode
       capabilities: ["chat", "coding", "reasoning", "tools"],
       tier_class: "free",
       context_window: 131_072,
+      modalities: ["text"],
+      quota_remaining: remaining,
+      cost_basis: { inputPerMillion: 0, outputPerMillion: 0, currency: "USD" },
+      observed_at: now,
+      discovered_via: "curated",
+      attestation_level: "server_verified",
+      authorization_state: "authorized",
+      health_status: "healthy",
+    },
+    {
+      route_id: "bootstrap:cf-workers-ai",
+      model_id: BOOTSTRAP_WORKERS_AI_MODEL,
+      display_name: "Llama 3.3 70B (Platform Onboarding Tier)",
+      provider_id: "cloudflare-workers-ai",
+      driver_type: "openai-compatible",
+      base_url: "https://api.cloudflare.com/client/v4/ai/v1",
+      source_kind: "platform_free",
+      execution_mode: "direct_inference",
+      tenant_id: options.tenantId,
+      capabilities: ["chat", "coding", "reasoning", "tools"],
+      tier_class: "free",
+      context_window: 128_000,
       modalities: ["text"],
       quota_remaining: remaining,
       cost_basis: { inputPerMillion: 0, outputPerMillion: 0, currency: "USD" },

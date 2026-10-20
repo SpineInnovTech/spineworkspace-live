@@ -4,8 +4,14 @@
 
 export type ModelTier = "fast" | "balanced" | "critical";
 
+export interface ModelMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
 export interface ModelRequest {
   prompt: string;
+  messages?: ModelMessage[];
   systemPrompt?: string;
   maxTokens?: number;
   temperature?: number;

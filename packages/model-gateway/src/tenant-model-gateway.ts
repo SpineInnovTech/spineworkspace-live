@@ -6,6 +6,7 @@ import type {
   ModelRoute,
   ModelRoutingAuthority,
   IntelligenceRequirements,
+  IntelligenceCapabilityFloor,
 } from "@spineworkspace/contracts/infrastructure";
 import { resolveConnectedModelRoute } from "./connected-model-routes";
 import { UniversalAISDKGenerator } from "./universal-generator";
@@ -26,13 +27,17 @@ export interface TenantModelGatewayEnv {
 
 export interface TenantModelGatewayOptions {
   tenantId: string;
+  workspaceId?: string;
   principalId?: string;
+  roles?: string[];
   workId?: string;
   intent?: string;
   activeHost?: string;
   availableRoutes?: ModelRoute[];
   env: TenantModelGatewayEnv;
   currentOnboardingUsage?: number;
+  dataClassification?: "public" | "internal" | "confidential" | "restricted" | "personal";
+  capabilityFloor?: IntelligenceCapabilityFloor;
   credentialsByProvider?: Record<string, ResolvedModelCredential>;
 }
 
@@ -168,10 +173,12 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
     async generate(request: ModelRequest): Promise<ModelResponse> {
       const authority: ModelRoutingAuthority = {
         tenantId,
+        workspaceId: options.workspaceId || request.metadata?.workspaceId,
         principalId: options.principalId || request.metadata?.userId || "system",
         workId: options.workId || request.metadata?.workId,
         activeHost: options.activeHost,
         purpose: request.metadata?.purpose || options.intent || "reasoning",
+        roles: options.roles,
       };
 
       const requirements: IntelligenceRequirements = {
@@ -182,8 +189,14 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
               ? "frontier"
               : request.tier === "balanced"
                 ? "balanced"
-                : undefined,
+                : options.capabilityFloor?.minTier,
+          requiredCapabilities: options.capabilityFloor?.requiredCapabilities,
+          requiredModalities: options.capabilityFloor?.requiredModalities,
+          minContextWindow: options.capabilityFloor?.minContextWindow,
         },
+        dataClassification:
+          (request.metadata?.dataClassification as any) ||
+          options.dataClassification,
       };
 
       // 1. Determine candidate routes
@@ -204,6 +217,7 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
           routes = getGovernedBootstrapRoutes({
             tenantId,
             currentUsageCount: options.currentOnboardingUsage ?? 0,
+            dataClassification: requirements.dataClassification,
           });
         }
       }
@@ -223,6 +237,22 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
         throw new Error(`[TenantModelGateway] Model route unavailable: ${resolution.reason}`);
       }
 
+      // Host execution requires handoff back to the active host
+      if (resolution.state === "resolved_host" && resolution.handoffRequired) {
+        return {
+          content: JSON.stringify({
+            handoffRequired: true,
+            targetHost: resolution.route.host_adapter || resolution.route.provider_id,
+            modelId: resolution.route.model_id,
+            reason: resolution.reason || "Execution requires active host handoff",
+          }),
+          model: resolution.route.model_id,
+          cached: false,
+          provider: resolution.route.provider_id,
+          cost: 0,
+        };
+      }
+
       const selectedRoute = resolution.route;
       const credential = credentials[selectedRoute.provider_id];
 
@@ -237,14 +267,30 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
     async *stream(request: ModelRequest): AsyncIterable<ModelChunk> {
       const authority: ModelRoutingAuthority = {
         tenantId,
+        workspaceId: options.workspaceId || request.metadata?.workspaceId,
         principalId: options.principalId || request.metadata?.userId || "system",
         workId: options.workId || request.metadata?.workId,
         activeHost: options.activeHost,
         purpose: request.metadata?.purpose || options.intent || "reasoning",
+        roles: options.roles,
       };
 
       const requirements: IntelligenceRequirements = {
         intent: request.metadata?.intent || options.intent || "reasoning",
+        capabilityFloor: {
+          minTier:
+            request.tier === "critical"
+              ? "frontier"
+              : request.tier === "balanced"
+                ? "balanced"
+                : options.capabilityFloor?.minTier,
+          requiredCapabilities: options.capabilityFloor?.requiredCapabilities,
+          requiredModalities: options.capabilityFloor?.requiredModalities,
+          minContextWindow: options.capabilityFloor?.minContextWindow,
+        },
+        dataClassification:
+          (request.metadata?.dataClassification as any) ||
+          options.dataClassification,
       };
 
       let routes: ModelRoute[] = [];
@@ -263,6 +309,7 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
           routes = getGovernedBootstrapRoutes({
             tenantId,
             currentUsageCount: options.currentOnboardingUsage ?? 0,
+            dataClassification: requirements.dataClassification,
           });
         }
       }
@@ -275,6 +322,14 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
         resolution.state === "unavailable"
       ) {
         throw new Error(`[TenantModelGateway] Stream unavailable: ${resolution.reason}`);
+      }
+
+      // Host execution requires handoff back to the active host
+      if (resolution.state === "resolved_host" && resolution.handoffRequired) {
+        yield {
+          content: `[Host handoff required to ${resolution.route.host_adapter || resolution.route.provider_id} for model ${resolution.route.model_id}]`,
+        };
+        return;
       }
 
       const selectedRoute = resolution.route;

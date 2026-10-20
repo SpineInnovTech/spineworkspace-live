@@ -1631,6 +1631,7 @@ Response Guidelines:
 
             for await (const chunk of gateway.stream!({
               prompt: message,
+              messages: messages as any,
               systemPrompt,
               temperature: modelParams.temperature,
               maxTokens: modelParams.max_tokens,
