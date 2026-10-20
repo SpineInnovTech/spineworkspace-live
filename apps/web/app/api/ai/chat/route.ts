@@ -1,6 +1,12 @@
-import { generateText } from "ai";
 import { NextResponse } from "next/server";
 import { fetchAiBoundedContext } from "@/lib/ai-bounded-context";
+import {
+  resolveConnectedModelRoute,
+  UniversalAISDKGenerator,
+  type ModelRoute,
+  type ModelRoutingAuthority,
+  type IntelligenceRequirements,
+} from "@spineworkspace/model-gateway";
 
 const UNTRUSTED_IDENTITY_KEYS = new Set([
   "tenantId",
@@ -79,15 +85,124 @@ Provide a helpful, concise response grounded in the authorized context above.
 If the context does not contain enough information, say so explicitly and do not invent business facts.
 `;
 
-    const { text } = await generateText({
-      model: "openai/gpt-4o-mini",
+    const tenantId =
+      ((bounded.bundle.selection as unknown as Record<string, unknown>)?.tenantId as string) ||
+      "customer-zero";
+    const authority: ModelRoutingAuthority = {
+      tenantId,
+      principalId:
+        ((bounded.bundle.selection as unknown as Record<string, unknown>)?.userId as string) ||
+        "session-user",
+      workId: bounded.bundle.workRoot?.workId,
+      purpose: "ai-chat",
+    };
+
+    const requirements: IntelligenceRequirements = {
+      intent: "chat",
+      capabilityFloor: {
+        minTier: "fast",
+      },
+    };
+
+    const now = new Date().toISOString();
+    const availableRoutes: ModelRoute[] = [];
+
+    if (process.env.OPENAI_API_KEY?.trim()) {
+      availableRoutes.push({
+        route_id: "openai:gpt-4o-mini",
+        model_id: "gpt-4o-mini",
+        provider_id: "openai",
+        driver_type: "openai",
+        source_kind: "tenant_provider",
+        execution_mode: "direct_inference",
+        capabilities: ["chat", "coding", "vision", "tools"],
+        tier_class: "fast",
+        observed_at: now,
+        discovered_via: "dynamic_discovery",
+        attestation_level: "server_verified",
+        authorization_state: "authorized",
+        health_status: "healthy",
+      });
+    }
+
+    if (process.env.ANTHROPIC_API_KEY?.trim()) {
+      availableRoutes.push({
+        route_id: "anthropic:claude-3-5-haiku",
+        model_id: "claude-3-5-haiku-20241022",
+        provider_id: "anthropic",
+        driver_type: "anthropic",
+        source_kind: "tenant_provider",
+        execution_mode: "direct_inference",
+        capabilities: ["chat", "coding", "tools"],
+        tier_class: "fast",
+        observed_at: now,
+        discovered_via: "dynamic_discovery",
+        attestation_level: "server_verified",
+        authorization_state: "authorized",
+        health_status: "healthy",
+      });
+    }
+
+    if (process.env.OPENROUTER_API_KEY?.trim()) {
+      availableRoutes.push({
+        route_id: "openrouter:free",
+        model_id: "meta-llama/llama-3.3-70b-instruct:free",
+        provider_id: "openrouter",
+        driver_type: "openai-compatible",
+        base_url: "https://openrouter.ai/api/v1",
+        source_kind: "platform_free",
+        execution_mode: "direct_inference",
+        capabilities: ["chat", "coding", "tools"],
+        tier_class: "free",
+        observed_at: now,
+        discovered_via: "provider_catalog",
+        attestation_level: "server_verified",
+        authorization_state: "authorized",
+        health_status: "healthy",
+      });
+    }
+
+    const resolution = resolveConnectedModelRoute(authority, requirements, availableRoutes);
+
+    if (
+      resolution.state === "activation_required" ||
+      resolution.state === "unavailable" ||
+      resolution.state === "authorization_denied"
+    ) {
+      return NextResponse.json({
+        response:
+          "No connected AI model is available for your workspace. Please connect a host (such as ChatGPT, Claude, or Gemini) or configure an inference provider in Connected Ecosystem.",
+        context_state: "activation_required",
+        authority: "trusted_server_context",
+      });
+    }
+
+    const selectedRoute = resolution.route;
+    const credentialKey =
+      selectedRoute.provider_id === "openai"
+        ? process.env.OPENAI_API_KEY
+        : selectedRoute.provider_id === "anthropic"
+        ? process.env.ANTHROPIC_API_KEY
+        : process.env.OPENROUTER_API_KEY;
+
+    const generator = new UniversalAISDKGenerator({
+      route: selectedRoute,
+      credential: { apiKey: credentialKey },
+    });
+
+    const response = await generator.generate({
       prompt: contextString,
     });
 
     return NextResponse.json({
-      response: text,
+      response: response.content,
       context_state: "authorized_bounded",
       authority: "trusted_server_context",
+      provenance: {
+        model_id: selectedRoute.model_id,
+        provider_id: selectedRoute.provider_id,
+        source_kind: selectedRoute.source_kind,
+      },
     });
   } catch (error) {
     console.error("AI chat error:", error);

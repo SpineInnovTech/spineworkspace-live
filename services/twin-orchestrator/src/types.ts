@@ -10,6 +10,7 @@ export interface Env {
   PIPELINE: Fetcher;
   CONTINUITY: Fetcher;
   KNOWLEDGE?: Fetcher;
+  SERVICE_SECRET?: string;
   GATEWAY_CONNECTOR_AUTH_SECRET?: string | { get(): Promise<string> };
   TWIN_SERVICE_PRINCIPAL_ID?: string;
 

@@ -7,59 +7,59 @@
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
-      "require": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "require": "./dist/index.js"
     },
     "./surfaces": {
+      "types": "./dist/surfaces/index.d.ts",
       "import": "./dist/surfaces/index.mjs",
-      "require": "./dist/surfaces/index.js",
-      "types": "./dist/surfaces/index.d.ts"
+      "require": "./dist/surfaces/index.js"
     },
     "./projections": {
+      "types": "./dist/projections/index.d.ts",
       "import": "./dist/projections/index.mjs",
-      "require": "./dist/projections/index.js",
-      "types": "./dist/projections/index.d.ts"
+      "require": "./dist/projections/index.js"
     },
     "./commands": {
+      "types": "./dist/commands/index.d.ts",
       "import": "./dist/commands/index.mjs",
-      "require": "./dist/commands/index.js",
-      "types": "./dist/commands/index.d.ts"
+      "require": "./dist/commands/index.js"
     },
     "./events": {
+      "types": "./dist/events/index.d.ts",
       "import": "./dist/events/index.mjs",
-      "require": "./dist/events/index.js",
-      "types": "./dist/events/index.d.ts"
+      "require": "./dist/events/index.js"
     },
     "./capabilities": {
+      "types": "./dist/capabilities/index.d.ts",
       "import": "./dist/capabilities/index.mjs",
-      "require": "./dist/capabilities/index.js",
-      "types": "./dist/capabilities/index.d.ts"
+      "require": "./dist/capabilities/index.js"
     },
     "./availability": {
+      "types": "./dist/availability/index.d.ts",
       "import": "./dist/availability/index.mjs",
-      "require": "./dist/availability/index.js",
-      "types": "./dist/availability/index.d.ts"
+      "require": "./dist/availability/index.js"
     },
     "./errors": {
+      "types": "./dist/errors/index.d.ts",
       "import": "./dist/errors/index.mjs",
-      "require": "./dist/errors/index.js",
-      "types": "./dist/errors/index.d.ts"
+      "require": "./dist/errors/index.js"
     },
     "./runtime-status": {
+      "types": "./dist/runtime-status/index.d.ts",
       "import": "./dist/runtime-status/index.mjs",
-      "require": "./dist/runtime-status/index.js",
-      "types": "./dist/runtime-status/index.d.ts"
+      "require": "./dist/runtime-status/index.js"
     },
     "./tenant-mcp-pool": {
+      "types": "./dist/tenant-mcp-pool.d.ts",
       "import": "./dist/tenant-mcp-pool.mjs",
-      "require": "./dist/tenant-mcp-pool.js",
-      "types": "./dist/tenant-mcp-pool.d.ts"
+      "require": "./dist/tenant-mcp-pool.js"
     },
     "./infrastructure": {
+      "types": "./dist/infrastructure/index.d.ts",
       "import": "./dist/infrastructure/index.mjs",
-      "require": "./dist/infrastructure/index.js",
-      "types": "./dist/infrastructure/index.d.ts"
+      "require": "./dist/infrastructure/index.js"
     }
   },
   "scripts": {
