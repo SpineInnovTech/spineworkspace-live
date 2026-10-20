@@ -18,6 +18,13 @@ export { ToolRuntimeAdapter } from "./tool-runtime-adapter";
 
 export { resolveConnectedModelRoute } from "./connected-model-routes";
 
+export {
+  convertOpenRouterCatalog,
+  convertWorkersAICatalog,
+  convertStandardProviderCatalog,
+} from "./providers/catalog-adapter";
+export type { TenantRouteContext } from "./providers/catalog-adapter";
+
 export type {
   ModelRoute,
   ModelRoutingAuthority,

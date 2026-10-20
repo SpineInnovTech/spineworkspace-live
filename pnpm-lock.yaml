@@ -1897,6 +1897,9 @@ importers:
 
   packages/model-gateway:
     dependencies:
+      '@spineworkspace/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@spineworkspace/omni-router':
         specifier: workspace:*
         version: link:../omni-router
