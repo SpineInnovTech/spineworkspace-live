@@ -198,10 +198,16 @@ export function resolveConnectedModelRoute(
     const pref = requirements.preferredModelId.toLowerCase().trim();
     const modelId = r.model_id.toLowerCase().trim();
     const routeId = r.route_id.toLowerCase().trim();
+    const providerId = (r.provider_id || "").toLowerCase().trim();
+    const qualifiedId = `${providerId}/${modelId}`;
     return (
       modelId === pref ||
       routeId === pref ||
+      qualifiedId === pref ||
       modelId.endsWith(`/${pref}`) ||
+      pref.endsWith(`/${modelId}`) ||
+      routeId.endsWith(`:${pref}`) ||
+      pref.endsWith(`:${modelId}`) ||
       modelId.includes(pref)
     );
   };

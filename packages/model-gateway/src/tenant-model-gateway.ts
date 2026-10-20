@@ -224,9 +224,14 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
 
         // If no provider routes exist from env, load governed bootstrap routes for onboarding
         if (routes.length === 0) {
+          const cfAccountId =
+            env.CLOUDFLARE_ACCOUNT_ID?.trim() ||
+            (env as any).CF_ACCOUNT_ID?.trim() ||
+            (env as any).ACCOUNT_ID?.trim();
           const bootstrap = getGovernedBootstrapRoutes({
             tenantId,
             currentUsageCount: currentOnboardingUsage,
+            cloudflareAccountId: cfAccountId,
             dataClassification: requirements.dataClassification,
           });
           const hasOpenRouter = Boolean(env.OPENROUTER_API_KEY?.trim());
@@ -368,9 +373,14 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
         credentials = { ...credentials, ...derived.credentials };
 
         if (routes.length === 0) {
+          const cfAccountId =
+            env.CLOUDFLARE_ACCOUNT_ID?.trim() ||
+            (env as any).CF_ACCOUNT_ID?.trim() ||
+            (env as any).ACCOUNT_ID?.trim();
           const bootstrap = getGovernedBootstrapRoutes({
             tenantId,
             currentUsageCount: currentOnboardingUsage,
+            cloudflareAccountId: cfAccountId,
             dataClassification: requirements.dataClassification,
           });
           const hasOpenRouter = Boolean(env.OPENROUTER_API_KEY?.trim());

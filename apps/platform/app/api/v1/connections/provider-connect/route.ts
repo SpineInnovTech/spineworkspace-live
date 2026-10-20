@@ -59,6 +59,13 @@ export async function POST(request: Request) {
     );
   }
 
+  if (actor.via === "api-key" && !actor.scopes?.includes("connections:write")) {
+    return NextResponse.json(
+      { error: "Forbidden: connections:write scope required" },
+      { status: 403 }
+    );
+  }
+
   let body: ProviderConnectRequestBody;
   try {
     body = await request.json();

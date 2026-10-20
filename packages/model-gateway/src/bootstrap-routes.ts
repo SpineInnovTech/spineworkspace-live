@@ -9,6 +9,7 @@ export interface BootstrapRouteOptions {
   currentUsageCount?: number;
   maxAllowance?: number;
   openRouterBaseUrl?: string;
+  cloudflareAccountId?: string;
   dataClassification?: "public" | "internal" | "confidential" | "restricted" | "personal";
 }
 
@@ -66,7 +67,9 @@ export function getGovernedBootstrapRoutes(options: BootstrapRouteOptions): Mode
       display_name: "Llama 3.3 70B (Platform Onboarding Tier)",
       provider_id: "cloudflare-workers-ai",
       driver_type: "openai-compatible",
-      base_url: "https://api.cloudflare.com/client/v4/ai/v1",
+      base_url: options.cloudflareAccountId
+        ? `https://api.cloudflare.com/client/v4/accounts/${options.cloudflareAccountId}/ai/v1`
+        : "https://api.cloudflare.com/client/v4/ai/v1",
       source_kind: "platform_free",
       execution_mode: "direct_inference",
       tenant_id: options.tenantId,
