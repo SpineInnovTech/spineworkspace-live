@@ -57,8 +57,21 @@ export function roleGrantFor(role: string | null | undefined, membershipMetadata
   // Owner and admin keep every domain on the one account. The saved work
   // role chooses where they land. It does not split the account.
   if (profile && (role === "owner" || role === "admin")) return complete;
+
+  let metadataAllowed: string[] = [];
+  let meta = membershipMetadata;
+  if (typeof meta === "string") {
+    try { meta = JSON.parse(meta); } catch {}
+  }
+  if (meta && typeof meta === "object" && !Array.isArray(meta)) {
+    const rawAllowed = (meta as Record<string, unknown>).allowed_domains;
+    if (Array.isArray(rawAllowed)) {
+      metadataAllowed = rawAllowed.filter((d): d is string => typeof d === "string");
+    }
+  }
+
   const selected = profile ? [profile.projectionId, "personal"] : ["personal"];
-  const allowed = canonicalDomainIds(grant.departments);
+  const allowed = canonicalDomainIds([...grant.departments, ...metadataAllowed]);
   return { departments: [...new Set(selected.filter((id) => allowed.includes(id)))], permissions: [...grant.permissions] };
 }
 
