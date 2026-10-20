@@ -140,11 +140,45 @@ export async function POST(request: NextRequest) {
           { id: "grok-2-1212", name: "Grok 2 (Frontier)", context: 128_000 },
           { id: "grok-2-vision-1212", name: "Grok 2 Vision", context: 128_000 },
         ],
+        openrouter: [
+          { id: "meta-llama/llama-3.3-70b-instruct", name: "Llama 3.3 70B Instruct", context: 131_072 },
+          { id: "anthropic/claude-3.5-sonnet", name: "Claude 3.5 Sonnet (OpenRouter)", context: 200_000 },
+          { id: "deepseek/deepseek-chat", name: "DeepSeek V3 (OpenRouter)", context: 64_000 },
+          { id: "google/gemini-2.0-flash-exp:free", name: "Gemini 2.0 Flash (Free Router)", context: 1_000_000 },
+        ],
+        mistral: [
+          { id: "mistral-large-latest", name: "Mistral Large", context: 128_000 },
+          { id: "mistral-small-latest", name: "Mistral Small", context: 128_000 },
+          { id: "codestral-latest", name: "Codestral", context: 256_000 },
+        ],
+        cohere: [
+          { id: "command-r-plus", name: "Command R+", context: 128_000 },
+          { id: "command-r", name: "Command R", context: 128_000 },
+        ],
+        together: [
+          { id: "meta-llama/Llama-3.3-70B-Instruct-Turbo", name: "Llama 3.3 70B Turbo", context: 131_072 },
+          { id: "deepseek-ai/DeepSeek-R1", name: "DeepSeek R1 (Together)", context: 64_000 },
+        ],
+        fireworks: [
+          { id: "accounts/fireworks/models/llama-v3p3-70b-instruct", name: "Llama 3.3 70B (Fireworks)", context: 131_072 },
+          { id: "accounts/fireworks/models/deepseek-r1", name: "DeepSeek R1 (Fireworks)", context: 64_000 },
+        ],
+        cerebras: [
+          { id: "llama3.3-70b", name: "Llama 3.3 70B (Cerebras CS-3)", context: 128_000 },
+          { id: "llama3.1-8b", name: "Llama 3.1 8B (Cerebras CS-3)", context: 128_000 },
+        ],
+        litellm: [
+          { id: "default", name: "LiteLLM Upstream Proxy", context: 128_000 },
+        ],
       };
 
-      const seeds = standardSeeds[providerId] || [
-        { id: `${providerId}-default`, name: `${providerId} Model`, context: 128_000 },
-      ];
+      const seeds = standardSeeds[providerId];
+      if (!seeds || seeds.length === 0) {
+        return NextResponse.json(
+          { error: `Provider "${providerId}" requires explicit model list in custom_models` },
+          { status: 400 }
+        );
+      }
 
       routes = convertStandardProviderCatalog(
         providerId,
@@ -173,7 +207,7 @@ export async function POST(request: NextRequest) {
     const platformUrl = process.env.PLATFORM_API_URL || process.env.NEXT_PUBLIC_PLATFORM_URL;
     if (platformUrl) {
       try {
-        await fetch(`${platformUrl}/api/v1/connections/provider-connect`, {
+        const res = await fetch(`${platformUrl}/api/v1/connections/provider-connect`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -186,8 +220,18 @@ export async function POST(request: NextRequest) {
             custom_models: body.custom_models,
           }),
         });
-      } catch {
-        // Fallback to returning credentialRef for client session
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          return NextResponse.json(
+            { error: (errData as any).error || "Failed to register connection with platform" },
+            { status: res.status }
+          );
+        }
+      } catch (err: any) {
+        return NextResponse.json(
+          { error: err.message || "Failed to reach platform service" },
+          { status: 502 }
+        );
       }
     }
 
