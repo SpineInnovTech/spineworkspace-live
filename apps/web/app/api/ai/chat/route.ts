@@ -85,10 +85,14 @@ Provide a helpful, concise response grounded in the authorized context above.
 If the context does not contain enough information, say so explicitly and do not invent business facts.
 `;
 
-    const tenantId = (bounded.bundle.selection?.tenantId as string) || "customer-zero";
+    const tenantId =
+      ((bounded.bundle.selection as unknown as Record<string, unknown>)?.tenantId as string) ||
+      "customer-zero";
     const authority: ModelRoutingAuthority = {
       tenantId,
-      principalId: (bounded.bundle.selection?.userId as string) || "session-user",
+      principalId:
+        ((bounded.bundle.selection as unknown as Record<string, unknown>)?.userId as string) ||
+        "session-user",
       workId: bounded.bundle.workRoot?.workId,
       purpose: "ai-chat",
     };
@@ -160,7 +164,11 @@ If the context does not contain enough information, say so explicitly and do not
 
     const resolution = resolveConnectedModelRoute(authority, requirements, availableRoutes);
 
-    if (resolution.state === "activation_required" || resolution.state === "unavailable") {
+    if (
+      resolution.state === "activation_required" ||
+      resolution.state === "unavailable" ||
+      resolution.state === "authorization_denied"
+    ) {
       return NextResponse.json({
         response:
           "No connected AI model is available for your workspace. Please connect a host (such as ChatGPT, Claude, or Gemini) or configure an inference provider in Connected Ecosystem.",

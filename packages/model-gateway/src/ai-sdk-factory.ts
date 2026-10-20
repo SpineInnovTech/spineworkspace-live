@@ -1,7 +1,7 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
-import type { LanguageModelV1 } from "ai";
+import type { LanguageModel } from "ai";
 import type { ModelRoute } from "@spineworkspace/contracts/infrastructure";
 
 export interface ResolvedModelCredential {
@@ -70,7 +70,7 @@ export function resolveProviderBaseUrl(
 export function createAISDKLanguageModel(
   route: ModelRoute,
   credential: ResolvedModelCredential = {}
-): LanguageModelV1 {
+): LanguageModel {
   const apiKey = credential.apiKey || "";
   const driverType = route.driver_type || "openai-compatible";
   const providerId = route.provider_id.toLowerCase();

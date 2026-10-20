@@ -31,18 +31,22 @@ export class UniversalAISDKGenerator {
       model,
       system: request.systemPrompt,
       prompt: request.prompt,
-      maxTokens: request.maxTokens,
+      maxOutputTokens: request.maxTokens,
       temperature: request.temperature,
     });
 
     let cost = 0;
     if (this.route.cost_basis && result.usage) {
-      const inputCost =
-        ((result.usage.promptTokens ?? 0) / 1_000_000) *
-        (this.route.cost_basis.inputPerMillion ?? 0);
-      const outputCost =
-        ((result.usage.completionTokens ?? 0) / 1_000_000) *
-        (this.route.cost_basis.outputPerMillion ?? 0);
+      const inputCount =
+        result.usage.inputTokens ??
+        ((result.usage as Record<string, unknown>).promptTokens as number) ??
+        0;
+      const outputCount =
+        result.usage.outputTokens ??
+        ((result.usage as Record<string, unknown>).completionTokens as number) ??
+        0;
+      const inputCost = (inputCount / 1_000_000) * (this.route.cost_basis.inputPerMillion ?? 0);
+      const outputCost = (outputCount / 1_000_000) * (this.route.cost_basis.outputPerMillion ?? 0);
       cost = inputCost + outputCost;
     }
 
@@ -62,7 +66,7 @@ export class UniversalAISDKGenerator {
       model,
       system: request.systemPrompt,
       prompt: request.prompt,
-      maxTokens: request.maxTokens,
+      maxOutputTokens: request.maxTokens,
       temperature: request.temperature,
     });
 
