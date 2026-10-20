@@ -1,10 +1,14 @@
 /**
- * Onboarding Service
+ * @deprecated SUPERSEDED - DO NOT USE OR IMPORT.
  *
- * Handles the flow: OAuth callback → role selection → connector approval → workspace redirect
+ * This legacy onboarding service implemented an unverified, pre-Topology-C flow
+ * (10 hardcoded roles, connector shopping, and `UPDATE users SET role`).
+ * It is completely unused and superseded by:
+ *   - `@spineworkspace/workbench-config` (canonical roles and projections)
+ *   - `services/gateway/src/auth.ts` (`handleUpdate` / `updateWorkProfile`)
+ *   - `apps/web/app/api/onboarding/start-workspace/route.ts` (Next.js onboarding state machine)
  *
- * This is called from auth.ts after successful OAuth (Google/GitHub).
- * It determines whether this is a NEW user or EXISTING user and routes appropriately.
+ * Retained temporarily for backward reference; slated for full deletion.
  */
 
 import type { Env } from "./index";

@@ -416,10 +416,8 @@ queue = "intelligence-events"
 max_batch_size = 10
 max_batch_timeout = 30
 
-[[env.prod.queues.consumers]]
-queue = "signals"
-max_batch_size = 10
-max_batch_timeout = 30
+# signals is consumed by the signals worker (services/signals); only one
+# consumer per queue is allowed (invariant 13).
 
 [[env.prod.queues.consumers]]
 queue = "intelligence-act"

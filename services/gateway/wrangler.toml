@@ -500,7 +500,7 @@ service = "continuity-test"
 # [[env.test.services]] removed — target slated for deletion
 [[env.test.services]]
 binding = "SIGNALS"
-service = "integratewise-signals-test"
+service = "spineworkspace-signals-test"
 
 # [[env.test.services]] removed — target slated for deletion
 [[env.test.services]]

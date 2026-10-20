@@ -411,7 +411,20 @@ export function buildMeResponse(input: {
   needsTenantSelection?: boolean;
   membershipMetadata?: unknown;
 }): Record<string, unknown> {
-  const membershipDomains = input.tenantId ? canonicalDomainIds(roleGrantFor(input.user.role).departments) : [];
+  let meta = input.membershipMetadata;
+  if (typeof meta === "string") {
+    try { meta = JSON.parse(meta); } catch {}
+  }
+  let metadataAllowed: string[] = [];
+  if (meta && typeof meta === "object" && !Array.isArray(meta)) {
+    const rawAllowed = (meta as Record<string, unknown>).allowed_domains;
+    if (Array.isArray(rawAllowed)) {
+      metadataAllowed = rawAllowed.filter((d): d is string => typeof d === "string");
+    }
+  }
+  const membershipDomains = input.tenantId
+    ? canonicalDomainIds([...roleGrantFor(input.user.role).departments, ...metadataAllowed])
+    : [];
   const savedProfile = workProfileFromMetadata(input.membershipMetadata);
   const workProfile = savedProfile && membershipDomains.includes(savedProfile.projectionId) ? savedProfile : null;
   return {
@@ -423,7 +436,15 @@ export function buildMeResponse(input: {
     work_profile: workProfile,
     needs_work_profile: Boolean(input.tenantId && !workProfile),
     allowed_domains: input.tenantId ? roleGrantFor(input.user.role, input.membershipMetadata ?? null).departments : [],
-    available_work_roles: WORK_ROLE_OPTIONS.filter((option) => membershipDomains.includes(option.projectionId)),
+    available_work_roles: WORK_ROLE_OPTIONS.filter((option) => {
+      if (input.user.role === "member") {
+        return option.role !== "founder" && (
+          membershipDomains.includes(option.projectionId) ||
+          !savedProfile
+        );
+      }
+      return membershipDomains.includes(option.projectionId);
+    }),
     default_next: workProfile ? workProfileHomePath(workProfile) : "/onboarding/welcome",
   };
 }
@@ -677,25 +698,48 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
   if (active.needsTenantSelection) return json({ error: "tenant_selection_required" }, 409);
   const membership = rows.find((row) => row.tenant_id === active.tenant_id);
   if (!membership) return json({ error: "membership_required" }, 403);
-  const permitted = canonicalDomainIds(roleGrantFor(membership.role).departments);
+  let existingMeta: Record<string, unknown> = {};
+  if (membership.metadata) {
+    try {
+      const parsed = JSON.parse(membership.metadata);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        existingMeta = parsed as Record<string, unknown>;
+      }
+    } catch {}
+  }
+  let existingAllowed: string[] = [];
+  if (Array.isArray(existingMeta.allowed_domains)) {
+    existingAllowed = existingMeta.allowed_domains.filter((d): d is string => typeof d === "string");
+  }
+
+  const roleBaseDepartments = canonicalDomainIds(roleGrantFor(membership.role).departments);
+  const permitted = membership.role === "member"
+    ? (option.role === "founder"
+        ? roleBaseDepartments
+        : canonicalDomainIds([...roleBaseDepartments, ...existingAllowed, option.projectionId]))
+    : roleBaseDepartments;
+
   if (!permitted.includes(option.projectionId)) return json({ error: "work_role_not_permitted" }, 403);
   const workProfile = { role: option.role, projectionId: option.projectionId,
     ...(typeof context.industry === "string" ? { industry: context.industry.trim() } : {}),
     ...(typeof context.organization === "string" ? { organization: context.organization.trim() } : {}),
   };
+  const updatedAllowedDomains = Array.from(new Set([...existingAllowed, option.projectionId, "personal"]));
+
   await db.prepare(`UPDATE tenant_users SET metadata = json_set(
     CASE WHEN json_valid(metadata) THEN CASE WHEN json_type(metadata) = 'object' THEN metadata ELSE '{}' END ELSE '{}' END,
-    '$.work_profile', json(?)), updated_at = datetime('now')
+    '$.work_profile', json(?),
+    '$.allowed_domains', json(?)), updated_at = datetime('now')
     WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active' AND role = ?`)
-    .bind(JSON.stringify(workProfile), membership.tenant_id, principalId, principalId, membership.role).run();
+    .bind(JSON.stringify(workProfile), JSON.stringify(updatedAllowedDomains), membership.tenant_id, principalId, principalId, membership.role).run();
   const confirmed = await db.prepare(`SELECT metadata, role FROM tenant_users
     WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active'`)
     .bind(membership.tenant_id, principalId, principalId).first<{ metadata?: string; role: string }>();
   if (!confirmed || workProfileFromMetadata(confirmed.metadata)?.role !== option.role) {
     return json({ error: "work_profile_not_saved" }, 503);
   }
-  if (!canonicalDomainIds(roleGrantFor(confirmed.role).departments).includes(option.projectionId)) return json({ error: "work_role_not_permitted" }, 403);
   const allowedDomains = roleGrantFor(confirmed.role, confirmed.metadata ?? null).departments;
+  if (!allowedDomains.includes(option.projectionId)) return json({ error: "work_role_not_permitted" }, 403);
   try {
     if (typeof workProfile.organization === "string" && workProfile.organization) {
       await db.prepare(`UPDATE tenants SET name = ?, updated_at = datetime('now') WHERE id = ?`)

@@ -28,6 +28,7 @@ export interface CapabilityPlanExecutionLike {
   activeContext: {
     entityType?: string;
     entityId?: string;
+    workId?: string;
   };
   request: {
     data: Record<string, unknown>;
@@ -44,6 +45,8 @@ export interface GovernedDispatchRequest {
   workspaceId: string;
   /** Audit origin for Govern prepare (workbench | twin). */
   origin?: "workbench" | "twin";
+  /** Durable coordination unit (workId / work_id). */
+  workId?: string;
 }
 
 export class GovernedDispatchError extends Error {
@@ -129,6 +132,7 @@ function buildPrepareBody(input: GovernedDispatchRequest): Record<string, unknow
   const origin = input.origin ?? "workbench";
   const idempotencyPrefix = origin === "twin" ? "twin" : "wb";
   const anchor = input.salesforceAccountRef;
+  const workId = input.workId ?? input.execution.activeContext.workId;
 
   if (input.execution.capabilityId === GOVERNED_PROOF_CAPABILITY_ID) {
     const message = String(
@@ -145,6 +149,7 @@ function buildPrepareBody(input: GovernedDispatchRequest): Record<string, unknow
         },
       ],
       origin,
+      work_id: workId,
       entity_id: input.execution.activeContext.entityId,
       entity_type: input.execution.activeContext.entityType,
       idempotency_key: `${idempotencyPrefix}:${input.correlationId}`,
@@ -163,6 +168,7 @@ function buildPrepareBody(input: GovernedDispatchRequest): Record<string, unknow
       },
     ],
     origin,
+    work_id: workId,
     entity_id: input.execution.activeContext.entityId,
     entity_type: input.execution.activeContext.entityType,
     idempotency_key: `${idempotencyPrefix}:${input.correlationId}`,
