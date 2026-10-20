@@ -801,21 +801,25 @@ export async function seedDayOneWorkspace(env: WorkspaceEnv, tenantId: string): 
   };
 
   const stmts = [
+    // EDGE_PROJECTION_WRITE: seed initial welcome guide goal projection
     env.DB.prepare(
       `INSERT INTO spine_entities (id, tenant_id, entity_type, name, status, metadata, data, source_tool, source, source_id, created_at, updated_at)
        VALUES (?, ?, 'goal', ?, 'active', ?, ?, 'welcome_guide', 'welcome_guide', ?, ?, ?)`
     ).bind(goalId, tenantId, goalMeta.title, JSON.stringify(goalMeta), JSON.stringify(goalMeta), goalId, now, now),
 
+    // EDGE_PROJECTION_WRITE: seed initial welcome guide kpi projection
     env.DB.prepare(
       `INSERT INTO spine_entities (id, tenant_id, entity_type, name, status, metadata, data, source_tool, source, source_id, created_at, updated_at)
        VALUES (?, ?, 'metric', ?, 'attention_required', ?, ?, 'welcome_guide', 'welcome_guide', ?, ?, ?)`
     ).bind(kpiId, tenantId, kpiMeta.name, JSON.stringify(kpiMeta), JSON.stringify(kpiMeta), kpiId, now, now),
 
+    // EDGE_PROJECTION_WRITE: seed initial welcome guide work projection
     env.DB.prepare(
       `INSERT INTO spine_entities (id, tenant_id, entity_type, name, status, metadata, data, source_tool, source, source_id, created_at, updated_at)
        VALUES (?, ?, 'work', ?, 'active', ?, ?, 'welcome_guide', 'welcome_guide', ?, ?, ?)`
     ).bind(workId, tenantId, workMeta.title, JSON.stringify(workMeta), JSON.stringify(workMeta), workId, now, now),
 
+    // EDGE_PROJECTION_WRITE: seed initial welcome guide entity spine projection
     env.DB.prepare(
       `INSERT INTO entity_spine (entity_spine_id, tenant_id, canonical_type, canonical_key, display_label, lifecycle_state,
          attributes_json, classifications_json, source_summary_json, created_at, updated_at)
