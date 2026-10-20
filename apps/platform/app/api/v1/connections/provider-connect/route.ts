@@ -267,12 +267,27 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  if (actor.via === "api-key" && !actor.scopes?.includes("connections:read")) {
+    return NextResponse.json(
+      { error: "Forbidden: connections:read scope required" },
+      { status: 403 }
+    );
+  }
+
   const allConnections = listConnections(actor.tenantId);
   const inferenceConnections = allConnections.filter(
     (c) => c.provider.startsWith("inference-") || c.scopes.includes("inference")
   );
 
+  const dtoList = inferenceConnections.map((c) => ({
+    providerId: c.metadata?.providerId || c.provider.replace(/^inference-/, ""),
+    keyHint: c.metadata?.keyHint || "***",
+    modelCount: Number(c.metadata?.modelCount) || 1,
+    connectedAt: c.connectedAt,
+    status: c.status,
+  }));
+
   return NextResponse.json({
-    connections: inferenceConnections,
+    connections: dtoList,
   });
 }

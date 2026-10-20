@@ -130,10 +130,10 @@ export function InferenceProvidersCard() {
         const data = (await res.json()) as any;
         if (data.connections && Array.isArray(data.connections) && mounted) {
           const list: ConnectedProviderState[] = data.connections.map((c: any) => ({
-            providerId: c.metadata?.providerId || c.provider.replace(/^inference-/, ""),
-            credentialRef: c.metadata?.credentialRef || "",
-            keyHint: c.metadata?.keyHint || "***",
-            modelCount: Number(c.metadata?.modelCount) || 1,
+            providerId: c.providerId || c.metadata?.providerId || c.provider?.replace(/^inference-/, "") || "unknown",
+            credentialRef: c.credentialRef || c.metadata?.credentialRef || "",
+            keyHint: c.keyHint || c.metadata?.keyHint || "***",
+            modelCount: Number(c.modelCount ?? c.metadata?.modelCount) || 1,
             connectedAt: c.connectedAt ? new Date(c.connectedAt).toLocaleTimeString() : "active",
           }));
           setConnectedList(list);

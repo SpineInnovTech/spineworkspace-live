@@ -125,6 +125,7 @@ export interface RequestActor {
   tenantId: string;
   profile: UserProfile;
   via: "session" | "api-key" | "preview-default";
+  scopes?: readonly string[];
 }
 
 export async function resolveActor(request: Request): Promise<RequestActor | null> {
@@ -150,6 +151,7 @@ export async function resolveActor(request: Request): Promise<RequestActor | nul
           tenantId: verified.tenantId,
           profile: "integrator",
           via: "api-key",
+          scopes: verified.scopes,
         };
       }
     } else {

@@ -235,36 +235,61 @@ export function convertStandardProviderCatalog(
         : modelId;
 
     const idLower = modelId.toLowerCase();
-    const capabilities: string[] =
-      Array.isArray(model.capabilities) && model.capabilities.length > 0
-        ? (model.capabilities as string[])
-        : (() => {
-            const caps: string[] = ["chat"];
-            if (
-              idLower.includes("reason") ||
-              idLower.includes("deepseek-r1") ||
-              idLower.includes("o1") ||
-              idLower.includes("o3") ||
-              idLower.includes("thinking")
-            ) {
-              caps.push("reasoning");
-            }
-            if (idLower.includes("code") || idLower.includes("coder")) {
-              caps.push("coding");
-            }
-            if (idLower.includes("vision") || idLower.includes("vl") || idLower.includes("gemini")) {
-              caps.push("vision");
-            }
-            caps.push("tools");
-            return caps;
-          })();
 
-    const modalities: string[] =
-      Array.isArray(model.modalities) && model.modalities.length > 0
-        ? (model.modalities as string[])
-        : capabilities.includes("vision")
-        ? ["text", "image"]
-        : ["text"];
+    // Extract supplied capabilities: supports array, comma-separated string, or boolean map object { tools: true, vision: true }
+    let rawCaps: string[] = [];
+    if (Array.isArray(model.capabilities)) {
+      rawCaps = model.capabilities.filter((c): c is string => typeof c === "string");
+    } else if (typeof model.capabilities === "string") {
+      rawCaps = model.capabilities.split(",").map((s) => s.trim()).filter(Boolean);
+    } else if (model.capabilities && typeof model.capabilities === "object") {
+      rawCaps = Object.entries(model.capabilities)
+        .filter(([, v]) => Boolean(v))
+        .map(([k]) => k.trim());
+    }
+
+    // Inferred baseline capabilities
+    const inferredCaps: string[] = ["chat"];
+    if (
+      idLower.includes("reason") ||
+      idLower.includes("deepseek-r1") ||
+      idLower.includes("o1") ||
+      idLower.includes("o3") ||
+      idLower.includes("thinking")
+    ) {
+      inferredCaps.push("reasoning");
+    }
+    if (idLower.includes("code") || idLower.includes("coder") || idLower.includes("codestral")) {
+      inferredCaps.push("coding");
+    }
+    if (
+      idLower.includes("vision") ||
+      idLower.includes("vl") ||
+      idLower.includes("gemini") ||
+      idLower.includes("gpt-4o") ||
+      idLower.includes("claude-3")
+    ) {
+      inferredCaps.push("vision");
+    }
+    inferredCaps.push("tools");
+
+    // Merge supplied capabilities with inferred capabilities without duplicates
+    const capabilities = Array.from(new Set([...rawCaps, ...inferredCaps]));
+
+    // Extract supplied modalities: supports array, comma-separated string, or boolean map object
+    let rawModalities: string[] = [];
+    if (Array.isArray(model.modalities)) {
+      rawModalities = model.modalities.filter((m): m is string => typeof m === "string");
+    } else if (typeof model.modalities === "string") {
+      rawModalities = model.modalities.split(",").map((s) => s.trim()).filter(Boolean);
+    } else if (model.modalities && typeof model.modalities === "object") {
+      rawModalities = Object.entries(model.modalities)
+        .filter(([, v]) => Boolean(v))
+        .map(([k]) => k.trim());
+    }
+
+    const inferredModalities = capabilities.includes("vision") ? ["text", "image"] : ["text"];
+    const modalities = Array.from(new Set([...rawModalities, ...inferredModalities]));
 
     const contextLength =
       typeof model.context_window === "number"

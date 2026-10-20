@@ -174,6 +174,7 @@ function deriveRoutesFromEnv(tenantId: string, env: TenantModelGatewayEnv): {
  */
 export function createTenantModelGateway(options: TenantModelGatewayOptions): ModelGateway {
   const { tenantId, env } = options;
+  let currentOnboardingUsage = options.currentOnboardingUsage ?? 0;
 
   return {
     async generate(request: ModelRequest): Promise<ModelResponse> {
@@ -223,18 +224,33 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
 
         // If no provider routes exist from env, load governed bootstrap routes for onboarding
         if (routes.length === 0) {
-          routes = getGovernedBootstrapRoutes({
+          const bootstrap = getGovernedBootstrapRoutes({
             tenantId,
-            currentUsageCount: options.currentOnboardingUsage ?? 0,
+            currentUsageCount: currentOnboardingUsage,
             dataClassification: requirements.dataClassification,
           });
-          if (env.OPENROUTER_API_KEY?.trim()) {
-            credentials.openrouter = { apiKey: env.OPENROUTER_API_KEY.trim() };
+          const hasOpenRouter = Boolean(env.OPENROUTER_API_KEY?.trim());
+          const hasCloudflare = Boolean(
+            env.CLOUDFLARE_API_TOKEN?.trim() || (env as any).CF_AI_TOKEN?.trim()
+          );
+
+          if (hasOpenRouter) {
+            credentials.openrouter = { apiKey: env.OPENROUTER_API_KEY!.trim() };
           }
-          if (env.CLOUDFLARE_API_TOKEN?.trim() || (env as any).CF_AI_TOKEN?.trim()) {
+          if (hasCloudflare) {
             credentials["cloudflare-workers-ai"] = {
               apiKey: (env.CLOUDFLARE_API_TOKEN || (env as any).CF_AI_TOKEN)!.trim(),
             };
+          }
+
+          if (hasOpenRouter || hasCloudflare) {
+            routes = bootstrap.filter((r) => {
+              if (r.provider_id === "openrouter") return hasOpenRouter;
+              if (r.provider_id === "cloudflare-workers-ai") return hasCloudflare;
+              return true;
+            });
+          } else {
+            routes = bootstrap;
           }
         }
       }
@@ -293,10 +309,10 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
 
       if (selectedRoute.source_kind === "platform_free" && options.onUsageIncrement) {
         try {
-          const newUsage = (options.currentOnboardingUsage ?? 0) + 1;
+          currentOnboardingUsage += 1;
           await options.onUsageIncrement({
             tenantId,
-            newUsage,
+            newUsage: currentOnboardingUsage,
             route: selectedRoute,
           });
         } catch (e) {
@@ -352,18 +368,33 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
         credentials = { ...credentials, ...derived.credentials };
 
         if (routes.length === 0) {
-          routes = getGovernedBootstrapRoutes({
+          const bootstrap = getGovernedBootstrapRoutes({
             tenantId,
-            currentUsageCount: options.currentOnboardingUsage ?? 0,
+            currentUsageCount: currentOnboardingUsage,
             dataClassification: requirements.dataClassification,
           });
-          if (env.OPENROUTER_API_KEY?.trim()) {
-            credentials.openrouter = { apiKey: env.OPENROUTER_API_KEY.trim() };
+          const hasOpenRouter = Boolean(env.OPENROUTER_API_KEY?.trim());
+          const hasCloudflare = Boolean(
+            env.CLOUDFLARE_API_TOKEN?.trim() || (env as any).CF_AI_TOKEN?.trim()
+          );
+
+          if (hasOpenRouter) {
+            credentials.openrouter = { apiKey: env.OPENROUTER_API_KEY!.trim() };
           }
-          if (env.CLOUDFLARE_API_TOKEN?.trim() || (env as any).CF_AI_TOKEN?.trim()) {
+          if (hasCloudflare) {
             credentials["cloudflare-workers-ai"] = {
               apiKey: (env.CLOUDFLARE_API_TOKEN || (env as any).CF_AI_TOKEN)!.trim(),
             };
+          }
+
+          if (hasOpenRouter || hasCloudflare) {
+            routes = bootstrap.filter((r) => {
+              if (r.provider_id === "openrouter") return hasOpenRouter;
+              if (r.provider_id === "cloudflare-workers-ai") return hasCloudflare;
+              return true;
+            });
+          } else {
+            routes = bootstrap;
           }
         }
       }
@@ -411,10 +442,10 @@ export function createTenantModelGateway(options: TenantModelGatewayOptions): Mo
 
       if (selectedRoute.source_kind === "platform_free" && options.onUsageIncrement) {
         try {
-          const newUsage = (options.currentOnboardingUsage ?? 0) + 1;
+          currentOnboardingUsage += 1;
           await options.onUsageIncrement({
             tenantId,
-            newUsage,
+            newUsage: currentOnboardingUsage,
             route: selectedRoute,
           });
         } catch (e) {
