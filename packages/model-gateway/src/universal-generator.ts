@@ -33,6 +33,7 @@ export class UniversalAISDKGenerator {
       prompt: request.prompt,
       maxOutputTokens: request.maxTokens,
       temperature: request.temperature,
+      maxRetries: 0,
     });
 
     let cost = 0;
@@ -68,6 +69,7 @@ export class UniversalAISDKGenerator {
       prompt: request.prompt,
       maxOutputTokens: request.maxTokens,
       temperature: request.temperature,
+      maxRetries: 0,
     });
 
     for await (const chunk of result.textStream) {

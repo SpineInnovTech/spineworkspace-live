@@ -108,5 +108,5 @@ export function createAISDKLanguageModel(
     name: route.provider_id,
   });
 
-  return openai(route.model_id);
+  return openai.chat(route.model_id);
 }

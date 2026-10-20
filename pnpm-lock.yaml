@@ -609,9 +609,15 @@ importers:
       '@spineworkspace/connectors':
         specifier: workspace:*
         version: link:../../packages/connectors
+      '@spineworkspace/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
+      '@spineworkspace/model-gateway':
+        specifier: workspace:*
+        version: link:../../packages/model-gateway
       '@spineworkspace/omni-router':
         specifier: workspace:*
         version: link:../../packages/omni-router
@@ -2873,6 +2879,9 @@ importers:
       '@spineworkspace/lib':
         specifier: workspace:*
         version: link:../../packages/lib
+      '@spineworkspace/model-gateway':
+        specifier: workspace:*
+        version: link:../../packages/model-gateway
       '@spineworkspace/types':
         specifier: workspace:*
         version: link:../../packages/types

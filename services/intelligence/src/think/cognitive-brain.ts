@@ -29,6 +29,7 @@ import {
   type TwinActGovernedBindings,
 } from "./twin-governed-act";
 import { ingestTwinTurn, recallTwinMemories } from "./supermemory";
+import { createTenantModelGateway } from "@spineworkspace/model-gateway";
 
 // Route modules
 import { decisionMemoryRoutes } from "./cognitive-routes/decision-memory";
@@ -210,23 +211,6 @@ async function getAIConfig(env: Bindings, tenantId: string, userId?: string): Pr
     user_id: userId,
     updated_at: new Date().toISOString(),
   };
-}
-
-/** Select model based on task type and config */
-function selectModelForTask(
-  config: AIConfig,
-  task: "twin" | "brainstorm" | "extraction" | "general"
-): OpenRouterModelId {
-  switch (task) {
-    case "twin":
-      return config.twin_model;
-    case "brainstorm":
-      return config.brainstorm_model;
-    case "extraction":
-      return config.extraction_model;
-    default:
-      return config.default_model;
-  }
 }
 
 /** Get model params based on cost optimization */
@@ -439,12 +423,11 @@ app.post("/v1/brainstorm", async (c) => {
     return c.json({ error: "Invalid JSON body" }, 400);
   }
 
-  const { query, context, model: requestedModel } = body;
+  const { query, context } = body;
   if (!query) return c.json({ error: "query is required" }, 400);
 
   // Get AI configuration for tenant/user
   const aiConfig = await getAIConfig(c.env, tenantId, userId);
-  const modelToUse = requestedModel || selectModelForTask(aiConfig, "brainstorm");
   const modelParams = getModelParams(aiConfig);
 
   // SSE response for streaming
@@ -505,21 +488,18 @@ app.post("/v1/brainstorm", async (c) => {
           domain: context?.domain,
         });
 
-        // Phase 2: Call OpenRouter Claude API if API key is available
-        const apiKey = c.env.OPENROUTER_API_KEY;
+        // Phase 2: Call Governed Tenant Model Gateway
+        send({
+          type: "status",
+          phase: "thinking",
+          message: "Analyzing with AI context...",
+        });
 
-        if (apiKey) {
-          send({
-            type: "status",
-            phase: "thinking",
-            message: "Analyzing with Claude AI context...",
-          });
+        // No-Hallucination Library: base URL for AI grounding (env or default)
+        const libraryBase = (c.env as any).LIBRARY_BASE_URL || "https://spineworkspace.com";
 
-          // No-Hallucination Library: base URL for AI grounding (env or default)
-          const libraryBase = (c.env as any).LIBRARY_BASE_URL || "https://spineworkspace.com";
-
-          // Build system prompt with organizational context and Library grounding
-          const systemPrompt = `You are the SpineWorkspace Intelligence Engine — a cognitive assistant embedded in a B2B Knowledge Workspace. You help users make data-driven decisions by analyzing their organizational context, signals, and patterns.
+        // Build system prompt with organizational context and Library grounding
+        const systemPrompt = `You are the SpineWorkspace Intelligence Engine — a cognitive assistant embedded in a B2B Knowledge Workspace. You help users make data-driven decisions by analyzing their organizational context, signals, and patterns.
 
 No-Hallucination rule: For any claim about SpineWorkspace product, architecture, or process, use only the canonical source: ${libraryBase}/llm.txt (human-readable) and ${libraryBase}/context.json (structured). Do not describe SpineWorkspace from memory alone; cite or rely on these grounding files.
 
@@ -541,91 +521,45 @@ Response Style:
 - Reference specific data when available
 - End with 2-3 actionable suggestions`;
 
-          try {
-            const gatewayId = c.env.AI_GATEWAY_ID || "iw-cognition";
-            const accountId = c.env.AI_GATEWAY_ACCOUNT_ID || "a1bbbb12a32cdbb68dd170b09fe8b5f3";
-            const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/openrouter`;
-            const openrouterResponse = await fetch(`${gatewayUrl}/chat/completions`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${apiKey}`,
-                "HTTP-Referer": "https://spineworkspace.com",
-                "X-Title": "SpineWorkspace",
-              },
-              body: JSON.stringify({
-                model: modelToUse,
-                max_tokens: modelParams.max_tokens,
-                temperature: modelParams.temperature,
-                stream: true,
-                messages: [
-                  { role: "system", content: systemPrompt },
-                  { role: "user", content: query },
-                ],
-              }),
-            });
+        try {
+          const tenantId = context?.tenantId || (c.req as any)?.header?.("x-tenant-id") || "default";
+          const gateway = createTenantModelGateway({
+            tenantId,
+            env: c.env as any,
+            intent: "reasoning",
+          });
 
-            if (!openrouterResponse.ok) {
-              throw new Error(`OpenRouter API error: ${openrouterResponse.status}`);
+          for await (const chunk of gateway.stream!({
+            prompt: query,
+            systemPrompt,
+            temperature: modelParams.temperature,
+            maxTokens: modelParams.max_tokens,
+          })) {
+            if (chunk.content) {
+              send({
+                type: "brainstorm_chunk",
+                content: chunk.content,
+              });
             }
+          }
 
-            // Stream OpenRouter response (OpenAI SSE format)
-            const reader = openrouterResponse.body?.getReader();
-            if (!reader) throw new Error("No response stream");
-
-            const decoder = new TextDecoder();
-            let buffer = "";
-
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) break;
-
-              buffer += decoder.decode(value, { stream: true });
-              const lines = buffer.split("\n");
-              buffer = lines.pop() || "";
-
-              for (const line of lines) {
-                if (!line.startsWith("data:")) continue;
-
-                try {
-                  const dataStr = line.slice(5).trim();
-
-                  // Handle stream end marker
-                  if (dataStr === "[DONE]") {
-                    send({
-                      type: "brainstorm_complete",
-                      context_used: {
-                        decisions_referenced: decisions.length,
-                        drifts_analyzed: drifts.length,
-                        entity_id: context?.entityId,
-                        domain: context?.domain || "general",
-                      },
-                      correlation_id: correlationId,
-                    });
-                    continue;
-                  }
-
-                  const event = JSON.parse(dataStr);
-
-                  // Stream content delta (OpenAI format)
-                  if (event.choices?.[0]?.delta?.content) {
-                    send({
-                      type: "brainstorm_chunk",
-                      content: event.choices[0].delta.content,
-                    });
-                  }
-                } catch {
-                  // Ignore JSON parse errors for non-JSON lines
-                }
-              }
-            }
-          } catch (err: any) {
-            // Fallback to structured skeleton if API call fails
-            send({
-              type: "status",
-              phase: "fallback",
-              message: `Claude API unavailable (${err.message}). Using structured analysis...`,
-            });
+          send({
+            type: "brainstorm_complete",
+            context_used: {
+              decisions_referenced: decisions.length,
+              drifts_analyzed: drifts.length,
+              entity_id: context?.entityId,
+              domain: context?.domain || "general",
+            },
+            correlation_id: correlationId,
+          });
+        } catch (err: any) {
+          // Fallback to structured skeleton if API call fails
+          send({
+            type: "status",
+            phase: "fallback",
+            message: `Model inference unavailable (${err.message}). Using structured analysis...`,
+          });
 
             send({
               type: "brainstorm",
@@ -644,31 +578,6 @@ Response Style:
               correlation_id: correlationId,
             });
           }
-        } else {
-          // No API key — return structured skeleton
-          send({
-            type: "status",
-            phase: "thinking",
-            message: "Analyzing with cognitive context (no LLM)...",
-          });
-
-          send({
-            type: "brainstorm",
-            content: `Brainstorm analysis for: "${query}"\n\nContext Summary:\n- Recent decisions: ${decisions.length}\n- Active drift events: ${drifts.length}\n- Domain: ${context?.domain || "general"}`,
-            context_used: {
-              decisions_referenced: decisions.length,
-              drifts_analyzed: drifts.length,
-              entity_id: context?.entityId,
-              domain: context?.domain || "general",
-            },
-            suggestions: [
-              "Connect this to your active goals for deeper analysis",
-              "Review related signals in the Intelligence dashboard",
-              "Check trust scores for data sources mentioned",
-            ],
-            correlation_id: correlationId,
-          });
-        }
 
         send({ type: "done" });
         controller.enqueue(encoder.encode("data: [DONE]\n\n"));
@@ -759,9 +668,7 @@ app.post("/v1/cognitive/context-to-truth", async (c) => {
   const correlationId = c.get("correlationId" as any) || crypto.randomUUID();
 
   // Get AI configuration for extraction task
-  const aiConfig = await getAIConfig(c.env, tenantId, userId);
-  const extractionModel = selectModelForTask(aiConfig, "extraction");
-  const modelParams = getModelParams(aiConfig);
+  await getAIConfig(c.env, tenantId, userId);
 
   let body: any;
   try {
@@ -827,58 +734,40 @@ Entity scope: ${context?.entity_type || "unscoped"} ${context?.entity_id || ""}
 
 Respond ONLY with valid JSON.`;
 
-      const apiKey = c.env.OPENROUTER_API_KEY;
-      if (apiKey) {
-        try {
-          const gatewayId = c.env.AI_GATEWAY_ID || "iw-cognition";
-          const accountId = c.env.AI_GATEWAY_ACCOUNT_ID || "a1bbbb12a32cdbb68dd170b09fe8b5f3";
-          const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/openrouter`;
-          const aiResponse = await fetch(`${gatewayUrl}/chat/completions`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${apiKey}`,
-              "HTTP-Referer": "https://spineworkspace.com",
-              "X-Title": "SpineWorkspace",
-            },
-            body: JSON.stringify({
-              model: extractionModel,
-              max_tokens: modelParams.max_tokens,
-              temperature: 0.3, // Lower temp for structured extraction
-              messages: [
-                {
-                  role: "system",
-                  content:
-                    "You are a data extraction engine. Extract structured memories, entities, signals, and recommendations from conversations. Always respond with valid JSON only.",
-                },
-                { role: "user", content: extractionPrompt },
-              ],
-            }),
-          });
+      try {
+        const tenantId = (context as any)?.tenantId || (c.req as any)?.header?.("x-tenant-id") || "default";
+        const gateway = createTenantModelGateway({
+          tenantId,
+          env: c.env as any,
+          intent: "extraction",
+        });
 
-          if (aiResponse.ok) {
-            const result = (await aiResponse.json()) as any;
-            const content = result.choices?.[0]?.message?.content || "";
-            const jsonStr = content
-              .replace(/```json\n?/g, "")
-              .replace(/```\n?/g, "")
-              .trim();
-            try {
-              extractedData = JSON.parse(jsonStr);
-              // Post-extraction: resolve AI entity types through canonical aliases
-              if (extractedData?.entities && Array.isArray(extractedData.entities)) {
-                extractedData.entities = extractedData.entities.map((e: any) => ({
-                  ...e,
-                  type: resolveEntityTypeAlias(e.type || "activity"),
-                }));
-              }
-            } catch {
-              console.warn("[FlowC] Failed to parse AI JSON response");
-            }
+        const response = await gateway.generate({
+          prompt: extractionPrompt,
+          systemPrompt:
+            "You are a data extraction engine. Extract structured memories, entities, signals, and recommendations from conversations. Always respond with valid JSON only.",
+          temperature: 0.3,
+        });
+
+        const content = response.content || "";
+        const jsonStr = content
+          .replace(/```json\n?/g, "")
+          .replace(/```\n?/g, "")
+          .trim();
+        try {
+          extractedData = JSON.parse(jsonStr);
+          // Post-extraction: resolve AI entity types through canonical aliases
+          if (extractedData?.entities && Array.isArray(extractedData.entities)) {
+            extractedData.entities = extractedData.entities.map((e: any) => ({
+              ...e,
+              type: resolveEntityTypeAlias(e.type || "activity"),
+            }));
           }
-        } catch (err: any) {
-          console.error("[FlowC] AI triage extraction failed:", err.message);
+        } catch {
+          console.warn("[FlowC] Failed to parse AI JSON response");
         }
+      } catch (err: any) {
+        console.error("[FlowC] AI triage extraction failed:", err.message);
       }
     }
 
@@ -1565,12 +1454,11 @@ app.post("/v1/twin/chat", async (c) => {
     return c.json({ error: "Invalid JSON body" }, 400);
   }
 
-  const { message, entity_id, history, model: requestedModel } = body;
+  const { message, entity_id, history } = body;
   if (!message) return c.json({ error: "message is required" }, 400);
 
   // Get AI configuration (uses twin_model by default)
   const aiConfig = await getAIConfig(c.env, tenantId, userId);
-  const modelToUse = requestedModel || selectModelForTask(aiConfig, "twin");
   const modelParams = getModelParams(aiConfig);
 
   // SSE streaming response
@@ -1623,14 +1511,11 @@ app.post("/v1/twin/chat", async (c) => {
         // Phase 2: Build system prompt with Entity 360 context
         // Twin reads: Truth + Context + Knowledge (AI session summaries) + Goals/Milestones
         // Twin produces: conversational answers + signals (AI insights) as output
-        const apiKey = c.env.OPENROUTER_API_KEY;
-
-        if (apiKey) {
-          send({
-            type: "status",
-            phase: "thinking",
-            message: entity360 ? `Analyzing ${entity360.display_name} with AI...` : "Thinking...",
-          });
+        send({
+          type: "status",
+          phase: "thinking",
+          message: entity360 ? `Analyzing ${entity360.display_name} with AI...` : "Thinking...",
+        });
 
           const libraryBase = (c.env as any).LIBRARY_BASE_URL || "https://spineworkspace.com";
 
@@ -1735,73 +1620,37 @@ Response Guidelines:
             // Current user message
             messages.push({ role: "user", content: message });
 
-            const gatewayId = c.env.AI_GATEWAY_ID || "iw-cognition";
-            const accountId = c.env.AI_GATEWAY_ACCOUNT_ID || "a1bbbb12a32cdbb68dd170b09fe8b5f3";
-            const gatewayUrl = `https://gateway.ai.cloudflare.com/v1/${accountId}/${gatewayId}/openrouter`;
-            const openrouterResponse = await fetch(`${gatewayUrl}/chat/completions`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${apiKey}`,
-                "HTTP-Referer": "https://spineworkspace.com",
-                "X-Title": "SpineWorkspace Twin",
-              },
-              body: JSON.stringify({
-                model: modelToUse,
-                max_tokens: modelParams.max_tokens,
-                temperature: modelParams.temperature,
-                stream: true,
-                messages,
-              }),
+            const gateway = createTenantModelGateway({
+              tenantId,
+              principalId: userId,
+              env: c.env as any,
+              intent: "chat",
             });
 
-            if (!openrouterResponse.ok) {
-              throw new Error(`OpenRouter API error: ${openrouterResponse.status}`);
-            }
-
-            // Stream OpenRouter response chunks
-            const reader = openrouterResponse.body?.getReader();
-            if (!reader) throw new Error("No response stream");
-
-            const decoder = new TextDecoder();
-            let buffer = "";
             let assistantReply = "";
 
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) break;
-
-              buffer += decoder.decode(value, { stream: true });
-              const lines = buffer.split("\n");
-              buffer = lines.pop() || "";
-
-              for (const line of lines) {
-                if (!line.startsWith("data:")) continue;
-                try {
-                  const dataStr = line.slice(5).trim();
-                  if (dataStr === "[DONE]") {
-                    send({
-                      type: "twin_complete",
-                      entity: entity360
-                        ? { name: entity360.display_name, type: entity360.entity_type }
-                        : null,
-                      correlation_id: correlationId,
-                    });
-                    continue;
-                  }
-                  const event = JSON.parse(dataStr);
-                  if (event.choices?.[0]?.delta?.content) {
-                    assistantReply += event.choices[0].delta.content;
-                    send({
-                      type: "twin_chunk",
-                      content: event.choices[0].delta.content,
-                    });
-                  }
-                } catch {
-                  /* ignore non-JSON lines */
-                }
+            for await (const chunk of gateway.stream!({
+              prompt: message,
+              systemPrompt,
+              temperature: modelParams.temperature,
+              maxTokens: modelParams.max_tokens,
+            })) {
+              if (chunk.content) {
+                assistantReply += chunk.content;
+                send({
+                  type: "twin_chunk",
+                  content: chunk.content,
+                });
               }
             }
+
+            send({
+              type: "twin_complete",
+              entity: entity360
+                ? { name: entity360.display_name, type: entity360.entity_type }
+                : null,
+              correlation_id: correlationId,
+            });
 
             // Persist the completed turn for cross-session recall — best-effort,
             // kept alive past the response via waitUntil when available.
@@ -1840,28 +1689,6 @@ Response Guidelines:
               correlation_id: correlationId,
             });
           }
-        } else {
-          // No OpenRouter API key — structured entity summary only
-          send({
-            type: "status",
-            phase: "thinking",
-            message: "Analyzing entity data...",
-          });
-
-          const summaryContent = entity360
-            ? `**${entity360.display_name}** (${entity360.entity_type})\n\nData freshness: ${entity360.truth?.freshness || "unknown"}\nContext items: ${entity360.context?.total_count || 0}\nKnowledge entries: ${entity360.memory?.total_count || 0}\nGoals health: ${entity360.goals?.health || "no goals"}\n\n_Connect an LLM via Settings > AI Configuration to enable the Digital Twin._`
-            : `No entity selected and no LLM configured.\n\nTo use the Digital Twin:\n1. Select an entity from your workspace\n2. Configure an AI model in Settings > AI Configuration`;
-
-          send({
-            type: "twin_chunk",
-            content: summaryContent,
-          });
-          send({
-            type: "twin_complete",
-            entity: null,
-            correlation_id: correlationId,
-          });
-        }
 
         send({ type: "done" });
         controller.enqueue(encoder.encode("data: [DONE]\n\n"));

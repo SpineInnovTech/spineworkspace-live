@@ -52,3 +52,21 @@ export type {
   ModelGateway,
 } from "@spineworkspace/contracts/infrastructure";
 
+// ─── Governed Platform Bootstrap Routes ───────────────────────────────────────
+
+export {
+  getGovernedBootstrapRoutes,
+  DEFAULT_ONBOARDING_TURNS_ALLOWANCE,
+  BOOTSTRAP_WORKERS_AI_MODEL,
+  BOOTSTRAP_OPENROUTER_MODEL,
+} from "./bootstrap-routes";
+export type { BootstrapRouteOptions } from "./bootstrap-routes";
+
+// ─── Tenant Model Gateway Factory (Backend Services) ─────────────────────────
+
+export { createTenantModelGateway } from "./tenant-model-gateway";
+export type {
+  TenantModelGatewayEnv,
+  TenantModelGatewayOptions,
+} from "./tenant-model-gateway";
+

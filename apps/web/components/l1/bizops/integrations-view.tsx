@@ -62,6 +62,7 @@ import {
   WEB_MCP_TOOLS,
   CONNECTOR_DOMAINS,  
   type WebConnectorCatalogEntry} from "./connector-catalog-web";
+import { InferenceProvidersCard } from "@/components/platform/inference-providers-card";
 
 // ─── Types ───────────────────────────────────────────────────────────────
 
@@ -434,9 +435,12 @@ export function IntegrationHub({ initialTab = "connectors" }: { initialTab?: Fab
         </>
       )}
 
-      {/* ─── Accelerators Tab ────────────────────────────────────────── */}
+      {/* ─── Estate Tab ──────────────────────────────────────────────── */}
       {activeTab === "estate" && (
-        <EstatePanel estate={estate} loading={ecosystem.loading} />
+        <div className="space-y-4">
+          <InferenceProvidersCard />
+          <EstatePanel estate={estate} loading={ecosystem.loading} />
+        </div>
       )}
       {activeTab === "accelerators" && (
         <div className="space-y-3">
