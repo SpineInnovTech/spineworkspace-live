@@ -21,7 +21,6 @@ import { TriageWorkflow } from "./workflows/triage-workflow";
 import { createSignalAnalyzer, SignalAnalyzeRequest } from "@spineworkspace/types";
 import { routeActionLoop } from "./action-loop";
 import { handleGetHandoffState } from "./handoff/routes";
-import { ingestOutcome } from "./handoff/outcome-ingestion";
 
 // Export Durable Object for Cloudflare registration
 export { HandoffTimeoutDO } from "./handoff/timeout-do";
@@ -264,7 +263,7 @@ export default {
           metadata: {
             tenantId: request.headers.get("x-tenant-id") || "default-tenant",
             userId: request.headers.get("x-user-id") || "system",
-            workId: request.headers.get("x-work-id") || undefined,
+            ...(request.headers.get("x-work-id") ? { workId: request.headers.get("x-work-id")! } : {}),
             intent: "agent",
           },
         });

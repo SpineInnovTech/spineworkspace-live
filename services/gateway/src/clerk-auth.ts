@@ -1,5 +1,7 @@
 /**
- * Clerk auth adapter — Gateway backend validation only.
+ * @deprecated Clerk authentication adapter is DEPRECATED in favor of One Auth (Descope / One Access claims).
+ * Retained temporarily as an archived compatibility stub. Do not use for new endpoints or routing.
+ * Canonical authentication in Gateway is handled by `descope-auth.ts` and `@spineworkspace/types`.
  *
  * Frontend/vis-ui ownership: browser session acquisition is handled elsewhere.
  * This module owns server-side session validation and principal mapping only.

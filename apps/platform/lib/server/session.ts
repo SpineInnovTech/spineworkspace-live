@@ -125,6 +125,7 @@ export interface RequestActor {
   tenantId: string;
   profile: UserProfile;
   via: "session" | "api-key" | "preview-default";
+  scopes?: readonly string[];
 }
 
 export async function resolveActor(request: Request): Promise<RequestActor | null> {
@@ -139,18 +140,42 @@ export async function resolveActor(request: Request): Promise<RequestActor | nul
   }
 
   const auth = request.headers.get("authorization");
-  if (auth?.startsWith("Bearer iw_")) {
-    const { verifyApiKeyBySecret } = await import("./api-keys");
-    const verified = verifyApiKeyBySecret(auth.slice("Bearer ".length));
-    if (verified) {
-      return {
-        userId: `key:${verified.keyId}`,
-        tenantId: verified.tenantId,
-        profile: "integrator",
-        via: "api-key",
-      };
+  if (auth?.startsWith("Bearer ")) {
+    const token = auth.slice("Bearer ".length).trim();
+    if (token.startsWith("iw_")) {
+      const { verifyApiKeyBySecret } = await import("./api-keys");
+      const verified = verifyApiKeyBySecret(token);
+      if (verified) {
+        return {
+          userId: `key:${verified.keyId}`,
+          tenantId: verified.tenantId,
+          profile: "integrator",
+          via: "api-key",
+          scopes: verified.scopes,
+        };
+      }
+    } else {
+      const decoded = decodeSession(token);
+      if (decoded) {
+        return {
+          userId: decoded.userId,
+          tenantId: decoded.tenantId,
+          profile: decoded.profile,
+          via: "session",
+        };
+      }
     }
-    return null;
+  }
+
+  // Local dev / test fallback when running outside production
+  const tenantIdHeader = request.headers.get("x-tenant-id");
+  if (tenantIdHeader && process.env.NODE_ENV !== "production") {
+    return {
+      userId: "local-dev-user",
+      tenantId: tenantIdHeader,
+      profile: "admin",
+      via: "preview-default",
+    };
   }
 
   return null;

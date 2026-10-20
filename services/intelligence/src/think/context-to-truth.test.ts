@@ -67,15 +67,22 @@ describe("Context-to-Truth Endpoint", () => {
     };
 
     // Mock AI response with extracted data
-    mockFetch.mockImplementation(async (url: string) => {
-      const urlStr = typeof url === "string" ? url : (url as any)?.url || "";
+    mockFetch.mockImplementation(async (url: any) => {
+      const urlStr = typeof url === "string" ? url : url?.url || url?.href || String(url);
       // Match both direct openrouter and Cloudflare AI Gateway routes
       if (urlStr.includes("chat/completions")) {
         return new Response(
           JSON.stringify({
+            id: "chatcmpl-mock-123",
+            object: "chat.completion",
+            created: Math.floor(Date.now() / 1000),
+            model: "meta-llama/llama-3.3-70b-instruct:free",
             choices: [
               {
+                index: 0,
+                finish_reason: "stop",
                 message: {
+                  role: "assistant",
                   content: JSON.stringify({
                     entities: [
                       {

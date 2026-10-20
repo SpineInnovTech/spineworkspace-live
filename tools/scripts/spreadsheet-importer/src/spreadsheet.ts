@@ -1,9 +1,12 @@
+import fs from "node:fs";
 import XLSX from "xlsx";
 
 export type SheetRow = (string | number | boolean | null | undefined)[];
 
 export function readSheet(filePath: string, sheetName: string): SheetRow[] {
-  const workbook = XLSX.readFile(filePath, {
+  const fileBuffer = fs.readFileSync(filePath);
+  const workbook = XLSX.read(fileBuffer, {
+    type: "buffer",
     cellFormula: false,
     cellHTML: false,
     cellDates: true,

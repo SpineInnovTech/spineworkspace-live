@@ -66,6 +66,9 @@
 18. **Repository Identity**: Canonical repo is `SpineInnovLabs/spineworkspace-live` at `~/Github/spineworkspace-live`.
 19. **Evidence Over Assumption**: Verify live deployed bindings, routes, queues, and behaviors; repo config alone is not deployment proof.
 20. **Do Not Reinvent Architecture Vocabulary**: Extend existing Spine/One Access/Capability/Governance/Work/Context contracts in `docs/canonical/`.
+21. **Governed Model Routing Invariant**: Never use raw `fetch()` or unmediated provider SDKs for LLM inference in backend workers; all inference must resolve via `@spineworkspace/model-gateway` (`createTenantModelGateway`).
+22. **Direct Edge SQL Write Annotation Invariant**: Direct SQL writes in edge services to edge projection tables must be annotated with `// EDGE_PROJECTION_WRITE` within two lines to satisfy Rule R13.
+
 
 <!-- SPINE-RUNTIME-INVARIANTS-END -->
 
