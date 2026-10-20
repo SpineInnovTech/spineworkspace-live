@@ -22,6 +22,13 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-OPS · SPINE-AUTH · SPINE-EXEC]** Certify 10-stage Customer Zero continuous business transaction across deployed edge and context stores (2026-10-20).
+  - Verify genuine Descope IdP authentication, tenant connection bindings in remote D1, source-backed Neon Business Context, federated Account 360 projection, Twin work/goal formulation, fail-closed governed capability dispatch (`crm.task.create` → `github.issue.create@1`), external GitHub issue creation with independent GET readback, cryptographic HMAC execution receipt verification, unified multi-store work recovery, second-host retrieval over deployed Spine Network MCP, and 9 multi-tenant isolation edge drills.
+  - Fix D1 test runner environment configuration to prefer canonical Infisical credentials and export `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `GOVERN_SERVICE_SECRET` into child Wrangler executions while preserving explicit caller environment overrides.
+  - **Proof:** `pnpm exec tsx scripts/verify-customer-zero-continuous-transaction.mjs` (10/10 stages passed against live Neon Postgres, remote D1, deployed Gateway, and deployed Spine Network MCP).
+  - **Boundary:** Proves Customer Zero single-transaction continuous flow across Neon, D1, Gateway, and Spine Network MCP; does not prove synthetic multi-region failover.
+  - **Evidence:** [continuous-evidence-report.json](evidence/2026-10-15/continuous-transaction/continuous-evidence-report.json).
+
 - **[SPINE-UI · SPINE-ECO · SPINE-DOC]** Connect corporate discovery, product discovery, and existing workspace entry (2026-10-18).
   - Resolve cross-site URLs through existing compiled bindings, add Open workspace on desktop and phone, preserve signup/login exports, and restrict auth return hints to workspace paths.
   - Link the company attribution with explicit referral tags and add product-only canonical URLs, sitemap, and robots metadata.
