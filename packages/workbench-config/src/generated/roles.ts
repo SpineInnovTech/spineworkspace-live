@@ -1,9 +1,9 @@
 // AUTO-GENERATED from canonical workbench spreadsheets.
 // Do not edit by hand. Run: pnpm run generate:spreadsheets
 //
-// Source version: v2.0
+// Source version: v3.0 (canonical architecture spec alignment)
 
-import type { RoleConfig, RoleId } from "../types";
+import type { RoleConfig, RoleId } from "../types.js";
 import {
   founderConfig,
   customerSuccessConfig,
@@ -17,7 +17,7 @@ import {
   financeConfig,
   legalConfig,
   personalConfig,
-} from "../roles";
+} from "../roles.js";
 
 const DEFAULT_ROLE_CONFIGS: Record<RoleId, RoleConfig | undefined> = {
   founder: founderConfig,

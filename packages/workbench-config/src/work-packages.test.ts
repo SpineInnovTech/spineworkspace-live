@@ -30,7 +30,7 @@ describe("Work packages", () => {
       [
         "Account 360", "Account Health", "Account Master", "Account Team", "At Risk", "Business Context",
         "CS Account Detail", "CS Accounts", "CS Contacts", "CS Decision Log", "CS Meetings", "CS Today",
-        "CSM Accounts Hub", "Engagement Log", "Initiatives", "Insights", "Risk Register",
+        "CSM Accounts Hub", "Customer Onboarding", "Engagement Log", "Initiatives", "Insights", "Risk Register",
         "Stakeholder Outcomes", "Strategic Objectives", "Success Plans", "Value Streams", "Company Growth",
       ].sort()
     );
@@ -40,7 +40,7 @@ describe("Work packages", () => {
 
   it("defines a Sales skeleton with the topology items", () => {
     expect(labels(SALES_PACKAGE.items)).toEqual([
-      "Sales Today", "Pipeline", "Accounts", "Contacts", "Opportunities", "Deals", "Forecast", "Meetings",
+      "Sales Today", "Leads & Qualification", "Pipeline", "Accounts", "Contacts", "Opportunities", "Deals", "Forecast", "Meetings",
       "Activities", "Territory", "Account Plans", "Stakeholders", "Risks", "Business Context",
     ]);
   });
