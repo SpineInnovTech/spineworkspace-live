@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({
   usePathname: () => state.pathname,
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock("@/lib/hooks/use-authenticated-user", async (importOriginal) => ({
