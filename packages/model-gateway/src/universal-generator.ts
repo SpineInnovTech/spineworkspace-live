@@ -24,15 +24,58 @@ export class UniversalAISDKGenerator {
     this.credential = options.credential;
   }
 
+  private prepareMessages(request: ModelRequest): {
+    system?: string;
+    messages?: Array<{ role: "user" | "assistant"; content: string }>;
+    prompt?: string;
+  } {
+    let system = request.systemPrompt;
+    let messages = request.messages;
+
+    if (messages && messages.length > 0) {
+      const systemParts: string[] = [];
+      const nonSystem: Array<{ role: "user" | "assistant"; content: string }> = [];
+
+      for (const m of messages) {
+        if (m.role === "system") {
+          systemParts.push(m.content);
+        } else {
+          nonSystem.push({ role: m.role as "user" | "assistant", content: m.content });
+        }
+      }
+
+      if (systemParts.length > 0) {
+        const uniqueParts: string[] = system ? [system.trim()] : [];
+        for (const part of systemParts) {
+          const trimmed = part.trim();
+          if (trimmed && !uniqueParts.includes(trimmed)) {
+            uniqueParts.push(trimmed);
+          }
+        }
+        system = uniqueParts.join("\n\n");
+      }
+
+      return {
+        system,
+        messages: nonSystem.length > 0 ? nonSystem : undefined,
+        prompt: nonSystem.length === 0 ? request.prompt : undefined,
+      };
+    }
+
+    return {
+      system,
+      prompt: request.prompt,
+    };
+  }
+
   async generate(request: ModelRequest): Promise<ModelResponse> {
     const model = createAISDKLanguageModel(this.route, this.credential);
+    const prepared = this.prepareMessages(request);
 
     const result = await generateText({
       model,
-      system: request.systemPrompt,
-      ...(request.messages && request.messages.length > 0
-        ? { messages: request.messages as any }
-        : { prompt: request.prompt }),
+      system: prepared.system,
+      ...(prepared.messages ? { messages: prepared.messages as any } : { prompt: prepared.prompt! }),
       maxOutputTokens: request.maxTokens,
       temperature: request.temperature,
       maxRetries: 0,
@@ -64,13 +107,12 @@ export class UniversalAISDKGenerator {
 
   async *stream(request: ModelRequest): AsyncIterable<ModelChunk> {
     const model = createAISDKLanguageModel(this.route, this.credential);
+    const prepared = this.prepareMessages(request);
 
     const result = await streamText({
       model,
-      system: request.systemPrompt,
-      ...(request.messages && request.messages.length > 0
-        ? { messages: request.messages as any }
-        : { prompt: request.prompt }),
+      system: prepared.system,
+      ...(prepared.messages ? { messages: prepared.messages as any } : { prompt: prepared.prompt! }),
       maxOutputTokens: request.maxTokens,
       temperature: request.temperature,
       maxRetries: 0,

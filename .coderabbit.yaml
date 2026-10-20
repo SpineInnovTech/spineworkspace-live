@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+version: "2"
+language: "en-US"
+tone_instructions: "Concise, precise, and highly constructive. Focus on architectural conformance, security, type safety, and real defects. Do not generate nitpicks or stylistic noise."
+
+reviews:
+  profile: "assertive"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "dev"
+      - "staging"
+      - "main"
+  path_instructions:
+    - path: "packages/model-gateway/**"
+      instructions: "Ensure no hardcoded vendor fallback chains or static routing tables exist. All inference execution must flow through @spineworkspace/model-gateway with tenant token accounting."
+    - path: "services/**"
+      instructions: "Enforce Rule R13 (no direct edge SQL writes without // EDGE_PROJECTION_WRITE), Rule R20 (all queries must be tenant-scoped), and Rule R21 (model calls routed via createTenantModelGateway)."
+    - path: "apps/**"
+      instructions: "Enforce UI Doctrine: UI components must only render authorized projections and must never directly import vendor LLM SDKs, database SDKs, or raw provider credentials."
+  path_filters:
+    - "!tools/scripts/spreadsheet-importer/**"
+    - "!packages/workbench-config/src/generated/**"
+    - "!sql-migrations/**"
+    - "!migrations/**"
+    - "!.agents/teamwork/**"
+    - "!**/*.lock"
+    - "!**/pnpm-lock.yaml"
+
+chat:
+  auto_reply: true

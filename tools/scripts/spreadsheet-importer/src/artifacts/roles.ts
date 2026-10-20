@@ -63,10 +63,10 @@ export function generateRolesArtifact(
 
   const lines = [
     banner(spreadsheetVersion),
-    `import type { RoleConfig, RoleId } from "../types.js";`,
+    `import type { RoleConfig, RoleId } from "../types";`,
     `import {`,
     ...ROLE_CONFIG_NAMES.map((name) => `  ${name},`),
-    `} from "../roles.js";`,
+    `} from "../roles";`,
     ``,
     `const DEFAULT_ROLE_CONFIGS: Record<RoleId, RoleConfig | undefined> = {`,
     `  founder: founderConfig,`,

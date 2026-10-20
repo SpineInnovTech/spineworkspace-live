@@ -11,6 +11,7 @@ export interface ModelMessage {
 
 export interface ModelRequest {
   prompt: string;
+  model?: string;
   messages?: ModelMessage[];
   systemPrompt?: string;
   maxTokens?: number;
@@ -52,6 +53,7 @@ export type ModelSourceKind =
   | "host"
   | "tenant_provider"
   | "platform_free"
+  | "platform_managed"
   | "other_inference";
 
 export type ModelExecutionMode = "host_execution" | "direct_inference";
@@ -126,6 +128,7 @@ export interface IntelligenceRequirements {
   capabilityFloor?: IntelligenceCapabilityFloor;
   dataClassification?: "public" | "internal" | "confidential" | "restricted" | "personal";
   preferredCostPolicy?: "cheapest_sufficient" | "highest_capability" | "free_only";
+  preferredModelId?: string;
   maxStalenessMs?: number;
 }
 

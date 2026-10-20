@@ -235,7 +235,21 @@ export function convertStandardProviderCatalog(
         : modelId;
 
     const idLower = modelId.toLowerCase();
-    const capabilities: string[] = ["chat"];
+
+    // Extract supplied capabilities: supports array, comma-separated string, or boolean map object { tools: true, vision: true }
+    let rawCaps: string[] = [];
+    if (Array.isArray(model.capabilities)) {
+      rawCaps = model.capabilities.filter((c): c is string => typeof c === "string");
+    } else if (typeof model.capabilities === "string") {
+      rawCaps = model.capabilities.split(",").map((s) => s.trim()).filter(Boolean);
+    } else if (model.capabilities && typeof model.capabilities === "object") {
+      rawCaps = Object.entries(model.capabilities)
+        .filter(([, v]) => Boolean(v))
+        .map(([k]) => k.trim());
+    }
+
+    // Inferred baseline capabilities
+    const inferredCaps: string[] = ["chat"];
     if (
       idLower.includes("reason") ||
       idLower.includes("deepseek-r1") ||
@@ -243,15 +257,39 @@ export function convertStandardProviderCatalog(
       idLower.includes("o3") ||
       idLower.includes("thinking")
     ) {
-      capabilities.push("reasoning");
+      inferredCaps.push("reasoning");
     }
-    if (idLower.includes("code") || idLower.includes("coder")) {
-      capabilities.push("coding");
+    if (idLower.includes("code") || idLower.includes("coder") || idLower.includes("codestral")) {
+      inferredCaps.push("coding");
     }
-    if (idLower.includes("vision") || idLower.includes("vl") || idLower.includes("gemini")) {
-      capabilities.push("vision");
+    if (
+      idLower.includes("vision") ||
+      idLower.includes("vl") ||
+      idLower.includes("gemini") ||
+      idLower.includes("gpt-4o") ||
+      idLower.includes("claude-3")
+    ) {
+      inferredCaps.push("vision");
     }
-    capabilities.push("tools");
+    inferredCaps.push("tools");
+
+    // Merge supplied capabilities with inferred capabilities without duplicates
+    const capabilities = Array.from(new Set([...rawCaps, ...inferredCaps]));
+
+    // Extract supplied modalities: supports array, comma-separated string, or boolean map object
+    let rawModalities: string[] = [];
+    if (Array.isArray(model.modalities)) {
+      rawModalities = model.modalities.filter((m): m is string => typeof m === "string");
+    } else if (typeof model.modalities === "string") {
+      rawModalities = model.modalities.split(",").map((s) => s.trim()).filter(Boolean);
+    } else if (model.modalities && typeof model.modalities === "object") {
+      rawModalities = Object.entries(model.modalities)
+        .filter(([, v]) => Boolean(v))
+        .map(([k]) => k.trim());
+    }
+
+    const inferredModalities = capabilities.includes("vision") ? ["text", "image"] : ["text"];
+    const modalities = Array.from(new Set([...rawModalities, ...inferredModalities]));
 
     const contextLength =
       typeof model.context_window === "number"
@@ -284,14 +322,14 @@ export function convertStandardProviderCatalog(
       source_kind: "tenant_provider",
       execution_mode: "direct_inference",
       tenant_id: context.tenantId,
-      workspace_id: context.workspaceId,
+      workspace_id: context.workspaceId || undefined,
       connection_id: context.connectionId,
       actor_id: context.actorId,
       capabilities,
       tier_class: tierClass,
       context_window: contextLength,
       max_output_tokens: maxOutputTokens,
-      modalities: capabilities.includes("vision") ? ["text", "image"] : ["text"],
+      modalities,
       observed_at: now,
       discovered_via: "provider_catalog",
       attestation_level: "server_verified",

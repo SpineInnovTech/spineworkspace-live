@@ -50,9 +50,20 @@ export interface SharedConnection {
   metadata: Record<string, string>;
 }
 
+export interface ProviderCredentialRecord {
+  credentialRef: string;
+  tenantId: string;
+  providerId: string;
+  apiKey: string;
+  baseUrl?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface TenantStore {
   apiKeys: Map<string, ApiKeyRecord>;
   connections: Map<string, SharedConnection>;
+  credentials: Map<string, ProviderCredentialRecord>;
 }
 
 // ---------------------------------------------------------------------------
@@ -69,7 +80,7 @@ function tenantStore(tenantId: string): TenantStore {
   }
   let store = globalStore.__iwTenantStores.get(tenantId);
   if (!store) {
-    store = { apiKeys: new Map(), connections: new Map() };
+    store = { apiKeys: new Map(), connections: new Map(), credentials: new Map() };
     globalStore.__iwTenantStores.set(tenantId, store);
   }
   return store;
@@ -136,14 +147,30 @@ export function upsertConnection(connection: SharedConnection): SharedConnection
   const store = tenantStore(connection.tenantId);
   const existing = store.connections.get(connection.provider);
   if (existing && existing.status === "connected") {
-    // Never create a duplicate — merge app usage into the shared connection.
+    // Never create a duplicate — merge app usage and metadata into the shared connection.
     const apps = new Set([...existing.usedByApps, ...connection.usedByApps]);
     existing.usedByApps = Array.from(apps);
     existing.scopes = Array.from(new Set([...existing.scopes, ...connection.scopes]));
+    existing.metadata = { ...existing.metadata, ...connection.metadata };
     return existing;
   }
   store.connections.set(connection.provider, connection);
   return connection;
+}
+
+export function saveProviderCredential(record: ProviderCredentialRecord): void {
+  tenantStore(record.tenantId).credentials.set(record.credentialRef, record);
+}
+
+export function getProviderCredential(
+  tenantId: string,
+  credentialRef: string
+): ProviderCredentialRecord | undefined {
+  return tenantStore(tenantId).credentials.get(credentialRef);
+}
+
+export function listProviderCredentials(tenantId: string): ProviderCredentialRecord[] {
+  return Array.from(tenantStore(tenantId).credentials.values());
 }
 
 export function markConnectionUsedBy(

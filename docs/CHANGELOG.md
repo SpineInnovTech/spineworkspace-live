@@ -22,6 +22,17 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-CAP · SPINE-SEC · SPINE-OPS]** Deliver Host-Derived Model Fabric, Provider Connect, and Governed Model Resolution (2026-10-20).
+  - Implement dynamic model routing over connected hosts and 35+ inference providers via `@ai-sdk` language model abstraction without hardcoded runtime model dictionaries.
+  - Map explicit `fast` tier requests to the fast capability floor and add `platform_managed` source kind for deployment-level keys without claiming sovereign tenant ownership.
+  - Persist plaintext provider credentials in platform governed secret plane and resolve credential references safely.
+  - Omit artificial workspace scoping for tenant-wide provider connections and honor declared custom-model capabilities/modalities.
+  - Hydrate connected inference providers on mount in Platform Console and propagate user-configured models into cognitive brain streaming.
+  - Normalize universal AI SDK generator messages to combine system-role messages into top-level system prompts without duplicating identical strings.
+  - Fix generated roles import extension (`../roles` instead of `../roles.js`) ensuring Next.js webpack builds resolve cleanly.
+  - **Proof:** `pnpm check:architecture` (24/24 boundaries), `pnpm check:generated-spreadsheets`, `pnpm check:deployment-policy`, `@spineworkspace/model-gateway` vitest (39/39), `scripts/test-connected-model-journey.mjs` (8/8), full monorepo build without known-red (44/44 successful).
+  - **Boundary:** Development and pre-release validation; external deployment verified separately.
+
 - **[SPINE-OPS · SPINE-AUTH · SPINE-EXEC]** Certify 10-stage Customer Zero continuous business transaction across deployed edge and context stores (2026-10-20).
   - Verify genuine Descope IdP authentication, tenant connection bindings in remote D1, source-backed Neon Business Context, federated Account 360 projection, Twin work/goal formulation, fail-closed governed capability dispatch (`crm.task.create` → `github.issue.create@1`), external GitHub issue creation with independent GET readback, cryptographic HMAC execution receipt verification, unified multi-store work recovery, second-host retrieval over deployed Spine Network MCP, and 9 multi-tenant isolation edge drills.
   - Fix D1 test runner environment configuration to prefer canonical Infisical credentials and export `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `GOVERN_SERVICE_SECRET` into child Wrangler executions while preserving explicit caller environment overrides.

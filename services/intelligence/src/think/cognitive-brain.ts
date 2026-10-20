@@ -423,7 +423,7 @@ app.post("/v1/brainstorm", async (c) => {
     return c.json({ error: "Invalid JSON body" }, 400);
   }
 
-  const { query, context } = body;
+  const { query, context, model: requestModel } = body;
   if (!query) return c.json({ error: "query is required" }, 400);
 
   // Get AI configuration for tenant/user
@@ -522,6 +522,7 @@ Response Style:
 - End with 2-3 actionable suggestions`;
 
         try {
+          const chosenModel = requestModel || aiConfig?.brainstorm_model;
           const tenantId = context?.tenantId || (c.req as any)?.header?.("x-tenant-id") || "default";
           const gateway = createTenantModelGateway({
             tenantId,
@@ -532,8 +533,13 @@ Response Style:
           for await (const chunk of gateway.stream!({
             prompt: query,
             systemPrompt,
+            model: chosenModel,
             temperature: modelParams.temperature,
             maxTokens: modelParams.max_tokens,
+            metadata: {
+              intent: "reasoning",
+              preferredModelId: chosenModel,
+            },
           })) {
             if (chunk.content) {
               send({

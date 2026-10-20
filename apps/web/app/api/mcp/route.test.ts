@@ -1,8 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GET, OPTIONS, POST } from "./route";
 
 describe("governed workspace MCP proxy boundary", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new Error("fetch failed (governed gateway unreachable)"))
+    );
+  });
   it("fails closed when governed MCP gateway is unreachable", async () => {
     const response = await GET();
     const body = await response.json();
