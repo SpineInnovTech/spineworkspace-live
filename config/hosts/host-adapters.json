@@ -344,6 +344,54 @@
       ],
       "auth": "api-key:env:JULES_API_KEY",
       "requiredSecretRefs": ["JULES_API_KEY"]
+    },
+    {
+      "id": "google-gemini",
+      "kind": "ai-host",
+      "name": "Google Gemini & Antigravity",
+      "mcp": {
+        "paths": [],
+        "extractor": "serverMap",
+        "key": "mcpServers"
+      },
+      "skills": [],
+      "plugins": [],
+      "context_files": [],
+      "agents": [],
+      "chat_stores": [],
+      "memory_stores": [],
+      "accounts": [
+        {
+          "provider": "google",
+          "extractor": "codexAuthMode"
+        }
+      ],
+      "auth": "oauth2:authorization_code",
+      "requiredSecretRefs": []
+    },
+    {
+      "id": "gemini",
+      "kind": "ai-host",
+      "name": "Google Gemini",
+      "mcp": {
+        "paths": [],
+        "extractor": "serverMap",
+        "key": "mcpServers"
+      },
+      "skills": [],
+      "plugins": [],
+      "context_files": [],
+      "agents": [],
+      "chat_stores": [],
+      "memory_stores": [],
+      "accounts": [
+        {
+          "provider": "google",
+          "extractor": "codexAuthMode"
+        }
+      ],
+      "auth": "oauth2:authorization_code",
+      "requiredSecretRefs": []
     }
   ]
 }

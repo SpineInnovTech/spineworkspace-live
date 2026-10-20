@@ -50,7 +50,7 @@ const ALL_BRIDGE_TOOLS = [
   "fetch_secret_refs",
 ];
 
-const PUBLIC_PROFILES = ["chatgpt", "claude", "perplexity"] as const;
+const PUBLIC_PROFILES = ["chatgpt", "claude", "gemini", "perplexity"] as const;
 
 describe("Continuity Bridge distribution profiles", () => {
   it("publishes exactly the 29 ratified semantic Spine tools (ADR-2026-09-27-02)", () => {
