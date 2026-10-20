@@ -97,6 +97,9 @@ If the context does not contain enough information, say so explicitly and do not
       purpose: "ai-chat",
     };
 
+    const requestedRouteId = typeof body.routeId === "string" ? body.routeId : undefined;
+    const requestedModelId = typeof body.modelId === "string" ? body.modelId : undefined;
+
     const requirements: IntelligenceRequirements = {
       intent: "chat",
       capabilityFloor: {
@@ -108,6 +111,21 @@ If the context does not contain enough information, say so explicitly and do not
     const availableRoutes: ModelRoute[] = [];
 
     if (process.env.OPENAI_API_KEY?.trim()) {
+      availableRoutes.push({
+        route_id: "openai:gpt-4o",
+        model_id: "gpt-4o",
+        provider_id: "openai",
+        driver_type: "openai",
+        source_kind: "tenant_provider",
+        execution_mode: "direct_inference",
+        capabilities: ["chat", "coding", "vision", "tools", "reasoning"],
+        tier_class: "frontier",
+        observed_at: now,
+        discovered_via: "dynamic_discovery",
+        attestation_level: "server_verified",
+        authorization_state: "authorized",
+        health_status: "healthy",
+      });
       availableRoutes.push({
         route_id: "openai:gpt-4o-mini",
         model_id: "gpt-4o-mini",
@@ -127,6 +145,21 @@ If the context does not contain enough information, say so explicitly and do not
 
     if (process.env.ANTHROPIC_API_KEY?.trim()) {
       availableRoutes.push({
+        route_id: "anthropic:claude-3-7-sonnet",
+        model_id: "claude-3-7-sonnet-20250219",
+        provider_id: "anthropic",
+        driver_type: "anthropic",
+        source_kind: "tenant_provider",
+        execution_mode: "direct_inference",
+        capabilities: ["chat", "coding", "vision", "tools", "reasoning"],
+        tier_class: "frontier",
+        observed_at: now,
+        discovered_via: "dynamic_discovery",
+        attestation_level: "server_verified",
+        authorization_state: "authorized",
+        health_status: "healthy",
+      });
+      availableRoutes.push({
         route_id: "anthropic:claude-3-5-haiku",
         model_id: "claude-3-5-haiku-20241022",
         provider_id: "anthropic",
@@ -134,6 +167,24 @@ If the context does not contain enough information, say so explicitly and do not
         source_kind: "tenant_provider",
         execution_mode: "direct_inference",
         capabilities: ["chat", "coding", "tools"],
+        tier_class: "fast",
+        observed_at: now,
+        discovered_via: "dynamic_discovery",
+        attestation_level: "server_verified",
+        authorization_state: "authorized",
+        health_status: "healthy",
+      });
+    }
+
+    if (process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) {
+      availableRoutes.push({
+        route_id: "google:gemini-2.5-flash",
+        model_id: "gemini-2.5-flash",
+        provider_id: "google",
+        driver_type: "google",
+        source_kind: "tenant_provider",
+        execution_mode: "direct_inference",
+        capabilities: ["chat", "coding", "vision", "tools", "reasoning"],
         tier_class: "fast",
         observed_at: now,
         discovered_via: "dynamic_discovery",
@@ -162,27 +213,39 @@ If the context does not contain enough information, say so explicitly and do not
       });
     }
 
-    const resolution = resolveConnectedModelRoute(authority, requirements, availableRoutes);
-
-    if (
-      resolution.state === "activation_required" ||
-      resolution.state === "unavailable" ||
-      resolution.state === "authorization_denied"
-    ) {
-      return NextResponse.json({
-        response:
-          "No connected AI model is available for your workspace. Please connect a host (such as ChatGPT, Claude, or Gemini) or configure an inference provider in Connected Ecosystem.",
-        context_state: "activation_required",
-        authority: "trusted_server_context",
-      });
+    // Resolve route: if explicitly requested and valid, use it; otherwise use governed resolution
+    let selectedRoute: ModelRoute | undefined;
+    if (requestedRouteId || requestedModelId) {
+      selectedRoute = availableRoutes.find(
+        (r) => r.route_id === requestedRouteId || r.model_id === requestedModelId
+      );
     }
 
-    const selectedRoute = resolution.route;
+    if (!selectedRoute) {
+      const resolution = resolveConnectedModelRoute(authority, requirements, availableRoutes);
+
+      if (
+        resolution.state === "activation_required" ||
+        resolution.state === "unavailable" ||
+        resolution.state === "authorization_denied"
+      ) {
+        return NextResponse.json({
+          response:
+            "No connected AI model is available for your workspace. Please connect a host (such as ChatGPT, Claude, or Gemini) or configure an inference provider in Connected Ecosystem.",
+          context_state: "activation_required",
+          authority: "trusted_server_context",
+        });
+      }
+      selectedRoute = resolution.route;
+    }
+
     const credentialKey =
       selectedRoute.provider_id === "openai"
         ? process.env.OPENAI_API_KEY
         : selectedRoute.provider_id === "anthropic"
         ? process.env.ANTHROPIC_API_KEY
+        : selectedRoute.provider_id === "google"
+        ? (process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY)
         : process.env.OPENROUTER_API_KEY;
 
     const generator = new UniversalAISDKGenerator({
