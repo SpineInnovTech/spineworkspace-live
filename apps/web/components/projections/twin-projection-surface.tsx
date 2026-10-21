@@ -23,20 +23,19 @@ import { HostEstatePanel } from "@/components/projections/host-estate-panel";
 import { TwinWorkSurface } from "@/components/workbench/surfaces/twin-work-surface";
 import { TwinChatView } from "@/components/workbench/twin/twin-chat-view";
 import { TwinGoalBoard } from "@/components/workbench/twin/twin-goal-board";
-import { ExecutionTimeline } from "@/components/workbench/twin/execution-timeline";
 import { ArtifactInspector } from "@/components/workbench/twin/artifact-inspector";
-import { AgentActivity } from "@/components/workbench/twin/agent-activity";
-import { resolveAgentsForRole } from "@/lib/agents/role-agent-resolver";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import { useDepartment } from "@/components/providers/department-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import {
-  ShieldCheck,
   ExternalLink,
 } from "lucide-react";
-import type { TwinGoal, TwinSpecializedAgent } from "@spineworkspace/contracts";
+import type { TwinGoal } from "@spineworkspace/contracts";
+import { TwinBrainTab } from "@/components/workbench/twin/platform-tabs/twin-brain-tab";
+import { TwinMcpHubTab } from "@/components/workbench/twin/platform-tabs/twin-mcp-hub-tab";
+import { TwinAgentFleetTab } from "@/components/workbench/twin/platform-tabs/twin-agent-fleet-tab";
+import { TwinApprovalQueueTab } from "@/components/workbench/twin/platform-tabs/twin-approval-queue-tab";
 
 type Ready = Extract<ProjectionRouteResult, { status: "ready" }>;
 type Workbench = Ready["payload"]["workbench"];
@@ -169,18 +168,6 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
     user?.roles?.[0] ||
     (typeof slug === "string" ? slug : "sales-rep");
 
-  const roleAgents = resolveAgentsForRole(userRole);
-
-  const specializedMesh: TwinSpecializedAgent[] = roleAgents.map((ag) => ({
-    id: ag.id,
-    name: ag.name,
-    role: "domain_specialist_agent",
-    status: "idle",
-    currentTask: ag.description,
-    governanceBoundary: `${(ag.domain || "core").toUpperCase()} Domain · Supervised`,
-    lastActive: "Ready",
-  }));
-
   const goalEntities = wb.entities["goal"] ?? [];
   const firstGoal = goalEntities[0];
   const activeGoal: TwinGoal = {
@@ -199,64 +186,15 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
         return <TwinChatView />;
 
       case "active-work":
-        return <TwinWorkSurface domainId={wb.department} />;
-
-      case "agent-fleet":
         return (
-          <div className="space-y-6" data-testid="twin-agent-fleet-section">
-            {/* Role-Gating Banner */}
-            <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-indigo-500/20 bg-indigo-50/20 dark:bg-indigo-950/20">
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-                <div>
-                  <h3 className="text-sm font-bold text-foreground">
-                    Role-Gated Agent Mesh ({userRole})
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    Only authorized domain specialists matching your role are provisioned. Zero cross-department leakage.
-                  </p>
-                </div>
-              </div>
-              <Badge variant="outline" className="text-xs font-mono border-indigo-500/30 text-indigo-600 dark:text-indigo-400">
-                {roleAgents.length} Agents Authorized
-              </Badge>
-            </div>
-
-            {/* Governed Sub-Agent Mesh */}
-            <AgentActivity agents={specializedMesh} />
-
-            {/* Detailed Agent Capabilities */}
-            <Section title="Specialized Agent Catalog">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {roleAgents.map((agent) => (
-                  <Card key={agent.id} className="border border-border/80 bg-card/60 rounded-xl p-4 space-y-2.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <span className="font-bold text-sm text-foreground">{agent.name}</span>
-                        <p className="text-xs text-muted-foreground mt-0.5">{agent.description}</p>
-                      </div>
-                      <Badge variant="secondary" className="text-[10px] uppercase font-mono">
-                        {agent.domain || "core"}
-                      </Badge>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {agent.capabilities.map((cap) => (
-                        <span
-                          key={cap.id}
-                          className="px-2 py-0.5 text-[10px] rounded-md bg-muted text-muted-foreground font-mono"
-                          title={cap.description}
-                        >
-                          {cap.name}
-                        </span>
-                      ))}
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            </Section>
+          <div className="space-y-8" data-testid="twin-active-work-section">
+            <TwinWorkSurface domainId={wb.department} />
+            <TwinApprovalQueueTab />
           </div>
         );
+
+      case "agent-fleet":
+        return <TwinAgentFleetTab userRole={userRole} domain={wb.department} />;
 
       case "plans-goals":
         return (
@@ -300,32 +238,10 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
         );
 
       case "memory-continuity":
-        return (
-          <div className="space-y-6">
-            <div className="p-4 rounded-xl border border-border bg-muted/20">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Organizational Memory Plane (D1 Staging → Approved)
-              </h3>
-              <p className="text-xs text-muted-foreground mt-1">
-                Governed memory promotions and historical context preserved with continuity across sessions.
-              </p>
-            </div>
-            <List items={rowsFromUnknown(twin.memory, "memory")} />
-          </div>
-        );
+        return <TwinBrainTab />;
 
       case "capabilities-mcp":
-        return (
-          <div className="space-y-6">
-            <Section title="Pending Governance Approvals">
-              <List items={proposalRows(twin.recent_proposals)} />
-            </Section>
-            <ExecutionTimeline />
-            <Section title="Active Capabilities">
-              <List items={capabilityRows(twin.active_capabilities)} />
-            </Section>
-          </div>
-        );
+        return <TwinMcpHubTab />;
 
       case "ai-models":
         return (

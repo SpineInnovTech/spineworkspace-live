@@ -20,6 +20,7 @@
     {
       "id": "openai-chatgpt",
       "kind": "ai-host",
+      "host_family": "chatgpt",
       "name": "OpenAI ChatGPT & Deep Research",
       "mcp": {
         "paths": [],
@@ -50,6 +51,7 @@
     {
       "id": "claude-code",
       "kind": "ai-agent",
+      "host_family": "claude",
       "mcp": {
         "paths": [
           "~/.claude.json"
@@ -108,6 +110,7 @@
     {
       "id": "claude-desktop",
       "kind": "ai-agent",
+      "host_family": "claude",
       "mcp": {
         "paths": [
           "~/Library/Application Support/Claude/claude_desktop_config.json"
@@ -182,6 +185,7 @@
     {
       "id": "opencode",
       "kind": "ai-agent",
+      "host_family": "opencode",
       "mcp": {
         "paths": [
           "~/.config/opencode/opencode.json"
@@ -201,6 +205,12 @@
         {
           "name": "sessions",
           "path": "~/.local/share/opencode/storage"
+        }
+      ],
+      "models": [
+        {
+          "extractor": "hostModel",
+          "path": "~/.config/opencode/opencode.json"
         }
       ],
       "model_providers": [
@@ -379,6 +389,7 @@
     {
       "id": "google-gemini",
       "kind": "ai-host",
+      "host_family": "gemini",
       "name": "Google Gemini & Antigravity",
       "mcp": {
         "paths": [],
@@ -409,6 +420,7 @@
     {
       "id": "gemini",
       "kind": "ai-host",
+      "host_family": "gemini",
       "name": "Google Gemini",
       "mcp": {
         "paths": [],
@@ -433,6 +445,27 @@
           "extractor": "codexAuthMode"
         }
       ],
+      "auth": "oauth2:authorization_code",
+      "requiredSecretRefs": []
+    },
+    {
+      "id": "perplexity",
+      "kind": "ai-host",
+      "host_family": "perplexity",
+      "name": "Perplexity",
+      "mcp": {
+        "paths": [],
+        "extractor": "serverMap",
+        "key": "mcpServers"
+      },
+      "skills": [],
+      "plugins": [],
+      "context_files": [],
+      "agents": [],
+      "chat_stores": [],
+      "memory_stores": [],
+      "models": [],
+      "accounts": [],
       "auth": "oauth2:authorization_code",
       "requiredSecretRefs": []
     }

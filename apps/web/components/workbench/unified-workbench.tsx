@@ -43,6 +43,8 @@ import { WorkbenchLibrarySurface } from "./surfaces/workbench-library-surface";
 
 export interface UnifiedWorkbenchProps {
   initialSurface?: WorkbenchSurface;
+  initialDomainId?: string;
+  initialViewId?: string;
   userRole?: string;
   userDepartment?: string;
   principalId?: string;
@@ -56,6 +58,8 @@ export interface UnifiedWorkbenchProps {
 
 export function UnifiedWorkbench({
   initialSurface = "workbench",
+  initialDomainId,
+  initialViewId,
   userRole: userRoleProp,
   userDepartment: userDepartmentProp,
   principalId: principalIdProp,
@@ -98,10 +102,36 @@ export function UnifiedWorkbench({
   // Active surface: "workbench" (S1) | "canvas" (S2) | "twin" (S3) | "library" (S4)
   const [surface, setSurface] = useState<WorkbenchSurface>(initialSurface);
 
-  // Active domain (initialized from authorized context's primary domain)
-  const [currentDomainId, setCurrentDomainId] = useState<string>(
-    authorizedContext.primaryDomainId
-  );
+  // Active domain: strictly anchored to role. If multi-domain authority exists and initialDomainId is allowed, use it; otherwise primary domain
+  const [currentDomainId, setCurrentDomainId] = useState<string>(() => {
+    if (
+      initialDomainId &&
+      authorizedContext.domainAccessMode === "all_domains" &&
+      authorizedContext.allowedDomainIds.includes(initialDomainId)
+    ) {
+      return initialDomainId;
+    }
+    return authorizedContext.primaryDomainId;
+  });
+
+  // Keep browser URL synchronized with surface and domain state
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.history?.replaceState) return;
+    const params = new URLSearchParams(window.location.search);
+    let changed = false;
+    if (params.get("surface") !== surface) {
+      params.set("surface", surface);
+      changed = true;
+    }
+    if (params.get("domain") !== currentDomainId) {
+      params.set("domain", currentDomainId);
+      changed = true;
+    }
+    if (changed) {
+      const newUrl = `${window.location.pathname}?${params.toString()}`;
+      window.history.replaceState(null, "", newUrl);
+    }
+  }, [surface, currentDomainId]);
 
   // Contextual handoff for Twin
   const [focalContext, setFocalContext] = useState<SelectedEntity | null>(null);
@@ -284,6 +314,7 @@ export function UnifiedWorkbench({
             onOpenCanvas={() => setSurface("canvas")}
             records={records}
             onSelectEntity={onSelectEntity}
+            initialViewId={initialViewId}
           />
         )}
 
@@ -308,6 +339,7 @@ export function UnifiedWorkbench({
             receiptId={twinReceiptId}
             onReceiptIdChange={setTwinReceiptId}
             domainId={currentDomainId}
+            userRole={userRole}
           />
         )}
 

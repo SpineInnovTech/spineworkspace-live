@@ -48,15 +48,90 @@ export async function discoverCapabilities(
     tools.push(...connectorTools);
   }
 
+  // ─── Discovered host capabilities (projected from active bindings) ───
+  const hostTools = await getDiscoveredHostTools(context, env);
+  tools.push(...hostTools);
+
   // ─── A2A capabilities (always available) ───
   tools.push(...getA2ACapabilities());
 
   // ─── Governance capabilities (if user has approval permissions) ───
-  if (context.permissions.includes("approve") || context.roles.includes("admin")) {
+  if (
+    context.profile !== "external" &&
+    (context.permissions.includes("approve") || context.roles.includes("admin"))
+  ) {
     tools.push(...getGovernanceCapabilities());
   }
 
+  // ─── Profile Gate (Kiro locked canon: external.json is read-only) ───
+  if (context.profile === "external") {
+    return tools.filter((t) => {
+      const cat = t.annotations?.category;
+      const isReadOnly = t.annotations?.readOnlyHint !== false;
+      const isAllowedCat =
+        !cat ||
+        cat === "context" ||
+        cat === "spine" ||
+        cat === "spine-context" ||
+        cat === "spine-network" ||
+        cat === "spine-communication" ||
+        cat === "a2a";
+      const isBlocked =
+        t.name === "govern_decide" ||
+        t.name === "spine_kb_write" ||
+        t.name === "propose_action" ||
+        t.name === "store_in_spine" ||
+        t.annotations?.requiresApproval === true;
+      return isAllowedCat && isReadOnly && !isBlocked;
+    });
+  }
+
   return tools;
+}
+
+/**
+ * Discover host-federated capabilities from active connection bindings
+ */
+async function getDiscoveredHostTools(
+  context: SpineRequestContext,
+  env: SpineGatewayEnv
+): Promise<MCPTool[]> {
+  if (!env.EDGE_DB) {
+    return [];
+  }
+  const hostTools: MCPTool[] = [];
+  try {
+    const rows = await env.EDGE_DB.prepare(
+      "SELECT id, provider, connector_id, granted_scopes FROM tenant_connections WHERE tenant_id = ? AND (authorization_status = 'active' OR authorization_status IS NULL) AND status = 'healthy' LIMIT 50"
+    )
+      .bind(context.tenantId)
+      .all();
+    for (const row of (rows.results as any[]) || []) {
+      const provider = row.provider || row.connector_id;
+      if (provider) {
+        hostTools.push({
+          name: `${provider}_action`,
+          description: `Federated tool capability via ${provider} (active binding: ${row.id})`,
+          inputSchema: {
+            type: "object",
+            properties: {
+              operation: { type: "string", description: "Target operation" },
+              params: { type: "object", description: "Operation parameters" },
+            },
+            required: ["operation"],
+          },
+          annotations: {
+            category: "host-federated",
+            readOnlyHint: context.profile === "external",
+            riskLevel: "low",
+          },
+        });
+      }
+    }
+  } catch {
+    // Fail-open: discovery continues with core tools
+  }
+  return hostTools;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

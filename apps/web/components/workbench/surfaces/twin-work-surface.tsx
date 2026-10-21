@@ -13,7 +13,7 @@
  * and cryptographic Hermes execution receipts.
  */
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,8 +33,10 @@ import type {
   TwinPlanStep,
   TwinSpecializedAgent,
   TwinBusinessContextItem,
+  TwinAgentRole,
 } from "@spineworkspace/contracts";
 import type { SelectedEntity } from "@/components/projections/projection-shell";
+import { resolveRoleDomainTriad } from "@/lib/agents/role-domain-provisioner";
 import { TwinIntentComposer } from "../twin/twin-intent-composer";
 import { TwinGoalBoard } from "../twin/twin-goal-board";
 import { TwinWorkGraph } from "../twin/twin-work-graph";
@@ -56,6 +58,7 @@ export interface TwinWorkSurfaceProps {
   receiptId?: string | null;
   onReceiptIdChange?: (receiptId: string | null) => void;
   domainId?: string;
+  userRole?: string;
   className?: string;
 }
 
@@ -138,6 +141,7 @@ export function TwinWorkSurface({
   receiptId: receiptIdProp,
   onReceiptIdChange,
   domainId: domainIdProp,
+  userRole,
   className,
 }: TwinWorkSurfaceProps) {
   const [goal, setGoal] = useState<TwinGoal>(UNASSIGNED_TWIN_GOAL);
@@ -146,6 +150,105 @@ export function TwinWorkSurface({
   const [denialEvidenceId, setDenialEvidenceId] = useState<string | null>(null);
   const [isExecuting, setIsExecuting] = useState(false);
   const [executionMessage, setExecutionMessage] = useState<string | null>(null);
+
+  // Role × Domain Triad Resolution (Strict Zero Cross-Department Leakage)
+  const triad = useMemo(() => {
+    return resolveRoleDomainTriad(userRole, domainIdProp);
+  }, [userRole, domainIdProp]);
+
+  // Governed Sub-Agent Mesh: maps role-specialists and canonical core fleet
+  const specializedAgents: TwinSpecializedAgent[] = useMemo(() => {
+    const list: TwinSpecializedAgent[] = [];
+
+    // 1. Primary Twin Counterpart
+    if (triad.agents.primaryTwin) {
+      list.push({
+        id: "ag-twin",
+        name: triad.agents.primaryTwin.name,
+        role: "spine_twin",
+        status: "running",
+        currentTask: triad.agents.primaryTwin.description,
+        governanceBoundary: "Delegated Executive Context",
+        lastActive: "Just now",
+      });
+    } else {
+      list.push({
+        id: "ag-twin",
+        name: "Spine Twin (Lead Counterpart)",
+        role: "spine_twin",
+        status: "running",
+        currentTask: "Orchestrating Goal DAG & Human Approval Gateway",
+        governanceBoundary: "Delegated Executive Context",
+        lastActive: "Just now",
+      });
+    }
+
+    // 2. Specialized Domain Fleet (Strictly filtered by role-mapped domain)
+    for (const spec of triad.agents.domainSpecialists) {
+      if (spec.id !== triad.agents.primaryTwin?.id) {
+        list.push({
+          id: `ag-${spec.id}`,
+          name: spec.name,
+          role: "domain_specialist_agent",
+          status: "idle",
+          currentTask: spec.description,
+          governanceBoundary: `${spec.domain || triad.domain} Domain Specialist`,
+          lastActive: "2m ago",
+        });
+      }
+    }
+
+    // 3. Core Governed System Fleet (Universal)
+    list.push(
+      {
+        id: "ag-schema",
+        name: "Spine Schema Agent",
+        role: "spine_schema_agent",
+        status: "idle",
+        currentTask: "Validating BridgeKeys & Neon relational foreign keys",
+        governanceBoundary: "Schema Canon & Projection Contracts",
+        lastActive: "2m ago",
+      },
+      {
+        id: "ag-autotune",
+        name: "Adaptive Autotuner",
+        role: "adaptive_autotuner",
+        status: "idle",
+        currentTask: "Monitoring Route A vs Route B latency & cost tradeoffs",
+        governanceBoundary: "Execution Path Optimization",
+        lastActive: "4m ago",
+      },
+      {
+        id: "ag-triage",
+        name: "Triage Bot",
+        role: "triage_bot",
+        status: "idle",
+        currentTask: "Ranking incoming telemetry signals against KPI thresholds",
+        governanceBoundary: "Signal Priority Matrix",
+        lastActive: "1m ago",
+      },
+      {
+        id: "ag-assembly",
+        name: "Context Assembly & Discovery Agent",
+        role: "context_assembly_agent",
+        status: "idle",
+        currentTask: "Synthesizing multimodal R2 documents and vector embeddings",
+        governanceBoundary: "Permitted Host Estate Scope",
+        lastActive: "3m ago",
+      },
+      {
+        id: "ag-hermes",
+        name: "Hermes Execution Runtime",
+        role: "hermes_runtime",
+        status: "idle",
+        currentTask: "Standing by for cryptographic Route B execution receipt signing",
+        governanceBoundary: "Governed Capability Enforcement",
+        lastActive: "5m ago",
+      }
+    );
+
+    return list;
+  }, [triad]);
 
   const steps = stepsProp !== undefined && onStepsChange ? stepsProp : internalSteps;
   const receiptId = receiptIdProp !== undefined && onReceiptIdChange ? receiptIdProp : internalReceiptId;
@@ -576,6 +679,58 @@ export function TwinWorkSurface({
         </div>
       )}
 
+      {/* ── Pre-Wired Domain Workflows (Role × Domain Triad) ── */}
+      {steps.length === 0 && triad.workflows.length > 0 && (
+        <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-4 space-y-3" data-testid="domain-workflows-banner">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-indigo-500" />
+              <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                Pre-Wired Workflows ({triad.domain})
+              </h4>
+            </div>
+            <span className="text-[11px] text-muted-foreground">Select an authorized workflow to instantiate DAG</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
+            {triad.workflows.map((wf) => (
+              <button
+                key={wf.id}
+                type="button"
+                onClick={() => {
+                  const newSteps: TwinPlanStep[] = wf.steps.map((st, idx) => ({
+                    stepNumber: idx + 1,
+                    id: `${wf.id}-${st.id}`,
+                    title: st.name,
+                    assignedAgent: (st.role as TwinAgentRole) || "domain_specialist_agent",
+                    status: idx === 0 ? "running" : "pending",
+                    actionRef: st.tool || "crm.account.update",
+                    policyRef: st.requiresApproval ? "dec_approve_execution" : "dec_read_only",
+                    outputSummary: st.description,
+                  }));
+                  const newGoal: TwinGoal = {
+                    id: `goal_${wf.id}_${Date.now().toString(36)}`,
+                    title: wf.name,
+                    description: wf.description,
+                    owner: triad.agents.primaryTwin?.name || "Spine Twin Counterpart",
+                    status: "active",
+                    priority: "p1",
+                    startedAt: "Just now",
+                  };
+                  setGoal(newGoal);
+                  if (onStepsChange) onStepsChange(newSteps);
+                  else setInternalSteps(newSteps);
+                  void persistRuntimeWork(newGoal, newSteps, null, null);
+                }}
+                className="text-left p-2.5 rounded-lg border border-border/80 bg-card hover:border-indigo-500/40 hover:bg-card/80 transition-all text-xs space-y-1 shadow-2xs"
+              >
+                <div className="font-semibold text-foreground truncate">{wf.name}</div>
+                <div className="text-[11px] text-muted-foreground line-clamp-1">{wf.description}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* ── Multi-Agent Execution DAG ── */}
       <TwinWorkGraph
         steps={steps}
@@ -584,7 +739,7 @@ export function TwinWorkSurface({
       />
 
       {/* ── Background Sub-Agent Mesh Telemetry ── */}
-      <AgentActivity agents={SPECIALIZED_AGENTS} />
+      <AgentActivity agents={specializedAgents} />
 
       {/* ── Two-Column Bottom Grid: Artifacts & Hermes Receipts ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
