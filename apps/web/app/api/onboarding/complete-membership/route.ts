@@ -18,11 +18,12 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+import { bearerFromRequestHeaders } from "@/lib/session";
 
 export const runtime = "nodejs";
 
 interface MembershipRequest {
-  userId: string;
+  userId?: string;
   tenantId: string;
   email?: string;
   name?: string;
@@ -31,11 +32,19 @@ interface MembershipRequest {
 
 export async function POST(request: NextRequest) {
   try {
+    const bearer = bearerFromRequestHeaders(request.headers);
+    if (!bearer) {
+      return NextResponse.json(
+        { error: "authentication_required", message: "Valid authentication session required" },
+        { status: 401 }
+      );
+    }
+
     const body = (await request.json()) as MembershipRequest;
 
-    if (!body.userId || !body.tenantId) {
+    if (!body.tenantId) {
       return NextResponse.json(
-        { error: "userId and tenantId are required" },
+        { error: "tenantId is required" },
         { status: 400 }
       );
     }
@@ -46,23 +55,68 @@ export async function POST(request: NextRequest) {
       process.env.NEXT_PUBLIC_IW_API_URL ??
       "https://gateway.spineworkspace.com";
 
+    const fetcher = await resolveGatewayFetcher();
+
+    // Verify session with Gateway auth boundary to prevent client-spoofed identities
+    const meRes = await fetcher(`${gatewayUrl}/api/v1/auth/me`, {
+      headers: { Authorization: bearer },
+      signal: AbortSignal.timeout(8000),
+    });
+
+    if (!meRes.ok) {
+      return NextResponse.json(
+        { error: "invalid_session", message: "Could not verify session with gateway" },
+        { status: 401 }
+      );
+    }
+
+    const me = (await meRes.json().catch(() => null)) as {
+      user?: { id?: string; email?: string; name?: string };
+      principal_id?: string;
+      id?: string;
+      email?: string;
+      name?: string;
+    } | null;
+
+    const authenticatedUserId = me?.user?.id || me?.principal_id || me?.id;
+    if (!authenticatedUserId) {
+      return NextResponse.json(
+        { error: "unresolved_principal", message: "Principal could not be resolved from session" },
+        { status: 401 }
+      );
+    }
+
+    // Prevent identity spoofing: if client passes a userId, it must match the authenticated principal
+    if (body.userId && body.userId !== authenticatedUserId) {
+      return NextResponse.json(
+        { error: "user_id_mismatch", message: "Supplied userId does not match authenticated session" },
+        { status: 403 }
+      );
+    }
+
+    const resolvedUserId = authenticatedUserId;
+    const resolvedEmail = me?.user?.email || me?.email || body.email;
+    const resolvedName = me?.user?.name || me?.name || body.name;
+    // Disallow unverified client role escalation; standard onboarding defaults to 'member'
+    const resolvedRole = body.role === "admin" || body.role === "owner" ? "member" : (body.role ?? "member");
+
     // Call the gateway's tenant membership endpoint
     // This creates the tenant_users record that AuthorityResolver needs
     const membershipUrl = `${gatewayUrl}/api/v1/tenants/membership`;
 
     try {
-      const res = await (await resolveGatewayFetcher())(membershipUrl, {
+      const res = await fetcher(membershipUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${process.env.MCP_TUNNEL_TOKEN ?? ""}`,
         },
         body: JSON.stringify({
-          user_id: body.userId,
+          user_id: resolvedUserId,
           tenant_id: body.tenantId,
-          email: body.email,
-          name: body.name,
-          role: body.role ?? "member",
+          email: resolvedEmail,
+          name: resolvedName,
+          role: resolvedRole,
           status: "active",
         }),
       });
@@ -81,7 +135,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         ok: true,
         membership: data,
-        message: `Membership created for ${body.userId} in tenant ${body.tenantId}`,
+        message: `Membership created for ${resolvedUserId} in tenant ${body.tenantId}`,
       });
     } catch (_fetchError) {
       // Gateway not reachable — this is expected in local dev
@@ -90,9 +144,9 @@ export async function POST(request: NextRequest) {
         ok: true,
         skipped: true,
         message: `Gateway not reachable for membership. Will be auto-provisioned on first projection request.`,
-        userId: body.userId,
+        userId: resolvedUserId,
         tenantId: body.tenantId,
-        role: body.role ?? "member",
+        role: resolvedRole,
       });
     }
   } catch (error) {

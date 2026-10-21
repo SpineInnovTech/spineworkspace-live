@@ -2727,6 +2727,32 @@ export default {
         const neonSql = (await import("@neondatabase/serverless")).neon(
           (await resolveDatabaseUrl(env)) as string
         );
+
+        // F1: Ensure Work is assigned to the tenant's primary active user rather than staying unassigned
+        if (!work.owner_id || work.owner_id === "unassigned") {
+          try {
+            const memberRows = (await neonSql`
+              SELECT external_user_id, id
+              FROM platform.tenant_users
+              WHERE tenant_id = ${tenantId} AND lifecycle_state IN ('active', 'onboarding')
+              ORDER BY CASE org_role_id WHEN 'role-founder' THEN 1 WHEN 'role-platform-admin' THEN 2 ELSE 3 END, created_at ASC
+              LIMIT 1
+            `) as Array<{ external_user_id?: string; id?: string }>;
+            const primaryMember = memberRows[0];
+            if (primaryMember) {
+              const assignedId = primaryMember.external_user_id || primaryMember.id;
+              if (assignedId) {
+                work.owner_id = assignedId;
+                if (!work.current_holder || work.current_holder === "unassigned") {
+                  work.current_holder = assignedId;
+                }
+              }
+            }
+          } catch (assignErr) {
+            console.warn("[pipeline] Tenant user resolution for Work assignment fallback:", assignErr);
+          }
+        }
+
         const service = new WorkSignalChainService(neonSql as any, env.CACHE_DB);
         const result = await service.createWorkForSignal(work, body.source_signal_id);
 

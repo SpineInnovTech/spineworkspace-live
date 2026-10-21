@@ -299,54 +299,52 @@ export async function POST(request: NextRequest) {
   let hermesSuccess = false;
   let responseData: Record<string, unknown> | null = null;
 
-  // For github.issue.create@1, only accept remote Hermes if it returns verified external_provider_evidence
-  if (plan.toolCapabilityId !== "github.issue.create@1") {
+  // Attempt remote Hermes execution first for all governed capabilities
+  try {
+    const res = await fetch(`${hermesUrl()}/execute`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": plan.tenantId,
+      },
+      body: JSON.stringify({
+        execution_plan_id: plan.id,
+        tenant_id: plan.tenantId,
+        workspace_id: plan.workspaceId,
+        actor_id: plan.actorId,
+        governance_decision_id: decision.id,
+        ...(approvalToken ? { approval_token: approvalToken } : {}),
+        capability_id: plan.capabilityId,
+        tool_capability_id: plan.toolCapabilityId,
+        connection_id: plan.connectionId,
+        idempotency_key: plan.idempotencyKey,
+        normalized_input: plan.normalizedInput,
+      }),
+    });
+
+    const status = res.status;
+    const rawText = await res.text().catch(() => "");
+    let data: Record<string, unknown> | null = null;
     try {
-      const res = await fetch(`${hermesUrl()}/execute`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-tenant-id": plan.tenantId,
-        },
-        body: JSON.stringify({
-          execution_plan_id: plan.id,
-          tenant_id: plan.tenantId,
-          workspace_id: plan.workspaceId,
-          actor_id: plan.actorId,
-          governance_decision_id: decision.id,
-          ...(approvalToken ? { approval_token: approvalToken } : {}),
-          capability_id: plan.capabilityId,
-          tool_capability_id: plan.toolCapabilityId,
-          connection_id: plan.connectionId,
-          idempotency_key: plan.idempotencyKey,
-          normalized_input: plan.normalizedInput,
-        }),
-      });
+      data = JSON.parse(rawText);
+    } catch {}
 
-      const status = res.status;
-      const rawText = await res.text().catch(() => "");
-      let data: Record<string, unknown> | null = null;
-      try {
-        data = JSON.parse(rawText);
-      } catch {}
-
-      if (
-        res.ok &&
-        data &&
-        (data.state === "healthy" ||
-          data.status === "completed" ||
-          data.complete ||
-          data.reconciled ||
-          data.execution_id)
-      ) {
-        hermesSuccess = true;
-        responseData = data;
-      } else {
-        console.warn(`[capability execute] Hermes returned status ${status}:`, rawText);
-      }
-    } catch (err) {
-      console.warn("[capability execute] Remote Hermes call error:", err);
+    if (
+      res.ok &&
+      data &&
+      (data.state === "healthy" ||
+        data.status === "completed" ||
+        data.complete ||
+        data.reconciled ||
+        data.execution_id)
+    ) {
+      hermesSuccess = true;
+      responseData = data;
+    } else {
+      console.warn(`[capability execute] Hermes returned status ${status}:`, rawText);
     }
+  } catch (err) {
+    console.warn("[capability execute] Remote Hermes call error:", err);
   }
 
   if (hermesSuccess && responseData) {
