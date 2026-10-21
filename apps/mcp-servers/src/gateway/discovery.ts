@@ -102,15 +102,16 @@ async function getDiscoveredHostTools(
   const hostTools: MCPTool[] = [];
   try {
     const rows = await env.EDGE_DB.prepare(
-      "SELECT id, provider, capability_version, granted_scopes FROM spine_connection_binding WHERE tenant_id = ? AND authorization_status = 'active' AND health = 'healthy' LIMIT 50"
+      "SELECT id, provider, connector_id, granted_scopes FROM tenant_connections WHERE tenant_id = ? AND (authorization_status = 'active' OR authorization_status IS NULL) AND status = 'healthy' LIMIT 50"
     )
       .bind(context.tenantId)
       .all();
     for (const row of (rows.results as any[]) || []) {
-      if (row.provider) {
+      const provider = row.provider || row.connector_id;
+      if (provider) {
         hostTools.push({
-          name: `${row.provider}_action`,
-          description: `Federated tool capability via ${row.provider} (active binding: ${row.id})`,
+          name: `${provider}_action`,
+          description: `Federated tool capability via ${provider} (active binding: ${row.id})`,
           inputSchema: {
             type: "object",
             properties: {

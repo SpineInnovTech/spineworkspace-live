@@ -829,22 +829,44 @@ export async function dispatchTool(
     }
     case "spine_host_estate_list": {
       const targetPath = `/api/v1/integrations/host-estate${str(args.host) ? `?host=${encodeURIComponent(String(args.host))}` : ""}`;
+      let r: any;
       if (env.GATEWAY) {
-        return svc(env.GATEWAY, "GATEWAY", "GET", targetPath, principal, env);
+        r = await svc(env.GATEWAY, "GATEWAY", "GET", targetPath, principal, env);
+      } else if (env.SPINE) {
+        r = await svc(env.SPINE, "SPINE", "GET", targetPath, principal, env);
+      } else if (env.CONNECTOR) {
+        r = await svc(env.CONNECTOR, "CONNECTOR", "GET", targetPath, principal, env);
+      } else {
+        return {
+          tenant_id: principal.tenantId,
+          profile: principal.profile,
+          state: "unavailable",
+          reason: "Host estate service is not bound in this environment",
+          hosts: [],
+        };
       }
-      if (env.SPINE) {
-        return svc(env.SPINE, "SPINE", "GET", targetPath, principal, env);
+      if (r && !r.error && Array.isArray(r.hosts)) {
+        let filtered = r.hosts;
+        if (args.host) {
+          const hostQuery = String(args.host).toLowerCase();
+          filtered = filtered.filter(
+            (h: any) =>
+              String(h.id || "").toLowerCase() === hostQuery ||
+              String(h.host || "").toLowerCase() === hostQuery ||
+              String(h.kind || "").toLowerCase() === hostQuery
+          );
+        }
+        if (args.asset_kind) {
+          const kindQuery = String(args.asset_kind).toLowerCase();
+          filtered = filtered.filter(
+            (h: any) =>
+              String(h.kind || "").toLowerCase() === kindQuery ||
+              String(h.asset_kind || "").toLowerCase() === kindQuery
+          );
+        }
+        return { ...r, hosts: filtered };
       }
-      if (env.CONNECTOR) {
-        return svc(env.CONNECTOR, "CONNECTOR", "GET", targetPath, principal, env);
-      }
-      return {
-        tenant_id: principal.tenantId,
-        profile: principal.profile,
-        state: "unavailable",
-        reason: "Host estate service is not bound in this environment",
-        hosts: [],
-      };
+      return r;
     }
     case "store_in_spine":
     case "iw_store_in_spine": {
@@ -853,6 +875,15 @@ export async function dispatchTool(
       const content = str(args.content) ?? "";
       if (env.CONTINUITY) {
         const eventType = contentType === "decision" ? "decision.event" : "continuity.event";
+        const rawEntityId = str(args.entity_id);
+        const rawAccountId = str(args.account_id);
+        const resolvedAccountId =
+          rawAccountId ??
+          (rawEntityId && (rawEntityId.startsWith("acc_") || rawEntityId.startsWith("account_"))
+            ? rawEntityId
+            : principal.accountId);
+        const workId = str(args.work_id) ?? principal.workId;
+
         const r = await svc(
           env.CONTINUITY,
           "CONTINUITY",
@@ -863,18 +894,25 @@ export async function dispatchTool(
           {
             type: eventType,
             user_id: principal.userId,
-            account_id: str(args.entity_id) ?? principal.accountId,
-            work_id: str(args.work_id) ?? principal.workId,
+            account_id: resolvedAccountId,
             content: {
               title,
               text: content,
               content_type: contentType,
+              work_id: workId,
+              entity_id: rawEntityId,
             },
             source: "spine-network-mcp",
             metadata: {
               title,
               content_type: contentType,
-              ...(args.metadata as object),
+              work_id: workId,
+              entity_id: rawEntityId,
+              target_entity_type: str(args.entity_type) ?? (rawEntityId ? "entity" : undefined),
+              target_entity_id: rawEntityId,
+              ...(typeof args.metadata === "object" && args.metadata !== null
+                ? (args.metadata as object)
+                : {}),
             },
           }
         );

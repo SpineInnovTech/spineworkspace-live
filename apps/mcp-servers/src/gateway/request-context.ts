@@ -290,13 +290,37 @@ async function resolveConnectedConnectors(
 ): Promise<string[]> {
   if (!env.EDGE_DB) return [];
 
-  const rows = await env.EDGE_DB.prepare(
-    `SELECT provider FROM connections WHERE tenant_id = ? AND status = 'connected'`
-  )
-    .bind(tenantId)
-    .all();
+  const providers = new Set<string>();
 
-  return (rows.results ?? []).map((r) => (r as { provider: string }).provider);
+  try {
+    const rows = await env.EDGE_DB.prepare(
+      `SELECT provider FROM connections WHERE tenant_id = ? AND status = 'connected'`
+    )
+      .bind(tenantId)
+      .all();
+    for (const r of rows.results ?? []) {
+      const p = (r as { provider?: string }).provider;
+      if (p) providers.add(p);
+    }
+  } catch {
+    // connections table may be absent
+  }
+
+  try {
+    const tcRows = await env.EDGE_DB.prepare(
+      `SELECT provider, connector_id FROM tenant_connections WHERE tenant_id = ? AND status = 'healthy' AND (authorization_status = 'active' OR authorization_status IS NULL)`
+    )
+      .bind(tenantId)
+      .all();
+    for (const r of tcRows.results ?? []) {
+      const p = (r as any).provider || (r as any).connector_id;
+      if (p) providers.add(p);
+    }
+  } catch {
+    // tenant_connections table may be absent
+  }
+
+  return Array.from(providers);
 }
 
 async function resolvePermissions(
