@@ -2015,6 +2015,123 @@
       "discoverable": true,
       "capabilities": [],
       "owner_plane": "engineering"
+    },
+    {
+      "id": "cloudflare-radar",
+      "type": "mcp",
+      "transport": "http",
+      "endpoint": "https://radar.mcp.cloudflare.com/mcp",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "owner_plane": "workflow",
+      "capabilities": [
+        "network.telemetry.inspect"
+      ],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
+    },
+    {
+      "id": "cloudflare-ai-search",
+      "type": "mcp",
+      "transport": "http",
+      "endpoint": "https://autorag.mcp.cloudflare.com/mcp",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "owner_plane": "workflow",
+      "capabilities": [
+        "ai.search.query"
+      ],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
+    },
+    {
+      "id": "cloudflare-graphql",
+      "type": "mcp",
+      "transport": "http",
+      "endpoint": "https://graphql.mcp.cloudflare.com/mcp",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "owner_plane": "workflow",
+      "capabilities": [
+        "cloud.analytics.query"
+      ],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
+    },
+    {
+      "id": "vercel",
+      "type": "mcp",
+      "transport": "http",
+      "endpoint": "https://mcp.vercel.com",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "owner_plane": "engineering",
+      "capabilities": [
+        "deployment.inspect",
+        "deployment.manage"
+      ],
+      "binding_key": "vercel",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
+    },
+    {
+      "id": "supabase",
+      "type": "mcp",
+      "transport": "http",
+      "endpoint": "https://mcp.supabase.com/mcp",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "owner_plane": "engineering",
+      "capabilities": [
+        "database.schema.inspect",
+        "database.query"
+      ],
+      "binding_key": "supabase",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     }
   ]
 }
