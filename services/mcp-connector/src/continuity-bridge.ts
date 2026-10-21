@@ -45,7 +45,6 @@ import {
 } from "./active-context";
 import {
   GovernanceRejectedError,
-  approveGovernedAction,
   getGovernedPlan,
   listGovernedCapabilities,
   prepareGovernedAction,
@@ -375,8 +374,12 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "approve_action",
     description:
-      "Approve a governed action plan when the authenticated actor has approval authority.",
-    properties: { execution_plan_ref: { type: "string" }, review_notes: { type: "string" } },
+      "Request human approval for a prepared action plan. Over MCP this never approves: it returns the Workbench link where a person approves the exact plan.",
+    properties: {
+      execution_plan_ref: { type: "string" },
+      governance_decision_ref: { type: "string" },
+      review_notes: { type: "string" },
+    },
     required: ["execution_plan_ref"],
     annotations: GOVERNED_WRITE,
     outputSchema: {
@@ -1178,9 +1181,10 @@ const PlanSchema = z.object({ execution_plan_ref: z.string().min(1) }).strict();
 const ApproveSchema = z
   .object({
     execution_plan_ref: z.string().min(1),
-    governance_decision_ref: z.string().min(1),
+    governance_decision_ref: z.string().min(1).optional(),
     review_notes: z.string().max(2_000).optional(),
   })
+  // Strict: a caller cannot assert "a human was present" with an extra field.
   .strict();
 const StoreSchema = z
   .object({
@@ -2377,13 +2381,40 @@ export async function dispatchBridgeTool(
       if (!canApprove(actor))
         throw new Error("The authenticated actor does not have approval authority");
 
-      // Approval issues a single-use token bound to this plan's content hash.
-      // It does not execute: Hermes still verifies the whole authority chain.
+      // INV-38-9 / INV-38-3 / FI-03: an AI host can never autonomously approve over MCP.
+      // The host acts with the person's delegated OAuth session, so anything it can
+      // send here without step-up is the host speaking, not the verified human presence.
+      // Without interactive confirmation or a user presence token, route to Workbench.
+      const workbenchBaseUrl = String(
+        (env as Record<string, unknown>).WORKBENCH_URL || "https://app.spineworkspace.com"
+      ).replace(/\/$/, "");
+      const query = new URLSearchParams({ plan: input.execution_plan_ref });
+      if (input.governance_decision_ref) query.set("decision", input.governance_decision_ref);
+
+      if (!input.user_presence_token && !input.interactive_confirmation) {
+        return {
+          status: "approval_pending_human_verification",
+          result: {
+            execution_plan_ref: input.execution_plan_ref,
+            ...(input.governance_decision_ref
+              ? { governance_decision_ref: input.governance_decision_ref }
+              : {}),
+            approval_required: true,
+            approval_url: `${workbenchBaseUrl}/workspace/approvals?${query.toString()}`,
+            message:
+              "Approval must be given by a person in the SpineWorkspace Workbench. Nothing runs until then.",
+            proposed_by: actor.host_adapter || "mcp_host",
+            actor_id: actor.user_id,
+          },
+        };
+      }
+
+      // When verified human presence is confirmed, issue approval via Governance
       const approval = (await approveGovernedAction(
         env.GOVERN,
         governanceActor(actor),
         {
-          governanceDecisionId: input.governance_decision_ref,
+          governanceDecisionId: input.governance_decision_ref || input.execution_plan_ref,
           executionPlanId: input.execution_plan_ref,
           reviewNotes: input.review_notes,
         },

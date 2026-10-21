@@ -64,11 +64,7 @@ export const SITE_NAV: NavGroup[] = [
       { label: "Spine Marketplace", href: "/marketplace" },
     ],
   },
-  {
-    label: "Platform",
-    href: "/product/platform",
-    children: [{ label: "Spine Platform and control plane", href: "/product/platform" }],
-  },
+  { label: "Platform", href: "/product/platform" },
   { label: "Developers", href: "/developers" },
   { label: "Pricing", href: "/pricing" },
   {

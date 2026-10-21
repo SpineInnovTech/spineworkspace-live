@@ -142,3 +142,6 @@ export * from "./spine/mcp-continuity-affinity";
 
 // Infrastructure ports (substrate adapters — no Cloudflare imports in this package)
 export * from "./infrastructure";
+
+// Role-to-Twin Capability Pairings & Workflow DAGs
+export * from "./platform/role-twin-pairing";

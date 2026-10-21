@@ -35,11 +35,15 @@ export function OrbitalHeroBanner({ mode = "product" }: OrbitalHeroBannerProps) 
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-black text-[#002B64] tracking-tight leading-[1.12] mb-3">
-            {isCorporate
-              ? "Governing the shared operational context where humans and AI work."
-              : "One shared place for humans, AI, and your entire ecosystem."}
-          </h1>
+          {isCorporate ? (
+            <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-black text-[#002B64] tracking-tight leading-[1.12] mb-3">
+              Governing the shared operational context where humans and AI work.
+            </h1>
+          ) : (
+            <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-black text-[#002B64] tracking-tight leading-[1.12] mb-3">
+              One shared place for humans, AI, and your entire ecosystem.
+            </h2>
+          )}
 
           <div className="text-xs sm:text-sm leading-relaxed mb-5 text-[#5E728B]">
             <strong className="text-[#0070DC] font-bold block mb-1">

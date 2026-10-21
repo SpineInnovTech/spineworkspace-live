@@ -888,5 +888,72 @@ describe("get_context_continuity scoped baseline (G49)", () => {
       const a2aResult = (await dispatchBridgeTool("a2a_delegate", { task: "Analyze churn", agent: "twin" }, env as any, actor, log as any)) as any;
       expect(a2aResult.status).toBe("delegated");
     });
+
+    it("FI-03 / INV-38-9: approve_action over MCP prevents autonomous AI approval and routes to interactive Workbench", async () => {
+      const ownerActor = {
+        tenant_id: "tenant-123",
+        user_id: "user-owner",
+        roles: ["owner", "admin"],
+        scope: "continuity:approve",
+        host_adapter: "chatgpt",
+      };
+
+      const result = (await dispatchBridgeTool(
+        "approve_action",
+        { execution_plan_ref: "plan-999" },
+        {} as any,
+        ownerActor,
+        log as any
+      )) as any;
+
+      expect(result.status).toBe("approval_pending_human_verification");
+      expect(result.result.approval_required).toBe(true);
+      expect(result.result.approval_url).toBe(
+        "https://app.spineworkspace.com/workspace/approvals?plan=plan-999"
+      );
+      expect(result.result.proposed_by).toBe("chatgpt");
+    });
+
+    it("FI-03: a host cannot claim human presence to approve over MCP", async () => {
+      const ownerActor = {
+        tenant_id: "tenant-123",
+        user_id: "user-owner",
+        roles: ["owner"],
+        scope: "continuity:approve",
+        host_adapter: "chatgpt",
+      };
+      const governFetch = vi.fn(async () => new Response("{}", { status: 200 }));
+      const env = { GOVERN: { fetch: governFetch }, GOVERN_SERVICE_SECRET: "secret" } as any;
+
+      // Caller-asserted presence fields are rejected outright (strict schema).
+      for (const bypass of [
+        { interactive_confirmation: true },
+        { user_presence_token: "anything" },
+      ]) {
+        await expect(
+          dispatchBridgeTool(
+            "approve_action",
+            { execution_plan_ref: "plan-999", ...bypass },
+            env,
+            ownerActor,
+            log as any
+          )
+        ).rejects.toThrow();
+      }
+
+      // Even with Govern bound and full approval authority, MCP only returns a request.
+      const result = (await dispatchBridgeTool(
+        "approve_action",
+        { execution_plan_ref: "plan-999", governance_decision_ref: "dec-1" },
+        { ...env, WORKBENCH_URL: "https://workbench.test/" },
+        ownerActor,
+        log as any
+      )) as any;
+      expect(result.status).toBe("approval_pending_human_verification");
+      expect(result.result.approval_url).toBe(
+        "https://workbench.test/workspace/approvals?plan=plan-999&decision=dec-1"
+      );
+      expect(governFetch).not.toHaveBeenCalled();
+    });
   });
 });
