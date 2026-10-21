@@ -14,13 +14,13 @@
   },
   "dependencies": {
     "@spineworkspace/spine-schema": "workspace:*",
-    "hono": "^4.6.0",
+    "hono": "^4.13.11",
     "zod": "^3.23.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241230.0",
     "typescript": "^5.7.0",
-    "vitest": "^2.1.0",
+    "vitest": "^5.0.5",
     "wrangler": "4.76.0"
   }
 }

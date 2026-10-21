@@ -124,7 +124,7 @@
     "turbo": "^2.8.14",
     "typescript": "^5.5.0",
     "typescript-eslint": "^8.64.0",
-    "vitest": "^4.1.9",
+    "vitest": "^5.0.5",
     "wrangler": "4.76.0",
     "yaml": "^2.9.0"
   },
@@ -218,8 +218,8 @@
     "@aws-sdk/s3-request-presigner": "^3.1135.0",
     "ai": "^7.0.47",
     "dotenv": "^16.4.5",
-    "nanoid": "^5.0.0",
-    "next": "^16.3.8",
+    "nanoid": "^6.0.2",
+    "next": "^16.4.2",
     "protobufjs": "^8.8.0",
     "shell-quote": "^1.11.0"
   }
