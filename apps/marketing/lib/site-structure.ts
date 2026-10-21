@@ -138,6 +138,7 @@ export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
       { label: "Pricing", href: "/pricing" },
       { label: "FAQ", href: "/faq" },
       { label: "Contact", href: "/contact" },
+      { label: "Spine InnovTech (Corporate)", href: SITE_LINKS.corporate },
     ],
   },
 ];

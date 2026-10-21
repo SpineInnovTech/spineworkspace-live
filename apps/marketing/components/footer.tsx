@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
+import { COMPANY_SITE } from "@/lib/product-paths";
+import { referralUrl } from "@/lib/site-links";
 
 export function Footer() {
   return (
@@ -51,9 +53,13 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-white transition-colors">
-                  About
-                </Link>
+                <a
+                  href={referralUrl(COMPANY_SITE, "spineworkspace")}
+                  className="hover:text-white transition-colors"
+                  rel="noopener noreferrer"
+                >
+                  Spine InnovTech
+                </a>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-white transition-colors">
@@ -66,7 +72,7 @@ export function Footer() {
 
         <div className="mt-8 pt-8 border-t border-white/008 text-center">
           <p className="text-xs text-white/40">
-            &copy; {new Date().getFullYear()} SpineWorkspace, Inc. All rights reserved.
+            &copy; {new Date().getFullYear()} {MARKETING_POSITIONING.legalEntity}. All rights reserved.
           </p>
           <p className="mt-1 text-xs text-white/40">{MARKETING_POSITIONING.tagline}</p>
         </div>

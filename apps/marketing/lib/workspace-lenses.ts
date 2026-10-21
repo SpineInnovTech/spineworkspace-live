@@ -1,11 +1,13 @@
 import { estateProjectionIdForLabel } from "@spineworkspace/workbench-config";
-import { appAuthUrl } from "./site-links";
-export { appAuthUrl } from "./site-links";
+import { appAuthUrl, oneAccessAuthUrl } from "./site-links";
+export { appAuthUrl, oneAccessAuthUrl } from "./site-links";
 
 import {
   AUTH_ORIGIN,
   SPINE_INNOVLABS_CANONICAL_URL,
   SPINE_INNOVLABS_SITE,
+  SPINE_INNOVTECH_CANONICAL_URL,
+  SPINE_INNOVTECH_SITE,
   SPINE_WORKSPACE_APEX,
   SPINE_WORKSPACE_APP,
 } from "./runtime-url-bindings";
@@ -14,6 +16,8 @@ export {
   AUTH_ORIGIN,
   SPINE_INNOVLABS_CANONICAL_URL,
   SPINE_INNOVLABS_SITE,
+  SPINE_INNOVTECH_CANONICAL_URL,
+  SPINE_INNOVTECH_SITE,
   SPINE_WORKSPACE_APEX,
   SPINE_WORKSPACE_APP,
 };

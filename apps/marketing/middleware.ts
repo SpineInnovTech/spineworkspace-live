@@ -39,7 +39,14 @@ export function middleware(request: NextRequest) {
   const isApex = !subdomain || subdomain === "www";
 
   // Parent marketing is a separate deploy — not this app.
-  if (subdomain === "spineinnovlabs" || subdomain === "spineinnovtech") {
+  if (
+    subdomain === "spineinnovlabs" ||
+    subdomain === "spineinnovtech" ||
+    hostname === "spineinnovtech.com" ||
+    hostname === "www.spineinnovtech.com" ||
+    hostname === "spineinnovlabs.com" ||
+    hostname === "www.spineinnovlabs.com"
+  ) {
     return new NextResponse(null, { status: 404 });
   }
 
@@ -49,6 +56,14 @@ export function middleware(request: NextRequest) {
     }
     if (url.pathname === "/signup" || url.pathname.startsWith("/signup/")) {
       return NextResponse.redirect(new URL(url.pathname + url.search, SPINE_WORKSPACE_APP), 302);
+    }
+    if (url.pathname === "/auth" || url.pathname.startsWith("/auth/")) {
+      const dest = url.pathname.replace(/^\/auth/, "") || "/login";
+      return NextResponse.redirect(new URL(dest + url.search, AUTH_ORIGIN), 302);
+    }
+    if (url.pathname === "/app" || url.pathname.startsWith("/app/")) {
+      const dest = url.pathname.replace(/^\/app/, "") || "/";
+      return NextResponse.redirect(new URL(dest + url.search, SPINE_WORKSPACE_APP), 302);
     }
     const companyDestination = companyRedirectFor(url.pathname);
     if (companyDestination) {

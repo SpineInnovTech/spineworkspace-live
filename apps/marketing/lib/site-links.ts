@@ -1,4 +1,9 @@
-import { SPINE_INNOVLABS_SITE, SPINE_WORKSPACE_APEX, SPINE_WORKSPACE_APP } from "./runtime-url-bindings";
+import {
+  AUTH_ORIGIN,
+  SPINE_INNOVLABS_SITE,
+  SPINE_WORKSPACE_APEX,
+  SPINE_WORKSPACE_APP,
+} from "./runtime-url-bindings";
 
 export const WORKSPACE_ENTRY_PATH = "/workspace/my-work";
 
@@ -14,6 +19,7 @@ function publicOrigin(value: string, name: string): string {
 }
 
 const appOrigin = publicOrigin(SPINE_WORKSPACE_APP, "workspace");
+const authOrigin = publicOrigin(AUTH_ORIGIN, "auth");
 
 /** Auth remains on the app; this helper supplies only a bounded return hint. */
 export function appAuthUrl(
@@ -31,12 +37,30 @@ export function appAuthUrl(
   return `${appOrigin}/${target}?${params.toString()}`;
 }
 
+/**
+ * Direct One Access auth link on auth.spineworkspace.com
+ * with post-auth return parameter pointing to the workspace app.
+ */
+export function oneAccessAuthUrl(
+  target: "login" | "signup",
+  options?: { returnTo?: string; entryDomain?: string | null },
+): string {
+  const next = options?.returnTo ?? WORKSPACE_ENTRY_PATH;
+  const params = new URLSearchParams({ next, return: next });
+  if (options?.entryDomain) params.set("entry_domain", options.entryDomain);
+  return `${authOrigin}/${target}?${params.toString()}`;
+}
+
 export const SITE_LINKS = {
   corporate: publicOrigin(SPINE_INNOVLABS_SITE, "corporate"),
   product: publicOrigin(SPINE_WORKSPACE_APEX, "product"),
+  auth: authOrigin,
+  app: appOrigin,
   workspace: `${appOrigin}${WORKSPACE_ENTRY_PATH}`,
   signup: appAuthUrl("signup"),
   login: appAuthUrl("login"),
+  authLogin: `${authOrigin}/login`,
+  authSignup: `${authOrigin}/signup`,
   documentation: "https://docs.spineworkspace.com/",
 } as const;
 
