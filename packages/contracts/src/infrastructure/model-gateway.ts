@@ -52,18 +52,31 @@ export interface ModelGateway {
 export type ModelSourceKind =
   | "host"
   | "tenant_provider"
+  | "platform_provider"
   | "platform_free"
   | "platform_managed"
   | "other_inference";
 
-export type ModelExecutionMode = "host_execution" | "direct_inference";
+export type ModelExecutionMode =
+  | "host_execution"
+  | "direct_inference"
+  | "provider_api"
+  | "platform_gateway";
 
 export type ModelDriverType =
   | "anthropic"
   | "google"
   | "openai"
   | "openai-compatible"
-  | "custom";
+  | "custom"
+  | "unsupported";
+
+export type ModelRouteStatus =
+  | "discovered"
+  | "eligible"
+  | "ready"
+  | "unavailable"
+  | "revoked";
 
 export interface ModelCostBasis {
   inputPerMillion?: number;
@@ -79,12 +92,16 @@ export interface ModelRoute {
   driver_type?: ModelDriverType;
   base_url?: string;
   source_kind: ModelSourceKind;
+  source_id?: string;
   execution_mode: ModelExecutionMode;
+  execution_binding_id?: string;
   tenant_id?: string;
   workspace_id?: string;
   connection_id?: string;
   actor_id?: string;
   host_adapter?: string;
+  host_family?: string;
+  canonical_model_id?: string;
   installation_id?: string;
   capabilities?: string[]; // e.g. ["reasoning", "coding", "vision", "tools", "structured_output"]
   tier_class?: "frontier" | "balanced" | "fast" | "free";
@@ -100,6 +117,21 @@ export interface ModelRoute {
   binding_policy_revision?: string;
   authorization_state?: "authorized" | "pending_consent" | "revoked" | "denied";
   health_status?: "healthy" | "degraded" | "unhealthy";
+  status?: ModelRouteStatus;
+  policy_id?: string;
+  discovery?: {
+    source: "host_report" | "provider_catalog" | "curated" | "dynamic_discovery";
+    observed_at: string;
+    attestation_level: string;
+  };
+  metadata?: {
+    source: "models.dev" | "host_report" | "provider_catalog" | "curated";
+    verified_at?: string;
+    context_window?: number;
+    max_output_tokens?: number;
+    supports_tools?: boolean;
+    supports_reasoning?: boolean;
+  };
 }
 
 export interface ModelRoutingAuthority {

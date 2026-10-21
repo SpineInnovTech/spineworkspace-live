@@ -93,6 +93,16 @@ export function companyRedirectFor(pathname: string): string | null {
   if (path === "/blog" || path.startsWith("/blog/")) {
     return `${COMPANY_SITE}/blog`;
   }
+  if (
+    path === "/corporate" ||
+    path.startsWith("/corporate/") ||
+    path === "/parent" ||
+    path.startsWith("/parent/") ||
+    path === "/innovtech" ||
+    path.startsWith("/innovtech/")
+  ) {
+    return COMPANY_SITE;
+  }
   if (path === "/docs" || path.startsWith("/docs/")) {
     return DOCS_SITE;
   }

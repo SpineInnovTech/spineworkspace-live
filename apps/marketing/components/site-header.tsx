@@ -10,6 +10,7 @@ import {
   GET_STARTED,
   type NavGroup,
   OPEN_WORKSPACE,
+  SIGN_IN,
   SITE_NAV,
   SITE_NAV_PRIMARY,
 } from "@/lib/site-structure";
@@ -227,6 +228,7 @@ export function SiteHeader() {
                 ))}
               <div className="ws-menu-divider" aria-hidden="true" />
               <a href={OPEN_WORKSPACE.href}>{OPEN_WORKSPACE.label}</a>
+              <a href={SIGN_IN.href}>{SIGN_IN.label}</a>
               <a href={GET_STARTED.href}>Get started</a>
             </nav>
           </details>

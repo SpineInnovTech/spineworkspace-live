@@ -720,6 +720,54 @@ export async function recordExecutionReconciliation(options: {
           WHERE work_id = $2 AND tenant_id = $3;`,
         [JSON.stringify([outcomeRef]), workId, tenantId]
       );
+
+      // F2: Advance the KPI -> Signal -> Work chain to 'verified' and notify Pipeline
+      let verifiedSignalId: string | undefined =
+        (resultPayload.source_signal_id as string) ||
+        (resultPayload.signalId as string) ||
+        (metadataPayload as any)?.signal_id;
+
+      try {
+        const chainRows = (await executeRuntimeNeonSql(
+          `UPDATE spine.kpi_signal_links
+              SET chain_state = 'verified',
+                  updated_at = NOW()
+            WHERE (work_id = $1 OR ($3::text IS NOT NULL AND signal_id = $3::text))
+              AND tenant_id = $2
+            RETURNING signal_id;`,
+          [workId, tenantId, verifiedSignalId || null]
+        )) as Array<{ signal_id?: string }>;
+
+        if (!verifiedSignalId && chainRows?.[0]?.signal_id) {
+          verifiedSignalId = chainRows[0].signal_id;
+        }
+      } catch (chainErr) {
+        console.warn("[authority-store] kpi_signal_links verified update fallback:", chainErr);
+      }
+
+      // Trigger Pipeline /v1/spine/work/verify to emit reconciliation_completed event
+      if (verifiedSignalId) {
+        try {
+          const origin =
+            process.env.IW_GATEWAY_URL ||
+            process.env.GATEWAY_URL ||
+            process.env.NEXT_PUBLIC_IW_API_URL ||
+            "https://gateway.spineworkspace.com";
+          await fetch(`${origin}/api/v1/pipeline/v1/spine/work/verify`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-tenant-id": tenantId,
+            },
+            body: JSON.stringify({ source_signal_id: verifiedSignalId }),
+            signal: AbortSignal.timeout(6000),
+          }).catch((err) => {
+            console.warn("[authority-store] /v1/spine/work/verify notification caught:", err);
+          });
+        } catch (verifyCallErr) {
+          console.warn("[authority-store] /v1/spine/work/verify call error:", verifyCallErr);
+        }
+      }
     }
 
     // 1.4 If an entityId (account) is bound and target industryVertical was observed/reconciled, update spine.account

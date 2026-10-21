@@ -5,11 +5,31 @@
  * identity, organization, account, work, permissions, connected connectors.
  */
 
+export type SpineAccessProfile = "dev" | "customerzero" | "external";
+
+export function resolveAccessProfile(
+  tenantId: string,
+  roles: string[] = [],
+  profileClaim?: string
+): SpineAccessProfile {
+  if (profileClaim === "dev" || profileClaim === "customerzero" || profileClaim === "external") {
+    return profileClaim;
+  }
+  if (tenantId === "dev" || tenantId === "local" || roles.includes("platform_owner")) {
+    return "dev";
+  }
+  if (tenantId === "iw-customer-zero" || tenantId === "customer-zero") {
+    return "customerzero";
+  }
+  return "external";
+}
+
 export interface SpineRequestContext {
   // Identity
   userId: string;
   tenantId: string;
   orgId?: string;
+  profile: SpineAccessProfile;
 
   // Account context
   accountId?: string;
@@ -73,6 +93,13 @@ export async function resolveRequestContext(
   const headerAccountId = request.headers.get("x-account-id") ?? undefined;
   const headerWorkId = request.headers.get("x-work-id") ?? undefined;
 
+  // Resolve access profile (dev | customerzero | external)
+  const profile = resolveAccessProfile(
+    identity.tenantId,
+    identity.roles,
+    identity.profileClaim
+  );
+
   // Resolve connected connectors for this tenant
   const connectedConnectors = await resolveConnectedConnectors(identity.tenantId, env);
 
@@ -83,16 +110,28 @@ export async function resolveRequestContext(
     env
   );
 
+  let effectivePermissions = identity.permissions;
+  if (profile === "external") {
+    // External profile enforcement (Kiro locked canon external.json)
+    // Read-only, no admin/debug/mutation permissions
+    effectivePermissions = identity.permissions.filter(
+      (p) => !["write", "admin", "debug", "approve", "*"].includes(p)
+    );
+  }
+  // Preserve business domain grants (sales, personal, account-success, etc.)
+  const effectiveAllowedDomains = allowedDomains;
+
   return {
     userId: identity.userId,
     tenantId: identity.tenantId,
     orgId: identity.orgId,
+    profile,
     accountId: headerAccountId ?? identity.defaultAccountId,
     accountName: identity.defaultAccountName,
     workId: headerWorkId,
     roles: identity.roles,
-    permissions: identity.permissions,
-    allowedDomains,
+    permissions: effectivePermissions,
+    allowedDomains: effectiveAllowedDomains,
     allowedConnectors,
     connectedConnectors,
     authMethod: identity.authMethod,
@@ -110,6 +149,7 @@ interface ResolvedIdentity {
   userId: string;
   tenantId: string;
   orgId?: string;
+  profileClaim?: string;
   defaultAccountId?: string;
   defaultAccountName?: string;
   roles: string[];
@@ -229,6 +269,7 @@ async function resolveIdentity(
     userId: payload.sub as string,
     tenantId: override ?? claimTenant,
     orgId: payload.org_id as string | undefined,
+    profileClaim: (payload.profile ?? payload.access_profile) as string | undefined,
     defaultAccountId: payload.default_account_id as string | undefined,
     defaultAccountName: payload.default_account_name as string | undefined,
     roles: [...((payload.roles as string[]) ?? []), ...(tenantClaims.roles ?? [])],
@@ -249,13 +290,37 @@ async function resolveConnectedConnectors(
 ): Promise<string[]> {
   if (!env.EDGE_DB) return [];
 
-  const rows = await env.EDGE_DB.prepare(
-    `SELECT provider FROM connections WHERE tenant_id = ? AND status = 'connected'`
-  )
-    .bind(tenantId)
-    .all();
+  const providers = new Set<string>();
 
-  return (rows.results ?? []).map((r) => (r as { provider: string }).provider);
+  try {
+    const rows = await env.EDGE_DB.prepare(
+      `SELECT provider FROM connections WHERE tenant_id = ? AND status = 'connected'`
+    )
+      .bind(tenantId)
+      .all();
+    for (const r of rows.results ?? []) {
+      const p = (r as { provider?: string }).provider;
+      if (p) providers.add(p);
+    }
+  } catch {
+    // connections table may be absent
+  }
+
+  try {
+    const tcRows = await env.EDGE_DB.prepare(
+      `SELECT provider, connector_id FROM tenant_connections WHERE tenant_id = ? AND status = 'healthy' AND (authorization_status = 'active' OR authorization_status IS NULL)`
+    )
+      .bind(tenantId)
+      .all();
+    for (const r of tcRows.results ?? []) {
+      const p = (r as any).provider || (r as any).connector_id;
+      if (p) providers.add(p);
+    }
+  } catch {
+    // tenant_connections table may be absent
+  }
+
+  return Array.from(providers);
 }
 
 async function resolvePermissions(

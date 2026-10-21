@@ -35,17 +35,31 @@ export const SPINE_WORKSPACE_APEX = binding(
 // the default fallback URLs below are the correct InnovTech hosts. Renaming the
 // env var names is a later coordinated ops change (NAME-03, docs/TRACEABILITY.md).
 
-/** Corporate marketing — resolved public URL (pre-cutover host by default). */
-export const SPINE_INNOVLABS_SITE = binding(
-  "SPINE_INNOVLABS_SITE",
-  binding("NEXT_PUBLIC_SPINE_INNOVLABS_SITE", "https://spineinnovtech.spineworkspace.com"),
-);
+function isCanonicalLive(): boolean {
+  if (typeof process === "undefined" || !process.env) return false;
+  const val = process.env.SPINE_INNOVTECH_CANONICAL_LIVE ??
+              process.env.SPINE_INNOVLABS_CANONICAL_LIVE ??
+              process.env.CANONICAL_REDIRECTS_ENABLED;
+  return val === "true" || val === "1" || val === "yes";
+}
+
+/** Corporate marketing — resolved public URL (https://spineinnovtech.com when cut over, otherwise pre-cutover host). */
+export const SPINE_INNOVLABS_SITE = isCanonicalLive()
+  ? binding("SPINE_INNOVLABS_CANONICAL_URL", "https://spineinnovtech.com")
+  : binding(
+      "SPINE_INNOVLABS_SITE",
+      binding("NEXT_PUBLIC_SPINE_INNOVLABS_SITE", "https://spineinnovtech.spineworkspace.com"),
+    );
 
 /** Corporate apex after DNS cutover at launch (static target; redirects are Worker-side). */
 export const SPINE_INNOVLABS_CANONICAL_URL = binding(
   "SPINE_INNOVLABS_CANONICAL_URL",
   binding("NEXT_PUBLIC_SPINE_INNOVLABS_CANONICAL_URL", "https://spineinnovtech.com"),
 );
+
+/** Canonical Spine InnovTech aliases */
+export const SPINE_INNOVTECH_SITE = SPINE_INNOVLABS_SITE;
+export const SPINE_INNOVTECH_CANONICAL_URL = SPINE_INNOVLABS_CANONICAL_URL;
 
 const WORKSPACE_DOMAIN = binding("SPINE_WORKSPACE_DOMAIN", "spineworkspace.com");
 

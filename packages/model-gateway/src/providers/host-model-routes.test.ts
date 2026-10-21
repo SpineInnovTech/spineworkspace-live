@@ -1,0 +1,147 @@
+import { describe, it, expect } from "vitest";
+import { deriveHostModelRoutes } from "./host-model-routes";
+import { parseModelsDevCatalog } from "./models-dev-catalog";
+
+describe("host-model-routes", () => {
+  const sampleCatalog = parseModelsDevCatalog({
+    openai: {
+      id: "openai",
+      name: "OpenAI",
+      npm: "@ai-sdk/openai",
+      models: {
+        "gpt-4o": {
+          id: "gpt-4o",
+          name: "GPT-4o",
+          reasoning: false,
+          tool_call: true,
+          limit: { context: 128000, output: 4096 },
+          cost: { input: 2.5, output: 10.0 },
+          modalities: { input: ["text", "image"], output: ["text"] },
+          canonical_model_id: "openai/gpt-4o",
+        },
+      },
+    },
+    anthropic: {
+      id: "anthropic",
+      name: "Anthropic",
+      npm: "@ai-sdk/anthropic",
+      models: {
+        "claude-3-7-sonnet": {
+          id: "claude-3-7-sonnet",
+          name: "Claude 3.7 Sonnet",
+          reasoning: true,
+          tool_call: true,
+          limit: { context: 200000, output: 8192 },
+          cost: { input: 3.0, output: 15.0 },
+          canonical_model_id: "anthropic/claude-3-7-sonnet",
+        },
+      },
+    },
+  });
+
+  it("handles empty or invalid host estate report safely", () => {
+    expect(deriveHostModelRoutes(null)).toEqual([]);
+    expect(deriveHostModelRoutes(undefined)).toEqual([]);
+    expect(deriveHostModelRoutes({})).toEqual([]);
+    expect(deriveHostModelRoutes({ hosts: [] })).toEqual([]);
+  });
+
+  it("derives discovered route for host-reported model without execution adapter", () => {
+    const hostEstate = {
+      hosts: [
+        {
+          id: "claude-desktop",
+          host_family: "claude",
+          models: [
+            {
+              model_id: "claude-3-7-sonnet",
+              is_active_model: true,
+              attestation_level: "self_reported",
+            },
+          ],
+        },
+      ],
+    };
+
+    // No execution adapter configured
+    const routes = deriveHostModelRoutes(hostEstate, sampleCatalog, {
+      hasExecutionAdapter: () => false,
+    });
+
+    expect(routes).toHaveLength(1);
+    const r = routes[0];
+    expect(r.route_id).toBe("host:claude-desktop:claude-3-7-sonnet");
+    expect(r.model_id).toBe("claude-3-7-sonnet");
+    expect(r.source_kind).toBe("host");
+    expect(r.host_adapter).toBe("claude-desktop");
+    expect(r.host_family).toBe("claude");
+    expect(r.status).toBe("discovered"); // Discovered, not ready!
+    expect(r.authorization_state).toBe("pending_consent");
+    expect(r.execution_binding_id).toBeUndefined();
+
+    // Metadata enriched from models.dev
+    expect(r.metadata?.source).toBe("models.dev");
+    expect(r.capabilities).toContain("reasoning");
+    expect(r.capabilities).toContain("tools");
+    expect(r.context_window).toBe(200000);
+  });
+
+  it("derives ready route when authorized execution adapter exists", () => {
+    const hostEstate = {
+      hosts: [
+        {
+          id: "opencode",
+          host_family: "opencode",
+          models: [
+            {
+              model_id: "gpt-4o",
+              is_active_model: true,
+              attestation_level: "server_verified",
+            },
+          ],
+        },
+      ],
+    };
+
+    const routes = deriveHostModelRoutes(hostEstate, sampleCatalog, {
+      hasExecutionAdapter: (hostId) => hostId === "opencode",
+    });
+
+    expect(routes).toHaveLength(1);
+    const r = routes[0];
+    expect(r.route_id).toBe("host:opencode:gpt-4o");
+    expect(r.status).toBe("ready");
+    expect(r.authorization_state).toBe("authorized");
+    expect(r.health_status).toBe("healthy");
+    expect(r.execution_binding_id).toBe("binding:host:opencode");
+  });
+
+  it("preserves uncataloged host models without fabricating metadata", () => {
+    const hostEstate = {
+      hosts: [
+        {
+          id: "custom-local-host",
+          host_family: "custom",
+          models: [
+            {
+              model_id: "fine-tuned-llama-7b",
+              is_active_model: true,
+            },
+          ],
+        },
+      ],
+    };
+
+    const routes = deriveHostModelRoutes(hostEstate, sampleCatalog, {
+      hasExecutionAdapter: () => true,
+    });
+
+    expect(routes).toHaveLength(1);
+    const r = routes[0];
+    expect(r.model_id).toBe("fine-tuned-llama-7b");
+    expect(r.metadata?.source).toBe("host_report");
+    expect(r.metadata?.supports_reasoning).toBeUndefined();
+    expect(r.capabilities).toEqual(["chat"]); // Base only, zero fabricated tools/vision/reasoning!
+    expect(r.context_window).toBeUndefined();
+  });
+});

@@ -15,6 +15,7 @@ import { assembleSpineContext, type ServiceBinding } from "../fabric/context";
 
 export interface ToolBindings {
   SPINE?: ServiceBinding;
+  GATEWAY?: ServiceBinding;
   KNOWLEDGE?: ServiceBinding;
   CONTINUITY?: ServiceBinding;
   TWIN?: ServiceBinding;
@@ -110,12 +111,32 @@ const str = (v: unknown) => (typeof v === "string" && v.length ? v : undefined);
 
 // ─── Tool dispatch ───────────────────────────────────────────────────────────
 
+const MUTATING_TOOLS = new Set([
+  "spine_kb_write",
+  "iw_kb_write",
+  "spine_memory_write",
+  "iw_memory_write",
+  "store_in_spine",
+  "iw_store_in_spine",
+  "govern_decide",
+  "iw_govern_decide",
+  "work_step_execute",
+  "task_execute",
+]);
+
 export async function dispatchTool(
   name: string,
   args: Args,
   principal: SpineRequestContext,
   env: ToolBindings
 ): Promise<ToolResult> {
+  if (principal.profile === "external" && MUTATING_TOOLS.has(name)) {
+    return {
+      error: `Forbidden: profile 'external' is read-only. Mutation tool '${name}' is disallowed.`,
+      status: "forbidden",
+    };
+  }
+
   switch (name) {
     // ── Context (primary — canonical ActiveContextBundle) ──
     case "spine_context": {
@@ -806,6 +827,110 @@ export async function dispatchTool(
     case "agents_list": {
       return svc(env.AGENT_REGISTRY, "AGENT_REGISTRY", "GET", "/api/agents", principal, env);
     }
+    case "spine_host_estate_list": {
+      const targetPath = `/api/v1/integrations/host-estate${str(args.host) ? `?host=${encodeURIComponent(String(args.host))}` : ""}`;
+      let r: any;
+      if (env.GATEWAY) {
+        r = await svc(env.GATEWAY, "GATEWAY", "GET", targetPath, principal, env);
+      } else if (env.SPINE) {
+        r = await svc(env.SPINE, "SPINE", "GET", targetPath, principal, env);
+      } else if (env.CONNECTOR) {
+        r = await svc(env.CONNECTOR, "CONNECTOR", "GET", targetPath, principal, env);
+      } else {
+        return {
+          tenant_id: principal.tenantId,
+          profile: principal.profile,
+          state: "unavailable",
+          reason: "Host estate service is not bound in this environment",
+          hosts: [],
+        };
+      }
+      if (r && !r.error && Array.isArray(r.hosts)) {
+        let filtered = r.hosts;
+        if (args.host) {
+          const hostQuery = String(args.host).toLowerCase();
+          filtered = filtered.filter(
+            (h: any) =>
+              String(h.id || "").toLowerCase() === hostQuery ||
+              String(h.host || "").toLowerCase() === hostQuery ||
+              String(h.kind || "").toLowerCase() === hostQuery
+          );
+        }
+        if (args.asset_kind) {
+          const kindQuery = String(args.asset_kind).toLowerCase();
+          filtered = filtered.filter(
+            (h: any) =>
+              String(h.kind || "").toLowerCase() === kindQuery ||
+              String(h.asset_kind || "").toLowerCase() === kindQuery
+          );
+        }
+        return { ...r, hosts: filtered };
+      }
+      return r;
+    }
+    case "store_in_spine":
+    case "iw_store_in_spine": {
+      const contentType = str(args.content_type) ?? "decision";
+      const title = str(args.title) ?? "Untitled Note";
+      const content = str(args.content) ?? "";
+      if (env.CONTINUITY) {
+        const eventType = contentType === "decision" ? "decision.event" : "continuity.event";
+        const rawEntityId = str(args.entity_id);
+        const rawAccountId = str(args.account_id);
+        const resolvedAccountId =
+          rawAccountId ??
+          (rawEntityId && (rawEntityId.startsWith("acc_") || rawEntityId.startsWith("account_"))
+            ? rawEntityId
+            : principal.accountId);
+        const workId = str(args.work_id) ?? principal.workId;
+
+        const r = await svc(
+          env.CONTINUITY,
+          "CONTINUITY",
+          "POST",
+          "/v1/continuity/events",
+          principal,
+          env,
+          {
+            type: eventType,
+            user_id: principal.userId,
+            account_id: resolvedAccountId,
+            content: {
+              title,
+              text: content,
+              content_type: contentType,
+              work_id: workId,
+              entity_id: rawEntityId,
+            },
+            source: "spine-network-mcp",
+            metadata: {
+              title,
+              content_type: contentType,
+              work_id: workId,
+              entity_id: rawEntityId,
+              target_entity_type: str(args.entity_type) ?? (rawEntityId ? "entity" : undefined),
+              target_entity_id: rawEntityId,
+              ...(typeof args.metadata === "object" && args.metadata !== null
+                ? (args.metadata as object)
+                : {}),
+            },
+          }
+        );
+        if (r.error) return r;
+        const ev = (r as any).data?.event ?? (r as any).data ?? r;
+        return {
+          status: "stored",
+          id: ev.id ?? ev.event_id ?? crypto.randomUUID(),
+          content_type: contentType,
+          title,
+          created_at: new Date().toISOString(),
+        };
+      }
+      return {
+        status: "failed",
+        error: "Continuity service is not bound in this environment",
+      };
+    }
 
     default:
       return { error: `Unknown tool: ${name}` };
@@ -1221,6 +1346,48 @@ export const TOOL_CATALOG = [
     inputSchema: { type: "object", properties: {} },
     annotations: { category: "a2a", readOnlyHint: true, riskLevel: "low" },
   },
+  {
+    name: "spine_host_estate_list",
+    description:
+      "List all discovered and bound host estate assets (MCP servers, tools, plugins, and connections) " +
+      "across the organization's connected hosts (e.g. Claude Desktop, Cursor, ChatGPT).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        host: {
+          type: "string",
+          description: "Optional host filter (e.g. 'claude-desktop', 'chatgpt', 'cursor')",
+        },
+        asset_kind: {
+          type: "string",
+          description: "Optional asset kind filter (e.g. 'mcp_server', 'plugin', 'model')",
+        },
+      },
+    },
+    annotations: { category: "spine-network", readOnlyHint: true, riskLevel: "low" },
+  },
+  {
+    name: "store_in_spine",
+    description:
+      "Submit a verified business decision, commitment, insight, or risk directly into governed Spine continuity memory.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        content_type: {
+          type: "string",
+          enum: ["decision", "commitment", "insight", "risk", "learning"],
+          description: "Category of fact or decision to store",
+        },
+        title: { type: "string", description: "Short title or summary" },
+        content: { type: "string", description: "Detailed description, rationale, or commitment statement" },
+        entity_id: { type: "string", description: "Optional Spine Entity or Account ID to anchor" },
+        work_id: { type: "string", description: "Optional Work ID" },
+        metadata: { type: "object", description: "Optional additional metadata" },
+      },
+      required: ["content_type", "title", "content"],
+    },
+    annotations: { category: "spine-context", readOnlyHint: false, riskLevel: "low" },
+  },
 ] as const;
 
 /** Tool names handled by the dispatch table (spinetools + fabric surface). */
@@ -1242,6 +1409,7 @@ export const DISPATCHED_TOOLS: ReadonlySet<string> = new Set<string>([
   "iw_twin_chat",
   "iw_twin_brief",
   "iw_workflow_trigger",
+  "iw_store_in_spine",
 ]);
 
 // ─── REST compatibility map (iw-mcppool /api/* contract) ─────────────────────

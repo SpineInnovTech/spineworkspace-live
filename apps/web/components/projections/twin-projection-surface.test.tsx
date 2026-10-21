@@ -135,11 +135,12 @@ const mockReadyResult: Extract<ProjectionRouteResult, { status: "ready" }> = {
 };
 
 describe("TwinProjectionSurface", () => {
-  it("renders operating workbench DAG on default active-work tab", () => {
+  it("renders operating workbench DAG and approval queue on default active-work tab", () => {
     render(<TwinProjectionSurface result={mockReadyResult} tab="active-work" />);
 
     expect(screen.getByTestId("twin-projection-surface")).toBeDefined();
     expect(screen.getByTestId("twin-work-surface")).toBeDefined();
+    expect(screen.getByTestId("twin-approval-queue-tab")).toBeDefined();
     expect(screen.getByText("My Twin")).toBeDefined();
     expect(screen.getByText("Role: sales-rep")).toBeDefined();
   });
@@ -147,13 +148,13 @@ describe("TwinProjectionSurface", () => {
   it("renders role-gated domain agent fleet strictly matching user role", () => {
     render(<TwinProjectionSurface result={mockReadyResult} tab="agent-fleet" />);
 
-    expect(screen.getByTestId("twin-agent-fleet-section")).toBeDefined();
-    expect(screen.getByText(/Role-Gated Agent Mesh \(sales-rep\)/i)).toBeDefined();
+    expect(screen.getByTestId("twin-agent-fleet-tab")).toBeDefined();
+    expect(screen.getByText(/Role-gated swarm active for sales-rep · sales/i)).toBeDefined();
 
     // Verify Sales Domain Twin is present
     expect(screen.getAllByText("Sales Twin").length).toBeGreaterThanOrEqual(1);
 
-    // Verify zero cross-department leakage: Customer Success and Founder twins must NOT be present
+    // Verify zero cross-department leakage: Customer Success, Founder, Engineering twins must NOT be present
     expect(screen.queryByText("CS Twin")).toBeNull();
     expect(screen.queryByText("Founder Twin")).toBeNull();
     expect(screen.queryByText("Engineering Twin")).toBeNull();
@@ -172,5 +173,34 @@ describe("TwinProjectionSurface", () => {
 
     expect(screen.getByTestId("twin-goal-board")).toBeDefined();
     expect(screen.getAllByText("Close Enterprise Deals").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("renders platform brain on memory-continuity tab", () => {
+    render(<TwinProjectionSurface result={mockReadyResult} tab="memory-continuity" />);
+
+    expect(screen.getByTestId("twin-brain-tab")).toBeDefined();
+    expect(screen.getByText("Platform Brain")).toBeDefined();
+  });
+
+  it("renders platform MCP Hub on capabilities-mcp tab", () => {
+    render(<TwinProjectionSurface result={mockReadyResult} tab="capabilities-mcp" />);
+
+    expect(screen.getByTestId("twin-mcp-hub-tab")).toBeDefined();
+    expect(screen.getByText("Connect any AI to your Spine")).toBeDefined();
+  });
+
+  it("renders all remaining supported tabs without throwing", () => {
+    const tabs = [
+      "host-estate",
+      "artifacts-canvas",
+      "ai-models",
+      "sessions-projects",
+    ] as const;
+
+    for (const tab of tabs) {
+      const { unmount } = render(<TwinProjectionSurface result={mockReadyResult} tab={tab} />);
+      expect(screen.getByTestId("twin-projection-surface")).toBeDefined();
+      unmount();
+    }
   });
 });

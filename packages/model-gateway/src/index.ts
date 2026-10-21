@@ -35,6 +35,25 @@ export {
 } from "./providers/catalog-adapter";
 export type { TenantRouteContext } from "./providers/catalog-adapter";
 
+export {
+  parseModelsDevCatalog,
+  npmToDriver,
+  deriveProviderRoutes,
+} from "./providers/models-dev-catalog";
+export type {
+  ModelsDevCatalog,
+  ModelsDevModelInfo,
+  ModelsDevProviderInfo,
+} from "./providers/models-dev-catalog";
+
+export { deriveHostModelRoutes } from "./providers/host-model-routes";
+export type {
+  HostReportedModel,
+  HostEstateEntry,
+  HostEstateReport,
+  HostRouteDerivationOptions,
+} from "./providers/host-model-routes";
+
 export type {
   ModelRoute,
   ModelRoutingAuthority,
