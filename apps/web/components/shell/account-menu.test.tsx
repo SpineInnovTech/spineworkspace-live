@@ -30,6 +30,7 @@ vi.mock("@/lib/auth/navigate-to-sign-in", () => ({ navigateToSignIn: state.navig
 vi.mock("next/navigation", () => ({
   usePathname: () => "/workspace/home",
   useRouter: () => ({ push: vi.fn(), replace: state.replace, refresh: state.refresh }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/lib/hooks/use-authenticated-user", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/hooks/use-authenticated-user")>(),
