@@ -9,15 +9,13 @@ export type SpineAccessProfile = "dev" | "customerzero" | "external";
 
 export function resolveAccessProfile(
   tenantId: string,
-  roles: string[] = []
+  roles: string[] = [],
+  profileClaim?: string
 ): SpineAccessProfile {
-  if (
-    tenantId === "dev" ||
-    tenantId === "local" ||
-    roles.includes("admin") ||
-    roles.includes("developer") ||
-    roles.includes("platform_owner")
-  ) {
+  if (profileClaim === "dev" || profileClaim === "customerzero" || profileClaim === "external") {
+    return profileClaim;
+  }
+  if (tenantId === "dev" || tenantId === "local" || roles.includes("platform_owner")) {
     return "dev";
   }
   if (tenantId === "iw-customer-zero" || tenantId === "customer-zero") {
@@ -96,7 +94,11 @@ export async function resolveRequestContext(
   const headerWorkId = request.headers.get("x-work-id") ?? undefined;
 
   // Resolve access profile (dev | customerzero | external)
-  const profile = resolveAccessProfile(identity.tenantId, identity.roles);
+  const profile = resolveAccessProfile(
+    identity.tenantId,
+    identity.roles,
+    identity.profileClaim
+  );
 
   // Resolve connected connectors for this tenant
   const connectedConnectors = await resolveConnectedConnectors(identity.tenantId, env);
@@ -109,17 +111,15 @@ export async function resolveRequestContext(
   );
 
   let effectivePermissions = identity.permissions;
-  let effectiveAllowedDomains = allowedDomains;
   if (profile === "external") {
     // External profile enforcement (Kiro locked canon external.json)
     // Read-only, no admin/debug/mutation permissions
     effectivePermissions = identity.permissions.filter(
       (p) => !["write", "admin", "debug", "approve", "*"].includes(p)
     );
-    effectiveAllowedDomains = allowedDomains.filter((d) =>
-      ["spine-network", "spine-context", "spine-communication", "public", "read"].includes(d)
-    );
   }
+  // Preserve business domain grants (sales, personal, account-success, etc.)
+  const effectiveAllowedDomains = allowedDomains;
 
   return {
     userId: identity.userId,
@@ -149,6 +149,7 @@ interface ResolvedIdentity {
   userId: string;
   tenantId: string;
   orgId?: string;
+  profileClaim?: string;
   defaultAccountId?: string;
   defaultAccountName?: string;
   roles: string[];
@@ -268,6 +269,7 @@ async function resolveIdentity(
     userId: payload.sub as string,
     tenantId: override ?? claimTenant,
     orgId: payload.org_id as string | undefined,
+    profileClaim: (payload.profile ?? payload.access_profile) as string | undefined,
     defaultAccountId: payload.default_account_id as string | undefined,
     defaultAccountName: payload.default_account_name as string | undefined,
     roles: [...((payload.roles as string[]) ?? []), ...(tenantClaims.roles ?? [])],

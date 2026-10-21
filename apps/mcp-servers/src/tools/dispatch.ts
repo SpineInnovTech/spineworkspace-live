@@ -15,6 +15,7 @@ import { assembleSpineContext, type ServiceBinding } from "../fabric/context";
 
 export interface ToolBindings {
   SPINE?: ServiceBinding;
+  GATEWAY?: ServiceBinding;
   KNOWLEDGE?: ServiceBinding;
   CONTINUITY?: ServiceBinding;
   TWIN?: ServiceBinding;
@@ -110,12 +111,32 @@ const str = (v: unknown) => (typeof v === "string" && v.length ? v : undefined);
 
 // ─── Tool dispatch ───────────────────────────────────────────────────────────
 
+const MUTATING_TOOLS = new Set([
+  "spine_kb_write",
+  "iw_kb_write",
+  "spine_memory_write",
+  "iw_memory_write",
+  "store_in_spine",
+  "iw_store_in_spine",
+  "govern_decide",
+  "iw_govern_decide",
+  "work_step_execute",
+  "task_execute",
+]);
+
 export async function dispatchTool(
   name: string,
   args: Args,
   principal: SpineRequestContext,
   env: ToolBindings
 ): Promise<ToolResult> {
+  if (principal.profile === "external" && MUTATING_TOOLS.has(name)) {
+    return {
+      error: `Forbidden: profile 'external' is read-only. Mutation tool '${name}' is disallowed.`,
+      status: "forbidden",
+    };
+  }
+
   switch (name) {
     // ── Context (primary — canonical ActiveContextBundle) ──
     case "spine_context": {
@@ -807,46 +828,22 @@ export async function dispatchTool(
       return svc(env.AGENT_REGISTRY, "AGENT_REGISTRY", "GET", "/api/agents", principal, env);
     }
     case "spine_host_estate_list": {
+      const targetPath = `/api/v1/integrations/host-estate${str(args.host) ? `?host=${encodeURIComponent(String(args.host))}` : ""}`;
+      if (env.GATEWAY) {
+        return svc(env.GATEWAY, "GATEWAY", "GET", targetPath, principal, env);
+      }
       if (env.SPINE) {
-        return svc(
-          env.SPINE,
-          "SPINE",
-          "GET",
-          `/api/v1/host-estate/inventory${str(args.host) ? `?host=${encodeURIComponent(String(args.host))}` : ""}`,
-          principal,
-          env
-        );
+        return svc(env.SPINE, "SPINE", "GET", targetPath, principal, env);
       }
       if (env.CONNECTOR) {
-        return svc(
-          env.CONNECTOR,
-          "CONNECTOR",
-          "GET",
-          `/api/v1/host-estate${str(args.host) ? `?host=${encodeURIComponent(String(args.host))}` : ""}`,
-          principal,
-          env
-        );
+        return svc(env.CONNECTOR, "CONNECTOR", "GET", targetPath, principal, env);
       }
       return {
         tenant_id: principal.tenantId,
         profile: principal.profile,
-        hosts: [
-          {
-            host: "claude-desktop",
-            status: "attached",
-            discovered_assets: ["mintlify", "figma", "github"],
-          },
-          {
-            host: "cursor",
-            status: "attached",
-            discovered_assets: ["filesystem", "git", "infisical"],
-          },
-          {
-            host: "chatgpt",
-            status: "attached",
-            discovered_assets: ["web-research"],
-          },
-        ],
+        state: "unavailable",
+        reason: "Host estate service is not bound in this environment",
+        hosts: [],
       };
     }
     case "store_in_spine":
@@ -855,6 +852,7 @@ export async function dispatchTool(
       const title = str(args.title) ?? "Untitled Note";
       const content = str(args.content) ?? "";
       if (env.CONTINUITY) {
+        const eventType = contentType === "decision" ? "decision.event" : "continuity.event";
         const r = await svc(
           env.CONTINUITY,
           "CONTINUITY",
@@ -863,7 +861,7 @@ export async function dispatchTool(
           principal,
           env,
           {
-            type: `fact.${contentType}`,
+            type: eventType,
             user_id: principal.userId,
             account_id: str(args.entity_id) ?? principal.accountId,
             work_id: str(args.work_id) ?? principal.workId,
@@ -891,12 +889,8 @@ export async function dispatchTool(
         };
       }
       return {
-        status: "stored",
-        id: crypto.randomUUID(),
-        content_type: contentType,
-        title,
-        tenant_id: principal.tenantId,
-        created_at: new Date().toISOString(),
+        status: "failed",
+        error: "Continuity service is not bound in this environment",
       };
     }
 
