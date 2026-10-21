@@ -53,10 +53,19 @@ export async function GET(request: NextRequest) {
 
   let principalName = "Workspace";
   try {
-    const profile = await gatewayFetch<{ name?: string; email?: string }>("/api/v1/principal", {
+    const me = await gatewayFetch<{
+      user?: { name?: string; email?: string; id?: string };
+      name?: string;
+      email?: string;
+    }>("/api/v1/auth/me", {
       headers: { "x-correlation-id": correlationId },
     });
-    principalName = profile?.name || profile?.email || "Workspace";
+    principalName =
+      me?.user?.name ||
+      me?.user?.email ||
+      me?.name ||
+      me?.email ||
+      "Workspace";
   } catch (_e) {
     missing.push("principal");
   }
@@ -128,19 +137,30 @@ export async function GET(request: NextRequest) {
     freshness: "unknown",
   };
   try {
-    const summary = await gatewayFetch<{
-      entityCounts: Record<string, number>;
-      relationshipCount?: number;
-      lastIngestedAt?: string;
-    }>("/api/v1/spine/summary", {
+    const workbenchData = await gatewayFetch<{
+      overview?: { entity_counts?: Record<string, number>; updated_at?: string };
+      activities?: unknown[];
+      signals?: unknown[];
+      knowledge?: unknown[];
+      memories?: unknown[];
+      provenance?: { readAt?: string };
+    }>("/api/v1/spine/workbench", {
       headers: { "x-correlation-id": correlationId },
     });
+    const entityCounts = workbenchData?.overview?.entity_counts ?? {
+      activities: workbenchData?.activities?.length ?? 0,
+      signals: workbenchData?.signals?.length ?? 0,
+      knowledge: workbenchData?.knowledge?.length ?? 0,
+      memories: workbenchData?.memories?.length ?? 0,
+    };
+    const lastIngestedAt =
+      workbenchData?.overview?.updated_at || workbenchData?.provenance?.readAt;
     spine = {
-      entityCounts: summary.entityCounts ?? {},
-      relationshipCount: summary.relationshipCount ?? 0,
-      asOf: summary.lastIngestedAt,
-      freshness: summary.lastIngestedAt
-        ? isFresh(summary.lastIngestedAt)
+      entityCounts,
+      relationshipCount: 0,
+      asOf: lastIngestedAt,
+      freshness: lastIngestedAt
+        ? isFresh(lastIngestedAt)
           ? "fresh"
           : "stale"
         : "unknown",
@@ -156,13 +176,14 @@ export async function GET(request: NextRequest) {
   };
   try {
     const g = await gatewayFetch<{
-      pendingApprovalCount: number;
-      activePolicyCount: number;
-    }>("/api/v1/governance/summary", {
+      pendingApprovalCount?: number;
+      pending?: number;
+      activePolicyCount?: number;
+    }>("/api/v1/workbench/approvals/summary", {
       headers: { "x-correlation-id": correlationId },
     });
     governance = {
-      pendingApprovalCount: g.pendingApprovalCount ?? 0,
+      pendingApprovalCount: g.pendingApprovalCount ?? g.pending ?? 0,
       source: "canonical",
     };
   } catch {
@@ -176,13 +197,35 @@ export async function GET(request: NextRequest) {
     activeCount: 0,
   };
   try {
-    const sigs = await gatewayFetch<SignalSummary[]>("/api/v1/signals", {
+    const sigRes = await gatewayFetch<{
+      data?: Array<{
+        signal_id?: string;
+        signal_type?: string;
+        severity?: string;
+        status?: string;
+        domain?: string;
+        first_seen_at?: string;
+        last_seen_at?: string;
+      }>;
+    }>("/api/v1/spine/signals", {
       headers: { "x-correlation-id": correlationId },
     });
+    const rawSigs = Array.isArray(sigRes?.data) ? sigRes.data : [];
+    const mappedSigs: SignalSummary[] = rawSigs.map((s) => ({
+      id: s.signal_id || "",
+      type: s.signal_type || "unknown",
+      message: `${s.signal_type || "Signal"}: ${s.domain || "account"} (${s.status || "active"})`,
+      severity:
+        s.severity === "critical" || s.severity === "high"
+          ? "error"
+          : s.severity === "medium"
+            ? "warning"
+            : "info",
+    }));
     signals = {
-      items: sigs ?? [],
+      items: mappedSigs,
       source: "canonical",
-      activeCount: sigs?.length ?? 0,
+      activeCount: mappedSigs.length,
     };
   } catch {
     missing.push("signals");
@@ -194,10 +237,31 @@ export async function GET(request: NextRequest) {
     source: "unavailable",
   };
   try {
-    const p = await gatewayFetch<TwinProposalSummary[]>("/api/v1/proposals/pending", {
+    const p = await gatewayFetch<{
+      data?: Array<{
+        work_id?: string;
+        title?: string;
+        status?: string;
+        priority?: string;
+        created_at?: string;
+      }>;
+    }>("/api/v1/spine/work?mine=true", {
       headers: { "x-correlation-id": correlationId },
     });
-    proposals = { items: p ?? [], source: "canonical" };
+    const rawWorks = Array.isArray(p?.data) ? p.data : [];
+    const mappedWorks: TwinProposalSummary[] = rawWorks.map((w) => ({
+      id: w.work_id || "",
+      title: w.title || "Proposed Work Item",
+      status:
+        w.status === "completed" || w.status === "verified"
+          ? "executed"
+          : w.status === "approved"
+            ? "approved"
+            : w.status === "cancelled"
+              ? "rejected"
+              : "pending",
+    }));
+    proposals = { items: mappedWorks, source: "canonical" };
   } catch {
     missing.push("proposals");
   }
