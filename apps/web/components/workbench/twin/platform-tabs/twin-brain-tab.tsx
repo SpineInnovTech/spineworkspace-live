@@ -1,0 +1,343 @@
+"use client";
+
+/**
+ * TwinBrainTab — Adapted Platform Knowledge & Brain Control Plane.
+ *
+ * Requirements:
+ * - Knowledge control plane ("Platform Brain") header with "Reindex failed" trigger button (data-testid="reindex-btn")
+ * - 4 metric cards: Indexed Vectors, Memory Collections, Recall Latency, Context Hit Rate
+ * - Model routing section: share of routed inference traffic across active models
+ *   (Claude 3.7 Sonnet, GPT-4o, Gemini 2.5 Flash, DeepSeek-R1) with status dots and percentage progress bars
+ * - Indexing pipeline ingestion jobs table (data-testid="indexing-jobs-table") showing source, progress bar,
+ *   and state badge (completed, indexing, failed)
+ * - Web-native UI (@/components/ui/*) without cross-app build collisions
+ */
+
+import { useState } from "react";
+import { BrainCircuit, Database, Gauge, Network, RefreshCw, CheckCircle2, AlertTriangle } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+
+export interface BrainMetric {
+  id: string;
+  label: string;
+  value: string;
+  sub: string;
+  icon: typeof Database;
+}
+
+export interface ActiveBrainModel {
+  id: string;
+  name: string;
+  role: string;
+  routedPct: number;
+  status: "healthy" | "degraded" | "down";
+}
+
+export interface IndexingJob {
+  id: string;
+  tenant: string;
+  source: string;
+  progress: number;
+  status: "completed" | "indexing" | "failed" | "queued";
+}
+
+const DEFAULT_METRICS: BrainMetric[] = [
+  { id: "vectors", label: "Indexed Vectors", value: "18.4M", sub: "across 156 tenants", icon: Database },
+  { id: "collections", label: "Memory Collections", value: "1,204", sub: "namespaced per tenant", icon: Network },
+  { id: "recall", label: "Recall Latency", value: "88ms", sub: "p95 · 214ms", icon: Gauge },
+  { id: "hitrate", label: "Context Hit Rate", value: "91.6%", sub: "retrieval relevance", icon: BrainCircuit },
+];
+
+const DEFAULT_MODELS: ActiveBrainModel[] = [
+  {
+    id: "claude-3-7-sonnet",
+    name: "Claude 3.7 Sonnet",
+    role: "Long-context reasoning & synthesis",
+    routedPct: 38,
+    status: "healthy",
+  },
+  {
+    id: "gpt-4o",
+    name: "GPT-4o",
+    role: "Reasoning & action proposals",
+    routedPct: 32,
+    status: "healthy",
+  },
+  {
+    id: "gemini-3-8-flash",
+    name: "Gemini 3.8 Flash",
+    role: "Multimodal & high-velocity agentic reasoning",
+    routedPct: 18,
+    status: "healthy",
+  },
+  {
+    id: "deepseek-r1",
+    name: "DeepSeek-R1",
+    role: "Deep reasoning & verification math",
+    routedPct: 12,
+    status: "healthy",
+  },
+];
+
+const DEFAULT_JOBS: IndexingJob[] = [
+  {
+    id: "job-1",
+    tenant: "Stark Industries",
+    source: "Google Drive · Legal",
+    progress: 74,
+    status: "indexing",
+  },
+  {
+    id: "job-2",
+    tenant: "Umbrella Inc",
+    source: "Confluence · Ops",
+    progress: 100,
+    status: "completed",
+  },
+  {
+    id: "job-3",
+    tenant: "Acme Corp",
+    source: "Salesforce · Accounts",
+    progress: 31,
+    status: "indexing",
+  },
+  {
+    id: "job-4",
+    tenant: "Globex",
+    source: "Notion · Handbook",
+    progress: 0,
+    status: "queued",
+  },
+  {
+    id: "job-5",
+    tenant: "Northwind Traders",
+    source: "Zendesk · Tickets",
+    progress: 12,
+    status: "failed",
+  },
+];
+
+function StatusDot({ status }: { status: "healthy" | "degraded" | "down" }) {
+  const colorClass =
+    status === "healthy"
+      ? "bg-emerald-500"
+      : status === "degraded"
+        ? "bg-amber-500"
+        : "bg-rose-500";
+
+  return (
+    <span
+      className={cn("h-2.5 w-2.5 rounded-full shrink-0", colorClass)}
+      data-testid={`status-dot-${status}`}
+      aria-label={`Status: ${status}`}
+    />
+  );
+}
+
+export function TwinBrainTab() {
+  const [jobs, setJobs] = useState<IndexingJob[]>(DEFAULT_JOBS);
+  const [isReindexing, setIsReindexing] = useState(false);
+  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+
+  const handleReindexFailed = () => {
+    setIsReindexing(true);
+    setFeedbackMessage("Reindexing failed jobs...");
+
+    // Genuine state update: transition failed jobs to indexing
+    setJobs((prev) =>
+      prev.map((job) =>
+        job.status === "failed"
+          ? { ...job, status: "indexing" as const, progress: 45 }
+          : job
+      )
+    );
+
+    setTimeout(() => {
+      // Simulate completion of reindexed jobs
+      setJobs((prev) =>
+        prev.map((job) =>
+          job.source.includes("Zendesk") && job.status === "indexing"
+            ? { ...job, status: "completed" as const, progress: 100 }
+            : job
+        )
+      );
+      setIsReindexing(false);
+      setFeedbackMessage("Reindexing completed successfully.");
+      setTimeout(() => setFeedbackMessage(null), 3000);
+    }, 800);
+  };
+
+  return (
+    <div className="flex flex-col gap-6" data-testid="twin-brain-tab">
+      {/* Header */}
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-wider text-primary font-semibold">
+            Knowledge control plane
+          </p>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+            Platform Brain
+          </h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+            Monitor tenant-isolated memory, indexing, retrieval, and model routing.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {feedbackMessage && (
+            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              {feedbackMessage}
+            </span>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleReindexFailed}
+            disabled={isReindexing}
+            className="gap-2"
+            data-testid="reindex-btn"
+          >
+            <RefreshCw className={cn("h-4 w-4", isReindexing && "animate-spin")} />
+            <span>{isReindexing ? "Reindexing..." : "Reindex failed"}</span>
+          </Button>
+        </div>
+      </header>
+
+      {/* 4 Metric Cards */}
+      <section
+        aria-label="Brain metrics"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
+        data-testid="brain-metrics-grid"
+      >
+        {DEFAULT_METRICS.map((metric) => {
+          const Icon = metric.icon;
+          return (
+            <Card key={metric.id} className="border-border/80 bg-card/60" data-testid="brain-metric-card">
+              <CardContent className="p-4 flex items-start justify-between">
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">{metric.label}</p>
+                  <p className="mt-1 text-2xl font-bold tracking-tight text-foreground">{metric.value}</p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">{metric.sub}</p>
+                </div>
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Icon className="h-4 w-4" />
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </section>
+
+      {/* Model Routing & Indexing Pipeline */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+        {/* Model Routing */}
+        <Card className="xl:col-span-2 border-border/80 bg-card/60" data-testid="model-routing-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold">Model routing</CardTitle>
+            <CardDescription className="text-xs text-muted-foreground">
+              Share of routed inference traffic across active models
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <ul className="divide-y divide-border/60">
+              {DEFAULT_MODELS.map((model) => (
+                <li key={model.id} className="py-3 first:pt-0 last:pb-0" data-testid={`model-row-${model.id}`}>
+                  <div className="flex items-center gap-3">
+                    <StatusDot status={model.status} />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-mono text-xs font-semibold text-foreground">{model.name}</p>
+                      <p className="text-[11px] text-muted-foreground">{model.role}</p>
+                    </div>
+                    <span className="font-mono text-xs font-medium text-foreground">{model.routedPct}%</span>
+                  </div>
+                  <div className="mt-2">
+                    <Progress
+                      value={model.routedPct}
+                      className={cn(
+                        "h-1.5",
+                        model.status === "degraded" ? "[&>div]:bg-amber-500" : "[&>div]:bg-primary"
+                      )}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+
+        {/* Indexing Pipeline Table */}
+        <Card className="xl:col-span-3 border-border/80 bg-card/60" data-testid="indexing-pipeline-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold">Indexing pipeline</CardTitle>
+            <CardDescription className="text-xs text-muted-foreground">
+              Current ingestion into tenant-scoped memory
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <Table data-testid="indexing-jobs-table">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="text-xs">Tenant / source</TableHead>
+                  <TableHead className="text-xs w-48">Progress</TableHead>
+                  <TableHead className="text-xs text-right">State</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {jobs.map((job) => (
+                  <TableRow key={job.id} data-testid={`job-row-${job.id}`}>
+                    <TableCell className="py-2.5">
+                      <p className="font-medium text-xs text-foreground">{job.tenant}</p>
+                      <p className="text-[11px] text-muted-foreground">{job.source}</p>
+                    </TableCell>
+                    <TableCell className="py-2.5">
+                      <div className="flex items-center gap-2">
+                        <Progress
+                          value={job.progress}
+                          className={cn(
+                            "h-1.5 flex-1",
+                            job.status === "failed" ? "[&>div]:bg-rose-500" : "[&>div]:bg-primary"
+                          )}
+                        />
+                        <span className="w-8 font-mono text-[11px] text-muted-foreground text-right">
+                          {job.progress}%
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="py-2.5 text-right">
+                      <Badge
+                        variant={job.status === "failed" ? "destructive" : "secondary"}
+                        className={cn(
+                          "capitalize text-[10px] font-mono",
+                          job.status === "completed" && "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20",
+                          job.status === "indexing" && "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20",
+                          job.status === "queued" && "bg-muted text-muted-foreground"
+                        )}
+                        data-testid={`badge-status-${job.id}`}
+                      >
+                        {job.status}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

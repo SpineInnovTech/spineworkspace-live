@@ -10,13 +10,15 @@
  * - Regular user / Specialist: exactly one assigned primary domain (locked).
  * - Founder / BizOps: all configured domain views (with domain switcher).
  *
- * Seamless Contextual AI:
- * - Includes contextual "Ask Twin" / "Analyze in Twin" actions that transition
- *   into the full Spine Twin surface (S3) carrying focal context.
- * - NO persistent right-hand chat sidebar!
+ * S1 Domain View Porting:
+ * - Mounts the rich interactive L1 domain views (from apps/web/components/l1/*)
+ *   directly in the workbench.
+ * - Provides view switcher for all views in the domain (Dashboard, Pipeline, Tasks, etc.).
+ * - Integrates the 4 Canonical OODA Action Primitives (Store in Spine, Ask Twin, Assign Twin, Approve Action).
+ * - Preserves the live Spine Fabric entity table for authoritative record operations.
  */
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -24,20 +26,20 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Table as TableIcon,
   Bot,
-  ExternalLink,
-  ChevronDown,
   Lock,
-  Layers,
-  Sparkles,
-  Maximize2,
   FileText,
-  Activity,
-  CheckCircle2,
+  Maximize2,
+  Sparkles,
 } from "lucide-react";
 import type { AuthorizedWorkbenchContext } from "@spineworkspace/contracts";
 import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
 import type { SelectedEntity } from "@/components/projections/projection-shell";
 import { ALL_CANONICAL_DOMAINS } from "../registry/role-domain-resolver";
+import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
+import { domainRouteManifest } from "@/components/l1/domain-route-manifest";
+import { PROJECTION_TO_DOMAIN } from "@/components/l1/domain-view-runtime-index";
+import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
+import { OODAButtons } from "@/components/workbench/ooda-buttons";
 
 export interface RoleWorkbenchSurfaceProps {
   authorizedContext: AuthorizedWorkbenchContext;
@@ -47,6 +49,7 @@ export interface RoleWorkbenchSurfaceProps {
   onOpenCanvas?: () => void;
   records?: ProjectionRecord[];
   onSelectEntity?: (entity: SelectedEntity) => void;
+  initialViewId?: string;
   className?: string;
 }
 
@@ -57,6 +60,13 @@ const KPIS = [
   { label: "Renewals in 90d", value: "—", trend: "unbound", status: "unbound" },
 ];
 
+function formatViewLabel(viewId: string): string {
+  return viewId
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 export function RoleWorkbenchSurface({
   authorizedContext,
   currentDomainId,
@@ -65,6 +75,7 @@ export function RoleWorkbenchSurface({
   onOpenCanvas,
   records,
   onSelectEntity,
+  initialViewId = "dashboard",
   className,
 }: RoleWorkbenchSurfaceProps) {
   const displayRecords = records || [];
@@ -72,6 +83,28 @@ export function RoleWorkbenchSurface({
     ALL_CANONICAL_DOMAINS.find((d) => d.id === currentDomainId) || ALL_CANONICAL_DOMAINS[0];
 
   const isMultiDomainAuthorized = authorizedContext.domainAccessMode === "all_domains";
+
+  // Normalize domain identifier to match L1 internal inventory
+  const normalizedDomain =
+    PROJECTION_TO_DOMAIN[currentDomainId] ??
+    currentDomainId.replace(/_/g, "-");
+
+  // View state: e.g. "dashboard", "contacts", "pipeline", etc.
+  const [activeViewId, setActiveViewId] = useState<string>(initialViewId);
+
+  // Retrieve registered sub-views for this domain from the manifest
+  const availableViews = useMemo(() => {
+    const list = domainRouteManifest[normalizedDomain] || ["dashboard"];
+    return list.slice(0, 8); // Top 8 primary views for the tab strip
+  }, [normalizedDomain]);
+
+  // Dynamically resolve the L1 Component from the runtime registry
+  const L1DomainViewComponent = useMemo(() => {
+    return (
+      getRuntimeDomainView(normalizedDomain, activeViewId) ??
+      getRuntimeDomainView(normalizedDomain, "dashboard")
+    );
+  }, [normalizedDomain, activeViewId]);
 
   return (
     <div
@@ -105,15 +138,19 @@ export function RoleWorkbenchSurface({
           </p>
         </div>
 
-        {/* Domain Switcher (Founder / BizOps only) */}
-        <div className="flex items-center gap-2">
+        {/* Action Controls & OODA Primitives */}
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* Domain Switcher (Founder / BizOps only) */}
           {isMultiDomainAuthorized && onChangeDomain && (
             <div className="flex items-center gap-2" data-testid="domain-switcher">
-              <span className="text-xs font-semibold text-muted-foreground">Switch Domain:</span>
+              <span className="text-xs font-semibold text-muted-foreground">Domain:</span>
               <select
                 aria-label="Switch Domain"
                 value={currentDomainId}
-                onChange={(e) => onChangeDomain(e.target.value)}
+                onChange={(e) => {
+                  onChangeDomain(e.target.value);
+                  setActiveViewId("dashboard");
+                }}
                 className="h-8 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-medium"
               >
                 {ALL_CANONICAL_DOMAINS.map((domain) => (
@@ -149,6 +186,25 @@ export function RoleWorkbenchSurface({
             <Bot className="h-3.5 w-3.5" />
             <span>Ask Twin about {currentDomainMeta.label}</span>
           </Button>
+
+          {/* Canonical 4 OODA Action Primitives */}
+          <OODAButtons
+            onAskTwin={async (question) => {
+              onOpenTwinWithContext?.({
+                id: `domain:${currentDomainMeta.id}`,
+                name: question || currentDomainMeta.label,
+                type: "Domain",
+              });
+              return "Navigating to Twin with question context...";
+            }}
+            onAssignTwin={async (objective) => {
+              onOpenTwinWithContext?.({
+                id: `goal:${Date.now()}`,
+                name: objective,
+                type: "Goal",
+              });
+            }}
+          />
         </div>
       </div>
 
@@ -170,6 +226,43 @@ export function RoleWorkbenchSurface({
           </Card>
         ))}
       </div>
+
+      {/* ── Sub-View Pill Strip ── */}
+      {availableViews.length > 1 && (
+        <div className="flex items-center gap-1.5 overflow-x-auto py-1 border-b border-border/60 pb-3">
+          <span className="text-xs font-semibold text-muted-foreground mr-1">Views:</span>
+          {availableViews.map((viewId) => (
+            <button
+              key={viewId}
+              type="button"
+              onClick={() => setActiveViewId(viewId)}
+              className={cn(
+                "px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap",
+                activeViewId === viewId
+                  ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                  : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+            >
+              {formatViewLabel(viewId)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* ── Mounted L1 Domain View (when available) ── */}
+      {L1DomainViewComponent && (
+        <div className="rounded-2xl border border-border/80 bg-card/40 overflow-hidden p-6 shadow-xs min-h-[300px]">
+          <ProjectionDataProvider
+            projectionId={normalizedDomain}
+            payload={null}
+            isGatewayConfigured={false}
+          >
+            <div data-testid="l1-view-container" className="w-full">
+              <L1DomainViewComponent />
+            </div>
+          </ProjectionDataProvider>
+        </div>
+      )}
 
       {/* ── Live Spine Fabric Table ── */}
       <div className="rounded-2xl border border-border/80 bg-card/40 overflow-hidden space-y-3 p-5 shadow-xs">

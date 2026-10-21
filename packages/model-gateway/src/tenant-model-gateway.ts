@@ -19,6 +19,8 @@ export interface TenantModelGatewayEnv {
   OPENAI_API_KEY?: string;
   ANTHROPIC_API_KEY?: string;
   GOOGLE_API_KEY?: string;
+  GEMINI_API_KEY?: string;
+  GOOGLE_GENERATIVE_AI_API_KEY?: string;
   XAI_API_KEY?: string;
   CLOUDFLARE_API_TOKEN?: string;
   CF_AI_TOKEN?: string;
@@ -104,25 +106,65 @@ function deriveRoutesFromEnv(tenantId: string, env: TenantModelGatewayEnv): {
     });
   }
 
-  if (env.GOOGLE_API_KEY?.trim()) {
-    credentials.google = { apiKey: env.GOOGLE_API_KEY.trim() };
-    routes.push({
-      route_id: "google:gemini-1.5-flash",
-      model_id: "gemini-1.5-flash",
-      provider_id: "google",
-      driver_type: "google",
-      source_kind: "platform_managed",
-      execution_mode: "direct_inference",
-      capabilities: ["chat", "coding", "vision", "tools"],
-      tier_class: "fast",
-      context_window: 1_000_000,
-      modalities: ["text", "image"],
-      observed_at: now,
-      discovered_via: "dynamic_discovery",
-      attestation_level: "server_verified",
-      authorization_state: "authorized",
-      health_status: "healthy",
-    });
+  if (env.GOOGLE_API_KEY?.trim() || env.GEMINI_API_KEY?.trim() || env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) {
+    const key = (env.GOOGLE_API_KEY || env.GEMINI_API_KEY || env.GOOGLE_GENERATIVE_AI_API_KEY)!.trim();
+    credentials.google = { apiKey: key };
+    routes.push(
+      {
+        route_id: "google:gemini-3.8-flash",
+        model_id: "gemini-3.8-flash",
+        display_name: "Gemini 3.8 Flash (Multimodal & Fast)",
+        provider_id: "google",
+        driver_type: "google",
+        source_kind: "platform_managed",
+        execution_mode: "direct_inference",
+        capabilities: ["chat", "coding", "vision", "tools", "reasoning"],
+        tier_class: "fast",
+        context_window: 1_000_000,
+        modalities: ["text", "image"],
+        observed_at: now,
+        discovered_via: "dynamic_discovery",
+        attestation_level: "server_verified",
+        authorization_state: "authorized",
+        health_status: "healthy",
+      },
+      {
+        route_id: "google:gemini-4-argon",
+        model_id: "gemini-4-argon",
+        display_name: "Gemini 4 Argon (Frontier Reasoning & Coding)",
+        provider_id: "google",
+        driver_type: "google",
+        source_kind: "platform_managed",
+        execution_mode: "direct_inference",
+        capabilities: ["chat", "coding", "vision", "tools", "reasoning"],
+        tier_class: "frontier",
+        context_window: 1_000_000,
+        modalities: ["text", "image"],
+        observed_at: now,
+        discovered_via: "dynamic_discovery",
+        attestation_level: "server_verified",
+        authorization_state: "authorized",
+        health_status: "healthy",
+      },
+      {
+        route_id: "google:gemini-3.5-flash-lite",
+        model_id: "gemini-3.5-flash-lite",
+        display_name: "Gemini 3.5 Flash-Lite (High Throughput)",
+        provider_id: "google",
+        driver_type: "google",
+        source_kind: "platform_managed",
+        execution_mode: "direct_inference",
+        capabilities: ["chat", "coding", "tools"],
+        tier_class: "fast",
+        context_window: 1_000_000,
+        modalities: ["text"],
+        observed_at: now,
+        discovered_via: "dynamic_discovery",
+        attestation_level: "server_verified",
+        authorization_state: "authorized",
+        health_status: "healthy",
+      }
+    );
   }
 
   if (env.XAI_API_KEY?.trim()) {

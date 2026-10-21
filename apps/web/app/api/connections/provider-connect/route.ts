@@ -125,9 +125,9 @@ export async function POST(request: NextRequest) {
           { id: "claude-3-opus-20240229", name: "Claude 3 Opus", context: 200_000 },
         ],
         google: [
-          { id: "gemini-1.5-pro", name: "Gemini 1.5 Pro (2M Context)", context: 2_000_000 },
-          { id: "gemini-1.5-flash", name: "Gemini 1.5 Flash (High Speed)", context: 1_000_000 },
-          { id: "gemini-2.0-flash-exp", name: "Gemini 2.0 Flash", context: 1_000_000 },
+          { id: "gemini-4-argon", name: "Gemini 4 Argon (Frontier Reasoning & Coding)", context: 1_000_000 },
+          { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash (High Speed & Multimodal)", context: 1_000_000 },
+          { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite (High Throughput)", context: 1_000_000 },
         ],
         deepseek: [
           { id: "deepseek-chat", name: "DeepSeek V3 (Chat & Coding)", context: 64_000 },
@@ -145,7 +145,7 @@ export async function POST(request: NextRequest) {
           { id: "meta-llama/llama-3.3-70b-instruct", name: "Llama 3.3 70B Instruct", context: 131_072 },
           { id: "anthropic/claude-3.5-sonnet", name: "Claude 3.5 Sonnet (OpenRouter)", context: 200_000 },
           { id: "deepseek/deepseek-chat", name: "DeepSeek V3 (OpenRouter)", context: 64_000 },
-          { id: "google/gemini-2.0-flash-exp:free", name: "Gemini 2.0 Flash (Free Router)", context: 1_000_000 },
+          { id: "google/gemini-3.8-flash:free", name: "Gemini 3.8 Flash (Free Router)", context: 1_000_000 },
         ],
         mistral: [
           { id: "mistral-large-latest", name: "Mistral Large", context: 128_000 },

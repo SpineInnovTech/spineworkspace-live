@@ -131,24 +131,46 @@ function buildConfiguredRoutes(
 
   if (config.googleApiKey?.trim()) {
     credentials.google = { apiKey: config.googleApiKey.trim() };
-    routes.push({
-      route_id: "google:gemini-1.5-flash",
-      model_id: "gemini-1.5-flash",
-      provider_id: "google",
-      driver_type: "google",
-      source_kind: "tenant_provider",
-      execution_mode: "direct_inference",
-      tenant_id: tenantId,
-      capabilities: ["chat", "coding", "vision", "tools"],
-      tier_class: "fast",
-      context_window: 1000000,
-      modalities: ["text", "image"],
-      observed_at: now,
-      discovered_via: "dynamic_discovery",
-      attestation_level: "server_verified",
-      authorization_state: "authorized",
-      health_status: "healthy",
-    });
+    routes.push(
+      {
+        route_id: "google:gemini-3.8-flash",
+        model_id: "gemini-3.8-flash",
+        display_name: "Gemini 3.8 Flash",
+        provider_id: "google",
+        driver_type: "google",
+        source_kind: "tenant_provider",
+        execution_mode: "direct_inference",
+        tenant_id: tenantId,
+        capabilities: ["chat", "coding", "vision", "tools", "reasoning"],
+        tier_class: "fast",
+        context_window: 1000000,
+        modalities: ["text", "image"],
+        observed_at: now,
+        discovered_via: "dynamic_discovery",
+        attestation_level: "server_verified",
+        authorization_state: "authorized",
+        health_status: "healthy",
+      },
+      {
+        route_id: "google:gemini-4-argon",
+        model_id: "gemini-4-argon",
+        display_name: "Gemini 4 Argon",
+        provider_id: "google",
+        driver_type: "google",
+        source_kind: "tenant_provider",
+        execution_mode: "direct_inference",
+        tenant_id: tenantId,
+        capabilities: ["chat", "coding", "vision", "tools", "reasoning"],
+        tier_class: "frontier",
+        context_window: 1000000,
+        modalities: ["text", "image"],
+        observed_at: now,
+        discovered_via: "dynamic_discovery",
+        attestation_level: "server_verified",
+        authorization_state: "authorized",
+        health_status: "healthy",
+      }
+    );
   }
 
   if (config.xaiApiKey?.trim()) {
