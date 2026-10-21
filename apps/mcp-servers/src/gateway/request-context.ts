@@ -5,11 +5,33 @@
  * identity, organization, account, work, permissions, connected connectors.
  */
 
+export type SpineAccessProfile = "dev" | "customerzero" | "external";
+
+export function resolveAccessProfile(
+  tenantId: string,
+  roles: string[] = []
+): SpineAccessProfile {
+  if (
+    tenantId === "dev" ||
+    tenantId === "local" ||
+    roles.includes("admin") ||
+    roles.includes("developer") ||
+    roles.includes("platform_owner")
+  ) {
+    return "dev";
+  }
+  if (tenantId === "iw-customer-zero" || tenantId === "customer-zero") {
+    return "customerzero";
+  }
+  return "external";
+}
+
 export interface SpineRequestContext {
   // Identity
   userId: string;
   tenantId: string;
   orgId?: string;
+  profile: SpineAccessProfile;
 
   // Account context
   accountId?: string;
@@ -73,6 +95,9 @@ export async function resolveRequestContext(
   const headerAccountId = request.headers.get("x-account-id") ?? undefined;
   const headerWorkId = request.headers.get("x-work-id") ?? undefined;
 
+  // Resolve access profile (dev | customerzero | external)
+  const profile = resolveAccessProfile(identity.tenantId, identity.roles);
+
   // Resolve connected connectors for this tenant
   const connectedConnectors = await resolveConnectedConnectors(identity.tenantId, env);
 
@@ -83,16 +108,30 @@ export async function resolveRequestContext(
     env
   );
 
+  let effectivePermissions = identity.permissions;
+  let effectiveAllowedDomains = allowedDomains;
+  if (profile === "external") {
+    // External profile enforcement (Kiro locked canon external.json)
+    // Read-only, no admin/debug/mutation permissions
+    effectivePermissions = identity.permissions.filter(
+      (p) => !["write", "admin", "debug", "approve", "*"].includes(p)
+    );
+    effectiveAllowedDomains = allowedDomains.filter((d) =>
+      ["spine-network", "spine-context", "spine-communication", "public", "read"].includes(d)
+    );
+  }
+
   return {
     userId: identity.userId,
     tenantId: identity.tenantId,
     orgId: identity.orgId,
+    profile,
     accountId: headerAccountId ?? identity.defaultAccountId,
     accountName: identity.defaultAccountName,
     workId: headerWorkId,
     roles: identity.roles,
-    permissions: identity.permissions,
-    allowedDomains,
+    permissions: effectivePermissions,
+    allowedDomains: effectiveAllowedDomains,
     allowedConnectors,
     connectedConnectors,
     authMethod: identity.authMethod,
