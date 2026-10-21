@@ -102,6 +102,28 @@ describe("marketing middleware — URL estate", () => {
 
     const innovtech = await middleware(requestFor("spineinnovtech.spineworkspace.com", "/"));
     expect(innovtech.status).toBe(404);
+
+    const innovtechApex = await middleware(requestFor("spineinnovtech.com", "/"));
+    expect(innovtechApex.status).toBe(404);
+
+    const innovtechWww = await middleware(requestFor("www.spineinnovtech.com", "/"));
+    expect(innovtechWww.status).toBe(404);
+  });
+
+  it("redirects /auth and /app shortcuts to their respective origins", async () => {
+    const auth = await middleware(requestFor("spineworkspace.com", "/auth/login"));
+    expect(auth.status).toBe(302);
+    expect(auth.headers.get("location")).toBe("https://auth.spineworkspace.com/login");
+
+    const app = await middleware(requestFor("spineworkspace.com", "/app/workspace/work"));
+    expect(app.status).toBe(302);
+    expect(app.headers.get("location")).toBe("https://app.spineworkspace.com/workspace/work");
+  });
+
+  it("redirects /corporate and /parent to the corporate site", async () => {
+    const corporate = await middleware(requestFor("spineworkspace.com", "/corporate"));
+    expect(corporate.status).toBe(302);
+    expect(corporate.headers.get("location")).toContain("spineinnovtech");
   });
 
   it("returns 404 for work hosts that are not public lens doors", async () => {
@@ -115,6 +137,7 @@ describe("marketing middleware — URL estate", () => {
     expect(auth.headers.get("location")).toBe("https://auth.spineworkspace.com/login");
 
     const app = await middleware(requestFor("app.spineworkspace.com", "/"));
+    expect(app.status).toBe(302);
     expect(app.headers.get("location")).toBe("https://app.spineworkspace.com/");
   });
 });

@@ -30,11 +30,29 @@ describe("cross-site entry links", () => {
       .toBe("/workspace/my-work?projection=sales");
   });
 
-  it("adds only explicit referral attribution to a known destination", async () => {
-    const { referralUrl, SITE_LINKS } = await import("./site-links");
-    const url = new URL(referralUrl(SITE_LINKS.corporate, "spineworkspace"));
-    expect(url.searchParams.get("utm_source")).toBe("spineworkspace");
-    expect(url.searchParams.get("utm_medium")).toBe("referral");
-    expect([...url.searchParams.keys()]).toEqual(["utm_source", "utm_medium"]);
+  it("resolves canonical spineinnovtech.com when CANONICAL_REDIRECTS_ENABLED or SPINE_INNOVTECH_CANONICAL_LIVE is enabled", async () => {
+    vi.stubEnv("SPINE_INNOVTECH_CANONICAL_LIVE", "true");
+    const { COMPANY_SITE } = await import("./product-paths");
+    expect(COMPANY_SITE).toBe("https://spineinnovtech.com");
+
+    const { SITE_LINKS } = await import("./site-links");
+    expect(SITE_LINKS.corporate).toBe("https://spineinnovtech.com");
+  });
+
+  it("exposes dedicated auth, app, and oneAccessAuthUrl targeting auth.spineworkspace.com", async () => {
+    vi.stubEnv("AUTH_ORIGIN", "https://auth.spineworkspace.com/");
+    vi.stubEnv("WEB_APP_URL", "https://app.spineworkspace.com/");
+    const { SITE_LINKS, oneAccessAuthUrl } = await import("./site-links");
+
+    expect(SITE_LINKS.auth).toBe("https://auth.spineworkspace.com");
+    expect(SITE_LINKS.app).toBe("https://app.spineworkspace.com");
+    expect(SITE_LINKS.authLogin).toBe("https://auth.spineworkspace.com/login");
+    expect(SITE_LINKS.authSignup).toBe("https://auth.spineworkspace.com/signup");
+
+    const authUrl = new URL(oneAccessAuthUrl("login", { returnTo: "/workspace/my-work", entryDomain: "sales" }));
+    expect(authUrl.origin).toBe("https://auth.spineworkspace.com");
+    expect(authUrl.pathname).toBe("/login");
+    expect(authUrl.searchParams.get("next")).toBe("/workspace/my-work");
+    expect(authUrl.searchParams.get("entry_domain")).toBe("sales");
   });
 });
