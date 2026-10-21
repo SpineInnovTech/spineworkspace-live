@@ -28,7 +28,7 @@
     "pack:check": "pnpm run build && npm pack --dry-run --cache ../../.npm-cache"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.27.1",
+    "@modelcontextprotocol/sdk": "^1.32.0",
     "zod": "^3.25.76"
   },
   "devDependencies": {
@@ -36,7 +36,7 @@
     "@types/node": "^22.10.10",
     "tsup": "^8.0.0",
     "typescript": "^5.7.3",
-    "vitest": "^4.1.9"
+    "vitest": "^5.0.5"
   },
   "publishConfig": {
     "access": "public"
