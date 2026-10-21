@@ -76,7 +76,7 @@ describe("TwinBrainTab", () => {
     expect(within(modelCard).getByText("38%")).toBeDefined();
     expect(within(modelCard).getByText("GPT-4o")).toBeDefined();
     expect(within(modelCard).getByText("32%")).toBeDefined();
-    expect(within(modelCard).getByText("Gemini 2.5 Flash")).toBeDefined();
+    expect(within(modelCard).getByText("Gemini 3.8 Flash")).toBeDefined();
     expect(within(modelCard).getByText("18%")).toBeDefined();
     expect(within(modelCard).getByText("DeepSeek-R1")).toBeDefined();
     expect(within(modelCard).getByText("12%")).toBeDefined();
