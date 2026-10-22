@@ -143,14 +143,7 @@ export async function routeIntegrationRequest(
     return handleGetHostEstate(env, auth);
   }
 
-  const nangoSecret = await readSecret(env.NANGO_SECRET_KEY);
-  if (!nangoSecret) {
-    return json({ error: "Integration service not configured" }, 503);
-  }
-
-  const nango = createNangoClient(nangoSecret);
-
-  // MCP is a protocol connection, not a Nango provider.  Existing members add
+  // MCP is a protocol connection, not a Nango provider. Existing members add
   // a server to their tenant registry here; discovery and governed invocation
   // occur later through the MCP Pool.
   if (path === "/mcp/servers" && request.method === "POST") {
@@ -166,7 +159,9 @@ export async function routeIntegrationRequest(
     return handleListMcpServers(env, auth);
   }
 
-  // GET /api/v1/integrations — list all connected integrations for tenant
+  // GET /api/v1/integrations — list all connected integrations for tenant.
+  // Queries D1 tenant_integrations (which tracks both host-connected and managed tools).
+  // Does not require external Nango broker configuration.
   if (path === "" || path === "/") {
     if (!hasPermission(permissions, "connector:read")) {
       return json({ error: "Forbidden", message: "Missing permission: connector:read" }, 403);
@@ -174,7 +169,7 @@ export async function routeIntegrationRequest(
     return handleListIntegrations(env, auth);
   }
 
-  // Match /:provider or /:provider/authorize
+  // Match /:provider or /:provider/authorize (Legacy Nango broker routes)
   const match = path.match(/^\/([a-z0-9_-]+)(\/authorize)?$/);
   if (!match) {
     return json({ error: "Unknown integration endpoint" }, 404);
@@ -182,6 +177,20 @@ export async function routeIntegrationRequest(
 
   const provider = match[1];
   const isAuthorize = Boolean(match[2]);
+
+  const nangoSecret = await readSecret(env.NANGO_SECRET_KEY);
+  if (!nangoSecret) {
+    return json(
+      {
+        error: "Legacy integration broker not configured",
+        message:
+          "External OAuth broker is disabled in favor of Host-Connected Architecture (ChatGPT, Claude Desktop, Cursor) or governed MCP tools.",
+      },
+      503
+    );
+  }
+
+  const nango = createNangoClient(nangoSecret);
 
   if (isAuthorize && request.method === "POST") {
     if (!hasPermission(permissions, "connector:create")) {
