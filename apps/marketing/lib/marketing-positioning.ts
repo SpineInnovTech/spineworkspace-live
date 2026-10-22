@@ -13,7 +13,7 @@ export const MARKETING_POSITIONING = {
   hero: {
     headline: "Humans govern the business.",
     accent: "AI helps the work.",
-    lead: "Spine Workspace assembles the shared context your team and AI need from the tools you already use. Your Twin prepares the next step. You decide. The story continues.",
+    lead: "SpineWorkspace is where humans and AI share one governed view of the business. Your existing tools keep the record. Your Twin prepares the next step. You decide. The story continues.",
     accessNote: "Source systems stay authoritative. Authority stays with people. Context stays with the work.",
   },
   doctrine: {

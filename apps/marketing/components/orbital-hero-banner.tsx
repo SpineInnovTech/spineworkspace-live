@@ -52,7 +52,7 @@ export function OrbitalHeroBanner({ mode = "product" }: OrbitalHeroBannerProps) 
             <span>
               {isCorporate
                 ? "Spine InnovTech builds the foundational data fabric powering SpineWorkspace — turning fragmented tools and autonomous AI into unified, trusted execution."
-                : "SpineWorkspace assembles the shared context your team and AI need from the tools you already use. Your Twin prepares the next step. You decide. The story continues."}
+                : "SpineWorkspace is where humans and AI share one governed view of the business. Your existing tools keep the record. Your Twin prepares the next step. You decide. The story continues."}
             </span>
           </div>
 

@@ -16,7 +16,9 @@ describe("product homepage human–AI story", () => {
   it("leads with human governance and AI help", () => {
     expect(MARKETING_POSITIONING.hero.headline).toBe("Humans govern the business.");
     expect(MARKETING_POSITIONING.hero.accent).toBe("AI helps the work.");
-    expect(MARKETING_POSITIONING.hero.lead).toContain("shared context");
+    expect(MARKETING_POSITIONING.hero.lead).toBe(
+      "SpineWorkspace is where humans and AI share one governed view of the business. Your existing tools keep the record. Your Twin prepares the next step. You decide. The story continues."
+    );
     expect(homeSource).toContain("Humans govern the business. AI helps the work.");
   });
 

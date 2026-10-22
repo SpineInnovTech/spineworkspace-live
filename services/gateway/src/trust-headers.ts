@@ -15,6 +15,7 @@ export const GATEWAY_TRUST_HEADERS = [
   "x-org-id",
   "x-team-id",
   "x-oauth-scope",
+  "x-host-adapter",
   // actor authority consumed by discovery, govern, pipeline, tenants
   "x-actor-access",
   "x-actor-id",

@@ -107,22 +107,48 @@ const UNSCOPED_BRIDGE_READ_TOOLS = new Set([
 
 export type ContinuityBridgeDistributionProfile = "chatgpt" | "claude" | "gemini" | "perplexity" | "internal";
 
+/**
+ * The 29 ratified public semantic Spine tools (ADR-2026-09-27-02).
+ * Provider, transport, context-relay, and agent-handoff operations remain internal capabilities.
+ */
+const RATIFIED_PUBLIC_SEMANTIC_TOOLS: string[] = [
+  "get_my_continuity",
+  "get_active_context",
+  "get_my_focus",
+  "get_context",
+  "get_changes",
+  "get_related",
+  "get_history",
+  "get_commitments",
+  "get_decisions",
+  "get_permitted_memory",
+  "get_relevant_knowledge",
+  "ask_twin",
+  "assign_twin",
+  "get_prepared_work",
+  "get_available_actions",
+  "prepare_action",
+  "get_action_plan",
+  "approve_action",
+  "store_in_spine",
+  "get_goals",
+  "get_kpis",
+  "get_signals",
+  "get_work",
+  "get_evidence",
+  "get_business_context",
+  "get_context_continuity",
+  "get_entity_detail",
+  "get_change_impact",
+  "get_impact_summary",
+];
+
 const BRIDGE_DISTRIBUTION_PROFILES: Record<
   Exclude<ContinuityBridgeDistributionProfile, "internal">,
   { allowed: string[]; publicScopes: string[] }
 > = {
   chatgpt: {
-    allowed: [
-      "get_active_context",
-      "get_my_continuity",
-      "get_available_actions",
-      "ask_twin",
-      "assign_twin",
-      "get_prepared_work",
-      "prepare_action",
-      "approve_action",
-      "store_in_spine",
-    ],
+    allowed: RATIFIED_PUBLIC_SEMANTIC_TOOLS,
     publicScopes: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
   },
   claude: {

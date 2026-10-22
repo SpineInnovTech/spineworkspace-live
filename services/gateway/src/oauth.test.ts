@@ -367,6 +367,175 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
       expect(forwardedReq.headers.get("x-user-id")).toBe("mcp-client");
       expect(forwardedReq.headers.get("cf-worker")).toBe("spineworkspace-gateway");
       expect(forwardedReq.headers.get("x-iw-gateway-auth")).toBe("test-gateway-connector-secret");
+      expect(forwardedReq.headers.get("x-host-adapter")).toBeNull();
+    });
+
+    it("should strip untrusted caller x-host-adapter header when token lacks host_adapter on /tools", async () => {
+      const env = createMockEnv();
+
+      const token = await signJWT(
+        {
+          iss: "https://auth.spineworkspace.com",
+          aud: "https://mcp.spineworkspace.com",
+          sub: "untrusted-client",
+          tenant_id: "tenant-test-101",
+          role: "Member",
+          scope: "mcp:tools",
+          exp: Math.floor(Date.now() / 1000) + 3600,
+        },
+        process.env.OAUTH_PRIVATE_KEY
+      );
+
+      const req = new Request("https://mcp.spineworkspace.com/tools", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "x-host-adapter": "chatgpt",
+        },
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+      expect(res.status).toBe(200);
+      expect(env.MCP_CONNECTOR.fetch).toHaveBeenCalledTimes(1);
+
+      const forwardedReq = env.MCP_CONNECTOR.fetch.mock.calls[0][0] as Request;
+      expect(forwardedReq.headers.get("x-tenant-id")).toBe("tenant-test-101");
+      expect(forwardedReq.headers.get("x-user-id")).toBe("untrusted-client");
+      expect(forwardedReq.headers.get("x-host-adapter")).toBeNull();
+    });
+
+    it("should strip untrusted caller x-host-adapter header when token lacks host_adapter on /mcp proxy", async () => {
+      const env = createMockEnv();
+
+      const token = await signJWT(
+        {
+          iss: "https://auth.spineworkspace.com",
+          aud: "https://mcp.spineworkspace.com",
+          sub: "untrusted-client-2",
+          tenant_id: "tenant-test-102",
+          role: "Member",
+          scope: "mcp:tools",
+          exp: Math.floor(Date.now() / 1000) + 3600,
+        },
+        process.env.OAUTH_PRIVATE_KEY
+      );
+
+      const req = new Request("https://gateway.spineworkspace.com/mcp", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          "x-host-adapter": "chatgpt",
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", method: "tools/list", id: 1 }),
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+      expect(res.status).toBe(200);
+      expect(env.MCP_CONNECTOR.fetch).toHaveBeenCalledTimes(1);
+
+      const forwardedReq = env.MCP_CONNECTOR.fetch.mock.calls[0][0] as Request;
+      expect(forwardedReq.headers.get("x-tenant-id")).toBe("tenant-test-102");
+      expect(forwardedReq.headers.get("x-user-id")).toBe("untrusted-client-2");
+      expect(forwardedReq.headers.get("x-host-adapter")).toBeNull();
+    });
+
+    it("should overwrite untrusted caller x-host-adapter with verified JWT claim", async () => {
+      const env = createMockEnv();
+
+      const token = await signJWT(
+        {
+          iss: "https://auth.spineworkspace.com",
+          aud: "https://mcp.spineworkspace.com",
+          sub: "devin-client",
+          tenant_id: "tenant-test-105",
+          role: "Member",
+          scope: "mcp:tools",
+          host_adapter: "devin",
+          exp: Math.floor(Date.now() / 1000) + 3600,
+        },
+        process.env.OAUTH_PRIVATE_KEY
+      );
+
+      const req = new Request("https://mcp.spineworkspace.com/tools", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "x-host-adapter": "chatgpt",
+        },
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+      expect(res.status).toBe(200);
+      expect(env.MCP_CONNECTOR.fetch).toHaveBeenCalledTimes(1);
+
+      const forwardedReq = env.MCP_CONNECTOR.fetch.mock.calls[0][0] as Request;
+      expect(forwardedReq.headers.get("x-host-adapter")).toBe("devin");
+    });
+
+    it("should forward x-host-adapter to connector when token has host_adapter (chatgpt) on /tools", async () => {
+      const env = createMockEnv();
+
+      const token = await signJWT(
+        {
+          iss: "https://auth.spineworkspace.com",
+          aud: "https://mcp.spineworkspace.com",
+          sub: "chatgpt-client",
+          tenant_id: "tenant-test-101",
+          role: "Member",
+          scope: "mcp:tools",
+          host_adapter: "chatgpt",
+          exp: Math.floor(Date.now() / 1000) + 3600,
+        },
+        process.env.OAUTH_PRIVATE_KEY
+      );
+
+      const req = new Request("https://mcp.spineworkspace.com/tools", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+      expect(res.status).toBe(200);
+      expect(env.MCP_CONNECTOR.fetch).toHaveBeenCalledTimes(1);
+
+      const forwardedReq = env.MCP_CONNECTOR.fetch.mock.calls[0][0] as Request;
+      expect(forwardedReq.headers.get("x-tenant-id")).toBe("tenant-test-101");
+      expect(forwardedReq.headers.get("x-user-id")).toBe("chatgpt-client");
+      expect(forwardedReq.headers.get("x-host-adapter")).toBe("chatgpt");
+    });
+
+    it("should forward x-host-adapter to connector when token has host_adapter (chatgpt) on /mcp proxy", async () => {
+      const env = createMockEnv();
+
+      const token = await signJWT(
+        {
+          iss: "https://auth.spineworkspace.com",
+          aud: "https://mcp.spineworkspace.com",
+          sub: "chatgpt-client-2",
+          tenant_id: "tenant-test-102",
+          role: "Member",
+          scope: "mcp:tools",
+          host_adapter: "chatgpt",
+          exp: Math.floor(Date.now() / 1000) + 3600,
+        },
+        process.env.OAUTH_PRIVATE_KEY
+      );
+
+      const req = new Request("https://gateway.spineworkspace.com/mcp", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", method: "tools/list", id: 1 }),
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+      expect(res.status).toBe(200);
+      expect(env.MCP_CONNECTOR.fetch).toHaveBeenCalledTimes(1);
+
+      const forwardedReq = env.MCP_CONNECTOR.fetch.mock.calls[0][0] as Request;
+      expect(forwardedReq.headers.get("x-tenant-id")).toBe("tenant-test-102");
+      expect(forwardedReq.headers.get("x-user-id")).toBe("chatgpt-client-2");
+      expect(forwardedReq.headers.get("x-host-adapter")).toBe("chatgpt");
     });
   });
 });

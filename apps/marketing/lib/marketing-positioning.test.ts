@@ -15,8 +15,13 @@ describe("Marketing Positioning", () => {
     expect(MARKETING_POSITIONING.category).toBe("The Governed Business-Context Workspace");
   });
 
-  it("has doctrine tagline", () => {
+  it("has doctrine tagline and hero positioning", () => {
     expect(MARKETING_POSITIONING.tagline).toBe("Source systems stay authoritative. Authority stays with people. Context stays with the work.");
+    expect(MARKETING_POSITIONING.hero.headline).toBe("Humans govern the business.");
+    expect(MARKETING_POSITIONING.hero.accent).toBe("AI helps the work.");
+    expect(MARKETING_POSITIONING.hero.lead).toBe(
+      "SpineWorkspace is where humans and AI share one governed view of the business. Your existing tools keep the record. Your Twin prepares the next step. You decide. The story continues."
+    );
   });
 
   it("has correct access CTA", () => {

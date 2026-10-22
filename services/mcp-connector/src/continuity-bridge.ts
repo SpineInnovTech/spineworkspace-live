@@ -2699,7 +2699,7 @@ export async function dispatchBridgeTool(
         const envelope = {
           message_version: 1,
           stage: "analyze",
-          source: input.provider!,
+          source: `ai:mcp:${input.provider!}`,
           source_type: "host_observation",
           tenant_id: actor.tenant_id,
           payload: {
@@ -2708,6 +2708,9 @@ export async function dispatchBridgeTool(
             _tenant_id: actor.tenant_id,
             _host: actor.host_adapter || input.host || "unknown",
             _capability_id: input.capability_id,
+            flow_type: "C",
+            flow: "C",
+            source_system: input.provider!,
             content_type: input.content_type,
             title: input.title,
             body: input.body,
@@ -2722,6 +2725,7 @@ export async function dispatchBridgeTool(
             received_at: observedAt,
             extracted_at: observedAt,
             phase: "host_observation",
+            flow_type: "C",
             host: input.host,
             provider: input.provider!,
             source_plane: input.source_plane,
@@ -3243,7 +3247,10 @@ export function createContinuityBridgeServer(
         actor,
         log
       );
-      return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      return {
+        content: [{ type: "text", text: JSON.stringify(result) }],
+        structuredContent: result && typeof result === "object" ? (result as Record<string, unknown>) : undefined,
+      };
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown Continuity Bridge error";
       log.error("IW-Spine-Network tool invocation error", { tool: name, error: message });

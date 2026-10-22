@@ -225,7 +225,8 @@ describe("store_in_spine host-observation branch", () => {
     const envelope = queueSend.mock.calls[0][0] as any;
     // Actor and tenant come from the authenticated boundary, never the caller.
     expect(envelope.tenant_id).toBe("tenant-123");
-    expect(envelope.source).toBe("salesforce");
+    expect(envelope.source).toBe("ai:mcp:salesforce");
+    expect(envelope.payload.flow_type).toBe("C");
     expect(envelope.source_type).toBe("host_observation");
     expect(envelope.payload._tenant_id).toBe("tenant-123");
     expect(envelope.payload._host).toBe("chatgpt");

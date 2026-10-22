@@ -1418,6 +1418,12 @@ export async function verifyAuth(
           user_id: result.payload.sub,
           roles: [result.payload.role || "Member"],
           scope: result.payload.scope || undefined,
+          host_adapter:
+            (typeof result.payload.host_adapter === "string"
+              ? result.payload.host_adapter.trim()
+              : typeof (result.payload as any).hostAdapter === "string"
+                ? (result.payload as any).hostAdapter.trim()
+                : "") || undefined,
         };
       } else {
         log.warn("SpineWorkspace OAuth token verification failed", { error: result.error });
