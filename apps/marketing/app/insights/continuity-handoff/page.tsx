@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   title: hero.title,
   description: hero.description,
   alternates: { canonical: "/insights/continuity-handoff" },
+  openGraph: {
+    title: hero.title,
+    description: hero.description,
+    url: "/insights/continuity-handoff",
+  },
 };
 
 export default function Page() {

@@ -22,7 +22,6 @@ export const metadata: Metadata = {
     siteName: SOCIAL.siteName,
     title: SOCIAL.title,
     description: SOCIAL.description,
-    url: new URL(SITE_LINKS.product),
   },
   twitter: {
     card: "summary_large_image",

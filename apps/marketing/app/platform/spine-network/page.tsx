@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   title: hero.title,
   description: hero.description,
   alternates: { canonical: "/platform/spine-network" },
+  openGraph: {
+    title: hero.title,
+    description: hero.description,
+    url: "/platform/spine-network",
+  },
 };
 
 export default function Page() {

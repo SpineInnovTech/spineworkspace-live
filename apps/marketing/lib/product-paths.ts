@@ -114,6 +114,19 @@ const RETIRED_EXACT: Record<string, string> = {
   "/solutions/personal-workspace": "/solutions",
   "/solutions/knowledge-records": "/solutions",
   "/solutions/people-legal": "/solutions",
+  // Retired workspace-lens host-label slugs — these were served by the deleted
+  // dynamic /solutions/[hostLabel] handler (WORKSPACE_LENS_DOORS, lib/workspace-lenses.ts).
+  // Redirect each to its closest new destination so old bookmarks/links survive.
+  "/solutions/businessops": "/solutions/operations",
+  "/solutions/ops": "/solutions/operations",
+  "/solutions/founderops": "/solutions/operations",
+  "/solutions/service": "/solutions/technical-account-success",
+  "/solutions/productengineering": "/solutions/technical-account-success",
+  "/solutions/support": "/solutions/technical-account-success",
+  "/solutions/content": "/solutions",
+  "/solutions/personal": "/solutions",
+  "/solutions/humanresources": "/solutions",
+  "/solutions/legal": "/solutions",
 };
 
 const RETIRED_PREFIX: { prefix: string; to: string }[] = [

@@ -15,6 +15,11 @@ export const metadata: Metadata = {
   title: hero.title,
   description: hero.description,
   alternates: { canonical: "/get-started" },
+  openGraph: {
+    title: hero.title,
+    description: hero.description,
+    url: "/get-started",
+  },
 };
 
 const NEXT_STEPS = [

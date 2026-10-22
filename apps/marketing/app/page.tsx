@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: MARKETING_POSITIONING.social.title,
     description: MARKETING_POSITIONING.social.description,
+    url: "/",
   },
 };
 

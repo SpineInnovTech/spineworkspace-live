@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   title: hero.title,
   description: hero.description,
   alternates: { canonical: "/security" },
+  openGraph: {
+    title: hero.title,
+    description: hero.description,
+    url: "/security",
+  },
 };
 
 export default function Page() {

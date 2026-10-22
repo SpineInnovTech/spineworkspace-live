@@ -143,14 +143,8 @@ export const VIEW_ALIASES: Record<string, Record<string, string>> = {
     taxonomy: "knowledge-management",
   },
   "technical-account-success": {
-    implementations: "accounts",
-    "integration-health": "accounts",
-    "api-portfolio": "accounts",
-    "technical-reviews": "accounts",
-    escalations: "accounts",
-    connectors: "accounts",
-    inbox: "tasks",
-    memory: "tasks",
+    // Legacy route — "Integration health" renamed to "Platform Health".
+    "integration-health": "platform-health",
   },
   "book-of-records": {
     entities: "dashboard",
@@ -227,7 +221,10 @@ const L1_VIEW_KEYS: Record<string, ReadonlySet<string>> = buildKeySets({
   campaigns: ["dashboard", "campaigns", "email", "social", "forms", "attribution", "content"],
   "knowledge-management": ["dashboard", "knowledge-management", "knowledge"],
   "technical-account-success": [
-    "dashboard", "accounts", "integration-health", "escalations", "tasks", "inbox", "memory",
+    "dashboard", "accounts", "account-master", "account-team", "business-context",
+    "strategic-objectives", "capability-assessment", "value-streams", "api-portfolio",
+    "platform-health", "initiatives", "risk-register", "escalations", "stakeholder-outcomes",
+    "engagement-log", "success-plans", "tasks", "insights", "integration-health",
   ],
   "book-of-records": [
     "dashboard", "projects", "entities", "decisions", "audit-trail", "episodes", "learnings",

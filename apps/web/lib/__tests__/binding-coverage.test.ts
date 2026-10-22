@@ -111,7 +111,7 @@ const BOUND_VIEW_IDS = new Set([
   "business-intelligence", "human-resources", "legal-compliance",
   "partnerships", "workflows",
   // Technical Account Success
-  "integration-health", "escalations",
+  "integration-health", "escalations", "capability-assessment",
   // Student-Teacher
   "students", "courses", "assignments", "gradebook", "at-risk",
   // Book of Records

@@ -9,6 +9,86 @@ export function parseAllowedOrigins(value?: string): string[] {
     .filter(Boolean);
 }
 
+// ── Public-form CORS (route-scoped, credential-less) ─────────────────────────
+// The two PUBLIC form routes — POST /api/v1/public/contact and
+// POST /api/v1/public/newsletter — are the ONLY gateway surface the public
+// marketing website (spineworkspace.com) may call cross-origin, and it calls
+// them WITHOUT credentials. This lane is deliberately separate from the
+// app-origin ALLOWED_ORIGINS lane: app origins keep their credentialed grant on
+// every route; website origins get a credential-less grant on these two routes
+// and nothing else. See docs/evidence/2026-10-22/gateway-public-form-cors.md.
+
+/** The two public form paths, exact match only. */
+export const PUBLIC_FORM_PATHS: readonly string[] = [
+  "/api/v1/public/contact",
+  "/api/v1/public/newsletter",
+];
+
+export function isPublicFormPath(path: string): boolean {
+  return PUBLIC_FORM_PATHS.includes(path);
+}
+
+/** Only the header the form actually sends; no Authorization, no custom headers. */
+const PUBLIC_FORM_CORS_HEADERS = "Content-Type";
+const PUBLIC_FORM_CORS_METHODS = "POST, OPTIONS";
+const PUBLIC_FORM_CORS_MAX_AGE = "600";
+
+/**
+ * Resolve an EXACT website origin against the route-scoped public-form
+ * allowlist. Reuses resolveCorsOrigin, so matching is exact-string only
+ * (trailing slash normalised, no substring/suffix matching) — near-miss
+ * origins such as http://spineworkspace.com, https://evil-spineworkspace.com
+ * and https://spineworkspace.com.evil.com never match.
+ */
+export function resolvePublicFormOrigin(
+  request: Request,
+  publicFormOrigins: readonly string[]
+): string {
+  return resolveCorsOrigin(request, publicFormOrigins);
+}
+
+/**
+ * Apply the credential-less public-form CORS grant to a response, when the
+ * request Origin is an exact match in the public-form allowlist. NEVER sets
+ * Access-Control-Allow-Credentials. No-op (returns the response unchanged)
+ * when the origin does not match — so app-origin and every other behaviour is
+ * untouched.
+ */
+export function applyPublicFormCors(
+  response: Response,
+  request: Request,
+  publicFormOrigins: readonly string[]
+): Response {
+  const origin = resolvePublicFormOrigin(request, publicFormOrigins);
+  if (!origin) return response;
+  response.headers.set("Access-Control-Allow-Origin", origin);
+  response.headers.set("Vary", "Origin");
+  // Deliberately NO Access-Control-Allow-Credentials for website origins.
+  return response;
+}
+
+/**
+ * Build the OPTIONS preflight response for a public form route when the Origin
+ * is an exact match in the public-form allowlist. Returns null when the origin
+ * does not match, so the caller falls through to the normal preflight path
+ * (which, for a website origin on these routes, grants nothing).
+ */
+export function publicFormPreflight(
+  request: Request,
+  publicFormOrigins: readonly string[]
+): Response | null {
+  const origin = resolvePublicFormOrigin(request, publicFormOrigins);
+  if (!origin) return null;
+  const response = new Response(null, { status: 204 });
+  response.headers.set("Access-Control-Allow-Origin", origin);
+  response.headers.set("Vary", "Origin");
+  response.headers.set("Access-Control-Allow-Methods", PUBLIC_FORM_CORS_METHODS);
+  response.headers.set("Access-Control-Allow-Headers", PUBLIC_FORM_CORS_HEADERS);
+  response.headers.set("Access-Control-Max-Age", PUBLIC_FORM_CORS_MAX_AGE);
+  // Deliberately NO Access-Control-Allow-Credentials for website origins.
+  return response;
+}
+
 export function resolveCorsOrigin(request: Request, allowedOrigins: readonly string[]): string {
   const requestOrigin = request.headers.get("Origin")?.trim().replace(/\/$/, "") ?? "";
   return requestOrigin && allowedOrigins.includes(requestOrigin) ? requestOrigin : "";

@@ -74,6 +74,7 @@ export const WORK_ALIASES: readonly EstateSurface[] = [
   { label: "product-engineering", class: "work-alias", projectionId: "productengineering", title: "Product-Engineering → Product Engineering" },
   { label: "hr", class: "work-alias", projectionId: "humanresources", title: "HR → Human Resources" },
   { label: "bizops", class: "work-alias", projectionId: "operations", title: "BizOps → Operations" },
+  { label: "eng", class: "work-alias", projectionId: "productengineering", title: "Eng → Product Engineering" },
 ] as const;
 
 /** Common control-plane / One Access / marketplace entrypoints (never Work projections) */

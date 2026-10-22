@@ -108,9 +108,12 @@ import {
 import { workProfileFromMetadata } from "@spineworkspace/workbench-config";
 import {
   applyCorsHeaders,
+  applyPublicFormCors,
   corsPreflight,
   ensureCredentialedCors,
+  isPublicFormPath,
   parseAllowedOrigins,
+  publicFormPreflight,
   resolveCorsOrigin,
   withAllowlistedCors,
 } from "./cors-policy";
@@ -196,6 +199,15 @@ export interface Env {
   FORTRESS_DATABASE_URL?: string;
   FORTRESS_DATABASE_AUTH_TOKEN?: string;
   ALLOWED_ORIGINS?: string;
+  /**
+   * Route-scoped CORS allowlist for the two PUBLIC form routes only
+   * (`POST /api/v1/public/contact`, `POST /api/v1/public/newsletter`).
+   * Comma-separated exact origins (e.g. the marketing site). These origins get
+   * a credential-less CORS grant on those routes ONLY — never on any other
+   * route, and never with Access-Control-Allow-Credentials. Distinct from
+   * ALLOWED_ORIGINS (app origins, credentialed, every route). Empty disables
+   * the public-form grant entirely (rollback). */
+  PUBLIC_FORM_ORIGINS?: string;
   /** Deployment's token issuer — defaults to https://auth.spineworkspace.com. */
   AUTH_ISSUER?: string;
   /** Deployment's token audience — defaults to https://app.spineworkspace.com. */
@@ -1857,6 +1869,17 @@ const handler = {
       const discoveryOptions = platformDiscoveryOptionsResponse(path);
       if (discoveryOptions) return discoveryOptions;
 
+      // Route-scoped, credential-less preflight for the two PUBLIC form routes
+      // (spineworkspace.com → contact/newsletter). Only fires for an exact
+      // website origin on exactly those paths; otherwise falls through to the
+      // normal credentialed app-origin preflight below, which grants a website
+      // origin nothing.
+      if (isPublicFormPath(path)) {
+        const publicFormOrigins = parseAllowedOrigins(env.PUBLIC_FORM_ORIGINS);
+        const formPreflight = publicFormPreflight(request, publicFormOrigins);
+        if (formPreflight) return formPreflight;
+      }
+
       return corsPreflight(request, allowedOrigins, { credentials: true });
     }
 
@@ -2213,9 +2236,19 @@ const handler = {
     ) {
       const response = await routeSupportRequest(request, env);
       const corsResponse = new Response(response.body, response);
-      corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
-      corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
-      corsResponse.headers.set("Vary", "Origin");
+      // App origins (ALLOWED_ORIGINS): keep today's credentialed grant.
+      const appOrigin = corsOrigin;
+      if (appOrigin) {
+        corsResponse.headers.set("Access-Control-Allow-Origin", appOrigin);
+        corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
+        corsResponse.headers.set("Vary", "Origin");
+      } else {
+        // Website origins (PUBLIC_FORM_ORIGINS): route-scoped, NO credentials.
+        // Disjoint from ALLOWED_ORIGINS, so this only fires for a website origin
+        // that the app-origin branch did not match.
+        const publicFormOrigins = parseAllowedOrigins(env.PUBLIC_FORM_ORIGINS);
+        applyPublicFormCors(corsResponse, request, publicFormOrigins);
+      }
       return corsResponse;
     }
 

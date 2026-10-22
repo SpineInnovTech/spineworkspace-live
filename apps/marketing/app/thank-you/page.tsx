@@ -12,6 +12,11 @@ export const metadata: Metadata = {
   description: hero.description,
   robots: { index: false, follow: false },
   alternates: { canonical: "/thank-you" },
+  openGraph: {
+    title: hero.title,
+    description: hero.description,
+    url: "/thank-you",
+  },
 };
 
 export default function ThankYouPage() {

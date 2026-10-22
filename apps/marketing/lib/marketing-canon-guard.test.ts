@@ -113,6 +113,19 @@ describe("Canon Guard: the 28-route map (section 26.H)", () => {
     expect(retiredRouteRedirect("/story")).toBe("/why");
   });
 
+  it("308s retired workspace-lens host-label solution paths to current domains", () => {
+    expect(retiredRouteRedirect("/solutions/businessops")).toBe("/solutions/operations");
+    expect(retiredRouteRedirect("/solutions/ops")).toBe("/solutions/operations");
+    expect(retiredRouteRedirect("/solutions/founderops")).toBe("/solutions/operations");
+    expect(retiredRouteRedirect("/solutions/service")).toBe("/solutions/technical-account-success");
+    expect(retiredRouteRedirect("/solutions/productengineering")).toBe("/solutions/technical-account-success");
+    expect(retiredRouteRedirect("/solutions/support")).toBe("/solutions/technical-account-success");
+    expect(retiredRouteRedirect("/solutions/content")).toBe("/solutions");
+    expect(retiredRouteRedirect("/solutions/personal")).toBe("/solutions");
+    expect(retiredRouteRedirect("/solutions/humanresources")).toBe("/solutions");
+    expect(retiredRouteRedirect("/solutions/legal")).toBe("/solutions");
+  });
+
   it("every non-home route carries a title, description and a single hero heading", () => {
     for (const route of PRODUCT_ROUTES) {
       if (route === "/") continue;
