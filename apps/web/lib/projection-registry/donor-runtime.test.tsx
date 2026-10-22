@@ -16207,10 +16207,11 @@ describe("TasTasksAdapter", () => {
 });
 
 // ─── Technical Account Success closure — disposition audit ─────────────────
-// Eight canonical views defer (no implementation, integration-health, API,
-// technical-review, escalation, connector, notification, or memory donor
-// vocabulary); seven catalog-appended ids defer as non-canonical; seven
-// capability surfaces are platform-linked.
+// The TAS surface follows the vendor-neutral Accounts Intelligence model
+// (founder instruction, 2026-10-22): 18 canonical manifest views — dashboard,
+// accounts, and tasks are reviewed TAS donor bindings; the other 15 reuse the
+// account-success L1 views through the authorized projection path and are
+// recorded as `preserve`. Seven capability surfaces are platform-linked.
 
 describe("Technical Account Success — remaining-view disposition audit", () => {
   const manifest = getProjection("technical-account-success");
@@ -16232,19 +16233,49 @@ describe("Technical Account Success — remaining-view disposition audit", () =>
     expect(double).toEqual([]);
   });
 
-  it("defers the vocabulary-less canonical views explicitly", () => {
-    for (const viewId of [
-      "implementations",
-      "integration-health",
+  it("leads with the 18 canonical Accounts Intelligence views in order", () => {
+    const canonical = [
+      "dashboard",
+      "accounts",
+      "account-master",
+      "account-team",
+      "business-context",
+      "strategic-objectives",
+      "capability-assessment",
+      "value-streams",
       "api-portfolio",
-      "technical-reviews",
+      "platform-health",
+      "initiatives",
+      "risk-register",
       "escalations",
-      "connectors",
-      "inbox",
-      "memory",
+      "stakeholder-outcomes",
+      "engagement-log",
+      "success-plans",
+      "tasks",
+      "insights",
+    ];
+    expect(manifest.views.slice(0, canonical.length).map((view) => view.id)).toEqual(canonical);
+  });
+
+  it("preserves the reused Accounts Intelligence views through the authorized projection path", () => {
+    for (const viewId of [
+      "account-master",
+      "account-team",
+      "business-context",
+      "strategic-objectives",
+      "capability-assessment",
+      "value-streams",
+      "api-portfolio",
+      "platform-health",
+      "escalations",
+      "initiatives",
+      "risk-register",
+      "stakeholder-outcomes",
+      "engagement-log",
+      "success-plans",
+      "insights",
     ]) {
-      expect(dispositions.get(viewId)?.disposition).toBe("defer");
-      expect(getDonorRuntimeBinding("technical-account-success", viewId)).toBeNull();
+      expect(dispositions.get(viewId)?.disposition).toBe("preserve");
     }
   });
 

@@ -920,7 +920,7 @@ function BlueprintSidebarContent({
             active={pathname === "/platform/activation-hub"}
           />
           <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Capability & AI Infra
+            Capability & AI Infrastructure
           </div>
           <BlueprintSubNavItem
             href="/platform/capability-manager"
