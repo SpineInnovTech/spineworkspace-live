@@ -25,7 +25,7 @@ export default defineConfig({
   webServer: process.env.MARKETING_BASE_URL
     ? undefined
     : {
-        command: `pnpm exec next dev --hostname 127.0.0.1 --port ${port}`,
+        command: `pnpm exec next dev --webpack --hostname 127.0.0.1 --port ${port}`,
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

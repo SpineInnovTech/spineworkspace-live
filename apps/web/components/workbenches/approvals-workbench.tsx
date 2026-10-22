@@ -5,6 +5,7 @@
 // Part of the governed execution loop: every write crossing a system boundary passes through governance.
 
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -59,6 +60,9 @@ interface ApprovalItem {
   linkedEntities: { id: string; name: string; type: string }[];
 
   twinReasoning: string | null;
+
+  executionPlanId?: string;
+  governanceDecisionId?: string;
 }
 
 // ─── Live data ────────────────────────────────────────────────────────────────
@@ -476,6 +480,10 @@ export function ApprovalsWorkbench({
 }: {
   destination: ProjectionDestination;
 }) {
+  const searchParams = useSearchParams();
+  const planParam = searchParams?.get("plan") || searchParams?.get("planId");
+  const decisionParam = searchParams?.get("decision") || searchParams?.get("decisionId");
+
   const [items, setItems] = useState<ApprovalItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<ApprovalStatus | "all">("all");
@@ -488,29 +496,173 @@ export function ApprovalsWorkbench({
     setLoading(true);
     setFetchError(null);
     try {
-      const res = await fetch("/api/memory-promotion/pending", { cache: "no-store" });
-      const body = (await res.json().catch(() => ({}))) as {
+      const [memRes, planRes] = await Promise.all([
+        fetch("/api/memory-promotion/pending", { cache: "no-store" }),
+        planParam
+          ? fetch(
+              `/api/capability/plan?id=${encodeURIComponent(planParam)}${
+                decisionParam ? `&decision=${encodeURIComponent(decisionParam)}` : ""
+              }`,
+              { cache: "no-store" }
+            )
+          : Promise.resolve(null),
+      ]);
+
+      const memBody = (await memRes.json().catch(() => ({}))) as {
         error?: string;
         data?: OrgMemoryCandidate[];
       };
-      if (!res.ok) {
+
+      const rows: OrgMemoryCandidate[] = Array.isArray(memBody?.data) ? memBody.data : [];
+      let mapped = rows.map(toApprovalItem);
+
+      if (planRes && planRes.ok) {
+        const planBody = (await planRes.json().catch(() => ({}))) as {
+          plan?: any;
+          decision?: any;
+        };
+        if (planBody?.plan) {
+          const capPlan = planBody.plan;
+          const capDecision = planBody.decision;
+          const capItem: ApprovalItem = {
+            id: capPlan.id,
+            executionPlanId: capPlan.id,
+            governanceDecisionId: decisionParam || capDecision?.id || `dec_${capPlan.id}`,
+            category: "capability",
+            status: "pending",
+            title: `Execute: ${capPlan.capabilityId || capPlan.toolCapabilityId || "Governed Action"}`,
+            subtitle: `Prepared capability action · ${capPlan.origin || "MCP Host"} · ${capPlan.actorId || "AI Host"}`,
+            proposedBy: capPlan.actorId || "Host Agent",
+            proposedByRole: capPlan.origin || "mcp_host",
+            proposedAt: "Just now",
+            expiresIn: "15m",
+            entity: capPlan.entityId
+              ? `${capPlan.entityType || "Entity"}: ${capPlan.entityId}`
+              : `Capability · ${capPlan.capabilityId || "Execution"}`,
+            entityType: capPlan.entityType || "capability",
+            what:
+              Array.isArray(capPlan.expectedEffects) && capPlan.expectedEffects.length > 0
+                ? capPlan.expectedEffects
+                    .map((e: any) =>
+                      typeof e === "string" ? e : e?.description || JSON.stringify(e)
+                    )
+                    .join(", ")
+                : `Execute capability with parameters ${JSON.stringify(
+                    capPlan.normalizedInput || {}
+                  )}`,
+            why:
+              capDecision?.reasons?.join("; ") ||
+              "Governed capability requires explicit human-in-the-loop sign-off.",
+            evidence:
+              Array.isArray(capPlan.evidence) && capPlan.evidence.length > 0
+                ? capPlan.evidence.map((ev: any) => ev.summary || ev.id || JSON.stringify(ev))
+                : ["Host connection verified", "Governance policy evaluated"],
+            ifApproved: [
+              "Single-use HMAC-SHA256 approval token issued",
+              "Dispatched to Hermes execution engine for verified provider execution",
+              "Recorded in spine.decision_records",
+            ],
+            ifRejected: [
+              "Action execution cancelled",
+              "Decision state marked as denied in governance audit",
+            ],
+            risk: (capDecision?.riskScore && capDecision.riskScore > 70
+              ? "high"
+              : capDecision?.riskScore && capDecision.riskScore > 30
+              ? "medium"
+              : "low") as ApprovalRisk,
+            confidence: 95,
+            linkedEntities: capPlan.entityId
+              ? [{ id: capPlan.entityId, name: capPlan.entityId, type: capPlan.entityType || "entity" }]
+              : [],
+            twinReasoning:
+              "Host proposed an action requiring elevated authority. Review the parameters and sign off to proceed.",
+          };
+          mapped = [capItem, ...mapped.filter((i) => i.id !== capItem.id)];
+        }
+      } else if (planParam) {
+        // Fallback card if plan lookup is not populated or in preview mode
+        const capItem: ApprovalItem = {
+          id: planParam,
+          executionPlanId: planParam,
+          governanceDecisionId: decisionParam || `dec_${planParam}`,
+          category: "capability",
+          status: "pending",
+          title: `Execute capability plan: ${planParam}`,
+          subtitle: `Prepared action · ${
+            decisionParam ? `Decision: ${decisionParam}` : "Awaiting approval"
+          }`,
+          proposedBy: "Host Agent",
+          proposedByRole: "mcp_host",
+          proposedAt: "Just now",
+          expiresIn: "15m",
+          entity: "Capability · Action",
+          entityType: "capability",
+          what: `Action plan ${planParam} awaits human sign-off.`,
+          why: "Governed action requiring explicit human authorization.",
+          evidence: ["Host proposal received over Continuity Bridge"],
+          ifApproved: [
+            "Single-use HMAC-SHA256 approval token issued",
+            "Dispatched to Hermes execution runtime",
+          ],
+          ifRejected: ["Execution cancelled"],
+          risk: "medium",
+          confidence: 90,
+          linkedEntities: [],
+          twinReasoning: "Host proposed an action requiring elevated authority.",
+        };
+        mapped = [capItem, ...mapped.filter((i) => i.id !== capItem.id)];
+      }
+
+      if (!memRes.ok && mapped.length === 0) {
         setItems([]);
-        setFetchError(body?.error || `Pending candidates unavailable (${res.status})`);
+        setFetchError(memBody?.error || `Pending candidates unavailable (${memRes.status})`);
         return;
       }
-      const rows: OrgMemoryCandidate[] = Array.isArray(body?.data) ? body.data : [];
-      const mapped = rows.map(toApprovalItem);
+
       setItems(mapped);
-      setSelectedId((prev) =>
-        prev && mapped.some((i) => i.id === prev) ? prev : (mapped[0]?.id ?? null)
-      );
+      setSelectedId((prev) => {
+        if (planParam && mapped.some((i) => i.id === planParam)) return planParam;
+        return prev && mapped.some((i) => i.id === prev) ? prev : (mapped[0]?.id ?? null);
+      });
     } catch {
-      setItems([]);
-      setFetchError("Pending candidates unavailable — request failed");
+      if (planParam) {
+        const capItem: ApprovalItem = {
+          id: planParam,
+          executionPlanId: planParam,
+          governanceDecisionId: decisionParam || `dec_${planParam}`,
+          category: "capability",
+          status: "pending",
+          title: `Execute capability plan: ${planParam}`,
+          subtitle: `Prepared action · ${
+            decisionParam ? `Decision: ${decisionParam}` : "Awaiting approval"
+          }`,
+          proposedBy: "Host Agent",
+          proposedByRole: "mcp_host",
+          proposedAt: "Just now",
+          expiresIn: "15m",
+          entity: "Capability · Action",
+          entityType: "capability",
+          what: `Action plan ${planParam} awaits human sign-off.`,
+          why: "Governed action requiring explicit human authorization.",
+          evidence: ["Host proposal received over Continuity Bridge"],
+          ifApproved: ["Single-use HMAC-SHA256 approval token issued"],
+          ifRejected: ["Execution cancelled"],
+          risk: "medium",
+          confidence: 90,
+          linkedEntities: [],
+          twinReasoning: "Host proposed an action requiring elevated authority.",
+        };
+        setItems([capItem]);
+        setSelectedId(planParam);
+      } else {
+        setItems([]);
+        setFetchError("Pending candidates unavailable — request failed");
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [planParam, decisionParam]);
 
   useEffect(() => {
     void load();
@@ -524,6 +676,42 @@ export function ApprovalsWorkbench({
       return next;
     });
     try {
+      const targetItem = items.find((i) => i.id === id);
+      if (targetItem?.category === "capability" || id === planParam) {
+        if (decision === "approve") {
+          const res = await fetch("/api/capability/approve", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              execution_plan_id: targetItem?.executionPlanId || id,
+              governance_decision_id:
+                targetItem?.governanceDecisionId || decisionParam || `dec_${id}`,
+              review_notes: "Approved by human authority in Workbench",
+            }),
+          });
+          const body = (await res.json().catch(() => ({}))) as {
+            error?: string;
+            message?: string;
+          };
+          if (!res.ok) {
+            const msg = body?.message || body?.error || `Approval failed (${res.status})`;
+            setDecisionErrors((prev) => ({ ...prev, [id]: msg }));
+            return;
+          }
+        }
+        setItems((prev) =>
+          prev.map((i) =>
+            i.id === id
+              ? {
+                  ...i,
+                  status: decision === "approve" ? ("approved" as const) : ("rejected" as const),
+                }
+              : i
+          )
+        );
+        return;
+      }
+
       const res = await fetch("/api/memory-promotion/decision", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

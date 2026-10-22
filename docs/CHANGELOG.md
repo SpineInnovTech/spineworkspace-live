@@ -22,6 +22,20 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-MEM · SPINE-DOC]** Make continuity mandatory for every agent (2026-10-22).
+  - `AGENTS.md` adds *Continuity first: no agent starts as a silo*; `CLAUDE.md`, `GEMINI.md`, `.cursorrules` and a new `.github/copilot-instructions.md` point to it.
+  - Shared session state: the desk `LATEST.md` and the data-only branch `origin/continuity/sessions`, written every 30 minutes by `session-harvest.py` from each agent's own history (read-only, redacted).
+  - **Proof:** 72 sessions summarized across 6 sources; 0 secret-pattern hits; 0 home paths on the published branch; shared working tree unchanged during publish.
+  - **Boundary:** instruction-level rule (not enforced); product-memory ingestion deferred until session-logs and the evolution route require authentication.
+  - **Evidence:** [continuity-first-rule.md](evidence/2026-10-22/continuity-first-rule.md).
+
+- **[SPINE-GOV · SPINE-SEC · SPINE-ECO]** Close the MCP self-approval path and source host URLs from the config fabric (2026-10-22).
+  - `approve_action` over MCP now only returns a Workbench approval request: caller-asserted presence fields are rejected by a strict schema and Govern is never called from MCP approval.
+  - Approval links read `WEB_APP_URL`; the ChatGPT connector descriptor reads `GATEWAY_URL`, `MCP_GATEWAY_URL` and `AUTH_ORIGIN` (config-fabric deployment vars). Missing bindings are reported as `unconfigured` instead of falling back to hardcoded hosts.
+  - **Proof:** `services/mcp-connector` `tsc --noEmit` clean; vitest 14/14 files, 138/138 tests on the committed tree.
+  - **Boundary:** No deployment performed; the URL deployment vars are not yet set, so deployed workers report these bindings as unconfigured until the production rollout.
+  - **Evidence:** [mcp-approval-boundary-and-config-urls.md](evidence/2026-10-22/mcp-approval-boundary-and-config-urls.md).
+
 - **[SPINE-CAP · SPINE-SEC · SPINE-OPS]** Deliver Host-Derived Model Fabric, Provider Connect, and Governed Model Resolution (2026-10-20).
   - Implement dynamic model routing over connected hosts and 35+ inference providers via `@ai-sdk` language model abstraction without hardcoded runtime model dictionaries.
   - Map explicit `fast` tier requests to the fast capability floor and add `platform_managed` source kind for deployment-level keys without claiming sovereign tenant ownership.

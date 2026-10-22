@@ -1725,6 +1725,13 @@ const handler = {
         enrichedHeaders.set("x-user-id", payload.sub);
         enrichedHeaders.set("x-user-role", payload.role);
         enrichedHeaders.set("x-oauth-scope", payload.scope || "");
+        const rawHostAdapter =
+          (payload.host_adapter as string) || (payload as any).hostAdapter;
+        const hostAdapter =
+          typeof rawHostAdapter === "string" ? rawHostAdapter.trim() : "";
+        if (hostAdapter) {
+          enrichedHeaders.set("x-host-adapter", hostAdapter);
+        }
         enrichedHeaders.set("cf-worker", "spineworkspace-gateway"); // internal trust assertion
 
         const enrichedRequest = createForwardRequest(request.url, request, enrichedHeaders);
@@ -2297,6 +2304,13 @@ const handler = {
       enrichedHeaders.set("x-user-id", result.payload.sub);
       enrichedHeaders.set("x-user-role", result.payload.role || "Member");
       enrichedHeaders.set("x-oauth-scope", result.payload.scope || "");
+      const rawHostAdapter =
+        (result.payload.host_adapter as string) || (result.payload as any).hostAdapter;
+      const hostAdapter =
+        typeof rawHostAdapter === "string" ? rawHostAdapter.trim() : "";
+      if (hostAdapter) {
+        enrichedHeaders.set("x-host-adapter", hostAdapter);
+      }
 
       const verifiedRequest = createForwardRequest(request.url, request, enrichedHeaders);
       const response = await routeConnectorRequest(verifiedRequest, env);
@@ -2967,6 +2981,9 @@ const handler = {
     }
     if (user.email) {
       enrichedHeaders.set("x-user-email", user.email);
+    }
+    if (resolvedHostAdapter) {
+      enrichedHeaders.set("x-host-adapter", resolvedHostAdapter);
     }
     // Workspace scope is server-resolved (same rule as /workbench/actor). A
     // caller-supplied x-workspace-id is only a signal that scope is needed.

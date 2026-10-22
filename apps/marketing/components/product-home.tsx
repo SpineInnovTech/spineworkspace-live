@@ -2,6 +2,7 @@ import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 
 import { FeatureGlyph, PageHeroVisual } from "@/components/marketing-visuals";
 import { WorkspacePreview } from "@/components/workspace-preview";
+import { WorkbenchHeroPreview } from "@/components/workbench/workbench-hero-preview";
 import { OrbitalHeroBanner } from "@/components/orbital-hero-banner";
 import { ClaimNote } from "@/components/product-sections";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
@@ -105,7 +106,7 @@ export function ProductHome() {
                 Start a pilot
               </a>
             </div>
-            <p className="ws-home-promise">AI builds the context. Humans keep the authority.</p>
+            <p className="ws-home-promise">Humans govern the business. AI helps the work.</p>
             <p className="ws-confidence-line">{MARKETING_POSITIONING.tagline}</p>
           </div>
           <div className="mt-8 w-full max-w-6xl mx-auto">
@@ -124,6 +125,9 @@ export function ProductHome() {
           <p className="ws-eyebrow">Interactive Workbench Explorer</p>
           <h2 id="preview-title">Experience how work lives across views</h2>
           <p>Explore how the same business context stays linked across table, canvas, graph, and twin surfaces.</p>
+        </div>
+        <div className="mb-8">
+          <WorkbenchHeroPreview />
         </div>
         <WorkspacePreview />
       </section>
@@ -258,7 +262,7 @@ export function ProductHome() {
             They still work from the same governed business reality.
           </p>
         </div>
-        <div className="ws-pillar-grid">
+        <div className="ws-pillar-grid ws-pillar-featured-grid">
           {PRODUCT_PILLARS.map((pillar, index) => (
             <a className={`ws-pillar-card ws-pillar-${index + 1}`} href={pillar.href} key={pillar.title}>
               <div className="ws-card-topline">

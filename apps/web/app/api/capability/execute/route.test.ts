@@ -301,4 +301,98 @@ describe("Capability Execute BFF", () => {
     expect(replayJson.error).toBe("approval_token_replayed");
     expect(hermesExecutionCount).toBe(1);
   });
+
+  it("FI-02: fails closed in every environment when Hermes fails, with no provider call", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(planResponse()), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(decisionResponse("allowed")), { status: 200 }))
+      .mockResolvedValueOnce(new Response("Hermes unavailable", { status: 503 }));
+    installActorGatewayDouble(fetchMock);
+
+    const response = await POST(
+      new Request("https://app.spineworkspace.com/api/capability/execute", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: await onboardingCookie(),
+        },
+        body: JSON.stringify({ execution_plan_id: "xpl_1", governance_decision_id: "gdc_1" }),
+      })
+    );
+
+    expect(response.status).toBe(502);
+    const json = (await response.json()) as Record<string, unknown>;
+    expect(json.error).toBe("hermes_execution_failed");
+    // The web app never calls a provider itself (no own connections).
+    const urls = fetchMock.mock.calls.map((c) => String(c[0]));
+    expect(urls.some((u) => u.includes("api.github.com"))).toBe(false);
+    expect(urls.filter((u) => u.includes("hermes.test/execute"))).toHaveLength(1);
+  });
+
+  it("FI-02: returns 503 and executes nothing when HERMES_URL is not configured", async () => {
+    const saved = process.env.HERMES_URL;
+    delete process.env.HERMES_URL;
+    try {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(new Response(JSON.stringify(planResponse()), { status: 200 }))
+        .mockResolvedValueOnce(new Response(JSON.stringify(decisionResponse("allowed")), { status: 200 }));
+      installActorGatewayDouble(fetchMock);
+
+      const response = await POST(
+        new Request("https://app.spineworkspace.com/api/capability/execute", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            cookie: await onboardingCookie(),
+          },
+          body: JSON.stringify({ execution_plan_id: "xpl_1", governance_decision_id: "gdc_1" }),
+        })
+      );
+
+      expect(response.status).toBe(503);
+      expect(((await response.json()) as Record<string, unknown>).error).toBe("hermes_not_configured");
+      expect(fetchMock.mock.calls.some((c) => String(c[0]).includes("/execute"))).toBe(false);
+    } finally {
+      process.env.HERMES_URL = saved;
+    }
+  });
+
+  it("FI-02: an accepted but unreconciled Hermes execution is pending, not verified", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(planResponse()), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(decisionResponse("allowed")), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            state: "partial",
+            execution_id: "exe_pending",
+            complete: false,
+            reconciliation: { state: "partially_reconciled" },
+          }),
+          { status: 200 }
+        )
+      );
+    installActorGatewayDouble(fetchMock);
+
+    const response = await POST(
+      new Request("https://app.spineworkspace.com/api/capability/execute", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: await onboardingCookie(),
+        },
+        body: JSON.stringify({ execution_plan_id: "xpl_pending", governance_decision_id: "gdc_pending" }),
+      })
+    );
+
+    expect(response.status).toBe(202);
+    const json = (await response.json()) as Record<string, unknown>;
+    expect(json.complete).toBe(false);
+    expect(json.reconciled).toBe(false);
+    expect(json.reconciliation_state).toBe("pending");
+    expect(json.receipt_token).toBeUndefined();
+  });
 });

@@ -56,6 +56,12 @@ export type Bindings = {
   INFISICAL_ENV?: string;
   INFISICAL_SITE_URL?: string;
   INFISICAL_SECRET_PATH?: string;
+  // Public URL bindings rendered from config/platform-bindings.yaml
+  // (deployment_env_map). Never hardcode these hosts in code.
+  WEB_APP_URL?: string; // web_url — Workbench origin (approval links)
+  GATEWAY_URL?: string; // gateway_url — ChatGPT custom-connector server
+  MCP_GATEWAY_URL?: string; // mcp_url — direct MCP server
+  AUTH_ORIGIN?: string; // auth_url — OAuth authorization server
 };
 
 function readBooleanFlag(value: unknown): boolean {
@@ -1412,6 +1418,12 @@ export async function verifyAuth(
           user_id: result.payload.sub,
           roles: [result.payload.role || "Member"],
           scope: result.payload.scope || undefined,
+          host_adapter:
+            (typeof result.payload.host_adapter === "string"
+              ? result.payload.host_adapter.trim()
+              : typeof (result.payload as any).hostAdapter === "string"
+                ? (result.payload as any).hostAdapter.trim()
+                : "") || undefined,
         };
       } else {
         log.warn("SpineWorkspace OAuth token verification failed", { error: result.error });
