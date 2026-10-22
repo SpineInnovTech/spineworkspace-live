@@ -908,9 +908,10 @@ describe("get_context_continuity scoped baseline (G49)", () => {
 
       expect(result.status).toBe("approval_pending_human_verification");
       expect(result.result.approval_required).toBe(true);
-      expect(result.result.approval_url).toBe(
-        "https://app.spineworkspace.com/workspace/approvals?plan=plan-999"
-      );
+      // No hardcoded Workbench host: unconfigured origin is returned as a visible gap.
+      expect(result.result.approval_url).toBeNull();
+      expect(result.result.approval_url_unconfigured).toBe(true);
+      expect(result.result.approval_path).toBe("/workspace/approvals?plan=plan-999");
       expect(result.result.proposed_by).toBe("chatgpt");
     });
 
@@ -945,7 +946,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
       const result = (await dispatchBridgeTool(
         "approve_action",
         { execution_plan_ref: "plan-999", governance_decision_ref: "dec-1" },
-        { ...env, WORKBENCH_URL: "https://workbench.test/" },
+        { ...env, WEB_APP_URL: "https://workbench.test/" },
         ownerActor,
         log as any
       )) as any;
@@ -953,6 +954,7 @@ describe("get_context_continuity scoped baseline (G49)", () => {
       expect(result.result.approval_url).toBe(
         "https://workbench.test/workspace/approvals?plan=plan-999&decision=dec-1"
       );
+      expect(result.result.approval_url_unconfigured).toBeUndefined();
       expect(governFetch).not.toHaveBeenCalled();
     });
   });

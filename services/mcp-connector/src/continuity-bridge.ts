@@ -2381,53 +2381,37 @@ export async function dispatchBridgeTool(
       if (!canApprove(actor))
         throw new Error("The authenticated actor does not have approval authority");
 
-      // INV-38-9 / INV-38-3 / FI-03: an AI host can never autonomously approve over MCP.
+      // INV-38-9 / INV-38-3 / FI-03: an AI host can never approve over MCP.
       // The host acts with the person's delegated OAuth session, so anything it can
-      // send here without step-up is the host speaking, not the verified human presence.
-      // Without interactive confirmation or a user presence token, route to Workbench.
-      const workbenchBaseUrl = String(
-        (env as Record<string, unknown>).WORKBENCH_URL || "https://app.spineworkspace.com"
-      ).replace(/\/$/, "");
+      // send here (including a claim that a human is present) is the host speaking,
+      // not the person. Approval happens only in an interactive Workbench session
+      // (apps/web /api/capability/approve), bound to the exact plan version.
+      // There is deliberately no "presence" flag that unlocks approval here.
       const query = new URLSearchParams({ plan: input.execution_plan_ref });
       if (input.governance_decision_ref) query.set("decision", input.governance_decision_ref);
-
-      if (!input.user_presence_token && !input.interactive_confirmation) {
-        return {
-          status: "approval_pending_human_verification",
-          result: {
-            execution_plan_ref: input.execution_plan_ref,
-            ...(input.governance_decision_ref
-              ? { governance_decision_ref: input.governance_decision_ref }
-              : {}),
-            approval_required: true,
-            approval_url: `${workbenchBaseUrl}/workspace/approvals?${query.toString()}`,
-            message:
-              "Approval must be given by a person in the SpineWorkspace Workbench. Nothing runs until then.",
-            proposed_by: actor.host_adapter || "mcp_host",
-            actor_id: actor.user_id,
-          },
-        };
-      }
-
-      // When verified human presence is confirmed, issue approval via Governance
-      const approval = (await approveGovernedAction(
-        env.GOVERN,
-        governanceActor(actor),
-        {
-          governanceDecisionId: input.governance_decision_ref || input.execution_plan_ref,
-          executionPlanId: input.execution_plan_ref,
-          reviewNotes: input.review_notes,
-        },
-        env.GOVERN_SERVICE_SECRET
-      ).catch(governanceFailure)) as Record<string, unknown>;
+      const approvalPath = `/workspace/approvals?${query.toString()}`;
+      // Workbench origin comes from the config fabric (platform-bindings web_url →
+      // WEB_APP_URL deployment var). No hardcoded host: if it is not configured the
+      // relative path is still returned and the gap is visible.
+      const webAppUrl = String((env as Record<string, unknown>).WEB_APP_URL ?? "")
+        .trim()
+        .replace(/\/$/, "");
 
       return {
-        status: "approved",
+        status: "approval_pending_human_verification",
         result: {
-          execution_plan_ref: approval.execution_plan_id,
-          governance_decision_ref: approval.governance_decision_id,
-          approved_by: approval.approved_by,
-          expires_at: approval.expires_at,
+          execution_plan_ref: input.execution_plan_ref,
+          ...(input.governance_decision_ref
+            ? { governance_decision_ref: input.governance_decision_ref }
+            : {}),
+          approval_required: true,
+          approval_url: webAppUrl ? `${webAppUrl}${approvalPath}` : null,
+          approval_path: approvalPath,
+          ...(webAppUrl ? {} : { approval_url_unconfigured: true }),
+          message:
+            "Approval must be given by a person in the SpineWorkspace Workbench. Nothing runs until then.",
+          proposed_by: actor.host_adapter || "mcp_host",
+          actor_id: actor.user_id,
         },
       };
     }
