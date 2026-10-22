@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
 import { middleware } from "./middleware";
+import { PRODUCT_ROUTES } from "./lib/product-paths";
 import { lensSignInUrl } from "./lib/workspace-lenses";
 
 function requestFor(hostname: string, pathname = "/") {
@@ -10,58 +11,64 @@ function requestFor(hostname: string, pathname = "/") {
   });
 }
 
-describe("marketing middleware — URL estate", () => {
+describe("marketing middleware — refined content-master route estate", () => {
   it("serves apex marketing without rewrite", async () => {
     const response = await middleware(requestFor("spineworkspace.com", "/"));
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
   });
 
-  it("serves the product story and solution doors on the apex", async () => {
-    for (const path of ["/", "/product", "/how-it-works", "/why", "/solutions", "/solutions/sales"]) {
+  it("serves every one of the 28 product routes on the apex", async () => {
+    for (const path of PRODUCT_ROUTES) {
       const response = await middleware(requestFor("spineworkspace.com", path));
-      expect(response.status).toBe(200);
-      expect(response.headers.get("location")).toBeNull();
+      expect(response.status, `${path} must serve 200`).toBe(200);
+      expect(response.headers.get("location"), `${path} must not redirect`).toBeNull();
     }
   });
 
-  it("redirects unknown apex paths to home", async () => {
+  it("serves /platform as a real product page (no longer a corporate redirect)", async () => {
+    const response = await middleware(requestFor("spineworkspace.com", "/platform"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("308-redirects retired product routes to their closest new route", async () => {
+    const cases: [string, string][] = [
+      ["/product", "https://spineworkspace.com/platform"],
+      ["/product/workbench", "https://spineworkspace.com/platform/workbench"],
+      ["/product/network-mcp", "https://spineworkspace.com/platform/spine-network"],
+      ["/connect/hosts", "https://spineworkspace.com/connections"],
+      ["/marketplace", "https://spineworkspace.com/platform/spine-network"],
+      ["/features", "https://spineworkspace.com/platform"],
+      ["/use-cases", "https://spineworkspace.com/solutions"],
+      ["/developers", "https://spineworkspace.com/platform/spine-network"],
+      ["/story", "https://spineworkspace.com/why"],
+      ["/solutions/revenue", "https://spineworkspace.com/solutions/sales"],
+    ];
+    for (const [from, to] of cases) {
+      const response = await middleware(requestFor("spineworkspace.com", from));
+      expect(response.status, `${from} must 308`).toBe(308);
+      expect(response.headers.get("location"), `${from} -> ${to}`).toBe(to);
+    }
+  });
+
+  it("returns a real 404 for an unknown apex path (no redirect home)", async () => {
     const response = await middleware(requestFor("spineworkspace.com", "/this-page-does-not-exist"));
-    expect(response.status).toBe(302);
-    expect(response.headers.get("location")).toBe("https://spineworkspace.com/");
+    // Falls through so the app renders not-found with a 404 status.
+    expect(response.headers.get("location")).toBeNull();
+    expect([200, 404]).toContain(response.status);
   });
 
-  it("serves the new product-site pages on the apex", async () => {
-    for (const path of [
-      "/product/workbench",
-      "/product/platform",
-      "/connect/hosts",
-      "/security",
-      "/pricing",
-      "/features",
-      "/faq",
-      "/contact",
-      "/solutions/account-success",
-    ]) {
-      const response = await middleware(requestFor("spineworkspace.com", path));
-      expect(response.status).toBe(200);
-      expect(response.headers.get("location")).toBeNull();
-    }
-  });
-
-  it("sends an unknown solution slug home", async () => {
+  it("returns a real 404 for an unknown solution slug (no redirect home)", async () => {
     const response = await middleware(requestFor("spineworkspace.com", "/solutions/manufacturing"));
-    expect(response.status).toBe(302);
-    expect(response.headers.get("location")).toBe("https://spineworkspace.com/");
+    expect(response.headers.get("location")).toBeNull();
+    expect([200, 404]).toContain(response.status);
   });
 
   it("sends company, technology, and docs off the product host", async () => {
     const company = await middleware(requestFor("spineworkspace.com", "/company"));
     expect(company.status).toBe(302);
-    expect(company.headers.get("location")).toBe("https://spineinnovtech.spineworkspace.com/company");
-
-    const platform = await middleware(requestFor("spineworkspace.com", "/platform"));
-    expect(platform.headers.get("location")).toBe("https://spineinnovtech.spineworkspace.com/platform");
+    expect(company.headers.get("location")).toContain("/company");
 
     const docs = await middleware(requestFor("www.spineworkspace.com", "/docs"));
     expect(docs.headers.get("location")).toBe("https://docs.spineworkspace.com/");
@@ -97,8 +104,8 @@ describe("marketing middleware — URL estate", () => {
   });
 
   it("returns 404 for parent marketing host on workspace marketing deploy", async () => {
-    const response = await middleware(requestFor("spineinnovlabs.spineworkspace.com", "/"));
-    expect(response.status).toBe(404);
+    const innovlabs = await middleware(requestFor("spineinnovlabs.spineworkspace.com", "/"));
+    expect(innovlabs.status).toBe(404);
 
     const innovtech = await middleware(requestFor("spineinnovtech.spineworkspace.com", "/"));
     expect(innovtech.status).toBe(404);

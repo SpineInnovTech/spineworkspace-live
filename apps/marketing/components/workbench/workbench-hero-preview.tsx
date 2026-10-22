@@ -30,7 +30,7 @@ const storyScenes = [
     detail:
       "Connect CRM accounts, support tickets, contracts and billing records into one permissioned context graph before anyone—or any AI—takes action.",
     ctaLabel: "Explore Customer Journey",
-    ctaHref: "/product/workbench#workbench-customer-journey",
+    ctaHref: "/platform/workbench",
   },
   {
     id: "views",
@@ -41,7 +41,7 @@ const storyScenes = [
     detail:
       "Run daily queues, KPIs and local drafts in role-based dashboards, or switch to Canvas for connected documents, live tables and context graphs.",
     ctaLabel: "Explore Dashboard Bento",
-    ctaHref: "/product/workbench#workbench-dashboards",
+    ctaHref: "/platform/workbench",
   },
   {
     id: "governance",
@@ -52,7 +52,7 @@ const storyScenes = [
     detail:
       "Ask your AI Twin to summarize risks or draft a follow-up with linked evidence. Consequential writes stay behind your approval gate and carry across hosts.",
     ctaLabel: "Watch 26s Shell Walkthrough",
-    ctaHref: "/product/workbench#workbench-recording",
+    ctaHref: "/platform/workbench",
   },
 ] as const;
 
@@ -176,11 +176,11 @@ export function WorkbenchHeroPreview() {
                       2. Unified Entity Context · Spine Fabric
                     </p>
                     <h3 className="mt-0.5 text-sm font-bold text-[#082B5E]">
-                      Anchor Entity: Acme Corporation
+                      Anchor Entity: Account in context
                     </h3>
                   </div>
                   <span className="rounded-full border border-[#BBDDF8] bg-[#EBF7FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#006FE8]">
-                    spine.account:acme
+                    spine.account
                   </span>
                 </div>
 
@@ -191,9 +191,9 @@ export function WorkbenchHeroPreview() {
                       <span>COMMERCIAL RECORD</span>
                       <span className="rounded bg-white px-1.5 py-0.5 font-mono">Negotiation</span>
                     </div>
-                    <p className="mt-1 text-xs font-bold text-[#082B5E]">Acme Renewal Contract</p>
+                    <p className="mt-1 text-xs font-bold text-[#082B5E]">Renewal agreement record</p>
                     <p className="mt-0.5 text-[11px] text-[#4E607A]">
-                      Linked to Clause 14.2 &amp; Expansion License
+                      Linked to a contract clause &amp; an expansion record
                     </p>
                   </div>
 
@@ -266,7 +266,7 @@ export function WorkbenchHeroPreview() {
                 </ul>
               </div>
               <Link
-                href="/product/workbench#workbench-dashboards"
+                href="/platform/workbench"
                 className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#006FE8] hover:underline"
               >
                 Open Dashboard Bento Grid <ArrowRight className="h-3.5 w-3.5" aria-hidden />
@@ -312,7 +312,7 @@ export function WorkbenchHeroPreview() {
                 </ul>
               </div>
               <Link
-                href="/product/workbench#workbench-canvas"
+                href="/platform/workbench"
                 className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#006FE8] hover:underline"
               >
                 Explore Canvas Views <ArrowRight className="h-3.5 w-3.5" aria-hidden />
@@ -342,7 +342,7 @@ export function WorkbenchHeroPreview() {
                   step: "Step 3",
                   icon: Layers,
                   title: "Host Continuity",
-                  body: "Carry context checkpoints across SpineWorkspace, ChatGPT, Claude and Cursor.",
+                  body: "Carry context checkpoints across compatible AI hosts and the web shell.",
                 },
               ].map(({ step, icon: Icon, title, body }) => (
                 <div
@@ -371,12 +371,12 @@ export function WorkbenchHeroPreview() {
                     Portable context across AI hosts &amp; SpineWorkspace
                   </p>
                   <p className="text-[11px] text-[#4E607A]">
-                    Resume authorized work across ChatGPT, Claude, Cursor and the web shell without moving private credentials.
+                    Resume authorized work across compatible AI hosts and the web shell without moving private credentials.
                   </p>
                 </div>
               </div>
               <Link
-                href="/connect/hosts"
+                href="/platform/spine-network"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#EBF7FF] px-3 py-1.5 text-xs font-semibold text-[#006FE8] hover:bg-[#D6ECFF]"
               >
                 Explore Host Continuity <ArrowRight className="h-3.5 w-3.5" aria-hidden />

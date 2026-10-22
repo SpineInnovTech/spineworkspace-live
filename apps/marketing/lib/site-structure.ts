@@ -1,8 +1,11 @@
 /**
- * Full product-site navigation, footer, and CTA library.
- * Copy is taken verbatim from the approved product-site content edition
- * (17 Oct 2026), with the brand rendered as "Spine Workspace" per the approved public-copy update (18 Oct 2026)
- * (approved public-copy update, 18 Oct 2026). New routes are additive; existing routes are preserved.
+ * Product-site navigation, footer, and CTA library.
+ *
+ * Source of truth: SpineWorkspace Product Website Content Master — Refined,
+ * 22 October 2026, section 00 (Shared Site Content). Supersedes the earlier
+ * 17–18 Oct navigation. Brand renders as "SpineWorkspace" (one word).
+ * Sign-in is intentionally absent: section 25 holds auth entry copy for a
+ * verified self-service release, not published yet.
  */
 
 import { MARKETING_POSITIONING } from "./marketing-positioning";
@@ -11,135 +14,142 @@ import { SITE_LINKS } from "./site-links";
 export type NavChild = { label: string; href: string };
 export type NavGroup = { label: string; href?: string; children?: NavChild[] };
 
-/** Primary header: Product · Solutions · Connect · Platform · Developers · Pricing · Resources */
+/**
+ * Primary header nav (section 00 header table).
+ * Product · How it works · Platform · Solutions · Pricing · Insights · Company.
+ * Product / Platform / Solutions carry menus.
+ */
 export const SITE_NAV: NavGroup[] = [
   {
     label: "Product",
-    href: "/product",
+    href: "/",
     children: [
-      { label: "Product overview", href: "/product" },
-      { label: "How Spine works", href: "/product/how-it-works" },
-      { label: "Spine Workbench", href: "/product/workbench" },
-      { label: "Spine Fabric", href: "/product/fabric" },
-      { label: "Spine Twin", href: "/product/twin" },
-      { label: "Spine Network MCP", href: "/product/network-mcp" },
-      { label: "Governed execution", href: "/product/runtime" },
-      { label: "One Auth and One Access", href: "/product/one-access" },
-      { label: "Workspace activation", href: "/product/activation" },
-      { label: "Connector management", href: "/product/connector" },
-      { label: "Work Canvas", href: "/product/canvas" },
-      { label: "Context and memory", href: "/product/context-and-memory" },
-      { label: "Approvals and receipts", href: "/product/approvals" },
-      { label: "Twin goals and agents", href: "/product/agents" },
-      { label: "Mobile and desktop", href: "/product/mobile-desktop" },
+      { label: "How it works", href: "/how-it-works" },
+      { label: "Guided example", href: "/demo" },
+      { label: "Connections", href: "/connections" },
+      { label: "Compare approaches", href: "/compare" },
+      { label: "Frequently asked questions", href: "/faq" },
+    ],
+  },
+  { label: "How it works", href: "/how-it-works" },
+  {
+    label: "Platform",
+    href: "/platform",
+    children: [
+      { label: "Fabric", href: "/platform/fabric" },
+      { label: "Workbench", href: "/platform/workbench" },
+      { label: "Twin", href: "/platform/twin" },
+      { label: "Runtime", href: "/platform/runtime" },
+      { label: "Spine Network", href: "/platform/spine-network" },
     ],
   },
   {
     label: "Solutions",
     href: "/solutions",
     children: [
-      { label: "Solutions overview", href: "/solutions" },
       { label: "Account Success", href: "/solutions/account-success" },
-      { label: "Business Operations", href: "/solutions/business-operations" },
-      { label: "Revenue and lifecycle", href: "/solutions/revenue" },
-      { label: "Founders and leadership", href: "/solutions/founders" },
-      { label: "Teams and roles", href: "/solutions/teams" },
-      { label: "Finance and Billing", href: "/solutions/finance" },
-      { label: "Procurement and Sourcing", href: "/solutions/procurement" },
-      { label: "Marketing", href: "/solutions/marketing" },
-      { label: "Product and Engineering", href: "/solutions/product-engineering" },
-      { label: "Service and Support", href: "/solutions/service-support" },
-      { label: "IT and Platform Admin", href: "/solutions/it-administration" },
-      { label: "Personal Work", href: "/solutions/personal-workspace" },
       { label: "Technical Account Success", href: "/solutions/technical-account-success" },
-      { label: "Knowledge and Records", href: "/solutions/knowledge-records" },
-      { label: "People and Legal", href: "/solutions/people-legal" },
+      { label: "Sales", href: "/solutions/sales" },
+      { label: "Finance", href: "/solutions/finance" },
+      { label: "Operations", href: "/solutions/operations" },
     ],
   },
-  {
-    label: "Connect",
-    children: [
-      { label: "Host-connected environments", href: "/connect/hosts" },
-      { label: "Connected apps and tools", href: "/connect/integrations" },
-      { label: "Spine Marketplace", href: "/marketplace" },
-    ],
-  },
-  { label: "Platform", href: "/product/platform" },
-  { label: "Developers", href: "/developers" },
   { label: "Pricing", href: "/pricing" },
-  {
-    label: "Resources",
-    children: [
-      { label: "Founder Story / Why Spine", href: "/why" },
-      { label: "Full feature directory", href: "/features" },
-      { label: "Use cases", href: "/use-cases" },
-      { label: "Security and governance", href: "/security" },
-      { label: "Frequently asked questions", href: "/faq" },
-      { label: "Contact", href: "/contact" },
-    ],
-  },
+  { label: "Insights", href: "/insights" },
+  { label: "Company", href: SITE_LINKS.corporate },
 ];
 
-/** Flat set of top-level nav links for the compact bar. */
+/** Supporting text shown inside the Solutions menu (section 00). */
+export const SOLUTIONS_MENU_SUPPORTING =
+  "Account Success and Technical Account Success are our initial workflow focus. Talk to us about evaluating other responsibilities.";
+
+/** Flat set of top-level nav links for the compact (mobile) bar. */
 export const SITE_NAV_PRIMARY: NavChild[] = [
-  { label: "Product", href: "/product" },
+  { label: "Product", href: "/" },
+  { label: "How it works", href: "/how-it-works" },
+  { label: "Platform", href: "/platform" },
   { label: "Solutions", href: "/solutions" },
-  { label: "How it works", href: "/product/how-it-works" },
-  { label: "Security", href: "/security" },
   { label: "Pricing", href: "/pricing" },
+  { label: "Insights", href: "/insights" },
 ];
 
+/** Header CTA + secondary action (section 00). No sign-in yet (section 25). */
 export const GET_STARTED = {
-  href: MARKETING_POSITIONING.access.href,
-  label: "Get started",
+  href: MARKETING_POSITIONING.primaryCta.href,
+  label: MARKETING_POSITIONING.primaryCta.label,
 } as const;
 
-export const SIGN_IN = MARKETING_POSITIONING.signIn;
-export const OPEN_WORKSPACE = { label: "Open workspace", href: SITE_LINKS.workspace } as const;
+export const CONTACT_FOR_EVALUATION = {
+  href: MARKETING_POSITIONING.secondaryContact.href,
+  label: MARKETING_POSITIONING.secondaryContact.label,
+} as const;
 
-/** Compact footer groups for the product site. */
+/** Accessibility labels (section 00). */
+export const A11Y_LABELS = {
+  openNav: "Open navigation",
+  closeNav: "Close navigation",
+  skipToContent: "Skip to content",
+} as const;
+
+/** Footer groups (section 00 footer). */
 export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
   {
     title: "Product",
     links: [
-      { label: "Overview", href: "/product" },
-      { label: "Workbench", href: "/product/workbench" },
-      { label: "Twin", href: "/product/twin" },
-      { label: "Fabric", href: "/product/fabric" },
+      { label: "How it works", href: "/how-it-works" },
+      { label: "Guided example", href: "/demo" },
+      { label: "Connections", href: "/connections" },
+      { label: "Compare approaches", href: "/compare" },
+      { label: "Pricing", href: "/pricing" },
+      { label: "FAQs", href: "/faq" },
     ],
   },
   {
-    title: "How it works",
+    title: "Platform",
     links: [
-      { label: "Product flow", href: "/product/how-it-works" },
-      { label: "Network MCP", href: "/product/network-mcp" },
-      { label: "Runtime", href: "/product/runtime" },
-      { label: "One Access", href: "/product/one-access" },
+      { label: "Fabric", href: "/platform/fabric" },
+      { label: "Workbench", href: "/platform/workbench" },
+      { label: "Twin", href: "/platform/twin" },
+      { label: "Runtime", href: "/platform/runtime" },
+      { label: "Spine Network", href: "/platform/spine-network" },
     ],
   },
   {
-    title: "Explore",
+    title: "Solutions",
     links: [
-      { label: "Solutions", href: "/solutions" },
-      { label: "Hosts", href: "/connect/hosts" },
-      { label: "Integrations", href: "/connect/integrations" },
-      { label: "Marketplace", href: "/marketplace" },
-      { label: "Use cases", href: "/use-cases" },
+      { label: "Account Success", href: "/solutions/account-success" },
+      { label: "Technical Account Success", href: "/solutions/technical-account-success" },
+      { label: "Sales", href: "/solutions/sales" },
+      { label: "Finance", href: "/solutions/finance" },
+      { label: "Operations", href: "/solutions/operations" },
     ],
   },
   {
     title: "Resources",
     links: [
-      { label: "Founder Story", href: "/why" },
-      { label: "Security", href: "/security" },
-      { label: "Developers", href: "/developers" },
-      { label: "Pricing", href: "/pricing" },
-      { label: "FAQ", href: "/faq" },
-      { label: "Contact", href: "/contact" },
-      { label: "Spine InnovTech (Corporate)", href: SITE_LINKS.corporate },
+      { label: "Insights", href: "/insights" },
+      { label: "Security & governance", href: "/security" },
+      { label: "Contact for evaluation", href: "/contact" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About Spine InnovTech", href: SITE_LINKS.corporate },
+      { label: "Our story", href: `${SITE_LINKS.corporate}/company` },
     ],
   },
 ];
 
-export const FOOTER_BRAND_DESCRIPTION =
-  "Spine Workspace brings governed business context to the people and AI working across your existing tools.";
+/** Footer brand statement + the governed workspace sentence (section 00). */
+export const FOOTER_BRAND_STATEMENT = MARKETING_POSITIONING.footerBrandStatement;
+export const FOOTER_BRAND_DESCRIPTION = MARKETING_POSITIONING.oneLiner;
+export const FOOTER_CLOSING_LINE = MARKETING_POSITIONING.closingLine;
+
+/**
+ * Legal links are shown only when approved & published (section 00 / 26.J).
+ * No privacy/terms/cookies pages exist yet, so this stays empty.
+ */
+export const FOOTER_LEGAL_LINKS: NavChild[] = [];
+
+export const FOOTER_COPYRIGHT = "© 2026 Spine InnovTech. All rights reserved.";
