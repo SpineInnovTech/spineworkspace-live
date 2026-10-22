@@ -64,7 +64,6 @@ export function TechnicalAccountSuccessPage() {
         </div>
         <div className="ws-solution-preview-wrap">
           <SolutionWorkbenchPreview domain="technical-account-success" />
-          <p className="ws-illustrative-label">Illustrative view</p>
         </div>
       </section>
 

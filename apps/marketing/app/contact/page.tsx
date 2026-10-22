@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { InquiryForm } from "@/components/inquiry-form";
 import { PageHeroVisual } from "@/components/marketing-visuals";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote } from "@/components/product-sections";
@@ -45,55 +47,11 @@ export default function ContactPage() {
             <span>01</span>
             <h2 id="contact-form-title">What would you like to discuss?</h2>
           </header>
-          <form className="ws-form" action="mailto:hello@spineworkspace.com" method="post" encType="text/plain">
-            <label className="ws-field">
-              <span>Your name</span>
-              <input type="text" name="name" required autoComplete="name" />
-            </label>
-            <label className="ws-field">
-              <span>Email address</span>
-              <input type="email" name="email" required autoComplete="email" />
-            </label>
-            <label className="ws-field">
-              <span>Company or organization</span>
-              <input type="text" name="organization" autoComplete="organization" />
-            </label>
-            <label className="ws-field ws-field-wide">
-              <span>Inquiry topic</span>
-              <select name="topic" defaultValue="">
-                <option value="" disabled>
-                  Select one
-                </option>
-                <option>Product evaluation</option>
-                <option>Product walkthrough</option>
-                <option>Workflow fit</option>
-                <option>Architecture</option>
-                <option>Connections &amp; hosts</option>
-                <option>Pricing</option>
-                <option>Security &amp; governance</option>
-                <option>Security report</option>
-                <option>Design partner</option>
-                <option>General product question</option>
-              </select>
-            </label>
-            <label className="ws-field ws-field-wide">
-              <span>Your question</span>
-              <textarea
-                name="message"
-                rows={5}
-                required
-                placeholder="Tell us what you are evaluating and what you need to understand."
-              />
-            </label>
-            <div className="ws-cta-row">
-              <button className="ws-btn ws-btn-primary" type="submit">
-                Send inquiry
-              </button>
-            </div>
-            <div className="ws-note">
-              <p>Please leave credentials and confidential customer information out of the initial message.</p>
-            </div>
-          </form>
+          {/* Section 26.G: editable topic preselection; form never fakes
+              success and posts to no fabricated destination. */}
+          <Suspense fallback={null}>
+            <InquiryForm variant="contact" />
+          </Suspense>
         </div>
       </section>
 

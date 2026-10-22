@@ -6,7 +6,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/thank-you", "/get-started", "/login", "/signup", "/workspace/"],
+      // Section 26.H: keep /thank-you out of search. /get-started is a crawlable
+      // product page. The app/auth paths are not part of this marketing site.
+      disallow: ["/thank-you", "/login", "/signup", "/workspace/"],
     },
     sitemap: new URL("/sitemap.xml", SITE_LINKS.product).toString(),
   };

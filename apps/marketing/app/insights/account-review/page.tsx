@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { MasterHeroPage } from "@/components/master-hero-page";
+import { AccountReviewInsightPage } from "@/components/pages/account-review-insight-page";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 const hero = ROUTE_HERO["/insights/account-review"];
@@ -12,5 +12,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <MasterHeroPage hero={hero} />;
+  return <AccountReviewInsightPage />;
 }

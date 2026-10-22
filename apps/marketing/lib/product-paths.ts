@@ -53,12 +53,11 @@ const PRODUCT_EXACT = new Set<string>(PRODUCT_ROUTES);
 
 /**
  * Sitemap paths. `/thank-you` is noindex and kept out of the sitemap
- * (section 26.H); `/get-started` stays out as an action route.
+ * (section 26.H). `/get-started` is a crawlable product page and is included;
+ * robots.ts allows it.
  */
 export function productSitemapPaths(): string[] {
-  return PRODUCT_ROUTES.filter(
-    (path) => path !== "/thank-you" && path !== "/get-started",
-  );
+  return PRODUCT_ROUTES.filter((path) => path !== "/thank-you");
 }
 
 function barePath(pathname: string): string {

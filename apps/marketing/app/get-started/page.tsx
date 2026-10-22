@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { InquiryForm } from "@/components/inquiry-form";
 import { PageHeroVisual } from "@/components/marketing-visuals";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote } from "@/components/product-sections";
@@ -51,58 +53,11 @@ export default function GetStartedPage() {
             <span>01</span>
             <h2 id="get-started-form-title">Tell us where to begin.</h2>
           </header>
-          {/* Form posts only after a monitored destination and durable acceptance
-              exist (section 26.G). Until then it opens the visitor's mail client. */}
-          <form className="ws-form" action="mailto:hello@spineworkspace.com" method="post" encType="text/plain">
-            <label className="ws-field">
-              <span>Your name</span>
-              <input type="text" name="name" required autoComplete="name" />
-            </label>
-            <label className="ws-field">
-              <span>Work email</span>
-              <input type="email" name="email" required autoComplete="email" />
-            </label>
-            <label className="ws-field">
-              <span>Company or organization</span>
-              <input type="text" name="organization" required autoComplete="organization" />
-            </label>
-            <label className="ws-field">
-              <span>Your role or responsibility</span>
-              <input type="text" name="responsibility" />
-            </label>
-            <label className="ws-field ws-field-wide">
-              <span>What would you like to evaluate?</span>
-              <select name="workflow" defaultValue="">
-                <option value="" disabled>
-                  Select one
-                </option>
-                <option>Account Success</option>
-                <option>Technical Account Success</option>
-                <option>Another workflow</option>
-              </select>
-            </label>
-            <label className="ws-field ws-field-wide">
-              <span>Which tools or environments are involved?</span>
-              <input type="text" name="environment" placeholder="List names only." />
-            </label>
-            <label className="ws-field ws-field-wide">
-              <span>What decision or handoff would you like to improve?</span>
-              <textarea
-                name="goal"
-                rows={5}
-                required
-                placeholder="Describe the work, who is responsible and where the context is currently fragmented."
-              />
-            </label>
-            <div className="ws-cta-row">
-              <button className="ws-btn ws-btn-primary" type="submit">
-                Request an evaluation
-              </button>
-            </div>
-            <div className="ws-note">
-              <p>Keep credentials and confidential customer records out of this form. A brief description is enough to start.</p>
-            </div>
-          </form>
+          {/* Section 26.G: editable query preselection; form never fakes
+              success and posts to no fabricated destination. */}
+          <Suspense fallback={null}>
+            <InquiryForm variant="evaluation" />
+          </Suspense>
         </div>
       </section>
 

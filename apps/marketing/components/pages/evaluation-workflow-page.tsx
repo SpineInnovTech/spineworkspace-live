@@ -115,7 +115,6 @@ export function EvaluationWorkflowPage({ workflow }: { workflow: EvaluationWorkf
         </div>
         <div className="ws-solution-preview-wrap">
           <SolutionWorkbenchPreview domain={workflow.domain} />
-          <p className="ws-illustrative-label">Illustrative view</p>
         </div>
       </section>
 

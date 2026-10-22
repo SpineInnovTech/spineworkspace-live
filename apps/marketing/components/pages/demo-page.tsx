@@ -99,7 +99,6 @@ export function DemoPage() {
           {scene.step === "02" ? (
             <div className="ws-solution-preview-wrap">
               <SolutionWorkbenchPreview domain="account-success" />
-              <p className="ws-illustrative-label">Illustrative view</p>
             </div>
           ) : null}
         </section>

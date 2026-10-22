@@ -1327,7 +1327,22 @@
 .ws-field textarea:focus { border-color: var(--ws-accent); outline: none; }
 .ws-field-wide,
 .ws-form .ws-cta-row,
-.ws-form .ws-note { grid-column: 1 / -1; }
+.ws-form .ws-note,
+.ws-form-notice { grid-column: 1 / -1; }
+
+.ws-form-notice {
+  padding: 0.9rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--ws-accent) 45%, var(--ws-border));
+  border-radius: var(--ws-radius-sm);
+  background: color-mix(in srgb, var(--ws-accent) 8%, var(--ws-panel-sunken));
+}
+
+.ws-form-notice p {
+  margin: 0;
+  color: var(--ws-text-soft);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
 
 /* Footer */
 .ws-footer {
@@ -3269,3 +3284,230 @@
   font-size: 0.6rem;
   font-style: italic;
 }
+
+/* ------------------------------------------------------------------ */
+/* Solutions Workbench BENTO GRID (key views per team, abstract only) */
+/* ------------------------------------------------------------------ */
+.ws-bento {
+  overflow: hidden;
+  border: 1px solid var(--ws-border-strong);
+  border-radius: var(--ws-radius);
+  background: var(--ws-panel-raised);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--ws-accent) 9%, transparent);
+}
+
+.ws-bento-top {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid var(--ws-border);
+  background: var(--ws-panel-sunken);
+  font-size: 0.72rem;
+  color: var(--ws-text-soft);
+}
+
+.ws-bento-top > span:nth-child(2) { font-weight: 600; color: var(--ws-text); }
+.ws-bento-top .ws-preview-label {
+  margin-left: auto;
+  color: var(--ws-text-muted);
+  font-family: var(--iw-font-mono);
+  font-size: 0.64rem;
+}
+
+.ws-bento-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  padding: 0.75rem;
+}
+
+/* Two columns from ~560px, a real varied bento from ~960px. */
+@media (min-width: 560px) {
+  .ws-bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 960px) {
+  .ws-bento-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 118px;
+    gap: 0.7rem;
+  }
+  /* Main view: larger tile spanning two columns and two rows. */
+  .ws-bento-tile-main { grid-column: span 2; grid-row: span 2; }
+}
+
+.ws-bento-tile {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.85rem;
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-panel);
+}
+
+.ws-bento-tile-main {
+  border-color: color-mix(in srgb, var(--ws-accent) 45%, var(--ws-border));
+  background: linear-gradient(150deg, var(--ws-accent-soft), var(--ws-panel));
+}
+
+.ws-bento-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ws-bento-tile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border-radius: 7px;
+  color: var(--ws-accent);
+  background: var(--ws-accent-soft);
+}
+
+.ws-bento-tile-name {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ws-text);
+}
+
+.ws-bento-tile-main .ws-bento-tile-name { font-size: 0.95rem; }
+
+/* Abstract placeholder art — layout shapes only, never data. */
+.ws-bento-art {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 42px;
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-panel-sunken);
+  border: 1px solid color-mix(in srgb, var(--ws-border) 70%, transparent);
+  overflow: hidden;
+}
+
+.ws-bento-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.5rem;
+}
+.ws-bento-rows-head {
+  height: 8px;
+  width: 42%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ws-accent) 35%, var(--ws-border));
+}
+.ws-bento-rows-row { display: flex; gap: 0.35rem; }
+.ws-bento-rows-row .ws-preview-ghost { height: 7px; }
+
+.ws-bento-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.4rem;
+  padding: 0.55rem;
+  background: var(--ws-panel);
+  border: none;
+}
+.ws-bento-kpis > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-panel-sunken);
+}
+.ws-bento-kpis > span > i {
+  height: 7px;
+  width: 60%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ws-border) 80%, transparent);
+}
+.ws-bento-kpis > span > b { color: var(--ws-text-muted); font-size: 1rem; line-height: 1; }
+
+.ws-bento-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  padding: 0.55rem;
+}
+.ws-bento-chart > span {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(to top, var(--ws-accent), color-mix(in srgb, var(--ws-accent) 35%, transparent));
+}
+
+.ws-bento-graph { display: block; }
+.ws-bento-graph-core,
+.ws-bento-graph-node {
+  position: absolute;
+  border-radius: 999px;
+  background: var(--ws-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--ws-accent) 50%, var(--ws-border));
+}
+.ws-bento-graph-core {
+  width: 26px; height: 26px;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--ws-accent);
+}
+.ws-bento-graph-node { width: 14px; height: 14px; }
+.ws-bento-graph-node-1 { top: 18%; left: 24%; }
+.ws-bento-graph-node-2 { top: 24%; right: 20%; }
+.ws-bento-graph-node-3 { bottom: 18%; left: 40%; }
+
+.ws-bento-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem;
+}
+.ws-bento-line {
+  height: 7px;
+  width: 85%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ws-border) 80%, transparent);
+}
+.ws-bento-line-lg { width: 60%; height: 9px; background: color-mix(in srgb, var(--ws-accent) 35%, var(--ws-border)); }
+.ws-bento-line-sm { width: 40%; }
+
+.ws-bento-twin {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.55rem;
+}
+.ws-bento-twin-msg { display: flex; flex-direction: column; gap: 0.3rem; }
+.ws-bento-twin-msg > i {
+  height: 7px; width: 72%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ws-border) 80%, transparent);
+}
+.ws-bento-twin-msg > i.ws-bento-line-sm { width: 44%; }
+.ws-bento-twin-review {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--ws-accent);
+  font-size: 0.6rem;
+  font-weight: 600;
+}
+
+.ws-bento-tile-more {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.15rem;
+  border-style: dashed;
+  background: var(--ws-panel-sunken);
+}
+.ws-bento-tile-more strong { color: var(--ws-accent); font-size: 1.25rem; line-height: 1; }
+.ws-bento-tile-more span { color: var(--ws-text-muted); font-size: 0.72rem; }
