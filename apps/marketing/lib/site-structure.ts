@@ -70,7 +70,6 @@ export const SITE_NAV: NavGroup[] = [
   {
     label: "Resources",
     children: [
-      { label: "Founder Story / Why Spine", href: "/why" },
       { label: "Full feature directory", href: "/features" },
       { label: "Use cases", href: "/use-cases" },
       { label: "Security and governance", href: "/security" },
@@ -130,7 +129,6 @@ export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
   {
     title: "Resources",
     links: [
-      { label: "Founder Story", href: "/why" },
       { label: "Security", href: "/security" },
       { label: "Developers", href: "/developers" },
       { label: "Pricing", href: "/pricing" },

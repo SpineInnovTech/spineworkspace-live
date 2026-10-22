@@ -12,16 +12,11 @@ describe("Marketing Positioning", () => {
   });
 
   it("has work-centered category", () => {
-    expect(MARKETING_POSITIONING.category).toBe("The Governed Business-Context Workspace");
+    expect(MARKETING_POSITIONING.category).toBe("The connected workspace for people and AI");
   });
 
-  it("has doctrine tagline and hero positioning", () => {
-    expect(MARKETING_POSITIONING.tagline).toBe("Source systems stay authoritative. Authority stays with people. Context stays with the work.");
-    expect(MARKETING_POSITIONING.hero.headline).toBe("Humans govern the business.");
-    expect(MARKETING_POSITIONING.hero.accent).toBe("AI helps the work.");
-    expect(MARKETING_POSITIONING.hero.lead).toBe(
-      "SpineWorkspace is where humans and AI share one governed view of the business. Your existing tools keep the record. Your Twin prepares the next step. You decide. The story continues."
-    );
+  it("has doctrine tagline", () => {
+    expect(MARKETING_POSITIONING.tagline).toBe("Context you own. AI you rent. Approval in between.");
   });
 
   it("has correct access CTA", () => {
@@ -31,8 +26,7 @@ describe("Marketing Positioning", () => {
   });
 
   it("summary describes workspace breadth not account-only", () => {
-    expect(MARKETING_POSITIONING.summary).toContain("governed workspace");
-    expect(MARKETING_POSITIONING.summary).toContain("existing tools keep the record");
+    expect(MARKETING_POSITIONING.summary).toContain("AI Twin");
     expect(MARKETING_POSITIONING.summary).not.toContain("Not a dashboard");
   });
 

@@ -38,12 +38,12 @@ export const PRODUCT_PAGES: Record<string, SitePage> = {
   // ---------------------------------------------------------------- /product
   product: {
     slug: "product",
-    seoTitle: "Architecture & Platform | Spine Workspace",
+    seoTitle: "Product | Spine Workspace",
     metaDescription:
-      "Fabric holds the context. Workbench shows the work. Twin prepares. Runtime governs the outcome. Your tools keep the record.",
-    eyebrow: "Architecture for connected work",
-    title: "One architecture for connected business work.",
-    lead: "Fabric holds the context. Workbench shows the work. Twin prepares. Runtime governs the outcome. Your tools keep the record.",
+      "Discover Spine Workbench, Spine Twin, Spine Fabric, Spine Network MCP, and governed execution in a business-context workspace.",
+    eyebrow: "Product overview",
+    title: "A workspace built around business context.",
+    lead: "Spine Workspace connects the facts, relationships, decisions, and work scattered across your authorized business tools. It brings that context to the people and AI surfaces that need it, with policy and accountability in the loop.",
     blocks: [
       { kind: "h2", text: "One product, distinct responsibilities" },
       {
@@ -71,12 +71,12 @@ export const PRODUCT_PAGES: Record<string, SitePage> = {
   // -------------------------------------------------- /product/how-it-works
   "how-it-works": {
     slug: "how-it-works",
-    seoTitle: "How Spine Workspace Works | From Scattered Records to Reviewed Next Steps",
+    seoTitle: "How Spine Workspace Works | Context to Governed Action",
     metaDescription:
-      "Connect what you are authorized to see. Prepare with your Twin. Review, decide, and keep the outcome.",
+      "Follow the journey from One Auth and connected environments to Spine Fabric, role-based views, governed actions, and source-system reconciliation.",
     eyebrow: "Product flow",
-    title: "From scattered records to a reviewed next step.",
-    lead: "Connect what you are authorized to see. Prepare with your Twin. Review, decide, and keep the outcome.",
+    title: "From scattered signals to work that keeps moving.",
+    lead: "Spine Workspace follows a simple principle: understand the source, preserve the context, respect authority, and verify the result.",
     blocks: [
       { kind: "h2", text: "Six governed steps from identity to verified outcome" },
       { kind: "h3", text: "Step 1: Establish who is working" },
@@ -106,10 +106,10 @@ export const PRODUCT_PAGES: Record<string, SitePage> = {
     slug: "workbench",
     seoTitle: "Spine Workbench | Your Work, With Context",
     metaDescription:
-      "Role-aware dashboards, Canvas, and live views across accounts, tasks, commitments, and approvals. Move between personal and team perspectives with clear boundaries.",
+      "Explore a role-aware workspace for accounts, tasks, commitments, approvals, communications, and live governed business context.",
     eyebrow: "The human workspace",
-    title: "The workspace where business context becomes daily work.",
-    lead: "Role-aware dashboards, Canvas, and live views across accounts, tasks, commitments, and approvals. Move between personal and team perspectives with clear boundaries.",
+    title: "See the work. See the why. Know what comes next.",
+    lead: "Spine Workbench is where connected business context becomes usable daily work. Instead of switching between disconnected summaries, follow the record, relationship, decision, and next action in one coherent view.",
     blocks: [
       { kind: "h2", text: "Start with your work" },
       { kind: "defs", items: [
@@ -135,10 +135,10 @@ export const PRODUCT_PAGES: Record<string, SitePage> = {
     slug: "fabric",
     seoTitle: "Spine Fabric | Governed Business Context and Continuity",
     metaDescription:
-      "Relate authorized records, evidence, goals, and decisions without moving the source of truth. Humans and AI retrieve the same story.",
-    eyebrow: "The context that stays with the work",
-    title: "The context that stays with the work.",
-    lead: "Relate authorized records, evidence, goals, and decisions without moving the source of truth. Humans and AI retrieve the same story.",
+      "Connect business facts, relationships, signals, provenance, and decisions in a governed context layer that works across authorized surfaces.",
+    eyebrow: "The context and continuity layer",
+    title: "The business thread behind every tool.",
+    lead: "Applications store records. Teams make decisions. AI sees only what a session or connection reveals. Spine Fabric links the authorized facts and relationships needed to understand the work across all three.",
     blocks: [
       { kind: "h2", text: "More than a collection of records" },
       { kind: "defs", items: [
@@ -164,10 +164,10 @@ export const PRODUCT_PAGES: Record<string, SitePage> = {
     slug: "twin",
     seoTitle: "Spine Twin | A Context-Aware AI Counterpart",
     metaDescription:
-      "Your Twin investigates, reasons over permitted context, and drafts next steps for human review. It collaborates with you; it never assumes your authority.",
+      "Work with an AI counterpart grounded in authorized business context, explainable proposals, human approvals, and traceable execution.",
     eyebrow: "The AI counterpart",
-    title: "An AI counterpart grounded in the context of your work.",
-    lead: "Your Twin investigates, reasons over permitted context, and drafts next steps for human review. It collaborates with you; it never assumes your authority.",
+    title: "An AI that understands the work behind the question.",
+    lead: "Ask, \u201CWhat should I focus on for this account?\u201D The useful answer is not just a summary of a CRM record. It draws on the permitted history of commitments, recent conversations, open issues, risks, and decisions—and can show where that understanding came from.",
     blocks: [
       { kind: "prose", text: "Spine Twin works with Spine Fabric to assemble that context and help you decide what happens next." },
       { kind: "h2", text: "Ask in the language of work" },
@@ -194,10 +194,10 @@ export const PRODUCT_PAGES: Record<string, SitePage> = {
     slug: "network-mcp",
     seoTitle: "Spine Network MCP | Governed Context for AI Hosts",
     metaDescription:
-      "Connect Claude, ChatGPT, Cursor, and custom agents via Model Context Protocol (MCP) to authorized context and capabilities with strict policy gates.",
-    eyebrow: "Governed context for AI hosts",
-    title: "Bring external AI hosts into governed business context.",
-    lead: "Connect Claude, ChatGPT, Cursor, and custom agents via Model Context Protocol (MCP) to authorized context and capabilities with strict policy gates.",
+      "Connect compatible AI hosts to governed business context and authorized capabilities through Spine Network MCP.",
+    eyebrow: "The connection between AI hosts and business context",
+    title: "Your AI host can do more when it knows the business.",
+    lead: "Spine Network MCP gives compatible AI hosts a governed route to the business context and capabilities permitted in your Spine Workspace. It helps a host work with context that extends beyond its current conversation—without assuming access to every app in your organization.",
     blocks: [
       { kind: "h2", text: "One governed interface" },
       { kind: "prose", text: "Where supported, Spine Network MCP lets a host discover available Spine capabilities, request context, inspect relevant relationships or work, propose actions, and receive authorized outcomes." },
@@ -218,10 +218,10 @@ export const PRODUCT_PAGES: Record<string, SitePage> = {
     slug: "runtime",
     seoTitle: "Spine Runtime | Governed AI and Human Execution",
     metaDescription:
-      "Every proposed action resolves deterministically to allowed, approval-required, or blocked. Outcomes are observed and reconciled back to your systems of record.",
-    eyebrow: "Governed execution",
-    title: "Separate proposals, approval, execution, and verification.",
-    lead: "Every proposed action resolves deterministically to allowed, approval-required, or blocked. Outcomes are observed and reconciled back to your systems of record.",
+      "Separate proposals from execution with authorization, human approval, controlled dispatch, observation, and reconciliation.",
+    eyebrow: "Governance for action",
+    title: "An action should be authorized, observable, and accountable.",
+    lead: "Getting an answer is one kind of work. Changing a customer record, notifying a team, or triggering an external workflow is another. Spine Runtime helps preserve that distinction.",
     blocks: [
       { kind: "h2", text: "Intent is not permission" },
       { kind: "prose", text: "A request is evaluated in the context of the user, tenant, workspace, connected capability, resource, and policy. A tool merely being discoverable does not make every operation permitted." },
