@@ -633,7 +633,7 @@ check("R21", "Public MCP write tools delegate to Governance", () => {
     const content = readFileSync(file, "utf-8");
     const checks = [
       { tool: "prepare_action", need: ["prepareGovernedAction"], label: "prepares an immutable plan via Governance" },
-      { tool: "approve_action", need: ["approveGovernedAction", "canApprove"], label: "issues approval via Governance with an authority check" },
+      { tool: "approve_action", need: ["canApprove", "approval_pending_human_verification"], label: "requires authority check and human verification URL (FI-03 / INV-38-9)" },
       { tool: "store_in_spine", need: ["proposeMemory"], label: "routes to governed promotion, not a direct write" },
     ];
     for (const { tool, need, label } of checks) {

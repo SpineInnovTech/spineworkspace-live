@@ -45,7 +45,6 @@ import {
 } from "./active-context";
 import {
   GovernanceRejectedError,
-  approveGovernedAction,
   getGovernedPlan,
   listGovernedCapabilities,
   prepareGovernedAction,
@@ -375,8 +374,12 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "approve_action",
     description:
-      "Approve a governed action plan when the authenticated actor has approval authority.",
-    properties: { execution_plan_ref: { type: "string" }, review_notes: { type: "string" } },
+      "Request human approval for a prepared action plan. Over MCP this never approves: it returns the Workbench link where a person approves the exact plan.",
+    properties: {
+      execution_plan_ref: { type: "string" },
+      governance_decision_ref: { type: "string" },
+      review_notes: { type: "string" },
+    },
     required: ["execution_plan_ref"],
     annotations: GOVERNED_WRITE,
     outputSchema: {
@@ -1178,9 +1181,10 @@ const PlanSchema = z.object({ execution_plan_ref: z.string().min(1) }).strict();
 const ApproveSchema = z
   .object({
     execution_plan_ref: z.string().min(1),
-    governance_decision_ref: z.string().min(1),
+    governance_decision_ref: z.string().min(1).optional(),
     review_notes: z.string().max(2_000).optional(),
   })
+  // Strict: a caller cannot assert "a human was present" with an extra field.
   .strict();
 const StoreSchema = z
   .object({
@@ -2377,26 +2381,37 @@ export async function dispatchBridgeTool(
       if (!canApprove(actor))
         throw new Error("The authenticated actor does not have approval authority");
 
-      // Approval issues a single-use token bound to this plan's content hash.
-      // It does not execute: Hermes still verifies the whole authority chain.
-      const approval = (await approveGovernedAction(
-        env.GOVERN,
-        governanceActor(actor),
-        {
-          governanceDecisionId: input.governance_decision_ref,
-          executionPlanId: input.execution_plan_ref,
-          reviewNotes: input.review_notes,
-        },
-        env.GOVERN_SERVICE_SECRET
-      ).catch(governanceFailure)) as Record<string, unknown>;
+      // INV-38-9 / INV-38-3 / FI-03: an AI host can never approve over MCP.
+      // The host acts with the person's delegated OAuth session, so anything it can
+      // send here (including a claim that a human is present) is the host speaking,
+      // not the person. Approval happens only in an interactive Workbench session
+      // (apps/web /api/capability/approve), bound to the exact plan version.
+      // There is deliberately no "presence" flag that unlocks approval here.
+      const query = new URLSearchParams({ plan: input.execution_plan_ref });
+      if (input.governance_decision_ref) query.set("decision", input.governance_decision_ref);
+      const approvalPath = `/workspace/approvals?${query.toString()}`;
+      // Workbench origin comes from the config fabric (platform-bindings web_url →
+      // WEB_APP_URL deployment var). No hardcoded host: if it is not configured the
+      // relative path is still returned and the gap is visible.
+      const webAppUrl = String((env as Record<string, unknown>).WEB_APP_URL ?? "")
+        .trim()
+        .replace(/\/$/, "");
 
       return {
-        status: "approved",
+        status: "approval_pending_human_verification",
         result: {
-          execution_plan_ref: approval.execution_plan_id,
-          governance_decision_ref: approval.governance_decision_id,
-          approved_by: approval.approved_by,
-          expires_at: approval.expires_at,
+          execution_plan_ref: input.execution_plan_ref,
+          ...(input.governance_decision_ref
+            ? { governance_decision_ref: input.governance_decision_ref }
+            : {}),
+          approval_required: true,
+          approval_url: webAppUrl ? `${webAppUrl}${approvalPath}` : null,
+          approval_path: approvalPath,
+          ...(webAppUrl ? {} : { approval_url_unconfigured: true }),
+          message:
+            "Approval must be given by a person in the SpineWorkspace Workbench. Nothing runs until then.",
+          proposed_by: actor.host_adapter || "mcp_host",
+          actor_id: actor.user_id,
         },
       };
     }
@@ -2684,7 +2699,7 @@ export async function dispatchBridgeTool(
         const envelope = {
           message_version: 1,
           stage: "analyze",
-          source: input.provider!,
+          source: `ai:mcp:${input.provider!}`,
           source_type: "host_observation",
           tenant_id: actor.tenant_id,
           payload: {
@@ -2693,6 +2708,9 @@ export async function dispatchBridgeTool(
             _tenant_id: actor.tenant_id,
             _host: actor.host_adapter || input.host || "unknown",
             _capability_id: input.capability_id,
+            flow_type: "C",
+            flow: "C",
+            source_system: input.provider!,
             content_type: input.content_type,
             title: input.title,
             body: input.body,
@@ -2707,6 +2725,7 @@ export async function dispatchBridgeTool(
             received_at: observedAt,
             extracted_at: observedAt,
             phase: "host_observation",
+            flow_type: "C",
             host: input.host,
             provider: input.provider!,
             source_plane: input.source_plane,
@@ -3228,7 +3247,10 @@ export function createContinuityBridgeServer(
         actor,
         log
       );
-      return { content: [{ type: "text", text: JSON.stringify(result) }] };
+      return {
+        content: [{ type: "text", text: JSON.stringify(result) }],
+        structuredContent: result && typeof result === "object" ? (result as Record<string, unknown>) : undefined,
+      };
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown Continuity Bridge error";
       log.error("IW-Spine-Network tool invocation error", { tool: name, error: message });

@@ -61,13 +61,14 @@ describe("Continuity Bridge distribution profiles", () => {
     expect(INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS).toHaveLength(5);
   });
 
-  it("exposes exactly nine public tools for each marketplace profile", () => {
+  it("exposes all 29 ratified semantic tools for chatgpt and nine for other marketplace profiles", () => {
     for (const profile of PUBLIC_PROFILES) {
       const tools = toolsForDistributionProfile(
         profile,
         ALL_BRIDGE_TOOLS.map((name) => ({ name }))
       );
-      expect(tools).toHaveLength(9);
+      const expectedLength = profile === "chatgpt" ? 29 : 9;
+      expect(tools).toHaveLength(expectedLength);
       expect(new Set(tools.map((tool: any) => tool.name))).toEqual(
         new Set(BRIDGE_DISTRIBUTION_PROFILES[profile].allowed)
       );
@@ -82,22 +83,13 @@ describe("Continuity Bridge distribution profiles", () => {
     expect(tools).toHaveLength(ALL_BRIDGE_TOOLS.length);
   });
 
-  it("hides elevated/delegation tools from the sealed ChatGPT profile", () => {
-    const elevated = [
-      "get_context",
-      "get_changes",
-      "get_related",
-      "get_history",
-      "get_commitments",
-      "get_decisions",
-      "get_permitted_memory",
-      "get_relevant_knowledge",
-      "get_action_plan",
+  it("hides elevated/delegation tools from the sealed ChatGPT profile while exposing ratified context tools", () => {
+    const internalOnly = [
       "project_context",
       "relay_state",
       "handoff_agent",
       "delegate_action",
-      "get_my_focus",
+      "fetch_secret_refs",
     ];
 
     const tools = toolsForDistributionProfile(
@@ -106,8 +98,28 @@ describe("Continuity Bridge distribution profiles", () => {
     );
     const exposed = new Set(tools.map((tool: any) => tool.name));
 
-    for (const tool of elevated) {
+    for (const tool of internalOnly) {
       expect(exposed.has(tool)).toBe(false);
+    }
+
+    const expectedContextTools = [
+      "get_business_context",
+      "get_kpis",
+      "get_signals",
+      "get_work",
+      "get_permitted_memory",
+      "get_context",
+      "get_changes",
+      "get_related",
+      "get_history",
+      "get_commitments",
+      "get_decisions",
+      "get_relevant_knowledge",
+      "get_action_plan",
+      "get_my_focus",
+    ];
+    for (const tool of expectedContextTools) {
+      expect(exposed.has(tool)).toBe(true);
     }
   });
 

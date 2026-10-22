@@ -603,7 +603,9 @@
 
 .ws-home-section-soft {
   margin-inline: calc(50% - 50vw);
+  margin-inline: calc(50% - 50cqw);
   padding-inline: max(1rem, calc((100vw - var(--ws-max)) / 2));
+  padding-inline: max(1rem, calc((100cqw - var(--ws-max)) / 2));
   background: linear-gradient(180deg, color-mix(in srgb, var(--ws-panel) 55%, transparent), transparent);
 }
 
@@ -916,10 +918,12 @@
 
 .ws-content-sections {
   margin-inline: calc(50% - 50vw);
+  margin-inline: calc(50% - 50cqw);
 }
 
 .ws-content-section {
   padding: clamp(4rem, 8vw, 7rem) max(1rem, calc((100vw - var(--ws-max)) / 2));
+  padding: clamp(4rem, 8vw, 7rem) max(1rem, calc((100cqw - var(--ws-max)) / 2));
   border-top: 1px solid var(--ws-border);
 }
 
@@ -1425,7 +1429,11 @@
   .ws-final-cta,
   .ws-footer-callout { grid-template-columns: minmax(0, 1fr) auto; }
   .ws-section-intro-row { grid-template-columns: 1.4fr 0.8fr; align-items: end; }
-  .ws-pillar-grid { grid-template-columns: 1.25fr 1fr; }
+  .ws-pillar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ws-pillar-featured-grid,
+  .ws-pillar-grid:has(.ws-pillar-1) {
+    grid-template-columns: 1.25fr 1fr;
+  }
   .ws-pillar-1 { grid-row: span 2; min-height: 550px; }
   .ws-pillar-2,
   .ws-pillar-3 { min-height: 270px; }
@@ -1446,10 +1454,6 @@
 
 @media (min-width: 980px) {
   .ws-page-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); }
-  .ws-bar-links { display: flex; }
-  .ws-bar-signin,
-  .ws-bar-cta { display: inline-flex; }
-  .ws-menu { display: none; }
   .ws-support-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ws-boundary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ws-definition-grid,
@@ -1457,6 +1461,13 @@
   .ws-solution-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ws-footer-top { grid-template-columns: 0.8fr 2fr; }
   .ws-footer-cols { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (min-width: 1024px) {
+  .ws-bar-links { display: flex; }
+  .ws-bar-signin,
+  .ws-bar-cta { display: inline-flex; }
+  .ws-menu { display: none; }
 }
 
 @media (min-width: 1180px) {
@@ -2249,7 +2260,9 @@
 /* Concrete, claim-safe product story. */
 .ws-example-story {
   margin-inline: calc(50% - 50vw);
+  margin-inline: calc(50% - 50cqw);
   padding-inline: max(1rem, calc((100vw - var(--ws-max)) / 2));
+  padding-inline: max(1rem, calc((100cqw - var(--ws-max)) / 2));
   background: linear-gradient(180deg, color-mix(in srgb, var(--iw-ice) 74%, transparent), transparent);
 }
 
@@ -2321,6 +2334,9 @@
     grid-template-columns: minmax(0, 1fr) minmax(540px, 1fr);
     gap: clamp(2rem, 4vw, 3.5rem);
   }
+}
+
+@media (min-width: 1024px) {
   .ws-bar-actions .ws-bar-cta { display: inline-flex; }
 }
 
@@ -2462,7 +2478,9 @@
   position: relative;
   isolation: isolate;
   margin-inline: calc(50% - 50vw);
+  margin-inline: calc(50% - 50cqw);
   padding-inline: max(1rem, calc((100vw - var(--ws-max)) / 2));
+  padding-inline: max(1rem, calc((100cqw - var(--ws-max)) / 2));
   color: var(--iw-primary-foreground);
   border-block: 1px solid color-mix(in srgb, var(--iw-primary-foreground) 14%, transparent);
   background:
@@ -2727,6 +2745,7 @@
 /* Magic UI Mega-Menu & Uniform Hero Banner System */
 .ws-site {
   overflow-x: clip;
+  container-type: inline-size;
 }
 
 .ws-bar-links {
@@ -2735,11 +2754,19 @@
 
 .ws-nav-item {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
 }
 
 .ws-nav-link {
+  height: 44px;
+  min-height: 44px;
   padding: 0 0.65rem;
   border-radius: var(--ws-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
 }
 
 .ws-nav-trigger {
@@ -2747,7 +2774,25 @@
   border: 0;
   background: transparent;
   font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
   cursor: pointer;
+}
+
+@media (min-width: 1024px) and (max-width: 1240px) {
+  .ws-bar-inner {
+    gap: 0.5rem;
+  }
+  .ws-bar-links {
+    gap: 0.15rem;
+  }
+  .ws-nav-link {
+    padding: 0 0.4rem;
+    font-size: 0.8125rem;
+  }
+  .ws-bar-actions {
+    gap: 0.5rem;
+  }
 }
 
 .ws-nav-link:hover,
@@ -2780,6 +2825,15 @@
   box-shadow:
     0 24px 60px color-mix(in srgb, var(--iw-navy) 18%, transparent),
     0 4px 16px color-mix(in srgb, var(--ws-accent) 10%, transparent);
+}
+
+.ws-mega-panel::before {
+  content: "";
+  position: absolute;
+  top: -0.6rem;
+  left: 0;
+  right: 0;
+  height: 0.6rem;
 }
 
 .ws-mega-panel-wide {

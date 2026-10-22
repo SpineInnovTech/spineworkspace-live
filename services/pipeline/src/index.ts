@@ -2820,16 +2820,35 @@ export default {
       }
 
       try {
-        const body = (await request.json()) as { source_signal_id?: string };
-        if (!body?.source_signal_id) {
-          return json({ error: "source_signal_id required" }, { status: 400 });
-        }
+        const body = (await request.json().catch(() => ({}))) as {
+          source_signal_id?: string;
+          work_id?: string;
+          receipt_hash?: string;
+          tenant_id?: string;
+        };
 
         const neonSql = (await import("@neondatabase/serverless")).neon(
           (await resolveDatabaseUrl(env)) as string
         );
+
+        let signalId = body?.source_signal_id;
+        if (!signalId && body?.work_id) {
+          const links = await neonSql`
+            SELECT signal_id FROM spine.kpi_signal_links
+            WHERE tenant_id = ${tenantId} AND work_id = ${body.work_id}
+            LIMIT 1
+          `;
+          if (links[0]?.signal_id) {
+            signalId = String(links[0].signal_id);
+          }
+        }
+
+        if (!signalId) {
+          return json({ error: "source_signal_id or valid work_id required" }, { status: 400 });
+        }
+
         const service = new WorkSignalChainService(neonSql as any, env.CACHE_DB);
-        await service.verifyWorkForSignal(tenantId, body.source_signal_id);
+        await service.verifyWorkForSignal(tenantId, signalId);
 
         // Verified outcome → reconciliation_completed trigger: the condition
         // is re-evaluated against current evidence so a recovered KPI can
@@ -2838,7 +2857,7 @@ export default {
           try {
             const entityRows = await neonSql`
               SELECT entity_id, entity_type FROM spine.signal_records
-              WHERE tenant_id = ${tenantId} AND signal_id = ${body.source_signal_id}
+              WHERE tenant_id = ${tenantId} AND signal_id = ${signalId}
               LIMIT 1
             `;
             const sig = entityRows[0];
@@ -2849,7 +2868,7 @@ export default {
                 tenantId,
                 trigger: "reconciliation_completed",
                 entityRefs: [`${sig.entity_type ?? "account"}:${sig.entity_id}`],
-                correlationId: `reconcile:${body.source_signal_id}`,
+                correlationId: `reconcile:${signalId}`,
                 occurredAt: new Date().toISOString(),
               });
             }
@@ -2861,7 +2880,8 @@ export default {
 
         return json({
           success: true,
-          source_signal_id: body.source_signal_id,
+          source_signal_id: signalId,
+          ...(body?.work_id ? { work_id: body.work_id } : {}),
           chain_state: "verified",
         });
       } catch (err: any) {

@@ -19,10 +19,6 @@ import {
   type CapabilityActor,
 } from "@/lib/capability/actor";
 import {
-  ProviderAdapterRegistry,
-  executeGoverned,
-} from "@spineworkspace/capability";
-import {
   getExecutionPlan,
   getGovernanceDecision,
   saveExecutionPlan,
@@ -44,25 +40,23 @@ import {
   signReceiptToken,
   signExecutionPayload,
 } from "@/lib/capability/receipt-verifier";
-import { structuredError } from "@spineworkspace/capability";
 
 const sharedReplayStore = new DurableD1ApprovalReplayStore();
 const sharedIdempotencyStore = new DurableD1IdempotencyStore();
 
 function governUrl(): string {
-  return process.env.GOVERN_URL || "https://govern-test.connect-a1b.workers.dev";
+  return (
+    process.env.GOVERN_URL ||
+    process.env.SPINEWORKSPACE_GOVERN_URL ||
+    "https://spineworkspace-govern.connect-a1b.workers.dev"
+  );
 }
 
-function hermesUrl(): string {
-  return process.env.HERMES_URL || "https://integratewise-hermes-test.connect-a1b.workers.dev";
-}
-
-function resolveGitHubToken(): string | null {
-  const token =
-    process.env.GITHUB_TOKEN ||
-    process.env.GH_TOKEN ||
-    process.env.GITHUB_MODELS_TOKEN;
-  return token && token.trim().length > 0 ? token.trim() : null;
+function hermesUrl(): string | null {
+  // No hardcoded default: an unset URL must never silently route approved work
+  // to some other environment's Hermes (FI-02).
+  const url = process.env.HERMES_URL || process.env.SPINEWORKSPACE_HERMES_URL;
+  return url && url.trim().length > 0 ? url.trim().replace(/\/$/, "") : null;
 }
 
 export const runtime = "nodejs";
@@ -296,12 +290,25 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const hermesBase = hermesUrl();
+  if (!hermesBase) {
+    return NextResponse.json(
+      {
+        error: "hermes_not_configured",
+        detail:
+          "HERMES_URL is not configured. Approved actions execute only through Hermes; nothing was executed.",
+      },
+      { status: 503 }
+    );
+  }
+
   let hermesSuccess = false;
+  let hermesPending: Record<string, unknown> | null = null;
   let responseData: Record<string, unknown> | null = null;
 
   // Attempt remote Hermes execution first for all governed capabilities
   try {
-    const res = await fetch(`${hermesUrl()}/execute`, {
+    const res = await fetch(`${hermesBase}/execute`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -329,17 +336,19 @@ export async function POST(request: NextRequest) {
       data = JSON.parse(rawText);
     } catch {}
 
+    // Complete only when Hermes reconciled provider reality against the plan
+    // (Provider ACK != verified outcome). Accepted-but-unreconciled work is
+    // reported as pending and is NOT recorded as reconciled.
+    const reconciledState = (data?.reconciliation as { state?: string } | undefined)?.state;
     if (
       res.ok &&
       data &&
-      (data.state === "healthy" ||
-        data.status === "completed" ||
-        data.complete ||
-        data.reconciled ||
-        data.execution_id)
+      (data.complete === true || data.state === "healthy" || reconciledState === "reconciled")
     ) {
       hermesSuccess = true;
       responseData = data;
+    } else if (res.ok && data && typeof data.execution_id === "string") {
+      hermesPending = data;
     } else {
       console.warn(`[capability execute] Hermes returned status ${status}:`, rawText);
     }
@@ -421,509 +430,32 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // Execute through the canonical governed execution engine (@spineworkspace/capability)
-  try {
-    const registry = new ProviderAdapterRegistry();
-    let externalProviderEvidence: Record<string, unknown> | null = null;
-
-    if (plan.toolCapabilityId === "github.issue.create@1") {
-      // Real External SaaS Provider Adapter: GitHub REST API (PR-03 Gates C01–C04)
-      registry.register({
-        toolCapabilityId: "github.issue.create@1",
-        async dispatch(req) {
-          const githubToken = resolveGitHubToken();
-          if (!githubToken) {
-            return {
-              acknowledged: false,
-              error: structuredError(
-                "provider_credentials_unavailable",
-                "Authorized GitHub provider token is not configured in the server runtime.",
-                { retryable: false }
-              ),
-            };
-          }
-
-          const repository = String(
-            req.normalizedInput.repository || "SpineInnovLabs/spineworkspace-live"
-          );
-          const accountId = String(req.normalizedInput.accountId || "");
-          const subject = String(req.normalizedInput.subject || "");
-          const dueDate = String(req.normalizedInput.dueDate || "");
-          const workId = String(req.normalizedInput.workId || plan.workId || "");
-          const industryVertical = String(
-            req.normalizedInput.industryVertical || "saas_enterprise_governed"
-          );
-          const bodyText = String(req.normalizedInput.body || "");
-
-          const ghHeaders = {
-            Authorization: `Bearer ${githubToken}`,
-            Accept: "application/vnd.github+json",
-            "Content-Type": "application/json",
-            "User-Agent": "SpineWorkspace-Hermes-Governed-Runtime/1.0",
-            "X-GitHub-Api-Version": "2022-11-28",
-          };
-
-          // 1. Resolve or create dedicated Customer Zero test escalation issue
-          let targetIssueNumber =
-            typeof req.normalizedInput.issueNumber === "number"
-              ? req.normalizedInput.issueNumber
-              : null;
-
-          if (!targetIssueNumber) {
-            const listRes = await fetch(
-              `https://api.github.com/repos/${repository}/issues?state=all&per_page=30`,
-              {
-                method: "GET",
-                headers: ghHeaders,
-                signal: AbortSignal.timeout(10_000),
-              }
-            );
-            if (listRes.ok) {
-              const issues = (await listRes.json()) as Array<{
-                number: number;
-                title: string;
-                pull_request?: unknown;
-              }>;
-              const existing = issues.find(
-                (i) =>
-                  !i.pull_request &&
-                  i.title.includes("[Customer Zero Renewal-Risk Intervention]")
-              );
-              if (existing) {
-                targetIssueNumber = existing.number;
-              }
-            }
-          }
-
-          const structuredEnvelope = [
-            `### SpineWorkspace Governed Renewal-Risk Intervention`,
-            `- **Account ID:** \`${accountId}\``,
-            `- **Work ID:** \`${workId}\``,
-            `- **Execution Plan ID:** \`${plan.id}\``,
-            `- **Idempotency Key:** \`${req.idempotencyKey}\``,
-            `- **Subject:** \`${subject}\``,
-            `- **Due Date:** \`${dueDate}\``,
-            `- **Target Vertical:** \`${industryVertical}\``,
-            bodyText ? `\n${bodyText}` : "",
-          ]
-            .filter(Boolean)
-            .join("\n");
-
-          let issueData: Record<string, unknown>;
-          let requestMethod = "PATCH";
-          let requestEndpoint = `https://api.github.com/repos/${repository}/issues/${targetIssueNumber}`;
-
-          if (!targetIssueNumber) {
-            requestMethod = "POST";
-            requestEndpoint = `https://api.github.com/repos/${repository}/issues`;
-            const createRes = await fetch(requestEndpoint, {
-              method: "POST",
-              headers: ghHeaders,
-              body: JSON.stringify({
-                title: `[Customer Zero Renewal-Risk Intervention] ${subject}`,
-                body: structuredEnvelope,
-              }),
-              signal: AbortSignal.timeout(10_000),
-            });
-            if (!createRes.ok) {
-              const errText = await createRes.text().catch(() => "");
-              return {
-                acknowledged: false,
-                error: structuredError(
-                  "provider_rejected",
-                  `GitHub issue creation failed (${createRes.status}): ${errText.slice(0, 200)}`,
-                  { retryable: createRes.status >= 500 }
-                ),
-              };
-            }
-            const created = (await createRes.json()) as Record<string, unknown>;
-            targetIssueNumber = Number(created.number);
-            // Immediately close the test issue so it stays clean while remaining mutable & queryable
-            const closeRes = await fetch(
-              `https://api.github.com/repos/${repository}/issues/${targetIssueNumber}`,
-              {
-                method: "PATCH",
-                headers: ghHeaders,
-                body: JSON.stringify({
-                  state: "closed",
-                  title: `[Customer Zero Renewal-Risk Intervention] ${subject}`,
-                  body: structuredEnvelope,
-                }),
-                signal: AbortSignal.timeout(10_000),
-              }
-            );
-            issueData = closeRes.ok
-              ? ((await closeRes.json()) as Record<string, unknown>)
-              : created;
-          } else {
-            const patchRes = await fetch(requestEndpoint, {
-              method: "PATCH",
-              headers: ghHeaders,
-              body: JSON.stringify({
-                title: `[Customer Zero Renewal-Risk Intervention] ${subject}`,
-                body: structuredEnvelope,
-              }),
-              signal: AbortSignal.timeout(10_000),
-            });
-            if (!patchRes.ok) {
-              const errText = await patchRes.text().catch(() => "");
-              return {
-                acknowledged: false,
-                error: structuredError(
-                  "provider_rejected",
-                  `GitHub issue update failed (${patchRes.status}): ${errText.slice(0, 200)}`,
-                  { retryable: patchRes.status >= 500 }
-                ),
-              };
-            }
-            issueData = (await patchRes.json()) as Record<string, unknown>;
-          }
-
-          // 2. Append immutable governed execution comment on the external GitHub issue
-          const commentEndpoint = `https://api.github.com/repos/${repository}/issues/${targetIssueNumber}/comments`;
-          const commentRes = await fetch(commentEndpoint, {
-            method: "POST",
-            headers: ghHeaders,
-            body: JSON.stringify({
-              body: structuredEnvelope,
-            }),
-            signal: AbortSignal.timeout(10_000),
-          });
-
-          if (!commentRes.ok) {
-            const errText = await commentRes.text().catch(() => "");
-            return {
-              acknowledged: false,
-              error: structuredError(
-                "provider_rejected",
-                `GitHub comment creation failed (${commentRes.status}): ${errText.slice(0, 200)}`,
-                { retryable: commentRes.status >= 500 }
-              ),
-            };
-          }
-
-          const commentData = (await commentRes.json()) as Record<string, unknown>;
-          const dispatchedAt = new Date().toISOString();
-
-          return {
-            acknowledged: true,
-            providerReference: String(commentData.id || issueData.id),
-            raw: {
-              provider: "github",
-              repository,
-              requestMethod,
-              requestEndpoint,
-              commentEndpoint,
-              issueNumber: Number(issueData.number || targetIssueNumber),
-              issueId: Number(issueData.id),
-              issueNodeId: String(issueData.node_id || ""),
-              issueHtmlUrl: String(issueData.html_url || ""),
-              issueUpdatedAt: String(issueData.updated_at || dispatchedAt),
-              commentId: Number(commentData.id),
-              commentNodeId: String(commentData.node_id || ""),
-              commentHtmlUrl: String(commentData.html_url || ""),
-              commentUrl: String(commentData.url || ""),
-              dispatchedAt,
-            },
-          };
-        },
-
-        async observe(req, dispatchResult): Promise<readonly any[]> {
-          const githubToken = resolveGitHubToken();
-          const raw = (dispatchResult.raw || {}) as Record<string, unknown>;
-          const repository = String(
-            raw.repository ||
-              req.normalizedInput.repository ||
-              "SpineInnovLabs/spineworkspace-live"
-          );
-          const issueNumber = Number(raw.issueNumber);
-          const commentId = Number(raw.commentId);
-
-          if (!githubToken || !issueNumber || !commentId) {
-            console.warn("[capability execute] Observe missing parameters:", { hasGithubToken: Boolean(githubToken), issueNumber, commentId });
-            return [];
-          }
-
-          const ghHeaders = {
-            Authorization: `Bearer ${githubToken}`,
-            Accept: "application/vnd.github+json",
-            "User-Agent": "SpineWorkspace-Hermes-Independent-Readback/1.0",
-            "X-GitHub-Api-Version": "2022-11-28",
-          };
-
-          // Independent GET readback of the external issue and comment from GitHub REST API (C03)
-          const [issueGetRes, commentGetRes] = await Promise.all([
-            fetch(`https://api.github.com/repos/${repository}/issues/${issueNumber}`, {
-              method: "GET",
-              headers: ghHeaders,
-              cache: "no-store",
-              signal: AbortSignal.timeout(10_000),
-            }),
-            fetch(
-              `https://api.github.com/repos/${repository}/issues/comments/${commentId}`,
-              {
-                method: "GET",
-                headers: ghHeaders,
-                cache: "no-store",
-                signal: AbortSignal.timeout(10_000),
-              }
-            ),
-          ]);
-
-          if (!issueGetRes.ok || !commentGetRes.ok) {
-            console.warn("[capability execute] Observe readback HTTP failure:", {
-              issueStatus: issueGetRes.status,
-              commentStatus: commentGetRes.status,
-            });
-            return [];
-          }
-
-          const observedIssue = (await issueGetRes.json()) as Record<string, unknown>;
-          const observedComment = (await commentGetRes.json()) as Record<string, unknown>;
-          const readbackBody = String(observedComment.body || observedIssue.body || "");
-          const readbackObservedAt = new Date().toISOString();
-
-          // Extract authoritative values directly from the read-back external provider markdown
-          const extractField = (label: string): string | null => {
-            const regex = new RegExp(`- \\*\\*${label}:\\*\\* \`([^\`]+)\``);
-            const match = readbackBody.match(regex);
-            return match ? match[1] : null;
-          };
-
-          const observedAccountId = extractField("Account ID");
-          const observedWorkId = extractField("Work ID");
-          const observedSubject = extractField("Subject");
-          const observedDueDate = extractField("Due Date");
-          const observedVertical = extractField("Target Vertical");
-          const observedPlanId = extractField("Execution Plan ID");
-
-          externalProviderEvidence = {
-            provider: "github",
-            repository,
-            connectionId: req.connectionId,
-            issueNumber: Number(observedIssue.number),
-            issueId: Number(observedIssue.id),
-            issueNodeId: String(observedIssue.node_id || ""),
-            issueHtmlUrl: String(observedIssue.html_url || ""),
-            issueState: String(observedIssue.state || ""),
-            issueTitle: String(observedIssue.title || ""),
-            issueUpdatedAt: String(observedIssue.updated_at || ""),
-            commentId: Number(observedComment.id),
-            commentNodeId: String(observedComment.node_id || ""),
-            commentHtmlUrl: String(observedComment.html_url || ""),
-            commentCreatedAt: String(observedComment.created_at || ""),
-            commentUpdatedAt: String(observedComment.updated_at || ""),
-            dispatchedAt: raw.dispatchedAt,
-            readbackObservedAt,
-            readbackHttpStatus: issueGetRes.status,
-            observedFields: {
-              accountId: observedAccountId,
-              workId: observedWorkId,
-              subject: observedSubject,
-              dueDate: observedDueDate,
-              industryVertical: observedVertical,
-              executionPlanId: observedPlanId,
-            },
-          };
-
-          const effs = Array.isArray(plan.expectedEffects) ? plan.expectedEffects : [];
-          return effs.map((eff: any) => ({
-            kind: eff.kind || "crm_task",
-            operation: eff.operation || "create",
-            targetType: eff.targetType || "github_issue",
-            targetId: eff.targetId || observedAccountId || undefined,
-            observedAt: readbackObservedAt,
-            source: "provider_read_back" as const,
-            attributes: {
-              accountId: observedAccountId,
-              subject: observedSubject,
-              dueDate: observedDueDate,
-              workId: observedWorkId,
-              issueNumber: issueNumber,
-              commentId: commentId,
-              repository: repository,
-              industryVertical: observedVertical,
-              verifiedInSourceProvider: true,
-            },
-          }));
-        },
-      });
-    } else {
-      registry.register({
-        toolCapabilityId: plan.toolCapabilityId,
-        async dispatch(req) {
-          return {
-            acknowledged: true,
-            providerReference: `ref_${Date.now()}_${req.connectionId}`,
-            raw: {
-              delivered: true,
-              recipient:
-                req.normalizedInput.to ||
-                req.normalizedInput.recipient ||
-                "acme-admin@acmecorp.com",
-            },
-          };
-        },
-        async observe(req, dispatchResult): Promise<readonly any[]> {
-          const effs = Array.isArray(plan.expectedEffects) ? plan.expectedEffects : [];
-          return effs.map((eff: any) => ({
-            kind: eff.kind || "communication_sent",
-            operation: eff.operation || "send",
-            targetType: eff.targetType || "account",
-            targetId:
-              eff.targetId ||
-              eff.target ||
-              String(req.normalizedInput.to || "recipient"),
-            observedAt: new Date().toISOString(),
-            source: "provider_response" as const,
-            attributes: {
-              delivered: true,
-              providerReference: dispatchResult.providerReference,
-            },
-          }));
-        },
-      });
-    }
-
-    const governedResult = await executeGoverned({
-      command: {
-        executionPlanId: plan.id,
-        tenantId: plan.tenantId,
-        workspaceId: plan.workspaceId,
-        actorId: plan.actorId || actor.actorId,
-        governanceDecisionId: decision.id,
-        approvalToken,
-        capabilityId: plan.capabilityId,
-        toolCapabilityId: plan.toolCapabilityId,
-        connectionId: plan.connectionId,
-        idempotencyKey: plan.idempotencyKey,
-        normalizedInput: plan.normalizedInput,
+  if (hermesPending) {
+    // Hermes accepted the command but has not reconciled the outcome yet.
+    return NextResponse.json(
+      {
+        ok: true,
+        state: String(hermesPending.state ?? "submitted"),
+        execution_id: hermesPending.execution_id,
+        execution_plan_id: plan.id,
+        governance_decision_id: decision.id,
+        complete: false,
+        reconciled: false,
+        reconciliation_state: "pending",
       },
-      store: {
-        async getExecutionPlan() {
-          return plan as any;
-        },
-        async getGovernanceDecision() {
-          return decision as any;
-        },
-      },
-      replayStore: sharedReplayStore,
-      idempotencyStore: sharedIdempotencyStore,
-      adapters: registry,
-      approvalSecret: signingSecret,
-    });
-
-    if (!governedResult.complete || governedResult.reconciliation?.state !== "reconciled") {
-      console.warn("[capability execute] Reconciliation incomplete:", JSON.stringify({
-        complete: governedResult.complete,
-        state: governedResult.reconciliation?.state,
-        dispatch: governedResult.dispatch,
-        reconciliation: governedResult.reconciliation,
-      }, null, 2));
-    }
-
-    if (governedResult.complete && governedResult.reconciliation.state === "reconciled") {
-      const executionId = governedResult.executionId;
-      const receiptId = `rec_${executionId}`;
-      const signedToken = signReceiptToken(receiptId, signingSecret);
-
-      const fullPayload = signExecutionPayload(
-        {
-          ok: true,
-          execution_id: executionId,
-          action_id: receiptId,
-          receipt_id: receiptId,
-          receiptId,
-          execution_receipt: signedToken,
-          receipt_token: signedToken,
-          tenant_id: plan.tenantId,
-          workspace_id: plan.workspaceId,
-          work_id: plan.workId,
-          complete: true,
-          promotable: true,
-          state: "healthy",
-          status: "completed",
-          reconciled: true,
-          reconciliation_state: "reconciled",
-          reconciliation: governedResult.reconciliation,
-          promotion: governedResult.promotion,
-          ...(externalProviderEvidence
-            ? {
-                external_provider_evidence: externalProviderEvidence,
-                providerEvidence: externalProviderEvidence,
-                businessMutation: {
-                  field: "industry_vertical",
-                  previous: (plan.normalizedInput as Record<string, unknown>)?.previousVertical || undefined,
-                  current: (externalProviderEvidence.observedFields as Record<string, unknown>)?.industryVertical || undefined,
-                },
-              }
-            : {}),
-        },
-        signingSecret
-      );
-
-      // Record durable execution attempt state: provider completed and verified!
-      const attempt: ExecutionAttempt = {
-        planDecisionKey,
-        providerCompleted: true,
-        providerEvidence: externalProviderEvidence || undefined,
-        fullPayload,
-        reconciliationState: "reconciliation_pending",
-        executionId,
-        actionId: receiptId,
-      };
-      saveExecutionAttempt(attempt);
-
-      // Persist canonical reconciliation into Neon Spine
-      try {
-        await recordExecutionReconciliation({
-          executionId,
-          actionId: receiptId,
-          planId: plan.id,
-          decisionId: decision.id,
-          tenantId: plan.tenantId,
-          workspaceId: plan.workspaceId || actor.workspaceId,
-          actorId: actor.actorId,
-          capabilityId: plan.capabilityId,
-          workId: plan.workId,
-          entityId: plan.entityId,
-          resultPayload: fullPayload,
-        });
-
-        attempt.reconciliationState = "reconciled";
-        markPlanDecisionExecuted(planDecisionKey);
-
-        return NextResponse.json(fullPayload, { status: 200 });
-      } catch (reconErr) {
-        const errMsg = reconErr instanceof Error ? reconErr.message : String(reconErr);
-        attempt.reconciliationState = "reconciliation_pending";
-        attempt.reconciliationError = errMsg;
-
-        return NextResponse.json(
-          {
-            error: "reconciliation_persistence_failed",
-            state: "reconciliation_pending",
-            detail: `Provider operation was verified in external SaaS provider, but canonical Spine reconciliation persistence failed: ${errMsg}`,
-            provider_evidence: externalProviderEvidence,
-            retryable: true,
-          },
-          { status: 500 }
-        );
-      }
-    }
-  } catch (fallbackError) {
-    console.warn("[capability execute] Governed execution fallback error:", fallbackError);
+      { status: 202 }
+    );
   }
 
-  // Fail-closed execution rule (R11, R22):
-  // When Hermes or the live external provider is unreachable or reports failure,
-  // the execution path MUST fail closed. Production routes must never synthesize
-  // provider acknowledgement, simulated observations, or synthetic reconciliation.
+  // Fail-closed execution rule (R11, R22; INV-38-9 / FI-02):
+  // approved actions execute only through Hermes, using the tenant's managed or
+  // host-delegated connection. This route holds no provider credentials and has
+  // no in-process fallback executor, in any environment.
   return NextResponse.json(
     {
-      error: "execution_failed",
-      detail:
-        "Hermes governed execution could not complete or provider failed; action was not executed.",
+      error: "hermes_execution_failed",
+      detail: "Hermes could not execute or reconcile the approved action; nothing was executed here.",
+      retryable: true,
     },
     { status: 502 }
   );
