@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { estateProjectionLabels } from "@spineworkspace/workbench-config";
 
-import { companyRedirectFor, isApexProductPath } from "./lib/product-paths";
+import { companyRedirectFor, isApexProductPath, retiredRouteRedirect } from "./lib/product-paths";
 import { subdomainWorkspaceUrl } from "./lib/runtime-url-bindings";
 import {
   AUTH_ORIGIN,
@@ -69,9 +69,17 @@ export function middleware(request: NextRequest) {
     if (companyDestination) {
       return NextResponse.redirect(companyDestination, 302);
     }
-    if (!isApexProductPath(url.pathname)) {
-      return NextResponse.redirect(new URL("/", url), 302);
+    // Retired product-site routes move permanently to their closest new route.
+    const retired = retiredRouteRedirect(url.pathname);
+    if (retired) {
+      return NextResponse.redirect(new URL(retired + url.search, url), 308);
     }
+    // One of the 28 product routes → serve it.
+    if (isApexProductPath(url.pathname)) {
+      return NextResponse.next();
+    }
+    // Unknown path → let the app render a real 404 (section 25 copy).
+    // No redirect home: a missing page must return a 404 status.
     return NextResponse.next();
   }
 

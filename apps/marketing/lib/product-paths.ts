@@ -1,5 +1,15 @@
-import { LENS_HOST_LABELS } from "./workspace-lenses";
-import { SOLUTION_DOCS } from "./solutions-and-resources";
+/**
+ * Product-site route map and redirect policy.
+ *
+ * Source of truth: SpineWorkspace Product Website Content Master — Refined,
+ * 22 October 2026, section 26.H (route & metadata master). The 28 routes in
+ * 26.H are the whole site. `/platform` is now a real product page served by
+ * this app (it previously redirected to the corporate site). Earlier routes
+ * that are not in the new map (`/product`, `/product/*`, `/connect/*`,
+ * `/features`, `/marketplace`, `/developers`, `/use-cases`, `/story`, extra
+ * `/solutions/*` slugs) get a permanent 308 to their closest new route.
+ * Unknown paths return a real 404 (the app's not-found), never a redirect home.
+ */
 import { SITE_LINKS } from "./site-links";
 
 /** Company host resolved through the existing compiled public URL bindings. */
@@ -7,50 +17,47 @@ export const COMPANY_SITE = SITE_LINKS.corporate;
 
 export const DOCS_SITE = SITE_LINKS.documentation;
 
-/** Top-level product-site pages served by this app on the apex host. */
-const PRODUCT_EXACT = new Set([
+/** The 28 public routes that make up the product site (section 26.H). */
+export const PRODUCT_ROUTES = [
   "/",
-  "/product",
   "/how-it-works",
-  "/why",
+  "/platform",
+  "/platform/fabric",
+  "/platform/workbench",
+  "/platform/twin",
+  "/platform/runtime",
+  "/platform/spine-network",
+  "/connections",
   "/solutions",
-  // Product detail pages
-  "/product/how-it-works",
-  "/product/workbench",
-  "/product/fabric",
-  "/product/twin",
-  "/product/network-mcp",
-  "/product/runtime",
-  "/product/platform",
-  "/product/one-access",
-  "/product/activation",
-  "/product/connector",
-  "/product/canvas",
-  "/product/context-and-memory",
-  "/product/approvals",
-  "/product/agents",
-  "/product/mobile-desktop",
-  // Connect
-  "/connect/hosts",
-  "/connect/integrations",
-  "/marketplace",
-  // Resources
-  "/security",
-  "/developers",
+  "/solutions/account-success",
+  "/solutions/technical-account-success",
+  "/solutions/sales",
+  "/solutions/finance",
+  "/solutions/operations",
+  "/compare",
+  "/demo",
   "/pricing",
-  "/get-started",
-  "/features",
-  "/use-cases",
+  "/security",
   "/faq",
+  "/why",
+  "/insights",
+  "/insights/account-review",
+  "/insights/technical-escalation",
+  "/insights/continuity-handoff",
+  "/get-started",
   "/contact",
-]);
+  "/thank-you",
+] as const;
 
-/** Public product pages only; auth entry redirects do not belong in the sitemap. */
+const PRODUCT_EXACT = new Set<string>(PRODUCT_ROUTES);
+
+/**
+ * Sitemap paths. `/thank-you` is noindex and kept out of the sitemap
+ * (section 26.H). `/get-started` is a crawlable product page and is included;
+ * robots.ts allows it.
+ */
 export function productSitemapPaths(): string[] {
-  return [...new Set([
-    ...PRODUCT_EXACT,
-    ...Object.keys(SOLUTION_DOCS).map((slug) => `/solutions/${slug}`),
-  ])].filter((path) => path !== "/get-started");
+  return PRODUCT_ROUTES.filter((path) => path !== "/thank-you");
 }
 
 function barePath(pathname: string): string {
@@ -58,16 +65,90 @@ function barePath(pathname: string): string {
   return pathname;
 }
 
+/** True when the apex path is one of the 28 product routes this app serves. */
 export function isApexProductPath(pathname: string): boolean {
-  const path = barePath(pathname);
-  if (PRODUCT_EXACT.has(path)) return true;
-  const match = /^\/solutions\/([a-z0-9-]+)$/.exec(path);
-  if (!match) return false;
-  const slug = match[1];
-  return LENS_HOST_LABELS.has(slug) || Object.prototype.hasOwnProperty.call(SOLUTION_DOCS, slug);
+  return PRODUCT_EXACT.has(barePath(pathname));
 }
 
-/** Company, technology, profile, and docs leave this host. */
+/**
+ * Retired routes → their closest new destination. Each entry is a permanent
+ * 308 (method- and body-preserving). Exact matches first, then prefix rules.
+ */
+const RETIRED_EXACT: Record<string, string> = {
+  "/product": "/platform",
+  "/product/platform": "/platform",
+  "/product/fabric": "/platform/fabric",
+  "/product/workbench": "/platform/workbench",
+  "/product/twin": "/platform/twin",
+  "/product/runtime": "/platform/runtime",
+  "/product/network-mcp": "/platform/spine-network",
+  "/product/how-it-works": "/how-it-works",
+  // Capabilities folded into the platform overview — no standalone page in the new map.
+  "/product/one-access": "/platform",
+  "/product/activation": "/platform",
+  "/product/connector": "/connections",
+  "/product/canvas": "/platform/workbench",
+  "/product/context-and-memory": "/platform/fabric",
+  "/product/approvals": "/platform/runtime",
+  "/product/agents": "/platform/twin",
+  "/product/mobile-desktop": "/platform/workbench",
+  // Connect → Connections; marketplace folded into Spine Network.
+  "/connect/hosts": "/connections",
+  "/connect/integrations": "/connections",
+  "/marketplace": "/platform/spine-network",
+  // Resource routes dropped from the new map.
+  "/developers": "/platform/spine-network",
+  "/features": "/platform",
+  "/use-cases": "/solutions",
+  "/story": "/why",
+  // Retired solution slugs → the five that remain, or the overview.
+  "/solutions/business-operations": "/solutions/operations",
+  "/solutions/revenue": "/solutions/sales",
+  "/solutions/founders": "/solutions",
+  "/solutions/teams": "/solutions",
+  "/solutions/procurement": "/solutions/operations",
+  "/solutions/marketing": "/solutions",
+  "/solutions/product-engineering": "/solutions/technical-account-success",
+  "/solutions/service-support": "/solutions/technical-account-success",
+  "/solutions/it-administration": "/solutions/operations",
+  "/solutions/personal-workspace": "/solutions",
+  "/solutions/knowledge-records": "/solutions",
+  "/solutions/people-legal": "/solutions",
+  // Retired workspace-lens host-label slugs — these were served by the deleted
+  // dynamic /solutions/[hostLabel] handler (WORKSPACE_LENS_DOORS, lib/workspace-lenses.ts).
+  // Redirect each to its closest new destination so old bookmarks/links survive.
+  "/solutions/businessops": "/solutions/operations",
+  "/solutions/ops": "/solutions/operations",
+  "/solutions/founderops": "/solutions/operations",
+  "/solutions/service": "/solutions/technical-account-success",
+  "/solutions/productengineering": "/solutions/technical-account-success",
+  "/solutions/support": "/solutions/technical-account-success",
+  "/solutions/content": "/solutions",
+  "/solutions/personal": "/solutions",
+  "/solutions/humanresources": "/solutions",
+  "/solutions/legal": "/solutions",
+};
+
+const RETIRED_PREFIX: { prefix: string; to: string }[] = [
+  { prefix: "/product/", to: "/platform" },
+  { prefix: "/product", to: "/platform" },
+  { prefix: "/connect/", to: "/connections" },
+];
+
+/**
+ * If `pathname` is a retired product-site route, return its new destination
+ * (a path on this host); otherwise null. The caller issues a 308.
+ */
+export function retiredRouteRedirect(pathname: string): string | null {
+  const path = barePath(pathname);
+  if (path in RETIRED_EXACT) return RETIRED_EXACT[path];
+  for (const { prefix, to } of RETIRED_PREFIX) {
+    if (path === prefix || path.startsWith(prefix)) return to;
+  }
+  return null;
+}
+
+/** Genuinely corporate paths leave this host for the company site (section 26.I). */
 export function companyRedirectFor(pathname: string): string | null {
   const path = barePath(pathname);
   if (
@@ -82,12 +163,7 @@ export function companyRedirectFor(pathname: string): string | null {
   ) {
     return `${COMPANY_SITE}/company`;
   }
-  if (
-    path === "/technology" ||
-    path.startsWith("/technology/") ||
-    path === "/platform" ||
-    path.startsWith("/platform/")
-  ) {
+  if (path === "/technology" || path.startsWith("/technology/")) {
     return `${COMPANY_SITE}/platform`;
   }
   if (path === "/blog" || path.startsWith("/blog/")) {

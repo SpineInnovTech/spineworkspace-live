@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 
-import { ContentPage } from "@/components/content-page";
-import { ProductFrame } from "@/components/product-frame";
-import { PRODUCT_PAGES } from "@/lib/page-content";
+import { HowItWorksPage } from "@/components/pages/how-it-works-page";
+import { ROUTE_HERO } from "@/lib/route-content";
 
-const page = PRODUCT_PAGES["how-it-works"];
+const hero = ROUTE_HERO["/how-it-works"];
 
 export const metadata: Metadata = {
-  title: page.seoTitle,
-  description: page.metaDescription,
+  title: hero.title,
+  description: hero.description,
+  alternates: { canonical: "/how-it-works" },
+  openGraph: {
+    title: hero.title,
+    description: hero.description,
+    url: "/how-it-works",
+  },
 };
 
-export default function HowItWorksPage() {
-  return (
-    <ProductFrame>
-      <ContentPage page={page} />
-    </ProductFrame>
-  );
+export default function Page() {
+  return <HowItWorksPage />;
 }

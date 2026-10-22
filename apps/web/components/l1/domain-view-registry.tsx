@@ -684,7 +684,7 @@ const knowledgeManagementViews: DomainViewEntry[] = [
 const technicalAccountSuccessViews: DomainViewEntry[] = [
   {
     id: "dashboard",
-    label: "Technical Accounts",
+    label: "Dashboard",
     component: load(() => import("./technical-account-success/tac-workbench"), "TechnicalAccountWorkbench"),
   },
   {
@@ -693,17 +693,102 @@ const technicalAccountSuccessViews: DomainViewEntry[] = [
     component: load(() => import("./technical-account-success/tac-views"), "TacAccountsView"),
   },
   {
-    id: "integration-health",
-    label: "Integration Health",
+    id: "account-master",
+    label: "Account Master",
     component: load(
-      () => import("./technical-account-success/tac-views"),
-      "TacIntegrationHealthView"
+      () => import("@/components/domain-views/account-success/views/account-master-view"),
+      "AccountMasterView"
     ),
+  },
+  {
+    id: "account-team",
+    label: "Account Team",
+    component: load(() => import("@/components/domain-views/account-success/views/account-team-view"), "AccountTeamView"),
+  },
+  {
+    id: "business-context",
+    label: "Business Context",
+    component: load(
+      () => import("@/components/domain-views/account-success/views/business-context-view"),
+      "BusinessContextView"
+    ),
+  },
+  {
+    id: "strategic-objectives",
+    label: "Strategic Objectives",
+    component: load(
+      () => import("@/components/domain-views/account-success/views/strategic-objectives-view"),
+      "StrategicObjectivesView"
+    ),
+  },
+  {
+    id: "capability-assessment",
+    label: "Capability Assessment",
+    component: load(() => import("@/components/domain-views/account-success/views/capabilities-view"), "CapabilitiesView"),
+  },
+  {
+    id: "value-streams",
+    label: "Value Streams",
+    component: load(() => import("@/components/domain-views/account-success/views/value-streams-view"), "ValueStreamsView"),
+  },
+  {
+    id: "api-portfolio",
+    label: "API Portfolio",
+    component: load(() => import("@/components/domain-views/account-success/views/api-portfolio-view"), "ApiPortfolioView"),
+  },
+  {
+    id: "platform-health",
+    label: "Platform Health",
+    component: load(
+      () => import("@/components/domain-views/account-success/views/platform-health-view"),
+      "PlatformHealthView"
+    ),
+  },
+  {
+    id: "initiatives",
+    label: "Initiatives",
+    component: load(() => import("@/components/domain-views/account-success/views/initiatives-view"), "InitiativesView"),
+  },
+  {
+    id: "risk-register",
+    label: "Technical Debt & Risk Register",
+    component: load(() => import("@/components/domain-views/account-success/views/risk-register-view"), "RiskRegisterView"),
   },
   {
     id: "escalations",
     label: "Escalations",
     component: load(() => import("./technical-account-success/tac-views"), "TacEscalationsView"),
+  },
+  {
+    id: "stakeholder-outcomes",
+    label: "Stakeholder Outcomes",
+    component: load(
+      () => import("@/components/domain-views/account-success/views/stakeholder-outcomes-view"),
+      "StakeholderOutcomesView"
+    ),
+  },
+  {
+    id: "engagement-log",
+    label: "Engagement Log",
+    component: load(
+      () => import("@/components/domain-views/account-success/views/engagement-log-view"),
+      "EngagementLogView"
+    ),
+  },
+  {
+    id: "success-plans",
+    label: "Success Plans",
+    component: load(() => import("@/components/domain-views/account-success/views/success-plans-view"), "SuccessPlansView"),
+  },
+  {
+    id: "tasks",
+    label: "Tasks",
+    component: load(() => import("@/components/domain-views/account-success/views/task-manager-view"), "TaskManagerView"),
+  },
+  {
+    id: "insights",
+    label: "Insights",
+    component: load(() => import("@/components/domain-views/account-success/views/insights-view"), "InsightsView"),
   },
 ];
 

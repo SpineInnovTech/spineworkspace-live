@@ -1,336 +1,299 @@
-import { ArrowRight, Check, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
-import { FeatureGlyph, PageHeroVisual } from "@/components/marketing-visuals";
-import { WorkspacePreview } from "@/components/workspace-preview";
-import { WorkbenchHeroPreview } from "@/components/workbench/workbench-hero-preview";
-import { OrbitalHeroBanner } from "@/components/orbital-hero-banner";
+import { FeatureGlyph } from "@/components/marketing-visuals";
 import { ClaimNote } from "@/components/product-sections";
+import { WorkbenchHeroPreview } from "@/components/workbench/workbench-hero-preview";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
-import { lensOrigin, WORKSPACE_LENS_DOORS } from "@/lib/workspace-lenses";
 
-const PRODUCT_PILLARS = [
+/**
+ * Homepage — SpineWorkspace Product Website Content Master (Refined, 22 Oct 2026),
+ * section 01. All ten sections, copy verbatim. Brand renders as one word.
+ */
+
+const HERO = MARKETING_POSITIONING.hero;
+
+/** Section 4 — What that gives you. */
+const BENEFITS = [
   {
-    label: "Human workspace",
-    title: "Spine Workbench",
-    body: "See priorities, evidence, approvals, and next work in context.",
-    href: "/product/workbench",
+    title: "Understand what matters",
+    body: "Review the account, goal or commitment with the evidence and history that explain it.",
   },
   {
-    label: "AI counterpart",
-    title: "Spine Twin",
-    body: "Prepare work from the context you are allowed to use.",
-    href: "/product/twin",
+    title: "Prepare a useful next step",
+    body: "Work with your Twin to investigate a change, summarize the situation or draft a proposal.",
   },
   {
-    label: "Context layer",
-    title: "Spine Fabric",
-    body: "Keep facts, relationships, decisions, and outcomes linked.",
-    href: "/product/fabric",
+    title: "Decide with the evidence in view",
+    body: "Inspect the rationale, affected records and uncertainty before approving consequential work.",
+  },
+  {
+    title: "Continue from the last decision",
+    body: "Keep the decision, execution status and unresolved questions available to the next person.",
   },
 ] as const;
 
-const SUPPORT_LAYERS = [
+/** Section 6 — How it works. */
+const HOW_STEPS = [
   {
-    title: "Spine Network MCP",
-    body: "Bring governed context into compatible AI hosts.",
-    href: "/product/network-mcp",
+    step: "01",
+    title: "Establish the context",
+    body: "Bring the authorized account information, evidence and history into view.",
   },
   {
-    title: "Spine Runtime",
-    body: "Separate proposals, approval, execution, and verification.",
-    href: "/product/runtime",
+    step: "02",
+    title: "Prepare with your Twin",
+    body: "Investigate the situation and prepare a proposed next step from that context.",
   },
   {
-    title: "Spine Platform",
-    body: "Control workspaces, access, connections, and policy.",
-    href: "/product/platform",
-  },
-  {
-    title: "Spine Marketplace",
-    body: "Find supported hosts, capabilities, and extensions.",
-    href: "/marketplace",
+    step: "03",
+    title: "Review, decide and continue",
+    body: "Review and approve according to policy. Runtime governs execution, and the result stays connected to the work.",
   },
 ] as const;
 
-const WORK_STEPS = [
-  "AI prepares the work",
-  "Human reviews the proposal",
-  "Authorized action executes",
-] as const;
-
-const BOUNDARIES = [
+/** Section 7 — The foundation underneath. */
+const COMPONENTS = [
   {
-    title: "Human authority",
-    body: "AI prepares and recommends. Consequential actions remain governed by the required human approval or policy decision.",
+    name: "Fabric",
+    body: "Assembles authorized records, evidence, goals, decisions and outcomes into shared context.",
   },
   {
-    title: "Context permissions",
-    body: "People and AI Twins see only the business context their identity, role, and delegated authority permit.",
+    name: "Workbench",
+    body: "Provides the main working place and role-aware surfaces for people.",
   },
   {
-    title: "Memory boundaries",
-    body: "Personal, team, organizational, and AI continuity stay distinct. Sharing work does not grant access to private memory.",
+    name: "Twin",
+    body: "Investigates the context and prepares the next step within its delegated scope.",
   },
-] as const;
-
-const FOLLOW_UP_STEPS = [
-  { title: "Signal appears", body: "A source-linked change needs attention." },
-  { title: "Context assembles", body: "The account, commitment, and evidence stay together." },
-  { title: "Twin prepares", body: "A follow-up becomes a reviewable proposal." },
-  { title: "Human reviews", body: "The exact action and scope are accepted or declined." },
-  { title: "Outcome returns", body: "Observed provider state refreshes the work." },
+  {
+    name: "Runtime",
+    body: "Evaluates authority, governs execution and reconciles observable outcomes.",
+  },
+  {
+    name: "Spine Network",
+    body: "Connects compatible external environments to governed context and work continuity.",
+  },
 ] as const;
 
 export function ProductHome() {
   return (
     <>
+      {/* Section 1 — Hero */}
       <section className="ws-home-hero" aria-labelledby="home-title">
         <div className="ws-home-hero-grid">
           <div className="ws-home-hero-copy">
-            <p className="ws-eyebrow">{MARKETING_POSITIONING.category}</p>
+            <p className="ws-eyebrow">{HERO.eyebrow}</p>
             <h1 id="home-title" className="ws-home-title">
-              {MARKETING_POSITIONING.hero.headline} <em>{MARKETING_POSITIONING.hero.accent}</em>
+              {HERO.headline} <em>{HERO.accent}</em>
             </h1>
-            <p className="ws-home-lead">
-              {MARKETING_POSITIONING.hero.lead}
-              <span className="ws-host-note">{MARKETING_POSITIONING.hero.accessNote}</span>
-            </p>
+            <p className="ws-home-lead">{HERO.lead}</p>
+            <p className="ws-home-sub">{HERO.body}</p>
             <div className="ws-cta-row">
-              <a className="ws-btn ws-btn-primary" href="/product/workbench">
-                See the workbench <ArrowRight size={16} />
+              <a className="ws-btn ws-btn-primary" href="/get-started">
+                Get started <ArrowRight size={16} />
               </a>
-              <a className="ws-btn ws-btn-secondary" href="#how-it-works">
-                See how work comes together
-              </a>
-              <a className="ws-btn ws-btn-secondary" href="/contact">
-                Start a pilot
+              <a className="ws-btn ws-btn-secondary" href="/how-it-works">
+                See how it works
               </a>
             </div>
-            <p className="ws-home-promise">Humans govern the business. AI helps the work.</p>
-            <p className="ws-confidence-line">{MARKETING_POSITIONING.tagline}</p>
+            <p className="ws-confidence-line">{HERO.supporting}</p>
           </div>
-          <div className="mt-8 w-full max-w-6xl mx-auto">
-            <OrbitalHeroBanner mode="product" />
+          <div className="ws-home-hero-visual">
+            <WorkbenchHeroPreview />
+            <p className="ws-illustrative-label">Illustrative view</p>
           </div>
         </div>
-        <ul className="ws-home-principles" aria-label="Product principles">
-          <li><Check size={15} /> Shared governed context</li>
-          <li><Check size={15} /> Scoped memory</li>
-          <li><ShieldCheck size={15} /> Human authority</li>
-        </ul>
       </section>
 
-      <section className="ws-home-section" aria-labelledby="preview-title">
+      {/* Section 2 — The gap */}
+      <section className="ws-home-section" aria-labelledby="gap-title">
         <div className="ws-section-intro">
-          <p className="ws-eyebrow">Interactive Workbench Explorer</p>
-          <h2 id="preview-title">Experience how work lives across views</h2>
-          <p>Explore how the same business context stays linked across table, canvas, graph, and twin surfaces.</p>
+          <p className="ws-eyebrow">THE GAP</p>
+          <h2 id="gap-title">Your tools hold the records. Your team keeps rebuilding the story.</h2>
         </div>
-        <div className="mb-8">
-          <WorkbenchHeroPreview />
+        <div className="ws-prose-stack">
+          <p>
+            A CRM holds the relationship. Support holds the incidents. Finance and contracts hold the
+            obligations. Documents and messages hold the agreements and decisions.
+          </p>
+          <p>
+            To understand an account, someone still has to piece together what changed, what was
+            promised, what matters now and who needs to decide.
+          </p>
+          <p>
+            A handoff, a new AI session or a tool switch can mean doing that work again. AI working from
+            fragments inherits the same gap.
+          </p>
         </div>
-        <WorkspacePreview />
       </section>
 
-      <section className="ws-home-section" id="how-it-works" aria-labelledby="work-flow-title">
+      {/* Section 3 — The workspace */}
+      <section className="ws-home-section ws-home-section-soft" aria-labelledby="workspace-title">
         <div className="ws-section-intro">
-          <p className="ws-eyebrow">How work comes together</p>
-          <h2 id="work-flow-title">AI prepares. People review. Approved work moves.</h2>
-          <p>Context, recommendation, decision, and execution stay visible as separate states.</p>
+          <p className="ws-eyebrow">ONE GOVERNED VIEW</p>
+          <h2 id="workspace-title">The context people and AI need to work together.</h2>
         </div>
-        <ol className="ws-home-flow">
-          {WORK_STEPS.map((step, index) => (
-            <li key={step}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <strong>{step}</strong>
-              {index < WORK_STEPS.length - 1 ? <ArrowRight size={16} aria-hidden="true" /> : null}
-            </li>
-          ))}
-        </ol>
-        <p className="ws-proof-line">
-          <ShieldCheck size={18} /> Consequential actions follow the required human or policy decision.
-        </p>
+        <div className="ws-prose-stack">
+          <p>
+            Fabric assembles authorized records, evidence, goals, decisions and outcomes into shared
+            business context. Your CRM, support, finance, contract and document systems remain the
+            systems of record.
+          </p>
+          <p>
+            People work in role-aware surfaces. The Twin prepares the next step from that context.
+            Humans decide and approve. Runtime governs execution.
+          </p>
+          <p>
+            Context and decisions carry forward so the story does not have to be rebuilt on every
+            handoff or tool switch.
+          </p>
+          <p className="ws-home-note">
+            One governed view means consistent context. Each person&rsquo;s visibility and capabilities
+            still follow their role and permissions.
+          </p>
+        </div>
       </section>
 
-      <section className="ws-home-section ws-home-section-soft" aria-labelledby="boundaries-title">
+      {/* Section 4 — What that gives you */}
+      <section className="ws-home-section" aria-labelledby="benefits-title">
         <div className="ws-section-intro">
-          <p className="ws-eyebrow">Built for real boundaries</p>
-          <h2 id="boundaries-title">Shared context. Clear boundaries.</h2>
-          <p>People, systems, and AI each have the right view, the right permissions, and the right role.</p>
+          <h2 id="benefits-title">What that gives you</h2>
         </div>
-        <div className="ws-boundary-grid">
-          {BOUNDARIES.map((boundary, index) => (
-            <article className="ws-boundary-card" key={boundary.title}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <h3>{boundary.title}</h3>
-              <p>{boundary.body}</p>
+        <div className="ws-card-grid">
+          {BENEFITS.map((item) => (
+            <article className="ws-content-card" key={item.title}>
+              <FeatureGlyph label={item.title} />
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
             </article>
           ))}
         </div>
-        <p className="ws-proof-line"><ShieldCheck size={18} /> A proposal is not an action. Approval is.</p>
-      </section>
-
-      <section className="ws-context-band" aria-labelledby="context-layer-title">
-        <div className="ws-section-intro ws-section-intro-row">
-          <div>
-            <p className="ws-eyebrow">Your ecosystem stays yours</p>
-            <h2 id="context-layer-title">Keep your tools. Keep your AI. Connect your ecosystem.</h2>
-          </div>
-          <p>
-            Your systems of record and approved AI hosts stay in place. Spine Workspace carries permitted
-            business context into one governed work loop through supported connections.
-          </p>
-        </div>
-        <div className="ws-pillar-grid">
-          <article className="ws-pillar-card">
-            <div className="ws-card-topline"><FeatureGlyph label="Keep your tools" /><span>Your systems of record</span></div>
-            <h3>Keep your tools</h3>
-            <p>Keep using your CRM, collaboration, support, engineering, and billing systems. Their source authority remains intact.</p>
-          </article>
-          <article className="ws-pillar-card">
-            <div className="ws-card-topline"><FeatureGlyph label="Keep your AI" /><span>Approved AI hosts</span></div>
-            <h3>Keep your AI</h3>
-            <p>Use compatible AI hosts through Spine Network MCP, within each host's available capabilities and granted permissions.</p>
-          </article>
-          <article className="ws-pillar-card">
-            <div className="ws-card-topline"><FeatureGlyph label="Shared context" /><span>Spine Fabric</span></div>
-            <h3>One connected work loop</h3>
-            <p>Bring available facts, relationships, proposals, decisions, and outcomes into permission-aware business context.</p>
-          </article>
-        </div>
-        <p className="ws-ecosystem-note">Host-owned connections are reused only when a supported, authorized route exists; Spine does not automatically inherit private connectors or credentials.</p>
-        <PageHeroVisual slug="home" />
-      </section>
-
-      <section className="ws-home-section" aria-labelledby="readiness-title">
-        <div className="ws-section-intro">
-          <p className="ws-eyebrow">Ready for useful work</p>
-          <h2 id="readiness-title">Start with work. Let context grow.</h2>
-          <p>A ready-to-work Workbench comes first. Richer domain and account context arrives as authorized sources and evidence become available.</p>
-        </div>
-        <div className="ws-pillar-grid">
-          <article className="ws-pillar-card">
-            <div className="ws-card-topline"><FeatureGlyph label="My Work" /><span>Day one</span></div>
-            <h3>Start in My Work</h3>
-            <p>Find tasks, queues, decisions, and priorities without having to build a new workspace from scratch.</p>
-          </article>
-          <article className="ws-pillar-card">
-            <div className="ws-card-topline"><FeatureGlyph label="Connected systems" /><span>As authorized</span></div>
-            <h3>Reuse what you have</h3>
-            <p>Connect supported capabilities without replacing your systems of record or rebuilding every integration.</p>
-          </article>
-          <article className="ws-pillar-card">
-            <div className="ws-card-topline"><FeatureGlyph label="Continuity" /><span>Over time</span></div>
-            <h3>Build continuity</h3>
-            <p>As evidence and permissions allow, context becomes richer across roles, handoffs, and sessions.</p>
-          </article>
-        </div>
-      </section>
-
-      <section className="ws-home-section ws-example-story" aria-labelledby="example-story-title">
-        <div className="ws-section-intro ws-section-intro-row">
-          <div>
-            <p className="ws-eyebrow">Illustrative account follow-up</p>
-            <h2 id="example-story-title">See one business thread move forward.</h2>
-          </div>
-          <p>
-            This shows the governed product path. It uses no customer data or promised metric.
-          </p>
-        </div>
-        <ol className="ws-example-workflow">
-          {FOLLOW_UP_STEPS.map((step, index) => (
-            <li key={step.title}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <FeatureGlyph label={step.title} />
-              <h3>{step.title}</h3>
-              <p>{step.body}</p>
-              {index < FOLLOW_UP_STEPS.length - 1 ? <ArrowRight size={15} aria-hidden="true" /> : null}
-            </li>
-          ))}
-        </ol>
-        <a className="ws-story-link" href="/solutions/account-success">
-          See the Account Success workflow <ArrowRight size={15} />
+        <a className="ws-story-link" href="/demo">
+          Walk through an example <ArrowRight size={15} />
         </a>
       </section>
 
-      <section className="ws-home-section" aria-labelledby="product-system-title">
+      {/* Section 5 — The product distinction */}
+      <section className="ws-home-section ws-home-section-soft" aria-labelledby="distinction-title">
         <div className="ws-section-intro">
-          <p className="ws-eyebrow">Explore the product</p>
-          <h2 id="product-system-title">One Workbench. One Twin. One Fabric.</h2>
+          <p className="ws-eyebrow">WHAT STAYS TOGETHER</p>
+          <h2 id="distinction-title">The evidence, the decision and the outcome.</h2>
+        </div>
+        <div className="ws-prose-stack">
           <p>
-            The workspace, AI counterpart, and context layer stay separate.
-            They still work from the same governed business reality.
+            SpineWorkspace keeps AI preparation tied to its evidence, an action tied to its authority,
+            and the outcome tied to the work that required it.
+          </p>
+          <p>
+            That connection helps the next person understand what was decided, why it matters and what
+            still needs attention.
           </p>
         </div>
-        <div className="ws-pillar-grid ws-pillar-featured-grid">
-          {PRODUCT_PILLARS.map((pillar, index) => (
-            <a className={`ws-pillar-card ws-pillar-${index + 1}`} href={pillar.href} key={pillar.title}>
-              <div className="ws-card-topline">
-                <FeatureGlyph label={pillar.title} />
-                <span>{pillar.label}</span>
+        <a className="ws-story-link" href="/compare">
+          Compare the approaches <ArrowRight size={15} />
+        </a>
+      </section>
+
+      {/* Section 6 — How it works */}
+      <section className="ws-home-section" id="how-it-works" aria-labelledby="how-title">
+        <div className="ws-section-intro">
+          <h2 id="how-title">How it works</h2>
+        </div>
+        <ol className="ws-feature-grid ws-feature-grid-steps">
+          {HOW_STEPS.map((step) => (
+            <li className="ws-feature-card" key={step.step}>
+              <div className="ws-feature-card-head">
+                <span>{step.step}</span>
+                <h3>{step.title}</h3>
               </div>
-              <h3>{pillar.title}</h3>
-              <p>{pillar.body}</p>
-              <span className="ws-card-link">Explore <ArrowRight size={15} /></span>
-            </a>
+              <p className="ws-prose">{step.body}</p>
+            </li>
           ))}
+        </ol>
+        <a className="ws-story-link" href="/how-it-works">
+          See the full flow <ArrowRight size={15} />
+        </a>
+      </section>
+
+      {/* Section 7 — The foundation underneath */}
+      <section className="ws-home-section ws-home-section-soft" aria-labelledby="foundation-title">
+        <div className="ws-section-intro">
+          <p className="ws-eyebrow">HOW THE PIECES FIT</p>
+          <h2 id="foundation-title">The foundation underneath</h2>
+        </div>
+        <div className="ws-component-grid">
+          {COMPONENTS.map((component) => (
+            <article className="ws-component-card" key={component.name}>
+              <h3>{component.name}</h3>
+              <p>{component.body}</p>
+            </article>
+          ))}
+        </div>
+        <p className="ws-home-note">
+          People retain decision and approval authority throughout the work.
+        </p>
+        <a className="ws-story-link" href="/platform">
+          Explore the platform <ArrowRight size={15} />
+        </a>
+      </section>
+
+      {/* Section 8 — Where we begin */}
+      <section className="ws-home-section" aria-labelledby="begin-title">
+        <div className="ws-section-intro">
+          <p className="ws-eyebrow">INITIAL WORKFLOW FOCUS</p>
+          <h2 id="begin-title">Account Success and Technical Account Success.</h2>
+        </div>
+        <p className="ws-prose">
+          Account work depends on goals, relationships, support history, technical issues and
+          commitments held across systems. Our initial focus brings that context into the decisions
+          these teams own.
+        </p>
+        <div className="ws-cta-row">
+          <a className="ws-btn ws-btn-primary" href="/solutions/account-success">
+            Account Success <ArrowRight size={16} />
+          </a>
+          <a className="ws-btn ws-btn-secondary" href="/solutions/technical-account-success">
+            Technical Account Success
+          </a>
         </div>
       </section>
 
-      <section className="ws-home-section ws-home-section-soft" aria-labelledby="support-title">
-        <div className="ws-section-intro ws-section-intro-row">
-          <div>
-            <p className="ws-eyebrow">Under the hood</p>
-            <h2 id="support-title">Governance and connectivity beneath the work.</h2>
-          </div>
+      {/* Section 9 — Your existing environment */}
+      <section className="ws-home-section ws-home-section-soft" aria-labelledby="environment-title">
+        <div className="ws-section-intro">
+          <h2 id="environment-title">Keep your tools. Continue the work across them.</h2>
+        </div>
+        <div className="ws-prose-stack">
           <p>
-            Connections, policy, and execution support the work.
-            They never replace its meaning.
+            Use the context and capabilities your existing systems and connected environments are
+            authorized to expose.
+          </p>
+          <p>
+            Spine Network MCP and Continuity Bridge support participation from compatible AI hosts and
+            development environments. The Workbench remains the main working place.
           </p>
         </div>
-        <div className="ws-support-grid">
-          {SUPPORT_LAYERS.map((layer) => (
-            <a className="ws-support-card" href={layer.href} key={layer.title}>
-              <FeatureGlyph label={layer.title} />
-              <div>
-                <h3>{layer.title}</h3>
-                <p>{layer.body}</p>
-              </div>
-              <ArrowRight className="ws-support-arrow" size={17} />
-            </a>
-          ))}
-        </div>
+        <a className="ws-story-link" href="/connections">
+          Understand connections and access <ArrowRight size={15} />
+        </a>
       </section>
 
-      <section className="ws-home-section ws-lens-strip" aria-labelledby="lens-title">
-        <div className="ws-section-intro ws-section-intro-row">
-          <div>
-            <p className="ws-eyebrow">Start through your work lens</p>
-            <h2 id="lens-title">Same workspace. The right view.</h2>
-          </div>
-          <p>The lens selects your starting work. It creates no separate product.</p>
-        </div>
-        <nav className="ws-lens-links" aria-label="Workspace lenses">
-          {WORKSPACE_LENS_DOORS.map((lens) => (
-            <a href={lensOrigin(lens.hostLabel)} key={lens.hostLabel}>
-              {lens.title} <ArrowRight size={13} />
-            </a>
-          ))}
-        </nav>
-      </section>
-
-      <section className="ws-final-cta" aria-labelledby="final-cta-title">
+      {/* Section 10 — Closing invitation */}
+      <section className="ws-final-cta" aria-labelledby="closing-title">
         <div>
-          <p className="ws-eyebrow">Start with the work</p>
-          <h2 id="final-cta-title">Evaluate Spine on one real workflow.</h2>
-          <p>Begin with the work your team already does. See what shared, governed context can change.</p>
+          <h2 id="closing-title">Start with a decision your team needs to make.</h2>
+          <p>
+            Bring an account or workflow whose story is spread across systems. Evaluate how shared
+            context, AI preparation and human review can help you carry it forward.
+          </p>
+          <p className="ws-confidence-line">{MARKETING_POSITIONING.closingLine}</p>
         </div>
         <div className="ws-cta-row">
-          <a className="ws-btn ws-btn-primary" href="/contact">
-            Start a pilot <ArrowRight size={16} />
+          <a className="ws-btn ws-btn-primary" href="/get-started">
+            Get started <ArrowRight size={16} />
           </a>
-          <a className="ws-btn ws-btn-secondary" href="/product/workbench">
-            See the workbench
+          <a className="ws-btn ws-btn-secondary" href="/contact">
+            Contact for evaluation
           </a>
         </div>
       </section>
