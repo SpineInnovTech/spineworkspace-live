@@ -2976,3 +2976,296 @@
     align-items: center;
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * Solution Workbench preview (Task 3) — domain-aware, abstract only.
+ * Reuses the homepage preview chrome; adds a view rail (the domain's
+ * real L1 view list), a neutral KPI strip and a column-header record
+ * table. No fixture data; every preview is labelled "Illustrative view".
+ * ------------------------------------------------------------------ */
+.ws-solution-preview .ws-workspace-preview-body {
+  grid-template-columns: 112px 136px minmax(0, 1fr);
+}
+
+.ws-solution-preview-wrap {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.ws-availability-note {
+  max-width: 760px;
+  margin: 1.5rem 0 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--ws-border);
+  border-left: 3px solid var(--ws-accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--iw-ice) 24%, var(--ws-panel));
+  color: var(--ws-text);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.ws-availability-note strong {
+  color: var(--ws-accent);
+}
+
+.ws-cmp-table {
+  width: 100%;
+  margin-top: 0.5rem;
+  border: 1px solid var(--ws-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--ws-panel);
+}
+
+.ws-cmp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+}
+
+@media (min-width: 760px) {
+  .ws-cmp-row {
+    grid-template-columns: 1.1fr 1.3fr 1.6fr;
+    gap: 1rem;
+    align-items: start;
+  }
+}
+
+.ws-cmp-row + .ws-cmp-row {
+  border-top: 1px solid var(--ws-border);
+}
+
+.ws-cmp-head {
+  background: color-mix(in srgb, var(--iw-ice) 30%, var(--ws-panel));
+}
+
+.ws-cmp-head span {
+  color: var(--ws-text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ws-cmp-row > div > strong {
+  display: block;
+  color: var(--ws-text);
+  font-size: 0.95rem;
+}
+
+.ws-cmp-row > div > p,
+.ws-cmp-row > p {
+  margin: 0.15rem 0 0;
+  color: var(--ws-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.ws-cmp-ask {
+  color: var(--ws-text);
+}
+
+.ws-demo-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--ws-accent) 35%, var(--ws-border));
+  border-radius: 999px;
+  background: var(--ws-accent-soft);
+  color: var(--ws-accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.ws-twin-exchange {
+  max-width: 760px;
+  margin-top: 0.5rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--ws-border);
+  border-radius: 14px;
+  background: var(--ws-panel);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--ws-accent) 8%, transparent);
+}
+
+.ws-twin-exchange-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.ws-twin-exchange-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--ws-accent);
+  color: var(--iw-primary-foreground);
+  flex-shrink: 0;
+}
+
+.ws-twin-exchange-head strong {
+  display: block;
+  color: var(--ws-text);
+  font-size: 0.92rem;
+}
+
+.ws-twin-exchange-head small {
+  color: var(--ws-text-muted);
+  font-size: 0.74rem;
+}
+
+.ws-twin-exchange > p {
+  margin: 0 0 0.8rem;
+  color: var(--ws-text);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.ws-solution-preview-wrap .ws-illustrative-label {
+  margin-top: 0.6rem;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .ws-solution-preview .ws-workspace-preview-body {
+    grid-template-columns: 1fr;
+  }
+  .ws-solution-preview .ws-preview-sidebar,
+  .ws-solution-preview .ws-preview-viewrail {
+    display: none;
+  }
+}
+
+.ws-preview-viewrail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  padding: 0.8rem 0.5rem;
+  border-right: 1px solid var(--ws-border);
+  background: color-mix(in srgb, var(--iw-ice) 20%, var(--ws-panel));
+  overflow: hidden;
+}
+
+.ws-preview-viewrail-title {
+  margin: 0 0.3rem 0.5rem;
+  color: var(--ws-text-muted);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ws-preview-viewrail > span:not(.ws-preview-viewrail-title) {
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+  padding: 0 0.45rem;
+  border-radius: 6px;
+  color: var(--ws-text-muted);
+  font-size: 0.62rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws-preview-viewrail > span.is-active {
+  color: var(--ws-accent);
+  background: var(--ws-accent-soft);
+  font-weight: 700;
+}
+
+.ws-preview-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+@media (min-width: 560px) {
+  .ws-preview-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.ws-preview-kpis > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--ws-border);
+  border-radius: 9px;
+  background: var(--ws-panel);
+}
+
+.ws-preview-kpis > div span {
+  color: var(--ws-text-muted);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ws-preview-kpis > div strong {
+  color: var(--ws-text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ws-preview-cols {
+  margin-top: 0.6rem;
+  border: 1px solid var(--ws-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--ws-panel);
+}
+
+.ws-preview-cols-head,
+.ws-preview-cols-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  align-items: center;
+}
+
+.ws-preview-cols-head {
+  background: color-mix(in srgb, var(--iw-ice) 30%, var(--ws-panel));
+  border-bottom: 1px solid var(--ws-border);
+}
+
+.ws-preview-cols-head span {
+  color: var(--ws-text-muted);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ws-preview-cols-row + .ws-preview-cols-row,
+.ws-preview-cols-head + .ws-preview-cols-row {
+  border-top: 1px solid color-mix(in srgb, var(--ws-border) 60%, transparent);
+}
+
+.ws-preview-ghost {
+  display: block;
+  height: 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ws-border) 75%, transparent);
+}
+
+.ws-preview-ghost-0 { width: 80%; }
+.ws-preview-ghost-1 { width: 55%; }
+.ws-preview-ghost-2 { width: 68%; }
+
+.ws-preview-cols-empty {
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  border-top: 1px solid var(--ws-border);
+  color: var(--ws-text-muted);
+  font-size: 0.6rem;
+  font-style: italic;
+}
