@@ -3,7 +3,7 @@
 **Trace:** SPINE-OPS · **Date:** 2026-10-22 · **Branch:** `chore/remove-vercel-netlify-bindings` (from `origin/dev`)
 **Task:** Remove the bindings between `SpineInnovTech/spineworkspace-live` and Vercel/Netlify. User (22 Oct 20:15): *"remove the bindings of both vercel and netlify."* Their PR checks fail for outside-account reasons on every PR.
 
-**PR:** <!-- PR_URL -->
+**PR:** https://github.com/SpineInnovTech/spineworkspace-live/pull/662
 
 **Redaction note:** no webhook secrets, tokens, or installation tokens appear in this file (per `AGENTS.md`).
 
