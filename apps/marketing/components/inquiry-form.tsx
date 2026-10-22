@@ -2,14 +2,15 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 
 import {
   FORM_COPY,
-  contactFormEndpoint,
+  presentResult,
   submitInquiry,
   type InquiryInput,
-  type SubmitResult,
 } from "@/lib/inquiry-submit";
+import { SITE_LINKS } from "@/lib/site-links";
 
 /**
  * Shared inquiry form for /get-started (evaluation) and /contact (contact).
@@ -22,11 +23,18 @@ import {
  * Submission (sections 23-25, 26.G / 26.K): the form posts to the same public
  * contact endpoint the corporate site uses (gateway /api/v1/public/contact ->
  * admin contactSubmissionHandler -> contact_submissions + Zendesk). The URL is
- * a build-time PUBLIC value, NEXT_PUBLIC_CONTACT_FORM_ACTION. When it is unset
- * at build, the form shows the honest "not active yet" notice and posts
- * nothing. The form NEVER fakes success: /thank-you is reached only after a
- * real 2xx the handler marks accepted. On any 4xx/5xx/network error it shows
- * the master's error copy and keeps the visitor's input.
+ * a build-time PUBLIC value, NEXT_PUBLIC_CONTACT_FORM_ACTION.
+ *
+ * The form NEVER fakes success: /thank-you is reached only after a real 2xx the
+ * handler marks accepted. Presentation (see presentResult in lib/inquiry-submit):
+ *   - a REAL 4xx/5xx (or client validation) shows the master's §25 error copy,
+ *     input kept, because retrying is meaningful;
+ *   - a network / CORS failure (fetch rejects, no response) OR an unconfigured
+ *     endpoint shows the honest fallback — today's "not active yet" notice plus
+ *     the company-contact pointer — input kept. To a browser a CORS block is
+ *     indistinguishable from "no endpoint", and this means the deploy order
+ *     cannot break the form: before the gateway CORS change lands, a visitor
+ *     sees the honest pointer, never a fake success or a dead "try again".
  */
 
 const WORKFLOW_OPTIONS = ["Account Success", "Technical Account Success", "Another workflow"] as const;
@@ -72,19 +80,26 @@ const TOPIC_MESSAGE_HINT: Record<string, string> = {
   operations: "Operations workflow",
 };
 
-/** Honest notice shown when no endpoint is configured at build time. */
-function UnconfiguredNotice() {
+/**
+ * Honest fallback — shown when the endpoint is unconfigured OR a network/CORS
+ * failure means we could not reach it. Keeps today's notice AND the explicit
+ * company-contact pointer so the visitor always has a real next step.
+ */
+function HonestFallbackNotice() {
   return (
     <div className="ws-form-notice" role="status" aria-live="polite">
       <p>
-        Online submission is not active yet. Please send your inquiry to the Spine InnovTech contact
-        channel on the corporate site, and we will follow up by email.
+        Online submission is not available right now. Please send your inquiry to the Spine InnovTech
+        contact channel on the corporate site, and we will follow up by email.
       </p>
+      <a className="ws-story-link" href={`${SITE_LINKS.corporate}/contact`}>
+        Contact Spine InnovTech <ArrowRight size={15} />
+      </a>
     </div>
   );
 }
 
-type Status = "idle" | "sending" | "error";
+type Status = "idle" | "sending" | "error" | "fallback";
 
 export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) {
   const searchParams = useSearchParams();
@@ -92,7 +107,6 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
 
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string>("");
-  const endpointConfigured = useMemo(() => contactFormEndpoint() !== null, []);
 
   // Guard against a double submit while a request is in flight.
   const inFlight = useRef(false);
@@ -141,33 +155,33 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
     setStatus("sending");
     setErrorMessage("");
 
-    let result: SubmitResult;
+    let presentation;
     try {
-      result = await submitInquiry(input);
+      presentation = presentResult(await submitInquiry(input));
     } finally {
       inFlight.current = false;
     }
 
-    if (result.ok) {
-      router.push("/thank-you");
-      return;
+    switch (presentation.mode) {
+      case "success":
+        router.push("/thank-you");
+        return;
+      case "honest_fallback":
+        // Unconfigured endpoint OR network/CORS failure: honest fallback,
+        // input kept. Deploy order cannot break the form.
+        setStatus("fallback");
+        setErrorMessage("");
+        return;
+      case "silent":
+        // Bot / honeypot: show nothing actionable, send nothing.
+        setStatus("idle");
+        return;
+      case "error":
+        // Real 4xx/5xx or client validation: master error copy, input kept.
+        setStatus("error");
+        setErrorMessage(presentation.message);
+        return;
     }
-
-    if (result.kind === "unconfigured") {
-      // Endpoint not wired at build: fall back to the honest notice.
-      setStatus("error");
-      setErrorMessage("");
-      return;
-    }
-    if (result.kind === "honeypot") {
-      // Bot: show nothing actionable, send nothing. Mimic a benign idle.
-      setStatus("idle");
-      return;
-    }
-    const message =
-      result.kind === "validation" ? result.error.message : result.message;
-    setStatus("error");
-    setErrorMessage(message);
   }
 
   const sendingLabel =
@@ -187,14 +201,14 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
     </div>
   );
 
-  // Live region for the error / sending messages (role=status, aria-live).
+  // Live region for the error / sending / fallback messages (role=status, aria-live).
   const statusRegion = (
     <div className="ws-form-status" role="status" aria-live="polite">
       {isSending ? <p className="ws-form-sending">{sendingLabel}</p> : null}
       {status === "error" && errorMessage ? (
         <p className="ws-form-error">{errorMessage}</p>
       ) : null}
-      {status === "error" && !errorMessage && !endpointConfigured ? <UnconfiguredNotice /> : null}
+      {status === "fallback" ? <HonestFallbackNotice /> : null}
     </div>
   );
 

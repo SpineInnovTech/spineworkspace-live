@@ -10,20 +10,43 @@
 The `/get-started` (evaluation) and `/contact` forms now submit to the **existing
 public contact endpoint** — the same endpoint the corporate site
 (`spinemarketing/components/lead-form.tsx`) uses. No new backend, no email
-provider, no invented address.
+provider, no invented address. The endpoint is **wired for real**; a network /
+CORS failure degrades to an honest fallback so deploy order cannot break the form.
 
 - **`apps/marketing/lib/inquiry-submit.ts`** (new) — pure, testable submit core:
   endpoint resolution, field mapping to the handler contract, response
-  interpretation, and the master's §25 copy.
-- **`apps/marketing/components/inquiry-form.tsx`** — now calls `submitInquiry`:
-  a `sending` state, success **only** on an accepted 2xx (then `router.push("/thank-you")`),
-  error copy on 4xx/5xx/network with the visitor's input kept, a hidden honeypot,
-  and a no-double-submit guard. §26.G query preselection (`?workflow=`/`?topic=`)
-  preserved. Accessible labels and a `role=status` / `aria-live=polite` region kept.
-- **`apps/marketing/lib/inquiry-submit.test.ts`** (new) — 18 unit + contract tests.
-- **`apps/marketing/wrangler.jsonc`** — documents `NEXT_PUBLIC_CONTACT_FORM_ACTION`
-  (public, build-time) and records why it is **intentionally unset** until the
-  CORS change below lands.
+  interpretation, the master's §25 copy, and `presentResult()` — the UI
+  presentation mapper (success / honest_fallback / error / silent).
+- **`apps/marketing/components/inquiry-form.tsx`** — calls `submitInquiry` then
+  `presentResult`: a `sending` state; success **only** on an accepted 2xx (then
+  `router.push("/thank-you")`); the master's §25 **error copy** on a REAL
+  4xx/5xx/429 (and client validation) with the visitor's input kept; the **honest
+  fallback** (today's notice **plus** the company-contact pointer, input kept) on
+  a network / CORS failure (`fetch` rejects, no response) OR an unconfigured
+  endpoint; a hidden honeypot; and a no-double-submit guard. §26.G query
+  preselection (`?workflow=`/`?topic=`) preserved. Accessible labels and a
+  `role=status` / `aria-live=polite` region kept.
+- **`apps/marketing/lib/inquiry-submit.test.ts`** (new) — 23 unit + contract tests
+  (incl. the network/CORS fallback and the full `presentResult` mapping).
+- **`apps/marketing/next.config.mjs`** — sets `NEXT_PUBLIC_CONTACT_FORM_ACTION`
+  at build (the production value, default
+  `https://gateway.spineworkspace.com/api/v1/public/contact`, overridable by an
+  explicit env or derived from `GATEWAY_URL`). Verified **inlined** into the
+  client bundle by `next build`.
+- **`apps/marketing/wrangler.jsonc`** — documents the public, build-time
+  `NEXT_PUBLIC_CONTACT_FORM_ACTION` and records the gateway-CORS blocker below.
+
+### Why the honest fallback covers the CORS gap (deploy order cannot break it)
+
+To a browser, a CORS block rejects `fetch` with a `TypeError` — exactly like a
+network outage — and **no `Response` is ever seen**. `submitInquiry` returns
+`kind: "network"`, which `presentResult` maps to `honest_fallback`: the visitor
+sees the honest "not available right now" notice and the Spine InnovTech contact
+pointer, with their input kept — never a fake success, and never a dead "try
+again" for something that cannot yet succeed. So the endpoint can ship enabled
+now; before the gateway CORS change lands, visitors get the honest pointer; after
+it lands, the same code path succeeds and routes to `/thank-you`. No second
+deploy of the marketing app is required to flip it on.
 
 ## Endpoint chain
 
@@ -90,51 +113,79 @@ Same endpoint, clear topic, no invented security address.
 ## Test results
 
 - **Unit + contract (mocked fetch):** `apps/marketing/lib/inquiry-submit.test.ts`
-  — 18/18 pass. Covers: 2xx → `{ok,id}` (→ /thank-you); unreadable 2xx body → ok,
-  id null; 400 → rejected (submission-failure copy), no success; 429 → rate-limit
-  copy; 500 → server-failure copy; network throw → connection-failure copy; filled
-  honeypot → sends nothing; missing endpoint → unconfigured (honest notice), sends
-  nothing; invalid input → validation error, sends nothing. Plus the contract test
-  asserting every payload key is a subset of what the handler reads, citing
-  `services/admin/src/index.ts:1211-1319`.
-- **Full marketing suite:** `pnpm test` → **100/100** pass (12 files).
+  — **23/23** pass. Covers: 2xx → `{ok,id}` (→ /thank-you); unreadable 2xx body →
+  ok, id null; 400 → rejected (submission-failure copy), no success; 429 →
+  rate-limit copy; 500 → server-failure copy; `fetch` throws → network
+  (connection-failure copy); filled honeypot → sends nothing; missing endpoint →
+  unconfigured, sends nothing; invalid input → validation error, sends nothing.
+  Plus a contract test asserting every payload key is a subset of what the
+  handler reads (citing `services/admin/src/index.ts:1211-1319`), a
+  **network/CORS fallback** test (a CORS-blocked preflight rejects `fetch` with a
+  `TypeError` → `kind: "network"` → `presentResult` → `honest_fallback`), and the
+  full **`presentResult` mapping** (success→thank-you, network+unconfigured→
+  honest_fallback, real 4xx/5xx/429+validation→error copy, honeypot→silent).
+- **Full marketing suite:** `pnpm test` → **105/105** pass (12 files).
 - **Typecheck:** `pnpm typecheck` (`tsc --noEmit`) → clean, exit 0.
 - **Route probe:** dev server (`next dev --webpack`) with `Host: spineworkspace.com`
   — all **28** static routes return **200**, including `/get-started`, `/contact`,
   `/thank-you`.
 - **Production build:** `pnpm build` (`next build --webpack`) → clean; all 33 app
   entries compile; `/get-started`, `/contact`, `/thank-you` static-prerendered.
+  The endpoint `https://gateway.spineworkspace.com/api/v1/public/contact` is
+  confirmed **inlined** into a client chunk under `.next/static/chunks/`.
 - **Runtime submit behaviour (Playwright, installed Chrome, mocked endpoint on
-  `127.0.0.1`):** 2xx → navigates to `/thank-you`; 500 → stays on page, input kept
-  (`name="Dana Reviewer"`), error copy "Your request could not be sent. Please try
-  again." Note: the state screenshots were taken via `127.0.0.1` because the
-  `--host-resolver-rules` MAP breaks dev-mode HMR/hydration (WebSocket handshake
-  fails), which leaves the client inert and falls back to a native GET; that is a
-  dev-tooling artifact of host-mapping, **not** a form defect — on `127.0.0.1` (and
-  in the production build) hydration and `preventDefault` work correctly.
+  `127.0.0.1`):**
+  - 2xx → navigates to `/thank-you`.
+  - **Real 500** → stays on page, input kept (`name="Dana Reviewer"`), error copy
+    "Your request could not be sent. Please try again."
+  - **`fetch` aborted (CORS/network)** → stays on page, input kept, the honest
+    fallback notice renders with the company-contact pointer
+    (`a href` → `…/contact`). This is the state a visitor sees today until the
+    gateway CORS change lands.
+  Note: screenshots were taken via `127.0.0.1` because the `--host-resolver-rules`
+  MAP breaks dev-mode HMR/hydration (WebSocket handshake fails), leaving the client
+  inert and falling back to a native GET; that is a dev-tooling artifact of
+  host-mapping, **not** a form defect — on `127.0.0.1` and in the production build
+  hydration and `preventDefault` work correctly.
 - **Screenshots (1440 + 390):** `docs/evidence/2026-10-22/forms-screenshots/`
-  `get-started-sending-{1440,390}.png` ("Sending your request…") and
-  `get-started-error-{1440,390}.png` (input kept + error copy).
+  `get-started-sending-{1440,390}.png` ("Sending your request…"),
+  `get-started-error-{1440,390}.png` (real 5xx: input kept + master error copy),
+  and `get-started-fallback-{1440,390}.png` (network/CORS: input kept + honest
+  notice + company-contact pointer).
 - `git diff --check` clean; first-line scan of changed `.ts/.tsx` clean.
 
-## What still needs a deploy to go live
+## What still needs a deploy to go live — the blocker
 
-The code ships in this PR, but the forms stay in **honest-notice mode** (post
-nothing, show "online submission is not active yet") until BOTH of these land —
-neither is in this PR's scope:
+The website side is complete and the endpoint is wired and inlined. **One**
+change remains, and it is **not in this PR** (it touches `services/*`, out of
+this worker's scope):
 
-1. **Backend CORS (owner: a `services/gateway` change — NOT this worker):** add
-   `https://spineworkspace.com` and `https://www.spineworkspace.com` to
-   `ALLOWED_ORIGINS` in `services/gateway/wrangler.toml` `[env.prod]`, then
-   redeploy the gateway. One-line change:
-   append `,https://spineworkspace.com,https://www.spineworkspace.com` to the
-   `[env.prod]` `ALLOWED_ORIGINS` value (line 587).
-2. **Marketing build config:** set
-   `NEXT_PUBLIC_CONTACT_FORM_ACTION=https://gateway.spineworkspace.com/api/v1/public/contact`
-   in the marketing build environment and redeploy `apps/marketing`.
+**Blocker — gateway CORS allowlist.** Production `ALLOWED_ORIGINS`
+(`services/gateway/wrangler.toml:587`, `[env.prod]`) =
+`app.spineworkspace.com, app.spineworkspace.com, preview.spineworkspace.com,
+gateway.spineworkspace.com, localhost:3099/5173/8786`. It does **not** include
+`https://spineworkspace.com` or `https://www.spineworkspace.com`, so
+`resolveCorsOrigin` (`cors-policy.ts:12`) returns `""` and a browser POST from
+the marketing apex is CORS-blocked. Until this lands, the form shows the honest
+fallback (by design — not a failure).
 
-Until #1 is deployed, enabling #2 would make the browser POST fail CORS — worse
-than the honest notice — so #2 must follow #1.
+Two options are on the table (the user is deciding now):
+
+- **(a) Scoped, no credentials — preferred narrow fix.** Allow
+  `https://spineworkspace.com` and `https://www.spineworkspace.com` **only** on
+  the public form routes `/api/v1/public/contact` and `/api/v1/public/newsletter`,
+  and **without** `Access-Control-Allow-Credentials` (these are anonymous public
+  posts — no cookies/bearer needed). Smallest blast radius: the apex origins gain
+  no access to any authenticated gateway surface.
+- **(b) Global allowlist.** Append
+  `,https://spineworkspace.com,https://www.spineworkspace.com` to the `[env.prod]`
+  `ALLOWED_ORIGINS` value (line 587). Simplest one-line change, but it widens CORS
+  for every gateway route, not just the public form routes.
+
+Either way this is a **separate, small gateway PR** to be opened **if the user
+approves** — then redeploy the gateway. No marketing redeploy is needed to flip
+the form on: the same client code path that shows the fallback today will reach
+2xx and route to `/thank-you` once the origin is allowed.
 
 ## Risks
 
@@ -162,7 +213,8 @@ than the honest notice — so #2 must follow #1.
 - `apps/marketing/lib/inquiry-submit.ts` (new)
 - `apps/marketing/lib/inquiry-submit.test.ts` (new)
 - `apps/marketing/components/inquiry-form.tsx`
+- `apps/marketing/next.config.mjs`
 - `apps/marketing/wrangler.jsonc`
 - `docs/CHANGELOG.md`
 - `docs/evidence/2026-10-22/marketing-content-master-batch-5-forms.md` (this file)
-- `docs/evidence/2026-10-22/forms-screenshots/*.png`
+- `docs/evidence/2026-10-22/forms-screenshots/*.png` (sending · error · fallback, at 1440 + 390)

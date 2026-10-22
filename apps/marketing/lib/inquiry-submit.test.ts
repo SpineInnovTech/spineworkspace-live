@@ -5,6 +5,7 @@ import {
   buildContactPayload,
   contactFormEndpoint,
   isValidEmail,
+  presentResult,
   submitInquiry,
   validateInquiry,
   type InquiryInput,
@@ -231,5 +232,56 @@ describe("submitInquiry (never fakes success)", () => {
       error: { field: "email", message: FORM_COPY.emailInvalid },
     });
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
+
+describe("network / CORS failure fallback", () => {
+  const endpoint = "https://gateway.spineworkspace.com/api/v1/public/contact";
+
+  it("a CORS-blocked preflight (fetch rejects with TypeError) => network, which presents as the honest fallback", async () => {
+    // To a browser, a CORS block rejects the fetch with a TypeError exactly
+    // like a connection failure — no Response is ever seen. This is the case
+    // that would happen today, before the gateway allowlist includes the
+    // marketing apex.
+    const fetchImpl = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+    const r = await submitInquiry(evalInput(), { endpoint, fetchImpl });
+    expect(r).toEqual({ ok: false, kind: "network", message: FORM_COPY.connectionFailure });
+    // The UI must treat this as the honest fallback, NOT a bare error line,
+    // so a not-yet-deployed CORS change cannot strand the visitor.
+    expect(presentResult(r)).toEqual({ mode: "honest_fallback" });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("presentResult (UI presentation mapping)", () => {
+  it("success => navigate to /thank-you", () => {
+    expect(presentResult({ ok: true, id: "x" })).toEqual({ mode: "success", id: "x" });
+  });
+  it("network and unconfigured => honest fallback (deploy order cannot break the form)", () => {
+    expect(presentResult({ ok: false, kind: "network", message: FORM_COPY.connectionFailure })).toEqual({
+      mode: "honest_fallback",
+    });
+    expect(presentResult({ ok: false, kind: "unconfigured" })).toEqual({ mode: "honest_fallback" });
+  });
+  it("real 4xx/5xx/429 and validation => master error copy", () => {
+    expect(presentResult({ ok: false, kind: "rejected", message: FORM_COPY.submissionFailure })).toEqual({
+      mode: "error",
+      message: FORM_COPY.submissionFailure,
+    });
+    expect(presentResult({ ok: false, kind: "server", message: FORM_COPY.submissionFailure })).toEqual({
+      mode: "error",
+      message: FORM_COPY.submissionFailure,
+    });
+    expect(presentResult({ ok: false, kind: "rate_limited", message: FORM_COPY.rateLimit })).toEqual({
+      mode: "error",
+      message: FORM_COPY.rateLimit,
+    });
+    expect(
+      presentResult({ ok: false, kind: "validation", error: { field: "email", message: FORM_COPY.emailInvalid } })
+    ).toEqual({ mode: "error", message: FORM_COPY.emailInvalid });
+  });
+  it("honeypot => silent", () => {
+    expect(presentResult({ ok: false, kind: "honeypot" })).toEqual({ mode: "silent" });
   });
 });

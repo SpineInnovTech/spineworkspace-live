@@ -230,3 +230,47 @@ export async function submitInquiry(
   }
   return { ok: true, id };
 }
+
+/**
+ * How the UI should present a SubmitResult. Kept separate from the component so
+ * the mapping is unit-testable without a DOM.
+ *
+ * - "success"         → navigate to /thank-you.
+ * - "honest_fallback" → show today's honest notice ("submission not active yet")
+ *                       plus the company-contact pointer, keep the visitor's
+ *                       input. This covers BOTH the unconfigured endpoint AND a
+ *                       network / CORS failure, because to a browser a CORS
+ *                       block (the preflight is rejected) is indistinguishable
+ *                       from "no reachable endpoint": fetch rejects and we never
+ *                       see a response. Presenting the honest fallback here means
+ *                       the deploy order cannot break the form — if the gateway
+ *                       CORS change has not landed yet, the visitor sees the
+ *                       honest pointer, never a fake success and never a bare
+ *                       "try again" for a thing that cannot yet succeed.
+ * - "error"           → show the master's error copy, keep the visitor's input.
+ *                       This is for REAL server answers (400/429/500 and
+ *                       client-side validation) where retrying is meaningful.
+ * - "silent"          → render nothing actionable (honeypot / bot).
+ */
+export type Presentation =
+  | { mode: "success"; id: string | null }
+  | { mode: "honest_fallback" }
+  | { mode: "error"; message: string }
+  | { mode: "silent" };
+
+export function presentResult(result: SubmitResult): Presentation {
+  if (result.ok) return { mode: "success", id: result.id };
+  switch (result.kind) {
+    case "network": // fetch rejected — network down OR CORS-blocked preflight
+    case "unconfigured": // no endpoint wired at build
+      return { mode: "honest_fallback" };
+    case "honeypot":
+      return { mode: "silent" };
+    case "validation":
+      return { mode: "error", message: result.error.message };
+    case "rate_limited":
+    case "rejected":
+    case "server":
+      return { mode: "error", message: result.message };
+  }
+}
