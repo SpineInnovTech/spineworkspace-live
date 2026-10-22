@@ -3,6 +3,16 @@
 **Trace:** SPINE-OPS  
 **Status:** Required hygiene — product plane publishes on **Cloudflare** only.
 
+> **2026-10-22 — pending org owner.** The repo side is clean: no `netlify.toml`,
+> no `.vercelignore`, no `netlify/` functions, no Vercel/Netlify workflow deploy
+> steps, no ruleset or branch-protection status check naming Vercel/Netlify, no
+> Vercel GitHub App installed, and the root `vercel.json` safety rail is in place.
+> The org-wide **Netlify GitHub App** (installation `124285122`,
+> `repository_selection: all`) still posts the `integratewiseai` PR checks
+> (`Header rules`, `Pages changed`, `Redirect rules`). Its removal is **UI-only
+> and requires an org owner** — see
+> [evidence/2026-10-22/remove-vercel-netlify-bindings.md](../evidence/2026-10-22/remove-vercel-netlify-bindings.md).
+
 GitHub PR checks from **Vercel** and **Netlify** are **not** deploy truth for this monorepo. They fire when those vendors’ **GitHub Apps** remain installed on the repository, even if builds are skipped in config.
 
 This repo enforces **no Netlify/Vercel deploy bindings in git** (`pnpm run check:external-hosting`). You must also **disconnect** the integrations in GitHub so checks stop entirely.

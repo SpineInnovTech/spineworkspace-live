@@ -22,6 +22,20 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-OPS]** Remove Vercel/Netlify bindings from `spineworkspace-live` (2026-10-22).
+  Inventory confirmed the repo side carries no deploy binding to remove: no
+  repo webhook to vercel.com/netlify.com, no `netlify.toml`/`.vercelignore`/
+  `netlify/` functions, no Vercel/Netlify workflow deploy steps, no ruleset or
+  branch-protection required check naming Vercel/Netlify, no Vercel GitHub App.
+  Root `vercel.json` (`git.deploymentEnabled: false`) is KEPT — it is the
+  anti-binding safety rail required by `scripts/check-external-hosting-bindings.mjs`
+  and `docs/operations/DECOMMISSION_VERCEL_NETLIFY.md`; deleting it would re-open
+  auto-deploy risk and fail the policy check. The remaining binding — the
+  org-wide Netlify GitHub App (installation `124285122`, all repositories) that
+  posts the `integratewiseai` PR checks — is removable only via the org UI by an
+  owner. Evidence and the human click path:
+  `docs/evidence/2026-10-22/remove-vercel-netlify-bindings.md`.
+
 - **[SPINE-SEC · SPINE-OPS]** Scope public-form CORS so the marketing website can call only the two public form routes, without credentials (2026-10-22).
   - New route-scoped `PUBLIC_FORM_ORIGINS` gateway var (prod = `https://spineworkspace.com,https://www.spineworkspace.com`; test + local = `http://localhost:3000` only — no test-lane website host, per the 2026-10-22 founder directive to use the live gateway URL, not test). It is deliberately separate from `ALLOWED_ORIGINS` and is never added to it.
   - `POST` and the `OPTIONS` preflight of `/api/v1/public/contact` and `/api/v1/public/newsletter` reflect an exact `PUBLIC_FORM_ORIGINS` origin with `Access-Control-Allow-Origin` + `Vary: Origin`, `Allow-Methods: POST, OPTIONS`, `Allow-Headers: Content-Type`, `Max-Age: 600`, and **no** `Access-Control-Allow-Credentials`. Every other route gives a website origin no CORS allowance; app origins (`ALLOWED_ORIGINS`) keep today's credentialed behaviour on every route. Admin service and auth are untouched; forwarding to admin is unchanged.
