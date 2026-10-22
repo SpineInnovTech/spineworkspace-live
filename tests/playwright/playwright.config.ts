@@ -27,10 +27,16 @@ const webServer = [
     : []),
   {
     command:
-      "IW_GATEWAY_URL=http://127.0.0.1:8786 NEXT_PUBLIC_IW_API_URL=http://127.0.0.1:8786 pnpm --filter @spineworkspace/web dev",
+      "APPROVAL_SIGNING_SECRET=dev-approval-signing-secret-local-min-32-chars ENABLE_LOCAL_GOVERNANCE_FALLBACK=true IW_GATEWAY_URL=http://127.0.0.1:8786 NEXT_PUBLIC_IW_API_URL=http://127.0.0.1:8786 pnpm --filter @spineworkspace/web dev",
     url: "http://localhost:3000",
     reuseExistingServer: true,
     timeout: 120 * 1000,
+    env: {
+      APPROVAL_SIGNING_SECRET: "dev-approval-signing-secret-local-min-32-chars",
+      ENABLE_LOCAL_GOVERNANCE_FALLBACK: "true",
+      IW_GATEWAY_URL: "http://127.0.0.1:8786",
+      NEXT_PUBLIC_IW_API_URL: "http://127.0.0.1:8786",
+    },
   },
 ];
 
