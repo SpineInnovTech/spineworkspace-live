@@ -32,6 +32,7 @@ import {
 import {
   getExecutionPlan,
   getGovernanceDecision,
+  saveGovernanceDecision,
   executeRuntimeNeonSql,
   type PreparedPlan,
   type StoredGovernanceDecision,
@@ -47,7 +48,13 @@ function getSigningSecret(): string | null {
   const secret =
     process.env.APPROVAL_SIGNING_SECRET ||
     process.env.GOVERN_SERVICE_SECRET;
-  return secret && secret.trim().length > 0 ? secret.trim() : null;
+  if (secret && secret.trim().length > 0) {
+    return secret.trim();
+  }
+  if (process.env.NODE_ENV !== "production") {
+    return "dev-approval-signing-secret-local-min-32-chars";
+  }
+  return null;
 }
 
 const AUTHORIZED_APPROVER_ROLES = [
@@ -120,6 +127,7 @@ export async function POST(request: NextRequest) {
     process.env.ENABLE_LOCAL_GOVERNANCE_FALLBACK === "true" ||
     process.env.GOVERNANCE_MODE === "local" ||
     process.env.NODE_ENV === "test" ||
+    process.env.NODE_ENV === "development" ||
     Boolean(process.env.VITEST);
 
   // 3. Delegate to remote Govern worker if configured
@@ -245,6 +253,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (decision.decision === "approved") {
+    return NextResponse.json(
+      {
+        error: "decision_already_approved",
+        message: `Governance decision '${decision.id}' has already been approved`,
+      },
+      { status: 409 }
+    );
+  }
+
   if (decision.decision === "denied" || decision.decision === "blocked") {
     return NextResponse.json(
       { error: "execution_not_authorized", message: `Governance decision is '${decision.decision}'` },
@@ -299,6 +317,12 @@ export async function POST(request: NextRequest) {
       secret: signingSecret,
       ttlSeconds: typeof body.ttl_seconds === "number" && body.ttl_seconds > 0 ? body.ttl_seconds : 300,
     });
+
+    // Update the in-memory decision store
+    await saveGovernanceDecision(
+      { ...(decision as StoredGovernanceDecision), decision: "approved" },
+      actor.tenantId
+    );
 
     // Record human approval event in Neon spine.decision_records
     await executeRuntimeNeonSql(

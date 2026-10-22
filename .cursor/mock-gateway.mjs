@@ -1101,11 +1101,87 @@ const server = createServer(async (req, res) => {
 
   if (url.pathname === "/api/v1/auth/me" && req.method === "GET") {
     json(res, 200, {
+      tenant_id: "tenant-demo",
+      workspace_id: "workspace-tenant-demo",
       tenant: { id: "tenant-demo", name: "Customer Zero Demo" },
-      user: { id: "user-demo", email: "demo@test.local", name: "Demo User" },
+      user: {
+        id: "principal-demo",
+        email: "demo@test.local",
+        name: "Demo User",
+        role: "admin",
+      },
+      work_profile: {
+        role: "cs-manager",
+        industry: "saas",
+      },
+      allowed_domains: [
+        "account-success", "bizops", "finance", "it-admin", "marketing",
+        "personal", "procurement", "product-engineering", "revops", "salesops",
+        "service", "student-teacher", "leads", "support", "content",
+        "brandstore", "humanresources", "legal", "ops", "founderops",
+        "business-intelligence", "campaigns", "knowledge-management",
+        "technical-account-success", "book-of-records", "sales", "productengineering"
+      ],
     });
     return;
   }
+
+  if (url.pathname === "/api/v1/workbench/actor" && req.method === "GET") {
+    json(res, 200, {
+      actor_id: "principal-demo",
+      actor_type: "human",
+      tenant_id: "tenant-demo",
+      workspace_id: "workspace-tenant-demo",
+      roles: ["owner", "admin", "approver"],
+      permissions: ["*"],
+      accessible_domains: ["account-success", "sales", "productengineering", "support"]
+    });
+    return;
+  }
+
+  const attentionMatch = url.pathname.match(/^\/api\/v1\/spine\/accounts\/([^/]+)\/attention$/);
+  if (attentionMatch && req.method === "GET") {
+    const accountId = decodeURIComponent(attentionMatch[1]);
+    json(res, 200, {
+      tenant_id: "tenant-demo",
+      account_found: true,
+      account: {
+        canonical_id: accountId,
+        entity_type: "account",
+        name: "Customer Zero Renewal Co.",
+        domain: "customerzero.example",
+        status: "active",
+        health_score: 88,
+        arr_usd: 120000,
+        open_deals_count: 2,
+        open_deals_pipeline_usd: 45000,
+        pending_invoices_count: 0,
+        pending_invoices_due_usd: 0,
+        open_tasks_count: 3,
+        last_interaction_at: new Date().toISOString(),
+      },
+      signals: [
+        {
+          signal_id: "sig-attn-001",
+          kpi_id: "kpi-nrr",
+          condition: "renewal_approaching_healthy",
+          severity: "low",
+          lifecycle: "active",
+          observed_value: "88",
+          explanation: "Healthy usage patterns and executive sponsor active.",
+          work: {
+            work_id: "work-attn-001",
+            title: "Executive sponsor sync",
+            status: "ready",
+            priority: "medium",
+          },
+        },
+      ],
+      generated_at: new Date().toISOString(),
+    });
+    return;
+  }
+
 
   if (url.pathname === "/api/v1/workbench/connected-ecosystem" && req.method === "GET") {
     const stamp = new Date().toISOString();
@@ -1146,13 +1222,9 @@ const server = createServer(async (req, res) => {
     return;
   }
 
-  if (url.pathname === "/api/v1/integrations/host-estate" && req.method === "GET") {
-    json(res, 200, { hosts: [] });
-    return;
-  }
-
-  if (url.pathname.startsWith("/api/v1/pipeline/entities") && req.method === "GET") {
-    json(res, 200, { entities: [], total: 0 });
+  if (url.pathname === "/api/v1/workbench/mock/reset" && req.method === "POST") {
+    RECONCILED_CLOSURES.length = 0;
+    json(res, 200, { ok: true, reset: true });
     return;
   }
 
