@@ -2,7 +2,7 @@
 
 **Read this before you start.** It lists the newest agent sessions (local and cloud). Continue from the most recent relevant entry: do not restart work that is already here, and do not redo decisions that are already recorded. Then read `STATUS.md` (desk) or `AGENTS.md` (repo) for standing rules.
 
-_Window: last 72h · 9 sessions · generated 2026-10-22 11:41_
+_Window: last 72h · 9 sessions · generated 2026-10-22 12:12_
 
 ## spineworkspace-live
 
