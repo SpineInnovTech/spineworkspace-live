@@ -154,9 +154,59 @@ describe("Capability Approve BFF", () => {
     expect(json.error).toBe("governance_service_unavailable");
   });
 
-  it("returns 503 when designated approval signing authority is missing", async () => {
+  it("returns 503 when designated approval signing authority is missing in production", async () => {
+    const origNodeEnv = process.env.NODE_ENV;
+    try {
+      process.env.NODE_ENV = "production";
+      delete process.env.GOVERN_SERVICE_SECRET;
+      delete process.env.APPROVAL_SIGNING_SECRET;
+
+      installActorGatewayDouble(vi.fn());
+      const response = await POST(
+        new Request("https://app.spineworkspace.com/api/capability/approve", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            cookie: await onboardingCookie("Owner"),
+          },
+          body: JSON.stringify({ execution_plan_id: "xpl_1", governance_decision_id: "gdc_1" }),
+        })
+      );
+
+      expect(response.status).toBe(503);
+      const json = (await response.json()) as Record<string, unknown>;
+      expect(json.error).toBe("approval_signing_authority_unavailable");
+    } finally {
+      process.env.NODE_ENV = origNodeEnv;
+    }
+  });
+
+  it("falls back to development signing secret when unset in non-production", async () => {
     delete process.env.GOVERN_SERVICE_SECRET;
     delete process.env.APPROVAL_SIGNING_SECRET;
+
+    const { saveExecutionPlan, saveGovernanceDecision } = await import("@/lib/capability/authority-store");
+
+    await saveExecutionPlan({
+      id: "xpl_fallback_secret",
+      tenantId: "tenant_test",
+      workspaceId: "ws_tenant_test",
+      actorId: "actor_1",
+      capabilityId: "crm.task.create",
+      toolCapabilityId: "github.issue.create@1",
+      connectionId: "conn_1",
+      idempotencyKey: "idem_fallback_secret",
+      normalizedInput: {},
+    });
+
+    await saveGovernanceDecision(
+      {
+        id: "gdc_fallback_secret",
+        decision: "approval_required",
+        executionPlanId: "xpl_fallback_secret",
+      } as any,
+      "tenant_test"
+    );
 
     installActorGatewayDouble(vi.fn());
     const response = await POST(
@@ -166,13 +216,18 @@ describe("Capability Approve BFF", () => {
           "content-type": "application/json",
           cookie: await onboardingCookie("Owner"),
         },
-        body: JSON.stringify({ execution_plan_id: "xpl_1", governance_decision_id: "gdc_1" }),
+        body: JSON.stringify({
+          execution_plan_id: "xpl_fallback_secret",
+          governance_decision_id: "gdc_fallback_secret",
+        }),
       })
     );
 
-    expect(response.status).toBe(503);
+    expect(response.status).toBe(200);
     const json = (await response.json()) as Record<string, unknown>;
-    expect(json.error).toBe("approval_signing_authority_unavailable");
+    expect(json.ok).toBe(true);
+    expect(typeof json.approval_token).toBe("string");
+    expect((json.claims as Record<string, unknown>).jti).toMatch(/^apt_/);
   });
 
   it("returns 400 when plan and decision authority are mismatched", async () => {
@@ -269,5 +324,72 @@ describe("Capability Approve BFF", () => {
     expect(json.ok).toBe(true);
     expect(typeof json.approval_token).toBe("string");
     expect((json.claims as Record<string, unknown>).jti).toMatch(/^apt_/);
+  });
+
+  it("rejects duplicate approval with HTTP 409 Conflict (replay protection)", async () => {
+    delete process.env.GOVERN_SERVICE_SECRET;
+    process.env.APPROVAL_SIGNING_SECRET = "test-approval-secret-key-12345";
+
+    const { saveExecutionPlan, saveGovernanceDecision } = await import("@/lib/capability/authority-store");
+
+    await saveExecutionPlan({
+      id: "xpl_replay_guard",
+      tenantId: "tenant_test",
+      workspaceId: "ws_tenant_test",
+      actorId: "actor_1",
+      capabilityId: "crm.task.create",
+      toolCapabilityId: "github.issue.create@1",
+      connectionId: "conn_1",
+      idempotencyKey: "idem_replay_guard",
+      normalizedInput: {},
+    });
+
+    await saveGovernanceDecision(
+      {
+        id: "gdc_replay_guard",
+        decision: "approval_required",
+        executionPlanId: "xpl_replay_guard",
+      } as any,
+      "tenant_test"
+    );
+
+    installActorGatewayDouble(vi.fn());
+
+    // First call -> 200 OK
+    const res1 = await POST(
+      new Request("https://app.spineworkspace.com/api/capability/approve", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: await onboardingCookie("Owner"),
+        },
+        body: JSON.stringify({
+          execution_plan_id: "xpl_replay_guard",
+          governance_decision_id: "gdc_replay_guard",
+        }),
+      })
+    );
+    expect(res1.status).toBe(200);
+    const json1 = (await res1.json()) as Record<string, unknown>;
+    expect(json1.ok).toBe(true);
+
+    // Duplicate call with same decision ID -> 409 Conflict
+    const res2 = await POST(
+      new Request("https://app.spineworkspace.com/api/capability/approve", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: await onboardingCookie("Owner"),
+        },
+        body: JSON.stringify({
+          execution_plan_id: "xpl_replay_guard",
+          governance_decision_id: "gdc_replay_guard",
+        }),
+      })
+    );
+    expect(res2.status).toBe(409);
+    const json2 = (await res2.json()) as Record<string, unknown>;
+    expect(json2.error).toBe("decision_already_approved");
+    expect(json2.message).toContain("already been approved");
   });
 });

@@ -9,6 +9,7 @@ import {
 } from "@/lib/account-projection";
 import { gatewayFetch } from "@/lib/gateway/proxy";
 import { loadProjectionRoute } from "@/lib/projection-route-loader";
+import { bearerFromRequestHeaders } from "@/lib/session";
 
 const ACCOUNT_360_VIEW = "account-360";
 
@@ -44,7 +45,7 @@ export async function compileAccountWorkbench(
   // When an accountId is specified, augment with live Neon Attention DTO via Gateway
   if (accountId) {
     try {
-      const authHeader = requestHeaders.get("authorization");
+      const authHeader = bearerFromRequestHeaders(requestHeaders);
       const attention = await gatewayFetch<AccountAttentionPayload>(
         `/api/v1/spine/accounts/${encodeURIComponent(accountId)}/attention`,
         authHeader ? { headers: { authorization: authHeader } } : undefined
