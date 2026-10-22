@@ -185,7 +185,7 @@ function SectionBody({ blocks }: { blocks: SectionBlock[] }) {
   );
 }
 
-export function ContentPage({ page }: { page: SitePage }) {
+export function ContentPage({ page, preview }: { page: SitePage; preview?: React.ReactNode }) {
   const sections = groupSections(page.blocks);
 
   return (
@@ -220,7 +220,7 @@ export function ContentPage({ page }: { page: SitePage }) {
               Fixed navigation, role-aware work, linked evidence, approvals, and Twin share one shell.
             </p>
           </div>
-          <WorkspacePreview />
+          {preview ?? <WorkspacePreview />}
         </section>
       ) : null}
 

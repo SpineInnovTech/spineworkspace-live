@@ -37,6 +37,18 @@ vi.mock("@neondatabase/serverless", () => ({
     const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
       const sql = strings.join("?").replace(/\s+/g, " ").trim();
       sqlCalls.push(sql);
+      // Lookup signal_id from kpi_signal_links by work_id
+      if (/SELECT signal_id FROM spine\.kpi_signal_links/i.test(sql)) {
+        const workId = values[1];
+        if (workId && workId !== "unknown-work") {
+          return Promise.resolve([{ signal_id: `sig-for-${workId}` }] as any[]);
+        }
+        return Promise.resolve([] as any[]);
+      }
+      // Query signal_records for entity reference to notify SIGNAL_QUEUE
+      if (/SELECT entity_id, entity_type FROM spine\.signal_records/i.test(sql)) {
+        return Promise.resolve([{ entity_id: "acct-test", entity_type: "account" }] as any[]);
+      }
       // Readback verification (durable Work recovery): confirm the row exists.
       if (/SELECT \w+_id FROM spine\.\w+_records/i.test(sql)) {
         return Promise.resolve([{ work_id: String(values[0] ?? "row") }] as any[]);
@@ -54,7 +66,7 @@ import pipeline from "./index";
 
 const ctx: ExecutionContext = { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as any;
 
-function makeEnv() {
+function makeEnv(overrides: Record<string, unknown> = {}) {
   return {
     DATABASE_URL: "postgres://mock",
     CACHE_DB: {
@@ -62,6 +74,7 @@ function makeEnv() {
     },
     CACHE: { put: async () => undefined },
     CANONICAL_SPINE_DB: undefined,
+    ...overrides,
   } as any;
 }
 
@@ -220,5 +233,225 @@ describe("Pipeline handler: Work promotion (G-20)", () => {
     });
     const res = await pipeline.fetch(req, makeEnv(), ctx);
     expect(res.status).toBe(401);
+  });
+});
+
+describe("Pipeline handler: Work verification & closed-loop reconciliation (FEAT-004 / INV-38-10)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sqlCalls.length = 0;
+  });
+
+  it("POST /v1/spine/work/verify marks kpi_signal_links as verified and enqueues kpi_evaluation_requested", async () => {
+    const queueSend = vi.fn(async () => {});
+    const env = makeEnv({
+      SIGNAL_QUEUE: { send: queueSend },
+    });
+
+    const req = new Request("http://pipeline/v1/spine/work/verify", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant-1",
+        "cf-worker": "spineworkspace-gateway",
+      },
+      body: JSON.stringify({
+        source_signal_id: "sig-renewal-risk-001",
+      }),
+    });
+
+    const res = await pipeline.fetch(req, env, ctx);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      success: boolean;
+      source_signal_id: string;
+      chain_state: string;
+    };
+    expect(body.success).toBe(true);
+    expect(body.source_signal_id).toBe("sig-renewal-risk-001");
+    expect(body.chain_state).toBe("verified");
+
+    // SQL verification: kpi_signal_links updated to 'verified'
+    expect(
+      sqlCalls.some(
+        (q) => q.includes("kpi_signal_links") && q.includes("chain_state = 'verified'")
+      )
+    ).toBe(true);
+
+    // Queue verification: reconciliation_completed notification emitted
+    expect(queueSend).toHaveBeenCalledTimes(1);
+    expect(queueSend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event_type: "kpi_evaluation_requested",
+        tenantId: "tenant-1",
+        trigger: "reconciliation_completed",
+        correlationId: "reconcile:sig-renewal-risk-001",
+      })
+    );
+  });
+
+  it("POST /api/v1/pipeline/v1/spine/work/verify (Gateway path) normalizes and verifies chain", async () => {
+    const queueSend = vi.fn(async () => {});
+    const env = makeEnv({
+      SIGNAL_QUEUE: { send: queueSend },
+    });
+
+    const req = new Request("http://pipeline/api/v1/pipeline/v1/spine/work/verify", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant-1",
+        "cf-worker": "spineworkspace-gateway",
+      },
+      body: JSON.stringify({
+        source_signal_id: "sig-gw-normalized-001",
+      }),
+    });
+
+    const res = await pipeline.fetch(req, env, ctx);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      success: boolean;
+      source_signal_id: string;
+      chain_state: string;
+    };
+    expect(body.success).toBe(true);
+    expect(body.source_signal_id).toBe("sig-gw-normalized-001");
+    expect(body.chain_state).toBe("verified");
+    expect(
+      sqlCalls.some(
+        (q) => q.includes("kpi_signal_links") && q.includes("chain_state = 'verified'")
+      )
+    ).toBe(true);
+  });
+
+  it("POST /v1/spine/work/verify resolves signal_id from work_id when source_signal_id is missing", async () => {
+    const queueSend = vi.fn(async () => {});
+    const env = makeEnv({
+      SIGNAL_QUEUE: { send: queueSend },
+    });
+
+    const req = new Request("http://pipeline/v1/spine/work/verify", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant-1",
+        "cf-worker": "spineworkspace-gateway",
+      },
+      body: JSON.stringify({
+        work_id: "work-resolves-signal-abc",
+        receipt_hash: "rcpt-sha256-mock",
+      }),
+    });
+
+    const res = await pipeline.fetch(req, env, ctx);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      success: boolean;
+      source_signal_id: string;
+      work_id?: string;
+      chain_state: string;
+    };
+    expect(body.success).toBe(true);
+    expect(body.source_signal_id).toBe("sig-for-work-resolves-signal-abc");
+    expect(body.work_id).toBe("work-resolves-signal-abc");
+    expect(body.chain_state).toBe("verified");
+
+    // SQL query to kpi_signal_links was made
+    expect(
+      sqlCalls.some((q) => q.includes("SELECT signal_id FROM spine.kpi_signal_links"))
+    ).toBe(true);
+
+    // Queue was notified with resolved signal_id
+    expect(queueSend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        trigger: "reconciliation_completed",
+        correlationId: "reconcile:sig-for-work-resolves-signal-abc",
+      })
+    );
+  });
+
+  it("POST /v1/spine/work/verify rejects unauthenticated requests without cf-worker header with 401", async () => {
+    const req = new Request("http://pipeline/v1/spine/work/verify", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant-1",
+      },
+      body: JSON.stringify({ source_signal_id: "sig-1" }),
+    });
+
+    const res = await pipeline.fetch(req, makeEnv(), ctx);
+    expect(res.status).toBe(401);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toContain("Unauthorized");
+  });
+
+  it("POST /v1/spine/work/verify rejects missing x-tenant-id with 401 (strict tenant boundary guard)", async () => {
+    const req = new Request("http://pipeline/v1/spine/work/verify", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "cf-worker": "spineworkspace-gateway",
+      },
+      body: JSON.stringify({ source_signal_id: "sig-1" }),
+    });
+
+    const res = await pipeline.fetch(req, makeEnv(), ctx);
+    expect(res.status).toBe(401);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toContain("Missing x-tenant-id header");
+  });
+
+  it("POST /v1/spine/work/verify returns 503 when DATABASE_URL is not configured", async () => {
+    const env = makeEnv({ DATABASE_URL: undefined });
+    const req = new Request("http://pipeline/v1/spine/work/verify", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant-1",
+        "cf-worker": "spineworkspace-gateway",
+      },
+      body: JSON.stringify({ source_signal_id: "sig-1" }),
+    });
+
+    const res = await pipeline.fetch(req, env, ctx);
+    expect(res.status).toBe(503);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toContain("DATABASE_URL");
+  });
+
+  it("POST /v1/spine/work/verify rejects when neither source_signal_id nor valid work_id is provided", async () => {
+    const req = new Request("http://pipeline/v1/spine/work/verify", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant-1",
+        "cf-worker": "spineworkspace-gateway",
+      },
+      body: JSON.stringify({}),
+    });
+
+    const res = await pipeline.fetch(req, makeEnv(), ctx);
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toContain("source_signal_id or valid work_id required");
+  });
+
+  it("POST /v1/spine/work/verify rejects when work_id does not link to any signal", async () => {
+    const req = new Request("http://pipeline/v1/spine/work/verify", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": "tenant-1",
+        "cf-worker": "spineworkspace-gateway",
+      },
+      body: JSON.stringify({ work_id: "unknown-work" }),
+    });
+
+    const res = await pipeline.fetch(req, makeEnv(), ctx);
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toContain("source_signal_id or valid work_id required");
   });
 });

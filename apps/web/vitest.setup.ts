@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({
     forward: vi.fn(),
   }),
   usePathname: () => "/workspace/work",
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: vi.fn(() => new URLSearchParams()),
 }));
 
 const store = new Map<string, string>();

@@ -225,7 +225,8 @@ describe("store_in_spine host-observation branch", () => {
     const envelope = queueSend.mock.calls[0][0] as any;
     // Actor and tenant come from the authenticated boundary, never the caller.
     expect(envelope.tenant_id).toBe("tenant-123");
-    expect(envelope.source).toBe("salesforce");
+    expect(envelope.source).toBe("ai:mcp:salesforce");
+    expect(envelope.payload.flow_type).toBe("C");
     expect(envelope.source_type).toBe("host_observation");
     expect(envelope.payload._tenant_id).toBe("tenant-123");
     expect(envelope.payload._host).toBe("chatgpt");
@@ -887,6 +888,75 @@ describe("get_context_continuity scoped baseline (G49)", () => {
 
       const a2aResult = (await dispatchBridgeTool("a2a_delegate", { task: "Analyze churn", agent: "twin" }, env as any, actor, log as any)) as any;
       expect(a2aResult.status).toBe("delegated");
+    });
+
+    it("FI-03 / INV-38-9: approve_action over MCP prevents autonomous AI approval and routes to interactive Workbench", async () => {
+      const ownerActor = {
+        tenant_id: "tenant-123",
+        user_id: "user-owner",
+        roles: ["owner", "admin"],
+        scope: "continuity:approve",
+        host_adapter: "chatgpt",
+      };
+
+      const result = (await dispatchBridgeTool(
+        "approve_action",
+        { execution_plan_ref: "plan-999" },
+        {} as any,
+        ownerActor,
+        log as any
+      )) as any;
+
+      expect(result.status).toBe("approval_pending_human_verification");
+      expect(result.result.approval_required).toBe(true);
+      // No hardcoded Workbench host: unconfigured origin is returned as a visible gap.
+      expect(result.result.approval_url).toBeNull();
+      expect(result.result.approval_url_unconfigured).toBe(true);
+      expect(result.result.approval_path).toBe("/workspace/approvals?plan=plan-999");
+      expect(result.result.proposed_by).toBe("chatgpt");
+    });
+
+    it("FI-03: a host cannot claim human presence to approve over MCP", async () => {
+      const ownerActor = {
+        tenant_id: "tenant-123",
+        user_id: "user-owner",
+        roles: ["owner"],
+        scope: "continuity:approve",
+        host_adapter: "chatgpt",
+      };
+      const governFetch = vi.fn(async () => new Response("{}", { status: 200 }));
+      const env = { GOVERN: { fetch: governFetch }, GOVERN_SERVICE_SECRET: "secret" } as any;
+
+      // Caller-asserted presence fields are rejected outright (strict schema).
+      for (const bypass of [
+        { interactive_confirmation: true },
+        { user_presence_token: "anything" },
+      ]) {
+        await expect(
+          dispatchBridgeTool(
+            "approve_action",
+            { execution_plan_ref: "plan-999", ...bypass },
+            env,
+            ownerActor,
+            log as any
+          )
+        ).rejects.toThrow();
+      }
+
+      // Even with Govern bound and full approval authority, MCP only returns a request.
+      const result = (await dispatchBridgeTool(
+        "approve_action",
+        { execution_plan_ref: "plan-999", governance_decision_ref: "dec-1" },
+        { ...env, WEB_APP_URL: "https://workbench.test/" },
+        ownerActor,
+        log as any
+      )) as any;
+      expect(result.status).toBe("approval_pending_human_verification");
+      expect(result.result.approval_url).toBe(
+        "https://workbench.test/workspace/approvals?plan=plan-999&decision=dec-1"
+      );
+      expect(result.result.approval_url_unconfigured).toBeUndefined();
+      expect(governFetch).not.toHaveBeenCalled();
     });
   });
 });

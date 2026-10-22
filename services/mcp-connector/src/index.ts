@@ -71,6 +71,12 @@ type Bindings = OAuthAuthServerEnv & {
   MCP_EXTERNAL_OAUTH_ENABLED?: string; // "true" enables public authorization-code/DCR flows
   /** Private assertion shared only with the Gateway service binding. */
   GATEWAY_CONNECTOR_AUTH_SECRET?: string;
+  // Public URL bindings rendered from config/platform-bindings.yaml
+  // (deployment_env_map). Never hardcode these hosts in code.
+  WEB_APP_URL?: string;
+  GATEWAY_URL?: string;
+  MCP_GATEWAY_URL?: string;
+  AUTH_ORIGIN?: string;
 };
 
 type Variables = {
@@ -475,7 +481,7 @@ app.get("/connectors/chatgpt", async (c) => {
       marketplaceStatus = null;
     }
   }
-  return c.json(chatgptConnectorDescriptor({ marketplaceStatus }));
+  return c.json(chatgptConnectorDescriptor({ marketplaceStatus, bindings: c.env }));
 });
 
 // MCP server configuration endpoint
@@ -489,7 +495,7 @@ app.get("/config/mcp-server", (c) => {
       auth: "oauth2",
       oauth_protected_resource: `${resource}/.well-known/oauth-protected-resource`,
       providers: ["claude", "chatgpt", "perplexity", "cursor"],
-      chatgpt: chatgptConnectorDescriptor(),
+      chatgpt: chatgptConnectorDescriptor({ bindings: c.env }),
       description: "A governed semantic continuity facade for authenticated work context.",
       purpose:
         "Continuity retrieval, bounded context exchange, governed preparation, and Spine promotion.",

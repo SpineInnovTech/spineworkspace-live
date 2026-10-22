@@ -177,7 +177,7 @@
     },
     {
       "name": "approve_action",
-      "description": "Approve a prepared action for execution. This is the human approval gate.",
+      "description": "Request human review and approval in the Workbench for a prepared action. Consequential actions cannot be autonomously approved over MCP.",
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
