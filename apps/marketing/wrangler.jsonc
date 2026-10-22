@@ -48,6 +48,25 @@
       ],
       "vars": {
         "ENVIRONMENT": "production"
+        // Contact/get-started forms post to the public contact endpoint
+        // (gateway /api/v1/public/contact -> admin contactSubmissionHandler),
+        // the same endpoint the corporate site uses. The URL is a PUBLIC,
+        // build-time value named NEXT_PUBLIC_CONTACT_FORM_ACTION (not a
+        // secret), read in lib/inquiry-submit.ts. It is a Next build-time
+        // inline (process.env at build), NOT a Worker runtime var, so it is
+        // set in the build environment (CI / deploy env), not here.
+        //
+        // INTENTIONALLY UNSET until the gateway CORS allowlist includes the
+        // marketing apex. Production ALLOWED_ORIGINS (services/gateway/
+        // wrangler.toml [env.prod]) does NOT list https://spineworkspace.com
+        // or https://www.spineworkspace.com, so a browser POST from this site
+        // is CORS-blocked today. While unset, the form shows the honest
+        // "submission not active yet" notice and posts nothing. See
+        // docs/evidence/2026-10-22/marketing-content-master-batch-5-forms.md.
+        // To go live: add both apex origins to [env.prod] ALLOWED_ORIGINS in
+        // services/gateway/wrangler.toml, then set
+        // NEXT_PUBLIC_CONTACT_FORM_ACTION=https://gateway.spineworkspace.com/api/v1/public/contact
+        // in the marketing build environment and redeploy.
       }
     }
   }
