@@ -8,15 +8,76 @@ started: 2026-10-05 16:44
 updated: 2026-10-09 21:57
 messages: 1
 tool_calls: 0
+epic: "Account Success Workflow"
+work: "External User Journey Fixes"
+status: "In progress"
+outcome: "Implemented fixes for onboarding, authentication, and host connection flows, with active work on gateway and workflow integrations"
+summarized: 2026-10-22 13:55 · @cf/qwen/qwen3-30b-a3b-fp8
 ---
 
-# Complete the external-user journey for SpineWorkspace in SpineInnovLabs/spineworkspace-live. GOAL Any new external user…
+# External User Journey Fixes
 
-**Goal (first request):** Complete the external-user journey for SpineWorkspace in SpineInnovLabs/spineworkspace-live. GOAL Any new external user can sign up, complete onboarding, connect a supported host, and start useful work. An onboarded user can log in and continue their existing work. This must work independently of Customer Zero, founder access, seeded accounts, and manually provisioned database rows. Start from latest main. Preserve the integration and security corrections merged in PR #290. SCOPE Inspect the active journey, identify concrete breaks, and implement the smallest fixes. Reuse existing services, c…
+**Epic:** Account Success Workflow · **Status:** In progress · **Agent:** codex · **Updated:** 2026-10-09 21:57
 
-**Latest outcome:** (not recorded)
+**Outcome:** Implemented fixes for onboarding, authentication, and host connection flows, with active work on gateway and workflow integrations
 
-**Commits in this repo during the session:**
+**Description:** Updated onboarding components, fixed authentication callbacks, and integrated host connection workflows. Addressed production activation and documentation for seamless user journey.
+
+## Objective
+
+- Ensure seamless external user onboarding and workflow integration without manual interventions
+
+## Important Details
+
+- Reuse existing services/contracts/screens/design components
+- Preserve integration/security corrections from PR #290
+- Focus on active journey gaps in authentication/callbacks/host connection
+- Avoid architecture rewrites or marketing work
+
+## Work State
+
+### Completed
+
+- Fixed onboarding state management in entry proxy
+- Activated governed production environment
+- Documented gateway-test redeploy and proof
+- Integrated human approve endpoint for write-class packages
+
+### Active
+
+- Investigate remaining workflow-test worker discrepancies
+- Refine proxy onboarding import logic
+
+### Blocked
+
+- (none)
+
+## Next Move
+
+1. Verify pipeline.test.spineworkspace.com stability with current changes
+2. Validate workflow-test worker deployment consistency
+
+## Relevant Files
+
+- `apps/web/components/onboarding/discover-onboarding.tsx`: Core onboarding UI implementation
+- `apps/web/app/api/onboarding/start-workspace/route.ts`: Authentication callback endpoint
+- `docs/evidence/2026-10-04/cursor-branch-integration.md`: Reference for current integration state
+- `services/gateway`: Critical for authentication and host connection routing
+
+## Handoff
+
+```text
+Continuing work from codex session 01a10bc5-616b-7790-86de-7ca4bfd0c79b (spineworkspace-live, last active 2026-10-09 21:57). If you need detail that is not here, read sessions/2026-10-09/codex-7ca4bfd0c79b.md on the desk or on the continuity/sessions branch.
+
+Current focus: Fix external user journey gaps in authentication/callbacks/host connection. Verify production activation status and ensure onboarding flows match docs/evidence/2026-10-04/cursor-branch-integration.md. Next: Validate pipeline.test.spineworkspace.com stability with recent changes.
+
+@apps/web/components/onboarding/discover-onboarding.tsx
+@docs/evidence/2026-10-04/cursor-branch-integration.md
+@services/gateway
+```
+
+## Commits during the session
+
 - a65a80f69 feat(design): unify all apps/* on the 2026-10 SpineWorkspace design system (#421)
 - 5d10d85f2 fix(web): bind prod build to PROD Descope project P3HJyxnAdfub8F7R5kDaaYWyJWTW (#420)
 - c6a39e2fe feat(ops): governed production activation on spineworkspace.com (#419)

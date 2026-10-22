@@ -8,13 +8,56 @@ started: 2026-10-15 22:09
 updated: 2026-10-15 22:10
 messages: 0
 tool_calls: 0
+epic: "Unsorted"
+work: "cursor session"
+status: "Trivial"
+outcome: ""
+summarized: 2026-10-22 13:55 · rule
 ---
 
 # cursor session
 
-**Goal (first request):** (not recorded)
+**Epic:** Unsorted · **Status:** Done · **Agent:** cursor · **Updated:** 2026-10-15 22:10
 
-**Latest outcome:** (not recorded)
+**Outcome:** (not recorded)
+
+**Description:** (not recorded)
+
+## Objective
+
+- (none)
+
+## Important Details
+
+- (none)
+
+## Work State
+
+### Completed
+
+- (none)
+
+### Active
+
+- (none)
+
+### Blocked
+
+- (none)
+
+## Next Move
+
+1. (none)
+
+## Relevant Files
+
+- (none)
+
+## Handoff
+
+```text
+Continuing work from cursor session 22b1fed3-ce1e-4006-bf8e-eecade369217 (spineworkspace-live, last active 2026-10-15 22:10). If you need detail that is not here, read sessions/2026-10-15/cursor-eecade369217.md on the desk or on the continuity/sessions branch.
+```
 
 _Note: Cursor stores replies in an internal blob; prompts only._
 

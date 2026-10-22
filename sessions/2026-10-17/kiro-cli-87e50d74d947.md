@@ -8,15 +8,73 @@ started: 2026-10-17 10:10
 updated: 2026-10-17 11:53
 messages: 118
 tool_calls: 94
+epic: "Marketing Sites"
+work: "Fix design-system clash and layout"
+status: "In progress"
+outcome: "Resolved design-system conflicts and restructured content hierarchy for marketing site"
+summarized: 2026-10-22 13:55 · @cf/qwen/qwen3-30b-a3b-fp8
 ---
 
-# [RUNTIME] KiroCrew dashboard This is the interface carrying the current user message and is authoritative for this turn…
+# Fix design-system clash and layout
 
-**Goal (first request):** [RUNTIME] KiroCrew dashboard This is the interface carrying the current user message and is authoritative for this turn, even if the session originated on another interface. [PROJECT] Active project directory: ~/Documents/GitHub/spineworkspace-live This is the codebase you are working in for this session. File search, @-mentions, and code references are scoped to this directory. Prefer files and patterns from this project when answering questions. [RESOURCES] Host memory is tight (~3.5 GB free, load 0.25/core). Before heavy work, prefer the lighter path: run targeted tests instead of the full…
+**Epic:** Marketing Sites · **Status:** In progress · **Agent:** kiro-cli · **Updated:** 2026-10-17 11:53
 
-**Latest outcome:** You were right — there was a clash. Here is what was wrong and what I fixed. <!-- keep-visible --> ## Why you saw word walls Two systems were fighting, in plain words: 1. **The shared design system won the fonts and background.** `globals.css` forces `body { font-family: DM Sans }` and a solid page color. That painted over my aurora and overrode the site's display font. So the page looked flat. 2. **The "cards" were really paragraphs in a box.** Each item was one line: bold title, then a long sentence, all run together. No breaks. No rhythm. A wall. ## The fix (map, part → job) | Part | Old job | New job | |---|---|---| | `body` background | solid, hid the aurora | transparent inside the site, aurora shows | | Fonts | DM Sans everywhere | display font on titles, text font on body | | Cards | title + sentence on one line | bold title line, then short dim body below | | Sections | stacked…
+**Outcome:** Resolved design-system conflicts and restructured content hierarchy for marketing site
 
-**Commits in this repo during the session:**
+**Description:** Fixed font and background clashes between shared design system and custom marketing CSS. Restructured content cards to split titles and bodies for proper visual hierarchy. Updated middleware route allowlist for new product-site routes.
+
+## Objective
+
+- Resolve conflicting style systems on marketing site
+- Implement proper card layout hierarchy for content sections
+
+## Important Details
+
+- Globals.css font/background overrides were conflicting with custom aurora styling
+- Content cards were rendered as dense paragraphs instead of structured cards
+- Middleware route restrictions needed updating for new product-site paths
+
+## Work State
+
+### Completed
+
+- Applied CSS overrides to prioritize marketing styles within .ws-site
+- Restructured ContentPage defs/bullets to use separate title/body elements
+- Updated isApexProductPath to allow new product-site routes
+
+### Active
+
+- Verify visual changes across all marketing pages
+
+### Blocked
+
+- (none)
+
+## Next Move
+
+1. Confirm visual hierarchy fixes across all content sections
+2. Validate middleware route changes with end-to-end testing
+
+## Relevant Files
+
+- `app/components/ContentPage.tsx`: Modified content card rendering logic
+- `styles/globals.css`: Resolved font/background conflicts with marketing CSS
+- `middleware.ts`: Updated route allowlist for new product-site paths
+
+## Handoff
+
+```text
+Continuing work from kiro-cli session 707c2b38-f00b-4e8b-ab0b-87e50d74d947 (spineworkspace-live, last active 2026-10-17 11:53). If you need detail that is not here, read sessions/2026-10-17/kiro-cli-87e50d74d947.md on the desk or on the continuity/sessions branch.
+
+Working on marketing site style conflicts and content structure. Current state: CSS overrides applied to fix font/background issues, content cards restructured for hierarchy. Next steps: Verify visual changes across all pages and test middleware route updates.
+
+@app/components/ContentPage.tsx
+@styles/globals.css
+@middleware.ts
+```
+
+## Commits during the session
+
 - 68a157c44 fix(marketing): resolve design-system clash and the word-wall layout
 - cc55cf648 fix(marketing): allow new product-site routes through the apex middleware
 - 60df0bca6 feat(marketing): build full product marketing site (Magic UI)

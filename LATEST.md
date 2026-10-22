@@ -1,17 +1,34 @@
 # LATEST — spineworkspace-live (all agents)
 
-**Read this before you start.** It lists the newest agent sessions (local and cloud). Continue from the most recent relevant entry: do not restart work that is already here, and do not redo decisions that are already recorded. Then read `STATUS.md` (desk) or `AGENTS.md` (repo) for standing rules.
+**Read this before you start.** This is the continuity board: the newest agent sessions (local and cloud) as work items. Continue from the most recent relevant item: open its summary and use its handoff. Do not restart work that is already here, and do not redo decisions that are already recorded. Then read `STATUS.md` (desk) or `AGENTS.md` (repo) for standing rules.
 
-_Window: last 72h · 9 sessions · generated 2026-10-22 12:42_
+_Window: last 72h · 8 sessions (2 trivial omitted) · latest activity 2026-10-22 16:25_
 
-## spineworkspace-live
+## In progress (7)
 
-- 2026-10-22 12:42 · **antigravity** — Teamwork Preview Command → [summary](sessions/2026-10-22/antigravity-20b0ee2c6518.md)
-- 2026-10-22 08:48 · **antigravity** — Teamwork Preview Repo Map → [summary](sessions/2026-10-22/antigravity-9d35bddac1c0.md)
-- 2026-10-21 13:09 · **kiro-ide** — New Session → [summary](sessions/2026-10-21/kiro-ide-bd5af0c903f5.md)
-- 2026-10-21 13:08 · **kiro-ide** — Gather Project Context → [summary](sessions/2026-10-21/kiro-ide-abd12fef3baa.md)
-- 2026-10-21 09:50 · **antigravity** — E2E User Journey Gaps Register → [summary](sessions/2026-10-21/antigravity-ca09f649d8ec.md)
-- 2026-10-20 15:33 · **antigravity** — Deep Codebase Review And Analysis → [summary](sessions/2026-10-20/antigravity-69ba88cbd5b1.md)
-- 2026-10-19 20:18 · **kiro-ide** — Explore Kimi Pricing Estimator Skill Implementation → [summary](sessions/2026-10-19/kiro-ide-21178c4da78e.md)
-- 2026-10-19 19:51 · **kiro-ide** — Dev Review and QA Audit → [summary](sessions/2026-10-19/kiro-ide-532770c524ae.md)
-- 2026-10-19 19:41 · **kiro-ide** — New Session → [summary](sessions/2026-10-19/kiro-ide-a630ab57459a.md)
+- **Repo Map Creation** — Codebase Review & QA · antigravity · spineworkspace-live · 22 Oct 16:25 → [summary](sessions/2026-10-22/antigravity-9d35bddac1c0.md)
+  Initiated multi-agent collaboration to map repository structure and components
+- **Push YC positioning hero banners and run live E2E partner journey** — YC W27 Application · antigravity · spineworkspace-live · 22 Oct 16:24 → [summary](sessions/2026-10-22/antigravity-20b0ee2c6518.md)
+  Branch feat/yc-positioning-hero-banners merged to dev and staging; live E2E partner journey is executing on staging.
+- **Legal Name Update and Branch Rebase** — Codebase Review & QA · kiro-ide · spineworkspace-live · 21 Oct 13:08 → [summary](sessions/2026-10-21/kiro-ide-abd12fef3baa.md)
+  Legal name fix committed, marketing branch rebased but conflicts remain between dev and feature branches
+- **Host-Derived Model Fabric Implementation** — Agent Tooling · antigravity · spineworkspace-live · 21 Oct 09:50 → [summary](sessions/2026-10-21/antigravity-ca09f649d8ec.md)
+  Architectural plan created with provider-agnostic SDK framework and routing invariant decisions
+- **Codebase Deep Review and UI Adjustments** — Codebase Review & QA · antigravity · spineworkspace-live · 20 Oct 15:33 · idle 2d → [summary](sessions/2026-10-20/antigravity-69ba88cbd5b1.md)
+  Completed deep codebase excavation, security verification, and corporate site UI refinements with pending E2E journey gap resolution
+- **Pricing Strategy & Codebase Gap Analysis** — Codebase Review & QA · kiro-ide · spineworkspace-live · 19 Oct 20:18 · idle 2d → [summary](sessions/2026-10-19/kiro-ide-21178c4da78e.md)
+  Identified multiple pricing model discrepancies and billing schema gaps
+- **QA Audit & Dev Review** — Codebase Review & QA · kiro-ide · spineworkspace-live · 19 Oct 19:51 · idle 2d → [summary](sessions/2026-10-19/kiro-ide-532770c524ae.md)
+  Audit workflow paused at static verification step
+
+## Blocked (0)
+
+_None._
+
+## Done (0)
+
+_None._
+
+## Waiting for summary (1)
+
+- 22 Oct 16:07 · **kiro-cli** — [agent runtime preamble omitted] patterns from this project when answering questions. [RE… → [summary](sessions/2026-10-22/kiro-cli-1d05e45f7715.md)

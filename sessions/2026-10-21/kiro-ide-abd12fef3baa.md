@@ -6,31 +6,89 @@ repo: spineworkspace-live
 cwd: spineworkspace-live
 started: 2026-10-16 21:29
 updated: 2026-10-21 13:08
-messages: 895
-tool_calls: 304
+messages: 276
+tool_calls: 152
+epic: "Codebase Review & QA"
+work: "Legal Name Update and Branch Rebase"
+status: "In progress"
+outcome: "Legal name fix committed, marketing branch rebased but conflicts remain between dev and feature branches"
+summarized: 2026-10-22 13:48 · @cf/qwen/qwen3-30b-a3b-fp8
 ---
 
-# Gather Project Context
+# Legal Name Update and Branch Rebase
 
-**Goal (first request):** /context-gatherer
+**Epic:** Codebase Review & QA · **Status:** In progress · **Agent:** kiro-ide · **Updated:** 2026-10-21 13:08
 
-**Latest outcome:** "Gap audit" probably means I need to compare what's shipped on dev against the marketing branch and the stranded rename work in the Documents clone — figuring out what each has that the others don't, and what's still missing relative to the positioning and canon before deciding between the options. Given the context, this is a request for read-only analysis, not action — the user wants me to surface the gaps so they can decide. I'm scoping out what the audit should cover: comparing dev's apex against feat/marketing-product-site against the positioning-differentiation canon (same business context, agents doing the hard work, user deciding, day-one readiness, Spine Network MCP continuity, Account 360 not being day-one), plus the claim-validation gate, naming conventions, and the two-site split.
+**Outcome:** Legal name fix committed, marketing branch rebased but conflicts remain between dev and feature branches
 
-**Commits in this repo during the session:**
-- b7b55e770 Merge pull request #599 from SpineInnovTech/main
-- f68885941 Merge pull request #598 from SpineInnovTech/staging
-- ca22e2d05 Merge pull request #597 from SpineInnovTech/dev
-- cb30bc7c6 Merge pull request #596 from SpineInnovTech/feat/pricing-calculator-corporate-cleanup-20261019
-- 3972d5273 I have read the Spine InnovTech constitutional documents
-- 6e2dcfda7 Merge pull request #595 from SpineInnovTech/main
-- 59e56f0f9 Merge pull request #594 from SpineInnovTech/staging
-- 90d4182ad Merge pull request #593 from SpineInnovTech/dev
-- 8ff6a5139 Merge pull request #592 from SpineInnovTech/feat/e2e-tranche3-schema-hyperdrive-20261019
-- 7c00dace0 feat(e2e): close Tranche 3 schema evolution and Hyperdrive pooling gaps (E2E-G06, E2E-G12)
-- 6c816d034 Merge pull request #591 from SpineInnovTech/main
-- 58a0de66a Merge pull request #590 from SpineInnovTech/staging
-- 8e4923a7a Merge pull request #589 from SpineInnovTech/dev
-- a704e600d Merge pull request #588 from SpineInnovTech/feat/e2e-tranche2-hydration-onboarding-cache-20261019
-- 4d7e1bf0b feat(e2e): close Tranche 2 hydration, onboarding, and cache gaps (E2E-G03, E2E-G04, E2E-G05, E2E-G07, E2E-G08, E2E-G10)
+**Description:** Updated COMPANY_LEGAL_NAME to Spine InnovTech Private Limited in product-facts.ts with copyright footer. Rebased marketing branch onto dev with no conflicts, but two parallel marketing implementations now exist requiring conflict resolution. Verified typecheck and tests post-rebase.
+
+## Objective
+
+- Update corporate legal name consistency across codebase
+- Rebase marketing branch onto current dev HEAD
+
+## Important Details
+
+- Company name change requires dual verification (display name vs legal entity)
+- Rebase completed but dev contains competing marketing implementation
+- Conflicts expected in shared files between dev and feature branches
+
+## Work State
+
+### Completed
+
+- Legal name assertion added to product-facts.ts
+- Marketing branch rebased onto dev HEAD
+
+### Active
+
+- Conflict resolution between dev and feature/marketing branches
+- Verification of merged marketing implementation
+
+### Blocked
+
+- Parallel marketing implementations require manual resolution
+
+## Next Move
+
+1. Resolve file conflicts between dev and feature/marketing branches
+2. Merge validated marketing implementation into dev
+
+## Relevant Files
+
+- `apps/marketing/product-facts.ts`: Contains corporate legal name definition
+- `docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md`: References corporate name in constitutional documents
+- `packages/spine-schema/src/work.ts`: Contains runtime boundary definitions
+
+## Handoff
+
+```text
+Continuing work from kiro-ide session sess_cdf75e75-dbb1-4e1f-b46d-abd12fef3baa (spineworkspace-live, last active 2026-10-21 13:08). If you need detail that is not here, read sessions/2026-10-21/kiro-ide-abd12fef3baa.md on the desk or on the continuity/sessions branch.
+
+Working on corporate name consistency and marketing branch rebase. Legal name update complete in product-facts.ts with copyright footer. Marketing branch successfully rebased onto dev but two parallel implementations now exist. Next steps: resolve file conflicts between dev and feature/marketing branches, verify merged implementation, and prepare for PR. Key files: apps/marketing/product-facts.ts, docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md, packages/spine-schema/src/work.ts
+
+@apps/marketing/product-facts.ts
+@docs/canonical/00-SPINEWORKSPACE-SPINEINNOVLABS-CANON.md
+@packages/spine-schema/src/work.ts
+```
+
+## Commits during the session
+
+- d5d4f48dd Merge pull request #635 from SpineInnovTech/main
+- 34d120ed1 Merge pull request #634 from SpineInnovTech/staging
+- 4dc7ce9db Merge pull request #633 from SpineInnovTech/dev
+- 968fe3124 fix(web): add useSearchParams to next/navigation mock in shell tests (#632)
+- b0373e9dc Merge pull request #630 from SpineInnovTech/main
+- f8f25753e Merge pull request #629 from SpineInnovTech/staging
+- e98e5c981 Merge pull request #625 from SpineInnovTech/dev
+- 3638e72a1 Merge pull request #628 from SpineInnovTech/feat/profiles-mcp-infrastructure-setup
+- 2faf43c69 feat(twin): assemble live twin workbench, dynamic chat, and role-gated fleet
+- ab832ed80 docs(memory): record session log for 2026-10-20 profile and mcp infrastructure setup
+- 5fa67ba60 feat(profiles): isolate development profile, expand customer zero capabilities, and clean host mcp hub
+- a57cd4cb9 fix(model-gateway): handle system messages in generator and validate platform proxy (#627)
+- 78b19b6b2 fix(tooling): reconcile spreadsheet importer buffer read and deprecate clerk auth (#626)
+- f337ae8d1 feat(model-gateway): wire backend intelligence services, platform bootstrap routes, and direct provider onboarding (#624)
+- 245619e34 Merge pull request #623 from SpineInnovTech/main
 
 _Generated by session-harvest.py from the agent's own history (read-only, redacted)._
