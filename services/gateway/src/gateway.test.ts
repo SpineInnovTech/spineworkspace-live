@@ -1048,6 +1048,114 @@ describe("Gateway", () => {
       expect(forwardedRequest.url).toContain("/v1/public/contact");
     });
 
+    // ── Route-scoped public-form CORS (website origins, no credentials) ──────
+    // The marketing website may call ONLY the two public form routes, without
+    // credentials. App origins keep their credentialed grant on every route.
+    const FORM_ENV = {
+      ALLOWED_ORIGINS: "https://app.spineworkspace.com,http://localhost:5173",
+      PUBLIC_FORM_ORIGINS: "https://spineworkspace.com,https://www.spineworkspace.com",
+    };
+
+    it.each([
+      ["/api/v1/public/contact", "https://spineworkspace.com"],
+      ["/api/v1/public/newsletter", "https://spineworkspace.com"],
+      ["/api/v1/public/contact", "https://www.spineworkspace.com"],
+    ])(
+      "grants a website origin credential-less CORS on the POST form route %s (origin %s)",
+      async (path, origin) => {
+        const env = createMockEnv(FORM_ENV);
+        const req = new Request(`https://gateway.spineworkspace.com${path}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Origin: origin },
+          body: JSON.stringify({ email: "p@test.com", message: "hi" }),
+        });
+
+        const res = await gateway.fetch(req, env, createMockCtx());
+
+        expect(res.status).toBe(200);
+        expect(res.headers.get("Access-Control-Allow-Origin")).toBe(origin);
+        expect(res.headers.get("Vary")).toBe("Origin");
+        expect(res.headers.get("Access-Control-Allow-Credentials")).toBeNull();
+      }
+    );
+
+    it.each(["/api/v1/public/contact", "/api/v1/public/newsletter"])(
+      "answers the website OPTIONS preflight on %s with no credentials",
+      async (path) => {
+        const env = createMockEnv(FORM_ENV);
+        const req = new Request(`https://gateway.spineworkspace.com${path}`, {
+          method: "OPTIONS",
+          headers: {
+            Origin: "https://spineworkspace.com",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+          },
+        });
+
+        const res = await gateway.fetch(req, env, createMockCtx());
+
+        expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://spineworkspace.com");
+        expect(res.headers.get("Vary")).toBe("Origin");
+        expect(res.headers.get("Access-Control-Allow-Methods")).toContain("POST");
+        expect(res.headers.get("Access-Control-Allow-Methods")).toContain("OPTIONS");
+        expect(res.headers.get("Access-Control-Allow-Headers")).toBe("Content-Type");
+        expect(res.headers.get("Access-Control-Allow-Credentials")).toBeNull();
+        expect(mockAdminFetch).not.toHaveBeenCalled();
+      }
+    );
+
+    it("gives a website origin NO CORS allowance on a non-form route", async () => {
+      const env = createMockEnv(FORM_ENV);
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/connector/list", {
+        method: "OPTIONS",
+        headers: {
+          Origin: "https://spineworkspace.com",
+          "Access-Control-Request-Method": "GET",
+        },
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+
+      expect(res.headers.get("Access-Control-Allow-Origin")).toBeNull();
+      expect(res.headers.get("Access-Control-Allow-Credentials")).toBeNull();
+    });
+
+    it("leaves an app origin on a form route credentialed (unchanged behaviour)", async () => {
+      const env = createMockEnv(FORM_ENV);
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/public/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: "https://app.spineworkspace.com" },
+        body: JSON.stringify({ email: "p@test.com", message: "hi" }),
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://app.spineworkspace.com");
+      expect(res.headers.get("Access-Control-Allow-Credentials")).toBe("true");
+      expect(res.headers.get("Vary")).toBe("Origin");
+    });
+
+    it.each([
+      "https://evil.com",
+      "http://spineworkspace.com",
+      "https://evil-spineworkspace.com",
+      "https://spineworkspace.com.evil.com",
+    ])("gives an unknown / near-miss origin %s nothing on a form route POST", async (origin) => {
+      const env = createMockEnv(FORM_ENV);
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/public/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: origin },
+        body: JSON.stringify({ email: "p@test.com", message: "hi" }),
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+
+      expect(res.status).toBe(200); // the route itself was always open to non-browser clients
+      expect(res.headers.get("Access-Control-Allow-Origin")).toBeNull();
+      expect(res.headers.get("Access-Control-Allow-Credentials")).toBeNull();
+    });
+
     it("should reject users without tenant context", async () => {
       mockSupabaseAuth({ id: "user-1" }, { role: "member" } as any);
       const env = createMockEnv();
