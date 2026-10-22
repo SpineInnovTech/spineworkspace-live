@@ -2,7 +2,12 @@ import type { WorkbenchProjection } from "@spineworkspace/contracts";
 import { mapToWorkbenchProjection } from "@spineworkspace/projection-engine";
 import type { SharedWorkbench } from "@spineworkspace/projection-engine";
 
-import { focusAccountProjection } from "@/lib/account-projection";
+import {
+  enhanceAccountProjectionWithAttention,
+  focusAccountProjection,
+  type AccountAttentionPayload,
+} from "@/lib/account-projection";
+import { gatewayFetch } from "@/lib/gateway/proxy";
 import { loadProjectionRoute } from "@/lib/projection-route-loader";
 
 const ACCOUNT_360_VIEW = "account-360";
@@ -28,13 +33,33 @@ export async function compileAccountWorkbench(
   if (result.status !== "ready") {
     return { status: result.status, message: result.message };
   }
+
+  let projection = focusAccountProjection(
+    mapToWorkbenchProjection(result.payload.workbench as unknown as SharedWorkbench, {
+      route: { viewId: result.view.id, entityRef: accountId || result.view.entity },
+    }),
+    accountId
+  );
+
+  // When an accountId is specified, augment with live Neon Attention DTO via Gateway
+  if (accountId) {
+    try {
+      const authHeader = requestHeaders.get("authorization");
+      const attention = await gatewayFetch<AccountAttentionPayload>(
+        `/api/v1/spine/accounts/${encodeURIComponent(accountId)}/attention`,
+        authHeader ? { headers: { authorization: authHeader } } : undefined
+      );
+      if (attention && attention.account) {
+        projection = enhanceAccountProjectionWithAttention(projection, attention);
+      }
+    } catch {
+      // Gracefully preserve focused projection if gateway/spine attention is unreachable
+    }
+  }
+
   return {
     status: "ready",
-    projection: focusAccountProjection(
-      mapToWorkbenchProjection(result.payload.workbench as unknown as SharedWorkbench, {
-        route: { viewId: result.view.id, entityRef: accountId || result.view.entity },
-      }),
-      accountId
-    ),
+    projection,
   };
 }
+
