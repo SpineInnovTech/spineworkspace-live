@@ -9,11 +9,12 @@ import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { getLensFromHost } from "@/lib/workspace-lenses";
 
 export const metadata: Metadata = {
-  title: `${MARKETING_POSITIONING.productName} — ${MARKETING_POSITIONING.category}`,
+  title: "SpineWorkspace — Humans Govern. AI Helps.",
   description: MARKETING_POSITIONING.summary,
+  alternates: { canonical: "/" },
   openGraph: {
-    title: `${MARKETING_POSITIONING.productName} — ${MARKETING_POSITIONING.category}`,
-    description: MARKETING_POSITIONING.summary,
+    title: MARKETING_POSITIONING.social.title,
+    description: MARKETING_POSITIONING.social.description,
   },
 };
 

@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 
-import { ContentPage } from "@/components/content-page";
-import { ProductFrame } from "@/components/product-frame";
-import { CONNECT_RESOURCE_PAGES } from "@/lib/page-content-2";
+import { MasterHeroPage } from "@/components/master-hero-page";
+import { ROUTE_HERO } from "@/lib/route-content";
 
-const page = CONNECT_RESOURCE_PAGES.security;
+const hero = ROUTE_HERO["/security"];
 
-export const metadata: Metadata = { title: page.seoTitle, description: page.metaDescription };
+export const metadata: Metadata = {
+  title: hero.title,
+  description: hero.description,
+  alternates: { canonical: "/security" },
+};
 
-export default function SecurityPage() {
-  return (
-    <ProductFrame>
-      <ContentPage page={page} />
-    </ProductFrame>
-  );
+export default function Page() {
+  return <MasterHeroPage hero={hero} />;
 }

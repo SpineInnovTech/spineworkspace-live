@@ -7,14 +7,28 @@ import { SITE_LINKS } from "@/lib/site-links";
 import "./globals.css";
 import "./spine-theme.css";
 
+const SOCIAL = MARKETING_POSITIONING.social;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_LINKS.product),
-  // A URL instance lets Next resolve each page's pathname on the product origin.
   alternates: { canonical: new URL(SITE_LINKS.product) },
-  title: `${MARKETING_POSITIONING.productName} — ${MARKETING_POSITIONING.category}`,
+  title: "SpineWorkspace — Humans Govern. AI Helps.",
   description: MARKETING_POSITIONING.summary,
-  generator: MARKETING_POSITIONING.productName,
+  applicationName: SOCIAL.siteName,
+  generator: MARKETING_POSITIONING.brand,
   icons: { icon: "/icon.svg" },
+  openGraph: {
+    type: "website",
+    siteName: SOCIAL.siteName,
+    title: SOCIAL.title,
+    description: SOCIAL.description,
+    url: new URL(SITE_LINKS.product),
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SOCIAL.title,
+    description: SOCIAL.description,
+  },
 };
 
 export const viewport: Viewport = {

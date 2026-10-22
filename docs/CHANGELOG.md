@@ -22,6 +22,17 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI]** Rebuild the SpineWorkspace product site frame + home to the refined content master (2026-10-22).
+  - `apps/marketing` only. Applies the *SpineWorkspace Product Website Content Master — Refined (22 Oct 2026)*, which supersedes the earlier "One workbench for people and AI" copy and the `/product/*` route cascade.
+  - Header/footer/closing CTA per section 00: one-word **SpineWorkspace** brand, nav Product · How it works · Platform · Solutions · Pricing · Insights · Company, `Get started` + `Contact for evaluation`, Sign in removed (section 25 defers auth entry). Footer five groups, verbatim copyright, no Privacy/Terms/Cookies.
+  - Route map rebuilt to the 28 routes of section 26.H. `/platform` is now a real product page (previously middleware-redirected to the corporate site). Retired routes (`/product`, `/product/*`, `/connect/*`, `/features`, `/marketplace`, `/developers`, `/use-cases`, `/story`, dropped `/solutions/*` slugs) 308 to their closest new route; unknown paths return a real 404 (section 25 copy); `/thank-you` is noindex and out of the sitemap. Non-apex lens/host handling in middleware preserved.
+  - Homepage `/` rebuilt with all ten section-01 blocks verbatim; metadata per 26.H (title/description/OG site name/canonical origin). Task 2–4 routes are thin pages showing each page's master hero so no link 404s.
+  - Removed superseded dead components/libs (marketing-route, account-brief*, workspace-homepage/landing, hero-section, final-cta, navigation, footer, orbital-hero-banner, product-story, marketing-site-copy + their tests). Locked tests (middleware, canon-guard, positioning) rewritten to the refined master.
+  - **Proof:** `pnpm --filter @spineworkspace/marketing typecheck` clean (0 errors; the 3 `@spineworkspace/contracts` resolution errors are pre-existing build-order gaps resolved by building contracts, not marketing changes). `pnpm --filter @spineworkspace/marketing test` 67/67 across 10 files. Dev server (webpack): 28/28 routes 200 under `Host: spineworkspace.com`, retired routes 308 to correct targets, unknown paths 404, `/platform` 200. Playwright (installed Chrome) screenshots of `/` at 1440 and 390, one `<h1>` per page.
+  - **Boundary:** No PR and no deploy (task 4 opens the PR). `next build` deferred under tight host memory — verification used the webpack dev server. The platform/solution/compare/demo/connections/insights bodies are thin master-hero pages; their full bodies are tasks 2–4.
+  - **Trace:** SPINE-UI
+  - **Evidence:** [marketing-content-master-batch-1.md](evidence/2026-10-22/marketing-content-master-batch-1.md).
+
 - **[SPINE-MEM · SPINE-DOC]** Make continuity mandatory for every agent (2026-10-22).
   - `AGENTS.md` adds *Continuity first: no agent starts as a silo*; `CLAUDE.md`, `GEMINI.md`, `.cursorrules` and a new `.github/copilot-instructions.md` point to it.
   - Shared session state: the desk `LATEST.md` and the data-only branch `origin/continuity/sessions`, written every 30 minutes by `session-harvest.py` from each agent's own history (read-only, redacted).
