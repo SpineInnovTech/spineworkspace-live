@@ -4,7 +4,7 @@
 **Trace:** SPINE-SEC · SPINE-OPS
 **Blast radius:** L3 (CORS policy change)
 **Branch:** `fix/gateway-public-form-cors`
-**PR:** _pending — filled in the follow-up commit below_
+**PR:** https://github.com/SpineInnovTech/spineworkspace-live/pull/661 (into `dev`)
 
 ## What changed and why
 
