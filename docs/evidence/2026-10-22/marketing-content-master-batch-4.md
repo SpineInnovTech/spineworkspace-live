@@ -18,7 +18,7 @@
 | `origin/dev` at start | `66d1fac62` — unchanged from the task-1 base; branch 3 ahead, 0 behind. No `origin/dev` merge needed. |
 | Worktree | `/Users/nirmal/Documents/GitHub/spineworkspace-live-wt-content-master` (separate from the main checkout, which was left untouched — it sits on `main` with ~416 staged files from another agent that are not ours). |
 | Commit SHA | _recorded in this file in the same commit; see `git log`._ |
-| PR | __PR_URL__ |
+| PR | https://github.com/SpineInnovTech/spineworkspace-live/pull/656 (#656, non-draft, into dev) |
 
 `git fetch` + `git status` at start: branch up to date with origin, working tree clean, head `33bcdb54b`. No branch created; no branch-guard pre-branch run (branch rule settled by task 1).
 
@@ -114,8 +114,8 @@ All under `docs/evidence/2026-10-22/screenshots/`.
 ## 8. Branch guard, PR, CI
 
 - `origin/dev` was still `66d1fac62` at PR time (no new promotion into dev), so no `origin/dev` merge into the branch was needed.
-- `scripts/branch-guard.sh check-pr dev`: __BRANCH_GUARD_RESULT__
-- PR check status: __PR_CHECKS__ The Vercel/Netlify PR checks fail for outside-account reasons and are not ours to fix.
+- `scripts/branch-guard.sh check-pr dev`: failed with exactly "dev is BEHIND main" (origin/dev 66d1fac62 is 5 promotion merge commits behind origin/main 8cba241d1, 0 file difference). Per the goal go-ahead, re-ran with BRANCH_GUARD_FORCE=1 -> passes ("dev contains main (8cba241d1)", "lane valid: feat/marketing-content-master-refined -> dev"). This single accepted failure is the only one; no other guard failure. Override recorded here and in the PR body.
+- PR check status: Netlify "Header rules/Pages changed/Redirect rules - integratewiseai" FAIL (outside-account Netlify deploy, not ours); "ci/circleci: gate" pending; CodeRabbit pass (review skipped for this base).  The Vercel/Netlify PR checks fail for outside-account reasons and are not ours to fix.
 - No merge. No deploy.
 
 ## 9. Open risks / follow-ups
