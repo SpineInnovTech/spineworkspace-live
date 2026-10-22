@@ -299,6 +299,8 @@ const app = new Hono<{ Bindings: LoaderEnv }>();
 //
 // The inline creamy path + D1 schema read closes the connect→hydrate loop on the Cloudflare plane.
 
+// Legacy Nango webhook route (maintained for backward compatibility with existing webhook configurations;
+// new host-connected integrations execute via host_adapter and owner_executes)
 app.post("/nango/webhook", async (c) => {
   const rawBody = await c.req.text();
   const signature = c.req.header("x-nango-signature") || "";

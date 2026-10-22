@@ -37,6 +37,7 @@ import {
 } from "./lib/oauth-auth-server";
 import { oauthResourceMiddleware } from "./lib/oauth-middleware";
 import { chatgptConnectorDescriptor } from "./chatgpt-connector";
+import { claudeDesktopConnectorDescriptor } from "./claude-desktop-connector";
 import {
   resolveOAuthIssuer,
   resolveOAuthResource,
@@ -484,6 +485,17 @@ app.get("/connectors/chatgpt", async (c) => {
   return c.json(chatgptConnectorDescriptor({ marketplaceStatus, bindings: c.env }));
 });
 
+app.get("/connectors/claude-desktop", async (c) => {
+  const url = new URL(c.req.url);
+  const transport = (url.searchParams.get("transport") || "sse") as "sse" | "stdio";
+  return c.json(
+    claudeDesktopConnectorDescriptor({
+      bindings: c.env,
+      transport,
+    })
+  );
+});
+
 // MCP server configuration endpoint
 app.get("/config/mcp-server", (c) => {
   const url = new URL(c.req.url);
@@ -496,6 +508,7 @@ app.get("/config/mcp-server", (c) => {
       oauth_protected_resource: `${resource}/.well-known/oauth-protected-resource`,
       providers: ["claude", "chatgpt", "perplexity", "cursor"],
       chatgpt: chatgptConnectorDescriptor({ bindings: c.env }),
+      claude_desktop: claudeDesktopConnectorDescriptor({ bindings: c.env }),
       description: "A governed semantic continuity facade for authenticated work context.",
       purpose:
         "Continuity retrieval, bounded context exchange, governed preparation, and Spine promotion.",

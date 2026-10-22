@@ -1,34 +1,18 @@
 /**
- * Nango API Client
+ * @deprecated Legacy Nango API Client
  *
- * Thin CF-Workers-compatible wrapper around the Nango REST API.
- * No npm SDK — avoids Node.js incompatibilities in the CF runtime.
+ * ARCHITECTURAL NOTICE (Host-Connected Paradigm):
+ * SpineWorkspace does NOT custody customer third-party credentials or rely on
+ * centralized OAuth brokers like Nango for user tool execution.
+ * Instead, Spine employs the Host-Connected Architecture (ChatGPT, Claude Desktop,
+ * Cursor, etc.):
+ *   1. External tools (Salesforce, GitHub, Jira, Slack, etc.) remain authenticated
+ *      directly in the user's host environment.
+ *   2. Spine provides the governed contextual operating layer and capability resolution.
+ *   3. Consequential tool execution routes via `owner_executes` or governed MCP/Hermes.
  *
- * To enable REAL user connections:
- * 1. Create a Nango account at https://app.nango.dev (or self-hosted).
- * 2. For each app in NANGO_INTEGRATION_MAP (hubspot, jira, github, etc.):
- *    - In the SaaS provider (e.g. HubSpot Developer Portal), create an OAuth App.
- *    - In Nango dashboard → Integrations, create the integration using the client ID/secret from the SaaS app.
- *    - Set the redirect URI to the one Nango provides for that integration.
- * 3. In Cloudflare (connector worker secrets):
- *    - NANGO_SECRET_KEY = your Nango secret key (from Nango dashboard, env-specific).
- *    - NANGO_WEBHOOK_SECRET (optional but recommended for signature verification).
- *    - For nango dev: set NANGO_BASE_URL=http://localhost:3003 (and VITE_NANGO_HOST in web for the Connect UI)
- * 4. Set the webhook URL in Nango dashboard to your ingress: https://ingress.yourdomain.com/webhooks/nango
- *
- * Once configured, users going through ConnectorsStep will get real OAuth modals,
- * Nango will fire auth.created → loader webhook → D1 status + creamy hydration → Spine.
- *
- * Nango handles:
- *  - OAuth initiation + callback for 200+ providers
- *  - Token storage (encrypted at rest)
- *  - Automatic token refresh before expiry
- *  - Webhook notifications on connection events
- *
- * We call Nango to:
- *  1. Get a session token (before showing Connect UI to user)
- *  2. Get a valid access token (before calling any provider API)
- *  3. Delete a connection (when user disconnects)
+ * This client is preserved strictly for backwards compatibility with legacy webhooks
+ * and will not be used for new host-connected integrations.
  */
 
 export interface NangoEnv {
