@@ -16,7 +16,9 @@ CORS failure degrades to an honest fallback so deploy order cannot break the for
 - **`apps/marketing/lib/inquiry-submit.ts`** (new) — pure, testable submit core:
   endpoint resolution, field mapping to the handler contract, response
   interpretation, the master's §25 copy, and `presentResult()` — the UI
-  presentation mapper (success / honest_fallback / error / silent).
+  presentation mapper (success / honest_fallback / error / silent). The POST is
+  **credential-free** (`credentials: "omit"`, only `Content-Type: application/json`)
+  so it matches the narrow, no-credentials CORS allow.
 - **`apps/marketing/components/inquiry-form.tsx`** — calls `submitInquiry` then
   `presentResult`: a `sending` state; success **only** on an accepted 2xx (then
   `router.push("/thank-you")`); the master's §25 **error copy** on a REAL
@@ -95,6 +97,20 @@ Same endpoint, clear topic, no invented security address.
 
 ## Probe results (NO data written)
 
+- **Endpoint host policy:** the forms use the **live** gateway only —
+  `https://gateway.spineworkspace.com/api/v1/public/contact`. The test gateway
+  (`gateway-test.connect-a1b.workers.dev`) and any `*.test` host are **never**
+  used for the forms, in config, docs or probes.
+- **Live-gateway reachability (checked read-only, 2026-10-22 19:15):**
+  - `gateway.spineworkspace.com` has **no public DNS record** (confirmed against
+    both `1.1.1.1` and `8.8.8.8`).
+  - The prod `workers.dev` address `spineworkspace-gateway.connect-a1b.workers.dev`
+    returns **Cloudflare error 1042** (`workers.dev` is off for prod).
+  - **Only the test gateway answers today** — and it is deliberately not used.
+  - So until the live gateway is reachable in DNS **and** the narrow CORS fix
+    (branch `fix/gateway-public-form-cors`) is deployed, the form shows the honest
+    fallback. **No code change is needed to switch on later** — the inlined live
+    URL and the credential-free fetch are already correct.
 - **CORS preflight against production gateway:** could **not** be run — from this
   host `gateway.spineworkspace.com`, `app.spineworkspace.com` and
   `api.spineworkspace.com` resolve **NXDOMAIN** (curl `http=000`). Only the
@@ -154,38 +170,38 @@ Same endpoint, clear topic, no invented security address.
   notice + company-contact pointer).
 - `git diff --check` clean; first-line scan of changed `.ts/.tsx` clean.
 
-## What still needs a deploy to go live — the blocker
+## Going live — the chosen fix (one gateway deploy away)
 
-The website side is complete and the endpoint is wired and inlined. **One**
-change remains, and it is **not in this PR** (it touches `services/*`, out of
-this worker's scope):
+The website side is complete, the endpoint is wired and inlined, and the fetch is
+**credential-free** (`credentials: "omit"`, only `Content-Type: application/json`)
+so it fits a narrow, no-credentials CORS allow. One change remains, and it is
+**not in this PR** (it touches `services/*`, out of this worker's scope):
 
-**Blocker — gateway CORS allowlist.** Production `ALLOWED_ORIGINS`
-(`services/gateway/wrangler.toml:587`, `[env.prod]`) =
-`app.spineworkspace.com, app.spineworkspace.com, preview.spineworkspace.com,
-gateway.spineworkspace.com, localhost:3099/5173/8786`. It does **not** include
-`https://spineworkspace.com` or `https://www.spineworkspace.com`, so
-`resolveCorsOrigin` (`cors-policy.ts:12`) returns `""` and a browser POST from
-the marketing apex is CORS-blocked. Until this lands, the form shows the honest
-fallback (by design — not a failure).
+**The user chose the narrow fix.** Another worker (Task 7, branch
+**`fix/gateway-public-form-cors`**) is adding a **route-scoped** allow for
+`https://spineworkspace.com` and `https://www.spineworkspace.com` on **only**
+`/api/v1/public/contact` and `/api/v1/public/newsletter`, **without credentials**.
+This gives the apex origins no access to any authenticated gateway surface.
 
-Two options are on the table (the user is deciding now):
+Today, prod `ALLOWED_ORIGINS` (`services/gateway/wrangler.toml:587`, `[env.prod]`)
+still omits the marketing apex, so a browser POST is CORS-blocked and the form
+shows the honest fallback by design. In addition, the **live gateway is not yet
+reachable**: `gateway.spineworkspace.com` has no public DNS record (checked
+2026-10-22 19:15 against `1.1.1.1` and `8.8.8.8`), and the prod `workers.dev`
+address `spineworkspace-gateway.connect-a1b.workers.dev` returns Cloudflare error
+1042 (`workers.dev` off for prod); only the test gateway answers today, and the
+test gateway is deliberately not used for the forms.
 
-- **(a) Scoped, no credentials — preferred narrow fix.** Allow
-  `https://spineworkspace.com` and `https://www.spineworkspace.com` **only** on
-  the public form routes `/api/v1/public/contact` and `/api/v1/public/newsletter`,
-  and **without** `Access-Control-Allow-Credentials` (these are anonymous public
-  posts — no cookies/bearer needed). Smallest blast radius: the apex origins gain
-  no access to any authenticated gateway surface.
-- **(b) Global allowlist.** Append
-  `,https://spineworkspace.com,https://www.spineworkspace.com` to the `[env.prod]`
-  `ALLOWED_ORIGINS` value (line 587). Simplest one-line change, but it widens CORS
-  for every gateway route, not just the public form routes.
+**The forms go live once BOTH hold:** the live gateway
+`https://gateway.spineworkspace.com` is reachable in DNS, **and** the
+`fix/gateway-public-form-cors` gateway PR (the narrow, no-credentials allow) is
+deployed. **No marketing redeploy is needed** — the same client code path that
+shows the fallback today will reach a 2xx and route to `/thank-you` once both are
+in place. The inlined live URL and the credential-free fetch are already correct.
 
-Either way this is a **separate, small gateway PR** to be opened **if the user
-approves** — then redeploy the gateway. No marketing redeploy is needed to flip
-the form on: the same client code path that shows the fallback today will reach
-2xx and route to `/thank-you` once the origin is allowed.
+The earlier "global vs scoped" options are now resolved in favour of the scoped
+allow; this worker made no `services/*` change and never points the form at a
+test host.
 
 ## Risks
 

@@ -177,6 +177,11 @@ describe("submitInquiry (never fakes success)", () => {
     expect(url).toBe(endpoint);
     expect(init.method).toBe("POST");
     expect(JSON.parse(init.body).name).toBe("Dana Reviewer");
+    // Narrow route-scoped CORS allow (no credentials): the request must not ask
+    // for credentials and must send only Content-Type, so the simple preflight
+    // matches the gateway's allow for the marketing apex.
+    expect(init.credentials).toBe("omit");
+    expect(init.headers).toEqual({ "Content-Type": "application/json" });
   });
 
   it("2xx with an unreadable body => still ok, id null", async () => {

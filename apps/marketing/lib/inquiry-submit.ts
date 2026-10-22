@@ -195,6 +195,12 @@ export async function submitInquiry(
   try {
     response = await doFetch(endpoint, {
       method: "POST",
+      // No credentials: this is an anonymous public post. The gateway's
+      // route-scoped CORS allow for the marketing apex (on /api/v1/public/contact
+      // and /newsletter only) does NOT send Access-Control-Allow-Credentials, so
+      // the request must not ask for them — "omit" keeps the narrow allow valid.
+      // Only Content-Type is sent, so the preflight stays simple.
+      credentials: "omit",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
