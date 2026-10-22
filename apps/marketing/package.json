@@ -12,8 +12,8 @@
     "typecheck": "tsc --noEmit",
     "build:cf:test": "opennextjs-cloudflare build --env test",
     "build:cf:prod": "opennextjs-cloudflare build --env prod",
-    "deploy:cf:test": "pnpm build:cf:test && opennextjs-cloudflare deploy --env test",
-    "deploy:cf:prod": "pnpm build:cf:prod && opennextjs-cloudflare deploy --env prod"
+    "deploy:cf:test": "pnpm test && pnpm typecheck && pnpm build:cf:test && opennextjs-cloudflare deploy --env test",
+    "deploy:cf:prod": "pnpm test && pnpm typecheck && pnpm build:cf:prod && opennextjs-cloudflare deploy --env prod"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
