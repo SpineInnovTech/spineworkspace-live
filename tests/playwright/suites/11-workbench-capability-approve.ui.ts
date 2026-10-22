@@ -39,7 +39,7 @@ test.describe("Workbench capability approve rehydration (mock gateway)", () => {
     await setIwSessionCookie(context, "customer-zero-local");
 
     await page.goto("/workspace/work/account-success/cs-accounts-hub");
-    await expect(page.getByTestId("work-region-slots")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByTestId("work-region-slots").first()).toBeVisible({ timeout: 25_000 });
     await page.getByRole("button", { name: "Skills" }).click();
     await expect(page.getByRole("region", { name: "Skills" })).toBeVisible({ timeout: 10_000 });
 
@@ -50,13 +50,16 @@ test.describe("Workbench capability approve rehydration (mock gateway)", () => {
     await expect(approveButton).toBeVisible({ timeout: 10_000 });
     const testId = await approveButton.getAttribute("data-testid");
     expect(testId).toMatch(/^approve-plan-wcp-mock-/);
+    const planId = testId?.replace(/^approve-plan-/, "");
 
     await approveButton.click();
     await expect(page.getByText(/executed and reconciled/i)).toBeVisible({ timeout: 15_000 });
 
     await page.getByRole("button", { name: "Memory" }).click();
     await expect(page.getByRole("region", { name: "Memory" })).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText(/Governed capability reconciled:/i).first()).toBeVisible({
+    await expect(
+      page.getByText(new RegExp(`Governed capability reconciled:.*plan ${planId}`, "i"))
+    ).toBeVisible({
       timeout: 25_000,
     });
   });
@@ -66,7 +69,7 @@ test.describe("Workbench capability approve rehydration (mock gateway)", () => {
     await setIwSessionCookie(context, "denied-token");
 
     await page.goto("/workspace/work/account-success/cs-accounts-hub");
-    await expect(page.getByTestId("work-region-slots")).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByTestId("work-region-slots").first()).toBeVisible({ timeout: 25_000 });
     await page.getByRole("button", { name: "Skills" }).click();
     await expect(page.getByRole("region", { name: "Skills" })).toBeVisible({ timeout: 10_000 });
 

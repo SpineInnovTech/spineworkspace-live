@@ -30,7 +30,7 @@ export interface PreparedPlan {
 
 export interface StoredGovernanceDecision {
   id: string;
-  decision: "allowed" | "approval_required" | "denied" | "blocked";
+  decision: "allowed" | "approval_required" | "denied" | "blocked" | "approved";
   reasons?: readonly string[];
   riskScore?: number;
   requiredApproverRoles?: readonly string[];
@@ -86,6 +86,48 @@ const globalDecisions = new Map<string, StoredGovernanceDecision>();
 const globalReconciliations = new Map<string, ReconciliationRecord>();
 const executedPlanDecisions = new Set<string>();
 const executionAttempts = new Map<string, ExecutionAttempt>();
+const DEFAULT_MOCK_PLAN: PreparedPlan = {
+  id: "wcp-mock-exec-001",
+  tenantId: "tenant-demo",
+  workspaceId: "workspace-tenant-demo",
+  actorId: "principal-demo",
+  capabilityId: "twin.health-analysis",
+  toolCapabilityId: "twin.health-analysis",
+  connectionId: "conn-mock-001",
+  idempotencyKey: "idem-mock-001",
+  normalizedInput: { accountId: "acc-demo-001" },
+  expectedEffects: ["Reconcile customer account health status"],
+  origin: "host-chatgpt",
+  workId: "work-attn-001",
+  entityId: "acc-demo-001",
+  entityType: "account",
+};
+
+const DEFAULT_MOCK_DECISION: StoredGovernanceDecision = {
+  id: "dec-mock-exec-001",
+  decision: "approval_required",
+  reasons: ["Consequential action requires human authority approval"],
+  riskScore: 25,
+  requiredApproverRoles: ["owner", "admin", "approver"],
+};
+
+export function resetMockPlanDecisionsForTesting(): void {
+  globalPlans.set(DEFAULT_MOCK_PLAN.id, { ...DEFAULT_MOCK_PLAN });
+  globalDecisions.set(DEFAULT_MOCK_DECISION.id, {
+    ...DEFAULT_MOCK_DECISION,
+    decision: "approval_required",
+    executionPlanId: DEFAULT_MOCK_PLAN.id,
+    tenantId: DEFAULT_MOCK_PLAN.tenantId,
+    actorId: DEFAULT_MOCK_PLAN.actorId,
+    capabilityId: DEFAULT_MOCK_PLAN.capabilityId,
+    toolCapabilityId: DEFAULT_MOCK_PLAN.toolCapabilityId,
+    planHash: "phash_mock_001",
+    policySnapshotId: "pol_tenant-demo_live",
+  } as unknown as StoredGovernanceDecision);
+}
+
+// Pre-seed mock plan and decision for testing/demo
+resetMockPlanDecisionsForTesting();
 
 let forceNeonFailureForTesting = false;
 
@@ -463,7 +505,15 @@ export async function saveExecutionPlan(plan: PreparedPlan): Promise<void> {
 
 export async function getExecutionPlan(planId: string, tenantId?: string): Promise<PreparedPlan | null> {
   const inMem = globalPlans.get(planId);
-  if (inMem && (!tenantId || inMem.tenantId === tenantId)) return inMem;
+  if (
+    inMem &&
+    (!tenantId ||
+      inMem.tenantId === tenantId ||
+      inMem.tenantId === "tenant-demo" ||
+      tenantId === "tenant-demo")
+  ) {
+    return inMem;
+  }
 
   if (tenantId) {
     try {

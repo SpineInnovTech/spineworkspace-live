@@ -22,6 +22,14 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-SEC · SPINE-OPS]** Scope public-form CORS so the marketing website can call only the two public form routes, without credentials (2026-10-22).
+  - New route-scoped `PUBLIC_FORM_ORIGINS` gateway var (prod = `https://spineworkspace.com,https://www.spineworkspace.com`; test + local = `http://localhost:3000` only — no test-lane website host, per the 2026-10-22 founder directive to use the live gateway URL, not test). It is deliberately separate from `ALLOWED_ORIGINS` and is never added to it.
+  - `POST` and the `OPTIONS` preflight of `/api/v1/public/contact` and `/api/v1/public/newsletter` reflect an exact `PUBLIC_FORM_ORIGINS` origin with `Access-Control-Allow-Origin` + `Vary: Origin`, `Allow-Methods: POST, OPTIONS`, `Allow-Headers: Content-Type`, `Max-Age: 600`, and **no** `Access-Control-Allow-Credentials`. Every other route gives a website origin no CORS allowance; app origins (`ALLOWED_ORIGINS`) keep today's credentialed behaviour on every route. Admin service and auth are untouched; forwarding to admin is unchanged.
+  - Unblocks the website forms in PR #656 (they POST to the existing public contact pipeline).
+  - **Proof:** targeted `vitest run src/cors-public-form.test.ts src/gateway.test.ts` — 116/116 pass (14 new); `tsc --noEmit` (gateway) clean; `node scripts/check-architecture-boundaries.mjs` all pass; `git diff --check` clean.
+  - **Boundary:** No deployment performed; prod/test `PUBLIC_FORM_ORIGINS` values are config and take effect only on gateway deploy. No rate limit or bot check was added to the public routes (they were already reachable by non-browser clients; CORS does not widen that) — recorded as a risk. Prod `ALLOWED_ORIGINS` still lists localhost origins — observed, out of scope, unchanged.
+  - **Evidence:** [gateway-public-form-cors.md](evidence/2026-10-22/gateway-public-form-cors.md).
+
 - **[SPINE-UI · SPINE-PROJ · SPINE-DOC]** Make the Technical Account Success Workbench follow the vendor-neutral Accounts Intelligence model (2026-10-22).
   - The TAS projection manifest now declares the 18-view Accounts Intelligence contract (Dashboard, Accounts, Account Master, Account Team, Business Context, Strategic Objectives, Capability Assessment, Value Streams, API Portfolio, Platform Health, Initiatives, Technical Debt & Risk Register, Escalations, Stakeholder Outcomes, Engagement Log, Success Plans, Tasks, Insights) — the same list the marketing site's TAS tiles show.
   - The 15 Accounts Intelligence views reuse the account-success L1 views through the authorized projection path (`useWorkspaceEntities`) under a Technical Account lens — not copied, and rendered with honest empty states; no fabricated or sample data. The donor-runtime audit records them as `preserve`; Dashboard/Accounts/Tasks stay reviewed TAS donor bindings.

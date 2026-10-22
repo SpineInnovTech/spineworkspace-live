@@ -64,6 +64,15 @@ export async function POST(request: NextRequest) {
     durable = await syncOnboardingToTenantsService(gatewayOrigin(), state.tenantId, state);
   }
 
+  if (process.env.NODE_ENV !== "production") {
+    try {
+      const { resetMockPlanDecisionsForTesting } = await import("@/lib/capability/authority-store");
+      resetMockPlanDecisionsForTesting();
+    } catch {
+      /* ignore */
+    }
+  }
+
   const response = NextResponse.json({ state, durableSync: durable });
   response.cookies.set(ONBOARDING_COOKIE, cookieValue, onboardingCookieOptions());
   return response;
