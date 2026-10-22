@@ -2,7 +2,7 @@
 
 **Read this before you start.** This is the continuity board: the newest agent sessions (local and cloud) as work items. Continue from the most recent relevant item: open its summary and use its handoff. Do not restart work that is already here, and do not redo decisions that are already recorded. Then read `STATUS.md` (desk) or `AGENTS.md` (repo) for standing rules.
 
-_Window: last 72h · 7 sessions (1 trivial omitted) · latest activity 2026-10-22 20:28_
+_Window: last 72h · 7 sessions (1 trivial omitted) · latest activity 2026-10-22 20:57_
 
 ## In progress (5)
 
@@ -27,5 +27,5 @@ _None._
 
 ## Waiting for summary (2)
 
-- 22 Oct 20:28 · **kiro-cli** — I think the solution pages are built → [summary](sessions/2026-10-22/kiro-cli-746644d93881.md)
+- 22 Oct 20:57 · **kiro-cli** — I think the solution pages are built → [summary](sessions/2026-10-22/kiro-cli-746644d93881.md)
 - 22 Oct 16:31 · **kiro-cli** — ~/.kiro/crew/uploads/362682a208c94463882809494527c970_SpineWorkspace-Product-Website-Cont… → [summary](sessions/2026-10-22/kiro-cli-1d05e45f7715.md)
