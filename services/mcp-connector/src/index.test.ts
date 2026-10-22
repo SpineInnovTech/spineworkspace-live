@@ -545,4 +545,42 @@ describe("MCP Connector - Session Memory Capture", () => {
     expect(body.error).toBe("deprecated_surface");
     expect(knowledgeFetch).not.toHaveBeenCalled();
   });
+
+  it("serves Claude Desktop connector descriptor with valid SSE config", async () => {
+    const res = await app.request(
+      "/connectors/claude-desktop?transport=sse",
+      { method: "GET" },
+      {
+        GATEWAY_URL: "https://gateway.spineworkspace.com",
+        MCP_GATEWAY_URL: "https://mcp.spineworkspace.com",
+        AUTH_ORIGIN: "https://auth.spineworkspace.com",
+      } as any
+    );
+
+    expect(res.status).toBe(200);
+    const body: any = await res.json();
+    expect(body.host).toBe("claude-desktop");
+    expect(body.transport).toBe("sse");
+    expect(body.client_config.mcpServers.spineworkspace.url).toBe(
+      "https://gateway.spineworkspace.com/mcp/sse"
+    );
+  });
+
+  it("includes both ChatGPT and Claude Desktop in /config/mcp-server", async () => {
+    const res = await app.request(
+      "/config/mcp-server",
+      { method: "GET" },
+      {
+        GATEWAY_URL: "https://gateway.spineworkspace.com",
+        MCP_GATEWAY_URL: "https://mcp.spineworkspace.com",
+        AUTH_ORIGIN: "https://auth.spineworkspace.com",
+      } as any
+    );
+
+    expect(res.status).toBe(200);
+    const body: any = await res.json();
+    expect(body.mcp_server.chatgpt).toBeDefined();
+    expect(body.mcp_server.claude_desktop).toBeDefined();
+    expect(body.mcp_server.claude_desktop.host).toBe("claude-desktop");
+  });
 });
