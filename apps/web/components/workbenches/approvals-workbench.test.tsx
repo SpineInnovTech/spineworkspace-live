@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { useSearchParams } from "next/navigation";
 
 import { ApprovalsWorkbench } from "./approvals-workbench";
 
@@ -148,5 +149,82 @@ describe("ApprovalsWorkbench", () => {
     const card = approvalCard();
     await waitFor(() => expect(card.getByText("Pending")).toBeTruthy());
     expect(card.queryByText("Approved")).toBeNull();
+  });
+
+  it("loads capability plan from query params and submits to /api/capability/approve", async () => {
+    vi.mocked(useSearchParams).mockReturnValue(
+      new URLSearchParams({ plan: "xpl_test_cap", decision: "gdc_test_dec" }) as any
+    );
+
+    const approvePayloads: any[] = [];
+    const fetchMock = vi.fn().mockImplementation(async (input: string | Request, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input.url;
+      if (url.includes("/api/memory-promotion/pending")) {
+        return new Response(JSON.stringify({ data: [] }), { status: 200 });
+      }
+      if (url.includes("/api/capability/plan")) {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            found: true,
+            plan: {
+              id: "xpl_test_cap",
+              capabilityId: "communication:email:send",
+              origin: "mcp",
+              actorId: "actor_mcp_chatgpt",
+              expectedEffects: ["Send introductory email to partner"],
+              normalizedInput: { to: "partner@example.com" },
+            },
+            decision: {
+              id: "gdc_test_dec",
+              reasons: ["External communication policy requires human sign-off"],
+              riskScore: 50,
+            },
+          }),
+          { status: 200 }
+        );
+      }
+      if (url.includes("/api/capability/approve")) {
+        const body = typeof init?.body === "string" ? JSON.parse(init.body) : {};
+        approvePayloads.push(body);
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            approval_token: "apt_test_mock_token_123",
+          }),
+          { status: 200 }
+        );
+      }
+      return new Response(JSON.stringify({ error: "unexpected" }), { status: 500 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<ApprovalsWorkbench destination={destination} />);
+
+    expect(await screen.findByText("Execute: communication:email:send")).toBeTruthy();
+    expect(screen.getByText("Capability")).toBeTruthy();
+    expect(screen.getByText(/Send introductory email to partner/)).toBeTruthy();
+
+    const approveButton = (await screen.findByRole("button", {
+      name: "Approve",
+      hidden: true,
+    })) as HTMLButtonElement;
+    fireEvent.click(approveButton);
+
+    await waitFor(() => {
+      expect(approvePayloads).toHaveLength(1);
+    });
+
+    expect(approvePayloads[0]).toMatchObject({
+      execution_plan_id: "xpl_test_cap",
+      governance_decision_id: "gdc_test_dec",
+    });
+
+    await waitFor(() => {
+      const card = within(
+        screen.getByText("Execute: communication:email:send").closest("div.rounded-xl") as HTMLElement
+      );
+      expect(card.getByText("Approved")).toBeTruthy();
+    });
   });
 });

@@ -8,7 +8,7 @@
 ## RULES
 
 ### 1. Canonical Hierarchy
-- **Parent company:** Spine InnovLabs
+- **Parent company:** Spine InnovTech Private Limited (display: Spine InnovTech)
 - **Product/platform/brand:** Spine Workspace
 - **Human-facing name:** "Spine Workspace"
 - **Compact technical form:** "SpineWorkspace" only where needed
@@ -141,4 +141,27 @@ $$\text{Capability} \longrightarrow \text{Governance} \longrightarrow \text{Herm
 ### 22. Direct Edge SQL Write Annotation Invariant (Rule R13)
 - The Business Context Spine pipeline is the canonical write authority. Direct SQL writes in edge services (e.g. `services/gateway`) to edge projection tables must not be introduced unannotated.
 - If an edge write is strictly necessary for local cache or onboarding projection, it MUST be annotated with `// EDGE_PROJECTION_WRITE` directly above the query to satisfy the architectural conformance checker (`pnpm check:architecture`).
+
+### 23. Five-Scope Memory Hierarchy & Zero-Auto-Promote Invariant
+- The logical memory model comprises 5 distinct scopes:
+  $$\text{personal} \longrightarrow \text{conversational} \longrightarrow \text{agent} \longrightarrow \text{org\_staging} \longrightarrow \text{org\_published}$$
+- Physical D1 tables:
+  - `personal_memory`: `personal` (human user custody, strictly private).
+  - `agent_memory`: `conversational` (ephemeral session/thread) + `agent` (Twin/agent scratchpad).
+  - `org_memory`: `org_staging` (candidate) + `org_published` (governed truth, indexed via Vectorize).
+- **Zero Auto-Promote:** AI-sourced memories (from twin, agent, chat, triage) must unconditionally land in `staging`. High confidence never authorizes auto-promotion to organizational truth.
+
+### 24. The Triage Law Invariant
+- *"Triage classifies. Governance decides. The Pipeline promotes. Spine owns organizational memory. Twin consumes the governed result."*
+- Triage Bot operates as a cognitive intake filter. It classifies raw signals, redacts PII/secrets, extracts candidate insights, and scores against the 7 promotion signals into `staging`.
+- Triage must never have database bindings or write authority to canonical entities, approved organizational memory, or policy grants.
+
+### 25. Protocol Separation: MCP vs. ACP
+- **MCP (Model Context Protocol):** Governs AI ↔ Tool / Resource / Capability interaction (the 29 ratified semantic tools).
+- **ACP (Agent Continuity Protocol):** Governs Agent ↔ Agent and Agent ↔ Twin handoffs of Work + Context envelopes over the Continuity Bridge.
+- Neither MCP nor ACP grants organizational execution authority. All consequential actions require Governance review and minted approval tokens.
+
+### 26. Core Product Positioning & Wedge Invariant
+- Canonical pitch: *"Spine Workspace is a shared workbench where people and their AI twins work from the same business context—across the tools they already use. One workbench for you and your AI twin. Shared business context across your tools, with boundaries intact."*
+- In external communications and pitch applications (e.g. YC W27), lead with a concrete recurring workflow and role (e.g. Customer Success Account Renewal Risk), demonstrating how teams carry work across tools without losing context or acting beyond authority.
 

@@ -23,4 +23,11 @@ describe("stripClientTrustHeaders", () => {
     expect(headers.get("content-type")).toBe("application/json");
     expect(headers.get("authorization")).toBe("Bearer x");
   });
+
+  it("includes x-host-adapter in GATEWAY_TRUST_HEADERS and strips caller-supplied x-host-adapter", () => {
+    expect(GATEWAY_TRUST_HEADERS).toContain("x-host-adapter");
+    const headers = new Headers({ "x-host-adapter": "chatgpt" });
+    stripClientTrustHeaders(headers);
+    expect(headers.get("x-host-adapter")).toBeNull();
+  });
 });

@@ -19,6 +19,7 @@
 
 "use client";
 
+import { useState } from "react";
 import type {
   WorkbenchProjection,
   KPIViewModel,  
@@ -28,14 +29,28 @@ import type {
   EntitySynthesisReadiness,
   DomainCoverage} from "@spineworkspace/contracts";
 import {
+  Activity,
   AlertTriangle,
+  Calendar,
   CheckCircle2,
   Clock,
+  Code,
   FileText,
+  HeartPulse,
   Loader2,
   ShieldAlert,
   Sparkles,
   User} from "lucide-react";
+import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import {
+  type AccountMaster,
+  type APIPortfolio,
+  type PlatformHealthMetric,
+  formatCurrency,
+  formatNumber,
+  healthColor,
+  riskColor,
+} from "@/components/l1/account-success/csm-intelligence-data";
 
 // ─── Status presentation ─────────────────────────────────────────────────────
 
@@ -252,7 +267,18 @@ export function EntitySynthesisReadinessPanel({
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
+export type Account360Tab = "health" | "renewals" | "api_portfolio" | "platform_health";
+
 export function Account360View({ projection }: { projection: WorkbenchProjection }) {
+  const [activeTab, setActiveTab] = useState<Account360Tab>("health");
+
+  const { data: accountMasterList = [], isLoading: _loadingAccounts } =
+    useWorkspaceEntities<AccountMaster>("account_master");
+  const { data: apiPortfolioList = [], isLoading: _loadingApis } =
+    useWorkspaceEntities<APIPortfolio>("api_portfolio");
+  const { data: platformHealthList = [], isLoading: _loadingPlatform } =
+    useWorkspaceEntities<PlatformHealthMetric>("platform_health");
+
   const synthesis = projection.context.entitySynthesis;
   const coverage = projection.context.projectionCoverage;
   const surfaceLabel = coverage?.displayLabel ?? "Account Overview";
@@ -274,6 +300,37 @@ export function Account360View({ projection }: { projection: WorkbenchProjection
 
   const account = projection.entities.find((e) => e.entityType === "account");
   const _pendingApprovals = projection.approvals.filter((a) => a.status === "pending");
+
+  // Client-side account filtering matching active account anchor
+  const accountId = account?.entityId ?? (account as any)?.id ?? "";
+  const accountName = account?.displayName ?? (account as any)?.name ?? "";
+
+  const normalize = (s?: string) => (s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const normId = normalize(accountId);
+  const normName = normalize(accountName);
+
+  const matchesAccount = (val?: string): boolean => {
+    if (!val) return false;
+    const n = normalize(val);
+    if (!n) return false;
+    return Boolean((normId && n === normId) || (normName && n === normName));
+  };
+
+  const matchedAccount = accountMasterList.find(
+    (a) =>
+      matchesAccount(a.accountId) ||
+      matchesAccount(a.accountName) ||
+      matchesAccount((a as any).id) ||
+      matchesAccount((a as any).name)
+  );
+
+  const filteredApis = apiPortfolioList.filter(
+    (api) => matchesAccount(api.account) || matchesAccount((api as any).accountId)
+  );
+
+  const filteredPlatformHealth = platformHealthList.filter(
+    (metric) => matchesAccount(metric.account) || matchesAccount((metric as any).accountId)
+  );
 
   return (
     <div
@@ -359,129 +416,697 @@ export function Account360View({ projection }: { projection: WorkbenchProjection
         )}
       </div>
 
+      {/* 4 Unified Tabs: CSM (Health, Renewals) & TAM (API Portfolio, Platform Health) */}
+      <div
+        role="tablist"
+        aria-label="Account 360 perspectives"
+        data-testid="account-360-tabs"
+        className="flex items-center gap-2 border-b border-border pb-2"
+      >
+        <button
+          type="button"
+          role="tab"
+          id="tab-health"
+          aria-selected={activeTab === "health"}
+          aria-controls="tabpanel-health"
+          data-testid="tab-health"
+          onClick={() => setActiveTab("health")}
+          className={`flex items-center gap-2 px-3.5 py-1.5 text-xs rounded-lg transition-colors border ${
+            activeTab === "health"
+              ? "bg-card text-foreground border-border shadow-sm font-semibold"
+              : "text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/50 font-medium"
+          }`}
+        >
+          <HeartPulse className="w-3.5 h-3.5 text-iw-forest-bright" />
+          <span>Health</span>
+          <span className="text-[10px] uppercase tracking-wider px-1 py-0.2 rounded bg-muted text-muted-foreground">
+            CSM
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="tab-renewals"
+          aria-selected={activeTab === "renewals"}
+          aria-controls="tabpanel-renewals"
+          data-testid="tab-renewals"
+          onClick={() => setActiveTab("renewals")}
+          className={`flex items-center gap-2 px-3.5 py-1.5 text-xs rounded-lg transition-colors border ${
+            activeTab === "renewals"
+              ? "bg-card text-foreground border-border shadow-sm font-semibold"
+              : "text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/50 font-medium"
+          }`}
+        >
+          <Calendar className="w-3.5 h-3.5 text-primary" />
+          <span>Renewals</span>
+          <span className="text-[10px] uppercase tracking-wider px-1 py-0.2 rounded bg-muted text-muted-foreground">
+            CSM
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="tab-api_portfolio"
+          aria-selected={activeTab === "api_portfolio"}
+          aria-controls="tabpanel-api_portfolio"
+          data-testid="tab-api_portfolio"
+          onClick={() => setActiveTab("api_portfolio")}
+          className={`flex items-center gap-2 px-3.5 py-1.5 text-xs rounded-lg transition-colors border ${
+            activeTab === "api_portfolio"
+              ? "bg-card text-foreground border-border shadow-sm font-semibold"
+              : "text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/50 font-medium"
+          }`}
+        >
+          <Code className="w-3.5 h-3.5 text-iw-slate-mid" />
+          <span>API Portfolio</span>
+          <span className="text-[10px] uppercase tracking-wider px-1 py-0.2 rounded bg-muted text-muted-foreground">
+            TAM
+          </span>
+          {filteredApis.length > 0 && (
+            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-primary/10 text-primary font-semibold">
+              {filteredApis.length}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="tab-platform_health"
+          aria-selected={activeTab === "platform_health"}
+          aria-controls="tabpanel-platform_health"
+          data-testid="tab-platform_health"
+          onClick={() => setActiveTab("platform_health")}
+          className={`flex items-center gap-2 px-3.5 py-1.5 text-xs rounded-lg transition-colors border ${
+            activeTab === "platform_health"
+              ? "bg-card text-foreground border-border shadow-sm font-semibold"
+              : "text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/50 font-medium"
+          }`}
+        >
+          <Activity className="w-3.5 h-3.5 text-iw-gold-light" />
+          <span>Platform Health</span>
+          <span className="text-[10px] uppercase tracking-wider px-1 py-0.2 rounded bg-muted text-muted-foreground">
+            TAM
+          </span>
+          {filteredPlatformHealth.length > 0 && (
+            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-primary/10 text-primary font-semibold">
+              {filteredPlatformHealth.length}
+            </span>
+          )}
+        </button>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main operational surface */}
         <div data-testid="work-surface" className="lg:col-span-2 space-y-6">
-          {/* Signals */}
-          {projection.signals.length > 0 && (
-            <section>
-              <h2 className="text-sm font-semibold flex items-center gap-2 mb-2">
-                <AlertTriangle className="w-4 h-4 text-iw-gold-light" /> Signals
-              </h2>
-              <div className="space-y-2">
-                {projection.signals.map((s) => (
-                  <div
-                    key={s.signalId}
-                    data-testid="signal-card"
-                    className="rounded-lg border border-border bg-card p-3"
+          {activeTab === "health" && (
+            <div
+              role="tabpanel"
+              id="tabpanel-health"
+              aria-labelledby="tab-health"
+              data-testid="tab-content-health"
+              className="space-y-6"
+            >
+              {/* Health Overview & Sentiment */}
+              <div className="rounded-xl border border-border bg-card p-4">
+                <div className="flex items-center justify-between mb-3 border-b border-border pb-2">
+                  <h2 className="text-sm font-semibold flex items-center gap-2">
+                    <HeartPulse className="w-4 h-4 text-iw-forest-bright" /> Account Health & Sentiment
+                  </h2>
+                  <span
+                    className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                    style={{
+                      color: healthColor(
+                        matchedAccount?.healthScore ?? Number(account?.fields?.healthScore ?? 80)
+                      ),
+                      backgroundColor: "var(--muted)",
+                    }}
                   >
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-medium">{s.title}</p>
-                      <div className="flex items-center gap-2">
-                        {s.lifecycle && (
-                          <span
-                            data-testid="signal-lifecycle"
-                            className="text-[10px] uppercase font-medium text-muted-foreground"
-                          >
-                            {s.lifecycle.replaceAll("_", " ")}
-                          </span>
-                        )}
-                        <span className="text-[10px] uppercase font-semibold text-iw-red">
-                          {s.severity}
-                        </span>
-                      </div>
-                    </div>
-                    {s.description && (
-                      <p className="text-xs text-muted-foreground mt-1">{s.description}</p>
-                    )}
-                    {(s.coverage || s.quality) && (
-                      <p
-                        data-testid="signal-evidence-basis"
-                        className="text-[10px] text-muted-foreground mt-1"
-                      >
-                        Evidence: {[s.coverage, s.quality].filter(Boolean).join(" · ")}
-                      </p>
-                    )}
-                    {s.linkedWork && (
-                      <div
-                        data-testid="signal-linked-work"
-                        className="mt-2 rounded border border-border/60 bg-muted/30 px-2 py-1.5"
-                      >
-                        <p className="text-xs font-medium">{s.linkedWork.title ?? "Linked work"}</p>
-                        <p className="text-[10px] text-muted-foreground">
-                          {s.linkedWork.ownerId ? `Owner: ${s.linkedWork.ownerId}` : "Unassigned"}
-                          {s.linkedWork.status ? ` · ${s.linkedWork.status}` : ""}
-                          {s.linkedWork.verificationState
-                            ? ` · ${s.linkedWork.verificationState.replaceAll("_", " ")}`
-                            : ""}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Current Work */}
-          <section>
-            <h2 className="text-sm font-semibold flex items-center gap-2 mb-2">
-              <User className="w-4 h-4" /> Current Work
-            </h2>
-            {projection.work.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-                No open work for this account.
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {projection.work.map((w) => (
-                  <div
-                    key={w.workId}
-                    data-testid="work-item"
-                    className="rounded-lg border border-border bg-card p-3 flex items-center justify-between"
-                  >
-                    <div>
-                      <p className="text-sm font-medium">{w.title}</p>
-                      <p className="text-[11px] text-muted-foreground">
-                        <span data-testid="owner-label">Owner: {w.owner}</span>
-                        {w.dueDate ? ` · Due ${w.dueDate}` : ""}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs font-medium">{w.status}</p>
-                      {w.approvalState && w.approvalState !== "none" && (
-                        <p data-testid="approval-state" className="text-[10px] text-iw-gold-light">
-                          {w.approvalState}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          {/* Evidence */}
-          {projection.evidence.length > 0 && (
-            <section>
-              <h2 className="text-sm font-semibold flex items-center gap-2 mb-2">
-                <FileText className="w-4 h-4" /> Evidence
-              </h2>
-              <div className="space-y-2">
-                {projection.evidence.map((e) => (
-                  <div key={e.evidenceId} className="rounded-lg border border-border bg-card p-3">
-                    <p className="text-sm font-medium">{e.title}</p>
-                    {e.summary && (
-                      <p className="text-xs text-muted-foreground mt-0.5">{e.summary}</p>
-                    )}
-                    <p className="text-[10px] text-muted-foreground mt-1">
-                      {e.source}
-                      {e.observedAt ? ` · ${e.observedAt}` : ""}
+                    {matchedAccount?.healthScore != null
+                      ? `Score: ${matchedAccount.healthScore}/100`
+                      : account?.fields?.healthScore != null
+                      ? `Score: ${account.fields.healthScore}/100`
+                      : "Health Active"}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div>
+                    <p className="text-[11px] text-muted-foreground">Renewal Risk</p>
+                    <p
+                      className="font-semibold mt-0.5"
+                      style={{
+                        color: riskColor(
+                          matchedAccount?.renewalRiskLevel ??
+                            String(account?.fields?.renewalRiskLevel ?? "Low")
+                        ),
+                      }}
+                    >
+                      {matchedAccount?.renewalRiskLevel ??
+                        String(account?.fields?.renewalRiskLevel ?? "Low")}
                     </p>
                   </div>
-                ))}
+                  <div>
+                    <p className="text-[11px] text-muted-foreground">Health Trend (3M)</p>
+                    <p className="font-semibold mt-0.5">
+                      {matchedAccount?.healthScoreTrend3M ?? "Stable"}
+                      {matchedAccount?.healthScoreChange != null && (
+                        <span className="text-[10px] text-muted-foreground ml-1">
+                          ({matchedAccount.healthScoreChange >= 0 ? "+" : ""}
+                          {matchedAccount.healthScoreChange})
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-muted-foreground">Engagement Cadence</p>
+                    <p className="font-semibold mt-0.5">
+                      {matchedAccount?.engagementCadence ?? "Bi-weekly"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-muted-foreground">Primary Contact</p>
+                    <p className="font-semibold mt-0.5 truncate">
+                      {matchedAccount?.primaryContactName ??
+                        String(account?.fields?.primaryContact ?? "—")}
+                    </p>
+                  </div>
+                </div>
+                {matchedAccount?.csmNarrative && (
+                  <div className="mt-3 pt-2.5 border-t border-border text-xs text-muted-foreground">
+                    <span className="font-medium text-foreground">CSM Narrative: </span>
+                    {matchedAccount.csmNarrative}
+                  </div>
+                )}
               </div>
-            </section>
+
+              {/* Signals */}
+              {projection.signals.length > 0 && (
+                <section>
+                  <h2 className="text-sm font-semibold flex items-center gap-2 mb-2">
+                    <AlertTriangle className="w-4 h-4 text-iw-gold-light" /> Signals
+                  </h2>
+                  <div className="space-y-2">
+                    {projection.signals.map((s) => (
+                      <div
+                        key={s.signalId}
+                        data-testid="signal-card"
+                        className="rounded-lg border border-border bg-card p-3"
+                      >
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm font-medium">{s.title}</p>
+                          <div className="flex items-center gap-2">
+                            {s.lifecycle && (
+                              <span
+                                data-testid="signal-lifecycle"
+                                className="text-[10px] uppercase font-medium text-muted-foreground"
+                              >
+                                {s.lifecycle.replaceAll("_", " ")}
+                              </span>
+                            )}
+                            <span className="text-[10px] uppercase font-semibold text-iw-red">
+                              {s.severity}
+                            </span>
+                          </div>
+                        </div>
+                        {s.description && (
+                          <p className="text-xs text-muted-foreground mt-1">{s.description}</p>
+                        )}
+                        {(s.coverage || s.quality) && (
+                          <p
+                            data-testid="signal-evidence-basis"
+                            className="text-[10px] text-muted-foreground mt-1"
+                          >
+                            Evidence: {[s.coverage, s.quality].filter(Boolean).join(" · ")}
+                          </p>
+                        )}
+                        {s.linkedWork && (
+                          <div
+                            data-testid="signal-linked-work"
+                            className="mt-2 rounded border border-border/60 bg-muted/30 px-2 py-1.5"
+                          >
+                            <p className="text-xs font-medium">{s.linkedWork.title ?? "Linked work"}</p>
+                            <p className="text-[10px] text-muted-foreground">
+                              {s.linkedWork.ownerId ? `Owner: ${s.linkedWork.ownerId}` : "Unassigned"}
+                              {s.linkedWork.status ? ` · ${s.linkedWork.status}` : ""}
+                              {s.linkedWork.verificationState
+                                ? ` · ${s.linkedWork.verificationState.replaceAll("_", " ")}`
+                                : ""}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Current Work */}
+              <section>
+                <h2 className="text-sm font-semibold flex items-center gap-2 mb-2">
+                  <User className="w-4 h-4" /> Current Work
+                </h2>
+                {projection.work.length === 0 ? (
+                  <div className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
+                    No open work for this account.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {projection.work.map((w) => (
+                      <div
+                        key={w.workId}
+                        data-testid="work-item"
+                        className="rounded-lg border border-border bg-card p-3 flex items-center justify-between"
+                      >
+                        <div>
+                          <p className="text-sm font-medium">{w.title}</p>
+                          <p className="text-[11px] text-muted-foreground">
+                            <span data-testid="owner-label">Owner: {w.owner}</span>
+                            {w.dueDate ? ` · Due ${w.dueDate}` : ""}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-xs font-medium">{w.status}</p>
+                          {w.approvalState && w.approvalState !== "none" && (
+                            <p data-testid="approval-state" className="text-[10px] text-iw-gold-light">
+                              {w.approvalState}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {/* Evidence */}
+              {projection.evidence.length > 0 && (
+                <section>
+                  <h2 className="text-sm font-semibold flex items-center gap-2 mb-2">
+                    <FileText className="w-4 h-4" /> Evidence
+                  </h2>
+                  <div className="space-y-2">
+                    {projection.evidence.map((e) => (
+                      <div key={e.evidenceId} className="rounded-lg border border-border bg-card p-3">
+                        <p className="text-sm font-medium">{e.title}</p>
+                        {e.summary && (
+                          <p className="text-xs text-muted-foreground mt-0.5">{e.summary}</p>
+                        )}
+                        <p className="text-[10px] text-muted-foreground mt-1">
+                          {e.source}
+                          {e.observedAt ? ` · ${e.observedAt}` : ""}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          )}
+
+          {activeTab === "renewals" && (
+            <div
+              role="tabpanel"
+              id="tabpanel-renewals"
+              aria-labelledby="tab-renewals"
+              data-testid="tab-content-renewals"
+              className="space-y-6"
+            >
+              {/* Renewal Metrics */}
+              <div className="rounded-xl border border-border bg-card p-4">
+                <div className="flex items-center justify-between mb-3 border-b border-border pb-2">
+                  <h2 className="text-sm font-semibold flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-primary" /> Renewal & Commercial Status
+                  </h2>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-muted font-medium">
+                    {matchedAccount?.contractType ??
+                      String(account?.fields?.contractType ?? "Annual Subscription")}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                  <div>
+                    <p className="text-[11px] text-muted-foreground">Annual Recurring Revenue</p>
+                    <p className="text-base font-bold text-foreground mt-0.5">
+                      {formatCurrency(matchedAccount?.arr ?? Number(account?.fields?.arr ?? 0))}
+                    </p>
+                    {matchedAccount?.acv != null && matchedAccount.acv > 0 && (
+                      <p className="text-[10px] text-muted-foreground">
+                        ACV: {formatCurrency(matchedAccount.acv)}
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-muted-foreground">Days to Renewal</p>
+                    <p className="text-base font-bold text-foreground mt-0.5">
+                      {String(matchedAccount?.daysToRenewal ?? account?.fields?.daysToRenewal ?? "—")} days
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {matchedAccount?.renewalDate
+                        ? `Target: ${matchedAccount.renewalDate}`
+                        : "On standard cycle"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-muted-foreground">Renewal Risk</p>
+                    <p
+                      className="text-base font-bold mt-0.5"
+                      style={{
+                        color: riskColor(
+                          matchedAccount?.renewalRiskLevel ??
+                            String(account?.fields?.renewalRiskLevel ?? "Low")
+                        ),
+                      }}
+                    >
+                      {matchedAccount?.renewalRiskLevel ??
+                        String(account?.fields?.renewalRiskLevel ?? "Low")}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">Retention posture</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-muted-foreground">Contract Term</p>
+                    <p className="text-sm font-semibold text-foreground mt-0.5">
+                      {matchedAccount?.contractStartDate ?? "—"} →{" "}
+                      {matchedAccount?.contractEndDate ?? "—"}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">Active Term</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Commercial Account Team */}
+              <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Commercial Account Team
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div className="p-2.5 rounded-lg border border-border/70 bg-muted/20">
+                    <p className="text-[10px] text-muted-foreground">Customer Success Manager</p>
+                    <p className="font-semibold text-foreground mt-0.5">
+                      {matchedAccount?.customerSuccessManager ??
+                        String(account?.fields?.owner ?? "Unassigned")}
+                    </p>
+                  </div>
+                  <div className="p-2.5 rounded-lg border border-border/70 bg-muted/20">
+                    <p className="text-[10px] text-muted-foreground">Account Executive</p>
+                    <p className="font-semibold text-foreground mt-0.5">
+                      {matchedAccount?.accountExecutive ?? "Unassigned"}
+                    </p>
+                  </div>
+                  <div className="p-2.5 rounded-lg border border-border/70 bg-muted/20">
+                    <p className="text-[10px] text-muted-foreground">Customer Executive Sponsor</p>
+                    <p className="font-semibold text-foreground mt-0.5">
+                      {matchedAccount?.executiveSponsorCustomer ?? "—"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Contract Notes / Narrative */}
+              {matchedAccount?.csmNarrative ? (
+                <div className="rounded-xl border border-border bg-card p-4">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    Renewal Context & Expansion Notes
+                  </h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {matchedAccount.csmNarrative}
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                  No additional renewal narrative notes recorded. Account is operating under standard contract terms.
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === "api_portfolio" && (
+            <div
+              role="tabpanel"
+              id="tabpanel-api_portfolio"
+              aria-labelledby="tab-api_portfolio"
+              data-testid="tab-content-api_portfolio"
+              className="space-y-6"
+            >
+              {/* Telemetry Summary */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="rounded-xl border border-border bg-card p-3.5">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Active APIs</p>
+                  <p className="text-xl font-bold text-foreground mt-0.5">{filteredApis.length}</p>
+                  <p className="text-[10px] text-muted-foreground">Registered endpoints</p>
+                </div>
+                <div className="rounded-xl border border-border bg-card p-3.5">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Monthly Txns</p>
+                  <p className="text-xl font-bold text-foreground mt-0.5">
+                    {formatNumber(filteredApis.reduce((s, a) => s + (a.monthlyTransactions || 0), 0))}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">Total throughput</p>
+                </div>
+                <div className="rounded-xl border border-border bg-card p-3.5">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Avg Latency</p>
+                  <p className="text-xl font-bold text-foreground mt-0.5">
+                    {filteredApis.length > 0
+                      ? `${Math.round(
+                          filteredApis.reduce((s, a) => s + (a.avgResponseTimeMs || 0), 0) /
+                            filteredApis.length
+                        )}ms`
+                      : "—"}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">Across all tiers</p>
+                </div>
+                <div className="rounded-xl border border-border bg-card p-3.5">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Avg Uptime</p>
+                  <p className="text-xl font-bold text-foreground mt-0.5">
+                    {filteredApis.length > 0
+                      ? `${(
+                          filteredApis.reduce((s, a) => s + (a.uptimePercent || 0), 0) /
+                          filteredApis.length
+                        ).toFixed(2)}%`
+                      : "—"}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">Availability</p>
+                </div>
+              </div>
+
+              {/* API List */}
+              {filteredApis.length > 0 ? (
+                <div className="space-y-3">
+                  {filteredApis.map((api) => {
+                    const isHealthy = api.healthStatus === "Healthy";
+                    const isWarning = api.healthStatus === "Warning";
+                    const statusBadgeColor = isHealthy
+                      ? "bg-iw-forest-bright/10 text-iw-forest-bright border-iw-forest-bright/30"
+                      : isWarning
+                      ? "bg-iw-warning/10 text-iw-warning-fg border-iw-warning/30"
+                      : "bg-iw-danger/10 text-iw-danger-fg border-iw-danger/30";
+
+                    return (
+                      <div
+                        key={api.apiId || api.apiName}
+                        data-testid="api-portfolio-card"
+                        className="rounded-xl border border-border bg-card p-4 space-y-3"
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-sm">{api.apiName}</span>
+                            {api.apiVersion && (
+                              <span className="text-[10px] px-1.5 py-0.2 rounded bg-muted text-muted-foreground">
+                                v{api.apiVersion}
+                              </span>
+                            )}
+                            {api.apiType && (
+                              <span className="text-[10px] px-2 py-0.5 rounded-full border bg-muted/30 font-medium">
+                                {api.apiType}
+                              </span>
+                            )}
+                            {api.environment && (
+                              <span className="text-[10px] text-muted-foreground">
+                                · {api.environment}
+                              </span>
+                            )}
+                          </div>
+                          <span
+                            className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full border ${statusBadgeColor}`}
+                          >
+                            {api.healthStatus || "Active"}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1 border-t border-border/60">
+                          <div>
+                            <p className="text-[10px] text-muted-foreground">Monthly Txns</p>
+                            <p className="font-semibold mt-0.5">
+                              {formatNumber(api.monthlyTransactions || 0)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-muted-foreground">Response vs SLA</p>
+                            <p className="font-semibold mt-0.5">
+                              {api.avgResponseTimeMs}ms{" "}
+                              <span className="text-muted-foreground font-normal">
+                                / {api.slaTargetMs}ms
+                              </span>
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-muted-foreground">Error Rate</p>
+                            <p
+                              className={`font-semibold mt-0.5 ${
+                                api.errorRatePercent > 1 ? "text-iw-danger-fg" : ""
+                              }`}
+                            >
+                              {api.errorRatePercent}%
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-muted-foreground">Uptime</p>
+                            <p className="font-semibold mt-0.5">{api.uptimePercent}%</p>
+                          </div>
+                        </div>
+
+                        {api.businessCapability && (
+                          <p className="text-[11px] text-muted-foreground">
+                            <span className="font-medium">Capability: </span>
+                            {api.businessCapability}
+                            {api.ownerTeam ? ` · Owner: ${api.ownerTeam}` : ""}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                  <Code className="w-8 h-8 mx-auto mb-2 text-muted-foreground/50" />
+                  <p className="font-medium text-foreground">No API endpoints linked to this account</p>
+                  <p className="text-xs text-muted-foreground mt-1 max-w-md mx-auto">
+                    Technical integration portfolio data will appear once API gateways (MuleSoft, Kong, Apigee) or telemetry streams are connected.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === "platform_health" && (
+            <div
+              role="tabpanel"
+              id="tabpanel-platform_health"
+              aria-labelledby="tab-platform_health"
+              data-testid="tab-content-platform_health"
+              className="space-y-6"
+            >
+              {/* Telemetry Summary */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="rounded-xl border border-border bg-card p-3.5">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                    Monitored Metrics
+                  </p>
+                  <p className="text-xl font-bold text-foreground mt-0.5">
+                    {filteredPlatformHealth.length}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">SLAs & telemetry</p>
+                </div>
+                <div className="rounded-xl border border-border bg-card p-3.5">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Healthy</p>
+                  <p className="text-xl font-bold text-iw-forest-bright mt-0.5">
+                    {filteredPlatformHealth.filter((m) => m.healthStatus === "Healthy").length}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">Within target</p>
+                </div>
+                <div className="rounded-xl border border-border bg-card p-3.5">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Warning</p>
+                  <p className="text-xl font-bold text-iw-warning-fg mt-0.5">
+                    {filteredPlatformHealth.filter((m) => m.healthStatus === "Warning").length}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">Approaching threshold</p>
+                </div>
+                <div className="rounded-xl border border-border bg-card p-3.5">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Critical</p>
+                  <p className="text-xl font-bold text-iw-danger-fg mt-0.5">
+                    {filteredPlatformHealth.filter((m) => m.healthStatus === "Critical").length}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">Violating SLA</p>
+                </div>
+              </div>
+
+              {/* Platform Health Metrics Grid */}
+              {filteredPlatformHealth.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {filteredPlatformHealth.map((m) => {
+                    const isHealthy = m.healthStatus === "Healthy";
+                    const isWarning = m.healthStatus === "Warning";
+                    const statusBadge = isHealthy
+                      ? "bg-iw-forest-bright/10 text-iw-forest-bright border-iw-forest-bright/30"
+                      : isWarning
+                      ? "bg-iw-warning/10 text-iw-warning-fg border-iw-warning/30"
+                      : "bg-iw-danger/10 text-iw-danger-fg border-iw-danger/30";
+
+                    return (
+                      <div
+                        key={m.metricId || m.metricName}
+                        data-testid="platform-health-card"
+                        className="rounded-xl border border-border bg-card p-4 space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h4 className="text-sm font-semibold text-foreground">{m.metricName}</h4>
+                              <span className="text-[10px] px-1.5 py-0.2 rounded bg-muted text-muted-foreground">
+                                {m.metricType || "SLA"}
+                              </span>
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-0.5">{m.metricCategory}</p>
+                          </div>
+                          <span
+                            className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full border ${statusBadge}`}
+                          >
+                            {m.healthStatus}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 text-xs pt-2 border-t border-border/60">
+                          <div>
+                            <p className="text-[10px] text-muted-foreground">Current vs Target</p>
+                            <p className="text-sm font-semibold text-foreground mt-0.5">
+                              {m.currentValue} {m.unit}{" "}
+                              <span className="text-xs font-normal text-muted-foreground">
+                                / {m.targetValue} {m.unit}
+                              </span>
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-muted-foreground">Thresholds</p>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              Warn: {m.thresholdWarning} · Crit: {m.thresholdCritical}
+                            </p>
+                          </div>
+                        </div>
+
+                        {m.businessImpactStatement && (
+                          <p className="text-xs text-muted-foreground border-t border-border/40 pt-2">
+                            <span className="font-medium text-foreground">Impact: </span>
+                            {m.businessImpactStatement}
+                          </p>
+                        )}
+
+                        <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-1 border-t border-border/40">
+                          <span>Trend: {m.trendIsGood ? "Positive" : "Concerning"}</span>
+                          <span>Frequency: {m.measurementFrequency || "Continuous"}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                  <Activity className="w-8 h-8 mx-auto mb-2 text-muted-foreground/50" />
+                  <p className="font-medium text-foreground">No platform health telemetry recorded</p>
+                  <p className="text-xs text-muted-foreground mt-1 max-w-md mx-auto">
+                    Infrastructure metrics, latency SLIs, and uptime monitoring will appear here once telemetry collectors are bound.
+                  </p>
+                </div>
+              )}
+            </div>
           )}
         </div>
 

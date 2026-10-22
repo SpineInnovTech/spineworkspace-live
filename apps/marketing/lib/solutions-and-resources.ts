@@ -314,7 +314,7 @@ export const SOLUTION_DOCS: Record<string, SolutionDoc> = {
 
 export const SOLUTION_OVERVIEW = {
   seoTitle: "Solutions | Spine Workspace for Connected Teams",
-  metaDescription: "Discover context-led workflows for account success, revenue, operations, founders, and cross-functional teams.",
-  title: "Built for the work that crosses teams.",
-  lead: "Most important business outcomes do not belong to one application. They cross departments, conversations, approvals, and systems. Spine Workspace helps each role see the part they own without losing the larger story.",
+  metaDescription: "Different roles. Same shared context. Views adapt to the responsibility while authority and the business story stay governed.",
+  title: "Different roles. Same shared context.",
+  lead: "Views adapt to the responsibility. Authority and the business story stay governed. Spine Workspace helps each role see the part they own without losing the larger story.",
 } as const;
