@@ -110,4 +110,6 @@ SPINE-UI, SPINE-PROJ, SPINE-DOC.
 
 ## Pull request
 
-<!-- PR_URL -->
+- **PR #657 (non-draft, into `dev`):** https://github.com/SpineInnovTech/spineworkspace-live/pull/657
+- Status: open. Not merged, not deployed. Pairs with the marketing-site PR from `feat/marketing-content-master-refined`.
+- Vercel/Netlify PR checks fail for outside-account reasons.
