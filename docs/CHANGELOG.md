@@ -22,6 +22,20 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-OPS]** Remove Vercel/Netlify bindings from `spineworkspace-live` (2026-10-22).
+  Inventory confirmed the repo side carries no deploy binding to remove: no
+  repo webhook to vercel.com/netlify.com, no `netlify.toml`/`.vercelignore`/
+  `netlify/` functions, no Vercel/Netlify workflow deploy steps, no ruleset or
+  branch-protection required check naming Vercel/Netlify, no Vercel GitHub App.
+  Root `vercel.json` (`git.deploymentEnabled: false`) is KEPT — it is the
+  anti-binding safety rail required by `scripts/check-external-hosting-bindings.mjs`
+  and `docs/operations/DECOMMISSION_VERCEL_NETLIFY.md`; deleting it would re-open
+  auto-deploy risk and fail the policy check. The remaining binding — the
+  org-wide Netlify GitHub App (installation `124285122`, all repositories) that
+  posts the `integratewiseai` PR checks — is removable only via the org UI by an
+  owner. Evidence and the human click path:
+  `docs/evidence/2026-10-22/remove-vercel-netlify-bindings.md`.
+
 - **[SPINE-MEM · SPINE-DOC]** Make continuity mandatory for every agent (2026-10-22).
   - `AGENTS.md` adds *Continuity first: no agent starts as a silo*; `CLAUDE.md`, `GEMINI.md`, `.cursorrules` and a new `.github/copilot-instructions.md` point to it.
   - Shared session state: the desk `LATEST.md` and the data-only branch `origin/continuity/sessions`, written every 30 minutes by `session-harvest.py` from each agent's own history (read-only, redacted).
