@@ -32,6 +32,29 @@ Parent = Spine InnovTech Private Limited. Product = SpineWorkspace (`spineworksp
 
 ---
 
+## Continuity first: no agent starts as a silo (mandatory)
+
+Every agent working in this repository (local or cloud: Kiro, Codex, Claude Code, Cursor, Antigravity, Copilot, Devin, Jules, opencode, Windsurf) reads the shared session state before doing anything else, and continues from it.
+
+1. **Read the state first.**
+   - On the founder's machine: `$SPINE_VAULT/iw-spine-memory/LATEST.md` (all agents, all repos), then `STATUS.md`.
+   - In any checkout, including cloud sandboxes:
+
+     ```bash
+     git fetch -q origin continuity/sessions && git show origin/continuity/sessions:LATEST.md
+     ```
+
+2. **Continue; don't restart.** Pick up from the most recent relevant session. Do not redo work, re-open settled decisions, or create a parallel branch for the same problem. If you diverge, state why.
+3. **Check before touching shared files.** If a recent session touched the same files, branch or problem, read its summary first.
+4. **Leave a trace.**
+   - Local sessions are summarized automatically every 30 minutes by `session-harvest.py`. It reads each tool's own history, read-only and redacted.
+   - Cloud agents write the same content into their PR description: goal, decisions, files, commits and open items.
+   - Summaries never contain secrets, tokens or customer data.
+
+`continuity/sessions` is a data branch. Never merge it, branch from it, or edit it by hand.
+
+---
+
 ## E2E-first delivery priority (founder directive — 2026-10-09)
 
 Read and follow [`docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md`](docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md) before delivery, testing, deployment or credentials work. One complete, demonstrably working user journey has priority over **routine secret rotation, API-key churn and optional vault/infrastructure cleanup**. Only a verified compromised credential, a credential directly blocking that journey, or an immediate material security requirement justifies a minimal repair. Do not turn these exceptions into broad key-rotation projects. Preserve authorization and secret-safety boundaries.

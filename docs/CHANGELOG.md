@@ -22,6 +22,13 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-MEM · SPINE-DOC]** Make continuity mandatory for every agent (2026-10-22).
+  - `AGENTS.md` adds *Continuity first: no agent starts as a silo*; `CLAUDE.md`, `GEMINI.md`, `.cursorrules` and a new `.github/copilot-instructions.md` point to it.
+  - Shared session state: the desk `LATEST.md` and the data-only branch `origin/continuity/sessions`, written every 30 minutes by `session-harvest.py` from each agent's own history (read-only, redacted).
+  - **Proof:** 72 sessions summarized across 6 sources; 0 secret-pattern hits; 0 home paths on the published branch; shared working tree unchanged during publish.
+  - **Boundary:** instruction-level rule (not enforced); product-memory ingestion deferred until session-logs and the evolution route require authentication.
+  - **Evidence:** [continuity-first-rule.md](evidence/2026-10-22/continuity-first-rule.md).
+
 - **[SPINE-CAP · SPINE-SEC · SPINE-OPS]** Deliver Host-Derived Model Fabric, Provider Connect, and Governed Model Resolution (2026-10-20).
   - Implement dynamic model routing over connected hosts and 35+ inference providers via `@ai-sdk` language model abstraction without hardcoded runtime model dictionaries.
   - Map explicit `fast` tier requests to the fast capability floor and add `platform_managed` source kind for deployment-level keys without claiming sovereign tenant ownership.
