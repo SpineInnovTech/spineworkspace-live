@@ -13,11 +13,11 @@ const previewSource = readFileSync(
 );
 
 describe("product homepage human–AI story", () => {
-  it("leads with a shared workbench and human authority", () => {
-    expect(MARKETING_POSITIONING.hero.headline).toBe("One workbench for");
-    expect(MARKETING_POSITIONING.hero.accent).toBe("people and AI.");
-    expect(MARKETING_POSITIONING.hero.lead).toContain("shared business context");
-    expect(homeSource).toContain("AI builds the context. Humans keep the authority.");
+  it("leads with human governance and AI help", () => {
+    expect(MARKETING_POSITIONING.hero.headline).toBe("Humans govern the business.");
+    expect(MARKETING_POSITIONING.hero.accent).toBe("AI helps the work.");
+    expect(MARKETING_POSITIONING.hero.lead).toContain("shared context");
+    expect(homeSource).toContain("Humans govern the business. AI helps the work.");
   });
 
   it("tells the promised story in the approved order", () => {

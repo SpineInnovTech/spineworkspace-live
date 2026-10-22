@@ -31,7 +31,7 @@ export function OrbitalHeroBanner({ mode = "product" }: OrbitalHeroBannerProps) 
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0070DC] bg-[#EAF7FF] border border-[#D8ECFC] px-3 py-1 rounded-full shadow-sm">
               {isCorporate
                 ? "ENTERPRISE CONTEXT FABRIC & WORKSPACE"
-                : "THE COLLABORATIVE WORKSPACE"}
+                : "GOVERNED BUSINESS-CONTEXT WORKSPACE"}
             </span>
           </div>
 
@@ -41,18 +41,18 @@ export function OrbitalHeroBanner({ mode = "product" }: OrbitalHeroBannerProps) 
             </h1>
           ) : (
             <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-black text-[#002B64] tracking-tight leading-[1.12] mb-3">
-              One shared place for humans, AI, and your entire ecosystem.
+              Humans govern the business. <span className="text-[#0070DC]">AI helps the work.</span>
             </h2>
           )}
 
           <div className="text-xs sm:text-sm leading-relaxed mb-5 text-[#5E728B]">
             <strong className="text-[#0070DC] font-bold block mb-1">
-              AI builds the context. Humans stay in control.
+              Source systems stay authoritative. Authority stays with people.
             </strong>
             <span>
               {isCorporate
                 ? "Spine InnovTech builds the foundational data fabric powering SpineWorkspace — turning fragmented tools and autonomous AI into unified, trusted execution."
-                : "Bring connected work, business goals and human decisions into one place."}
+                : "SpineWorkspace assembles the shared context your team and AI need from the tools you already use. Your Twin prepares the next step. You decide. The story continues."}
             </span>
           </div>
 
@@ -87,7 +87,7 @@ export function OrbitalHeroBanner({ mode = "product" }: OrbitalHeroBannerProps) 
           <p className="text-xs text-[#8293A9] font-medium pt-2 border-t border-[#D8E5F0]/60">
             {isCorporate
               ? "Parent Company of SpineWorkspace · Governed Enterprise Foundation"
-              : "Keep your tools. Keep your AI. Move work forward together."}
+              : "Source systems stay authoritative · Authority stays with people · Context stays with the work"}
           </p>
         </div>
 

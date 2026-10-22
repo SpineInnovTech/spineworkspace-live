@@ -106,7 +106,7 @@ export function ProductHome() {
                 Start a pilot
               </a>
             </div>
-            <p className="ws-home-promise">AI builds the context. Humans keep the authority.</p>
+            <p className="ws-home-promise">Humans govern the business. AI helps the work.</p>
             <p className="ws-confidence-line">{MARKETING_POSITIONING.tagline}</p>
           </div>
           <div className="mt-8 w-full max-w-6xl mx-auto">

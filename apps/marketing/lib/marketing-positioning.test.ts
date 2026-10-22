@@ -12,11 +12,11 @@ describe("Marketing Positioning", () => {
   });
 
   it("has work-centered category", () => {
-    expect(MARKETING_POSITIONING.category).toBe("The connected workspace for people and AI");
+    expect(MARKETING_POSITIONING.category).toBe("The Governed Business-Context Workspace");
   });
 
   it("has doctrine tagline", () => {
-    expect(MARKETING_POSITIONING.tagline).toBe("Context you own. AI you rent. Approval in between.");
+    expect(MARKETING_POSITIONING.tagline).toBe("Source systems stay authoritative. Authority stays with people. Context stays with the work.");
   });
 
   it("has correct access CTA", () => {
@@ -26,7 +26,8 @@ describe("Marketing Positioning", () => {
   });
 
   it("summary describes workspace breadth not account-only", () => {
-    expect(MARKETING_POSITIONING.summary).toContain("AI Twin");
+    expect(MARKETING_POSITIONING.summary).toContain("governed workspace");
+    expect(MARKETING_POSITIONING.summary).toContain("existing tools keep the record");
     expect(MARKETING_POSITIONING.summary).not.toContain("Not a dashboard");
   });
 

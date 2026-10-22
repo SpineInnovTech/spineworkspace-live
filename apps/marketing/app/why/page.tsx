@@ -6,13 +6,13 @@ import type { SitePage } from "@/lib/page-content";
 
 const page: SitePage = {
   slug: "why",
-  seoTitle: "Why Spine Workspace | Shared Context With Human Control",
+  seoTitle: "Why Spine Workspace | Technology That Understands Business",
   metaDescription:
-    "See why Spine Workspace brings people and AI into one governed business context without replacing existing tools and connections.",
+    "SpineWorkspace is the workspace where business understanding is shared by people and AI and governed.",
   eyebrow: "The product difference",
-  title: "The human and the AI work on the same business context.",
+  title: "Technology should understand the business it serves.",
   lead:
-    "Agents gather context from scattered tools and hosts. The user sees the context behind each proposal and decides what happens.",
+    "SpineWorkspace is the workspace where that understanding is shared — by people and AI — and governed.",
   blocks: [
     { kind: "h2", text: "One shared reality, separate responsibilities" },
     {

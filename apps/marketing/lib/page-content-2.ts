@@ -13,10 +13,10 @@ export const PRODUCT_PAGES_2: Record<string, SitePage> = {
     slug: "platform",
     seoTitle: "Spine Platform | Control the Connected Workspace",
     metaDescription:
-      "Administer tenants, workspaces, connections, MCP networks, capabilities, governance, and environment health through the Spine Platform control plane.",
+      "Fabric holds the context. Workbench shows the work. Twin prepares. Runtime governs the outcome. Your tools keep the record.",
     eyebrow: "The operating control plane",
     title: "Give connected work a place to be governed.",
-    lead: "Workbench is where people do the work. Spine Fabric holds governed business context. Spine Runtime handles authorized execution. Spine Platform is where the environment behind that work is configured, observed, and controlled.",
+    lead: "Fabric holds the context. Workbench shows the work. Twin prepares. Runtime governs the outcome. Your tools keep the record.",
     blocks: [
       { kind: "h2", text: "The controls behind a connected workspace" },
       { kind: "defs", items: [
