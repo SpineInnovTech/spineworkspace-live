@@ -127,7 +127,7 @@ export function TacIntegrationHealthView() {
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-iw-gold">
           Monitoring
         </p>
-        <h1 className="mt-1 font-iw-serif text-3xl text-foreground text-pretty">Integration health</h1>
+        <h1 className="mt-1 font-iw-serif text-3xl text-foreground text-pretty">Platform Health</h1>
         <p className="mt-2 max-w-xl text-sm text-muted-foreground text-pretty">
           Accounts ordered by technical health score — unscored stays last.
         </p>
@@ -135,7 +135,7 @@ export function TacIntegrationHealthView() {
       <section className="overflow-hidden rounded-2xl border border-border bg-white border-[#E8E8E9]/75">
         {isLoading && accounts.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground" aria-live="polite">
-            Loading integration health…
+            Loading platform health…
           </p>
         ) : ranked.length === 0 ? (
           <div role="status" className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">

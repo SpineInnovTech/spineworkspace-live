@@ -186,6 +186,9 @@ export const RELOCATED_WORK_ITEMS: readonly RelocatedWorkItem[] = [
 /** Domains whose own Work keeps a relocated view (e.g. API Portfolio in TAS). */
 const RELOCATION_HOME_DOMAINS: Readonly<Record<string, readonly string[]>> = {
   "api-portfolio": ["technical-account-success"],
+  // Platform Health is a first-class Accounts Intelligence view on the TAS
+  // surface (founder instruction, 2026-10-22); it is not relocated there.
+  "platform-health": ["technical-account-success"],
   "people-team": ["humanresources"],
   "product-client": ["productengineering"],
   "product-views": ["productengineering"],

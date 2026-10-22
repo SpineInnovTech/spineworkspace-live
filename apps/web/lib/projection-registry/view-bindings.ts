@@ -4368,25 +4368,46 @@ export const TECHNICAL_ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRun
 export type TasDispositionRecord = AccountSuccessDispositionRecord ;
 
 export const TECHNICAL_ACCOUNT_SUCCESS_VIEW_DISPOSITIONS: readonly TasDispositionRecord[] = [
-  ...(
-    [
-      ["implementations", "implementation"],
-      ["integration-health", "integration-health"],
-      ["api-portfolio", "API"],
-      ["technical-reviews", "technical-review"],
-      ["escalations", "escalation"],
-      ["connectors", "connector"],
-      ["inbox", "notification"],
-      ["memory", "memory"],
-    ] as const
-  ).map(([viewId, entityLabel]) => ({
+  // Accounts Intelligence model (founder instruction, 2026-10-22): the TAS
+  // surface reuses the account-success L1 views through the authorized
+  // projection path, applied with a Technical Account lens. These views are
+  // rendered by the runtime registry (reused, not freshly donor-adapted), so
+  // they are recorded as `preserve`: a higher-fidelity sibling-projection
+  // surface already exists and is reused rather than re-bound from the donor
+  // pool. dashboard/accounts/tasks remain the reviewed TAS donor bindings.
+  ...[
+    "account-master",
+    "account-team",
+    "business-context",
+    "strategic-objectives",
+    "capability-assessment",
+    "value-streams",
+    "api-portfolio",
+    "platform-health",
+    "escalations",
+    "initiatives",
+    "risk-register",
+    "stakeholder-outcomes",
+    "engagement-log",
+    "success-plans",
+    "insights",
+  ].map((viewId) => ({
     viewId,
-    disposition: "defer" as const,
-    rationale: `No donor source carries ${entityLabel} vocabulary anywhere in components/l1 at a21b905 — the registered catalog pool (TAS_APP) is not vendored locally and no ${entityLabel} entity surface exists in the local donor pool. Deferred until a canonical ${entityLabel} contract or donor evidence exists; the view fails closed rather than fabricating ${entityLabel} records.`,
+    disposition: "preserve" as const,
+    rationale:
+      "Accounts Intelligence view reused from the account-success L1 surface through the authorized projection path (useWorkspaceEntities) under a Technical Account lens — the sibling projection already renders this entity from Spine with an honest empty state, so it is preserved and reused, not re-adapted from the donor pool or fabricated.",
   })),
+  // Donor-catalog-appended ids (TAS_APP) that the canonical Accounts
+  // Intelligence manifest does not declare as surfaces. They are appended by
+  // completeProjectionManifest from the donor catalog but carry no canonical
+  // product identity, so they stay deferred rather than rendering fabricated
+  // records. integration-health is the pre-rename catalog id — the canonical
+  // surface is now Platform Health (routed via the legacy alias).
   ...[
     "account-detail",
     "implementation-health",
+    "integration-health",
+    "technical-reviews",
     "risks",
     "adoption",
     "milestones",
@@ -4396,7 +4417,7 @@ export const TECHNICAL_ACCOUNT_SUCCESS_VIEW_DISPOSITIONS: readonly TasDispositio
     viewId,
     disposition: "defer" as const,
     rationale:
-      "Donor-catalog-appended id, not a canonical manifest view — appended by the technical-account-success donor catalog but the canonical manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
+      "Donor-catalog-appended id, not a canonical Accounts Intelligence manifest view — appended by the technical-account-success donor catalog but the canonical manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
   })),
 ];
 
