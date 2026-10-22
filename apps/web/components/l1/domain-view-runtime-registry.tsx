@@ -376,17 +376,74 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
   "technical-account-success": {
     dashboard: load(() => import("./technical-account-success/tac-workbench"), "TechnicalAccountWorkbench"),
     accounts: load(() => import("./technical-account-success/tac-views"), "TacAccountsView"),
+    escalations: load(() => import("./technical-account-success/tac-views"), "TacEscalationsView"),
+    // Accounts Intelligence views, rendered with a Technical Account lens by
+    // reusing the account-success L1 views through the authorized projection path.
+    "account-master": load(
+      () => import("@/components/domain-views/account-success/views/account-master-view"),
+      "AccountMasterView"
+    ),
+    "account-team": load(
+      () => import("@/components/domain-views/account-success/views/account-team-view"),
+      "AccountTeamView"
+    ),
+    "business-context": load(
+      () => import("@/components/domain-views/account-success/views/business-context-view"),
+      "BusinessContextView"
+    ),
+    "strategic-objectives": load(
+      () => import("@/components/domain-views/account-success/views/strategic-objectives-view"),
+      "StrategicObjectivesView"
+    ),
+    "capability-assessment": load(
+      () => import("@/components/domain-views/account-success/views/capabilities-view"),
+      "CapabilitiesView"
+    ),
+    "value-streams": load(
+      () => import("@/components/domain-views/account-success/views/value-streams-view"),
+      "ValueStreamsView"
+    ),
+    "api-portfolio": load(
+      () => import("@/components/domain-views/account-success/views/api-portfolio-view"),
+      "ApiPortfolioView"
+    ),
+    "platform-health": load(
+      () => import("@/components/domain-views/account-success/views/platform-health-view"),
+      "PlatformHealthView"
+    ),
+    // Legacy id "integration-health" now renders Platform Health (renamed).
     "integration-health": load(
-      () => import("./technical-account-success/tac-views"),
-      "TacIntegrationHealthView"
+      () => import("@/components/domain-views/account-success/views/platform-health-view"),
+      "PlatformHealthView"
     ),
-    escalations: load(
-      () => import("./technical-account-success/tac-views"),
-      "TacEscalationsView"
+    initiatives: load(
+      () => import("@/components/domain-views/account-success/views/initiatives-view"),
+      "InitiativesView"
     ),
-    tasks: load(() => import("./technical-account-success/tac-views"), "TacAccountsView"),
-    inbox: load(() => import("./technical-account-success/tac-workbench"), "TechnicalAccountWorkbench"),
-    memory: load(() => import("./technical-account-success/tac-workbench"), "TechnicalAccountWorkbench"),
+    "risk-register": load(
+      () => import("@/components/domain-views/account-success/views/risk-register-view"),
+      "RiskRegisterView"
+    ),
+    "stakeholder-outcomes": load(
+      () => import("@/components/domain-views/account-success/views/stakeholder-outcomes-view"),
+      "StakeholderOutcomesView"
+    ),
+    "engagement-log": load(
+      () => import("@/components/domain-views/account-success/views/engagement-log-view"),
+      "EngagementLogView"
+    ),
+    "success-plans": load(
+      () => import("@/components/domain-views/account-success/views/success-plans-view"),
+      "SuccessPlansView"
+    ),
+    tasks: load(
+      () => import("@/components/domain-views/account-success/views/task-manager-view"),
+      "TaskManagerView"
+    ),
+    insights: load(
+      () => import("@/components/domain-views/account-success/views/insights-view"),
+      "InsightsView"
+    ),
   },
   "book-of-records": {
     dashboard: load(

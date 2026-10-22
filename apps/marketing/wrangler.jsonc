@@ -48,6 +48,27 @@
       ],
       "vars": {
         "ENVIRONMENT": "production"
+        // Contact/get-started forms post to the public contact endpoint
+        // (gateway /api/v1/public/contact -> admin contactSubmissionHandler),
+        // the same endpoint the corporate site uses. The URL is a PUBLIC,
+        // build-time value named NEXT_PUBLIC_CONTACT_FORM_ACTION (not a
+        // secret). It is a Next build-time inline, resolved in next.config.mjs
+        // (default: https://gateway.spineworkspace.com/api/v1/public/contact,
+        // overridable by GATEWAY_URL or an explicit env), NOT a Worker runtime
+        // var, so nothing is set here.
+        //
+        // The endpoint is wired for real. On a network / CORS failure (fetch
+        // rejects, no response) the form shows an honest fallback + the
+        // company-contact pointer and keeps the visitor's input, so deploy
+        // order cannot break it.
+        //
+        // BLOCKER (separate gateway change, NOT this PR): production
+        // ALLOWED_ORIGINS (services/gateway/wrangler.toml:587, [env.prod]) does
+        // NOT list https://spineworkspace.com or https://www.spineworkspace.com,
+        // so a browser POST from this site is CORS-blocked and the honest
+        // fallback shows until the allowlist is updated and the gateway
+        // redeployed. See
+        // docs/evidence/2026-10-22/marketing-content-master-batch-5-forms.md.
       }
     }
   }

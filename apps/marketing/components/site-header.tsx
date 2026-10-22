@@ -7,49 +7,34 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
 import {
+  A11Y_LABELS,
+  CONTACT_FOR_EVALUATION,
   GET_STARTED,
   type NavGroup,
-  OPEN_WORKSPACE,
-  SIGN_IN,
   SITE_NAV,
   SITE_NAV_PRIMARY,
+  SOLUTIONS_MENU_SUPPORTING,
 } from "@/lib/site-structure";
-
-function isCurrent(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
-  if (href === "/product") {
-    return pathname === "/product" || (pathname.startsWith("/product/") && pathname !== "/product/how-it-works");
-  }
-  if (href === "/solutions") return pathname === "/solutions" || pathname.startsWith("/solutions/");
-  if (href === "/connect/hosts") return pathname.startsWith("/connect/");
-  return pathname === href;
-}
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 function isGroupCurrent(pathname: string, group: NavGroup): boolean {
-  if (group.href && pathname === group.href) return true;
-  if (group.label === "Product") {
-    return pathname === "/product" || (pathname.startsWith("/product/") && pathname !== "/product/platform");
+  if (group.href && group.href.startsWith("http")) return false;
+  if (group.label === "Product") return pathname === "/";
+  if (group.label === "Platform") {
+    return pathname === "/platform" || pathname.startsWith("/platform/");
   }
   if (group.label === "Solutions") {
     return pathname === "/solutions" || pathname.startsWith("/solutions/");
   }
-  if (group.label === "Connect") {
-    return pathname.startsWith("/connect/") || pathname === "/marketplace";
-  }
-  if (group.label === "Platform") {
-    return pathname === "/product/platform";
-  }
-  if (group.children) {
-    return group.children.some((child) => pathname === child.href);
-  }
+  if (group.href) return pathname === group.href;
   return false;
 }
 
 function Brand() {
   return (
-    <Link className="ws-logo" href="/" aria-label="Spine Workspace home">
+    <Link className="ws-logo" href="/" aria-label={`${MARKETING_POSITIONING.brand} home`}>
       <BrandMark />
-      <span>Spine Workspace</span>
+      <span>{MARKETING_POSITIONING.brand}</span>
     </Link>
   );
 }
@@ -119,10 +104,14 @@ export function SiteHeader() {
             const active = isGroupCurrent(pathname, group);
             const hasChildren = Boolean(group.children && group.children.length > 0);
             const isOpen = openMenu === group.label;
-            const isWide = group.children && group.children.length > 6;
+            const external = Boolean(group.href && group.href.startsWith("http"));
 
             if (!hasChildren && group.href) {
-              return (
+              return external ? (
+                <a key={group.label} className="ws-nav-link" href={group.href}>
+                  {group.label}
+                </a>
+              ) : (
                 <Link
                   key={group.label}
                   className="ws-nav-link"
@@ -158,22 +147,20 @@ export function SiteHeader() {
                 </button>
                 {isOpen && group.children ? (
                   <div
-                    className={
-                      isWide ? "ws-mega-panel ws-mega-panel-wide" : "ws-mega-panel ws-mega-panel-compact"
-                    }
+                    className="ws-mega-panel ws-mega-panel-compact"
                     role="region"
                     aria-label={`${group.label} navigation`}
                     onMouseEnter={clearTimers}
                   >
                     <div className="ws-mega-panel-head">
                       <span>{group.label}</span>
-                      {group.href ? (
+                      {group.href && !group.href.startsWith("http") ? (
                         <Link href={group.href} onClick={() => setOpenMenu(null)}>
                           Explore {group.label.toLowerCase()} <ArrowRight size={13} />
                         </Link>
                       ) : null}
                     </div>
-                    <div className={isWide ? "ws-mega-grid ws-mega-grid-wide" : "ws-mega-grid"}>
+                    <div className="ws-mega-grid">
                       {group.children.map((child) => (
                         <Link
                           key={child.href}
@@ -187,6 +174,9 @@ export function SiteHeader() {
                         </Link>
                       ))}
                     </div>
+                    {group.label === "Solutions" ? (
+                      <p className="ws-mega-note">{SOLUTIONS_MENU_SUPPORTING}</p>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -194,29 +184,30 @@ export function SiteHeader() {
           })}
         </nav>
         <div className="ws-bar-actions">
-          <a className="ws-bar-signin" href={OPEN_WORKSPACE.href}>{OPEN_WORKSPACE.label}</a>
-          <a className="ws-btn ws-btn-primary ws-bar-cta" href={GET_STARTED.href}>
+          <Link className="ws-bar-signin" href={CONTACT_FOR_EVALUATION.href}>
+            {CONTACT_FOR_EVALUATION.label}
+          </Link>
+          <Link className="ws-btn ws-btn-primary ws-bar-cta" href={GET_STARTED.href}>
             {GET_STARTED.label} <ArrowRight size={15} />
-          </a>
+          </Link>
           <details ref={detailsRef} className="ws-menu">
             <summary className="ws-menu-button">
-              <span>Menu</span>
-              <span className="ws-menu-close">Close</span>
+              <span>{A11Y_LABELS.openNav}</span>
+              <span className="ws-menu-close">{A11Y_LABELS.closeNav}</span>
             </summary>
             <nav className="ws-menu-panel" aria-label="Mobile navigation">
               {SITE_NAV_PRIMARY.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
+                  aria-current={pathname === item.href ? "page" : undefined}
                 >
                   {item.label}
                 </Link>
               ))}
               <div className="ws-menu-divider" aria-hidden="true" />
               {SITE_NAV.flatMap((group) => group.children ?? [])
-                .filter((child) => !SITE_NAV_PRIMARY.some((primary) => primary.href === child.href))
-                .slice(0, 10)
+                .slice(0, 12)
                 .map((child) => (
                   <Link
                     key={child.href}
@@ -227,9 +218,8 @@ export function SiteHeader() {
                   </Link>
                 ))}
               <div className="ws-menu-divider" aria-hidden="true" />
-              <a href={OPEN_WORKSPACE.href}>{OPEN_WORKSPACE.label}</a>
-              <a href={SIGN_IN.href}>{SIGN_IN.label}</a>
-              <a href={GET_STARTED.href}>Get started</a>
+              <Link href={CONTACT_FOR_EVALUATION.href}>{CONTACT_FOR_EVALUATION.label}</Link>
+              <Link href={GET_STARTED.href}>{GET_STARTED.label}</Link>
             </nav>
           </details>
         </div>
