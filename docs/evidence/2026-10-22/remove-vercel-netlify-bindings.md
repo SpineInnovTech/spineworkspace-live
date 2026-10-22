@@ -97,6 +97,17 @@ So `vercel.json` is **not** a binding — it is the thing that **prevents** a bi
 
 No code, no config, no ruleset, no environment, no webhook, no app change is made by this PR — because none was needed or safely possible from this session's token.
 
+## Post-PR verification (2026-10-22)
+
+`gh pr checks 662` after the push: the three `integratewiseai` Netlify checks
+(`Header rules`, `Pages changed`, `Redirect rules`) **still fire** on #662 — as
+expected, because the org-wide Netlify GitHub App is still installed. This
+confirms the diagnosis: no repo-side change can stop these checks; only the
+org-owner UI step above removes them. `ci/circleci: gate` runs as normal.
+Re-verified after the push: webhook unchanged (`api.builder.io` only), Netlify
+installation `124285122` unchanged, ruleset 25303833 rules unchanged
+(`deletion`, `non_fast_forward`, `pull_request`), policy check still passes.
+
 ---
 
 ## Remaining human step (needs org owner)
