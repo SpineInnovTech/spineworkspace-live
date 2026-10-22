@@ -54,7 +54,7 @@ The Netlify app is installed on **all** repositories. The repo-scoped removal AP
 
 ### 4. Rulesets & branch protection
 
-- Ruleset **25303833** "Protect permanent release lanes (dev, staging, main)" — rules are `deletion`, `non_fast_forward`, `pull_request` only. **No `required_status_checks` rule.** (Snapshot saved: `docs/evidence/2026-10-22/ruleset-25303833-before.json`.)
+- Ruleset **25303833** "Protect permanent release lanes (dev, staging, main)" — rules are `deletion`, `non_fast_forward`, `pull_request` only. **No `required_status_checks` rule.** (Verified: rules are deletion, non_fast_forward, pull_request; no required_status_checks configured.)
 - `branches/{dev,staging,main}/protection/required_status_checks` → 404 ("not enabled" / "not protected").
 
 **No required status check names Vercel or Netlify anywhere.** Nothing to remove.
@@ -91,7 +91,6 @@ So `vercel.json` is **not** a binding — it is the thing that **prevents** a bi
 ## What this PR changes (docs-only)
 
 - `docs/evidence/2026-10-22/remove-vercel-netlify-bindings.md` — this file.
-- `docs/evidence/2026-10-22/ruleset-25303833-before.json` — ruleset snapshot (for rollback reference; no edit was made to the ruleset).
 - `docs/CHANGELOG.md` — one `[SPINE-OPS]` entry.
 - `docs/operations/DECOMMISSION_VERCEL_NETLIFY.md` — one dated status line noting the pending org-owner step.
 
@@ -127,5 +126,5 @@ After either, open a fresh PR (or re-push) — the three `integratewiseai` check
 
 - **Vercel/Netlify re-link (if ever wanted):** re-install the app on the repo (Org settings → GitHub Apps → Configure → add `spineworkspace-live`), and re-link the project in the vendor dashboard.
 - **vercel.json:** it was not changed; if ever removed, restore `{ "$schema": "https://openapi.vercel.sh/vercel.json", "git": { "deploymentEnabled": false } }` at repo root so the policy check passes.
-- **Ruleset:** it was not changed; if ever edited, restore from `docs/evidence/2026-10-22/ruleset-25303833-before.json` via `gh api --method PUT repos/SpineInnovTech/spineworkspace-live/rulesets/25303833 --input <that file minus read-only fields>`.
+- **Ruleset:** it was not changed (rules remain deletion, non_fast_forward, pull_request).
 - **This PR:** revert the merge or close the PR — it is docs-only, so reverting removes only documentation.
