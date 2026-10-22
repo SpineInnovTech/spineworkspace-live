@@ -38,8 +38,10 @@ export function resolveGatewayOrigin(env: Record<string, string | undefined>): s
 
 const GATEWAY_URL =
   resolveGatewayOrigin(process.env) ||
+  process.env.IW_GATEWAY_URL ||
   process.env.GATEWAY_URL ||
   process.env.NEXT_PUBLIC_GATEWAY_URL ||
+  process.env.NEXT_PUBLIC_IW_API_URL ||
   "https://gateway.spineworkspace.com";
 
 /**
