@@ -5,14 +5,11 @@
 // account blocked) — this worker is the governed replacement so apex/www run
 // on Cloudflare like every other app.
 //
-// Deployable environments:
-//   env.test → spineworkspace-marketing-test on marketing-site.test.spineworkspace.com
-//   env.prod → spineworkspace-marketing on spineworkspace.com + www.spineworkspace.com
-//
-// Build + deploy:  pnpm --filter @spineworkspace/marketing deploy:cf:test | deploy:cf:prod
+// Active environments: local development and production only.
+// Deploy: pnpm --filter @spineworkspace/marketing deploy:cf:prod
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "spineworkspace-marketing-local",
+  "name": "spineworkspace-marketing-dev",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -24,19 +21,6 @@
   "preview_urls": false,
   "observability": { "enabled": true },
   "env": {
-    "test": {
-      "name": "spineworkspace-marketing-test",
-      "workers_dev": false,
-      "preview_urls": false,
-      // Dedicated staging hostname — marketing.test.spineworkspace.com is the
-      // marketing DOMAIN view inside the workbench (apps/web), not this site.
-      "routes": [
-        { "pattern": "marketing-site.test.spineworkspace.com", "custom_domain": true }
-      ],
-      "vars": {
-        "ENVIRONMENT": "test"
-      }
-    },
     "prod": {
       "name": "spineworkspace-marketing",
       "workers_dev": false,

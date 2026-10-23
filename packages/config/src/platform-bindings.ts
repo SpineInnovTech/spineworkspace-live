@@ -31,6 +31,11 @@ export type EnvironmentPickerEntry = {
 export type PlatformBindingsDocument = {
   version: number;
   environment_picker?: EnvironmentPickerEntry[];
+  deployment_policy?: {
+    active_environments: string[];
+    aliases?: Record<string, string>;
+    reference_public_sites?: Record<string, string>;
+  };
   flags?: Record<string, FlagSpec>;
   url_literals?: Record<string, Record<string, string>>;
   url_rules?: UrlRulesMap;
@@ -78,7 +83,8 @@ export function resolvePlatformBindings(
   const picker = bindingsDoc.environment_picker ?? [];
   const pickerForEnv = picker.find((e) => e.spine_env === spineEnv);
   const publicSitesEnv =
-    pickerForEnv?.public_sites_env ?? process.env.SPINE_PUBLIC_SITES_ENV ?? spineEnv;
+    pickerForEnv?.public_sites_env ?? process.env.SPINE_PUBLIC_SITES_ENV ??
+    bindingsDoc.deployment_policy?.reference_public_sites?.[spineEnv] ?? spineEnv;
 
   const publicSites = resolvePublicSiteUrls(configRoot, publicSitesEnv, process.env);
 

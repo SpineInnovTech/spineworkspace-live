@@ -31,6 +31,13 @@
 Do not use "complete," "done," "implemented," or "live" without one of these
 statuses. Historical validation is context, not go-live evidence.
 
+## Current founder testing and environment decision — 23 October 2026
+
+| Scope | Status | Evidence and remaining boundary |
+| --- | --- | --- |
+| Dev/prod Worker estate; retired test frontends | Demonstrated | [Environment evidence](evidence/2026-10-23/dev-prod-environments.md): 54 → 50 Workers; zero test Workers/domains; 22 policy/release and 37 config tests pass. Older test-lane rows below are historical evidence, not active deployment instructions. |
+| Canonical product IA, sign-in recovery and simpler onboarding | In progress | Source committed and pushed; 87 focused auth/onboarding tests pass. Production frontend upload needs Workers Paid after telemetry reproduced the Free-plan 10 ms CPU limit. User is upgrading. Signed-in account review and the newly requested Magic UI presentation pass remain open. [Release evidence](evidence/2026-10-23/identity-onboarding-production.md). |
+
 ## TEST lane go-live — tiered gaps (7 October 2026)
 
 ### Public marketing presentation — 18 October 2026

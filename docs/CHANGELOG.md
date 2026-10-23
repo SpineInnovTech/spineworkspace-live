@@ -22,6 +22,13 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-OPS]** Reduce active environments to dev and prod (2026-10-23).
+  - Retired three test frontends and an unbound local marketing duplicate after checking the complete service-binding/domain closure: 54 → 50 deployed Workers, with 22 test-domain attachments removed. Active environment selection and publish guards now allow dev/prod; browser test deployment targets are retired. Source/reference configuration and application data are preserved.
+  - **Proof:** Fresh Cloudflare inventory confirms 50 Workers and no test Workers/domains; 22/22 policy/release tests and 37/37 config tests pass, plus release YAML, shell syntax and deployment policy checks.
+  - **Boundary:** The production marketing release is verified. The new product frontend upload is blocked by the Free-plan CPU cap while the user upgrades; no billing change or signed-in product success is claimed.
+  - **Trace:** SPINE-OPS · SPINE-AUTH · SPINE-UI.
+  - **Evidence:** [dev-prod-environments.md](evidence/2026-10-23/dev-prod-environments.md).
+
 - **[SPINE-AUTH / SPINE-UI / SPINE-OPS]** Recover interrupted sign-in and simplify onboarding (2026-10-23).
   - Embedded identity flows now return to their current login/signup host with the safe intended destination. A failed provider flow can be restarted explicitly. First-run UI no longer substitutes a tenant identifier for an organization name or exposes MCP endpoint/copy instructions; optional connection setup uses the canonical product route. Existing membership stays distinct from its display label in the later onboarding flow.
   - **Proof:** New regressions failed before the fixes; 87/87 focused auth/onboarding tests pass across 17 files, affected lint passes, real web typecheck passes, production Next/OpenNext builds and Wrangler dry runs pass.

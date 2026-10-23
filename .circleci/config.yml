@@ -1,5 +1,5 @@
 # ────────────────────────────────────────────────────────────────────────────
-# CircleCI — test gate + manual release pipelines (dev / test / prod)
+# CircleCI — test gate + manual release pipelines (dev / prod)
 #
 # Why CircleCI: GitHub Actions is unusable for this org's private repos
 # (Actions billing lock since 2026-07-22 — every run dies as startup_failure
@@ -13,7 +13,7 @@
 #                 non-blocking until their pre-existing debt is fixed;
 #                 promote to hard when green.
 #
-# Pipeline 2 — `deploy-*` (MANUAL ONLY, parameterized): release to dev/test/prod.
+# Pipeline 2 — `deploy-*` (MANUAL ONLY, parameterized): release to dev/prod.
 #   Mirrors deploy-workers/deploy-gateway/deploy-services/deploy-cloudflare.yml.
 #   Triggered from the CircleCI UI ("Trigger Pipeline") or API with parameters.
 #   Push-triggered publishing is deliberately impossible — the repo's
@@ -51,17 +51,17 @@ parameters:
     default: ""
     description: >-
       Empty = normal test-gate pipeline. bootstrap = one-shot release plans for
-      dev/test/prod (Smart Deployments environment registration). services = core Worker release via
+      dev/prod (Smart Deployments environment registration). services = core Worker release via
       release:deploy (excludes gateway — use component=gateway), gateway =
       Gateway promotion (contract-guarded), pages = Cloudflare Pages build+publish.
   deploy_environment:
     type: enum
-    enum: ["", "dev", "test", "prod"]
+    enum: ["", "dev", "prod"]
     default: ""
     description: >-
       dev = remote top-level (dev-profile) deploys, supported for
       gateway/intelligence/pipeline only (core profile dev is local-only per
-      deploy-platform.sh). test = customer-zero. prod = external (guarded).
+      deploy-platform.sh). dev = development. prod = production (guarded).
   deploy_service:
     type: string
     default: "core"
@@ -158,8 +158,8 @@ commands:
             EVIDENCE="<< parameters.evidence >>"
 
             [ -n "$COMPONENT" ]  || fail "deploy_component required (services|gateway|pages)"
-            [ -n "$ENVIRONMENT" ] || fail "deploy_environment required (dev|test|prod)"
-            case "$ENVIRONMENT" in dev|test|prod) ;; *) fail "invalid deploy_environment: $ENVIRONMENT" ;; esac
+            [ -n "$ENVIRONMENT" ] || fail "deploy_environment required (dev|prod)"
+            case "$ENVIRONMENT" in dev|prod) ;; *) fail "invalid deploy_environment: $ENVIRONMENT" ;; esac
             case "$COMPONENT" in services|gateway|pages) ;; *) fail "invalid deploy_component: $COMPONENT" ;; esac
 
             # Never publish on push — deployment-policy equivalent (policy script
@@ -196,6 +196,7 @@ jobs:
           command: |
             mkdir -p /tmp/circleci-test-results
             pnpm run test:deployment-policy
+            pnpm run test:deployment-environments
             pnpm run check:deployment-policy
             pnpm run test:external-hosting
             pnpm run check:external-hosting
@@ -326,7 +327,7 @@ jobs:
             COMPONENT="<< parameters.component >>"
             ENVIRONMENT="<< parameters.environment >>"
             if [ "$COMPONENT" != "gateway" ] || [ "$ENVIRONMENT" = "dev" ]; then
-              echo "Not a guarded Gateway test/prod release — skipping."
+              echo "Not a guarded Gateway production release — skipping."
               exit 0
             fi
             node --test scripts/gateway/deployment-guard.test.mjs
@@ -341,7 +342,7 @@ jobs:
           command: |
             set -euo pipefail
             # Registers Smart Deploy environments and components (plan only; no publish).
-            for env in dev test prod; do
+            for env in dev prod; do
               for component in services gateway pages; do
                 echo "Planning bootstrap-${component}-${env} @ ${env}…"
                 circleci run release plan "bootstrap-${component}-${env}" \
@@ -487,7 +488,7 @@ workflows:
     jobs:
       - bootstrap-deploy-environments
 
-  deploy-dev-test-dry:
+  deploy-dev-dry:
     when:
       and:
         - not:
@@ -517,7 +518,7 @@ workflows:
           confirm_production: << pipeline.parameters.confirm_production >>
           evidence: << pipeline.parameters.test_release_evidence >>
 
-  deploy-dev-test-live:
+  deploy-dev-live:
     when:
       and:
         - not:

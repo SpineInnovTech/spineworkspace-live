@@ -11,10 +11,10 @@ on:
       environment:
         description: "Target Gateway surface"
         required: true
-        default: test
+        default: dev
         type: choice
         options:
-          - test
+          - dev
           - prod
       dry_run:
         description: "Validate only. Do not publish."
@@ -27,7 +27,7 @@ on:
         default: false
         type: boolean
       test_release_evidence:
-        description: "Required for prod: successful test Gateway release evidence"
+        description: "Required for prod: successful development Gateway validation evidence"
         required: false
         type: string
 
@@ -47,7 +47,7 @@ jobs:
     name: Promote Gateway to ${{ inputs.environment }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    environment: ${{ inputs.environment == 'prod' && 'production' || 'test' }}
+    environment: ${{ inputs.environment == 'prod' && 'production' || 'dev' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

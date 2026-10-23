@@ -1,25 +1,19 @@
 // apps/web on Cloudflare Workers via OpenNext (@opennextjs/cloudflare).
 //
-// Deployable environments: `env.test` (worker `spineworkspace-web-test`) and
-// `env.prod` (worker `spineworkspace-web`). Prod mirrors test exactly —
-// same 19 work hosts on spineworkspace.com, GATEWAY service binding →
-// the prod gateway. Activation still goes through the governed release:
-// the workers-builds manifest deploys prod via `upload` (version staged,
-// no traffic) until the release step promotes it.
-//
-// Build + deploy:  pnpm --filter <web> deploy:cf:test | deploy:cf:prod
-//   (NEXT_PUBLIC_* are inlined at build time, so the build script exports the
-//   same values as the env's vars below.)
+// Active environments: local development and production (spineworkspace-web).
+// The separate test Worker estate is retired by the founder's 2026-10-23 decision.
+// Identity, Gateway and MCP keep their existing protocol owners and hosts.
+// NEXT_PUBLIC values must be inlined using the production build command.
 // Secrets (never committed): IW_ONBOARDING_SECRET via
-//   wrangler secret put IW_ONBOARDING_SECRET --env test|--env prod
+//   wrangler secret put IW_ONBOARDING_SECRET --env prod
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "spineworkspace-web-local",
+  "name": "spineworkspace-web-dev",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // Next.js server rendering needs more than the 10 ms budget observed on
-  // the live sign-in failure. Requires the existing Workers Paid entitlement.
+  // the live sign-in failure. Requires Workers Paid; Free enforces a 10 ms cap.
   "limits": { "cpu_ms": 30000 },
   "assets": {
     "directory": ".open-next/assets",
@@ -30,63 +24,12 @@
   "observability": { "enabled": true },
   "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
   "env": {
-    "test": {
-      "name": "spineworkspace-web-test",
-      "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
-      "workers_dev": false,
-      "preview_urls": false,
-      // Worker Custom Domains: <host>.test.spineworkspace.com for the 15 work
-      // hosts + web-served common hosts. auth/mcp/gateway(.test) are owned by
-      // other workers and are NOT listed. Internal hosts are never routed here.
-      "routes": [
-        { "pattern": "account-success.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "technical-account-success.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "businessops.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "finance.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "sales.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "marketing.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "content.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "service.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "productengineering.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "personal.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "humanresources.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "legal.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "support.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "founderops.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "ops.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "onboarding.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "activation.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "platform.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "marketplace.test.spineworkspace.com", "custom_domain": true },
-        { "pattern": "connector.test.spineworkspace.com", "custom_domain": true }
-      ],
-      "vars": {
-        "ENVIRONMENT": "test",
-        // Public URLs remain for browser/client and local `next dev`; server RSC prefers GATEWAY binding.
-        "NEXT_PUBLIC_GATEWAY_URL": "https://gateway.test.spineworkspace.com",
-        "IW_GATEWAY_URL": "https://gateway.test.spineworkspace.com",
-        "GATEWAY_URL": "https://gateway.test.spineworkspace.com",
-        "NEXT_PUBLIC_DESCOPE_PROJECT_ID": "P3KImUawqbaEhUX8Ihoep2ojGTNt",
-        "DESCOPE_PROJECT_ID": "P3KImUawqbaEhUX8Ihoep2ojGTNt"
-      },
-      "services": [
-        {
-          "binding": "GATEWAY",
-          "service": "spineworkspace-gateway"
-        },
-        {
-          "binding": "PROJECTION_CANVAS",
-          "service": "spineworkspace-gateway",
-          "entrypoint": "ProjectionCanvas"
-        }
-      ]
-    },
     "prod": {
       "name": "spineworkspace-web",
       "workers_dev": false,
       "preview_urls": false,
       // Worker Custom Domains: <host>.spineworkspace.com for the 15 work
-      // hosts + web-served common hosts — the prod mirror of env.test.
+      // hosts + web-served common hosts — the production surface.
       // auth/mcp/gateway are owned by other workers and are NOT listed.
       "routes": [
         { "pattern": "account-success.spineworkspace.com", "custom_domain": true },

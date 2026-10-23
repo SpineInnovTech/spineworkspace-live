@@ -8,6 +8,7 @@ fail() { echo "ERROR: $*" >&2; exit 1; }
 : "${SERVICE:=core}"
 : "${PAGES_TARGET:=web}"
 : "${DRY_RUN:=true}"
+ENVIRONMENT="$(node scripts/deployment-environment.mjs "$ENVIRONMENT")"
 
 case "$COMPONENT" in
   services)

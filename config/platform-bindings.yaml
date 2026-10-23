@@ -5,28 +5,30 @@
 
 version: 1
 
+# Current operating decision: development and production only. Local is a dev
+# execution mode. Dormant test/UAT files remain reference inputs for future use.
+deployment_policy:
+  active_environments: [dev, prod]
+  aliases:
+    local: dev
+    development: dev
+    production: prod
+    external: prod
+    external-users: prod
+    external_users: prod
+  # Offline/reference compilation remains available without advertising or
+  # enabling these old deployment lanes.
+  reference_public_sites:
+    local: dev
+    uat: test
+    staging: test
+
 environment_picker:
-  - spine_env: local
-    label: Local
-    deployment: local
-    public_sites_env: dev
-    note: Mock gateway :8786, web :3000 — set SPINE_LOCAL_DEV=true
   - spine_env: dev
     label: Development
     deployment: local
     public_sites_env: dev
-  - spine_env: test
-    label: Test
-    deployment: cloudflare-test
-    public_sites_env: test
-  - spine_env: uat
-    label: UAT
-    deployment: cloudflare-uat
-    public_sites_env: test
-  - spine_env: staging
-    label: Staging
-    deployment: cloudflare-uat
-    public_sites_env: test
+    note: Local development; no parallel test Worker mesh
   - spine_env: prod
     label: Production
     deployment: cloudflare-prod

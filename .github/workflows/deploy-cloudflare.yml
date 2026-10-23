@@ -3,7 +3,7 @@
 #
 # Production publishing is deliberately impossible from push events. A
 # production release must be dispatched from main, explicitly confirmed,
-# carry test-release evidence, and pass the protected production environment.
+# carry validation evidence, and pass the protected production environment.
 # ────────────────────────────────────────────────────────────────────────
 name: Release Pages Manually
 
@@ -21,16 +21,11 @@ on:
       environment:
         description: "Release surface"
         required: true
-        default: preview
+        default: dev
         type: choice
         options:
-          - preview
+          - dev
           - production
-      branch_label:
-        description: "Preview label; ignored for production"
-        required: false
-        default: preview
-        type: string
       dry_run:
         description: "Build and validate only; do not publish"
         required: true
@@ -42,7 +37,7 @@ on:
         default: false
         type: boolean
       test_release_evidence:
-        description: "Required for production: validated preview run URL or change record"
+        description: "Required for production: development validation run URL or change record"
         required: false
         type: string
 
@@ -61,7 +56,7 @@ jobs:
     name: ${{ inputs.dry_run == true && 'Preflight' || 'Release' }} ${{ inputs.target }} to ${{ inputs.environment }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: ${{ inputs.environment == 'production' && 'production' || 'test' }}
+    environment: ${{ inputs.environment == 'production' && 'production' || 'dev' }}
     steps:
       - name: Checkout selected release commit
         uses: actions/checkout@v4
@@ -92,7 +87,7 @@ jobs:
             exit 1
           fi
           if [ -z "$TEST_RELEASE_EVIDENCE" ]; then
-            echo "::error::Production releases require validated preview evidence."
+            echo "::error::Production releases require development validation evidence."
             exit 1
           fi
 
@@ -123,11 +118,7 @@ jobs:
           if [ "${{ inputs.environment }}" = "production" ]; then
             branch="main"
           else
-            raw="${{ inputs.branch_label }}"
-            branch=$(echo "$raw" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | cut -c1-28)
-            if [ -z "$branch" ] || [ "$branch" = "main" ] || [ "$branch" = "production" ]; then
-              branch="preview-$(echo "$GITHUB_SHA" | cut -c1-7)"
-            fi
+            branch="dev"
           fi
 
           if [ "${{ inputs.target }}" = "web" ]; then

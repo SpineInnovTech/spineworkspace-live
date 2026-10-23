@@ -42,8 +42,7 @@ describe("platform-bindings.yaml", () => {
     const resolved = resolvePlatformConfiguration({ spineEnv: "prod", deployment: "cloudflare-prod" });
     const picker = (resolved.effective.bindings as { environmentPicker: { spine_env: string }[] })
       .environmentPicker;
-    expect(picker.some((e) => e.spine_env === "prod")).toBe(true);
-    expect(picker.some((e) => e.spine_env === "local")).toBe(true);
+    expect(picker.map((e) => e.spine_env)).toEqual(["dev", "prod"]);
   });
 
   it("merges public site URLs for the picker public_sites_env", () => {

@@ -14,7 +14,7 @@
 #
 # Usage: ./scripts/deploy-production.sh [options]
 #   --target=frontend|workers|all    What to deploy (default: frontend)
-#   --env=production|staging         Environment (default: production)
+#   --env=production|dev         Environment (default: production)
 #   --skip-tests                     Skip test suite (emergency only)
 #   --dry-run                        Validate without deploying
 #   --force                          Skip confirmation prompts
@@ -44,7 +44,7 @@ LOG_FILE="/tmp/deploy-${DEPLOYMENT_ID}.log"
 
 # Default values
 TARGET="frontend"
-ENV="staging"
+ENV="dev"
 SKIP_TESTS=false
 DRY_RUN=false
 FORCE=false
@@ -62,7 +62,7 @@ for arg in "$@"; do
             echo ""
             echo "Options:"
             echo "  --target=frontend|workers|all   Deployment target (default: frontend)"
-            echo "  --env=production|staging        Environment (default: production)"
+            echo "  --env=production|dev        Environment (default: production)"
             echo "  --skip-tests                    Skip validation (emergency only)"
             echo "  --dry-run                       Validate without deploying"
             echo "  --force                         Skip confirmation prompts"
@@ -72,21 +72,16 @@ for arg in "$@"; do
     esac
 done
 
-# Normalize environment
-if [[ "$ENV" == "prod" || "$ENV" == "production" ]]; then
-    ENV_SHORT="prod"
-    CF_BRANCH="main"
-    DOPPLER_CONFIG="prd_web"
-    IS_PRODUCTION=true
-elif [[ "$ENV" == "stg" || "$ENV" == "staging" || "$ENV" == "test" ]]; then
-    ENV_SHORT="test"
-    CF_BRANCH="staging"
-    DOPPLER_CONFIG="stg_web"
-    IS_PRODUCTION=false
-else
-    echo -e "${RED}✗ Invalid environment: $ENV${NC}"
-    exit 1
+# Retired lanes fail before accessing credentials or deployment tools.
+ENV="$(node "$ROOT_DIR/scripts/deployment-environment.mjs" "$ENV")"
+if [[ "$ENV" == "dev" ]]; then
+    echo "Development uses pnpm dev / wrangler dev. Use the explicit production release for publication."
+    exit 2
 fi
+ENV_SHORT="prod"
+CF_BRANCH="main"
+DOPPLER_CONFIG="prd_web"
+IS_PRODUCTION=true
 
 # ============================================================================
 # Logging & Observability

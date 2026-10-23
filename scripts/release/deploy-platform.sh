@@ -6,8 +6,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
 
-ENVIRONMENT="test"
-CANONICAL_PROFILE="customer-zero"
+ENVIRONMENT="dev"
+CANONICAL_PROFILE="dev"
 SERVICE="core"
 DRY_RUN=false
 CONFIRM_PRODUCTION=false
@@ -18,18 +18,19 @@ usage() {
 Usage: scripts/release/deploy-platform.sh [options]
 
 Options:
-  --environment <customer-zero|external>  Target deployment profile (default: customer-zero)
-                                          Aliases: test -> customer-zero, prod -> external
+  --environment <dev|prod>  Target deployment environment (default: dev)
+                                          Aliases: local -> dev, production/external -> prod
   --service <core|name>                   Core release profile or one core service (default: core)
   --dry-run                               Build and validate with Wrangler without publishing
   --confirm-production                    Required for a non-dry production deployment
   --allow-wrangler-warnings               Publish despite Wrangler configuration warnings
   --help                                  Show this help
 
-The 3 Canonical Platform Profiles:
-  1. dev           - Local sandbox / development (`pnpm dev` / `wrangler dev`)
-  2. customer-zero - SpineWorkspace internal dogfooding (test environment)
-  3. external      - Production multi-tenant enterprise surface (prod environment)
+Active deployment environments:
+  1. dev  - Local development (pnpm dev / wrangler dev)
+  2. prod - Production, including current founder testing
+
+Test, UAT, staging, and preview Worker deployments are retired.
 
 Local development is run with `pnpm dev` or `wrangler dev`; it is not a
 remote deployment target. Production deployments also require a Cloudflare
@@ -74,24 +75,13 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-case "$ENVIRONMENT" in
-  test|customer-zero|customer_zero|cz)
-    ENVIRONMENT="test"
-    CANONICAL_PROFILE="customer-zero"
-    ;;
-  prod|production|external|external-users|external_users)
-    ENVIRONMENT="prod"
-    CANONICAL_PROFILE="external"
-    ;;
-  dev|development|local)
-    echo "Local development is run with 'pnpm dev' or 'wrangler dev'; it is not a remote deploy target." >&2
-    exit 2
-    ;;
-  *)
-    echo "Deployments target customer-zero (test) or external (prod)." >&2
-    exit 2
-    ;;
-esac
+# Retired lanes fail before validation, credential access, or any publication.
+ENVIRONMENT="$(node "$ROOT_DIR/scripts/deployment-environment.mjs" "$ENVIRONMENT")"
+if [[ "$ENVIRONMENT" == "dev" ]]; then
+  echo "Development runs with pnpm dev or wrangler dev; no parallel test Workers are deployed." >&2
+  exit 2
+fi
+CANONICAL_PROFILE="external"
 
 if [[ "$ENVIRONMENT" == "prod" && "$DRY_RUN" != true ]]; then
   if [[ "$CONFIRM_PRODUCTION" != true ]]; then
