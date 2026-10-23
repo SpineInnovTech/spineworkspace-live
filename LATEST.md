@@ -10,7 +10,7 @@ _Window: last 72h · 7 sessions (1 trivial omitted) · latest activity 2026-10-2
   Ongoing adversarial testing, deployment preflight checks, and security validation for SpineWorkspace
 - **Repo Map Creation** — Codebase Review & QA · antigravity · spineworkspace-live · 22 Oct 16:27 → [summary](sessions/2026-10-22/antigravity-9d35bddac1c0.md)
   Initiated multi-agent collaboration to map repository structure and components
-- **Legal Name Update and Branch Rebase** — Codebase Review & QA · kiro-ide · spineworkspace-live · 21 Oct 13:08 → [summary](sessions/2026-10-21/kiro-ide-abd12fef3baa.md)
+- **Legal Name Update and Branch Rebase** — Codebase Review & QA · kiro-ide · spineworkspace-live · 21 Oct 13:08 · idle 2d → [summary](sessions/2026-10-21/kiro-ide-abd12fef3baa.md)
   Legal name fix committed, marketing branch rebased but conflicts remain between dev and feature branches
 - **Host-Derived Model Fabric Implementation** — Agent Tooling · antigravity · spineworkspace-live · 21 Oct 09:50 · idle 2d → [summary](sessions/2026-10-21/antigravity-ca09f649d8ec.md)
   Architectural plan created with provider-agnostic SDK framework and routing invariant decisions
