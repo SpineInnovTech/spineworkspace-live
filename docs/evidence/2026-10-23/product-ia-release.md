@@ -16,3 +16,18 @@ The user requested committing and pushing the complete conversation work, then d
 Build with explicit test Gateway/identity public configuration, package with the existing OpenNext adapter, validate Worker bindings in a dry run, deploy the existing frontend target, then verify public routes and version metadata. No schema/data migration is needed. Preserve the previously deployed test version as the rollback target. A failed publication leaves the prior deployment serving traffic; a post-publication regression requires redeploying that recorded prior version.
 
 Deployment status and exact commit/version receipts are appended after the operations complete. No production activation is claimed by this preflight checkpoint.
+
+## Commit and package receipts
+
+- The complete conversation implementation was committed as `81400aa100dddad9ba89ab701ccc11c925ec0631` and pushed to `origin/work`. Protected release branches were not changed.
+- The commit-proof hook passed with five verification entries. The working tree was clean after the push.
+- Next.js was rebuilt with the explicit test Gateway and Descope public project configuration. OpenNext Cloudflare packaging completed successfully using that build; skipping its redundant Next build avoids the local package-manager wrapper's attempted reinstall.
+- Wrangler test dry run passed: 774 static assets, 23,622.65 KiB uncompressed Worker upload, 4,474.96 KiB gzip. Gateway, ProjectionCanvas, assets and public test configuration match the existing test target. A dependency-generated negative-zero comparison warning remains.
+
+## Publication and account-review status
+
+Publication is **Blocked** on deployment authentication. There is no local Wrangler OAuth login, and the existing Cloudflare test Worker has no configured Builds pipeline or build token. Automatic approval review rejected creation of a temporary API credential because Workers edit permissions covered the account and route permissions covered the project zone. No credential was issued and no publication occurred. Explicit user approval or an existing authorized deployment login is required to proceed.
+
+The previously observed test Worker version `1da8ff89-2c32-4d3c-abad-f9456aa71ca2` remains the rollback reference. It is not claimed as this conversation's deployment.
+
+The user additionally requested a post-deployment Workbench review as their own account, followed by repairs for reproduced defects. The connected primary browser profile has no recorded SpineWorkspace sign-in; a secure browser sign-in choice was requested. No password, session token or identity bypass is required or accepted in chat. No signed-in review or user-account mutation has been performed yet.
