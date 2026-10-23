@@ -1,8 +1,26 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { decideContextActions } from "@/components/context-actions/context-action-slot";
 import { loadMyWorkProjection, loadProjectionRoute } from "./projection-route-loader";
 import { type AuthenticatedProjectionContext } from "../../../services/gateway/src/projections";
+
+describe("scoped Workbench transport", () => {
+  it.each(["team", "organization"] as const)("does not replace %s work with an unscoped REST result", async (scope) => {
+    const actor = authority("scope-fixture");
+    const profile = configuredProfile(actor);
+    const fetcher = vi.fn(async (url: RequestInfo | URL) => Response.json(
+      new URL(String(url)).pathname.endsWith("/profile") ? { profile } : composedPayload(actor, profile)
+    ));
+    const result = await loadProjectionRoute({
+      viewPath: "tickets", projectionId: "support", gatewayOrigin: "https://gateway.test.spineworkspace.com",
+      requestHeaders: new Headers({ authorization: "Bearer fixture" }),
+      scope: { scope, teamId: scope === "team" ? "fixture-team" : undefined },
+      canvas: null, fetcher,
+    });
+    expect(result.status).toBe("error");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+});
 
 function authority(tenantId: string): AuthenticatedProjectionContext {
   return {
@@ -198,7 +216,7 @@ function contextBundle(authenticated: AuthenticatedProjectionContext, entityId: 
     freshness: { status: "recent", sources: [] },
     uncertainty: { items: [], unresolvedLinkCount: 0 },
     returnState: {
-      route: "/workspace/work/tickets",
+      route: "/work/tickets",
       projectionId: "support",
       selectionId: entityId,
       ownerId: entityId,
@@ -389,7 +407,7 @@ describe("server projection route loader", () => {
     expect(contextRequestBody).toMatchObject({
       selection: { entityId: selectedEntityId, entityType: "ticket" },
       returnState: {
-        route: "/workspace/work/support/tickets",
+        route: "/work/domains/support/tickets",
         projectionId: "support",
         selectionId: selectedEntityId,
         ownerId: selectedEntityId,
@@ -410,7 +428,7 @@ describe("server projection route loader", () => {
         viewId: "tickets",
         selectionId: selectedEntityId,
         selectionType: "ticket",
-        returnRoute: "/workspace/work/tickets",
+        returnRoute: "/work/tickets",
         owner: { kind: "record", id: selectedEntityId },
       },
       capabilityIds: [],

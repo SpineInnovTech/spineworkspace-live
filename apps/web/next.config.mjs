@@ -14,9 +14,6 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   transpilePackages: [
     "@spineworkspace/workbench-config",
     "@spineworkspace/workbenches",
@@ -160,7 +157,8 @@ const nextConfig = {
 
       // Tranche 4 — Legacy route consolidation leftovers.
       { source: "/tenant-landing", destination: "/", permanent: true },
-    ];
+    ].filter((rule) => !["/home", "/work", "/work/:path*", "/communications/:path*", "/personal/:path*", "/workbench", "/workbenches", "/app", "/app/:path*"].includes(rule.source))
+      .map((rule) => ({ ...rule, permanent: false }));
   },
   async rewrites() {
     return [

@@ -204,10 +204,10 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
               }
               const href =
                 tab.id === "personal"
-                  ? "/workspace/my-work"
+                  ? "/work"
                   : tab.id === "team"
-                    ? `/workspace/my-work?scope=team&team=${result.scopeAvailable?.teamIds[0]}`
-                    : "/workspace/my-work?scope=organization";
+                    ? `/work?scope=team&team=${result.scopeAvailable?.teamIds[0]}`
+                    : "/work?scope=organization";
               return (
                 <Link
                   key={tab.id}
@@ -233,7 +233,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
 
       <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
         <Link
-          href="/workspace/approvals"
+          href="/work/approvals"
           className="flex items-center gap-3.5 rounded-xl border border-[#E8E8E9] bg-card p-4 shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400">
@@ -249,7 +249,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
         </Link>
 
         <Link
-          href="/workspace/queue"
+          href="/work/queue"
           className="flex items-center gap-3.5 rounded-xl border border-[#E8E8E9] bg-card p-4 shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
@@ -283,7 +283,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
         </Link>
 
         <Link
-          href="/workspace/inbox"
+          href="/work/inbox"
           className="flex items-center gap-3.5 rounded-xl border border-[#E8E8E9] bg-card p-4 shadow-xs transition-colors hover:border-[#0176D3]/40 dark:border-border"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
@@ -300,7 +300,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="Priority Work" icon={ListTodo} action={{ label: "View all →", href: "/workspace/queue" }}>
+        <Card title="Priority Work" icon={ListTodo} action={{ label: "View all →", href: "/work/queue" }}>
           {workItems.length === 0 ? (
             <Empty />
           ) : (
@@ -333,7 +333,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
         <Card
           title="Recent Activity"
           icon={Activity}
-          action={{ label: "View all →", href: "/workspace/communications/activity" }}
+          action={{ label: "View all →", href: "/communications/activity" }}
         >
           {timeline.length === 0 ? (
             <Empty />
@@ -357,28 +357,28 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
         <Card title="Quick Actions" icon={Sparkles}>
           <div className="space-y-2">
             <Link
-              href="/workspace/workbench"
+              href="/work"
               className="flex items-center gap-2.5 rounded-lg border border-indigo-500/30 bg-indigo-50/60 px-3.5 py-2 text-xs font-semibold text-indigo-700 shadow-2xs transition-colors hover:bg-indigo-100/60 dark:border-indigo-500/30 dark:bg-indigo-950/40 dark:text-indigo-300"
             >
               <Sparkles className="size-3.5 text-indigo-600 dark:text-indigo-400" />
               Open Unified Workbench
             </Link>
             <Link
-              href="/workspace/twin"
+              href="/twin"
               className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
             >
               <Sparkles className="size-3.5 text-[#0176D3]" />
               Ask Spine Twin
             </Link>
             <Link
-              href="/workspace/queue"
+              href="/work/queue"
               className="flex items-center gap-2.5 rounded-lg bg-[#0176D3] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#0B5CAB]"
             >
               <Plus className="size-4" />
               Create new work item
             </Link>
             <Link
-              href="/workspace/home"
+              href="/home"
               className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
             >
               <Search className="size-3.5 text-muted-foreground" />
@@ -392,7 +392,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
               Browse capabilities
             </Link>
             <Link
-              href="/workspace/approvals"
+              href="/work/approvals"
               className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
             >
               <CheckCircle2 className="size-3.5 text-emerald-600" />
@@ -410,7 +410,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="Key Context" icon={Layers3} action={{ label: "View details →", href: "/workspace/home" }}>
+        <Card title="Key Context" icon={Layers3} action={{ label: "View details →", href: "/home" }}>
           {contextRows.length === 0 ? (
             <Empty />
           ) : (
@@ -430,7 +430,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
           )}
         </Card>
 
-        <Card title="Goals Progress" icon={Target} action={{ label: "View all →", href: "/workspace/home" }}>
+        <Card title="Goals Progress" icon={Target} action={{ label: "View all →", href: "/home" }}>
           {goalEntities.length === 0 ? (
             <Empty />
           ) : (
@@ -458,7 +458,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
           )}
         </Card>
 
-        <Card title="Spine Insights" icon={Sparkles} action={{ label: "View all →", href: "/workspace/inbox" }}>
+        <Card title="Spine Insights" icon={Sparkles} action={{ label: "View all →", href: "/work/inbox" }}>
           {topSignals.length === 0 ? (
             <Empty />
           ) : (

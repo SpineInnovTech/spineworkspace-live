@@ -5,7 +5,7 @@
  * All data from Spine SSOT marketing projection.
  */
 import { useState, useMemo } from "react";
-import {  
+import {
   Mail,
   Share2,
   FileText,
@@ -13,7 +13,7 @@ import {
   Search,
   Plus,
   TrendingUp,
-  TrendingDown, 
+  TrendingDown,
   FormInput,
   CheckCircle,
   MoreHorizontal} from "lucide-react";

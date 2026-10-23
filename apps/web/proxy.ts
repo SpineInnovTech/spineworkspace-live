@@ -11,8 +11,9 @@ import {
   DOMAIN_CLASS_HEADER,
   DOMAIN_REQUEST_HEADER,
   resolveRequestedDomain,
+  canonicalProductPath,
+  PRODUCT_AREAS,
 } from "@spineworkspace/workbench-config";
-import { ONBOARDING_COOKIE, decodeOnboardingState } from "./lib/onboarding/server-state";
 
 /**
  * Entry proxy — hostname becomes a landing hint, never authority.
@@ -22,15 +23,15 @@ import { ONBOARDING_COOKIE, decodeOnboardingState } from "./lib/onboarding/serve
  *   request headers but are never authority — they are requests, not decisions.
  *
  * Phase B (session guard):
- *   When identity is configured, guarded routes require a session credential.
- *   The server layout verifies the durable work profile before workspace entry.
- *   Production fails closed when the identity configuration is missing.
+ *   Guarded routes require a session credential. Server layouts verify the
+ *   membership and durable work profile before rendering protected content.
+ *   Legacy wizard progress cookies never grant or block workspace access.
  *
  * Guarded: /workspace, /app, /inbox, /platform.
  * Exempt: /, /onboarding, /api, _next, static assets, favicon, docs.
  */
 
-const GUARDED_PREFIXES = ["/workspace", "/inbox", "/app", "/platform"];
+const GUARDED_PREFIXES = ["/workspace", "/inbox", "/app", ...PRODUCT_AREAS.map((area) => area.href)];
 const PUBLIC_ROOT_PATHS = new Set(["/", "/onboarding", "/login", "/signup"]);
 
 function isGuarded(pathname: string): boolean {
@@ -50,6 +51,7 @@ function isGuarded(pathname: string): boolean {
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  const canonicalPath = canonicalProductPath(pathname + search);
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
   const entry = parseEntryHostname(host);
 
@@ -85,7 +87,7 @@ export async function proxy(request: NextRequest) {
     if (requested.domain) responseHeaders.set(DOMAIN_REQUEST_HEADER, requested.domain);
     if (requested.domainClass) responseHeaders.set(DOMAIN_CLASS_HEADER, requested.domainClass);
   }
-  responseHeaders.set(WORKSPACE_PATH_HEADER, pathname + search);
+  responseHeaders.set(WORKSPACE_PATH_HEADER, canonicalPath ?? pathname + search);
 
   // Mirror the (non-authoritative) annotation on the response so the host →
   // domain/class tagging is observable at the edge. Never authority.
@@ -96,7 +98,7 @@ export async function proxy(request: NextRequest) {
   };
 
   /* --- Phase B: credential presence guard; server verifies membership/profile. --- */
-  if (isGuarded(pathname)) {
+  if (isGuarded(canonicalPath?.split("?")[0] ?? pathname)) {
     // Visual QA bypass: explicit x-workbench-qa header or iw_qa cookie in non-prod
     const isQaMode =
       process.env.NODE_ENV !== "production" &&
@@ -105,41 +107,26 @@ export async function proxy(request: NextRequest) {
         request.headers.get("cookie")?.includes("iw_qa=true"));
 
     if (!isQaMode) {
-      // Onboarding gate: fail-closed redirect (HTTP 307) to /onboarding when unauthenticated
-      // or when the signed iw_onboarding cookie is missing, invalid, or incomplete.
-      const strictOnboarding = process.env.IW_WORK_ENTRY_STRICT_ONBOARDING !== "false";
-      if (strictOnboarding) {
-        const onboardingCookie = request.cookies.get(ONBOARDING_COOKIE)?.value;
-        const onboardingState = await decodeOnboardingState(onboardingCookie);
-        if (!onboardingState || !onboardingState.completed) {
-          const url = request.nextUrl.clone();
-          url.pathname = "/onboarding";
-          url.search = `?next=${encodeURIComponent(pathname + search)}`;
-          return tag(NextResponse.redirect(url));
-        }
-      }
-
-      // Session gate: when the identity authority is configured, guarded
-      // surfaces require a session credential (iw_session platform cookie or
-      // the Descope DS cookie). Authorization headers on document requests are
-      // not expected but accepted. Development preview may omit Descope, but
-      // production never bypasses the session gate if configuration is absent.
-      const identityConfigured =
-        process.env.NODE_ENV === "production" || Boolean(process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID);
+      // Presence is only an early guard. The server and Gateway validate the
+      // credential, membership and saved profile on every protected entry.
       const hasSession = Boolean(
         request.cookies.get("iw_session")?.value ||
           request.cookies.get("DS")?.value ||
           request.headers.get("authorization")
       );
-      if (identityConfigured && !hasSession) {
+      if (!hasSession) {
         const url = request.nextUrl.clone();
         url.pathname = "/login";
-        url.search = `?next=${encodeURIComponent(pathname + search)}`;
+        url.search = `?next=${encodeURIComponent(canonicalPath ?? pathname + search)}`;
         return tag(NextResponse.redirect(url));
       }
     }
   }
 
+  // Rewrites avoid reversing cached permanent redirects to /workspace/*.
+  if (canonicalPath && canonicalPath !== pathname + search) {
+    return tag(NextResponse.rewrite(new URL(canonicalPath, request.url), { request: { headers: responseHeaders } }));
+  }
   if (responseHeaders) {
     return tag(NextResponse.next({ request: { headers: responseHeaders } }));
   }

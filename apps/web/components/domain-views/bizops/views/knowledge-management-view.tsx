@@ -15,7 +15,7 @@ import {
   Lightbulb,
   FolderOpen,
   Search,
-  CheckCircle2, 
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
   RefreshCw,

@@ -26,7 +26,7 @@ import { Menu, X, Search, ChevronRight, ChevronDown, PanelLeftClose, PanelLeftOp
 import { cn } from "@/lib/utils";
 import { TeleportSwitcher } from "./teleport-switcher";
 import { openAIWorkbench } from "@/lib/twin-handoff";
-import { COMMON_NAV_ITEMS, WORKBENCH_SHELL } from "@spineworkspace/workbench-config";
+import { PRODUCT_AREAS, canonicalProductPath, COMMON_NAV_ITEMS, WORKBENCH_SHELL } from "@spineworkspace/workbench-config";
 import { HostConnectionIndicator } from "@/components/platform/host-connection-indicator";
 
 interface IAAppShellProps {
@@ -48,6 +48,8 @@ function WorkspaceSelector() {
   const { user } = useAuthenticatedUser();
   const { department, profile } = useDepartment();
   const router = useRouter();
+  const selectorPath = canonicalProductPath(usePathname())?.split("?")[0] ?? "/home";
+  if (!selectorPath.startsWith("/work")) return <span className="text-sm font-medium">{user?.tenantName || "Workspace"}</span>;
   const domains = user?.accessibleDomains ?? [];
   const current = profile?.projectionId ?? department?.slug ?? null;
 
@@ -74,7 +76,7 @@ function WorkspaceSelector() {
         value={current && domains.includes(current) ? current : ""}
         onChange={(event) => {
           const domain = event.target.value;
-          if (domain && domain !== current) router.push(`/workspace/work/${domain}/dashboard`);
+          if (domain && domain !== current) router.push(canonicalProductPath(`/workspace/work/${domain}/dashboard`) ?? "/work");
         }}
       >
         {current && !domains.includes(current) ? (
@@ -139,7 +141,8 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isTeleportOpen, setIsTeleportOpen] = useState(false);
   const { department, profile } = useDepartment();
-  const pathname = usePathname();
+  const browserPath = usePathname();
+  const pathname = canonicalProductPath(browserPath)?.split("?")[0] ?? browserPath;
   const router = useRouter();
 
   const interactionPolicy = profile?.interactionPolicy;
@@ -147,8 +150,9 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
   const placement = interactionPolicy?.placement ?? "contextual";
   const controls = interactionPolicy?.controls ?? [];
 
-  const isWorkRoute = pathname.startsWith("/workspace/work/");
+  const isWorkRoute = pathname.startsWith("/work/") || pathname === "/work";
   const currentViewLabel =
+    PRODUCT_AREAS.find((area) => area.href === pathname)?.label ??
     COMMON_NAV_ITEMS.find((item) => item.href === pathname)?.label ??
     profile?.navigation.common.find((item) => item.href === pathname)?.label ??
     WORKBENCH_SHELL.flatMap((group) => group.items).find((item) => item.href === pathname)?.label ??
@@ -278,7 +282,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
                 size="icon"
                 aria-label="Notifications"
                 className="relative size-9"
-                onClick={() => router.push("/workspace/notifications")}
+                onClick={() => router.push("/work/notifications")}
               >
                 <Bell aria-hidden="true" className="size-4" />
                 <span aria-hidden="true" className="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary" />

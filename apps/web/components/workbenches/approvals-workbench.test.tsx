@@ -8,7 +8,7 @@ import { ApprovalsWorkbench } from "./approvals-workbench";
 const destination = {
   id: "approvals",
   label: "Approvals",
-  href: "/workspace/approvals",
+  href: "/work/approvals",
   group: "my-work",
 } as never;
 

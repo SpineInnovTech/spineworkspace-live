@@ -7,7 +7,7 @@ import { NotificationsWorkbench } from "./notifications-workbench";
 const destination = {
   id: "notifications",
   label: "Notifications",
-  href: "/workspace/notifications",
+  href: "/work/notifications",
   group: "my-work",
 } as never;
 

@@ -19,7 +19,7 @@ vi.mock("@/lib/spine-network/hooks", () => ({
 
 import { InboxWorkbench } from "./inbox-workbench";
 
-const destination = { id: "inbox", label: "Inbox", href: "/workspace/inbox", group: "my-work" } as never;
+const destination = { id: "inbox", label: "Inbox", href: "/work/inbox", group: "my-work" } as never;
 
 afterEach(() => {
   cleanup();

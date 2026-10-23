@@ -1,3 +1,4 @@
+import { canonicalProductPath } from "@spineworkspace/workbench-config";
 /**
  * Canonical marketing → app auth URLs (`next` + optional `entry_domain`).
  * Hints only — One Access / Gateway remain authoritative.
@@ -42,16 +43,16 @@ const REGISTERED_ENTRY_DOMAINS = new Set([
 ]);
 
 export function solutionPostAuthNext(solution: PublicSolution): string {
-  if (solution.group === "industry") return "/workspace/my-work";
-  if (solution.id === "founders") return DEDICATED_WORK_NEXT.founderops!;
-  if (solution.id === "customer-success") return DEDICATED_WORK_NEXT["account-success"]!;
+  if (solution.group === "industry") return "/work";
+  if (solution.id === "founders") return canonicalProductPath(DEDICATED_WORK_NEXT.founderops!)!;
+  if (solution.id === "customer-success") return canonicalProductPath(DEDICATED_WORK_NEXT["account-success"]!)!;
   const hint = solution.workspaceAssociations?.[0];
   if (hint && REGISTERED_ENTRY_DOMAINS.has(hint)) {
     const dedicated = DEDICATED_WORK_NEXT[hint];
-    if (dedicated) return dedicated;
-    return `/workspace/work/${hint}/dashboard`;
+    if (dedicated) return canonicalProductPath(dedicated) ?? "/work";
+    return canonicalProductPath(`/workspace/work/${hint}/dashboard`) ?? "/work";
   }
-  return "/workspace/my-work";
+  return "/work";
 }
 
 export function solutionEntryDomain(solution: PublicSolution): string | null {

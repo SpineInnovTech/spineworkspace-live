@@ -28,7 +28,7 @@ vi.mock("@descope/nextjs-sdk/client", () => ({
 // jsdom cannot load another document; keep that browser boundary explicit.
 vi.mock("@/lib/auth/navigate-to-sign-in", () => ({ navigateToSignIn: state.navigateToSignIn }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/workspace/home",
+  usePathname: () => "/home",
   useRouter: () => ({ push: vi.fn(), replace: state.replace, refresh: state.refresh }),
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -42,6 +42,7 @@ vi.mock("@/components/providers/department-provider", () => ({
 }));
 vi.mock("@/lib/hooks/use-nav-summary", () => ({
   WorkbenchNavSummaryProvider: ({ children }: { children: React.ReactNode }) => children,
+  useWorkbenchScope: () => null,
   useWorkbenchNavSummary: () => null,
 }));
 vi.mock("@/lib/twin-context", () => ({ TwinProvider: ({ children }: { children: React.ReactNode }) => children }));
@@ -66,8 +67,8 @@ describe("Workbench account menu", () => {
   it("shows real identity and usable Dashboard, My Settings, and Help destinations", async () => {
     const menu = await openSidebarAccount();
     expect(within(menu).getByText("alex@example.test")).toBeTruthy();
-    expect(within(menu).getByRole("menuitem", { name: "Dashboard" }).getAttribute("href")).toBe("/workspace/home");
-    expect(within(menu).getByRole("menuitem", { name: "My Settings" }).getAttribute("href")).toBe("/workspace/settings");
+    expect(within(menu).getByRole("menuitem", { name: "Dashboard" }).getAttribute("href")).toBe("/home");
+    expect(within(menu).getByRole("menuitem", { name: "My Settings" }).getAttribute("href")).toBe("/profile");
     expect(within(menu).getByRole("menuitem", { name: "Help" }).getAttribute("href")).toBe("https://docs.spineworkspace.com");
   });
 

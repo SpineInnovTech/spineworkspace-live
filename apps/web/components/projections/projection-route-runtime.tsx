@@ -12,7 +12,7 @@ import { approveWorkbenchCapabilityPlan } from "@/lib/workbench/governed-capabil
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 import type { CanvasBlockDefinition } from "@/lib/projection-registry/registry";
-import { PublishNavSummary } from "@/lib/hooks/use-nav-summary";
+import { PublishNavSummary, PublishWorkbenchScope } from "@/lib/hooks/use-nav-summary";
 
 function RouteState({
   name,
@@ -32,7 +32,7 @@ function RouteState({
       {recovery !== "none" && (
         <div className="flex flex-wrap items-center gap-3 pl-6">
           <a
-            href="/workspace/home"
+            href="/home"
             className="inline-flex min-h-10 items-center rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Go to Home
@@ -77,10 +77,9 @@ function qaViewFor(viewPath?: string): ComponentType | null {
   const department =
     (window as any).__WORKBENCH_PROJECTION__?.workspace?.department ??
     (window as any).__WORKBENCH_PROJECTION__?.workspace?.projectionId ??
-    "account-success";
+    "";
   return (
     getRuntimeDomainView(String(department), viewPath) ??
-    getRuntimeDomainView("account-success", viewPath) ??
     null
   );
 }
@@ -96,7 +95,7 @@ export function ProjectionRouteRuntime({
   canvasBlocks?: CanvasBlockDefinition[];
   /**
    * Optional surface rendered in place of WorkRegionSlots when the route is
-   * authorized-ready (e.g. MyWorkCanvas on /workspace/my-work). Authority
+   * authorized-ready (e.g. MyWorkCanvas on /work). Authority
    * states, nav-summary publishing, and the Twin rail stay in force — only
    * the generic domain dashboard is suppressed, per the blueprint
    * composition contract (no duplicate dashboards).
@@ -151,6 +150,7 @@ export function ProjectionRouteRuntime({
     <>
       {/* Governed nav counts — published only when the canvas carried them. */}
       <PublishNavSummary summary={result.navigationSummary ?? null} />
+      <PublishWorkbenchScope scope={result.scopeAvailable ?? null} />
       <div className="flex h-full min-h-0">
         <div className="flex min-w-0 flex-1 flex-col">
           {readyContent ?? (

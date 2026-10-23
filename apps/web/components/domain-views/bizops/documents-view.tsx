@@ -12,7 +12,7 @@ import {
   Search,
   Grid3x3,
   List,
-  Plus, 
+  Plus,
   Eye,
   Lock,
   Users,

@@ -31,7 +31,7 @@ function tenantFromIdentity(identity: GatewayIdentity): string | null {
 }
 
 export function safeReturnTo(value: string | undefined | null): string {
-  return contractSafeReturnTo(value, "/workspace");
+  return contractSafeReturnTo(value, "/home");
 }
 
 export async function resolvePostAuthReturnTo(

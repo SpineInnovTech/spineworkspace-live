@@ -5,15 +5,15 @@
  * All data from Spine SSOT product_engineering projection.
  */
 import { useState, useMemo } from "react";
-import {  
+import {
   Bug,
   Zap,
   CheckSquare,
   Rocket,
   Search,
-  Plus,  
-  AlertTriangle,  
-  GitPullRequest, 
+  Plus,
+  AlertTriangle,
+  GitPullRequest,
   MessageSquare,
   Star,
   ThumbsUp} from "lucide-react";

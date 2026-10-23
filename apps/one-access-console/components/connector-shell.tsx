@@ -5,7 +5,7 @@ import {
   HOST_CLIENT_LIST,
   OneAccessHeader,
   type AccessContext,
-} from "@spineworkspace/one-access-ui";
+} from "@spineworkspace/design-system";
 import {
   Boxes,
   Compass,

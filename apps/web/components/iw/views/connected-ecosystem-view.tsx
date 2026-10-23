@@ -222,7 +222,7 @@ export function ConnectedEcosystemView() {
         actions={
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" asChild className="border-[#BAE0FF] bg-[#F0F7FF] text-[#0176D3] hover:bg-[#EAF4FF]">
-              <Link href="/workspace/host-environments">
+              <Link href="/platform/access/hosts">
                 <Sparkles className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
                 Host Environments (HCE)
               </Link>

@@ -11,7 +11,7 @@ import type { AuthorizedProjectionPayload } from "@/components/projections/domai
 import type { ResolvedProjectionProfile } from "@spineworkspace/workbench-config";
 
 const navigation = vi.hoisted(() => ({
-  pathname: "/workspace/work/pipeline",
+  pathname: "/work/pipeline",
   view: ["pipeline"],
 }));
 
@@ -42,7 +42,7 @@ const configuredProfile = {
       {
         id: "server-home",
         label: "Server Home",
-        href: "/workspace/home",
+        href: "/home",
         requiredPermission: "common:read",
         group: "home" as const,
         description: "Server-owned home",
@@ -222,7 +222,7 @@ describe("server-resolved department profile", () => {
   afterEach(cleanup);
 
   beforeEach(() => {
-    navigation.pathname = "/workspace/work/pipeline";
+    navigation.pathname = "/work/pipeline";
     navigation.view = ["pipeline"];
   });
 
@@ -269,7 +269,7 @@ describe("server-resolved department profile", () => {
   });
 
   it("loads the work view profile directly for bare /workspace/work/{view} routes", async () => {
-    navigation.pathname = "/workspace/work/tickets";
+    navigation.pathname = "/work/tickets";
     navigation.view = ["tickets"];
     const getProfile = vi.fn(async (requestedView: string) =>
       requestedView === "tickets"
@@ -339,7 +339,7 @@ describe("server-resolved department profile", () => {
     expect(await screen.findByRole("link", { name: "Home" })).toBeTruthy();
     // Work = Base Work + the sales package: the package owns the label (product topology).
     expect(screen.getByRole("link", { name: "All Work" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Pipeline" }).getAttribute("href")).toBe("/workspace/work/sales/pipeline");
+    expect(screen.getByRole("link", { name: "Pipeline" }).getAttribute("href")).toBe("/work/domains/sales/pipeline");
     // Fixed sidebar: Platform is frozen and never driven by profile items.
     expect(screen.queryByText("Server Governance")).toBeNull();
     expect(screen.getByText("Platform")).toBeTruthy();
@@ -355,7 +355,7 @@ describe("server-resolved department profile", () => {
           {
             id: "server-inbox",
             label: "Server Inbox",
-            href: "/workspace/inbox",
+            href: "/work/inbox",
             requiredPermission: "common:read",
             group: "my-work" as const,
             description: "Server-owned inbox",
@@ -363,7 +363,7 @@ describe("server-resolved department profile", () => {
           {
             id: "server-email",
             label: "Server Email",
-            href: "/workspace/communications/email",
+            href: "/communications/email",
             requiredPermission: "common:read",
             group: "communications" as const,
             description: "Server-owned email",
@@ -371,7 +371,7 @@ describe("server-resolved department profile", () => {
           {
             id: "server-notes",
             label: "Server Notes",
-            href: "/workspace/personal/notes",
+            href: "/personal/notes",
             requiredPermission: "common:read",
             group: "personal" as const,
             description: "Server-owned notes",
@@ -393,7 +393,7 @@ describe("server-resolved department profile", () => {
   });
 
   it("keeps the configured server profile on a server-returned Common route without requesting it as Work", async () => {
-    navigation.pathname = "/workspace/home";
+    navigation.pathname = "/home";
     navigation.view = ["home"];
     const getProfile = vi.fn(async (_requestedView: string) => configuredProfile);
     render(

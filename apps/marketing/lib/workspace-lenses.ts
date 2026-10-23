@@ -1,4 +1,4 @@
-import { estateProjectionIdForLabel } from "@spineworkspace/workbench-config";
+import { canonicalProductPath, estateProjectionIdForLabel } from "@spineworkspace/workbench-config";
 import { appAuthUrl, oneAccessAuthUrl } from "./site-links";
 export { appAuthUrl, oneAccessAuthUrl } from "./site-links";
 
@@ -200,11 +200,11 @@ const LENS_DEDICATED_WORK_ENTRY: Readonly<Partial<Record<string, string>>> = {
 
 export function lensPostAuthNextPath(hostLabel: string): string {
   const dedicated = LENS_DEDICATED_WORK_ENTRY[hostLabel];
-  if (dedicated) return dedicated;
+  if (dedicated) return canonicalProductPath(dedicated) ?? "/work";
   const lens = byHostLabel.get(hostLabel);
   const projection = lens?.projectionId ?? hostLabel;
   const params = new URLSearchParams({ projection });
-  return `/workspace/my-work?${params.toString()}`;
+  return `/work?${params.toString()}`;
 }
 
 /** Post-auth entry: same tenant, lens selected in the app shell (host is non-authoritative hint). */

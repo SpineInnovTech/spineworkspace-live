@@ -91,7 +91,7 @@ const PHASES = [
     request: {},
     response: {
       success: true,
-      redirectUrl: "/workspace",
+      redirectUrl: "/home",
     },
   },
 ];

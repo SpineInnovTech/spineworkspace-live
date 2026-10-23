@@ -14,9 +14,9 @@
 import React, { useState, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import {
-  Sparkles,  
+  Sparkles,
   Calendar,
-  RefreshCw, 
+  RefreshCw,
   ArrowRight} from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 

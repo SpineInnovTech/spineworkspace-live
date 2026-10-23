@@ -10,12 +10,12 @@ vi.mock("@/lib/server/gateway-transport", async (original) => ({
 
 describe("safeReturnTo", () => {
   it("rejects off-site paths", () => {
-    expect(safeReturnTo("//evil.example")).toBe("/workspace");
-    expect(safeReturnTo("https://evil.example")).toBe("/workspace");
+    expect(safeReturnTo("//evil.example")).toBe("/home");
+    expect(safeReturnTo("https://evil.example")).toBe("/home");
   });
 
   it("allows in-app paths", () => {
-    expect(safeReturnTo("/workspace/my-work")).toBe("/workspace/my-work");
+    expect(safeReturnTo("/work")).toBe("/work");
   });
 });
 
@@ -42,7 +42,7 @@ describe("verified identity to workspace entry", () => {
       return Response.json({ user: { id: principalId }, tenant_id: provisioned ? tenantId : null,
         needs_work_profile: provisioned, work_profile: null });
     });
-    const next = "/workspace/work/account-success/dashboard";
+    const next = "/work/domains/customer-success/dashboard";
     expect(await resolvePostAuthReturnTo("Bearer verified-session", next)).toBe(`/onboarding/welcome?next=${encodeURIComponent(next)}`);
     expect(provisioned).toBe(true);
     expect(gateway.fetch.mock.calls.filter(([url]) => new URL(url).pathname === "/api/v1/auth/me")).toHaveLength(2);
@@ -51,7 +51,7 @@ describe("verified identity to workspace entry", () => {
   it("resumes an existing membership without creating another tenant", async () => {
     gateway.fetch.mockResolvedValue(Response.json({ user: { id: randomUUID() }, tenant_id: randomUUID(), needs_work_profile: false,
       work_profile: { role: "founder", projectionId: "founderops" } }));
-    const next = "/workspace/work/founderops/company-overview";
+    const next = "/work/domains/executive/company-overview";
     expect(await resolvePostAuthReturnTo("Bearer verified-session", next)).toBe(next);
     expect(gateway.fetch.mock.calls.every(([url]) => new URL(url).pathname === "/api/v1/auth/me")).toBe(true);
   });
@@ -59,26 +59,26 @@ describe("verified identity to workspace entry", () => {
   it("does not report workspace entry when provisioning fails", async () => {
     gateway.fetch.mockResolvedValueOnce(Response.json({ user: { id: randomUUID() }, tenant_id: null }));
     gateway.fetch.mockResolvedValueOnce(Response.json({ error: "store_unavailable" }, { status: 503 }));
-    await expect(resolvePostAuthReturnTo("Bearer verified-session", "/workspace/my-work"))
+    await expect(resolvePostAuthReturnTo("Bearer verified-session", "/work"))
       .rejects.toMatchObject({ status: 503, code: "workspace_not_started" });
   });
 
   it("requires an existing member to choose their role when no durable work profile exists", async () => {
     gateway.fetch.mockResolvedValue(Response.json({ user: { id: randomUUID() }, tenant_id: randomUUID(), needs_work_profile: true }));
-    expect(await resolvePostAuthReturnTo("Bearer verified-session", "/workspace/my-work"))
-      .toBe("/onboarding/welcome?next=%2Fworkspace%2Fmy-work");
+    expect(await resolvePostAuthReturnTo("Bearer verified-session", "/work"))
+      .toBe("/onboarding/welcome?next=%2Fwork");
   });
 
   it("requires tenant selection instead of provisioning for multiple memberships", async () => {
     gateway.fetch.mockResolvedValue(Response.json({ user: { id: randomUUID() }, tenant_id: null, needsTenantSelection: true }));
-    await expect(resolvePostAuthReturnTo("Bearer verified-session", "/workspace/my-work"))
+    await expect(resolvePostAuthReturnTo("Bearer verified-session", "/work"))
       .rejects.toMatchObject({ status: 409, code: "tenant_selection_required" });
     expect(gateway.fetch.mock.calls).toHaveLength(1);
   });
 
   it("stops on a denied identity instead of attempting provisioning", async () => {
     gateway.fetch.mockResolvedValue(Response.json({ error: "denied" }, { status: 403 }));
-    await expect(resolvePostAuthReturnTo("Bearer verified-session", "/workspace/my-work"))
+    await expect(resolvePostAuthReturnTo("Bearer verified-session", "/work"))
       .rejects.toMatchObject({ status: 403, code: "workspace_identity_rejected" });
     expect(gateway.fetch.mock.calls).toHaveLength(1);
   });
@@ -88,7 +88,7 @@ describe("verified identity to workspace entry", () => {
     gateway.fetch.mockResolvedValueOnce(Response.json({ user: { id: principalId }, tenant_id: null }));
     gateway.fetch.mockResolvedValueOnce(Response.json({ tenant_id: randomUUID() }, { status: 201 }));
     gateway.fetch.mockResolvedValueOnce(Response.json({ user: { id: principalId }, tenant_id: null }));
-    await expect(resolvePostAuthReturnTo("Bearer verified-session", "/workspace/my-work"))
+    await expect(resolvePostAuthReturnTo("Bearer verified-session", "/work"))
       .rejects.toMatchObject({ status: 409, code: "workspace_membership_unresolved" });
   });
 });

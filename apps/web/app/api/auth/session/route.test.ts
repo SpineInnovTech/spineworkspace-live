@@ -31,7 +31,7 @@ describe("platform session after workspace resolution", () => {
     return new NextRequest("https://app.test.spineworkspace.com/api/auth/session", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ credential, returnTo: "/workspace/my-work" }),
+      body: JSON.stringify({ credential, returnTo: "/work" }),
     });
   }
 
@@ -47,10 +47,10 @@ describe("platform session after workspace resolution", () => {
   });
 
   it("sets the protected app cookie after successful verified entry", async () => {
-    dependencies.destination.mockResolvedValue("/workspace/my-work");
+    dependencies.destination.mockResolvedValue("/work");
     const response = await POST(request());
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ authenticated: true, returnTo: "/workspace/my-work" });
+    expect(await response.json()).toMatchObject({ authenticated: true, returnTo: "/work" });
     const cookie = response.headers.get("set-cookie") ?? "";
     expect(cookie).toContain("iw_session=");
     expect(cookie).toContain("HttpOnly");

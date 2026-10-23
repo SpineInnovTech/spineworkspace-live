@@ -24,7 +24,7 @@ export default function LoginPage() {
 
   // Redirect if already logged in
   React.useEffect(() => {
-    if (user) router.replace("/workspace");
+    if (user) router.replace("/home");
   }, [user, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -54,7 +54,7 @@ export default function LoginPage() {
     if (result && "error" in result && result.error) {
       setError(result.error);
     } else {
-      router.replace("/workspace");
+      router.replace("/home");
     }
   };
 

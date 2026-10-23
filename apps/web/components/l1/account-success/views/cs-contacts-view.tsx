@@ -1,1 +1,2 @@
-export function CSContactsView() { return <div className="p-6"><h2>CSContactsView</h2><p>Working placeholder.</p></div>; }
+/** @deprecated Canonical implementation lives in components/domain-views. */
+export * from "@/components/domain-views/account-success/views/cs-contacts-view";

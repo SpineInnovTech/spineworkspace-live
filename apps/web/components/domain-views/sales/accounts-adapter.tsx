@@ -9,7 +9,7 @@ import {
   ContinuityRail,
   NOT_AVAILABLE,
   SignalPill,
-  formatEntityCurrency, 
+  formatEntityCurrency,
   metadataText,
   signalsForEntity} from "./shared";
 

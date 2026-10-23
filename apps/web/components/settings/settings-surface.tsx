@@ -68,7 +68,7 @@ export function SettingsSurface() {
       <div className="flex w-full shrink-0 flex-col border-b border-border md:w-64 md:border-b-0 md:border-r">
         <div className="flex items-center gap-2 px-4 pt-4">
           <Link
-            href="/workspace/home"
+            href="/home"
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
@@ -176,7 +176,7 @@ export function SettingsSurface() {
               <p className="text-xs text-muted-foreground">
                 Default reasoning engine: <code className="font-mono text-primary">moonshotai/kimi-k3</code> (<code className="font-mono">reasoning_effort: max</code>). Personal continuity memory is isolated from organizational Business Context until explicitly promoted.
               </p>
-              <Link href="/workspace/twin?tab=memory-continuity" className="inline-block text-xs font-medium text-primary hover:underline">
+              <Link href="/twin?tab=memory-continuity" className="inline-block text-xs font-medium text-primary hover:underline">
                 Open My Twin Memory & Continuity →
               </Link>
             </div>
@@ -218,7 +218,7 @@ export function SettingsSurface() {
           >
             <p className="text-sm text-muted-foreground">
               Connections are managed from the{" "}
-              <Link href="/workspace/ecosystem" className="text-primary underline-offset-4 hover:underline">
+              <Link href="/platform/connected-ecosystem" className="text-primary underline-offset-4 hover:underline">
                 Connected Ecosystem
               </Link>{" "}
               surface. It shows the sources and capabilities this account is authorized to use.
@@ -276,7 +276,7 @@ export function SettingsSurface() {
                 <dt className="text-muted-foreground">Work role</dt>
                 <dd className="font-medium">{displayValue(user?.workProfile?.role)}</dd>
                 <dd className="mt-1">
-                  <Link href="/onboarding/welcome?next=/workspace/settings" className="text-primary underline-offset-4 hover:underline">Change work role</Link>
+                  <Link href="/onboarding/welcome?next=/profile" className="text-primary underline-offset-4 hover:underline">Change work role</Link>
                 </dd>
               </div>
             </dl>

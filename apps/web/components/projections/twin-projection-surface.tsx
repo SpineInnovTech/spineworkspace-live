@@ -15,8 +15,6 @@ import { type ReactNode } from "react";
 import Link from "next/link";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 import type {
-  AuthorizedCapability,
-  AuthorizedProposal,
   AuthorizedSpineEntity,
 } from "@/components/projections/domain-view-shell";
 import { HostEstatePanel } from "@/components/projections/host-estate-panel";
@@ -38,7 +36,6 @@ import { TwinAgentFleetTab } from "@/components/workbench/twin/platform-tabs/twi
 import { TwinApprovalQueueTab } from "@/components/workbench/twin/platform-tabs/twin-approval-queue-tab";
 
 type Ready = Extract<ProjectionRouteResult, { status: "ready" }>;
-type Workbench = Ready["payload"]["workbench"];
 
 const TABS = [
   "openwebui-chat",
@@ -56,16 +53,16 @@ const TABS = [
 type TwinTab = (typeof TABS)[number];
 
 const LABELS: Record<TwinTab, string> = {
-  "openwebui-chat": "AI Chat & Prompt Composer",
-  "sessions-projects": "Sessions and Projects",
-  "active-work": "Operating Workbench DAG",
-  "agent-fleet": "Role-Gated Agent Fleet",
-  "plans-goals": "Plans and Goals",
-  "host-estate": "Context and Knowledge",
-  "artifacts-canvas": "Artifacts and Living Canvas",
-  "memory-continuity": "Memory and Continuity",
-  "capabilities-mcp": "Approvals and Execution",
-  "ai-models": "Model Routing & Settings",
+  "openwebui-chat": "Chat",
+  "sessions-projects": "Sessions & Projects",
+  "active-work": "Workbench",
+  "agent-fleet": "Agents",
+  "plans-goals": "Plans & Goals",
+  "host-estate": "Context & Knowledge",
+  "artifacts-canvas": "Artifacts & Canvas",
+  "memory-continuity": "Memory & Continuity",
+  "capabilities-mcp": "Approvals & Execution",
+  "ai-models": "Settings",
 };
 
 function isTab(value: string | undefined): value is TwinTab {
@@ -110,22 +107,6 @@ function entityRows(entities: AuthorizedSpineEntity[]): Row[] {
     id: entity.id,
     title: entity.name,
     detail: [entity.entity_type, entity.status].filter(Boolean).join(" · ") || undefined,
-  }));
-}
-
-function proposalRows(proposals: AuthorizedProposal[]): Row[] {
-  return proposals.map((proposal) => ({
-    id: proposal.id,
-    title: proposal.title,
-    detail: proposal.status,
-  }));
-}
-
-function capabilityRows(capabilities: AuthorizedCapability[]): Row[] {
-  return capabilities.map((capability) => ({
-    id: capability.id,
-    title: capability.name,
-    detail: [capability.category, capability.status].filter(Boolean).join(" · ") || undefined,
   }));
 }
 

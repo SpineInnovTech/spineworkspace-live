@@ -10,7 +10,7 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   Loader2} from "lucide-react";
-import { 
+import {
   BarChart,
   Bar,
   XAxis,

@@ -1,38 +1,16 @@
-import { ApiKeysPanel } from "@/components/settings/api-keys-panel";
-import { SharedConnectionsPanel } from "@/components/settings/shared-connections-panel";
-
-export const metadata = {
-  title: "Settings — SpineWorkspace Platform",
-};
-
-const sections = [
-  {
-    title: "Organization",
-    desc: "Workspace name, members, and roles.",
-  },
-  {
-    title: "Agent policies",
-    desc: "Risk thresholds, auto-approval rules, and Fortress Spine boundaries.",
-  },
-];
-
-export default function SettingsPage() {
-  return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Platform configuration and governance.</p>
-      </div>
-      <div className="flex flex-col gap-3">
-        <SharedConnectionsPanel />
-        <ApiKeysPanel />
-        {sections.map((section) => (
-          <div key={section.title} className="rounded-lg border border-border bg-card p-4">
-            <h2 className="text-sm font-medium">{section.title}</h2>
-            <p className="mt-1 text-xs text-muted-foreground">{section.desc}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+import { redirect } from "next/navigation";
+import { compatibilityDestination } from "@spineworkspace/workbench-config";
+export default async function CompatibilityPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(await searchParams)) {
+    if (Array.isArray(value)) value.forEach((entry) => query.append(key, entry));
+    else if (value !== undefined) query.append(key, value);
+  }
+  const destination = compatibilityDestination("platform", "/settings" + (query.size ? `?${query}` : ""));
+  const origin = process.env.WEB_APP_URL || process.env.NEXT_PUBLIC_WEB_URL || process.env.IW_APP_URL || process.env.NEXT_PUBLIC_IW_APP_URL || process.env.NEXT_PUBLIC_APP_URL;
+  if (destination && origin) {
+    const url = new URL(destination, origin);
+    if (url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname))) redirect(url.toString());
+  }
+  return <main><h1>Product entry unavailable</h1><p>Please try again later.</p></main>;
 }

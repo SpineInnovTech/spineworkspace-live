@@ -52,7 +52,7 @@ describe("durable role selection before discovery", () => {
       .mockResolvedValueOnce(Response.json({ ...identity, work_profile: { role: "sales-rep", projectionId: "sales" }, allowed_domains: ["sales", "personal"] }));
     const response = await routes.POST(request({ role: "sales-rep" }));
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ tenantId: "dynamic-tenant", next: "/workspace/work/sales/dashboard" });
+    expect(await response.json()).toMatchObject({ tenantId: "dynamic-tenant", next: "/work/domains/sales/dashboard" });
     expect(upstream.fetch.mock.calls[0][0]).toContain("/api/v1/auth/update");
     expect(upstream.fetch.mock.calls[0][1]).toMatchObject({ method: "PATCH", body: JSON.stringify({ work_profile: { role: "sales-rep" } }) });
     expect(new Headers(upstream.fetch.mock.calls[0][1].headers).get("authorization")).toBe("Bearer verified-session");

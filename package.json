@@ -6,10 +6,10 @@
     "build": "turbo build",
     "dev": "pnpm --filter @spineworkspace/web dev",
     "dev:all": "turbo dev",
-    "dev:auth": "pnpm --filter @spineworkspace/one-access-auth dev",
-    "dev:activation": "pnpm --filter @spineworkspace/one-access-activation dev",
-    "dev:connector": "pnpm --filter @spineworkspace/one-access-connector dev",
-    "dev:one-access": "turbo dev --filter=@spineworkspace/one-access-auth --filter=@spineworkspace/one-access-activation --filter=@spineworkspace/one-access-connector",
+    "dev:auth": "pnpm --filter @spineworkspace/web dev",
+    "dev:activation": "pnpm --filter @spineworkspace/web dev",
+    "dev:connector": "pnpm --filter @spineworkspace/web dev",
+    "dev:one-access": "pnpm --filter @spineworkspace/web dev",
     "lint": "turbo lint",
     "test": "turbo test",
     "test:watch": "turbo test:watch",
@@ -98,7 +98,8 @@
     "validate:capabilities": "node scripts/validate-capability-registry.mjs",
     "validate:config": "node scripts/validate-mcp-registry.mjs && node scripts/validate-capability-registry.mjs",
     "audit:component-value": "node scripts/audit-component-value.mjs",
-    "test:component-value": "node --test scripts/audit-component-value.test.mjs"
+    "test:component-value": "node --test scripts/audit-component-value.test.mjs",
+    "check:product-ia": "node --test scripts/check-product-ia.test.mjs"
   },
   "devDependencies": {
     "@spineworkspace/config-fabric": "workspace:*",

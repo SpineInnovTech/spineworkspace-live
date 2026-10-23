@@ -1,5 +1,9 @@
 "use client";
 
-/** @deprecated Re-exporting from canonical Work surface in @/components/l1/service/views/dashboard-view. */
-export * from "@/components/l1/service/views/dashboard-view";
-export { default } from "@/components/l1/service/views/dashboard-view";
+import { ProjectionRecordList } from "@/components/projections/projection-record-list";
+
+export function ServiceDashboardView() {
+  return <ProjectionRecordList label="Service" />;
+}
+
+export default ServiceDashboardView;

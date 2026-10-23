@@ -534,10 +534,10 @@ function MemorySlot({
             <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground font-mono">
               personal
             </span>
-            <Link href="/workspace/personal/notes" className={linkClass}>
+            <Link href="/personal/notes" className={linkClass}>
               Open notes
             </Link>
-            <Link href="/workspace/personal/knowledge" className={linkClass}>
+            <Link href="/personal/knowledge" className={linkClass}>
               Open knowledge
             </Link>
           </div>

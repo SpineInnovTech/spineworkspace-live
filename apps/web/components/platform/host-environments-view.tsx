@@ -1,18 +1,13 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import {
   AlertCircle,
-  ArrowRight,
   Boxes,
   CheckCircle2,
-  Clock,
   Cpu,
   Database,
-  ExternalLink,
-  Filter,
   Globe,
-  Layers,
   Play,
   RefreshCw,
   Search,
@@ -58,123 +53,10 @@ interface CanaryProofRecord {
   targetHost: string;
 }
 
-const DEFAULT_RESOURCES: HostDiscoveredResource[] = [
-  {
-    id: "hce-chatgpt-web-browse",
-    name: "Web Browser & Search",
-    type: "tool",
-    host: "ChatGPT",
-    classification: "host-exposed",
-    provider: "openai",
-    description: "Host-native web browsing tool provided directly by OpenAI runtime.",
-    status: "verified",
-  },
-  {
-    id: "hce-chatgpt-code-sandbox",
-    name: "Python Code Interpreter Sandbox",
-    type: "tool",
-    host: "ChatGPT",
-    classification: "host-exposed",
-    provider: "openai",
-    description: "Isolated ephemeral compute environment for data transformation.",
-    status: "verified",
-  },
-  {
-    id: "hce-chatgpt-spine-mcp",
-    name: "Spine Fabric MCP Server",
-    type: "mcp_server",
-    host: "ChatGPT",
-    classification: "host-exposed",
-    provider: "spineworkspace",
-    description: "Governed context bridge exposing Spine entities, KPIs, and signal streams.",
-    status: "verified",
-  },
-  {
-    id: "hce-claude-artifacts",
-    name: "Claude Interactive Artifacts",
-    type: "tool",
-    host: "Claude",
-    classification: "host-exposed",
-    provider: "anthropic",
-    description: "Render engine for live interactive SVG, HTML, and React projections.",
-    status: "verified",
-  },
-  {
-    id: "hce-claude-spine-mcp",
-    name: "Spine Fabric MCP Server",
-    type: "mcp_server",
-    host: "Claude",
-    classification: "host-exposed",
-    provider: "spineworkspace",
-    description: "Governed context bridge exposing Spine entities, KPIs, and signal streams.",
-    status: "verified",
-  },
-  {
-    id: "hce-cursor-codebase-index",
-    name: "Repository Semantic Codebase Index",
-    type: "tool",
-    host: "Cursor",
-    classification: "host-exposed",
-    provider: "cursor",
-    description: "Local IDE semantic codebase index and symbol navigation.",
-    status: "verified",
-  },
-  {
-    id: "hce-cursor-spine-mcp",
-    name: "Spine Fabric MCP Server",
-    type: "mcp_server",
-    host: "Cursor",
-    classification: "host-exposed",
-    provider: "spineworkspace",
-    description: "Governed context bridge exposing Spine entities, KPIs, and signal streams.",
-    status: "verified",
-  },
-  {
-    id: "hce-salesforce-crm",
-    name: "Salesforce CRM Binding",
-    type: "connector",
-    host: "Spine Network",
-    classification: "separately_bound",
-    provider: "salesforce",
-    description: "Bound via One Access session. Credentials stored in tenant secrets vault.",
-    status: "verified",
-  },
-  {
-    id: "hce-slack-notify",
-    name: "Slack Enterprise Notifications",
-    type: "connector",
-    host: "Spine Network",
-    classification: "separately_bound",
-    provider: "slack",
-    description: "OAuth 2.0 app authorization for governed alerting and dispatch.",
-    status: "verified",
-  },
-  {
-    id: "hce-jira-tasks",
-    name: "Jira Cloud Issue Tracking",
-    type: "connector",
-    host: "Spine Network",
-    classification: "separately_bound",
-    provider: "jira",
-    description: "Bound via Atlassian OAuth with project-scoped execution boundaries.",
-    status: "verified",
-  },
-  {
-    id: "hce-hubspot-marketing",
-    name: "HubSpot Marketing Automation",
-    type: "connector",
-    host: "Spine Network",
-    classification: "unavailable",
-    provider: "hubspot",
-    description: "Declared capability requiring tenant admin activation and OAuth grant.",
-    status: "activation_required",
-  },
-];
-
 export function HostEnvironmentsView() {
   const ecosystem = useConnectedEcosystem();
   const [selectedClassification, setSelectedClassification] = useState<string>("all");
-  const [selectedHost, setSelectedHost] = useState<string>("all");
+  const [selectedHost] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [testing, setTesting] = useState(false);
   const [proofHistory, setProofHistory] = useState<CanaryProofRecord[]>([]);
@@ -183,9 +65,9 @@ export function HostEnvironmentsView() {
 
   const estate = ecosystem.data?.estate;
 
-  // Extract discovered resources combining default verified list and live ecosystem routes
+  // Extract only discovered resources reported by the live ecosystem
   const resources = useMemo(() => {
-    const list: HostDiscoveredResource[] = [...DEFAULT_RESOURCES];
+    const list: HostDiscoveredResource[] = [];
     if (estate?.providers) {
       estate.providers.forEach((p) => {
         p.accounts.forEach((acc) => {

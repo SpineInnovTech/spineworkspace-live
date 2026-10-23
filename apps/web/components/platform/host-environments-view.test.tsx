@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { HostEnvironmentsView } from "./host-environments-view";
 
 vi.mock("@/lib/platform/connected-ecosystem-client", () => ({
@@ -102,7 +102,8 @@ describe("HostEnvironmentsView", () => {
     const hostExposedBtn = screen.getByRole("button", { name: /Host-Exposed/i });
     fireEvent.click(hostExposedBtn);
 
-    expect(screen.getByText(/Web Browser & Search/i)).toBeTruthy();
+    expect(screen.getByText(/Salesforce CRM \(mcp\)/i)).toBeTruthy();
+    expect(screen.queryByText(/Web Browser & Search/i)).toBeNull();
     expect(screen.queryByText(/HubSpot Marketing Automation/i)).toBeNull();
   });
 

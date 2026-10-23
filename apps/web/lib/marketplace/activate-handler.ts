@@ -85,7 +85,7 @@ export async function handleMarketplaceActivatePost(request: NextRequest) {
       tenantId,
       next: result.onboardingTriggered
         ? `/onboarding/welcome?source=marketplace&app=${encodeURIComponent(result.appId)}`
-        : "/workspace",
+        : "/home",
     });
   }
 
@@ -114,7 +114,7 @@ export async function handleMarketplaceActivatePost(request: NextRequest) {
           origin: existing.data.origin,
         },
         resolution_path: "iw_spine_continuity",
-        next: "/workspace",
+        next: "/home",
       });
     }
 

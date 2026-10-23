@@ -44,7 +44,7 @@ describe("My Settings", () => {
     expect(screen.getByText("alex@example.test")).toBeTruthy();
     expect(screen.getByText("Member")).toBeTruthy();
     expect(screen.getByText(/Your membership/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Change work role" }).getAttribute("href")).toBe("/onboarding/welcome?next=/workspace/settings");
+    expect(screen.getByRole("link", { name: "Change work role" }).getAttribute("href")).toBe("/onboarding/welcome?next=/profile");
     expect(screen.queryByRole("button", { name: /invite/i })).toBeNull();
   });
 

@@ -5,10 +5,10 @@
  * All data from Spine SSOT finance projection.
  */
 import { useState, useMemo } from "react";
-import { 
+import {
   TrendingUp,
   TrendingDown,
-  FileText, 
+  FileText,
   Search,
   Plus} from "lucide-react";
 import {

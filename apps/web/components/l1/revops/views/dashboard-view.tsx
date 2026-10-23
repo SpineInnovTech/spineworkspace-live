@@ -1,9 +1,3 @@
-"use client";
-
-import { ProjectionRecordList } from "@/components/projections/projection-record-list";
-
-export function RevopsDashboardView() {
-  return <ProjectionRecordList label="Revenue operations" />;
-}
-
-export default RevopsDashboardView;
+/** @deprecated Canonical implementation lives in components/domain-views. */
+export * from "@/components/domain-views/revops/views/dashboard-view";
+export { default } from "@/components/domain-views/revops/views/dashboard-view";

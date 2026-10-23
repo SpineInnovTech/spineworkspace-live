@@ -1,3 +1,4 @@
+import { canonicalProductPath } from "@spineworkspace/workbench-config";
 /** Marketing/lens entry hints select a view only; One Access remains authoritative. */
 import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
 
@@ -28,8 +29,8 @@ export function resolveMarketingAuthEntry(params: URLSearchParams): MarketingAut
   const requested = pickReturnFromSearchParams(params);
   const fallback = entryDomain
     ? `/workspace/work/${entryDomain}/${ENTRY_DOMAINS[entryDomain]}`
-    : "/workspace/my-work";
-  return { next: requested ?? fallback, entryDomain };
+    : "/work";
+  return { next: canonicalProductPath(requested ?? fallback) ?? "/work", entryDomain };
 }
 
 export function crossAuthLink(

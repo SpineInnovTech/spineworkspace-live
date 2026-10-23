@@ -110,7 +110,7 @@ describe("HostConnectionIndicator", () => {
     const detailBtn = await screen.findByRole("button", { name: /Host Environments/i });
     fireEvent.click(detailBtn);
 
-    expect(mockPush).toHaveBeenCalledWith("/workspace/host-environments");
+    expect(mockPush).toHaveBeenCalledWith("/platform/access/hosts");
   });
 
   it("does not invent a host, and offers one connection only when none is reported", async () => {

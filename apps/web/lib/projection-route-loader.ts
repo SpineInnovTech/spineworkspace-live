@@ -1,5 +1,6 @@
 import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import {
+  canonicalProductPath,
   DOMAIN_REQUEST_HEADER,
   estateProjectionIdForLabel,
   type ResolvedProjectionProfile,
@@ -473,6 +474,13 @@ export async function loadProjectionRoute({
     if (canvasResult) return canvasResult;
   }
 
+  // The REST compose contract has no work-scope authority. A failed or
+  // unbound canvas must not silently show personal/unscoped work under a
+  // Team or Organization destination.
+  if (inputScope && inputScope.scope !== "personal") {
+    return { status: "error", message: "Scoped work is unavailable. Retry when the workspace canvas is available." };
+  }
+
   let profile: ResolvedProjectionProfile | null = null;
   if (
     seedProfile &&
@@ -577,7 +585,7 @@ export async function loadProjectionRoute({
               requestedScopes: ["entity", "evidence", "capabilities"],
               relationshipDepth: 1,
               returnState: {
-                route: `/workspace/work/${profile.projectionId}/${view.path}`,
+                route: canonicalProductPath(`/workspace/work/${profile.projectionId}/${view.path}`) ?? "/work",
                 projectionId: profile.projectionId,
                 selectionId: profile.dimensions.activeEntityId,
                 ownerId: profile.dimensions.activeEntityId,

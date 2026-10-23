@@ -3,7 +3,7 @@
 import { useState } from "react";
 import {
   Ticket,
-  Search,  
+  Search,
   Loader2,
   MoreHorizontal} from "lucide-react";
 import { useHydrateDomainTable } from "@/lib/hooks/use-hydrate-projection";

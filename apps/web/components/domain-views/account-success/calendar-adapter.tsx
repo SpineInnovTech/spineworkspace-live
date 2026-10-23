@@ -6,7 +6,7 @@ import type {
   AuthorizedWorkbenchProvenance} from "@/components/projections/domain-view-shell";
 
 import {
-  ContinuityRail, 
+  ContinuityRail,
   SignalPill,
   metadataCount,
   metadataDate,

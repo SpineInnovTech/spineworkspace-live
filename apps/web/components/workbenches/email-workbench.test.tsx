@@ -8,7 +8,7 @@ import { EmailWorkbench } from "./email-workbench";
 const destination = {
   id: "email",
   label: "Email",
-  href: "/workspace/communications/email",
+  href: "/communications/email",
   group: "communications",
 } as never;
 

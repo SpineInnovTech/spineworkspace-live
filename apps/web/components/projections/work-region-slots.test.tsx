@@ -159,7 +159,7 @@ describe("WorkRegionSlots", () => {
       screen.getByRole("link", { name: "Open Memory & Continuity" }).getAttribute("href")
     ).toBe("/platform/memory-continuity");
     expect(screen.getByRole("link", { name: "Open notes" }).getAttribute("href")).toBe(
-      "/workspace/personal/notes"
+      "/personal/notes"
     );
   });
 

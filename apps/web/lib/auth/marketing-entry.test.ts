@@ -4,7 +4,7 @@ import { crossAuthLink, resolveMarketingAuthEntry } from "./marketing-entry";
 describe("marketing domain auth entry", () => {
   it("preserves an Account Success signup return through the login cross-link", () => {
     const params = new URLSearchParams({
-      next: "/workspace/work/account-success/dashboard",
+      next: "/work/domains/customer-success/dashboard",
       entry_domain: "account-success",
     });
     const signup = resolveMarketingAuthEntry(params);
@@ -15,19 +15,19 @@ describe("marketing domain auth entry", () => {
 
   it("keeps founder operations on the registered company overview view", () => {
     expect(resolveMarketingAuthEntry(new URLSearchParams("entry_domain=founderops")).next)
-      .toBe("/workspace/work/founderops/company-overview");
+      .toBe("/work/domains/executive/company-overview");
   });
 
   it("keeps the founder alias on its registered company overview view", () => {
     expect(resolveMarketingAuthEntry(new URLSearchParams("entry_domain=founder")).next)
-      .toBe("/workspace/work/founder/company-overview");
+      .toBe("/work/domains/executive/company-overview?projection=founder");
   });
 
   it("sends industry pages without a registered domain to My Work", () => {
-    expect(resolveMarketingAuthEntry(new URLSearchParams("next=%2Fworkspace%2Fmy-work")).next)
-      .toBe("/workspace/my-work");
+    expect(resolveMarketingAuthEntry(new URLSearchParams("next=%2Fwork")).next)
+      .toBe("/work");
     expect(resolveMarketingAuthEntry(new URLSearchParams()).next)
-      .toBe("/workspace/my-work");
+      .toBe("/work");
   });
 
   it("rejects offsite destinations and unknown domain hints", () => {
@@ -35,7 +35,7 @@ describe("marketing domain auth entry", () => {
       next: "https://other.example/phishing",
       entry_domain: "not-a-projection",
     }));
-    expect(entry).toEqual({ next: "/workspace/my-work", entryDomain: null });
+    expect(entry).toEqual({ next: "/work", entryDomain: null });
     expect(crossAuthLink("signup", entry)).not.toContain("entry_domain");
   });
 });

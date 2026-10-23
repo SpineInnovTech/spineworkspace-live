@@ -1,8 +1,11 @@
 "use client";
+import { parseWorkRoutePathname } from "@/lib/work-route-path";
 
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
+  resolveDomainRoute,
+  canonicalProductPath,
   type ResolvedProjectionProfile,
   type ResolvedWorkView,
 } from "@spineworkspace/workbench-config";
@@ -177,9 +180,10 @@ export function DepartmentProvider({
 
     // A department host asks for that projection. The app host has no
     // department, so a general user starts on the Personal domain views.
-    const projectionId = departmentSlug ?? "personal";
-    const requestedView = pathname.replace(/^\/+|\/+$/g, "").replace(/^workspace\/work\//, "");
-    const initialView = departmentSlug && pathname.startsWith("/workspace/work/") && !requestedView.includes("/")
+    const routeDomain = pathname.match(/^\/work\/domains\/([^/]+)/)?.[1];
+    const projectionId = (routeDomain ? resolveDomainRoute(routeDomain)?.projectionId : null) ?? departmentSlug ?? "personal";
+    const requestedView = parseWorkRoutePathname(pathname) ?? "";
+    const initialView = (departmentSlug || routeDomain) && /^(?:\/workspace)?\/work\//.test(pathname) && Boolean(requestedView)
       ? requestedView
       : "";
     void profileClient
@@ -243,7 +247,7 @@ export function DepartmentProvider({
         )
         .map((view) => ({
           ...view,
-          href: `/workspace/work/${activeProfile.projectionId}/${view.path}`,
+          href: canonicalProductPath(`/workspace/work/${activeProfile.projectionId}/${view.path}`) ?? "/work",
           icon: "Grid",
         })),
       profile: activeProfile,

@@ -196,6 +196,9 @@ importers:
 
   apps/activation:
     dependencies:
+      '@spineworkspace/workbench-config':
+        specifier: workspace:*
+        version: link:../../packages/workbench-config
       '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
@@ -233,15 +236,18 @@ importers:
 
   apps/auth:
     dependencies:
+      '@spineworkspace/design-system':
+        specifier: workspace:*
+        version: link:../../packages/design-system
+      '@spineworkspace/workbench-config':
+        specifier: workspace:*
+        version: link:../../packages/workbench-config
       '@descope/react-sdk':
         specifier: ^3.3.6
         version: 3.3.6(@reduxjs/toolkit@2.12.0(react@18.3.1))(@types/react@18.3.28)(immer@10.2.0)(preact@10.28.4)(react@18.3.1)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
       '@spineworkspace/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@spineworkspace/one-access-ui':
-        specifier: workspace:*
-        version: link:../../packages/one-access-ui
       lucide-react:
         specifier: ^0.487.0
         version: 0.487.0(react@18.3.1)
@@ -276,6 +282,9 @@ importers:
 
   apps/connector:
     dependencies:
+      '@spineworkspace/workbench-config':
+        specifier: workspace:*
+        version: link:../../packages/workbench-config
       '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
@@ -523,6 +532,9 @@ importers:
 
   apps/one-access:
     dependencies:
+      '@spineworkspace/workbench-config':
+        specifier: workspace:*
+        version: link:../../packages/workbench-config
       '@spineworkspace/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -566,9 +578,12 @@ importers:
 
   apps/one-access-console:
     dependencies:
-      '@spineworkspace/one-access-ui':
+      '@spineworkspace/design-system':
         specifier: workspace:*
-        version: link:../../packages/one-access-ui
+        version: link:../../packages/design-system
+      '@spineworkspace/workbench-config':
+        specifier: workspace:*
+        version: link:../../packages/workbench-config
       lucide-react:
         specifier: ^0.487.0
         version: 0.487.0(react@18.3.1)
@@ -603,6 +618,9 @@ importers:
 
   apps/platform:
     dependencies:
+      '@spineworkspace/workbench-config':
+        specifier: workspace:*
+        version: link:../../packages/workbench-config
       '@spineworkspace/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -670,6 +688,9 @@ importers:
 
   apps/platform-console:
     dependencies:
+      '@spineworkspace/workbench-config':
+        specifier: workspace:*
+        version: link:../../packages/workbench-config
       '@spineworkspace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system

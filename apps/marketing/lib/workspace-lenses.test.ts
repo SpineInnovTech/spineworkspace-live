@@ -30,7 +30,7 @@ describe("workspace lens doors", () => {
   it("builds app-domain auth URLs with next and entry_domain hints", () => {
     const url = lensSignInUrl("finance");
     expect(url).toMatch(/^https:\/\/app\.spineworkspace\.com\/login\?/);
-    expect(url).toContain("next=%2Fworkspace%2Fmy-work");
+    expect(url).toContain("next=%2Fwork");
     expect(url).toContain("projection%3Dfinance");
     expect(url).toContain("entry_domain=finance");
   });

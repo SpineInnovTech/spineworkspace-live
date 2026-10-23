@@ -1,9 +1,3 @@
-"use client";
-
-import { ProjectionRecordList } from "@/components/projections/projection-record-list";
-
-export function ProductEngineeringDashboardView() {
-  return <ProjectionRecordList label="Product and engineering" />;
-}
-
-export default ProductEngineeringDashboardView;
+/** @deprecated Canonical implementation lives in components/domain-views. */
+export * from "@/components/domain-views/product-engineering/views/dashboard-view";
+export { default } from "@/components/domain-views/product-engineering/views/dashboard-view";

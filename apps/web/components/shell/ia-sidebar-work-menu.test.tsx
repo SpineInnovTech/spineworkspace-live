@@ -3,7 +3,7 @@
 import { composeWorkMenu } from "@spineworkspace/workbench-config";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/workspace/work/account-success/cs-today" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/work/domains/customer-success/cs-today" }));
 vi.mock("@/components/providers/department-provider", () => ({ useDepartment: () => ({}) }));
 
 import { workNavItems } from "./ia-sidebar";
@@ -46,7 +46,7 @@ describe("Work group composition in the sidebar", () => {
       expect(items.some((i) => i.id === moved)).toBe(false);
     }
     expect(items.find((i) => i.id === "cs-today")).toMatchObject({
-      href: "/workspace/work/account-success/cs-today",
+      href: "/work/domains/customer-success/cs-today",
     });
     expect(items.find((i) => i.id === "cs-today")?.planned).toBeFalsy();
     expect(items.find((i) => i.id === "cs-decision-log")).toMatchObject({ planned: true, inactiveBadge: "Planned" });

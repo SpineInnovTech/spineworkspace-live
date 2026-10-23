@@ -1,8 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { relocationFor } from "@spineworkspace/workbench-config";
+import { canonicalProductPath, relocationFor } from "@spineworkspace/workbench-config";
 import { ProjectionRouteRuntime } from "@/components/projections/projection-route-runtime";
-import { HomeIASurface } from "@/components/views/home-ia-surface";
 import {
   getViewCanvasBlocks,
   projectionHomeViewPath,
@@ -29,7 +28,7 @@ export async function renderWorkViewPage({
   const segments = route.view;
 
   if (segments.join("/") === "home") {
-    return <HomeIASurface />;
+    redirect("/home");
   }
 
   const incomingHeaders = requestHeaders ?? new Headers(await headers());
@@ -48,7 +47,7 @@ export async function renderWorkViewPage({
   // Intelligence Center) redirect to their new home in the topology.
   const relocated = relocationFor(qualified ? requestedProjection : null, viewPath);
   if (relocated) {
-    redirect(relocated.to.href);
+    redirect(canonicalProductPath(relocated.to.href) ?? relocated.to.href);
   }
 
   const result = await loadRoute({

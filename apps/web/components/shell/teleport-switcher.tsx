@@ -375,7 +375,7 @@ export function TeleportSwitcher({ currentDomain, isOpen, onClose }: TeleportSwi
 
   const handleTeleport = (domain: TeleportDomain, viewPath?: string) => {
     onClose();
-    const targetPath = viewPath ? `/workspace/work/${viewPath}` : "/workspace";
+    const targetPath = viewPath ? `/workspace/work/${viewPath}` : "/home";
 
     // If local dev environment, route locally or cross-host
     const isLocalhost =

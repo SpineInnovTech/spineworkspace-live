@@ -12,21 +12,21 @@ import {
 describe("workspace-entry auth URLs", () => {
   it("routes industry solutions to My Work", () => {
     const saas = PUBLIC_SOLUTIONS.find((s) => s.id === "saas")!;
-    expect(solutionPostAuthNext(saas)).toBe("/workspace/my-work");
-    expect(solutionSignUpUrl("saas")).toContain("next=%2Fworkspace%2Fmy-work");
+    expect(solutionPostAuthNext(saas)).toBe("/work");
+    expect(solutionSignUpUrl("saas")).toContain("next=%2Fwork");
   });
 
   it("routes customer success to account-success work path", () => {
     const cs = PUBLIC_SOLUTIONS.find((s) => s.id === "customer-success")!;
-    expect(solutionPostAuthNext(cs)).toBe("/workspace/work/account-success/dashboard");
+    expect(solutionPostAuthNext(cs)).toBe("/work/domains/customer-success/dashboard");
     const url = solutionSignInUrl("customer-success");
     expect(url).toContain("entry_domain=account-success");
-    expect(url).toContain("account-success%2Fdashboard");
+    expect(url).toContain("customer-success%2Fdashboard");
   });
 
   it("routes founders to company overview", () => {
     const founders = PUBLIC_SOLUTIONS.find((s) => s.id === "founders")!;
-    expect(solutionPostAuthNext(founders)).toBe("/workspace/work/founderops/company-overview");
+    expect(solutionPostAuthNext(founders)).toBe("/work/domains/executive/company-overview");
     expect(solutionSignUpUrl("founders")).toContain("entry_domain=founderops");
   });
 

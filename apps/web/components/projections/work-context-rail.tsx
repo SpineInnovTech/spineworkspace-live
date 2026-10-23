@@ -15,18 +15,14 @@ import {
   Calendar,
   Clock,
   ExternalLink,
-  FileCheck,
   FileText,
-  ShieldCheck,
   Sparkles,
   Target,
   User,
   X,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import type {
   AuthorizedProjectionPayload,
-  AuthorizedProposal,
 } from "@/components/projections/domain-view-shell";
 import type { ContextActionOwner } from "@/components/context-actions/context-action-slot";
 
@@ -95,7 +91,7 @@ export function WorkContextRail({
             Business Context
           </h2>
           <a
-            href="/workspace/home"
+            href="/home"
             className="inline-flex items-center gap-1 text-xs font-medium text-[#0176D3] hover:underline"
           >
             View goal →

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { IASidebar } from "./ia-sidebar";
 
 const state = vi.hoisted(() => ({
-  pathname: "/workspace/work/founder/dashboard",
+  pathname: "/work/domains/executive/dashboard",
   resolved: true,
   profileState: undefined as undefined | "loading" | "ready" | "denied" | "unavailable",
   membershipRole: "owner",
@@ -33,9 +33,9 @@ vi.mock("@/components/providers/department-provider", () => ({
       projectionId: "founder",
       navigation: {
         common: [
-          { id: "home", label: "Home", href: "/workspace/home", group: "home" },
-          { id: "inbox", label: "Inbox", href: "/workspace/inbox", group: "my-work" },
-          { id: "approvals", label: "Approvals", href: "/workspace/approvals", group: "my-work" },
+          { id: "home", label: "Home", href: "/home", group: "home" },
+          { id: "inbox", label: "Inbox", href: "/work/inbox", group: "my-work" },
+          { id: "approvals", label: "Approvals", href: "/work/approvals", group: "my-work" },
         ],
         work: [{ id: "overview", label: "Founder overview", path: "dashboard" }],
         ecosystem: [],
@@ -59,7 +59,7 @@ describe("option-1 navigation", () => {
 
   it("keeps authorized destinations named and the current page identifiable when compact", () => {
     const { container } = render(<IASidebar compact />);
-    expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/workspace/home");
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/home");
     expect(screen.getByRole("link", { name: "Inbox" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Founder overview" }).getAttribute("aria-current")).toBe("page");
     expect(screen.queryByRole("link", { name: "Administration" })).toBeNull();
@@ -107,11 +107,11 @@ describe("option-1 navigation", () => {
     expect(screen.getByRole("link", { name: "Knowledge Base" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Brainstorming Sessions" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Activity" }).getAttribute("href")).toBe(
-      "/workspace/personal/activity"
+      "/personal/activity"
     );
     fireEvent.click(screen.getByRole("button", { name: "Expand Platform" }));
     expect(screen.getByRole("link", { name: "Connector Marketplace" }).getAttribute("href")).toBe(
-      "/platform/connector-marketplace"
+      "/platform/connected-ecosystem/marketplace"
     );
     expect(screen.queryByRole("link", { name: "Connected Ecosystem" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Expand Administration" }));
@@ -125,7 +125,7 @@ describe("option-1 navigation", () => {
   it("Work shows Base Work first, then the projection's registered views", () => {
     render(<IASidebar />);
     expect(screen.getByRole("link", { name: "All Work" }).getAttribute("href")).toBe(
-      "/workspace/my-work"
+      "/work"
     );
     const work = screen.getByRole("region", { name: "Work" });
     const names = Array.from(work.querySelectorAll("a")).map((a) => a.textContent);

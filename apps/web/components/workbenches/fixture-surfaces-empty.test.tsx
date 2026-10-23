@@ -15,7 +15,7 @@ import { NotesWorkbench } from "./notes-workbench";
 import { PersonalActivityWorkbench } from "./personal-activity-workbench";
 import { RecentWorkWorkbench } from "./recent-work-workbench";
 
-const destination = { id: "surface", label: "Surface", href: "/workspace", group: "personal" } as never;
+const destination = { id: "surface", label: "Surface", href: "/home", group: "personal" } as never;
 
 const surfaces = [
   ["Email", EmailWorkbench],

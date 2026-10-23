@@ -5,11 +5,11 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IAAppShell } from "./ia-app-shell";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/workspace/home", useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/home", useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/components/providers/department-provider", () => ({
   useDepartment: () => ({ department: null, profile: null }),
 }));
-vi.mock("./ia-sidebar", () => ({ IASidebar: () => <a href="/workspace/home">Home</a> }));
+vi.mock("./ia-sidebar", () => ({ IASidebar: () => <a href="/home">Home</a> }));
 vi.mock("@/lib/twin-context", () => ({ TwinProvider: ({ children }: { children: ReactNode }) => children }));
 vi.mock("./teleport-switcher", () => ({ TeleportSwitcher: () => null }));
 vi.mock("@/lib/twin-handoff", () => ({ openAIWorkbench: vi.fn() }));

@@ -5,12 +5,12 @@
  * All data from Spine SSOT service projection.
  */
 import { useState, useMemo } from "react";
-import { 
+import {
   Users,
-  BookOpen, 
+  BookOpen,
   Search,
-  Plus,   
-  X, 
+  Plus,
+  X,
   TrendingUp,
   TrendingDown,
   ThumbsUp,

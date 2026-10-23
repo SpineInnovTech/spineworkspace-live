@@ -4,16 +4,16 @@ import { parseWorkRoutePathname } from "./work-route-path";
 
 describe("parseWorkRoutePathname", () => {
   it("returns bare view paths", () => {
-    expect(parseWorkRoutePathname("/workspace/work/tickets")).toBe("tickets");
-    expect(parseWorkRoutePathname("/workspace/work/pipeline")).toBe("pipeline");
+    expect(parseWorkRoutePathname("/work/tickets")).toBe("tickets");
+    expect(parseWorkRoutePathname("/work/pipeline")).toBe("pipeline");
   });
 
   it("returns view path after a projection label", () => {
-    expect(parseWorkRoutePathname("/workspace/work/sales/pipeline")).toBe("pipeline");
+    expect(parseWorkRoutePathname("/work/domains/sales/pipeline")).toBe("pipeline");
   });
 
   it("returns null outside Work routes", () => {
-    expect(parseWorkRoutePathname("/workspace/home")).toBeNull();
-    expect(parseWorkRoutePathname("/workspace/work")).toBeNull();
+    expect(parseWorkRoutePathname("/home")).toBeNull();
+    expect(parseWorkRoutePathname("/work")).toBeNull();
   });
 });

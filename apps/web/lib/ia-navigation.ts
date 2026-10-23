@@ -51,7 +51,7 @@ export const commonZone: NavigationGroup = {
     {
       id: "home",
       label: "Home",
-      href: "/workspace/home",
+      href: "/home",
       zone: "common",
       icon: "Home",
       description: "Personal operational dashboard",
@@ -61,7 +61,7 @@ export const commonZone: NavigationGroup = {
     {
       id: "my-work",
       label: "My Work",
-      href: "/workspace/my-work",
+      href: "/work",
       zone: "common",
       icon: "CheckSquare",
       description: "Personal execution surface",
@@ -71,7 +71,7 @@ export const commonZone: NavigationGroup = {
     {
       id: "inbox",
       label: "Inbox",
-      href: "/workspace/inbox",
+      href: "/work/inbox",
       zone: "common",
       icon: "Mail",
       description: "Unified operational inbox",
@@ -81,7 +81,7 @@ export const commonZone: NavigationGroup = {
     {
       id: "tasks",
       label: "Tasks",
-      href: "/workspace/tasks",
+      href: "/work/tasks",
       zone: "common",
       icon: "ListTodo",
       description: "Universal task execution",
@@ -91,7 +91,7 @@ export const commonZone: NavigationGroup = {
     {
       id: "queue",
       label: "My Queue",
-      href: "/workspace/queue",
+      href: "/work/queue",
       zone: "common",
       icon: "Zap",
       description: "Dynamic execution queue",
@@ -101,7 +101,7 @@ export const commonZone: NavigationGroup = {
     {
       id: "approvals",
       label: "Approvals",
-      href: "/workspace/approvals",
+      href: "/work/approvals",
       zone: "common",
       icon: "Check",
       description: "Human-in-the-loop governance",
@@ -111,7 +111,7 @@ export const commonZone: NavigationGroup = {
     {
       id: "notifications",
       label: "Notifications",
-      href: "/workspace/notifications",
+      href: "/work/notifications",
       zone: "common",
       icon: "Bell",
       description: "Workspace event stream",
@@ -121,7 +121,7 @@ export const commonZone: NavigationGroup = {
     {
       id: "recent-work",
       label: "Recent Work",
-      href: "/workspace/recent-work",
+      href: "/recents",
       zone: "common",
       icon: "Clock",
       description: "Continuity surface",
@@ -131,7 +131,7 @@ export const commonZone: NavigationGroup = {
     {
       id: "favorites",
       label: "Favorites",
-      href: "/workspace/favorites",
+      href: "/work/favorites",
       zone: "common",
       icon: "Star",
       description: "Pinned operational assets",
@@ -147,7 +147,7 @@ export const commonZone: NavigationGroup = {
         {
           id: "activity-feed",
           label: "Activity",
-          href: "/workspace/communications/activity",
+          href: "/communications/activity",
           zone: "common",
           icon: "Zap",
           description: "Operational timeline",
@@ -157,7 +157,7 @@ export const commonZone: NavigationGroup = {
         {
           id: "email",
           label: "Email",
-          href: "/workspace/communications/email",
+          href: "/communications/email",
           zone: "common",
           icon: "Mail",
           description: "Multi-provider inbox with AI",
@@ -167,7 +167,7 @@ export const commonZone: NavigationGroup = {
         {
           id: "calendar",
           label: "Calendar",
-          href: "/workspace/communications/calendar",
+          href: "/communications/calendar",
           zone: "common",
           icon: "Calendar",
           description: "Multi-provider scheduling",
@@ -177,7 +177,7 @@ export const commonZone: NavigationGroup = {
         {
           id: "meetings",
           label: "Meetings",
-          href: "/workspace/communications/meetings",
+          href: "/communications/meetings",
           zone: "common",
           icon: "Users",
           description: "Meeting operating system",
@@ -187,7 +187,7 @@ export const commonZone: NavigationGroup = {
         {
           id: "chat",
           label: "Chat",
-          href: "/workspace/communications/chat",
+          href: "/communications/chat",
           zone: "common",
           icon: "MessageSquare",
           description: "Unified conversation",
@@ -197,7 +197,7 @@ export const commonZone: NavigationGroup = {
         {
           id: "calls",
           label: "Calls",
-          href: "/workspace/communications/calls",
+          href: "/communications/calls",
           zone: "common",
           icon: "Phone",
           description: "Voice communication",
@@ -213,7 +213,7 @@ export const commonZone: NavigationGroup = {
         {
           id: "documents",
           label: "Shared Documents",
-          href: "/workspace/communications/documents",
+          href: "/communications/documents",
           zone: "common",
           icon: "FileText",
           description: "Collaborative document workspace",
@@ -229,7 +229,7 @@ export const commonZone: NavigationGroup = {
         {
           id: "notes",
           label: "Notes",
-          href: "/workspace/personal/notes",
+          href: "/personal/notes",
           zone: "common",
           icon: "BookOpen",
           description: "Personal operational memory",
@@ -239,7 +239,7 @@ export const commonZone: NavigationGroup = {
         {
           id: "knowledge-base",
           label: "Knowledge",
-          href: "/workspace/personal/knowledge",
+          href: "/personal/knowledge",
           zone: "common",
           icon: "Library",
           description: "Workspace knowledge graph",
@@ -249,7 +249,7 @@ export const commonZone: NavigationGroup = {
         {
           id: "brainstorming",
           label: "Brainstorming",
-          href: "/workspace/personal/brainstorming",
+          href: "/personal/brainstorming",
           zone: "common",
           icon: "Lightbulb",
           description: "Collaborative ideation",
@@ -265,7 +265,7 @@ export const commonZone: NavigationGroup = {
         {
           id: "activity-log",
           label: "Activity",
-          href: "/workspace/personal/activity",
+          href: "/personal/activity",
           zone: "common",
           icon: "History",
           description: "Personal operational timeline",

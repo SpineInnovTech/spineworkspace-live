@@ -59,6 +59,8 @@ url_rules:
   platform_api_url:
     - else_ref: services.gateway.url
 
+  # Canonical authenticated frontend; legacy UI adapters consume WEB_APP_URL.
+  # auth_url and MCP bindings retain their identity/protocol ownership.
   web_url:
     - if: { env: [local, dev], local_dev_ports: true }
       then_ref: url_literals.local.web

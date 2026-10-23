@@ -6,7 +6,7 @@ import {
   Ticket,
   Clock,
   Heart,
-  CheckCircle, 
+  CheckCircle,
   ArrowUpRight,
   ArrowDownRight,
   Loader2} from "lucide-react";

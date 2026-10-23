@@ -85,18 +85,18 @@ export function GlobalCommandPalette({
             </Badge>
           </CommandItem>
           <CommandItem
-            onSelect={() => runCommand(() => router.push("/workspace/communications/email"))}
+            onSelect={() => runCommand(() => router.push("/communications/email"))}
           >
             <Mail className="mr-2 h-4 w-4" />
             <span>Compose Email</span>
             <CommandShortcut>Ctrl+N</CommandShortcut>
           </CommandItem>
-          <CommandItem onSelect={() => runCommand(() => router.push("/workspace/tasks"))}>
+          <CommandItem onSelect={() => runCommand(() => router.push("/work/tasks"))}>
             <ListChecks className="mr-2 h-4 w-4" />
             <span>Create Task</span>
             <CommandShortcut>Ctrl+T</CommandShortcut>
           </CommandItem>
-          <CommandItem onSelect={() => runCommand(() => router.push("/workspace/approvals"))}>
+          <CommandItem onSelect={() => runCommand(() => router.push("/work/approvals"))}>
             <CheckCheck className="mr-2 h-4 w-4" />
             <span>New Approval</span>
           </CommandItem>

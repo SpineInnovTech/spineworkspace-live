@@ -22,6 +22,13 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH / SPINE-UI / SPINE-PROJ]** Repair signup/onboarding entry and Workbench navigation (2026-10-23).
+  - A saved, verified work profile can enter My Work without the obsolete wizard-completion cookie. Onboarding resumes after refresh and keeps the requested workspace destination through reauthentication. My Work uses the authorized canvas; Twin tabs stay inside Twin; Admin respects membership visibility. My Team uses scoped canvas authorization, and scoped routes cannot silently fall back to unscoped REST data.
+  - **Proof:** 168/168 tests across 16 files; affected ESLint exits 0 (four existing test warnings); `git diff --check` clean. Playwright verified save → refresh → My Work and settled desktop/mobile navigation at 1440×1000 and 390×844, with no console or page errors, using local fixtures. Full web typechecking remains blocked by three missing declared AI SDK modules in untouched `packages/model-gateway`. No live identity or connected-data claim.
+  - **Boundary:** Local Development changes only; no deployment, canonical/generated navigation migration or external execution changes.
+  - **Trace:** SPINE-AUTH · SPINE-UI · SPINE-PROJ.
+  - **Evidence:** [signup-onboarding-workbench-ia.md](evidence/2026-10-23/signup-onboarding-workbench-ia.md).
+
 - **[SPINE-OPS]** Remove Vercel/Netlify bindings from `spineworkspace-live` (2026-10-22).
   Inventory confirmed the repo side carries no deploy binding to remove: no
   repo webhook to vercel.com/netlify.com, no `netlify.toml`/`.vercelignore`/
@@ -5449,3 +5456,13 @@ Weekly rollup of the 27 pull requests merged to `main` between
 - **Persisted traces**: `context_fetch_runs` + `context_invalidation_events` in TEST D1 (0 rows pre-E2E — expected).
 - **Descope host keys**: `DESCOPE_HOST_KEY_*` present in Infisical `iw-providers` for 8 adapters (claude-code, claude-desktop, codex, cursor, devin, opencode, windsurf, zed); resolved via mcp-connector `requiredSecretRefs`. Correctness proven by E2E host-consent.
 - **Alerting**: Cloudflare-side alert policies not yet configured — flag for post-E2E.
+
+## 2026-10-23 — Product application routing ownership
+
+- Consolidate the authenticated browser frontend in `apps/web` with nine canonical product areas and thirteen domain route namespaces.
+- Move existing console screens into route-owned folders; retain legacy browser adapters and existing identity/platform/MCP service contracts.
+- Add explicit renderer bindings, feature ownership inventories, session-only console transport and separate tenant-admin/operator gates. Fixture-only integrations remain unavailable; the mock One Access token issuer is retired.
+- See `docs/evidence/2026-10-23/product-ia-migration.md` and ADR-2026-10-23-01.
+- **Proof:** nine affected app production builds passed; web/shared routing typechecks passed; shared routing 109/109, marketing entry 14/14, architecture 5/5; final full web suite 2,202 passed with the same two independently reproduced baseline AI assertions failing. Production-bundle Chromium verified onboarding refresh, nine areas, thirteen domain doors, legacy routes, member access denials, missing-mode recovery and mobile navigation. Affected lint has no errors.
+- **Boundary:** live identity/provider integrations and unavailable estate grants remain unverified. The user authorized commit, push and deployment for testing after implementation; test deployment receipts are recorded separately. Production promotion requires live/visual release evidence and is not implied by local build success.
+- **Trace:** SPINE-AUTH · SPINE-UI · SPINE-PROJ · SPINE-OPS.

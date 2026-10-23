@@ -1,4 +1,6 @@
 /** Work role is a presentation choice within verified membership permissions. */
+import { BUSINESS_DOMAINS, canonicalProductPath, domainViewPath } from "./product-routes";
+
 export const WORK_ROLE_OPTIONS = [
   { role: "founder", label: "Founder / Executive", projectionId: "founderops", homeView: "company-overview" },
   { role: "sales-rep", label: "Sales Representative", projectionId: "sales", homeView: "dashboard" },
@@ -71,25 +73,18 @@ export function orgSpineNav(domainIds: readonly string[]): { id: string; label: 
   return ORG_SPINE_DOMAINS.flatMap((domain) => {
     if (!granted.has(domain.id) || used.has(domain.label)) return [];
     used.add(domain.label);
-    return [{ id: domain.id, label: domain.label, href: `/workspace/work/${domain.id}/${domain.homeView}` }];
+    return [{ id: domain.id, label: domain.label, href: domainViewPath(domain.id, domain.homeView) }];
   });
 }
 
 export function workProfileHomePath(profile: WorkProfile): string {
   const option = workRoleOption(profile.role);
-  return option ? `/workspace/work/${option.projectionId}/${option.homeView}` : "/workspace/my-work";
+  return option ? option.projectionId === "personal" ? "/personal" : domainViewPath(option.projectionId, option.homeView) : "/work";
 }
 
 /** Reject paths that a browser would normalize outside the requested workspace route. */
 export function safeWorkspacePath(requested?: string | null): string | null {
-  if (!requested || requested.includes("\\")) return null;
-  const path = requested.split(/[?#]/, 1)[0];
-  if (path !== "/workspace" && !path.startsWith("/workspace/")) return null;
-  if (/%2f|%5c/i.test(path)) return null;
-  try {
-    const url = new URL(requested, "https://workspace-entry.invalid");
-    return url.origin === "https://workspace-entry.invalid" && url.pathname === path ? requested : null;
-  } catch { return null; }
+  return canonicalProductPath(requested);
 }
 
 /** Preserve workspace intent only when it belongs to the chosen work role or shared shell. */
@@ -98,9 +93,10 @@ export function workProfileEntryPath(profile: WorkProfile, requested?: string | 
   requested = safeWorkspacePath(requested);
   if (!requested) return home;
   const path = requested.split(/[?#]/, 1)[0];
-  if (path.startsWith("/workspace/work/")) {
+  if (path.startsWith("/work/domains/")) {
     const domain = path.split("/")[3];
-    return domain === profile.projectionId || domain === "personal" ? requested : home;
+    const definition = BUSINESS_DOMAINS.find((item) => item.projections.includes(profile.projectionId));
+    return definition?.slug === domain ? requested : home;
   }
   return requested;
 }

@@ -1,5 +1,29 @@
 "use client";
 
-/** @deprecated Re-exporting from canonical Work surface in @/components/l1/finance/views/expenses-view. */
-export * from "@/components/l1/finance/views/expenses-view";
-export { default } from "@/components/l1/finance/views/expenses-view";
+/**
+ * Finance & Billing — Expenses View
+ *
+ * Governed operational surface matching Spine InnovLabs marketing design system tokens
+ * (#0176D3, #032D60, #1BA784) and UI Bakery-style editable table & decision workflows.
+ */
+
+import { EditableDomainView } from "@/components/l1/shared/editable-domain-view";
+import { getDomainViewPreset } from "@/components/l1/shared/domain-view-presets";
+
+export function FinanceExpensesView() {
+  const preset = getDomainViewPreset("finance", "expenses");
+  return (
+    <EditableDomainView
+      domainId="finance"
+      domainLabel="Finance & Billing"
+      viewId="expenses"
+      viewTitle={preset.viewTitle}
+      viewDescription={preset.viewDescription}
+      kpis={preset.kpis}
+      initialRecords={preset.initialRecords}
+      heroRecord={preset.heroRecord}
+    />
+  );
+}
+
+export default FinanceExpensesView;

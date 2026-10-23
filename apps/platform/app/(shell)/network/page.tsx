@@ -1,50 +1,16 @@
-import { connectors, connectorTotal, originLabel } from "@/lib/data";
-import { NetworkCatalog } from "@/components/network/network-catalog";
-
-export const metadata = {
-  title: "Network — SpineWorkspace Platform",
-};
-
-export default function NetworkPage() {
-  const connected = connectors.filter((c) => c.state === "connected").length;
-
-  return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 p-4 sm:p-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Network</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {connected} active of {connectorTotal} in the catalog.{" "}
-          <span className="text-muted-foreground/60">
-            Connect to provision, Manage active connections, Build private definitions.
-          </span>
-        </p>
-      </div>
-
-      {/* Origin legend — compact, secondary context */}
-      <div className="flex flex-wrap gap-2">
-        {(Object.entries(originLabel) as [keyof typeof originLabel, string][]).map(
-          ([key, label]) => (
-            <span
-              key={key}
-              className="flex items-center gap-1.5 rounded-full border border-border bg-card px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-muted-foreground"
-            >
-              <span
-                className={`size-1.5 shrink-0 rounded-full ${
-                  key === "iw_direct"
-                    ? "bg-primary"
-                    : key === "host_delegated"
-                      ? "bg-success"
-                      : "bg-muted-foreground"
-                }`}
-                aria-hidden
-              />
-              {label}
-            </span>
-          )
-        )}
-      </div>
-
-      <NetworkCatalog />
-    </div>
-  );
+import { redirect } from "next/navigation";
+import { compatibilityDestination } from "@spineworkspace/workbench-config";
+export default async function CompatibilityPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(await searchParams)) {
+    if (Array.isArray(value)) value.forEach((entry) => query.append(key, entry));
+    else if (value !== undefined) query.append(key, value);
+  }
+  const destination = compatibilityDestination("platform", "/network" + (query.size ? `?${query}` : ""));
+  const origin = process.env.WEB_APP_URL || process.env.NEXT_PUBLIC_WEB_URL || process.env.IW_APP_URL || process.env.NEXT_PUBLIC_IW_APP_URL || process.env.NEXT_PUBLIC_APP_URL;
+  if (destination && origin) {
+    const url = new URL(destination, origin);
+    if (url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname))) redirect(url.toString());
+  }
+  return <main><h1>Product entry unavailable</h1><p>Please try again later.</p></main>;
 }
