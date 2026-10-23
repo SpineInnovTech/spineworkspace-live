@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Descope } from "@descope/nextjs-sdk";
 import { useSession, getSessionToken } from "@descope/nextjs-sdk/client";
 import { AlertCircle, Loader2 } from "lucide-react";
+import { canonicalProductPath } from "@spineworkspace/workbench-config";
 
 interface DescopeSignInProps {
   /** Same-origin path to continue to after the platform session is set. */
@@ -27,6 +28,17 @@ export function DescopeSignIn({ next, flowId = "sign-up-or-in" }: DescopeSignInP
   const attempted = useRef<string | null>(null);
   const inFlight = useRef(false);
   const [retryable, setRetryable] = useState(false);
+  const [redirectUrl, setRedirectUrl] = useState<string>();
+  const [flowAttempt, setFlowAttempt] = useState(0);
+  const [flowFailed, setFlowFailed] = useState(false);
+
+  useEffect(() => {
+    // OAuth and magic links must resume the embedded flow on this same host.
+    // Do not carry provider codes/state into the next authentication attempt.
+    const path = window.location.pathname === "/signup" ? "/signup" : "/login";
+    const destination = canonicalProductPath(next ?? "/home") ?? "/home";
+    setRedirectUrl(`${window.location.origin}${path}?next=${encodeURIComponent(destination)}`);
+  }, [next]);
 
   const completeSession = useCallback(
     async (token: string) => {
@@ -83,15 +95,25 @@ export function DescopeSignIn({ next, flowId = "sign-up-or-in" }: DescopeSignInP
       {error && retryable && !completing && sessionToken && (
         <button type="button" className="text-sm font-medium text-primary underline" onClick={() => void completeSession(sessionToken)}>Retry workspace entry</button>
       )}
+      {flowFailed && !completing && (
+        <button type="button" className="text-sm font-medium text-primary underline" onClick={() => {
+          setError(null);
+          setFlowFailed(false);
+          setFlowAttempt((attempt) => attempt + 1);
+        }}>Try sign-in again</button>
+      )}
       {completing ? (
         <div className="flex items-center justify-center gap-2 py-8 text-muted-foreground">
           <Loader2 className="w-4 h-4 animate-spin" />
           <span className="text-sm">Establishing workspace session…</span>
         </div>
-      ) : (
+      ) : redirectUrl ? (
         <Descope
+          key={flowAttempt}
           flowId={flowId}
+          redirectUrl={redirectUrl}
           onSuccess={(e) => {
+            setFlowFailed(false);
             const detail = (e as CustomEvent<{ sessionJwt?: string }>).detail;
             const token = detail?.sessionJwt || getSessionToken() || "";
             if (!token) {
@@ -100,9 +122,13 @@ export function DescopeSignIn({ next, flowId = "sign-up-or-in" }: DescopeSignInP
             }
             void completeSession(token);
           }}
-          onError={() => setError("Sign-in was interrupted. Please try again.")}
+          onError={() => {
+            setRetryable(false);
+            setFlowFailed(true);
+            setError("Sign-in could not finish. Try again to start a new sign-in session.");
+          }}
         />
-      )}
+      ) : <p role="status" className="text-sm text-muted-foreground">Loading sign-in…</p>}
     </div>
   );
 }

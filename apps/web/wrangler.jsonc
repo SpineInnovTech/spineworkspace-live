@@ -18,6 +18,9 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Next.js server rendering needs more than the 10 ms budget observed on
+  // the live sign-in failure. Requires the existing Workers Paid entitlement.
+  "limits": { "cpu_ms": 30000 },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"

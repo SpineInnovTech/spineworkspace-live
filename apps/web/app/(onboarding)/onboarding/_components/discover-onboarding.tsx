@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
-import { Loader2, ArrowRight, CheckCircle, Globe, Copy, Check, ExternalLink, Sparkles } from "lucide-react";
+import { Loader2, ArrowRight, CheckCircle, Globe, Sparkles } from "lucide-react";
 
 interface HostReport {
   id: string; kind: string; status: "discovered" | "declared" | "unavailable";
@@ -18,7 +18,7 @@ interface DiscoveryResult { hosts: HostReport[]; externalAccounts: { provider: s
 interface RoleResponse { availableWorkRoles?: WorkRole[]; workProfile?: WorkProfile | null; tenantName?: string | null }
 
 function hostSummary(host: HostReport): string {
-  const counts = [[host.mcpServers, "MCP servers"], [host.skills, "skills"], [host.plugins, "plugins"], [host.agents, "agents"]] as const;
+  const counts = [[host.mcpServers, "connections"], [host.skills, "skills"], [host.plugins, "plugins"], [host.agents, "agents"]] as const;
   const known = counts.filter(([count]) => typeof count === "number");
   if (!known.length) return "Environment reported; tool counts are unavailable.";
   return `${known.map(([count, label]) => `${count} ${label}`).join(" · ")} reported${known.length < counts.length ? " · Other tool counts are unknown." : ""}`;
@@ -34,7 +34,6 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
   const [role, setRole] = useState<WorkRole | null>(null);
   const [industry, setIndustry] = useState("");
   const [organization, setOrganization] = useState("");
-  const [tenantName, setTenantName] = useState<string | null>(null);
   const [savedProfile, setSavedProfile] = useState<WorkProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -42,17 +41,6 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
   const [discovery, setDiscovery] = useState<DiscoveryResult | null>(null);
   const [discovering, setDiscovering] = useState(false);
   const [discoveryError, setDiscoveryError] = useState<string | null>(null);
-  const [copiedMcpUrl, setCopiedMcpUrl] = useState(false);
-
-  const copyMcp = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText("https://mcp.spineworkspace.com/mcp");
-      setCopiedMcpUrl(true);
-      setTimeout(() => setCopiedMcpUrl(false), 2000);
-    } catch {
-      // ignore clipboard error
-    }
-  }, []);
 
   const explore = useCallback(async () => {
     setDiscovering(true); setDiscoveryError(null); setDiscovery(null);
@@ -80,8 +68,7 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
       setChoices(permitted.map((option) => option.role));
       setRole(existing?.role ?? null);
       setIndustry(existing?.industry ?? "");
-      setOrganization(existing?.organization ?? data.tenantName ?? "");
-      setTenantName(data.tenantName ?? null);
+      setOrganization(existing?.organization ?? "");
       if (existing) {
         setSavedProfile(existing);
         void explore();
@@ -119,8 +106,7 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
             <header className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-wider text-primary">Ready on day one</p>
               <h1 className="text-2xl font-bold text-foreground">Choose your work role</h1>
-              <p className="text-sm text-muted-foreground">Every domain is already projected from Spine Fabric. Your role chooses which views open first. A founder sees the complete account. Nothing here is engineered per department, and account information stays on this one account.</p>
-              {tenantName ? <p className="text-sm">Current workspace: {tenantName}</p> : null}
+              <p className="text-sm text-muted-foreground">Choose your role and workspace details to personalize your starting view. You can update these preferences later.</p>
             </header>
             {loading ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Loading your role options…</p> : null}
             {roleError ? <div role="alert" className="space-y-2 text-sm text-destructive"><p>{roleError}</p><Button variant="outline" onClick={() => void loadChoices()}>Retry role options</Button><a className="ml-3 underline" href={signInPath}>Sign in</a></div> : null}
@@ -143,7 +129,7 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
                   </select>
                 </label>
               </div>
-              <p className="text-xs text-muted-foreground">The organization name labels this account. It does not create a second account, join another tenant, or change membership permissions.</p>
+              <p className="text-xs text-muted-foreground">Enter your organization name, or a name for your personal workspace.</p>
               <Button size="lg" onClick={() => void saveRole()} disabled={saving || !role || !industry || !organization.trim()} className="gap-2">
                 {saving ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}Save role and continue
               </Button>
@@ -152,8 +138,7 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
             <header className="space-y-2">
               <p className="text-sm font-semibold text-primary">{WORK_ROLE_OPTIONS.find((option) => option.role === savedProfile.role)?.label} · profile saved</p>
               <h1 className="text-2xl font-bold">{discovering ? "Loading host reports" : discoveryError ? "Host discovery unavailable" : reported.length > 0 ? "This account already has a host connection" : "No host reports yet"}</h1>
-              <p className="text-sm text-muted-foreground">One sign-in covers the account. A host connection is reused for every domain. SpineWorkspace does not open a second connection for a tool the host already has, and it does not copy the host’s credentials.</p>
-              {savedProfile.role === "founder" ? <p className="text-sm text-muted-foreground">As founder you see every domain from this one account. Each domain reads the same Spine Fabric.</p> : <p className="text-sm text-muted-foreground">Your role opens its views first. Those views read the same Spine Fabric as the rest of the account.</p>}
+              <p className="text-sm text-muted-foreground">Your work profile is saved. You can open your workspace now and connect tools whenever you are ready.</p>
             </header>
             {discovering ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Checking reported environments…</p> : null}
             {discoveryError ? <div role="alert" className="space-y-3"><p className="text-sm text-destructive">{discoveryError}</p><Button variant="outline" onClick={() => void explore()}>Retry discovery</Button></div> : null}
@@ -161,38 +146,13 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
               <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-4">
                 <div className="flex items-center gap-2 text-primary font-semibold text-sm">
                   <Sparkles className="size-4" />
-                  <span>Connect your first AI Host or Data Source</span>
+                  <span>Connect your tools when you are ready</span>
                 </div>
-                <p className="text-sm text-muted-foreground">
-                  SpineWorkspace connects once to your existing tools and host environment. Add the Governed MCP endpoint to ChatGPT, Claude, or Cursor to begin automatic discovery:
-                </p>
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                  <code className="flex-1 rounded-md border border-border bg-background px-3 py-2 text-xs font-mono select-all break-all">
-                    https://mcp.spineworkspace.com/mcp
-                  </code>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => void copyMcp()}
-                    className="gap-2 shrink-0"
-                  >
-                    {copiedMcpUrl ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
-                    {copiedMcpUrl ? "Copied" : "Copy MCP URL"}
-                  </Button>
-                </div>
-                <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 text-xs text-muted-foreground">
-                  <span>Prefer connecting SaaS systems first?</span>
-                  <a
-                    href="/workspace/connected-ecosystem"
-                    className="text-primary hover:underline inline-flex items-center gap-1 font-medium"
-                  >
-                    Connected Ecosystem <ExternalLink className="size-3" />
-                  </a>
-                </div>
+                <p className="text-sm text-muted-foreground">Bring your existing tools into your workspace. You can also skip this step and connect them later.</p>
+                <a href="/platform/connected-ecosystem" className="text-primary hover:underline text-sm font-medium">Connect tools</a>
               </div>
             ) : null}
-            {!discovering && !discoveryError && reported.length > 0 ? <p className="text-sm text-muted-foreground">These host reports are the account’s connections. Open the workspace. Do not connect the same host again.</p> : null}
+            {!discovering && !discoveryError && reported.length > 0 ? <p className="text-sm text-muted-foreground">Your existing connections are available to reuse in the workspace.</p> : null}
             <ul className="space-y-3">
               {discovery?.hosts.map((host) => <li key={host.id} className="flex items-start gap-3 rounded-lg border p-4">
                 {host.status === "discovered" ? <CheckCircle className="size-5 text-primary" /> : <Globe className="size-5 text-muted-foreground" />}

@@ -22,6 +22,13 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH / SPINE-UI / SPINE-OPS]** Recover interrupted sign-in and simplify onboarding (2026-10-23).
+  - Embedded identity flows now return to their current login/signup host with the safe intended destination. A failed provider flow can be restarted explicitly. First-run UI no longer substitutes a tenant identifier for an organization name or exposes MCP endpoint/copy instructions; optional connection setup uses the canonical product route. Existing membership stays distinct from its display label in the later onboarding flow.
+  - **Proof:** New regressions failed before the fixes; 87/87 focused auth/onboarding tests pass across 17 files, affected lint passes, real web typecheck passes, production Next/OpenNext builds and Wrangler dry runs pass.
+  - **Boundary:** A live probe and telemetry reproduced a frontend CPU-budget failure. Production deployment and signed-in verification are separate receipts; Descope project audit remains inaccessible through the connected account. The frontend CPU budget requires an existing paid Workers entitlement; no subscription upgrade is authorized or performed.
+  - **Trace:** SPINE-AUTH · SPINE-UI · SPINE-OPS.
+  - **Evidence:** [identity-onboarding-production.md](evidence/2026-10-23/identity-onboarding-production.md).
+
 - **[SPINE-AUTH / SPINE-UI / SPINE-PROJ]** Repair signup/onboarding entry and Workbench navigation (2026-10-23).
   - A saved, verified work profile can enter My Work without the obsolete wizard-completion cookie. Onboarding resumes after refresh and keeps the requested workspace destination through reauthentication. My Work uses the authorized canvas; Twin tabs stay inside Twin; Admin respects membership visibility. My Team uses scoped canvas authorization, and scoped routes cannot silently fall back to unscoped REST data.
   - **Proof:** 168/168 tests across 16 files; affected ESLint exits 0 (four existing test warnings); `git diff --check` clean. Playwright verified save → refresh → My Work and settled desktop/mobile navigation at 1440×1000 and 390×844, with no console or page errors, using local fixtures. Full web typechecking remains blocked by three missing declared AI SDK modules in untouched `packages/model-gateway`. No live identity or connected-data claim.

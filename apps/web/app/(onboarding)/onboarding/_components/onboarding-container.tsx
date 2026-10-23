@@ -40,6 +40,7 @@ interface OnboardingContainerProps {
   tenantId: string;
   initialName?: string;
   initialEmail?: string;
+  initialOrganization?: string;
   /** Plugin-install / SSO entry: tenant already provisioned — confirm, not create. */
   existingTenant?: string | null;
   /**
@@ -64,6 +65,7 @@ export function OnboardingContainer({
   tenantId,
   initialName = "",
   initialEmail = "",
+  initialOrganization = "",
   existingTenant = null,
   routeStep,
   nextPath = null,
@@ -75,7 +77,7 @@ export function OnboardingContainer({
   // Form state
   const [name, setName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
-  const [tenant, setTenant] = useState("");
+  const [tenant, setTenant] = useState(initialOrganization !== tenantId ? initialOrganization : "");
   const [role, setRole] = useState<Role | null>(null);
   const [department, setDepartment] = useState<Department | null>(null);
   const [industry, setIndustry] = useState<Industry | null>(null);
@@ -493,7 +495,7 @@ export function OnboardingContainer({
           <div className="border-t border-border pt-6">
             <ConfirmStep
               name={name}
-              tenant={existingTenant ?? serverTenantId ?? tenant}
+              tenant={tenant && tenant !== serverTenantId && tenant !== existingTenant ? tenant : "Your workspace"}
               role={role}
               department={department}
               industry={industry}

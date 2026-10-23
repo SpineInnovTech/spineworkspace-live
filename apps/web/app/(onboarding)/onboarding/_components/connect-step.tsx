@@ -258,7 +258,7 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
             </span>
           </div>
           <p className="text-xs text-muted-foreground">
-            These are tools, MCP servers, and skills your host environments already have connected.
+            These are tools and connections already available in your environment.
             Connections stay with the environments that own them.
           </p>
           <div className="grid gap-2 md:grid-cols-2">
@@ -279,7 +279,7 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
                     </div>
                     <span className="text-xs text-muted-foreground">
                       {[
-                        host.mcpServers > 0 && `${host.mcpServers} MCP server${host.mcpServers > 1 ? "s" : ""}`,
+                        host.mcpServers > 0 && `${host.mcpServers} connection${host.mcpServers > 1 ? "s" : ""}`,
                         host.skills > 0 && `${host.skills} skill${host.skills > 1 ? "s" : ""}`,
                         host.plugins > 0 && `${host.plugins} plugin${host.plugins > 1 ? "s" : ""}`,
                         host.agents > 0 && `${host.agents} agent${host.agents > 1 ? "s" : ""}`,

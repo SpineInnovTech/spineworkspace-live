@@ -9,6 +9,14 @@ import OnboardingStepPage from "./page";
 afterEach(() => vi.clearAllMocks());
 
 describe("onboarding session recovery", () => {
+  it("passes the existing membership separately from the organization label", async () => {
+    identity.read.mockResolvedValue({ status: 200, user: {
+      userId: "user-1", tenantId: "tenant-private-42", name: "Example", email: "example@example.com",
+      workProfile: { role: "sales-rep", organization: "Example organization" },
+    } });
+    const page = await OnboardingStepPage({ params: Promise.resolve({ step: "organization" }), searchParams: Promise.resolve({}) });
+    expect(page.props).toMatchObject({ existingTenant: "tenant-private-42", initialOrganization: "Example organization" });
+  });
   it.each([
     ["/work/domains/sales/accounts?filter=mine", "/work/domains/sales/accounts?filter=mine"],
     ["https://external.example", "/work"],

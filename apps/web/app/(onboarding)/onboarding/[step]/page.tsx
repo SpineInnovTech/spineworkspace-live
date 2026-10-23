@@ -36,6 +36,6 @@ export default async function OnboardingStepPage({ params, searchParams }: Onboa
   // Keep the existing later-stage components, with real tenant identity and a
   // saved role prerequisite. No preview or failed lookup supplies a demo tenant.
   if (!user.tenantId || user.needsTenantSelection || !user.workProfile) redirect(`/onboarding/welcome?next=${encodeURIComponent(next)}`);
-  return <OnboardingContainer userId={user.userId} tenantId={user.tenantId}
-    initialName={user.name ?? ""} initialEmail={user.email ?? ""} routeStep={routeStep} nextPath={next} />;
+  return <OnboardingContainer userId={user.userId} tenantId={user.tenantId} existingTenant={user.tenantId}
+    initialName={user.name ?? ""} initialEmail={user.email ?? ""} initialOrganization={user.workProfile.organization ?? ""} routeStep={routeStep} nextPath={next} />;
 }

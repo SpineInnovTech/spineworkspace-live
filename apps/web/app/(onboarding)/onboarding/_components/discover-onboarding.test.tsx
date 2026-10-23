@@ -11,6 +11,19 @@ function fillContext() {
   fireEvent.change(screen.getByRole("combobox", { name: "Industry" }), { target: { value: "saas" } });
 }
 describe("role-first onboarding", () => {
+  it("keeps technical identifiers and MCP setup out of the first-run flow", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json({ ...choices, tenantName: "tenant-internal-42" }))
+      .mockResolvedValueOnce(Response.json({ workProfile: { role: "sales-rep", projectionId: "sales", industry: "saas", organization: "My workspace" } }))
+      .mockResolvedValueOnce(Response.json({ hosts: [], externalAccounts: [] })));
+    render(<DiscoverOnboarding />);
+    fireEvent.click(await screen.findByRole("radio", { name: "Sales Representative" }));
+    expect(screen.queryByText(/tenant-internal-42/)).toBeNull();
+    expect((screen.getByRole("textbox", { name: "Organization or personal workspace" }) as HTMLInputElement).value).toBe("");
+    fillContext(); fireEvent.click(screen.getByRole("button", { name: "Save role and continue" }));
+    await screen.findByRole("button", { name: "Continue to workspace" });
+    expect(document.body.textContent).not.toMatch(/https:\/\/mcp\.|MCP URL|MCP endpoint|tenant-internal-42/);
+    expect(screen.getByRole("link", { name: "Connect tools" }).getAttribute("href")).toBe("/platform/connected-ecosystem");
+  });
   it("resumes a durable saved role after refresh without asking to save it again", async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ ...choices,
       workProfile: { role: "sales-rep", industry: "saas", organization: "Example organization" } }))
@@ -104,7 +117,7 @@ describe("role-first onboarding", () => {
     expect(screen.queryByText("Your environment is connected")).toBeNull();
   });
 
-  it("tells a founder the account is already complete and reuses a reported host", async () => {
+  it("shows a saved founder profile and reuses a reported connection", async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ availableWorkRoles: ["founder"], workProfile: null }))
       .mockResolvedValueOnce(Response.json({ workProfile: { role: "founder", projectionId: "founderops" } }))
       .mockResolvedValueOnce(Response.json({ hosts: [{ id: "grok", kind: "ai-agent", status: "discovered", mcpServers: 1, skills: 0, plugins: 0, agents: 0 }], externalAccounts: [] }));
@@ -114,7 +127,7 @@ describe("role-first onboarding", () => {
     fillContext();
     fireEvent.click(screen.getByRole("button", { name: "Save role and continue" }));
     expect(await screen.findByRole("heading", { name: "This account already has a host connection" })).toBeTruthy();
-    expect(screen.getByText(/As founder you see every domain from this one account/)).toBeTruthy();
-    expect(screen.getByText(/Do not connect the same host again/)).toBeTruthy();
+    expect(screen.getByText(/Your work profile is saved/)).toBeTruthy();
+    expect(screen.getByText(/Your existing connections are available to reuse/)).toBeTruthy();
   });
 });

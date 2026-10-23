@@ -93,7 +93,7 @@ export function OrganizationStep({
             <label className="block text-sm font-medium text-foreground mb-2">Organization</label>
             <input
               type="text"
-              value={existingTenant}
+              value={tenant && tenant !== existingTenant ? tenant : "Your workspace"}
               readOnly
               className="w-full px-4 py-2 border border-input rounded-lg bg-muted text-foreground"
             />
@@ -202,7 +202,7 @@ const ROLES: Array<{ id: Role; name: string; description: string; icon: string }
   {
     id: "admin",
     name: "Workspace Administrator",
-    description: "Platform security, tenant schemas, & MCP mesh",
+    description: "Workspace security and access",
     icon: "🛡️",
   },
 ];
