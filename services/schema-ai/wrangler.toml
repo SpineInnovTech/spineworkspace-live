@@ -66,15 +66,14 @@ index_id = "to-be-created-schema-ai-test-vectorize"
 name = "spineworkspace-schema-ai"
 vars = { ENVIRONMENT = "production" }
 
+[env.prod.ai]
+binding = "AI"
+
 [[env.prod.kv_namespaces]]
 binding = "SCHEMA_CACHE"
-id = "to-be-created-schema-ai-prod-kv"
+id = "6339b4c902a344fbbea55508a50115b0"
 
 [[env.prod.d1_databases]]
 binding = "SCHEMA_DB"
 database_name = "spineworkspace-schema-ai"
-database_id = "to-be-created-schema-ai-prod"
-
-[[env.prod.vectorize]]
-binding = "SCHEMA_INDEX"
-index_id = "to-be-created-schema-ai-prod-vectorize"
+database_id = "d41b4853-85bc-48b0-b191-b41ea42c500e"

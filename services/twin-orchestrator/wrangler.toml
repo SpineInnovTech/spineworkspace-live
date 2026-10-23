@@ -6,6 +6,7 @@ account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-06-09"
 compatibility_flags = ["nodejs_compat"]
+route = { pattern = "twin.dev.spineworkspace.com", custom_domain = true }
 
 [observability]
 enabled = true
@@ -15,9 +16,6 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-
-# Custom domain
-route = { pattern = "twin.dev.spineworkspace.com", custom_domain = true }
 
 # Scheduled orchestration loop (every 5 minutes)
 [triggers]
@@ -132,17 +130,17 @@ service = "continuity-test"
 
 [[env.test.d1_databases]]
 binding = "D1"
-database_name = "spineworkspace-spine-cache"
-database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
+database_name = "spineworkspace-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 # Vectorize for semantic search over memory/knowledge
 [[env.test.vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 [[env.test.vectorize]]
 binding = "AI_SEARCH"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 # Workers AI binding for embeddings
 [env.test.ai]
@@ -160,16 +158,17 @@ route = { pattern = "twin.spineworkspace.com", custom_domain = true }
 [env.prod.vars]
 ENVIRONMENT = "prod"
 LOG_LEVEL = "warn"
+OBSERVE_INTERVAL_MINUTES = "5"
 TWIN_SERVICE_PRINCIPAL_ID = "svc:twin-orchestrator"
 
 [[env.prod.services]]
 binding = "GATEWAY"
 service = "spineworkspace-gateway"
 
-[[env.prod.secrets_store_secrets]]
-binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
+# [[env.prod.secrets_store_secrets]]
+# binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
 
 [[env.prod.services]]
 binding = "MCP_CONNECTOR"
@@ -196,14 +195,18 @@ binding = "D1"
 database_name = "spineworkspace-spine-cache"
 database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
+[[env.prod.kv_namespaces]]
+binding = "CACHE"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
+
 # Vectorize for semantic search over memory/knowledge
 [[env.prod.vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 [[env.prod.vectorize]]
 binding = "AI_SEARCH"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 # Workers AI binding for embeddings
 [env.prod.ai]

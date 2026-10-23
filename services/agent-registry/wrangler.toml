@@ -1,3 +1,8 @@
+name = "spineworkspace-agent-registry"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
+
 [observability]
 enabled = true
 [observability.logs]
@@ -7,10 +12,6 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-name = "spineworkspace-agent-registry"
-main = "src/index.ts"
-compatibility_date = "2024-12-01"
-account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [vars]
 ENVIRONMENT = "production"
@@ -42,15 +43,19 @@ database_name = "spineworkspace-spine-cache-test"
 database_id = "to-be-created-agent-registry-test"
 
 [env.prod]
-name = "spineworkspace-agent-registry-prod"
+name = "spineworkspace-agent-registry"
 
 [env.prod.vars]
 ENVIRONMENT = "production"
 
+[[env.prod.services]]
+binding = "PIPELINE"
+service = "spineworkspace-pipeline"
+
 [[env.prod.d1_databases]]
 binding = "DB"
-database_name = "spineworkspace-spine-cache-prod"
-database_id = "to-be-created-agent-registry-prod"
+database_name = "spineworkspace-spine-cache"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 [dev]
 port = 8805

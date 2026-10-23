@@ -57,8 +57,8 @@ vars = { ENVIRONMENT = "production" }
 
 [[env.prod.d1_databases]]
 binding = "DB"
-database_name = "marketplace_installation_prod"
-database_id = "6086c9ff-83a1-4bba-9f02-ea1c6f541b31"
+database_name = "spineworkspace-spine-cache"
+database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 [[env.prod.services]]
 binding = "LOADER"

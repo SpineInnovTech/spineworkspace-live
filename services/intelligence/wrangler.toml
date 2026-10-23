@@ -460,26 +460,26 @@ bindings = [
   { name = "HANDOFF_TIMEOUT", class_name = "HandoffTimeoutDO" }
 ]
 
-# Free-plan DOs require new_sqlite_classes; migrations are not env-inherited.
-[[env.prod.migrations]]
-tag = "v1-handoff-timeout-do-sqlite"
-new_sqlite_classes = ["HandoffTimeoutDO"]
+# Free-plan DOs require new_sqlite_classes; HandoffTimeoutDO already exists on prod worker.
+# [[env.prod.migrations]]
+# tag = "v1-handoff-timeout-do-sqlite"
+# new_sqlite_classes = ["HandoffTimeoutDO"]
 
 [[env.prod.services]]
 binding = "CONNECTOR"
-service = "connector-prod"
+service = "spineworkspace-connector"
 
 [[env.prod.services]]
 binding = "WORKFLOW"
-service = "workflow-prod"
+service = "spineworkspace-workflow"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
-service = "knowledge-prod"
+service = "spineworkspace-knowledge"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
 [[env.prod.services]]
 binding = "CAPABILITY_GOVERN"

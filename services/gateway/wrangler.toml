@@ -1,6 +1,6 @@
 # Default `wrangler deploy` (no --env) targets DEV only — not production.
 name = "spineworkspace-gateway"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-07-14"
 compatibility_flags = ["nodejs_compat", "enable_ctx_exports"]
@@ -622,7 +622,7 @@ binding = "AI"
 # and prod never share canonical pools.
 [[env.prod.hyperdrive]]
 binding = "HYPERDRIVE"
-id = "61b606441e3946b59c8861154a315573"
+id = "41b0649f6f274b589bccc9d2e6690637"
 
 # Secrets Store Secrets for prod
 
@@ -745,9 +745,13 @@ service = "spineworkspace-tenants"
 binding = "HERMES"
 service = "spineworkspace-hermes"
 
-# [[env.prod.services]] — AGENT_REGISTRY unbound: spineworkspace-agent-registry-prod not deployed (only -test deployed)
+[[env.prod.services]]
+binding = "GOVERN"
+service = "spineworkspace-govern"
+
+# [[env.prod.services]] — AGENT_REGISTRY unbound until deployed
 # binding = "AGENT_REGISTRY"
-# service = "spineworkspace-agent-registry-prod"
+# service = "spineworkspace-agent-registry"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
@@ -781,13 +785,13 @@ service = "spineworkspace-integration-management-mcp"
 binding = "PROVIDER_MANAGEMENT_MCP"
 service = "spineworkspace-provider-management-mcp"
 
-# [[env.prod.services]] — SCHEMA_AI unbound: spineworkspace-schema-ai-prod not deployed (only -test deployed)
-# binding = "SCHEMA_AI"
-# service = "spineworkspace-schema-ai-prod"
+[[env.prod.services]]
+binding = "SCHEMA_AI"
+service = "spineworkspace-schema-ai"
 
-# [[env.prod.services]] — TASK_MANAGEMENT unbound: spineworkspace-task-management not deployed (only -test deployed)
-# binding = "TASK_MANAGEMENT"
-# service = "spineworkspace-task-management"
+[[env.prod.services]]
+binding = "TASK_MANAGEMENT"
+service = "spineworkspace-task-management"
 
 [[env.prod.services]]
 binding = "FOLDER_WATCHER"

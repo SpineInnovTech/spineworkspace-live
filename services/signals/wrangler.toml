@@ -26,8 +26,8 @@ ENVIRONMENT = "production"
 
 [[env.production.d1_databases]]
 binding = "SIGNALS_DB"
-database_name = "integratewise-signals"
-database_id = "0baf7d1a-545e-4ce0-9f93-79aaf7889623"
+database_name = "spineworkspace-signals"
+database_id = "c053f12b-c10b-4017-9567-65aaa97d842b"
 
 [[env.production.queues.producers]]
 queue = "signals"
@@ -35,16 +35,14 @@ binding = "SIGNAL_QUEUE"
 
 [[env.production.queues.consumers]]
 queue = "signals"
-max_batch_size = 10
+max_batch_size = 100
 max_batch_timeout = 30
+max_retries = 3
 dead_letter_queue = "ops-dlq"
 
 [[env.production.services]]
 binding = "PIPELINE"
 service = "spineworkspace-pipeline"
-routes = [
-  { pattern = "signals.spineworkspace.com/*", zone_name = "spineworkspace.com" }
-]
 
 # [env.production.triggers] — legacy integratewise-signals owns the schedule
 # (account at 5-cron cap); restore at cutover.

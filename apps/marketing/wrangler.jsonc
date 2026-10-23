@@ -23,9 +23,11 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true },
+  "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
   "env": {
     "test": {
       "name": "spineworkspace-marketing-test",
+      "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
       "workers_dev": false,
       "preview_urls": false,
       // Dedicated staging hostname — marketing.test.spineworkspace.com is the
@@ -39,6 +41,7 @@
     },
     "prod": {
       "name": "spineworkspace-marketing",
+      "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
       "workers_dev": false,
       "preview_urls": false,
       // apex + www only — all app/domain hostnames stay on spineworkspace-web.

@@ -91,6 +91,12 @@ max_batch_timeout = 30
 [env.prod]
 name = "spineworkspace-continuity"
 
+[env.prod.vars]
+ENVIRONMENT = "production"
+DEFAULT_TTL_DAYS = "7"
+MAX_EVENTS_PER_SESSION = "1000"
+CHECKPOINT_INTERVAL = "50"
+
 # Cron + consumer stay on legacy integratewise-continuity during the
 # migration window: account is at the 5-cron cap and two consumers on
 # continuity-triage would split deliveries. Restore at cutover.
@@ -103,11 +109,11 @@ name = "spineworkspace-continuity"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
-service = "knowledge-prod"
+service = "spineworkspace-knowledge"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
 [[env.prod.d1_databases]]
 binding = "DB"

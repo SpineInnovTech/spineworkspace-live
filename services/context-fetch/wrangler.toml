@@ -113,6 +113,9 @@ secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
 name = "spineworkspace-context-fetch"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
+[env.prod.vars]
+ENVIRONMENT = "production"
+
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-cache"
@@ -121,7 +124,7 @@ migrations_dir = "migrations"
 
 [[env.prod.vectorize]]
 binding = "VECTORIZE"
-index_name = "integratewise-knowledge"
+index_name = "spineworkspace-knowledge"
 
 [[env.prod.services]]
 binding = "SPINE"
@@ -151,7 +154,7 @@ enabled = true
 head_sampling_rate = 1
 
 # Gateway signs context-fetch requests; context-fetch verifies the assertion.
-[[env.prod.secrets_store_secrets]]
-binding = "CONTEXT_FETCH_ASSERTION_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
+# [[env.prod.secrets_store_secrets]]
+# binding = "CONTEXT_FETCH_ASSERTION_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "CONTEXT_FETCH_ASSERTION_SECRET"
