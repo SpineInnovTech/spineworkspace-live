@@ -1,0 +1,9 @@
+{
+  "checks": [
+    "All three walkthrough instances change content with keyboard arrows, Home and End, with selected-tab focus.",
+    "All twelve FAQ disclosures open and close using the keyboard.",
+    "Evaluation/contact retain editable query preselection; empty submissions show validation and never send a request or claim success."
+  ],
+  "errors": [],
+  "outboundFormRequests": []
+}

@@ -3,7 +3,8 @@
  *
  * Source of truth: SpineWorkspace Product Website Content Master — Refined,
  * 22 October 2026, section 00 (Shared Site Content). Supersedes the earlier
- * 17–18 Oct navigation. Brand renders as "SpineWorkspace" (one word).
+ * 17–18 Oct navigation. The founder simplified the primary header on
+ * 24 Oct 2026; moved destinations stay in Product or the footer. Brand renders as "SpineWorkspace" (one word).
  * Sign-in is intentionally absent: section 25 holds auth entry copy for a
  * verified self-service release, not published yet.
  */
@@ -15,9 +16,9 @@ export type NavChild = { label: string; href: string };
 export type NavGroup = { label: string; href?: string; children?: NavChild[] };
 
 /**
- * Primary header nav (section 00 header table).
- * Product · How it works · Platform · Solutions · Pricing · Insights · Company.
- * Product / Platform / Solutions carry menus.
+ * Primary header: Product · Solutions · Pricing (founder, 24 Oct 2026).
+ * Product contains the platform and orientation pages; secondary links stay
+ * in the footer. This extends the existing navigation authority.
  */
 export const SITE_NAV: NavGroup[] = [
   {
@@ -29,13 +30,7 @@ export const SITE_NAV: NavGroup[] = [
       { label: "Connections", href: "/connections" },
       { label: "Compare approaches", href: "/compare" },
       { label: "Frequently asked questions", href: "/faq" },
-    ],
-  },
-  { label: "How it works", href: "/how-it-works" },
-  {
-    label: "Platform",
-    href: "/platform",
-    children: [
+      { label: "Platform overview", href: "/platform" },
       { label: "Fabric", href: "/platform/fabric" },
       { label: "Workbench", href: "/platform/workbench" },
       { label: "Twin", href: "/platform/twin" },
@@ -55,8 +50,6 @@ export const SITE_NAV: NavGroup[] = [
     ],
   },
   { label: "Pricing", href: "/pricing" },
-  { label: "Insights", href: "/insights" },
-  { label: "Company", href: SITE_LINKS.corporate },
 ];
 
 /** Supporting text shown inside the Solutions menu (section 00). */
@@ -64,14 +57,9 @@ export const SOLUTIONS_MENU_SUPPORTING =
   "Account Success and Technical Account Success are our initial workflow focus. Talk to us about evaluating other responsibilities.";
 
 /** Flat set of top-level nav links for the compact (mobile) bar. */
-export const SITE_NAV_PRIMARY: NavChild[] = [
-  { label: "Product", href: "/" },
-  { label: "How it works", href: "/how-it-works" },
-  { label: "Platform", href: "/platform" },
-  { label: "Solutions", href: "/solutions" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Insights", href: "/insights" },
-];
+export const SITE_NAV_PRIMARY: NavChild[] = SITE_NAV.flatMap(group =>
+  group.href ? [{ label: group.label, href: group.href }] : []
+);
 
 /** Header CTA + secondary action (section 00). No sign-in yet (section 25). */
 export const GET_STARTED = {

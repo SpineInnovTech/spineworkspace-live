@@ -1,3 +1,4 @@
+import { SPINE_OPEN_GRAPH_IMAGES } from "@/lib/spine-social";
 import type { Metadata } from "next";
 
 import { RuntimePage } from "@/components/pages/runtime-page";
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   description: hero.description,
   alternates: { canonical: "/platform/runtime" },
   openGraph: {
+    images: SPINE_OPEN_GRAPH_IMAGES,
     title: hero.title,
     description: hero.description,
     url: "/platform/runtime",

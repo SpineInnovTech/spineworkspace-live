@@ -13,7 +13,7 @@ import type { RouteHero } from "@/lib/route-content";
 export function PageHero({ hero }: { hero: RouteHero }) {
   const headingId = "page-title";
   return (
-    <section className="ws-page-hero" aria-labelledby={headingId}>
+    <section className={`ws-page-hero ${hero.visualSlug ? "" : "ws-page-hero-centered"}`} aria-labelledby={headingId}>
       <div className="ws-page-hero-copy">
         <p className="ws-eyebrow">{hero.eyebrow}</p>
         <h1 id={headingId} className="ws-page-title">

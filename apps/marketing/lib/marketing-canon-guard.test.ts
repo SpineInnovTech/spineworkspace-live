@@ -36,15 +36,14 @@ describe("Canon Guard: brand and frame", () => {
     expect(headerSource).not.toContain("OPEN_WORKSPACE");
   });
 
-  it("locks the section-00 header nav labels and destinations", () => {
-    const byLabel = Object.fromEntries(SITE_NAV.map((g) => [g.label, g.href]));
-    expect(byLabel["Product"]).toBe("/");
-    expect(byLabel["How it works"]).toBe("/how-it-works");
-    expect(byLabel["Platform"]).toBe("/platform");
-    expect(byLabel["Solutions"]).toBe("/solutions");
-    expect(byLabel["Pricing"]).toBe("/pricing");
-    expect(byLabel["Insights"]).toBe("/insights");
-    expect(byLabel["Company"]).toContain("spineinnovtech");
+  it("keeps the founder's 24 Oct header compact while preserving moved destinations", () => {
+    expect(SITE_NAV.map(group => group.label)).toEqual(["Product", "Solutions", "Pricing"]);
+    const productLinks = SITE_NAV.find(group => group.label === "Product")?.children?.map(link => link.href) ?? [];
+    for (const href of ["/how-it-works", "/platform", "/platform/workbench", "/platform/twin"]) expect(productLinks).toContain(href);
+    const footerLinks = FOOTER_GROUPS.flatMap(group => group.links.map(link => link.href));
+    expect(footerLinks).toContain("/insights");
+    expect(footerLinks).toContain("/contact");
+    expect(footerLinks.some(href => href.includes("spineinnovtech"))).toBe(true);
   });
 
   it("locks the footer groups and the exact copyright line", () => {
@@ -63,28 +62,10 @@ describe("Canon Guard: homepage (section 01, verbatim)", () => {
   it("binds the homepage to the canonical hero constants", () => {
     expect(homeSource).toContain("{HERO.headline} <em>{HERO.accent}</em>");
     expect(homeSource).toContain("{HERO.lead}");
-    expect(homeSource).toContain("{HERO.body}");
-    expect(homeSource).toContain("{HERO.supporting}");
   });
 
-  it("keeps the ten homepage section eyebrows/headings verbatim", () => {
-    const required = [
-      "THE GAP",
-      "Your tools hold the records. Your team keeps rebuilding the story.",
-      "ONE GOVERNED VIEW",
-      "The context people and AI need to work together.",
-      "WHAT STAYS TOGETHER",
-      "The evidence, the decision and the outcome.",
-      "HOW THE PIECES FIT",
-      "The foundation underneath",
-      "INITIAL WORKFLOW FOCUS",
-      "Account Success and Technical Account Success.",
-      "Keep your tools. Continue the work across them.",
-      "Start with a decision your team needs to make.",
-    ];
-    for (const phrase of required) {
-      expect(homeSource, `homepage must contain: ${phrase}`).toContain(phrase);
-    }
+  it("keeps the founder's concise visual homepage sections", () => {
+    for (const phrase of ["From context to action.", "Everything around the work.", "Start with your customer.", "Bring one workflow. See the difference."]) expect(homeSource).toContain(phrase);
   });
 
   it("labels the illustrative Workbench view (section 26.F)", () => {

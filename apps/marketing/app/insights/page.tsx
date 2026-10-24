@@ -1,3 +1,4 @@
+import { SPINE_OPEN_GRAPH_IMAGES } from "@/lib/spine-social";
 import type { Metadata } from "next";
 
 import { InsightsOverviewPage } from "@/components/pages/insights-overview-page";
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   description: hero.description,
   alternates: { canonical: "/insights" },
   openGraph: {
+    images: SPINE_OPEN_GRAPH_IMAGES,
     title: hero.title,
     description: hero.description,
     url: "/insights",

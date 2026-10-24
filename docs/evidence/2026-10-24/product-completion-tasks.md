@@ -4,7 +4,7 @@ The founder deferred ChatGPT identity sign-in and confirmed the remaining scope 
 
 | Task | Current status | Acceptance |
 | --- | --- | --- |
-| Product website | Proven locally | Magic UI adaptations, desktop/mobile review, working entry/evaluation links, official Spine OG/icons; publish the final production artifact. |
+| Product website | Proven locally | All 28 public pages now use concise visual layouts, a three-item header and shared Spine branding. Production-build routes, responsive checks, automated accessibility and interactions pass; complete-site publication/live receipts are in website-navigation.md. This is the current priority before authenticated product work. |
 | User and Twin mapping | Proven locally | Domain is entry context; verified Gateway roles, tenant and projection remain authority. CSM/Sales context reaches Twin chat/fleet; domain switching cannot widen privileges. |
 | Workbench IA | Integrated | Nine areas, thirteen domain doors, authorized scopes/modes, canonical compatibility routing and migrated app ownership are wired. The exact source and original validation are in the 23 October migration evidence. |
 | Onboarding and wiring | Integrated | Generic domain choice before sign-in; recognized domain skips repeated selection. Verified workspace preparation, host-first optional connections, refresh, safe returns, no role/technical setup form, session-authenticated connection APIs. Guided host authorization is outside the initial screen; verified host reports determine availability. |

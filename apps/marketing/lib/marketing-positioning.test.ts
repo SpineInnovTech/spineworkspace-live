@@ -27,19 +27,11 @@ describe("Marketing Positioning — refined content master", () => {
     expect(MARKETING_POSITIONING.tagline).toBe(MARKETING_POSITIONING.closingLine);
   });
 
-  it("locks the homepage hero copy verbatim (section 01)", () => {
-    expect(MARKETING_POSITIONING.hero.eyebrow).toBe("SPINEWORKSPACE");
+  it("keeps the founder's concise hero while preserving the product positioning", () => {
     expect(MARKETING_POSITIONING.hero.headline).toBe("Humans govern the business.");
     expect(MARKETING_POSITIONING.hero.accent).toBe("AI helps the work.");
-    expect(MARKETING_POSITIONING.hero.lead).toBe(
-      "SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.",
-    );
-    expect(MARKETING_POSITIONING.hero.body).toBe(
-      "Prepare the next step with AI. Review the evidence. Decide what happens next. Carry the decision forward with its context.",
-    );
-    expect(MARKETING_POSITIONING.hero.supporting).toBe(
-      "Your tools keep the record. Your people keep the authority. Context continues with the work.",
-    );
+    expect(MARKETING_POSITIONING.hero.lead.split(/\s+/).length).toBeLessThanOrEqual(20);
+    expect(MARKETING_POSITIONING.hero.lead).toContain("decision");
   });
 
   it("points Get started at the focused evaluation flow (section 26.D)", () => {

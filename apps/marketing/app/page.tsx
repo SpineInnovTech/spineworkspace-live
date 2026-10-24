@@ -1,3 +1,4 @@
+import { SPINE_OPEN_GRAPH_IMAGES } from "@/lib/spine-social";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
   description: MARKETING_POSITIONING.summary,
   alternates: { canonical: "/" },
   openGraph: {
+    images: SPINE_OPEN_GRAPH_IMAGES,
     title: MARKETING_POSITIONING.social.title,
     description: MARKETING_POSITIONING.social.description,
     url: "/",

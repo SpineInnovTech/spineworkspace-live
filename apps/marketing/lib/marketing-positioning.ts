@@ -1,7 +1,8 @@
 /** Canonical public language for the marketing application.
  *
  * Source of truth: SpineWorkspace Product Website Content Master — Refined,
- * 22 October 2026. This edition supersedes all earlier marketing copy,
+ * 22 October 2026, with concise presentation directed by the founder on
+ * 24 October 2026. This edition supersedes all earlier marketing copy,
  * including the earlier "One workbench for people and AI" home idea.
  * Brand renders as "SpineWorkspace" (one word) in all visitor-facing prose
  * per section 26.B. Company is "Spine InnovTech"
@@ -27,15 +28,12 @@ export const MARKETING_POSITIONING = {
     "Source systems stay authoritative. Authority stays with people. Context stays with the work.",
   tagline:
     "Source systems stay authoritative. Authority stays with people. Context stays with the work.",
-  /** Homepage hero — section 01, verbatim. */
+  /** Homepage hero — concise founder revision, 24 Oct 2026. */
   hero: {
     eyebrow: "SPINEWORKSPACE",
     headline: "Humans govern the business.",
     accent: "AI helps the work.",
-    lead: "SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.",
-    body: "Prepare the next step with AI. Review the evidence. Decide what happens next. Carry the decision forward with its context.",
-    supporting:
-      "Your tools keep the record. Your people keep the authority. Context continues with the work.",
+    lead: "Bring your tools, context and AI into one workspace. Keep every decision in your team’s hands.",
   },
   /** Header CTA + secondary action (section 00). */
   primaryCta: { href: "/get-started", label: "Get started" },

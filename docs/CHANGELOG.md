@@ -22,6 +22,13 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI / SPINE-OPS]** Simplify the complete public product site (2026-10-24).
+  - Review all 28 pages: replace prose walls with concise visual flows, Magic UI card grids, solution previews, comparison rows and expandable FAQs. Reduce the header to Product, Solutions, Pricing and one Get started action; preserve deeper destinations in grouped menus and the footer. Keep real inquiry handling and explicit Spine social images on every route.
+  - **Proof:** 106/106 marketing tests, affected lint, actual typecheck, Next/OpenNext builds and Worker dry run. All 28 production-build routes render with one H1, no page exceptions/overflow/missing section anchors, and zero automated WCAG A/AA violations after contrast corrections. Visible main copy drops about 60%; navigation, walkthrough, FAQ and invalid-form checks pass. Broader lint records nine existing unused imports in untouched files separately.
+  - **Boundary:** Public website changes. Publication/live receipts are linked separately; authenticated web publication still requires the user-managed paid CPU entitlement. No signed-in account review or formal accessibility certification is claimed.
+  - **Trace:** SPINE-UI · SPINE-OPS.
+  - **Evidence:** [website-navigation.md](evidence/2026-10-24/website-navigation.md).
+
 - **[SPINE-AUTH / SPINE-UI / SPINE-PROJ / SPINE-ECO]** Domain entry, host-first onboarding, contextual Twins and Spine presentation (2026-10-24).
   - Recognized work hosts supply entry context; generic login/signup chooses a domain before identity. Onboarding prepares only Gateway-permitted presentation defaults and offers host connection or optional tools, with no role form, tenant ID or MCP URL. The connection BFF uses verified sessions and Gateway membership rather than wizard cookies. Canonical Hosts offers guided authorization using the current server descriptor, with manual details outside onboarding and report-based verification.
   - Twin context comes from the authorized projection instead of a stale client role/domain. CSM and Sales contexts retain their distinct personas; empty projections do not invent goals. The public product site uses MIT Magic UI adaptations in the shared design system, and template icons/social previews are replaced with official Spine assets.

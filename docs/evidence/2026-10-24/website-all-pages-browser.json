@@ -1,0 +1,427 @@
+{
+  "origin": "http://127.0.0.1:5004",
+  "mode": "local browser; no form submissions or authenticated product access",
+  "pages": [
+    {
+      "route": "/",
+      "status": 200,
+      "h1": [
+        "Humans govern the business.\nAI helps the work."
+      ],
+      "words": 256,
+      "maxParagraphWords": 16,
+      "height": 3503,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/how-it-works",
+      "status": 200,
+      "h1": [
+        "Connect. Prepare. Decide."
+      ],
+      "words": 138,
+      "maxParagraphWords": 13,
+      "height": 2237,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/platform",
+      "status": 200,
+      "h1": [
+        "One workspace. Connected by Spine."
+      ],
+      "words": 127,
+      "maxParagraphWords": 11,
+      "height": 2107,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/platform/fabric",
+      "status": 200,
+      "h1": [
+        "See the story behind the records."
+      ],
+      "words": 108,
+      "maxParagraphWords": 13,
+      "height": 1931,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/platform/workbench",
+      "status": 200,
+      "h1": [
+        "Your work, with context."
+      ],
+      "words": 113,
+      "maxParagraphWords": 11,
+      "height": 1931,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/platform/twin",
+      "status": 200,
+      "h1": [
+        "Your AI counterpart, in context."
+      ],
+      "words": 116,
+      "maxParagraphWords": 11,
+      "height": 1873,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/platform/runtime",
+      "status": 200,
+      "h1": [
+        "Every action, within authority."
+      ],
+      "words": 102,
+      "maxParagraphWords": 11,
+      "height": 1834,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/platform/spine-network",
+      "status": 200,
+      "h1": [
+        "Keep your work connected."
+      ],
+      "words": 121,
+      "maxParagraphWords": 16,
+      "height": 1857,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/connections",
+      "status": 200,
+      "h1": [
+        "Keep the tools you already use."
+      ],
+      "words": 112,
+      "maxParagraphWords": 12,
+      "height": 1834,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/solutions",
+      "status": 200,
+      "h1": [
+        "Start with the work you own."
+      ],
+      "words": 157,
+      "maxParagraphWords": 13,
+      "height": 2343,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/solutions/account-success",
+      "status": 200,
+      "h1": [
+        "Prepare a better account review."
+      ],
+      "words": 110,
+      "maxParagraphWords": 9,
+      "height": 2182,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/solutions/technical-account-success",
+      "status": 200,
+      "h1": [
+        "Connect technical work to customer outcomes."
+      ],
+      "words": 113,
+      "maxParagraphWords": 10,
+      "height": 2211,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/solutions/sales",
+      "status": 200,
+      "h1": [
+        "Explore Sales workflows."
+      ],
+      "words": 113,
+      "maxParagraphWords": 12,
+      "height": 2161,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/solutions/finance",
+      "status": 200,
+      "h1": [
+        "Explore Finance workflows."
+      ],
+      "words": 112,
+      "maxParagraphWords": 12,
+      "height": 2161,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/solutions/operations",
+      "status": 200,
+      "h1": [
+        "Explore Operations workflows."
+      ],
+      "words": 115,
+      "maxParagraphWords": 12,
+      "height": 2227,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/compare",
+      "status": 200,
+      "h1": [
+        "Keep your tools. Connect the work."
+      ],
+      "words": 142,
+      "maxParagraphWords": 14,
+      "height": 1985,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/demo",
+      "status": 200,
+      "h1": [
+        "See the work take shape."
+      ],
+      "words": 100,
+      "maxParagraphWords": 13,
+      "height": 1905,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/pricing",
+      "status": 200,
+      "h1": [
+        "Start small. Evaluate real work."
+      ],
+      "words": 113,
+      "maxParagraphWords": 11,
+      "height": 1834,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/security",
+      "status": 200,
+      "h1": [
+        "Authority stays with your team."
+      ],
+      "words": 150,
+      "maxParagraphWords": 17,
+      "height": 2151,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/faq",
+      "status": 200,
+      "h1": [
+        "Your questions, answered."
+      ],
+      "words": 88,
+      "maxParagraphWords": 9,
+      "height": 2387,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/why",
+      "status": 200,
+      "h1": [
+        "The work deserves a memory."
+      ],
+      "words": 99,
+      "maxParagraphWords": 10,
+      "height": 1729,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/insights",
+      "status": 200,
+      "h1": [
+        "Perspectives on better work."
+      ],
+      "words": 104,
+      "maxParagraphWords": 10,
+      "height": 1544,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/insights/account-review",
+      "status": 200,
+      "h1": [
+        "An account review needs the story."
+      ],
+      "words": 118,
+      "maxParagraphWords": 18,
+      "height": 1699,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/insights/technical-escalation",
+      "status": 200,
+      "h1": [
+        "An escalation crosses team boundaries."
+      ],
+      "words": 107,
+      "maxParagraphWords": 14,
+      "height": 1699,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/insights/continuity-handoff",
+      "status": 200,
+      "h1": [
+        "A handoff needs more than a task."
+      ],
+      "words": 102,
+      "maxParagraphWords": 13,
+      "height": 1671,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/get-started",
+      "status": 200,
+      "h1": [
+        "Bring one workflow."
+      ],
+      "words": 124,
+      "maxParagraphWords": 17,
+      "height": 2022,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/contact",
+      "status": 200,
+      "h1": [
+        "Let’s talk."
+      ],
+      "words": 81,
+      "maxParagraphWords": 12,
+      "height": 1735,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    },
+    {
+      "route": "/thank-you",
+      "status": 200,
+      "h1": [
+        "Thanks for getting in touch."
+      ],
+      "words": 21,
+      "maxParagraphWords": 7,
+      "height": 1000,
+      "desktopOverflow": false,
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "missingAnchors": [],
+      "accessibility": [],
+      "mobileOverflow": false
+    }
+  ],
+  "errors": []
+}

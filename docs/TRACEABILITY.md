@@ -36,6 +36,7 @@ statuses. Historical validation is context, not go-live evidence.
 | Scope | Status | Evidence and remaining boundary |
 | --- | --- | --- |
 | Dev/prod Worker estate; retired test frontends | Demonstrated | [Environment evidence](evidence/2026-10-23/dev-prod-environments.md): 54 → 50 Workers; zero test Workers/domains; 22 policy/release and 37 config tests pass. Older test-lane rows below are historical evidence, not active deployment instructions. |
+| Complete public product site | Proven locally | All 28 pages revised and checked: compact navigation, about 60% less visible main copy, visual layouts, real forms and Spine metadata. Production-build responsive/interaction and automated accessibility checks pass; [publication and review evidence](evidence/2026-10-24/website-navigation.md). |
 | Canonical product IA, sign-in recovery and simpler onboarding | In progress | Base migration committed and pushed. Final domain-entry, connection-only onboarding, contextual Twin and Magic UI/Spine-branding source is locally verified; [current implementation evidence](evidence/2026-10-24/domain-entry-twin-branding.md). Production frontend upload needs Workers Paid after telemetry reproduced the Free-plan 10 ms CPU limit. User is upgrading. Final publication and signed-in account review remain open; ChatGPT identity sign-in is explicitly deferred. [Release evidence](evidence/2026-10-23/identity-onboarding-production.md). |
 
 ## TEST lane go-live — tiered gaps (7 October 2026)

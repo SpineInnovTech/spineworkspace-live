@@ -2,7 +2,9 @@
 
 **Host map:** `HOST-MAP.md`
 
-**Public spelling (founder instruction, 18 Oct 2026):** Spine Workspace. Technical package names, domains, resource names, and identifiers retain `spineworkspace`. Historical canon and ADR titles are not rewritten by this public-copy update.
+**Current presentation decision — 24 October 2026:** The founder explicitly superseded the older verbatim-copy/header constraint: use Magic UI component styling, reduce the header to Product / Solutions / Pricing and one CTA, and remove word walls across all 28 public pages. Keep existing destinations, real forms, source/approval boundaries and Spine branding. Current authority: `apps/marketing/lib/site-structure.ts`, `route-content.ts`, `marketing-positioning.ts` and the page components. Earlier long-form content is historical reference. [Current verification](../evidence/2026-10-24/website-navigation.md).
+
+**Public spelling (current founder content master):** SpineWorkspace. Technical package names, domains, resource names, and identifiers retain `spineworkspace`. Historical canon and ADR titles are not rewritten by this public-copy update.
 
 **Split (two sites, two repos — updated 2026-10-16):**
 

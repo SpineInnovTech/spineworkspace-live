@@ -1,0 +1,8 @@
+{
+  "checks": [
+    "Desktop 1440/1280/1200/960: three primary items; full navigation fits; all Solutions links, keyboard opening, focus, Escape, menu bounds.",
+    "Solutions overview and nested detail page carry the Spine OG image with a valid PNG response.",
+    "Solutions overview and all five detail routes render. Mobile grouped menu exposes every Solutions destination and closes on navigation; no horizontal overflow."
+  ],
+  "errors": []
+}

@@ -1,3 +1,4 @@
+import { SPINE_OPEN_GRAPH_IMAGES } from "@/lib/spine-social";
 import type { Metadata, Viewport } from "next";
 
 import { marketingFontClassName } from "./fonts";
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
   generator: MARKETING_POSITIONING.brand,
   icons: { icon: "/icon.svg" },
   openGraph: {
+    images: SPINE_OPEN_GRAPH_IMAGES,
     type: "website",
     siteName: SOCIAL.siteName,
     title: SOCIAL.title,
