@@ -19,10 +19,12 @@ type PanelState = "loading" | "unavailable" | "ready";
 
 export function HostEstatePanel() {
   const [state, setState] = useState<PanelState>("loading");
+  const [refresh, setRefresh] = useState(0);
   const [hosts, setHosts] = useState<ReportedHost[]>([]);
 
   useEffect(() => {
     let cancelled = false;
+    setState("loading");
     void fetch("/api/onboarding/host-discovery", { method: "GET" })
       .then(async (response) => {
         if (!response.ok) {
@@ -40,7 +42,7 @@ export function HostEstatePanel() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refresh]);
 
   return (
     <section
@@ -54,16 +56,16 @@ export function HostEstatePanel() {
         </h2>
       </header>
       {state === "loading" ? (
-        <p className="text-sm text-muted-foreground">Checking reported host estate…</p>
+        <p className="text-sm text-muted-foreground">Checking your host connections…</p>
       ) : null}
       {state === "unavailable" ? (
         <p className="text-sm text-muted-foreground">
-          Host estate is not available for this session.
+          Host connections are not available for this session.
         </p>
       ) : null}
       {state === "ready" && hosts.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No host has reported an estate yet. Discovery does not invent connections.
+          No host connection has been verified yet. You can connect a host now or return later.
         </p>
       ) : null}
       {state === "ready" && hosts.length > 0 ? (
@@ -78,6 +80,7 @@ export function HostEstatePanel() {
           ))}
         </ul>
       ) : null}
+      {state !== "loading" ? <button type="button" onClick={() => setRefresh(value => value + 1)} className="mt-3 rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-secondary">Refresh host connections</button> : null}
     </section>
   );
 }

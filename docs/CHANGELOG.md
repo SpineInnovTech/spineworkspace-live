@@ -22,6 +22,14 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH / SPINE-UI / SPINE-PROJ / SPINE-ECO]** Domain entry, host-first onboarding, contextual Twins and Spine presentation (2026-10-24).
+  - Recognized work hosts supply entry context; generic login/signup chooses a domain before identity. Onboarding prepares only Gateway-permitted presentation defaults and offers host connection or optional tools, with no role form, tenant ID or MCP URL. The connection BFF uses verified sessions and Gateway membership rather than wizard cookies. Canonical Hosts offers guided authorization using the current server descriptor, with manual details outside onboarding and report-based verification.
+  - Twin context comes from the authorized projection instead of a stale client role/domain. CSM and Sales contexts retain their distinct personas; empty projections do not invent goals. The public product site uses MIT Magic UI adaptations in the shared design system, and template icons/social previews are replaced with official Spine assets.
+  - **Proof:** 101 focused entry tests, final connector/onboarding subset 28/28, Twin surface 9/9, shared routes 112/112 and marketing 106/106. Local product browser checks cover responsive layout, keyboard interactions, CTA and social images. Final host-setup/build/publication receipts are linked below as they complete.
+  - **Boundary:** ChatGPT identity sign-in is explicitly deferred pending partner registration. Host authorization does not import unrelated credentials or model entitlements. The broad web run retains two independently reproduced baseline AI-policy failures; a signed-in production journey is recorded separately.
+  - **Trace:** SPINE-AUTH · SPINE-UI · SPINE-PROJ · SPINE-ECO · SPINE-OPS.
+  - **Evidence:** [domain-entry-twin-branding.md](evidence/2026-10-24/domain-entry-twin-branding.md).
+
 - **[SPINE-OPS]** Reduce active environments to dev and prod (2026-10-23).
   - Retired three test frontends and an unbound local marketing duplicate after checking the complete service-binding/domain closure: 54 → 50 deployed Workers, with 22 test-domain attachments removed. Active environment selection and publish guards now allow dev/prod; browser test deployment targets are retired. Source/reference configuration and application data are preserved.
   - **Proof:** Fresh Cloudflare inventory confirms 50 Workers and no test Workers/domains; 22/22 policy/release tests and 37/37 config tests pass, plus release YAML, shell syntax and deployment policy checks.
@@ -32,7 +40,7 @@ architecture decisions
 - **[SPINE-AUTH / SPINE-UI / SPINE-OPS]** Recover interrupted sign-in and simplify onboarding (2026-10-23).
   - Embedded identity flows now return to their current login/signup host with the safe intended destination. A failed provider flow can be restarted explicitly. First-run UI no longer substitutes a tenant identifier for an organization name or exposes MCP endpoint/copy instructions; optional connection setup uses the canonical product route. Existing membership stays distinct from its display label in the later onboarding flow.
   - **Proof:** New regressions failed before the fixes; 87/87 focused auth/onboarding tests pass across 17 files, affected lint passes, real web typecheck passes, production Next/OpenNext builds and Wrangler dry runs pass.
-  - **Boundary:** A live probe and telemetry reproduced a frontend CPU-budget failure. Production deployment and signed-in verification are separate receipts; Descope project audit remains inaccessible through the connected account. The frontend CPU budget requires an existing paid Workers entitlement; no subscription upgrade is authorized or performed.
+  - **Boundary:** A live probe and telemetry reproduced a frontend CPU-budget failure. Production deployment and signed-in verification are separate receipts; Descope project audit remains inaccessible through the connected account. The frontend CPU budget requires an existing paid Workers entitlement; the user is handling the subscription upgrade; no billing change is performed by the agent.
   - **Trace:** SPINE-AUTH · SPINE-UI · SPINE-OPS.
   - **Evidence:** [identity-onboarding-production.md](evidence/2026-10-23/identity-onboarding-production.md).
 

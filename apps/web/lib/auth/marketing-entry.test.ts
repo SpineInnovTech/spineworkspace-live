@@ -39,3 +39,22 @@ describe("marketing domain auth entry", () => {
     expect(crossAuthLink("signup", entry)).not.toContain("entry_domain");
   });
 });
+
+
+describe("domain-host sign-in context", () => {
+  it("uses the Sales host before an unrelated browser hint", () => {
+    const entry = resolveMarketingAuthEntry(new URLSearchParams({ next: "/work?filter=a&filter=b", entry_domain: "finance" }), "sales.spineworkspace.com");
+    expect(entry.entryDomain).toBe("sales");
+    const next = new URL(entry.next, "https://product.invalid");
+    expect(next.searchParams.get("entry_domain")).toBe("sales");
+    expect(next.searchParams.getAll("filter")).toEqual(["a", "b"]);
+  });
+  it("resumes a domain stored in the safe return URL after session expiry", () => {
+    const entry = resolveMarketingAuthEntry(new URLSearchParams({ next: "/work?entry_domain=sales" }), "app.spineworkspace.com");
+    expect(entry.entryDomain).toBe("sales");
+  });
+  it("does not derive a domain from a lookalike host or external return", () => {
+    const entry = resolveMarketingAuthEntry(new URLSearchParams({ next: "https://external.example/finance" }), "sales.spineworkspace.com.evil.example");
+    expect(entry.entryDomain).toBeNull();
+  });
+});

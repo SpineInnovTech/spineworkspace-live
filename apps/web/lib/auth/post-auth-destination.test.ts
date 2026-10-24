@@ -63,7 +63,7 @@ describe("verified identity to workspace entry", () => {
       .rejects.toMatchObject({ status: 503, code: "workspace_not_started" });
   });
 
-  it("requires an existing member to choose their role when no durable work profile exists", async () => {
+  it("starts connection onboarding when no durable work profile exists", async () => {
     gateway.fetch.mockResolvedValue(Response.json({ user: { id: randomUUID() }, tenant_id: randomUUID(), needs_work_profile: true }));
     expect(await resolvePostAuthReturnTo("Bearer verified-session", "/work"))
       .toBe("/onboarding/welcome?next=%2Fwork");

@@ -9,14 +9,12 @@ import OnboardingStepPage from "./page";
 afterEach(() => vi.clearAllMocks());
 
 describe("onboarding session recovery", () => {
-  it("passes the existing membership separately from the organization label", async () => {
-    identity.read.mockResolvedValue({ status: 200, user: {
-      userId: "user-1", tenantId: "tenant-private-42", name: "Example", email: "example@example.com",
-      workProfile: { role: "sales-rep", organization: "Example organization" },
-    } });
-    const page = await OnboardingStepPage({ params: Promise.resolve({ step: "organization" }), searchParams: Promise.resolve({}) });
-    expect(page.props).toMatchObject({ existingTenant: "tenant-private-42", initialOrganization: "Example organization" });
+  it("temporarily maps the old organization wizard to connection-only onboarding", async () => {
+    identity.read.mockResolvedValue({ status: 200, user: { userId: "user-1", tenantId: "tenant-private-42", workProfile: { role: "sales-rep" } } });
+    await expect(OnboardingStepPage({ params: Promise.resolve({ step: "organization" }), searchParams: Promise.resolve({ next: "/work/domains/sales/accounts?filter=mine" }) }))
+      .rejects.toThrow("REDIRECT:/onboarding/welcome?next=%2Fwork%2Fdomains%2Fsales%2Faccounts%3Ffilter%3Dmine");
   });
+
   it.each([
     ["/work/domains/sales/accounts?filter=mine", "/work/domains/sales/accounts?filter=mine"],
     ["https://external.example", "/work"],

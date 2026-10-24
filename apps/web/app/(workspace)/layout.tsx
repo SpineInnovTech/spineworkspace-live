@@ -7,6 +7,7 @@ import { PROJECTION_HINT_HEADER, WORKSPACE_PATH_HEADER } from "@/lib/entry-conte
 import type { DepartmentSlug } from "@/lib/department-context";
 import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
+import { resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
 
 export const metadata = {
   title: { template: "%s | SpineWorkspace", default: "Workspace | SpineWorkspace" },
@@ -30,7 +31,8 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
     <a href={`/login?next=${encodeURIComponent(next)}`} className="text-primary underline">Sign in</a>
   </main>;
   if (user.needsWorkProfile || !user.workProfile) redirect(`/onboarding/welcome?next=${encodeURIComponent(next)}`);
-  const projectionHint = headersList.get(PROJECTION_HINT_HEADER);
+  const entry = resolveMarketingAuthEntry(new URLSearchParams({ next }), headersList.get("host") ?? undefined);
+  const projectionHint = headersList.get(PROJECTION_HINT_HEADER) ?? entry.entryDomain;
   const departmentSlug = (projectionHint && user.accessibleDomains.includes(projectionHint) ? projectionHint : user.workProfile.projectionId) as DepartmentSlug;
 
   return (

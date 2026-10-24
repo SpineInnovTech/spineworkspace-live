@@ -17,7 +17,7 @@ describe("HostEstatePanel", () => {
 
     render(<HostEstatePanel />);
 
-    expect(await screen.findByText(/does not invent connections/i)).toBeTruthy();
+    expect(await screen.findByText(/No host connection has been verified yet/i)).toBeTruthy();
   });
 
   it("lists only hosts returned by the discovery route", async () => {

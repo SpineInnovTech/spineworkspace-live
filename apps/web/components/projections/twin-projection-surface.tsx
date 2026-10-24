@@ -22,8 +22,8 @@ import { TwinWorkSurface } from "@/components/workbench/surfaces/twin-work-surfa
 import { TwinChatView } from "@/components/workbench/twin/twin-chat-view";
 import { TwinGoalBoard } from "@/components/workbench/twin/twin-goal-board";
 import { ArtifactInspector } from "@/components/workbench/twin/artifact-inspector";
-import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
-import { useDepartment } from "@/components/providers/department-provider";
+import { workRoleOption, BUSINESS_DOMAINS } from "@spineworkspace/workbench-config";
+import { resolveRoleDomainTriad } from "@/lib/agents/role-domain-provisioner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -140,31 +140,30 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
   const wb = result.payload.workbench;
   const twin = wb.twinContext;
 
-  const { user } = useAuthenticatedUser();
-  const { slug } = useDepartment();
-
-  // Resolve user's work role: profile role > user role array > fallback
-  const userRole =
-    user?.workProfile?.role ||
-    user?.roles?.[0] ||
-    (typeof slug === "string" ? slug : "sales-rep");
+  // This ready projection was authorized by the Gateway. Hostnames and a
+  // potentially stale client profile cannot choose another Twin's authority.
+  const roleIds = result.profile.dimensions.roleIds;
+  const userRole = roleIds.find((role) => workRoleOption(role)) ?? roleIds[0] ?? "unresolved";
+  const triad = resolveRoleDomainTriad(userRole, wb.department);
+  const domain = BUSINESS_DOMAINS.find((item) => item.projections.includes(wb.department));
+  const twinName = domain?.id === "customer_success" ? "CSM Twin" : triad.agents.primaryTwin?.name ?? "Spine Twin";
 
   const goalEntities = wb.entities["goal"] ?? [];
   const firstGoal = goalEntities[0];
-  const activeGoal: TwinGoal = {
-    id: firstGoal?.id || "active-twin-goal",
-    title: firstGoal?.name || "Deliver Role-Gated Context Assembly & Closed-Loop Work",
+  const activeGoal: TwinGoal | null = firstGoal ? {
+    id: firstGoal.id,
+    title: firstGoal.name,
     description: "Spine Twin coordinates specialized domain agents under strict human-in-the-loop governance.",
     owner: `${userRole.toUpperCase()} Operational Twin`,
     status: "active",
     priority: "p0",
     startedAt: "Active Session",
-  };
+  } : null;
 
   const renderContent = () => {
     switch (active) {
       case "openwebui-chat":
-        return <TwinChatView />;
+        return <TwinChatView role={userRole} domain={wb.department} />;
 
       case "active-work":
         return (
@@ -180,7 +179,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       case "plans-goals":
         return (
           <div className="space-y-6">
-            <TwinGoalBoard goal={activeGoal} steps={[]} />
+            {activeGoal ? <TwinGoalBoard goal={activeGoal} steps={[]} /> : <p className="text-sm text-muted-foreground">No goals yet.</p>}
             <Section title="Spine Business Goals">
               <List items={entityRows(wb.entities["goal"] ?? [])} />
             </Section>
@@ -261,7 +260,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
               {active.replace("-", " ")}
             </Badge>
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">{LABELS[active]}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{twinName} · {LABELS[active]}</p>
         </div>
 
         <div className="flex items-center gap-2">

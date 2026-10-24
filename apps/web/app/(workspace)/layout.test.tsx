@@ -24,6 +24,13 @@ describe("workspace membership and role gate", () => {
     expect(screen.getByTestId("department").getAttribute("data-department")).toBe("sales");
     boundary.incoming.delete("x-iw-projection-hint");
   });
+  it("uses a permitted domain carried through generic-host sign-in", async () => {
+    boundary.incoming.set("x-iw-request-path", "/work?entry_domain=finance");
+    boundary.read.mockResolvedValue({ status: 200, user: { ...actor, accessibleDomains: ["sales", "finance"] } });
+    render(await WorkspaceLayout({ children: content }));
+    expect(screen.getByTestId("department").getAttribute("data-department")).toBe("finance");
+    boundary.incoming.set("x-iw-request-path", "/work/domains/sales/dashboard");
+  });
   it("redirects anonymous entry to sign-in", async () => {
     boundary.read.mockResolvedValue({ status: 401, user: null });
     await expect(WorkspaceLayout({ children: content })).rejects.toThrow("REDIRECT:/login?next=%2Fwork%2Fdomains%2Fsales%2Fdashboard");

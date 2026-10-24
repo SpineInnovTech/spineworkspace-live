@@ -15,6 +15,20 @@ function request(body: unknown) {
 describe("durable role selection before discovery", () => {
   beforeEach(() => { upstream.fetch.mockReset(); vi.stubEnv("IW_GATEWAY_URL", "https://gateway.test.spineworkspace.com"); });
   afterEach(() => vi.unstubAllEnvs());
+  it("derives a permitted presentation default from the selected entry domain without a role form", async () => {
+    upstream.fetch.mockResolvedValueOnce(Response.json(identity))
+      .mockResolvedValueOnce(Response.json({ success: true }))
+      .mockResolvedValueOnce(Response.json({ ...identity, work_profile: { role: "sales-rep" }, allowed_domains: ["sales", "personal"] }));
+    const response = await routes.POST(request({ entryDomain: "sales" }));
+    expect(response.status).toBe(200);
+    expect(JSON.parse(upstream.fetch.mock.calls[1][1].body)).toEqual({ work_profile: { role: "sales-rep" } });
+  });
+  it("cannot turn a domain hint into a role the membership does not permit", async () => {
+    upstream.fetch.mockResolvedValueOnce(Response.json(identity));
+    const response = await routes.POST(request({ entryDomain: "finance" }));
+    expect(response.status).toBe(403);
+    expect(upstream.fetch).toHaveBeenCalledTimes(1);
+  });
   it("loads only role options allowed by verified membership", async () => {
     upstream.fetch.mockResolvedValue(Response.json(identity));
     const response = await routes.GET(new NextRequest("https://app.test/api/onboarding/start-workspace", { headers: { cookie: "DS=verified-session" } }));

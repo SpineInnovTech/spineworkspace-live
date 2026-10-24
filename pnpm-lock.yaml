@@ -1041,6 +1041,9 @@ importers:
       '@spineworkspace/capability':
         specifier: workspace:*
         version: link:../../packages/capability
+      '@spineworkspace/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       '@spineworkspace/context':
         specifier: workspace:*
         version: link:../../packages/context

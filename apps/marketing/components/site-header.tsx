@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -192,8 +192,8 @@ export function SiteHeader() {
           </Link>
           <details ref={detailsRef} className="ws-menu">
             <summary className="ws-menu-button">
-              <span>{A11Y_LABELS.openNav}</span>
-              <span className="ws-menu-close">{A11Y_LABELS.closeNav}</span>
+              <span><Menu size={19} aria-hidden="true" /><span className="sr-only">{A11Y_LABELS.openNav}</span></span>
+              <span className="ws-menu-close"><X size={19} aria-hidden="true" /><span className="sr-only">{A11Y_LABELS.closeNav}</span></span>
             </summary>
             <nav className="ws-menu-panel" aria-label="Mobile navigation">
               {SITE_NAV_PRIMARY.map((item) => (

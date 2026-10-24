@@ -16,7 +16,7 @@ describe("signup → saved profile → Workbench entry", () => {
   it("enters My Work without the legacy wizard cookie and resumes after signing in again", async () => {
     vi.stubEnv("NODE_ENV", "production");
     let tenantId: string | null = null;
-    let workProfile: { role: string; industry: string; organization: string } | null = null;
+    let workProfile: { role: string } | null = null;
     gateway.fetch.mockImplementation(async (input: string, init?: RequestInit) => {
       const path = new URL(input).pathname;
       expect(new Headers(init?.headers).get("authorization")).toBe("Bearer fixture-session");
@@ -42,7 +42,7 @@ describe("signup → saved profile → Workbench entry", () => {
       .toBe(`/onboarding/welcome?next=${encodeURIComponent(next)}`);
     const saved = await saveWorkProfile(new NextRequest("https://app.spineworkspace.com/api/onboarding/start-workspace", {
       method: "POST", headers: { cookie: "iw_session=fixture-session", "content-type": "application/json" },
-      body: JSON.stringify({ role: "sales-rep", industry: "saas", organization: "Fixture organization" }),
+      body: JSON.stringify({ entryDomain: "sales" }),
     }));
     expect(saved.status).toBe(200);
     const profile = (await saved.json()).workProfile;

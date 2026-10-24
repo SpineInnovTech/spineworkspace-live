@@ -1,117 +1,55 @@
+/** Connection setup uses the verified session; wizard cookies are compatibility state only. */
 import { NextRequest, NextResponse } from "next/server";
-
-import { ONBOARDING_COOKIE, decodeOnboardingState } from "@/lib/onboarding/server-state";
+import { bearerFromRequestHeaders } from "@/lib/session";
+import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
+import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
 import { traceHeaders } from "@/lib/trace";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
+const unavailable = "Connection setup is unavailable. Try again later.";
 
-function gatewayOrigin(): string {
-  return (
-    process.env.IW_GATEWAY_URL ||
-    process.env.GATEWAY_URL ||
-    process.env.NEXT_PUBLIC_IW_API_URL ||
-    "http://localhost:8786"
-  );
+async function connectionContext(request: NextRequest) {
+  const bearer = bearerFromRequestHeaders(request.headers);
+  if (!bearer) return { error: json({ error: "authentication_required" }, 401) };
+  const origin = configuredGatewayOrigin();
+  if (!origin) return { error: json({ error: unavailable }, 503) };
+  const identity = await readWorkspaceIdentity(request.headers);
+  if (!identity.user) return { error: json({ error: "Workspace membership could not be verified." }, identity.status) };
+  if (!identity.user.tenantId || identity.user.needsTenantSelection) return { error: json({ error: "Select a workspace before connecting tools." }, 409) };
+  // The Gateway resolves tenant authority from the credential. Browser tenant
+  // headers and old signed onboarding cookies never supply access authority.
+  return { origin, bearer };
 }
 
-/**
- * Onboarding connector surfaces — purpose-scoped proxy (D6).
- *
- * The tenant id always comes from the signed onboarding cookie, never from a
- * client-supplied header. Two governed paths:
- *  - GET  → gateway `/api/v1/connectors/catalog` (onboarding discovery catalog)
- *  - POST { connectorId } → gateway `/api/v1/workspace/connectors/nango-session`
- *    (Nango Connect session token for the OAuth widget). The browser never
- *    talks to Nango or the connector service directly.
- */
 export async function GET(request: NextRequest) {
-  const state = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
-  const tenantId = state?.tenantId;
-  if (!tenantId) {
-    return NextResponse.json(
-      { error: "Connect reality after your organization is set up." },
-      { status: 409 }
-    );
-  }
-
+  const context = await connectionContext(request);
+  if (context.error) return context.error;
   try {
-    const res = await fetch(`${gatewayOrigin()}/api/v1/connectors/catalog`, {
-      method: "GET",
-      headers: {
-        "content-type": "application/json",
-        "x-tenant-id": tenantId,
-        ...traceHeaders("GET"),
-      },
+    const response = await (await resolveGatewayFetcher())(`${context.origin}/api/v1/connectors/catalog`, {
+      method: "GET", headers: { authorization: context.bearer, ...traceHeaders("GET") },
+      cache: "no-store", signal: AbortSignal.timeout(8000),
     });
-    const payload = await res.json().catch(() => ({}));
-    return NextResponse.json(payload, { status: res.status });
-  } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Catalog unavailable" },
-      { status: 502 }
-    );
-  }
-}
-
-interface ConnectSessionBody {
-  connectorId?: string;
+    if (!response.ok) return json({ error: unavailable }, response.status);
+    return json(await response.json());
+  } catch { return json({ error: unavailable }, 502); }
 }
 
 export async function POST(request: NextRequest) {
-  const state = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
-  const tenantId = state?.tenantId;
-  if (!tenantId) {
-    return NextResponse.json(
-      { error: "Connect reality after your organization is set up." },
-      { status: 409 }
-    );
-  }
-
-  const body: ConnectSessionBody = await request.json().catch(() => ({}) as ConnectSessionBody);
-  const connectorId = body.connectorId;
-  if (!connectorId || !/^[a-z0-9_-]{1,64}$/i.test(connectorId)) {
-    return NextResponse.json({ error: "connectorId is required" }, { status: 400 });
-  }
-
+  const context = await connectionContext(request);
+  if (context.error) return context.error;
+  const body = await request.json().catch(() => null) as { connectorId?: unknown } | null;
+  if (typeof body?.connectorId !== "string" || !/^[a-z0-9_-]{1,64}$/i.test(body.connectorId)) return json({ error: "Choose a valid tool to connect." }, 400);
   try {
-    const res = await fetch(`${gatewayOrigin()}/api/v1/workspace/connectors/nango-session`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-tenant-id": tenantId,
-        ...traceHeaders("POST"),
-      },
-      body: JSON.stringify({ connector_id: connectorId }),
+    const response = await (await resolveGatewayFetcher())(`${context.origin}/api/v1/workspace/connectors/nango-session`, {
+      method: "POST", headers: { authorization: context.bearer, "content-type": "application/json", ...traceHeaders("POST") },
+      body: JSON.stringify({ connector_id: body.connectorId }), cache: "no-store", signal: AbortSignal.timeout(8000),
     });
-    const payload: {
-      token?: string;
-      session_token?: string;
-      integration_id?: string;
-      expires_at?: string;
-      error?: string;
-    } = await res.json().catch(() => ({}) as { error?: string });
-    if (!res.ok) {
-      return NextResponse.json(
-        { error: payload?.error || "Connect session unavailable" },
-        { status: res.status }
-      );
-    }
+    if (!response.ok) return json({ error: unavailable }, response.status);
+    const payload = await response.json() as { token?: unknown; session_token?: unknown; integration_id?: string; expires_at?: string };
     const token = payload.token ?? payload.session_token;
-    if (!token) {
-      return NextResponse.json(
-        { error: "Connect session unavailable — missing token" },
-        { status: 502 }
-      );
-    }
-    return NextResponse.json({
-      token,
-      integration_id: payload.integration_id,
-      expires_at: payload.expires_at,
-    });
-  } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Connect session unavailable" },
-      { status: 502 }
-    );
-  }
+    if (typeof token !== "string" || !token) return json({ error: unavailable }, 502);
+    return json({ token, integration_id: payload.integration_id, expires_at: payload.expires_at });
+  } catch { return json({ error: unavailable }, 502); }
 }

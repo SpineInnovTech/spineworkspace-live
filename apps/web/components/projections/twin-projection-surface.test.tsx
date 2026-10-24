@@ -135,6 +135,25 @@ const mockReadyResult: Extract<ProjectionRouteResult, { status: "ready" }> = {
 };
 
 describe("TwinProjectionSurface", () => {
+  it("maps the CSM Twin from the authorized projection, even when client context still says Sales", () => {
+    const result = structuredClone(mockReadyResult);
+    result.profile.projectionId = "account-success";
+    result.profile.dimensions.roleIds = ["member", "cs-manager"];
+    result.payload.workbench.department = "account-success";
+    render(<TwinProjectionSurface result={result} tab="agent-fleet" />);
+    expect(screen.getAllByText("Role: cs-manager").length).toBeGreaterThan(0);
+    expect(screen.getByText("CSM Twin · Agents")).toBeDefined();
+    expect(screen.queryByText("Role: sales-rep")).toBeNull();
+    expect(screen.queryByText("Sales Twin")).toBeNull();
+  });
+  it("does not invent an active goal when the authorized projection contains none", () => {
+    const result = structuredClone(mockReadyResult);
+    result.payload.workbench.entities = {};
+    render(<TwinProjectionSurface result={result} tab="plans-goals" />);
+    expect(screen.queryByTestId("twin-goal-board")).toBeNull();
+    expect(screen.getByText("No goals yet.")).toBeDefined();
+  });
+
   it("renders operating workbench DAG and approval queue on default active-work tab", () => {
     render(<TwinProjectionSurface result={mockReadyResult} tab="active-work" />);
 

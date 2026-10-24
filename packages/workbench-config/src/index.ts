@@ -237,7 +237,7 @@ export {
   getWorkNavigationForDomain,
 } from "./domain-workbenches";
 export type { DomainWorkbench, InternalSurface, CommonPlatformHost } from "./domain-workbenches";
-export { WORK_ROLE_OPTIONS, ORG_SPINE_DOMAINS, orgSpineNav, workRoleOption, workProfileFromMetadata, workProfileHomePath, workProfileEntryPath, safeWorkspacePath } from "./work-profile";
+export { WORK_ROLE_OPTIONS, ORG_SPINE_DOMAINS, orgSpineNav, workRoleOption, workRoleForEntryDomain, workProfileFromMetadata, workProfileHomePath, workProfileEntryPath, safeWorkspacePath } from "./work-profile";
 export type { WorkProfile, WorkRole } from "./work-profile";
 
 /** Governed template action → capability mappings (G16). */

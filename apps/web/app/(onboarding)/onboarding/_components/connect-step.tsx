@@ -79,11 +79,12 @@ interface HostDiscoveryResult {
 }
 
 interface ConnectStepProps {
+  showContinue?: boolean;
   onComplete: (connectedIds: string[], selectedIds: string[]) => void;
   onError: (message: string | null) => void;
 }
 
-export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
+export function ConnectStep({ onComplete, onError, showContinue = true }: ConnectStepProps) {
   const meta = onboardingStepMeta("connect" as OnboardingStepId);
   const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
   const [hostDiscovery, setHostDiscovery] = useState<HostDiscoveryResult | null>(null);
@@ -198,8 +199,6 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
       const ok = await connectOne(connector);
       if (!ok) return;
     }
-    // Non-OAuth selections are queued honestly — they need key entry or
-    // marketplace plugin install, which lands after onboarding.
     void loadCatalog();
   };
 
@@ -324,7 +323,7 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
                     key={connector.id}
                     type="button"
                     onClick={() => (isConnected ? undefined : toggle(connector.id))}
-                    disabled={isConnected || connectingId === connector.id}
+                    disabled={isConnected || connector.connectionMethod !== "nango" || connectingId === connector.id}
                     className={`flex items-start gap-3 rounded-lg border p-3 text-left transition-colors ${
                       isConnected
                         ? "border-primary/60 bg-primary/5"
@@ -350,7 +349,7 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
                               : "bg-secondary text-muted-foreground"
                           }`}
                         >
-                          {isConnected ? "connected" : connector.connectionMethod}
+                          {isConnected ? "Connected" : connector.connectionMethod === "nango" ? "Connect" : "Set up later"}
                         </span>
                       </div>
                       {connector.supportedEntities?.length ? (
@@ -381,9 +380,8 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
       {selected.size > 0 && (
         <div className="rounded-lg border border-border bg-secondary/50 px-4 py-3">
           <p className="text-sm text-foreground">
-            {selected.size} selected. OAuth sources open a secure connection window; key-based
-            sources are queued for key entry after onboarding — this is shown honestly, not silently
-            skipped.
+            {selected.size} selected. Each tool opens its secure connection window. You can set up
+            other sources later from Connections.
           </p>
         </div>
       )}
@@ -397,7 +395,7 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
         >
           {connectingId ? "Connecting…" : "Connect selected"}
         </button>
-        <button
+        {showContinue ? <button
           type="button"
           onClick={finish}
           className="px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground hover:shadow"
@@ -405,7 +403,7 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
           {connected.size > 0
             ? `Continue with ${connected.size} connected`
             : "Continue without connecting"}
-        </button>
+        </button> : null}
       </div>
     </div>
   );

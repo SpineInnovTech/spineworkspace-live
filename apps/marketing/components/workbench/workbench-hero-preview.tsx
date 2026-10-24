@@ -1,410 +1,58 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Database,
-  FileText,
-  GitBranch,
-  LayoutDashboard,
-  Layers,
-  Lock,
-  Play,
-  ShieldCheck,
-  Sparkles,
-  Users,
-} from "lucide-react";
-import { BorderBeam } from "@/components/ui/border-beam";
+import { ArrowRight, Database, FileText, MessageSquare, Sparkles, Check, Layers, ShieldCheck } from "lucide-react";
+import { MagicCard } from "@spineworkspace/design-system/components/magicui/magic-card";
+import { BrandMark } from "@/components/brand-mark";
 
-const storyScenes = [
-  {
-    id: "context",
-    step: "01",
-    label: "Connect Context",
-    badge: "Spine Fabric · Context Layer",
-    title: "Unify records around real business entities.",
-    detail:
-      "Connect CRM accounts, support tickets, contracts and billing records into one permissioned context graph before anyone—or any AI—takes action.",
-    ctaLabel: "Explore Customer Journey",
-    ctaHref: "/platform/workbench",
-  },
-  {
-    id: "views",
-    step: "02",
-    label: "Work in Views",
-    badge: "Workbench · Dashboards + Canvas",
-    title: "Operate in editable dashboards and Canvas.",
-    detail:
-      "Run daily queues, KPIs and local drafts in role-based dashboards, or switch to Canvas for connected documents, live tables and context graphs.",
-    ctaLabel: "Explore Dashboard Bento",
-    ctaHref: "/platform/workbench",
-  },
-  {
-    id: "governance",
-    step: "03",
-    label: "Review & Continue",
-    badge: "Spine Twin · Governed Action",
-    title: "AI prepares the next step. Humans approve.",
-    detail:
-      "Ask your AI Twin to summarize risks or draft a follow-up with linked evidence. Consequential writes stay behind your approval gate and carry across hosts.",
-    ctaLabel: "Watch 26s Shell Walkthrough",
-    ctaHref: "/platform/workbench",
-  },
+const SCENES = [
+  { id: "context", label: "Shared context", title: "The story, in one place", description: "Connect the records, conversations and commitments behind a decision." },
+  { id: "prepare", label: "AI preparation", title: "A useful next step", description: "Your Twin prepares a proposal grounded in the context and its evidence." },
+  { id: "review", label: "Human review", title: "The decision stays with you", description: "Review the proposal, understand its limits and carry your decision forward." },
 ] as const;
 
+/** A conceptual walkthrough. No account, metric, or outcome is presented as live. */
 export function WorkbenchHeroPreview() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const current = storyScenes[activeIndex] ?? storyScenes[0];
-
-  const stepScene = (delta: number) => {
-    setActiveIndex((prev) => (prev + delta + storyScenes.length) % storyScenes.length);
-  };
-
-  return (
-    <div
-      aria-label="SpineWorkspace visual architecture storyboard"
-      className="relative overflow-hidden rounded-2xl border border-[#BBDDF8] bg-white shadow-[0_20px_60px_rgba(0,111,232,0.10)]"
-    >
-      <BorderBeam size={260} duration={14} colorFrom="#006FE8" colorTo="#38BDF8" />
-
-      {/* Top Storyboard Navigation Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D6E8F8] bg-[#F0F8FF] px-3.5 py-2.5 sm:px-4">
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Hero visual storyboard scenes">
-          {storyScenes.map(({ id, step, label }, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveIndex(idx)}
-                className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006FE8] ${
-                  isActive
-                    ? "bg-[#006FE8] text-white shadow-xs"
-                    : "border border-[#CBE5FA] bg-white text-[#082B5E] hover:bg-[#EBF7FF]"
-                }`}
-              >
-                <span
-                  className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                    isActive ? "bg-white/20 text-white" : "bg-[#EBF7FF] text-[#006FE8]"
-                  }`}
-                >
-                  {step}
-                </span>
-                {label}
-              </button>
-            );
+  const [active, setActive] = useState(0);
+  const id = useId();
+  const scene = SCENES[active];
+  function changeTab(event: KeyboardEvent<HTMLButtonElement>) {
+    const next = event.key === "ArrowRight" ? (active + 1) % 3 : event.key === "ArrowLeft" ? (active + 2) % 3 : event.key === "Home" ? 0 : event.key === "End" ? 2 : null;
+    if (next === null) return;
+    event.preventDefault(); setActive(next); document.getElementById(`${id}-tab-${next}`)?.focus();
+  }
+  return <div className="ws-product-preview" aria-label="Illustrative SpineWorkspace walkthrough">
+    <div className="ws-preview-titlebar"><span><BrandMark />SpineWorkspace</span><span className="ws-preview-example">Product example</span></div>
+    <div className="ws-preview-tabs" role="tablist" aria-label="Workspace walkthrough">
+      {SCENES.map((item, index) => <button key={item.id} id={`${id}-tab-${index}`} role="tab" aria-selected={active === index} aria-controls={`${id}-panel`} tabIndex={active === index ? 0 : -1} onClick={() => setActive(index)} onKeyDown={changeTab}>{item.label}</button>)}
+    </div>
+    <div className="ws-preview-scene" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`} tabIndex={0}>
+      {active === 0 ? <>
+        <div className="ws-preview-sources" aria-label="Source context">
+          {[[Database, "Records"], [MessageSquare, "Conversations"], [FileText, "Agreements"]].map(([Icon, label]) => {
+            const Symbol = Icon as typeof Database;
+            return <div key={label as string}><Symbol aria-hidden="true" size={18} /><span>{label as string}</span></div>;
           })}
         </div>
-
-        <div className="flex items-center gap-1.5">
-          <span className="hidden font-mono text-[11px] font-semibold text-[#006FE8] sm:inline">
-            Story {current.step}/03
-          </span>
-          <button
-            type="button"
-            onClick={() => stepScene(-1)}
-            aria-label="Previous storyboard scene"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#CBE5FA] bg-white text-[#082B5E] transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8]"
-          >
-            <ChevronLeft className="h-4 w-4" aria-hidden />
-          </button>
-          <button
-            type="button"
-            onClick={() => stepScene(1)}
-            aria-label="Next storyboard scene"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#CBE5FA] bg-white text-[#082B5E] transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8]"
-          >
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </button>
-        </div>
-      </div>
-
-      {/* Interactive Architectural Visual Story Canvas (No Screenshots) */}
-      <div className="bg-gradient-to-b from-[#F4FAFF] via-[#F0F8FF] to-white p-4 sm:p-6">
-        {/* Scene Header Pill */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#BBDDF8] bg-white px-3 py-1 text-[11px] font-semibold text-[#006FE8] shadow-2xs">
-            <span className="h-2 w-2 rounded-full bg-[#006FE8]" />
-            {current.badge}
-          </span>
-          <span className="font-mono text-[11px] font-medium text-[#4E607A]">
-            Interactive System Storyboard
-          </span>
-        </div>
-
-        {/* SCENE 01: CONNECT CONTEXT (SPINE FABRIC VISUAL DIAGRAM) */}
-        {current.id === "context" && (
-          <div className="grid gap-3.5 sm:grid-cols-12">
-            {/* Left Column: Connected Source Systems */}
-            <div className="flex flex-col justify-between gap-2.5 sm:col-span-4">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#006FE8]">
-                1. Permitted Sources
-              </p>
-              {[
-                { icon: Users, name: "CRM & Accounts", meta: "Deals · Contacts · Stages" },
-                { icon: Layers, name: "Service & Support", meta: "Tickets · SLA · Escalations" },
-                { icon: FileText, name: "Contracts & Docs", meta: "MSA · Clauses · Renewals" },
-                { icon: Database, name: "Finance & Billing", meta: "Invoices · ARR · Terms" },
-              ].map(({ icon: Icon, name, meta }) => (
-                <div
-                  key={name}
-                  className="flex items-center gap-2.5 rounded-xl border border-[#CBE5FA] bg-white p-2.5 shadow-2xs"
-                >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EBF7FF] text-[#006FE8]">
-                    <Icon className="h-4 w-4" aria-hidden />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-[#082B5E]">{name}</p>
-                    <p className="truncate text-[10px] text-[#577592]">{meta}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Center/Right Column: Unified Entity Context Graph */}
-            <div className="flex flex-col justify-between rounded-xl border border-[#96C7F2] bg-white p-4 shadow-xs sm:col-span-8">
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6F2FC] pb-3">
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#006FE8]">
-                      2. Unified Entity Context · Spine Fabric
-                    </p>
-                    <h3 className="mt-0.5 text-sm font-bold text-[#082B5E]">
-                      Anchor Entity: Account in context
-                    </h3>
-                  </div>
-                  <span className="rounded-full border border-[#BBDDF8] bg-[#EBF7FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#006FE8]">
-                    spine.account
-                  </span>
-                </div>
-
-                {/* Connected Nodes */}
-                <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2">
-                  <div className="rounded-xl border border-[#D6E8F8] bg-[#F0F8FF] p-3">
-                    <div className="flex items-center justify-between text-[10px] font-semibold text-[#006FE8]">
-                      <span>COMMERCIAL RECORD</span>
-                      <span className="rounded bg-white px-1.5 py-0.5 font-mono">Negotiation</span>
-                    </div>
-                    <p className="mt-1 text-xs font-bold text-[#082B5E]">Renewal agreement record</p>
-                    <p className="mt-0.5 text-[11px] text-[#4E607A]">
-                      Linked to a contract clause &amp; an expansion record
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-[#D6E8F8] bg-[#F0F8FF] p-3">
-                    <div className="flex items-center justify-between text-[10px] font-semibold text-[#006FE8]">
-                      <span>OPERATIONAL SIGNAL</span>
-                      <span className="rounded bg-white px-1.5 py-0.5 font-mono">tkt-501</span>
-                    </div>
-                    <p className="mt-1 text-xs font-bold text-[#082B5E]">SSO Verification Follow-Up</p>
-                    <p className="mt-0.5 text-[11px] text-[#4E607A]">
-                      Support queue context linked to account owner
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Authority & Scope Bar */}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#CBE5FA] bg-[#EBF7FF]/70 px-3 py-2 text-[11px] font-medium text-[#082B5E]">
-                <span className="inline-flex items-center gap-1.5">
-                  <Lock className="h-3.5 w-3.5 text-[#006FE8]" aria-hidden />
-                  Source systems remain authoritative
-                </span>
-                <span className="font-mono text-[10px] font-semibold text-[#006FE8]">
-                  Role-scoped access verified
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* SCENE 02: WORK IN SHARED VIEWS (DASHBOARDS + CANVAS BENTO PREVIEW) */}
-        {current.id === "views" && (
-          <div className="grid gap-3.5 sm:grid-cols-2">
-            {/* Peer 1: Editable Operational Dashboards */}
-            <div className="flex flex-col justify-between rounded-xl border border-[#96C7F2] bg-white p-4 shadow-xs">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#EBF7FF] px-2.5 py-1 text-[11px] font-bold text-[#006FE8]">
-                    <LayoutDashboard className="h-3.5 w-3.5" aria-hidden />
-                    Operational Dashboards
-                  </span>
-                  <span className="font-mono text-[10px] font-semibold text-[#577592]">
-                    13 Domains
-                  </span>
-                </div>
-                <h3 className="mt-3 text-sm font-bold text-[#082B5E]">
-                  Run daily queues, KPIs &amp; local drafts
-                </h3>
-                <div className="mt-3 grid grid-cols-3 gap-2">
-                  {[
-                    ["Tracked", "Live Queue"],
-                    ["Drafts", "Local Outbox"],
-                    ["Filters", "By Status"],
-                  ].map(([k, v]) => (
-                    <div key={k} className="rounded-lg border border-[#D6E8F8] bg-[#F0F8FF] p-2">
-                      <p className="text-[10px] text-[#577592]">{k}</p>
-                      <p className="mt-0.5 text-xs font-bold text-[#082B5E]">{v}</p>
-                    </div>
-                  ))}
-                </div>
-                <ul className="mt-3 space-y-1.5 text-xs text-[#4E607A]">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#006FE8]" aria-hidden />
-                    Search, filter and inspect records in place
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#006FE8]" aria-hidden />
-                    Create and edit scoped local drafts safely
-                  </li>
-                </ul>
-              </div>
-              <Link
-                href="/platform/workbench"
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#006FE8] hover:underline"
-              >
-                Open Dashboard Bento Grid <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-              </Link>
-            </div>
-
-            {/* Peer 2: Collaborative Canvas */}
-            <div className="flex flex-col justify-between rounded-xl border border-[#96C7F2] bg-white p-4 shadow-xs">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#EBF7FF] px-2.5 py-1 text-[11px] font-bold text-[#006FE8]">
-                    <GitBranch className="h-3.5 w-3.5" aria-hidden />
-                    Collaborative Canvas
-                  </span>
-                  <span className="font-mono text-[10px] font-semibold text-[#577592]">
-                    10 UI Blocks
-                  </span>
-                </div>
-                <h3 className="mt-3 text-sm font-bold text-[#082B5E]">
-                  Documents, database tables &amp; context graphs
-                </h3>
-                <div className="mt-3 grid grid-cols-3 gap-2">
-                  {[
-                    ["Document", "Rich Context"],
-                    ["Database", "Live Table"],
-                    ["Graph", "Entity Links"],
-                  ].map(([k, v]) => (
-                    <div key={k} className="rounded-lg border border-[#D6E8F8] bg-[#F0F8FF] p-2">
-                      <p className="text-[10px] text-[#577592]">{k}</p>
-                      <p className="mt-0.5 text-xs font-bold text-[#082B5E]">{v}</p>
-                    </div>
-                  ))}
-                </div>
-                <ul className="mt-3 space-y-1.5 text-xs text-[#4E607A]">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#006FE8]" aria-hidden />
-                    Compose with reusable UI Library blocks
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#006FE8]" aria-hidden />
-                    Same records as your operational dashboard
-                  </li>
-                </ul>
-              </div>
-              <Link
-                href="/platform/workbench"
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#006FE8] hover:underline"
-              >
-                Explore Canvas Views <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* SCENE 03: GOVERNED AI TWIN & HOST CONTINUITY */}
-        {current.id === "governance" && (
-          <div className="space-y-3.5">
-            <div className="grid gap-3 sm:grid-cols-3">
-              {[
-                {
-                  step: "Step 1",
-                  icon: Sparkles,
-                  title: "Twin Prepares",
-                  body: "Summarizes account signals, risks and agreement clauses into a reviewable draft.",
-                },
-                {
-                  step: "Step 2",
-                  icon: ShieldCheck,
-                  title: "Human Approval Gate",
-                  body: "Team reviews linked evidence and explicitly authorizes any external system change.",
-                },
-                {
-                  step: "Step 3",
-                  icon: Layers,
-                  title: "Host Continuity",
-                  body: "Carry context checkpoints across compatible AI hosts and the web shell.",
-                },
-              ].map(({ step, icon: Icon, title, body }) => (
-                <div
-                  key={title}
-                  className="rounded-xl border border-[#CBE5FA] bg-white p-3.5 shadow-2xs"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="rounded bg-[#EBF7FF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#006FE8]">
-                      {step}
-                    </span>
-                    <Icon className="h-4 w-4 text-[#006FE8]" aria-hidden />
-                  </div>
-                  <h3 className="mt-2.5 text-xs font-bold text-[#082B5E]">{title}</h3>
-                  <p className="mt-1 text-[11px] leading-5 text-[#4E607A]">{body}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#96C7F2] bg-white px-4 py-3">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#006FE8] text-white">
-                  <ShieldCheck className="h-4 w-4" aria-hidden />
-                </span>
-                <div>
-                  <p className="text-xs font-bold text-[#082B5E]">
-                    Portable context across AI hosts &amp; SpineWorkspace
-                  </p>
-                  <p className="text-[11px] text-[#4E607A]">
-                    Resume authorized work across compatible AI hosts and the web shell without moving private credentials.
-                  </p>
-                </div>
-              </div>
-              <Link
-                href="/platform/spine-network"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#EBF7FF] px-3 py-1.5 text-xs font-semibold text-[#006FE8] hover:bg-[#D6ECFF]"
-              >
-                Explore Host Continuity <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-              </Link>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Bottom Storyboard Narrative Bar */}
-      <div
-        className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D6E8F8] bg-white px-4 py-3 text-xs sm:px-5"
-        aria-live="polite"
-      >
-        <p className="min-w-0 flex-1 text-[#355579]">
-          <span className="mr-2 inline-block rounded bg-[#EBF7FF] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#006FE8]">
-            Scene {current.step}
-          </span>
-          <strong className="font-semibold text-[#082B5E]">{current.title}</strong>{" "}
-          {current.detail}
-        </p>
-        <Link
-          href={current.ctaHref}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#CBE5FA] bg-[#F0F8FF] px-3 py-1.5 font-semibold text-[#006FE8] transition-colors hover:bg-[#EBF7FF]"
-        >
-          {current.ctaLabel} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-        </Link>
-      </div>
+        <div className="ws-preview-thread" aria-hidden="true"><span /><span /><span /></div>
+        <MagicCard as="div" className="ws-preview-context" innerClassName="ws-preview-context-inner">
+          <div className="ws-preview-context-heading"><span className="ws-preview-icon"><Layers size={21} aria-hidden="true" /></span><div><span className="ws-preview-kicker">Shared business context</span><h3>What matters. And why.</h3></div></div>
+          <p>Records, commitments and open questions, connected to the work.</p>
+          <div className="ws-preview-evidence"><span>Evidence</span><span>Decisions</span><span>Next steps</span></div>
+        </MagicCard>
+      </> : active === 1 ? <MagicCard as="div" className="ws-preview-context ws-preview-draft" innerClassName="ws-preview-context-inner">
+        <div className="ws-preview-context-heading"><span className="ws-preview-icon"><Sparkles size={21} aria-hidden="true" /></span><div><span className="ws-preview-kicker">Twin preparation</span><h3>Prepare, with context.</h3></div></div>
+        <p>“What changed, what is missing, and what should we consider next?”</p>
+        <ul>{["Review the available evidence", "Make uncertainty visible", "Prepare a proposal for review"].map(text => <li key={text}><Check size={15} aria-hidden="true" />{text}</li>)}</ul>
+        <span className="ws-preview-draft-label">Illustrative draft · awaiting human review</span>
+      </MagicCard> : <MagicCard as="div" className="ws-preview-context ws-preview-draft" innerClassName="ws-preview-context-inner">
+        <div className="ws-preview-context-heading"><span className="ws-preview-icon"><ShieldCheck size={21} aria-hidden="true" /></span><div><span className="ws-preview-kicker">Human authority</span><h3>Review. Decide. Continue.</h3></div></div>
+        <p>Keep the rationale, the evidence and the proposed action in view before making a decision.</p>
+        <div className="ws-preview-review-flow"><span>Proposal</span><ArrowRight size={16} aria-hidden="true" /><span>Review</span><ArrowRight size={16} aria-hidden="true" /><span>Decision</span></div>
+        <span className="ws-preview-draft-label">Authority stays with people.</span>
+      </MagicCard>}
     </div>
-  );
+    <div className="ws-preview-caption" aria-live="polite"><h3>{scene.title}</h3><p>{scene.description}</p><Link href="/platform/workbench">Explore the Workbench<ArrowRight size={14} aria-hidden="true" /></Link></div>
+  </div>;
 }

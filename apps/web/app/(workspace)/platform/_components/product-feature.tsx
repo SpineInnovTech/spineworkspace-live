@@ -7,6 +7,7 @@ import { CapabilityManagerPanel } from "@/components/platform/capability-manager
 import { HostEstatePanel } from "@/components/projections/host-estate-panel";
 import { McpPoolPanel } from "@/components/platform/mcp-pool-panel";
 import { ReadinessPanel } from "../activation/_components/readiness-data";
+import { HostSetup } from "./host-setup";
 import PlatformSectionView from "./platform-section";
 
 export async function renderProductFeature(feature: ProductFeature) {
@@ -22,7 +23,7 @@ export async function renderProductFeature(feature: ProductFeature) {
   if (feature.renderer === "section") return <PlatformSectionView section={feature.section!} />;
   const panel = feature.renderer === "ecosystem" ? <ConnectedEcosystemView />
     : feature.renderer === "capabilities" ? <CapabilityManagerPanel />
-    : feature.renderer === "hosts" ? <HostEstatePanel />
+    : feature.renderer === "hosts" ? <>{feature.path === "/platform/connected-ecosystem/hosts" ? <HostSetup /> : null}<HostEstatePanel /></>
     : feature.renderer === "readiness" ? <ReadinessPanel />
     : feature.renderer === "mcp" ? <McpPoolPanel />
     : <p role="status">This feature is currently unavailable.</p>;

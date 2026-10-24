@@ -25,6 +25,7 @@
     "@descope/nextjs-sdk": "0.16.4",
     "@hookform/resolvers": "^3.10.0",
     "@spineworkspace/capability": "workspace:*",
+    "@spineworkspace/config": "workspace:*",
     "@spineworkspace/context": "workspace:*",
     "@spineworkspace/context-contracts": "workspace:*",
     "@spineworkspace/contracts": "workspace:*",

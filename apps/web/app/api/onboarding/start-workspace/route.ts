@@ -1,6 +1,6 @@
 /** Save a work role within the caller's verified, active membership. */
 import { NextRequest, NextResponse } from "next/server";
-import { workProfileHomePath, workRoleOption } from "@spineworkspace/workbench-config";
+import { workProfileHomePath, workRoleOption, workRoleForEntryDomain, resolveRequestedDomain } from "@spineworkspace/workbench-config";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
@@ -35,8 +35,23 @@ export async function POST(request: NextRequest) {
   if (!origin) return json({ error: "workspace_unavailable" }, 503);
   let body: unknown;
   try { body = await request.json(); } catch { return json({ error: "work_role_invalid" }, 400); }
-  if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some((key) => !["role", "industry", "organization"].includes(key))) return json({ error: "work_role_fields_invalid" }, 400);
-  const option = workRoleOption((body as { role?: unknown }).role);
+  if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some((key) => !["role", "industry", "organization", "entryDomain"].includes(key))) return json({ error: "work_role_fields_invalid" }, 400);
+  const input = body as { role?: unknown; entryDomain?: unknown };
+  let selectedRole = input.role;
+  if (Object.hasOwn(input, "entryDomain")) {
+    if (Object.keys(body).some((key) => key !== "entryDomain") || typeof input.entryDomain !== "string") return json({ error: "work_role_fields_invalid" }, 400);
+    const identity = await readWorkspaceIdentity(request.headers);
+    if (!identity.user) return json({ error: "workspace_unavailable" }, identity.status);
+    if (!identity.user.tenantId || identity.user.needsTenantSelection) return json({ error: "membership_required" }, 409);
+    // The host/domain is a navigation hint. Only Gateway-permitted options can
+    // supply a presentation default; membership privileges are never posted.
+    const host = resolveRequestedDomain({ host: request.nextUrl.hostname });
+    const domain = host.known && host.domainClass === "work" && !host.internalOnly ? host.domain : input.entryDomain;
+    selectedRole = domain ? workRoleForEntryDomain(domain, identity.user.availableWorkRoles) : null;
+    if (!selectedRole) return json({ error: "domain_access_denied" }, 403);
+    body = { role: selectedRole };
+  }
+  const option = workRoleOption(selectedRole);
   if (!option) return json({ error: "work_role_invalid" }, 400);
   try {
     const response = await (await resolveGatewayFetcher())(`${origin}/api/v1/auth/update`, {

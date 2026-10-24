@@ -1,6 +1,9 @@
 import { ArrowRight } from "lucide-react";
 
 import { FeatureGlyph } from "@/components/marketing-visuals";
+import { DotPattern } from "@spineworkspace/design-system/components/magicui/dot-pattern";
+import { MagicCard } from "@spineworkspace/design-system/components/magicui/magic-card";
+import { BentoGrid } from "@spineworkspace/design-system/components/magicui/bento-grid";
 import { ClaimNote } from "@/components/product-sections";
 import { WorkbenchHeroPreview } from "@/components/workbench/workbench-hero-preview";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
@@ -80,6 +83,7 @@ export function ProductHome() {
     <>
       {/* Section 1 — Hero */}
       <section className="ws-home-hero" aria-labelledby="home-title">
+        <DotPattern className="ws-hero-dots" width={24} height={24} />
         <div className="ws-home-hero-grid">
           <div className="ws-home-hero-copy">
             <p className="ws-eyebrow">{HERO.eyebrow}</p>
@@ -159,15 +163,15 @@ export function ProductHome() {
         <div className="ws-section-intro">
           <h2 id="benefits-title">What that gives you</h2>
         </div>
-        <div className="ws-card-grid">
+        <BentoGrid className="ws-benefit-grid">
           {BENEFITS.map((item) => (
-            <article className="ws-content-card" key={item.title}>
-              <FeatureGlyph label={item.title} />
+            <MagicCard className="ws-benefit-card" innerClassName="ws-benefit-inner" key={item.title}>
+              <div className="ws-benefit-symbol"><FeatureGlyph label={item.title} /></div>
               <h3>{item.title}</h3>
               <p>{item.body}</p>
-            </article>
+            </MagicCard>
           ))}
-        </div>
+        </BentoGrid>
         <a className="ws-story-link" href="/demo">
           Walk through an example <ArrowRight size={15} />
         </a>

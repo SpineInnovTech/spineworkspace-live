@@ -1,172 +1,71 @@
 "use client";
 
-/** Identity → durable work profile → verified host reports → authorized workspace. */
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { WORK_ROLE_OPTIONS, workProfileFromMetadata, workProfileEntryPath, type WorkProfile, type WorkRole } from "@spineworkspace/workbench-config";
+import { workProfileFromMetadata, type WorkProfile } from "@spineworkspace/workbench-config";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
-import { Loader2, ArrowRight, CheckCircle, Globe, Sparkles } from "lucide-react";
+import { Loader2, ArrowRight } from "lucide-react";
+import { ConnectStep } from "./connect-step";
+import { HostEstatePanel } from "@/components/projections/host-estate-panel";
 
-interface HostReport {
-  id: string; kind: string; status: "discovered" | "declared" | "unavailable";
-  mcpServers: number | null; skills: number | null; plugins: number | null; agents: number | null;
-}
-interface DiscoveryResult { hosts: HostReport[]; externalAccounts: { provider: string; account: string; hosts: string[] }[] }
-interface RoleResponse { availableWorkRoles?: WorkRole[]; workProfile?: WorkProfile | null; tenantName?: string | null }
-
-function hostSummary(host: HostReport): string {
-  const counts = [[host.mcpServers, "connections"], [host.skills, "skills"], [host.plugins, "plugins"], [host.agents, "agents"]] as const;
-  const known = counts.filter(([count]) => typeof count === "number");
-  if (!known.length) return "Environment reported; tool counts are unavailable.";
-  return `${known.map(([count, label]) => `${count} ${label}`).join(" · ")} reported${known.length < counts.length ? " · Other tool counts are unknown." : ""}`;
-}
-
-export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
+/** Domain is selected before sign-in. Onboarding only offers connections. */
+export function DiscoverOnboarding({ nextPath, entryDomain }: { nextPath?: string | null; entryDomain?: string | null }) {
   const router = useRouter();
-  // Session exchange decides whether this identity still needs onboarding.
-  // Carry the final workspace path through reauthentication, without nesting
-  // another onboarding URL that would discard the original destination.
-  const signInPath = `/login?next=${encodeURIComponent(workspaceEntryPath(nextPath))}`;
-  const [choices, setChoices] = useState<WorkRole[]>([]);
-  const [role, setRole] = useState<WorkRole | null>(null);
-  const [industry, setIndustry] = useState("");
-  const [organization, setOrganization] = useState("");
-  const [savedProfile, setSavedProfile] = useState<WorkProfile | null>(null);
+  const next = workspaceEntryPath(nextPath);
+  const signInPath = `/login?next=${encodeURIComponent(next)}`;
+  const choosePath = `/choose-domain?next=${encodeURIComponent(next)}`;
+  const [profile, setProfile] = useState<WorkProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [roleError, setRoleError] = useState<string | null>(null);
-  const [discovery, setDiscovery] = useState<DiscoveryResult | null>(null);
-  const [discovering, setDiscovering] = useState(false);
-  const [discoveryError, setDiscoveryError] = useState<string | null>(null);
-
-  const explore = useCallback(async () => {
-    setDiscovering(true); setDiscoveryError(null); setDiscovery(null);
+  const [workspaceError, setWorkspaceError] = useState<string | null>(null);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
+  const loadProfile = useCallback(async () => {
+    setLoading(true); setWorkspaceError(null);
     try {
-      const response = await fetch("/api/onboarding/host-discovery", { cache: "no-store" });
+      let response = await fetch("/api/onboarding/start-workspace", { cache: "no-store" });
       if (response.status === 401) { router.replace(signInPath); return; }
-      if (!response.ok) throw new Error("discovery_unavailable");
-      const data = await response.json() as DiscoveryResult;
-      if (!Array.isArray(data.hosts) || !Array.isArray(data.externalAccounts)) throw new Error("invalid_report");
-      setDiscovery(data);
-    } catch { setDiscoveryError("We couldn't load host reports. This does not tell us whether your host has connected tools."); }
-    finally { setDiscovering(false); }
-  }, [router, signInPath]);
-
-  const loadChoices = useCallback(async () => {
-    setLoading(true); setRoleError(null);
-    try {
-      const response = await fetch("/api/onboarding/start-workspace", { cache: "no-store" });
-      if (response.status === 401) { router.replace(signInPath); return; }
-      if (!response.ok) throw new Error("roles_unavailable");
-      const data = await response.json() as RoleResponse;
-      const existing = workProfileFromMetadata({ work_profile: data.workProfile });
-      const permitted = WORK_ROLE_OPTIONS.filter((option) => data.availableWorkRoles?.includes(option.role));
-      if (!permitted.length && !existing) throw new Error("roles_unavailable");
-      setChoices(permitted.map((option) => option.role));
-      setRole(existing?.role ?? null);
-      setIndustry(existing?.industry ?? "");
-      setOrganization(existing?.organization ?? "");
-      if (existing) {
-        setSavedProfile(existing);
-        void explore();
+      if (!response.ok) throw new Error("membership_unavailable");
+      let data = await response.json() as { workProfile?: WorkProfile };
+      let saved = workProfileFromMetadata({ work_profile: data.workProfile });
+      if (!saved) {
+        if (!entryDomain) { setWorkspaceError("Choose a work domain before continuing."); return; }
+        // Only the server derives presentation defaults from permitted options.
+        response = await fetch("/api/onboarding/start-workspace", {
+          method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ entryDomain }),
+        });
+        if (response.status === 401) { router.replace(signInPath); return; }
+        if (response.status === 403) { setWorkspaceError("This account cannot open this work domain. Choose another domain or sign in with an authorized account."); return; }
+        if (!response.ok) throw new Error("profile_unavailable");
+        data = await response.json() as { workProfile?: WorkProfile };
+        saved = workProfileFromMetadata({ work_profile: data.workProfile });
       }
-    } catch { setRoleError("We couldn't load your workspace membership. Retry or return to sign in."); }
+      if (!saved) throw new Error("profile_not_confirmed");
+      setProfile(saved);
+    } catch { setWorkspaceError("We couldn't prepare your workspace. Retry or return to sign in."); }
     finally { setLoading(false); }
-  }, [router, signInPath, explore]);
-  useEffect(() => { void loadChoices(); }, [loadChoices]);
-
-  async function saveRole() {
-    if (!role || !industry.trim() || !organization.trim() || saving) return;
-    setSaving(true); setRoleError(null);
-    try {
-      const response = await fetch("/api/onboarding/start-workspace", {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ role, industry: industry.trim(), organization: organization.trim() }),
-      });
-      if (response.status === 401) { router.replace(signInPath); return; }
-      const data = await response.json() as { workProfile?: WorkProfile };
-      const profile = workProfileFromMetadata({ work_profile: data.workProfile });
-      if (!response.ok || !profile || profile.role !== role) throw new Error("role_not_saved");
-      setSavedProfile(profile);
-      await explore();
-    } catch { setRoleError("Your work profile wasn't saved. Retry before continuing to the workspace."); }
-    finally { setSaving(false); }
-  }
-
-  const reported = discovery?.hosts.filter((host) => host.status === "discovered") ?? [];
-  return (
-    <main className="min-h-screen bg-[var(--iw-bg-hero,#EAF4FF)]">
-      <div className="mx-auto max-w-3xl space-y-8 px-5 py-12 sm:px-8">
-        <PlatformBrandLink />
-        <div className="rounded-2xl border border-border bg-background p-6 shadow-sm sm:p-8 space-y-6">
-          {!savedProfile ? <>
-            <header className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Ready on day one</p>
-              <h1 className="text-2xl font-bold text-foreground">Choose your work role</h1>
-              <p className="text-sm text-muted-foreground">Choose your role and workspace details to personalize your starting view. You can update these preferences later.</p>
-            </header>
-            {loading ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Loading your role options…</p> : null}
-            {roleError ? <div role="alert" className="space-y-2 text-sm text-destructive"><p>{roleError}</p><Button variant="outline" onClick={() => void loadChoices()}>Retry role options</Button><a className="ml-3 underline" href={signInPath}>Sign in</a></div> : null}
-            {!loading && choices.length > 0 ? <>
-              <fieldset className="grid gap-3 sm:grid-cols-2">
-                <legend className="mb-3 font-medium">Work role</legend>
-                {WORK_ROLE_OPTIONS.filter((option) => choices.includes(option.role)).map((option) => <label key={option.role} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-4 ${role === option.role ? "border-primary bg-primary/5" : "border-border"}`}>
-                  <input type="radio" name="work-role" value={option.role} checked={role === option.role} onChange={() => setRole(option.role)} disabled={saving} />
-                  <span className="text-sm font-medium">{option.label}</span>
-                </label>)}
-              </fieldset>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="space-y-2 text-sm font-medium">Organization or personal workspace
-                  <input className="block w-full rounded-lg border bg-background px-3 py-2" value={organization} onChange={(event) => setOrganization(event.target.value)} maxLength={200} disabled={saving} />
-                </label>
-                <label className="space-y-2 text-sm font-medium">Industry
-                  <select className="block w-full rounded-lg border bg-background px-3 py-2" value={industry} onChange={(event) => setIndustry(event.target.value)} disabled={saving}>
-                    <option value="">Choose your industry</option>
-                    {[["saas", "SaaS / Technology"], ["retail", "Retail / Commerce"], ["services", "Professional Services"], ["healthcare", "Healthcare"], ["fintech", "Financial Services"], ["manufacturing", "Manufacturing"], ["other", "Other / Personal"]].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                  </select>
-                </label>
-              </div>
-              <p className="text-xs text-muted-foreground">Enter your organization name, or a name for your personal workspace.</p>
-              <Button size="lg" onClick={() => void saveRole()} disabled={saving || !role || !industry || !organization.trim()} className="gap-2">
-                {saving ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}Save role and continue
-              </Button>
-            </> : null}
-          </> : <>
-            <header className="space-y-2">
-              <p className="text-sm font-semibold text-primary">{WORK_ROLE_OPTIONS.find((option) => option.role === savedProfile.role)?.label} · profile saved</p>
-              <h1 className="text-2xl font-bold">{discovering ? "Loading host reports" : discoveryError ? "Host discovery unavailable" : reported.length > 0 ? "This account already has a host connection" : "No host reports yet"}</h1>
-              <p className="text-sm text-muted-foreground">Your work profile is saved. You can open your workspace now and connect tools whenever you are ready.</p>
-            </header>
-            {discovering ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Checking reported environments…</p> : null}
-            {discoveryError ? <div role="alert" className="space-y-3"><p className="text-sm text-destructive">{discoveryError}</p><Button variant="outline" onClick={() => void explore()}>Retry discovery</Button></div> : null}
-            {!discovering && !discoveryError && reported.length === 0 ? (
-              <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-4">
-                <div className="flex items-center gap-2 text-primary font-semibold text-sm">
-                  <Sparkles className="size-4" />
-                  <span>Connect your tools when you are ready</span>
-                </div>
-                <p className="text-sm text-muted-foreground">Bring your existing tools into your workspace. You can also skip this step and connect them later.</p>
-                <a href="/platform/connected-ecosystem" className="text-primary hover:underline text-sm font-medium">Connect tools</a>
-              </div>
-            ) : null}
-            {!discovering && !discoveryError && reported.length > 0 ? <p className="text-sm text-muted-foreground">Your existing connections are available to reuse in the workspace.</p> : null}
-            <ul className="space-y-3">
-              {discovery?.hosts.map((host) => <li key={host.id} className="flex items-start gap-3 rounded-lg border p-4">
-                {host.status === "discovered" ? <CheckCircle className="size-5 text-primary" /> : <Globe className="size-5 text-muted-foreground" />}
-                <div className="min-w-0 flex-1"><p className="font-medium">{host.id}</p><p className="text-xs text-muted-foreground">{host.status === "discovered" ? hostSummary(host) : "Tools remain unknown until this host submits an authorized report."}</p></div>
-                <Badge variant="secondary">{host.status === "discovered" ? "Reported" : host.status === "declared" ? "Not reported" : "Unavailable"}</Badge>
-              </li>)}
-            </ul>
-            <div className="flex flex-wrap gap-3">
-              <Button onClick={() => { router.replace(workProfileEntryPath(savedProfile, nextPath)); router.refresh(); }} className="gap-2">Continue to workspace<ArrowRight className="size-4" /></Button>
-              <Button variant="outline" disabled={discovering} onClick={() => { setSavedProfile(null); setDiscovery(null); }}>Change work role</Button>
-            </div>
-          </>}
-        </div>
+  }, [entryDomain, router, signInPath]);
+  useEffect(() => { void loadProfile(); }, [loadProfile]);
+  const enterWorkspace = () => {
+    if (!profile) return;
+    router.replace(next); router.refresh();
+  };
+  return <main className="min-h-screen bg-[var(--iw-bg-hero,#EAF4FF)]">
+    <div className="mx-auto max-w-3xl space-y-8 px-5 py-12 sm:px-8">
+      <PlatformBrandLink />
+      <div className="space-y-6 rounded-2xl border border-border bg-background p-6 shadow-sm sm:p-8">
+        <header className="space-y-2"><h1 className="text-2xl font-bold">Connect your AI host</h1><p className="text-sm text-muted-foreground">Bring the AI host you already use into your workspace. You can also continue now and connect it later.</p></header>
+        {loading ? <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Preparing your workspace…</p> : null}
+        {workspaceError ? <div role="alert" className="space-y-3"><p className="text-sm text-destructive">{workspaceError}</p><Button variant="outline" onClick={() => void loadProfile()}>Retry workspace</Button><a className="ml-3 text-sm underline" href={signInPath}>Sign in</a></div> : null}
+        {profile ? <>
+          {connectionError ? <p role="alert" className="text-sm text-destructive">{connectionError}</p> : null}
+          <HostEstatePanel />
+          <a href="/platform/connected-ecosystem/hosts#connect-host" className="inline-block rounded-md border border-border px-4 py-2 text-sm font-medium hover:bg-secondary">Host connection options</a>
+          <details className="space-y-4 rounded-lg border border-border p-4"><summary className="cursor-pointer text-sm font-medium">Connect other tools</summary><div className="pt-4"><ConnectStep onError={setConnectionError} onComplete={enterWorkspace} showContinue={false} /></div></details>
+          <Button onClick={enterWorkspace} className="gap-2">Continue to workspace<ArrowRight className="size-4" /></Button>
+        </> : null}
+        <a className="inline-block text-sm text-muted-foreground underline" href={choosePath}>Choose another domain</a>
       </div>
-    </main>
-  );
+    </div>
+  </main>;
 }

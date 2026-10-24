@@ -15,6 +15,7 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   transpilePackages: [
+    "@spineworkspace/config",
     "@spineworkspace/workbench-config",
     "@spineworkspace/workbenches",
     "@spineworkspace/context-contracts",

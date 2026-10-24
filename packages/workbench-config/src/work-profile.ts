@@ -25,6 +25,14 @@ export function workRoleOption(value: unknown) {
   return typeof value === "string" ? WORK_ROLE_OPTIONS.find((option) => option.role === value) ?? null : null;
 }
 
+/** Pick a presentation default only from Gateway-reported permitted options. */
+export function workRoleForEntryDomain(domain: string, permitted: readonly WorkRole[]): WorkRole | null {
+  const definition = BUSINESS_DOMAINS.find((item) => item.slug === domain || item.id === domain || item.projections.includes(domain));
+  const candidates = WORK_ROLE_OPTIONS.filter((option) => permitted.includes(option.role) &&
+    (option.projectionId === domain || definition?.projections.includes(option.projectionId)));
+  return candidates.find((option) => option.projectionId === domain)?.role ?? candidates[0]?.role ?? null;
+}
+
 export function workProfileFromMetadata(value: unknown): WorkProfile | null {
   let metadata = value;
   if (typeof metadata === "string") {

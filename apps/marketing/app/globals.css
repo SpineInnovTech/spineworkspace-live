@@ -1,5 +1,6 @@
 @import "@spineworkspace/design-system/styles.css";
 @import "shadcn/tailwind.css";
+@source "../../../packages/design-system/src/components/magicui";
 
 @theme inline {
   --font-sans: "DM Sans", sans-serif;

@@ -1,4 +1,4 @@
-import { canonicalProductPath } from "@spineworkspace/workbench-config";
+import { BUSINESS_DOMAINS, canonicalProductPath, resolveRequestedDomain } from "@spineworkspace/workbench-config";
 /** Marketing/lens entry hints select a view only; One Access remains authoritative. */
 import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
 
@@ -23,14 +23,30 @@ export interface MarketingAuthEntry {
 }
 
 /** Keep a trusted in-app return path through both Descope flows. */
-export function resolveMarketingAuthEntry(params: URLSearchParams): MarketingAuthEntry {
+export function resolveMarketingAuthEntry(params: URLSearchParams, hostname?: string): MarketingAuthEntry {
   const hint = params.get("entry_domain");
-  const entryDomain = hint && Object.hasOwn(ENTRY_DOMAINS, hint) ? hint : null;
+  const hosted = resolveRequestedDomain({ host: hostname });
+  let entryDomain = hosted.known && hosted.domainClass === "work" && !hosted.internalOnly
+    ? hosted.domain : hint && Object.hasOwn(ENTRY_DOMAINS, hint) ? hint : null;
   const requested = pickReturnFromSearchParams(params);
+  const canonical = canonicalProductPath(requested);
+  if (!entryDomain && canonical) {
+    const url = new URL(canonical, "https://product.invalid");
+    const slug = url.pathname.match(/^\/work\/domains\/([^/]+)/)?.[1];
+    entryDomain = BUSINESS_DOMAINS.find((domain) => domain.slug === slug)?.projectionId ??
+      (url.pathname.startsWith("/personal") ? "personal" : url.searchParams.get("entry_domain"));
+    if (entryDomain && !Object.hasOwn(ENTRY_DOMAINS, entryDomain)) entryDomain = null;
+  }
   const fallback = entryDomain
     ? `/workspace/work/${entryDomain}/${ENTRY_DOMAINS[entryDomain]}`
     : "/work";
-  return { next: canonicalProductPath(requested ?? fallback) ?? "/work", entryDomain };
+  let next = canonicalProductPath(requested ?? fallback) ?? "/work";
+  if (entryDomain && !/^\/work\/domains\/|^\/personal(?:\/|\?|$)/.test(next)) {
+    const url = new URL(next, "https://product.invalid");
+    url.searchParams.set("entry_domain", entryDomain);
+    next = url.pathname + url.search + url.hash;
+  }
+  return { next, entryDomain };
 }
 
 export function crossAuthLink(
