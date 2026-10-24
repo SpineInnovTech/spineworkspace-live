@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { publicSolutionForSlug } from "@spineworkspace/workbench-config";
 import { ArrowRight } from "lucide-react";
 
 import {
@@ -124,12 +125,13 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
   const messageHint = useMemo(() => {
     if (variant !== "contact") return "";
     const raw = searchParams.get("topic")?.toLowerCase() ?? "";
-    return TOPIC_MESSAGE_HINT[raw] ?? "";
+    const domain = publicSolutionForSlug(searchParams.get("domain") ?? "");
+    return domain ? `${raw === "pricing" ? "Pricing" : "Inquiry"} for ${domain.label}. ${TOPIC_MESSAGE_HINT[raw] ?? ""}`.trim() : TOPIC_MESSAGE_HINT[raw] ?? "";
   }, [searchParams, variant]);
 
   // A changing ?query value should re-seed the controls; key the form on the
   // resolved defaults so React remounts the uncontrolled inputs when they move.
-  const formKey = `${variant}:${workflowDefault}:${topicDefault}`;
+  const formKey = `${variant}:${workflowDefault}:${topicDefault}:${messageHint}`;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

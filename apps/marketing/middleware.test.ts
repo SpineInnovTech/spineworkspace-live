@@ -18,7 +18,7 @@ describe("marketing middleware — refined content-master route estate", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  it("serves every one of the 28 product routes on the apex", async () => {
+  it("serves every canonical product route on the apex", async () => {
     for (const path of PRODUCT_ROUTES) {
       const response = await middleware(requestFor("spineworkspace.com", path));
       expect(response.status, `${path} must serve 200`).toBe(200);
@@ -43,12 +43,18 @@ describe("marketing middleware — refined content-master route estate", () => {
       ["/use-cases", "https://spineworkspace.com/solutions"],
       ["/developers", "https://spineworkspace.com/platform/spine-network"],
       ["/story", "https://spineworkspace.com/why"],
-      ["/solutions/revenue", "https://spineworkspace.com/solutions/sales"],
     ];
     for (const [from, to] of cases) {
       const response = await middleware(requestFor("spineworkspace.com", from));
       expect(response.status, `${from} must 308`).toBe(308);
       expect(response.headers.get("location"), `${from} -> ${to}`).toBe(to);
+    }
+  });
+
+  it("temporarily redirects former solution pages to their domain entry", () => {
+    for (const [from,to] of [["/solutions/sales", "https://sales.spineworkspace.com/"], ["/solutions/founderops", "https://founderops.spineworkspace.com/"], ["/solutions/account-success", "https://cs.spineworkspace.com/"], ["/solutions", "https://spineworkspace.com/#solutions"]]) {
+      const response = middleware(requestFor("spineworkspace.com", from));
+      expect(response.status).toBe(302); expect(response.headers.get("location")).toBe(to);
     }
   });
 

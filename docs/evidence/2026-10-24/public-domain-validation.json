@@ -1,0 +1,25 @@
+{
+  "marketingUnit": 110,
+  "sharedRoutePricingUnit": 7,
+  "webEntryContextUnit": 31,
+  "publicBrowserSuite": 8,
+  "apexPages": 22,
+  "domainRoots": 13,
+  "types": [
+    "web",
+    "marketing",
+    "workbench-config"
+  ],
+  "affectedLint": "pass",
+  "architecture": "all strict boundaries pass",
+  "productionPackaging": [
+    "web",
+    "marketing"
+  ],
+  "evidenceChecker": "same existing baseline violations; no new violations",
+  "limitations": [
+    "No signed-in founder review",
+    "No formal accessibility certification",
+    "Two prior baseline AI-policy failures remain outside this public change"
+  ]
+}

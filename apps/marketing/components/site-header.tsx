@@ -57,11 +57,12 @@ export function SiteHeader() {
       { title: "Explore the product", links: children.filter(child => !child.href.startsWith("/platform")) },
       { title: "Platform", links: children.filter(child => child.href.startsWith("/platform")) },
     ] : [
-      { title: "Initial workflow focus", links: children.slice(0, 2) },
-      { title: "Other responsibilities", links: children.slice(2) },
+      { title: "Customer and growth", links: children.filter(child => ["Sales", "Revenue Operations", "Customer Success", "Support", "Marketing"].includes(child.label)) },
+      { title: "Company and operations", links: children.filter(child => ["FounderOps", "Finance", "Operations", "People", "Legal", "Platform"].includes(child.label)) },
+      { title: "Product and engineering", links: children.filter(child => ["Product", "Engineering"].includes(child.label)) },
     ];
     return <>
-      <div className="ws-solutions-menu-grid">{sections.map(section => <section key={section.title}><h3>{section.title}</h3>{section.links.map(child => <Link key={child.href} className="ws-mega-link" href={child.href} aria-current={pathname === child.href ? "page" : undefined} onClick={() => setOpenMenu(null)}>{child.label}<ArrowRight size={14} aria-hidden="true" /></Link>)}</section>)}</div>
+      <div className={`ws-solutions-menu-grid ${group.label === "Solutions" ? "ws-solutions-all-domains" : ""}`}>{sections.map(section => <section key={section.title}><h3>{section.title}</h3>{section.links.map(child => <Link key={child.href} className="ws-mega-link" href={child.href} aria-current={pathname === child.href ? "page" : undefined} onClick={() => setOpenMenu(null)}>{child.label}<ArrowRight size={14} aria-hidden="true" /></Link>)}</section>)}</div>
       {group.label === "Solutions" ? <p className="ws-mega-note">{SOLUTIONS_MENU_SUPPORTING}</p> : null}
     </>;
   }

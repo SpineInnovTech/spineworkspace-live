@@ -1,8 +1,9 @@
-import { ArrowRight, CheckCheck, FileText, GitBranch, Layers, Link2, MessageSquare, Network, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { ArrowRight, CheckCheck, FileText, GitBranch, Layers, Link2, MessageSquare, ShieldCheck, Sparkles } from "lucide-react";
 import { DotPattern } from "@spineworkspace/design-system/components/magicui/dot-pattern";
 import { MagicCard } from "@spineworkspace/design-system/components/magicui/magic-card";
 import { BentoGrid } from "@spineworkspace/design-system/components/magicui/bento-grid";
 import { WorkbenchHeroPreview } from "@/components/workbench/workbench-hero-preview";
+import { publicSolutions } from "@spineworkspace/workbench-config";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 /** Concise visual homepage — founder direction, 24 October 2026. */
@@ -37,9 +38,9 @@ export function ProductHome() {
           <p className="ws-eyebrow">{HERO.eyebrow}</p>
           <h1 id="home-title" className="ws-home-title">{HERO.headline} <em>{HERO.accent}</em></h1>
           <p className="ws-home-lead">{HERO.lead}</p>
-          <div className="ws-cta-row"><a className="ws-btn ws-btn-primary" href="/get-started">Get started<ArrowRight size={16} aria-hidden="true" /></a><a className="ws-btn ws-btn-secondary" href="#how-it-works">See how it works</a></div>
+          <div className="ws-cta-row"><a className="ws-btn ws-btn-primary" href="#solutions">Get started<ArrowRight size={16} aria-hidden="true" /></a><a className="ws-btn ws-btn-secondary" href="#how-it-works">See how it works</a></div>
         </div>
-        <div className="ws-home-hero-visual"><WorkbenchHeroPreview /><p className="ws-illustrative-label">Illustrative view</p></div>
+        <div className="ws-home-hero-visual"><WorkbenchHeroPreview priority /></div>
       </div>
     </section>
 
@@ -57,14 +58,11 @@ export function ProductHome() {
       <a className="ws-story-link" href="/platform">Explore the platform<ArrowRight size={15} aria-hidden="true" /></a>
     </section>
 
-    <section className="ws-home-section" aria-labelledby="begin-title">
-      <div className="ws-section-intro"><p className="ws-eyebrow">Initial workflow focus</p><h2 id="begin-title">Start with your customer.</h2></div>
-      <div className="ws-home-solutions-grid">
-        <a href="/solutions/account-success" className="ws-home-solution"><span className="ws-home-solution-icon"><Users size={23} aria-hidden="true" /></span><h3>Account Success</h3><p>Keep customer goals, relationships and commitments in view.</p><span className="ws-story-link">Explore Account Success<ArrowRight size={15} aria-hidden="true" /></span></a>
-        <a href="/solutions/technical-account-success" className="ws-home-solution"><span className="ws-home-solution-icon"><Network size={23} aria-hidden="true" /></span><h3>Technical Account Success</h3><p>Connect technical follow-through to the customer outcome.</p><span className="ws-story-link">Explore Technical Account Success<ArrowRight size={15} aria-hidden="true" /></span></a>
-      </div>
+    <section className="ws-home-section" id="solutions" aria-labelledby="begin-title">
+      <div className="ws-section-intro"><p className="ws-eyebrow">Thirteen domains. One workspace.</p><h2 id="begin-title">Choose where you work.</h2></div>
+      <div className="ws-domain-doors">{publicSolutions().map(solution => <a href={solution.origin} key={solution.domainId}><span>{solution.label}</span><ArrowRight size={17} aria-hidden="true" /></a>)}</div>
     </section>
 
-    <section className="ws-final-cta" aria-labelledby="closing-title"><div><h2 id="closing-title">Bring one workflow. See the difference.</h2><p>Explore SpineWorkspace with your team.</p></div><a className="ws-btn ws-btn-primary" href="/get-started">Get started<ArrowRight size={16} aria-hidden="true" /></a></section>
+    <section className="ws-final-cta" aria-labelledby="closing-title"><div><h2 id="closing-title">Bring one workflow. See the difference.</h2><p>Explore SpineWorkspace with your team.</p></div><a className="ws-btn ws-btn-primary" href="#solutions">Get started<ArrowRight size={16} aria-hidden="true" /></a></section>
   </>;
 }

@@ -1,37 +1,40 @@
 import { expect, test } from "@playwright/test";
 
-test("company and workspace destinations remain clear on desktop and phone", async ({ page }) => {
-  await page.goto("/?next=https://evil.example&token=should-not-propagate");
-  for (const width of [320, 390, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    if (width < 980) await page.locator(".ws-menu summary").click();
-    const nav = width < 980 ? page.getByRole("navigation", { name: "Mobile navigation" }) : page.locator(".ws-bar-actions");
-    await expect(nav.getByRole("link", { name: "Open workspace", exact: true }))
-      .toHaveAttribute("href", "https://app.spineworkspace.com/workspace/my-work");
-    if (width < 980) await page.locator(".ws-menu summary").click();
+test("all thirteen Solutions links lead directly to canonical hosts", async ({ page, request }) => {
+  await page.goto("/?token=should-not-propagate");
+  await page.getByRole("navigation", { name: "Primary", exact: true }).getByRole("button", { name: "Solutions", exact: true }).click();
+  const links = page.getByRole("region", { name: "Solutions navigation" }).getByRole("link");
+  const hosts = ["founderops", "sales", "revops", "cs", "support", "marketing", "finance", "operations", "product", "engineering", "humanresources", "legal", "platform"].map(slug => `https://${slug}.spineworkspace.com`);
+  expect((await links.evaluateAll(nodes => nodes.map(node => node.getAttribute("href")))).sort()).toEqual(hosts.sort());
+  for (const [path, target] of [["/solutions", "/#solutions"], ["/solutions/sales", "https://sales.spineworkspace.com/"], ["/solutions/founders", "https://founderops.spineworkspace.com/"]]) {
+    const response = await request.get(path, { maxRedirects: 0, headers: { host: "spineworkspace.com" } });
+    expect(response.status()).toBe(302);
+    expect(response.headers().location).toContain(target);
   }
-  const company = page.locator(".ws-footer-base").getByRole("link", { name: "Spine InnovTech", exact: true });
-  const href = new URL(await company.getAttribute("href") ?? "");
-  expect(href.origin).toBe("https://spineinnovtech.spineworkspace.com");
-  expect(href.searchParams.get("utm_source")).toBe("spineworkspace");
-  expect(href.searchParams.has("token")).toBe(false);
 });
 
-test("product canonicals and sitemap stay on the product host", async ({ page, request }) => {
-  for (const path of ["/", "/product/workbench", "/connect/hosts"]) {
+test("canonical pages and sitemap use current root and domain destinations", async ({ page, request }) => {
+  for (const path of ["/", "/platform/workbench", "/connections"]) {
     await page.goto(path);
-    const canonical = page.locator('link[rel="canonical"]');
-    await expect(canonical).toHaveCount(1);
-    expect(new URL(await canonical.getAttribute("href") ?? "").href)
-      .toBe(new URL(`https://spineworkspace.com${path}`).href);
+    expect(new URL(await page.locator('link[rel="canonical"]').getAttribute("href") ?? "").href).toBe(new URL(path, "https://spineworkspace.com").href);
+    await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute("content", /opengraph-image\.png/);
   }
-  const sitemap = await request.get("/sitemap.xml");
-  expect(sitemap.status()).toBe(200);
-  expect(sitemap.headers()["content-type"]).toContain("xml");
-  const xml = await sitemap.text();
-  expect(xml).toContain("https://spineworkspace.com/product/workbench");
-  expect(xml).not.toContain("spineinnovtech");
-  expect(xml).not.toContain("app.spineworkspace.com");
-  const robots = await request.get("/robots.txt");
-  expect(await robots.text()).toContain("Sitemap: https://spineworkspace.com/sitemap.xml");
+  const response = await request.get("/sitemap.xml"), xml = await response.text();
+  expect(response.status()).toBe(200);
+  expect(xml).toContain("https://founderops.spineworkspace.com");
+  expect(xml).toContain("https://cs.spineworkspace.com");
+  expect(xml).not.toContain("/solutions/");
+  expect(xml).not.toContain("/thank-you");
+});
+
+test("pricing inquiries preserve editable domain context and validate honestly", async ({ page }) => {
+  await page.goto("/contact?topic=pricing&domain=founderops");
+  await expect(page.locator('select[name="topic"]')).toHaveValue("Pricing");
+  const message = page.locator('textarea[name="message"]');
+  await expect(message).toHaveValue(/Pricing for FounderOps/);
+  await message.fill("Please discuss our workspace configuration.");
+  await page.getByRole("button", { name: "Send inquiry", exact: true }).click();
+  await expect(page.locator(".ws-form-error")).toBeVisible();
+  await expect(message).toHaveValue("Please discuss our workspace configuration.");
+  await expect(page).not.toHaveURL(/thank-you/);
 });

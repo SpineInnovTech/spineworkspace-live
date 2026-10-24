@@ -58,3 +58,12 @@ describe("domain-host sign-in context", () => {
     expect(entry.entryDomain).toBeNull();
   });
 });
+
+describe("public Platform entry", () => {
+  it("enters authentication without asking for a business domain, retaining verified authorization downstream", () => {
+    const entry = resolveMarketingAuthEntry(new URLSearchParams(), "platform.spineworkspace.com");
+    expect(entry.entryDomain).toBe("platform");
+    expect(entry.next).toBe("/platform?entry_domain=platform");
+    expect(resolveMarketingAuthEntry(new URLSearchParams({ next: "/platform", entry_domain: "platform" })).entryDomain).toBe("platform");
+  });
+});

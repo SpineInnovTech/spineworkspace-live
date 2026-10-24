@@ -1,35 +1,11 @@
-import { ProductDetail, type DetailFeature } from "@/components/product-detail";
-
-/** Concise founder revision, 24 October 2026. */
+import { WORKSPACE_PRICING } from "@spineworkspace/workbench-config";
+import { ProductDetail } from "@/components/product-detail";
+const usd = (cents: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(cents / 100);
 export function PricingPage() {
-  return <ProductDetail {...{
-  "path": "/pricing",
-  "sectionTitle": "What we scope together.",
-  "features": [
-    {
-      "title": "One workflow",
-      "body": "Choose a decision or recurring handoff to improve.",
-      "icon": "workflow"
-    },
-    {
-      "title": "Your team",
-      "body": "Identify who prepares, reviews and approves the work.",
-      "icon": "people"
-    },
-    {
-      "title": "Your environment",
-      "body": "Confirm the sources and capabilities available for the evaluation.",
-      "icon": "connection"
-    }
-  ] as DetailFeature[],
-  "next": {
-    "heading": "Find the right scope for your team.",
-    "label": "Request pricing",
-    "href": "/contact?topic=pricing"
-  },
-  "note": {
-    "title": "Agree the scope and commercial terms",
-    "body": "We confirm included capabilities, responsibilities and third-party requirements before you proceed."
-  }
-}} />;
+  return <ProductDetail path="/pricing" sectionTitle="Price the workspace around your team." features={[
+    { title: `${usd(WORKSPACE_PRICING.seatMonthlyCents)} per seat / month`, body: "Start with the people who will work in the workspace.", icon: "people" },
+    { title: `${usd(WORKSPACE_PRICING.toolMonthlyCents)} per connected tool`, body: "Add the supported source systems your workflow needs.", icon: "connection" },
+    { title: `${usd(WORKSPACE_PRICING.syncStreamMonthlyCents)} per sync stream`, body: "Include high-frequency streams where your workflow requires them.", icon: "workflow" },
+    { title: `${usd(WORKSPACE_PRICING.capacityMonthlyCents)} optional capacity`, body: "Add capacity to the shared workspace when needed.", icon: "context" },
+  ]} note={{ title: "20% annual billing discount", body: "Each domain has the same interactive workspace calculator. Choose your domain to estimate seats, tools, streams and capacity.", href: "/#solutions", label: "Choose your domain" }} next={{ heading: "One workspace. Thirteen ways to begin.", label: "Explore domains", href: "/#solutions" }} />;
 }

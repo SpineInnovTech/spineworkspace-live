@@ -22,6 +22,13 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI / SPINE-AUTH / SPINE-OPS]** Replace stale Solutions pages with thirteen domain entry points (2026-10-24).
+  - Route every public IA area directly to its shared web-owned subdomain landing: domain features, actual Workbench captures, recovered workspace pricing and local login. Keep the apex navigation right-aligned and public styling on shared brand tokens. Preserve verified membership and operator boundaries; old entry links retain safe context.
+  - **Proof:** 110 marketing, 7 shared routing/pricing and 31 focused web tests pass; all 22 apex pages and 13 domain roots pass local responsive/accessibility checks. Actual frontend captures include explicit fictional labels and provenance. Production builds, typechecks, lint, architecture and packaging are recorded in the evidence.
+  - **Boundary:** Publication and live-account review are separate. Captures use isolated fictional read models, not live accounts or verified outcomes. Login and authenticated styling are preserved; no backend capability or OAuth authority changes.
+  - **Trace:** SPINE-UI · SPINE-AUTH · SPINE-OPS.
+  - **Evidence:** [public-domain-entry.md](evidence/2026-10-24/public-domain-entry.md).
+
 - **[SPINE-UI / SPINE-OPS]** Simplify the complete public product site (2026-10-24).
   - Review all 28 pages: replace prose walls with concise visual flows, Magic UI card grids, solution previews, comparison rows and expandable FAQs. Reduce the header to Product, Solutions, Pricing and one Get started action; preserve deeper destinations in grouped menus and the footer. Keep real inquiry handling and explicit Spine social images on every route.
   - **Proof:** 106/106 marketing tests, affected lint, actual typecheck, Next/OpenNext builds and Worker dry run. All 28 production-build routes render with one H1, no page exceptions/overflow/missing section anchors, and zero automated WCAG A/AA violations after contrast corrections. Visible main copy drops about 60%; navigation, walkthrough, FAQ and invalid-form checks pass. Broader lint records nine existing unused imports in untouched files separately.

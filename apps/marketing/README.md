@@ -1,33 +1,11 @@
-# Spine Workspace Marketing (`apps/marketing`)
+# SpineWorkspace public site
 
-**Package:** `@spineworkspace/marketing`
-**Host Binding:** `spineworkspace.com` / `www`
+`apps/marketing` owns `spineworkspace.com` and `www`; the 22 apex pages explain the product and handle inquiries. Product, Solutions and Pricing sit beside Get started. Solutions and the footer link directly to the thirteen public domain roots, which are owned by `apps/web` on its existing Worker. Old `/solutions/*` URLs are compatibility entries, not separate landing implementations.
 
-## Definite Use
+The shared domain catalog and IA determine destinations. Domain roots contain specific features, the registered Workbench capture, the existing workspace pricing calculation and domain-aware login. Hostnames request context; verified membership supplies authority.
 
-The public front door that leads a person to install or sign in.
+Public UI uses the shared brand tokens, scoped typography, Magic UI cards and actual frontend captures. Every capture has fictional-data labels and provenance in `public/images/workbench/current/provenance.json`. Historical screenshot catalogs and unused lens-door components are retained as reference source; active routes do not render them.
 
-### Core Responsibilities
-- Public brand presentation for Spine Workspace.
-- Explains the value proposition of shared human-AI business context.
-- Acquisition funnel guiding prospective customers to sign in or install host extensions.
+Run `pnpm --filter @spineworkspace/marketing test`, `typecheck`, `build` and `test:e2e` in a normal installed workspace. The browser suite checks actual capture galleries, responsive layouts, the thirteen-domain menu, pricing inquiry context, metadata and temporary redirects. `MARKETING_BASE_URL` targets an already built local server; `PLAYWRIGHT_EXECUTABLE_PATH` selects a locally installed browser. The local capture harness is `node scripts/capture-public-workbench.mjs` from the repository root after building web.
 
-## Verification
-
-From the repository root:
-
-```bash
-pnpm --filter @spineworkspace/marketing test
-pnpm --filter @spineworkspace/marketing typecheck
-pnpm --filter @spineworkspace/marketing build
-pnpm --filter @spineworkspace/marketing test:e2e
-```
-
-The browser suite starts the marketing app on port 5127, independently of the Workbench tests.
-Set `MARKETING_PORT` to use another local port, or `MARKETING_BASE_URL` to test an existing
-server without starting one. Use `PLAYWRIGHT_CHANNEL=chrome` when running with installed
-Google Chrome. Otherwise the suite uses Playwright's Chromium. Test artifacts stay in `.next/`.
-
-Browser checks cover hero spacing, all eight preview modes, keyboard navigation, mobile
-navigation, responsive controls, visible phone content, graph-node separation, and shared
-page layouts. Viewports range from 320 to 1440 pixels wide.
+Publication and boundaries: [24 October evidence](../../docs/evidence/2026-10-24/public-domain-entry.md). User and deployment authorization remain separate from fictional screenshot capture.

@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { estateProjectionLabels } from "@spineworkspace/workbench-config";
 
-import { companyRedirectFor, isApexProductPath, retiredRouteRedirect } from "./lib/product-paths";
+import { companyRedirectFor, isApexProductPath, retiredRouteRedirect, solutionEntryRedirect } from "./lib/product-paths";
 import { subdomainWorkspaceUrl } from "./lib/runtime-url-bindings";
 import {
   AUTH_ORIGIN,
@@ -65,6 +65,8 @@ export function middleware(request: NextRequest) {
       const dest = url.pathname.replace(/^\/app/, "") || "/";
       return NextResponse.redirect(new URL(dest + url.search, SPINE_WORKSPACE_APP), 302);
     }
+    const solutionEntry = solutionEntryRedirect(url.pathname, url.search);
+    if (solutionEntry) return NextResponse.redirect(new URL(solutionEntry, url), 302);
     const companyDestination = companyRedirectFor(url.pathname);
     if (companyDestination) {
       return NextResponse.redirect(companyDestination, 302);

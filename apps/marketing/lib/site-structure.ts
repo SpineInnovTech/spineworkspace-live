@@ -9,6 +9,7 @@
  * verified self-service release, not published yet.
  */
 
+import { publicSolutions } from "@spineworkspace/workbench-config";
 import { MARKETING_POSITIONING } from "./marketing-positioning";
 import { SITE_LINKS } from "./site-links";
 
@@ -40,21 +41,14 @@ export const SITE_NAV: NavGroup[] = [
   },
   {
     label: "Solutions",
-    href: "/solutions",
-    children: [
-      { label: "Account Success", href: "/solutions/account-success" },
-      { label: "Technical Account Success", href: "/solutions/technical-account-success" },
-      { label: "Sales", href: "/solutions/sales" },
-      { label: "Finance", href: "/solutions/finance" },
-      { label: "Operations", href: "/solutions/operations" },
-    ],
+    children: publicSolutions().map(solution => ({ label: solution.label, href: solution.origin })),
   },
   { label: "Pricing", href: "/pricing" },
 ];
 
 /** Supporting text shown inside the Solutions menu (section 00). */
 export const SOLUTIONS_MENU_SUPPORTING =
-  "Account Success and Technical Account Success are our initial workflow focus. Talk to us about evaluating other responsibilities.";
+  "Choose a domain to see its features, Workbench, pricing and login.";
 
 /** Flat set of top-level nav links for the compact (mobile) bar. */
 export const SITE_NAV_PRIMARY: NavChild[] = SITE_NAV.flatMap(group =>
@@ -104,13 +98,7 @@ export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
   },
   {
     title: "Solutions",
-    links: [
-      { label: "Account Success", href: "/solutions/account-success" },
-      { label: "Technical Account Success", href: "/solutions/technical-account-success" },
-      { label: "Sales", href: "/solutions/sales" },
-      { label: "Finance", href: "/solutions/finance" },
-      { label: "Operations", href: "/solutions/operations" },
-    ],
+    links: publicSolutions().map(solution => ({ label: solution.label, href: solution.origin })),
   },
   {
     title: "Resources",

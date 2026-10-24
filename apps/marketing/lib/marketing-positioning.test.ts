@@ -34,8 +34,8 @@ describe("Marketing Positioning — refined content master", () => {
     expect(MARKETING_POSITIONING.hero.lead).toContain("decision");
   });
 
-  it("points Get started at the focused evaluation flow (section 26.D)", () => {
-    expect(MARKETING_POSITIONING.primaryCta.href).toBe("/get-started");
+  it("points Get started at the thirteen-domain entry selector", () => {
+    expect(MARKETING_POSITIONING.primaryCta.href).toBe("/#solutions");
     expect(MARKETING_POSITIONING.primaryCta.label).toBe("Get started");
     expect(MARKETING_POSITIONING.secondaryContact.href).toBe("/contact");
     expect(MARKETING_POSITIONING.secondaryContact.label).toBe("Contact for evaluation");

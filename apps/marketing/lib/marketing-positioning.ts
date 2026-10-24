@@ -36,7 +36,7 @@ export const MARKETING_POSITIONING = {
     lead: "Bring your tools, context and AI into one workspace. Keep every decision in your team’s hands.",
   },
   /** Header CTA + secondary action (section 00). */
-  primaryCta: { href: "/get-started", label: "Get started" },
+  primaryCta: { href: "/#solutions", label: "Get started" },
   secondaryContact: { href: "/contact", label: "Contact for evaluation" },
   /** Shared closing CTA (section 00). */
   closingCta: {

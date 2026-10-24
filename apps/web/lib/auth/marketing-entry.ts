@@ -1,8 +1,9 @@
-import { BUSINESS_DOMAINS, canonicalProductPath, resolveRequestedDomain } from "@spineworkspace/workbench-config";
+import { BUSINESS_DOMAINS, canonicalProductPath, publicSolutionForHost, resolveRequestedDomain } from "@spineworkspace/workbench-config";
 /** Marketing/lens entry hints select a view only; One Access remains authoritative. */
 import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
 
 const ENTRY_DOMAINS: Readonly<Record<string, string>> = {
+  platform: "platform",
   "account-success": "dashboard",
   "technical-account-success": "dashboard",
   sales: "dashboard", cs: "dashboard", support: "dashboard",
@@ -28,6 +29,7 @@ export function resolveMarketingAuthEntry(params: URLSearchParams, hostname?: st
   const hosted = resolveRequestedDomain({ host: hostname });
   let entryDomain = hosted.known && hosted.domainClass === "work" && !hosted.internalOnly
     ? hosted.domain : hint && Object.hasOwn(ENTRY_DOMAINS, hint) ? hint : null;
+  if (publicSolutionForHost(hostname ?? "")?.domainId === "platform") entryDomain = "platform";
   const requested = pickReturnFromSearchParams(params);
   const canonical = canonicalProductPath(requested);
   if (!entryDomain && canonical) {
@@ -37,7 +39,7 @@ export function resolveMarketingAuthEntry(params: URLSearchParams, hostname?: st
       (url.pathname.startsWith("/personal") ? "personal" : url.searchParams.get("entry_domain"));
     if (entryDomain && !Object.hasOwn(ENTRY_DOMAINS, entryDomain)) entryDomain = null;
   }
-  const fallback = entryDomain
+  const fallback = entryDomain === "platform" ? "/platform" : entryDomain
     ? `/workspace/work/${entryDomain}/${ENTRY_DOMAINS[entryDomain]}`
     : "/work";
   let next = canonicalProductPath(requested ?? fallback) ?? "/work";

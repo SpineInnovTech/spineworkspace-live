@@ -1,3 +1,5 @@
+import currentCaptures from "../public/images/workbench/current/provenance.json";
+
 /**
  * Authentic Workbench Screenshot Asset Library & 4-Part Value Narrative Metadata.
  * 
@@ -20,6 +22,10 @@ export interface WorkbenchScreenshotItem {
   mobile?: string;
   badge?: string;
   alt: string;
+  sourceCommit?: string;
+  capturedAt?: string;
+  dimensions?: { width: number; height: number };
+  dataMode?: "fictional";
 }
 
 export interface WorkbenchDomainNarrative {
@@ -832,4 +838,16 @@ export function getDomainScreenshotNarrative(domainId?: string): WorkbenchDomain
   if (!canonicalKey) return undefined;
 
   return WORKBENCH_SCREENSHOT_CATALOG[canonicalKey];
+}
+
+export type CurrentWorkbenchId = "my-work" | "account-success" | "technical-account-success" | "sales" | "finance" | "operations";
+const CURRENT_TITLES: Record<CurrentWorkbenchId,string> = { "my-work": "My Work", "account-success": "Account Success", "technical-account-success": "Technical Account Success", sales: "Sales Pipeline", finance: "Finance", operations: "Operations Center" };
+/** Select only reviewed captures from the current build, never historical fallback images. */
+export function currentWorkbenchCapture(id: CurrentWorkbenchId) {
+  const desktop = currentCaptures.captures.find(capture => capture.id === id && capture.width > 700);
+  const mobile = currentCaptures.captures.find(capture => capture.id === id && capture.width < 700);
+  if (!desktop || !mobile) throw new Error(`Missing current Workbench capture: ${id}`);
+  return { id, title: CURRENT_TITLES[id], desktop: desktop.file, mobile: mobile.file,
+    alt: `Actual ${CURRENT_TITLES[id]} product view with the fictional Northstar account scenario.`,
+    width: desktop.width, height: desktop.height, sourceCommit: desktop.sourceCommit, capturedAt: desktop.capturedAt };
 }

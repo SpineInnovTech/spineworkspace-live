@@ -1,4 +1,5 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { publicSolutionEntryUrl } from "@spineworkspace/workbench-config";
 import { resolveDomainId } from "@/lib/domain-aliases";
 import { domainRouteManifest } from "@/components/l1/domain-route-manifest";
 import { DomainLandingContent } from "./landing-content";
@@ -15,10 +16,17 @@ import { DomainLandingContent } from "./landing-content";
 
 interface DomainLandingPageProps {
   params: Promise<{ domain: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function DomainLandingPage({ params }: DomainLandingPageProps) {
+export default async function DomainLandingPage({ params, searchParams }: DomainLandingPageProps) {
   const { domain: publicName } = await params;
+
+  const values = await searchParams;
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) if (typeof value === "string") query.set(key, value);
+  const target = publicSolutionEntryUrl(publicName, query.toString());
+  if (target) redirect(target);
 
   const internalId = resolveDomainId(publicName);
   if (!internalId || !domainRouteManifest[internalId]) {

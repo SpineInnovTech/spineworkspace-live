@@ -2,14 +2,15 @@
  * Product-site route map and redirect policy.
  *
  * Source of truth: SpineWorkspace Product Website Content Master — Refined,
- * 22 October 2026, section 26.H (route & metadata master). The 28 routes in
- * 26.H are the whole site. `/platform` is now a real product page served by
+ * 22 October 2026, section 26.H (route & metadata master). The content master supplies product meaning; the latest founder decision moves
+ * the six Solutions routes to thirteen domain entry points. `/platform` is now a real product page served by
  * this app (it previously redirected to the corporate site). Earlier routes
  * that are not in the new map (`/product`, `/product/*`, `/connect/*`,
  * `/features`, `/marketplace`, `/developers`, `/use-cases`, `/story`, extra
  * `/solutions/*` slugs) get a permanent 308 to their closest new route.
  * Unknown paths return a real 404 (the app's not-found), never a redirect home.
  */
+import { publicSolutionEntryUrl } from "@spineworkspace/workbench-config";
 import { SITE_LINKS } from "./site-links";
 
 /** Company host resolved through the existing compiled public URL bindings. */
@@ -17,7 +18,7 @@ export const COMPANY_SITE = SITE_LINKS.corporate;
 
 export const DOCS_SITE = SITE_LINKS.documentation;
 
-/** The 28 public routes that make up the product site (section 26.H). */
+/** The 22 rendered apex routes; Solutions entries live on their domain hosts. */
 export const PRODUCT_ROUTES = [
   "/",
   "/how-it-works",
@@ -28,12 +29,6 @@ export const PRODUCT_ROUTES = [
   "/platform/runtime",
   "/platform/spine-network",
   "/connections",
-  "/solutions",
-  "/solutions/account-success",
-  "/solutions/technical-account-success",
-  "/solutions/sales",
-  "/solutions/finance",
-  "/solutions/operations",
   "/compare",
   "/demo",
   "/pricing",
@@ -65,7 +60,7 @@ function barePath(pathname: string): string {
   return pathname;
 }
 
-/** True when the apex path is one of the 28 product routes this app serves. */
+/** True when the apex path is one of the rendered product routes this app serves. */
 export function isApexProductPath(pathname: string): boolean {
   return PRODUCT_EXACT.has(barePath(pathname));
 }
@@ -101,7 +96,7 @@ const RETIRED_EXACT: Record<string, string> = {
   "/features": "/platform",
   "/use-cases": "/solutions",
   "/story": "/why",
-  // Retired solution slugs → the five that remain, or the overview.
+  // Historical fallback destinations; domain entry aliases are handled first.
   "/solutions/business-operations": "/solutions/operations",
   "/solutions/revenue": "/solutions/sales",
   "/solutions/founders": "/solutions",
@@ -183,4 +178,12 @@ export function companyRedirectFor(pathname: string): string | null {
     return DOCS_SITE;
   }
   return null;
+}
+
+/** Legacy solution pages are entry aliases, not competing product landing pages. */
+export function solutionEntryRedirect(pathname: string, query = ""): string | null {
+  const path = barePath(pathname);
+  if (path === "/solutions") return "/#solutions";
+  if (!path.startsWith("/solutions/")) return null;
+  return publicSolutionEntryUrl(path.slice("/solutions/".length), query);
 }

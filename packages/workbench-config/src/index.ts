@@ -296,3 +296,9 @@ export {
   type RequestedDomain,
   type DomainRequestInput,
 } from "./domain-resolution";
+
+export { publicSolutions, publicSolutionForHost, publicSolutionForLegacyHost,
+  publicSolutionForSlug,
+  publicSolutionEntryUrl, publicSolutionAuthPath } from "./domain-catalog";
+export type { PublicSolution } from "./domain-catalog";
+export { WORKSPACE_PRICING, estimateWorkspacePrice } from "./workspace-pricing";

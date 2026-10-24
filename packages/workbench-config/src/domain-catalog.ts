@@ -1,3 +1,8 @@
+import { PUBLIC_SOLUTION_CONTENT } from "./public-solution-content";
+import { BUSINESS_DOMAINS, canonicalProductPath } from "./product-routes";
+import { estateProjectionIdForLabel } from "./domain-estate";
+import type { WorkbookDomainId } from "./workbook-view-catalog";
+
 /**
  * Domain Catalog — single source of truth for all entry surfaces.
  *
@@ -40,6 +45,8 @@ export interface DomainLandingDefinition {
 }
 
 export interface SurfaceDefinition {
+  /** Public solution entry for one canonical IA area; never an access grant. */
+  publicSolutionDomainId?: WorkbookDomainId;
   class: SurfaceClass;
   host: string;
   slug: string;
@@ -379,6 +386,7 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     description: "Founder \u2014 company-wide strategic view across all domains.",
   },
   cs: {
+    publicSolutionDomainId: "customer_success",
     class: "work-domain",
     host: "cs.spineworkspace.com",
     slug: "cs",
@@ -403,6 +411,7 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     description: "Technical Account Success — technical health, API usage, integrations.",
   },
   sales: {
+    publicSolutionDomainId: "sales",
     class: "work-domain",
     host: "sales.spineworkspace.com",
     slug: "sales",
@@ -411,6 +420,7 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     description: "Sales — pipeline, forecast, deals, quota.",
   },
   operations: {
+    publicSolutionDomainId: "operations",
     class: "work-domain",
     host: "operations.spineworkspace.com",
     slug: "operations",
@@ -427,6 +437,7 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     description: "Business Operations — cross-functional strategy to execution.",
   },
   finance: {
+    publicSolutionDomainId: "finance",
     class: "work-domain",
     host: "finance.spineworkspace.com",
     slug: "finance",
@@ -435,6 +446,7 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     description: "Finance — revenue, expenses, invoicing, forecasting.",
   },
   revops: {
+    publicSolutionDomainId: "revops",
     class: "work-domain",
     host: "revops.spineworkspace.com",
     slug: "revops",
@@ -443,6 +455,7 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     description: "Revenue Operations — pipeline to cash intelligence.",
   },
   marketing: {
+    publicSolutionDomainId: "marketing",
     class: "work-domain",
     host: "marketing.spineworkspace.com",
     slug: "marketing",
@@ -475,6 +488,7 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     description: "Service & Support — tickets, SLA, CSAT, knowledge.",
   },
   support: {
+    publicSolutionDomainId: "support",
     class: "work-domain",
     host: "support.spineworkspace.com",
     slug: "support",
@@ -483,6 +497,7 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     description: "Support — alias for Service domain.",
   },
   product: {
+    publicSolutionDomainId: "product",
     class: "work-domain",
     host: "product.spineworkspace.com",
     slug: "product",
@@ -491,6 +506,7 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     description: "Product \u2014 roadmap, features, adoption, and feedback.",
   },
   engineering: {
+    publicSolutionDomainId: "engineering",
     class: "work-domain",
     host: "engineering.spineworkspace.com",
     slug: "engineering",
@@ -539,6 +555,7 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     description: "Book of Records \u2014 entity registry, decisions, audit trail.",
   },
   humanresources: {
+    publicSolutionDomainId: "people",
     class: "work-domain",
     host: "humanresources.spineworkspace.com",
     slug: "humanresources",
@@ -547,6 +564,7 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     description: "Human Resources — people operations (composed from Business Operations).",
   },
   legal: {
+    publicSolutionDomainId: "legal",
     class: "work-domain",
     host: "legal.spineworkspace.com",
     slug: "legal",
@@ -555,6 +573,7 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     description: "Legal — contracts, compliance, procurement (composed from Procurement).",
   },
   founderops: {
+    publicSolutionDomainId: "executive",
     class: "work-domain",
     host: "founderops.spineworkspace.com",
     slug: "founderops",
@@ -605,6 +624,7 @@ export const SURFACE_CATALOG: Record<string, SurfaceDefinition> = {
     description: "Connector management — connect and manage integrations.",
   },
   platform: {
+    publicSolutionDomainId: "platform",
     class: "platform",
     host: "platform.spineworkspace.com",
     slug: "platform",
@@ -710,4 +730,67 @@ export function isWorkDomain(slug: string): boolean {
 /** Check if a slug is a valid surface at all. */
 export function isValidSurface(slug: string): boolean {
   return slug in SURFACE_CATALOG;
+}
+
+/** The thirteen public entry points derive from the existing IA and host catalog. */
+export interface PublicSolution {
+  domainId: WorkbookDomainId;
+  label: string;
+  slug: string;
+  hostname: string;
+  origin: string;
+  projectionId: string | null;
+  headline: string;
+  description: string;
+  features: { title: string; description: string }[];
+}
+export function publicSolutions(): PublicSolution[] {
+  return BUSINESS_DOMAINS.map(domain => {
+    const surface = Object.values(SURFACE_CATALOG).find(item => item.publicSolutionDomainId === domain.id);
+    if (!surface) throw new Error(`Missing public solution host for ${domain.id}`);
+    const label = domain.id === "executive" ? "FounderOps" : domain.id === "customer_success" ? "Customer Success" : domain.label;
+    return { domainId: domain.id, label, slug: surface.slug, hostname: surface.host,
+      origin: `https://${surface.host}`, projectionId: domain.projectionId,
+      ...PUBLIC_SOLUTION_CONTENT[domain.id],
+    };
+  });
+}
+export function publicSolutionForHost(host: string): PublicSolution | null {
+  const hostname = host.toLowerCase().replace(/:\d+$/, "");
+  return publicSolutions().find(solution => solution.hostname === hostname) ?? null;
+}
+/** Resolve historical public labels through the existing IA/projection catalog. */
+export function publicSolutionForSlug(slug: string): PublicSolution | null {
+  const aliases: Record<string, string> = {
+    founders: "executive", "customer-success": "customer_success", customersuccess: "customer_success",
+    "business-operations": "operations", "revenue-operations": "revops", "human-resources": "people",
+    "service-support": "support", "it-administration": "platform", procurement: "operations", revenue: "sales",
+    "people-legal": "people",
+  };
+  const requested = aliases[slug] ?? slug;
+  const projection = estateProjectionIdForLabel(requested);
+  return publicSolutions().find(item => item.domainId === requested || item.slug === requested ||
+    BUSINESS_DOMAINS.find(domain => domain.id === item.domainId)?.projections.some(id => id === projection)) ?? null;
+}
+/** Legacy work-door roots may resolve to an IA domain. Never used for authentication or APIs. */
+export function publicSolutionForLegacyHost(host: string): PublicSolution | null {
+  const match = host.toLowerCase().replace(/:\d+$/, "").match(/^([a-z0-9-]+)\.spineworkspace\.com$/);
+  if (!match || SURFACE_CATALOG[match[1]]?.class !== "work-domain") return null;
+  return publicSolutionForSlug(match[1]);
+}
+/** Allow only public attribution and validated in-product return context across entry aliases. */
+export function publicSolutionEntryUrl(slug: string, query = ""): string | null {
+  const solution = publicSolutionForSlug(slug);
+  if (!solution) return null;
+  const target = new URL(solution.origin);
+  for (const [key, value] of new URLSearchParams(query)) {
+    if (/^utm_(source|medium|campaign|content|term)$/.test(key) && value.length <= 200) target.searchParams.append(key, value);
+    if (key === "next") { const next = canonicalProductPath(value); if (next) target.searchParams.set(key, next); }
+  }
+  if (slug === "technical-account-success" && !target.searchParams.has("next")) target.searchParams.set("next", "/work/domains/customer-success/dashboard?projection=technical-account-success");
+  return target.toString();
+}
+export function publicSolutionAuthPath(solution: PublicSolution, action: "login" | "signup", requestedNext?: string): string {
+  const next = canonicalProductPath(requestedNext) ?? (solution.domainId === "platform" ? "/platform" : "/work");
+  return `/${action}?${new URLSearchParams({ next, entry_domain: solution.projectionId ?? solution.slug })}`;
 }

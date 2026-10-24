@@ -26,6 +26,7 @@ import { AuthHeroShell } from "@/app/(auth)/_components/auth-hero-shell";
 /* ─── Domain label map ──────────────────────────────────────────── */
 
 const DOMAIN_LABELS: Record<string, string> = {
+  platform: "Platform",
   founder: "Founder",
   founderops: "Founder Ops",
   sales: "Sales",

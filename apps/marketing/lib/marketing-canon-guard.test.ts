@@ -65,17 +65,17 @@ describe("Canon Guard: homepage (section 01, verbatim)", () => {
   });
 
   it("keeps the founder's concise visual homepage sections", () => {
-    for (const phrase of ["From context to action.", "Everything around the work.", "Start with your customer.", "Bring one workflow. See the difference."]) expect(homeSource).toContain(phrase);
+    for (const phrase of ["From context to action.", "Everything around the work.", "Choose where you work.", "Bring one workflow. See the difference."]) expect(homeSource).toContain(phrase);
   });
 
-  it("labels the illustrative Workbench view (section 26.F)", () => {
-    expect(homeSource).toContain("Illustrative view");
+  it("uses the actual frontend capture gallery", () => {
+    expect(homeSource).toContain("<WorkbenchHeroPreview priority");
   });
 });
 
-describe("Canon Guard: the 28-route map (section 26.H)", () => {
-  it("has exactly the 28 routes of the refined master", () => {
-    expect(PRODUCT_ROUTES).toHaveLength(28);
+describe("Canon Guard: public routes after thirteen-domain entry migration", () => {
+  it("keeps twenty-two public pages and separate solution compatibility aliases", () => {
+    expect(PRODUCT_ROUTES).toHaveLength(22);
     for (const route of PRODUCT_ROUTES) {
       expect(isApexProductPath(route), `${route} must be a product route`).toBe(true);
     }
