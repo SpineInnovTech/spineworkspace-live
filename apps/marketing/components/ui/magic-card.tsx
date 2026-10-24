@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef } from "react";
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
+
 import { cn } from "@/lib/utils";
 
 export interface MagicCardProps extends React.HTMLAttributes<HTMLElement> {
@@ -14,16 +15,18 @@ export interface MagicCardProps extends React.HTMLAttributes<HTMLElement> {
   innerClassName?: string;
 }
 
+/** Pointer-aware card glow adapted to the local SpineWorkspace token system. */
 export function MagicCard({
   as: Component = "article",
   children,
   className,
   innerClassName,
-  gradientSize = 240,
-  gradientColor = "rgba(0, 111, 232, 0.08)",
+  gradientSize = 280,
+  gradientColor = "rgba(1, 118, 211, 0.12)",
   gradientOpacity = 1,
-  gradientFrom = "#006FE8",
-  gradientTo = "#38BDF8",
+  gradientFrom = "rgba(1, 118, 211, 0.10)",
+  gradientTo = "rgba(235, 67, 121, 0.045)",
+  style,
   ...props
 }: MagicCardProps) {
   const cardRef = useRef<HTMLElement>(null);
@@ -31,60 +34,61 @@ export function MagicCard({
   const mouseY = useMotionValue(-gradientSize);
 
   const handleMouseMove = useCallback(
-    (e: MouseEvent) => {
-      if (cardRef.current) {
-        const { left, top } = cardRef.current.getBoundingClientRect();
-        mouseX.set(e.clientX - left);
-        mouseY.set(e.clientY - top);
-      }
+    (event: MouseEvent) => {
+      const node = cardRef.current;
+      if (!node) return;
+      const { left, top } = node.getBoundingClientRect();
+      mouseX.set(event.clientX - left);
+      mouseY.set(event.clientY - top);
     },
-    [mouseX, mouseY]
+    [mouseX, mouseY],
   );
 
   const handleMouseLeave = useCallback(() => {
     mouseX.set(-gradientSize);
     mouseY.set(-gradientSize);
-  }, [mouseX, mouseY, gradientSize]);
+  }, [gradientSize, mouseX, mouseY]);
 
   useEffect(() => {
     const node = cardRef.current;
     if (!node) return;
+
     node.addEventListener("mousemove", handleMouseMove);
     node.addEventListener("mouseleave", handleMouseLeave);
     return () => {
       node.removeEventListener("mousemove", handleMouseMove);
       node.removeEventListener("mouseleave", handleMouseLeave);
     };
-  }, [handleMouseMove, handleMouseLeave]);
+  }, [handleMouseLeave, handleMouseMove]);
 
   return (
     <Component
       ref={cardRef as React.RefObject<HTMLDivElement>}
-      className={cn(
-        "group relative flex overflow-hidden rounded-2xl border border-[#CBE5FA] bg-white text-[#082B5E] shadow-[0_4px_18px_-4px_rgba(0,111,232,0.06)] transition-all duration-300 hover:border-[#006FE8] hover:shadow-[0_14px_34px_-10px_rgba(0,111,232,0.14)]",
-        className
-      )}
+      className={cn("ws-magic-card", className)}
       {...props}
+      style={
+        {
+          ...style,
+          "--ws-magic-opacity": gradientOpacity,
+        } as React.CSSProperties
+      }
     >
-      <div className={cn("relative z-10 flex w-full flex-col", innerClassName)}>
-        {children}
-      </div>
+      <div className={cn("ws-magic-card-inner", innerClassName)}>{children}</div>
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-px z-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        className="ws-magic-card-glow"
         style={{
           background: useMotionTemplate`
-            radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px, ${gradientColor}, transparent 100%)
+            radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px, ${gradientColor}, transparent 72%)
           `,
-          opacity: gradientOpacity,
         }}
       />
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-px z-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        className="ws-magic-card-glow ws-magic-card-glow-secondary"
         style={{
           background: useMotionTemplate`
-            radial-gradient(${gradientSize * 0.8}px circle at ${mouseX}px ${mouseY}px, ${gradientFrom}22, ${gradientTo}12, transparent 100%)
+            radial-gradient(${gradientSize * 0.78}px circle at ${mouseX}px ${mouseY}px, ${gradientFrom}, ${gradientTo}, transparent 76%)
           `,
         }}
       />

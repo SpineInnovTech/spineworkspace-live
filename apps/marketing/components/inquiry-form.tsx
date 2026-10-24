@@ -1,9 +1,11 @@
 "use client";
 
+import type { FormEvent, ReactNode } from "react";
 import { useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
+import { INQUIRY_CONFIRMATION_COOKIE, INQUIRY_CONFIRMATION_MAX_AGE_SECONDS } from "@/lib/inquiry-confirmation";
 import {
   FORM_COPY,
   presentResult,
@@ -80,6 +82,15 @@ const TOPIC_MESSAGE_HINT: Record<string, string> = {
   operations: "Operations workflow",
 };
 
+function FieldLabel({ children, required = false }: { children: ReactNode; required?: boolean }) {
+  return (
+    <span className="ws-field-label">
+      <span>{children}</span>
+      <em>{required ? "Required" : "Optional"}</em>
+    </span>
+  );
+}
+
 /**
  * Honest fallback — shown when the endpoint is unconfigured OR a network/CORS
  * failure means we could not reach it. Keeps today's notice AND the explicit
@@ -131,7 +142,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
   // resolved defaults so React remounts the uncontrolled inputs when they move.
   const formKey = `${variant}:${workflowDefault}:${topicDefault}`;
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (inFlight.current || status === "sending") return; // no double submit
 
@@ -163,9 +174,12 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
     }
 
     switch (presentation.mode) {
-      case "success":
+      case "success": {
+        const secure = window.location.protocol === "https:" ? "; Secure" : "";
+        document.cookie = `${INQUIRY_CONFIRMATION_COOKIE}=1; Max-Age=${INQUIRY_CONFIRMATION_MAX_AGE_SECONDS}; Path=/thank-you; SameSite=Lax${secure}`;
         router.push("/thank-you");
         return;
+      }
       case "honest_fallback":
         // Unconfigured endpoint OR network/CORS failure: honest fallback,
         // input kept. Deploy order cannot break the form.
@@ -217,15 +231,16 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
       <form className="ws-form" key={formKey} onSubmit={handleSubmit} noValidate>
         {honeypot}
         <label className="ws-field">
-          <span>Your name</span>
+          <FieldLabel required>Your name</FieldLabel>
           <input type="text" name="name" required autoComplete="name" disabled={isSending} />
         </label>
         <label className="ws-field">
-          <span>Work email</span>
+          <FieldLabel required>Work email</FieldLabel>
           <input type="email" name="email" required autoComplete="email" disabled={isSending} />
+          <small className="ws-field-help">Use an address where we can reply.</small>
         </label>
         <label className="ws-field">
-          <span>Company or organization</span>
+          <FieldLabel required>Company or organization</FieldLabel>
           <input
             type="text"
             name="organization"
@@ -235,12 +250,12 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
           />
         </label>
         <label className="ws-field">
-          <span>Your role or responsibility</span>
+          <FieldLabel>Your role or responsibility</FieldLabel>
           <input type="text" name="responsibility" disabled={isSending} />
         </label>
         <label className="ws-field ws-field-wide">
-          <span>What would you like to evaluate?</span>
-          <select name="workflow" defaultValue={workflowDefault} disabled={isSending}>
+          <FieldLabel required>What would you like to evaluate?</FieldLabel>
+          <select name="workflow" defaultValue={workflowDefault} disabled={isSending} required>
             <option value="" disabled>
               Select one
             </option>
@@ -250,11 +265,11 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
           </select>
         </label>
         <label className="ws-field ws-field-wide">
-          <span>Which tools or environments are involved?</span>
+          <FieldLabel>Which tools or environments are involved?</FieldLabel>
           <input type="text" name="environment" placeholder="List names only." disabled={isSending} />
         </label>
         <label className="ws-field ws-field-wide">
-          <span>What decision or handoff would you like to improve?</span>
+          <FieldLabel required>What decision or handoff would you like to improve?</FieldLabel>
           <textarea
             name="goal"
             rows={5}
@@ -283,19 +298,19 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
     <form className="ws-form" key={formKey} onSubmit={handleSubmit} noValidate>
       {honeypot}
       <label className="ws-field">
-        <span>Your name</span>
+        <FieldLabel required>Your name</FieldLabel>
         <input type="text" name="name" required autoComplete="name" disabled={isSending} />
       </label>
       <label className="ws-field">
-        <span>Email address</span>
+        <FieldLabel required>Email address</FieldLabel>
         <input type="email" name="email" required autoComplete="email" disabled={isSending} />
       </label>
       <label className="ws-field">
-        <span>Company or organization</span>
+        <FieldLabel>Company or organization</FieldLabel>
         <input type="text" name="organization" autoComplete="organization" disabled={isSending} />
       </label>
       <label className="ws-field ws-field-wide">
-        <span>Inquiry topic</span>
+        <FieldLabel>Inquiry topic</FieldLabel>
         <select name="topic" defaultValue={topicDefault} disabled={isSending}>
           <option value="" disabled>
             Select one
@@ -306,7 +321,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
         </select>
       </label>
       <label className="ws-field ws-field-wide">
-        <span>Your question</span>
+        <FieldLabel required>Your question</FieldLabel>
         <textarea
           name="message"
           rows={5}

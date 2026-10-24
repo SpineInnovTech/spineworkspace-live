@@ -3,6 +3,7 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { PageHeroVisual } from "@/components/marketing-visuals";
 import { ClaimNote } from "@/components/product-sections";
+import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { COMPANY_SITE } from "@/lib/product-paths";
 import { referralUrl } from "@/lib/site-links";
@@ -20,11 +21,13 @@ type Props = { lens: WorkspaceLens; fontClassName?: string };
 export function LensAuthDoor({ lens, fontClassName }: Props) {
   return (
     <div className={`ws-site ws-door ${fontClassName ?? ""}`}>
+      <AnimatedGridPattern className="ws-site-grid" />
+      <div className="ws-site-aurora" aria-hidden="true" />
       <a className="ws-skip" href="#content">Skip to content</a>
       <header className="ws-door-header">
-        <a className="ws-logo" href={SPINE_WORKSPACE_APEX} aria-label="Spine Workspace home">
+        <a className="ws-logo" href={SPINE_WORKSPACE_APEX} aria-label="SpineWorkspace home">
           <BrandMark />
-          <span>Spine Workspace</span>
+          <span>SpineWorkspace</span>
         </a>
         <span className="ws-lens-badge">{lens.title}</span>
       </header>
@@ -52,6 +55,7 @@ export function LensAuthDoor({ lens, fontClassName }: Props) {
 
         <section className="ws-door-visual" aria-label={`${lens.title} lens context`}>
           <PageHeroVisual slug={lens.hostLabel} />
+          <p className="ws-illustrative-label">Illustrative view</p>
           <blockquote className="ws-work-line">{lens.workLine}</blockquote>
           {lens.example ? (
             <div className="ws-example">
@@ -73,7 +77,7 @@ export function LensAuthDoor({ lens, fontClassName }: Props) {
       <footer className="ws-door-footer">
         <p>{MARKETING_POSITIONING.tagline}</p>
         <p>
-          Spine Workspace is built by{" "}
+          SpineWorkspace is built by{" "}
           <a href={referralUrl(COMPANY_SITE, "spineworkspace")} rel="noopener noreferrer">{MARKETING_POSITIONING.companyName}</a>.
         </p>
       </footer>

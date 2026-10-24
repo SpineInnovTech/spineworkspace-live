@@ -43,7 +43,10 @@ export default function ContactPage() {
             </Link>
           </div>
         </div>
-        <PageHeroVisual slug="connect" />
+        <div className="ws-page-hero-visual">
+          <PageHeroVisual slug="connect" />
+          <p className="ws-illustrative-label">Illustrative view</p>
+        </div>
       </section>
 
       <section className="ws-content-section" aria-labelledby="contact-form-title">

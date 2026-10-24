@@ -5,7 +5,6 @@ import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { SITE_LINKS } from "@/lib/site-links";
 
 import "./globals.css";
-import "./spine-theme.css";
 
 const SOCIAL = MARKETING_POSITIONING.social;
 

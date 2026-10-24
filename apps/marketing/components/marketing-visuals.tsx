@@ -1,95 +1,107 @@
 import {
   AppWindow,
-  ArrowRight,
   Bot,
+  Check,
   Database,
+  FileCheck2,
   Network,
   ShieldCheck,
   Users,
   Workflow,
 } from "lucide-react";
 
+import { BorderBeam } from "@/components/ui/border-beam";
+
 type VisualConfig = {
   eyebrow: string;
-  sources: string[];
+  inputs: string[];
   core: string;
   outputs: string[];
   policy: string;
   description: string;
+  icon: typeof Database;
 };
 
 const VISUALS: Record<string, VisualConfig> = {
   home: {
     eyebrow: "Shared business context",
-    sources: ["CRM", "Support", "Documents", "Work"],
-    core: "Spine Fabric",
-    outputs: ["Workbench", "Twin", "Actions"],
-    policy: "Identity · scope · human control",
+    inputs: ["CRM", "Support", "Finance", "Documents"],
+    core: "SpineWorkspace",
+    outputs: ["Role-aware view", "Twin preparation", "Human review"],
+    policy: "Identity · scope · human authority",
     description:
-      "Authorized business sources flow into Spine Fabric, then into Workbench, Twin, and governed actions.",
+      "Authorized records become shared business context for role-aware work, Twin preparation, and human review.",
+    icon: AppWindow,
   },
   fabric: {
-    eyebrow: "Context and continuity",
-    sources: ["Entities", "Signals", "Decisions"],
-    core: "Spine Fabric",
-    outputs: ["Context", "Evidence", "Continuity"],
-    policy: "Source lineage stays visible",
+    eyebrow: "Context with evidence",
+    inputs: ["Records", "Goals", "Decisions", "Outcomes"],
+    core: "Fabric",
+    outputs: ["Relationships", "Evidence", "Continuity"],
+    policy: "Source lineage remains visible",
     description:
-      "Entities, signals, and decisions become linked context, evidence, and continuity through Spine Fabric.",
+      "Fabric relates authorized records, goals, decisions, and outcomes while preserving evidence and source lineage.",
+    icon: Database,
   },
   twin: {
-    eyebrow: "Evidence before cognition",
-    sources: ["Current work", "Evidence", "History"],
-    core: "Spine Twin",
-    outputs: ["Explain", "Prepare", "Propose"],
-    policy: "The human decides",
+    eyebrow: "Preparation in context",
+    inputs: ["Current work", "Evidence", "History", "Open questions"],
+    core: "Twin",
+    outputs: ["Investigate", "Summarize", "Propose"],
+    policy: "The responsible person decides",
     description:
-      "Current work, evidence, and history help Spine Twin explain, prepare, and propose while the human decides.",
+      "The Twin investigates permitted work, evidence, history, and open questions to prepare a reviewable next step.",
+    icon: Bot,
   },
   runtime: {
-    eyebrow: "Governed execution",
-    sources: ["Intent", "Scope", "Evidence"],
-    core: "Governance",
-    outputs: ["Plan", "Dispatch", "Observe"],
-    policy: "Approval binds the action",
+    eyebrow: "Governed follow-through",
+    inputs: ["Intent", "Target", "Scope", "Rationale"],
+    core: "Runtime",
+    outputs: ["Allowed", "Approval required", "Blocked"],
+    policy: "Outcome remains distinct from request",
     description:
-      "Intent, scope, and evidence pass through governance before planning, dispatch, and observation.",
+      "Runtime evaluates a defined request against authority and policy, then keeps its observable outcome connected.",
+    icon: ShieldCheck,
   },
   network: {
-    eyebrow: "Host connection",
-    sources: ["AI host", "Tools", "MCP"],
+    eyebrow: "Compatible environments",
+    inputs: ["AI host", "Developer tools", "MCP", "Connected systems"],
     core: "Spine Network",
-    outputs: ["Context", "Capabilities", "Results"],
-    policy: "Bound, scoped access",
+    outputs: ["Permitted context", "Capabilities", "Checkpoint"],
+    policy: "Both environments retain controls",
     description:
-      "Compatible AI hosts reach governed context and capabilities through the scoped Spine Network.",
+      "Spine Network carries permitted context, capabilities, and checkpoints across compatible environments.",
+    icon: Network,
   },
   platform: {
-    eyebrow: "Operating control plane",
-    sources: ["Tenant", "Workspace", "Role"],
-    core: "Spine Platform",
-    outputs: ["Connections", "Policy", "Status"],
-    policy: "Operator authority required",
+    eyebrow: "Workspace foundation",
+    inputs: ["Identity", "Workspace", "Role", "Policy"],
+    core: "Platform",
+    outputs: ["Fabric", "Workbench", "Twin · Runtime"],
+    policy: "Consistent context · appropriate access",
     description:
-      "Tenant, workspace, and role context govern connections, policy, and operating status in Spine Platform.",
+      "Identity, workspace, role, and policy shape the platform context available to Fabric, Workbench, Twin, and Runtime.",
+    icon: Workflow,
   },
   workbench: {
-    eyebrow: "Role-aware projection",
-    sources: ["Signals", "Work", "Evidence"],
+    eyebrow: "The main working place",
+    inputs: ["Accounts", "Commitments", "Evidence", "Decisions"],
     core: "Workbench",
-    outputs: ["My Work", "Approvals", "Next step"],
-    policy: "Only permitted context",
+    outputs: ["My work", "Canvas", "Approvals"],
+    policy: "Views follow role and permission",
     description:
-      "Signals, work, and evidence become a role-aware Workbench view with approvals and next steps.",
+      "The Workbench presents accounts, commitments, evidence, and decisions through role-aware work surfaces.",
+    icon: AppWindow,
   },
   default: {
-    eyebrow: "Connected work",
-    sources: ["People", "Tools", "Work"],
-    core: "Business context",
-    outputs: ["Role view", "Next work", "Continuity"],
-    policy: "Identity · scope · policy",
+    eyebrow: "Governed business story",
+    inputs: ["People", "Records", "Evidence", "Work"],
+    core: "Shared context",
+    outputs: ["Understand", "Prepare", "Continue"],
+    policy: "Authority stays with people",
     description:
-      "People, tools, and work become role-aware context, next work, and continuity within policy.",
+      "People, records, evidence, and work become shared context for understanding, preparation, and continuity.",
+    icon: Users,
   },
 };
 
@@ -100,59 +112,89 @@ function visualKey(slug: string): keyof typeof VISUALS {
   if (value.includes("fabric") || value.includes("memory") || value.includes("record")) return "fabric";
   if (value.includes("twin") || value.includes("agent")) return "twin";
   if (value.includes("runtime") || value.includes("approval") || value.includes("security")) return "runtime";
-  if (value.includes("mcp") || value.includes("host") || value.includes("connect") || value.includes("integration")) {
+  if (
+    value.includes("mcp") ||
+    value.includes("host") ||
+    value.includes("connect") ||
+    value.includes("integration") ||
+    value.includes("network")
+  ) {
     return "network";
   }
-  if (value.includes("platform") || value.includes("access") || value.includes("activation")) return "platform";
+  if (value.includes("platform") || value.includes("access") || value.includes("activation")) {
+    return "platform";
+  }
   if (value === "home" || value === "product") return "home";
   return "default";
 }
 
 export function PageHeroVisual({ slug }: { slug: string }) {
   const config = VISUALS[visualKey(slug)] ?? VISUALS.default;
+  const CoreIcon = config.icon;
 
   return (
-    <div className="ws-flow-board" role="img" aria-label={config.description}>
-      <div className="ws-flow-board-top" aria-hidden="true">
+    <div className="ws-system-visual" role="img" aria-label={config.description}>
+      <BorderBeam size={260} duration={16} borderWidth={1.2} />
+      <div className="ws-system-visual-top" aria-hidden="true">
         <span>{config.eyebrow}</span>
-        <span className="ws-flow-state">
-          <span className="ws-flow-state-dot" /> Governed
+        <span className="ws-system-scope">
+          <ShieldCheck size={13} /> Role-scoped
         </span>
       </div>
-      <div className="ws-flow-board-body" aria-hidden="true">
-        <div className="ws-flow-stack ws-flow-sources">
-          <span className="ws-flow-label">Authorized inputs</span>
-          {config.sources.map((source) => (
-            <span className="ws-flow-chip" key={source}>
-              {source}
+
+      <div className="ws-system-canvas" aria-hidden="true">
+        <div className="ws-system-column ws-system-inputs">
+          <span className="ws-system-label">Authorized context</span>
+          {config.inputs.map((item, index) => (
+            <span className="ws-system-chip" key={item}>
+              <i>{String(index + 1).padStart(2, "0")}</i>
+              {item}
             </span>
           ))}
         </div>
-        <div className="ws-flow-connector">
-          <span className="ws-flow-pulse" />
-          <ArrowRight size={18} />
+
+        <div className="ws-system-beam" aria-hidden="true">
+          <span />
+          <span />
+          <span />
         </div>
-        <div className="ws-flow-core">
-          <Database size={24} />
+
+        <div className="ws-system-core">
+          <span className="ws-system-core-icon">
+            <CoreIcon size={24} />
+          </span>
+          <small>Governed workspace</small>
           <strong>{config.core}</strong>
-          <span>linked meaning</span>
+          <div className="ws-system-core-tags">
+            <span>Evidence</span>
+            <span>Authority</span>
+          </div>
         </div>
-        <div className="ws-flow-connector">
-          <span className="ws-flow-pulse ws-flow-pulse-late" />
-          <ArrowRight size={18} />
+
+        <div className="ws-system-beam ws-system-beam-out" aria-hidden="true">
+          <span />
+          <span />
+          <span />
         </div>
-        <div className="ws-flow-stack ws-flow-outputs">
-          <span className="ws-flow-label">Permitted outputs</span>
-          {config.outputs.map((output) => (
-            <span className="ws-flow-chip" key={output}>
-              {output}
+
+        <div className="ws-system-column ws-system-outputs">
+          <span className="ws-system-label">Permitted next step</span>
+          {config.outputs.map((item) => (
+            <span className="ws-system-chip" key={item}>
+              <Check size={13} />
+              {item}
             </span>
           ))}
         </div>
       </div>
-      <div className="ws-flow-policy" aria-hidden="true">
-        <ShieldCheck size={16} />
-        <span>{config.policy}</span>
+
+      <div className="ws-system-visual-footer" aria-hidden="true">
+        <span>
+          <ShieldCheck size={15} /> {config.policy}
+        </span>
+        <span>
+          <FileCheck2 size={15} /> Evidence stays attached
+        </span>
       </div>
     </div>
   );
@@ -164,13 +206,25 @@ export function FeatureGlyph({ label }: { label: string }) {
     ? Bot
     : value.includes("work") || value.includes("view") || value.includes("canvas")
       ? AppWindow
-      : value.includes("fabric") || value.includes("context") || value.includes("memory") || value.includes("record")
+      : value.includes("fabric") ||
+          value.includes("context") ||
+          value.includes("memory") ||
+          value.includes("record")
         ? Database
-        : value.includes("network") || value.includes("mcp") || value.includes("connect") || value.includes("integration")
+        : value.includes("network") ||
+            value.includes("mcp") ||
+            value.includes("connect") ||
+            value.includes("integration")
           ? Network
-          : value.includes("approval") || value.includes("govern") || value.includes("security") || value.includes("policy")
+          : value.includes("approval") ||
+              value.includes("govern") ||
+              value.includes("security") ||
+              value.includes("policy")
             ? ShieldCheck
-            : value.includes("people") || value.includes("team") || value.includes("role") || value.includes("identity")
+            : value.includes("people") ||
+                value.includes("team") ||
+                value.includes("role") ||
+                value.includes("identity")
               ? Users
               : Workflow;
 

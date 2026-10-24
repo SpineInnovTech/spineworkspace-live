@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import {
   A11Y_LABELS,
   CONTACT_FOR_EVALUATION,
@@ -15,10 +16,9 @@ import {
   SITE_NAV_PRIMARY,
   SOLUTIONS_MENU_SUPPORTING,
 } from "@/lib/site-structure";
-import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 function isGroupCurrent(pathname: string, group: NavGroup): boolean {
-  if (group.href && group.href.startsWith("http")) return false;
+  if (group.href?.startsWith("http")) return false;
   if (group.label === "Product") return pathname === "/";
   if (group.label === "Platform") {
     return pathname === "/platform" || pathname.startsWith("/platform/");
@@ -26,8 +26,7 @@ function isGroupCurrent(pathname: string, group: NavGroup): boolean {
   if (group.label === "Solutions") {
     return pathname === "/solutions" || pathname.startsWith("/solutions/");
   }
-  if (group.href) return pathname === group.href;
-  return false;
+  return Boolean(group.href && pathname === group.href);
 }
 
 function Brand() {
@@ -41,6 +40,7 @@ function Brand() {
 
 export function SiteHeader() {
   const pathname = usePathname() ?? "/";
+  const companyLink = SITE_NAV.find((item) => item.label === "Company");
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -67,25 +67,22 @@ export function SiteHeader() {
 
   useEffect(() => {
     setOpenMenu(null);
-    if (detailsRef.current) {
-      detailsRef.current.open = false;
-    }
+    if (detailsRef.current) detailsRef.current.open = false;
   }, [pathname]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpenMenu(null);
-        if (detailsRef.current?.open) {
-          detailsRef.current.open = false;
-        }
-      }
+      if (event.key !== "Escape") return;
+      setOpenMenu(null);
+      if (detailsRef.current?.open) detailsRef.current.open = false;
     }
+
     function onPointerDown(event: MouseEvent) {
       if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
         setOpenMenu(null);
       }
     }
+
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("mousedown", onPointerDown);
     return () => {
@@ -99,12 +96,13 @@ export function SiteHeader() {
     <header ref={headerRef} className="ws-bar" onMouseLeave={handleLeave}>
       <div className="ws-bar-inner">
         <Brand />
+
         <nav className="ws-bar-links" aria-label="Primary">
           {SITE_NAV.map((group) => {
             const active = isGroupCurrent(pathname, group);
-            const hasChildren = Boolean(group.children && group.children.length > 0);
+            const hasChildren = Boolean(group.children?.length);
             const isOpen = openMenu === group.label;
-            const external = Boolean(group.href && group.href.startsWith("http"));
+            const external = Boolean(group.href?.startsWith("http"));
 
             if (!hasChildren && group.href) {
               return external ? (
@@ -135,19 +133,21 @@ export function SiteHeader() {
                   className="ws-nav-link ws-nav-trigger"
                   aria-expanded={isOpen}
                   aria-haspopup="true"
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => setOpenMenu((prev) => (prev === group.label ? null : group.label))}
+                  aria-controls={`ws-menu-${group.label.toLowerCase()}`}
+                  onClick={() => setOpenMenu((previous) => (previous === group.label ? null : group.label))}
                 >
                   <span>{group.label}</span>
                   <ChevronDown
-                    size={14}
+                    size={13}
                     aria-hidden="true"
                     className={isOpen ? "ws-nav-chevron is-open" : "ws-nav-chevron"}
                   />
                 </button>
+
                 {isOpen && group.children ? (
                   <div
-                    className="ws-mega-panel ws-mega-panel-compact"
+                    id={`ws-menu-${group.label.toLowerCase()}`}
+                    className="ws-mega-panel"
                     role="region"
                     aria-label={`${group.label} navigation`}
                     onMouseEnter={clearTimers}
@@ -183,43 +183,60 @@ export function SiteHeader() {
             );
           })}
         </nav>
+
         <div className="ws-bar-actions">
-          <Link className="ws-bar-signin" href={CONTACT_FOR_EVALUATION.href}>
+          <Link className="ws-bar-contact" href={CONTACT_FOR_EVALUATION.href}>
             {CONTACT_FOR_EVALUATION.label}
           </Link>
           <Link className="ws-btn ws-btn-primary ws-bar-cta" href={GET_STARTED.href}>
-            {GET_STARTED.label} <ArrowRight size={15} />
+            {GET_STARTED.label} <ArrowRight size={14} />
           </Link>
+
           <details ref={detailsRef} className="ws-menu">
             <summary className="ws-menu-button">
-              <span>{A11Y_LABELS.openNav}</span>
-              <span className="ws-menu-close">{A11Y_LABELS.closeNav}</span>
+              <Menu className="ws-menu-open-icon" size={19} aria-hidden="true" />
+              <X className="ws-menu-close-icon" size={19} aria-hidden="true" />
+              <span className="ws-menu-open-label">{A11Y_LABELS.openNav}</span>
+              <span className="ws-menu-close-label">{A11Y_LABELS.closeNav}</span>
             </summary>
             <nav className="ws-menu-panel" aria-label="Mobile navigation">
-              {SITE_NAV_PRIMARY.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={pathname === item.href ? "page" : undefined}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <div className="ws-menu-divider" aria-hidden="true" />
-              {SITE_NAV.flatMap((group) => group.children ?? [])
-                .slice(0, 12)
-                .map((child) => (
+              <div className="ws-mobile-primary">
+                {SITE_NAV_PRIMARY.map((item) => (
                   <Link
-                    key={child.href}
-                    href={child.href}
-                    aria-current={pathname === child.href ? "page" : undefined}
+                    key={item.href}
+                    href={item.href}
+                    aria-current={pathname === item.href ? "page" : undefined}
                   >
-                    {child.label}
+                    {item.label}
+                    <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 ))}
+              </div>
               <div className="ws-menu-divider" aria-hidden="true" />
+              <div className="ws-mobile-groups">
+                {SITE_NAV.filter((group) => group.children?.length).map((group) => (
+                  <div className="ws-mobile-group" key={group.label}>
+                    <span>{group.label}</span>
+                    <div>
+                      {group.children?.map((child) => (
+                        <Link
+                          key={child.href}
+                          href={child.href}
+                          aria-current={pathname === child.href ? "page" : undefined}
+                        >
+                          {child.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="ws-menu-divider" aria-hidden="true" />
+              {companyLink?.href ? <a href={companyLink.href}>Company</a> : null}
               <Link href={CONTACT_FOR_EVALUATION.href}>{CONTACT_FOR_EVALUATION.label}</Link>
-              <Link href={GET_STARTED.href}>{GET_STARTED.label}</Link>
+              <Link className="ws-mobile-cta" href={GET_STARTED.href}>
+                {GET_STARTED.label} <ArrowRight size={14} />
+              </Link>
             </nav>
           </details>
         </div>

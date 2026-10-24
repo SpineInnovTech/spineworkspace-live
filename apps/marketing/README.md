@@ -1,33 +1,43 @@
-# Spine Workspace Marketing (`apps/marketing`)
+# SpineWorkspace Marketing (`apps/marketing`)
 
 **Package:** `@spineworkspace/marketing`
-**Host Binding:** `spineworkspace.com` / `www`
+**Host:** `spineworkspace.com` / `www.spineworkspace.com`
+**Content authority:** `MARKETING_CANON.md` and the SpineWorkspace Product Website Content Master, refined 22 October 2026
 
-## Definite Use
+## Purpose
 
-The public front door that leads a person to install or sign in.
+This is the SpineWorkspace product website: product explanation, platform and solution pages, guided workflow, pricing evaluation, security and governance, insights, and product inquiry flows. Company history and corporate inquiries remain on `spineinnovtech.com`.
 
-### Core Responsibilities
-- Public brand presentation for Spine Workspace.
-- Explains the value proposition of shared human-AI business context.
-- Acquisition funnel guiding prospective customers to sign in or install host extensions.
+The canonical product explanation is:
+
+> SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.
+
+The default **Get started** journey requests a focused product evaluation. It must not imply self-service signup, a published price plan, or support for an unverified provider or capability.
+
+## Route and content structure
+
+- `lib/product-paths.ts` — 28-route product contract, redirects, and sitemap set.
+- `lib/route-content.ts` — route hero and metadata copy.
+- `components/product-home.tsx` — ten-section homepage.
+- `components/pages/` — platform, solution, comparison, demo, security, FAQ, and insight bodies.
+- `components/workspace-marketing.css` — consolidated Ice Blue, Blue, and White marketing system.
+- `components/ui/` — local Magic UI primitives used by the product site.
+- `components/inquiry-form.tsx` — evaluation and contact submission flow.
+
+Illustrative interfaces must remain visibly labelled. Source systems remain authoritative, people retain authority, and accepted requests remain distinct from verified outcomes.
 
 ## Verification
 
 From the repository root:
 
 ```bash
+pnpm --filter @spineworkspace/contracts build
 pnpm --filter @spineworkspace/marketing test
 pnpm --filter @spineworkspace/marketing typecheck
 pnpm --filter @spineworkspace/marketing build
 pnpm --filter @spineworkspace/marketing test:e2e
 ```
 
-The browser suite starts the marketing app on port 5127, independently of the Workbench tests.
-Set `MARKETING_PORT` to use another local port, or `MARKETING_BASE_URL` to test an existing
-server without starting one. Use `PLAYWRIGHT_CHANNEL=chrome` when running with installed
-Google Chrome. Otherwise the suite uses Playwright's Chromium. Test artifacts stay in `.next/`.
+The browser suite starts the marketing app on port 5127. Set `MARKETING_PORT` to use another local port or `MARKETING_BASE_URL` to test an existing server. Playwright artifacts stay under `.next/`.
 
-Browser checks cover hero spacing, all eight preview modes, keyboard navigation, mobile
-navigation, responsive controls, visible phone content, graph-node separation, and shared
-page layouts. Viewports range from 320 to 1440 pixels wide.
+The production inquiry endpoint is configured through `NEXT_PUBLIC_CONTACT_FORM_ACTION`. The form navigates to `/thank-you` only after an accepted response and otherwise preserves the visitor’s input with an actionable error or honest fallback.

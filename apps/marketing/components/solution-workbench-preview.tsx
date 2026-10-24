@@ -9,6 +9,8 @@ import {
   ShieldCheck,
   Table2,
 } from "lucide-react";
+import { BorderBeam } from "@/components/ui/border-beam";
+import { MagicCard } from "@/components/ui/magic-card";
 import {
   solutionDomainBento,
   type SolutionDomain,
@@ -137,6 +139,7 @@ export function SolutionWorkbenchPreview({ domain }: { domain: SolutionDomain })
   let nonMainIndex = 0;
   return (
     <div className="ws-bento" aria-label="Illustrative Workbench views for this team">
+      <BorderBeam size={300} duration={17} borderWidth={1.2} />
       <div className="ws-bento-top">
         <div className="ws-preview-window-dots" aria-hidden="true">
           <span />
@@ -154,8 +157,9 @@ export function SolutionWorkbenchPreview({ domain }: { domain: SolutionDomain })
             : NON_MAIN_SHAPES[nonMainIndex++ % NON_MAIN_SHAPES.length];
           const Icon = tileIcon(shape);
           return (
-            <article
+            <MagicCard
               className={`ws-bento-tile ${tile.isMain ? "ws-bento-tile-main" : ""}`}
+              innerClassName="ws-bento-tile-inner"
               key={tile.label}
             >
               <header className="ws-bento-tile-head">
@@ -165,15 +169,19 @@ export function SolutionWorkbenchPreview({ domain }: { domain: SolutionDomain })
                 <h3 className="ws-bento-tile-name">{tile.label}</h3>
               </header>
               <TileArt shape={shape} />
-            </article>
+            </MagicCard>
           );
         })}
 
         {remaining > 0 ? (
-          <article className="ws-bento-tile ws-bento-tile-more" aria-label={`${remaining} more views`}>
+          <MagicCard
+            className="ws-bento-tile ws-bento-tile-more"
+            innerClassName="ws-bento-tile-inner"
+            aria-label={`${remaining} more views`}
+          >
             <strong>+{remaining}</strong>
             <span>more views</span>
-          </article>
+          </MagicCard>
         ) : null}
       </div>
     </div>

@@ -22,6 +22,14 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI · SPINE-OPS]** Refine the 28-route SpineWorkspace product site to the October 2026 content master (2026-10-24).
+  - Consolidates the Ice Blue, Blue, White, and navy visual system; rebuilds the responsive shell, homepage, governed-workflow storyboard, route heroes, Workbench and solution previews, forms, and footer; and applies local Magic Card, Border Beam, animated-grid, and bento treatments.
+  - Adds optimized marketing fonts and generated Open Graph/Twitter images. `/thank-you` now requires a short-lived marker created only after an accepted form response, so its URL alone is not proof of submission.
+  - **Proof:** marketing Vitest 106/106; marketing typecheck clean; changed-file ESLint clean; Next production build clean; OpenNext `build:cf:prod` generated the Worker and assets; targeted Chromium hero geometry 1/1; `git diff --check` clean.
+  - **Boundary:** Cloudflare deployment not performed because secrets added after sandbox creation were not injected into this running session. The legacy full Playwright suite remains stale against retired routes/UI (1/12 current assertions); no test files changed.
+  - **Trace:** SPINE-UI · SPINE-OPS
+  - **Evidence:** [marketing-template-pro-refinement.md](evidence/2026-10-24/marketing-template-pro-refinement.md).
+
 - **[SPINE-OPS]** Remove Vercel/Netlify bindings from `spineworkspace-live` (2026-10-22).
   Inventory confirmed the repo side carries no deploy binding to remove: no
   repo webhook to vercel.com/netlify.com, no `netlify.toml`/`.vercelignore`/

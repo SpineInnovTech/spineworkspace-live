@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote } from "@/components/product-sections";
+import { WorkbenchHeroPreview } from "@/components/workbench/workbench-hero-preview";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 /**
@@ -62,6 +63,12 @@ export function WorkbenchPage() {
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
+          {index === 0 ? (
+            <div className="ws-workbench-page-preview">
+              <WorkbenchHeroPreview />
+              <p className="ws-illustrative-label">Illustrative view</p>
+            </div>
+          ) : null}
         </section>
       ))}
 
