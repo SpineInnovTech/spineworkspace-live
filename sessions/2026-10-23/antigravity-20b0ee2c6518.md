@@ -8,72 +8,79 @@ started: ?
 updated: 2026-10-23 12:17
 messages: 7989
 tool_calls: 0
-epic: "Codebase Review & QA"
-work: "Testing & Deployment"
+epic: "Marketing Sites"
+work: "Finalize frontend UI, auth flow, and Playwright verification for SpineWorkspace"
 status: "In progress"
-outcome: "Ongoing adversarial testing, deployment preflight checks, and security validation for SpineWorkspace"
-summarized: 2026-10-23 06:36 · @cf/qwen/qwen3-30b-a3b-fp8
+outcome: "Header navigation updated and live; remaining frontend IA, auth, onboarding, and Playwright verification pending."
+summarized: 2026-10-24 09:50 · @cf/openai/gpt-oss-120b
 ---
 
-# Testing & Deployment
+# Finalize frontend UI, auth flow, and Playwright verification for SpineWorkspace
 
-**Epic:** Codebase Review & QA · **Status:** In progress · **Agent:** antigravity · **Updated:** 2026-10-23 12:17
+**Epic:** Marketing Sites · **Status:** In progress · **Agent:** antigravity · **Updated:** 2026-10-23 12:17
 
-**Outcome:** Ongoing adversarial testing, deployment preflight checks, and security validation for SpineWorkspace
+**Outcome:** Header navigation updated and live; remaining frontend IA, auth, onboarding, and Playwright verification pending.
 
-**Description:** Completed security validation of deployment pipelines, verified 26/26 architecture gates, and prepared test suites. Active work includes resolving CircleCI credit issues and finalizing production deployment parameters.
+**Description:** Implemented Magic UI header navigation and sub‑menus for https://spineworkspace.com, updated site‑structure and styles, and deployed the changes. Outstanding work includes fixing domain‑based IA visibility, correcting auth environment configuration, simplifying onboarding flow, and running a full Playwright end‑to‑end test suite.
 
 ## Objective
 
-- Ensure production deployment readiness through security validation, adversarial testing, and pipeline verification
-- Coordinate cross-team testing for AI Workbench integration and role-gated workflows
+- Deliver a consistent Magic UI header, correct auth/onboarding behavior, enforce role‑based IA, and verify everything with Playwright.
 
 ## Important Details
 
-- Need CircleCI credits or Cloudflare API token to proceed
-- Required 14 service builds pass with zero defects
-- Must validate HMAC replay protection and middleware boundaries
+- Auth uses Descope; ensure NEXT_PUBLIC_DESCOPE_PROJECT_ID is set in production builds.
+- IA must hide domains not permitted for the logged‑in role, driven by onboarding data.
+- Deployment order: all backend services → marketing frontend → web app.
+- Playwright tests must run against both https://spineworkspace.com and https://app.spineworkspace.com.
 
 ## Work State
 
 ### Completed
 
-- Verified 26/26 architecture gates
-- Completed adversarial review of token replay protection
-- Prepared test suites for role workbench SSR rendering
+- Magic UI header navigation and mega‑menus added to marketing site.
+- site-structure.ts, site-header.tsx, workspace-marketing.css updated and deployed.
+- Marketing canon guard tests added and passing.
 
 ### Active
 
-- Waiting on CircleCI credits for deployment trigger
-- Validating Cloudflare Worker rollouts
-- Finalizing live health checks
+- Investigating auth env var regression in apps/web.
+- Adjusting IA gating logic in sidebar components.
+- Simplifying onboarding flow components.
 
 ### Blocked
 
-- CircleCI free plan credits exhausted
-- Need production Cloudflare API token
+- None currently; awaiting Playwright test execution results.
 
 ## Next Move
 
-1. Resolve CircleCI credits or provide Cloudflare token
-2. Execute deployment with ALLOW_LOCAL_PROD_DEPLOY=true
+1. Run the full Playwright suite (`pnpm exec playwright test`) against staging and capture failures.
+2. Fix any auth or IA issues uncovered, then redeploy marketing and web apps.
 
 ## Relevant Files
 
-- `.circleci/config.yml`: Deployment schedule and environment configuration
-- `services/connector/wrangler.toml`: Cloudflare Worker binding configuration
-- `apps/web/app/api/capability/approve/route.ts`: HMAC replay protection implementation
+- `apps/marketing/lib/site-structure.ts`: Defines top‑level navigation items.
+- `apps/marketing/components/site-header.tsx`: Implements Magic UI header component.
+- `apps/marketing/components/workspace-marketing.css`: Styling for header and mega‑menus.
+- `apps/marketing/lib/marketing-canon-guard.test.ts`: Tests for navigation correctness.
+- `apps/web/app/api/capability/approve/route.ts`: Auth/approval endpoint affected by env vars.
+- `apps/web/components/sidebar/ia-sidebar.tsx`: IA visibility logic that must respect role onboarding.
+- `.env.production`: Contains NEXT_PUBLIC_DESCOPE_PROJECT_ID needed for auth.
 
 ## Handoff
 
 ```text
 Continuing work from antigravity session fcae78fd-2f11-418a-af04-20b0ee2c6518 (spineworkspace-live, last active 2026-10-23 12:17). If you need detail that is not here, read sessions/2026-10-23/antigravity-20b0ee2c6518.md on the desk or on the continuity/sessions branch.
 
-Continuing deployment coordination for SpineWorkspace. Current status: 26/26 architecture gates passed, 14 service builds verified. Next steps: Resolve CircleCI credits or provide Cloudflare API token to proceed with production deployment. Verify HMAC replay protection and middleware boundaries.
+The marketing header has been updated and deployed, but the frontend still has several open issues: auth environment variables, role‑based IA visibility, and onboarding flow need fixing. The next step is to execute the full Playwright end‑to‑end test suite against both the marketing and web domains, capture any failures, and address them. Ensure the Descope project ID is present in the production env, adjust the IA gating in `ia-sidebar.tsx` to hide unauthorized domains, and simplify the onboarding components. After fixes, redeploy the marketing and web apps and re‑run Playwright to confirm all tests pass.
 
-@.circleci/config.yml
-@services/connector/wrangler.toml
+@apps/marketing/lib/site-structure.ts
+@apps/marketing/components/site-header.tsx
+@apps/marketing/components/workspace-marketing.css
 @apps/web/app/api/capability/approve/route.ts
+@apps/web/components/sidebar/ia-sidebar.tsx
+@.env.production
+@playwright.config.ts
 ```
 
 _Generated by session-harvest.py from the agent's own history (read-only, redacted)._
