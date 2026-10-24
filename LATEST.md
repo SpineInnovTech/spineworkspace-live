@@ -2,7 +2,7 @@
 
 **Read this before you start.** This is the continuity board: the newest agent sessions (local and cloud) as work items. Continue from the most recent relevant item: open its summary and use its handoff. Do not restart work that is already here, and do not redo decisions that are already recorded. Then read `STATUS.md` (desk) or `AGENTS.md` (repo) for standing rules.
 
-_Window: last 72h · 8 sessions · latest activity 2026-10-25 01:16_
+_Window: last 72h · 8 sessions · latest activity 2026-10-25 01:46_
 
 ## In progress (4)
 
@@ -27,5 +27,5 @@ _Window: last 72h · 8 sessions · latest activity 2026-10-25 01:16_
 
 ## Waiting for summary (2)
 
-- 25 Oct 01:16 · **kiro-cli** — goal: Finish this chat's pending work for the SpineWorkspace product site + app release,… → [summary](sessions/2026-10-25/kiro-cli-d58b42d2701a.md)
+- 25 Oct 01:46 · **kiro-cli** — goal: Finish this chat's pending work for the SpineWorkspace product site + app release,… → [summary](sessions/2026-10-25/kiro-cli-d58b42d2701a.md)
 - 24 Oct 17:09 · **kiro-cli** — We have done so far in this particular conversations and bring the current work tree to t… → [summary](sessions/2026-10-24/kiro-cli-ab364c013aca.md)
