@@ -73,8 +73,6 @@ Continuing content migration for SpineWorkspace product site. Task 3: Implement 
 
 ## Commits during the session
 
-- f5667fd0b feat(marketing): build product pages to refined content master (batch 2)
-- a3d93d709 feat(marketing): rebuild product-site frame + home to refined content master
 - 8cba241d1 Merge pull request #655 from SpineInnovTech/staging
 - 2a2d576de Merge pull request #654 from SpineInnovTech/dev
 - 66d1fac62 feat(host-architecture): add Claude Desktop (Host 2), decouple gateway integration listing from Nango, and deprecate legacy Nango client (#653)

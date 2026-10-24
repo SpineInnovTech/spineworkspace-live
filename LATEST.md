@@ -2,7 +2,7 @@
 
 **Read this before you start.** This is the continuity board: the newest agent sessions (local and cloud) as work items. Continue from the most recent relevant item: open its summary and use its handoff. Do not restart work that is already here, and do not redo decisions that are already recorded. Then read `STATUS.md` (desk) or `AGENTS.md` (repo) for standing rules.
 
-_Window: last 72h · 6 sessions · latest activity 2026-10-24 11:53_
+_Window: last 72h · 7 sessions · latest activity 2026-10-24 16:01_
 
 ## In progress (4)
 
@@ -24,3 +24,7 @@ _Window: last 72h · 6 sessions · latest activity 2026-10-24 11:53_
 
 - **Extract full docs.json for SpineWorkspace** — Docs Site · antigravity · spineworkspace-live · 23 Oct 14:56 → [summary](sessions/2026-10-23/antigravity-4582de09b6e5.md)
   Full contents of apps/docs/docs.json were displayed to the user.
+
+## Waiting for summary (1)
+
+- 24 Oct 16:01 · **kiro-cli** — We have done so far in this particular conversations and bring the current work tree to t… → [summary](sessions/2026-10-24/kiro-cli-ab364c013aca.md)
