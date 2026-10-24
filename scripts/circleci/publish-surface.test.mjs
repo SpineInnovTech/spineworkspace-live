@@ -1,0 +1,133 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { parse } from "yaml";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const publicKeys = ["API_BASE_URL", "STREAM_URL", "POSTHOG_KEY", "SENTRY_DSN", "LANDING_URL", "DESCOPE_PROJECT_ID"];
+
+function runPublisher(overrides = {}) {
+  const temporary = mkdtempSync(path.join(tmpdir(), "frontend-publisher-"));
+  const log = path.join(temporary, "calls.jsonl");
+  const executable = path.join(temporary, "pnpm");
+  writeFileSync(executable, `#!${process.execPath}\n` + `
+import fs from "node:fs";
+const args = process.argv.slice(2);
+const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.startsWith("NEXT_PUBLIC_") || key.startsWith("NEXT_PRIVATE_")));
+fs.appendFileSync(process.env.PUBLISH_TEST_LOG, JSON.stringify({ args, environment }) + "\\n");
+if (process.env.PUBLISH_TEST_FAIL_BUILD === "true" && args.includes("build")) process.exit(42);
+`, { mode: 0o755 });
+  // Do not let a test remove another release session's shared planning marker.
+  writeFileSync(path.join(temporary, "rm"), "#!/usr/bin/env bash\nexit 0\n", { mode: 0o755 });
+  const environment = { ...process.env };
+  for (const key of publicKeys) {
+    delete environment[`NEXT_PUBLIC_${key}`];
+    delete environment[`VITE_${key}`];
+  }
+  try {
+    const result = spawnSync("bash", ["scripts/circleci/publish-surface.sh"], {
+      cwd: root,
+      encoding: "utf8",
+      env: {
+        ...environment,
+        PATH: `${temporary}${path.delimiter}${process.env.PATH}`,
+        PUBLISH_TEST_LOG: log,
+        COMPONENT: "pages",
+        PAGES_TARGET: "web",
+        ENVIRONMENT: "dev",
+        DRY_RUN: "true",
+        ...overrides,
+      },
+    });
+    assert.ifError(result.error);
+    let calls = [];
+    try { calls = readFileSync(log, "utf8").trim().split("\n").filter(Boolean).map(JSON.parse); }
+    catch (error) { if (error.code !== "ENOENT") throw error; }
+    return { ...result, calls };
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+}
+
+for (const target of ["web", "marketing"]) {
+  for (const environment of ["dev", "prod"]) {
+    for (const dryRun of ["true", "false"]) {
+      test(`${target} ${environment} ${dryRun === "true" ? "dry run" : "publish"} uses its existing Worker configuration`, () => {
+        const result = runPublisher({ PAGES_TARGET: target, ENVIRONMENT: environment, DRY_RUN: dryRun });
+        assert.equal(result.status, 0, result.stderr);
+        const prefix = ["--filter", `@spineworkspace/${target}`, "exec"];
+        const selection = environment === "prod" ? ["--env", "prod"] : [];
+        assert.deepEqual(result.calls.map(({ args }) => args), [
+          [...prefix, "opennextjs-cloudflare", "build", ...selection],
+          dryRun === "true"
+            ? [...prefix, "wrangler", "deploy", ...selection, "--dry-run"]
+            : [...prefix, "opennextjs-cloudflare", "deploy", ...selection],
+        ]);
+        for (const call of result.calls) {
+          assert.equal(call.environment.NEXT_PRIVATE_STANDALONE, "true");
+          assert.equal(call.environment.NEXT_PRIVATE_OUTPUT_TRACE_ROOT, root.replace(/\/$/, ""));
+          assert.equal(call.args.includes("pages"), false);
+        }
+      });
+    }
+  }
+}
+
+test("web build preserves current public values and accepts legacy CI secret names", () => {
+  const result = runPublisher({
+    NEXT_PUBLIC_API_BASE_URL: "https://current.invalid",
+    VITE_API_BASE_URL: "https://legacy.invalid",
+    VITE_DESCOPE_PROJECT_ID: "public-project-id",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.calls[0].environment.NEXT_PUBLIC_API_BASE_URL, "https://current.invalid");
+  assert.equal(result.calls[0].environment.NEXT_PUBLIC_DESCOPE_PROJECT_ID, "public-project-id");
+});
+
+test("production alias resolves to the existing prod Worker configuration", () => {
+  const result = runPublisher({ ENVIRONMENT: "production" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.calls[0].args.slice(-2), ["--env", "prod"]);
+});
+
+test("a failed build never reaches a publishing or packaging command", () => {
+  const result = runPublisher({ DRY_RUN: "false", PUBLISH_TEST_FAIL_BUILD: "true" });
+  assert.equal(result.status, 42);
+  assert.equal(result.calls.length, 1);
+  assert.equal(result.calls[0].args.includes("build"), true);
+});
+
+for (const [label, overrides, message] of [
+  ["retired environment", { ENVIRONMENT: "test" }, /inactive/],
+  ["retired auth frontend", { PAGES_TARGET: "auth" }, /Auth browser entry is owned by web/],
+  ["unknown frontend", { PAGES_TARGET: "other" }, /invalid frontend target/],
+  ["invalid dry-run mode", { DRY_RUN: "yes" }, /DRY_RUN must be true or false/],
+]) {
+  test(`${label} fails before any deployment tool runs`, () => {
+    const result = runPublisher(overrides);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, message);
+    assert.deepEqual(result.calls, []);
+  });
+}
+
+test("the manual frontend workflow preserves protected production authorization", () => {
+  const workflow = parse(readFileSync(path.join(root, ".github/workflows/deploy-cloudflare.yml"), "utf8"));
+  assert.deepEqual(Object.keys(workflow.on), ["workflow_dispatch"]);
+  const job = workflow.jobs["validate-and-release"];
+  assert.match(job.environment, /inputs\.environment == 'production' && 'production'/);
+  const authorization = job.steps.find((step) => step.name === "Validate production authorization");
+  assert.match(authorization.if, /inputs\.environment == 'production'/);
+  assert.match(authorization.run, /refs\/heads\/main/);
+  assert.match(authorization.run, /inputs\.confirm_production/);
+  assert.match(authorization.run, /-z "\$TEST_RELEASE_EVIDENCE"/);
+  const publish = job.steps.find((step) => step.run === "bash scripts/circleci/publish-surface.sh");
+  assert.ok(publish);
+  assert.ok(job.steps.indexOf(authorization) < job.steps.indexOf(publish));
+  assert.equal(publish.env.COMPONENT, "pages");
+  assert.match(publish.env.DRY_RUN, /inputs\.dry_run/);
+});

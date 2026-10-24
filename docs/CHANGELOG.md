@@ -22,6 +22,14 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI / SPINE-OPS]** Make actual Workbench views central and consolidate the public frontend (2026-10-24).
+  - Replace the small three-domain preview with a full-width dashboard, Canvas, structured-table, pipeline and editable-draft showcase. Capture active registered frontend routes at desktop/mobile widths with fictional Northstar data; preserve the unavailable live-update state and unsaved draft boundary. Use one public stylesheet and one capture presentation component; retire duplicate marketing dashboards, lens doors and obsolete catalogs.
+  - Align maintained frontend release paths with existing OpenNext Workers; prevent historical scripts from publishing a competing Pages frontend. Repair public screenshot zoom positioning/focus/reduced motion and quantity editing.
+  - **Proof:** 82 marketing tests, 18 focused web tests and 43 publisher/policy tests pass; 22 apex pages and 13 domain roots pass local responsive/accessibility checks. Source builds, types, lint, packaging, browser and publication receipts are recorded in the evidence.
+  - **Boundary:** Public screenshots use fictional read models. Standalone Document/Database/Graph integration, legacy Canvas streaming and signed-in founder review remain open. No backend capabilities or identity privileges are invented.
+  - **Trace:** SPINE-UI · SPINE-PROJ · SPINE-OPS.
+  - **Evidence:** [workbench-public-showcase.md](evidence/2026-10-24/workbench-public-showcase.md).
+
 - **[SPINE-UI / SPINE-AUTH / SPINE-OPS]** Replace stale Solutions pages with thirteen domain entry points (2026-10-24).
   - Route every public IA area directly to its shared web-owned subdomain landing: domain features, actual Workbench captures, recovered workspace pricing and local login. Keep the apex navigation right-aligned and public styling on shared brand tokens. Preserve verified membership and operator boundaries; old entry links retain safe context.
   - **Proof:** 110 marketing, 7 shared routing/pricing and 31 focused web tests pass; all 22 apex pages and 13 domain roots pass local responsive/accessibility checks. Actual frontend captures include explicit fictional labels and provenance. Production builds, typechecks, lint, architecture and packaging are recorded in the evidence.

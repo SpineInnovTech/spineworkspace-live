@@ -1,3 +1,5 @@
+> **Current implementation note — founder direction, 24 October 2026:** The later user instructions explicitly authorize concise visual copy, three right-aligned navigation items, actual labelled product captures and thirteen web-owned subdomain solution roots. Those presentation/routing decisions supersede conflicting older examples below. The product meaning and governance boundaries remain authoritative. `ProductFrame`, `components/product-site.css`, `app/globals.css` and `lib/site-structure.ts` are the active public implementation; retired templates are preserved in Git history.
+
 # MARKETING CANON — FROZEN POSITIONING & GOVERNANCE POLICY
 
 > **Status: FROZEN & CONSTITUTIONALLY PROTECTED**  

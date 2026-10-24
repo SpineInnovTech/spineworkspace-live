@@ -69,7 +69,7 @@ describe("Canon Guard: homepage (section 01, verbatim)", () => {
   });
 
   it("uses the actual frontend capture gallery", () => {
-    expect(homeSource).toContain("<WorkbenchHeroPreview priority");
+    expect(homeSource).toContain("<WorkbenchShowcase priority");
   });
 });
 

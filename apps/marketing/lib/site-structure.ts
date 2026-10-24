@@ -26,6 +26,7 @@ export const SITE_NAV: NavGroup[] = [
     label: "Product",
     href: "/",
     children: [
+      { label: "Workbench", href: "/platform/workbench" },
       { label: "How it works", href: "/how-it-works" },
       { label: "Guided example", href: "/demo" },
       { label: "Connections", href: "/connections" },
@@ -33,7 +34,6 @@ export const SITE_NAV: NavGroup[] = [
       { label: "Frequently asked questions", href: "/faq" },
       { label: "Platform overview", href: "/platform" },
       { label: "Fabric", href: "/platform/fabric" },
-      { label: "Workbench", href: "/platform/workbench" },
       { label: "Twin", href: "/platform/twin" },
       { label: "Runtime", href: "/platform/runtime" },
       { label: "Spine Network", href: "/platform/spine-network" },

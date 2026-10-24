@@ -9,7 +9,7 @@
 **Split (two sites, two repos — updated 2026-10-16):**
 
 - **Corporate site** — separate "spine marketing" repo at `https://spineinnovtech.spineworkspace.com`: who we are, what we are, the company introduction, the full product catalog, blog, and platform essays. Owned by **Spine InnovTech** (parent company; legal entity Spine InnovTech Private Limited).
-- **`apps/marketing` in this monorepo** — the **Spine Workspace product site** on `spineworkspace.com`: speaks for the product — what it is, the solutions it gives, the defensible moat, pricing, integrations, and contact. It also serves the per-lens sign-in doors on `*.spineworkspace.com`. The company story and product catalog stay on the corporate site; the product site attributes the company and links back to it.
+- **`apps/marketing` in this monorepo** — the **Spine Workspace product site** on `spineworkspace.com`: speaks for the product — what it is, the solutions it gives, the defensible moat, pricing, integrations, and contact. The thirteen domain roots and their login routes are owned by `apps/web`, on its existing Worker. The company story and product catalog stay on the corporate site; the product site attributes the company and links back to it.
 
 Read before changing `apps/marketing`:
 
@@ -20,14 +20,15 @@ Read before changing `apps/marketing`:
 
 Implementation:
 
-- `apps/marketing/lib/workspace-lenses.ts` — lens hosts, copy, auth return URLs.
-- `apps/marketing/app/page.tsx` — apex/lens route selection and positioning metadata.
-- `apps/marketing/components/product-home.tsx` — current apex homepage, inside `ProductFrame`.
-- `apps/marketing/components/workspace-preview.tsx` — eight-view illustrative preview.
-- `apps/marketing/lib/marketing-positioning.ts` — shared product name, hero copy, doctrine, and entry links.
-- `apps/marketing/components/lens-auth-door.tsx` — `{lens}.spineworkspace.com` doors.
-- `apps/marketing/middleware.ts` — apex path guard, lens auth redirects, misrouted work hosts → 404.
+- `apps/marketing/app/page.tsx` and `components/product-home.tsx` — apex product presentation.
+- `apps/marketing/lib/site-structure.ts`, `route-content.ts`, `marketing-positioning.ts` — concise public language, navigation and destinations.
+- `apps/marketing/components/workbench-showcase.tsx` — one public gallery of actual routed Workbench captures; no alternate dashboard implementation.
+- `apps/marketing/lib/workbench-screenshots.ts` and the current provenance manifest — reviewed dashboard, canvas, table, pipeline and editable-draft captures.
+- `apps/marketing/app/globals.css` and `components/product-site.css` — shared-token foundation and one component stylesheet.
+- `packages/workbench-config` — existing thirteen-domain catalog, entry paths and workspace pricing.
+- `apps/web/app/(public)/_components/solution-landing.tsx` — domain features, actual view, pricing and login.
+- `apps/marketing/middleware.ts` — apex ownership, compatibility aliases and safe app shortcuts. Identity, API and MCP hosts keep their actual owners.
 
-Legacy `workspace-landing.tsx`, `marketing-route.tsx`, and `workspace-homepage.tsx` remain in tree but are **not** routed from apex.
+Retired lens doors, reconstructed dashboards, duplicate preview wrappers and obsolete catalogs are preserved in Git history. They are no longer active product implementations.
 
 Continuity: `node scripts/marketing-sync-supermemory.mjs` when configured.

@@ -3,7 +3,6 @@ import { ArrowRight, Database, FileText, GitBranch, Layers, Link2, ShieldCheck, 
 import { MagicCard } from "@spineworkspace/design-system/components/magicui/magic-card";
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { WorkbenchHeroPreview } from "@/components/workbench/workbench-hero-preview";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 const ICONS = { context: Database, work: Layers, evidence: FileText, continuity: GitBranch, connection: Link2, control: ShieldCheck, twin: Sparkles, people: Users, workflow: Workflow };
@@ -14,8 +13,7 @@ export function ProductDetail({ path, sectionTitle, features, note, next }: {
   next: { heading: string; label: string; href: string };
 }) {
   return <ProductFrame>
-    <PageHero hero={path === "/platform/workbench" ? { ...ROUTE_HERO[path], visualSlug: undefined } : ROUTE_HERO[path]} />
-    {path === "/platform/workbench" ? <section className="ws-home-section ws-solution-story-preview" aria-label="Actual Workbench screenshots"><WorkbenchHeroPreview /></section> : null}
+    <PageHero hero={ROUTE_HERO[path]} />
     <section className="ws-home-section" aria-labelledby="detail-title">
       <div className="ws-section-intro"><h2 id="detail-title">{sectionTitle}</h2></div>
       <div className={`ws-detail-grid ${features.length === 4 ? "ws-detail-grid-four" : ""}`}>{features.map(feature => {

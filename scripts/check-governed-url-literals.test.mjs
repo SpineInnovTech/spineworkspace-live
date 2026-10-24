@@ -10,7 +10,7 @@ test("passes when strict files omit spineworkspace URLs", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "url-literals-"));
   await mkdir(path.join(root, "apps/marketing/lib"), { recursive: true });
   await writeFile(
-    path.join(root, "apps/marketing/lib/workspace-lenses.ts"),
+    path.join(root, "apps/marketing/lib/site-links.ts"),
     'import { SPINE_WORKSPACE_APEX } from "./runtime-url-bindings";\nexport const x = SPINE_WORKSPACE_APEX;\n',
     "utf8"
   );
@@ -28,7 +28,7 @@ test("fails when middleware embeds a product URL", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "url-literals-"));
   await mkdir(path.join(root, "apps/marketing/lib"), { recursive: true });
   await writeFile(
-    path.join(root, "apps/marketing/lib/workspace-lenses.ts"),
+    path.join(root, "apps/marketing/lib/site-links.ts"),
     "export const ok = true;\n",
     "utf8"
   );

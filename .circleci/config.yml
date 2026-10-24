@@ -26,7 +26,7 @@
 # `iw-providers` / existing GitHub Actions secrets):
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
 #   VITE_API_BASE_URL, VITE_STREAM_URL, VITE_POSTHOG_KEY, VITE_SENTRY_DSN,
-#   VITE_LANDING_URL, VITE_DESCOPE_PROJECT_ID   (Pages builds)
+#   VITE_LANDING_URL, VITE_DESCOPE_PROJECT_ID   (frontend Worker builds)
 # ────────────────────────────────────────────────────────────────────────────
 
 version: 2.1
@@ -53,7 +53,7 @@ parameters:
       Empty = normal test-gate pipeline. bootstrap = one-shot release plans for
       dev/prod (Smart Deployments environment registration). services = core Worker release via
       release:deploy (excludes gateway — use component=gateway), gateway =
-      Gateway promotion (contract-guarded), pages = Cloudflare Pages build+publish.
+      Gateway promotion (contract-guarded), pages = frontend Worker build+publish (compatibility selector).
   deploy_environment:
     type: enum
     enum: ["", "dev", "prod"]
@@ -73,7 +73,7 @@ parameters:
     type: enum
     enum: ["", "web", "marketing"]
     default: "web"
-    description: Pages application for component=pages.
+    description: Frontend Worker application for component=pages (compatibility selector).
   dry_run:
     type: boolean
     default: true
@@ -317,7 +317,7 @@ jobs:
             ENVIRONMENT="<< parameters.environment >>"
             SERVICE="<< parameters.service >>"
             if [ "$COMPONENT" = "pages" ]; then
-              echo "Pages release: policy + install validated (no release:check surface, mirrors deploy-cloudflare.yml)."
+              echo "Frontend Worker release: policy + install validated (no release:check surface, mirrors deploy-cloudflare.yml)."
               exit 0
             fi
             pnpm run release:check -- --environment "$ENVIRONMENT" --service "$SERVICE"

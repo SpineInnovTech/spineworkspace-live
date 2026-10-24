@@ -34,7 +34,7 @@
     },
     {
       "name": "marketing",
-      "description": "Cloudflare Pages marketing application"
+      "description": "OpenNext Cloudflare marketing Worker + Assets"
     },
     {
       "name": "gateway",

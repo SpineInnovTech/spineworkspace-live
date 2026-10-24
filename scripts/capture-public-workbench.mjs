@@ -17,6 +17,7 @@ const { chromium } = fromWeb("playwright");
 const sharp = createRequire(fromWeb.resolve("next/package.json"))("sharp");
 const output = path.join(root, "apps/web/public/images/workbench/current");
 const sourceCommit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
+const sourceBuildId = fs.readFileSync(path.join(root, "apps/web/.next/BUILD_ID"), "utf8").trim();
 const basePort = 8792, gatewayPort = 8791, webPort = 3002;
 const children = [];
 let browser;
@@ -58,6 +59,9 @@ const targets = [
   { id: "people", route: "/work/domains/people/employees", projection: "humanresources", expected: "Example delivery lead" },
   { id: "legal", route: "/work/domains/legal/contracts", projection: "legal", expected: "Northstar rollout agreement" },
   { id: "platform", route: "/platform", projection: "platform", expected: "Platform" },
+  { id: "workbench-canvas", route: "/work/domains/sales/pipeline", projection: "sales", expected: "Northstar rollout expansion", selection: "canvas", captureState: "Authorized spatial Canvas slot with fictional opportunity records; live updates unavailable; no node actions invoked.", knownLimitations: ["Canvas SSE still requires legacy Clerk tenant context; spatial records are provided by the authorized projection."] },
+  { id: "workbench-table", route: "/work/domains/finance/invoices", projection: "finance", expected: "EXAMPLE-001", captureState: "Routed Finance Invoices table with read-only fictional records; no invoice actions invoked." },
+  { id: "workbench-editable", route: "/work/domains/revops/territories", projection: "revops", expected: "Northstar rollout coverage", selection: "territory-draft", captureState: "Unsaved territory draft form in the routed RevOps editable view; no local save, proposal, approval or external write submitted." },
 ];
 try {
   fs.mkdirSync(output, { recursive: true });
@@ -84,13 +88,29 @@ try {
       if (target.table) await page.getByRole("button", { name: "Table", exact: true }).click();
       try { await page.locator("main").getByText(target.expected, { exact: false }).filter({ visible: true }).first().waitFor({ state: "visible", timeout: 30000 }); }
       catch (error) { console.error((await page.locator("main").innerText()).slice(0,5000)); throw error; }
+      if (target.selection === "canvas") {
+        await page.getByRole("navigation", { name: "Work region slots" }).getByRole("button", { name: "Canvas", exact: true }).click();
+        await page.getByTestId("canvas-node-count").filter({ hasText: "2 authorized entities" }).waitFor();
+        await page.getByRole("heading", { name: "Northstar rollout expansion", exact: true }).waitFor();
+        await page.getByText("Live updates unavailable", { exact: true }).waitFor();
+        if (mobile) {
+          await page.getByRole("button", { name: "Zoom Out", exact: true }).click();
+          await page.getByRole("heading", { name: "Northstar rollout expansion", exact: true }).locator("..").scrollIntoViewIfNeeded();
+        }
+      }
+      if (target.selection === "territory-draft") {
+        await page.getByRole("button", { name: /^New Territor/ }).click();
+        await page.getByPlaceholder("Enter title...").fill("Northstar rollout coverage review");
+        await page.getByRole("heading", { name: "Create New Territories Draft", exact: true }).waitFor();
+        await page.getByRole("button", { name: "Save Local Draft", exact: true }).waitFor();
+      }
       await page.evaluate(() => document.fonts.ready);
-      if (mobile) await page.locator("main").getByText(target.expected, { exact: false }).filter({ visible: true }).first().scrollIntoViewIfNeeded();
+      if (mobile && !target.selection) await page.locator("main").getByText(target.expected, { exact: false }).filter({ visible: true }).first().scrollIntoViewIfNeeded();
       if (response.status() !== 200 || external.length || errors.length) throw Error(JSON.stringify({ target, status: response.status(), external, errors }));
       const image = await page.screenshot();
       const filename = `${target.id}${mobile ? "-mobile" : ""}.webp`;
       await sharp(image).webp({ quality: 92 }).toFile(path.join(output, filename));
-      captures.push({ ...target, file: `/images/workbench/current/${filename}`, ...viewport, sourceCommit, capturedAt: new Date().toISOString(), dataMode: "fictional", fixtureSha256, alt: `Actual ${target.id} product view with the fictional Northstar account scenario.`, status: response.status(), errors, external });
+      captures.push({ ...target, file: `/images/workbench/current/${filename}`, ...viewport, sourceCommit, sourceBuildId, capturedAt: new Date().toISOString(), dataMode: "fictional", fixtureSha256, alt: `Actual ${target.id} product view with the fictional Northstar account scenario.`, status: response.status(), errors, external });
       fs.writeFileSync(provenanceFile, JSON.stringify({ sourceCommit, dataMode: "fictional", captures }, null, 2));
       console.log(`Captured ${filename}`);
       await context.close();

@@ -62,7 +62,7 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
       "Explore the main working place for role-aware context, investigation, commitments, proposals and human review.",
     eyebrow: "THE MAIN WORKING PLACE",
     heading: "Your work, with context.",
-    intro: ["Review accounts, commitments and proposals in views matched to your responsibilities."],
+    intro: ["Dashboards, visual canvases, structured records and editable drafts. Your work stays connected to its context."],
     primary: { label: "Walk through an example", href: "/demo" },
     secondary: { label: "Get started", href: "/get-started" },
     visualSlug: "workbench",

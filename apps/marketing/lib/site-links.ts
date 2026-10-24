@@ -1,6 +1,7 @@
 import { canonicalProductPath } from "@spineworkspace/workbench-config";
 import {
   AUTH_ORIGIN,
+  subdomainWorkspaceUrl,
   SPINE_INNOVLABS_SITE,
   SPINE_WORKSPACE_APEX,
   SPINE_WORKSPACE_APP,
@@ -63,7 +64,7 @@ export const SITE_LINKS = {
   login: appAuthUrl("login"),
   authLogin: `${authOrigin}/login`,
   authSignup: `${authOrigin}/signup`,
-  documentation: "https://docs.spineworkspace.com/",
+  documentation: `${subdomainWorkspaceUrl("docs")}/`,
 } as const;
 
 /** Explicit site attribution; never copy the current URL's auth or return parameters. */

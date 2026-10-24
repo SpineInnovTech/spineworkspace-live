@@ -1,6 +1,6 @@
 # Public website and thirteen domain entry points
 
-Status: **Proven locally**. Publication is a separate receipt below when completed.
+Status: **Published** for source `5f249f588`; the subsequent Workbench-first consolidation is tracked in [workbench-public-showcase.md](workbench-public-showcase.md).
 
 The founder's latest decision replaces the earlier five Solutions pages with thirteen IA-based subdomain roots. Earlier marketing revisions remain in Git history; no reset or competing domain landing implementation is introduced. The apex keeps 22 rendered pages. Its six former Solutions pages are temporary compatibility entries; `/solutions` returns to the homepage selector. The menu and footer link directly to domain roots.
 
@@ -51,6 +51,10 @@ The user asked to recover the prior calculation. Founder commit `3972d527324d241
 
 ## Publication and follow-up
 
-Publish the verified web version first, retain its previous version for rollback, then attach only missing canonical domain roots and publish marketing. No blanket host redirect or protocol cutover is involved. Existing observed versions at preflight: web `8396410e-c5bf-45a4-a884-b7e7202af92a`, marketing `dcacb156-4b7b-4be0-a0b2-c4b18fe8636e`; both were uploaded outside this source commit at 06:22 UTC. Recheck before activation. The earlier web upload hit Cloudflare 100328 (Free CPU entitlement); billing cannot be inspected through the OAuth connector. Publication status must come from the actual new upload/deployment response.
+Source `5f249f588645378a14669f2379c9355e2c551f6f` was published on 24 October: web version `49604eaa-47ed-4a24-b9e7-d9297fb0bdaa`, deployment `8d1bca7f-c194-43c0-a577-7b5a2b2fd1de`; marketing version `32d7c615-e97f-4968-8a6f-42fdc50e1e00`, deployment `fec32ba7-a836-46fc-9248-747f6d4f65e5`. Rollback versions remain web `8396410e-c5bf-45a4-a884-b7e7202af92a` and marketing `dcacb156-4b7b-4be0-a0b2-c4b18fe8636e`. Workers Paid now accepts the existing 30,000 ms web CPU setting; the earlier entitlement blocker is resolved.
+
+Fresh ownership inspection found five canonical roots with placeholder proxied AAAA records and no Worker owner. After backing up and verifying those exact placeholders, `cs`, `revops`, `operations`, `product` and `engineering` were attached to the existing web Worker. All thirteen now have that owner. No new Worker, API/OAuth/MCP owner or blanket host redirect was introduced. The account has no Pages projects and no remaining test-domain attachments.
+
+Live reads verified all 22 apex pages and 13 domain roots, Spine social metadata and the six legacy Solutions aliases. Browser interaction review passed navigation/domain content/login-link checks but exposed unreliable native screenshot zoom and number-field editing. Those findings, their concrete follow-up and the next publication receipt belong to the Workbench showcase evidence. No live signed-in journey is inferred from public checks.
 
 Public-site review precedes a secure signed-in founder review. Current actual captures also expose follow-up product presentation work: the dense work-domain strip, narrow specialist layouts and unavailable Platform capabilities. These are not silently replaced with reconstructed dashboards. ChatGPT identity sign-in remains explicitly deferred.

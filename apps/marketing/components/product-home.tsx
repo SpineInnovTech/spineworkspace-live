@@ -2,7 +2,7 @@ import { ArrowRight, CheckCheck, FileText, GitBranch, Layers, Link2, MessageSqua
 import { DotPattern } from "@spineworkspace/design-system/components/magicui/dot-pattern";
 import { MagicCard } from "@spineworkspace/design-system/components/magicui/magic-card";
 import { BentoGrid } from "@spineworkspace/design-system/components/magicui/bento-grid";
-import { WorkbenchHeroPreview } from "@/components/workbench/workbench-hero-preview";
+import { WorkbenchShowcase, WorkbenchShowcaseLink } from "@/components/workbench-showcase";
 import { publicSolutions } from "@spineworkspace/workbench-config";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
@@ -38,10 +38,11 @@ export function ProductHome() {
           <p className="ws-eyebrow">{HERO.eyebrow}</p>
           <h1 id="home-title" className="ws-home-title">{HERO.headline} <em>{HERO.accent}</em></h1>
           <p className="ws-home-lead">{HERO.lead}</p>
-          <div className="ws-cta-row"><a className="ws-btn ws-btn-primary" href="#solutions">Get started<ArrowRight size={16} aria-hidden="true" /></a><a className="ws-btn ws-btn-secondary" href="#how-it-works">See how it works</a></div>
+          <div className="ws-cta-row"><a className="ws-btn ws-btn-primary" href="#solutions">Get started<ArrowRight size={16} aria-hidden="true" /></a><a className="ws-btn ws-btn-secondary" href="/platform/workbench">Explore the Workbench</a></div>
         </div>
-        <div className="ws-home-hero-visual"><WorkbenchHeroPreview priority /></div>
+        <div className="ws-home-hero-visual"><WorkbenchShowcase priority /></div>
       </div>
+      <div className="ws-workbench-home-link"><WorkbenchShowcaseLink /></div>
     </section>
 
     <section className="ws-home-section" id="how-it-works" aria-labelledby="how-title">

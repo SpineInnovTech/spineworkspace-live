@@ -56,48 +56,34 @@ case "$COMPONENT" in
     fi
     ;;
 
-  pages)
-    if [ "$PAGES_TARGET" = "web" ]; then
-      export NEXT_PUBLIC_API_BASE_URL="${VITE_API_BASE_URL:-}"
-      export NEXT_PUBLIC_STREAM_URL="${VITE_STREAM_URL:-}"
-      export NEXT_PUBLIC_POSTHOG_KEY="${VITE_POSTHOG_KEY:-}"
-      export NEXT_PUBLIC_SENTRY_DSN="${VITE_SENTRY_DSN:-}"
-      export NEXT_PUBLIC_LANDING_URL="${VITE_LANDING_URL:-}"
-      export NEXT_PUBLIC_DESCOPE_PROJECT_ID="${VITE_DESCOPE_PROJECT_ID:-}"
-      pnpm --filter @spineworkspace/web build
-      project="spineworkspace"
-      output="apps/web/out"
-    elif [ "$PAGES_TARGET" = "marketing" ]; then
-      pnpm --filter @spineworkspace/marketing build
-      project="spineworkspace-marketing"
-      output="apps/marketing/out"
-    elif [ "$PAGES_TARGET" = "auth" ]; then
-      pnpm --filter @spineworkspace/one-access-auth build
-      if [ "$DRY_RUN" != "true" ]; then
-        fail "PAGES_TARGET=auth build OK but Pages publish is not wired (needs static/OpenNext output); use dry-run until ops adds deploy target"
-      fi
-      echo "dry run — built auth (one-access), not publishing."
-      rm -f /tmp/cc_release_planned
-      exit 0
-    else
-      fail "invalid PAGES_TARGET: $PAGES_TARGET (web|marketing|auth)"
-    fi
-
+  pages) # Compatibility selector: frontend publication now uses existing OpenNext Workers.
+    case "$DRY_RUN" in true|false) ;; *) fail "DRY_RUN must be true or false" ;; esac
+    case "$PAGES_TARGET" in
+      web)
+        package="@spineworkspace/web"
+        export NEXT_PUBLIC_API_BASE_URL="${NEXT_PUBLIC_API_BASE_URL:-${VITE_API_BASE_URL:-}}"
+        export NEXT_PUBLIC_STREAM_URL="${NEXT_PUBLIC_STREAM_URL:-${VITE_STREAM_URL:-}}"
+        export NEXT_PUBLIC_POSTHOG_KEY="${NEXT_PUBLIC_POSTHOG_KEY:-${VITE_POSTHOG_KEY:-}}"
+        export NEXT_PUBLIC_SENTRY_DSN="${NEXT_PUBLIC_SENTRY_DSN:-${VITE_SENTRY_DSN:-}}"
+        export NEXT_PUBLIC_LANDING_URL="${NEXT_PUBLIC_LANDING_URL:-${VITE_LANDING_URL:-}}"
+        export NEXT_PUBLIC_DESCOPE_PROJECT_ID="${NEXT_PUBLIC_DESCOPE_PROJECT_ID:-${VITE_DESCOPE_PROJECT_ID:-}}"
+        ;;
+      marketing) package="@spineworkspace/marketing" ;;
+      auth) fail "Auth browser entry is owned by web; identity protocols retain their service owner." ;;
+      *) fail "invalid frontend target: $PAGES_TARGET (web|marketing)" ;;
+    esac
+    export NEXT_PRIVATE_STANDALONE=true
+    export NEXT_PRIVATE_OUTPUT_TRACE_ROOT="$PWD"
+    worker_args=()
+    if [ "$ENVIRONMENT" = "prod" ]; then worker_args+=(--env prod); fi
+    # Worker names, assets, service bindings and domains come from each app's Wrangler configuration.
+    pnpm --filter "$package" exec opennextjs-cloudflare build "${worker_args[@]}"
     if [ "$DRY_RUN" = "true" ]; then
-      echo "dry run — built $PAGES_TARGET, not publishing."
-      rm -f /tmp/cc_release_planned
-      exit 0
-    fi
-
-    if [ "$ENVIRONMENT" = "prod" ]; then
-      branch="main"
+      pnpm --filter "$package" exec wrangler deploy "${worker_args[@]}" --dry-run
     else
-      branch="$ENVIRONMENT"
+      pnpm --filter "$package" exec opennextjs-cloudflare deploy "${worker_args[@]}"
     fi
-    pnpm exec wrangler pages deploy "$output" \
-      --project-name="$project" \
-      --branch="$branch" \
-      --commit-dirty=true
+    rm -f /tmp/cc_release_planned
     ;;
 
   *)

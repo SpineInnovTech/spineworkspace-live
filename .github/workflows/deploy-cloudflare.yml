@@ -1,17 +1,17 @@
 # ────────────────────────────────────────────────────────────────────────
-# Manual Cloudflare Pages release
+# Manual Cloudflare frontend Worker release
 #
 # Production publishing is deliberately impossible from push events. A
 # production release must be dispatched from main, explicitly confirmed,
 # carry validation evidence, and pass the protected production environment.
 # ────────────────────────────────────────────────────────────────────────
-name: Release Pages Manually
+name: Release Frontend Workers Manually
 
 on:
   workflow_dispatch:
     inputs:
       target:
-        description: "Pages application"
+        description: "Frontend Worker application"
         required: true
         default: web
         type: choice
@@ -42,7 +42,7 @@ on:
         type: string
 
 concurrency:
-  group: pages-release-${{ inputs.target }}-${{ inputs.environment }}
+  group: frontend-worker-release-${{ inputs.target }}-${{ inputs.environment }}
   cancel-in-progress: false
 
 permissions:
@@ -94,49 +94,25 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build web
-        if: ${{ inputs.target == 'web' }}
-        run: pnpm --filter @spineworkspace/web build
+      - name: Build and publish selected frontend Worker
         env:
+          COMPONENT: pages # compatibility selector in the shared release runner
+          PAGES_TARGET: ${{ inputs.target }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NEXT_PUBLIC_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
           NEXT_PUBLIC_STREAM_URL: ${{ secrets.VITE_STREAM_URL }}
           NEXT_PUBLIC_POSTHOG_KEY: ${{ secrets.VITE_POSTHOG_KEY }}
           NEXT_PUBLIC_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
           NEXT_PUBLIC_LANDING_URL: ${{ secrets.VITE_LANDING_URL }}
           NEXT_PUBLIC_DESCOPE_PROJECT_ID: ${{ secrets.VITE_DESCOPE_PROJECT_ID }}
-
-      - name: Build marketing
-        if: ${{ inputs.target == 'marketing' }}
-        run: pnpm --filter @spineworkspace/marketing build
-
-      - name: Publish selected Pages application
-        if: ${{ inputs.dry_run != true }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ "${{ inputs.environment }}" = "production" ]; then
-            branch="main"
-          else
-            branch="dev"
-          fi
-
-          if [ "${{ inputs.target }}" = "web" ]; then
-            project="spineworkspace"
-            output="apps/web/out"
-          else
-            project="spineworkspace-marketing"
-            output="apps/marketing/out"
-          fi
-
-          pnpm exec wrangler pages deploy "$output" \
-            --project-name="$project" \
-            --branch="$branch" \
-            --commit-dirty=true
+        run: bash scripts/circleci/publish-surface.sh
 
       - name: Release summary
         run: |
-          echo "## Pages Release" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Frontend Worker Release" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Target:** ${{ inputs.target }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Environment:** ${{ inputs.environment }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Mode:** ${{ inputs.dry_run == true && 'dry run' || 'published' }}" >> "$GITHUB_STEP_SUMMARY"
