@@ -98,7 +98,7 @@
       "environment": "dev",
       "branch": "dev",
       "rootDirectory": ".",
-      "buildCommand": "pnpm run test:workbench-recovery && pnpm --filter @spineworkspace/web exec opennextjs-cloudflare build",
+      "buildCommand": "pnpm run test:workbench-recovery && pnpm --filter @spineworkspace/contracts build && pnpm --filter @spineworkspace/web exec opennextjs-cloudflare build",
       "deployCommand": "pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy",
       "pathIncludes": [
         "apps/web/**",

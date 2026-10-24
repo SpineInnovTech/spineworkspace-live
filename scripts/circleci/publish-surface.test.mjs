@@ -20,6 +20,7 @@ const args = process.argv.slice(2);
 const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.startsWith("NEXT_PUBLIC_") || key.startsWith("NEXT_PRIVATE_")));
 fs.appendFileSync(process.env.PUBLISH_TEST_LOG, JSON.stringify({ args, environment }) + "\\n");
 if (process.env.PUBLISH_TEST_FAIL_GATE === "true" && args.includes("test:workbench-recovery")) process.exit(41);
+if (process.env.PUBLISH_TEST_FAIL_OPENNEXT === "true" && args.includes("opennextjs-cloudflare") && args.includes("build")) process.exit(43);
 if (process.env.PUBLISH_TEST_FAIL_BUILD === "true" && args.includes("build")) process.exit(42);
 `, { mode: 0o755 });
   // Do not let a test remove another release session's shared planning marker.
@@ -70,6 +71,7 @@ for (const target of ["web", "marketing"]) {
         const selection = environment === "prod" ? ["--env", "prod"] : [];
         assert.deepEqual(result.calls.map(({ args }) => args), [
           ["run", "test:workbench-recovery"],
+          ["--filter", "@spineworkspace/contracts", "build"],
           [...prefix, "opennextjs-cloudflare", "build", ...selection],
           [...prefix, "tsc", "--noEmit"],
           dryRun === "true"
@@ -100,14 +102,14 @@ test("web build preserves current public values and accepts legacy CI secret nam
 test("production alias resolves to the existing prod Worker configuration", () => {
   const result = runPublisher({ ENVIRONMENT: "production" });
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(result.calls[1].args.slice(-2), ["--env", "prod"]);
+  assert.deepEqual(result.calls[2].args.slice(-2), ["--env", "prod"]);
 });
 
-test("a failed build never reaches a publishing or packaging command", () => {
+test("a failed shared contracts build prevents the frontend build and publication", () => {
   const result = runPublisher({ DRY_RUN: "false", PUBLISH_TEST_FAIL_BUILD: "true" });
   assert.equal(result.status, 42);
   assert.equal(result.calls.length, 2);
-  assert.equal(result.calls[1].args.includes("build"), true);
+  assert.deepEqual(result.calls[1].args, ["--filter", "@spineworkspace/contracts", "build"]);
 });
 
 for (const [label, overrides, message] of [
@@ -184,4 +186,19 @@ test("production web obtains public build defaults from its existing Wrangler au
   const variables = source.match(/"NEXT_PUBLIC_DESCOPE_PROJECT_ID": "([^"]+)"/)[1];
   assert.equal(result.calls[1].environment.NEXT_PUBLIC_DESCOPE_PROJECT_ID, variables);
   assert.ok(result.calls[1].environment.NEXT_PUBLIC_GATEWAY_URL.startsWith("https://"));
+});
+
+
+test("a failed OpenNext build after contracts never reaches typecheck or publication", () => {
+  const result = runPublisher({ DRY_RUN: "false", PUBLISH_TEST_FAIL_OPENNEXT: "true" });
+  assert.equal(result.status, 43);
+  assert.equal(result.calls.length, 3);
+  assert.deepEqual(result.calls[1].args, ["--filter", "@spineworkspace/contracts", "build"]);
+  assert.equal(result.calls[2].args.includes("opennextjs-cloudflare"), true);
+});
+test("standalone production frontend build shortcuts prepare shared contracts", () => {
+  for (const app of ["web", "marketing"]) {
+    const pkg = JSON.parse(readFileSync(path.join(root, `apps/${app}/package.json`), "utf8"));
+    assert.match(pkg.scripts["build:cf:prod"], /^pnpm --filter @spineworkspace\/contracts build && /);
+  }
 });

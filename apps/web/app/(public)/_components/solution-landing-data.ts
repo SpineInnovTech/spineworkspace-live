@@ -9,5 +9,5 @@ export function solutionCapture(solution: PublicSolution): PublicWorkbenchCaptur
   const desktop = provenance.captures.find(capture => capture.id === id && capture.width > 700);
   const mobile = provenance.captures.find(capture => capture.id === id && capture.width < 700);
   if (!desktop || !mobile) return null;
-  return { desktop: desktop.file, mobile: mobile.file, title: `${solution.label} Workbench`, alt: `Actual ${solution.label} product view with the explicitly fictional Northstar example scenario.`, width: desktop.width, height: desktop.height, sourceCommit: desktop.sourceCommit, capturedAt: desktop.capturedAt };
+  return { desktop: desktop.file, mobile: mobile.file, title: `${solution.label} Workbench`, alt: `Actual ${solution.label} product view with the explicitly fictional Northstar example scenario.`, width: desktop.width, height: desktop.height, sourceCommit: desktop.sourceCommit, capturedAt: desktop.capturedAt, route: desktop.route, sourceBuildId: desktop.sourceBuildId, fixtureSha256: desktop.fixtureSha256, dataMode: "fictional" };
 }

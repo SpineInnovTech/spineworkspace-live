@@ -10,11 +10,19 @@ export type CurrentWorkbenchId =
   | "operations"
   | "workbench-canvas"
   | "workbench-table"
-  | "workbench-editable";
+  | "workbench-editable"
+  | "workbench-documents"
+  | "workbench-graph"
+  | "workbench-analytics"
+  | "workbench-twin";
 export const WORKBENCH_VIEWS = [
   "account-success",
   "workbench-canvas",
   "workbench-table",
+  "workbench-documents",
+  "workbench-graph",
+  "workbench-analytics",
+  "workbench-twin",
   "sales",
   "workbench-editable",
 ] as const satisfies readonly CurrentWorkbenchId[];
@@ -28,6 +36,10 @@ const CURRENT_TITLES: Record<CurrentWorkbenchId, string> = {
   "workbench-canvas": "Canvas",
   "workbench-table": "Tables & records",
   "workbench-editable": "Editable views",
+  "workbench-documents": "Documents",
+  "workbench-graph": "Graph",
+  "workbench-analytics": "Analytics",
+  "workbench-twin": "Twin",
 };
 const CURRENT_DESCRIPTIONS: Partial<Record<CurrentWorkbenchId, string>> = {
   "account-success": "Account health, commitments and next steps in one view.",
@@ -35,6 +47,10 @@ const CURRENT_DESCRIPTIONS: Partial<Record<CurrentWorkbenchId, string>> = {
   "workbench-table": "Inspect structured records in the authorized Workbench table.",
   sales: "Follow opportunities through the sales pipeline.",
   "workbench-editable": "Prepare a territory record draft. The example is unsaved.",
+  "workbench-documents": "Edit a document beside the authorized account records.",
+  "workbench-graph": "Explore relationships in the current account context.",
+  "workbench-analytics": "Read supplied business KPIs without replacing missing values.",
+  "workbench-twin": "Review contextual work and pending proposals with the Twin.",
 };
 /** Select only reviewed captures from the current build, never historical fallback images. */
 export function currentWorkbenchCapture(id: CurrentWorkbenchId): CapturedWorkbenchView {
@@ -56,5 +72,9 @@ export function currentWorkbenchCapture(id: CurrentWorkbenchId): CapturedWorkben
     height: desktop.height,
     sourceCommit: desktop.sourceCommit,
     capturedAt: desktop.capturedAt,
+    route: desktop.route,
+    sourceBuildId: desktop.sourceBuildId,
+    fixtureSha256: desktop.fixtureSha256,
+    dataMode: "fictional",
   };
 }

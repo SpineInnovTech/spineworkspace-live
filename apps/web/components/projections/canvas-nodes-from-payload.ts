@@ -70,8 +70,8 @@ export function canvasNodesFromPayload(
   }
 
   const cols = 3;
-  const xGap = 280;
-  const yGap = 160;
+  const xGap = 320;
+  const yGap = 240;
   const originX = 64;
   const originY = 64;
 

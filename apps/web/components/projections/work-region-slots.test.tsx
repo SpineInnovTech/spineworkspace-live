@@ -185,6 +185,20 @@ describe("Recovered canonical Workbench modes", () => {
     expect(screen.getByTestId("canvas-node-count").textContent).toBe("1 authorized entities");
     expect(await screen.findByTestId("canvas-surface")).toBeTruthy();
   });
+  it("keeps readable relationship neighbors of other types in Graph", async () => {
+    location.query = "mode=graph&entity=account-1";
+    const profile = baseProfile(), selected = { ...view, entity: "account" };
+    const authorizedPayload = payloadFor(profile, selected);
+    authorizedPayload.workbench.entities = {
+      account: [{ id: "account-1", name: "Account", entity_type: "account", metadata: {} }],
+      task: [{ id: "task-1", name: "Review evidence", entity_type: "task", metadata: {} }],
+    };
+    authorizedPayload.workbench.relationships = [{ source_entity_id: "account-1", target_entity_id: "task-1" }];
+    mount(profile, selected, { authorizedPayload });
+    await screen.findByTestId("routed-canvas-document");
+    expect(documentSurface.current.authorizedGraphNodes.map((node: any) => node.id)).toEqual(["account-1", "task-1"]);
+    expect(documentSurface.current.authorizedGraphNodes[0].connections).toEqual(["task-1"]);
+  });
   it("opens the existing block library through Documents without a ninth primary mode", async () => {
     mount(); await userEvent.click(screen.getByRole("button", { name: "Library" }));
     expect(routerReplace.mock.calls.at(-1)![0]).toContain("mode=documents&library=blocks");

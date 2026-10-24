@@ -1,7 +1,7 @@
 {
   "schemaVersion": "workbench-view-reconciliation.v1",
   "sourceCatalog": "packages/workbench-config/src/workbook-view-catalog.ts",
-  "generatedFromCommit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+  "generatedFromCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
   "activation": "none; source reconciliation only",
   "totals": {
     "native": 151,
@@ -42,7 +42,7 @@
         "normalizedView": "all-work"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b3b5176fccc578395ef47b4b2c5b9c93ed99e1f08c38705a263913ec0140a5be"
       },
@@ -94,7 +94,7 @@
         "normalizedView": "dashboard"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "395e621ef8ce9582b584df88602a9fd2f79417a2118c4b516ff4ffeeb293f49b"
       },
@@ -146,7 +146,7 @@
         "normalizedView": "founder-ops"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "bbb1c79ebd759ef568eef1909bfeb69d8419061abb5671592b9bcdd8223bd41a"
       },
@@ -198,7 +198,7 @@
         "normalizedView": "ceo"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "94a2797a85b56e109be24db37f6a859c41f2634de35a5c2efd7f94279fd6f992"
       },
@@ -250,7 +250,7 @@
         "normalizedView": "coo"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "9293976f228bfac8a5f9270ec0d74f17ded387443b1b02f7d0b32b6ee7428310"
       },
@@ -302,7 +302,7 @@
         "normalizedView": "strategy-leadership"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "833d5e1eb36ed84f4b93fef091bcb66886cfa990697852342074248b232447db"
       },
@@ -354,7 +354,7 @@
         "normalizedView": "all-work"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b3b5176fccc578395ef47b4b2c5b9c93ed99e1f08c38705a263913ec0140a5be"
       },
@@ -458,7 +458,7 @@
         "normalizedView": "pipeline"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "4b962bde460b59a25c71af2e1cc6f377d49868c4cf0bb54dfc997700f638636f"
       },
@@ -510,7 +510,7 @@
         "normalizedView": "accounts"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "9fa7cd8251cec8a210b37f68a2c2bc90a093365201d8a546d902296872df3696"
       },
@@ -563,7 +563,7 @@
         "normalizedView": "contacts"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "00e65b4611c7934aa4459e0421e454282be2d067b63d7d82e5b2ede36785b511"
       },
@@ -615,7 +615,7 @@
         "normalizedView": "pipeline"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "4b962bde460b59a25c71af2e1cc6f377d49868c4cf0bb54dfc997700f638636f"
       },
@@ -667,7 +667,7 @@
         "normalizedView": "deals"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "673204506a50b6ddaa15d1b973125072033134d54961e366aa13f6679bfcbd44"
       },
@@ -720,7 +720,7 @@
         "normalizedView": "analytics"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "00e65b4611c7934aa4459e0421e454282be2d067b63d7d82e5b2ede36785b511"
       },
@@ -809,7 +809,7 @@
         "normalizedView": "activities"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "00e65b4611c7934aa4459e0421e454282be2d067b63d7d82e5b2ede36785b511"
       },
@@ -1046,7 +1046,7 @@
         "normalizedView": "all-work"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b3b5176fccc578395ef47b4b2c5b9c93ed99e1f08c38705a263913ec0140a5be"
       },
@@ -1098,7 +1098,7 @@
         "normalizedView": "capacity"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "ad9319af6710f3cc49867053a398999318e4ac56e8e9df06c4c929a438402e9a"
       },
@@ -1151,7 +1151,7 @@
         "normalizedView": "commissions"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "013071aa09b3cb5284c4fd2e9ebda2de0f14a629b92449e5ece86a1d79ead3de"
       },
@@ -1204,7 +1204,7 @@
         "normalizedView": "dashboard"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "84ec74e9485571ef6bc879fbceead33541f35449308418db921c08c9753d3628"
       },
@@ -1256,7 +1256,7 @@
         "normalizedView": "deals"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "bedbada4422575df3e45ad08f29120b01724508d20e4a1538516bed5fb6d8dec"
       },
@@ -1309,7 +1309,7 @@
         "normalizedView": "decision-log"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b24586836af932c78194ab241beade205fb6cddeb0c95ebf349bb86cae46dee7"
       },
@@ -1362,7 +1362,7 @@
         "normalizedView": "forecasting"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "df900de4299e124b353fb3720b4af98177efa8923835bc8838cbcf179c2e9b30"
       },
@@ -1415,7 +1415,7 @@
         "normalizedView": "pending-review"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "e5970e4da37d97a85691782e54ee13e9f8de26f326279ea32bbc7f0593945bba"
       },
@@ -1468,7 +1468,7 @@
         "normalizedView": "pipeline"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "ce76a5b2408fcd0e4d7808832c319fc63ba943977c89a08f5a2e3d821502c13e"
       },
@@ -1520,7 +1520,7 @@
         "normalizedView": "quotas"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "56d383a29e1996494bf36fefccef328fbc68ba39884253f6da04ad0610ec27d7"
       },
@@ -1573,7 +1573,7 @@
         "normalizedView": "territories"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "e13d1661b9dc7cf10643a933651d468cd243cced26408592989cb5a99ca92ce4"
       },
@@ -1626,7 +1626,7 @@
         "normalizedView": "forecast"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "ce76a5b2408fcd0e4d7808832c319fc63ba943977c89a08f5a2e3d821502c13e"
       },
@@ -1678,7 +1678,7 @@
         "normalizedView": "quota"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "ce76a5b2408fcd0e4d7808832c319fc63ba943977c89a08f5a2e3d821502c13e"
       },
@@ -1730,7 +1730,7 @@
         "normalizedView": "cohorts"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "ce76a5b2408fcd0e4d7808832c319fc63ba943977c89a08f5a2e3d821502c13e"
       },
@@ -1782,7 +1782,7 @@
         "normalizedView": "team"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "ce76a5b2408fcd0e4d7808832c319fc63ba943977c89a08f5a2e3d821502c13e"
       },
@@ -1834,7 +1834,7 @@
         "normalizedView": "metrics"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "ce76a5b2408fcd0e4d7808832c319fc63ba943977c89a08f5a2e3d821502c13e"
       },
@@ -1886,7 +1886,7 @@
         "normalizedView": "analytics"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "ce76a5b2408fcd0e4d7808832c319fc63ba943977c89a08f5a2e3d821502c13e"
       },
@@ -1938,7 +1938,7 @@
         "normalizedView": "all-work"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b3b5176fccc578395ef47b4b2c5b9c93ed99e1f08c38705a263913ec0140a5be"
       },
@@ -2042,7 +2042,7 @@
         "normalizedView": "csm-accounts-hub"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "5ed1ba6953135f8923e072ff3f6fe8eca3ae13e4cf782f57146af63348867893"
       },
@@ -2094,7 +2094,7 @@
         "normalizedView": "cs-accounts"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "8e495b94984e718f33d25ebd338b31059b45bcd1e64a97d32896c336f29fc57c"
       },
@@ -2146,7 +2146,7 @@
         "normalizedView": "account-360"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "3d2a25a0806902fc457af5909373d5938d9cd03600cf79c8431bb9b4ddad578f"
       },
@@ -2198,7 +2198,7 @@
         "normalizedView": "cs-account-detail"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "9d4cab313f1d5b26104ad8811dafbaf6e6e30cf9a3c51dd01365d53ee51687e8"
       },
@@ -2250,7 +2250,7 @@
         "normalizedView": "account-master"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "bd2302c194a0b29f82353083725372bdb404a032c603b575cbd5021e341951a3"
       },
@@ -2302,7 +2302,7 @@
         "normalizedView": "account-health"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b4da2af2d7c6a7f401e81be4f14f72a07c4f22990b1a7f28da412643555431e1"
       },
@@ -2354,7 +2354,7 @@
         "normalizedView": "at-risk"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "7836680d1e85834f1d522afc70dc9ce8be3c2e7856bc62ff7033aa98951fa9a8"
       },
@@ -2406,7 +2406,7 @@
         "normalizedView": "account-team"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b8d811390ed8c90b6620938131391a850c9eac1b124ab0dfe78e8172646bdba6"
       },
@@ -2458,7 +2458,7 @@
         "normalizedView": "cs-contacts"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "7a8e26d8d060af28a71368dde7d2b99b45d3b677b616c870f9bda759ad146eec"
       },
@@ -2510,7 +2510,7 @@
         "normalizedView": "cs-meetings"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "e25ed282e9e01478b5740def7aae991e196340fdfa7b1a2b41cf4ed89bfc284a"
       },
@@ -2562,7 +2562,7 @@
         "normalizedView": "engagement-log"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "78b8a83a290570856a808c7cf703dbae248b774c48c4e7b13f284cf5ff52a41b"
       },
@@ -2614,7 +2614,7 @@
         "normalizedView": "cs-decision-log"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "48a59a7a93b68ac9b7307f25f8f6315496ca28fc83ccac6fab2519f864cfe383"
       },
@@ -2666,7 +2666,7 @@
         "normalizedView": "success-plans"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "ec8b555381ee1777f7ef4f75e262f4537f65efe4d30e98f26c9052bafd709766"
       },
@@ -2718,7 +2718,7 @@
         "normalizedView": "initiatives"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "3a3fedb52bf1fe77ec17efe0b466c89316774a2810ff9072815a878076e85b95"
       },
@@ -2770,7 +2770,7 @@
         "normalizedView": "strategic-objectives"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "5b1da23885f4e254c69b3019f459d85605f4d65535bdd54012e1f317c20d3136"
       },
@@ -2822,7 +2822,7 @@
         "normalizedView": "stakeholder-outcomes"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "92114629730e792fbbd399205f69031c3c81ccee544cca292bf671d2cf7f8fe0"
       },
@@ -2874,7 +2874,7 @@
         "normalizedView": "value-streams"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "f96b1f304ec19bcd853da23842b07fcb1150dac8f859d3026334fab7574a8d5d"
       },
@@ -2926,7 +2926,7 @@
         "normalizedView": "risk-register"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "f2fbdada4043a4f79f37dbef82d4595c46681395ce127400213c1ee1067294d8"
       },
@@ -2978,7 +2978,7 @@
         "normalizedView": "business-context"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "3095f85060906532f4dbe14d5fdcb247585a38655bc5705cec33b625868b63e9"
       },
@@ -3030,7 +3030,7 @@
         "normalizedView": "insights"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "361d0f8052ce100c3a06716445d690bc5f4d2952d2a2387c96a34797d13881b9"
       },
@@ -3082,7 +3082,7 @@
         "normalizedView": "company-growth"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "5ba8fb1ead6eb919c3bfee9f3a6d83222dd5950d025a08d25c524d5d1a90e9a9"
       },
@@ -3134,7 +3134,7 @@
         "normalizedView": "all-work"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b3b5176fccc578395ef47b4b2c5b9c93ed99e1f08c38705a263913ec0140a5be"
       },
@@ -3186,7 +3186,7 @@
         "normalizedView": "analytics"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "f5d7b6917ca9135428319e563aba0e6b40b0a77077b7c255c87690364fd9984d"
       },
@@ -3239,7 +3239,7 @@
         "normalizedView": "customers"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b2d17f0bdfc57bd8fc2736dbbb1069fb8806224b236c30937af3fd9e298a53c6"
       },
@@ -3292,7 +3292,7 @@
         "normalizedView": "dashboard"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "e78159f47377d0098b4c44c4244a24201913a4e93fedf22a4295dce3d13d48eb"
       },
@@ -3344,7 +3344,7 @@
         "normalizedView": "escalations"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "e85020af3b65d86cfa359a37c2ddbacc45f867013999da697c96a14f430f0c32"
       },
@@ -3396,7 +3396,7 @@
         "normalizedView": "fabric-admin"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "5105b6e003264bfbbfce859c383780e6d7cf053bb43659ca5ed25e039120c8f0"
       },
@@ -3449,7 +3449,7 @@
         "normalizedView": "knowledge"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "664d11f40529a17cc0a201586e0e5d30578465d65a7c742e59c0bab8c3333a32"
       },
@@ -3501,7 +3501,7 @@
         "normalizedView": "csat"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "1a6c884acb21f54ce0e67629db74cfd167d0d69878a4256db160e5077c0cab46"
       },
@@ -3554,7 +3554,7 @@
         "normalizedView": "sessions"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "47e48445d2898bf4fa36640ffc1e0b26dfbf78f418bbc81861f39a14d23fbd2b"
       },
@@ -3606,7 +3606,7 @@
         "normalizedView": "sla-dashboard"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "1985a55cbffd70d910fb1d0b7aac7b75a558dc51198ede8ed04b080a150effd3"
       },
@@ -3659,7 +3659,7 @@
         "normalizedView": "tickets"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "0358fd41526cdb7350fcb57cfb179e1581ce654c470aa495c47621fb6f3d6d6e"
       },
@@ -3711,7 +3711,7 @@
         "normalizedView": "all-work"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b3b5176fccc578395ef47b4b2c5b9c93ed99e1f08c38705a263913ec0140a5be"
       },
@@ -3763,7 +3763,7 @@
         "normalizedView": "analytics"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "9436774d7a1dc47b3cb2936ba655367e28188345b96a6eec538f799cb2633006"
       },
@@ -3816,7 +3816,7 @@
         "normalizedView": "attribution"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "807a73452e11de8a4be21e220c0fac8ee9037360fc2dd30a7d8b81fd2620f98c"
       },
@@ -3869,7 +3869,7 @@
         "normalizedView": "audiences"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "855d46a3abc99be341f40eb50a781333403bfdf80932496fd311ce1d2cd948a5"
       },
@@ -3922,7 +3922,7 @@
         "normalizedView": "blog"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "86fd9ed81abcf4922d16259afedd002fbaaec07ecda03565f24e03b1db3034f6"
       },
@@ -3975,7 +3975,7 @@
         "normalizedView": "campaigns"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "501ba42d65b4b644479a62ce988c3706ebcd114aa740264c68778e7a8a175bc5"
       },
@@ -4027,7 +4027,7 @@
         "normalizedView": "content"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "34f3c2d9bbe42fa6b36dc05482f39eb4d9093f73f0e1bf020cc4fb8a8ff375e5"
       },
@@ -4079,7 +4079,7 @@
         "normalizedView": "dashboard"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "e05b68fa3d0ede73884ea4b96421760c030ea196128090924f4f2c742406c436"
       },
@@ -4131,7 +4131,7 @@
         "normalizedView": "email"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "4367e9483a5db5479fa6dc71d0084115896bb6061cddc5754e88eb720951dd9b"
       },
@@ -4183,7 +4183,7 @@
         "normalizedView": "email-studio"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "0ee134727cb0a4f8631af75db940cfecb7378b5de613aa77936407e2dc700d99"
       },
@@ -4235,7 +4235,7 @@
         "normalizedView": "forms"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "711e5a7b3117c753dcad39f4b0fa7ebe4c496310f1f73054050f3cf25f733693"
       },
@@ -4288,7 +4288,7 @@
         "normalizedView": "launches"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "501ba42d65b4b644479a62ce988c3706ebcd114aa740264c68778e7a8a175bc5"
       },
@@ -4340,7 +4340,7 @@
         "normalizedView": "leads"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "855d46a3abc99be341f40eb50a781333403bfdf80932496fd311ce1d2cd948a5"
       },
@@ -4393,7 +4393,7 @@
         "normalizedView": "marketing-calendar"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "96a41e21ab522b0825665abeab308f3c7e2ece91c99199a59a08777868add6a1"
       },
@@ -4445,7 +4445,7 @@
         "normalizedView": "social"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "eec30830fd02e06c5437de0553b5306866796f02210c3030359450f02a12ea37"
       },
@@ -4498,7 +4498,7 @@
         "normalizedView": "website"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "86bd74d351322147e7ff0b23f04fd050929f558506e4c3f42e8652cb400dd86c"
       },
@@ -4550,7 +4550,7 @@
         "normalizedView": "all-work"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b3b5176fccc578395ef47b4b2c5b9c93ed99e1f08c38705a263913ec0140a5be"
       },
@@ -4602,7 +4602,7 @@
         "normalizedView": "banking"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "eb47176674d4edc87216e392b73c39f2c7572e68ef5cdde92c21686f5b5690d8"
       },
@@ -4655,7 +4655,7 @@
         "normalizedView": "budgets"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "3d8bb399ba21a95ac6eb989a253aeebea957f49c883c136408e1bb56caf6b1bb"
       },
@@ -4708,7 +4708,7 @@
         "normalizedView": "compliance"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "9a07fd566c62963b18f97408c043e993b75da3b4428f176d6084295b60666f84"
       },
@@ -4813,7 +4813,7 @@
         "normalizedView": "expenses"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "1d7e3015f6aadae5d76b6c3f76809c1b848599a8e9259cdd458a3f5be93f5dab"
       },
@@ -4865,7 +4865,7 @@
         "normalizedView": "forecasting"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "1d7e3015f6aadae5d76b6c3f76809c1b848599a8e9259cdd458a3f5be93f5dab"
       },
@@ -4917,7 +4917,7 @@
         "normalizedView": "investments"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "23c179b0b7c27ebf4aa0824406b5327fec756d3a2ad08d3375f6e47bfde732a2"
       },
@@ -4970,7 +4970,7 @@
         "normalizedView": "invoice-approvals"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "459898c00787cfe99f1e1696989ed68587e4635094c4c6da5b387234850c9f5f"
       },
@@ -5023,7 +5023,7 @@
         "normalizedView": "invoices"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "1d7e3015f6aadae5d76b6c3f76809c1b848599a8e9259cdd458a3f5be93f5dab"
       },
@@ -5075,7 +5075,7 @@
         "normalizedView": "payroll"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b3048f51d51faadf952fbe3ed5bf240a99cbe3e476fc613653f82620c76a48d1"
       },
@@ -5128,7 +5128,7 @@
         "normalizedView": "reports"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "1d7e3015f6aadae5d76b6c3f76809c1b848599a8e9259cdd458a3f5be93f5dab"
       },
@@ -5180,7 +5180,7 @@
         "normalizedView": "revenue"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "1d7e3015f6aadae5d76b6c3f76809c1b848599a8e9259cdd458a3f5be93f5dab"
       },
@@ -5232,7 +5232,7 @@
         "normalizedView": "subscriptions"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "974c26502245a993517cd442dbb86555c5fb0d89d226ec2df71b129e0100e823"
       },
@@ -5284,7 +5284,7 @@
         "normalizedView": "tax"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "56c03c115e27cea295cc40945dbb4e00b411cadbfbd22ab2e552a664a77022bc"
       },
@@ -5337,7 +5337,7 @@
         "normalizedView": "all-work"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b3b5176fccc578395ef47b4b2c5b9c93ed99e1f08c38705a263913ec0140a5be"
       },
@@ -5389,7 +5389,7 @@
         "normalizedView": "dashboard"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "c61169916e231fb4aef8da02960022e297dbad81ec126c8422e06cc1a63283f6"
       },
@@ -5441,7 +5441,7 @@
         "normalizedView": "bizops-today"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "11646b59d2f3521c0b665396778470b970d13c160c9297e3c2b63587b790c335"
       },
@@ -5493,7 +5493,7 @@
         "normalizedView": "business-intelligence"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "f0c191b7f50b9abad9a4ee4a82a0ff463b8d15ab034afd5bebb1ee2080a309a7"
       },
@@ -5545,7 +5545,7 @@
         "normalizedView": "ceo"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "94a2797a85b56e109be24db37f6a859c41f2634de35a5c2efd7f94279fd6f992"
       },
@@ -5597,7 +5597,7 @@
         "normalizedView": "cio-cto"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "4c4cff5e9125d905d19197b6e51ae596461829981e28f095821fb364ea545575"
       },
@@ -5701,7 +5701,7 @@
         "normalizedView": "coo"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "9293976f228bfac8a5f9270ec0d74f17ded387443b1b02f7d0b32b6ee7428310"
       },
@@ -5753,7 +5753,7 @@
         "normalizedView": "data-sources"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "755f1a199f507525caf74532850356b65c63c6de00a9be984a0f6a0e070d0839"
       },
@@ -5805,7 +5805,7 @@
         "normalizedView": "founder-ops"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "bbb1c79ebd759ef568eef1909bfeb69d8419061abb5671592b9bcdd8223bd41a"
       },
@@ -5857,7 +5857,7 @@
         "normalizedView": "governance"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "049dd87791e7c0279f2b1668e4353d979f08f805789ff22267ee182633ac39ed"
       },
@@ -5909,7 +5909,7 @@
         "normalizedView": "human-resources"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "3d8372d9539a43b7bba8625fc6ffa5159e20847865779f271446c454993b17fa"
       },
@@ -5961,7 +5961,7 @@
         "normalizedView": "integrations"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "a8c181a5ece3e1ff6b5587759dfe9393020bf9025b4970c96ec83a1cad5df64a"
       },
@@ -6013,7 +6013,7 @@
         "normalizedView": "iq-hub"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "e14f1e67a6787fa17e829a41dee6325b260b1918049e23fb87e14a00e0b71770"
       },
@@ -6065,7 +6065,7 @@
         "normalizedView": "knowledge-management"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "93096543a543ec4c9fbbfe1aa52a4f68ef9201c52cfc7e868c5d8d3e0960600f"
       },
@@ -6117,7 +6117,7 @@
         "normalizedView": "legal-compliance"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "1e1847964d6459ed0870fe531ca0f4d72cb0c83a554b401960a127fa26f8e281"
       },
@@ -6169,7 +6169,7 @@
         "normalizedView": "metrics"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "252d94f3417d2cbe922be854fcd93b80524408c5953f1597fe42b336c41594a8"
       },
@@ -6221,7 +6221,7 @@
         "normalizedView": "operations-center"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "f43e2b03ba4b69fff2d14f78e68ce05616f959e980c0e59aae9c5048dadd8085"
       },
@@ -6273,7 +6273,7 @@
         "normalizedView": "partnerships"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "8b0e2d95bedfb7c5b2b7588c904aa5ea8d093ec64261acb8aa8915de4bcdba5a"
       },
@@ -6325,7 +6325,7 @@
         "normalizedView": "product-views"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "f22fe7dcca67bb8bba9096cd23d4f03e84dca6318dfce16556cbeaa4d6d8eb4b"
       },
@@ -6377,7 +6377,7 @@
         "normalizedView": "strategic-hub"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "c61169916e231fb4aef8da02960022e297dbad81ec126c8422e06cc1a63283f6"
       },
@@ -6429,7 +6429,7 @@
         "normalizedView": "strategy-leadership"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "833d5e1eb36ed84f4b93fef091bcb66886cfa990697852342074248b232447db"
       },
@@ -6481,7 +6481,7 @@
         "normalizedView": "command-center"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "a73b0ab148d08b23701c166d429432178367f10d9f15ceba3fd1c4b0a9822752"
       },
@@ -6533,7 +6533,7 @@
         "normalizedView": "sales-hub"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "9efdb8b6766546ac70db1befb82190e361646d39bf4b8abc0c641b6a470ab82c"
       },
@@ -6585,7 +6585,7 @@
         "normalizedView": "crm"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "789163d4a3b49847e9b63710c7b479af87cef8a290d66aa8eadb49f1434ac60e"
       },
@@ -6637,7 +6637,7 @@
         "normalizedView": "accounts"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "ce5f436cc874a2b632afc4d2e3dce7261ff15cb68ebd635d187ad605ab7ff38c"
       },
@@ -6689,7 +6689,7 @@
         "normalizedView": "clients"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "fe2ab4f69e9d010589fb92a41e0fb437b418e8523517008f816023ea2bac2cf2"
       },
@@ -6741,7 +6741,7 @@
         "normalizedView": "tasks"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "0ca2c84ad80c5523eeca0c280f0c772def3d18952c51c603d2516948a9023cc7"
       },
@@ -6793,7 +6793,7 @@
         "normalizedView": "calendar"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b952aa28d81b9e4b7f6080f1071e9e75725d94277dcde015ac73db5d3ef13a18"
       },
@@ -6845,7 +6845,7 @@
         "normalizedView": "documents"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "70f89ba709b0cf26ef4cd87ddd263024a887cafbd52c09d302ce3dd73ea71dae"
       },
@@ -6897,7 +6897,7 @@
         "normalizedView": "workflows"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "fed1cf1876eafb58b266b5918663dfc80aebd617cee7f30b165f36601d9db38c"
       },
@@ -6949,7 +6949,7 @@
         "normalizedView": "analytics"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "c1bd2e376f729835fbbd141c6b412fd508747fe8624166699683087f9c9c7c1c"
       },
@@ -7001,7 +7001,7 @@
         "normalizedView": "all-work"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b3b5176fccc578395ef47b4b2c5b9c93ed99e1f08c38705a263913ec0140a5be"
       },
@@ -7053,7 +7053,7 @@
         "normalizedView": "all-work"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b3b5176fccc578395ef47b4b2c5b9c93ed99e1f08c38705a263913ec0140a5be"
       },
@@ -7105,7 +7105,7 @@
         "normalizedView": "analytics"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "0b9a914e82e256f0ef51c63da112b1d3d464bc282403a0e0d8dc473bd1547fcf"
       },
@@ -7157,7 +7157,7 @@
         "normalizedView": "architecture"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "ebec0a322ab333bc9d6eeeb10abf4019c4ae19b3d632390b2067d1cc7feb1de0"
       },
@@ -7209,7 +7209,7 @@
         "normalizedView": "bugs"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "0b9a914e82e256f0ef51c63da112b1d3d464bc282403a0e0d8dc473bd1547fcf"
       },
@@ -7261,7 +7261,7 @@
         "normalizedView": "code-reviews"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "f5ed228a5a497b4257c79449851d76f301dcbb1738450949f47a93de8bdf4d73"
       },
@@ -7314,7 +7314,7 @@
         "normalizedView": "dashboard"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "164fba35cad89a595339c0b3b192d15b4861e8185cd0c8e9abf7818ca2c9230c"
       },
@@ -7366,7 +7366,7 @@
         "normalizedView": "data-flow"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "7d9bb455ebe5dd83ed039987fdc98521de35b063b5e3518aaf06b1dfbffd78d2"
       },
@@ -7418,7 +7418,7 @@
         "normalizedView": "deployments"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b04120148715fae3e62456c2b900bc6d7d2a085bd7b97e545ab028900b4c47e6"
       },
@@ -7471,7 +7471,7 @@
         "normalizedView": "fabric-admin"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "46ab42f073211bc2b2cbb2c01a85deefbb4e0c0ba29aa4d74f093e92817eeb18"
       },
@@ -7524,7 +7524,7 @@
         "normalizedView": "features"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "9340b807cd8cbfee4885cf5972830858113e8bda59d1f5dd809ec2c24a1d3618"
       },
@@ -7576,7 +7576,7 @@
         "normalizedView": "feedback"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "0b9a914e82e256f0ef51c63da112b1d3d464bc282403a0e0d8dc473bd1547fcf"
       },
@@ -7628,7 +7628,7 @@
         "normalizedView": "incident-queue"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "4cf2fd9235c65ad17119efdc88bcdb021c793e33c796d85458cffb757f9bf958"
       },
@@ -7681,7 +7681,7 @@
         "normalizedView": "projects"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "19581746c6ad57761652e27ac8277644029928c664e9cb435921e6fd4fb3bccd"
       },
@@ -7733,7 +7733,7 @@
         "normalizedView": "releases"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "238b13907e42f573237bc76109be4290ad7b16280862e458fd8a915c27998166"
       },
@@ -7785,7 +7785,7 @@
         "normalizedView": "roadmap"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "0b9a914e82e256f0ef51c63da112b1d3d464bc282403a0e0d8dc473bd1547fcf"
       },
@@ -7837,7 +7837,7 @@
         "normalizedView": "settings"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "0c08f378e21f3368028fd5ad3cb8ac783d61d9546ff517207ef9ad69d7079db4"
       },
@@ -7890,7 +7890,7 @@
         "normalizedView": "sprints"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "0b9a914e82e256f0ef51c63da112b1d3d464bc282403a0e0d8dc473bd1547fcf"
       },
@@ -7942,7 +7942,7 @@
         "normalizedView": "tasks"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "9ac6b1c83cb42034e1614deb78246a523dd068b8e6a9a9abb344cec857af555e"
       },
@@ -7994,7 +7994,7 @@
         "normalizedView": "incidents"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "0b9a914e82e256f0ef51c63da112b1d3d464bc282403a0e0d8dc473bd1547fcf"
       },
@@ -8046,7 +8046,7 @@
         "normalizedView": "all-work"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b3b5176fccc578395ef47b4b2c5b9c93ed99e1f08c38705a263913ec0140a5be"
       },
@@ -8098,7 +8098,7 @@
         "normalizedView": "dashboard"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "c5e022501852750429c537da308ea504524f22c8130873c1d96d04c06cbb0de3"
       },
@@ -8150,7 +8150,7 @@
         "normalizedView": "human-resources"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "3d8372d9539a43b7bba8625fc6ffa5159e20847865779f271446c454993b17fa"
       },
@@ -8202,7 +8202,7 @@
         "normalizedView": "people"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "3d8372d9539a43b7bba8625fc6ffa5159e20847865779f271446c454993b17fa"
       },
@@ -8254,7 +8254,7 @@
         "normalizedView": "all-work"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b3b5176fccc578395ef47b4b2c5b9c93ed99e1f08c38705a263913ec0140a5be"
       },
@@ -8306,7 +8306,7 @@
         "normalizedView": "dashboard"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "464552d8aacb939b7f967b06d77347735a59002817297e681cdd4b5ac03de94e"
       },
@@ -8358,7 +8358,7 @@
         "normalizedView": "legal-compliance"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "1e1847964d6459ed0870fe531ca0f4d72cb0c83a554b401960a127fa26f8e281"
       },
@@ -8410,7 +8410,7 @@
         "normalizedView": "contracts"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "464552d8aacb939b7f967b06d77347735a59002817297e681cdd4b5ac03de94e"
       },
@@ -8462,7 +8462,7 @@
         "normalizedView": "all-work"
       },
       "source": {
-        "commit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+        "commit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
         "recovery": "surviving current implementation",
         "contentSha256": "b3b5176fccc578395ef47b4b2c5b9c93ed99e1f08c38705a263913ec0140a5be"
       },

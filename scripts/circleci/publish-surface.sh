@@ -94,6 +94,9 @@ case "$COMPONENT" in
     worker_args=()
     if [ "$ENVIRONMENT" = "prod" ]; then worker_args+=(--env prod); fi
     pnpm run test:workbench-recovery
+    # Public/workbench packages consume the declared contracts dist exports.
+    # Rebuild that one shared dependency before Next/OpenNext resolves types.
+    pnpm --filter @spineworkspace/contracts build
     # Worker names, assets, service bindings and domains come from each app's Wrangler configuration.
     pnpm --filter "$package" exec opennextjs-cloudflare build "${worker_args[@]}"
     pnpm --filter "$package" exec tsc --noEmit

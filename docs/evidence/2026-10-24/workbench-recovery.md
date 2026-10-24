@@ -73,3 +73,32 @@ approvals and no required-status-check rule. The legacy protection-detail 403 is
 integration's administration-read limit. CODEOWNERS/CI source alone does not enforce
 external required checks. Existing dev/staging/main lane drift must be reconciled while
 preserving ancestry; journey-relevant promotion still requires live-verification proof.
+
+
+## Committed source and public preview validation
+
+Recovery source `4933adf26ae75ad1a84ced65d16554e3ecca3cc8` built successfully.
+The [committed-build browser report](workbench-recovery-browser.json) records all eight
+modes, verified Work binding, entity selection, draft refresh/isolation, mobile behavior
+and denied scopes with zero page errors, outside requests or business mutations.
+
+Forty-six current desktop/mobile captures cover thirteen destinations and shared modes.
+Each asset records route, exact source SHA/build ID, date, dimensions, alt text and
+fictional-fixture hash; app data/authentication never import capture fixtures. The
+public gallery now includes Documents, Graph, Analytics and the existing Twin surface.
+Final visual inspection found the Graph's entity-type hint hid authorized neighbors;
+removing that filter is covered by a cross-type relationship regression. Only the
+related Canvas/Table/Documents/Graph captures need refresh after that final build.
+Unchanged captures retain their accurate original source provenance.
+
+Shared contract declarations must build before frontend compilation; release/native
+build paths now prepare only the existing contracts package. A failed dependency build
+cannot reach OpenNext or publication. No broad workspace build or new backend was added.
+
+The final integration branch is named `fix/recover-existing-workbench`, preserving the
+old `work` branch's deployed ancestry. The existing dev lane predates main. The user's
+explicit reconciliation instruction permits using this already-existing feature→dev PR
+as the narrow repair to the guard's pre-PR ordering check: the final feature must contain
+both fresh main and dev tips. That merge restores the invariant without a reset, force
+push or GitHub rules bypass. Ordinary dev→staging promotion follows; staging→main still
+requires current live-verification evidence and is not waived by local fixture checks.

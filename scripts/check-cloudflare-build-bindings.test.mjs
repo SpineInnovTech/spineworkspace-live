@@ -65,3 +65,11 @@ test("retired test lanes and stale organization bindings are rejected", () => {
 test("development native bindings do not invent missing backend dev Workers", () => {
   assert.deepEqual(manifest().bindings.filter(binding => binding.environment === "dev").map(binding => binding.service).sort(), ["gateway", "web"]);
 });
+
+
+test("native web development builds must prepare shared contracts before OpenNext", () => {
+  const value = manifest();
+  const binding = value.bindings.find(binding => binding.service === "web" && binding.environment === "dev");
+  binding.buildCommand = binding.buildCommand.replace("pnpm --filter @spineworkspace/contracts build && ", "");
+  assert.ok(validateBindings(value).some(error => error.includes("service-scoped build")));
+});

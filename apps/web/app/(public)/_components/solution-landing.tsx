@@ -5,16 +5,13 @@ import { useId, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronDown, Minus, Plus } from "lucide-react";
 import { MagicCard } from "@spineworkspace/design-system/components/magicui/magic-card";
 import { estimateWorkspacePrice, publicSolutionAuthPath, WORKSPACE_PRICING, type PublicSolution } from "@spineworkspace/workbench-config";
-import { WorkbenchCaptureGallery } from "@spineworkspace/design-system/components/workbench-capture-gallery";
+import { WorkbenchCaptureGallery, type CapturedWorkbenchView } from "@spineworkspace/design-system/components/workbench-capture-gallery";
 import { SpineLogo } from "@/components/brand/spine-logo";
 import "./solution-landing.css";
 
 const publicFont = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], display: "swap", variable: "--font-marketing" });
 
-export interface PublicWorkbenchCapture {
-  desktop: string; mobile: string; title: string; alt: string;
-  sourceCommit: string; capturedAt: string; width: number; height: number;
-}
+export type PublicWorkbenchCapture = Omit<CapturedWorkbenchView, "id" | "description">;
 function quantity(value: string, minimum: number): number | null {
   const number = Number(value);
   return value.trim() && Number.isSafeInteger(number) && number >= minimum && number <= 10000 ? number : null;

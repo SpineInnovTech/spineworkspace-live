@@ -27,7 +27,7 @@ export function validateBindings(manifest) {
     if (branch !== (environment === "dev" ? "dev" : "main")) errors.push(`${worker}: invalid build branch`);
     if (rootDirectory !== ".") errors.push(`${worker}: build must use repository root`);
     const expectedBuild = service === "web"
-      ? `pnpm run test:workbench-recovery && pnpm --filter @spineworkspace/web ${environment === "prod" ? "build:cf:prod" : "exec opennextjs-cloudflare build"}`
+      ? `pnpm run test:workbench-recovery && ${environment === "dev" ? "pnpm --filter @spineworkspace/contracts build && " : ""}pnpm --filter @spineworkspace/web ${environment === "prod" ? "build:cf:prod" : "exec opennextjs-cloudflare build"}`
       : `bash scripts/cloudflare-workers-build.sh ${service} ${environment} build`;
     const expectedDeploy = service === "web"
       ? `pnpm --filter @spineworkspace/web exec ${environment === "prod" ? "wrangler deploy --env prod --dry-run" : "opennextjs-cloudflare deploy"}`

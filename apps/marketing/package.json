@@ -10,7 +10,7 @@
     "test:e2e": "playwright test --config=playwright.config.ts",
     "verify:auth-entry": "node scripts/verify-auth-entry.mjs",
     "typecheck": "tsc --noEmit",
-    "build:cf:prod": "opennextjs-cloudflare build --env prod",
+    "build:cf:prod": "pnpm --filter @spineworkspace/contracts build && opennextjs-cloudflare build --env prod",
     "deploy:cf:prod": "cd ../.. && COMPONENT=pages PAGES_TARGET=marketing ENVIRONMENT=prod DRY_RUN=false bash scripts/circleci/publish-surface.sh"
   },
   "dependencies": {

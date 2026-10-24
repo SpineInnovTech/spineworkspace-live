@@ -51,7 +51,7 @@ function child(command, args, cwd, env = {}) {
 async function ready(url) { for (let i = 0; i < 60; i++) { try { if ((await fetch(url)).ok) return; } catch { /* Retry until the loopback server is ready. */ } await new Promise(resolve => setTimeout(resolve, 500)); } throw Error(`Local capture server did not start: ${url}`); }
 
 const targets = [
-  { id: "my-work", route: "/work?projection=account-success", projection: "account-success", expected: "Health Distribution" },
+  { id: "my-work", route: "/work?projection=account-success", projection: "account-success", expected: "Prepare the account review" },
   { id: "account-success", route: "/work/domains/customer-success/dashboard?entity=example-account&workId=example-work-1", projection: "account-success", expected: "Health Distribution" },
   { id: "technical-account-success", route: "/work/domains/customer-success/dashboard?projection=technical-account-success", projection: "technical-account-success", expected: "Northstar Example Co." },
   { id: "sales", route: "/work/domains/sales/pipeline", projection: "sales", expected: "Northstar rollout expansion" },
@@ -66,8 +66,8 @@ const targets = [
   { id: "people", route: "/work/domains/people/employees", projection: "humanresources", expected: "Example delivery lead" },
   { id: "legal", route: "/work/domains/legal/contracts", projection: "legal", expected: "Northstar rollout agreement" },
   { id: "platform", route: "/platform", projection: "platform", expected: "Platform" },
-  { id: "workbench-canvas", route: "/work/domains/sales/pipeline?mode=canvas&scope=personal&entity=example-opportunity-1&workId=example-work-1", projection: "sales", expected: "Northstar rollout expansion", captureState: "Authorized spatial Canvas with fictional opportunity records. Stream unavailability is explicit; no node actions invoked.", knownLimitations: ["The isolated capture has no live Canvas event stream."] },
-  { id: "workbench-table", route: "/work/domains/finance/invoices?mode=table&scope=personal&entity=example-invoice-1&workId=example-work-1", projection: "finance", expected: "Northstar platform subscription", captureState: "Routed database presentation of authorized Finance records. No source record write submitted." },
+  { id: "workbench-canvas", route: "/work/domains/sales/pipeline?mode=canvas&scope=personal&entity=example-opportunity-1", projection: "sales", expected: "Northstar rollout expansion", captureState: "Authorized spatial Canvas with fictional opportunity records. Stream unavailability is explicit; no node actions invoked.", knownLimitations: ["The isolated capture has no live Canvas event stream."] },
+  { id: "workbench-table", route: "/work/domains/finance/invoices?mode=table&scope=personal&entity=example-invoice-1", projection: "finance", expected: "Northstar platform subscription", captureState: "Routed database presentation of authorized Finance records. No source record write submitted." },
   { id: "workbench-editable", route: "/work/domains/revops/territories", projection: "revops", expected: "Northstar rollout coverage", selection: "territory-draft", captureState: "Unsaved territory draft in the routed RevOps editable view. No save, proposal, approval or external write submitted." },
   { id: "workbench-documents", route: "/work/domains/customer-success/dashboard?mode=documents&scope=personal&entity=example-account&workId=example-work-1", projection: "account-success", expected: "Northstar Example Co.", selection: "document-draft", captureState: "Local document composition over authorized example account records. Changes persist only in the local device draft; no provider or canonical write." },
   { id: "workbench-graph", route: "/work/domains/customer-success/dashboard?mode=graph&scope=personal&entity=example-account&workId=example-work-1", projection: "account-success", expected: "Northstar Example Co.", captureState: "Authorized record graph in the routed Workbench; no synthetic lineage or executed outcomes." },
@@ -113,12 +113,12 @@ try {
       if (new URL(target.route, "http://capture.invalid").searchParams.get("mode") === "canvas") {
         await page.getByTestId("canvas-node-count").filter({ hasText: "2 authorized entities" }).waitFor();
         await page.getByRole("heading", { name: "Northstar rollout expansion", exact: true }).waitFor();
-        await page.getByText("Live updates unavailable", { exact: true }).waitFor();
+        await page.getByText("Event transport unavailable", { exact: true }).waitFor();
       }
       if (target.selection === "document-draft") {
         await page.getByRole("textbox", { name: "Document title", exact: true }).fill("Northstar rollout review · Local draft");
         await page.getByRole("button", { name: "+ Text", exact: true }).click();
-        await page.getByRole("button", { name: "Edit Layout", exact: true }).click();
+        await page.getByTitle("Toggle block editing controls", { exact: true }).click();
         const paragraph = page.getByRole("textbox", { name: /^Edit paragraph/ }).last();
         await paragraph.fill("Confirm the integration milestone evidence with the technical owner before making a new commitment.");
         await paragraph.blur();
@@ -137,12 +137,12 @@ try {
       const filename = `${target.id}${mobile ? "-mobile" : ""}.webp`;
       await sharp(image).webp({ quality: 92 }).toFile(path.join(output, filename));
       captures.push({ ...target, file: `/images/workbench/current/${filename}`, ...viewport, sourceCommit, sourceBuildId, capturedAt: new Date().toISOString(), dataMode: "fictional", fixtureSha256, alt: `Actual ${target.id} product view with the fictional Northstar account scenario.`, status: response.status(), errors, external });
-      fs.writeFileSync(provenanceFile, JSON.stringify({ sourceCommit, dataMode: "fictional", captures }, null, 2));
+      fs.writeFileSync(provenanceFile, JSON.stringify({ sourceCommit, dataMode: "fictional", sourceBuilds: [...new Map(captures.map(capture => [capture.sourceCommit + ":" + capture.sourceBuildId, { sourceCommit: capture.sourceCommit, sourceBuildId: capture.sourceBuildId, fixtureSha256: capture.fixtureSha256 }])).values()], captures }, null, 2));
       console.log(`Captured ${filename}`);
       await context.close();
     }
   }
-  fs.writeFileSync(path.join(output, "provenance.json"), JSON.stringify({ sourceCommit, dataMode: "fictional", captures }, null, 2));
+  fs.writeFileSync(path.join(output, "provenance.json"), JSON.stringify({ sourceCommit, dataMode: "fictional", sourceBuilds: [...new Map(captures.map(capture => [capture.sourceCommit + ":" + capture.sourceBuildId, { sourceCommit: capture.sourceCommit, sourceBuildId: capture.sourceBuildId, fixtureSha256: capture.fixtureSha256 }])).values()], captures }, null, 2));
   if (!process.env.CAPTURE_OUTPUT_DIR) {
     const marketingOutput = path.join(root, "apps/marketing/public/images/workbench/current");
     fs.mkdirSync(marketingOutput, { recursive: true });

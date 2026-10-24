@@ -30,9 +30,13 @@ describe("One public-site implementation", () => {
       expect(capture.width).toBe(1600);
       expect(capture.height).toBe(1000);
     }
-    expect(provenance.captures).toHaveLength(36);
+    expect(provenance.captures).toHaveLength(46);
     for (const capture of provenance.captures) {
       expect(capture.dataMode).toBe("fictional");
+      expect(capture.sourceCommit).toMatch(/^[a-f0-9]{40}$/);
+      expect(capture.sourceBuildId).toBeTruthy();
+      const pair = provenance.captures.filter(candidate => candidate.id === capture.id);
+      expect(new Set(pair.map(candidate => `${candidate.sourceCommit}:${candidate.sourceBuildId}:${candidate.fixtureSha256}`)).size).toBe(1);
       expect(capture.status).toBe(200);
       expect(capture.fixtureSha256).toMatch(/^[a-f0-9]{64}$/);
       expect(capture.errors).toEqual([]);

@@ -58,6 +58,7 @@ export function exampleEntities() {
 export function enrichProfile(profile) {
   const names = { "cs-today": "CS Today", "cs-accounts-hub": "Accounts", pipeline: "Pipeline", invoices: "Invoices", dashboard: "Dashboard", "operations-center": "Operations Center" };
   profile.selectedView.label = names[profile.selectedView.id] ?? profile.selectedView.label;
+  profile.selectedView.description = `Authorized ${profile.projectionId} ${profile.selectedView.label.toLowerCase()} context`;
   const candidates = exampleEntities();
   const domainType = {
     "account-success": "account", "technical-account-success": "account",
@@ -89,6 +90,11 @@ export function enrichPayload(payload) {
   if (projection === "revops" && wb.profile.selectedView.id === "territories") wb.entities = { territory: all.territory };
   if (["my-work", "all-work", "work"].includes(wb.profile.selectedView.id)) wb.entities = Object.fromEntries(["work", "goal", "decision", "account"].map(key => [key, all[key]]));
   if (projection === "account-success") wb.entities = Object.fromEntries(["account", "task_item", "engagement_log", "risk", "kpi", "work", "goal", "decision"].map(key => [key, all[key]]));
+  if (projection === "account-success") wb.relationships = [
+    { id: "example-account-task", tenant_id: TENANT, source_entity_id: "example-account", target_entity_id: "example-task", relationship_type: "has_task" },
+    { id: "example-account-risk", tenant_id: TENANT, source_entity_id: "example-account", target_entity_id: "example-risk", relationship_type: "has_risk" },
+    { id: "example-account-goal", tenant_id: TENANT, source_entity_id: "example-account", target_entity_id: "example-goal", relationship_type: "supports_goal" },
+  ];
   wb.timeline = ["Technical owner updated the milestone", "Support evidence attached to the review", "Customer follow-up prepared for review"].map((title, i) => ({ id: `example-event-${i}`, type: "record.updated", title, entity_id: "example-account", entity_type: "account", timestamp: stamp() }));
   wb.signals = [{ id: "example-signal", type: "commitment_review", severity: "high", entity_id: "example-account", entity_type: "account", title: "Integration milestone needs confirmation", description: "The latest update does not confirm the delivery date.", data: {}, created_at: stamp(), acknowledged: false }];
   wb.twinContext.recent_proposals = [{ id: "example-proposal", title: "Request a verified milestone update", description: "Ask the technical owner before making a new customer commitment.", status: "pending" }];

@@ -632,7 +632,6 @@ export function WorkRegionSlots({
     teamId: readyResult?.activeTeamId,
   };
   const graphNodes = canvasNodesFromPayload(authorizedPayload, {
-    entityHint: view.entity,
     limit: 50,
   });
   const documentBlocks: CanvasBlock[] = [

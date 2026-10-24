@@ -8,6 +8,7 @@ import "./workbench-capture-gallery.css";
 export interface CapturedWorkbenchView {
   id: string; title: string; desktop: string; mobile: string; alt: string;
   width: number; height: number; sourceCommit: string; capturedAt: string;
+  route: string; sourceBuildId: string; fixtureSha256: string; dataMode: "fictional";
   description?: string;
 }
 /** Actual frontend captures. Interaction switches images or enlarges them; it never simulates application actions. */
