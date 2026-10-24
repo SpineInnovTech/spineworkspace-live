@@ -76,20 +76,25 @@ export function canvasNodesFromPayload(
   const originY = 64;
 
   const relationshipTargets = new Map<string, string[]>();
+  const readableIds = new Set(flat.map(entity => entity.id));
   for (const rel of payload.workbench.relationships ?? []) {
     const source =
-      typeof (rel as unknown as { source_id?: string }).source_id === "string"
+      typeof rel.source_entity_id === "string"
+        ? rel.source_entity_id
+        : typeof (rel as unknown as { source_id?: string }).source_id === "string"
         ? (rel as unknown as { source_id: string }).source_id
         : typeof (rel as unknown as { from?: string }).from === "string"
           ? (rel as unknown as { from: string }).from
           : null;
     const target =
-      typeof (rel as unknown as { target_id?: string }).target_id === "string"
+      typeof rel.target_entity_id === "string"
+        ? rel.target_entity_id
+        : typeof (rel as unknown as { target_id?: string }).target_id === "string"
         ? (rel as unknown as { target_id: string }).target_id
         : typeof (rel as unknown as { to?: string }).to === "string"
           ? (rel as unknown as { to: string }).to
           : null;
-    if (!source || !target) continue;
+    if (!source || !target || !readableIds.has(source) || !readableIds.has(target)) continue;
     const list = relationshipTargets.get(source) ?? [];
     list.push(target);
     relationshipTargets.set(source, list);

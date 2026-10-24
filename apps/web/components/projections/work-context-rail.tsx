@@ -27,7 +27,7 @@ import type {
 import type { ContextActionOwner } from "@/components/context-actions/context-action-slot";
 
 function railDate(iso: string | undefined): string {
-  if (!iso) return "Today 09:05";
+  if (!iso) return "—";
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
     ? iso
@@ -41,7 +41,7 @@ export function WorkContextRail({
 }: {
   payload: AuthorizedProjectionPayload;
   activeContext: ActiveContextBundle | null;
-  onApproveProposal?: (proposalId: string, owner: ContextActionOwner) => void;
+  onApproveProposal?: (proposalId: string, owner: ContextActionOwner) => void | Promise<void>;
 }) {
   const { workbench } = payload;
   const business = activeContext?.businessContext;
@@ -50,6 +50,8 @@ export function WorkContextRail({
 
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
+  const [approving, setApproving] = useState(false);
+  const [approvalError, setApprovalError] = useState<string | null>(null);
 
   // Active or truthful empty goal context
   const goalTitle = business?.goalLabel ?? "—";
@@ -57,10 +59,7 @@ export function WorkContextRail({
     business?.objectiveLabel ??
     "No active goal linked to this operational context.";
 
-  const workId =
-    ((activeContext as unknown as { entityId?: string })?.entityId) ||
-    activeContext?.contextId ||
-    "—";
+  const workId = activeContext?.workRoot?.workId ?? "—";
   const ownerName =
     (business as any)?.owner ||
     (activeContext as any)?.owner ||
@@ -229,12 +228,7 @@ export function WorkContextRail({
             <button
               type="button"
               onClick={() => {
-                if (pendingProposal && onApproveProposal) {
-                  onApproveProposal(pendingProposal.id, {
-                    kind: pendingProposal.owner.kind,
-                    id: pendingProposal.owner.id,
-                  } as ContextActionOwner);
-                }
+                setApprovalError(null);
                 setReviewModalOpen(true);
               }}
               className="inline-flex min-h-9 w-full items-center justify-center rounded-lg bg-[#0176D3] px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5CAB]"
@@ -313,20 +307,29 @@ export function WorkContextRail({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  if (onApproveProposal) {
-                    onApproveProposal(pendingProposal.id, {
+                disabled={!onApproveProposal || approving}
+                onClick={async () => {
+                  if (!onApproveProposal || approving) return;
+                  setApproving(true);
+                  setApprovalError(null);
+                  try {
+                    await onApproveProposal(pendingProposal.id, {
                       kind: pendingProposal.owner.kind,
                       id: pendingProposal.owner.id,
                     } as ContextActionOwner);
+                    setReviewModalOpen(false);
+                  } catch {
+                    setApprovalError("Approval failed. The proposal remains pending; no completion is recorded.");
+                  } finally {
+                    setApproving(false);
                   }
-                  setReviewModalOpen(false);
                 }}
                 className="rounded-lg bg-[#0176D3] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0B5CAB]"
               >
-                Confirm Approval
+                {approving ? "Submitting approval…" : "Confirm Approval"}
               </button>
             </div>
+            {approvalError ? <p role="alert" className="mt-3 text-xs text-destructive">{approvalError}</p> : null}
           </div>
         </div>
       )}

@@ -213,8 +213,8 @@ export {
 export type { SidebarNavItem, CommonNavItem, CommonNavGroup } from "./sidebar-nav";
 
 import type { RoleConfig, RoleId } from "./types";
-export { PRODUCT_AREAS, BUSINESS_DOMAINS, LEGACY_PRODUCT_ROUTES, canonicalProductPath, domainViewPath, domainEntryPath, resolveDomainRoute, compatibilityDestination } from "./product-routes";
-export type { CompatibilityApp } from "./product-routes";
+export { PRODUCT_AREAS, BUSINESS_DOMAINS, LEGACY_PRODUCT_ROUTES, WORKBENCH_MODES, canonicalWorkbenchMode, workbenchModePath, canonicalProductPath, domainViewPath, domainEntryPath, resolveDomainRoute, compatibilityDestination } from "./product-routes";
+export type { CompatibilityApp, WorkbenchMode } from "./product-routes";
 import { roleConfigs } from "./generated/roles";
 
 /** Get role config by ID. */

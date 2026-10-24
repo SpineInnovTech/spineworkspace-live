@@ -18,3 +18,15 @@
 /AGENTS.md                @NirmalPrinceJ
 /.github/CODEOWNERS       @NirmalPrinceJ
 /.github/REPO_GUARDIAN.md @NirmalPrinceJ
+
+# Canonical Workbench contracts and their release gates require the same owner.
+/apps/web/app/(workspace)/work/ @NirmalPrinceJ
+/apps/web/components/projections/ @NirmalPrinceJ
+/apps/web/components/workbench/ @NirmalPrinceJ
+/apps/web/components/l1/ @NirmalPrinceJ
+/apps/web/components/domain-views/ @NirmalPrinceJ
+/apps/web/components/shell/ @NirmalPrinceJ
+/packages/workbench-config/ @NirmalPrinceJ
+/packages/design-system/ @NirmalPrinceJ
+/scripts/release/frontend-release* @NirmalPrinceJ
+/scripts/circleci/publish-surface* @NirmalPrinceJ

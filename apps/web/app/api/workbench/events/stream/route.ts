@@ -31,12 +31,14 @@ export async function GET(request: NextRequest) {
         Accept: "text/event-stream",
         "x-correlation-id": request.headers.get("x-correlation-id") || getCorrelationId(),
       },
+      cache: "no-store",
+      signal: request.signal,
     });
 
-    if (!response.ok || !response.body) {
+    if (!response.ok || !response.body || !response.headers.get("content-type")?.toLowerCase().startsWith("text/event-stream")) {
       return NextResponse.json(
         { error: "workbench_stream_unavailable" },
-        { status: response.status || 502 }
+        { status: response.ok ? 502 : response.status }
       );
     }
 

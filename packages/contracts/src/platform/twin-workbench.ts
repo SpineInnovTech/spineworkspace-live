@@ -93,6 +93,9 @@ export interface TwinBusinessContextBundle {
 
 export type WorkbenchSurface = "workbench" | "canvas" | "twin" | "library";
 
+/** The workbook's canonical presentation modes; none grants data or execution authority. */
+export type WorkbenchMode = "workbench" | "table" | "canvas" | "documents" | "graph" | "analytics" | "automations" | "twin";
+
 /**
  * @deprecated Use WorkbenchSurface instead.
  */

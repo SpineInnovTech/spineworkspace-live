@@ -3,17 +3,18 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { canonicalProductPath } from "@spineworkspace/workbench-config";
+import { canonicalProductPath, canonicalWorkbenchMode } from "@spineworkspace/workbench-config";
 
-/** Only the existing authorized projection is currently integrated as a Work mode. */
+/** Validate presentation syntax here; the authorized route runtime owns mode availability. */
 export function WorkModeBoundary({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const query = useSearchParams();
-  const mode = query.get("mode");
-  if (!mode || mode === "workbench") return children;
+  const mode = query.get("mode") ?? query.get("surface");
+  if (canonicalWorkbenchMode(mode)) return children;
 
   const supportedQuery = new URLSearchParams(query);
   supportedQuery.delete("mode");
+  supportedQuery.delete("surface");
   const supportedPath = canonicalProductPath(pathname + (supportedQuery.size ? `?${supportedQuery}` : "")) ?? "/work";
   return <section role="status" className="mx-auto max-w-3xl space-y-4 p-8">
     <h1 className="text-xl font-semibold">Work mode unavailable</h1>

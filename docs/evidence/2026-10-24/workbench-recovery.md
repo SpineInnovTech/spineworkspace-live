@@ -1,0 +1,75 @@
+# Authenticated Workbench recovery — 24 October 2026
+
+Status: locally verified; final committed-source build, captures and publication pending.
+
+The integration preserves deployed source `41595b843417cf606549a74ecaf1a23a5b8dc763`
+and its nine commits ahead of main `3f90b45ea2b2bd2145d4b26780f3439bc140cdfb`.
+No history reset or whole historical commit restoration was used. Bounded patches
+were integrated from isolated data, Canvas, renderer and publisher worktrees.
+
+## Recovery and ownership
+
+The [reconciliation matrix](workbench-view-reconciliation.json) covers 151 native
+views and 13 shared entries, exact renderer/source hashes, adapters, authorization,
+modes and status. 145 native entries bind existing renderers. Six Sales entries
+(Meetings, Territory, Account Plans, Stakeholders, Risks, Business Context) remain
+unavailable. Product/Platform workbook exceptions stay explicit. The 144 paired
+re-export wrappers remain intentional compatibility, not duplicate ownership.
+
+Presentation donors: `2d99d9858` (rich domain dashboards), `d4748254f` (mode bar and
+continuity layout). Runtime: `ProjectionRouteRuntime → WorkRegionSlots`, existing
+verified projection/session/context/capability adapters. No discarded theme,
+fixture account, default tenant or second authenticated shell was restored.
+`spinemarketing:70b01c65` remains visual/capture reference only.
+
+## Verification
+
+- `node scripts/check-workbench-recovery.mjs`: **322 checks passed** (224 web, 30 shared IA, 68 publisher/policy), covering the bounded blocking dashboard, exact
+  renderer, mode, metric, scope, draft, context and publisher preservation suite.
+- `apps/web` TypeScript check passes independently of Next's existing skipped
+  build-time type validation. Affected lint has zero errors and existing explicit-any
+  warnings. First integrated Next production build succeeds.
+- Additional affected access regression: 77 tests pass across member/operator,
+  tenant Admin, session identity, onboarding, canonical shell and contract tests.
+- Preliminary actual-build browser journey passes all eight modes and refresh,
+  Customer Success dashboard/Today structure, entity context, scoped local document
+  drafts and refresh, 390px mobile navigation, scope/foreign entity denial. Zero
+  page errors, outside-network requests or business mutations. This initial run
+  used uncommitted local source; committed-source results will be added below.
+- Nested mocked shell tests require the managed sandbox's process permission;
+  the non-escalated run's EPERM was an environment restriction. The escalated
+  gate passed without live publication credentials.
+
+## Explicit service boundaries
+
+Analytics renders supplied business KPIs only. Missing workflows are unavailable.
+Canvas uses the verified-session event transport, but current Gateway init/ping
+traffic is not evidence of live business change notifications. Only supported
+invalidation events refresh the projection; streams never inject authorized rows.
+Document edits are local drafts, partitioned by tenant, workspace, principal,
+projection, view, entity, Work and authorized scope/team. Source writes use existing
+server-reviewed capability plans; acknowledgement never means reconciliation.
+A URL Work hint is resolved by existing context fetch, and missing Work roots remain
+explicitly unavailable. Host/domain hints do not grant membership or operator access.
+
+## Publication and rollback
+
+Before this recovery, the active versions were freshly verified:
+
+| Worker | Active / recovery rollback version | Deployment | Source |
+| --- | --- | --- | --- |
+| spineworkspace-web | f87474d0-ce35-4d40-a47b-d5b1d7eadbad | 26ffce1c-1202-435f-bb42-8275c4472869 | 41595b843417cf606549a74ecaf1a23a5b8dc763 |
+| spineworkspace-marketing | e47efe06-ed17-4fc2-b00a-40fde59ea48d | 3e1da82b-0278-4783-a489-91679340acef | 41595b843417cf606549a74ecaf1a23a5b8dc763 |
+
+The existing manual GitHub frontend workflow is the sole normal production publisher.
+It stages inactive uploads and rechecks source/artifact/config and the expected live
+version before activation; receipts retain the previous immutable version. No recovery
+publication has occurred yet. Connected GitHub can merge PRs but exposes no workflow
+dispatch action; there is currently no authenticated GitHub browser session. This is
+an access/capability limit, not a Cloudflare Paid or Worker CPU failure.
+
+Read-only GitHub ruleset inspection found required PRs, resolved threads, zero required
+approvals and no required-status-check rule. The legacy protection-detail 403 is the
+integration's administration-read limit. CODEOWNERS/CI source alone does not enforce
+external required checks. Existing dev/staging/main lane drift must be reconciled while
+preserving ancestry; journey-relevant promotion still requires live-verification proof.

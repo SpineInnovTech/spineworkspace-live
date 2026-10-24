@@ -10,6 +10,20 @@ name: Release Frontend Workers Manually
 on:
   workflow_dispatch:
     inputs:
+      operation:
+        description: "Release a validated build or explicitly restore its recorded previous version"
+        required: true
+        default: release
+        type: choice
+        options: [release, rollback]
+      expected_active_version:
+        description: "Production publish/rollback: exact currently active Worker version UUID"
+        required: false
+        type: string
+      rollback_run_id:
+        description: "Rollback only: successful frontend release run containing its retained receipt"
+        required: false
+        type: string
       target:
         description: "Frontend Worker application"
         required: true
@@ -47,6 +61,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 env:
   NODE_VERSION: "22"
@@ -60,6 +75,9 @@ jobs:
     steps:
       - name: Checkout selected release commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -73,10 +91,23 @@ jobs:
       - name: Enforce manual deployment policy
         run: node scripts/check-deployment-policy.mjs
 
+      - name: Validate operation
+        env:
+          OPERATION: ${{ inputs.operation }}
+          RELEASE_ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          if [ "$OPERATION" = rollback ] && [ "$RELEASE_ENVIRONMENT" != production ]; then
+            echo "::error::Receipt-based rollback is a production operation."
+            exit 1
+          fi
+
       - name: Validate production authorization
         if: ${{ inputs.environment == 'production' }}
         env:
           TEST_RELEASE_EVIDENCE: ${{ inputs.test_release_evidence }}
+          EXPECTED_VERSION: ${{ inputs.expected_active_version }}
+          OPERATION: ${{ inputs.operation }}
+          ROLLBACK_RUN_ID: ${{ inputs.rollback_run_id }}
         run: |
           if [ "$GITHUB_REF" != "refs/heads/main" ]; then
             echo "::error::Production releases must be dispatched from main."
@@ -91,6 +122,24 @@ jobs:
             exit 1
           fi
 
+          if [ "${{ inputs.dry_run }}" != true ] && ! [[ "$EXPECTED_VERSION" =~ ^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$ ]]; then
+            echo "::error::Production activation requires the exact expected active Worker version."
+            exit 1
+          fi
+          if [ "$OPERATION" = rollback ] && { [ "${{ inputs.dry_run }}" = true ] || ! [[ "$ROLLBACK_RUN_ID" =~ ^[0-9]+$ ]]; }; then
+            echo "::error::Explicit rollback requires a release receipt run ID and dry_run=false."
+            exit 1
+          fi
+
+      - name: Download recorded rollback receipt
+        if: ${{ inputs.operation == 'rollback' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-release-${{ inputs.target }}
+          path: /tmp/frontend-rollback
+          run-id: ${{ inputs.rollback_run_id }}
+          github-token: ${{ github.token }}
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -100,6 +149,11 @@ jobs:
           PAGES_TARGET: ${{ inputs.target }}
           ENVIRONMENT: ${{ inputs.environment }}
           DRY_RUN: ${{ inputs.dry_run }}
+          FRONTEND_OPERATION: ${{ inputs.operation }}
+          FRONTEND_RELEASE_SHA: ${{ github.sha }}
+          FRONTEND_EXPECTED_ACTIVE_VERSION: ${{ inputs.expected_active_version }}
+          FRONTEND_RELEASE_RECEIPT: /tmp/frontend-release/receipt.json
+          FRONTEND_ROLLBACK_RECEIPT: /tmp/frontend-rollback/receipt.json
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NEXT_PUBLIC_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
@@ -109,6 +163,22 @@ jobs:
           NEXT_PUBLIC_LANDING_URL: ${{ secrets.VITE_LANDING_URL }}
           NEXT_PUBLIC_DESCOPE_PROJECT_ID: ${{ secrets.VITE_DESCOPE_PROJECT_ID }}
         run: bash scripts/circleci/publish-surface.sh
+
+      - name: Read current production source and expected version after preflight
+        if: ${{ inputs.environment == 'production' && inputs.dry_run == true }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/release/frontend-release.mjs inspect "${{ inputs.target }}"
+
+      - name: Retain frontend source, artifact and rollback receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-release-${{ inputs.target }}
+          path: /tmp/frontend-release/receipt.json
+          if-no-files-found: ignore
+          retention-days: 90
 
       - name: Release summary
         run: |

@@ -48,5 +48,7 @@ The installed MCP package and missing-authentication diagnostic were verified.
 Vault authentication, the target project, Cloudflare/Neon access and live deployment
 remain unverified. Confirm the vault/project identity before retrieving the correct
 account credential through MCP. Do not reuse an unrelated ambient Cloudflare token.
-After authentication is available, resume the TEST sequence in
-`docs/operations/cloudflare-workers-builds-e2e01.md`.
+The active environment policy is dev/prod only. Historical TEST instructions in
+`docs/operations/cloudflare-workers-builds-e2e01.md` are retained as evidence, not
+as an active release sequence. Frontend activation uses the existing manual
+GitHub frontend workflow and its immutable-source/version/rollback guards.

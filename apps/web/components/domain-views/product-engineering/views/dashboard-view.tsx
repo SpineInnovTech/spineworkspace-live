@@ -1,9 +1,5 @@
-"use client";
-
-import { ProjectionRecordList } from "@/components/projections/projection-record-list";
-
-export function ProductEngineeringDashboardView() {
-  return <ProjectionRecordList label="Product and engineering" />;
-}
-
-export default ProductEngineeringDashboardView;
+/** Exact legacy view export delegates to the existing rich domain dashboard. */
+export {
+  ProductDashboard as ProductEngineeringDashboardView,
+  ProductDashboard as default,
+} from "../dashboard";

@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FileText, Database, Share2, Bot, ArrowLeft } from "lucide-react";
-import { CanvasSurface } from "@/components/projections/canvas-surface";
+import { CanvasSurface, type CanvasSurfaceProps } from "@/components/projections/canvas-surface";
 import type { CanvasViewMode } from "@spineworkspace/contracts";
 import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
 import type { SelectedEntity } from "@/components/projections/projection-shell";
@@ -28,6 +28,10 @@ export interface CanvasWorkspaceSurfaceProps {
   records?: ProjectionRecord[];
   onSelectEntity?: (entity: SelectedEntity) => void;
   className?: string;
+  title?: string;
+  domainLabel?: string;
+  selected?: SelectedEntity | null;
+  canvasProps?: Partial<CanvasSurfaceProps>;
 }
 
 export function CanvasWorkspaceSurface({
@@ -36,6 +40,10 @@ export function CanvasWorkspaceSurface({
   records,
   onSelectEntity,
   className,
+  title = "Workspace document",
+  domainLabel = "Work",
+  selected,
+  canvasProps,
 }: CanvasWorkspaceSurfaceProps) {
   const [activeCanvasMode, setActiveCanvasMode] = useState<CanvasViewMode>("document");
 
@@ -121,13 +129,8 @@ export function CanvasWorkspaceSurface({
             size="sm"
             variant="outline"
             className="h-7 text-xs font-medium flex items-center gap-1.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-50/40 dark:bg-indigo-950/20"
-            onClick={() =>
-              onOpenTwinWithContext?.({
-                id: "doc_renewal_plan_2026",
-                name: "Acme Corp — 2026 Renewal Strategy",
-                type: "Document",
-              })
-            }
+            disabled={!selected || !onOpenTwinWithContext}
+            onClick={() => { if (selected) onOpenTwinWithContext?.(selected); }}
           >
             <Bot className="h-3.5 w-3.5" />
             <span>Analyze with Twin</span>
@@ -138,18 +141,17 @@ export function CanvasWorkspaceSurface({
       {/* Embedded Canvas Surface with Selected Mode */}
       <div className="rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
         <CanvasSurface
-          pageTitle="Acme Corp — 2026 Customer Renewal Strategy"
-          breadcrumbs={["Customer Success", "Accounts", "Acme Corp", "Renewal Plan"]}
-          intro="Governed interactive document synthesizing operational signals, contractual constraints, and AI counterpart actions."
-          subpages={[
-            { id: "overview", title: "Renewal Overview", icon: "file" },
-            { id: "sovereignty", title: "Clause 14.2 Sovereignty", icon: "target" },
-            { id: "telemetry", title: "Account Telemetry", icon: "calendar" },
-          ]}
+          pageTitle={title}
+          breadcrumbs={[domainLabel, title]}
+          intro="Prepare a local document with authorized records and evidence."
+          subpages={[]}
           onSelect={(ent) => onSelectEntity?.(ent)}
           records={records}
-          domain="Customer Success"
+          domain={domainLabel}
+          selected={selected}
+          hideModeSwitcher
           defaultMode={activeCanvasMode}
+          {...canvasProps}
         />
       </div>
     </div>

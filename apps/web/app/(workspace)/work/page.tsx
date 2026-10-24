@@ -6,9 +6,19 @@ import { loadMyWorkProjection } from "@/lib/projection-route-loader";
 export default async function MyWorkPage({
   searchParams,
 }: {
-  searchParams: Promise<{ projection?: string; scope?: string; team?: string }>;
+  searchParams: Promise<{
+    projection?: string;
+    scope?: string;
+    team?: string;
+    entity?: string;
+    entityId?: string;
+    workId?: string;
+  }>;
 }) {
-  const [{ projection, scope, team }, headerList] = await Promise.all([searchParams, headers()]);
+  const [{ projection, scope, team, entity, entityId, workId }, headerList] = await Promise.all([
+    searchParams,
+    headers(),
+  ]);
   const incoming = new Headers(headerList);
   if (projection?.trim()) {
     incoming.set("x-projection-query", projection.trim());
@@ -20,6 +30,7 @@ export default async function MyWorkPage({
   const result = await loadMyWorkProjection({
     requestHeaders: incoming,
     projectionHint: projection ?? null,
+    selection: { entityId: entityId ?? entity, workId },
     scope: requestedScope,
   });
   const requestedViewPath = result.status === "ready" ? result.view.path : "";

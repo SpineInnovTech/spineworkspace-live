@@ -1,0 +1,490 @@
+{
+  "sourceCommit": "41595b843417cf606549a74ecaf1a23a5b8dc763",
+  "status": "Published historical public release; superseded by authenticated Workbench recovery in progress",
+  "deployments": [
+    {
+      "worker": "spineworkspace-web",
+      "deploymentId": "26ffce1c-1202-435f-bb42-8275c4472869",
+      "versions": [
+        {
+          "version_id": "f87474d0-ce35-4d40-a47b-d5b1d7eadbad",
+          "percentage": 100
+        }
+      ],
+      "createdAt": "2026-10-24T11:31:45.601849Z",
+      "limits": {
+        "cpu_ms": 30000
+      },
+      "bindingNames": [
+        "ASSETS",
+        "DESCOPE_PROJECT_ID",
+        "ENVIRONMENT",
+        "GATEWAY",
+        "GATEWAY_URL",
+        "IW_GATEWAY_URL",
+        "NEXT_PUBLIC_DESCOPE_PROJECT_ID",
+        "NEXT_PUBLIC_GATEWAY_URL",
+        "PROJECTION_CANVAS"
+      ]
+    },
+    {
+      "worker": "spineworkspace-marketing",
+      "deploymentId": "3e1da82b-0278-4783-a489-91679340acef",
+      "versions": [
+        {
+          "version_id": "e47efe06-ed17-4fc2-b00a-40fde59ea48d",
+          "percentage": 100
+        }
+      ],
+      "createdAt": "2026-10-24T11:31:59.151028Z",
+      "bindingNames": [
+        "ASSETS",
+        "ENVIRONMENT"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "worker": "spineworkspace-web",
+      "sha256": "cd3676fba7fd1ca181fd397ee881a55e7a0ea682a704b707d1c86948e54c27f0",
+      "rawBytes": 24455519,
+      "compressedBytes": 4625162,
+      "rollback": "49604eaa-47ed-4a24-b9e7-d9297fb0bdaa"
+    },
+    {
+      "worker": "spineworkspace-marketing",
+      "sha256": "22a78a5c4518b71f7fc368fac43fb5cef77a32676eb394435730d4400d5fbafe",
+      "rawBytes": 6848281,
+      "compressedBytes": 1350302,
+      "rollback": "32d7c615-e97f-4968-8a6f-42fdc50e1e00"
+    }
+  ],
+  "liveRead": {
+    "destinations": 35,
+    "canonicalAndSocialIssues": 0,
+    "pages": [
+      {
+        "url": "https://spineworkspace.com/",
+        "finalUrl": "https://spineworkspace.com/",
+        "title": "Humans govern the business. AI helps the work.",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://spineworkspace.com/how-it-works",
+        "finalUrl": "https://spineworkspace.com/how-it-works",
+        "title": "How It Works \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/how-it-works",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://spineworkspace.com/platform",
+        "finalUrl": "https://spineworkspace.com/platform",
+        "title": "Platform \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/platform",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/platform/fabric",
+        "finalUrl": "https://spineworkspace.com/platform/fabric",
+        "title": "Fabric \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/platform/fabric",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/platform/workbench",
+        "finalUrl": "https://spineworkspace.com/platform/workbench",
+        "title": "Workbench \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/platform/workbench",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://spineworkspace.com/platform/twin",
+        "finalUrl": "https://spineworkspace.com/platform/twin",
+        "title": "Twin \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/platform/twin",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/platform/runtime",
+        "finalUrl": "https://spineworkspace.com/platform/runtime",
+        "title": "Runtime \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/platform/runtime",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/platform/spine-network",
+        "finalUrl": "https://spineworkspace.com/platform/spine-network",
+        "title": "Spine Network \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/platform/spine-network",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/connections",
+        "finalUrl": "https://spineworkspace.com/connections",
+        "title": "Connections \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/connections",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/compare",
+        "finalUrl": "https://spineworkspace.com/compare",
+        "title": "Compare Approaches \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/compare",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/demo",
+        "finalUrl": "https://spineworkspace.com/demo",
+        "title": "Guided Account Workflow \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/demo",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://spineworkspace.com/pricing",
+        "finalUrl": "https://spineworkspace.com/pricing",
+        "title": "Pricing & Evaluation \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/pricing",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/security",
+        "finalUrl": "https://spineworkspace.com/security",
+        "title": "Security & Governance \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/security",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/faq",
+        "finalUrl": "https://spineworkspace.com/faq",
+        "title": "Frequently Asked Questions \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/faq",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/why",
+        "finalUrl": "https://spineworkspace.com/why",
+        "title": "Why SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/why",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/insights",
+        "finalUrl": "https://spineworkspace.com/insights",
+        "title": "Insights \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/insights",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/insights/account-review",
+        "finalUrl": "https://spineworkspace.com/insights/account-review",
+        "title": "Prepare an Account Review \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/insights/account-review",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/insights/technical-escalation",
+        "finalUrl": "https://spineworkspace.com/insights/technical-escalation",
+        "title": "Context for Technical Escalations \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/insights/technical-escalation",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/insights/continuity-handoff",
+        "finalUrl": "https://spineworkspace.com/insights/continuity-handoff",
+        "title": "Preserve the Decision Through a Handoff \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/insights/continuity-handoff",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/get-started",
+        "finalUrl": "https://spineworkspace.com/get-started",
+        "title": "Get Started \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/get-started",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/contact",
+        "finalUrl": "https://spineworkspace.com/contact",
+        "title": "Contact \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/contact",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://spineworkspace.com/thank-you",
+        "finalUrl": "https://spineworkspace.com/thank-you",
+        "title": "Inquiry Received \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://spineworkspace.com/thank-you",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": false
+      },
+      {
+        "url": "https://founderops.spineworkspace.com/",
+        "finalUrl": "https://founderops.spineworkspace.com/",
+        "title": "FounderOps \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://founderops.spineworkspace.com",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://sales.spineworkspace.com/",
+        "finalUrl": "https://sales.spineworkspace.com/",
+        "title": "Sales \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://sales.spineworkspace.com",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://revops.spineworkspace.com/",
+        "finalUrl": "https://revops.spineworkspace.com/",
+        "title": "Revenue Operations \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://revops.spineworkspace.com",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://cs.spineworkspace.com/",
+        "finalUrl": "https://cs.spineworkspace.com/",
+        "title": "Customer Success \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://cs.spineworkspace.com",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://support.spineworkspace.com/",
+        "finalUrl": "https://support.spineworkspace.com/",
+        "title": "Support \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://support.spineworkspace.com",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://marketing.spineworkspace.com/",
+        "finalUrl": "https://marketing.spineworkspace.com/",
+        "title": "Marketing \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://marketing.spineworkspace.com",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://finance.spineworkspace.com/",
+        "finalUrl": "https://finance.spineworkspace.com/",
+        "title": "Finance \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://finance.spineworkspace.com",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://operations.spineworkspace.com/",
+        "finalUrl": "https://operations.spineworkspace.com/",
+        "title": "Operations \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://operations.spineworkspace.com",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://product.spineworkspace.com/",
+        "finalUrl": "https://product.spineworkspace.com/",
+        "title": "Product \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://product.spineworkspace.com",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://engineering.spineworkspace.com/",
+        "finalUrl": "https://engineering.spineworkspace.com/",
+        "title": "Engineering \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://engineering.spineworkspace.com",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://humanresources.spineworkspace.com/",
+        "finalUrl": "https://humanresources.spineworkspace.com/",
+        "title": "People \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://humanresources.spineworkspace.com",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://legal.spineworkspace.com/",
+        "finalUrl": "https://legal.spineworkspace.com/",
+        "title": "Legal \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://legal.spineworkspace.com",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      },
+      {
+        "url": "https://platform.spineworkspace.com/",
+        "finalUrl": "https://platform.spineworkspace.com/",
+        "title": "Platform \u2014 SpineWorkspace",
+        "headingPresent": true,
+        "canonical": "https://platform.spineworkspace.com",
+        "spineImage": [
+          "https://spineworkspace.com/opengraph-image.png"
+        ],
+        "workbenchLabel": true
+      }
+    ],
+    "aliases": [
+      {
+        "url": "https://spineworkspace.com/solutions",
+        "finalUrl": "https://spineworkspace.com/#solutions"
+      },
+      {
+        "url": "https://spineworkspace.com/solutions/sales",
+        "finalUrl": "https://sales.spineworkspace.com/"
+      },
+      {
+        "url": "https://spineworkspace.com/solutions/account-success",
+        "finalUrl": "https://cs.spineworkspace.com/"
+      },
+      {
+        "url": "https://spineworkspace.com/solutions/technical-account-success",
+        "finalUrl": "https://cs.spineworkspace.com/?next=%2Fwork%2Fdomains%2Fcustomer-success%2Fdashboard%3Fprojection%3Dtechnical-account-success"
+      },
+      {
+        "url": "https://spineworkspace.com/solutions/finance",
+        "finalUrl": "https://finance.spineworkspace.com/"
+      },
+      {
+        "url": "https://spineworkspace.com/solutions/operations",
+        "finalUrl": "https://operations.spineworkspace.com/"
+      }
+    ]
+  },
+  "browserReview": {
+    "runId": "31786ab6-aacf-4242-88e3-b0bbb2dd9bb6",
+    "runUrl": "https://agent.tinyfish.ai/runs/31786ab6-aacf-4242-88e3-b0bbb2dd9bb6",
+    "status": "running"
+  },
+  "boundary": "Public pages only. No saved signed-in profile, live identity or customer outcome claim.",
+  "publicReview": {
+    "status": "passed",
+    "automationRunId": "31786ab6-aacf-4242-88e3-b0bbb2dd9bb6",
+    "boundary": "Public interactions only; recovered authenticated runtime is not published by this receipt."
+  }
+}

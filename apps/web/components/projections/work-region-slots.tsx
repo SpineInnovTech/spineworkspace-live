@@ -1,14 +1,25 @@
 "use client";
 
 /**
- * Work region composition (IA §5) — Views + Canvas + Memory are always present
- * so every Work host is a clean work state (stop tool/tab juggling). Skills /
- * Agents / Workflows / Twin-OODA appear when the projection declares them.
+ * Canonical Work composition: one workbook mode, one authorized projection,
+ * and contextual tools declared by that projection.
  */
 
 import dynamic from "next/dynamic";
-import { useLayoutEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useLayoutEffect, useState, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  canonicalWorkbenchMode,
+  workbenchModePath,
+  type WorkbenchMode,
+} from "@spineworkspace/workbench-config";
+import { BlueprintModeBar } from "@/components/workbench/blueprint/blueprint-mode-bar";
+import { KpiStrip } from "@/components/projections/work-context-rail";
+import { TwinProjectionSurface } from "@/components/projections/twin-projection-surface";
+import type { CanvasBlock } from "@spineworkspace/contracts";
+import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
+import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
+import type { SelectedEntity } from "@/components/projections/projection-shell";
 import { publishRoutedDepartmentProfile } from "@/lib/department-profile-bridge";
 import Link from "next/link";
 import type {
@@ -28,7 +39,11 @@ const InteractiveCanvasSurface = dynamic(
     })),
   { ssr: false }
 );
-import { AccountSuccessWorkSurface } from "@/components/projections/account-success-work-surface";
+const CanvasSurface = dynamic(
+  () =>
+    import("@/components/projections/canvas-surface").then((m) => ({ default: m.CanvasSurface })),
+  { ssr: false }
+);
 import { canvasNodesFromPayload } from "@/components/projections/canvas-nodes-from-payload";
 import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
 import type { CanvasBlockDefinition } from "@/lib/projection-registry/registry";
@@ -42,20 +57,6 @@ import {
   type WorkbenchApproveResponse,
 } from "@/lib/workbench/governed-capability-flow";
 import { cn } from "@/lib/utils";
-
-export type WorkSlotId =
-  | "views"
-  | "canvas"
-  | "memory"
-  | "skills"
-  | "agents"
-  | "workflows"
-  | "twin-ooda";
-
-type SlotDef = {
-  id: WorkSlotId;
-  label: string;
-};
 
 function projectionPayloadMatches(
   view: ResolvedWorkView,
@@ -217,9 +218,7 @@ function BindingRow({
             >
               {phase === "submitting"
                 ? "Proposing…"
-                : phase === "proposed" ||
-                    phase === "approving" ||
-                    phase === "reconciled"
+                : phase === "proposed" || phase === "approving" || phase === "reconciled"
                   ? "Proposed"
                   : "Propose execution"}
             </button>
@@ -253,8 +252,8 @@ function BindingSlot({
     <section aria-label={title} className="space-y-4 px-6 py-8 sm:px-8">
       <h2 className="text-lg font-semibold tracking-tight text-pretty">{title}</h2>
       <p className="max-w-2xl text-sm text-muted-foreground text-pretty">
-        Declared on this projection and filtered by the resolved authority profile.
-        Propose routes through governed capability invoke — never direct Hermes.
+        Declared on this projection and filtered by the resolved authority profile. Propose routes
+        through governed capability invoke — never direct Hermes.
       </p>
       <ul className="divide-y divide-border border-y border-border">
         {bindings.map((binding) => (
@@ -285,8 +284,8 @@ function TwinOodaSlot({ profile }: { profile: ResolvedProjectionProfile }) {
         </span>
       </div>
       <p className="max-w-2xl text-sm text-muted-foreground text-pretty">
-        The Twin observes this Work projection and acts only through these controls.
-        It is contextual — never a sidebar destination.
+        The Twin observes this Work projection and acts only through these controls. It is
+        contextual — never a sidebar destination.
       </p>
       <ul className="flex flex-wrap gap-2">
         {controls.map((control) => (
@@ -298,64 +297,6 @@ function TwinOodaSlot({ profile }: { profile: ResolvedProjectionProfile }) {
           </li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-function CanvasSlot({
-  projectionId,
-  view,
-  blocks,
-  authorizedPayload,
-}: {
-  projectionId: string;
-  view: ResolvedWorkView;
-  blocks?: CanvasBlockDefinition[];
-  authorizedPayload: AuthorizedProjectionPayload;
-}) {
-  const canvasBlocks = blocks ?? [];
-  const initialNodes = useMemo(
-    () =>
-      canvasNodesFromPayload(authorizedPayload, {
-        entityHint: view.entity,
-        limit: 24,
-      }),
-    [authorizedPayload, view.entity]
-  );
-
-  return (
-    <section aria-label="Canvas" className="flex min-h-[360px] flex-col gap-4 px-6 py-8 sm:px-8">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight text-pretty">Canvas</h2>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground text-pretty">
-          Operational canvas for {view.label}. Manifest blocks are listed first; nodes come
-          only from authorized Spine entities (empty until compose hydrates).
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground" data-testid="canvas-node-count">
-          {initialNodes.length === 0
-            ? "No authorized entities on canvas yet"
-            : `${initialNodes.length} authorized entit${initialNodes.length === 1 ? "y" : "ies"}`}
-        </p>
-      </div>
-      {canvasBlocks.length > 0 ? (
-        <ul className="divide-y divide-border border-y border-border">
-          {canvasBlocks.map((block) => (
-            <li key={block.id} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
-              <p className="text-sm font-medium">{block.title}</p>
-              <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground font-mono">
-                {block.type}
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <div className="min-h-[280px] overflow-hidden rounded-md border border-border">
-        <InteractiveCanvasSurface
-          initialNodes={initialNodes}
-          domain={projectionId || "workbench"}
-          title={`${view.label} Canvas`}
-        />
-      </div>
     </section>
   );
 }
@@ -464,7 +405,9 @@ function MemorySlot({
               >
                 <p className="text-sm text-foreground text-pretty">{item.summary}</p>
                 {item.observedAt ? (
-                  <p className="mt-1 font-mono text-[10px] text-muted-foreground">{item.observedAt}</p>
+                  <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+                    {item.observedAt}
+                  </p>
                 ) : null}
               </li>
             ))}
@@ -479,9 +422,9 @@ function MemorySlot({
       <div>
         <h2 className="text-lg font-semibold tracking-tight text-pretty">Memory</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground text-pretty">
-          Continuity for this Work host — org memory is governed Business Context;
-          user memory stays in the personal boundary and never silently becomes org truth.
-          Canvas and the agentic workbench read the same projection state.
+          Continuity for this Work host — org memory is governed Business Context; user memory stays
+          in the personal boundary and never silently becomes org truth. Canvas and the agentic
+          workbench read the same projection state.
         </p>
       </div>
       <ul className="divide-y divide-border border-y border-border">
@@ -585,14 +528,17 @@ function MemorySlot({
   );
 }
 
+/** One route/mode owner. Reuses the recovered views; no role or tenant authority is chosen in the browser. */
 export function WorkRegionSlots({
   profile,
   view,
-  canvasBlocks,
+  canvasBlocks: _canvasBlocks,
   authorizedPayload,
   activeContext,
   activeContextState,
   authorityKey,
+  workbenchContent,
+  readyResult,
 }: {
   profile: ResolvedProjectionProfile;
   view: ResolvedWorkView;
@@ -601,130 +547,320 @@ export function WorkRegionSlots({
   activeContext: ActiveContextBundle | null;
   activeContextState: ActiveContextState;
   authorityKey: string;
+  workbenchContent?: ReactNode;
+  readyResult?: Extract<ProjectionRouteResult, { status: "ready" }>;
 }) {
   useLayoutEffect(() => {
     publishRoutedDepartmentProfile(profile);
   }, [profile]);
-
-  const pairedWork = profile.projectionId === "account-success";
-  const slots = useMemo(() => {
-    // Views + Canvas + Memory are first-class on every Work host.
-    // Account Success keeps both surfaces on one page: Dashboard and Canvas.
-    const available: SlotDef[] = pairedWork
-      ? [
-          { id: "views", label: "Work" },
-          { id: "memory", label: "Memory" },
-        ]
-      : [
-          { id: "views", label: "Views" },
-          { id: "canvas", label: "Canvas" },
-          { id: "memory", label: "Memory" },
-        ];
-    if (profile.skills.length > 0) available.push({ id: "skills", label: "Skills" });
-    if (profile.agents.length > 0) available.push({ id: "agents", label: "Agents" });
-    if (profile.workflows.length > 0) available.push({ id: "workflows", label: "Workflows" });
-    if (profile.interactionPolicy.controls.length > 0) {
-      available.push({ id: "twin-ooda", label: "Twin OODA" });
+  const router = useRouter(),
+    pathname = usePathname(),
+    query = useSearchParams();
+  const queryText = query.toString();
+  const requestedMode = canonicalWorkbenchMode(query.get("mode") ?? query.get("surface"));
+  const [pendingMode, setPendingMode] = useState<WorkbenchMode | null>(null);
+  useLayoutEffect(() => {
+    setPendingMode(null);
+  }, [pathname, queryText]);
+  const mode = pendingMode ?? requestedMode ?? "workbench";
+  const path = pathname + (queryText ? `?${queryText}` : "");
+  function changeMode(next: WorkbenchMode, entityId?: string) {
+    let destination = workbenchModePath(path, next);
+    if (destination && entityId && entities.some((entity) => entity.id === entityId)) {
+      const url = new URL(destination, window.location.origin);
+      url.searchParams.delete("entityId");
+      url.searchParams.set("entity", entityId);
+      destination = url.pathname + url.search;
     }
-    return available;
-  }, [pairedWork, profile]);
-
-  const [activeSlot, setActiveSlot] = useState<WorkSlotId>("views");
-  const resolvedSlot = slots.some((slot) => slot.id === activeSlot) ? activeSlot : "views";
-
-  // Domain projections render the registered view in apps/web/components/l1.
-  // Resolve by view id first, then path basename (registry path drift).
+    if (!destination) return;
+    setPendingMode(next);
+    router.replace(destination, { scroll: false });
+  }
+  const entities = Object.values(authorizedPayload.workbench.entities).flat();
+  const requestedEntityId =
+    query.get("entityId") ?? query.get("entity") ?? profile.dimensions.activeEntityId;
+  const focal = entities.find((entity) => entity.id === requestedEntityId) ?? null;
+  const records: ProjectionRecord[] = entities.map((entity) => ({
+    id: entity.id,
+    title: entity.name,
+    type: entity.entity_type,
+    status: entity.status ?? "—",
+    owner: typeof entity.metadata?.owner === "string" ? entity.metadata?.owner : "—",
+    stage: typeof entity.metadata?.stage === "string" ? entity.metadata?.stage : "—",
+    updated: entity.updated_at,
+  }));
+  const selected: SelectedEntity | null = focal
+    ? { id: focal.id, title: focal.name, name: focal.name, type: focal.entity_type }
+    : null;
+  function selectEntity(entity: SelectedEntity) {
+    // Only records present in this already-authorized slice can become focal context.
+    if (!entities.some((item) => item.id === entity.id)) return;
+    const params = new URLSearchParams(queryText);
+    params.delete("entityId");
+    params.set("entity", entity.id);
+    router.replace(pathname + "?" + params, { scroll: false });
+  }
   const L1View =
     getRuntimeDomainView(profile.projectionId ?? "", view.id) ??
     getRuntimeDomainView(profile.projectionId ?? "", view.path);
-
+  const hasMetrics = Boolean(activeContext?.businessContext.kpis.length);
+  const unavailable: Partial<Record<WorkbenchMode, string>> = {
+    ...(!L1View && !workbenchContent
+      ? { workbench: "This view has no registered Workbench renderer." }
+      : {}),
+    ...(!hasMetrics
+      ? { analytics: "No authorized analytics metrics are available for this view." }
+      : {}),
+    ...(!profile.workflows.length
+      ? { automations: "No verified workflows are available in this scope." }
+      : {}),
+    ...(!readyResult ? { twin: "The contextual Twin requires the verified route result." } : {}),
+  };
+  const storageScope = {
+    tenantId: profile.dimensions.tenantId,
+    workspaceId: profile.dimensions.workspaceId,
+    principalId: profile.dimensions.principalId,
+    projectionId: profile.projectionId ?? "",
+    viewId: view.id,
+    entityId: focal?.id,
+    workId:
+      query.get("workId") ??
+      activeContext?.workRoot?.workId ??
+      profile.dimensions.activeWorkId ??
+      undefined,
+    scope: readyResult?.activeScope ?? "personal",
+    teamId: readyResult?.activeTeamId,
+  };
+  const graphNodes = canvasNodesFromPayload(authorizedPayload, {
+    entityHint: view.entity,
+    limit: 50,
+  });
+  const documentBlocks: CanvasBlock[] = [
+    ...(activeContext?.businessContext.kpis.length
+      ? [
+          {
+            id: "context-metrics",
+            type: "kpi_strip" as const,
+            properties: {
+              kpis: activeContext.businessContext.kpis.map((kpi) => ({
+                metricKey: kpi.dimension,
+                label: kpi.label,
+                value: kpi.currentValue ?? "—",
+                unit: kpi.unit,
+                status: kpi.currentValue === undefined ? "unbound" : "current",
+              })),
+            },
+          },
+        ]
+      : []),
+    { id: "context-records", type: "table", properties: { title: view.label } },
+  ];
+  const documentActions = authorizedPayload.workbench.actions.filter(
+    (action) =>
+      authorizedPayload.workbench.capabilities.some(
+        (capability) =>
+          capability.id === action.capability_id &&
+          (capability.status === "active" ||
+            capability.status === "available" ||
+            capability.status === "configured")
+      ) &&
+      (!action.owner ||
+        (action.owner.entity_id === focal?.id && action.owner.entity_type === focal?.entity_type))
+  );
+  documentBlocks.push(
+    ...documentActions.map((action) => ({
+      id: `context-action-${action.id}`,
+      type: "action_button" as const,
+      content: action.label,
+      properties: { actionId: action.id, capabilityId: action.capability_id },
+    }))
+  );
+  async function proposeDocumentAction(block: CanvasBlock) {
+    const action = documentActions.find(
+      (candidate) =>
+        candidate.id === block.properties.actionId &&
+        candidate.capability_id === block.properties.capabilityId
+    );
+    if (!action)
+      throw new Error("This action is unavailable in the current authorized projection.");
+    const defaults = Object.fromEntries(
+      (action.parameters ?? [])
+        .filter((parameter) => parameter.default !== undefined)
+        .map((parameter) => [parameter.name, parameter.default])
+    );
+    const response = await proposeWorkbenchCapability(action.capability_id, {
+      ...defaults,
+      ...(focal ? { id: focal.id, entityId: focal.id, entityType: focal.entity_type } : {}),
+      source: "workbench-document",
+      actionId: action.id,
+      projectionId: profile.projectionId,
+      viewId: view.id,
+      ...(activeContext ? { contextId: activeContext.contextId } : {}),
+    });
+    return {
+      status: response.status === "pending_approval" ? "pending_approval" : "submitted",
+      message:
+        "Submitted for server review. Approval, execution and reconciliation remain pending.",
+    };
+  }
+  function openLibrary() {
+    const destination = workbenchModePath(path, "documents");
+    if (!destination) return;
+    const url = new URL(destination, window.location.origin);
+    url.searchParams.set("library", "blocks");
+    setPendingMode("documents");
+    router.replace(url.pathname + url.search, { scroll: false });
+  }
+  if (!projectionPayloadMatches(view, authorizedPayload))
+    return (
+      <section role="status" aria-label="Authorized projection unavailable" className="p-8">
+        <h2 className="text-xl font-semibold">Authorized projection unavailable</h2>
+        <p>The selected route and authorized projection do not match.</p>
+      </section>
+    );
+  if (!requestedMode)
+    return (
+      <section role="status" className="p-8">
+        Work mode unavailable
+      </section>
+    );
   return (
-    <div data-testid="work-region-slots" className="flex h-full min-h-0 flex-col">
-      {slots.length > 1 ? (
-        <nav
-          aria-label="Work region slots"
-          className="flex shrink-0 flex-wrap gap-1 border-b border-border px-4 py-2 sm:px-6"
+    <ProjectionDataProvider
+      key={authorityKey}
+      payload={authorizedPayload}
+      projectionId={profile.projectionId}
+      isGatewayConfigured
+      activeContext={activeContext}
+    >
+      <div data-testid="work-region-slots" className="flex h-full min-h-0 min-w-0 flex-col">
+        <BlueprintModeBar
+          activeMode={mode}
+          onModeChange={changeMode}
+          unavailable={unavailable}
+          onOpenLibrary={openLibrary}
+        />
+        {query.get("workId") &&
+        query.get("workId") !==
+          (activeContext?.workRoot?.workId ?? profile.dimensions.activeWorkId) ? (
+          <p
+            role="status"
+            className="border-b border-border px-6 py-3 text-xs text-muted-foreground"
+          >
+            Requested Work context unavailable. This view uses the verified workspace context; the
+            Work link is retained for navigation.
+          </p>
+        ) : null}
+        <div
+          id="workbench-mode-content"
+          role="tabpanel"
+          aria-label={`${mode} view`}
+          tabIndex={0}
+          className="min-h-0 min-w-0 flex-1 overflow-auto"
+          data-workbench-mode={mode}
         >
-          {slots.map((slot) => (
-            <button
-              key={slot.id}
-              type="button"
-              aria-current={resolvedSlot === slot.id ? "page" : undefined}
-              onClick={() => setActiveSlot(slot.id)}
-              className={cn(
-                "min-h-9 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-                resolvedSlot === slot.id
-                  ? "bg-muted text-foreground"
-                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-              )}
-            >
-              {slot.label}
-            </button>
-          ))}
-        </nav>
-      ) : null}
-
-      <div className="min-h-0 flex-1 overflow-auto">
-        {resolvedSlot === "views" && pairedWork ? (
-          <AccountSuccessWorkSurface
-            profile={profile}
-            view={view}
-            authorizedPayload={authorizedPayload}
-            authorityKey={authorityKey}
-            L1View={L1View}
-            payloadMatches={projectionPayloadMatches(view, authorizedPayload)}
-          />
-        ) : null}
-        {resolvedSlot === "views" && !pairedWork ? (
-          !projectionPayloadMatches(view, authorizedPayload) ? (
-            <section
-              role="status"
-              aria-label="Authorized projection unavailable"
-              className="mx-auto flex min-h-[280px] max-w-3xl flex-col justify-center px-6 py-12"
-            >
-              <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                Authorized projection unavailable
+          {unavailable[mode] ? (
+            <section role="status" className="space-y-3 p-8">
+              <h2 className="text-xl font-semibold">
+                {mode.charAt(0).toUpperCase() + mode.slice(1)} unavailable
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                The selected route and authorized projection payload do not match.
-              </p>
+              <p className="text-sm text-muted-foreground">{unavailable[mode]}</p>
             </section>
-          ) : L1View ? (
-            <ProjectionDataProvider
-              key={authorityKey}
-              payload={authorizedPayload}
-              projectionId={profile.projectionId}
-              isGatewayConfigured
-            >
-              <div data-testid="l1-domain-view" className="min-h-0">
-                <L1View />
-              </div>
-            </ProjectionDataProvider>
           ) : (
-            <section
-              role="status"
-              aria-label="Domain view unavailable"
-              className="mx-auto flex min-h-[280px] max-w-3xl flex-col justify-center px-6 py-12"
-            >
-              <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                Domain view unavailable
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {view.label} is not a registered domain view
-                {profile.projectionId ? ` for ${profile.projectionId}` : ""}.
-              </p>
-            </section>
-          )
-        ) : null}
-        {resolvedSlot === "canvas" ? (
-          <CanvasSlot
-            projectionId={profile.projectionId ?? ""}
-            view={view}
-            blocks={canvasBlocks}
-            authorizedPayload={authorizedPayload}
-          />
-        ) : null}
-        {resolvedSlot === "memory" ? (
+            <>
+              {mode === "workbench"
+                ? (workbenchContent ??
+                  (L1View ? (
+                    <div data-testid="l1-domain-view" data-workbench-view={view.id}>
+                      <L1View />
+                    </div>
+                  ) : null))
+                : null}
+              {mode === "canvas" ? (
+                <section className="space-y-3 p-4 sm:p-6" aria-label={`${view.label} Canvas`}>
+                  <p className="text-xs text-muted-foreground" data-testid="canvas-node-count">
+                    {graphNodes.length
+                      ? `${graphNodes.length} authorized entities`
+                      : "No authorized entities on this canvas yet"}
+                  </p>
+                  <InteractiveCanvasSurface
+                    initialNodes={graphNodes}
+                    domain={profile.projectionId ?? ""}
+                    title={`${view.label} Canvas`}
+                    selectedEntityId={focal?.id}
+                    onSelectEntity={(id) => {
+                      if (!id) {
+                        const params = new URLSearchParams(queryText);
+                        params.delete("entity");
+                        params.delete("entityId");
+                        router.replace(pathname + (params.size ? "?" + params : ""), {
+                          scroll: false,
+                        });
+                        return;
+                      }
+                      const entity = entities.find((item) => item.id === id);
+                      if (entity) selectEntity({ id, type: entity.entity_type });
+                    }}
+                    scopeKey={JSON.stringify({ ...storageScope, entityId: undefined })}
+                    onInvalidate={() => router.refresh()}
+                    onAskTwin={(node) => changeMode("twin", node.entityRef ?? node.id)}
+                  />
+                </section>
+              ) : null}
+              {mode === "documents" || mode === "table" || mode === "graph" ? (
+                <CanvasSurface
+                  pageTitle={focal?.name ?? view.label}
+                  breadcrumbs={[profile.projectionId ?? "Work", view.label]}
+                  intro={view.description}
+                  subpages={[]}
+                  records={records}
+                  onSelect={selectEntity}
+                  selected={selected}
+                  domain={profile.projectionId ?? ""}
+                  defaultMode={
+                    mode === "table" ? "database" : mode === "graph" ? "graph" : "document"
+                  }
+                  hideModeSwitcher
+                  initialLibraryOpen={
+                    query.get("library") === "blocks" ||
+                    query.get("surface") === "library" ||
+                    query.get("mode") === "library"
+                  }
+                  storageScope={storageScope}
+                  onInvalidate={() => router.refresh()}
+                  onProposeAction={documentActions.length ? proposeDocumentAction : undefined}
+                  authorizedGraphNodes={graphNodes}
+                  onDeselect={() => {
+                    const params = new URLSearchParams(queryText);
+                    params.delete("entity");
+                    params.delete("entityId");
+                    router.replace(pathname + (params.size ? "?" + params : ""), { scroll: false });
+                  }}
+                  initialBlocks={documentBlocks}
+                />
+              ) : null}
+              {mode === "analytics" && activeContext ? (
+                <section className="space-y-5 p-6" aria-label={`${view.label} Analytics`}>
+                  <h2 className="text-xl font-semibold">{view.label} Analytics</h2>
+                  <KpiStrip bundle={activeContext} />
+                </section>
+              ) : null}
+              {mode === "automations" ? (
+                <BindingSlot
+                  title="Automations"
+                  bindings={profile.workflows}
+                  projectionId={profile.projectionId ?? undefined}
+                />
+              ) : null}
+              {mode === "twin" && readyResult ? (
+                <TwinProjectionSurface result={readyResult} tab={query.get("tab") ?? undefined} />
+              ) : null}
+            </>
+          )}
+        </div>
+        <details className="shrink-0 border-t border-border" aria-label="Work context tools">
+          <summary className="cursor-pointer px-6 py-3 text-xs font-medium">
+            Memory, skills and context
+          </summary>
           <MemorySlot
             projectionId={profile.projectionId ?? ""}
             profile={profile}
@@ -732,22 +868,23 @@ export function WorkRegionSlots({
             authorizedPayload={authorizedPayload}
             activeContextState={activeContextState}
           />
-        ) : null}
-        {resolvedSlot === "skills" ? (
-          <BindingSlot
-            title="Skills"
-            bindings={profile.skills}
-            projectionId={profile.projectionId ?? undefined}
-          />
-        ) : null}
-        {resolvedSlot === "agents" ? (
-          <BindingSlot title="Agents" bindings={profile.agents} />
-        ) : null}
-        {resolvedSlot === "workflows" ? (
-          <BindingSlot title="Workflows" bindings={profile.workflows} />
-        ) : null}
-        {resolvedSlot === "twin-ooda" ? <TwinOodaSlot profile={profile} /> : null}
+          {profile.skills.length ? (
+            <BindingSlot
+              title="Skills"
+              bindings={profile.skills}
+              projectionId={profile.projectionId ?? undefined}
+            />
+          ) : null}
+          {profile.agents.length ? (
+            <BindingSlot
+              title="Agents"
+              bindings={profile.agents}
+              projectionId={profile.projectionId ?? undefined}
+            />
+          ) : null}
+          {profile.interactionPolicy.controls.length ? <TwinOodaSlot profile={profile} /> : null}
+        </details>
       </div>
-    </div>
+    </ProjectionDataProvider>
   );
 }

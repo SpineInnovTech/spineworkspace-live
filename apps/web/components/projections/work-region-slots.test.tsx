@@ -6,11 +6,16 @@ import type { ResolvedProjectionProfile, ResolvedWorkView } from "@spineworkspac
 
 import { WorkRegionSlots } from "./work-region-slots";
 
+const documentSurface = vi.hoisted(() => ({ current: null as any }));
 const apiFetch = vi.fn();
 const routerRefresh = vi.fn();
+const routerReplace = vi.fn();
+const location = vi.hoisted(() => ({ query: "", path: "/work/domains/sales/pipeline" }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ refresh: routerRefresh }),
+  useRouter: () => ({ refresh: routerRefresh, replace: routerReplace }),
+  usePathname: () => location.path,
+  useSearchParams: () => new URLSearchParams(location.query),
 }));
 
 vi.mock("@/components/projections/domain-view-shell", () => ({
@@ -18,13 +23,15 @@ vi.mock("@/components/projections/domain-view-shell", () => ({
 }));
 vi.mock("@/components/l1/domain-view-runtime-registry", () => ({
   getRuntimeDomainView: (domainId: string, viewId: string) =>
-    domainId === "content" && viewId === "articles"
+    (domainId === "content" && viewId === "articles") || (domainId === "account-success" && viewId === "dashboard")
       ? () => <div data-testid="mock-l1-articles">L1 Articles</div>
       : undefined,
 }));
 vi.mock("@/components/canvas/interactive-canvas-surface", () => ({
   InteractiveCanvasSurface: () => <div data-testid="canvas-surface" />,
 }));
+vi.mock("@/components/projections/canvas-surface", () => ({ CanvasSurface: (props: any) => { documentSurface.current = props; return <div data-testid="routed-canvas-document" data-mode={props.defaultMode} data-selection={props.selected?.id} data-records={props.records.map((record: any) => record.id).join(",")} data-scope={JSON.stringify(props.storageScope)} />; } }));
+vi.mock("@/components/projections/twin-projection-surface", () => ({ TwinProjectionSurface: () => <div data-testid="current-twin-runtime" /> }));
 const salesPipelineCanvas = [{ id: "board", type: "table" as const, title: "Deal board" }];
 vi.mock("@/lib/api-client", () => ({
   ApiError: class ApiError extends Error {
@@ -39,7 +46,7 @@ vi.mock("@/lib/api-client", () => ({
 
 afterEach(() => {
   cleanup();
-  apiFetch.mockReset();
+  apiFetch.mockReset(); routerReplace.mockClear(); location.query = "";
 });
 
 const view: ResolvedWorkView = {
@@ -124,327 +131,115 @@ function payloadFor(profile: ResolvedProjectionProfile, selected: ResolvedWorkVi
   };
 }
 
-describe("WorkRegionSlots", () => {
-  it("always exposes Views / Canvas / Memory as first-class Work slots", async () => {
-    const user = userEvent.setup();
-    const profile = baseProfile();
-    profile.projectionId = "content";
-    const selected = { ...view, id: "dashboard", path: "dashboard", label: "Dashboard" };
-    profile.selectedView = selected;
-    render(
-      <WorkRegionSlots
-        authorityKey="k1"
-        profile={profile}
-        view={selected}
-        authorizedPayload={payloadFor(profile, selected)}
-        activeContext={null}
-        activeContextState="not_requested"
-      />
-    );
-    expect(screen.getByRole("navigation", { name: "Work region slots" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Views" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Canvas" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Memory" })).toBeTruthy();
-    expect(screen.getByRole("status", { name: "Domain view unavailable" })).toBeTruthy();
+describe("Recovered canonical Workbench modes", () => {
+  function mount(profile = baseProfile(), selected = view, extra: Record<string, unknown> = {}) {
+    const aligned = payloadFor(profile, selected);
+    return render(<WorkRegionSlots authorityKey="verified" profile={profile} view={selected} authorizedPayload={aligned} activeContext={null} activeContextState="not_requested" {...extra} />);
+  }
+  it("exposes exactly eight primary modes and keeps tools outside the primary mode bar", async () => {
+    mount();
+    expect(screen.getByRole("tablist", { name: "Workbench modes" })).toBeTruthy();
+    expect(screen.getAllByRole("tab").map(tab => tab.textContent?.split(" —")[0])).toEqual(["Workbench", "Table", "Canvas", "Documents", "Graph", "Analytics", "Automations", "Twin"]);
+    expect(screen.getByRole("button", { name: "Library" })).toBeTruthy();
     expect(screen.queryByTestId("domain-view-shell")).toBeNull();
-
-    await user.click(screen.getByRole("button", { name: "Memory" }));
+    await userEvent.click(screen.getByText("Memory, skills and context"));
     expect(screen.getByRole("region", { name: "Memory" })).toBeTruthy();
     expect(screen.getByText("Org memory")).toBeTruthy();
-    expect(screen.getByText("User memory")).toBeTruthy();
     expect(screen.getByText("Work continuity")).toBeTruthy();
-    expect(screen.getByText("Active Work")).toBeTruthy();
-    expect(screen.getByText("Active context not requested")).toBeTruthy();
-    expect(
-      screen.getByRole("link", { name: "Open Memory & Continuity" }).getAttribute("href")
-    ).toBe("/platform/memory-continuity");
-    expect(screen.getByRole("link", { name: "Open notes" }).getAttribute("href")).toBe(
-      "/personal/notes"
-    );
   });
-
-  it("surfaces compose memory excerpts and active Work ids in Memory", async () => {
-    const user = userEvent.setup();
-    const profile = baseProfile();
-    profile.dimensions.activeWorkId = "work-42";
-    profile.dimensions.activeEntityId = "acct-9";
-    const richPayload = {
-      ...payload,
-      workbench: {
-        ...payload.workbench,
-        memory: [
-          {
-            id: "m1",
-            summary: "Keep pipeline forecast under governed propose",
-            observedAt: "2026-10-03T12:00:00.000Z",
-          },
-        ],
-      },
-    };
-    render(
-      <WorkRegionSlots
-        authorityKey="k-mem"
-        profile={profile}
-        view={view}
-        authorizedPayload={richPayload}
-        activeContext={null}
-        activeContextState="not_requested"
-      />
-    );
-    await user.click(screen.getByRole("button", { name: "Memory" }));
-    expect(screen.getByText("Keep pipeline forecast under governed propose")).toBeTruthy();
-    expect(screen.getByText("work-42")).toBeTruthy();
-    expect(screen.getByText("acct-9")).toBeTruthy();
-  });
-
-  it("hydrates Canvas nodes from authorized entities (never demo fabrications)", async () => {
-    const user = userEvent.setup();
-    const profile = baseProfile();
-    profile.projectionId = "sales";
-    const entityPayload = {
-      ...payload,
-      workbench: {
-        ...payload.workbench,
-        entities: {
-          opportunity: [
-            {
-              id: "opp-1",
-              name: "Acme renewal",
-              entity_type: "opportunity",
-              status: "open",
-            },
-          ],
-        },
-      },
-    };
-    render(
-      <WorkRegionSlots
-        authorityKey="k-canvas"
-        profile={profile}
-        view={{ ...view, id: "pipeline", path: "pipeline", entity: "opportunity", label: "Pipeline" }}
-        canvasBlocks={salesPipelineCanvas}
-        authorizedPayload={entityPayload}
-        activeContext={null}
-        activeContextState="not_requested"
-      />
-    );
-    await user.click(screen.getByRole("button", { name: "Canvas" }));
-    expect(screen.getByTestId("canvas-node-count").textContent).toMatch(/1 authorized/);
-    expect(screen.getByTestId("canvas-surface")).toBeTruthy();
-  });
-
-  it("shows the Account Success dashboard and canvas together", async () => {
-    const user = userEvent.setup();
-    const profile = baseProfile();
-    profile.projectionId = "account-success";
-    profile.dimensions.hostname = "cs.spineworkspace.com";
-    profile.capabilities = ["cs.account.read"];
-    const selected = { ...view, id: "dashboard", path: "dashboard", label: "Accounts", entity: "account" };
+  it("renders the registered Customer Success dashboard at full width without the forced paired Canvas", () => {
+    const profile = baseProfile(); profile.projectionId = "account-success";
+    const selected = { ...view, id: "dashboard", path: "dashboard", kind: "dashboard" as const, entity: "account" };
     profile.selectedView = selected;
-    const entityPayload = {
-      ...payloadFor(profile, selected),
-      workbench: {
-        ...payloadFor(profile, selected).workbench,
-        projection_id: "account-success",
-        entities: {
-          account: [{ id: "acct-1", name: "Northwind", entity_type: "account", status: "open" }],
-        },
-        twinContext: {
-          recent_proposals: [
-            { id: "draft-1", title: "Renewal note", description: "Draft a check-in.", status: "pending" },
-          ],
-        },
-      },
-    };
-    render(
-      <WorkRegionSlots
-        authorityKey="k-cs"
-        profile={profile}
-        view={selected}
-        authorizedPayload={entityPayload}
-        activeContext={null}
-        activeContextState="not_requested"
-      />
-    );
-    expect(screen.getByTestId("account-success-work")).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Dashboard" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Canvas" })).toBeTruthy();
-    expect(screen.getByText(/This role can read them\./)).toBeTruthy();
-    expect(screen.getByText("Northwind")).toBeTruthy();
-    expect(screen.getByLabelText("Page notes")).toBeTruthy();
-    expect(screen.getByText("Renewal note")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Views" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Canvas" })).toBeNull();
-
-    await user.click(screen.getByRole("button", { name: "Memory" }));
-    expect(screen.getByRole("region", { name: "Memory" })).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Work" }));
-    expect(screen.getByRole("region", { name: "Dashboard" })).toBeTruthy();
-  });
-
-  it("prefers registered L1 domain views over DomainViewShell", () => {
-    const profile = baseProfile();
-    profile.projectionId = "content";
-    const selected = { ...view, id: "articles", path: "articles", label: "Articles" };
-    profile.selectedView = selected;
-    render(
-      <WorkRegionSlots
-        authorityKey="k1"
-        profile={profile}
-        view={selected}
-        authorizedPayload={payloadFor(profile, selected)}
-        activeContext={null}
-        activeContextState="not_requested"
-      />
-    );
+    mount(profile, selected);
     expect(screen.getByTestId("l1-domain-view")).toBeTruthy();
     expect(screen.getByTestId("mock-l1-articles")).toBeTruthy();
-    expect(screen.getByText("L1 Articles")).toBeTruthy();
-    expect(screen.queryByTestId("domain-view-shell")).toBeNull();
+    expect(screen.queryByTestId("account-success-work")).toBeNull();
+    expect(screen.queryByTestId("canvas-surface")).toBeNull();
+    expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
   });
-
-  it("shows agentic slots when declared and switches content", async () => {
-    const user = userEvent.setup();
-    const profile = baseProfile();
-    profile.skills = [
-      {
-        id: "forecast",
-        label: "Forecast",
-        description: "Pipeline forecast skill",
-        capabilityRef: "sales.forecast",
-        execution: { kind: "descriptor" },
-      },
-    ];
-    profile.interactionPolicy = {
-      twinState: "silent",
-      placement: "contextual",
-      globalSticky: false,
-      controls: [{ id: "ask-twin", label: "Ask your Twin" }],
-    };
-
-    render(
-      <WorkRegionSlots
-        authorityKey="k1"
-        profile={profile}
-        view={view}
-        authorizedPayload={payload}
-        activeContext={null}
-        activeContextState="not_requested"
-      />
-    );
-
-    expect(screen.getByRole("navigation", { name: "Work region slots" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Canvas" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Memory" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Skills" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Twin OODA" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Agents" })).toBeNull();
-
-    await user.click(screen.getByRole("button", { name: "Skills" }));
-    expect(screen.getByRole("region", { name: "Skills" })).toBeTruthy();
-    expect(screen.getByText("Forecast")).toBeTruthy();
-
-    apiFetch
-      .mockResolvedValueOnce({
-        status: "pending_approval",
-        plan: { id: "wcp-unit-forecast" },
-      })
-      .mockResolvedValueOnce({ status: "reconciled", reconciled: true });
-    await user.click(screen.getByRole("button", { name: "Propose execution" }));
-    await waitFor(() => {
-      expect(apiFetch).toHaveBeenCalledWith(
-        "/api/v1/workbench/capabilities/sales.forecast/invoke",
-        expect.objectContaining({ method: "POST" })
-      );
-      expect(screen.getByText("Forecast proposed — pending approval")).toBeTruthy();
-    });
-
-    await user.click(screen.getByRole("button", { name: "Approve" }));
-    await waitFor(() => {
-      expect(apiFetch).toHaveBeenCalledWith(
-        "/api/v1/workbench/capability-plans/wcp-unit-forecast/approve",
-        expect.objectContaining({ method: "POST" })
-      );
-      expect(screen.getByText(/executed and reconciled/i)).toBeTruthy();
-    });
-
-    await user.click(screen.getByRole("button", { name: "Twin OODA" }));
-    expect(screen.getByRole("region", { name: "Twin OODA" })).toBeTruthy();
-    expect(screen.getByText("Ask your Twin")).toBeTruthy();
+  it("preserves scoped entity, Work and specialist context when switching modes", async () => {
+    location.query = "scope=team&team=team-1&entity=account-1&workId=work-1&projection=technical-account-success&filter=a&filter=b";
+    mount();
+    await userEvent.click(screen.getByRole("tab", { name: "Table", exact: true }));
+    const destination = routerReplace.mock.calls.at(-1)![0];
+    const params = new URL(destination, "https://product.invalid").searchParams;
+    expect(params.get("mode")).toBe("table"); expect(params.get("entity")).toBe("account-1"); expect(params.get("workId")).toBe("work-1"); expect(params.get("team")).toBe("team-1"); expect(params.getAll("filter")).toEqual(["a", "b"]);
+    await waitFor(() => expect(screen.getByTestId("routed-canvas-document").getAttribute("data-mode")).toBe("database"));
   });
-
-  it.each([
-    ["sales", "sales.spineworkspace.com"],
-    ["finance", "finance.spineworkspace.com"],
-    ["support", "support.spineworkspace.com"],
-    ["engineering", "productengineering.spineworkspace.com"],
-  ] as const)(
-    "Work host %s always mounts Views · Canvas · Memory (not sales-only)",
-    async (projectionId, hostname) => {
-      const user = userEvent.setup();
-      const profile = baseProfile();
-      profile.projectionId = projectionId;
-      profile.dimensions.hostname = hostname;
-      profile.dimensions.activeWorkId = `work-${projectionId}`;
-      render(
-        <WorkRegionSlots
-          authorityKey={`k-${projectionId}`}
-          profile={profile}
-          view={{ ...view, id: "dashboard", path: "dashboard", label: "Dashboard" }}
-          authorizedPayload={payload}
-          activeContext={null}
-          activeContextState="not_requested"
-        />
-      );
-      expect(screen.getByRole("button", { name: "Views" })).toBeTruthy();
-      expect(screen.getByRole("button", { name: "Canvas" })).toBeTruthy();
-      expect(screen.getByRole("button", { name: "Memory" })).toBeTruthy();
-      await user.click(screen.getByRole("button", { name: "Memory" }));
-      expect(screen.getByRole("region", { name: "Memory" })).toBeTruthy();
-      expect(screen.getByText("Org memory")).toBeTruthy();
-      expect(screen.getByText("User memory")).toBeTruthy();
-      expect(screen.getByText(`work-${projectionId}`)).toBeTruthy();
-      expect(screen.getByRole("region", { name: "Memory" }).textContent).toContain(
-        projectionId
-      );
-    }
-  );
-
-  it("agentic Skills slot works on non-sales Work hosts when declared", async () => {
-    const user = userEvent.setup();
+  it.each([["documents", "document"], ["table", "database"], ["graph", "graph"]])("opens %s directly with the same authorized records and selected entity", async (mode, expected) => {
+    location.query = `mode=${mode}&entity=account-1&workId=work-1`;
     const profile = baseProfile();
-    profile.projectionId = "finance";
-    profile.dimensions.hostname = "finance.spineworkspace.com";
-    profile.skills = [
-      {
-        id: "invoice-review",
-        label: "Invoice review",
-        description: "Governed invoice skill",
-        capabilityRef: "finance.invoice.review",
-        execution: { kind: "descriptor" },
-      },
-    ];
-    render(
-      <WorkRegionSlots
-        authorityKey="k-finance-skills"
-        profile={profile}
-        view={{ ...view, id: "invoices", path: "invoices", label: "Invoices" }}
-        authorizedPayload={payload}
-        activeContext={null}
-        activeContextState="not_requested"
-      />
-    );
-    expect(screen.getByRole("button", { name: "Memory" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Skills" })).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Skills" }));
-    expect(screen.getByText("Invoice review")).toBeTruthy();
-    apiFetch.mockResolvedValueOnce({ status: "pending_approval" });
-    await user.click(screen.getByRole("button", { name: "Propose execution" }));
-    await waitFor(() => {
-      expect(apiFetch).toHaveBeenCalledWith(
-        "/api/v1/workbench/capabilities/finance.invoice.review/invoke",
-        expect.objectContaining({ method: "POST" })
-      );
-    });
+    const authorizedPayload = payloadFor(profile, view);
+    authorizedPayload.workbench.entities = { account: [{ id: "account-1", name: "Authorized account", entity_type: "account", metadata: {}, tenant_id: "t1", created_at: "", updated_at: "" }] };
+    mount(profile, view, { authorizedPayload });
+    const doc = await screen.findByTestId("routed-canvas-document");
+    expect(doc.getAttribute("data-mode")).toBe(expected); expect(doc.getAttribute("data-selection")).toBe("account-1"); expect(doc.getAttribute("data-records")).toBe("account-1");
+    expect(JSON.parse(doc.getAttribute("data-scope")!)).toMatchObject({ tenantId: "t1", workspaceId: "w1", principalId: "p1", viewId: "pipeline", entityId: "account-1" });
+  });
+  it("renders actual spatial Canvas nodes from the authorized payload", async () => {
+    location.query = "mode=canvas";
+    const profile = baseProfile(), authorizedPayload = payloadFor(profile, view);
+    authorizedPayload.workbench.entities = { deal: [{ id: "deal-1", name: "Authorized deal", entity_type: "deal", metadata: {} }] };
+    mount(profile, view, { authorizedPayload, canvasBlocks: salesPipelineCanvas });
+    expect(screen.getByTestId("canvas-node-count").textContent).toBe("1 authorized entities");
+    expect(await screen.findByTestId("canvas-surface")).toBeTruthy();
+  });
+  it("opens the existing block library through Documents without a ninth primary mode", async () => {
+    mount(); await userEvent.click(screen.getByRole("button", { name: "Library" }));
+    expect(routerReplace.mock.calls.at(-1)![0]).toContain("mode=documents&library=blocks");
+    expect(screen.getAllByRole("tab")).toHaveLength(8);
+  });
+  it("distinguishes unsupported analytics from an empty supported record view", async () => {
+    location.query = "mode=analytics"; mount();
+    expect(screen.getByRole("status").textContent).toContain("Analytics unavailable");
+    expect(screen.queryByTestId("l1-domain-view")).toBeNull();
+  });
+  it("denies mismatched tenant payloads before rendering any mode content", () => {
+    const profile = baseProfile(), authorizedPayload = payloadFor(profile, view);
+    authorizedPayload.workbench.tenant_id = "other-tenant";
+    mount(profile, view, { authorizedPayload });
+    expect(screen.getByRole("status", { name: "Authorized projection unavailable" })).toBeTruthy();
+    expect(screen.queryByRole("tablist")).toBeNull();
+  });
+  it("keeps proposals pending and does not mark acknowledged execution complete", async () => {
+    const profile = baseProfile(); profile.workflows = [{ id: "forecast", label: "Forecast", description: "Forecast proposal", capabilityRef: "sales.forecast", execution: { kind: "descriptor" } }];
+    location.query = "mode=automations"; mount(profile);
+    apiFetch.mockResolvedValueOnce({ status: "pending_approval", plan: { id: "plan-1" } });
+    await userEvent.click(screen.getByRole("button", { name: "Propose execution" }));
+    await screen.findByText("Forecast proposed — pending approval");
+    expect(apiFetch).toHaveBeenCalledWith("/api/v1/workbench/capabilities/sales.forecast/invoke", expect.objectContaining({ method: "POST" }));
+    apiFetch.mockResolvedValueOnce({ status: "accepted", acknowledged: true, reconciled: false });
+    await userEvent.click(screen.getByRole("button", { name: "Approve" }));
+    await screen.findByText(/acknowledged — verification pending/);
+    expect(screen.queryByText(/executed and reconciled/)).toBeNull();
+  });
+  it("binds document proposals to exact authorized actions without approving or accepting forged blocks", async () => {
+    location.query = "mode=documents&entity=account-1";
+    const profile = baseProfile(), authorizedPayload = payloadFor(profile, view);
+    authorizedPayload.workbench.entities = { account: [{ id: "account-1", name: "Authorized account", entity_type: "account", metadata: {} }] };
+    authorizedPayload.workbench.capabilities = [{ id: "crm.account.update", status: "active" }];
+    authorizedPayload.workbench.actions = [{ id: "update-account", label: "Prepare account update", capability_id: "crm.account.update", parameters: [], owner: { entity_id: "account-1", entity_type: "account" } }];
+    mount(profile, view, { authorizedPayload });
+    await screen.findByTestId("routed-canvas-document");
+    const block = documentSurface.current.initialBlocks.find((item: any) => item.type === "action_button");
+    apiFetch.mockResolvedValueOnce({ status: "pending_approval", plan: { id: "pending-plan" } });
+    await expect(documentSurface.current.onProposeAction(block)).resolves.toMatchObject({ status: "pending_approval" });
+    expect(apiFetch).toHaveBeenCalledTimes(1);
+    expect(apiFetch).toHaveBeenCalledWith("/api/v1/workbench/capabilities/crm.account.update/invoke", expect.objectContaining({ body: { input: expect.objectContaining({ actionId: "update-account", entityId: "account-1", viewId: "pipeline" }) } }));
+    await expect(documentSurface.current.onProposeAction({ ...block, properties: { ...block.properties, capabilityId: "other" } })).rejects.toThrow("unavailable");
+    expect(apiFetch).toHaveBeenCalledTimes(1);
+  });
+  it("reuses the current contextual Twin runtime", () => {
+    const profile = baseProfile(), authorizedPayload = payloadFor(profile, view);
+    location.query = "mode=twin";
+    mount(profile, view, { readyResult: { status: "ready", profile, view, payload: authorizedPayload, activeContext: null, activeContextState: "not_requested", authorityKey: "verified" } });
+    expect(screen.getByTestId("current-twin-runtime")).toBeTruthy();
+  });
+  it("keeps My Work ready content inside the sole mode host without a second dashboard", () => {
+    mount(baseProfile(), view, { workbenchContent: <p>Assigned My Work</p> });
+    expect(screen.getByText("Assigned My Work")).toBeTruthy();
+    expect(screen.getAllByTestId("work-region-slots")).toHaveLength(1);
+    expect(screen.queryByTestId("l1-domain-view")).toBeNull();
   });
 });

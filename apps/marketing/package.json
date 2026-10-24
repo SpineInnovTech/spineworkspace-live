@@ -11,7 +11,7 @@
     "verify:auth-entry": "node scripts/verify-auth-entry.mjs",
     "typecheck": "tsc --noEmit",
     "build:cf:prod": "opennextjs-cloudflare build --env prod",
-    "deploy:cf:prod": "node ../../scripts/deployment-environment.mjs prod && pnpm test && pnpm typecheck && pnpm build:cf:prod && opennextjs-cloudflare deploy --env prod"
+    "deploy:cf:prod": "cd ../.. && COMPONENT=pages PAGES_TARGET=marketing ENVIRONMENT=prod DRY_RUN=false bash scripts/circleci/publish-surface.sh"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

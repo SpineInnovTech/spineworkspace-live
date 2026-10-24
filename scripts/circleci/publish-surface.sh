@@ -72,16 +72,37 @@ case "$COMPONENT" in
       auth) fail "Auth browser entry is owned by web; identity protocols retain their service owner." ;;
       *) fail "invalid frontend target: $PAGES_TARGET (web|marketing)" ;;
     esac
+    # CI/CLI compatibility entrypoints can validate production, but only the
+    # single manual GitHub workflow may activate a frontend production version.
+    if [ "$ENVIRONMENT" = prod ] && [ "$DRY_RUN" = false ]; then
+      node --input-type=module -e 'import {assertPublisher} from "./scripts/release/frontend-release.mjs"; assertPublisher(process.env)'
+      if [ "${FRONTEND_OPERATION:-release}" = rollback ]; then
+        pnpm run test:workbench-recovery
+        node scripts/release/frontend-release.mjs rollback "$PAGES_TARGET"
+        exit 0
+      fi
+    fi
+    if [ "$ENVIRONMENT" = prod ] && [ "$PAGES_TARGET" = web ]; then
+      # Preserve existing build-time public identity/Gateway values from the
+      # selected Wrangler authority when CI did not supply an explicit value.
+      NEXT_PUBLIC_GATEWAY_URL="${NEXT_PUBLIC_GATEWAY_URL:-$(node --input-type=module -e 'import ts from "typescript"; import{readFileSync}from"node:fs"; console.log(ts.parseConfigFileTextToJson("web",readFileSync("apps/web/wrangler.jsonc","utf8")).config.env.prod.vars.NEXT_PUBLIC_GATEWAY_URL || "")')}"
+      NEXT_PUBLIC_DESCOPE_PROJECT_ID="${NEXT_PUBLIC_DESCOPE_PROJECT_ID:-$(node --input-type=module -e 'import ts from "typescript"; import{readFileSync}from"node:fs"; console.log(ts.parseConfigFileTextToJson("web",readFileSync("apps/web/wrangler.jsonc","utf8")).config.env.prod.vars.NEXT_PUBLIC_DESCOPE_PROJECT_ID || "")')}"
+      export NEXT_PUBLIC_GATEWAY_URL NEXT_PUBLIC_DESCOPE_PROJECT_ID
+    fi
     export NEXT_PRIVATE_STANDALONE=true
     export NEXT_PRIVATE_OUTPUT_TRACE_ROOT="$PWD"
     worker_args=()
     if [ "$ENVIRONMENT" = "prod" ]; then worker_args+=(--env prod); fi
+    pnpm run test:workbench-recovery
     # Worker names, assets, service bindings and domains come from each app's Wrangler configuration.
     pnpm --filter "$package" exec opennextjs-cloudflare build "${worker_args[@]}"
+    pnpm --filter "$package" exec tsc --noEmit
     if [ "$DRY_RUN" = "true" ]; then
       pnpm --filter "$package" exec wrangler deploy "${worker_args[@]}" --dry-run
+    elif [ "$ENVIRONMENT" = prod ]; then
+      node scripts/release/frontend-release.mjs release "$PAGES_TARGET"
     else
-      pnpm --filter "$package" exec opennextjs-cloudflare deploy "${worker_args[@]}"
+      pnpm --filter "$package" exec opennextjs-cloudflare deploy
     fi
     rm -f /tmp/cc_release_planned
     ;;

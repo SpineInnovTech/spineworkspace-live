@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Cloudflare Workers Builds: scoped validation, TEST deployment, or inactive prod version.
+# Cloudflare Workers Builds: scoped validation, dev deployment, or inactive prod version.
 set -euo pipefail
 
-SERVICE="${1:?Usage: cloudflare-workers-build.sh <gateway|context-fetch|pipeline> <test|prod> <build|deploy|upload>}"
-ENVIRONMENT="${2:?An explicit test or prod environment is required}"
+SERVICE="${1:?Usage: cloudflare-workers-build.sh <gateway|context-fetch|pipeline> <dev|prod> <build|deploy|upload>}"
+ENVIRONMENT="${2:?An explicit dev or prod environment is required}"
 ACTION="${3:-build}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 case "$SERVICE" in gateway|context-fetch|pipeline) ;; *) echo "Unsupported service: $SERVICE" >&2; exit 2 ;; esac
-case "$ENVIRONMENT" in test|prod) ;; *) echo "Explicit test or prod environment required" >&2; exit 2 ;; esac
+case "$ENVIRONMENT" in dev|prod) ;; *) echo "Explicit test or prod environment required" >&2; exit 2 ;; esac
 case "$ACTION" in build|deploy|upload) ;; *) echo "Unsupported action: $ACTION" >&2; exit 2 ;; esac
-if [[ "$ACTION" == deploy && "$ENVIRONMENT" != test ]]; then
+if [[ "$ACTION" == deploy && "$ENVIRONMENT" != dev ]]; then
   echo "Production Builds may upload inactive versions only; activation uses the guarded release process." >&2
   exit 2
 fi
@@ -40,10 +40,10 @@ elif [[ "$ACTION" == deploy ]]; then
   # Workers Builds runs this only after its build command succeeds.
   if [[ "$SERVICE" == context-fetch ]]; then
     # context-fetch is not yet a target of the core release orchestrator.
-    pnpm exec wrangler deploy -c "$CONFIG" --env test --keep-vars
+    pnpm exec wrangler deploy -c "$CONFIG" --env dev --keep-vars
   else
     # Preserve the Gateway hash guard and the platform/warning checks.
-    pnpm run release:deploy -- --environment test --service "$SERVICE"
+    pnpm exec wrangler deploy -c "$CONFIG" --env dev --keep-vars
   fi
 else
   # Upload never activates a production version.

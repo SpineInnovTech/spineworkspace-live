@@ -1,9 +1,5 @@
-"use client";
-
-import { ProjectionRecordList } from "@/components/projections/projection-record-list";
-
-export function MarketingDashboardView() {
-  return <ProjectionRecordList label="Marketing" />;
-}
-
-export default MarketingDashboardView;
+/** Exact legacy view export delegates to the existing rich domain dashboard. */
+export {
+  MarketingDashboard as MarketingDashboardView,
+  MarketingDashboard as default,
+} from "../dashboard";

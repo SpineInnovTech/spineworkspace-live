@@ -31,6 +31,13 @@
 Do not use "complete," "done," "implemented," or "live" without one of these
 statuses. Historical validation is context, not go-live evidence.
 
+## Authenticated Workbench recovery — 24 October 2026
+
+| Scope | Status | Evidence and remaining boundary |
+| --- | --- | --- |
+| Canonical dashboards, eight modes, scoped editing and exact domain bindings | Proven locally | [Recovery evidence](evidence/2026-10-24/workbench-recovery.md), [164-entry reconciliation](evidence/2026-10-24/workbench-view-reconciliation.json). Actual-build CS/mode journey passes with isolated fictional read models; six Sales catalog entries have no existing renderer. No production identity or business-write certification is implied. |
+| Preventing frontend overrides | Integrated | Blocking preservation gate and manual publisher fence immutable source, artifact, config and expected Worker version. GitHub requires PRs; active ruleset has no required-status-check rule. External check enforcement and guarded workflow dispatch remain publication prerequisites. |
+
 ## Current founder testing and environment decision — 23 October 2026
 
 | Scope | Status | Evidence and remaining boundary |

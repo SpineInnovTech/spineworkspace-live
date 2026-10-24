@@ -1,7 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { PRODUCT_AREAS, BUSINESS_DOMAINS, canonicalProductPath, domainViewPath, domainEntryPath, resolveDomainRoute, compatibilityDestination } from "./product-routes";
+import { PRODUCT_AREAS, BUSINESS_DOMAINS, WORKBENCH_MODES, canonicalWorkbenchMode, workbenchModePath, canonicalProductPath, domainViewPath, domainEntryPath, resolveDomainRoute, compatibilityDestination } from "./product-routes";
 
 describe("product routes", () => {
+  it("preserves the complete route context across all eight workbook modes", () => {
+    expect(WORKBENCH_MODES.map(mode => mode.label)).toEqual(["Workbench", "Table", "Canvas", "Documents", "Graph", "Analytics", "Automations", "Twin"]);
+    const original = "/workspace/work/technical-account-success/accounts?scope=team&team=authorized&entity=account-1&workId=work-1&filter=a&filter=b#evidence";
+    for (const mode of WORKBENCH_MODES) {
+      const destination = workbenchModePath(original, mode.id)!;
+      expect(destination).toContain("/work/domains/customer-success/accounts?projection=technical-account-success");
+      const url = new URL(destination, "https://product.invalid");
+      expect(url.searchParams.get("mode")).toBe(mode.id);
+      expect(url.searchParams.get("scope")).toBe("team");
+      expect(url.searchParams.get("team")).toBe("authorized");
+      expect(url.searchParams.get("entity")).toBe("account-1");
+      expect(url.searchParams.get("workId")).toBe("work-1");
+      expect(url.searchParams.getAll("filter")).toEqual(["a", "b"]);
+      expect(url.hash).toBe("#evidence");
+    }
+    expect(canonicalWorkbenchMode("database")).toBe("table");
+    expect(canonicalWorkbenchMode("document")).toBe("documents");
+    expect(canonicalWorkbenchMode("library")).toBe("documents");
+    expect(canonicalWorkbenchMode("execution")).toBeNull();
+    expect(workbenchModePath("https://outside.test/work", "canvas")).toBeNull();
+    expect(workbenchModePath("/admin", "canvas")).toBeNull();
+  });
   it("has nine stable product areas and thirteen business domains", () => {
     expect(PRODUCT_AREAS.map((area) => area.href)).toEqual(["/home", "/recents", "/personal", "/communications", "/work", "/twin", "/platform", "/admin", "/profile"]);
     expect(BUSINESS_DOMAINS).toHaveLength(13);
@@ -12,6 +34,8 @@ describe("product routes", () => {
     expect(canonicalProductPath("/workspace/work/technical-account-success/accounts?entity=123")).toBe("/work/domains/customer-success/accounts?projection=technical-account-success&entity=123");
     expect(canonicalProductPath("/workspace/communications/email?thread=1")).toBe("/communications/email?thread=1");
     expect(canonicalProductPath("/workspace/workbench")).toBe("/work");
+    expect(canonicalProductPath("/workspace/canvas?entity=42&workId=work-1")).toBe("/work?mode=canvas&entity=42&workId=work-1");
+    expect(canonicalProductPath("/workspace/database?scope=team&team=authorized")).toBe("/work?mode=table&scope=team&team=authorized");
     expect(canonicalProductPath("/workspace/my-work?filter=a&filter=b&entity=42")).toBe("/work?filter=a&filter=b&entity=42");
     expect(canonicalProductPath("/work?filter=a&filter=b")).toBe("/work?filter=a&filter=b");
   });

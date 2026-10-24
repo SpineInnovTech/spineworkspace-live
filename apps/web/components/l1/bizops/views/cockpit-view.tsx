@@ -1,3 +1,5 @@
 /** @deprecated Canonical implementation lives in components/domain-views. */
-export * from "@/components/domain-views/bizops/views/cockpit-view";
-export { default } from "@/components/domain-views/bizops/views/cockpit-view";
+export {
+  CockpitView,
+  CockpitView as default,
+} from "@/components/domain-views/bizops/views/cockpit-view";

@@ -127,9 +127,10 @@ export function PipelineView() {
           </div>
         </div>
       ) : (
-        <div className="bg-white border-[#E8E8E9] border border-border rounded-xl overflow-hidden">
+        <div role="region" aria-label="Pipeline records" tabIndex={0} className="min-w-0 max-w-full overflow-x-auto bg-white border-[#E8E8E9] border border-border rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <div style={{ minWidth: 820 }}>
           <div
-            className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
+            className="grid grid-cols-[minmax(220px,2fr)_repeat(5,minmax(100px,1fr))] gap-3 px-4 py-2.5 border-b border-border text-[10px] text-muted-foreground uppercase tracking-wider"
             style={{ fontWeight: 600 }}
           >
             <span>Deal</span>
@@ -144,7 +145,7 @@ export function PipelineView() {
             .map((d: any) => (
               <div
                 key={d.id}
-                className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-3 border-b border-border last:border-0 hover:bg-secondary/50 cursor-pointer items-center"
+                className="grid grid-cols-[minmax(220px,2fr)_repeat(5,minmax(100px,1fr))] gap-3 px-4 py-3 border-b border-border last:border-0 hover:bg-secondary/50 cursor-pointer items-center"
               >
                 <div className="min-w-0">
                   <p className="text-sm truncate" style={{ fontWeight: 500 }}>
@@ -177,6 +178,7 @@ export function PipelineView() {
                 <span className="text-xs text-muted-foreground">{d.closeDate}</span>
               </div>
             ))}
+          </div>
         </div>
       )}
     </div>

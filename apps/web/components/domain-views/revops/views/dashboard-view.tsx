@@ -1,9 +1,2 @@
-"use client";
-
-import { ProjectionRecordList } from "@/components/projections/projection-record-list";
-
-export function RevopsDashboardView() {
-  return <ProjectionRecordList label="Revenue operations" />;
-}
-
-export default RevopsDashboardView;
+/** Exact legacy view export delegates to the existing rich domain dashboard. */
+export { RevOpsDashboard as RevopsDashboardView, RevOpsDashboard as default } from "../dashboard";

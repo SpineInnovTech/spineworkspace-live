@@ -19,6 +19,7 @@ import fs from "node:fs";
 const args = process.argv.slice(2);
 const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.startsWith("NEXT_PUBLIC_") || key.startsWith("NEXT_PRIVATE_")));
 fs.appendFileSync(process.env.PUBLISH_TEST_LOG, JSON.stringify({ args, environment }) + "\\n");
+if (process.env.PUBLISH_TEST_FAIL_GATE === "true" && args.includes("test:workbench-recovery")) process.exit(41);
 if (process.env.PUBLISH_TEST_FAIL_BUILD === "true" && args.includes("build")) process.exit(42);
 `, { mode: 0o755 });
   // Do not let a test remove another release session's shared planning marker.
@@ -58,14 +59,22 @@ for (const target of ["web", "marketing"]) {
     for (const dryRun of ["true", "false"]) {
       test(`${target} ${environment} ${dryRun === "true" ? "dry run" : "publish"} uses its existing Worker configuration`, () => {
         const result = runPublisher({ PAGES_TARGET: target, ENVIRONMENT: environment, DRY_RUN: dryRun });
+        if (environment === "prod" && dryRun === "false") {
+          assert.notEqual(result.status, 0);
+          assert.match(result.stderr, /manual GitHub frontend workflow/);
+          assert.deepEqual(result.calls, []);
+          return;
+        }
         assert.equal(result.status, 0, result.stderr);
         const prefix = ["--filter", `@spineworkspace/${target}`, "exec"];
         const selection = environment === "prod" ? ["--env", "prod"] : [];
         assert.deepEqual(result.calls.map(({ args }) => args), [
+          ["run", "test:workbench-recovery"],
           [...prefix, "opennextjs-cloudflare", "build", ...selection],
+          [...prefix, "tsc", "--noEmit"],
           dryRun === "true"
             ? [...prefix, "wrangler", "deploy", ...selection, "--dry-run"]
-            : [...prefix, "opennextjs-cloudflare", "deploy", ...selection],
+            : [...prefix, "opennextjs-cloudflare", "deploy"],
         ]);
         for (const call of result.calls) {
           assert.equal(call.environment.NEXT_PRIVATE_STANDALONE, "true");
@@ -91,14 +100,14 @@ test("web build preserves current public values and accepts legacy CI secret nam
 test("production alias resolves to the existing prod Worker configuration", () => {
   const result = runPublisher({ ENVIRONMENT: "production" });
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(result.calls[0].args.slice(-2), ["--env", "prod"]);
+  assert.deepEqual(result.calls[1].args.slice(-2), ["--env", "prod"]);
 });
 
 test("a failed build never reaches a publishing or packaging command", () => {
   const result = runPublisher({ DRY_RUN: "false", PUBLISH_TEST_FAIL_BUILD: "true" });
   assert.equal(result.status, 42);
-  assert.equal(result.calls.length, 1);
-  assert.equal(result.calls[0].args.includes("build"), true);
+  assert.equal(result.calls.length, 2);
+  assert.equal(result.calls[1].args.includes("build"), true);
 });
 
 for (const [label, overrides, message] of [
@@ -130,4 +139,49 @@ test("the manual frontend workflow preserves protected production authorization"
   assert.ok(job.steps.indexOf(authorization) < job.steps.indexOf(publish));
   assert.equal(publish.env.COMPONENT, "pages");
   assert.match(publish.env.DRY_RUN, /inputs\.dry_run/);
+});
+
+
+test("failed runtime-preservation gate prevents the frontend build and publication", () => {
+  const result = runPublisher({ DRY_RUN: "false", PUBLISH_TEST_FAIL_GATE: "true" });
+  assert.equal(result.status, 41);
+  assert.deepEqual(result.calls.map(call => call.args), [["run", "test:workbench-recovery"]]);
+});
+
+test("frontend workflows pin source, require preservation tests, fence active versions and retain rollback", () => {
+  const workflow = parse(readFileSync(path.join(root, ".github/workflows/deploy-cloudflare.yml"), "utf8"));
+  const job = workflow.jobs["validate-and-release"];
+  const checkout = job.steps.find(step => step.uses === "actions/checkout@v4");
+  assert.match(checkout.with.ref, /github.sha/); assert.equal(checkout.with["fetch-depth"], 0);
+  const publish = job.steps.find(step => step.run === "bash scripts/circleci/publish-surface.sh");
+  assert.match(publish.env.FRONTEND_RELEASE_SHA, /github.sha/);
+  assert.match(publish.env.FRONTEND_EXPECTED_ACTIVE_VERSION, /inputs.expected_active_version/);
+  assert.ok(job.steps.some(step => step.uses === "actions/upload-artifact@v4" && step.with.path.endsWith("receipt.json")));
+  const ci = parse(readFileSync(path.join(root, ".github/workflows/ci.yml"), "utf8"));
+  assert.equal(ci.jobs["workbench-recovery"]["continue-on-error"], undefined);
+  assert.ok(ci.jobs["workbench-recovery"].steps.some(step => step.run === "pnpm run test:workbench-recovery"));
+  const circle = readFileSync(path.join(root, ".circleci/config.yml"), "utf8");
+  assert.match(circle, /Workbench runtime preservation \(hard gate\)[\s\S]*?command: pnpm run test:workbench-recovery/);
+  const train = readFileSync(path.join(root, "scripts/release/circleci-production.sh"), "utf8");
+  assert.doesNotMatch(train, /opennextjs-cloudflare deploy/);
+  assert.match(train, /services.filter\(s=>s!=="web"\)/);
+});
+
+
+test("app package production shortcuts delegate to the guarded publisher", () => {
+  for (const app of ["web", "marketing"]) {
+    const pkg = JSON.parse(readFileSync(path.join(root, `apps/${app}/package.json`), "utf8"));
+    assert.match(pkg.scripts["deploy:cf:prod"], /scripts\/circleci\/publish-surface.sh/);
+    assert.doesNotMatch(pkg.scripts["deploy:cf:prod"], /opennextjs-cloudflare deploy|wrangler deploy/);
+  }
+});
+
+
+test("production web obtains public build defaults from its existing Wrangler authority", () => {
+  const result = runPublisher({ ENVIRONMENT: "prod" });
+  assert.equal(result.status, 0, result.stderr);
+  const source = readFileSync(path.join(root, "apps/web/wrangler.jsonc"), "utf8");
+  const variables = source.match(/"NEXT_PUBLIC_DESCOPE_PROJECT_ID": "([^"]+)"/)[1];
+  assert.equal(result.calls[1].environment.NEXT_PUBLIC_DESCOPE_PROJECT_ID, variables);
+  assert.ok(result.calls[1].environment.NEXT_PUBLIC_GATEWAY_URL.startsWith("https://"));
 });

@@ -206,6 +206,9 @@ jobs:
             pnpm run check:infrastructure-config-fabric
             node --test --test-reporter=junit --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs
       - run:
+          name: Workbench runtime preservation (hard gate)
+          command: pnpm run test:workbench-recovery
+      - run:
           name: Typecheck (non-blocking signal)
           no_output_timeout: 25m
           command: |
@@ -317,7 +320,8 @@ jobs:
             ENVIRONMENT="<< parameters.environment >>"
             SERVICE="<< parameters.service >>"
             if [ "$COMPONENT" = "pages" ]; then
-              echo "Frontend Worker release: policy + install validated (no release:check surface, mirrors deploy-cloudflare.yml)."
+              pnpm run test:workbench-recovery
+              echo "Frontend runtime preservation validated; production activation belongs to the manual GitHub frontend workflow."
               exit 0
             fi
             pnpm run release:check -- --environment "$ENVIRONMENT" --service "$SERVICE"

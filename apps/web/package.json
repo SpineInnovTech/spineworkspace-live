@@ -5,7 +5,7 @@
   "scripts": {
     "build": "next build --webpack",
     "build:cf:prod": "NEXT_PUBLIC_GATEWAY_URL=https://gateway.spineworkspace.com NEXT_PUBLIC_DESCOPE_PROJECT_ID=P3KImUawqbaEhUX8Ihoep2ojGTNt opennextjs-cloudflare build --env prod",
-    "deploy:cf:prod": "node ../../scripts/deployment-environment.mjs prod && pnpm build:cf:prod && opennextjs-cloudflare deploy --env prod",
+    "deploy:cf:prod": "cd ../.. && COMPONENT=pages PAGES_TARGET=web ENVIRONMENT=prod DRY_RUN=false bash scripts/circleci/publish-surface.sh",
     "chatgpt:build": "pnpm --filter @spineworkspace/customer-zero-chatgpt-app build",
     "chatgpt:start": "pnpm --filter @spineworkspace/customer-zero-chatgpt-app start",
     "chatgpt:test": "vitest run chatgpt-app/test",

@@ -22,7 +22,7 @@ import { TwinWorkSurface } from "@/components/workbench/surfaces/twin-work-surfa
 import { TwinChatView } from "@/components/workbench/twin/twin-chat-view";
 import { TwinGoalBoard } from "@/components/workbench/twin/twin-goal-board";
 import { ArtifactInspector } from "@/components/workbench/twin/artifact-inspector";
-import { workRoleOption, BUSINESS_DOMAINS } from "@spineworkspace/workbench-config";
+import { workRoleOption, BUSINESS_DOMAINS, domainViewPath, workbenchModePath } from "@spineworkspace/workbench-config";
 import { resolveRoleDomainTriad } from "@/lib/agents/role-domain-provisioner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -147,6 +147,12 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
   const triad = resolveRoleDomainTriad(userRole, wb.department);
   const domain = BUSINESS_DOMAINS.find((item) => item.projections.includes(wb.department));
   const twinName = domain?.id === "customer_success" ? "CSM Twin" : triad.agents.primaryTwin?.name ?? "Spine Twin";
+  const canvasUrl = new URL(domain ? domainViewPath(wb.department, result.view.id) : "/work", "https://product.invalid");
+  if (result.activeScope) canvasUrl.searchParams.set("scope", result.activeScope);
+  if (result.activeTeamId) canvasUrl.searchParams.set("team", result.activeTeamId);
+  if (result.activeContext?.selection?.entityId) canvasUrl.searchParams.set("entity", result.activeContext.selection.entityId);
+  if (result.profile.dimensions.activeWorkId) canvasUrl.searchParams.set("workId", result.profile.dimensions.activeWorkId);
+  const canvasHref = workbenchModePath(canvasUrl.pathname + canvasUrl.search, "canvas") ?? "/work?mode=canvas";
 
   const goalEntities = wb.entities["goal"] ?? [];
   const firstGoal = goalEntities[0];
@@ -206,7 +212,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
                   Flow B & Flow C context assembled into Coda-style rich documents and spatial nodes.
                 </p>
               </div>
-              <Link href="/workspace/canvas">
+              <Link href={canvasHref}>
                 <Button size="sm" className="h-8 gap-1.5 text-xs">
                   <span>Open Canvas</span>
                   <ExternalLink className="h-3.5 w-3.5" />

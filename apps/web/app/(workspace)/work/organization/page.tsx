@@ -9,11 +9,16 @@ export const metadata: Metadata = {
   description: "Organization work projected from the org Spine.",
 };
 
-export default async function OrganizationWorkPage() {
-  const headerList = await headers();
+export default async function OrganizationWorkPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ entity?: string; entityId?: string; workId?: string }>;
+}) {
+  const [headerList, query] = await Promise.all([headers(), searchParams]);
   const result = await loadMyWorkProjection({
     requestHeaders: new Headers(headerList),
     scope: { scope: "organization" },
+    selection: { entityId: query.entityId ?? query.entity, workId: query.workId },
   });
   const requestedViewPath = result.status === "ready" ? result.view.path : "";
   return (

@@ -22,6 +22,14 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI / SPINE-PROJ / SPINE-GOV / SPINE-OPS]** Recover the existing authenticated Workbench (2026-10-24).
+  - Restore rich Customer Success, Sales, Finance and Founder compositions and reconnect exact domain exports through the existing projection runtime. One mode bar exposes Workbench, Table, Canvas, Documents, Graph, Analytics, Automations and Twin; Library remains contextual. Preserve the nine-area navigation, thirteen domains and compatibility exports.
+  - Bind selected entity and Work context through the verified Gateway contract; preserve scope across navigation. Recover local document editing, authorized graph/table surfaces and scoped outbox drafts. Remove positional KPI substitution, stale reconciled overlays and review-before-approval defects.
+  - Add a blocking preservation gate, dev/prod build bindings and a single guarded manual frontend publisher with immutable source/artifact fingerprints, expected-version fencing and retained rollback receipts.
+  - **Proof:** Recovery checks, affected types/lint, production build and isolated built-browser acceptance are recorded in [recovery evidence](evidence/2026-10-24/workbench-recovery.md). The reconciliation matrix records 151 native and 13 shared entries; six unsupported Sales entries remain unavailable.
+  - **Boundary:** Fictional read models exist only in the isolated capture harness. Backend capabilities, business writes, production identity review and external repository protection settings require their own evidence. Publication status is recorded separately.
+  - **Trace:** SPINE-AUTH → SPINE-PROJ → SPINE-UI → SPINE-TWIN → SPINE-GOV → SPINE-OPS.
+
 - **[SPINE-UI / SPINE-OPS]** Make actual Workbench views central and consolidate the public frontend (2026-10-24).
   - Replace the small three-domain preview with a full-width dashboard, Canvas, structured-table, pipeline and editable-draft showcase. Capture active registered frontend routes at desktop/mobile widths with fictional Northstar data; preserve the unavailable live-update state and unsaved draft boundary. Use one public stylesheet and one capture presentation component; retire duplicate marketing dashboards, lens doors and obsolete catalogs.
   - Align maintained frontend release paths with existing OpenNext Workers; prevent historical scripts from publishing a competing Pages frontend. Repair public screenshot zoom positioning/focus/reduced motion and quantity editing.

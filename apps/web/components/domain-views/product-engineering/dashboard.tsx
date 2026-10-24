@@ -1,3 +1,6 @@
+"use client";
+import { sourceMeasurement, measurement } from "../dashboard-measurements";
+
 /**
  * Product Dashboard — Sprint velocity, open bugs, cycle time, deployments
  * Data from Spine Engineering projection.
@@ -9,7 +12,8 @@ import {
   TrendingUp,
   ArrowUpRight,
   ArrowDownRight,
-  Loader2} from "lucide-react";
+  Loader2,
+} from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -19,9 +23,9 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer} from "recharts";
+  ResponsiveContainer,
+} from "recharts";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import { ReadinessBar } from "@/components/domain-views/shared-views/readiness-bar";
 
 export function ProductDashboard() {
   const { data: projection, loading } = useHydrateProjection<any>("product");
@@ -34,14 +38,13 @@ export function ProductDashboard() {
     );
   }
 
-  const summary = projection?.summary || {};
   const _sprints = projection?.sprints || [];
   const _bugs = projection?.bugs || [];
 
-  const velocity = summary.velocity ?? 0;
-  const openBugs = summary.openBugs ?? 0;
-  const cycleTime = summary.cycleTime ?? 0;
-  const deploymentFreq = summary.deploymentFreq ?? 0;
+  const velocity = sourceMeasurement(projection, "velocity");
+  const openBugs = sourceMeasurement(projection, "openBugs");
+  const cycleTime = sourceMeasurement(projection, "cycleTime");
+  const deploymentFreq = sourceMeasurement(projection, "deploymentFreq");
 
   // Sprint trend — from projection or empty
   const sprintTrend = projection?.sprintTrend || [];
@@ -53,14 +56,12 @@ export function ProductDashboard() {
   const deploymentTrend = projection?.deploymentTrend || [];
 
   return (
-    <div className="p-6 space-y-6 overflow-y-auto h-full">
-      <ReadinessBar department="engineering" />
-
+    <div className="p-4 sm:p-6 space-y-6 overflow-y-auto h-full">
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KPI
           title="Sprint Velocity"
-          value={String(velocity)}
+          value={measurement(velocity)}
           change="story points/sprint"
           positive
           icon={<Zap className="w-4 h-4" />}
@@ -68,23 +69,23 @@ export function ProductDashboard() {
         />
         <KPI
           title="Open Bugs"
-          value={String(openBugs)}
-          change="2 critical"
-          positive={openBugs < 15}
+          value={measurement(openBugs)}
+          change=""
+          positive={openBugs !== null && openBugs < 15}
           icon={<AlertTriangle className="w-4 h-4" />}
           color="var(--iw-danger)"
         />
         <KPI
           title="Cycle Time"
-          value={`${cycleTime}d`}
-          change="-1d improvement"
+          value={measurement(cycleTime, "d")}
+          change=""
           positive
           icon={<Clock className="w-4 h-4" />}
           color="var(--iw-success)"
         />
         <KPI
           title="Deployment Freq"
-          value={`${deploymentFreq}x/w`}
+          value={measurement(deploymentFreq, "x/w")}
           change="Per week"
           positive
           icon={<TrendingUp className="w-4 h-4" />}
@@ -94,7 +95,7 @@ export function ProductDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Sprint Velocity */}
-        <div className="lg:col-span-2 bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
+        <div className="lg:col-span-2 bg-card border border-border rounded-lg p-4">
           <h3 className="mb-4">Sprint Velocity Trend</h3>
           <div className="h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -128,12 +129,12 @@ export function ProductDashboard() {
         </div>
 
         {/* Bug Severity */}
-        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
+        <div className="bg-card border border-border rounded-lg p-4">
           <h3 className="mb-4">Bug Severity</h3>
           <div className="space-y-3">
             {bugSeverity.map((bug: any) => {
               const total = bugSeverity.reduce((s: any, b: any) => s + b.count, 0);
-              const pct = Math.round((bug.count / total) * 100);
+              const pct = total > 0 ? Math.round((bug.count / total) * 100) : 0;
               return (
                 <div key={bug.severity}>
                   <div className="flex items-center justify-between text-xs mb-1">
@@ -156,7 +157,7 @@ export function ProductDashboard() {
       </div>
 
       {/* Deployment Frequency */}
-      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
+      <div className="bg-card border border-border rounded-lg p-4">
         <h3 className="mb-4">Deployment Frequency</h3>
         <div className="h-[200px]">
           <ResponsiveContainer width="100%" height="100%">
@@ -203,7 +204,7 @@ function KPI({
   color: string;
 }) {
   return (
-    <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
+    <div className="bg-card border border-border rounded-lg p-4">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs text-muted-foreground mb-1">{title}</p>

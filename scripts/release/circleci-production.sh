@@ -7,6 +7,9 @@ cd "$ROOT_DIR"
 export WRANGLER_SEND_METRICS=false
 
 MODE="${RELEASE_MODE:?RELEASE_MODE required}"
+case "${RELEASE_SERVICE:-}" in
+  web|marketing) echo "Frontend production releases are delegated to .github/workflows/deploy-cloudflare.yml; this backend train cannot activate them." >&2; exit 2 ;;
+esac
 REPORT_DIR="${CIRCLE_RELEASE_REPORT_DIR:-/tmp/spine-production-release}"
 mkdir -p "$REPORT_DIR"
 
@@ -20,7 +23,6 @@ fail() { echo "RELEASE BLOCKED: $*" >&2; exit 1; }
 
 config_for() {
   case "$1" in
-    web) echo apps/web/wrangler.jsonc ;;
     *) echo "services/$1/wrangler.toml" ;;
   esac
 }
@@ -45,7 +47,6 @@ rollback_service() {
 
 worker_name() {
   local service="$1"
-  if [[ "$service" == web ]]; then echo spineworkspace-web; return; fi
   awk '
     /^\[env\.prod\][[:space:]]*$/ { in_prod=1; next }
     in_prod && /^\[/ { exit }
@@ -88,8 +89,9 @@ fi
 
 git fetch --tags origin
 RELEASE_MODE="$MODE" node scripts/release/circleci-release-plan.mjs --output "$REPORT_DIR/plan.json"
-mapfile -t TARGETS < <(node -e 'const p=require(process.argv[1]);for(const s of p.services)console.log(s)' "$REPORT_DIR/plan.json")
+mapfile -t TARGETS < <(node -e 'const p=require(process.argv[1]);for(const s of p.services.filter(s=>s!=="web"))console.log(s)' "$REPORT_DIR/plan.json")
 SHA="$(git rev-parse HEAD)"
+node -e 'const p=require(process.argv[1]); if(p.services.includes("web")) console.log("Frontend web change detected: validate and publish through the manual GitHub frontend workflow; backend train leaves web unchanged.")' "$REPORT_DIR/plan.json"
 
 if [[ "${#TARGETS[@]}" -eq 0 ]]; then
   echo "Nothing changed in deployed services since last successful production release."
@@ -106,10 +108,6 @@ pnpm run test:governed-chain
 for service in "${TARGETS[@]}"; do
   echo "BUILD + PREFLIGHT $service"
   case "$service" in
-    web)
-      pnpm --filter @spineworkspace/web build:cf:prod
-      pnpm exec wrangler deploy -c apps/web/wrangler.jsonc --env prod --dry-run
-      ;;
     context-fetch)
       bash scripts/cloudflare-workers-build.sh context-fetch prod build
       ;;
@@ -154,9 +152,6 @@ for service in "${TARGETS[@]}"; do
   # subsequently return failure, so the rollback must still include it.
   PUBLISHED+=("$service")
   case "$service" in
-    web)
-      pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy --env prod
-      ;;
     context-fetch)
       pnpm exec wrangler deploy -c services/context-fetch/wrangler.toml --env prod --keep-vars
       ;;

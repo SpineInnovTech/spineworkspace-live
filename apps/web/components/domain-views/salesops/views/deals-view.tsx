@@ -1,9 +1,7 @@
 "use client";
-
-import { ProjectionRecordList } from "@/components/projections/projection-record-list";
-
+import { SalesWorkbench } from "@/components/workbench/sales-workbench";
+/** Existing commercial editing surface; selected-view authority comes from the projection provider. */
 export function DealsView() {
-  return <ProjectionRecordList label="Deals" />;
+  return <SalesWorkbench />;
 }
-
 export default DealsView;

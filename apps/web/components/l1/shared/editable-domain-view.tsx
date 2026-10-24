@@ -18,32 +18,26 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
-  ArrowRight,
-  Check,
   CheckCircle2,
-  ChevronDown,
   Clock,
-  ExternalLink,
   FileCheck,
   FileText,
-  Filter,
   Lock,
-  MoreHorizontal,
   Pencil,
   Plus,
   RefreshCw,
   Search,
   ShieldAlert,
-  Sparkles,
   Tag,
   Trash2,
   User,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { resolveOperationalKpi } from "./operational-kpi-values";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import {
@@ -89,6 +83,9 @@ export interface OperationalRecord {
 
 export interface OperationalKPI {
   id: string;
+  /** Stable metric binding; never inferred from the tile position. */
+  metricId?: string;
+  summaryKey?: string;
   label: string;
   value: string;
   subtext?: string;
@@ -135,14 +132,14 @@ export function isAuthoritativeStatus(status: string): boolean {
 }
 
 export function EditableDomainView({
-  domainId,
+  domainId: requestedDomainId,
   domainLabel,
-  viewId,
+  viewId: requestedViewId,
   viewTitle,
   viewDescription,
   kpis,
-  initialRecords = [],
-  heroRecord: initialHero,
+  initialRecords: _initialRecords = [],
+  heroRecord: _initialHero,
   columns = [
     { key: "id", label: "ID", align: "left" },
     { key: "title", label: "Name / Title", align: "left" },
@@ -152,14 +149,18 @@ export function EditableDomainView({
   ],
 }: EditableDomainViewProps) {
   const router = useRouter();
+  const pathname = usePathname();
+  const query = useSearchParams();
 
   // 1. Projection Hydration Hook
-  const { data: projData, loading, status } = useHydrateProjection<any>(domainId);
+  const { data: projData, loading, status } = useHydrateProjection<any>(requestedDomainId);
+  const domainId = typeof projData?.projectionId === "string" ? projData.projectionId : requestedDomainId;
+  const viewId = typeof projData?.activeViewId === "string" ? projData.activeViewId : requestedViewId;
 
   // 2. Authentication and Tenant Context
   const { user: authUser } = useAuthenticatedUser();
-  const userId = authUser?.userId || (authUser as any)?.id || (authUser as any)?.sub || null;
-  const tenantId = authUser?.tenantId || (projData as any)?.workbench?.tenant_id || null;
+  const userId = projData?.workbench?.profile?.dimensions?.principalId || authUser?.userId || (authUser as any)?.id || (authUser as any)?.sub || null;
+  const tenantId = projData?.workbench?.tenant_id || authUser?.tenantId || null;
   const workspaceId =
     (projData as any)?.workbench?.workspace_id ||
     (projData as any)?.workbench?.workspaceId ||
@@ -177,7 +178,11 @@ export function EditableDomainView({
   }, [tenantId, workspaceId, userId, domainId, viewId]);
 
   // 4. Local User Drafts State
-  const [drafts, setDrafts] = useState<OperationalRecord[]>([]);
+  const [outbox, setOutbox] = useState<{ key: string | null; records: OperationalRecord[] }>({ key: null, records: [] });
+  const drafts = outbox.key === outboxStorageKey ? outbox.records : [];
+  const setDrafts = useCallback((records: OperationalRecord[]) => {
+    setOutbox({ key: outboxStorageKey, records });
+  }, [outboxStorageKey]);
 
   // Load drafts on mount / storage key change
   useEffect(() => {
@@ -190,7 +195,7 @@ export function EditableDomainView({
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed)) {
-          setDrafts(parsed);
+          setDrafts(parsed.filter(record => record?.isDraft === true));
           return;
         }
       }
@@ -198,18 +203,19 @@ export function EditableDomainView({
       // ignore storage parse error
     }
     setDrafts([]);
-  }, [outboxStorageKey]);
+  }, [outboxStorageKey, setDrafts]);
 
   // Save drafts to principal-scoped localStorage
   const persistDrafts = useCallback((nextDrafts: OperationalRecord[]) => {
-    setDrafts(nextDrafts);
+    const localDrafts = nextDrafts.filter(record => record.isDraft === true);
+    setDrafts(localDrafts);
     if (typeof window === "undefined" || !outboxStorageKey) return;
     try {
-      localStorage.setItem(outboxStorageKey, JSON.stringify(nextDrafts));
+      localStorage.setItem(outboxStorageKey, JSON.stringify(localDrafts));
     } catch {
       // ignore storage write error
     }
-  }, [outboxStorageKey]);
+  }, [outboxStorageKey, setDrafts]);
 
   // 5. Live Entities from Authorized Projection Data (Zero synthetic fixture data)
   const liveEntities = useMemo<OperationalRecord[]>(() => {
@@ -218,7 +224,9 @@ export function EditableDomainView({
     const viewKey = viewId.toLowerCase().replace(/[^a-z0-9]/g, "_");
     let rawList: any[] = [];
 
-    if (Array.isArray(projData[viewKey]) && projData[viewKey].length > 0) {
+    if (Array.isArray(projData.selectedRecords)) {
+      rawList = projData.selectedRecords;
+    } else if (Array.isArray(projData[viewKey]) && projData[viewKey].length > 0) {
       rawList = projData[viewKey];
     } else if (Array.isArray(projData[`${viewKey}s`]) && projData[`${viewKey}s`].length > 0) {
       rawList = projData[`${viewKey}s`];
@@ -230,7 +238,7 @@ export function EditableDomainView({
       // Scan for any array of entity objects in projection data
       for (const [k, v] of Object.entries(projData)) {
         if (
-          !["signals", "capabilities", "timeline", "relationships", "actions", "memory", "governance", "summary"].includes(k) &&
+          !["signals", "capabilities", "timeline", "relationships", "actions", "memory", "governance", "summary", "metrics", "kpis"].includes(k) &&
           Array.isArray(v) &&
           v.length > 0 &&
           typeof v[0] === "object" &&
@@ -273,7 +281,7 @@ export function EditableDomainView({
           ent.entity_type ||
           domainLabel
         ),
-        amount: ent.metadata?.amount ? String(ent.metadata.amount) : (ent.amount ? String(ent.amount) : undefined),
+        amount: ent.metadata?.amount != null ? String(ent.metadata.amount) : (ent.amount != null ? String(ent.amount) : undefined),
         priority: (ent.metadata?.priority || ent.priority || "medium") as any,
         summary: String(ent.metadata?.description || ent.summary || ent.description || ""),
         evidenceCount: entSignals.length > 0 ? entSignals.length : (ent.provenance ? 1 : 0),
@@ -294,13 +302,25 @@ export function EditableDomainView({
   }, [drafts, liveEntities]);
 
   // Selected item state
-  const [selectedId, setSelectedId] = useState<string>("");
-
-  useEffect(() => {
-    if (allRecords.length > 0 && (!selectedId || !allRecords.some((r) => r.id === selectedId))) {
-      setSelectedId(allRecords[0].id);
-    }
-  }, [allRecords, selectedId]);
+  const requestedEntityId = query?.get("entityId") ?? query?.get("entity") ?? projData?.workbench?.profile?.dimensions?.activeEntityId;
+  const selectionKey = `${outboxStorageKey}:${requestedEntityId ?? ""}`;
+  const [localSelection, setLocalSelection] = useState({ key: selectionKey, id: "" });
+  const localSelectedId = localSelection.key === selectionKey ? localSelection.id : "";
+  const setLocalSelectedId = useCallback((id: string) => setLocalSelection({ key: selectionKey, id }), [selectionKey]);
+  const selectedId = drafts.some(record => record.id === localSelectedId)
+    ? localSelectedId
+    : requestedEntityId
+      ? (liveEntities.some(record => record.id === requestedEntityId) ? requestedEntityId : "")
+      : (allRecords.some(record => record.id === localSelectedId) ? localSelectedId : allRecords[0]?.id ?? "");
+  const selectRecord = useCallback((record: OperationalRecord) => {
+    if (record.isDraft) { setLocalSelectedId(record.id); return; }
+    if (!liveEntities.some(entity => entity.id === record.id)) return;
+    setLocalSelectedId("");
+    const params = new URLSearchParams(query?.toString());
+    params.delete("entityId");
+    params.set("entity", record.id);
+    router.replace(`${pathname}?${params}`, { scroll: false });
+  }, [liveEntities, pathname, query, router]);
 
   // UI state
   const [search, setSearch] = useState("");
@@ -382,11 +402,11 @@ export function EditableDomainView({
     };
 
     persistDrafts([newRecord, ...drafts]);
-    setSelectedId(draftId);
+    setLocalSelectedId(draftId);
     setIsCreatingNew(false);
     setNewTitle("");
     setNewAmount("");
-  }, [newTitle, newOwner, newDate, newCategory, newAmount, viewTitle, drafts, persistDrafts]);
+  }, [newTitle, newOwner, newDate, newCategory, newAmount, viewTitle, drafts, persistDrafts, setLocalSelectedId]);
 
   // 1. Prepare Plan: validates inputs against server capability schema and requests server-issued immutable plan
   const handlePreparePlan = useCallback(async (record: OperationalRecord) => {
@@ -483,7 +503,7 @@ export function EditableDomainView({
     const currentTarget =
       targetRecord ||
       allRecords.find((r) => r.id === selectedId) ||
-      allRecords[0];
+      (requestedEntityId ? undefined : allRecords[0]);
 
     if (!currentTarget || (boundTargetId && currentTarget.id !== boundTargetId)) {
       setGovernanceFeedback({
@@ -552,12 +572,7 @@ export function EditableDomainView({
 
       if (!shouldMutateStatus) {
         // Record execution proof receipt without falsifying business entity status
-        const updated: OperationalRecord = {
-          ...target,
-          governanceReceipt: reconciliationId,
-          isDraft: false,
-        };
-        persistDrafts([updated, ...drafts.filter((d) => d.id !== target.id)]);
+        persistDrafts(drafts.filter((d) => d.id !== target.id));
 
         setGovernanceFeedback({
           tone: "success",
@@ -572,14 +587,9 @@ export function EditableDomainView({
         return;
       }
 
-      // Authentic business capability: update record status to Approved
-      const updated: OperationalRecord = {
-        ...target,
-        status: "Approved",
-        governanceReceipt: reconciliationId,
-        isDraft: false,
-      };
-      persistDrafts([updated, ...drafts.filter((d) => d.id !== target.id)]);
+      // The refreshed projection owns business status. A receipt must never
+      // become a permanent local overlay over later server changes.
+      persistDrafts(drafts.filter((d) => d.id !== target.id));
 
       setGovernanceFeedback({
         tone: "success",
@@ -599,17 +609,12 @@ export function EditableDomainView({
     } finally {
       setGovernanceSubmitting(false);
     }
-  }, [preparedPlan, allRecords, domainId, viewId, drafts, persistDrafts, router]);
-
-  // Backward-compatible trigger: prepares plan and opens review modal
-  const handleApproveAndExecute = useCallback(async (record: OperationalRecord) => {
-    await handlePreparePlan(record);
-  }, [handlePreparePlan]);
+  }, [preparedPlan, planTargetId, allRecords, selectedId, requestedEntityId, domainId, viewId, drafts, persistDrafts, router]);
 
   // Selected hero item
   const selectedRecord = useMemo<OperationalRecord | null>(() => {
     if (allRecords.length === 0) return null;
-    return allRecords.find((r) => r.id === selectedId) ?? allRecords[0] ?? null;
+    return allRecords.find((r) => r.id === selectedId) ?? null;
   }, [allRecords, selectedId]);
 
   // Filtered table records
@@ -636,35 +641,7 @@ export function EditableDomainView({
       : 0;
 
     if (kpis && kpis.length > 0) {
-      return kpis.map((kpi, idx) => {
-        let val = "—";
-        let sub = "Awaiting projection";
-
-        if (totalCount > 0 || status?.state === "live") {
-          if (idx === 0) {
-            val = `${totalCount}`;
-            sub = "Spine context tracked";
-          } else if (idx === 1) {
-            val = `${reviewCount} pending`;
-            sub = "Action required";
-          } else if (idx === 2) {
-            val = criticalSignals > 0 ? `${criticalSignals} critical` : "0 critical";
-            sub = "Attention signals";
-          } else {
-            val = projData?.summary?.readinessScore != null
-              ? `${projData.summary.readinessScore}%`
-              : (status?.state === "live" ? "Live" : "—");
-            sub = "Fabric readiness";
-          }
-        }
-
-        return {
-          ...kpi,
-          value: val,
-          subtext: sub,
-          trendValue: undefined, // no invented trends
-        };
-      });
+      return kpis.map((kpi) => resolveOperationalKpi(kpi, projData));
     }
 
     return [
@@ -1095,7 +1072,7 @@ export function EditableDomainView({
                   filteredRecords.map((row) => (
                     <tr
                       key={row.id}
-                      onClick={() => setSelectedId(row.id)}
+                      onClick={() => selectRecord(row)}
                       className={cn(
                         "hover:bg-[#F8FAFC] transition-colors cursor-pointer",
                         selectedId === row.id ? "bg-[#EAF4FF]/40 font-medium" : ""

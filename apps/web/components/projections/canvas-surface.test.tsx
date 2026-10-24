@@ -1,268 +1,123 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { CanvasSurface } from "./canvas-surface";
-import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
+import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CanvasSurface, type CanvasSurfaceProps } from "./canvas-surface";
+import { canvasDraftStorageKey, type CanvasStorageScope } from "./canvas-document-draft";
+import type { CanvasBlock } from "@spineworkspace/contracts";
+import type { ProjectionRecord } from "./projection-surfaces";
 
-afterEach(() => cleanup());
-
-const mockRecords: ProjectionRecord[] = [
-  {
-    id: "rec_1",
-    title: "Acme Renewal Contract",
-    type: "contract",
-    status: "active",
-    stage: "Negotiation",
-    owner: "Founder",
-    updated: "Today",
-  },
-  {
-    id: "rec_2",
-    title: "Expansion License",
-    type: "opportunity",
-    status: "review",
-    stage: "Proposal",
-    owner: "AE-1",
-    updated: "Yesterday",
-  },
+vi.mock("next/dynamic", () => ({ default: () => (props: { initialNodes?: { title: string }[] }) => <div data-testid="spatial-graph">{props.initialNodes?.map(node => node.title).join(",")}</div> }));
+const records: ProjectionRecord[] = [
+  { id: "record-1", title: "Northstar renewal", type: "contract", status: "active", stage: "Review", owner: "Account owner", updated: "Today" },
+  { id: "record-2", title: "Expansion review", type: "opportunity", status: "review", stage: "Proposal", owner: "Sales owner", updated: "Today" },
 ];
+const scope: CanvasStorageScope = { tenantId: "tenant-one", workspaceId: "workspace-one", principalId: "member-one", projectionId: "account-success", viewId: "dashboard" };
+const props: CanvasSurfaceProps = { pageTitle: "Northstar workspace", breadcrumbs: ["Customer Success", "Northstar"], intro: "Authorized account context", subpages: [], records, onSelect: vi.fn() };
+const action: CanvasBlock = { id: "action-1", type: "action_button", content: "Prepare follow-up", properties: { capabilityId: "follow-up.propose" } };
+const input = (label: string) => screen.getByLabelText(label) as HTMLInputElement;
+const button = (name: string) => screen.getByRole("button", { name }) as HTMLButtonElement;
+beforeEach(() => window.localStorage.clear());
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-describe("CanvasSurface (Coda / Superhuman Docs-Inspired Architecture)", () => {
-  it("renders document mode by default with live blocks, title, and Spine sync pill", () => {
-    render(
-      <CanvasSurface
-        pageTitle="Acme Enterprise Workspace"
-        breadcrumbs={["Account Success", "Acme Corp"]}
-        intro="Enterprise Account Workspace grounded in Spine Fabric"
-        subpages={[]}
-        onSelect={() => {}}
-        records={mockRecords}
-      />
-    );
-
-    // Title & Intro
-    expect(screen.getByDisplayValue("Acme Enterprise Workspace")).toBeTruthy();
-    expect(screen.getByText("Enterprise Account Workspace grounded in Spine Fabric")).toBeTruthy();
-
-    // Live Spine Sync indicator
-    expect(screen.getByText("Live Spine Sync")).toBeTruthy();
-
-    // Mode Switcher buttons
-    expect(screen.getByRole("button", { name: /Document/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Database/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Context Graph/i })).toBeTruthy();
-
-    // Live Spine Table block
-    expect(screen.getByText("Live Spine Fabric Table")).toBeTruthy();
-    expect(screen.getByText("Acme Renewal Contract")).toBeTruthy();
-    expect(screen.getByText("Expansion License")).toBeTruthy();
-
-    // KPI Strip (Rule R11: Unbound / zero fabrication)
-    expect(screen.getByText("Net Revenue Retention")).toBeTruthy();
-    expect(screen.getAllByText("unbound").length).toBeGreaterThan(0);
-
-    // Governed Action button
-    expect(
-      screen.getByRole("button", { name: /Execute Governed Renewal \(Route B\)/i })
-    ).toBeTruthy();
-
-    // Contract Vault block
-    expect(screen.getByText("Master Service Agreement PDF")).toBeTruthy();
-    expect(screen.getByText("Clause 14.2 (Sovereignty)")).toBeTruthy();
+describe("Routed Canvas document recovery", () => {
+  it("keeps document/editor/library UI with authorized rows and no invented context or sync", () => {
+    render(<CanvasSurface {...props} />);
+    expect(input("Document title").value).toBe("Northstar workspace");
+    expect(screen.getByText("Northstar renewal")).toBeTruthy();
+    expect(screen.getByText("Local draft · Not persisted")).toBeTruthy();
+    expect(screen.queryByText("Live Spine Sync")).toBeNull();
+    expect(screen.queryByText("Master Service Agreement PDF")).toBeNull();
+    expect(screen.queryByText("Salesforce")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Execute Governed Renewal/ })).toBeNull();
+    expect(screen.getAllByRole("button", { name: /UI Library/ }).length).toBeGreaterThan(0);
   });
-
-  it("switches to Database mode displaying full-width data grid with search filter", () => {
-    render(
-      <CanvasSurface
-        pageTitle="Acme Enterprise Workspace"
-        breadcrumbs={["Account Success", "Acme Corp"]}
-        intro="Enterprise Workspace"
-        subpages={[]}
-        onSelect={() => {}}
-        records={mockRecords}
-      />
-    );
-
-    const dbModeBtn = screen.getByRole("button", { name: /Database/i });
-    fireEvent.click(dbModeBtn);
-
-    // Search input present
-    const searchInput = screen.getByPlaceholderText("Search database records...");
-    expect(searchInput).toBeTruthy();
-
-    // Filter down to "Expansion"
-    fireEvent.change(searchInput, { target: { value: "Expansion" } });
-    expect(screen.getByText("Expansion License")).toBeTruthy();
-    expect(screen.queryByText("Acme Renewal Contract")).toBeNull();
+  it("searches the database and inspects a record without a fabricated mutation", () => {
+    const onSelect = vi.fn();
+    render(<CanvasSurface {...props} onSelect={onSelect} defaultMode="database" />);
+    fireEvent.change(screen.getByPlaceholderText("Search database records..."), { target: { value: "Expansion" } });
+    expect(screen.queryByText("Northstar renewal")).toBeNull();
+    fireEvent.click(button("Inspect"));
+    expect(onSelect).toHaveBeenCalledWith({ id: "record-2", title: "Expansion review", type: "opportunity" });
+    expect(button("Add Record").disabled).toBe(true);
   });
-
-  it("allows inserting a new block from the Quick Slash Action bar", () => {
-    render(
-      <CanvasSurface
-        pageTitle="Workspace Document"
-        breadcrumbs={["Work"]}
-        intro="Test intro"
-        subpages={[]}
-        onSelect={() => {}}
-        records={mockRecords}
-      />
-    );
-
-    const addChecklistBtn = screen.getByRole("button", { name: /\+ Checklist/i });
-    fireEvent.click(addChecklistBtn);
-
-    // New checklist block added
-    expect(screen.getByText("Actionable follow-up task")).toBeTruthy();
-  });
-
-  it("handles Governed Action execution and renders Hermes receipt banner", () => {
-    render(
-      <CanvasSurface
-        pageTitle="Workspace Document"
-        breadcrumbs={["Work"]}
-        intro="Test intro"
-        subpages={[]}
-        onSelect={() => {}}
-        records={mockRecords}
-      />
-    );
-
-    const actionBtn = screen.getByRole("button", {
-      name: /Execute Governed Renewal \(Route B\)/i,
-    });
-    fireEvent.click(actionBtn);
-
-    // Governed Hermes Execution banner appears
-    expect(screen.getByText(/Governed Hermes Execution:/i)).toBeTruthy();
-    expect(screen.getByText(/rcp_hermes_/i)).toBeTruthy();
-  });
-
-  it("handles Twin Copilot reasoning and inserts proposal as a document block", () => {
-    render(
-      <CanvasSurface
-        pageTitle="Acme Workspace"
-        breadcrumbs={["Work"]}
-        intro="Test intro"
-        subpages={[]}
-        onSelect={() => {}}
-        records={mockRecords}
-      />
-    );
-
-    const promptInput = screen.getByPlaceholderText(
-      /Ask Twin to analyze risks, summarize commitments, or propose doc edits/i
-    );
-    fireEvent.change(promptInput, { target: { value: "Analyze Q4 renewal" } });
-
-    const askTwinBtn = screen.getByRole("button", { name: /Ask Twin/i });
-    fireEvent.click(askTwinBtn);
-
-    // Proposal card appears
-    expect(screen.getByText(/Grounded across active entity records in Spine Fabric/i)).toBeTruthy();
-
-    // Click "Insert into Document"
-    const insertBtn = screen.getByRole("button", { name: /Insert into Document/i });
-    fireEvent.click(insertBtn);
-
-    // Proposal is now embedded as a permanent block in the document
-    expect(screen.getByText(/Recommended action: Proceed with 24-month contract execution/i)).toBeTruthy();
-  });
-
-
-  it("opens UI Component Library drawer and inserts a component into the canvas", () => {
-    render(
-      <CanvasSurface
-        pageTitle="Workspace Document"
-        breadcrumbs={["Work"]}
-        intro="Test intro"
-        subpages={[]}
-        onSelect={() => {}}
-        records={mockRecords}
-      />
-    );
-
-    // Click UI Library button
-    const uiLibBtn = screen.getAllByRole("button", { name: /UI Library/i })[0];
-    fireEvent.click(uiLibBtn);
-
-    // Component library drawer opens
-    expect(screen.getByText("UI Component Library")).toBeTruthy();
-    expect(screen.getByText("Executive Synthesis Callout")).toBeTruthy();
-
-    // Filter by "Executive" in the component library search
-    const filterInput = screen.getByPlaceholderText("Filter components...");
-    fireEvent.change(filterInput, { target: { value: "Executive" } });
-
-    // Add Executive Synthesis Callout to workbench
-    const addBtn = screen.getByRole("button", { name: /Add to Workbench/i });
-    fireEvent.click(addBtn);
-
-    // Component block added into document
-    expect(screen.getByText(/Executive Context Synthesis/i)).toBeTruthy();
-  });
-
-  it("opens Workbench Templates drawer and applies the Deal Closing Room template", () => {
-    render(
-      <CanvasSurface
-        pageTitle="Acme Deal Workspace"
-        breadcrumbs={["Sales", "Acme"]}
-        intro="Deal Closing Room"
-        subpages={[]}
-        onSelect={() => {}}
-        records={mockRecords}
-      />
-    );
-
-    // Open Templates drawer
-    const tmplBtn = screen.getByRole("button", { name: /Templates/i });
-    fireEvent.click(tmplBtn);
-
-    expect(screen.getByText("Workbench Template Presets")).toBeTruthy();
-    expect(screen.getByText("Revenue & Deal Room")).toBeTruthy();
-
-    // Apply Deal Closing Room template
-    const applyBtns = screen.getAllByRole("button", { name: /Apply Template/i });
-    // Index 1 corresponds to Deal Closing Room
-    fireEvent.click(applyBtns[1]);
-
-    // Deal room blocks now rendered
-    expect(screen.getByText(/Acme Deal Workspace · Deal Closing Room/i)).toBeTruthy();
-    expect(screen.getByText(/Contract ARR/i)).toBeTruthy();
-    expect(screen.getAllByText("unbound").length).toBeGreaterThan(0);
-  });
-
-  it("toggles Edit Layout mode and enables persistent block controls", () => {
-    render(
-      <CanvasSurface
-        pageTitle="Workspace Document"
-        breadcrumbs={["Work"]}
-        intro="Test intro"
-        subpages={[]}
-        onSelect={() => {}}
-        records={mockRecords}
-      />
-    );
-
-    // Click Edit Layout button
-    const editBtn = screen.getByRole("button", { name: /Edit Layout/i });
-    fireEvent.click(editBtn);
-
-    // Button label toggles to "Done"
-    expect(screen.getByRole("button", { name: /Done/i })).toBeTruthy();
-  });
-
-  it("preserves production fixture guard: empty records with no blocks shows empty projection message", () => {
-    render(
-      <CanvasSurface
-        pageTitle="Company Wiki"
-        breadcrumbs={["Company", "Wiki"]}
-        intro="Intro"
-        subpages={[]}
-        onSelect={() => {}}
-        records={[]}
-      />
-    );
+  it("keeps creation tools available for an empty authorized record set", () => {
+    render(<CanvasSurface {...props} records={[]} />);
     expect(screen.getByText(/No entities in this canvas projection yet/)).toBeTruthy();
-    expect(screen.queryByText(/Acme Corp/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /\+ Checklist/ }));
+    const check = screen.getByRole("checkbox", { name: "Actionable follow-up task" }) as HTMLInputElement;
+    expect(check.checked).toBe(false); fireEvent.click(check); expect(check.checked).toBe(true);
+    expect(screen.queryByText(/Acme|Globex|Customer Zero/)).toBeNull();
+  });
+  it("preserves local title/text/checklist edits through mode switching and refresh in the exact scope", () => {
+    const initialBlocks: CanvasBlock[] = [{ id: "notes-1", type: "paragraph", content: "Initial notes", properties: {} }];
+    const view = render(<CanvasSurface {...props} storageScope={scope} initialBlocks={initialBlocks} />);
+    fireEvent.change(input("Document title"), { target: { value: "Local review plan" } });
+    fireEvent.click(button("Edit Layout"));
+    const note = screen.getByRole("textbox", { name: "Edit paragraph 1" });
+    note.textContent = "Draft review notes"; fireEvent.blur(note);
+    fireEvent.click(screen.getByRole("button", { name: /\+ Checklist/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Actionable follow-up task" }));
+    view.rerender(<CanvasSurface {...props} storageScope={scope} initialBlocks={initialBlocks} defaultMode="database" />);
+    expect(screen.getByPlaceholderText("Search database records...")).toBeTruthy();
+    view.unmount(); render(<CanvasSurface {...props} storageScope={scope} initialBlocks={initialBlocks} />);
+    expect(input("Document title").value).toBe("Local review plan");
+    expect(screen.getByText("Draft review notes")).toBeTruthy();
+    expect((screen.getByRole("checkbox", { name: "Actionable follow-up task" }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByText("Local draft · Saved on this device")).toBeTruthy();
+  });
+  it.each(["tenantId", "workspaceId", "principalId", "projectionId", "viewId", "entityId", "workId", "scope", "teamId"] as const)("isolates drafts when %s changes", field => {
+    const view = render(<CanvasSurface {...props} storageScope={scope} />);
+    fireEvent.change(input("Document title"), { target: { value: "Private local draft" } });
+    const nextScope = { ...scope, [field]: "another-context" };
+    view.rerender(<CanvasSurface {...props} storageScope={nextScope} />);
+    expect(input("Document title").value).toBe("Northstar workspace");
+    expect(canvasDraftStorageKey(scope)).not.toBe(canvasDraftStorageKey(nextScope));
+  });
+  it("rebinds source metrics by key after refresh instead of reusing stale draft or unrelated record values", () => {
+    const initialBlocks: CanvasBlock[] = [{ id: "kpis", type: "kpi_strip", properties: { kpis: [{ metricKey: "health", label: "Health", value: 72 }, { metricKey: "revenue", label: "Revenue", value: 0 }] } }];
+    const view = render(<CanvasSurface {...props} storageScope={scope} initialBlocks={initialBlocks} />);
+    expect(screen.getByText("72")).toBeTruthy(); expect(screen.getByText("0")).toBeTruthy();
+    expect(window.localStorage.getItem(canvasDraftStorageKey(scope)!)).not.toContain('"value":72');
+    view.unmount(); render(<CanvasSurface {...props} storageScope={scope} initialBlocks={[{ ...initialBlocks[0], properties: { kpis: [{ metricKey: "health", label: "Health", value: 81 }, { metricKey: "revenue", label: "Revenue", value: 0 }] } }]} />);
+    expect(screen.getByText("81")).toBeTruthy(); expect(screen.queryByText("72")).toBeNull();
+  });
+  it("does not enable an action merely because a block was inserted", () => {
+    render(<CanvasSurface {...props} initialBlocks={[action]} />);
+    expect(button("Prepare follow-up").disabled).toBe(true);
+    expect(screen.queryByText(/verified under policy|rcp_hermes_/)).toBeNull();
+  });
+  it("delegates proposals without minting approval or a receipt", async () => {
+    const onProposeAction = vi.fn(async () => ({ status: "pending_approval", message: "Awaiting human review" }));
+    render(<CanvasSurface {...props} initialBlocks={[action]} onProposeAction={onProposeAction} />);
+    fireEvent.click(button("Prepare follow-up"));
+    await waitFor(() => expect(screen.getByText(/Awaiting human review/)).toBeTruthy());
+    expect(onProposeAction).toHaveBeenCalledWith(action);
+    expect(screen.queryByText(/verified under policy|rcp_hermes_/)).toBeNull();
+  });
+  it("reports a denied proposal without success", async () => {
+    render(<CanvasSurface {...props} initialBlocks={[action]} onProposeAction={vi.fn(async () => { throw Error("denied"); })} />);
+    fireEvent.click(button("Prepare follow-up"));
+    await waitFor(() => expect(screen.getByText(/No completion is recorded/)).toBeTruthy());
+  });
+  it("keeps library and templates functional without business fixtures", () => {
+    render(<CanvasSurface {...props} initialLibraryOpen />);
+    fireEvent.change(screen.getByPlaceholderText("Filter components..."), { target: { value: "Executive" } });
+    fireEvent.click(button("Add to Workbench"));
+    expect(screen.getByText("Add your summary and link supporting evidence.")).toBeTruthy();
+    fireEvent.click(button("Templates"));
+    fireEvent.click(screen.getAllByRole("button", { name: "Apply Template" })[1]);
+    expect(screen.getByText("Northstar workspace · Deal Closing Room")).toBeTruthy();
+    expect(screen.queryByText(/Sponsor confirmed|Clause 14.2|24-month/)).toBeNull();
+  });
+  it("uses only supplied graph nodes and hides duplicate inner mode controls", () => {
+    render(<CanvasSurface {...props} defaultMode="graph" hideModeSwitcher authorizedGraphNodes={[{ id: "one", type: "entity", title: "Authorized account", description: "", x: 0, y: 0 }]} />);
+    expect(screen.getByTestId("spatial-graph").textContent).toContain("Authorized account");
+    expect(screen.queryByRole("button", { name: "Database" })).toBeNull();
+  });
+  it("leaves Twin unavailable without a real callback", () => {
+    render(<CanvasSurface {...props} initialBlocks={[{ id: "twin", type: "twin_assistant", properties: {} }]} />);
+    fireEvent.change(screen.getByPlaceholderText(/Ask Twin to analyze/), { target: { value: "Review account" } });
+    expect(button("Ask Twin").disabled).toBe(true);
+    expect(screen.queryByText(/Continuous compliance verified|Recommended action: Proceed/)).toBeNull();
   });
 });

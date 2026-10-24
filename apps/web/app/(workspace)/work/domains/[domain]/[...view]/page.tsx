@@ -32,6 +32,7 @@ export default async function DomainWorkPage({ params, searchParams }: {
     requestHeaders: new Headers(incoming),
     projectionId: projectionId!,
     viewPath: view.join("/"),
+    selection: { entityId: first(query.entityId) ?? first(query.entity), workId: first(query.workId) },
     scope: first(query.scope) === "team" || first(query.scope) === "organization" || first(query.scope) === "personal"
       ? { scope: first(query.scope) as "team" | "organization" | "personal", teamId: first(query.team) } : undefined,
   });
