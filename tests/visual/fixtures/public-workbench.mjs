@@ -91,9 +91,9 @@ export function enrichPayload(payload) {
   if (["my-work", "all-work", "work"].includes(wb.profile.selectedView.id)) wb.entities = Object.fromEntries(["work", "goal", "decision", "account"].map(key => [key, all[key]]));
   if (projection === "account-success") wb.entities = Object.fromEntries(["account", "task_item", "engagement_log", "risk", "kpi", "work", "goal", "decision"].map(key => [key, all[key]]));
   if (projection === "account-success") wb.relationships = [
-    { id: "example-account-task", tenant_id: TENANT, source_entity_id: "example-account", target_entity_id: "example-task", relationship_type: "has_task" },
-    { id: "example-account-risk", tenant_id: TENANT, source_entity_id: "example-account", target_entity_id: "example-risk", relationship_type: "has_risk" },
-    { id: "example-account-goal", tenant_id: TENANT, source_entity_id: "example-account", target_entity_id: "example-goal", relationship_type: "supports_goal" },
+    { id: "example-account-task", tenant_id: TENANT, source_entity_id: "example-account", target_entity_id: "example-task", relationship_type: "has_task", strength: 1, source: "manual" },
+    { id: "example-account-risk", tenant_id: TENANT, source_entity_id: "example-account", target_entity_id: "example-risk", relationship_type: "has_risk", strength: 1, source: "manual" },
+    { id: "example-account-goal", tenant_id: TENANT, source_entity_id: "example-account", target_entity_id: "example-goal", relationship_type: "supports_goal", strength: 1, source: "manual" },
   ];
   wb.timeline = ["Technical owner updated the milestone", "Support evidence attached to the review", "Customer follow-up prepared for review"].map((title, i) => ({ id: `example-event-${i}`, type: "record.updated", title, entity_id: "example-account", entity_type: "account", timestamp: stamp() }));
   wb.signals = [{ id: "example-signal", type: "commitment_review", severity: "high", entity_id: "example-account", entity_type: "account", title: "Integration milestone needs confirmation", description: "The latest update does not confirm the delivery date.", data: {}, created_at: stamp(), acknowledged: false }];

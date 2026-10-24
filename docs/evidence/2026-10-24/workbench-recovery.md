@@ -1,6 +1,6 @@
 # Authenticated Workbench recovery — 24 October 2026
 
-Status: locally verified; final committed-source build, captures and publication pending.
+Status: locally verified; final production packaging/public-page verification and guarded publication pending.
 
 The integration preserves deployed source `41595b843417cf606549a74ecaf1a23a5b8dc763`
 and its nine commits ahead of main `3f90b45ea2b2bd2145d4b26780f3439bc140cdfb`.
@@ -102,3 +102,17 @@ as the narrow repair to the guard's pre-PR ordering check: the final feature mus
 both fresh main and dev tips. That merge restores the invariant without a reset, force
 push or GitHub rules bypass. Ordinary dev→staging promotion follows; staging→main still
 requires current live-verification evidence and is not waived by local fixture checks.
+
+
+Final preservation gate: **326 passed** (225 web, 30 shared IA, 71 publisher/policy).
+The affected Graph neighbor/relationship tests pass. Shared contracts build succeeds;
+web and marketing types and affected lint pass. Marketing has 82 passing tests when
+combining the unaffected suite with the completed current-catalog check.
+
+The corrected runtime build is `2e9d4778e2fea86a58613f6ab611766cbfb949ac`.
+Only Canvas/Table/Documents/Graph preview pairs were refreshed from that build; all
+other captures retain source `4933adf26ae75ad1a84ced65d16554e3ecca3cc8`. Both copies
+of the 46-entry manifest are identical. Each responsive pair shares its exact source,
+build ID and fixture hash. A malformed fictional relationship fixture was rejected
+by the existing envelope validator and corrected in the isolated fixture; no production
+validation was weakened. Capture setup/selector failures did not reach publication.
