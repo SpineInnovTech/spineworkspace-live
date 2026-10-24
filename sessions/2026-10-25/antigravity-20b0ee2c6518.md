@@ -5,8 +5,8 @@ source: local
 repo: spineworkspace-live
 cwd: spineworkspace-live
 started: ?
-updated: 2026-10-25 00:16
-messages: 8120
+updated: 2026-10-25 00:50
+messages: 8134
 tool_calls: 0
 epic: "Marketing Sites"
 work: "Finalize frontend UI, auth flow, and Playwright verification for SpineWorkspace"
@@ -17,7 +17,7 @@ summarized: 2026-10-24 09:50 · @cf/openai/gpt-oss-120b
 
 # Finalize frontend UI, auth flow, and Playwright verification for SpineWorkspace
 
-**Epic:** Marketing Sites · **Status:** In progress · **Agent:** antigravity · **Updated:** 2026-10-25 00:16
+**Epic:** Marketing Sites · **Status:** In progress · **Agent:** antigravity · **Updated:** 2026-10-25 00:50
 
 **Outcome:** Header navigation updated and live; remaining frontend IA, auth, onboarding, and Playwright verification pending.
 
@@ -70,7 +70,7 @@ summarized: 2026-10-24 09:50 · @cf/openai/gpt-oss-120b
 ## Handoff
 
 ```text
-Continuing work from antigravity session fcae78fd-2f11-418a-af04-20b0ee2c6518 (spineworkspace-live, last active 2026-10-25 00:16). If you need detail that is not here, read sessions/2026-10-25/antigravity-20b0ee2c6518.md on the desk or on the continuity/sessions branch.
+Continuing work from antigravity session fcae78fd-2f11-418a-af04-20b0ee2c6518 (spineworkspace-live, last active 2026-10-25 00:50). If you need detail that is not here, read sessions/2026-10-25/antigravity-20b0ee2c6518.md on the desk or on the continuity/sessions branch.
 
 The marketing header has been updated and deployed, but the frontend still has several open issues: auth environment variables, role‑based IA visibility, and onboarding flow need fixing. The next step is to execute the full Playwright end‑to‑end test suite against both the marketing and web domains, capture any failures, and address them. Ensure the Descope project ID is present in the production env, adjust the IA gating in `ia-sidebar.tsx` to hide unauthorized domains, and simplify the onboarding components. After fixes, redeploy the marketing and web apps and re‑run Playwright to confirm all tests pass.
 
