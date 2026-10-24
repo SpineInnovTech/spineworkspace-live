@@ -1,6 +1,6 @@
 # Authenticated Workbench recovery — 24 October 2026
 
-Status: locally verified; final production packaging/public-page verification and guarded publication pending.
+Status: local implementation, production packaging and public-page verification pass. Guarded production publication is pending.
 
 The integration preserves deployed source `41595b843417cf606549a74ecaf1a23a5b8dc763`
 and its nine commits ahead of main `3f90b45ea2b2bd2145d4b26780f3439bc140cdfb`.
@@ -116,3 +116,33 @@ of the 46-entry manifest are identical. Each responsive pair shares its exact so
 build ID and fixture hash. A malformed fictional relationship fixture was rejected
 by the existing envelope validator and corrected in the isolated fixture; no production
 validation was weakened. Capture setup/selector failures did not reach publication.
+
+
+## Final local production verification
+
+Final packaged source: `6bf1d5593b4c63182b4fa723993f650eca14b220`.
+Both Next production builds, OpenNext production packages and Wrangler production
+binding dry runs pass. [Artifact/config fingerprints](workbench-recovery-packages.json)
+record the source, build IDs and immutable local bundle hashes; these are validation
+artifacts, not deployment receipts. The normal workflow rebuilds its exact merged SHA.
+
+[Public browser evidence](workbench-recovery-public-browser.json) passes all **22 apex
+pages and 13 domain roots**, 34 responsive gallery checks, 44 served asset SHA checks,
+all nine gallery selections, keyboard navigation/zoom/focus controls, menu bounds,
+Spine social metadata and pricing interactions. All 35 automated accessibility scans
+have zero violations; no JavaScript errors, outside requests or writes occurred.
+Previously recorded production Worker versions remain the rollback/expected-version
+baseline; re-read them at activation. No production recovery deployment has occurred.
+
+PR: https://github.com/SpineInnovTech/spineworkspace-live/pull/665.
+The feature contains current main and dev and preserves deployed `41595b843` ancestry.
+CircleCI gate is pending; GitHub check-runs/workflow runs currently return no entries.
+CodeRabbit's initial success was a draft-review skip, not review proof. Promotion and
+publication must not describe those states as green verification. Secure GitHub sign-in
+is requested only because the connected GitHub tools expose no workflow dispatch and
+TinyFish requires confirmation for its profile with no recorded GitHub sign-in.
+
+Pre-existing packaging warnings remain: Next's middleware convention deprecation,
+its Edge process.cwd import warning, and the generated auth dependency's -0 comparison
+warning. They did not fail build/package/dry-run checks; no new backend or identity
+contract was introduced to work around them.

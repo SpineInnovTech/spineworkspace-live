@@ -1,0 +1,2344 @@
+{
+  "sourceCommit": "6bf1d5593b4c63182b4fa723993f650eca14b220",
+  "captureSourceCommits": [
+    "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+    "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+  ],
+  "mode": "Local production frontend builds; loopback-only public pages and host proxies; no identity or form submissions",
+  "apex": [
+    {
+      "route": "/",
+      "status": 200,
+      "canonical": "https://spineworkspace.com",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Humans govern the business. AI helps the work.",
+      "gallery": true,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/how-it-works",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/how-it-works",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Connect. Prepare. Decide.",
+      "gallery": true,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/platform",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/platform",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "One workspace. Connected by Spine.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/platform/fabric",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/platform/fabric",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "See the story behind the records.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/platform/workbench",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/platform/workbench",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Your work, with context.",
+      "gallery": true,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/platform/twin",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/platform/twin",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Your AI counterpart, in context.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/platform/runtime",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/platform/runtime",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Every action, within authority.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/platform/spine-network",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/platform/spine-network",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Keep your work connected.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/connections",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/connections",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Keep the tools you already use.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/compare",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/compare",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Keep your tools. Connect the work.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/demo",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/demo",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "See the work take shape.",
+      "gallery": true,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/pricing",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/pricing",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Start small. Evaluate real work.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/security",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/security",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Authority stays with your team.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/faq",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/faq",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Your questions, answered.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/why",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/why",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "The work deserves a memory.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/insights",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/insights",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Perspectives on better work.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/insights/account-review",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/insights/account-review",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "An account review needs the story.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/insights/technical-escalation",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/insights/technical-escalation",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "An escalation crosses team boundaries.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/insights/continuity-handoff",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/insights/continuity-handoff",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "A handoff needs more than a task.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/get-started",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/get-started",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Bring one workflow.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/contact",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/contact",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Let\u2019s talk.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "route": "/thank-you",
+      "status": 200,
+      "canonical": "https://spineworkspace.com/thank-you",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Thanks for getting in touch.",
+      "gallery": false,
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    }
+  ],
+  "domains": [
+    {
+      "host": "founderops.spineworkspace.com",
+      "label": "FounderOps",
+      "status": 200,
+      "canonical": "https://founderops.spineworkspace.com",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Keep company decisions connected.",
+      "login": "/login?next=%2Fwork&entry_domain=founderops",
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "host": "sales.spineworkspace.com",
+      "label": "Sales",
+      "status": 200,
+      "canonical": "https://sales.spineworkspace.com",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Move the deal forward with context.",
+      "login": "/login?next=%2Fwork&entry_domain=sales",
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "host": "revops.spineworkspace.com",
+      "label": "Revenue Operations",
+      "status": 200,
+      "canonical": "https://revops.spineworkspace.com",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "See the revenue story behind the pipeline.",
+      "login": "/login?next=%2Fwork&entry_domain=revops",
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "host": "cs.spineworkspace.com",
+      "label": "Customer Success",
+      "status": 200,
+      "canonical": "https://cs.spineworkspace.com",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Keep the customer commitment in view.",
+      "login": "/login?next=%2Fwork&entry_domain=account-success",
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "host": "support.spineworkspace.com",
+      "label": "Support",
+      "status": 200,
+      "canonical": "https://support.spineworkspace.com",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Resolve the issue with the account in view.",
+      "login": "/login?next=%2Fwork&entry_domain=support",
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "host": "marketing.spineworkspace.com",
+      "label": "Marketing",
+      "status": 200,
+      "canonical": "https://marketing.spineworkspace.com",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Keep campaigns connected to the customer.",
+      "login": "/login?next=%2Fwork&entry_domain=marketing",
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "host": "finance.spineworkspace.com",
+      "label": "Finance",
+      "status": 200,
+      "canonical": "https://finance.spineworkspace.com",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "See the context behind the numbers.",
+      "login": "/login?next=%2Fwork&entry_domain=finance",
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "host": "operations.spineworkspace.com",
+      "label": "Operations",
+      "status": 200,
+      "canonical": "https://operations.spineworkspace.com",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Keep the operating work moving.",
+      "login": "/login?next=%2Fwork&entry_domain=operations",
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "host": "product.spineworkspace.com",
+      "label": "Product",
+      "status": 200,
+      "canonical": "https://product.spineworkspace.com",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Keep the roadmap close to the customer.",
+      "login": "/login?next=%2Fwork&entry_domain=product",
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "host": "engineering.spineworkspace.com",
+      "label": "Engineering",
+      "status": 200,
+      "canonical": "https://engineering.spineworkspace.com",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Connect delivery work to the commitment.",
+      "login": "/login?next=%2Fwork&entry_domain=productengineering",
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "host": "humanresources.spineworkspace.com",
+      "label": "People",
+      "status": 200,
+      "canonical": "https://humanresources.spineworkspace.com",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Keep people work connected and scoped.",
+      "login": "/login?next=%2Fwork&entry_domain=humanresources",
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "host": "legal.spineworkspace.com",
+      "label": "Legal",
+      "status": 200,
+      "canonical": "https://legal.spineworkspace.com",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Review the agreement with its context.",
+      "login": "/login?next=%2Fwork&entry_domain=legal",
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    },
+    {
+      "host": "platform.spineworkspace.com",
+      "label": "Platform",
+      "status": 200,
+      "canonical": "https://platform.spineworkspace.com",
+      "og": "https://spineworkspace.com/opengraph-image.png",
+      "h1": "Connect the workspace. Govern its capabilities.",
+      "login": "/login?next=%2Fplatform&entry_domain=platform",
+      "desktopOverflow": false,
+      "mobileOverflow": false
+    }
+  ],
+  "galleries": [
+    {
+      "label": "/",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/account-success.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual account-success product view with the fictional Northstar account scenario.",
+          "id": "account-success",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-canvas.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-canvas product view with the fictional Northstar account scenario.",
+          "id": "workbench-canvas",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-table.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-table product view with the fictional Northstar account scenario.",
+          "id": "workbench-table",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-documents.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-documents product view with the fictional Northstar account scenario.",
+          "id": "workbench-documents",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-graph.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-graph product view with the fictional Northstar account scenario.",
+          "id": "workbench-graph",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-analytics.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-analytics product view with the fictional Northstar account scenario.",
+          "id": "workbench-analytics",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-twin.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-twin product view with the fictional Northstar account scenario.",
+          "id": "workbench-twin",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/sales.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual sales product view with the fictional Northstar account scenario.",
+          "id": "sales",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-editable.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-editable product view with the fictional Northstar account scenario.",
+          "id": "workbench-editable",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "keyboard": true,
+      "zoom": {
+        "label": "/",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "/ mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/account-success-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual account-success product view with the fictional Northstar account scenario.",
+          "id": "account-success",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-canvas-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-canvas product view with the fictional Northstar account scenario.",
+          "id": "workbench-canvas",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-table-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-table product view with the fictional Northstar account scenario.",
+          "id": "workbench-table",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-documents-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-documents product view with the fictional Northstar account scenario.",
+          "id": "workbench-documents",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-graph-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-graph product view with the fictional Northstar account scenario.",
+          "id": "workbench-graph",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-analytics-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-analytics product view with the fictional Northstar account scenario.",
+          "id": "workbench-analytics",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-twin-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-twin product view with the fictional Northstar account scenario.",
+          "id": "workbench-twin",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/sales-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual sales product view with the fictional Northstar account scenario.",
+          "id": "sales",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-editable-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-editable product view with the fictional Northstar account scenario.",
+          "id": "workbench-editable",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "keyboard": true,
+      "zoom": {
+        "label": "/ mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "/how-it-works",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/account-success.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual account-success product view with the fictional Northstar account scenario.",
+          "id": "account-success",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-canvas.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-canvas product view with the fictional Northstar account scenario.",
+          "id": "workbench-canvas",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-table.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-table product view with the fictional Northstar account scenario.",
+          "id": "workbench-table",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-documents.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-documents product view with the fictional Northstar account scenario.",
+          "id": "workbench-documents",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-graph.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-graph product view with the fictional Northstar account scenario.",
+          "id": "workbench-graph",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-analytics.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-analytics product view with the fictional Northstar account scenario.",
+          "id": "workbench-analytics",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-twin.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-twin product view with the fictional Northstar account scenario.",
+          "id": "workbench-twin",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/sales.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual sales product view with the fictional Northstar account scenario.",
+          "id": "sales",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-editable.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-editable product view with the fictional Northstar account scenario.",
+          "id": "workbench-editable",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "keyboard": true,
+      "zoom": {
+        "label": "/how-it-works",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "/how-it-works mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/account-success-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual account-success product view with the fictional Northstar account scenario.",
+          "id": "account-success",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-canvas-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-canvas product view with the fictional Northstar account scenario.",
+          "id": "workbench-canvas",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-table-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-table product view with the fictional Northstar account scenario.",
+          "id": "workbench-table",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-documents-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-documents product view with the fictional Northstar account scenario.",
+          "id": "workbench-documents",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-graph-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-graph product view with the fictional Northstar account scenario.",
+          "id": "workbench-graph",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-analytics-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-analytics product view with the fictional Northstar account scenario.",
+          "id": "workbench-analytics",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-twin-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-twin product view with the fictional Northstar account scenario.",
+          "id": "workbench-twin",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/sales-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual sales product view with the fictional Northstar account scenario.",
+          "id": "sales",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-editable-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-editable product view with the fictional Northstar account scenario.",
+          "id": "workbench-editable",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "keyboard": true,
+      "zoom": {
+        "label": "/how-it-works mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "/platform/workbench",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/account-success.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual account-success product view with the fictional Northstar account scenario.",
+          "id": "account-success",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-canvas.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-canvas product view with the fictional Northstar account scenario.",
+          "id": "workbench-canvas",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-table.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-table product view with the fictional Northstar account scenario.",
+          "id": "workbench-table",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-documents.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-documents product view with the fictional Northstar account scenario.",
+          "id": "workbench-documents",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-graph.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-graph product view with the fictional Northstar account scenario.",
+          "id": "workbench-graph",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-analytics.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-analytics product view with the fictional Northstar account scenario.",
+          "id": "workbench-analytics",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-twin.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-twin product view with the fictional Northstar account scenario.",
+          "id": "workbench-twin",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/sales.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual sales product view with the fictional Northstar account scenario.",
+          "id": "sales",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-editable.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-editable product view with the fictional Northstar account scenario.",
+          "id": "workbench-editable",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "keyboard": true,
+      "zoom": {
+        "label": "/platform/workbench",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "/platform/workbench mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/account-success-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual account-success product view with the fictional Northstar account scenario.",
+          "id": "account-success",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-canvas-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-canvas product view with the fictional Northstar account scenario.",
+          "id": "workbench-canvas",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-table-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-table product view with the fictional Northstar account scenario.",
+          "id": "workbench-table",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-documents-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-documents product view with the fictional Northstar account scenario.",
+          "id": "workbench-documents",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-graph-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-graph product view with the fictional Northstar account scenario.",
+          "id": "workbench-graph",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-analytics-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-analytics product view with the fictional Northstar account scenario.",
+          "id": "workbench-analytics",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-twin-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-twin product view with the fictional Northstar account scenario.",
+          "id": "workbench-twin",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/sales-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual sales product view with the fictional Northstar account scenario.",
+          "id": "sales",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-editable-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-editable product view with the fictional Northstar account scenario.",
+          "id": "workbench-editable",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "keyboard": true,
+      "zoom": {
+        "label": "/platform/workbench mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "/demo",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/account-success.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual account-success product view with the fictional Northstar account scenario.",
+          "id": "account-success",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-canvas.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-canvas product view with the fictional Northstar account scenario.",
+          "id": "workbench-canvas",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-table.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-table product view with the fictional Northstar account scenario.",
+          "id": "workbench-table",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-documents.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-documents product view with the fictional Northstar account scenario.",
+          "id": "workbench-documents",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-graph.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-graph product view with the fictional Northstar account scenario.",
+          "id": "workbench-graph",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-analytics.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-analytics product view with the fictional Northstar account scenario.",
+          "id": "workbench-analytics",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-twin.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-twin product view with the fictional Northstar account scenario.",
+          "id": "workbench-twin",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/sales.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual sales product view with the fictional Northstar account scenario.",
+          "id": "sales",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-editable.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual workbench-editable product view with the fictional Northstar account scenario.",
+          "id": "workbench-editable",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "keyboard": true,
+      "zoom": {
+        "label": "/demo",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "/demo mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/account-success-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual account-success product view with the fictional Northstar account scenario.",
+          "id": "account-success",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-canvas-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-canvas product view with the fictional Northstar account scenario.",
+          "id": "workbench-canvas",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-table-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-table product view with the fictional Northstar account scenario.",
+          "id": "workbench-table",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-documents-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-documents product view with the fictional Northstar account scenario.",
+          "id": "workbench-documents",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-graph-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-graph product view with the fictional Northstar account scenario.",
+          "id": "workbench-graph",
+          "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-analytics-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-analytics product view with the fictional Northstar account scenario.",
+          "id": "workbench-analytics",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-twin-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-twin product view with the fictional Northstar account scenario.",
+          "id": "workbench-twin",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/sales-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual sales product view with the fictional Northstar account scenario.",
+          "id": "sales",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        },
+        {
+          "src": "http://127.0.0.1:3014/images/workbench/current/workbench-editable-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual workbench-editable product view with the fictional Northstar account scenario.",
+          "id": "workbench-editable",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "keyboard": true,
+      "zoom": {
+        "label": "/demo mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "founderops.spineworkspace.com",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3140/images/workbench/current/founderops.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual FounderOps product view with the explicitly fictional Northstar example scenario.",
+          "id": "founderops",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "founderops.spineworkspace.com",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "founderops.spineworkspace.com mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3140/images/workbench/current/founderops-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual FounderOps product view with the explicitly fictional Northstar example scenario.",
+          "id": "founderops",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "founderops.spineworkspace.com mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "sales.spineworkspace.com",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3141/images/workbench/current/sales.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual Sales product view with the explicitly fictional Northstar example scenario.",
+          "id": "sales",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "sales.spineworkspace.com",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "sales.spineworkspace.com mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3141/images/workbench/current/sales-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual Sales product view with the explicitly fictional Northstar example scenario.",
+          "id": "sales",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "sales.spineworkspace.com mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "revops.spineworkspace.com",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3142/images/workbench/current/revops.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual Revenue Operations product view with the explicitly fictional Northstar example scenario.",
+          "id": "revops",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "revops.spineworkspace.com",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "revops.spineworkspace.com mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3142/images/workbench/current/revops-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual Revenue Operations product view with the explicitly fictional Northstar example scenario.",
+          "id": "revops",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "revops.spineworkspace.com mobile",
+        "bounds": {
+          "x": 12,
+          "y": 12,
+          "width": 366,
+          "height": 820
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "cs.spineworkspace.com",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3143/images/workbench/current/account-success.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual Customer Success product view with the explicitly fictional Northstar example scenario.",
+          "id": "account-success",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "cs.spineworkspace.com",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "cs.spineworkspace.com mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3143/images/workbench/current/account-success-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual Customer Success product view with the explicitly fictional Northstar example scenario.",
+          "id": "account-success",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "cs.spineworkspace.com mobile",
+        "bounds": {
+          "x": 12,
+          "y": 12,
+          "width": 366,
+          "height": 820
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "support.spineworkspace.com",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3144/images/workbench/current/support.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual Support product view with the explicitly fictional Northstar example scenario.",
+          "id": "support",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "support.spineworkspace.com",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "support.spineworkspace.com mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3144/images/workbench/current/support-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual Support product view with the explicitly fictional Northstar example scenario.",
+          "id": "support",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "support.spineworkspace.com mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "marketing.spineworkspace.com",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3145/images/workbench/current/marketing.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual Marketing product view with the explicitly fictional Northstar example scenario.",
+          "id": "marketing",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "marketing.spineworkspace.com",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "marketing.spineworkspace.com mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3145/images/workbench/current/marketing-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual Marketing product view with the explicitly fictional Northstar example scenario.",
+          "id": "marketing",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "marketing.spineworkspace.com mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "finance.spineworkspace.com",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3146/images/workbench/current/finance.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual Finance product view with the explicitly fictional Northstar example scenario.",
+          "id": "finance",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "finance.spineworkspace.com",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "finance.spineworkspace.com mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3146/images/workbench/current/finance-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual Finance product view with the explicitly fictional Northstar example scenario.",
+          "id": "finance",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "finance.spineworkspace.com mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "operations.spineworkspace.com",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3147/images/workbench/current/operations.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual Operations product view with the explicitly fictional Northstar example scenario.",
+          "id": "operations",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "operations.spineworkspace.com",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "operations.spineworkspace.com mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3147/images/workbench/current/operations-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual Operations product view with the explicitly fictional Northstar example scenario.",
+          "id": "operations",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "operations.spineworkspace.com mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "product.spineworkspace.com",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3148/images/workbench/current/product.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual Product product view with the explicitly fictional Northstar example scenario.",
+          "id": "product",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "product.spineworkspace.com",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "product.spineworkspace.com mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3148/images/workbench/current/product-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual Product product view with the explicitly fictional Northstar example scenario.",
+          "id": "product",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "product.spineworkspace.com mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "engineering.spineworkspace.com",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3149/images/workbench/current/engineering.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual Engineering product view with the explicitly fictional Northstar example scenario.",
+          "id": "engineering",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "engineering.spineworkspace.com",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "engineering.spineworkspace.com mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3149/images/workbench/current/engineering-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual Engineering product view with the explicitly fictional Northstar example scenario.",
+          "id": "engineering",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "engineering.spineworkspace.com mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "humanresources.spineworkspace.com",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3150/images/workbench/current/people.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual People product view with the explicitly fictional Northstar example scenario.",
+          "id": "people",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "humanresources.spineworkspace.com",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "humanresources.spineworkspace.com mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3150/images/workbench/current/people-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual People product view with the explicitly fictional Northstar example scenario.",
+          "id": "people",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "humanresources.spineworkspace.com mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "legal.spineworkspace.com",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3151/images/workbench/current/legal.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual Legal product view with the explicitly fictional Northstar example scenario.",
+          "id": "legal",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "legal.spineworkspace.com",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "legal.spineworkspace.com mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3151/images/workbench/current/legal-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual Legal product view with the explicitly fictional Northstar example scenario.",
+          "id": "legal",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "legal.spineworkspace.com mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "platform.spineworkspace.com",
+      "width": 1440,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3152/images/workbench/current/platform.webp",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Actual Platform product view with the explicitly fictional Northstar example scenario.",
+          "id": "platform",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "platform.spineworkspace.com",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 1416,
+          "height": 960.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    },
+    {
+      "label": "platform.spineworkspace.com mobile",
+      "width": 390,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3152/images/workbench/current/platform-mobile.webp",
+          "width": 390,
+          "height": 844,
+          "alt": "Actual Platform product view with the explicitly fictional Northstar example scenario.",
+          "id": "platform",
+          "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8"
+        }
+      ],
+      "zoom": {
+        "label": "platform.spineworkspace.com mobile",
+        "bounds": {
+          "x": 12,
+          "y": 19.8125,
+          "width": 366,
+          "height": 804.375
+        },
+        "escape": true,
+        "focusReturn": true,
+        "focusTrap": true,
+        "reducedMotion": true
+      }
+    }
+  ],
+  "navigation": [
+    {
+      "surface": "apex desktop",
+      "destinations": 13,
+      "withinViewport": true,
+      "rightAligned": true,
+      "keyboard": true
+    },
+    {
+      "surface": "apex mobile",
+      "destinations": 13,
+      "withinViewport": true,
+      "escape": true
+    }
+  ],
+  "pricing": [
+    {
+      "host": "founderops.spineworkspace.com",
+      "keyboardEditing": true,
+      "stepControls": true,
+      "annualMonthlyEquivalent": "USD23.20",
+      "annualTotal": "USD278.40"
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "writes": [],
+  "assets": [
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/account-success.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "e209d6ac7547efc3b249e23699f48422fc706e5dceee88be003e39f08df128a6"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/workbench-canvas.webp",
+      "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac",
+      "sourceBuildId": "F6csTuLVD56A1CY9wHR5y",
+      "fixtureSha256": "5ecb61a5a25122d00bbca9b59d06c3744c8646fec544e6069df297d495eb4cbe",
+      "sha256": "bc7f8729a5deeabfdd9270525136da34fef0a1191d1700f595d2260f95ff5c89"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/workbench-table.webp",
+      "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac",
+      "sourceBuildId": "F6csTuLVD56A1CY9wHR5y",
+      "fixtureSha256": "5ecb61a5a25122d00bbca9b59d06c3744c8646fec544e6069df297d495eb4cbe",
+      "sha256": "f6a25f64b958e420245b5bb57a7ad11abb4096a2b7c3291ecaca04b1d9f78d42"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/workbench-documents.webp",
+      "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac",
+      "sourceBuildId": "F6csTuLVD56A1CY9wHR5y",
+      "fixtureSha256": "5ecb61a5a25122d00bbca9b59d06c3744c8646fec544e6069df297d495eb4cbe",
+      "sha256": "311d370a8de2e151aa0f27e30619708f13270e775850f54b817ba757b865642a"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/workbench-graph.webp",
+      "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac",
+      "sourceBuildId": "F6csTuLVD56A1CY9wHR5y",
+      "fixtureSha256": "5ecb61a5a25122d00bbca9b59d06c3744c8646fec544e6069df297d495eb4cbe",
+      "sha256": "2b0c24f4339c0771a8a6bca6986819ba07bcc9c621a4953ef0eaa310e4d65728"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/workbench-analytics.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "2bb2c8522dcd0c2313bab36d4f03b2adec5e377a37a0481c53b7a6f73ec38305"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/workbench-twin.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "9c95c5aeef94f83d2afdb4816876c2b7ea20811385a12bf2453c68ef0a0dfc77"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/sales.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "c8bc2ff7175c7e980f9e9595723c72ecf403797095d31699c0d16c7489a76c9c"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/workbench-editable.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "c086caf68d880d1915f3bdc7a3e101a40a89a2822728c5d3fae96f72a7355236"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/account-success-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "6082f1e4bd263a632cdf744b0fa8abd5cea14b9f6cdeee533fc4557f5f4ae908"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/workbench-canvas-mobile.webp",
+      "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac",
+      "sourceBuildId": "F6csTuLVD56A1CY9wHR5y",
+      "fixtureSha256": "5ecb61a5a25122d00bbca9b59d06c3744c8646fec544e6069df297d495eb4cbe",
+      "sha256": "1d4ac7d5f22107ff03ea975affc2d35474e7e6e306bfd2553566f41dfe72ae8c"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/workbench-table-mobile.webp",
+      "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac",
+      "sourceBuildId": "F6csTuLVD56A1CY9wHR5y",
+      "fixtureSha256": "5ecb61a5a25122d00bbca9b59d06c3744c8646fec544e6069df297d495eb4cbe",
+      "sha256": "7a1d5d35a447f7600c89fa7121c8a9744878ac175afa91a89d295533f85f0ad6"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/workbench-documents-mobile.webp",
+      "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac",
+      "sourceBuildId": "F6csTuLVD56A1CY9wHR5y",
+      "fixtureSha256": "5ecb61a5a25122d00bbca9b59d06c3744c8646fec544e6069df297d495eb4cbe",
+      "sha256": "7e2936c17039b3d74daa8df73bd4f5fef5e3a6b76e587150f71c9616014afefb"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/workbench-graph-mobile.webp",
+      "sourceCommit": "2e9d4778e2fea86a58613f6ab611766cbfb949ac",
+      "sourceBuildId": "F6csTuLVD56A1CY9wHR5y",
+      "fixtureSha256": "5ecb61a5a25122d00bbca9b59d06c3744c8646fec544e6069df297d495eb4cbe",
+      "sha256": "cbacca4404258cae2f225a30625bccfdd5c7d59f5e5ffc4411898844fee85bc8"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/workbench-analytics-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "7f5571a1725b94500ed8b6dc017269d2c827e62c655c3fb60d2ae580c988d0cf"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/workbench-twin-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "9304c029601683fba2f23722bcd186ecf4e77961e8869ff659289eb1a3db3562"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/sales-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "d11d37fa6d12fb56dda5a4339ac29cec1d930fedb7adb5d1d5bbee50a1d3c9e7"
+    },
+    {
+      "app": "marketing",
+      "file": "/images/workbench/current/workbench-editable-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "c91126848cb68d3223261c7fe14d7ba3bc8fc04eb47f71f6118d5f0e9837b1af"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/founderops.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "fcbb0306cbd0bf2c341a4304baae5a25f5f716ffcb88be5b333950701cdd7197"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/founderops-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "b171b5fb014465a42d9a4eb1b1dc1f58dfd7473f7e2d815fa2c83f9de7cd3efa"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/sales.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "c8bc2ff7175c7e980f9e9595723c72ecf403797095d31699c0d16c7489a76c9c"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/sales-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "d11d37fa6d12fb56dda5a4339ac29cec1d930fedb7adb5d1d5bbee50a1d3c9e7"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/revops.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "c7b83e818d1c07f005237f235286d6932b37ad9fd05a1a012e33580ea744b1f0"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/revops-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "8e82eae9effc6e459e41dcbe1418663e391ad550a626013cab44fea80476e493"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/account-success.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "e209d6ac7547efc3b249e23699f48422fc706e5dceee88be003e39f08df128a6"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/account-success-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "6082f1e4bd263a632cdf744b0fa8abd5cea14b9f6cdeee533fc4557f5f4ae908"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/support.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "7fd5f9230e704036539425da637d0d6083c0626feb3324eb9bc41baefe278db4"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/support-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "d7b20901879c5ee7c450295d1f5a0359019a20fbcb4d3bec91a064933791a029"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/marketing.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "1b7fac2027e811ad23595429778da285dba62c5f7d30737b5eb9f75d4e3d1f96"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/marketing-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "1996ebe1f8d6686ffdb81670f95c86f860c62c7028cbc2b29426f827f289affa"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/finance.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "b1ef10e6f6d1a5aa04689534905123d1393ade6c58ed1cd73818eb6898c1e985"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/finance-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "48e645d2b1b82e6a90db713fd65f44ded46d5d29eb4e96fd44be66af13ced51f"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/operations.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "b73701b830b5ebf93d509de0e14df24b6b761090680778df408256d6e222e5bc"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/operations-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "f987a58c95082d82390be789499be4fa4525ea0012ef0bdc7584ec3338c118f8"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/product.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "9fae04ef02b64041a94726496f567d4abcc46006c2c1b37d51611114ac9a1d2b"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/product-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "072860edf4464dbbe9dc37b7e20d09b55a5d920a41406bcdfbe3d1e0b6181232"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/engineering.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "2867294140cf951615e0b62f153a829f29883101c0ba7a8dcaff57829e820133"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/engineering-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "08aa875aa3167234ca54f9f09ad340b81267a2051cef15e7065630864e6d157f"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/people.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "235141299c6a07fb7d79c2cb8f494897bc41b8873aa1815fb9ffd5b8b1c9eb8d"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/people-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "4b09e2ab57b14aabb11e032de1965b9d1a703527ec61fed94c8e0fb58b5cf192"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/legal.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "2edfa7996b9f662ed255403d2de7f913f2d462b26585ccd2eff6547d602e1f76"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/legal-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "6b4ad873f6e4784270d9c25b4469d6091b09caf00519ac207eefa959eab39d79"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/platform.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "c0db8aa1debde9549006848fe87e4a95f836e1a8862ac70a8aa3684c2b2c9ba5"
+    },
+    {
+      "app": "web",
+      "file": "/images/workbench/current/platform-mobile.webp",
+      "sourceCommit": "4933adf26ae75ad1a84ced65d16554e3ecca3cc8",
+      "sourceBuildId": "xaat-kwj5N8yHHRvwWIAQ",
+      "fixtureSha256": "861012eb8ee54d00fb7eaf6e4148a3fd1a4a17e81c03a94f7d626de1d6d8f4e5",
+      "sha256": "bf328b6c7a5e027bca4d6550bfcba917809ba2eb286c4f275602f6c231d5c7b4"
+    }
+  ],
+  "accessibility": [
+    {
+      "label": "/",
+      "violations": []
+    },
+    {
+      "label": "/how-it-works",
+      "violations": []
+    },
+    {
+      "label": "/platform",
+      "violations": []
+    },
+    {
+      "label": "/platform/fabric",
+      "violations": []
+    },
+    {
+      "label": "/platform/workbench",
+      "violations": []
+    },
+    {
+      "label": "/platform/twin",
+      "violations": []
+    },
+    {
+      "label": "/platform/runtime",
+      "violations": []
+    },
+    {
+      "label": "/platform/spine-network",
+      "violations": []
+    },
+    {
+      "label": "/connections",
+      "violations": []
+    },
+    {
+      "label": "/compare",
+      "violations": []
+    },
+    {
+      "label": "/demo",
+      "violations": []
+    },
+    {
+      "label": "/pricing",
+      "violations": []
+    },
+    {
+      "label": "/security",
+      "violations": []
+    },
+    {
+      "label": "/faq",
+      "violations": []
+    },
+    {
+      "label": "/why",
+      "violations": []
+    },
+    {
+      "label": "/insights",
+      "violations": []
+    },
+    {
+      "label": "/insights/account-review",
+      "violations": []
+    },
+    {
+      "label": "/insights/technical-escalation",
+      "violations": []
+    },
+    {
+      "label": "/insights/continuity-handoff",
+      "violations": []
+    },
+    {
+      "label": "/get-started",
+      "violations": []
+    },
+    {
+      "label": "/contact",
+      "violations": []
+    },
+    {
+      "label": "/thank-you",
+      "violations": []
+    },
+    {
+      "label": "founderops.spineworkspace.com",
+      "violations": []
+    },
+    {
+      "label": "sales.spineworkspace.com",
+      "violations": []
+    },
+    {
+      "label": "revops.spineworkspace.com",
+      "violations": []
+    },
+    {
+      "label": "cs.spineworkspace.com",
+      "violations": []
+    },
+    {
+      "label": "support.spineworkspace.com",
+      "violations": []
+    },
+    {
+      "label": "marketing.spineworkspace.com",
+      "violations": []
+    },
+    {
+      "label": "finance.spineworkspace.com",
+      "violations": []
+    },
+    {
+      "label": "operations.spineworkspace.com",
+      "violations": []
+    },
+    {
+      "label": "product.spineworkspace.com",
+      "violations": []
+    },
+    {
+      "label": "engineering.spineworkspace.com",
+      "violations": []
+    },
+    {
+      "label": "humanresources.spineworkspace.com",
+      "violations": []
+    },
+    {
+      "label": "legal.spineworkspace.com",
+      "violations": []
+    },
+    {
+      "label": "platform.spineworkspace.com",
+      "violations": []
+    }
+  ],
+  "checks": [
+    "All 22 apex pages and 13 domain roots render from the final production builds, with canonical metadata, Spine social-image paths, registered capture bytes, paired provenance and responsive dimensions.",
+    "All nine gallery tabs select their actual source images at desktop and mobile widths on each apex showcase; arrow/Home/End keys, viewport-bounded zoom, focus trapping, Escape, focus return and reduced motion pass.",
+    "The public menus contain exactly 13 domain destinations. Desktop navigation sits beside Get started, mobile and domain menus stay within the viewport, and pricing input edits, step controls and annual arithmetic pass."
+  ],
+  "passed": true
+}
