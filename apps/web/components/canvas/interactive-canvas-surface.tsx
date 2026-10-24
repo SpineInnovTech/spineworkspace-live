@@ -154,7 +154,7 @@ export function InteractiveCanvasSurface({
   }, []);
 
 
-  const { isConnected: isStreamConnected, lastPing: _lastPing } = useCanvasStream(domain, handleStreamEvent);
+  const { status: streamStatus, isConnected: isStreamConnected, lastPing: _lastPing } = useCanvasStream(domain, handleStreamEvent);
 
   // Default Four-Button Handlers calling /api/twin
   const defaultStoreInSpine = async (node: CanvasNode) => {
@@ -402,7 +402,7 @@ export function InteractiveCanvasSurface({
                   isStreamConnected ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
                 )}
               />
-              <span>{isStreamConnected ? "Live SSE Stream" : "Connecting..."}</span>
+              <span role="status">{isStreamConnected ? "Live updates connected" : streamStatus === "connecting" ? "Connecting live updates…" : "Live updates unavailable"}</span>
               <span>•</span>
               <span className="font-mono">{nodes.length} Nodes</span>
             </div>
