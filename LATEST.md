@@ -2,12 +2,16 @@
 
 **Read this before you start.** This is the continuity board: the newest agent sessions (local and cloud) as work items. Continue from the most recent relevant item: open its summary and use its handoff. Do not restart work that is already here, and do not redo decisions that are already recorded. Then read `STATUS.md` (desk) or `AGENTS.md` (repo) for standing rules.
 
-_Window: last 72h · 8 sessions · latest activity 2026-10-25 02:17_
+_Window: last 72h · 8 sessions · latest activity 2026-10-25 02:32_
 
-## In progress (4)
+## In progress (6)
 
-- **Finalize frontend UI, auth flow, and Playwright verification for SpineWorkspace** — Marketing Sites · antigravity · spineworkspace-live · 25 Oct 01:08 → [summary](sessions/2026-10-25/antigravity-20b0ee2c6518.md)
-  Header navigation updated and live; remaining frontend IA, auth, onboarding, and Playwright verification pending.
+- **Await owner decision on build strategy for SpineWorkspace release** — Codebase Review & QA · kiro-cli · spineworkspace-live · 25 Oct 02:32 → [summary](sessions/2026-10-25/kiro-cli-d58b42d2701a.md)
+  Owner's question remains open; no further actions taken until a decision is received.
+- **Finalize deployment order, fix header navigation, and resolve auth/onboarding U…** — External User Journey · antigravity · spineworkspace-live · 25 Oct 01:08 → [summary](sessions/2026-10-25/antigravity-20b0ee2c6518.md)
+  Backend services prepared for deployment, header navigation updated, but deployment blocked by missing CircleCI credits and remaining UI fixes.
+- **Await owner decision on YC fix base and active editor handling** — Marketing Sites · kiro-cli · spineworkspace-live · 24 Oct 17:09 → [summary](sessions/2026-10-24/kiro-cli-ab364c013aca.md)
+  Waiting for the owner to choose the base version for YC fixes and decide how to proceed with the currently active website editor.
 - **Continue Production Deployment of Marketing App** — Platform Security & Infra · antigravity · spineworkspace-live · 24 Oct 11:53 → [summary](sessions/2026-10-24/antigravity-3ec094edd639.md)
   Deployment in progress via OpenNext Cloudflare Worker with version ID 2f4f085a-…
 - **Integrate Refined Product Content** — Marketing Sites · kiro-cli · spineworkspace-live · 22 Oct 16:31 · idle 2d → [summary](sessions/2026-10-22/kiro-cli-1d05e45f7715.md)
@@ -24,8 +28,3 @@ _Window: last 72h · 8 sessions · latest activity 2026-10-25 02:17_
 
 - **Extract full docs.json for SpineWorkspace** — Docs Site · antigravity · spineworkspace-live · 23 Oct 14:56 → [summary](sessions/2026-10-23/antigravity-4582de09b6e5.md)
   Full contents of apps/docs/docs.json were displayed to the user.
-
-## Waiting for summary (2)
-
-- 25 Oct 02:17 · **kiro-cli** — goal: Finish this chat's pending work for the SpineWorkspace product site + app release,… → [summary](sessions/2026-10-25/kiro-cli-d58b42d2701a.md)
-- 24 Oct 17:09 · **kiro-cli** — We have done so far in this particular conversations and bring the current work tree to t… → [summary](sessions/2026-10-24/kiro-cli-ab364c013aca.md)

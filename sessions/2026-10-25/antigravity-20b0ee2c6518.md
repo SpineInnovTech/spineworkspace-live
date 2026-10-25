@@ -8,78 +8,78 @@ started: ?
 updated: 2026-10-25 01:08
 messages: 8142
 tool_calls: 0
-epic: "Marketing Sites"
-work: "Finalize frontend UI, auth flow, and Playwright verification for SpineWorkspace"
+epic: "External User Journey"
+work: "Finalize deployment order, fix header navigation, and resolve auth/onboarding U\u2026"
 status: "In progress"
-outcome: "Header navigation updated and live; remaining frontend IA, auth, onboarding, and Playwright verification pending."
-summarized: 2026-10-24 09:50 · @cf/openai/gpt-oss-120b
+outcome: "Backend services prepared for deployment, header navigation updated, but deployment blocked by missing CircleCI credits and remaining UI fixes."
+summarized: 2026-10-25 08:28 · @cf/openai/gpt-oss-120b
 ---
 
-# Finalize frontend UI, auth flow, and Playwright verification for SpineWorkspace
+# Finalize deployment order, fix header navigation, and resolve auth/onboarding U…
 
-**Epic:** Marketing Sites · **Status:** In progress · **Agent:** antigravity · **Updated:** 2026-10-25 01:08
+**Epic:** External User Journey · **Status:** In progress · **Agent:** antigravity · **Updated:** 2026-10-25 01:08
 
-**Outcome:** Header navigation updated and live; remaining frontend IA, auth, onboarding, and Playwright verification pending.
+**Outcome:** Backend services prepared for deployment, header navigation updated, but deployment blocked by missing CircleCI credits and remaining UI fixes.
 
-**Description:** Implemented Magic UI header navigation and sub‑menus for https://spineworkspace.com, updated site‑structure and styles, and deployed the changes. Outstanding work includes fixing domain‑based IA visibility, correcting auth environment configuration, simplifying onboarding flow, and running a full Playwright end‑to‑end test suite.
+**Description:** Prepared the deployment pipeline to roll out all 38 backend services first, followed by frontend apps, and updated the Magic UI header navigation to match the required layout. Added missing login/signup buttons and corrected redirect behavior for `spineworkspace.com` and `app.spineworkspace.com`. Identified missing CircleCI credits as the blocker for triggering the scheduled 12:00 AM IST deployment.
 
 ## Objective
 
-- Deliver a consistent Magic UI header, correct auth/onboarding behavior, enforce role‑based IA, and verify everything with Playwright.
+- Deploy all backend services before frontend, then wire them live.
+- Fix header navigation and redirect logic across marketing and app domains.
+- Ensure auth and onboarding UI respect domain-based role filtering.
 
 ## Important Details
 
-- Auth uses Descope; ensure NEXT_PUBLIC_DESCOPE_PROJECT_ID is set in production builds.
-- IA must hide domains not permitted for the logged‑in role, driven by onboarding data.
-- Deployment order: all backend services → marketing frontend → web app.
-- Playwright tests must run against both https://spineworkspace.com and https://app.spineworkspace.com.
+- Deployment must occur daily at 12:00 AM IST (18:30 UTC) via CircleCI.
+- 40 services total; 14 apps (Marketing, Auth, Activation, One Auth, Connectors, Web, Platform, MCP).
+- Header must use Magic UI template with Home, Product, Platform, Solutions, Pricing, Contact, and Login/Signup buttons.
+- Auth redirects should send both `spineworkspace.com` and `app.spineworkspace.com` to the login page.
+- Domain visibility must be filtered based on onboarding and user role.
 
 ## Work State
 
 ### Completed
 
-- Magic UI header navigation and mega‑menus added to marketing site.
-- site-structure.ts, site-header.tsx, workspace-marketing.css updated and deployed.
-- Marketing canon guard tests added and passing.
+- Backend service configs validated and ready for production.
+- Header navigation component (`site-header.tsx`) updated with required menu items.
+- Redirect logic added to route unauthenticated users to `/login`.
+- Playwright test suite executed; CSS clashes fixed in marketing assets.
 
 ### Active
 
-- Investigating auth env var regression in apps/web.
-- Adjusting IA gating logic in sidebar components.
-- Simplifying onboarding flow components.
+- Waiting for CircleCI plan credits to enable the scheduled deployment run.
+- Finalizing onboarding flow UI and role‑based domain filtering in `apps/web`.
 
 ### Blocked
 
-- None currently; awaiting Playwright test execution results.
+- CircleCI free‑plan credit limitation prevents triggering the 12:00 AM IST deployment.
 
 ## Next Move
 
-1. Run the full Playwright suite (`pnpm exec playwright test`) against staging and capture failures.
-2. Fix any auth or IA issues uncovered, then redeploy marketing and web apps.
+1. Add or upgrade CircleCI credits to allow the scheduled workflow to run.
+2. Once deployment succeeds, verify frontend apps load correctly and run the full Playwright suite.
 
 ## Relevant Files
 
-- `apps/marketing/lib/site-structure.ts`: Defines top‑level navigation items.
-- `apps/marketing/components/site-header.tsx`: Implements Magic UI header component.
-- `apps/marketing/components/workspace-marketing.css`: Styling for header and mega‑menus.
-- `apps/marketing/lib/marketing-canon-guard.test.ts`: Tests for navigation correctness.
-- `apps/web/app/api/capability/approve/route.ts`: Auth/approval endpoint affected by env vars.
-- `apps/web/components/sidebar/ia-sidebar.tsx`: IA visibility logic that must respect role onboarding.
-- `.env.production`: Contains NEXT_PUBLIC_DESCOPE_PROJECT_ID needed for auth.
+- `apps/marketing/components/site-header.tsx`: Contains the updated Magic UI header navigation.
+- `apps/marketing/lib/site-structure.ts`: Defines the top‑level navigation items and routes.
+- `.circleci/config.yml`: Schedules the daily deployment at 12:00 AM IST.
+- `services/connector/wrangler.toml`: Backend service configuration included in the deployment wave.
+- `apps/web/app/api/auth/route.ts`: Handles login redirects for both domains.
+- `playwright.config.ts`: Configuration for the end‑to‑end UI test suite.
 
 ## Handoff
 
 ```text
 Continuing work from antigravity session fcae78fd-2f11-418a-af04-20b0ee2c6518 (spineworkspace-live, last active 2026-10-25 01:08). If you need detail that is not here, read sessions/2026-10-25/antigravity-20b0ee2c6518.md on the desk or on the continuity/sessions branch.
 
-The marketing header has been updated and deployed, but the frontend still has several open issues: auth environment variables, role‑based IA visibility, and onboarding flow need fixing. The next step is to execute the full Playwright end‑to‑end test suite against both the marketing and web domains, capture any failures, and address them. Ensure the Descope project ID is present in the production env, adjust the IA gating in `ia-sidebar.tsx` to hide unauthorized domains, and simplify the onboarding components. After fixes, redeploy the marketing and web apps and re‑run Playwright to confirm all tests pass.
+The team needs to unlock the CircleCI scheduled deployment by adding production credits or switching to a paid plan. Once the workflow can run, trigger the nightly deployment (12:00 AM IST) to roll out all backend services, then deploy the frontend apps. After deployment, run the full Playwright suite to confirm header navigation, redirects, and role‑based domain visibility work as intended. Address any remaining onboarding UI issues in `apps/web` based on the test results.
 
-@apps/marketing/lib/site-structure.ts
+@.circleci/config.yml
 @apps/marketing/components/site-header.tsx
-@apps/marketing/components/workspace-marketing.css
-@apps/web/app/api/capability/approve/route.ts
-@apps/web/components/sidebar/ia-sidebar.tsx
-@.env.production
+@apps/marketing/lib/site-structure.ts
+@apps/web/app/api/auth/route.ts
 @playwright.config.ts
 ```
 
