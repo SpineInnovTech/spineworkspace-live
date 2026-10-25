@@ -9,67 +9,67 @@ updated: 2026-10-17 15:13
 messages: 20
 tool_calls: 16
 epic: "Marketing Sites"
-work: "Marketing Home Refactor"
+work: "Commit and push marketing changes"
 status: "In progress"
-outcome: "Commit 197a8c021 pushed to feat/marketing-magic-ui-redesign with marketing files updated; visual verification blocked by agent-browser failure"
-summarized: 2026-10-22 13:55 · @cf/qwen/qwen3-30b-a3b-fp8
+outcome: "Commit 197a8c021 on feat/marketing-magic-ui-redesign with 22 marketing files, typecheck clean, 52/52 tests pass"
+summarized: 2026-10-25 10:04 · @cf/qwen/qwen3-30b-a3b-fp8
 ---
 
-# Marketing Home Refactor
+# Commit and push marketing changes
 
 **Epic:** Marketing Sites · **Status:** In progress · **Agent:** kiro-cli · **Updated:** 2026-10-17 15:13
 
-**Outcome:** Commit 197a8c021 pushed to feat/marketing-magic-ui-redesign with marketing files updated; visual verification blocked by agent-browser failure
+**Outcome:** Commit 197a8c021 on feat/marketing-magic-ui-redesign with 22 marketing files, typecheck clean, 52/52 tests pass
 
-**Description:** Updated marketing files for home page layout, merged repeated content blocks, and fixed visual overlaps. Staged only approved marketing changes per repo rules. Visual verification pending due to browser tool failure.
+**Description:** Staged only marketing files, ran targeted typecheck and tests, committed changes. Unrelated deletions were left untouched. Next step is to monitor PR checks.
 
 ## Objective
 
-- Refine marketing home page layout and visual hierarchy
-- Ensure consistent typography and branding elements
+- Commit marketing UI changes with proof
+- Ensure no unrelated files are staged
 
 ## Important Details
 
-- Only apps/marketing/ files staged per repo external-mutation guard
-- Unrelated deletions (docs/, marketing-kit/) left untouched
-- Jakarta Sans and IA v3 preview implemented
+- Strict repo rule: only stage own marketing files
+- Tests passed: 52/52
+- Unrelated deletions (docs/, marketing-kit/) were not staged
 
 ## Work State
 
 ### Completed
 
-- 52/52 marketing tests passed
-- Commit 197a8c021 pushed with marketing changes
+- Staged apps/marketing/ changes
+- Ran typecheck and marketing tests
+- Created commit 197a8c021
 
 ### Active
 
-- Visual verification workflow in progress
+- (none)
 
 ### Blocked
 
-- Agent-browser failed to open Chrome - using Playwright as fallback
+- Agent-browser could not open Chrome, using Playwright instead
 
 ## Next Move
 
-1. Complete visual verification with Playwright
-2. Address any remaining layout collisions
+1. Watch PR checks and report when green
 
 ## Relevant Files
 
-- `apps/marketing/`: Contains all staged marketing files and layout changes
-- `apps/marketing/css/home.css`: Modified for typography and layout adjustments
-- `apps/marketing/scripts/visual-verification.js`: Contains verification workflow scripts
+- `apps/marketing/`: Staged marketing files
+- `.github/workflows/marketing.yml`: Test suite configuration
+- `docs/`: Unrelated deletions not staged
 
 ## Handoff
 
 ```text
 Continuing work from kiro-cli session deed569c-f48b-4aad-91e2-835664df2bea (spineworkspace-live, last active 2026-10-17 15:13). If you need detail that is not here, read sessions/2026-10-17/kiro-cli-835664df2bea.md on the desk or on the continuity/sessions branch.
 
-Working on marketing home page layout refinement. Commit 197a8c021 pushed with typography fixes and layout merges. Next: Complete visual verification using Playwright after browser tool failure. Check for remaining overlaps in desktop/mobile views.
+Commit 197a8c021 on feat/marketing-magic-ui-redesign with 22 marketing files. Next: Watch PR checks and report when green. Use Playwright for visual verification as agent-browser failed.
 
 @apps/marketing/
-@apps/marketing/css/home.css
-@apps/marketing/scripts/visual-verification.js
+@.github/workflows/marketing.yml
+@docs/
 ```
 
 ## Commits during the session

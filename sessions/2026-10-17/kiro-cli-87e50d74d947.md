@@ -9,42 +9,43 @@ updated: 2026-10-17 11:53
 messages: 118
 tool_calls: 94
 epic: "Marketing Sites"
-work: "Fix design-system clash and layout"
+work: "Fix middleware redirects, resolve design clash, restructure content"
 status: "In progress"
-outcome: "Resolved design-system conflicts and restructured content hierarchy for marketing site"
-summarized: 2026-10-22 13:55 · @cf/qwen/qwen3-30b-a3b-fp8
+outcome: "Resolved middleware redirect issues, fixed design system conflicts, and restructured content for better hierarchy"
+summarized: 2026-10-25 10:04 · @cf/qwen/qwen3-30b-a3b-fp8
 ---
 
-# Fix design-system clash and layout
+# Fix middleware redirects, resolve design clash, restructure content
 
 **Epic:** Marketing Sites · **Status:** In progress · **Agent:** kiro-cli · **Updated:** 2026-10-17 11:53
 
-**Outcome:** Resolved design-system conflicts and restructured content hierarchy for marketing site
+**Outcome:** Resolved middleware redirect issues, fixed design system conflicts, and restructured content for better hierarchy
 
-**Description:** Fixed font and background clashes between shared design system and custom marketing CSS. Restructured content cards to split titles and bodies for proper visual hierarchy. Updated middleware route allowlist for new product-site routes.
+**Description:** Fixed middleware to allow new product routes, resolved CSS conflicts between design systems, and restructured content to prevent word walls by splitting card titles and bodies.
 
 ## Objective
 
-- Resolve conflicting style systems on marketing site
-- Implement proper card layout hierarchy for content sections
+- Fix middleware to allow new product routes
+- Resolve CSS conflicts between design systems
+- Restructure content for better visual hierarchy
 
 ## Important Details
 
-- Globals.css font/background overrides were conflicting with custom aurora styling
-- Content cards were rendered as dense paragraphs instead of structured cards
-- Middleware route restrictions needed updating for new product-site paths
+- Middleware was redirecting new pages to home, fixed by widening isApexProductPath
+- Design system clash caused flat typography and background issues
+- Content cards were dense paragraphs without visual hierarchy
 
 ## Work State
 
 ### Completed
 
-- Applied CSS overrides to prioritize marketing styles within .ws-site
-- Restructured ContentPage defs/bullets to use separate title/body elements
-- Updated isApexProductPath to allow new product-site routes
+- Middleware allowlist updated to permit new routes
+- CSS overrides applied to prioritize marketing styles
+- Content rendering split into title/body structure
 
 ### Active
 
-- Verify visual changes across all marketing pages
+- (none)
 
 ### Blocked
 
@@ -52,25 +53,26 @@ summarized: 2026-10-22 13:55 · @cf/qwen/qwen3-30b-a3b-fp8
 
 ## Next Move
 
-1. Confirm visual hierarchy fixes across all content sections
-2. Validate middleware route changes with end-to-end testing
+1. (none)
 
 ## Relevant Files
 
-- `app/components/ContentPage.tsx`: Modified content card rendering logic
-- `styles/globals.css`: Resolved font/background conflicts with marketing CSS
-- `middleware.ts`: Updated route allowlist for new product-site paths
+- `apps/marketing/middleware.ts`: Modified to handle new product routes and redirects
+- `apps/marketing/workspace-marketing.css`: Updated with overrides for font/backgroundColor and card hierarchy styles
+- `apps/marketing/product-paths.ts`: Expanded to include new product/solution routes
+- `apps/marketing/__tests__/middleware.test.ts`: Updated to reflect changed redirect logic
 
 ## Handoff
 
 ```text
 Continuing work from kiro-cli session 707c2b38-f00b-4e8b-ab0b-87e50d74d947 (spineworkspace-live, last active 2026-10-17 11:53). If you need detail that is not here, read sessions/2026-10-17/kiro-cli-87e50d74d947.md on the desk or on the continuity/sessions branch.
 
-Working on marketing site style conflicts and content structure. Current state: CSS overrides applied to fix font/background issues, content cards restructured for hierarchy. Next steps: Verify visual changes across all pages and test middleware route updates.
+Middleware now permits new product routes while preserving corporate redirects. Design system conflicts resolved via CSS overrides. Content cards now have proper title/body structure. Next: Verify live site behavior and ensure all tests pass.
 
-@app/components/ContentPage.tsx
-@styles/globals.css
-@middleware.ts
+@apps/marketing/middleware.ts
+@apps/marketing/workspace-marketing.css
+@apps/marketing/product-paths.ts
+@apps/marketing/__tests__/middleware.test.ts
 ```
 
 ## Commits during the session
