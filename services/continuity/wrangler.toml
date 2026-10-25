@@ -103,11 +103,11 @@ name = "spineworkspace-continuity"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
-service = "knowledge-prod"
+service = "spineworkspace-knowledge"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
 [[env.prod.d1_databases]]
 binding = "DB"

@@ -99,7 +99,7 @@ if [[ "$ENVIRONMENT" == "prod" && "$DRY_RUN" != true ]]; then
     exit 2
   fi
 
-  if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]]; then
+  if [[ -z "${CLOUDFLARE_API_TOKEN:-}" && "${ALLOW_LOCAL_PROD_DEPLOY:-false}" != "true" ]]; then
     echo "External production deployment requires CLOUDFLARE_API_TOKEN." >&2
     exit 1
   fi

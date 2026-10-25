@@ -268,7 +268,7 @@ function checkServerCredentialPresence(envVars: string[], providerId: string): b
 export async function discoverAvailableModelRoutes(
   options: DiscoverModelRoutesOptions = {}
 ): Promise<ModelDiscoveryResult> {
-  const tenantId = options.tenantId || "customer-zero";
+  const tenantId = options.tenantId?.trim() || "";
   const workspaceId = options.workspaceId;
   const allowBootstrap = options.allowBootstrap ?? true;
   const probeTimeout = options.probeTimeoutMs ?? 1500;
@@ -280,17 +280,17 @@ export async function discoverAvailableModelRoutes(
     (await fetchGatewayHostEstate(options.bearerToken, probeTimeout));
 
   const hostRoutes = deriveHostModelRoutes(rawHostEstate, catalog, {
-    context: { tenantId, workspaceId },
+    context: { ...(tenantId ? { tenantId } : {}), workspaceId },
     hasExecutionAdapter: options.hasExecutionAdapter,
   });
 
   const providerRoutes = deriveProviderRoutes(catalog, checkServerCredentialPresence, {
-    tenantId,
+    ...(tenantId ? { tenantId } : {}),
     workspaceId,
   });
 
   const bootstrapRoutes =
-    allowBootstrap && hostRoutes.length === 0 && providerRoutes.length === 0
+    allowBootstrap && tenantId && hostRoutes.length === 0 && providerRoutes.length === 0
       ? getGovernedBootstrapRoutes({ tenantId })
       : [];
 

@@ -257,7 +257,7 @@ env_binding_targets() {
 # cross-environment service binding.
 MCP_CONFIG="services/mcp-connector/wrangler.toml"
 MCP_TEST_WORKER="mcp-connector-test"
-MCP_PROD_WORKER="mcp-connector-prod"
+MCP_PROD_WORKER="spineworkspace-mcp-connector"
 if [[ -f "$MCP_CONFIG" ]]; then
   test_name="$(environment_worker_name "$MCP_CONFIG" test)"
   prod_name="$(environment_worker_name "$MCP_CONFIG" prod)"

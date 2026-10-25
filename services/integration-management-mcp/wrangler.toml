@@ -59,11 +59,12 @@ vars = { ENVIRONMENT = "test" }
 [env.prod]
 name = "spineworkspace-integration-management-mcp"
 vars = { ENVIRONMENT = "production" }
-[[env.prod.secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
-[[env.prod.secrets_store_secrets]]
-binding = "SERVICE_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SERVICE_SECRET"
+# env.prod uses plain Worker secrets (wrangler secret put).
+# [[env.prod.secrets_store_secrets]]
+# binding = "DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DATABASE_URL"
+# [[env.prod.secrets_store_secrets]]
+# binding = "SERVICE_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "SERVICE_SECRET"

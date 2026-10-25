@@ -1,6 +1,6 @@
 # Default `wrangler deploy` (no --env) targets DEV only — not production.
 name = "spineworkspace-gateway"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-07-14"
 compatibility_flags = ["nodejs_compat", "enable_ctx_exports"]
@@ -622,7 +622,7 @@ binding = "AI"
 # and prod never share canonical pools.
 [[env.prod.hyperdrive]]
 binding = "HYPERDRIVE"
-id = "61b606441e3946b59c8861154a315573"
+id = "41b0649f6f274b589bccc9d2e6690637"
 
 # Secrets Store Secrets for prod
 

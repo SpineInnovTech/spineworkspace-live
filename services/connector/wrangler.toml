@@ -176,7 +176,7 @@ service = "spineworkspace-integration-management-mcp"
 
 [env.test]
 name = "connector-test"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 vars = { ENVIRONMENT = "test" }
 
 [[env.test.d1_databases]]

@@ -173,28 +173,28 @@ routes = [{ pattern = "mcp.test.spineworkspace.com", custom_domain = true }]
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 # secret_name = "OAUTH_PRIVATE_KEY"
 
-[[env.test.secrets_store_secrets]]
-binding = "DESCOPE_MANAGEMENT_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
+# [[env.test.secrets_store_secrets]]
+# binding = "DESCOPE_MANAGEMENT_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
 
 # Infisical machine token for fetch_secret_refs (internal, adapter-scoped).
-[[env.test.secrets_store_secrets]]
-binding = "INFISICAL_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "INFISICAL_TOKEN"
+# [[env.test.secrets_store_secrets]]
+# binding = "INFISICAL_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "INFISICAL_TOKEN"
 
 # Private assertion shared with the Gateway — authenticates forwarded actor
 # headers (x-tenant-id / x-user-id / x-user-role) on the trusted channel.
-[[env.test.secrets_store_secrets]]
-binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
+# [[env.test.secrets_store_secrets]]
+# binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
 
-[[env.test.secrets_store_secrets]]
-binding = "OAUTH_HS256_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OAUTH_HS256_SECRET"
+# [[env.test.secrets_store_secrets]]
+# binding = "OAUTH_HS256_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_HS256_SECRET"
 
 # [[env.test.secrets_store_secrets]]
 # binding = "FORTRESS_DATABASE_URL"
@@ -270,7 +270,7 @@ INFISICAL_ENV = "prod"
 INFISICAL_SECRET_PATH = "/"
 
 [env.prod]
-name = "mcp-connector-prod"
+name = "spineworkspace-mcp-connector"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 routes = [{ pattern = "mcp.spineworkspace.com", custom_domain = true }]
 
@@ -294,19 +294,19 @@ routes = [{ pattern = "mcp.spineworkspace.com", custom_domain = true }]
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 # secret_name = "OAUTH_PRIVATE_KEY"
 
-[[env.prod.secrets_store_secrets]]
-binding = "DESCOPE_MANAGEMENT_KEY"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
+# [[env.prod.secrets_store_secrets]]
+# binding = "DESCOPE_MANAGEMENT_KEY"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
 
-[[env.prod.secrets_store_secrets]]
-binding = "OAUTH_HS256_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "OAUTH_HS256_SECRET"
-[[env.prod.secrets_store_secrets]]
-binding = "INFISICAL_TOKEN"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "INFISICAL_TOKEN"
+# [[env.prod.secrets_store_secrets]]
+# binding = "OAUTH_HS256_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "OAUTH_HS256_SECRET"
+# [[env.prod.secrets_store_secrets]]
+# binding = "INFISICAL_TOKEN"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "INFISICAL_TOKEN"
 
 # [[env.prod.secrets_store_secrets]]
 # binding = "FORTRESS_DATABASE_URL"
@@ -325,7 +325,7 @@ secret_name = "INFISICAL_TOKEN"
 
 [[env.prod.kv_namespaces]]
 binding = "MCP_IDEMPOTENCY"
-id = "16510bf2287a45d8b24163ddafd3d302"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
 [[env.prod.queues.producers]]
 queue = "knowledge-ingest"
@@ -342,7 +342,7 @@ database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
-service = "knowledge-prod"
+service = "spineworkspace-knowledge"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
@@ -350,13 +350,11 @@ service = "spineworkspace-continuity"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
-# NOTE: services/govern/wrangler.toml has no [env.prod] section yet, so there is
-# no isolated `govern-prod` Worker to bind here. Provision it (with its own D1,
-# SERVICE_SECRET and APPROVAL_SIGNING_SECRET) before enabling governed actions
-# in prod; binding the shared `spineworkspace-govern-worker` here would put prod
-# on test's governance database.
+[[env.prod.services]]
+binding = "GOVERN"
+service = "spineworkspace-govern"
 
 [[env.prod.services]]
 binding = "INTELLIGENCE"
@@ -364,7 +362,7 @@ service = "spineworkspace-intelligence"
 
 [[env.prod.services]]
 binding = "AGENT_RUNTIME"
-service = "iw-agent-runtime"
+service = "spineworkspace-agent-runtime"
 
 [env.prod.vars]
 ENVIRONMENT = "prod"

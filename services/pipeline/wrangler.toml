@@ -176,7 +176,7 @@ port = 8794
 
 [env.test]
 name = "pipeline-test"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 routes = [{ pattern = "pipeline.test.spineworkspace.com", custom_domain = true }]
 
 # [[env.test.secrets_store_secrets]]
@@ -187,10 +187,10 @@ routes = [{ pattern = "pipeline.test.spineworkspace.com", custom_domain = true }
 # [[env.test.secrets_store_secrets]]
 # binding = "FORTRESS_DATABASE_AUTH_TOKEN"
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-[[env.test.secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL_TEST"
+# [[env.test.secrets_store_secrets]]
+# binding = "DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DATABASE_URL_TEST"
 
 [[env.test.hyperdrive]]
 binding = "HYPERDRIVE"

@@ -1046,6 +1046,27 @@ check(
         );
       }
     }
+
+    const zeroFallbackTargets = [
+      "apps/web/app/api/connections/provider-connect/route.ts",
+      "apps/web/lib/ai-model-discovery.ts",
+      "apps/web/lib/capability/authority-store.ts",
+    ];
+    for (const relTarget of zeroFallbackTargets) {
+      const fullTarget = join(ROOT, relTarget);
+      if (existsSync(fullTarget)) {
+        const src = readFileSync(fullTarget, "utf-8");
+        if (
+          /["']tenant-customer-zero["']|\|\|\s*["']customer-zero["']|=\s*["']iw-customer-zero["']/.test(
+            src
+          )
+        ) {
+          violations.push(
+            `${relTarget}: contains hardcoded customer-zero tenant fallback in production code`
+          );
+        }
+      }
+    }
     return violations;
   }
 );
