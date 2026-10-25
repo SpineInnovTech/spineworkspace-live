@@ -3,8 +3,9 @@ import Link from "next/link";
 
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote } from "@/components/product-sections";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import type { RouteHero } from "@/lib/route-content";
+import { lead } from "@/lib/scan-copy";
 
 /**
  * Shared renderer for the three Insight articles (sections 22A–22C). Keeps the
@@ -41,41 +42,28 @@ export function InsightArticle({
         </p>
       </section>
 
-      {sections.map((section, index) => (
-        <section
-          className={`ws-home-section ${index % 2 === 0 ? "ws-home-section-soft" : ""}`}
-          aria-labelledby={`insight-${index}`}
-          key={section.heading}
-        >
-          <div className="ws-section-intro">
-            <h2 id={`insight-${index}`}>{section.heading}</h2>
-          </div>
-          <div className="ws-prose-stack">
-            {section.body.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      ))}
-
-      <section className="ws-home-section" aria-label="Closing note">
-        <p className="ws-prose">{closing}</p>
-      </section>
-
-      <section className="ws-final-cta ws-page-final-cta" aria-labelledby="insight-final">
-        <div>
-          <p className="ws-eyebrow">{category.toUpperCase()}</p>
-          <h2 id="insight-final">Continue with the workflow this perspective describes.</h2>
+      <section className="ws-home-section" aria-labelledby="insight-points">
+        <div className="ws-section-intro">
+          <h2 id="insight-points">The point of the piece</h2>
         </div>
-        <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href={cta.href}>
-            {cta.label} <ArrowRight size={16} />
-          </Link>
-          <Link className="ws-btn ws-btn-secondary" href="/insights">
-            More perspectives
-          </Link>
+        <div className="ws-card-grid">
+          {sections.map((section, index) => (
+            <article className="ws-content-card" key={section.heading}>
+              <h3 id={`insight-${index}`}>{section.heading}</h3>
+              <p>{lead(section.body[0] ?? "")}</p>
+            </article>
+          ))}
         </div>
       </section>
+
+      <PageFinalCta
+        titleId="insight-final"
+        title={lead(closing)}
+        actions={[
+          { href: cta.href, label: cta.label },
+          { href: "/insights", label: "More perspectives", variant: "secondary" },
+        ]}
+      />
 
       <ClaimNote />
     </ProductFrame>

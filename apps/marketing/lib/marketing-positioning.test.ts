@@ -32,13 +32,13 @@ describe("Marketing Positioning — refined content master", () => {
     expect(MARKETING_POSITIONING.hero.headline).toBe("Humans govern the business.");
     expect(MARKETING_POSITIONING.hero.accent).toBe("AI helps the work.");
     expect(MARKETING_POSITIONING.hero.lead).toBe(
-      "SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.",
+      "SpineWorkspace is where humans and AI share one governed view of the business. Your existing tools keep the record. Your Twin prepares the next step. You decide. The story continues.",
     );
     expect(MARKETING_POSITIONING.hero.body).toBe(
       "Prepare the next step with AI. Review the evidence. Decide what happens next. Carry the decision forward with its context.",
     );
     expect(MARKETING_POSITIONING.hero.supporting).toBe(
-      "Your tools keep the record. Your people keep the authority. Context continues with the work.",
+      "Source systems stay authoritative. Authority stays with people. Context stays with the work.",
     );
   });
 

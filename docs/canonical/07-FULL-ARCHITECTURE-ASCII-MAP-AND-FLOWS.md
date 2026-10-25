@@ -10,6 +10,8 @@
 **Mandatory read:** Every agent and engineer implementing product, ingress, config, or workbench behavior **reads this document** after `00` and before deep service code.  
 **Wire status** (what is deployed vs stub) lives in §16 and [`docs/canon/STEP-BY-STEP-OPERATING-MAP.md`](../canon/STEP-BY-STEP-OPERATING-MAP.md) §12 — **the map is target architecture; gaps are implementation debt.**
 
+**Goals-based extension (2026-10-24):** Organization operating profile → objectives → goals → deterministic measurements → signals → Work is specified in [`39-GOALS-BASED-ORGANIZATION-ARCHITECTURE.md`](39-GOALS-BASED-ORGANIZATION-ARCHITECTURE.md) (measurement loop §2, acceptance §16). Implementation owners: [`GOALS-CONTRACT-OWNER-MAP.md`](GOALS-CONTRACT-OWNER-MAP.md). ADR: [`adr/ADR-2026-10-24-01-goals-based-operating-profiles.md`](adr/ADR-2026-10-24-01-goals-based-operating-profiles.md).
+
 ---
 
 ## Constitutional rules (locked)

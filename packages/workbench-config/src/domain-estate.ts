@@ -68,11 +68,16 @@ export const WORK_PROJECTIONS: readonly EstateSurface[] = [
 /** Legacy / shorthand labels → canonical projectionId */
 export const WORK_ALIASES: readonly EstateSurface[] = [
   { label: "cs", class: "work-alias", projectionId: "account-success", title: "CS → Account Success" },
+  { label: "tam", class: "work-alias", projectionId: "technical-account-success", title: "TAM → Technical Account Success" },
+  { label: "technical-success", class: "work-alias", projectionId: "technical-account-success", title: "Technical Success → Technical Account Success" },
   { label: "businessops", class: "work-alias", projectionId: "operations", title: "BusinessOps → Operations" },
   { label: "engineering", class: "work-alias", projectionId: "productengineering", title: "Engineering → Product Engineering" },
   // Domain map 2026-10-06: short department names accepted as requests.
   { label: "product-engineering", class: "work-alias", projectionId: "productengineering", title: "Product-Engineering → Product Engineering" },
   { label: "hr", class: "work-alias", projectionId: "humanresources", title: "HR → Human Resources" },
+  { label: "contracts", class: "work-alias", projectionId: "legal", title: "Contracts → Legal" },
+  { label: "compliance", class: "work-alias", projectionId: "legal", title: "Compliance → Legal" },
+  { label: "counsel", class: "work-alias", projectionId: "legal", title: "Counsel → Legal" },
   { label: "bizops", class: "work-alias", projectionId: "operations", title: "BizOps → Operations" },
   { label: "eng", class: "work-alias", projectionId: "productengineering", title: "Eng → Product Engineering" },
 ] as const;

@@ -22,6 +22,33 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-UI · SPINE-PROJ · SPINE-DOC]** Production external Workbench go-live evidence pack — Account Success as first **projection** (2026-10-24).
+  Scope lock Gate A (prod fresh signup → `projection=account-success`) and Gate B (TEST-lane DEMO seed only);
+  live probes for prod gateway/login; operator runbooks for TEST `dry-run-demo-tenant.ts` / Descope OTP wrapper;
+  new `scripts/uat/prod-gate-a-projection-smoke.ts` (`--confirm-prod` + `UAT_BEARER`) for prod API certification.
+  Proof: `pnpm --filter @spineworkspace/spine-schema test` — 180/180 pass;
+  `pnpm --filter ./apps/web exec vitest run` projection-route-runtime + work-context-rail + workbench-scoped-context-ribbon — 8/8 pass;
+  `pnpm --filter @spineworkspace/web typecheck` — clean;
+  `curl` prod health/login/auth.me — documented in evidence.
+  Boundary: Gate A browser + authenticated prod API smoke not run in agent session; TEST dry-run blocked by DNS from runner;
+  no prod deploy performed; Neon 107 prod apply unverified.
+  Trace: SPINE-AUTH, SPINE-UI, SPINE-PROJ, SPINE-DOC.
+  Evidence: `docs/evidence/2026-10-24/prod-external-workbench-go-live.md`.
+
+- **[SPINE-KPI · SPINE-DOC · SPINE-UI]** Adopt Goals-Based Architecture v2 target contract (2026-10-24).
+  Canon `39-GOALS-BASED-ORGANIZATION-ARCHITECTURE.md`, ADR-2026-10-24-01, contract owner map,
+  Neon migration `107_goals_based_organization.sql`, spine-schema goal types/progress math,
+  Spine goals/profile API routes, pipeline evaluation derivation + remeasurement queue hook,
+  context-fetch `goalsContext` assembly, Workbench GOAL/EVIDENCE/CONTROL ribbon on DomainViewShell,
+  Role Workbench (13 domains), Canvas S2, and Account 360 detail; Activation operating-profile setup;
+  remeasurement queue → Pipeline `/v1/spine/goals/remeasure` + scheduled outbox drain; profile bootstrap
+  seeds default measurable goal; `docs/evidence/2026-10-24/goals-go-live-checklist.md`.
+  Proof: `pnpm --filter @spineworkspace/spine-schema test -- goal-progress`;
+  `pnpm --filter @spineworkspace/pipeline exec vitest run src/goals`;
+  `docs/evidence/2026-10-24/goals-architecture-v2-acceptance.md`.
+  Boundary: Live §14.1/§14.2 certification and full outbox consumer not proven on deployed Neon.
+  Trace: SPINE-KPI, SPINE-DOC, SPINE-PROJ, SPINE-UI.
+
 - **[SPINE-OPS]** Remove Vercel/Netlify bindings from `spineworkspace-live` (2026-10-22).
   Inventory confirmed the repo side carries no deploy binding to remove: no
   repo webhook to vercel.com/netlify.com, no `netlify.toml`/`.vercelignore`/

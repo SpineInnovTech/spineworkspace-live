@@ -1,24 +1,32 @@
 import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 
-import {
-  EVALUATION_WORKFLOWS,
-  EvaluationWorkflowPage,
-} from "@/components/pages/evaluation-workflow-page";
+import { DomainDoor } from "@/components/domain-door";
+import { launchSolutionByApexPath, launchSolutionOrigin } from "@/lib/launch-solutions";
 import { ROUTE_HERO } from "@/lib/route-content";
 
-const hero = ROUTE_HERO["/solutions/finance"];
+const PATH = "/solutions/finance" as const;
+const hero = ROUTE_HERO[PATH];
 
 export const metadata: Metadata = {
   title: hero.title,
   description: hero.description,
-  alternates: { canonical: "/solutions/finance" },
-  openGraph: {
-    title: hero.title,
-    description: hero.description,
-    url: "/solutions/finance",
-  },
+  alternates: { canonical: PATH },
 };
 
-export default function Page() {
-  return <EvaluationWorkflowPage workflow={EVALUATION_WORKFLOWS.finance} />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = searchParams ? await searchParams : {};
+  const isPreview = sp.preview === "1" || process.env.NODE_ENV === "development";
+  const door = launchSolutionByApexPath(PATH);
+  if (!door) return null;
+
+  if (isPreview) {
+    return <DomainDoor id={door.id} />;
+  }
+
+  permanentRedirect(`${launchSolutionOrigin(door)}/`);
 }

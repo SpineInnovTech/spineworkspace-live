@@ -212,6 +212,21 @@ export {
 } from "./sidebar-nav";
 export type { SidebarNavItem, CommonNavItem, CommonNavGroup } from "./sidebar-nav";
 
+export {
+  PRODUCT_AREAS,
+  BUSINESS_DOMAINS,
+  LEGACY_PRODUCT_ROUTES,
+  WORKBENCH_MODES,
+  canonicalWorkbenchMode,
+  workbenchModePath,
+  canonicalProductPath,
+  domainViewPath,
+  domainEntryPath,
+  resolveDomainRoute,
+  compatibilityDestination,
+} from "./product-routes";
+export type { CompatibilityApp, WorkbenchMode } from "./product-routes";
+
 import type { RoleConfig, RoleId } from "./types";
 import { roleConfigs } from "./generated/roles";
 
@@ -294,3 +309,9 @@ export {
   type RequestedDomain,
   type DomainRequestInput,
 } from "./domain-resolution";
+
+// Solution entry contract (Detail A)
+export * from "./solution-entry-contract";
+
+// Domain pricing contract (Detail C)
+export * from "./domain-pricing-contract";

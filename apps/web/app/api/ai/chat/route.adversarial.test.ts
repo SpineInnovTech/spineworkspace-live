@@ -33,6 +33,23 @@ vi.mock("@spineworkspace/model-gateway", async (importOriginal) => {
 import { POST } from "./route";
 import { resetModelDiscoveryCache } from "@/lib/ai-model-discovery";
 
+function mockAuthBundle(overrides: Record<string, unknown> = {}) {
+  return {
+    tenantId: "tenant_test",
+    principal: {
+      principalId: "usr_test",
+      sessionId: "ses_test",
+      roles: ["sales-rep"],
+      permissions: ["ai:chat"],
+    },
+    selection: { entityId: "acct-1", entityType: "account" },
+    evidence: [],
+    knowledge: [],
+    capabilities: [],
+    ...overrides,
+  };
+}
+
 describe("Adversarial Stress Harness: /api/ai/chat BFF Route Grounding & Security", () => {
   beforeEach(() => {
     resetModelDiscoveryCache();
@@ -49,12 +66,7 @@ describe("Adversarial Stress Harness: /api/ai/chat BFF Route Grounding & Securit
       fetchAiBoundedContext.mockResolvedValue({
         status: "available",
         summary: "Authorized context summary",
-        bundle: {
-          selection: { entityId: "acct-1", entityType: "account" },
-          evidence: [],
-          knowledge: [],
-          capabilities: [],
-        },
+        bundle: mockAuthBundle(),
       });
 
       const complexRefs = [
@@ -98,7 +110,7 @@ describe("Adversarial Stress Harness: /api/ai/chat BFF Route Grounding & Securit
       fetchAiBoundedContext.mockResolvedValue({
         status: "available",
         summary: "Authorized context summary",
-        bundle: { selection: {}, evidence: [], knowledge: [], capabilities: [] },
+        bundle: mockAuthBundle(),
       });
 
       const dirtyRefs = [
@@ -141,7 +153,7 @@ describe("Adversarial Stress Harness: /api/ai/chat BFF Route Grounding & Securit
       fetchAiBoundedContext.mockResolvedValue({
         status: "available",
         summary: "Authorized context summary",
-        bundle: { selection: {}, evidence: [], knowledge: [], capabilities: [] },
+        bundle: mockAuthBundle(),
       });
 
       const response = await POST(
@@ -207,6 +219,66 @@ describe("Adversarial Stress Harness: /api/ai/chat BFF Route Grounding & Securit
       expect(response.status).toBe(400);
       expect(await response.json()).toMatchObject({ error: "Message is required" });
     });
+
+    it("fails closed with 401 UNAUTHENTICATED_SESSION when tenantId is missing from session bundle", async () => {
+      fetchAiBoundedContext.mockResolvedValue({
+        status: "available",
+        summary: "Context missing tenantId",
+        bundle: {
+          principal: { principalId: "usr_test" },
+          selection: {},
+          evidence: [],
+          knowledge: [],
+          capabilities: [],
+        },
+      });
+
+      const response = await POST(
+        new Request("https://app.spineworkspace.com/api/ai/chat", {
+          method: "POST",
+          headers: { authorization: "Bearer token", "content-type": "application/json" },
+          body: JSON.stringify({ message: "Test unauthenticated session" }),
+        })
+      );
+
+      expect(response.status).toBe(401);
+      const json = await response.json();
+      expect(json).toMatchObject({
+        error: "UNAUTHENTICATED_SESSION",
+        response: expect.stringContaining("Verified tenant and principal authority could not be resolved"),
+      });
+      expect(mockGenerate).not.toHaveBeenCalled();
+    });
+
+    it("fails closed with 401 UNAUTHENTICATED_SESSION when principalId is missing from session bundle", async () => {
+      fetchAiBoundedContext.mockResolvedValue({
+        status: "available",
+        summary: "Context missing principalId",
+        bundle: {
+          tenantId: "tenant_test",
+          principal: undefined,
+          selection: {},
+          evidence: [],
+          knowledge: [],
+          capabilities: [],
+        },
+      });
+
+      const response = await POST(
+        new Request("https://app.spineworkspace.com/api/ai/chat", {
+          method: "POST",
+          headers: { authorization: "Bearer token", "content-type": "application/json" },
+          body: JSON.stringify({ message: "Test unauthenticated session" }),
+        })
+      );
+
+      expect(response.status).toBe(401);
+      const json = await response.json();
+      expect(json).toMatchObject({
+        error: "UNAUTHENTICATED_SESSION",
+      });
+      expect(mockGenerate).not.toHaveBeenCalled();
+    });
   });
 
   describe("3. Dynamic Model Routing Matrix & Gateway Fallback", () => {
@@ -238,7 +310,7 @@ describe("Adversarial Stress Harness: /api/ai/chat BFF Route Grounding & Securit
       fetchAiBoundedContext.mockResolvedValue({
         status: "available",
         summary: "Authorized context",
-        bundle: { selection: {}, evidence: [], knowledge: [], capabilities: [] },
+        bundle: mockAuthBundle(),
       });
 
       const response = await POST(
@@ -285,7 +357,7 @@ describe("Adversarial Stress Harness: /api/ai/chat BFF Route Grounding & Securit
       fetchAiBoundedContext.mockResolvedValue({
         status: "available",
         summary: "Authorized context",
-        bundle: { selection: {}, evidence: [], knowledge: [], capabilities: [] },
+        bundle: mockAuthBundle(),
       });
 
       const response = await POST(

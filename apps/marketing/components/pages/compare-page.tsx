@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote } from "@/components/product-sections";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 /**
@@ -82,30 +82,19 @@ export function ComparePage() {
         <div className="ws-section-intro">
           <h2 id="cmp-complete">Evaluate the complete work</h2>
         </div>
-        <div className="ws-prose-stack">
-          <p>
-            Start with a real decision. Examine whether the right context is available, whether the
-            Twin&rsquo;s proposal can be reviewed, whether authority is enforced and whether the
-            outcome can be verified.
-          </p>
-          <p>Then assess whether another person or session can continue from that checkpoint.</p>
-        </div>
+        <p className="ws-prose">
+          Start with a real decision and check context, review, authority and the outcome.
+        </p>
       </section>
 
-      <section className="ws-final-cta ws-page-final-cta" aria-labelledby="cmp-final">
-        <div>
-          <p className="ws-eyebrow">UNDERSTAND THE PRODUCT DISTINCTION</p>
-          <h2 id="cmp-final">Bring your workflow.</h2>
-        </div>
-        <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href="/contact?topic=workflow">
-            Bring your workflow <ArrowRight size={16} />
-          </Link>
-          <Link className="ws-btn ws-btn-secondary" href="/demo">
-            Walk through an example
-          </Link>
-        </div>
-      </section>
+      <PageFinalCta
+        titleId="cmp-final"
+        title="Bring your workflow."
+        actions={[
+          { href: "/contact?topic=workflow", label: "Bring your workflow" },
+          { href: "/demo", label: "Walk through an example", variant: "secondary" },
+        ]}
+      />
 
       <ClaimNote />
     </ProductFrame>

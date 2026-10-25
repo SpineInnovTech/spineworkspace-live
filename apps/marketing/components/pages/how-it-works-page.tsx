@@ -3,8 +3,9 @@ import Link from "next/link";
 
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote } from "@/components/product-sections";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import { ROUTE_HERO } from "@/lib/route-content";
+import { lead } from "@/lib/scan-copy";
 
 /**
  * /how-it-works — SpineWorkspace Product Website Content Master (Refined,
@@ -88,36 +89,27 @@ export function HowItWorksPage() {
           key={phase.step}
         >
           <div className="ws-section-intro">
-            <p className="ws-eyebrow">{phase.step}</p>
             <h2 id={`hiw-${phase.step}`}>{phase.title}</h2>
           </div>
           <div className="ws-card-grid">
             {phase.features.map((feature) => (
               <article className="ws-content-card" key={feature.title}>
                 <h3>{feature.title}</h3>
-                {feature.body.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
+                <p>{lead(feature.body[0])}</p>
               </article>
             ))}
           </div>
         </section>
       ))}
 
-      <section className="ws-final-cta ws-page-final-cta" aria-labelledby="hiw-final">
-        <div>
-          <p className="ws-eyebrow">CONTINUE WITH CONTEXT</p>
-          <h2 id="hiw-final">Continue across compatible environments.</h2>
-        </div>
-        <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href="/platform/spine-network">
-            Explore Spine Network <ArrowRight size={16} />
-          </Link>
-          <Link className="ws-btn ws-btn-secondary" href="/get-started">
-            Get started
-          </Link>
-        </div>
-      </section>
+      <PageFinalCta
+        titleId="hiw-final"
+        title="Continue across compatible environments."
+        actions={[
+          { href: "/platform/spine-network", label: "Explore Spine Network" },
+          { href: "/get-started", label: "Get started", variant: "secondary" },
+        ]}
+      />
 
       <ClaimNote />
     </ProductFrame>

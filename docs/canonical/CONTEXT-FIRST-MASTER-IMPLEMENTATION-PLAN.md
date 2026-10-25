@@ -9,6 +9,8 @@ Supersedes the nine-workstream “lanes 1–4” ordering (canon commit → gate
 
 The Grok-titled “Context Assembly Principles” document was named in a prior transcript but was not supplied as a file. This plan uses the Context Assembly rules already in `07`, founder canon, and `ActiveContextBundle` / `services/context-fetch`. It does not claim to quote that Grok file.
 
+**Goals-based measurement (2026-10-24):** Organization profile → goals → deterministic observations/evaluations → signals → Work is specified in [`39-GOALS-BASED-ORGANIZATION-ARCHITECTURE.md`](39-GOALS-BASED-ORGANIZATION-ARCHITECTURE.md) §2 and §8.4. Contract owners: [`GOALS-CONTRACT-OWNER-MAP.md`](GOALS-CONTRACT-OWNER-MAP.md). Gap tracking: **G-25** in the alignment register.
+
 ---
 
 ## Status vocabulary (mandatory)

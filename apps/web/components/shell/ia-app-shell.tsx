@@ -178,7 +178,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
       controls={controls}
       onOpen={handleTwinOpen}
     >
-      <div className="flex h-dvh overflow-hidden bg-[#e6ebf1]">
+      <div data-testid="ia-app-shell" className="flex h-dvh overflow-hidden bg-[#e6ebf1]">
         <a href="#workspace-content" className="sr-only z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to work</a>
         {/* Desktop Sidebar */}
         <nav

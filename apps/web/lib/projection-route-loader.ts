@@ -1,5 +1,6 @@
 import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
 import {
+  canonicalProductPath,
   DOMAIN_REQUEST_HEADER,
   estateProjectionIdForLabel,
   type ResolvedProjectionProfile,
@@ -33,6 +34,8 @@ export type ProjectionRouteResult =
       payload: AuthorizedProjectionPayload;
       activeContext: ActiveContextBundle | null;
       activeContextState: ActiveContextState;
+      /** Work hint resolution is separate from availability of the entity view. */
+      workContextState?: ActiveContextState;
       authorityKey: string;
       /** Governed nav counts composed inside the canvas authority scope. */
       navigationSummary?: WorkbenchNavigationSummary | null;
@@ -114,6 +117,8 @@ export interface ProjectionRouteLoaderInput {
   canvas?: ProjectionCanvasBinding | null;
   /** Requested work scope — a hint; the gateway authorizes before scoping. */
   scope?: RequestedWorkScope;
+  /** Read hint only. The entity must already belong to the authorized payload slice. */
+  selection?: { entityId?: string; workId?: string };
 }
 
 const forwardedSessionHeaders = ["authorization", "cookie", "x-correlation-id"] as const;
@@ -234,6 +239,110 @@ function statusResult(response: Response, subject: string): ProjectionRouteResul
   return null;
 }
 
+function bindActiveContext(
+  result: Extract<ProjectionRouteResult, { status: "ready" }>,
+  entityId: string | null | undefined,
+  entityType: string
+): ProjectionRouteResult {
+  const context = result.activeContext;
+  if (!context) return result;
+  const unavailable = { ...result, activeContext: null, activeContextState: "unavailable" as const };
+  if (!entityId) return unavailable;
+  const dimensions = result.profile.dimensions;
+  if (
+    context.selection.entityId !== entityId ||
+    context.selection.entityType !== entityType ||
+    context.tenantId !== dimensions.tenantId ||
+    context.principal.principalId !== dimensions.principalId ||
+    context.projection.projectionId !== result.profile.projectionId ||
+    (context.projection.viewId !== undefined && context.projection.viewId !== result.view.id) ||
+    (context.principal.workspaceId !== undefined && context.principal.workspaceId !== dimensions.workspaceId) ||
+    (context.returnState.projectionId !== undefined && context.returnState.projectionId !== result.profile.projectionId) ||
+    (context.returnState.selectionId !== undefined && context.returnState.selectionId !== entityId) ||
+    (context.returnState.ownerId !== undefined && context.returnState.ownerId !== entityId)
+  ) {
+    return { status: "forbidden", message: "The selected context does not match the resolved server authority." };
+  }
+  if (context.projection.viewId === undefined || context.principal.workspaceId === undefined) return unavailable;
+  return result;
+}
+
+/** Resolve a URL selection only after compose has established its readable entity slice. */
+async function withRequestedSelection(
+  result: ProjectionRouteResult,
+  selection: ProjectionRouteLoaderInput["selection"],
+  requestOrigin: string,
+  headers: Headers,
+  fetcher: typeof fetch
+): Promise<ProjectionRouteResult> {
+  if (result.status !== "ready") return result;
+  const requestedEntityId = selection?.entityId?.trim();
+  const workId = selection?.workId?.trim();
+  if (!requestedEntityId && !workId) {
+    const activeEntityId = result.profile.dimensions.activeEntityId;
+    const activeEntity = Object.values(result.payload.workbench.entities).flat()
+      .find((record) => record.id === activeEntityId);
+    return bindActiveContext(result, activeEntityId, activeEntity?.entity_type ?? result.view.entity);
+  }
+  const entityId = requestedEntityId || result.profile.dimensions.activeEntityId;
+  if (!entityId) return { ...result, activeContext: null, activeContextState: "not_requested", workContextState: "unavailable" };
+  const entity = Object.values(result.payload.workbench.entities).flat()
+    .find((record) => record.id === entityId);
+  if (!entity && requestedEntityId) {
+    return { status: "forbidden", message: "The selected entity is not in the authorized projection." };
+  }
+
+  // Clear the prior owner immediately, including when the new read fails. A query
+  // hint must never leave another entity's evidence/actions beneath its URL.
+  const selectedResult = {
+    ...result,
+    activeContext: null,
+    activeContextState: "unavailable" as ActiveContextState,
+    workContextState: workId ? "unavailable" as const : "not_requested" as const,
+  };
+  const contextHeaders = new Headers(headers);
+  contextHeaders.set("content-type", "application/json");
+  let response: Response;
+  try {
+    response = await fetcher(new URL("/api/v1/context:fetch", requestOrigin), {
+      method: "POST", headers: contextHeaders, cache: "no-store",
+      body: JSON.stringify({
+        projection: { projectionId: result.profile.projectionId, viewId: result.view.id },
+        selection: { entityId, entityType: entity?.entity_type ?? result.view.entity },
+        ...(workId ? { workId } : {}),
+        requestedScopes: ["entity", "evidence", "capabilities"],
+        relationshipDepth: 1,
+        returnState: {
+          route: canonicalProductPath(`/workspace/work/${result.profile.projectionId}/${result.view.path}`) ?? "/work",
+          projectionId: result.profile.projectionId,
+          selectionId: entityId,
+          ownerId: entityId,
+          ...(workId ? { workId } : {}),
+        },
+      }),
+    });
+  } catch {
+    return selectedResult;
+  }
+  if (response.status === 401 || response.status === 403) {
+    return { status: "forbidden", message: "The selected entity context is not permitted." };
+  }
+  if (!response.ok) return selectedResult;
+  const context = parseActiveContextBundle(await jsonBody(response));
+  if (!context) return { ...selectedResult, activeContextState: "malformed" };
+  const bound = bindActiveContext({ ...selectedResult, activeContext: context, activeContextState: "available" }, entityId, entity?.entity_type ?? result.view.entity);
+  if (bound.status !== "ready" || !bound.activeContext || !workId) return bound;
+  const workRoot = bound.activeContext.workRoot;
+  if (!workRoot) return { ...bound, workContextState: "unavailable" };
+  const linkedEntityIsReadable = workRoot.linkedEntityId === entityId ||
+    Object.values(result.payload.workbench.entities).flat().some(record => record.id === workRoot.linkedEntityId);
+  if (workRoot.workId !== workId || !linkedEntityIsReadable ||
+    (bound.activeContext.returnState.workId !== undefined && bound.activeContext.returnState.workId !== workId)) {
+    return { status: "forbidden", message: "The requested Work does not match the verified entity context." };
+  }
+  return { ...bound, workContextState: "available" };
+}
+
 /**
  * My Work is the projection entry. The Gateway profile selects the home view
  * for the resolved role, department, and industry. This loader then composes
@@ -277,7 +386,7 @@ export async function loadMyWorkProjection(
       undefined,
       input.scope
     );
-    if (canvasResult) return canvasResult;
+    if (canvasResult) return withRequestedSelection(canvasResult, input.selection, requestOrigin, headers, fetcher);
   }
   const profileUrl = new URL("/api/v1/projections/profile", requestOrigin);
   let profileResponse: Response;
@@ -392,6 +501,17 @@ async function loadProjectionRouteCanvas(
     };
   }
 
+  if (scope) {
+    const access = parseScopeAccess(body.scopeAccess);
+    if (
+      body.activeScope !== scope.scope ||
+      (scope.scope === "team" && (!scope.teamId || body.activeTeamId !== scope.teamId || !access?.teamIds.includes(scope.teamId))) ||
+      (scope.scope === "organization" && !access?.organization)
+    ) {
+      return { status: "forbidden", message: "The composed work scope does not match the authorized request." };
+    }
+  }
+
   const canvasContextState =
     body.activeContextState === "available" ||
     body.activeContextState === "unavailable" ||
@@ -438,6 +558,7 @@ export async function loadProjectionRoute({
   seedProfile,
   canvas: inputCanvas,
   scope: inputScope,
+  selection,
 }: ProjectionRouteLoaderInput): Promise<ProjectionRouteResult> {
   const requestOrigin = configuredGatewayOrigin(gatewayOrigin);
   if (!requestOrigin) {
@@ -470,7 +591,14 @@ export async function loadProjectionRoute({
       gatewayViewPath,
       inputScope
     );
-    if (canvasResult) return canvasResult;
+    if (canvasResult) return withRequestedSelection(canvasResult, selection, requestOrigin, headers, fetcher);
+  }
+
+  // The REST compose contract has no work-scope authority. A failed or
+  // unbound canvas must not silently show personal/unscoped work under a
+  // Team or Organization destination.
+  if (inputScope && inputScope.scope !== "personal") {
+    return { status: "error", message: "Scoped work is unavailable. Retry when the workspace canvas is available." };
   }
 
   let profile: ResolvedProjectionProfile | null = null;
@@ -558,7 +686,7 @@ export async function loadProjectionRoute({
     }
   })();
 
-  const contextPromise: Promise<ContextFetchResult> = profile.dimensions.activeEntityId
+  const contextPromise: Promise<ContextFetchResult> = profile.dimensions.activeEntityId && !selection?.entityId?.trim() && !selection?.workId?.trim()
     ? (async () => {
         const contextUrl = new URL("/api/v1/context:fetch", requestOrigin);
         const contextHeaders = new Headers(headers);
@@ -577,7 +705,7 @@ export async function loadProjectionRoute({
               requestedScopes: ["entity", "evidence", "capabilities"],
               relationshipDepth: 1,
               returnState: {
-                route: `/workspace/work/${profile.projectionId}/${view.path}`,
+                route: canonicalProductPath(`/workspace/work/${profile.projectionId}/${view.path}`) ?? "/work",
                 projectionId: profile.projectionId,
                 selectionId: profile.dimensions.activeEntityId,
                 ownerId: profile.dimensions.activeEntityId,
@@ -604,7 +732,7 @@ export async function loadProjectionRoute({
   const { payload } = composeResult;
   const { activeContext, activeContextState } = contextResult;
 
-  return {
+  return withRequestedSelection({
     status: "ready",
     profile,
     view,
@@ -612,5 +740,5 @@ export async function loadProjectionRoute({
     activeContext,
     activeContextState,
     authorityKey: authorityKey(profile, view),
-  };
+  }, selection, requestOrigin, headers, fetcher);
 }

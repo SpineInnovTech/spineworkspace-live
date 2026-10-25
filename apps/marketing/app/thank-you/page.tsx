@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ProductFrame } from "@/components/product-frame";
 import { ROUTE_HERO } from "@/lib/route-content";
+import { lead } from "@/lib/scan-copy";
 
 const hero = ROUTE_HERO["/thank-you"];
 
@@ -24,15 +25,10 @@ export default function ThankYouPage() {
     <ProductFrame>
       <section className="ws-page-hero ws-page-hero-centered" aria-labelledby="thank-you-title">
         <div className="ws-page-hero-copy">
-          <p className="ws-eyebrow">{hero.eyebrow}</p>
           <h1 id="thank-you-title" className="ws-page-title">
             {hero.heading}
           </h1>
-          {hero.intro.map((paragraph) => (
-            <p className="ws-page-lead" key={paragraph}>
-              {paragraph}
-            </p>
-          ))}
+          <p className="ws-page-lead">{lead(hero.intro[0] ?? "")}</p>
           <div className="ws-cta-row">
             <Link className="ws-btn ws-btn-primary" href="/">
               Return to SpineWorkspace <ArrowRight size={16} />

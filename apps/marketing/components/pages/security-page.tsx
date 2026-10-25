@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote } from "@/components/product-sections";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 /**
@@ -68,17 +68,10 @@ export function SecurityPage() {
         <div className="ws-section-intro">
           <h2 id="security-evaluate">Evaluate the details that apply to you</h2>
         </div>
-        <div className="ws-prose-stack">
-          <p>
-            Contact us to review deployment scope, source and model access, supported controls and
-            available evidence.
-          </p>
-          <p>
-            Specific commitments about hosting, residency, retention, model data handling,
-            certification or service levels must be established through current documentation and
-            applicable agreements.
-          </p>
-        </div>
+        <p className="ws-prose">
+          Contact us to review deployment scope, source and model access, supported controls and
+          available evidence.
+        </p>
         <div className="ws-cta-row">
           <Link className="ws-btn ws-btn-primary" href="/contact?topic=security">
             Start a security evaluation <ArrowRight size={16} />
@@ -103,20 +96,14 @@ export function SecurityPage() {
         </div>
       </section>
 
-      <section className="ws-final-cta ws-page-final-cta" aria-labelledby="security-final">
-        <div>
-          <p className="ws-eyebrow">ACCESS, AUTHORITY AND EVIDENCE</p>
-          <h2 id="security-final">Review the boundaries that apply to your deployment.</h2>
-        </div>
-        <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href="/contact?topic=security">
-            Discuss your security requirements <ArrowRight size={16} />
-          </Link>
-          <Link className="ws-btn ws-btn-secondary" href="/platform/runtime">
-            Explore Runtime
-          </Link>
-        </div>
-      </section>
+      <PageFinalCta
+        titleId="security-final"
+        title="Review the boundaries that apply to your deployment."
+        actions={[
+          { href: "/contact?topic=security", label: "Discuss your security requirements" },
+          { href: "/platform/runtime", label: "Explore Runtime", variant: "secondary" },
+        ]}
+      />
 
       <ClaimNote />
     </ProductFrame>

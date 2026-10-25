@@ -8,7 +8,17 @@
  * tasks 2–4; here they are rendered as thin pages that show each page's master
  * hero (H1, intro, CTAs) so navigation never 404s while the deeper body is
  * built. Brand renders as one word everywhere.
+ *
+ * Launch solution detail CTAs point at subdomain DomainDoors.
  */
+
+import { launchSolutionById, launchSolutionOrigin } from "./launch-solutions";
+
+function launchDoorHref(
+  id: Parameters<typeof launchSolutionById>[0],
+): string {
+  return `${launchSolutionOrigin(launchSolutionById(id))}/`;
+}
 
 export type HeroCta = { label: string; href: string };
 
@@ -29,14 +39,40 @@ export type RouteHero = {
 };
 
 export const ROUTE_HERO: Record<string, RouteHero> = {
+  "/product": {
+    title: "Product — SpineWorkspace",
+    description:
+      "The governed workspace where humans and AI share one view of the business while your existing tools remain the systems of record.",
+    eyebrow: "THE WORKSPACE",
+    heading: "One workspace for shared context, human decisions, and governed follow-through.",
+    intro: [
+      "SpineWorkspace assembles authorized context from the tools you already use. Your Twin prepares the next step. Your team reviews evidence, decides, and carries outcomes forward.",
+    ],
+    primary: { label: "Get started", href: "/get-started" },
+    secondary: { label: "See features", href: "/features" },
+    visualSlug: "platform",
+  },
+  "/features": {
+    title: "Features — SpineWorkspace",
+    description:
+      "Context assembly, role-aware work surfaces, Twin preparation, human authority, governed execution, and continuity across handoffs.",
+    eyebrow: "CAPABILITIES",
+    heading: "Features that keep context, authority, and outcomes together.",
+    intro: [
+      "Each capability supports the same loop: understand the situation, prepare the next step, decide with evidence, and continue without rebuilding the story.",
+    ],
+    primary: { label: "Explore the platform", href: "/platform" },
+    secondary: { label: "How it works", href: "/how-it-works" },
+    visualSlug: "platform",
+  },
   "/how-it-works": {
     title: "How It Works — SpineWorkspace",
     description:
       "Establish shared context, prepare with your Twin, then review, decide and continue with governed execution and the outcome retained.",
     eyebrow: "FROM CONTEXT TO OUTCOME",
-    heading: "Understand the situation. Prepare the next step. Decide what happens.",
+    heading: "From scattered records to a reviewed next step.",
     intro: [
-      "Work from shared, authorized context. Let your Twin help prepare. Keep the human decision and the outcome connected to the work.",
+      "Connect what you are authorized to see. Let your Twin prepare from that context. You review, decide, and carry the outcome forward — without rebuilding the story in every tool.",
     ],
     primary: { label: "Get started", href: "/get-started" },
     secondary: { label: "Walk through an account example", href: "/demo" },
@@ -47,9 +83,9 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     description:
       "Fabric assembles context, people work in Workbench, the Twin prepares, humans decide and Runtime governs execution. The history carries forward.",
     eyebrow: "THE FOUNDATION OF THE WORKSPACE",
-    heading: "Shared context. Human decisions. Governed execution.",
+    heading: "One architecture for shared context, human work, and governed follow-through.",
     intro: [
-      "SpineWorkspace gives people and AI one governed view of the business. Its components carry the context from understanding through preparation, human review, execution and the next handoff.",
+      "Fabric holds the context. Workbench is where people work. Twin prepares. Runtime governs execution after you decide.",
       "Your existing tools remain the systems of record.",
     ],
     primary: { label: "See how it works", href: "/how-it-works" },
@@ -61,12 +97,11 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     description:
       "Relate authorized records, evidence, goals, decisions and outcomes into business context while source systems retain authority.",
     eyebrow: "SHARED BUSINESS CONTEXT",
-    heading: "See the account behind the scattered records.",
+    heading: "The context that stays with the work.",
     intro: [
-      "Fabric assembles authorized records, evidence, goals, decisions and outcomes into shared context, so people and AI can understand the business work in front of them.",
-      "Your existing tools remain the systems of record.",
+      "Relate authorized records, evidence, goals, and decisions into shared business context — without becoming another system of record.",
     ],
-    primary: { label: "Explore an account workflow", href: "/solutions/account-success" },
+    primary: { label: "Explore an account workflow", href: launchDoorHref("account-success") },
     secondary: { label: "Get started", href: "/get-started" },
     visualSlug: "fabric",
   },
@@ -75,9 +110,9 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     description:
       "Explore the main working place for role-aware context, investigation, commitments, proposals and human review.",
     eyebrow: "THE MAIN WORKING PLACE",
-    heading: "Work with the context in front of you.",
+    heading: "The workspace where business context becomes daily work.",
     intro: [
-      "The Workbench is your main working place in SpineWorkspace. Review accounts, commitments, tasks and decisions through role-aware surfaces, with the context needed to understand what matters.",
+      "Role-aware surfaces for the account, commitment, or decision in front of you — with the evidence and history you need to act.",
     ],
     primary: { label: "Walk through an example", href: "/demo" },
     secondary: { label: "Get started", href: "/get-started" },
@@ -88,10 +123,9 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     description:
       "Work with an AI counterpart that investigates permitted business context and prepares the next step within a defined scope.",
     eyebrow: "AI PREPARATION WITHIN YOUR SCOPE",
-    heading: "Your Twin prepares from the context of your work.",
+    heading: "An AI counterpart grounded in the context of your work.",
     intro: [
-      "Your Twin investigates the shared business context you are authorized to use and prepares the next step from it.",
-      "Review its reasoning and evidence. Decide what should happen and provide the approvals required by policy.",
+      "Investigate permitted context, draft the next step, and surface evidence for human review — within the scope you authorize.",
     ],
     primary: { label: "See a guided workflow", href: "/demo" },
     secondary: { label: "Get started", href: "/get-started" },
@@ -102,9 +136,9 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     description:
       "Understand the boundary between proposal, authorization, execution and verification of a business operation.",
     eyebrow: "GOVERNED FOLLOW-THROUGH",
-    heading: "Know what was authorized—and what happened next.",
+    heading: "Separate proposals, approval, execution, and verification.",
     intro: [
-      "Runtime governs execution after a next step is proposed. It evaluates authority, enforces required approvals and keeps the operation and observed outcome connected to the decision.",
+      "After you decide, Runtime governs what runs, records what happened, and reconciles outcomes to your systems of record.",
     ],
     primary: { label: "See the review flow", href: "/how-it-works" },
     secondary: { label: "Discuss governance requirements", href: "/contact?topic=security" },
@@ -115,10 +149,9 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     description:
       "Explore governed MCP access and continuity of permitted business context and work checkpoints across compatible environments.",
     eyebrow: "CONTEXT ACROSS COMPATIBLE ENVIRONMENTS",
-    heading: "Continue the same work beyond a single AI session.",
+    heading: "Bring external AI hosts into governed business context.",
     intro: [
-      "Spine Network brings permitted business context and work checkpoints to compatible AI hosts, developer environments and connected systems.",
-      "The Workbench remains the main working place. External environments participate through the interfaces and authority they are permitted to expose.",
+      "Permitted context and work checkpoints can continue in compatible AI hosts and developer environments — under the same authority model.",
     ],
     primary: { label: "Discuss your host environment", href: "/contact?topic=connections" },
     secondary: { label: "Understand connections", href: "/connections" },
@@ -142,9 +175,9 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     description:
       "Start with Account Success and Technical Account Success, or discuss a focused evaluation for another business responsibility.",
     eyebrow: "CONTEXT SHAPED BY RESPONSIBILITY",
-    heading: "Different roles. One governed business story.",
+    heading: "Different roles. Same shared context.",
     intro: [
-      "Account owners, technical leads and finance reviewers have different responsibilities. SpineWorkspace brings shared business context into views matched to those responsibilities, with access and authority preserved.",
+      "Views adapt to responsibility — Account Success, Technical Account Success, and evaluation paths for other teams — without splitting the account story.",
     ],
     primary: { label: "Evaluate a workflow", href: "/get-started" },
     secondary: { label: "See how it works", href: "/how-it-works" },
@@ -210,6 +243,132 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     ],
     primary: { label: "Discuss your Finance workflow", href: "/contact?topic=finance" },
     secondary: { label: "Review the governance approach", href: "/security" },
+    visualSlug: "solutions",
+  },
+  "/solutions/revops": {
+    title: "RevOps Workflow Evaluation — SpineWorkspace",
+    description:
+      "Evaluate unified revenue operations, funnel velocity, and quota attainment governed by real customer and contract events.",
+    eyebrow: "EXPLORE A WORKFLOW · REVOPS",
+    heading: "Bring operational truth and evidence to the revenue forecast.",
+    intro: [
+      "Conversion funnels, quota allocations, and forecast adjustments depend on actual customer and billing milestones across systems.",
+      "Explore how governed context unites CRM, billing, and pipeline data without manual reconciliation.",
+    ],
+    primary: { label: "Discuss your RevOps workflow", href: "/contact?topic=revops" },
+    secondary: { label: "Explore the initial workflows", href: "/solutions" },
+    visualSlug: "solutions",
+  },
+  "/solutions/marketing": {
+    title: "Marketing Workflow Evaluation — SpineWorkspace",
+    description:
+      "Connect campaign execution, audience signals, and attribution to verified pipeline outcomes and customer commitments.",
+    eyebrow: "EXPLORE A WORKFLOW · MARKETING",
+    heading: "Connect campaign investments to verified customer outcomes.",
+    intro: [
+      "Marketing campaigns, content drafts, and audience engagement drive pipeline when connected to verified sales and product evidence.",
+      "Explore how a governed marketing workbench keeps campaign decisions tied to real account stories.",
+    ],
+    primary: { label: "Discuss your Marketing workflow", href: "/contact?topic=marketing" },
+    secondary: { label: "Explore the initial workflows", href: "/solutions" },
+    visualSlug: "solutions",
+  },
+  "/solutions/content": {
+    title: "Content Operations Evaluation — SpineWorkspace",
+    description:
+      "Align editorial planning, brand assets, and content pipelines directly with marketing campaigns and customer narratives.",
+    eyebrow: "EXPLORE A WORKFLOW · CONTENT",
+    heading: "Keep content pipelines and editorial strategy connected to the business.",
+    intro: [
+      "A content asset or article is not an isolated draft—it serves an active audience, campaign, or customer story.",
+      "Explore how permitted business context and Twin preparation streamline content research and review.",
+    ],
+    primary: { label: "Discuss your Content workflow", href: "/contact?topic=content" },
+    secondary: { label: "Explore the initial workflows", href: "/solutions" },
+    visualSlug: "solutions",
+  },
+  "/solutions/service": {
+    title: "Services Delivery Evaluation — SpineWorkspace",
+    description:
+      "Govern client deliverables, milestone acceptance, and team capacity beside the commercial commitments they fulfill.",
+    eyebrow: "EXPLORE A WORKFLOW · SERVICES",
+    heading: "Deliver client commitments with verified milestone evidence.",
+    intro: [
+      "Professional services delivery requires keeping scope, client sign-off, and billing milestones in sync across tools.",
+      "Explore how governed context bridges statement-of-work promises and project execution.",
+    ],
+    primary: { label: "Discuss your Services workflow", href: "/contact?topic=service" },
+    secondary: { label: "Explore the initial workflows", href: "/solutions" },
+    visualSlug: "solutions",
+  },
+  "/solutions/support": {
+    title: "Customer Support Evaluation — SpineWorkspace",
+    description:
+      "Resolve tickets and escalations with full account context, SLA tracking, and customer history beside the issue.",
+    eyebrow: "EXPLORE A WORKFLOW · SUPPORT",
+    heading: "Resolve customer issues with complete account context.",
+    intro: [
+      "A ticket is an account checkpoint. Knowing customer ARR, renewal timing, and past escalations changes how priority is assigned.",
+      "Explore how support teams resolve faster with live context from the entire account graph.",
+    ],
+    primary: { label: "Discuss your Support workflow", href: "/contact?topic=support" },
+    secondary: { label: "Explore the initial workflows", href: "/solutions" },
+    visualSlug: "solutions",
+  },
+  "/solutions/productengineering": {
+    title: "Product & Engineering Evaluation — SpineWorkspace",
+    description:
+      "Connect roadmap initiatives, sprint backlogs, and defect triage to customer commitments and revenue impact.",
+    eyebrow: "EXPLORE A WORKFLOW · PRODUCT & ENGINEERING",
+    heading: "Align software delivery and incident triage to customer outcomes.",
+    intro: [
+      "Engineering tasks and feature releases matter because of the user experience and customer commitments they advance.",
+      "Explore how permitted context brings account impact and Twin assistance into code and release workflows.",
+    ],
+    primary: { label: "Discuss your Engineering workflow", href: "/contact?topic=engineering" },
+    secondary: { label: "Explore the initial workflows", href: "/solutions" },
+    visualSlug: "solutions",
+  },
+  "/solutions/humanresources": {
+    title: "Human Resources Evaluation — SpineWorkspace",
+    description:
+      "Coordinate employee onboarding, talent reviews, and organization planning with strict personal privacy boundaries.",
+    eyebrow: "EXPLORE A WORKFLOW · HUMAN RESOURCES",
+    heading: "Coordinate people operations while protecting privacy boundaries.",
+    intro: [
+      "People operations require strict boundary protection: personal context stays private, while organizational workflows advance with governance.",
+      "Explore how HR leaders coordinate onboarding, performance cycles, and approvals.",
+    ],
+    primary: { label: "Discuss your HR workflow", href: "/contact?topic=hr" },
+    secondary: { label: "Explore the initial workflows", href: "/solutions" },
+    visualSlug: "solutions",
+  },
+  "/solutions/legal": {
+    title: "Legal & Compliance Evaluation — SpineWorkspace",
+    description:
+      "Review contracts, manage redlines, and track regulatory obligations with immutable audit trails and human sign-off.",
+    eyebrow: "EXPLORE A WORKFLOW · LEGAL",
+    heading: "Govern contracts and compliance with verified audit lineage.",
+    intro: [
+      "Contract terms, NDA obligations, and compliance reviews demand rigorous evidence and human approval before execution.",
+      "Explore how SpineWorkspace equips legal counsel with contextual analysis and verifiable receipts.",
+    ],
+    primary: { label: "Discuss your Legal workflow", href: "/contact?topic=legal" },
+    secondary: { label: "Explore the initial workflows", href: "/solutions" },
+    visualSlug: "solutions",
+  },
+  "/solutions/founderops": {
+    title: "Founder & Operations Evaluation — SpineWorkspace",
+    description:
+      "Track company-wide objectives, runway, board reporting, and cross-department decisions in one governed operational surface.",
+    eyebrow: "EXPLORE A WORKFLOW · FOUNDER & OPERATIONS",
+    heading: "Drive strategic execution from real cross-department truth.",
+    intro: [
+      "Founders and executive operators need to see what needs a decision today across revenue, engineering, cash, and talent.",
+      "Explore how the Founder & Operations workbench unifies cross-team signals without fabricating vanity metrics.",
+    ],
+    primary: { label: "Discuss your Founder workflow", href: "/contact?topic=founderops" },
+    secondary: { label: "Explore the initial workflows", href: "/solutions" },
     visualSlug: "solutions",
   },
   "/solutions/operations": {
@@ -299,9 +458,9 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     description:
       "Learn the product insight behind SpineWorkspace and continue to the Spine InnovTech site for the full founder story.",
     eyebrow: "THE REASON BEHIND THE WORKSPACE",
-    heading: "Technology should understand the business it serves.",
+    heading: "The experience behind the workspace.",
     intro: [
-      "SpineWorkspace is the workspace where that understanding is shared by people and AI—and governed.",
+      "SpineWorkspace exists because governed shared context was missing in real account work — not because another connector was needed.",
     ],
     primary: { label: "See how the workspace works", href: "/how-it-works" },
     visualSlug: "why",
@@ -328,7 +487,7 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     intro: [
       "An account status tells you where to look. Preparing for a decision requires understanding what the status means.",
     ],
-    primary: { label: "Explore Account Success", href: "/solutions/account-success" },
+    primary: { label: "Explore Account Success", href: launchDoorHref("account-success") },
     visualSlug: "account-success",
   },
   "/insights/technical-escalation": {
@@ -340,7 +499,10 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     intro: [
       "A technical issue has several descriptions. Support may describe the reported behavior. Engineering may describe a dependency or suspected cause. The customer may describe the business activity they cannot complete.",
     ],
-    primary: { label: "Explore Technical Account Success", href: "/solutions/technical-account-success" },
+    primary: {
+      label: "Explore Technical Account Success",
+      href: launchDoorHref("technical-account-success"),
+    },
     visualSlug: "technical-account-success",
   },
   "/insights/continuity-handoff": {

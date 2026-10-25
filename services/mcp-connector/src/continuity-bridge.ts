@@ -62,6 +62,9 @@ import {
 
 export interface ContinuityBridgeActor {
   tenant_id: string;
+  organization_id?: string;
+  client_id?: string;
+  account_id?: string;
   /** Resolved at the trust boundary. Governed actions require it. */
   workspace_id?: string;
   user_id: string;

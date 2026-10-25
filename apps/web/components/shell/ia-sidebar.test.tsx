@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   resolved: true,
   profileState: undefined as undefined | "loading" | "ready" | "denied" | "unavailable",
   membershipRole: "owner",
+  accessibleDomains: [] as string[],
 }));
 vi.mock("next/navigation", () => ({
   usePathname: () => state.pathname,
@@ -18,7 +19,12 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/hooks/use-authenticated-user", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/hooks/use-authenticated-user")>(),
   useAuthenticatedUser: () => ({
-    user: { name: "Alex Morgan", email: "alex@example.test", membershipRole: state.membershipRole },
+    user: {
+      name: "Alex Morgan",
+      email: "alex@example.test",
+      membershipRole: state.membershipRole,
+      accessibleDomains: state.accessibleDomains,
+    },
     status: "authenticated",
     clearIdentity: vi.fn(),
     refreshIdentity: vi.fn(),
@@ -45,12 +51,18 @@ vi.mock("@/components/providers/department-provider", () => ({
   }),
 }));
 
-afterEach(() => { cleanup(); state.resolved = true; state.profileState = undefined; state.membershipRole = "owner"; });
+afterEach(() => {
+  cleanup();
+  state.resolved = true;
+  state.profileState = undefined;
+  state.membershipRole = "owner";
+  state.accessibleDomains = [];
+});
 
 describe("option-1 navigation", () => {
   it("keeps sensitive administration links out of a member's navigation", () => {
     state.membershipRole = "member";
-    render(<IASidebar />);
+    render(<IASidebar variant="legacy" />);
     fireEvent.click(screen.getByRole("button", { name: "Expand Administration" }));
     expect(screen.queryByRole("link", { name: "Users" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Paywall" })).toBeNull();
@@ -58,7 +70,7 @@ describe("option-1 navigation", () => {
   });
 
   it("keeps authorized destinations named and the current page identifiable when compact", () => {
-    const { container } = render(<IASidebar compact />);
+    const { container } = render(<IASidebar variant="legacy" compact />);
     expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/workspace/home");
     expect(screen.getByRole("link", { name: "Inbox" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Founder overview" }).getAttribute("aria-current")).toBe("page");
@@ -67,7 +79,7 @@ describe("option-1 navigation", () => {
   });
 
   it("lets users quiet a navigation group without losing its destinations", () => {
-    render(<IASidebar />);
+    render(<IASidebar variant="legacy" />);
     expect(screen.getByText("SpineWorkspace")).toBeTruthy();
     expect(screen.getByText("by Spine InnovLabs")).toBeTruthy();
     expect(screen.queryByText(/InnovTech/)).toBeNull();
@@ -82,7 +94,7 @@ describe("option-1 navigation", () => {
   });
 
   it("renders the canonical shell groups in product order", () => {
-    render(<IASidebar />);
+    render(<IASidebar variant="legacy" />);
     const headings = screen
       .getAllByRole("button")
       .map((b) => b.getAttribute("aria-label") ?? "")
@@ -99,7 +111,7 @@ describe("option-1 navigation", () => {
   });
 
   it("shows the product-topology labels on every host", () => {
-    render(<IASidebar />);
+    render(<IASidebar variant="legacy" />);
     fireEvent.click(screen.getByRole("button", { name: "Expand Communications" }));
     expect(screen.getByRole("link", { name: "Activity Feed" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Shared Documents" })).toBeTruthy();
@@ -123,7 +135,7 @@ describe("option-1 navigation", () => {
   });
 
   it("Work shows Base Work first, then the projection's registered views", () => {
-    render(<IASidebar />);
+    render(<IASidebar variant="legacy" />);
     expect(screen.getByRole("link", { name: "All Work" }).getAttribute("href")).toBe(
       "/workspace/my-work"
     );
@@ -135,7 +147,7 @@ describe("option-1 navigation", () => {
 
   it("a new user (no projection yet) still gets the full shell with Base Work", () => {
     state.resolved = false;
-    render(<IASidebar />);
+    render(<IASidebar variant="legacy" />);
     expect(screen.getByRole("link", { name: "All Work" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Inbox" })).toBeTruthy();
     expect(screen.getByText("Resolving work views…")).toBeTruthy();
@@ -145,7 +157,7 @@ describe("option-1 navigation", () => {
   it("a denied domain host says the domain isn't granted instead of resolving forever", () => {
     state.resolved = false;
     state.profileState = "denied";
-    render(<IASidebar />);
+    render(<IASidebar variant="legacy" />);
     expect(screen.getByText(/This domain isn't granted to your account/)).toBeTruthy();
     expect(screen.queryByText("Resolving work views…")).toBeNull();
     // Base Work stays reachable on a denied host.
@@ -155,8 +167,44 @@ describe("option-1 navigation", () => {
   it("an unavailable profile is not presented as still resolving", () => {
     state.resolved = false;
     state.profileState = "unavailable";
-    render(<IASidebar />);
+    render(<IASidebar variant="legacy" />);
     expect(screen.getByText("Domain work views are unavailable right now.")).toBeTruthy();
     expect(screen.queryByText("Resolving work views…")).toBeNull();
+  });
+});
+
+describe("Canonical Sidebar IA v3 default", () => {
+  it("defaults to canonical Blueprint variant when variant is not specified", () => {
+    render(<IASidebar />);
+    expect(screen.getByTestId("ia-sidebar-blueprint")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/workspace");
+    expect(screen.getByRole("link", { name: "My Work" }).getAttribute("href")).toBe("/workspace/work");
+  });
+
+  it("renders collapsible authorized domain views tree inside My Work card and toggles expansion", () => {
+    state.accessibleDomains = ["sales", "founderops"];
+    render(<IASidebar />);
+
+    const tree = screen.getByTestId("authorized-domain-views-tree");
+    expect(tree).toBeTruthy();
+    expect(screen.getByText("Authorized Domain Views")).toBeTruthy();
+
+    // Defaults expanded
+    expect(screen.getByRole("link", { name: "Sales" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Founder" })).toBeTruthy();
+
+    // Toggle collapse
+    const collapseButton = screen.getByRole("button", { name: "Collapse Authorized Domain Views" });
+    fireEvent.click(collapseButton);
+
+    expect(screen.queryByRole("link", { name: "Sales" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Founder" })).toBeNull();
+
+    // Toggle expand
+    const expandButton = screen.getByRole("button", { name: "Expand Authorized Domain Views" });
+    fireEvent.click(expandButton);
+
+    expect(screen.getByRole("link", { name: "Sales" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Founder" })).toBeTruthy();
   });
 });

@@ -48,6 +48,9 @@ export interface ConnectHostDrawerProps {
   initialHost?: SupportedHostType;
   workspaceId?: string;
   tenantId?: string;
+  organizationId?: string;
+  clientId?: string;
+  accountId?: string;
 }
 
 interface HostProfile {
@@ -130,12 +133,16 @@ export function ConnectHostDrawer({
   initialHost = "chatgpt",
   workspaceId = "ws_primary_production",
   tenantId = "tenant_spineworkspace",
+  organizationId = "spineworkspace",
+  clientId = "spinenetworkMCP",
+  accountId,
 }: ConnectHostDrawerProps) {
   const [selectedHostId, setSelectedHostId] = useState<SupportedHostType>(initialHost);
   const [activeTab, setActiveTab] = useState<string>("connect");
   const [verifying, setVerifying] = useState(false);
   const [lastReceipt, setLastReceipt] = useState<string | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
+  const [copiedBridgeConfig, setCopiedBridgeConfig] = useState(false);
   const [authorizing, setAuthorizing] = useState(false);
   const [bindingState, setBindingState] = useState<Record<string, string>>({
     chatgpt: "pending_authorization",
@@ -154,6 +161,29 @@ export function ConnectHostDrawer({
     navigator.clipboard.writeText(remoteMcpUrl);
     setCopiedUrl(true);
     setTimeout(() => setCopiedUrl(false), 2000);
+  };
+
+  const spineNetworkBridgeConfig = {
+    spinenetworkMCP: {
+      command: "node",
+      args: [
+        "/Users/nirmal/Github/spineworkspace-live/scripts/spineworkspace-mcp-bridge.mjs",
+      ],
+      env: {
+        SPINEWORKSPACE_MCP_URL: "https://mcp.spineworkspace.com",
+        SPINEWORKSPACE_TENANT_ID: tenantId,
+        SPINEWORKSPACE_ORGANIZATION_ID: organizationId,
+        SPINEWORKSPACE_CLIENT_ID: clientId,
+        ...(accountId ? { SPINEWORKSPACE_ACCOUNT_ID: accountId } : {}),
+      },
+    },
+  };
+  const configSnippetJson = JSON.stringify(spineNetworkBridgeConfig, null, 2);
+
+  const handleCopyBridgeConfig = () => {
+    navigator.clipboard.writeText(configSnippetJson);
+    setCopiedBridgeConfig(true);
+    setTimeout(() => setCopiedBridgeConfig(false), 2000);
   };
 
   const handleRunVerifyProbe = async () => {
@@ -395,6 +425,64 @@ export function ConnectHostDrawer({
                       <>
                         <Copy className="mr-1 size-3" />
                         Copy URL
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+
+              {/* Canonical Stdio Bridge (spinenetworkMCP) */}
+              <div className="space-y-3 rounded-lg border border-[#D0E4FA] bg-white p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Terminal className="size-4 text-[#0176D3]" />
+                    <span className="text-xs font-bold text-[#032D60]">
+                      Spine Network MCP Bridge (spinenetworkMCP)
+                    </span>
+                  </div>
+                  <Badge variant="outline" className="border-[#CEEAD6] bg-[#E6F4EA] text-[#04844B] text-[10px]">
+                    Canonical Stdio Bridge
+                  </Badge>
+                </div>
+                <p className="text-xs text-[#5C6F84]">
+                  Connect external AI hosts (Claude Desktop, Cursor, local dev agents) via the parameterized
+                  stdio bridge with active workspace and tenant parameters.
+                </p>
+
+                <div className="flex flex-wrap gap-2 text-[10px]">
+                  <span className="rounded bg-[#F0F7FF] border border-[#D0E4FA] px-2 py-0.5 text-[#0176D3] font-medium">
+                    Tenant: Required
+                  </span>
+                  <span className="rounded bg-[#F0F7FF] border border-[#D0E4FA] px-2 py-0.5 text-[#0176D3] font-medium">
+                    Org: Required
+                  </span>
+                  <span className="rounded bg-[#F0F7FF] border border-[#D0E4FA] px-2 py-0.5 text-[#0176D3] font-medium">
+                    Client: Required
+                  </span>
+                  <span className="rounded bg-[#F8FAFC] border border-[#D0E4FA] px-2 py-0.5 text-[#5C6F84] font-medium">
+                    Account: Optional
+                  </span>
+                </div>
+
+                <div className="relative">
+                  <pre className="rounded bg-[#032D60] p-3 text-[11px] text-white font-mono overflow-x-auto max-h-56">
+                    {configSnippetJson}
+                  </pre>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleCopyBridgeConfig}
+                    className="absolute top-2 right-2 h-7 text-xs text-white hover:bg-white/10"
+                  >
+                    {copiedBridgeConfig ? (
+                      <>
+                        <CheckCircle2 className="mr-1 size-3 text-[#04844B]" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="mr-1 size-3" />
+                        Copy Bridge Config
                       </>
                     )}
                   </Button>

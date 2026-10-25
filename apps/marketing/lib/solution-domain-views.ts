@@ -12,53 +12,58 @@ import {
  *
  * Catalog domains read their shared/existing Workbook views from
  * `@spineworkspace/workbench-config`. These are identical (ids, labels, order)
- * to the IA workbook sheet 'L1 Existing'. Technical Account Success is NOT a
- * Workbook catalog domain: its L1 views live in
- * `apps/web/components/l1/technical-account-success` (tac-views) and
- * `apps/web/components/l1/domain-route-manifest.ts`
- * (LEGACY_DOMAIN_ROUTES["technical-account-success"]). apps/web must not be
- * imported from apps/marketing, so those labels are mirrored here. Only
- * shared/existing views are surfaced — never proposed/planned/blocked.
+ * to the IA workbook sheet 'L1 Existing'. Domains with specialized L1 trees
+ * (Technical Account Success, Content, Service, Human Resources, Legal, Founder Ops)
+ * mirror their authentic L1 view lists here so apps/web is never imported.
+ * Only shared/existing views are surfaced — never proposed/planned/blocked.
  *
  * The Solutions pages present a BENTO GRID of a team's key Workbench views,
- * not the full rail. Each team shows 6 tiles (TAS: 4), chosen to cover
- * distinct jobs (today/overview, accounts/records, health/risk, plans/goals,
- * engagement, decisions/insights), given in catalog order and never including
- * the workspace-wide "All Work" entry. One tile is the team's main view; a
- * trailing "+N more views" tile names the real remaining count.
+ * not the full rail. Each team shows 6 tiles, chosen to cover distinct jobs,
+ * given in catalog order and never including the workspace-wide "All Work" entry.
+ * One tile is the team's main view; a trailing "+N more views" tile names the
+ * real remaining count.
  */
 
 export type SolutionDomain =
   | "account-success"
   | "technical-account-success"
   | "sales"
+  | "revops"
+  | "marketing"
+  | "content"
+  | "service"
+  | "support"
+  | "productengineering"
   | "finance"
+  | "humanresources"
+  | "legal"
+  | "founderops"
   | "operations";
 
 /** Workbook projection id for each catalog-backed solution domain. */
 export const SOLUTION_DOMAIN_PROJECTION: Record<
-  Exclude<SolutionDomain, "technical-account-success">,
+  | "account-success"
+  | "sales"
+  | "revops"
+  | "marketing"
+  | "finance"
+  | "operations"
+  | "support"
+  | "productengineering",
   string
 > = {
   "account-success": "account-success",
   sales: "sales",
+  revops: "revops",
+  marketing: "marketing",
   finance: "finance",
   operations: "operations",
+  support: "support",
+  productengineering: "productengineering",
 };
 
 /**
  * Technical Account Success L1 view list.
- *
- * Source: the user's Accounts Intelligence specification
- * (`74ad9419b57646418c50fd0a99ddb352_Accounts_Intelligence_1_.md`), taken
- * GENERIC — not MuleSoft-specific — and aligned with the repo's
- * vendor-neutral model in `packages/spine-schema/src/account-intelligence.ts`.
- * The matching app-side L1 views are being added in parallel on branch
- * `feat/tas-views-accounts-intelligence` (task 5); apps/web must not be
- * imported from apps/marketing, so the labels are mirrored here and kept in
- * step with that branch. No MuleSoft wording and no sample data (account or
- * person names, numbers) from that file are reproduced. "All Work" is the
- * shared workspace entry and is not part of this team list.
  */
 export const TECHNICAL_ACCOUNT_SUCCESS_VIEWS = [
   "Dashboard",
@@ -79,6 +84,56 @@ export const TECHNICAL_ACCOUNT_SUCCESS_VIEWS = [
   "Success Plans",
   "Tasks",
   "Insights",
+] as const;
+
+/** Content L1 view list mirroring apps/web/components/l1/content. */
+export const CONTENT_VIEWS = [
+  "Dashboard",
+  "Articles",
+  "Calendar",
+  "Campaigns",
+  "Content Library",
+  "Analytics",
+] as const;
+
+/** Service delivery L1 view list mirroring apps/web/components/l1/service. */
+export const SERVICE_VIEWS = [
+  "Dashboard",
+  "Tickets",
+  "Customers",
+  "SLA Dashboard",
+  "Knowledge Base",
+  "Analytics",
+] as const;
+
+/** Human Resources L1 view list mirroring apps/web/components/l1/humanresources. */
+export const HUMAN_RESOURCES_VIEWS = [
+  "Dashboard",
+  "Human Resources",
+  "People",
+  "Employee Directory",
+  "Onboarding",
+  "Performance",
+] as const;
+
+/** Legal & Compliance L1 view list mirroring apps/web/components/l1/legal. */
+export const LEGAL_VIEWS = [
+  "Dashboard",
+  "Legal Compliance",
+  "Contracts",
+  "Contract Lifecycle",
+  "Obligations",
+  "Risk Register",
+] as const;
+
+/** Founder & Operations L1 view list mirroring apps/web/components/l1/founderops. */
+export const FOUNDER_OPS_VIEWS = [
+  "Dashboard",
+  "Founder Ops",
+  "CEO",
+  "COO",
+  "Strategy & Leadership",
+  "Operations Center",
 ] as const;
 
 /**
@@ -114,9 +169,45 @@ const BENTO_PICKS: Record<SolutionDomain, { main: string; views: string[] }> = {
     main: "Pipeline",
     views: ["Sales Today", "Pipeline", "Accounts", "Forecast", "Account Plans", "Risks"],
   },
+  revops: {
+    main: "Pipeline",
+    views: ["Dashboard", "Deals", "Forecasting", "Pipeline", "Quotas", "Analytics"],
+  },
+  marketing: {
+    main: "Campaigns",
+    views: ["Attribution", "Audiences", "Campaigns", "Dashboard", "Leads", "Marketing Calendar"],
+  },
+  content: {
+    main: "Articles",
+    views: ["Dashboard", "Articles", "Calendar", "Campaigns", "Content Library", "Analytics"],
+  },
+  service: {
+    main: "Dashboard",
+    views: ["Dashboard", "Tickets", "Customers", "SLA Dashboard", "Knowledge Base", "Analytics"],
+  },
+  support: {
+    main: "Ticket Queue",
+    views: ["Customers", "Dashboard", "Escalations", "Knowledge Base", "SLA Dashboard", "Ticket Queue"],
+  },
+  productengineering: {
+    main: "Roadmap",
+    views: ["Architecture", "Bugs", "Dashboard", "Deployments", "Roadmap", "Sprints"],
+  },
   finance: {
     main: "Invoice Approvals",
     views: ["Budgets", "Compliance", "Dashboard", "Invoice Approvals", "Reports", "Revenue"],
+  },
+  humanresources: {
+    main: "People",
+    views: ["Dashboard", "Human Resources", "People", "Employee Directory", "Onboarding", "Performance"],
+  },
+  legal: {
+    main: "Contracts",
+    views: ["Dashboard", "Legal Compliance", "Contracts", "Contract Lifecycle", "Obligations", "Risk Register"],
+  },
+  founderops: {
+    main: "Founder Ops",
+    views: ["Dashboard", "Founder Ops", "CEO", "COO", "Strategy & Leadership", "Operations Center"],
   },
   operations: {
     main: "Operations Center",
@@ -136,8 +227,23 @@ export function solutionDomainViewLabels(domain: SolutionDomain): string[] {
   if (domain === "technical-account-success") {
     return [...TECHNICAL_ACCOUNT_SUCCESS_VIEWS];
   }
-  const projection = SOLUTION_DOMAIN_PROJECTION[domain];
-  const known = Object.values(WORKBOOK_DOMAIN_PROJECTIONS).includes(projection);
+  if (domain === "content") {
+    return [...CONTENT_VIEWS];
+  }
+  if (domain === "service") {
+    return [...SERVICE_VIEWS];
+  }
+  if (domain === "humanresources") {
+    return [...HUMAN_RESOURCES_VIEWS];
+  }
+  if (domain === "legal") {
+    return [...LEGAL_VIEWS];
+  }
+  if (domain === "founderops") {
+    return [...FOUNDER_OPS_VIEWS];
+  }
+  const projection = SOLUTION_DOMAIN_PROJECTION[domain as keyof typeof SOLUTION_DOMAIN_PROJECTION];
+  const known = projection && Object.values(WORKBOOK_DOMAIN_PROJECTIONS).includes(projection);
   const views: WorkbookViewDefinition[] = known ? workbookViewsForProjection(projection) : [];
   return views
     .filter((v) => v.state === "shared" || v.state === "existing")
@@ -163,6 +269,9 @@ export type SolutionBento = {
 export function solutionDomainBento(domain: SolutionDomain): SolutionBento {
   const all = solutionDomainViewLabels(domain);
   const pick = BENTO_PICKS[domain];
+  if (!pick) {
+    return { tiles: [], remaining: 0 };
+  }
   const chosen = new Set(pick.views);
   // Order tiles by the team's real catalog order; exclude "All Work" implicitly
   // (it is never a pick).
@@ -170,8 +279,7 @@ export function solutionDomainBento(domain: SolutionDomain): SolutionBento {
     .filter((label) => chosen.has(label))
     .map((label) => ({ label, isMain: label === pick.main }));
   // "+N more" counts only real team views not shown. "All Work" is the
-  // workspace-wide entry, not a team view, so it is excluded from the base —
-  // which makes Technical Account Success resolve to 0 (no "+N more" tile).
+  // workspace-wide entry, not a team view, so it is excluded from the base.
   const teamViewCount = all.filter((label) => label !== "All Work").length;
   const remaining = Math.max(0, teamViewCount - tiles.length);
   return { tiles, remaining };

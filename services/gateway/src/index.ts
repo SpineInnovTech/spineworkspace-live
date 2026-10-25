@@ -3337,7 +3337,11 @@ const handler = {
     }
 
     if (url.pathname === "/api/v1/workbench/mcp-pool") {
-      const mcpPoolResponse = await routeWorkbenchMcpPoolRequest(enrichedRequest, env);
+      const mcpPoolResponse = await routeWorkbenchMcpPoolRequest(enrichedRequest, env, {
+        tenantId,
+        organizationId: profileOrgId ?? tenantId,
+        clientId: "spinenetworkMCP",
+      });
       if (mcpPoolResponse) {
         const corsMcp = new Response(mcpPoolResponse.body, mcpPoolResponse);
         corsMcp.headers.set("Access-Control-Allow-Origin", corsOrigin);

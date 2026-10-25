@@ -12,7 +12,7 @@ import {
 const load = (loader: () => Promise<{ [key: string]: any }>, name: string) =>
   dynamic(() => loader().then((m) => ({ default: m[name] })), { ssr: false });
 
-const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
+export const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
   "account-success": {
     dashboard: load(() => import("./account-success/dashboard"), "AccountSuccessDashboard"),
     contacts: load(() => import("./account-success/contacts-view"), "ContactsView"),
@@ -29,8 +29,14 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
       () => import("@/components/domain-views/account-success/views/account-health-view"),
       "AccountHealthView"
     ),
-    "account-team": load(() => import("@/components/domain-views/account-success/views/account-team-view"), "AccountTeamView"),
-    "people-team": load(() => import("@/components/domain-views/account-success/views/people-team-view"), "PeopleTeamView"),
+    "account-team": load(
+      () => import("@/components/domain-views/account-success/views/account-team-view"),
+      "AccountTeamView"
+    ),
+    "people-team": load(
+      () => import("@/components/domain-views/account-success/views/people-team-view"),
+      "PeopleTeamView"
+    ),
     "business-context": load(
       () => import("@/components/domain-views/account-success/views/business-context-view"),
       "BusinessContextView"
@@ -43,29 +49,62 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
       () => import("@/components/domain-views/account-success/views/stakeholder-outcomes-view"),
       "StakeholderOutcomesView"
     ),
-    initiatives: load(() => import("@/components/domain-views/account-success/views/initiatives-view"), "InitiativesView"),
-    "success-plans": load(() => import("@/components/domain-views/account-success/views/success-plans-view"), "SuccessPlansView"),
-    "risk-register": load(() => import("@/components/domain-views/account-success/views/risk-register-view"), "RiskRegisterView"),
+    initiatives: load(
+      () => import("@/components/domain-views/account-success/views/initiatives-view"),
+      "InitiativesView"
+    ),
+    "success-plans": load(
+      () => import("@/components/domain-views/account-success/views/success-plans-view"),
+      "SuccessPlansView"
+    ),
+    "risk-register": load(
+      () => import("@/components/domain-views/account-success/views/risk-register-view"),
+      "RiskRegisterView"
+    ),
     "engagement-log": load(
       () => import("@/components/domain-views/account-success/views/engagement-log-view"),
       "EngagementLogView"
     ),
-    "task-manager": load(() => import("@/components/domain-views/account-success/views/task-manager-view"), "TaskManagerView"),
-    capabilities: load(() => import("@/components/domain-views/account-success/views/capabilities-view"), "CapabilitiesView"),
+    "task-manager": load(
+      () => import("@/components/domain-views/account-success/views/task-manager-view"),
+      "TaskManagerView"
+    ),
+    capabilities: load(
+      () => import("@/components/domain-views/account-success/views/capabilities-view"),
+      "CapabilitiesView"
+    ),
     "platform-health": load(
       () => import("@/components/domain-views/account-success/views/platform-health-view"),
       "PlatformHealthView"
     ),
-    "value-streams": load(() => import("@/components/domain-views/account-success/views/value-streams-view"), "ValueStreamsView"),
-    insights: load(() => import("@/components/domain-views/account-success/views/insights-view"), "InsightsView"),
+    "value-streams": load(
+      () => import("@/components/domain-views/account-success/views/value-streams-view"),
+      "ValueStreamsView"
+    ),
+    insights: load(
+      () => import("@/components/domain-views/account-success/views/insights-view"),
+      "InsightsView"
+    ),
     "company-growth": load(
       () => import("@/components/domain-views/account-success/views/company-growth-view"),
       "CompanyGrowthView"
     ),
-    "cs-accounts-hub": load(() => import("@/components/domain-views/account-success/views/cs-accounts-view"), "CSAccountsView"),
-    "cs-account-detail": load(() => import("@/components/domain-views/account-success/views/cs-account-detail-view"), "CSAccountDetailView"),
-    "cs-contacts": load(() => import("@/components/domain-views/account-success/views/cs-contacts-view"), "CSContactsView"),
-    "cs-meetings": load(() => import("@/components/domain-views/account-success/views/cs-meetings-view"), "CSMeetingsView"),
+    "cs-accounts-hub": load(
+      () => import("@/components/domain-views/account-success/views/cs-accounts-view"),
+      "CSAccountsView"
+    ),
+    "cs-account-detail": load(
+      () => import("@/components/domain-views/account-success/views/cs-account-detail-view"),
+      "CSAccountDetailView"
+    ),
+    "cs-contacts": load(
+      () => import("@/components/domain-views/account-success/views/cs-contacts-view"),
+      "CSContactsView"
+    ),
+    "cs-meetings": load(
+      () => import("@/components/domain-views/account-success/views/cs-meetings-view"),
+      "CSMeetingsView"
+    ),
     "intelligence-center": load(
       () => import("@/components/domain-views/account-success/views/intelligence-center"),
       "IntelligenceCenter"
@@ -91,15 +130,24 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
       () => import("@/components/domain-views/account-success/views/cs-accounts-view"),
       "CSAccountsView"
     ),
+    renewals: load(() => import("./account-success/renewals-view"), "RenewalsView"),
+    "risk-matrix": load(() => import("./account-success/risk-matrix-view"), "RiskMatrixView"),
+    "at-risk": load(() => import("./account-success/views/at-risk-view"), "CSAtRiskView"),
   },
   bizops: {
-    "strategic-hub": load(() => import("@/components/domain-views/bizops/views/strategic-hub-view"), "StrategicHubView"),
+    "strategic-hub": load(
+      () => import("@/components/domain-views/bizops/views/strategic-hub-view"),
+      "StrategicHubView"
+    ),
     "sales-hub": load(() => import("./bizops/sales-hub-view"), "SalesHubView"),
     crm: load(() => import("./bizops/crm-view"), "CRMView"),
     clients: load(() => import("./bizops/clients-view"), "ClientsView"),
     calendar: load(() => import("./bizops/calendar-view"), "CalendarView"),
     documents: load(() => import("./bizops/documents-view"), "DocumentsView"),
-    metrics: load(() => import("@/components/domain-views/bizops/views/metrics-view"), "MetricsView"),
+    metrics: load(
+      () => import("@/components/domain-views/bizops/views/metrics-view"),
+      "MetricsView"
+    ),
     analytics: load(() => import("./bizops/analytics-view"), "OpsAnalyticsView"),
     "operations-center": load(
       () => import("@/components/domain-views/bizops/views/operations-center-view"),
@@ -111,22 +159,43 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
     ),
     ceo: load(() => import("@/components/domain-views/bizops/views/ceo-view"), "CEOView"),
     coo: load(() => import("@/components/domain-views/bizops/views/coo-view"), "COOView"),
-    "cio-cto": load(() => import("@/components/domain-views/bizops/views/cio-cto-view"), "CIOCTOView"),
+    "cio-cto": load(
+      () => import("@/components/domain-views/bizops/views/cio-cto-view"),
+      "CIOCTOView"
+    ),
     "knowledge-management": load(
       () => import("@/components/domain-views/bizops/views/knowledge-management-view"),
       "KnowledgeManagementView"
     ),
-    governance: load(() => import("@/components/domain-views/bizops/views/governance-view"), "GovernanceView"),
-    cockpit: load(() => import("@/components/domain-views/bizops/views/cockpit-view"), "CockpitView"),
-    "data-sources": load(() => import("@/components/domain-views/bizops/views/data-sources-view"), "DataSourcesView"),
-    integrations: load(() => import("@/components/domain-views/bizops/views/integrations-view"), "IntegrationsView"),
+    governance: load(
+      () => import("@/components/domain-views/bizops/views/governance-view"),
+      "GovernanceView"
+    ),
+    cockpit: load(
+      () => import("@/components/domain-views/bizops/views/cockpit-view"),
+      "CockpitView"
+    ),
+    "data-sources": load(
+      () => import("@/components/domain-views/bizops/views/data-sources-view"),
+      "DataSourcesView"
+    ),
+    integrations: load(
+      () => import("@/components/domain-views/bizops/views/integrations-view"),
+      "IntegrationsView"
+    ),
     "iq-hub": load(() => import("@/components/domain-views/bizops/views/iq-hub-view"), "IQHubView"),
-    "command-center": load(() => import("./bizops/ops-command-center-view"), "OpsCommandCenterView"),
+    "command-center": load(
+      () => import("./bizops/ops-command-center-view"),
+      "OpsCommandCenterView"
+    ),
     accounts: load(() => import("./bizops/accounts-view"), "AccountsView"),
     tasks: load(() => import("./bizops/tasks-view"), "TasksView"),
     workflows: load(() => import("./bizops/workflows-view"), "WorkflowsView"),
     /** Nest-under-parent: operations/businessops dashboard → strategic hub */
-    dashboard: load(() => import("@/components/domain-views/bizops/views/strategic-hub-view"), "StrategicHubView"),
+    dashboard: load(
+      () => import("@/components/domain-views/bizops/views/strategic-hub-view"),
+      "StrategicHubView"
+    ),
   },
   finance: {
     dashboard: load(() => import("./finance/dashboard"), "FinanceDashboard"),
@@ -145,21 +214,54 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
     certificates: load(() => import("./it-admin/it-admin-views"), "CertificatesView"),
     licenses: load(() => import("./it-admin/it-admin-views"), "LicensesView"),
     admin: load(() => import("@/components/domain-views/it-admin/views/admin-view"), "AdminView"),
-    settings: load(() => import("@/components/domain-views/it-admin/views/settings-view"), "SettingsView"),
-    "data-flow": load(() => import("@/components/domain-views/it-admin/views/data-flow-view"), "DataFlowView"),
+    settings: load(
+      () => import("@/components/domain-views/it-admin/views/settings-view"),
+      "SettingsView"
+    ),
+    "data-flow": load(
+      () => import("@/components/domain-views/it-admin/views/data-flow-view"),
+      "DataFlowView"
+    ),
   },
   marketing: {
     dashboard: load(() => import("./marketing/dashboard"), "MarketingDashboard"),
-    campaigns: load(() => import("@/components/domain-views/marketing/views/campaigns-view"), "CampaignsView"),
+    campaigns: load(
+      () => import("@/components/domain-views/marketing/views/campaigns-view"),
+      "CampaignsView"
+    ),
     leads: load(() => import("@/components/domain-views/marketing/views/leads-view"), "LeadsView"),
-    email: load(() => import("@/components/domain-views/marketing/views/email-view"), "MarketingEmailView"),
-    social: load(() => import("@/components/domain-views/marketing/views/social-view"), "MarketingSocialView"),
-    blog: load(() => import("@/components/domain-views/marketing/views/blog-view"), "MarketingBlogView"),
-    website: load(() => import("@/components/domain-views/marketing/views/website-view"), "WebsiteManagerView"),
-    content: load(() => import("@/components/domain-views/marketing/views/content-view"), "ContentLibraryView"),
-    forms: load(() => import("@/components/domain-views/marketing/views/forms-view"), "MarketingFormsView"),
-    attribution: load(() => import("@/components/domain-views/marketing/views/attribution-view"), "MarketingAttributionView"),
-    analytics: load(() => import("@/components/domain-views/marketing/views/analytics-view"), "MarketingAnalyticsView"),
+    email: load(
+      () => import("@/components/domain-views/marketing/views/email-view"),
+      "MarketingEmailView"
+    ),
+    social: load(
+      () => import("@/components/domain-views/marketing/views/social-view"),
+      "MarketingSocialView"
+    ),
+    blog: load(
+      () => import("@/components/domain-views/marketing/views/blog-view"),
+      "MarketingBlogView"
+    ),
+    website: load(
+      () => import("@/components/domain-views/marketing/views/website-view"),
+      "WebsiteManagerView"
+    ),
+    content: load(
+      () => import("@/components/domain-views/marketing/views/content-view"),
+      "ContentLibraryView"
+    ),
+    forms: load(
+      () => import("@/components/domain-views/marketing/views/forms-view"),
+      "MarketingFormsView"
+    ),
+    attribution: load(
+      () => import("@/components/domain-views/marketing/views/attribution-view"),
+      "MarketingAttributionView"
+    ),
+    analytics: load(
+      () => import("@/components/domain-views/marketing/views/analytics-view"),
+      "MarketingAnalyticsView"
+    ),
     calendar: load(() => import("./content/content-views"), "ContentCalendarView"),
   },
   personal: {
@@ -168,15 +270,33 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
     bookmarks: load(() => import("./personal/bookmarks-view"), "BookmarksView"),
     home: load(() => import("@/components/domain-views/personal/views/home-view"), "HomeView"),
     today: load(() => import("@/components/domain-views/personal/views/today-view"), "TodayView"),
-    brainstorming: load(() => import("@/components/domain-views/personal/views/brainstorming-view"), "BrainstormingView"),
-    profile: load(() => import("@/components/domain-views/personal/views/profile-view"), "ProfileView"),
-    insights: load(() => import("@/components/domain-views/personal/views/insights-view"), "InsightsView"),
+    brainstorming: load(
+      () => import("@/components/domain-views/personal/views/brainstorming-view"),
+      "BrainstormingView"
+    ),
+    profile: load(
+      () => import("@/components/domain-views/personal/views/profile-view"),
+      "ProfileView"
+    ),
+    insights: load(
+      () => import("@/components/domain-views/personal/views/insights-view"),
+      "InsightsView"
+    ),
     dashboard: load(() => import("@/components/domain-views/personal/views/home-view"), "HomeView"),
     tasks: load(() => import("@/components/domain-views/personal/views/today-view"), "TodayView"),
-    notes: load(() => import("@/components/domain-views/personal/views/brainstorming-view"), "BrainstormingView"),
+    notes: load(
+      () => import("@/components/domain-views/personal/views/brainstorming-view"),
+      "BrainstormingView"
+    ),
     "founder-today": load(() => import("./personal/founder-today-view"), "FounderTodayView"),
-    "founder-projects": load(() => import("./personal/founder-projects-view"), "FounderProjectsView"),
-    "founder-decisions": load(() => import("./personal/founder-decisions-view"), "FounderDecisionsView"),
+    "founder-projects": load(
+      () => import("./personal/founder-projects-view"),
+      "FounderProjectsView"
+    ),
+    "founder-decisions": load(
+      () => import("./personal/founder-decisions-view"),
+      "FounderDecisionsView"
+    ),
     wealth: load(() => import("./personal/product-views"), "WealthPilotView"),
     wellness: load(() => import("./personal/product-views"), "WellnessCoreView"),
     learning: load(() => import("./personal/product-views"), "LearningDeskView"),
@@ -190,28 +310,70 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
     contracts: load(() => import("./procurement/procurement-views"), "ContractsView"),
     spend: load(() => import("./procurement/procurement-views"), "SpendView"),
     savings: load(() => import("./procurement/procurement-views"), "SavingsView"),
-    "spend-insights": load(() => import("@/components/domain-views/procurement/views/spend-insights-view"), "SpendInsightsView"),
+    "spend-insights": load(
+      () => import("@/components/domain-views/procurement/views/spend-insights-view"),
+      "SpendInsightsView"
+    ),
   },
   "product-engineering": {
     dashboard: load(() => import("./product-engineering/dashboard"), "ProductDashboard"),
     roadmap: load(() => import("./product-engineering/product-views"), "ProductRoadmapView"),
-    features: load(() => import("@/components/domain-views/product-engineering/views/features-view"), "ProductsView"),
+    features: load(
+      () => import("@/components/domain-views/product-engineering/views/features-view"),
+      "ProductsView"
+    ),
     bugs: load(() => import("./product-engineering/product-views"), "ProductBugsView"),
     sprints: load(() => import("./product-engineering/product-views"), "ProductSprintsView"),
-    tasks: load(() => import("@/components/domain-views/product-engineering/views/tasks-view"), "TasksView"),
-    releases: load(() => import("@/components/domain-views/product-engineering/views/releases-view"), "ReleaseControlView"),
+    tasks: load(
+      () => import("@/components/domain-views/product-engineering/views/tasks-view"),
+      "TasksView"
+    ),
+    releases: load(
+      () => import("@/components/domain-views/product-engineering/views/releases-view"),
+      "ReleaseControlView"
+    ),
     feedback: load(() => import("./product-engineering/product-views"), "ProductFeedbackView"),
     analytics: load(() => import("./product-engineering/product-views"), "ProductAnalyticsView"),
-    architecture: load(() => import("@/components/domain-views/product-engineering/views/architecture-view"), "ArchitectureView"),
-    "data-flow": load(() => import("@/components/domain-views/product-engineering/views/data-flow-view"), "DataFlowView"),
-    projects: load(() => import("@/components/domain-views/product-engineering/views/projects-view"), "ProjectsView"),
-    incidents: load(() => import("./product-engineering/product-views"), "ProductBugsView"),
-    connections: load(() => import("@/components/domain-views/product-engineering/views/data-flow-view"), "DataFlowView"),
+    architecture: load(
+      () => import("@/components/domain-views/product-engineering/views/architecture-view"),
+      "ArchitectureView"
+    ),
+    "data-flow": load(
+      () => import("@/components/domain-views/product-engineering/views/data-flow-view"),
+      "DataFlowView"
+    ),
+    projects: load(
+      () => import("@/components/domain-views/product-engineering/views/projects-view"),
+      "ProjectsView"
+    ),
+    incidents: load(
+      () => import("./product-engineering/views/incident-queue-view"),
+      "ProductEngineeringIncidentQueueView"
+    ),
+    "incident-queue": load(
+      () => import("./product-engineering/views/incident-queue-view"),
+      "ProductEngineeringIncidentQueueView"
+    ),
+    deployments: load(
+      () => import("./product-engineering/views/deployments-view"),
+      "ProductEngineeringDeploymentsView"
+    ),
+    "code-reviews": load(
+      () => import("./product-engineering/views/code-reviews-view"),
+      "ProductEngineeringCodeReviewsView"
+    ),
+    connections: load(
+      () => import("@/components/domain-views/product-engineering/views/data-flow-view"),
+      "DataFlowView"
+    ),
     capabilities: load(
       () => import("@/components/domain-views/product-engineering/views/architecture-view"),
       "ArchitectureView"
     ),
-    runs: load(() => import("@/components/domain-views/product-engineering/views/releases-view"), "ReleaseControlView"),
+    runs: load(
+      () => import("@/components/domain-views/product-engineering/views/releases-view"),
+      "ReleaseControlView"
+    ),
     logs: load(() => import("./product-engineering/product-views"), "ProductAnalyticsView"),
   },
   revops: {
@@ -230,6 +392,20 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
     handoff: load(() => import("./revops/revops-views"), "PipelineView"),
     health: load(() => import("./revops/revops-views"), "MetricsView"),
   },
+  sales: {
+    dashboard: load(() => import("./salesops/dashboard"), "SalesOpsDashboard"),
+    "sales-today": load(() => import("./salesops/dashboard"), "SalesOpsDashboard"),
+    pipeline: load(() => import("./salesops/views/pipeline-view"), "PipelineView"),
+    deals: load(() => import("@/components/domain-views/salesops/views/deals-view"), "DealsView"),
+    contacts: load(() => import("./salesops/salesops-views"), "ContactsView"),
+    activities: load(() => import("./salesops/salesops-views"), "ActivitiesView"),
+    meetings: load(() => import("./sales/meetings"), "MeetingsView"),
+    territory: load(() => import("./sales/territory"), "TerritoryView"),
+    "account-plans": load(() => import("./sales/account-plans"), "AccountPlansView"),
+    stakeholders: load(() => import("./sales/stakeholders"), "StakeholdersView"),
+    risks: load(() => import("./sales/risks"), "RisksView"),
+    "business-context": load(() => import("./sales/business-context"), "BusinessContextView"),
+  },
   salesops: {
     dashboard: load(() => import("./salesops/dashboard"), "SalesOpsDashboard"),
     pipeline: load(() => import("./salesops/views/pipeline-view"), "PipelineView"),
@@ -238,24 +414,66 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
     activities: load(() => import("./salesops/salesops-views"), "ActivitiesView"),
     sequences: load(() => import("./salesops/salesops-views"), "SequencesView"),
     analytics: load(() => import("./salesops/salesops-views"), "SalesAnalyticsView"),
-    "sales-hub": load(() => import("@/components/domain-views/salesops/views/sales-hub-view"), "SalesHubView"),
-    clients: load(() => import("@/components/domain-views/salesops/views/clients-view"), "ClientsView"),
-    "client-detail": load(() => import("@/components/domain-views/salesops/views/client-detail-view"), "ClientDetailView"),
+    "sales-hub": load(
+      () => import("@/components/domain-views/salesops/views/sales-hub-view"),
+      "SalesHubView"
+    ),
+    clients: load(
+      () => import("@/components/domain-views/salesops/views/clients-view"),
+      "ClientsView"
+    ),
+    "client-detail": load(
+      () => import("@/components/domain-views/salesops/views/client-detail-view"),
+      "ClientDetailView"
+    ),
+    meetings: load(() => import("./sales/meetings"), "MeetingsView"),
+    territory: load(() => import("./sales/territory"), "TerritoryView"),
+    "account-plans": load(() => import("./sales/account-plans"), "AccountPlansView"),
+    stakeholders: load(() => import("./sales/stakeholders"), "StakeholdersView"),
+    risks: load(() => import("./sales/risks"), "RisksView"),
+    "business-context": load(() => import("./sales/business-context"), "BusinessContextView"),
   },
   service: {
-    dashboard: load(() => import("@/components/domain-views/service/views/dashboard-view"), "ServiceDashboardView"),
-    customers: load(() => import("@/components/domain-views/service/views/customers-view"), "ServiceCustomersView"),
-    csat: load(() => import("@/components/domain-views/service/views/satisfaction-view"), "ServiceSatisfactionView"),
-    satisfaction: load(() => import("@/components/domain-views/service/views/satisfaction-view"), "ServiceSatisfactionView"),
-    analytics: load(() => import("@/components/domain-views/service/views/analytics-view"), "ServiceAnalyticsView"),
-    knowledge: load(() => import("@/components/domain-views/service/views/knowledge-view"), "KnowledgeView"),
-    tickets: load(() => import("@/components/domain-views/service/views/tickets-view"), "ServicesView"),
+    dashboard: load(
+      () => import("@/components/domain-views/service/views/dashboard-view"),
+      "ServiceDashboardView"
+    ),
+    customers: load(
+      () => import("@/components/domain-views/service/views/customers-view"),
+      "ServiceCustomersView"
+    ),
+    csat: load(
+      () => import("@/components/domain-views/service/views/satisfaction-view"),
+      "ServiceSatisfactionView"
+    ),
+    satisfaction: load(
+      () => import("@/components/domain-views/service/views/satisfaction-view"),
+      "ServiceSatisfactionView"
+    ),
+    analytics: load(
+      () => import("@/components/domain-views/service/views/analytics-view"),
+      "ServiceAnalyticsView"
+    ),
+    knowledge: load(
+      () => import("@/components/domain-views/service/views/knowledge-view"),
+      "KnowledgeView"
+    ),
+    tickets: load(
+      () => import("@/components/domain-views/service/views/tickets-view"),
+      "ServicesView"
+    ),
     "sla-dashboard": load(
       () => import("@/components/domain-views/service/views/sla-dashboard-view"),
       "ServiceSlaDashboardView"
     ),
-    escalations: load(() => import("@/components/domain-views/service/views/escalations-view"), "ServiceEscalationsView"),
-    sessions: load(() => import("@/components/domain-views/service/views/sessions-view"), "SessionsView"),
+    escalations: load(
+      () => import("@/components/domain-views/service/views/escalations-view"),
+      "ServiceEscalationsView"
+    ),
+    sessions: load(
+      () => import("@/components/domain-views/service/views/sessions-view"),
+      "SessionsView"
+    ),
   },
   "student-teacher": {
     dashboard: load(() => import("./student-teacher/dashboard"), "StudentTeacherDashboard"),
@@ -286,7 +504,10 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
     "content-library": load(() => import("./content/content-views"), "ContentArticlesView"),
     "design-system": load(() => import("./content/content-workbench"), "ContentWorkbench"),
     media: load(() => import("./content/content-views"), "ContentArticlesView"),
-    campaigns: load(() => import("@/components/domain-views/marketing/views/campaigns-view"), "CampaignsView"),
+    campaigns: load(
+      () => import("@/components/domain-views/marketing/views/campaigns-view"),
+      "CampaignsView"
+    ),
     reviews: load(() => import("./content/content-views"), "ContentCalendarView"),
   },
   humanresources: {
@@ -295,9 +516,18 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
       () => import("@/components/domain-views/bizops/views/human-resources-view"),
       "HumanResourcesView"
     ),
-    people: load(() => import("@/components/domain-views/bizops/views/human-resources-view"), "HumanResourcesView"),
-    employees: load(() => import("@/components/domain-views/bizops/views/human-resources-view"), "HumanResourcesView"),
-    positions: load(() => import("@/components/domain-views/bizops/views/human-resources-view"), "HumanResourcesView"),
+    people: load(
+      () => import("@/components/domain-views/bizops/views/human-resources-view"),
+      "HumanResourcesView"
+    ),
+    employees: load(
+      () => import("@/components/domain-views/bizops/views/human-resources-view"),
+      "HumanResourcesView"
+    ),
+    positions: load(
+      () => import("@/components/domain-views/bizops/views/human-resources-view"),
+      "HumanResourcesView"
+    ),
   },
   legal: {
     dashboard: load(() => import("./legal/legal-workbench"), "LegalWorkbench"),
@@ -324,12 +554,21 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
     certificates: load(() => import("./it-admin/it-admin-views"), "CertificatesView"),
     licenses: load(() => import("./it-admin/it-admin-views"), "LicensesView"),
     admin: load(() => import("@/components/domain-views/it-admin/views/admin-view"), "AdminView"),
-    settings: load(() => import("@/components/domain-views/it-admin/views/settings-view"), "SettingsView"),
-    "data-flow": load(() => import("@/components/domain-views/it-admin/views/data-flow-view"), "DataFlowView"),
+    settings: load(
+      () => import("@/components/domain-views/it-admin/views/settings-view"),
+      "SettingsView"
+    ),
+    "data-flow": load(
+      () => import("@/components/domain-views/it-admin/views/data-flow-view"),
+      "DataFlowView"
+    ),
   },
   founderops: {
     dashboard: load(() => import("./founderops/founderops-workbench"), "FounderOpsWorkbench"),
-    "founder-ops": load(() => import("@/components/domain-views/bizops/views/founder-ops-view"), "FounderOpsView"),
+    "founder-ops": load(
+      () => import("@/components/domain-views/bizops/views/founder-ops-view"),
+      "FounderOpsView"
+    ),
     ceo: load(() => import("@/components/domain-views/bizops/views/ceo-view"), "CEOView"),
     coo: load(() => import("@/components/domain-views/bizops/views/coo-view"), "COOView"),
     "strategy-leadership": load(
@@ -346,21 +585,42 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
       () => import("@/components/domain-views/bizops/views/business-intelligence-view"),
       "BusinessIntelligenceView"
     ),
-    metrics: load(() => import("@/components/domain-views/bizops/views/metrics-view"), "MetricsView"),
-    "data-sources": load(() => import("@/components/domain-views/bizops/views/data-sources-view"), "DataSourcesView"),
+    metrics: load(
+      () => import("@/components/domain-views/bizops/views/metrics-view"),
+      "MetricsView"
+    ),
+    "data-sources": load(
+      () => import("@/components/domain-views/bizops/views/data-sources-view"),
+      "DataSourcesView"
+    ),
     analytics: load(() => import("./bizops/analytics-view"), "OpsAnalyticsView"),
   },
   campaigns: {
     dashboard: load(() => import("./marketing/dashboard"), "MarketingDashboard"),
-    campaigns: load(() => import("@/components/domain-views/marketing/views/campaigns-view"), "CampaignsView"),
-    email: load(() => import("@/components/domain-views/marketing/views/email-view"), "MarketingEmailView"),
-    social: load(() => import("@/components/domain-views/marketing/views/social-view"), "MarketingSocialView"),
-    forms: load(() => import("@/components/domain-views/marketing/views/forms-view"), "MarketingFormsView"),
+    campaigns: load(
+      () => import("@/components/domain-views/marketing/views/campaigns-view"),
+      "CampaignsView"
+    ),
+    email: load(
+      () => import("@/components/domain-views/marketing/views/email-view"),
+      "MarketingEmailView"
+    ),
+    social: load(
+      () => import("@/components/domain-views/marketing/views/social-view"),
+      "MarketingSocialView"
+    ),
+    forms: load(
+      () => import("@/components/domain-views/marketing/views/forms-view"),
+      "MarketingFormsView"
+    ),
     attribution: load(
       () => import("@/components/domain-views/marketing/views/attribution-view"),
       "MarketingAttributionView"
     ),
-    content: load(() => import("@/components/domain-views/marketing/views/content-view"), "ContentLibraryView"),
+    content: load(
+      () => import("@/components/domain-views/marketing/views/content-view"),
+      "ContentLibraryView"
+    ),
   },
   "knowledge-management": {
     dashboard: load(
@@ -371,10 +631,16 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
       () => import("@/components/domain-views/bizops/views/knowledge-management-view"),
       "KnowledgeManagementView"
     ),
-    knowledge: load(() => import("@/components/domain-views/service/views/knowledge-view"), "KnowledgeView"),
+    knowledge: load(
+      () => import("@/components/domain-views/service/views/knowledge-view"),
+      "KnowledgeView"
+    ),
   },
   "technical-account-success": {
-    dashboard: load(() => import("./technical-account-success/tac-workbench"), "TechnicalAccountWorkbench"),
+    dashboard: load(
+      () => import("./technical-account-success/tac-workbench"),
+      "TechnicalAccountWorkbench"
+    ),
     accounts: load(() => import("./technical-account-success/tac-views"), "TacAccountsView"),
     escalations: load(() => import("./technical-account-success/tac-views"), "TacEscalationsView"),
     // Accounts Intelligence views, rendered with a Technical Account lens by
@@ -466,23 +732,14 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
       () => import("./book-of-records/book-of-records-views"),
       "BookOfRecordsAuditTrailView"
     ),
-    episodes: load(
-      () => import("./book-of-records/episodes-view"),
-      "BookOfRecordsEpisodesView"
-    ),
-    learnings: load(
-      () => import("./book-of-records/learnings-view"),
-      "BookOfRecordsLearningsView"
-    ),
+    episodes: load(() => import("./book-of-records/episodes-view"), "BookOfRecordsEpisodesView"),
+    learnings: load(() => import("./book-of-records/learnings-view"), "BookOfRecordsLearningsView"),
     reconciliation: load(
       () => import("./book-of-records/reconciliation-view"),
       "BookOfRecordsReconciliationView"
     ),
     lineage: load(() => import("./book-of-records/lineage-view"), "BookOfRecordsLineageView"),
-    snapshots: load(
-      () => import("./book-of-records/snapshots-view"),
-      "BookOfRecordsSnapshotsView"
-    ),
+    snapshots: load(() => import("./book-of-records/snapshots-view"), "BookOfRecordsSnapshotsView"),
     compliance: load(
       () => import("./book-of-records/compliance-view"),
       "BookOfRecordsComplianceView"
@@ -498,24 +755,27 @@ function viewKeyCandidates(viewId: string): string[] {
 }
 
 export function getRuntimeDomainView(domainId: string, viewId: string): ComponentType | undefined {
-  const domains = [
-    domainId,
-    DOMAIN_ID_ALIASES[domainId],
-    PROJECTION_TO_DOMAIN[domainId],
-  ].filter((value, index, all): value is string => Boolean(value) && all.indexOf(value) === index);
+  const domains = [domainId, DOMAIN_ID_ALIASES[domainId], PROJECTION_TO_DOMAIN[domainId]].filter(
+    (value, index, all): value is string => Boolean(value) && all.indexOf(value) === index
+  );
   const views = viewKeyCandidates(viewId);
 
+  // Exact registered exports win across the domain/authorized lens candidates.
+  // A compatibility alias must never shadow an existing specialized view.
   for (const domain of domains) {
     for (const view of views) {
-      const hit = runtimeDomainViewMap[domain]?.[view];
-      if (hit) return hit;
+      const exact =
+        runtimeDomainViewMap[domain]?.[view] ?? SSOT_DOMAIN_VIEW_LOADERS[domain]?.[view];
+      if (exact) return exact;
+    }
+  }
+  for (const domain of domains) {
+    for (const view of views) {
       const alias = VIEW_ALIASES[domain]?.[view];
-      if (alias) {
-        const aliased = runtimeDomainViewMap[domain]?.[alias];
-        if (aliased) return aliased;
-      }
-      const ssot = SSOT_DOMAIN_VIEW_LOADERS[domain]?.[view];
-      if (ssot) return ssot;
+      if (!alias) continue;
+      const compatibility =
+        runtimeDomainViewMap[domain]?.[alias] ?? SSOT_DOMAIN_VIEW_LOADERS[domain]?.[alias];
+      if (compatibility) return compatibility;
     }
   }
 

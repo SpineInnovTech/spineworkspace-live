@@ -2871,6 +2871,14 @@ export default {
                 correlationId: `reconcile:${signalId}`,
                 occurredAt: new Date().toISOString(),
               });
+              await env.SIGNAL_QUEUE.send({
+                event_type: "goal_remeasurement_requested",
+                eventId: crypto.randomUUID(),
+                tenantId,
+                accountId: String(sig.entity_id),
+                reason: "reconciliation",
+                occurredAt: new Date().toISOString(),
+              });
             }
           } catch (triggerErr) {
             // Trigger emission is best-effort — the verify itself succeeded.
@@ -3206,6 +3214,49 @@ export default {
       }
     }
 
+    const isGoalRemeasure =
+      (url.pathname === "/v1/spine/goals/remeasure" ||
+        url.pathname === "/api/v1/spine/goals/remeasure") &&
+      request.method === "POST";
+    if (isGoalRemeasure) {
+      let body: Record<string, unknown> = {};
+      try {
+        body = (await request.json()) as Record<string, unknown>;
+      } catch {
+        body = {};
+      }
+      const tenantId = String(
+        request.headers.get("x-tenant-id") ?? body.tenantId ?? body.tenant_id ?? ""
+      );
+      if (!tenantId || !env.DATABASE_URL) {
+        return json({ error: "tenant_or_database_unavailable" }, { status: 503 });
+      }
+      try {
+        const { neon } = await import("@neondatabase/serverless");
+        const neonSql = neon(env.DATABASE_URL);
+        const { ingestGoalRemeasurementRequest } = await import(
+          "./goals/goal-remeasurement-processor.js"
+        );
+        const result = await ingestGoalRemeasurementRequest(neonSql as never, {
+          tenantId: String(body.tenantId ?? body.tenant_id ?? tenantId),
+          tenant_id: String(body.tenantId ?? body.tenant_id ?? tenantId),
+          accountId: body.accountId ? String(body.accountId) : undefined,
+          account_id: body.account_id ? String(body.account_id) : undefined,
+          goal_id: body.goal_id ? String(body.goal_id) : undefined,
+          metric_id: body.metric_id ? String(body.metric_id) : undefined,
+          reason:
+            body.reason === "backfill" ||
+            body.reason === "binding_change" ||
+            body.reason === "manual"
+              ? body.reason
+              : "reconciliation",
+        });
+        return json({ ok: true, ...result });
+      } catch (err: any) {
+        return json({ error: err?.message ?? "remeasure_failed" }, { status: 500 });
+      }
+    }
+
     const isGoalRead =
       (url.pathname === "/v1/spine/goals" || url.pathname === "/api/goals") &&
       request.method === "GET";
@@ -3399,6 +3450,15 @@ export default {
         if (wr.replayed || wr.failed || wr.exhausted) {
           console.log(
             JSON.stringify({ event: "work_retry_drain", ...wr, ts: new Date().toISOString() })
+          );
+        }
+        const { drainGoalRemeasurementOutbox } = await import(
+          "./goals/goal-remeasurement-processor.js"
+        );
+        const gr = await drainGoalRemeasurementOutbox(neonSql as never, 25);
+        if (gr.processed || gr.evaluations) {
+          console.log(
+            JSON.stringify({ event: "goal_remeasurement_drain", ...gr, ts: new Date().toISOString() })
           );
         }
       }

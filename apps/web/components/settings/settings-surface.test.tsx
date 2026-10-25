@@ -64,4 +64,20 @@ describe("My Settings", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Search settings" }), { target: { value: "unmatched" } });
     expect(screen.getByText("No settings match your search.")).toBeTruthy();
   });
+
+  it("normalizes initialTab aliases to canonical settings sections", () => {
+    const { unmount } = render(<SettingsSurface initialTab="security" />);
+    expect(screen.getByRole("heading", { name: "Security & Sessions" })).toBeTruthy();
+    expect(screen.getByText("One Access Governed Session")).toBeTruthy();
+    unmount();
+
+    const { unmount: unmount2 } = render(<SettingsSurface initialTab="connected-accounts" />);
+    expect(screen.getByText("Manage the connections available to you.")).toBeTruthy();
+    unmount2();
+
+    const { unmount: unmount3 } = render(<SettingsSurface initialTab="profile" />);
+    expect(screen.getByText("Email")).toBeTruthy();
+    expect(screen.getByText("Active Work Projection Role")).toBeTruthy();
+    unmount3();
+  });
 });

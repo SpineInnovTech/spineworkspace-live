@@ -32,7 +32,7 @@
  *      Coworker absorbed into Twin)
  */
 
-import { readFileSync, readdirSync, statSync } from "fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "fs";
 import { join, relative } from "path";
 
 import { collectR13ViolationsForFile } from "./lib/architecture-r13-scan.mjs";
@@ -944,6 +944,258 @@ check("R24", "Orchestration avoids provider-named identity/secret resolvers", ()
   }
   return violations;
 });
+
+// Rule 27: Parameterized spinenetworkMCP contract — never expose bare mcp-gateway.spineworkspace.com
+check(
+  "R27",
+  "spinenetworkMCP parameterized contract & zero bare mcp-gateway.spineworkspace.com runner",
+  () => {
+    const violations = [];
+    const scanTargets = [
+      "scripts/spineworkspace-mcp-bridge.mjs",
+      "apps/web/app/api/mcp",
+      "apps/web/components/platform",
+      "apps/web/components/onboarding",
+      "apps/mcp-servers/src",
+      "services/mcp-connector/src",
+      "services/gateway/src/workbench-mcp-pool.ts",
+    ];
+
+    for (const target of scanTargets) {
+      const fullPath = join(ROOT, target);
+      if (!existsSync(fullPath)) continue;
+      const stat = statSync(fullPath);
+      if (stat.isFile()) {
+        const content = readFileSync(fullPath, "utf-8");
+        if (/mcp-gateway\.spineworkspace\.com/.test(content)) {
+          violations.push(
+            `${target}: exposes legacy bare runner host mcp-gateway.spineworkspace.com (must use https://mcp.spineworkspace.com with spinenetworkMCP parameters)`
+          );
+        }
+      } else {
+        scan(fullPath, /\.(ts|tsx|mjs|js)$/, (file) => {
+          const rel = relative(ROOT, file);
+          if (/\.(test|spec|challenge|adversarial)\.(ts|tsx|mjs|js)$/.test(rel)) return;
+          const content = readFileSync(file, "utf-8");
+          if (/mcp-gateway\.spineworkspace\.com/.test(content)) {
+            violations.push(
+              `${rel}: exposes legacy bare runner host mcp-gateway.spineworkspace.com (must use https://mcp.spineworkspace.com with spinenetworkMCP parameters)`
+            );
+          }
+        });
+      }
+    }
+
+    const bridgePath = join(ROOT, "scripts/spineworkspace-mcp-bridge.mjs");
+    if (existsSync(bridgePath)) {
+      const bridgeSrc = readFileSync(bridgePath, "utf-8");
+      for (const requiredEnv of [
+        "SPINEWORKSPACE_MCP_URL",
+        "SPINEWORKSPACE_TENANT_ID",
+        "SPINEWORKSPACE_ORGANIZATION_ID",
+        "SPINEWORKSPACE_CLIENT_ID",
+        "SPINEWORKSPACE_ACCOUNT_ID",
+      ]) {
+        if (!bridgeSrc.includes(requiredEnv)) {
+          violations.push(
+            `scripts/spineworkspace-mcp-bridge.mjs: missing required spinenetworkMCP parameter ${requiredEnv}`
+          );
+        }
+      }
+    }
+    return violations;
+  }
+);
+
+// Rule 28: MCP Pool convergence (29 ratified tools + discovered environments) & dynamic tenant binding
+check(
+  "R28",
+  "MCP Pool convergence (29 ratified semantic tools) & dynamic tenant binding (ADR-2026-10-08-02)",
+  () => {
+    const violations = [];
+    const contractPath = join(
+      ROOT,
+      "packages/contracts/src/platform/workbench-mcp-pool-evidence.ts"
+    );
+    if (existsSync(contractPath)) {
+      const contractSrc = readFileSync(contractPath, "utf-8");
+      if (!contractSrc.includes("SPINE_NETWORK_RATIFIED_TOOLS")) {
+        violations.push(
+          "packages/contracts/src/platform/workbench-mcp-pool-evidence.ts: must export SPINE_NETWORK_RATIFIED_TOOLS"
+        );
+      }
+      for (const plane of [
+        "Continuity & Context",
+        "Business Context & KPIs/Signals/Work",
+        "Twin & Governed Actions",
+      ]) {
+        if (!contractSrc.includes(plane)) {
+          violations.push(
+            `packages/contracts/src/platform/workbench-mcp-pool-evidence.ts: missing capability plane ${plane}`
+          );
+        }
+      }
+    }
+
+    const regPath = join(ROOT, "services/mcp-pool/src/registrations.ts");
+    if (existsSync(regPath)) {
+      const regSrc = readFileSync(regPath, "utf-8");
+      if (/allowedTenants:\s*\[\s*["']iw-customer-zero["']\s*\]/.test(regSrc)) {
+        violations.push(
+          'services/mcp-pool/src/registrations.ts: Spine MCP must not hardcode allowedTenants: ["iw-customer-zero"] (use allowedTenants: [] per ADR-2026-10-08-02)'
+        );
+      }
+    }
+    return violations;
+  }
+);
+
+// Rule 29: 13-Domain Product Site Doors, Domain-Contextual Pricing & Zero Role-Picker Onboarding
+check(
+  "R29",
+  "13-Domain Product Site nav, domain-contextual pricing & domain-driven onboarding (zero role-picker)",
+  () => {
+    const violations = [];
+    const pricingPath = join(
+      ROOT,
+      "packages/workbench-config/src/domain-pricing-contract.ts"
+    );
+    if (!existsSync(pricingPath)) {
+      violations.push(
+        "packages/workbench-config/src/domain-pricing-contract.ts: missing canonical 13-domain pricing contract"
+      );
+    } else {
+      const pricingSrc = readFileSync(pricingPath, "utf-8");
+      if (!pricingSrc.includes("ANNUAL_DISCOUNT_PERCENT: 20")) {
+        violations.push(
+          "packages/workbench-config/src/domain-pricing-contract.ts: must preserve 20% annual discount constant"
+        );
+      }
+    }
+
+    const onboardingPath = join(
+      ROOT,
+      "apps/web/components/onboarding/discover-onboarding.tsx"
+    );
+    if (existsSync(onboardingPath)) {
+      const onboardingSrc = readFileSync(onboardingPath, "utf-8");
+      if (/name=["']work-role["']/.test(onboardingSrc)) {
+        violations.push(
+          'apps/web/components/onboarding/discover-onboarding.tsx: must not render manual role-picker radio grid (name="work-role")'
+        );
+      }
+      if (!onboardingSrc.includes('"solution"')) {
+        violations.push(
+          "apps/web/components/onboarding/discover-onboarding.tsx: must support ?solution=<slug> query handoff"
+        );
+      }
+    }
+
+    const marketingEntryPath = join(ROOT, "apps/web/lib/auth/marketing-entry.ts");
+    if (existsSync(marketingEntryPath)) {
+      const entrySrc = readFileSync(marketingEntryPath, "utf-8");
+      if (!entrySrc.includes('"solution"')) {
+        violations.push(
+          "apps/web/lib/auth/marketing-entry.ts: resolveMarketingAuthEntry must support ?solution=<slug> handoff"
+        );
+      }
+    }
+    return violations;
+  }
+);
+
+// Rule 30: 13-Domain Workbench Single App Shell & Native Domain Views (Zero Stubs)
+check(
+  "R30",
+  "13-Domain Workbench single ia-app-shell & native domain view bindings",
+  () => {
+    const violations = [];
+    const resolverPath = join(
+      ROOT,
+      "apps/web/components/l1/domain-view-runtime-resolver.tsx"
+    );
+    if (existsSync(resolverPath)) {
+      const resolverSrc = readFileSync(resolverPath, "utf-8");
+      for (const requiredExport of [
+        "CSAtRiskView",
+        "ProductEngineeringDeploymentsView",
+        "ProductEngineeringCodeReviewsView",
+        "ProductEngineeringIncidentQueueView",
+      ]) {
+        if (!resolverSrc.includes(requiredExport)) {
+          violations.push(
+            `apps/web/components/l1/domain-view-runtime-resolver.tsx: missing native view binding ${requiredExport}`
+          );
+        }
+      }
+    }
+
+    const shellPath = join(ROOT, "apps/web/components/shell/app-shell.tsx");
+    if (existsSync(shellPath)) {
+      const shellSrc = readFileSync(shellPath, "utf-8");
+      if (!shellSrc.includes('data-testid="ia-app-shell"')) {
+        violations.push(
+          'apps/web/components/shell/app-shell.tsx: must preserve data-testid="ia-app-shell"'
+        );
+      }
+    }
+    return violations;
+  }
+);
+
+// Rule 31: Cross-Host Development Agent Continuity Plane & First-Class Host Adapters
+check(
+  "R31",
+  "Cross-Host Development Agent Continuity Plane & first-class host adapter registrations",
+  () => {
+    const violations = [];
+    for (const requiredFile of [
+      "docs/canon/DEVELOPMENT-AGENT-CONTINUITY.md",
+      "scripts/agent-continuity.mjs",
+      "docs/continuity/LATEST-HANDOFF.md",
+      "config/fabric/discovery/host-manifests/cursor.host-manifest.yaml",
+      "config/fabric/discovery/host-manifests/antigravity.host-manifest.yaml",
+      "config/fabric/discovery/host-manifests/kiro.host-manifest.yaml",
+    ]) {
+      if (!existsSync(join(ROOT, requiredFile))) {
+        violations.push(`${requiredFile}: missing required Development Agent Continuity artifact`);
+      }
+    }
+
+    const handoffPath = join(ROOT, "docs/continuity/LATEST-HANDOFF.md");
+    if (existsSync(handoffPath)) {
+      const handoffSrc = readFileSync(handoffPath, "utf-8");
+      if (/(?:\/Users\/[A-Za-z0-9._-]+|\/home\/[A-Za-z0-9._-]+)\//.test(handoffSrc)) {
+        violations.push(
+          "docs/continuity/LATEST-HANDOFF.md: contains unredacted machine home directory path"
+        );
+      }
+    }
+
+    const adaptersPath = join(ROOT, "config/hosts/host-adapters.json");
+    if (existsSync(adaptersPath)) {
+      const parsed = JSON.parse(readFileSync(adaptersPath, "utf-8"));
+      const registeredIds = new Set((parsed.adapters || []).map((a) => a.id));
+      for (const requiredHost of [
+        "antigravity",
+        "kiro",
+        "cursor",
+        "claude-code",
+        "codex",
+        "devin",
+        "opencode",
+        "windsurf",
+      ]) {
+        if (!registeredIds.has(requiredHost)) {
+          violations.push(
+            `config/hosts/host-adapters.json: missing first-class host adapter registration for "${requiredHost}"`
+          );
+        }
+      }
+    }
+    return violations;
+  }
+);
 
 // Summary
 console.log("\n" + "═".repeat(60));

@@ -3,8 +3,9 @@ import Link from "next/link";
 
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote } from "@/components/product-sections";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import { ROUTE_HERO } from "@/lib/route-content";
+import { lead } from "@/lib/scan-copy";
 
 /**
  * /platform/workbench — SpineWorkspace Product Website Content Master
@@ -48,43 +49,31 @@ export function WorkbenchPage() {
     <ProductFrame>
       <PageHero hero={hero} />
 
-      {SECTIONS.map((section, index) => (
-        <section
-          className={`ws-home-section ${index % 2 === 1 ? "ws-home-section-soft" : ""}`}
-          aria-labelledby={section.id}
-          key={section.id}
-        >
-          <div className="ws-section-intro">
-            <h2 id={section.id}>{section.title}</h2>
-          </div>
-          <div className="ws-prose-stack">
-            {section.body.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      ))}
-
-      <section className="ws-home-section" aria-label="What a view and authorization determine">
+      <section className="ws-home-section" aria-labelledby="wb-points">
+        <div className="ws-section-intro">
+          <h2 id="wb-points">Where the work happens</h2>
+        </div>
+        <div className="ws-card-grid">
+          {SECTIONS.map((section) => (
+            <article className="ws-content-card" key={section.id}>
+              <h3 id={section.id}>{section.title}</h3>
+              <p>{lead(section.body[0] ?? "")}</p>
+            </article>
+          ))}
+        </div>
         <p className="ws-home-note">
           A view determines what is relevant to you. Authorization determines what you can see and do.
         </p>
       </section>
 
-      <section className="ws-final-cta ws-page-final-cta" aria-labelledby="wb-final">
-        <div>
-          <p className="ws-eyebrow">MEET YOUR TWIN</p>
-          <h2 id="wb-final">Prepare the next step with your Twin.</h2>
-        </div>
-        <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href="/platform/twin">
-            Meet your Twin <ArrowRight size={16} />
-          </Link>
-          <Link className="ws-btn ws-btn-secondary" href="/demo">
-            Walk through an example
-          </Link>
-        </div>
-      </section>
+      <PageFinalCta
+        titleId="wb-final"
+        title="Prepare the next step with your Twin."
+        actions={[
+          { href: "/platform/twin", label: "Meet your Twin" },
+          { href: "/demo", label: "Walk through an example", variant: "secondary" },
+        ]}
+      />
 
       <ClaimNote />
     </ProductFrame>

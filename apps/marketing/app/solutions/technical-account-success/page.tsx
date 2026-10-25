@@ -1,21 +1,32 @@
 import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 
-import { TechnicalAccountSuccessPage } from "@/components/pages/technical-account-success-page";
+import { DomainDoor } from "@/components/domain-door";
+import { launchSolutionByApexPath, launchSolutionOrigin } from "@/lib/launch-solutions";
 import { ROUTE_HERO } from "@/lib/route-content";
 
-const hero = ROUTE_HERO["/solutions/technical-account-success"];
+const PATH = "/solutions/technical-account-success" as const;
+const hero = ROUTE_HERO[PATH];
 
 export const metadata: Metadata = {
   title: hero.title,
   description: hero.description,
-  alternates: { canonical: "/solutions/technical-account-success" },
-  openGraph: {
-    title: hero.title,
-    description: hero.description,
-    url: "/solutions/technical-account-success",
-  },
+  alternates: { canonical: PATH },
 };
 
-export default function Page() {
-  return <TechnicalAccountSuccessPage />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = searchParams ? await searchParams : {};
+  const isPreview = sp.preview === "1" || process.env.NODE_ENV === "development";
+  const door = launchSolutionByApexPath(PATH);
+  if (!door) return null;
+
+  if (isPreview) {
+    return <DomainDoor id={door.id} />;
+  }
+
+  permanentRedirect(`${launchSolutionOrigin(door)}/`);
 }

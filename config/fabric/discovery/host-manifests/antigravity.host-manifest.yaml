@@ -1,0 +1,29 @@
+# HostManifest for Google Antigravity — registry-driven discovery contract.
+apiVersion: spineworkspace.io/v1
+kind: HostManifest
+metadata:
+  id: host.antigravity
+  version: 0.1.0
+  owner: platform
+spec:
+  hostRef: host.antigravity
+  adapterRef: discovery-adapters/generic-v1
+  discoveryContractVersion: discovery-0.1.0
+  inspection:
+    installationRootSignal: installationRoot
+    fileProbes:
+      - id: antigravity-gemini-rules
+        relativePath: GEMINI.md
+        surface: host
+      - id: antigravity-skills-pack
+        relativePath: .agents/skills
+        surface: skills
+  supportedSurfaces:
+    - host
+    - tools
+    - mcp
+    - plugins
+    - skills
+    - agents
+    - models
+    - workflows

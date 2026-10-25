@@ -33,7 +33,7 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: "pnpm --filter @spineworkspace/web dev",
+    command: "pnpm --filter @spineworkspace/web dev --webpack",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,

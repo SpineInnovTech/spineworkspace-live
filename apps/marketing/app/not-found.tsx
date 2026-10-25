@@ -13,7 +13,6 @@ export default function NotFound() {
     <ProductFrame>
       <section className="ws-page-hero ws-page-hero-centered" aria-labelledby="not-found-title">
         <div className="ws-page-hero-copy">
-          <p className="ws-eyebrow">404</p>
           <h1 id="not-found-title" className="ws-page-title">
             We couldn&rsquo;t find that page.
           </h1>

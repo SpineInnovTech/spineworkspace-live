@@ -95,6 +95,8 @@ export interface ContextReadSnapshot {
   workRoot?: WorkRootContext | null;
   /** Tenant-scoped neighborhood signals feeding 08.6 ranking. */
   signals?: RankingSignalInput[];
+  /** Goals canvas slice from Spine Neon (v2 §8.4). */
+  goalsContext?: import("@spineworkspace/context-contracts").GoalsCanvasSlice | null;
 }
 
 export interface LastFormedEntity360Snapshot {
@@ -692,6 +694,7 @@ export function createContextFetchService(ports: ContextFetchPorts) {
           ranking,
           businessContext,
           ...(snapshot.canonicalSpine ? { canonicalSpine: snapshot.canonicalSpine } : {}),
+          ...(snapshot.goalsContext ? { goalsContext: snapshot.goalsContext } : {}),
           expiresAt: ports.expiresAt(now),
         };
 

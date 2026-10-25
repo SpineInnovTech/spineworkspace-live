@@ -553,5 +553,18 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
         expect(screen.getByTestId("trace-id").textContent).toContain("trc_live_chat_12345");
       });
     });
+
+    it("dynamically formats supermemoryContainer from authenticated user session", async () => {
+      render(<TwinChatView />);
+
+      const traceBtn = screen.getByTestId("toggle-trace-btn");
+      fireEvent.click(traceBtn);
+
+      await waitFor(() => {
+        expect(screen.getByTestId("trace-inspector")).toBeDefined();
+      });
+      const matches = screen.getAllByText(/sw:tenant_tenant-spineworkspace:user_usr-sales-1/);
+      expect(matches.length).toBeGreaterThanOrEqual(1);
+    });
   });
 });

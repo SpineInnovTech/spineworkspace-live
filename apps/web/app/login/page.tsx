@@ -68,11 +68,29 @@ function LoginContent() {
   if (!projectId) {
     return (
       <AuthHeroShell caption="One Auth is required to enter SpineWorkspace.">
-        <div role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-5">
-          <h2 className="font-semibold text-foreground">Sign-in is temporarily unavailable</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            The identity provider is not configured for this environment. No workspace session has been created.
-          </p>
+        <div className="space-y-5">
+          <div role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-5">
+            <h2 className="font-semibold text-foreground">Sign-in is temporarily unavailable</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              The identity provider is not configured for this environment. No workspace session has been created.
+            </p>
+          </div>
+          <div className="text-xs text-muted-foreground space-y-1.5">
+            <p>
+              Don&apos;t have an account?{" "}
+              <Link
+                href={crossAuthLink("signup", entry)}
+                className="text-primary hover:underline"
+              >
+                Sign up
+              </Link>
+            </p>
+            <p>
+              <Link href="/" className="text-primary hover:underline">
+                Back to home
+              </Link>
+            </p>
+          </div>
         </div>
       </AuthHeroShell>
     );

@@ -3,8 +3,9 @@ import Link from "next/link";
 
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote } from "@/components/product-sections";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import { ROUTE_HERO } from "@/lib/route-content";
+import { lead } from "@/lib/scan-copy";
 
 /**
  * /platform/twin — SpineWorkspace Product Website Content Master (Refined,
@@ -65,37 +66,28 @@ export function TwinPage() {
         </ul>
       </section>
 
-      {SECTIONS.map((section, index) => (
-        <section
-          className={`ws-home-section ${index % 2 === 0 ? "ws-home-section-soft" : ""}`}
-          aria-labelledby={section.id}
-          key={section.id}
-        >
-          <div className="ws-section-intro">
-            <h2 id={section.id}>{section.title}</h2>
-          </div>
-          <div className="ws-prose-stack">
-            {section.body.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      ))}
-
-      <section className="ws-final-cta ws-page-final-cta" aria-labelledby="twin-final">
-        <div>
-          <p className="ws-eyebrow">GOVERNED FOLLOW-THROUGH</p>
-          <h2 id="twin-final">Understand how actions are governed.</h2>
+      <section className="ws-home-section ws-home-section-soft" aria-labelledby="twin-bounds">
+        <div className="ws-section-intro">
+          <h2 id="twin-bounds">What the Twin is allowed to do</h2>
         </div>
-        <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href="/platform/runtime">
-            Explore Runtime <ArrowRight size={16} />
-          </Link>
-          <Link className="ws-btn ws-btn-secondary" href="/demo">
-            See a guided workflow
-          </Link>
+        <div className="ws-card-grid">
+          {SECTIONS.map((section) => (
+            <article className="ws-content-card" key={section.id}>
+              <h3 id={section.id}>{section.title}</h3>
+              <p>{lead(section.body[0] ?? "")}</p>
+            </article>
+          ))}
         </div>
       </section>
+
+      <PageFinalCta
+        titleId="twin-final"
+        title="Understand how actions are governed."
+        actions={[
+          { href: "/platform/runtime", label: "Explore Runtime" },
+          { href: "/demo", label: "See a guided workflow", variant: "secondary" },
+        ]}
+      />
 
       <ClaimNote />
     </ProductFrame>

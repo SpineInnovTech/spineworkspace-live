@@ -73,4 +73,32 @@ describe("durable role selection before discovery", () => {
     expect(response.status).toBe(403);
     expect(await response.json()).toMatchObject({ error: "work_role_denied" });
   });
+  it("accepts canonical entryDomain and routes directly to domain dashboard", async () => {
+    upstream.fetch
+      .mockResolvedValueOnce(Response.json({ success: true, work_profile: { role: "sales-rep", projectionId: "sales" } }))
+      .mockResolvedValueOnce(Response.json({ ...identity, work_profile: { role: "sales-rep", projectionId: "sales" }, allowed_domains: ["sales", "personal"] }));
+    const response = await routes.POST(request({ role: "sales-rep", entryDomain: "sales" }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      tenantId: "dynamic-tenant",
+      next: "/workspace/work/sales/dashboard",
+    });
+  });
+  it("resolves domain aliases to canonical domain dashboard", async () => {
+    upstream.fetch
+      .mockResolvedValueOnce(Response.json({ success: true, work_profile: { role: "sales-rep", projectionId: "sales" } }))
+      .mockResolvedValueOnce(Response.json({ ...identity, work_profile: { role: "sales-rep", projectionId: "sales" }, allowed_domains: ["sales", "personal"] }));
+    const response = await routes.POST(request({ role: "sales-rep", entryDomain: "cs" }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      tenantId: "dynamic-tenant",
+      next: "/workspace/work/account-success/dashboard",
+    });
+  });
+  it("rejects invalid entryDomain with 400 entry_domain_invalid", async () => {
+    const response = await routes.POST(request({ role: "sales-rep", entryDomain: "not-a-real-domain" }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: "entry_domain_invalid" });
+    expect(upstream.fetch).not.toHaveBeenCalled();
+  });
 });

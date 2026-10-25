@@ -13,6 +13,29 @@ describe("marketing domain auth entry", () => {
     expect(resolveMarketingAuthEntry(login.searchParams)).toEqual(signup);
   });
 
+  it("resolves ?solution= slugs to canonical operational projections and default views", () => {
+    expect(resolveMarketingAuthEntry(new URLSearchParams("solution=account-success"))).toEqual({
+      next: "/workspace/work/account-success/dashboard",
+      entryDomain: "account-success",
+    });
+    expect(resolveMarketingAuthEntry(new URLSearchParams("solution=product-engineering"))).toEqual({
+      next: "/workspace/work/productengineering/dashboard",
+      entryDomain: "productengineering",
+    });
+    expect(resolveMarketingAuthEntry(new URLSearchParams("solution=human-resources"))).toEqual({
+      next: "/workspace/work/humanresources/dashboard",
+      entryDomain: "humanresources",
+    });
+    expect(resolveMarketingAuthEntry(new URLSearchParams("solution=founder-ops"))).toEqual({
+      next: "/workspace/work/founderops/company-overview",
+      entryDomain: "founderops",
+    });
+    expect(resolveMarketingAuthEntry(new URLSearchParams("entry_domain=sales"))).toEqual({
+      next: "/workspace/work/sales/dashboard",
+      entryDomain: "sales",
+    });
+  });
+
   it("keeps founder operations on the registered company overview view", () => {
     expect(resolveMarketingAuthEntry(new URLSearchParams("entry_domain=founderops")).next)
       .toBe("/workspace/work/founderops/company-overview");

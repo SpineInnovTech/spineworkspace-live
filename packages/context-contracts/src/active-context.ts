@@ -461,6 +461,8 @@ export interface ActiveContextBundle {
   businessContext?: BusinessContextAlignment | null;
   /** Present when the fabric query reached Neon for this tenant. */
   canonicalSpine?: CanonicalSpineContext | null;
+  /** Goals-based organization context (v2 §8.4); optional for backward compatibility. */
+  goalsContext?: import("./goals-canvas.js").GoalsCanvasSlice | null;
   expiresAt: string;
 }
 
@@ -588,6 +590,7 @@ export interface BudgetedActiveContextSelection {
     businessContext: BusinessContextAlignment | null;
     ranking: ContextRanking | null;
     sourceRefs: string[];
+    goalsContext?: import("./goals-canvas.js").GoalsCanvasSlice | null;
   };
   canonicalEntities: {
     selection: SelectionContext;
@@ -715,6 +718,7 @@ export function allocateActiveContextBudget(
       businessContext: trimmedBusinessContext,
       ranking: safe.ranking ?? null,
       sourceRefs: [...workRefs],
+      goalsContext: safe.goalsContext ?? null,
     },
     canonicalEntities: {
       selection: safe.selection,

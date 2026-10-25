@@ -1,8 +1,58 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { decideContextActions } from "@/components/context-actions/context-action-slot";
 import { loadMyWorkProjection, loadProjectionRoute } from "./projection-route-loader";
 import { type AuthenticatedProjectionContext } from "../../../services/gateway/src/projections";
+
+describe("scoped Workbench transport", () => {
+  it.each(["personal", "wrong-team", "missing-access"] as const)("rejects %s echoes under a requested Team destination", async (mismatch) => {
+    const actor = authority("scope-fixture");
+    const profile = configuredProfile(actor);
+    const result = await loadProjectionRoute({
+      viewPath: "tickets", projectionId: "support", gatewayOrigin: "https://gateway.spineworkspace.com",
+      requestHeaders: new Headers(), scope: { scope: "team", teamId: "team-a" },
+      canvas: { query: async () => ({ status: 200, body: {
+        profile, payload: composedPayload(actor, profile), activeContextState: "not_requested",
+        activeScope: mismatch === "personal" ? "personal" : "team",
+        activeTeamId: mismatch === "wrong-team" ? "team-b" : "team-a",
+        scopeAccess: { teamIds: mismatch === "missing-access" ? [] : ["team-a"], organization: false },
+      } }) },
+    });
+    expect(result.status).toBe("forbidden");
+  });
+
+  it("accepts the verified requested Team scope and denies an ungranted Organization echo", async () => {
+    const actor = authority("scope-fixture");
+    const profile = configuredProfile(actor);
+    for (const scope of ["team", "organization"] as const) {
+      const result = await loadProjectionRoute({
+        viewPath: "tickets", projectionId: "support", gatewayOrigin: "https://gateway.spineworkspace.com",
+        requestHeaders: new Headers(), scope: { scope, teamId: "team-a" },
+        canvas: { query: async () => ({ status: 200, body: {
+          profile, payload: composedPayload(actor, profile), activeContextState: "not_requested",
+          activeScope: scope, activeTeamId: "team-a", scopeAccess: { teamIds: ["team-a"], organization: false },
+        } }) },
+      });
+      expect(result.status).toBe(scope === "team" ? "ready" : "forbidden");
+    }
+  });
+
+  it.each(["team", "organization"] as const)("does not replace %s work with an unscoped REST result", async (scope) => {
+    const actor = authority("scope-fixture");
+    const profile = configuredProfile(actor);
+    const fetcher = vi.fn(async (url: RequestInfo | URL) => Response.json(
+      new URL(String(url)).pathname.endsWith("/profile") ? { profile } : composedPayload(actor, profile)
+    ));
+    const result = await loadProjectionRoute({
+      viewPath: "tickets", projectionId: "support", gatewayOrigin: "https://gateway.test.spineworkspace.com",
+      requestHeaders: new Headers({ authorization: "Bearer fixture" }),
+      scope: { scope, teamId: scope === "team" ? "fixture-team" : undefined },
+      canvas: null, fetcher,
+    });
+    expect(result.status).toBe("error");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+});
 
 function authority(tenantId: string): AuthenticatedProjectionContext {
   return {
@@ -176,6 +226,7 @@ function contextBundle(authenticated: AuthenticatedProjectionContext, entityId: 
     tenantId: authenticated.tenantId,
     principal: {
       principalId: authenticated.principalId,
+      workspaceId: authenticated.workspaceId,
       sessionId: "session-1",
       roles: authenticated.roleIds,
       permissions: authenticated.permissions,
@@ -198,7 +249,7 @@ function contextBundle(authenticated: AuthenticatedProjectionContext, entityId: 
     freshness: { status: "recent", sources: [] },
     uncertainty: { items: [], unresolvedLinkCount: 0 },
     returnState: {
-      route: "/workspace/work/tickets",
+      route: "/work/tickets",
       projectionId: "support",
       selectionId: entityId,
       ownerId: entityId,
@@ -207,6 +258,256 @@ function contextBundle(authenticated: AuthenticatedProjectionContext, entityId: 
     composedAt: stamp,
   };
 }
+
+describe("authorized URL entity selection", () => {
+  function fixture() {
+    const actor = authority("selected-tenant");
+    const profile = configuredProfile(actor, "ticket-a");
+    const payload = composedPayload(actor, profile);
+    Object.assign(payload.workbench.entities, {
+      support_case: [{
+        id: "ticket-b", entity_type: "support_case", name: "Authorized case",
+        tenant_id: actor.tenantId, metadata: {},
+        created_at: "2026-08-09T08:00:00.000Z", updated_at: "2026-08-09T08:00:00.000Z",
+      }],
+    });
+    const context = {
+      ...contextBundle(actor, "ticket-b"),
+      principal: { ...contextBundle(actor, "ticket-b").principal, workspaceId: actor.workspaceId },
+      selection: { entityId: "ticket-b", entityType: "support_case", fields: {} },
+    };
+    return { actor, profile, payload, context };
+  }
+
+  it.each(["rest", "rpc", "my-work"] as const)("replaces prior context through %s only after checking the authorized slice", async (transport) => {
+    const { actor, profile, payload, context } = fixture();
+    const requests: Array<{ path: string; init?: RequestInit }> = [];
+    const fetcher: typeof fetch = async (input, init) => {
+      const path = new URL(String(input)).pathname;
+      requests.push({ path, init });
+      if (path.endsWith("/profile")) return Response.json({ profile });
+      if (path.includes("/compose/")) return Response.json(payload);
+      return Response.json(context);
+    };
+    const canvas = transport === "rest" ? null : {
+      query: async () => ({ status: 200, body: {
+        profile, payload, activeContext: contextBundle(actor, "ticket-a"), activeContextState: "available",
+      } }),
+    };
+    const input = {
+      viewPath: "tickets", requestHeaders: new Headers({ authorization: "Bearer verified-session", "x-tenant-id": "attacker" }),
+      gatewayOrigin: "https://gateway.spineworkspace.com", selection: { entityId: "ticket-b" }, fetcher, canvas,
+    };
+    const result = transport === "my-work" ? await loadMyWorkProjection(input) : await loadProjectionRoute(input);
+    expect(result.status).toBe("ready");
+    if (result.status !== "ready") throw new Error("Expected authorized selection");
+    expect(result.activeContextState).toBe("available");
+    expect(result.activeContext?.selection.entityId).toBe("ticket-b");
+    expect(result.profile.dimensions.activeEntityId).toBe("ticket-a");
+    expect(result.authorityKey).not.toContain(":entity:");
+    const contextReads = requests.filter(({ path }) => path.endsWith("context:fetch"));
+    expect(contextReads).toHaveLength(1);
+    expect(JSON.parse(String(contextReads[0].init?.body))).toMatchObject({
+      projection: { projectionId: "support", viewId: "tickets" },
+      selection: { entityId: "ticket-b", entityType: "support_case" },
+    });
+    const headers = new Headers(contextReads[0].init?.headers);
+    expect(headers.get("authorization")).toBe("Bearer verified-session");
+    expect(headers.has("x-tenant-id")).toBe(false);
+  });
+
+  it("denies a requested entity outside the authorized compose slice without fetching it", async () => {
+    const { profile, payload } = fixture();
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => String(input).includes("/profile") ? Response.json({ profile }) : Response.json(payload));
+    const result = await loadProjectionRoute({
+      viewPath: "tickets", requestHeaders: new Headers(), gatewayOrigin: "https://gateway.spineworkspace.com",
+      selection: { entityId: "unscoped-secret" }, fetcher,
+    });
+    expect(result.status).toBe("forbidden");
+    expect(fetcher.mock.calls.some(([url]) => String(url).includes("context:fetch"))).toBe(false);
+  });
+
+  it.each(["entity", "type", "tenant", "principal", "workspace", "projection", "view"] as const)("rejects a context with mismatched %s authority", async (dimension) => {
+    const { profile, payload, context } = fixture();
+    if (dimension === "entity") context.selection.entityId = "ticket-a";
+    if (dimension === "type") context.selection.entityType = "account";
+    if (dimension === "tenant") context.tenantId = "other-tenant";
+    if (dimension === "principal") context.principal.principalId = "other-principal";
+    if (dimension === "workspace") context.principal.workspaceId = "other-workspace";
+    if (dimension === "projection") context.projection.projectionId = "sales";
+    if (dimension === "view") context.projection.viewId = "dashboard";
+    const result = await loadProjectionRoute({
+      viewPath: "tickets", requestHeaders: new Headers(), gatewayOrigin: "https://gateway.spineworkspace.com",
+      selection: { entityId: "ticket-b" },
+      fetcher: async (input) => String(input).includes("/profile") ? Response.json({ profile })
+        : String(input).includes("/compose/") ? Response.json(payload) : Response.json(context),
+    });
+    expect(result.status).toBe("forbidden");
+  });
+
+  it.each(["failed", "malformed", "missing-workspace", "denied"] as const)("never retains the previous RPC owner after a %s selected-context read", async (state) => {
+    const { actor, profile, payload, context } = fixture();
+    const response = state === "failed" ? new Response(null, { status: 503 })
+      : state === "denied" ? new Response(null, { status: 403 })
+      : state === "malformed" ? Response.json({ broken: true })
+      : Response.json({ ...context, principal: { ...context.principal, workspaceId: undefined } });
+    const result = await loadProjectionRoute({
+      viewPath: "tickets", requestHeaders: new Headers(), gatewayOrigin: "https://gateway.spineworkspace.com",
+      selection: { entityId: "ticket-b" }, fetcher: async () => response,
+      canvas: { query: async () => ({ status: 200, body: {
+        profile, payload, activeContext: contextBundle(actor, "ticket-a"), activeContextState: "available",
+      } }) },
+    });
+    if (state === "denied") expect(result.status).toBe("forbidden");
+    else {
+      expect(result.status).toBe("ready");
+      if (result.status !== "ready") throw new Error("Expected context unavailable");
+      expect(result.activeContext).toBeNull();
+      expect(result.activeContextState).toBe(state === "malformed" ? "malformed" : "unavailable");
+    }
+  });
+});
+
+describe("default profile entity context authority", () => {
+  it.each(["rest", "rpc"] as const)("accepts a matching default context on %s without changing the composition identity", async (transport) => {
+    const actor = authority("default-context");
+    const profile = configuredProfile(actor, "ticket-a");
+    const payload = composedPayload(actor, profile);
+    const context = contextBundle(actor, "ticket-a");
+    const result = await loadProjectionRoute({
+      viewPath: "tickets", requestHeaders: new Headers(), gatewayOrigin: "https://gateway.spineworkspace.com",
+      canvas: transport === "rpc" ? { query: async () => ({ status: 200, body: { profile, payload, activeContext: context, activeContextState: "available" } }) } : null,
+      fetcher: async (input) => String(input).includes("/profile") ? Response.json({ profile })
+        : String(input).includes("/compose/") ? Response.json(payload) : Response.json(context),
+    });
+    expect(result.status).toBe("ready");
+    if (result.status !== "ready") throw new Error("Expected trusted context");
+    expect(result.activeContextState).toBe("available");
+    expect(result.activeContext?.selection.entityId).toBe("ticket-a");
+    expect(result.authorityKey).not.toContain(":entity:");
+  });
+
+  it.each(["rest", "rpc"] as const)("rejects mismatched default context dimensions on %s", async (transport) => {
+    for (const field of ["tenant", "principal", "workspace", "projection", "view", "entity", "type", "return-owner"] as const) {
+      const actor = authority("default-context");
+      const profile = configuredProfile(actor, "ticket-a");
+      const payload = composedPayload(actor, profile);
+      const context = contextBundle(actor, "ticket-a");
+      if (field === "tenant") context.tenantId = "other";
+      if (field === "principal") context.principal.principalId = "other";
+      if (field === "workspace") context.principal.workspaceId = "other";
+      if (field === "projection") context.projection.projectionId = "other";
+      if (field === "view") context.projection.viewId = "other";
+      if (field === "entity") context.selection.entityId = "other";
+      if (field === "type") context.selection.entityType = "other";
+      if (field === "return-owner") context.returnState.ownerId = "other";
+      const result = await loadProjectionRoute({
+        viewPath: "tickets", requestHeaders: new Headers(), gatewayOrigin: "https://gateway.spineworkspace.com",
+        canvas: transport === "rpc" ? { query: async () => ({ status: 200, body: { profile, payload, activeContext: context, activeContextState: "available" } }) } : null,
+        fetcher: async (input) => String(input).includes("/profile") ? Response.json({ profile })
+          : String(input).includes("/compose/") ? Response.json(payload) : Response.json(context),
+      });
+      expect(result.status, field).toBe("forbidden");
+    }
+  });
+
+  it.each(["workspace", "view", "profile-owner"] as const)("withholds default context when %s proof is missing", async (field) => {
+    const actor = authority("default-context");
+    const profile = configuredProfile(actor, field === "profile-owner" ? null : "ticket-a");
+    const context = contextBundle(actor, "ticket-a");
+    const { workspaceId: _workspace, ...principal } = context.principal;
+    const { viewId: _view, ...projection } = context.projection;
+    const result = await loadProjectionRoute({
+      viewPath: "tickets", requestHeaders: new Headers(), gatewayOrigin: "https://gateway.spineworkspace.com",
+      canvas: { query: async () => ({ status: 200, body: { profile, payload: composedPayload(actor, profile),
+        activeContext: { ...context, principal: field === "workspace" ? principal : context.principal, projection: field === "view" ? projection : context.projection }, activeContextState: "available" } }) },
+    });
+    expect(result.status).toBe("ready");
+    if (result.status !== "ready") throw new Error("Expected withheld context");
+    expect(result.activeContext).toBeNull();
+    expect(result.activeContextState).toBe("unavailable");
+  });
+});
+
+describe("verified Work context continuity", () => {
+  function fixture() {
+    const actor = authority("work-context");
+    const profile = configuredProfile(actor, "ticket-a");
+    const payload = composedPayload(actor, profile);
+    Object.assign(payload.workbench.entities, { ticket: ["ticket-a", "ticket-b"].map(id => ({
+      id, entity_type: "ticket", name: id, tenant_id: actor.tenantId, metadata: {},
+      created_at: "2026-08-09T08:00:00.000Z", updated_at: "2026-08-09T08:00:00.000Z",
+    })) });
+    const context = {
+      ...contextBundle(actor, "ticket-b"),
+      returnState: { ...contextBundle(actor, "ticket-b").returnState, workId: "work-1" },
+      workRoot: { workId: "work-1", title: "Verified work", status: "open", priority: "medium", linkedEntityId: "ticket-b", updatedAt: "2026-08-09T08:00:00.000Z", neighborhood: { entityIds: ["ticket-b"] }, source: "spine_work_item" },
+    };
+    return { actor, profile, payload, context };
+  }
+
+  it.each(["rest", "rpc"] as const)("forwards the Work hint through the existing %s context read and binds the returned root", async (transport) => {
+    const { profile, payload, context } = fixture();
+    const bodies: Record<string, unknown>[] = [];
+    const result = await loadProjectionRoute({
+      viewPath: "tickets", requestHeaders: new Headers(), gatewayOrigin: "https://gateway.spineworkspace.com",
+      selection: { entityId: "ticket-b", workId: "work-1" },
+      canvas: transport === "rpc" ? { query: async () => ({ status: 200, body: { profile, payload, activeContextState: "not_requested" } }) } : null,
+      fetcher: async (input, init) => {
+        if (String(input).includes("/profile")) return Response.json({ profile });
+        if (String(input).includes("/compose/")) return Response.json(payload);
+        bodies.push(JSON.parse(String(init?.body)));
+        return Response.json(context);
+      },
+    });
+    expect(bodies).toEqual([expect.objectContaining({ workId: "work-1", selection: { entityId: "ticket-b", entityType: "ticket" }, returnState: expect.objectContaining({ workId: "work-1" }) })]);
+    expect(result.status).toBe("ready");
+    if (result.status !== "ready") throw new Error("Expected verified Work");
+    expect(result.workContextState).toBe("available");
+    expect(result.activeContext?.workRoot?.workId).toBe("work-1");
+    expect(result.profile.dimensions.activeWorkId).toBeNull();
+  });
+
+  it("uses the trusted profile owner when only a Work hint is supplied and permits another readable linked entity", async () => {
+    const { actor, profile, payload, context } = fixture();
+    let body: unknown;
+    const result = await loadProjectionRoute({
+      viewPath: "tickets", requestHeaders: new Headers(), gatewayOrigin: "https://gateway.spineworkspace.com",
+      selection: { workId: "work-1" },
+      canvas: { query: async () => ({ status: 200, body: { profile, payload, activeContextState: "not_requested" } }) },
+      fetcher: async (_input, init) => { body = JSON.parse(String(init?.body)); return Response.json({ ...contextBundle(actor, "ticket-a"), workRoot: context.workRoot }); },
+    });
+    expect(body).toMatchObject({ workId: "work-1", selection: { entityId: "ticket-a" } });
+    expect(result.status).toBe("ready");
+    if (result.status !== "ready") throw new Error("Expected readable Work neighborhood");
+    expect(result.workContextState).toBe("available");
+  });
+
+  it.each(["work-id", "unreadable-link", "return-work"] as const)("rejects mismatched %s without retaining prior Work context", async (field) => {
+    const { profile, payload, context } = fixture();
+    if (field === "work-id") context.workRoot.workId = "other-work";
+    if (field === "unreadable-link") context.workRoot.linkedEntityId = "unreadable-task";
+    if (field === "return-work") context.returnState.workId = "other-work";
+    const result = await loadProjectionRoute({
+      viewPath: "tickets", requestHeaders: new Headers(), gatewayOrigin: "https://gateway.spineworkspace.com", selection: { entityId: "ticket-b", workId: "work-1" },
+      canvas: { query: async () => ({ status: 200, body: { profile, payload, activeContextState: "not_requested" } }) }, fetcher: async () => Response.json(context),
+    });
+    expect(result.status).toBe("forbidden");
+  });
+
+  it("keeps the entity view available while an unresolved Work root stays explicitly unavailable", async () => {
+    const { actor, profile, payload } = fixture();
+    const result = await loadProjectionRoute({
+      viewPath: "tickets", requestHeaders: new Headers(), gatewayOrigin: "https://gateway.spineworkspace.com", selection: { entityId: "ticket-b", workId: "missing-work" },
+      canvas: { query: async () => ({ status: 200, body: { profile, payload, activeContextState: "not_requested" } }) }, fetcher: async () => Response.json(contextBundle(actor, "ticket-b")),
+    });
+    expect(result.status).toBe("ready");
+    if (result.status !== "ready") throw new Error("Expected entity view");
+    expect(result.activeContextState).toBe("available");
+    expect(result.workContextState).toBe("unavailable");
+    expect(result.activeContext?.workRoot).toBeUndefined();
+  });
+});
 
 describe("server projection route loader", () => {
   it("opens My Work on the profile home view and ignores a client tenant", async () => {
@@ -389,7 +690,7 @@ describe("server projection route loader", () => {
     expect(contextRequestBody).toMatchObject({
       selection: { entityId: selectedEntityId, entityType: "ticket" },
       returnState: {
-        route: "/workspace/work/support/tickets",
+        route: "/work/domains/support/tickets",
         projectionId: "support",
         selectionId: selectedEntityId,
         ownerId: selectedEntityId,
@@ -410,7 +711,7 @@ describe("server projection route loader", () => {
         viewId: "tickets",
         selectionId: selectedEntityId,
         selectionType: "ticket",
-        returnRoute: "/workspace/work/tickets",
+        returnRoute: "/work/tickets",
         owner: { kind: "record", id: selectedEntityId },
       },
       capabilityIds: [],

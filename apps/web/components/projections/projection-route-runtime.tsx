@@ -5,14 +5,19 @@
 // Part of the User path: Workbench resolves role-specific View → context:fetch → bundle → render.
 
 import { useLayoutEffect, useState, type ComponentType, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { WorkRegionSlots } from "@/components/projections/work-region-slots";
-import { WorkContextRail } from "@/components/projections/work-context-rail";
+import { KpiStrip, WorkContextRail } from "@/components/projections/work-context-rail";
+import { WorkbenchScopedContextRibbon } from "@/components/workbench/workbench-scoped-context-ribbon";
 import { approveWorkbenchCapabilityPlan } from "@/lib/workbench/governed-capability-flow";
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 import type { CanvasBlockDefinition } from "@/lib/projection-registry/registry";
 import { PublishNavSummary } from "@/lib/hooks/use-nav-summary";
+
+function PublishWorkbenchScope(_props: { scope: unknown }) {
+  return null;
+}
 
 function RouteState({
   name,
@@ -32,7 +37,7 @@ function RouteState({
       {recovery !== "none" && (
         <div className="flex flex-wrap items-center gap-3 pl-6">
           <a
-            href="/workspace/home"
+            href="/home"
             className="inline-flex min-h-10 items-center rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Go to Home
@@ -61,6 +66,7 @@ function RouteState({
  */
 function qaViewFor(viewPath?: string): ComponentType | null {
   if (
+    process.env.NODE_ENV === "production" ||
     typeof window === "undefined" ||
     !(window as any).__WORKBENCH_QA_MODE__ ||
     !(window as any).__WORKBENCH_PROJECTION__ ||
@@ -77,12 +83,8 @@ function qaViewFor(viewPath?: string): ComponentType | null {
   const department =
     (window as any).__WORKBENCH_PROJECTION__?.workspace?.department ??
     (window as any).__WORKBENCH_PROJECTION__?.workspace?.projectionId ??
-    "account-success";
-  return (
-    getRuntimeDomainView(String(department), viewPath) ??
-    getRuntimeDomainView("account-success", viewPath) ??
-    null
-  );
+    "";
+  return getRuntimeDomainView(String(department), viewPath) ?? null;
 }
 
 export function ProjectionRouteRuntime({
@@ -120,6 +122,9 @@ export function ProjectionRouteRuntime({
 
   const router = useRouter();
 
+  const searchParams = useSearchParams();
+  const requestedEntityId = searchParams.get("entityId") ?? searchParams.get("entity");
+
   // Loader messages surface verbatim: each failure mode carries its own
   // honest cause (unknown view vs authority mismatch vs Gateway outage).
   // Collapsing them into generic copy would hide the reason from the user.
@@ -132,8 +137,24 @@ export function ProjectionRouteRuntime({
   }
   if (result.status === "error") {
     if (QaView) return <QaView />;
-    return <RouteState name="Workspace view unavailable" message={result.message} recovery="retry" />;
+    return (
+      <RouteState name="Workspace view unavailable" message={result.message} recovery="retry" />
+    );
   }
+  // Navigation may update URL hints before the fresh authorized RSC result.
+  // Suppress the previous entity's context during that transition.
+  const requestedWorkId = searchParams.get("workId");
+  const activeContext =
+    (requestedEntityId && result.activeContext?.selection.entityId !== requestedEntityId) ||
+    (requestedWorkId &&
+      result.activeContext?.workRoot &&
+      result.activeContext.workRoot.workId !== requestedWorkId)
+      ? null
+      : result.activeContext;
+  const activeContextState: typeof result.activeContextState =
+    activeContext === result.activeContext ? result.activeContextState : "unavailable";
+  const currentResult = { ...result, activeContext, activeContextState };
+
   // Approve a pending governed action_proposals row — the ONLY approve path
   // on the rail. It hits the capability-plans gate (pending→approved →
   // Govern→Hermes), never a status-only flip.
@@ -147,29 +168,43 @@ export function ProjectionRouteRuntime({
     }
   };
 
+  const goalsAccountId =
+    result.activeContext?.selection.entityType?.toLowerCase() === "account"
+      ? result.activeContext.selection.entityId
+      : undefined;
+
   return (
     <>
       {/* Governed nav counts — published only when the canvas carried them. */}
       <PublishNavSummary summary={result.navigationSummary ?? null} />
+      <PublishWorkbenchScope scope={result.scopeAvailable ?? null} />
       <div className="flex h-full min-h-0">
         <div className="flex min-w-0 flex-1 flex-col">
-          {readyContent ?? (
-            <WorkRegionSlots
-              authorityKey={result.authorityKey}
-              profile={result.profile}
-              view={result.view}
-              canvasBlocks={canvasBlocks}
-              authorizedPayload={result.payload}
-              activeContext={result.activeContext}
-              activeContextState={result.activeContextState}
+          <div className="shrink-0 space-y-3 border-b border-border px-4 py-3 sm:px-6">
+            <WorkbenchScopedContextRibbon
+              goalsContext={result.activeContext?.goalsContext}
+              domainLabel={result.view.label}
+              accountId={goalsAccountId}
             />
-          )}
+            {result.activeContext ? <KpiStrip bundle={result.activeContext} /> : null}
+          </div>
+          <WorkRegionSlots
+            workbenchContent={readyContent}
+            readyResult={currentResult}
+            authorityKey={result.authorityKey}
+            profile={result.profile}
+            view={result.view}
+            canvasBlocks={canvasBlocks}
+            authorizedPayload={result.payload}
+            activeContext={activeContext}
+            activeContextState={activeContextState}
+          />
         </div>
         {/* Twin rail — proposals, governed approve, business context,
             evidence, signals. Hidden below xl (self-managed). */}
         <WorkContextRail
           payload={result.payload}
-          activeContext={result.activeContext}
+          activeContext={activeContext}
           onApproveProposal={onApproveProposal}
         />
       </div>

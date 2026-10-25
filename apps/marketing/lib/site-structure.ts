@@ -4,34 +4,26 @@
  * Source of truth: SpineWorkspace Product Website Content Master — Refined,
  * 22 October 2026, section 00 (Shared Site Content). Supersedes the earlier
  * 17–18 Oct navigation. Brand renders as "SpineWorkspace" (one word).
- * Sign-in is intentionally absent: section 25 holds auth entry copy for a
- * verified self-service release, not published yet.
+ * Product sign-in and sign-up link to the workspace app (`SITE_LINKS`); subdomain
+ * `/login` and `/signup` redirect through middleware to lens-scoped auth URLs.
  */
 
+import { launchSolutionNavChildren } from "./launch-solutions";
 import { MARKETING_POSITIONING } from "./marketing-positioning";
 import { SITE_LINKS } from "./site-links";
+
+const SOLUTION_NAV_CHILDREN = launchSolutionNavChildren();
 
 export type NavChild = { label: string; href: string };
 export type NavGroup = { label: string; href?: string; children?: NavChild[] };
 
 /**
  * Primary header nav (section 00 header table).
- * Product · How it works · Platform · Solutions · Pricing · Insights · Company.
+ * Product · Platform · Solutions · Features · Pricing · Insights · Company.
  * Product / Platform / Solutions carry menus.
  */
 export const SITE_NAV: NavGroup[] = [
-  {
-    label: "Product",
-    href: "/",
-    children: [
-      { label: "How it works", href: "/how-it-works" },
-      { label: "Guided example", href: "/demo" },
-      { label: "Connections", href: "/connections" },
-      { label: "Compare approaches", href: "/compare" },
-      { label: "Frequently asked questions", href: "/faq" },
-    ],
-  },
-  { label: "How it works", href: "/how-it-works" },
+  { label: "Home", href: "/" },
   {
     label: "Platform",
     href: "/platform",
@@ -44,36 +36,40 @@ export const SITE_NAV: NavGroup[] = [
     ],
   },
   {
-    label: "Solutions",
-    href: "/solutions",
+    label: "Product",
+    href: "/product",
     children: [
-      { label: "Account Success", href: "/solutions/account-success" },
-      { label: "Technical Account Success", href: "/solutions/technical-account-success" },
-      { label: "Sales", href: "/solutions/sales" },
-      { label: "Finance", href: "/solutions/finance" },
-      { label: "Operations", href: "/solutions/operations" },
+      { label: "Overview", href: "/product" },
+      { label: "Features", href: "/features" },
+      { label: "How it works", href: "/how-it-works" },
+      { label: "Guided example", href: "/demo" },
+      { label: "Connections", href: "/connections" },
+      { label: "Compare approaches", href: "/compare" },
+      { label: "Frequently asked questions", href: "/faq" },
     ],
   },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Insights", href: "/insights" },
-  { label: "Company", href: SITE_LINKS.corporate },
+  {
+    label: "Solutions",
+    href: "/solutions",
+    children: SOLUTION_NAV_CHILDREN,
+  },
+  { label: "Features", href: "/features" },
 ];
 
 /** Supporting text shown inside the Solutions menu (section 00). */
 export const SOLUTIONS_MENU_SUPPORTING =
-  "Account Success and Technical Account Success are our initial workflow focus. Talk to us about evaluating other responsibilities.";
+  "Explore all 13 canonical domain workbenches with domain-based pricing and integrated AI Twin counterparts.";
 
 /** Flat set of top-level nav links for the compact (mobile) bar. */
 export const SITE_NAV_PRIMARY: NavChild[] = [
-  { label: "Product", href: "/" },
-  { label: "How it works", href: "/how-it-works" },
+  { label: "Home", href: "/" },
   { label: "Platform", href: "/platform" },
+  { label: "Product", href: "/product" },
   { label: "Solutions", href: "/solutions" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Insights", href: "/insights" },
+  { label: "Features", href: "/features" },
 ];
 
-/** Header CTA + secondary action (section 00). No sign-in yet (section 25). */
+/** Header CTA + evaluation contact (section 00). Sign-in uses SITE_LINKS on the product site. */
 export const GET_STARTED = {
   href: MARKETING_POSITIONING.primaryCta.href,
   label: MARKETING_POSITIONING.primaryCta.label,
@@ -96,6 +92,8 @@ export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
   {
     title: "Product",
     links: [
+      { label: "Product overview", href: "/product" },
+      { label: "Features", href: "/features" },
       { label: "How it works", href: "/how-it-works" },
       { label: "Guided example", href: "/demo" },
       { label: "Connections", href: "/connections" },
@@ -116,13 +114,7 @@ export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
   },
   {
     title: "Solutions",
-    links: [
-      { label: "Account Success", href: "/solutions/account-success" },
-      { label: "Technical Account Success", href: "/solutions/technical-account-success" },
-      { label: "Sales", href: "/solutions/sales" },
-      { label: "Finance", href: "/solutions/finance" },
-      { label: "Operations", href: "/solutions/operations" },
-    ],
+    links: SOLUTION_NAV_CHILDREN,
   },
   {
     title: "Resources",

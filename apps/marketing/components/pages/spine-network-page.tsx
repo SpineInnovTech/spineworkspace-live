@@ -3,8 +3,9 @@ import Link from "next/link";
 
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote } from "@/components/product-sections";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import { ROUTE_HERO } from "@/lib/route-content";
+import { lead } from "@/lib/scan-copy";
 
 /**
  * /platform/spine-network — SpineWorkspace Product Website Content Master
@@ -55,38 +56,28 @@ export function SpineNetworkPage() {
     <ProductFrame>
       <PageHero hero={hero} />
 
-      {SECTIONS.map((section, index) => (
-        <section
-          className={`ws-home-section ${index % 2 === 1 ? "ws-home-section-soft" : ""}`}
-          aria-labelledby={section.id}
-          key={section.id}
-        >
-          <div className="ws-section-intro">
-            <p className="ws-eyebrow">{section.eyebrow}</p>
-            <h2 id={section.id}>{section.title}</h2>
-          </div>
-          <div className="ws-prose-stack">
-            {section.body.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      ))}
-
-      <section className="ws-final-cta ws-page-final-cta" aria-labelledby="sn-final">
-        <div>
-          <p className="ws-eyebrow">ACCESS, AUTHORITY AND EVIDENCE</p>
-          <h2 id="sn-final">Explore security and governance.</h2>
+      <section className="ws-home-section" aria-labelledby="sn-points">
+        <div className="ws-section-intro">
+          <h2 id="sn-points">How work continues across environments</h2>
         </div>
-        <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href="/security">
-            Explore security and governance <ArrowRight size={16} />
-          </Link>
-          <Link className="ws-btn ws-btn-secondary" href="/connections">
-            Understand connections
-          </Link>
+        <div className="ws-card-grid">
+          {SECTIONS.map((section) => (
+            <article className="ws-content-card" key={section.id}>
+              <h3 id={section.id}>{section.title}</h3>
+              <p>{lead(section.body[0] ?? "")}</p>
+            </article>
+          ))}
         </div>
       </section>
+
+      <PageFinalCta
+        titleId="sn-final"
+        title="Explore security and governance."
+        actions={[
+          { href: "/security", label: "Explore security and governance" },
+          { href: "/connections", label: "Understand connections", variant: "secondary" },
+        ]}
+      />
 
       <ClaimNote />
     </ProductFrame>

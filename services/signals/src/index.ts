@@ -1041,6 +1041,39 @@ export default {
           continue;
         }
 
+        if (body.event_type === "goal_remeasurement_requested") {
+          const tenantId = body.tenantId ?? body.tenant_id;
+          if (tenantId) {
+            try {
+              const res = await pipelineFetch(
+                env,
+                new Request("http://pipeline/v1/spine/goals/remeasure", {
+                  method: "POST",
+                  headers: {
+                    "content-type": "application/json",
+                    "x-tenant-id": tenantId,
+                  },
+                  body: JSON.stringify({
+                    tenantId,
+                    accountId: (body as { accountId?: string }).accountId,
+                    account_id: (body as { account_id?: string }).account_id,
+                    goal_id: (body as { goal_id?: string }).goal_id,
+                    metric_id: (body as { metric_id?: string }).metric_id,
+                    reason: (body as { reason?: string }).reason ?? "reconciliation",
+                  }),
+                })
+              );
+              if (!res.ok) {
+                console.warn("[signals] goal_remeasurement pipeline call failed:", res.status);
+              }
+            } catch (err) {
+              console.warn("[signals] goal_remeasurement pipeline call error:", err);
+            }
+          }
+          message.ack();
+          continue;
+        }
+
         await handler.processSignal(message.body, env);
         message.ack();
       } catch (err) {

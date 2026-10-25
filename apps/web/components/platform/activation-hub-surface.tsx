@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { OperatingProfileSetup } from "@/components/platform/operating-profile-setup";
+import { GoalsV1ScopeNote } from "@/components/platform/goals-v1-scope-note";
 
 type Stage = {
   id: string;
@@ -44,6 +46,7 @@ type ActivationHubSurfaceProps = {
 export function ActivationHubSurface({ variant = "ecosystem" }: ActivationHubSurfaceProps) {
   const [data, setData] = useState<ReadinessPayload | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "denied" | "error">("loading");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,7 +70,7 @@ export function ActivationHubSurface({ variant = "ecosystem" }: ActivationHubSur
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshKey]);
 
   const progress = useMemo(() => {
     if (!data?.stages.length) return 0;
@@ -90,6 +93,8 @@ export function ActivationHubSurface({ variant = "ecosystem" }: ActivationHubSur
   }
 
   const hasOpenStages = data.stages.some((s) => s.status !== "complete");
+  const operatingProfileStage = data.stages.find((s) => s.id === "operating-profile");
+  const showProfileSetup = operatingProfileStage?.status !== "complete";
 
   return (
     <div className="space-y-6">
@@ -116,6 +121,12 @@ export function ActivationHubSurface({ variant = "ecosystem" }: ActivationHubSur
         <p className="text-xs text-muted-foreground">
           Evidence as of {new Date(data.generatedAt).toLocaleString()}
         </p>
+      )}
+
+      {showProfileSetup ? (
+        <OperatingProfileSetup onSaved={() => setRefreshKey((k) => k + 1)} />
+      ) : (
+        <GoalsV1ScopeNote />
       )}
 
       <Card>

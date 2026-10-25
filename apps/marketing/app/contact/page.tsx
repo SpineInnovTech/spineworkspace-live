@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { InquiryForm } from "@/components/inquiry-form";
-import { PageHeroVisual } from "@/components/marketing-visuals";
+import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote } from "@/components/product-sections";
 import { ROUTE_HERO } from "@/lib/route-content";
@@ -26,25 +26,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <ProductFrame>
-      <section className="ws-page-hero" aria-labelledby="contact-title">
-        <div className="ws-page-hero-copy">
-          <p className="ws-eyebrow">{hero.eyebrow}</p>
-          <h1 id="contact-title" className="ws-page-title">
-            {hero.heading}
-          </h1>
-          {hero.intro.map((paragraph) => (
-            <p className="ws-page-lead" key={paragraph}>
-              {paragraph}
-            </p>
-          ))}
-          <div className="ws-cta-row">
-            <Link className="ws-btn ws-btn-primary" href="/get-started">
-              Start a workflow evaluation <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
-        <PageHeroVisual slug="connect" />
-      </section>
+      <PageHero hero={hero} />
 
       <section className="ws-content-section" aria-labelledby="contact-form-title">
         <div className="ws-content-section-inner">

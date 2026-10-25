@@ -3302,6 +3302,9 @@ importers:
       '@spineworkspace/spine-entities':
         specifier: workspace:*
         version: link:../../packages/spine-entities
+      '@spineworkspace/spine-schema':
+        specifier: workspace:*
+        version: link:../../packages/spine-schema
       hono:
         specifier: ^4.13.7
         version: 4.13.9

@@ -2,9 +2,14 @@ import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
+import { IAAppShell } from "@/components/shell/ia-app-shell";
+import { DepartmentProvider } from "@/components/providers/department-provider";
+import { PROJECTION_HINT_HEADER } from "@/lib/entry-context";
+import type { DepartmentSlug } from "@/lib/department-context";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  const identity = await readWorkspaceIdentity(new Headers(await headers()));
+  const headersList = await headers();
+  const identity = await readWorkspaceIdentity(new Headers(headersList));
   if (identity.status === 401) redirect("/login?next=%2Fadmin");
   const user = identity.user;
   if (identity.status !== 200 || !user || !user.tenantId || user.needsWorkspace || user.needsTenantSelection || !["owner", "admin"].includes(user.membershipRole ?? "")) {
@@ -15,5 +20,15 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       <a href={unavailable ? "/admin" : "/workspace/my-work"} className="text-primary underline">{unavailable ? "Retry" : "Back to workspace"}</a>
     </main>;
   }
-  return children;
+
+  const projectionHint = headersList.get(PROJECTION_HINT_HEADER);
+  const departmentSlug = (projectionHint && user.accessibleDomains?.includes(projectionHint)
+    ? projectionHint
+    : user.workProfile?.projectionId ?? "account-success") as DepartmentSlug;
+
+  return (
+    <DepartmentProvider departmentSlug={departmentSlug}>
+      <IAAppShell>{children}</IAAppShell>
+    </DepartmentProvider>
+  );
 }

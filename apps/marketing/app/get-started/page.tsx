@@ -4,11 +4,10 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { InquiryForm } from "@/components/inquiry-form";
-import { PageHeroVisual } from "@/components/marketing-visuals";
+import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote } from "@/components/product-sections";
 import { ROUTE_HERO } from "@/lib/route-content";
-
 const hero = ROUTE_HERO["/get-started"];
 
 export const metadata: Metadata = {
@@ -37,20 +36,7 @@ const NEXT_STEPS = [
 export default function GetStartedPage() {
   return (
     <ProductFrame>
-      <section className="ws-page-hero" aria-labelledby="get-started-title">
-        <div className="ws-page-hero-copy">
-          <p className="ws-eyebrow">{hero.eyebrow}</p>
-          <h1 id="get-started-title" className="ws-page-title">
-            {hero.heading}
-          </h1>
-          {hero.intro.map((paragraph) => (
-            <p className="ws-page-lead" key={paragraph}>
-              {paragraph}
-            </p>
-          ))}
-        </div>
-        <PageHeroVisual slug="connect" />
-      </section>
+      <PageHero hero={hero} />
 
       <section className="ws-content-section" aria-labelledby="get-started-form-title">
         <div className="ws-content-section-inner">

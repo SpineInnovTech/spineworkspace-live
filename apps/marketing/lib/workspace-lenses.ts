@@ -77,6 +77,14 @@ const LENS_ROWS: Omit<WorkspaceLens, "projectionId">[] = [
     example: { label: "An expansion in review.", sources: "CRM, Forecast" },
   },
   {
+    hostLabel: "revops",
+    title: "Revenue Operations",
+    workLine: "Funnel velocity, quota attainment, and the operational truth behind the forecast.",
+    body:
+      "You will see conversion funnels, quota allocations, and CRM hygiene signals linked to actual revenue events. Forecast drift is measured from evidence, not intuition.",
+    example: { label: "Funnel leakage between opportunity stage 3 and contract generation.", sources: "CRM, Billing, Pipeline" },
+  },
+  {
     hostLabel: "marketing",
     title: "Marketing",
     workLine: "The campaign, and the accounts it is supposed to reach.",

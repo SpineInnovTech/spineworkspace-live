@@ -5,8 +5,9 @@
 // honest content pane: only real controls are rendered; sections without a
 // backend surface yet state that plainly instead of showing fake panels.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   ArrowLeft,
@@ -34,6 +35,29 @@ interface SettingsItem {
   group: "Personal" | "Organization";
 }
 
+const TAB_ALIASES: Record<string, string> = {
+  profile: "my-profile",
+  "my-profile": "my-profile",
+  preferences: "preferences",
+  notifications: "notifications",
+  security: "security-sessions",
+  "security-sessions": "security-sessions",
+  "ai-memory": "ai-memory",
+  "connected-accounts": "personal-connections",
+  "personal-connections": "personal-connections",
+  "plan-usage": "plan-usage",
+  support: "help-support",
+  "help-support": "help-support",
+  shortcuts: "shortcuts",
+  "org-general": "org-general",
+  "org-connections": "org-connections",
+  membership: "membership",
+};
+
+interface SettingsSurfaceProps {
+  initialTab?: string;
+}
+
 const SETTINGS_ITEMS: SettingsItem[] = [
   { id: "my-profile", label: "My Profile", icon: UserRound, group: "Personal" },
   { id: "preferences", label: "Preferences", icon: SlidersHorizontal, group: "Personal" },
@@ -49,10 +73,33 @@ const SETTINGS_ITEMS: SettingsItem[] = [
   { id: "membership", label: "Membership", icon: Users, group: "Organization" },
 ];
 
-export function SettingsSurface() {
+function resolveTabAlias(key: string | null | undefined): string | null {
+  if (!key) return null;
+  return Object.prototype.hasOwnProperty.call(TAB_ALIASES, key) ? TAB_ALIASES[key] : null;
+}
+
+export function SettingsSurface({ initialTab }: SettingsSurfaceProps = {}) {
   const { user, status, refreshIdentity } = useAuthenticatedUser();
+  const searchParams = useSearchParams();
+  const queryTab = searchParams?.get("tab");
+  const resolvedTab = resolveTabAlias(initialTab) || resolveTabAlias(queryTab) || "preferences";
+
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState("preferences");
+  const [selected, setSelected] = useState(resolvedTab);
+
+  useEffect(() => {
+    const tab = resolveTabAlias(queryTab);
+    if (tab) {
+      setSelected(tab);
+    }
+  }, [queryTab]);
+
+  useEffect(() => {
+    const tab = resolveTabAlias(initialTab);
+    if (tab) {
+      setSelected(tab);
+    }
+  }, [initialTab]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

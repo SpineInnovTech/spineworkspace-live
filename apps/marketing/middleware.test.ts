@@ -2,8 +2,15 @@ import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
 import { middleware } from "./middleware";
+import {
+  LAUNCH_SOLUTIONS,
+  launchSolutionApexRedirect,
+} from "./lib/launch-solutions";
 import { PRODUCT_ROUTES } from "./lib/product-paths";
 import { lensSignInUrl } from "./lib/workspace-lenses";
+
+const LAUNCH_APEX_PATHS = new Set<string>(LAUNCH_SOLUTIONS.map((s) => s.apexPath));
+const APEX_SERVED_ROUTES = PRODUCT_ROUTES.filter((path) => !LAUNCH_APEX_PATHS.has(path));
 
 function requestFor(hostname: string, pathname = "/") {
   return new NextRequest(`https://${hostname}${pathname}`, {
@@ -18,11 +25,21 @@ describe("marketing middleware — refined content-master route estate", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  it("serves every one of the 28 product routes on the apex", async () => {
-    for (const path of PRODUCT_ROUTES) {
+  it("serves apex product routes that are not launch DomainDoors", async () => {
+    for (const path of APEX_SERVED_ROUTES) {
       const response = await middleware(requestFor("spineworkspace.com", path));
       expect(response.status, `${path} must serve 200`).toBe(200);
       expect(response.headers.get("location"), `${path} must not redirect`).toBeNull();
+    }
+  });
+
+  it("308-redirects launch solution apex paths to subdomain DomainDoors", async () => {
+    for (const solution of LAUNCH_SOLUTIONS) {
+      const expected = launchSolutionApexRedirect(solution.apexPath);
+      expect(expected).toBeTruthy();
+      const response = await middleware(requestFor("spineworkspace.com", solution.apexPath));
+      expect(response.status, `${solution.apexPath} must 308`).toBe(308);
+      expect(response.headers.get("location")).toBe(expected);
     }
   });
 
@@ -34,12 +51,10 @@ describe("marketing middleware — refined content-master route estate", () => {
 
   it("308-redirects retired product routes to their closest new route", async () => {
     const cases: [string, string][] = [
-      ["/product", "https://spineworkspace.com/platform"],
       ["/product/workbench", "https://spineworkspace.com/platform/workbench"],
       ["/product/network-mcp", "https://spineworkspace.com/platform/spine-network"],
       ["/connect/hosts", "https://spineworkspace.com/connections"],
       ["/marketplace", "https://spineworkspace.com/platform/spine-network"],
-      ["/features", "https://spineworkspace.com/platform"],
       ["/use-cases", "https://spineworkspace.com/solutions"],
       ["/developers", "https://spineworkspace.com/platform/spine-network"],
       ["/story", "https://spineworkspace.com/why"],
@@ -89,6 +104,7 @@ describe("marketing middleware — refined content-master route estate", () => {
       "sales.spineworkspace.com",
       "finance.spineworkspace.com",
       "support.spineworkspace.com",
+      "revops.spineworkspace.com",
       "ops.spineworkspace.com",
     ]) {
       const response = await middleware(requestFor(host, "/"));
@@ -134,7 +150,7 @@ describe("marketing middleware — refined content-master route estate", () => {
   });
 
   it("returns 404 for work hosts that are not public lens doors", async () => {
-    const response = await middleware(requestFor("revops.spineworkspace.com", "/"));
+    const response = await middleware(requestFor("business-intelligence.spineworkspace.com", "/"));
     expect(response.status).toBe(404);
   });
 

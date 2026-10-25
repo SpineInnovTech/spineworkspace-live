@@ -22,17 +22,19 @@ import Link from "next/link";
 import { Fragment, useId, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
-  Activity, BarChart3, Bell, Bookmark, BookOpen, BriefcaseBusiness, Building2,
+  Activity, BarChart3, Bell, Bookmark, BookOpen, BriefcaseBusiness, Building2, Cable,
   CalendarDays, CheckSquare2, ChevronDown, CircleDollarSign, CircleUser, CreditCard, Database,
-  FileText, GitMerge, Globe, History, Home, Inbox, Key, Layers3,
-  ListTodo, Lock, Mail, MessageCircle, MessageSquare, Network, NotebookPen, Phone,
-  Radio, Rocket, Settings, ShieldCheck, Sparkles, Star, Target, UserCog, UserRound,
+  FileText, GitMerge, Globe, HelpCircle, History, Home, Inbox, Key, Layers, Layers3,
+  ListTodo, Lock, LogOut, Mail, MessageCircle, MessageSquare, Network, NotebookPen, Phone,
+  Radio, Rocket, Settings, ShieldCheck, SlidersHorizontal, Sparkles, Star, Target, UserCog, UserRound,
   UsersRound, Workflow, Zap, type LucideIcon,
 } from "lucide-react";
 import {
   WORKBENCH_SHELL,
   composeWorkMenu,
   orgSpineNav,
+  resolveOperationalProjection,
+  defaultViewForProjection,
   type ResolvedProjectionProfile,
   type ShellGroup,
   type ShellGroupId,
@@ -40,6 +42,17 @@ import {
 } from "@spineworkspace/workbench-config";
 import { SpineLogo } from "@/components/brand/spine-logo";
 import { AccountMenu } from "./account-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { endSession } from "@/lib/spineworkspace/auth";
+import { navigateToSignIn } from "@/lib/auth/navigate-to-sign-in";
+import { useDescopeSessionLogout } from "@/components/providers/descope-auth-provider";
 import { useDepartment } from "@/components/providers/department-provider";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import { useWorkbenchNavSummary } from "@/lib/hooks/use-nav-summary";
@@ -495,6 +508,266 @@ function BlueprintSubNavItem({
   );
 }
 
+const CANONICAL_WORKBOOK_ORDER: Record<string, number> = {
+  sales: 1,
+  revops: 2,
+  marketing: 3,
+  content: 4,
+  "account-success": 5,
+  "technical-account-success": 6,
+  service: 7,
+  support: 8,
+  "product-engineering": 9,
+  productengineering: 9,
+  engineering: 9,
+  product: 9,
+  finance: 10,
+  hr: 11,
+  humanresources: 11,
+  legal: 12,
+  "founder-ops": 13,
+  founderops: 13,
+  founder: 13,
+  operations: 14,
+  businessops: 14,
+  ops: 14,
+};
+
+const DOMAIN_ALIAS_MAP: Record<string, string> = {
+  cs: "account-success",
+  "customer-success": "account-success",
+  tas: "technical-account-success",
+  tam: "technical-account-success",
+  "technical-success": "technical-account-success",
+  "technical-account-success": "technical-account-success",
+  revenue: "revops",
+  revops: "revops",
+  engineering: "productengineering",
+  "product-engineering": "productengineering",
+  eng: "productengineering",
+  productengineering: "productengineering",
+  product: "product",
+  service: "service",
+  support: "support",
+  businessops: "operations",
+  bizops: "operations",
+  operations: "operations",
+  ops: "ops",
+  founder: "founderops",
+  "founder-ops": "founderops",
+  founderops: "founderops",
+  hr: "humanresources",
+  humanresources: "humanresources",
+  people: "humanresources",
+  contracts: "legal",
+  compliance: "legal",
+  counsel: "legal",
+  legal: "legal",
+};
+
+function resolveAuthorizedDomainViews(accessibleDomains: readonly string[]): { id: string; label: string; href: string }[] {
+  const normalizedDomains = accessibleDomains.flatMap((d) => {
+    const norm = d.trim().toLowerCase().replaceAll("_", "-");
+    const alias = Object.prototype.hasOwnProperty.call(DOMAIN_ALIAS_MAP, norm)
+      ? DOMAIN_ALIAS_MAP[norm]
+      : resolveOperationalProjection(norm);
+    return alias ? [alias] : [norm];
+  });
+  const granted = new Set(normalizedDomains);
+  const base = orgSpineNav(normalizedDomains);
+  const list = [...base];
+  if (
+    (granted.has("technical-account-success") || granted.has("tas")) &&
+    !list.some((d) => d.id === "technical-account-success")
+  ) {
+    list.push({
+      id: "technical-account-success",
+      label: "Technical Account Success",
+      href: `/workspace/work/technical-account-success/${defaultViewForProjection("technical-account-success")}`,
+    });
+  }
+
+  const seenIds = new Set<string>();
+  const seenLabels = new Set<string>();
+  const deduplicated: { id: string; label: string; href: string }[] = [];
+  for (const entry of list) {
+    const key = entry.id.toLowerCase();
+    const labelKey = entry.label.toLowerCase();
+    if (!seenIds.has(key) && !seenLabels.has(labelKey)) {
+      seenIds.add(key);
+      seenLabels.add(labelKey);
+      deduplicated.push(entry);
+    }
+  }
+
+  return deduplicated.sort((a, b) => {
+    const orderA = CANONICAL_WORKBOOK_ORDER[a.id.toLowerCase()] ?? 99;
+    const orderB = CANONICAL_WORKBOOK_ORDER[b.id.toLowerCase()] ?? 99;
+    if (orderA !== orderB) return orderA - orderB;
+    return a.label.localeCompare(b.label);
+  });
+}
+
+interface PersonalExecutionItem {
+  readonly href: string;
+  readonly label: string;
+  readonly icon: LucideIcon;
+  readonly badgeId?: "inbox" | "tasks" | "queue" | "approvals" | "notifications";
+}
+
+const PERSONAL_EXECUTION_LISTS: readonly PersonalExecutionItem[] = [
+  { href: "/workspace/work", label: "Overview / All Work", icon: BriefcaseBusiness },
+  { href: "/workspace/inbox", label: "Inbox", icon: Inbox, badgeId: "inbox" },
+  { href: "/workspace/tasks", label: "Tasks", icon: ListTodo, badgeId: "tasks" },
+  { href: "/workspace/queue", label: "My Queue", icon: Target, badgeId: "queue" },
+  { href: "/workspace/approvals", label: "Approvals", icon: CheckSquare2, badgeId: "approvals" },
+  { href: "/workspace/work/goals", label: "Goals", icon: Target },
+  { href: "/workspace/work/deliverables", label: "Deliverables", icon: CheckSquare2 },
+  { href: "/workspace/work/follow-ups", label: "Follow-ups", icon: History },
+  { href: "/workspace/work/sla-commitments", label: "SLA & Commitments", icon: ShieldCheck },
+  { href: "/workspace/notifications", label: "Notifications", icon: Bell, badgeId: "notifications" },
+  { href: "/workspace/work/calendar", label: "Work Calendar", icon: CalendarDays },
+  { href: "/workspace/work/objects", label: "Operational Objects", icon: Layers3 },
+];
+
+function BlueprintProfileMenu({ compact, pathname }: { compact: boolean; pathname: string }) {
+  const { user, status, clearIdentity } = useAuthenticatedUser();
+  const logoutIdentitySession = useDescopeSessionLogout();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  const actorLabel =
+    user?.name?.trim() ||
+    user?.email ||
+    (status === "loading" ? "Loading identity…" : "Account");
+
+  async function handleSignOut() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await endSession();
+      await logoutIdentitySession();
+      clearIdentity();
+      setOpen(false);
+      navigateToSignIn();
+    } catch (err) {
+      console.error("Sign out error:", err);
+      clearIdentity();
+      setOpen(false);
+      navigateToSignIn();
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
+  const isProfileActive =
+    pathname === "/workspace/profile" ||
+    pathname === "/workspace/settings" ||
+    pathname === "/profile/preferences" ||
+    pathname === "/profile/security" ||
+    pathname === "/personal/ai-memory" ||
+    pathname === "/personal/connected-accounts";
+
+  return (
+    <DropdownMenu open={open} onOpenChange={(nextOpen) => { if (!loggingOut) setOpen(nextOpen); }}>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-label={`Profile — ${actorLabel}`}
+          className={cn(
+            "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30",
+            isProfileActive && "bg-white/10 text-white font-medium",
+            compact && "justify-center px-0"
+          )}
+        >
+          <CircleUser className="size-5 shrink-0 text-slate-300" />
+          {!compact && (
+            <div className="min-w-0 flex-1 truncate">
+              <span className="block truncate text-[13px] font-medium text-white">{actorLabel}</span>
+              <span className="block truncate text-[11px] text-slate-400">{user?.email ?? "Signed in"}</span>
+            </div>
+          )}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        side={compact ? "right" : "top"}
+        align={compact ? "end" : "start"}
+        sideOffset={10}
+        className="w-64 border-slate-800 bg-[#0b1928] text-slate-200 shadow-2xl"
+      >
+        <DropdownMenuLabel className="flex flex-col gap-0.5 px-3 py-2 text-slate-400">
+          <span className="truncate text-sm font-semibold text-white">{actorLabel}</span>
+          {user?.email && <span className="truncate text-xs font-normal text-slate-400">{user.email}</span>}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator className="bg-slate-800" />
+
+        {/* Sidebar IA v3 §3.9 — 9 Canonical Profile Entries */}
+        <DropdownMenuItem asChild className="cursor-pointer focus:bg-white/10 focus:text-white">
+          <Link href="/workspace/profile" onClick={() => setOpen(false)}>
+            <CircleUser className="mr-2 size-4 text-slate-400" />
+            <span>My Profile</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="cursor-pointer focus:bg-white/10 focus:text-white">
+          <Link href="/profile/preferences" onClick={() => setOpen(false)}>
+            <SlidersHorizontal className="mr-2 size-4 text-slate-400" />
+            <span>Preferences</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="cursor-pointer focus:bg-white/10 focus:text-white">
+          <Link href="/work/notifications" onClick={() => setOpen(false)}>
+            <Bell className="mr-2 size-4 text-slate-400" />
+            <span>Notifications</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="cursor-pointer focus:bg-white/10 focus:text-white">
+          <Link href="/profile/security" onClick={() => setOpen(false)}>
+            <Lock className="mr-2 size-4 text-slate-400" />
+            <span>Security & Sessions</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="cursor-pointer focus:bg-white/10 focus:text-white">
+          <Link href="/personal/ai-memory" onClick={() => setOpen(false)}>
+            <Sparkles className="mr-2 size-4 text-slate-400" />
+            <span>Personal AI & Memory Preferences</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="cursor-pointer focus:bg-white/10 focus:text-white">
+          <Link href="/personal/connected-accounts" onClick={() => setOpen(false)}>
+            <Cable className="mr-2 size-4 text-slate-400" />
+            <span>Connected Accounts</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="cursor-pointer focus:bg-white/10 focus:text-white">
+          <Link href="/admin/plan-usage" onClick={() => setOpen(false)}>
+            <CircleDollarSign className="mr-2 size-4 text-slate-400" />
+            <span>Plan & Usage</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="cursor-pointer focus:bg-white/10 focus:text-white">
+          <Link href="/support" onClick={() => setOpen(false)}>
+            <HelpCircle className="mr-2 size-4 text-slate-400" />
+            <span>Help & Support</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator className="bg-slate-800" />
+        <DropdownMenuItem
+          disabled={loggingOut}
+          onSelect={(e) => {
+            e.preventDefault();
+            void handleSignOut();
+          }}
+          className="cursor-pointer text-red-400 focus:bg-red-500/20 focus:text-red-300"
+        >
+          <LogOut className="mr-2 size-4 text-red-400" />
+          <span>{loggingOut ? "Signing out…" : "Sign Out"}</span>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function BlueprintSidebarContent({
   compact,
   className,
@@ -517,11 +790,12 @@ function BlueprintSidebarContent({
   accessibleDomains: readonly string[];
 }) {
   const [workExpanded, setWorkExpanded] = useState(true);
+  const [domainsExpanded, setDomainsExpanded] = useState(true);
   const searchParams = useSearchParams();
   const currentTab = searchParams?.get("tab") || "active-work";
   const isWorkActive = pathname.startsWith("/workspace/work") || pathname === "/workspace/my-work";
   const workItems = workNavItems(profile);
-  const orgDomains = orgSpineNav(accessibleDomains);
+  const orgDomains = resolveAuthorizedDomainViews(accessibleDomains);
 
   return (
     <div
@@ -743,67 +1017,128 @@ function BlueprintSidebarContent({
                   <span>Organization</span>
                 </Link>
 
-                {orgDomains.map((domain) => (
-                  <Link
-                    key={domain.id}
-                    href={domain.href}
-                    className={cn(
-                      "flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors",
-                      pathname === domain.href
-                        ? "bg-white/20 text-white font-semibold"
-                        : "text-white/80 hover:text-white hover:bg-white/10"
-                    )}
-                  >
-                    <span className="size-1.5 rounded-full bg-white/70 ml-1 mr-1" />
-                    <span className="truncate">{domain.label}</span>
-                  </Link>
-                ))}
-
-                {/* Role-governed Authorized Domain Views (derived from onboarding work profile) */}
-                {workItems
-                  .filter((item) => item.id !== "all-work" && item.id !== "inbox" && !item.planned)
-                  .map((item) => (
-                    <Link
-                      key={item.id}
-                      href={item.href}
-                      className={cn(
-                        "flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors",
-                        pathname === item.href
-                          ? "bg-white/20 text-white font-semibold"
-                          : "text-white/80 hover:text-white hover:bg-white/10"
-                      )}
+                {/* Collapsible Authorized Domain Views Tree (R5.2) */}
+                <div className="pt-1.5 mt-1 border-t border-white/10" data-testid="authorized-domain-views-tree">
+                  <div className="flex items-center justify-between px-2.5 py-1 text-white/80 hover:text-white">
+                    <div className="flex items-center gap-2">
+                      <Layers className="size-3.5 text-white/70 shrink-0" />
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-white/70">
+                        Authorized Domain Views
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setDomainsExpanded((v) => !v)}
+                      className="p-1 rounded hover:bg-white/10 text-white/80"
+                      aria-label={domainsExpanded ? "Collapse Authorized Domain Views" : "Expand Authorized Domain Views"}
                     >
-                      <span className="size-1.5 rounded-full bg-white/70 ml-1 mr-1" />
-                      <span className="truncate">{item.label}</span>
-                    </Link>
-                  ))}
+                      <ChevronDown
+                        className={cn("size-3.5 transition-transform", !domainsExpanded && "-rotate-90")}
+                      />
+                    </button>
+                  </div>
+
+                  {domainsExpanded && (
+                    <div className="pl-2 space-y-0.5 mt-0.5">
+                      {orgDomains.map((domain) => {
+                        const isDomainActive =
+                          pathname === domain.href ||
+                          pathname.startsWith(`/workspace/work/${domain.id}`) ||
+                          (domain.id === "founder" && pathname.startsWith("/workspace/work/founderops")) ||
+                          (domain.id === "customer-success" && pathname.startsWith("/workspace/work/account-success"));
+
+                        return (
+                          <Link
+                            key={domain.id}
+                            href={domain.href}
+                            className={cn(
+                              "flex items-center gap-2.5 px-2 py-1 rounded-lg text-[13px] transition-colors",
+                              isDomainActive
+                                ? "bg-white/20 text-white font-semibold"
+                                : "text-white/80 hover:text-white hover:bg-white/10"
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "size-1.5 rounded-full ml-1 mr-1 shrink-0",
+                                isDomainActive ? "bg-white" : "bg-white/70"
+                              )}
+                            />
+                            <span className="truncate">{domain.label}</span>
+                          </Link>
+                        );
+                      })}
+
+                      {/* Role-governed Authorized Domain Views (derived from onboarding work profile) */}
+                      {workItems
+                        .filter(
+                          (item) =>
+                            item.id !== "all-work" &&
+                            item.id !== "inbox" &&
+                            !item.planned &&
+                            !orgDomains.some(
+                              (domain) =>
+                                domain.id === item.id ||
+                                domain.href === item.href ||
+                                domain.label.toLowerCase() === item.label.toLowerCase() ||
+                                (Object.prototype.hasOwnProperty.call(DOMAIN_ALIAS_MAP, item.id) &&
+                                  domain.id === DOMAIN_ALIAS_MAP[item.id])
+                            )
+                        )
+                        .map((item) => (
+                          <Link
+                            key={item.id}
+                            href={item.href}
+                            className={cn(
+                              "flex items-center gap-2.5 px-2 py-1 rounded-lg text-[13px] transition-colors",
+                              pathname === item.href
+                                ? "bg-white/20 text-white font-semibold"
+                                : "text-white/80 hover:text-white hover:bg-white/10"
+                            )}
+                          >
+                            <span className="size-1.5 rounded-full bg-white/70 ml-1 mr-1 shrink-0" />
+                            <span className="truncate">{item.label}</span>
+                          </Link>
+                        ))}
+                    </div>
+                  )}
+                </div>
 
                 {/* Personal Execution Lists (Sidebar IA v3 R51-R62) */}
                 <div className="pt-1.5 mt-1.5 border-t border-white/15 space-y-0.5">
                   <div className="px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/60">
                     Execution Lists
                   </div>
-                  {[
-                    { href: "/workspace/inbox", label: "Inbox", icon: Inbox },
-                    { href: "/workspace/tasks", label: "Tasks", icon: ListTodo },
-                    { href: "/workspace/queue", label: "My Queue", icon: Target },
-                    { href: "/workspace/approvals", label: "Approvals", icon: CheckSquare2 },
-                    { href: "/workspace/notifications", label: "Notifications", icon: Bell },
-                  ].map((execItem) => {
+                  {PERSONAL_EXECUTION_LISTS.map((execItem) => {
                     const ExecIcon = execItem.icon;
+                    const isActive = pathname === execItem.href;
+                    const badgeCount =
+                      execItem.badgeId === "approvals"
+                        ? navSummary?.pendingApprovals
+                        : execItem.badgeId === "notifications"
+                          ? navSummary?.unreadNotifications
+                          : execItem.badgeId === "queue"
+                            ? navSummary?.openWork
+                            : undefined;
+
                     return (
                       <Link
                         key={execItem.href}
                         href={execItem.href}
                         className={cn(
                           "flex items-center gap-2 px-2.5 py-1 rounded-lg text-[12px] transition-colors",
-                          pathname === execItem.href
+                          isActive
                             ? "bg-white/20 text-white font-semibold"
                             : "text-white/75 hover:text-white hover:bg-white/10"
                         )}
                       >
                         <ExecIcon className="size-3.5 shrink-0 text-white/80" />
                         <span className="truncate">{execItem.label}</span>
+                        {typeof badgeCount === "number" && badgeCount > 0 && (
+                          <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-white/20 px-1 text-[10px] font-semibold text-white">
+                            {badgeCount}
+                          </span>
+                        )}
                       </Link>
                     );
                   })}
@@ -1082,13 +1417,7 @@ function BlueprintSidebarContent({
       {/* 5. Bottom Separator + Profile */}
       <div className="border-t border-slate-800/80 my-2 mt-auto" role="separator" />
 
-      <BlueprintNavItem
-        href="/workspace/profile"
-        label="Profile"
-        icon={CircleUser}
-        active={pathname === "/workspace/profile" || pathname === "/workspace/settings"}
-        compact={compact}
-      />
+      <BlueprintProfileMenu compact={compact} pathname={pathname} />
     </div>
   );
 }
@@ -1098,7 +1427,7 @@ function BlueprintSidebarContent({
 export function IASidebar({
   compact = false,
   className,
-  variant = "legacy",
+  variant = "blueprint",
 }: {
   compact?: boolean;
   className?: string;

@@ -9,9 +9,10 @@ import {
 } from "./workspace-lenses";
 
 describe("workspace lens doors", () => {
-  it("lists fifteen public lens hosts with stable spelling", () => {
-    expect(WORKSPACE_LENS_DOORS).toHaveLength(15);
+  it("lists sixteen public lens hosts with stable spelling", () => {
+    expect(WORKSPACE_LENS_DOORS).toHaveLength(16);
     expect(LENS_HOST_LABELS.has("support")).toBe(true);
+    expect(LENS_HOST_LABELS.has("revops")).toBe(true);
     expect(LENS_HOST_LABELS.has("ops")).toBe(true);
     expect(LENS_HOST_LABELS.has("suppport")).toBe(false);
   });

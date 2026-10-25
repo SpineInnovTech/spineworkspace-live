@@ -5,7 +5,6 @@ import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { SITE_LINKS } from "@/lib/site-links";
 
 import "./globals.css";
-import "./spine-theme.css";
 
 const SOCIAL = MARKETING_POSITIONING.social;
 
@@ -42,7 +41,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={marketingFontClassName}>
-      <body className="antialiased">{children}</body>
+      <body className={`${marketingFontClassName} antialiased`}>{children}</body>
     </html>
   );
 }

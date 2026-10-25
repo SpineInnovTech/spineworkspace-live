@@ -151,4 +151,35 @@ describe("WorkContextRail — Truthful Context and Proposal Rendering", () => {
 
     expect(onApprove).toHaveBeenCalledWith("prop-456", { kind: "agent", id: "twin-sales" });
   });
+
+  it("prefers goalsContext primary evaluation over legacy businessContext labels", () => {
+    const mockActiveContext = {
+      contextId: "ctx-1",
+      goalsContext: {
+        contract_version: "goals-canvas.v1",
+        operating_profile_ref: null,
+        evaluations: [
+          {
+            evaluation_id: "ev1",
+            goal_id: "g1",
+            goal_title: "Governed goal from Spine",
+            explanation: "Deterministic evaluation copy",
+            result: "at_risk",
+            progress: 0.2,
+            evaluated_at: new Date().toISOString(),
+          },
+        ],
+      },
+      businessContext: {
+        goalLabel: "Legacy goal label",
+        objectiveLabel: "Legacy objective",
+      },
+    } as ActiveContextBundle;
+
+    render(<WorkContextRail payload={basePayload} activeContext={mockActiveContext} />);
+
+    expect(screen.getByText("Governed goal from Spine")).toBeDefined();
+    expect(screen.getByText("Deterministic evaluation copy")).toBeDefined();
+    expect(screen.queryByText("Legacy goal label")).toBeNull();
+  });
 });

@@ -25,6 +25,9 @@ function gatewayResponse(path: string): Record<string, unknown> {
   if (path === "/api/v1/integrations/host-estate") {
     return { hosts: [{ id: "devin", state: "reported" }, { id: "cursor", state: "not_reported" }] };
   }
+  if (path === "/api/v1/spine/organization/profile") {
+    return { profile: { profile_id: "opp_tnt_1_v1", primary_category: "product" } };
+  }
   return { total: 3 };
 }
 
@@ -56,6 +59,7 @@ describe("GET /api/activation/readiness", () => {
     expect(byId.authentication.detail).toContain("Acme");
     expect(byId["provider-workspace"].status).toBe("complete");
     expect(byId["spine-binding"].status).toBe("complete");
+    expect(byId["operating-profile"].status).toBe("complete");
     expect(byId.operational.status).toBe("pending");
     expect(body.discoveredSources.map((s: { id: string }) => s.id)).toEqual([
       "src_github",

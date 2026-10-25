@@ -57,7 +57,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks(); window.localStorage?.clear?.(); document.documentElement.className = ""; });
 
 async function openSidebarAccount() {
-  render(<ThemeProvider attribute="class" defaultTheme="light"><DescopeAuthProvider><IASidebar /></DescopeAuthProvider></ThemeProvider>);
+  render(<ThemeProvider attribute="class" defaultTheme="light"><DescopeAuthProvider><IASidebar variant="legacy" /></DescopeAuthProvider></ThemeProvider>);
   fireEvent.keyDown(screen.getByRole("button", { name: "Account menu — Alex Morgan" }), { key: "Enter" });
   return screen.findByRole("menu");
 }
@@ -177,7 +177,7 @@ describe("Workbench account menu", () => {
 
   it("distinguishes identity lookup failure from a signed-out session", async () => {
     state.status = "unavailable";
-    render(<IASidebar />);
+    render(<IASidebar variant="legacy" />);
     fireEvent.keyDown(screen.getByRole("button", { name: "Account menu — Identity unavailable" }), { key: "Enter" });
     const menu = await screen.findByRole("menu");
     expect(within(menu).queryByText("Signed-out session")).toBeNull();

@@ -55,10 +55,18 @@ export function WorkContextRail({
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
 
-  // Active or truthful empty goal context
-  const goalTitle = business?.goalLabel ?? "—";
+  const goalsSlice = activeContext?.goalsContext;
+  const primaryEval = goalsSlice?.evaluations?.[0];
+
+  // Active or truthful empty goal context (businessContext chain + goals canvas v2)
+  const goalTitle =
+    primaryEval?.goal_title ??
+    business?.goalLabel ??
+    (goalsSlice?.operating_profile_ref ? "Prepare next step" : "—");
   const goalDescription =
+    primaryEval?.explanation ??
     business?.objectiveLabel ??
+    goalsSlice?.coverage_explanation ??
     "No active goal linked to this operational context.";
 
   const workId =

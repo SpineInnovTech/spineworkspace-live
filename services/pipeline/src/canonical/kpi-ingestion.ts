@@ -98,7 +98,18 @@ export async function ingestKpiMetric(
   d1?: D1Database
 ): Promise<KPISignalWriteResult> {
   const service = new KpiSignalChainService(neonSql, d1);
-  const result = await service.writeKpiAndEvaluate(toCanonicalKPI(metric));
+  const canonical = toCanonicalKPI(metric);
+  const result = await service.writeKpiAndEvaluate(canonical);
+  try {
+    const { evaluateGoalsForCanonicalKpi } = await import("../goals/goal-evaluation-from-kpi.js");
+    await evaluateGoalsForCanonicalKpi(neonSql as never, canonical);
+  } catch (goalErr) {
+    console.warn(
+      `[kpi-ingestion] goal evaluation derivation skipped (non-fatal): ${
+        goalErr instanceof Error ? goalErr.message : String(goalErr)
+      }`
+    );
+  }
   return {
     ...result.kpi,
     auto_signal_id: result.signalRecord?.signal_id,

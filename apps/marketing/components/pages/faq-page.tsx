@@ -3,8 +3,9 @@ import Link from "next/link";
 
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote } from "@/components/product-sections";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import { ROUTE_HERO } from "@/lib/route-content";
+import { lead } from "@/lib/scan-copy";
 
 /**
  * /faq — SpineWorkspace Product Website Content Master (Refined, 22 Oct 2026),
@@ -129,29 +130,21 @@ export function FaqPage() {
             {QA.map((item, index) => (
               <details className="ws-faq-item" key={item.q} open={index === 0}>
                 <summary>{item.q}</summary>
-                {item.a.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
+                <p>{lead(item.a[0] ?? "")}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="ws-final-cta ws-page-final-cta" aria-labelledby="faq-final">
-        <div>
-          <p className="ws-eyebrow">FREQUENTLY ASKED QUESTIONS</p>
-          <h2 id="faq-final">Start with one workflow and establish its context.</h2>
-        </div>
-        <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href="/get-started">
-            Get started <ArrowRight size={16} />
-          </Link>
-          <Link className="ws-btn ws-btn-secondary" href="/contact">
-            Ask another question
-          </Link>
-        </div>
-      </section>
+      <PageFinalCta
+        titleId="faq-final"
+        title="Start with one workflow and establish its context."
+        actions={[
+          { href: "/get-started", label: "Get started" },
+          { href: "/contact", label: "Ask another question", variant: "secondary" },
+        ]}
+      />
 
       <ClaimNote />
     </ProductFrame>

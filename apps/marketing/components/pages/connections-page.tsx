@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote } from "@/components/product-sections";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 /**
@@ -37,31 +37,19 @@ export function ConnectionsPage() {
         <div className="ws-section-intro">
           <h2 id="conn-decision">Start with the decision</h2>
         </div>
-        <div className="ws-prose-stack">
-          <p>
-            An account review may need CRM history, support issues, contracts and conversations. A
-            technical escalation may also need engineering updates or integration evidence.
-          </p>
-          <p>Identify the work and the context it needs before choosing the access path.</p>
-        </div>
+        <p className="ws-prose">
+          Identify the work and the context it needs before choosing the access path.
+        </p>
       </section>
 
       <section className="ws-home-section ws-home-section-soft" aria-labelledby="conn-authorized">
         <div className="ws-section-intro">
           <h2 id="conn-authorized">Use existing authorized connections</h2>
         </div>
-        <div className="ws-prose-stack">
-          <p>
-            Where a host exposes an existing connection through a supported interface, SpineWorkspace
-            can use that authorized surface. The host or provider retains the connection and
-            credentials it controls.
-          </p>
-          <p>
-            Other paths depend on the deployment and supported source interfaces. Additional consent
-            or source-specific setup may be required. One sign-in to SpineWorkspace does not waive
-            external permissions.
-          </p>
-        </div>
+        <p className="ws-prose">
+          Where a host exposes an existing connection, SpineWorkspace can use that authorized surface.
+          The host keeps the credentials.
+        </p>
       </section>
 
       <section className="ws-home-section" aria-labelledby="conn-scope">
@@ -89,20 +77,14 @@ export function ConnectionsPage() {
         </p>
       </section>
 
-      <section className="ws-final-cta ws-page-final-cta" aria-labelledby="conn-final">
-        <div>
-          <p className="ws-eyebrow">YOUR EXISTING ENVIRONMENT</p>
-          <h2 id="conn-final">Discuss your connections.</h2>
-        </div>
-        <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href="/contact?topic=connections">
-            Discuss your connections <ArrowRight size={16} />
-          </Link>
-          <Link className="ws-btn ws-btn-secondary" href="/get-started">
-            Get started
-          </Link>
-        </div>
-      </section>
+      <PageFinalCta
+        titleId="conn-final"
+        title="Discuss your connections."
+        actions={[
+          { href: "/contact?topic=connections", label: "Discuss your connections" },
+          { href: "/get-started", label: "Get started", variant: "secondary" },
+        ]}
+      />
 
       <ClaimNote />
     </ProductFrame>

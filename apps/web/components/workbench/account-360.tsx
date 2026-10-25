@@ -42,6 +42,7 @@ import {
   Sparkles,
   User} from "lucide-react";
 import { useWorkspaceEntities } from "@/hooks/use-workspace-entities";
+import { GoalsContextBlock } from "@/components/workbench/goals-context-block";
 import {
   type AccountMaster,
   type APIPortfolio,
@@ -415,6 +416,8 @@ export function Account360View({ projection }: { projection: WorkbenchProjection
           </div>
         )}
       </div>
+
+      {accountId ? <GoalsContextBlock accountId={accountId} /> : null}
 
       {/* 4 Unified Tabs: CSM (Health, Renewals) & TAM (API Portfolio, Platform Health) */}
       <div

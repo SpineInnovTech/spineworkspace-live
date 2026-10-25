@@ -3,9 +3,10 @@ import Link from "next/link";
 
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote } from "@/components/product-sections";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import { SolutionWorkbenchPreview } from "@/components/solution-workbench-preview";
 import { ROUTE_HERO } from "@/lib/route-content";
+import { lead } from "@/lib/scan-copy";
 
 /**
  * /demo — SpineWorkspace Product Website Content Master (Refined, 22 Oct 2026),
@@ -66,49 +67,31 @@ export function DemoPage() {
     <ProductFrame>
       <PageHero hero={hero} />
 
-      {/* Section 26.F — visible illustrative label, beside the intro, before the workflow. */}
       <section className="ws-home-section" aria-labelledby="demo-label-section">
         <div className="ws-section-intro">
           <span className="ws-demo-label">Illustrative example · Fictional account scenario</span>
-          <h2 id="demo-label-section">
-            A fictional account, start to finish
-          </h2>
-          <p className="ws-prose">
-            Source and action availability must be confirmed for the environment being evaluated.
-          </p>
+          <h2 id="demo-label-section">A fictional account, start to finish</h2>
         </div>
+        <div className="ws-card-grid">
+          {[...SCENES, ...DECISION].map((scene) => (
+            <article className="ws-content-card" key={scene.step}>
+              <div className="ws-feature-card-head">
+                <span>{scene.step}</span>
+                <h3 id={`demo-${scene.step}`}>{scene.heading}</h3>
+              </div>
+              <p>{lead(scene.body[0] ?? "")}</p>
+            </article>
+          ))}
+        </div>
+        <div className="ws-solution-preview-wrap">
+          <SolutionWorkbenchPreview domain="account-success" />
+        </div>
+        <p className="ws-illustrative-label">Illustrative view</p>
       </section>
 
-      {SCENES.map((scene, index) => (
-        <section
-          className={`ws-home-section ${index % 2 === 1 ? "ws-home-section-soft" : ""}`}
-          aria-labelledby={`demo-${scene.step}`}
-          key={scene.step}
-        >
-          <div className="ws-section-intro">
-            <p className="ws-eyebrow">
-              {scene.step} — {scene.eyebrow}
-            </p>
-            <h2 id={`demo-${scene.step}`}>{scene.heading}</h2>
-          </div>
-          <div className="ws-prose-stack">
-            {scene.body.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-          {scene.step === "02" ? (
-            <div className="ws-solution-preview-wrap">
-              <SolutionWorkbenchPreview domain="account-success" />
-            </div>
-          ) : null}
-        </section>
-      ))}
-
-      {/* Section 03 — the preparation (Twin proposal + review state legible). */}
       <section className="ws-home-section ws-home-section-soft" aria-labelledby="demo-03">
         <div className="ws-section-intro">
-          <p className="ws-eyebrow">03 — THE PREPARATION</p>
-          <h2 id="demo-03">Ask the Twin: &ldquo;What needs attention before this review?&rdquo;</h2>
+          <h2 id="demo-03">The Twin prepares. A person reviews.</h2>
         </div>
         <div className="ws-twin-exchange">
           <div className="ws-twin-exchange-head">
@@ -122,54 +105,22 @@ export function DemoPage() {
           </div>
           <p>
             The open integration milestone may affect the planned rollout. The available updates do
-            not confirm a revised delivery date. I suggest asking the technical owner for a verified
-            status before making a new customer commitment. I can prepare an internal follow-up for
-            your review.
+            not confirm a revised delivery date.
           </p>
           <div className="ws-preview-review">
             <ShieldCheck size={14} /> Human review · awaiting approval
           </div>
         </div>
-        <p className="ws-home-note">
-          The proposal keeps a possible impact separate from a confirmed delay and makes the missing
-          evidence explicit.
-        </p>
       </section>
 
-      {DECISION.map((scene, index) => (
-        <section
-          className={`ws-home-section ${index % 2 === 0 ? "" : "ws-home-section-soft"}`}
-          aria-labelledby={`demo-${scene.step}`}
-          key={scene.step}
-        >
-          <div className="ws-section-intro">
-            <p className="ws-eyebrow">
-              {scene.step} — {scene.eyebrow}
-            </p>
-            <h2 id={`demo-${scene.step}`}>{scene.heading}</h2>
-          </div>
-          <div className="ws-prose-stack">
-            {scene.body.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      ))}
-
-      <section className="ws-final-cta ws-page-final-cta" aria-labelledby="demo-final">
-        <div>
-          <p className="ws-eyebrow">A GUIDED WORKFLOW</p>
-          <h2 id="demo-final">The evidence, the decision and the outcome stay with the work.</h2>
-        </div>
-        <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href="/contact?topic=demo">
-            Discuss a walkthrough of your environment <ArrowRight size={16} />
-          </Link>
-          <Link className="ws-btn ws-btn-secondary" href="/get-started">
-            Evaluate your own workflow
-          </Link>
-        </div>
-      </section>
+      <PageFinalCta
+        titleId="demo-final"
+        title="The evidence, the decision and the outcome stay with the work."
+        actions={[
+          { href: "/contact?topic=demo", label: "Discuss a walkthrough of your environment" },
+          { href: "/get-started", label: "Evaluate your own workflow", variant: "secondary" },
+        ]}
+      />
 
       <ClaimNote />
     </ProductFrame>

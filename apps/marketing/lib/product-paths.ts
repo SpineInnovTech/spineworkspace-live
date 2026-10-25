@@ -20,6 +20,8 @@ export const DOCS_SITE = SITE_LINKS.documentation;
 /** The 28 public routes that make up the product site (section 26.H). */
 export const PRODUCT_ROUTES = [
   "/",
+  "/product",
+  "/features",
   "/how-it-works",
   "/platform",
   "/platform/fabric",
@@ -32,7 +34,16 @@ export const PRODUCT_ROUTES = [
   "/solutions/account-success",
   "/solutions/technical-account-success",
   "/solutions/sales",
+  "/solutions/revops",
+  "/solutions/marketing",
+  "/solutions/content",
+  "/solutions/service",
+  "/solutions/support",
+  "/solutions/productengineering",
   "/solutions/finance",
+  "/solutions/humanresources",
+  "/solutions/legal",
+  "/solutions/founderops",
   "/solutions/operations",
   "/compare",
   "/demo",
@@ -65,7 +76,7 @@ function barePath(pathname: string): string {
   return pathname;
 }
 
-/** True when the apex path is one of the 28 product routes this app serves. */
+/** True when the apex path is one of the product routes this app serves. */
 export function isApexProductPath(pathname: string): boolean {
   return PRODUCT_EXACT.has(barePath(pathname));
 }
@@ -75,7 +86,6 @@ export function isApexProductPath(pathname: string): boolean {
  * 308 (method- and body-preserving). Exact matches first, then prefix rules.
  */
 const RETIRED_EXACT: Record<string, string> = {
-  "/product": "/platform",
   "/product/platform": "/platform",
   "/product/fabric": "/platform/fabric",
   "/product/workbench": "/platform/workbench",
@@ -98,40 +108,28 @@ const RETIRED_EXACT: Record<string, string> = {
   "/marketplace": "/platform/spine-network",
   // Resource routes dropped from the new map.
   "/developers": "/platform/spine-network",
-  "/features": "/platform",
   "/use-cases": "/solutions",
   "/story": "/why",
-  // Retired solution slugs → the five that remain, or the overview.
-  "/solutions/business-operations": "/solutions/operations",
+  // Retired solution slugs → closest canonical destination or overview.
+  "/solutions/business-operations": "/solutions/founderops",
   "/solutions/revenue": "/solutions/sales",
-  "/solutions/founders": "/solutions",
+  "/solutions/founders": "/solutions/founderops",
   "/solutions/teams": "/solutions",
   "/solutions/procurement": "/solutions/operations",
-  "/solutions/marketing": "/solutions",
-  "/solutions/product-engineering": "/solutions/technical-account-success",
-  "/solutions/service-support": "/solutions/technical-account-success",
+  "/solutions/product-engineering": "/solutions/productengineering",
+  "/solutions/service-support": "/solutions/service",
   "/solutions/it-administration": "/solutions/operations",
   "/solutions/personal-workspace": "/solutions",
   "/solutions/knowledge-records": "/solutions",
-  "/solutions/people-legal": "/solutions",
-  // Retired workspace-lens host-label slugs — these were served by the deleted
-  // dynamic /solutions/[hostLabel] handler (WORKSPACE_LENS_DOORS, lib/workspace-lenses.ts).
-  // Redirect each to its closest new destination so old bookmarks/links survive.
-  "/solutions/businessops": "/solutions/operations",
-  "/solutions/ops": "/solutions/operations",
-  "/solutions/founderops": "/solutions/operations",
-  "/solutions/service": "/solutions/technical-account-success",
-  "/solutions/productengineering": "/solutions/technical-account-success",
-  "/solutions/support": "/solutions/technical-account-success",
-  "/solutions/content": "/solutions",
+  "/solutions/people-legal": "/solutions/humanresources",
+  // Retired workspace-lens host-label slugs — redirect each to its closest new destination.
+  "/solutions/businessops": "/solutions/founderops",
+  "/solutions/ops": "/solutions/founderops",
   "/solutions/personal": "/solutions",
-  "/solutions/humanresources": "/solutions",
-  "/solutions/legal": "/solutions",
 };
 
 const RETIRED_PREFIX: { prefix: string; to: string }[] = [
   { prefix: "/product/", to: "/platform" },
-  { prefix: "/product", to: "/platform" },
   { prefix: "/connect/", to: "/connections" },
 ];
 

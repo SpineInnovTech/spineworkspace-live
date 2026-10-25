@@ -1,7 +1,7 @@
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { BrandMark } from "@/components/brand-mark";
+import { MarketingCtaLink } from "@/components/marketing-cta";
 import {
   FOOTER_BRAND_DESCRIPTION,
   FOOTER_BRAND_STATEMENT,
@@ -17,19 +17,16 @@ const CLOSING = MARKETING_POSITIONING.closingCta;
 export function SiteFooter() {
   return (
     <footer className="ws-footer">
-      {/* Shared closing CTA (master section 00). */}
       <div className="ws-footer-callout">
         <div>
           <h2>{CLOSING.heading}</h2>
           <p>{CLOSING.body}</p>
         </div>
         <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href={CLOSING.primary.href}>
-            {CLOSING.primary.label} <ArrowRight size={16} />
-          </Link>
-          <Link className="ws-btn ws-btn-secondary" href={CLOSING.secondary.href}>
+          <MarketingCtaLink href={CLOSING.primary.href}>{CLOSING.primary.label}</MarketingCtaLink>
+          <MarketingCtaLink href={CLOSING.secondary.href} variant="secondary" showArrow={false}>
             {CLOSING.secondary.label}
-          </Link>
+          </MarketingCtaLink>
         </div>
       </div>
 
@@ -37,7 +34,7 @@ export function SiteFooter() {
         <div className="ws-footer-brand">
           <Link className="ws-logo" href="/" aria-label={`${MARKETING_POSITIONING.brand} home`}>
             <BrandMark />
-            <span>{MARKETING_POSITIONING.brand}</span>
+            <span translate="no">{MARKETING_POSITIONING.brand}</span>
           </Link>
           <p className="ws-footer-statement">{FOOTER_BRAND_STATEMENT}</p>
           <p className="ws-footer-desc">{FOOTER_BRAND_DESCRIPTION}</p>

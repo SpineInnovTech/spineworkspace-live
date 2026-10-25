@@ -1,7 +1,7 @@
 /**
  * Spine MCP Gateway — Main Entry Point
  *
- * Single public endpoint: https://mcp-gateway.spineworkspace.com/mcp
+ * Single public endpoint: https://mcp.spineworkspace.com/mcp
  *
  * Architecture:
  *   Spine MCP Gateway
@@ -26,7 +26,7 @@ const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers":
-    "Authorization, Content-Type, Mcp-Session-Id, MCP-Protocol-Version, x-account-id, x-work-id",
+    "Authorization, Content-Type, Mcp-Session-Id, MCP-Protocol-Version, x-tenant-id, x-organization-id, x-client-id, x-account-id, x-work-id",
   "Access-Control-Max-Age": "86400",
 };
 
@@ -47,7 +47,7 @@ export default {
           status: "healthy",
           service: "spine-mcp-gateway",
           version: "2.0.0",
-          endpoint: "https://mcp-gateway.spineworkspace.com/mcp",
+          endpoint: "https://mcp.spineworkspace.com/mcp",
           capabilities: {
             spine: "Business context, KPIs, signals, decisions, relationships",
             connectors: "Connected source systems",
@@ -92,7 +92,7 @@ export default {
             status: 401,
             headers: {
               "Content-Type": "application/json",
-              "WWW-Authenticate": 'Bearer realm="mcp-gateway.spineworkspace.com"',
+              "WWW-Authenticate": 'Bearer realm="mcp.spineworkspace.com"',
               ...CORS_HEADERS,
             },
           });
@@ -151,7 +151,7 @@ export default {
       return new Response(
         JSON.stringify({
           error: "not_found",
-          message: "Use https://mcp-gateway.spineworkspace.com/mcp for MCP protocol",
+          message: "Use https://mcp.spineworkspace.com/mcp for MCP protocol",
           documentation: "https://docs.spineworkspace.com/mcp",
         }),
         {

@@ -24,7 +24,15 @@ const CATALOG_DOMAINS = Object.keys(SOLUTION_DOMAIN_PROJECTION) as Array<
   keyof typeof SOLUTION_DOMAIN_PROJECTION
 >;
 
-const ALL_DOMAINS: SolutionDomain[] = [...CATALOG_DOMAINS, "technical-account-success"];
+const ALL_DOMAINS: SolutionDomain[] = [
+  ...CATALOG_DOMAINS,
+  "technical-account-success",
+  "content",
+  "service",
+  "humanresources",
+  "legal",
+  "founderops",
+];
 
 function expectedCatalogLabels(projection: string): string[] {
   return (workbookViewsForProjection(projection) as WorkbookViewDefinition[])

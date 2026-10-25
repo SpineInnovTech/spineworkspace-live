@@ -1,0 +1,29 @@
+# HostManifest for AWS Kiro — registry-driven discovery contract.
+apiVersion: spineworkspace.io/v1
+kind: HostManifest
+metadata:
+  id: host.kiro
+  version: 0.1.0
+  owner: platform
+spec:
+  hostRef: host.kiro
+  adapterRef: discovery-adapters/generic-v1
+  discoveryContractVersion: discovery-0.1.0
+  inspection:
+    installationRootSignal: installationRoot
+    fileProbes:
+      - id: kiro-mcp-config
+        relativePath: .kiro/settings/mcp.json
+        surface: mcp
+      - id: kiro-steering-rules
+        relativePath: .kiro/steering
+        surface: host
+  supportedSurfaces:
+    - host
+    - tools
+    - mcp
+    - plugins
+    - skills
+    - agents
+    - models
+    - workflows

@@ -57,6 +57,18 @@ const nextConfig = {
         destination: "/workspace/communications/:path*",
         permanent: true,
       },
+
+      // BlueprintProfileMenu & Profile/Personal redirects (Sidebar IA v3 §3.9, R5.5)
+      { source: "/profile", destination: "/workspace/settings?tab=profile", permanent: true },
+      { source: "/profile/preferences", destination: "/workspace/settings?tab=preferences", permanent: true },
+      { source: "/profile/security", destination: "/workspace/settings?tab=security", permanent: true },
+      { source: "/personal/notes", destination: "/workspace/personal?tab=notes", permanent: true },
+      { source: "/personal/ai-memory", destination: "/workspace/settings?tab=ai-memory", permanent: true },
+      { source: "/personal/connected-accounts", destination: "/workspace/settings?tab=connected-accounts", permanent: true },
+      { source: "/work/notifications", destination: "/workspace/notifications", permanent: true },
+      { source: "/support", destination: "/workspace/settings?tab=support", permanent: true },
+      { source: "/logout", destination: "/api/auth/sign-out", permanent: false },
+
       {
         source: "/personal/:path*",
         destination: "/workspace/personal/:path*",

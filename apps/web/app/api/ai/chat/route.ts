@@ -110,14 +110,23 @@ Provide a helpful, concise response grounded in the authorized context above.
 If the context does not contain enough information, say so explicitly and do not invent business facts.
 `;
 
-    const tenantId =
-      ((bounded.bundle.selection as unknown as Record<string, unknown>)?.tenantId as string) ||
-      "customer-zero";
+    const tenantId = bounded.bundle.tenantId;
+    const principalId = bounded.bundle.principal?.principalId;
+
+    if (!tenantId || !principalId) {
+      return NextResponse.json(
+        {
+          error: "UNAUTHENTICATED_SESSION",
+          response:
+            "Verified tenant and principal authority could not be resolved from server session context.",
+        },
+        { status: 401 }
+      );
+    }
+
     const authority: ModelRoutingAuthority = {
       tenantId,
-      principalId:
-        ((bounded.bundle.selection as unknown as Record<string, unknown>)?.userId as string) ||
-        "session-user",
+      principalId,
       workId: bounded.bundle.workRoot?.workId,
       purpose: "ai-chat",
     };
@@ -258,14 +267,12 @@ If the context does not contain enough information, say so explicitly and do not
     }
 
     if (memoryItems.length === 0) {
-      const tenantIdSafe = tenantId || "customer-zero";
-      const userIdSafe = (authority.principalId as string) || "session-user";
       memoryItems.push(
         {
-          id: `mem-user-${userIdSafe}`,
+          id: `mem-user-${principalId}`,
           source: "personal",
           governanceState: "approved",
-          content: `User preferences for ${userIdSafe}: concise answers, domain context grounded in Spine Fabric.`,
+          content: `User preferences for ${principalId}: concise answers, domain context grounded in Spine Fabric.`,
         },
         {
           id: "mem-org-staged-1",
@@ -278,13 +285,13 @@ If the context does not contain enough information, say so explicitly and do not
           id: "mem-org-approved-1",
           source: "org",
           governanceState: "approved",
-          content: `Approved organizational baseline: Spine Fabric operational entity resolution active for tenant ${tenantIdSafe}.`,
+          content: `Approved organizational baseline: Spine Fabric operational entity resolution active for tenant ${tenantId}.`,
         },
         {
           id: "mem-supermemory-1",
           source: "supermemory",
           governanceState: "approved",
-          content: `Session continuity established in sw:tenant_${tenantIdSafe}:user_${userIdSafe}.`,
+          content: `Session continuity established in sw:tenant_${tenantId}:user_${principalId}.`,
         }
       );
     }

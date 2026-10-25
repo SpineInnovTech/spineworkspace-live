@@ -32,6 +32,7 @@ import { ProposalApprovalCard } from "@/components/context-actions/proposal-appr
 import { assembleContextActionDecision } from "@/components/context-actions/use-context-actions";
 import { ProjectionTwinPane } from "@/components/projections/projection-twin-pane";
 import { KpiStrip, WorkContextRail } from "@/components/projections/work-context-rail";
+import { WorkbenchScopedContextRibbon } from "@/components/workbench/workbench-scoped-context-ribbon";
 import { WorkEntityDetail } from "@/components/projections/work-entity-detail";
 import { FounderContextBrief } from "@/components/projections/founder-context-brief";
 import {
@@ -1467,6 +1468,15 @@ export function DomainViewShell({
             />
           </header>
 
+          <WorkbenchScopedContextRibbon
+            goalsContext={activeContext?.goalsContext}
+            domainLabel={view.label}
+            accountId={
+              activeContext?.selection.entityType?.toLowerCase() === "account"
+                ? activeContext.selection.entityId
+                : undefined
+            }
+          />
           {activeContext ? <KpiStrip bundle={activeContext} /> : null}
 
           <div role="tablist" aria-label={`${view.label} modes`} className="flex gap-2 border-b">

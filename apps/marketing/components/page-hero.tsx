@@ -1,7 +1,6 @@
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
-
+import { MarketingCtaLink } from "@/components/marketing-cta";
 import { PageHeroVisual } from "@/components/marketing-visuals";
+import { lead } from "@/lib/scan-copy";
 import type { RouteHero } from "@/lib/route-content";
 
 /**
@@ -15,26 +14,19 @@ export function PageHero({ hero }: { hero: RouteHero }) {
   return (
     <section className="ws-page-hero" aria-labelledby={headingId}>
       <div className="ws-page-hero-copy">
-        <p className="ws-eyebrow">{hero.eyebrow}</p>
         <h1 id={headingId} className="ws-page-title">
           {hero.heading}
         </h1>
-        {hero.intro.map((paragraph) => (
-          <p className="ws-page-lead" key={paragraph}>
-            {paragraph}
-          </p>
-        ))}
+        {hero.intro[0] ? <p className="ws-page-lead">{lead(hero.intro[0])}</p> : null}
         {hero.primary || hero.secondary ? (
           <div className="ws-cta-row">
             {hero.primary ? (
-              <Link className="ws-btn ws-btn-primary" href={hero.primary.href}>
-                {hero.primary.label} <ArrowRight size={16} />
-              </Link>
+              <MarketingCtaLink href={hero.primary.href}>{hero.primary.label}</MarketingCtaLink>
             ) : null}
             {hero.secondary ? (
-              <Link className="ws-btn ws-btn-secondary" href={hero.secondary.href}>
+              <MarketingCtaLink href={hero.secondary.href} variant="secondary" showArrow={false}>
                 {hero.secondary.label}
-              </Link>
+              </MarketingCtaLink>
             ) : null}
           </div>
         ) : null}

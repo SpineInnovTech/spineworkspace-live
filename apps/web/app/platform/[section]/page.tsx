@@ -26,8 +26,8 @@ const PLATFORM_COPY: Record<string, PlatformSectionCopy> = {
     description: "Authorized semantic capability routes from connected-ecosystem evidence; plans use Govern.",
   },
   "mcp-pool": {
-    title: "MCP Pool",
-    description: "Read-only MCP pool bindings via Gateway workbench/mcp-pool — no browser tool execution.",
+    title: "Spine Network MCP",
+    description: "Spine Network MCP bridge, 29 ratified semantic tools, and discovered connected environments.",
   },
   "ai-models": {
     title: "AI Models",

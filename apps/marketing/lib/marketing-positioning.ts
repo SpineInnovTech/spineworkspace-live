@@ -16,9 +16,12 @@ export const MARKETING_POSITIONING = {
   /** Section 00 header brand. */
   brand: "SpineWorkspace",
   category: "SPINEWORKSPACE",
-  /** Canonical one-liner (master front matter). */
+  /** Canonical one-liner (YC application + site). */
   oneLiner:
     "SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.",
+  /** One sentence for reviewers — leads with outcome, not plumbing. */
+  corePositioning:
+    "SpineWorkspace is where humans and AI share one governed view of the business, while your existing tools keep the record.",
   summary:
     "SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.",
   /** Footer brand statement + closing line (section 00). */
@@ -32,10 +35,12 @@ export const MARKETING_POSITIONING = {
     eyebrow: "SPINEWORKSPACE",
     headline: "Humans govern the business.",
     accent: "AI helps the work.",
-    lead: "SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.",
-    body: "Prepare the next step with AI. Review the evidence. Decide what happens next. Carry the decision forward with its context.",
+    lead:
+      "SpineWorkspace is where humans and AI share one governed view of the business. Your existing tools keep the record. Your Twin prepares the next step. You decide. The story continues.",
+    body:
+      "Prepare the next step with AI. Review the evidence. Decide what happens next. Carry the decision forward with its context.",
     supporting:
-      "Your tools keep the record. Your people keep the authority. Context continues with the work.",
+      "Source systems stay authoritative. Authority stays with people. Context stays with the work.",
   },
   /** Header CTA + secondary action (section 00). */
   primaryCta: { href: "/get-started", label: "Get started" },

@@ -1,10 +1,8 @@
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
-
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote } from "@/components/product-sections";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import { ROUTE_HERO } from "@/lib/route-content";
+import { lead } from "@/lib/scan-copy";
 
 /**
  * /platform/fabric — SpineWorkspace Product Website Content Master (Refined,
@@ -51,37 +49,28 @@ export function FabricPage() {
     <ProductFrame>
       <PageHero hero={hero} />
 
-      {SECTIONS.map((section, index) => (
-        <section
-          className={`ws-home-section ${index % 2 === 1 ? "ws-home-section-soft" : ""}`}
-          aria-labelledby={section.id}
-          key={section.id}
-        >
-          <div className="ws-section-intro">
-            <h2 id={section.id}>{section.title}</h2>
-          </div>
-          <div className="ws-prose-stack">
-            {section.body.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      ))}
-
-      <section className="ws-final-cta ws-page-final-cta" aria-labelledby="fabric-final">
-        <div>
-          <p className="ws-eyebrow">WHERE PEOPLE WORK</p>
-          <h2 id="fabric-final">See where people work with this context.</h2>
+      <section className="ws-home-section" aria-labelledby="fabric-points">
+        <div className="ws-section-intro">
+          <h2 id="fabric-points">What Fabric keeps in view</h2>
         </div>
-        <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href="/platform/workbench">
-            Explore Workbench <ArrowRight size={16} />
-          </Link>
-          <Link className="ws-btn ws-btn-secondary" href="/get-started">
-            Get started
-          </Link>
+        <div className="ws-card-grid">
+          {SECTIONS.map((section) => (
+            <article className="ws-content-card" key={section.id}>
+              <h3 id={section.id}>{section.title}</h3>
+              <p>{lead(section.body[0] ?? "")}</p>
+            </article>
+          ))}
         </div>
       </section>
+
+      <PageFinalCta
+        titleId="fabric-final"
+        title="See where people work with this context."
+        actions={[
+          { href: "/platform/workbench", label: "Explore Workbench" },
+          { href: "/get-started", label: "Get started", variant: "secondary" },
+        ]}
+      />
 
       <ClaimNote />
     </ProductFrame>

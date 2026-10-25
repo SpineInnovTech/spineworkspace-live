@@ -11,6 +11,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 
 import { ContextAssemblyDashboard } from '@/components/platform/context-assembly-dashboard'
+import { McpPoolPanel } from '@/components/platform/mcp-pool-panel'
 
 
 
@@ -190,23 +191,12 @@ function McpPoolView() {
   return (
     <>
       <PageHeader
-        title="MCP Pool"
-        description="Capability routing and provider dispatch. All AI access flows through governed tool contracts."
+        title="Spine Network MCP"
+        description="Unified agent gateway projecting the 29 ratified semantic tools and discovered host environments."
       />
-      <StatRow>
-        <Stat label="Registered Servers" value="7" hint="4 internal, 3 provider" />
-        <Stat label="Tool Invocations Today" value="1,284" delta="+22%" hint="vs daily avg" />
-        <Stat label="P95 Latency" value="240ms" hint="within SLO" />
-        <Stat label="Failed Dispatches" value="0.4%" hint="auto-retried" />
-      </StatRow>
-      <CardGrid>
-        <EntityCard icon={Cable} title="Provider Management MCP" description="Resolves authorization refs to temporary credentials via the Descope adapter." meta="3 tools · 38/38 tests" status="Healthy" tone="positive" action="Inspect" />
-        <EntityCard icon={Cable} title="Workspace MCP" description="Workspace context, entity lookups, and projection queries." meta="9 tools" status="Healthy" tone="positive" action="Inspect" />
-        <EntityCard icon={Cable} title="Integration MCP" description="Connector dispatch with tenant-scoped rate limiting." meta="12 tools" status="Healthy" tone="positive" action="Inspect" />
-        <EntityCard icon={Cable} title="Memory MCP" description="Governed memory search, retrieval, and promotion candidates." meta="6 tools" status="Healthy" tone="positive" action="Inspect" />
-        <EntityCard icon={Cable} title="Artifact MCP" description="Artifact fetch, extraction status, and summarization." meta="5 tools" status="Degraded" tone="warning" action="Inspect" />
-        <EntityCard icon={Cable} title="Search MCP" description="Semantic and keyword retrieval across governed indexes." meta="4 tools" status="Healthy" tone="positive" action="Inspect" />
-      </CardGrid>
+      <div className="mt-4">
+        <McpPoolPanel />
+      </div>
     </>
   )
 }

@@ -21,8 +21,12 @@ import { CanvasSurface } from "@/components/projections/canvas-surface";
 import type { CanvasViewMode } from "@spineworkspace/contracts";
 import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
 import type { SelectedEntity } from "@/components/projections/projection-shell";
+import { WorkbenchScopedContextRibbon } from "@/components/workbench/workbench-scoped-context-ribbon";
+import type { GoalsCanvasSlice } from "@spineworkspace/context-contracts";
 
 export interface CanvasWorkspaceSurfaceProps {
+  goalsContext?: GoalsCanvasSlice | null;
+  goalsAccountId?: string;
   onBackToWorkbench?: () => void;
   onOpenTwinWithContext?: (focalEntity: SelectedEntity) => void;
   records?: ProjectionRecord[];
@@ -31,6 +35,8 @@ export interface CanvasWorkspaceSurfaceProps {
 }
 
 export function CanvasWorkspaceSurface({
+  goalsContext,
+  goalsAccountId,
   onBackToWorkbench,
   onOpenTwinWithContext,
   records,
@@ -44,6 +50,12 @@ export function CanvasWorkspaceSurface({
       className={cn("flex flex-col space-y-4 p-6 max-w-7xl mx-auto w-full", className)}
       data-testid="canvas-workspace-surface"
     >
+      <WorkbenchScopedContextRibbon
+        goalsContext={goalsContext}
+        accountId={goalsAccountId}
+        domainLabel="Canvas"
+      />
+
       {/* Top Header & Sub-Mode Toggles */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/80 pb-3.5">
         <div className="flex items-center gap-3">

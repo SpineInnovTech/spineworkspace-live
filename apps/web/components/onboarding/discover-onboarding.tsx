@@ -2,8 +2,21 @@
 
 /** Identity → durable work profile → verified host reports → authorized workspace. */
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { WORK_ROLE_OPTIONS, workProfileFromMetadata, workProfileEntryPath, type WorkProfile, type WorkRole } from "@spineworkspace/workbench-config";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  WORK_ROLE_OPTIONS,
+  workProfileFromMetadata,
+  workProfileEntryPath,
+  safeWorkspacePath,
+  estateProjectionIdForLabel,
+  WORK_PROJECTIONS,
+  WORK_ALIASES,
+  CANONICAL_SOLUTION_ENTRIES,
+  resolveSolutionEntry,
+  resolveOperationalProjection,
+  type WorkProfile,
+  type WorkRole,
+} from "@spineworkspace/workbench-config";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
@@ -14,7 +27,83 @@ interface HostReport {
   mcpServers: number | null; skills: number | null; plugins: number | null; agents: number | null;
 }
 interface DiscoveryResult { hosts: HostReport[]; externalAccounts: { provider: string; account: string; hosts: string[] }[] }
-interface RoleResponse { availableWorkRoles?: WorkRole[]; workProfile?: WorkProfile | null; tenantName?: string | null }
+interface RoleResponse {
+  availableWorkRoles?: WorkRole[];
+  workProfile?: WorkProfile | null;
+  tenantName?: string | null;
+  membershipRole?: string | null;
+  operatingProfile?: {
+    primary_category?: "product" | "services";
+    offering_label?: string;
+    delivery_model?: string;
+  } | null;
+}
+
+export interface DiscoverOnboardingProps {
+  nextPath?: string | null;
+  entryDomain?: string | null;
+}
+
+const BASE_ROLE_BY_PROJECTION: Record<string, WorkRole> = {
+  "account-success": "cs-manager",
+  "technical-account-success": "cs-manager",
+  sales: "sales-rep",
+  revops: "revops",
+  marketing: "marketing",
+  content: "marketing",
+  service: "operations",
+  support: "support",
+  productengineering: "engineering",
+  product: "product",
+  finance: "finance",
+  humanresources: "hr",
+  legal: "legal",
+  founderops: "founder",
+  operations: "operations",
+  ops: "founder",
+  personal: "personal",
+};
+
+const HYPHENATED_SOLUTION_ALIASES: Record<string, string> = {
+  "human-resources": "humanresources",
+  "product-engineering": "productengineering",
+  "founder-ops": "founderops",
+};
+
+export const DOMAIN_TO_DEFAULT_ROLE: Record<string, WorkRole> = {
+  ...Object.fromEntries(
+    CANONICAL_SOLUTION_ENTRIES.flatMap((entry) => {
+      const defaultRole = BASE_ROLE_BY_PROJECTION[entry.operationalProjection] ?? "cs-manager";
+      const keys = [
+        entry.publicSolutionSlug,
+        entry.operationalProjection,
+        ...entry.approvedHostnameAliases,
+      ];
+      return keys.map((key) => [key, defaultRole]);
+    })
+  ),
+  "human-resources": "hr",
+  "product-engineering": "engineering",
+  "founder-ops": "founder",
+  founder: "founder",
+  ops: "founder",
+};
+
+export function resolveDomainLabel(domain: string): string {
+  const normalized = domain.trim().toLowerCase();
+  const canonical =
+    HYPHENATED_SOLUTION_ALIASES[normalized] ||
+    resolveOperationalProjection(domain) ||
+    estateProjectionIdForLabel(domain) ||
+    domain;
+  const entry = resolveSolutionEntry(domain) || resolveSolutionEntry(canonical);
+  if (entry?.title) {
+    return entry.title.replace(" & ", " ");
+  }
+  const proj = WORK_PROJECTIONS.find((p) => p.projectionId === canonical || p.label === canonical);
+  if (proj?.title) return proj.title;
+  return domain.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
 
 function hostSummary(host: HostReport): string {
   const counts = [[host.mcpServers, "MCP servers"], [host.skills, "skills"], [host.plugins, "plugins"], [host.agents, "agents"]] as const;
@@ -23,13 +112,46 @@ function hostSummary(host: HostReport): string {
   return `${known.map(([count, label]) => `${count} ${label}`).join(" · ")} reported${known.length < counts.length ? " · Other tool counts are unknown." : ""}`;
 }
 
-export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
+export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }: DiscoverOnboardingProps) {
   const router = useRouter();
+
+  // Safely extract search params (handling test mocks or lack of Suspense boundary)
+  let searchParamDomain: string | null = null;
+  try {
+    const sp = typeof useSearchParams === "function" ? useSearchParams() : null;
+    searchParamDomain = sp?.get("solution") || sp?.get("entry_domain") || sp?.get("domain") || null;
+  } catch {
+    // fallback if outside Suspense
+  }
+  if (!searchParamDomain && typeof window !== "undefined" && window.location?.search) {
+    const sp = new URLSearchParams(window.location.search);
+    searchParamDomain = sp.get("solution") || sp.get("entry_domain") || sp.get("domain") || null;
+  }
+
+  // Extract from nextPath
+  let nextPathDomain: string | null = null;
+  if (nextPath) {
+    const match = nextPath.match(/\/workspace\/work\/([^/?#]+)/);
+    if (match) nextPathDomain = match[1];
+  }
+
+  // Extract from cookies
+  let cookieDomain: string | null = null;
+  if (typeof document !== "undefined" && document.cookie) {
+    const match = document.cookie.match(/spine_entry_domain=([^;]+)/);
+    if (match) {
+      try { cookieDomain = decodeURIComponent(match[1].trim()); } catch { /* ignore */ }
+    }
+  }
+
   const [choices, setChoices] = useState<WorkRole[]>([]);
   const [role, setRole] = useState<WorkRole | null>(null);
   const [industry, setIndustry] = useState("");
   const [organization, setOrganization] = useState("");
   const [tenantName, setTenantName] = useState<string | null>(null);
+  const [membershipRole, setMembershipRole] = useState<string | null>(null);
+  const [operatingProfile, setOperatingProfile] = useState<RoleResponse["operatingProfile"] | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<"product" | "services">("product");
   const [savedProfile, setSavedProfile] = useState<WorkProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -38,10 +160,31 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
   const [discovering, setDiscovering] = useState(false);
   const [discoveryError, setDiscoveryError] = useState<string | null>(null);
   const [copiedMcpUrl, setCopiedMcpUrl] = useState(false);
+  const [profileDomain, setProfileDomain] = useState<string | null>(null);
+
+  const isFounderHost =
+    (typeof window !== "undefined" && window.location?.hostname?.startsWith("founder")) ||
+    membershipRole === "founder";
+
+  const rawDomainCandidate =
+    initialEntryDomain ||
+    searchParamDomain ||
+    nextPathDomain ||
+    cookieDomain ||
+    profileDomain ||
+    (isFounderHost ? "founderops" : "account-success");
+
+  const normalizedDomain = rawDomainCandidate.trim().toLowerCase();
+  const canonicalDomain =
+    HYPHENATED_SOLUTION_ALIASES[normalizedDomain] ||
+    resolveOperationalProjection(normalizedDomain) ||
+    estateProjectionIdForLabel(normalizedDomain) ||
+    normalizedDomain;
+  const domainLabel = resolveDomainLabel(canonicalDomain);
 
   const copyMcp = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText("https://mcp-gateway.spineworkspace.com/mcp");
+      await navigator.clipboard.writeText("https://mcp.spineworkspace.com");
       setCopiedMcpUrl(true);
       setTimeout(() => setCopiedMcpUrl(false), 2000);
     } catch {
@@ -58,15 +201,39 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
       const data = await response.json() as RoleResponse;
       const permitted = WORK_ROLE_OPTIONS.filter((option) => data.availableWorkRoles?.includes(option.role));
       if (!permitted.length) throw new Error("roles_unavailable");
-      setChoices(permitted.map((option) => option.role));
+      const permittedRoles = permitted.map((option) => option.role);
+      setChoices(permittedRoles);
       const existing = workProfileFromMetadata({ work_profile: data.workProfile });
-      setRole(existing?.role ?? null);
+
+      const domainForProfile = existing?.projectionId || null;
+      if (domainForProfile) setProfileDomain(domainForProfile);
+
+      // Auto-derive default role for this domain
+      const targetRole =
+        DOMAIN_TO_DEFAULT_ROLE[canonicalDomain] ||
+        DOMAIN_TO_DEFAULT_ROLE[normalizedDomain] ||
+        "cs-manager";
+      let resolvedRole: WorkRole = targetRole;
+      if (!permittedRoles.includes(targetRole)) {
+        // Find matching role for this projection if available
+        const matching = WORK_ROLE_OPTIONS.find(
+          (opt) => permittedRoles.includes(opt.role) && opt.projectionId === canonicalDomain
+        );
+        resolvedRole = matching ? matching.role : permittedRoles[0];
+      }
+
+      setRole(existing?.role && !initialEntryDomain && !searchParamDomain ? existing.role : resolvedRole);
       setIndustry(existing?.industry ?? "");
       setOrganization(existing?.organization ?? data.tenantName ?? "");
       setTenantName(data.tenantName ?? null);
+      setMembershipRole(data.membershipRole ?? null);
+      setOperatingProfile(data.operatingProfile ?? null);
+      if (data.operatingProfile?.primary_category) {
+        setSelectedCategory(data.operatingProfile.primary_category);
+      }
     } catch { setRoleError("We couldn't load your workspace membership. Retry or return to sign in."); }
     finally { setLoading(false); }
-  }, [router]);
+  }, [router, canonicalDomain, initialEntryDomain, searchParamDomain]);
   useEffect(() => { void loadChoices(); }, [loadChoices]);
 
   async function explore() {
@@ -82,20 +249,49 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
     finally { setDiscovering(false); }
   }
 
+  const isOwner =
+    membershipRole === "owner" ||
+    membershipRole === "admin" ||
+    membershipRole === "founder";
+
   async function saveRole() {
     if (!role || !industry.trim() || !organization.trim() || saving) return;
     setSaving(true); setRoleError(null);
     try {
+      const payload: Record<string, unknown> = {
+        role,
+        industry: industry.trim(),
+        organization: organization.trim(),
+        entryDomain: canonicalDomain,
+      };
+      if (isOwner && !operatingProfile) {
+        payload.operatingProfile = {
+          offeringCategory: selectedCategory,
+        };
+      }
       const response = await fetch("/api/onboarding/start-workspace", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ role, industry: industry.trim(), organization: organization.trim() }),
+        body: JSON.stringify(payload),
       });
       if (response.status === 401) { router.replace("/login?next=%2Fonboarding%2Fwelcome"); return; }
-      const data = await response.json() as { workProfile?: WorkProfile };
+      const data = await response.json() as { workProfile?: WorkProfile; next?: string };
       const profile = workProfileFromMetadata({ work_profile: data.workProfile });
       if (!response.ok || !profile || profile.role !== role) throw new Error("role_not_saved");
       setSavedProfile(profile);
-      await explore();
+
+      // Trigger host discovery non-blockingly in the background
+      void fetch("/api/onboarding/host-discovery", { cache: "no-store" }).catch(() => {});
+
+      // Direct navigation to domain dashboard (or safe nextPath)
+      const defaultDestination = `/workspace/work/${canonicalDomain}/dashboard`;
+      const hasExplicitNext = Boolean(nextPath && nextPath !== "/workspace/my-work");
+      const destination =
+        (hasExplicitNext && nextPath && safeWorkspacePath(nextPath) && (!nextPath.startsWith("/workspace/work/") || nextPath.startsWith(`/workspace/work/${canonicalDomain}/`)))
+          ? nextPath
+          : (data.next || defaultDestination);
+
+      router.replace(destination);
+      router.refresh();
     } catch { setRoleError("Your work profile wasn't saved. Retry before continuing to the workspace."); }
     finally { setSaving(false); }
   }
@@ -107,22 +303,47 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
         <PlatformBrandLink />
         <div className="rounded-2xl border border-border bg-background p-6 shadow-sm sm:p-8 space-y-6">
           {!savedProfile ? <>
-            <header className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Ready on day one</p>
-              <h1 className="text-2xl font-bold text-foreground">Choose your work role</h1>
-              <p className="text-sm text-muted-foreground">Every domain is already projected from Spine Fabric. Your role chooses which views open first. A founder sees the complete account. Nothing here is engineered per department, and account information stays on this one account.</p>
-              {tenantName ? <p className="text-sm">Current workspace: {tenantName}</p> : null}
-            </header>
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary">
+                <Sparkles className="size-3.5" />
+                <span>Selected Solution Workbench: {domainLabel}</span>
+              </div>
+              <header className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">Ready on day one</p>
+                <h1 className="text-2xl font-bold text-foreground">Set up your workspace</h1>
+                <p className="text-sm text-muted-foreground">Every domain is already projected from Spine Fabric. Your domain workbench opens directly with your organization context.</p>
+                {tenantName ? <p className="text-sm">Current workspace: {tenantName}</p> : null}
+              </header>
+            </div>
             {loading ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Loading your role options…</p> : null}
             {roleError ? <div role="alert" className="space-y-2 text-sm text-destructive"><p>{roleError}</p><Button variant="outline" onClick={() => void loadChoices()}>Retry role options</Button><a className="ml-3 underline" href="/login?next=%2Fonboarding%2Fwelcome">Sign in</a></div> : null}
             {!loading && choices.length > 0 ? <>
-              <fieldset className="grid gap-3 sm:grid-cols-2">
-                <legend className="mb-3 font-medium">Work role</legend>
-                {WORK_ROLE_OPTIONS.filter((option) => choices.includes(option.role)).map((option) => <label key={option.role} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-4 ${role === option.role ? "border-primary bg-primary/5" : "border-border"}`}>
-                  <input type="radio" name="work-role" value={option.role} checked={role === option.role} onChange={() => setRole(option.role)} disabled={saving} />
-                  <span className="text-sm font-medium">{option.label}</span>
-                </label>)}
-              </fieldset>
+              {isOwner && !operatingProfile ? (
+                <fieldset className="grid gap-3 sm:grid-cols-2">
+                  <legend className="mb-3 font-medium">Organization operating model</legend>
+                  <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 ${selectedCategory === "product" ? "border-primary bg-primary/5" : "border-border"}`}>
+                    <input type="radio" name="operating-model" value="product" checked={selectedCategory === "product"} onChange={() => setSelectedCategory("product")} disabled={saving} />
+                    <div>
+                      <span className="text-sm font-semibold block">Product Organization</span>
+                      <span className="text-xs text-muted-foreground block mt-0.5">Software, SaaS, subscriptions, adoption & retention</span>
+                    </div>
+                  </label>
+                  <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 ${selectedCategory === "services" ? "border-primary bg-primary/5" : "border-border"}`}>
+                    <input type="radio" name="operating-model" value="services" checked={selectedCategory === "services"} onChange={() => setSelectedCategory("services")} disabled={saving} />
+                    <div>
+                      <span className="text-sm font-semibold block">Services Organization</span>
+                      <span className="text-xs text-muted-foreground block mt-0.5">Consulting, deliverables, milestones & utilization</span>
+                    </div>
+                  </label>
+                </fieldset>
+              ) : operatingProfile ? (
+                <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-center justify-between">
+                  <span>Organization operating model:</span>
+                  <Badge variant="outline" className="font-medium text-foreground">
+                    {operatingProfile.primary_category === "services" ? "Services Organization" : "Product Organization"}
+                  </Badge>
+                </div>
+              ) : null}
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="space-y-2 text-sm font-medium">Organization or personal workspace
                   <input className="block w-full rounded-lg border bg-background px-3 py-2" value={organization} onChange={(event) => setOrganization(event.target.value)} maxLength={200} disabled={saving} />
@@ -155,11 +376,11 @@ export function DiscoverOnboarding({ nextPath }: { nextPath?: string | null }) {
                   <span>Connect your first AI Host or Data Source</span>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  SpineWorkspace connects once to your existing tools and host environment. Add the Governed MCP endpoint to ChatGPT, Claude, or Cursor to begin automatic discovery:
+                  SpineWorkspace connects once to your existing tools and host environment. Add the Governed MCP endpoint (<code className="font-mono text-xs">spinenetworkMCP</code>) to ChatGPT, Claude, or Cursor to begin automatic discovery (with <code className="font-mono text-xs">SPINEWORKSPACE_TENANT_ID</code>, <code className="font-mono text-xs">SPINEWORKSPACE_ORGANIZATION_ID</code>, <code className="font-mono text-xs">SPINEWORKSPACE_CLIENT_ID</code>):
                 </p>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                   <code className="flex-1 rounded-md border border-border bg-background px-3 py-2 text-xs font-mono select-all break-all">
-                    https://mcp-gateway.spineworkspace.com/mcp
+                    https://mcp.spineworkspace.com
                   </code>
                   <Button
                     type="button"

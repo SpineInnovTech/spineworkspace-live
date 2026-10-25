@@ -3,37 +3,107 @@
  * SpineWorkspace MCP stdio bridge — translates MCP JSON-RPC (stdio) to the
  * cloud MCP server at https://mcp.spineworkspace.com via native MCP protocol.
  *
- * Features:
- *   - Auto-acquires OAuth token via client_credentials grant
- *   - Auto-refreshes token before expiry (no manual token management)
- *   - Passes all MCP JSON-RPC methods through to the cloud server
- *
- * Env:
- *   SPINEWORKSPACE_MCP_URL    Base URL (default: https://mcp.spineworkspace.com)
- *   SPINEWORKSPACE_MCP_TOKEN  Static Bearer token (optional, skips OAuth if set)
- *   SPINEWORKSPACE_TENANT_ID  Tenant ID for client_credentials grant
- *   SPINEWORKSPACE_CLIENT_ID  OAuth client_id (default: kiro-iw)
- *   SPINEWORKSPACE_SCOPE      OAuth scope (default: mcp:tools mcp:resources memory:read memory:write tenant:read)
+ * Canonical spinenetworkMCP Contract:
+ *   SPINEWORKSPACE_MCP_URL          Base URL (default: https://mcp.spineworkspace.com)
+ *   SPINEWORKSPACE_TENANT_ID        Tenant ID (required in standard mode)
+ *   SPINEWORKSPACE_ORGANIZATION_ID  Organization ID (required in standard mode)
+ *   SPINEWORKSPACE_CLIENT_ID        OAuth client_id (required in standard mode)
+ *   SPINEWORKSPACE_ACCOUNT_ID       Optional customer account anchor
+ *   SPINEWORKSPACE_MCP_TOKEN        Static Bearer token (optional, skips OAuth if set)
+ *   SPINEWORKSPACE_SCOPE            OAuth scope (default: mcp:tools mcp:resources memory:read memory:write tenant:read)
  */
 
-import { createInterface } from "readline";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
 
-const BASE = (process.env.SPINEWORKSPACE_MCP_URL || "https://mcp.spineworkspace.com").replace(
-  /\/$/,
-  ""
-);
-const STATIC_TOKEN = (process.env.SPINEWORKSPACE_MCP_TOKEN || "").trim();
-const TENANT_ID = (process.env.SPINEWORKSPACE_TENANT_ID || "spineworkspace").trim();
-const CLIENT_ID = (process.env.SPINEWORKSPACE_CLIENT_ID || "kiro-iw").trim();
-const SCOPE = (
-  process.env.SPINEWORKSPACE_SCOPE || "mcp:tools mcp:resources memory:read memory:write tenant:read"
-).trim();
+// ─── URL Normalization ────────────────────────────────────────────────────────
+export function normalizeEndpoints(rawUrl = process.env.SPINEWORKSPACE_MCP_URL || "https://mcp.spineworkspace.com") {
+  const defaultBase = "https://mcp.spineworkspace.com";
+  let origin = defaultBase;
+  let mcpEndpoint = `${defaultBase}/mcp`;
 
-let cachedToken = STATIC_TOKEN || "";
-let tokenExpiresAt = STATIC_TOKEN ? Infinity : 0;
+  try {
+    const parsed = new URL(rawUrl);
+    origin = parsed.origin;
+    const pathname = parsed.pathname.replace(/\/$/, "");
+    mcpEndpoint = !pathname || pathname === "" ? `${origin}/mcp` : `${origin}${pathname}`;
+  } catch {
+    origin = String(rawUrl).replace(/\/$/, "");
+    mcpEndpoint = `${origin}/mcp`;
+  }
+
+  return {
+    origin,
+    tokenEndpoint: `${origin}/oauth/token`,
+    mcpEndpoint,
+  };
+}
+
+// ─── Configuration Validation ────────────────────────────────────────────────
+export function validateConfig(env = process.env) {
+  const staticToken = (env.SPINEWORKSPACE_MCP_TOKEN || "").trim();
+  if (staticToken) {
+    return { valid: true, missing: [] };
+  }
+
+  const tenantId = (env.SPINEWORKSPACE_TENANT_ID || "").trim();
+  const orgId = (env.SPINEWORKSPACE_ORGANIZATION_ID || "").trim();
+  const clientId = (env.SPINEWORKSPACE_CLIENT_ID || "").trim();
+
+  const missing = [];
+  if (!tenantId) missing.push("SPINEWORKSPACE_TENANT_ID");
+  if (!orgId) missing.push("SPINEWORKSPACE_ORGANIZATION_ID");
+  if (!clientId) missing.push("SPINEWORKSPACE_CLIENT_ID");
+
+  if (missing.length > 0) {
+    return { valid: false, missing };
+  }
+  return { valid: true, missing: [] };
+}
+
+// ─── Scoped Header Construction ──────────────────────────────────────────────
+export function getScopedHeaders(env = process.env, extra = {}) {
+  const headers = { ...extra };
+  const tenantId = (env.SPINEWORKSPACE_TENANT_ID || "").trim();
+  const orgId = (env.SPINEWORKSPACE_ORGANIZATION_ID || "").trim();
+  const clientId = (env.SPINEWORKSPACE_CLIENT_ID || "").trim();
+  const accountId = (env.SPINEWORKSPACE_ACCOUNT_ID || "").trim();
+
+  if (tenantId) headers["x-tenant-id"] = tenantId;
+  if (orgId) headers["x-organization-id"] = orgId;
+  if (clientId) headers["x-client-id"] = clientId;
+  if (accountId) headers["x-account-id"] = accountId;
+
+  return headers;
+}
+
+// ─── Token Exchange Body Construction ────────────────────────────────────────
+export function buildTokenExchangeBody(env = process.env) {
+  const tenantId = (env.SPINEWORKSPACE_TENANT_ID || "").trim();
+  const orgId = (env.SPINEWORKSPACE_ORGANIZATION_ID || "").trim();
+  const clientId = (env.SPINEWORKSPACE_CLIENT_ID || "").trim();
+  const accountId = (env.SPINEWORKSPACE_ACCOUNT_ID || "").trim();
+  const scope = (
+    env.SPINEWORKSPACE_SCOPE || "mcp:tools mcp:resources memory:read memory:write tenant:read"
+  ).trim();
+
+  const params = new URLSearchParams({
+    grant_type: "client_credentials",
+    client_id: clientId,
+    scope,
+  });
+  if (tenantId) params.set("tenant_id", tenantId);
+  if (orgId) params.set("organization_id", orgId);
+  if (accountId) params.set("account_id", accountId);
+
+  return params.toString();
+}
+
+let cachedToken = (process.env.SPINEWORKSPACE_MCP_TOKEN || "").trim();
+let tokenExpiresAt = cachedToken ? Infinity : 0;
 
 function log(...args) {
-  process.stderr.write(["[iw-mcp-bridge]", ...args].join(" ") + "\n");
+  process.stderr.write(["[spinenetworkMCP]", ...args].join(" ") + "\n");
 }
 
 function send(obj) {
@@ -44,31 +114,31 @@ function send(obj) {
  * Get a valid Bearer token. Uses static token if configured,
  * otherwise acquires via client_credentials and caches.
  */
-async function getToken() {
+async function getToken(endpoints) {
   const now = Math.floor(Date.now() / 1000);
+  const staticToken = (process.env.SPINEWORKSPACE_MCP_TOKEN || "").trim();
+
+  if (staticToken) {
+    cachedToken = staticToken;
+    tokenExpiresAt = Infinity;
+    return cachedToken;
+  }
+
   // Refresh 60s before expiry
   if (cachedToken && now < tokenExpiresAt - 60) {
     return cachedToken;
   }
 
-  if (STATIC_TOKEN) {
-    cachedToken = STATIC_TOKEN;
-    tokenExpiresAt = Infinity;
-    return cachedToken;
-  }
-
   log("Acquiring OAuth token via client_credentials...");
-  const res = await fetch(`${BASE}/oauth/token`, {
+  const body = buildTokenExchangeBody(process.env);
+  const headers = getScopedHeaders(process.env, {
+    "Content-Type": "application/x-www-form-urlencoded",
+  });
+
+  const res = await fetch(endpoints.tokenEndpoint, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      "x-tenant-id": TENANT_ID,
-    },
-    body: new URLSearchParams({
-      grant_type: "client_credentials",
-      client_id: CLIENT_ID,
-      scope: SCOPE,
-    }).toString(),
+    headers,
+    body,
   });
 
   if (!res.ok) {
@@ -86,14 +156,16 @@ async function getToken() {
 /**
  * Forward a JSON-RPC request to the cloud MCP server.
  */
-async function forwardToCloud(msg) {
-  const token = await getToken();
-  const res = await fetch(`${BASE}/`, {
+async function forwardToCloud(msg, endpoints) {
+  const token = await getToken(endpoints);
+  const headers = getScopedHeaders(process.env, {
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "application/json",
+  });
+
+  const res = await fetch(endpoints.mcpEndpoint, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
+    headers,
     body: JSON.stringify(msg),
   });
 
@@ -120,7 +192,7 @@ function handleInitialize(id) {
       protocolVersion: "2025-03-26",
       capabilities: { tools: {} },
       serverInfo: {
-        name: "spineworkspace-cloud",
+        name: "spinenetworkMCP",
         version: "2.0.0",
       },
     },
@@ -130,7 +202,7 @@ function handleInitialize(id) {
 /**
  * Process incoming JSON-RPC message from stdio.
  */
-async function handleMessage(msg) {
+async function handleMessage(msg, endpoints) {
   const method = msg.method;
   const id = msg.id;
 
@@ -147,7 +219,7 @@ async function handleMessage(msg) {
 
   // Everything else (tools/list, tools/call, etc.) forwards to cloud
   try {
-    const response = await forwardToCloud(msg);
+    const response = await forwardToCloud(msg, endpoints);
     send(response);
   } catch (err) {
     log("Error forwarding to cloud:", err.message);
@@ -159,9 +231,14 @@ async function handleMessage(msg) {
   }
 }
 
-function main() {
-  log(`Bridge started → ${BASE}`);
-  log(`Client: ${CLIENT_ID}, Tenant: ${TENANT_ID}`);
+export function main() {
+  const endpoints = normalizeEndpoints();
+  const tenantId = (process.env.SPINEWORKSPACE_TENANT_ID || "").trim();
+  const orgId = (process.env.SPINEWORKSPACE_ORGANIZATION_ID || "").trim();
+  const clientId = (process.env.SPINEWORKSPACE_CLIENT_ID || "").trim();
+
+  log(`Bridge started → ${endpoints.mcpEndpoint}`);
+  log(`Client: ${clientId || "static-token"}, Org: ${orgId || "n/a"}, Tenant: ${tenantId || "n/a"}`);
 
   const rl = createInterface({ input: process.stdin, terminal: false });
   rl.on("line", (line) => {
@@ -172,9 +249,24 @@ function main() {
       return;
     }
     if (msg?.jsonrpc === "2.0" && msg.method !== undefined) {
-      handleMessage(msg);
+      handleMessage(msg, endpoints);
     }
   });
 }
 
-main();
+// Run main if called directly from CLI
+const isDirectRun = Boolean(
+  process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]
+);
+
+if (isDirectRun) {
+  const check = validateConfig();
+  if (!check.valid) {
+    process.stderr.write(
+      `[spinenetworkMCP] Error: Missing required environment variable(s): ${check.missing.join(", ")}\n` +
+      `[spinenetworkMCP] Provide these in your MCP configuration env block or supply SPINEWORKSPACE_MCP_TOKEN.\n`
+    );
+    process.exit(1);
+  }
+  main();
+}

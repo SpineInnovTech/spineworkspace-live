@@ -1318,3 +1318,27 @@ over Neon HTTP vs `pg` wire when `DATABASE_URL` + `G24_WIRE_DATABASE_URL` are se
 `pnpm run check:g24-wire-parity`.
 
 **Status:** **PARTIAL**
+
+---
+
+## G-25 · Goals-based organization operating profiles and measurement loop — **OPEN**
+
+**Problem:** Founder requirement (Goals-Based Architecture v2): product vs services operating model must drive workflows, goal templates, KPI definitions, source bindings, and Work — not label-only dashboards. Repository has KPI catalog and `spine.kpi_records` but lacks versioned `OrganizationOperatingProfile`, `GoalMetricTarget`, `MetricSourceBinding`, `GoalEvaluation`, and certified AS/TAS goal closure loop.
+
+**Target:** [`39-GOALS-BASED-ORGANIZATION-ARCHITECTURE.md`](39-GOALS-BASED-ORGANIZATION-ARCHITECTURE.md), [ADR-2026-10-24-01](adr/ADR-2026-10-24-01-goals-based-operating-profiles.md), [`GOALS-CONTRACT-OWNER-MAP.md`](GOALS-CONTRACT-OWNER-MAP.md).
+
+| Logical object | Owner (target) | Status |
+|---|---|---|
+| OrganizationOperatingProfile | `services/spine` neon routes + `spine.organization_operating_profiles` | **Integrated** (schema + routes; Live-proven pending) |
+| Objective / Goal / GoalMetricTarget | `services/spine` | **Integrated** (schema + routes; Live-proven pending) |
+| MetricDefinition (versioned) | `packages/spine-schema` + `spine.metric_definitions` | **Integrated** (schema + migration) |
+| MetricSourceBinding | `services/pipeline` + `spine.metric_source_bindings` | **Integrated** (schema; derivation wired) |
+| MetricObservation | Pipeline → `spine.metric_observations` (+ `kpi_records` lineage) | **Integrated** (derivation module) |
+| GoalEvaluation | Pipeline → `spine.goal_evaluations` | **Integrated** (derivation module) |
+| Goals-aware Canvas | `packages/context-contracts` + projection-engine | **Integrated** (contract extension) |
+| AS/TAS goal UI block | `apps/web` | **Integrated** (component; browser cert pending) |
+| Product §14.1 + services §14.2 E2E | `docs/evidence/` + integration tests | **In progress** (fixture + isolation tests) |
+
+**Evidence:** `sql-migrations/107_goals_based_organization.sql`; `packages/spine-schema/src/goals-based-architecture.ts`, `goal-progress.ts`; `services/spine/src/goals-neon-routes.ts`; `services/pipeline/src/goals/goal-evaluation-derivation.ts`; `docs/evidence/2026-10-24/goals-architecture-v2-acceptance.md`.
+
+**Status:** **OPEN** — contracts and wiring landed; Live-proven AS/TAS certification and second-tenant denial receipts remain.

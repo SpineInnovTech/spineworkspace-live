@@ -11,6 +11,9 @@ const { identityRead, incoming } = vi.hoisted(() => ({
 vi.mock("next/headers", () => ({ headers: async () => incoming }));
 vi.mock("@/lib/server/workspace-identity", () => ({ readWorkspaceIdentity: identityRead }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/admin",
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
   redirect: (href: string) => { throw new Error(`NEXT_REDIRECT:${href}`); },
 }));
 

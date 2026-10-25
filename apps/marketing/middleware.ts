@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { estateProjectionLabels } from "@spineworkspace/workbench-config";
 
+import { launchSolutionApexRedirect } from "./lib/launch-solutions";
 import { companyRedirectFor, isApexProductPath, retiredRouteRedirect } from "./lib/product-paths";
 import { subdomainWorkspaceUrl } from "./lib/runtime-url-bindings";
 import {
@@ -74,7 +75,16 @@ export function middleware(request: NextRequest) {
     if (retired) {
       return NextResponse.redirect(new URL(retired + url.search, url), 308);
     }
-    // One of the 28 product routes → serve it.
+    // Launch solution detail pages live on subdomain DomainDoors (Content Master).
+    // Bypass redirect when previewing locally or via ?preview=1.
+    const isLocalOrPreview = url.searchParams.get("preview") === "1";
+    if (!isLocalOrPreview) {
+      const launchDoor = launchSolutionApexRedirect(url.pathname);
+      if (launchDoor) {
+        return NextResponse.redirect(new URL(launchDoor + url.search), 308);
+      }
+    }
+    // One of the product routes → serve it.
     if (isApexProductPath(url.pathname)) {
       return NextResponse.next();
     }

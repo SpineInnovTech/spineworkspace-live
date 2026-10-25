@@ -132,7 +132,8 @@
       "kind": "ai-agent",
       "mcp": {
         "paths": [
-          "~/.cursor/mcp.json"
+          "~/.cursor/mcp.json",
+          "{repo}/.cursor/mcp.json"
         ],
         "extractor": "serverMap",
         "key": "mcpServers"
@@ -144,11 +145,24 @@
         }
       ],
       "skills": [
-        "~/.cursor/skills"
+        "~/.cursor/skills",
+        "{repo}/.agents/skills"
       ],
       "rules_dirs": [
         "~/.cursor/rules",
         "{repo}/.cursor/rules"
+      ],
+      "context_files": [
+        "{repo}/.cursorrules",
+        "{repo}/AGENTS.md",
+        "{repo}/docs/canon/DEVELOPMENT-AGENT-CONTINUITY.md"
+      ],
+      "chat_stores": [
+        {
+          "name": "transcripts",
+          "path": "~/.cursor/projects",
+          "ext": ".jsonl"
+        }
       ],
       "plugins": [
         {
@@ -467,6 +481,92 @@
       "models": [],
       "accounts": [],
       "auth": "oauth2:authorization_code",
+      "requiredSecretRefs": []
+    },
+    {
+      "id": "antigravity",
+      "kind": "ai-agent",
+      "host_family": "gemini",
+      "name": "Google Antigravity",
+      "mcp": {
+        "paths": [
+          "{repo}/.mcp.json"
+        ],
+        "extractor": "serverMap",
+        "key": "servers"
+      },
+      "skills": [
+        "~/.gemini/antigravity/builtin/skills",
+        "~/.gemini/config/skills",
+        "{repo}/.agents/skills"
+      ],
+      "rules_dirs": [
+        "{repo}/.agents/rules"
+      ],
+      "context_files": [
+        "{repo}/GEMINI.md",
+        "{repo}/AGENTS.md",
+        "{repo}/docs/canon/DEVELOPMENT-AGENT-CONTINUITY.md"
+      ],
+      "chat_stores": [
+        {
+          "name": "brain-transcripts",
+          "path": "~/.gemini/antigravity/brain",
+          "ext": ".jsonl"
+        }
+      ],
+      "memory_stores": [
+        {
+          "name": "brain-artifacts",
+          "path": "~/.gemini/antigravity/brain"
+        }
+      ],
+      "models": [
+        {
+          "extractor": "hostModel",
+          "path": "~/.gemini/config.json"
+        }
+      ],
+      "auth": "oauth2:authorization_code",
+      "requiredSecretRefs": []
+    },
+    {
+      "id": "kiro",
+      "kind": "ai-agent",
+      "host_family": "kiro",
+      "name": "AWS Kiro",
+      "mcp": {
+        "paths": [
+          "{repo}/.kiro/settings/mcp.json",
+          "~/.kiro/settings/mcp.json"
+        ],
+        "extractor": "serverMap",
+        "key": "mcpServers"
+      },
+      "skills": [
+        "{repo}/.agents/skills"
+      ],
+      "rules_dirs": [
+        "{repo}/.kiro/steering",
+        "~/.kiro/steering"
+      ],
+      "context_files": [
+        "{repo}/AGENTS.md",
+        "{repo}/docs/canon/DEVELOPMENT-AGENT-CONTINUITY.md"
+      ],
+      "chat_stores": [
+        {
+          "name": "sessions",
+          "path": "~/.kiro/sessions"
+        }
+      ],
+      "memory_stores": [
+        {
+          "name": "profiles",
+          "path": "{repo}/.kiro/profiles"
+        }
+      ],
+      "auth": "descope-accesskey:DESCOPE_HOST_KEY_KIRO via local-mcppool (X-IW-Host)",
       "requiredSecretRefs": []
     }
   ]

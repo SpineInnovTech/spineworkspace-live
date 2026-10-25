@@ -251,7 +251,12 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
         </label>
         <label className="ws-field ws-field-wide">
           <span>Which tools or environments are involved?</span>
-          <input type="text" name="environment" placeholder="List names only." disabled={isSending} />
+          <input
+            type="text"
+            name="environment"
+            placeholder="List tool names only…"
+            disabled={isSending}
+          />
         </label>
         <label className="ws-field ws-field-wide">
           <span>What decision or handoff would you like to improve?</span>
@@ -259,7 +264,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
             name="goal"
             rows={5}
             required
-            placeholder="Describe the work, who is responsible and where the context is currently fragmented."
+            placeholder="Describe the work, who owns it, and where context is split…"
             disabled={isSending}
           />
         </label>
@@ -312,7 +317,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
           rows={5}
           required
           defaultValue={messageHint ? `${messageHint}: ` : ""}
-          placeholder="Tell us what you are evaluating and what you need to understand."
+          placeholder="Tell us what you are evaluating and what you need to understand…"
           disabled={isSending}
         />
       </label>

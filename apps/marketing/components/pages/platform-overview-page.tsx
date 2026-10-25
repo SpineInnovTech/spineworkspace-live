@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FeatureGlyph } from "@/components/marketing-visuals";
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote } from "@/components/product-sections";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 /**
@@ -59,14 +59,13 @@ export function PlatformOverviewPage() {
 
       <section className="ws-home-section" aria-labelledby="platform-components">
         <div className="ws-section-intro">
-          <p className="ws-eyebrow">HOW THE PIECES FIT</p>
           <h2 id="platform-components">The components that carry the work.</h2>
         </div>
         <div className="ws-card-grid">
           {COMPONENTS.map((component) => (
             <article className="ws-content-card" key={component.name}>
               <FeatureGlyph label={component.name} />
-              <p className="ws-eyebrow">{component.name}</p>
+              <p className="ws-card-label">{component.name}</p>
               <h3>{component.title}</h3>
               <p>{component.body}</p>
               {component.cta ? (
@@ -92,20 +91,14 @@ export function PlatformOverviewPage() {
         </Link>
       </section>
 
-      <section className="ws-final-cta ws-page-final-cta" aria-labelledby="platform-final">
-        <div>
-          <p className="ws-eyebrow">SEE IT IN MOTION</p>
-          <h2 id="platform-final">Follow the context from understanding to the next step.</h2>
-        </div>
-        <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href="/how-it-works">
-            See how it works <ArrowRight size={16} />
-          </Link>
-          <Link className="ws-btn ws-btn-secondary" href="/contact?topic=architecture">
-            Discuss your environment
-          </Link>
-        </div>
-      </section>
+      <PageFinalCta
+        titleId="platform-final"
+        title="Follow the context from understanding to the next step."
+        actions={[
+          { href: "/how-it-works", label: "See how it works" },
+          { href: "/contact?topic=architecture", label: "Discuss your environment", variant: "secondary" },
+        ]}
+      />
 
       <ClaimNote />
     </ProductFrame>

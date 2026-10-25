@@ -33,6 +33,23 @@ vi.mock("@spineworkspace/model-gateway", async (importOriginal) => {
 import { POST } from "./route";
 import { resetModelDiscoveryCache } from "@/lib/ai-model-discovery";
 
+function mockAuthBundle(overrides: Record<string, unknown> = {}) {
+  return {
+    tenantId: "tenant_test",
+    principal: {
+      principalId: "usr_test",
+      sessionId: "ses_test",
+      roles: ["sales-rep"],
+      permissions: ["ai:chat"],
+    },
+    selection: { entityId: "acct-1", entityType: "account" },
+    evidence: [],
+    knowledge: [],
+    capabilities: [],
+    ...overrides,
+  };
+}
+
 describe("AI chat authority convergence (G18)", () => {
   beforeEach(() => {
     resetModelDiscoveryCache();
@@ -71,16 +88,42 @@ describe("AI chat authority convergence (G18)", () => {
     expect(mockGenerate).not.toHaveBeenCalled();
   });
 
+  it("rejects with 401 UNAUTHENTICATED_SESSION when tenantId or principalId is missing", async () => {
+    fetchAiBoundedContext.mockResolvedValue({
+      status: "available",
+      summary: "Context without verified authority",
+      bundle: {
+        selection: { entityId: "acct-1", entityType: "account" },
+        evidence: [],
+        knowledge: [],
+        capabilities: [],
+      },
+    });
+
+    const response = await POST(
+      new Request("https://app.spineworkspace.com/api/ai/chat", {
+        method: "POST",
+        headers: { authorization: "Bearer test", "content-type": "application/json" },
+        body: JSON.stringify({ message: "Summarize account risk" }),
+      })
+    );
+
+    expect(response.status).toBe(401);
+    const json = await response.json();
+    expect(json).toMatchObject({
+      error: "UNAUTHENTICATED_SESSION",
+    });
+    expect(mockGenerate).not.toHaveBeenCalled();
+  });
+
   it("uses authorized bounded context for model prompt", async () => {
     fetchAiBoundedContext.mockResolvedValue({
       status: "available",
       summary: "Authorized context (workspace scope); evidence items: 1",
-      bundle: {
-        selection: { entityId: "acct-1", entityType: "account" },
+      bundle: mockAuthBundle({
         evidence: [{ id: "ev-1", summary: "Renewal risk" }],
-        knowledge: [],
         capabilities: [{ id: "crm.read" }],
-      },
+      }),
     });
 
     const response = await POST(
@@ -103,12 +146,7 @@ describe("AI chat authority convergence (G18)", () => {
     fetchAiBoundedContext.mockResolvedValue({
       status: "available",
       summary: "Authorized context (workspace scope); evidence items: 1",
-      bundle: {
-        selection: { entityId: "acct-1", entityType: "account" },
-        evidence: [],
-        knowledge: [],
-        capabilities: [],
-      },
+      bundle: mockAuthBundle(),
     });
 
     const contextRefs = ["spine.account:acc_acme_corp", "kpi:nrr", "canvas_block:kpi_strip"];
@@ -142,7 +180,7 @@ describe("AI chat authority convergence (G18)", () => {
     fetchAiBoundedContext.mockResolvedValue({
       status: "available",
       summary: "Server context",
-      bundle: { selection: {}, evidence: [], knowledge: [], capabilities: [] },
+      bundle: mockAuthBundle(),
     });
 
     const response = await POST(
@@ -171,7 +209,7 @@ describe("AI chat authority convergence (G18)", () => {
     fetchAiBoundedContext.mockResolvedValue({
       status: "available",
       summary: "Server context",
-      bundle: { selection: {}, evidence: [], knowledge: [], capabilities: [] },
+      bundle: mockAuthBundle(),
     });
 
     const response = await POST(

@@ -22,18 +22,17 @@ export function LensAuthDoor({ lens, fontClassName }: Props) {
     <div className={`ws-site ws-door ${fontClassName ?? ""}`}>
       <a className="ws-skip" href="#content">Skip to content</a>
       <header className="ws-door-header">
-        <a className="ws-logo" href={SPINE_WORKSPACE_APEX} aria-label="Spine Workspace home">
+        <a className="ws-logo" href={SPINE_WORKSPACE_APEX} aria-label={`${MARKETING_POSITIONING.brand} home`}>
           <BrandMark />
-          <span>Spine Workspace</span>
+          <span translate="no">{MARKETING_POSITIONING.brand}</span>
         </a>
         <span className="ws-lens-badge">{lens.title}</span>
       </header>
 
       <main id="content" className="ws-door-shell">
         <section className="ws-door-copy" aria-labelledby="door-title">
-          <p className="ws-eyebrow">{lens.title} · Work lens</p>
           <h1 id="door-title" className="ws-page-title">
-            {lens.title}. <span className="ws-headline-accent">Same workspace. Your work.</span>
+            {lens.title}
           </h1>
           <p className="ws-page-lead">
             Sign in or create the workspace seat for this work. You will see only the context,
@@ -73,7 +72,7 @@ export function LensAuthDoor({ lens, fontClassName }: Props) {
       <footer className="ws-door-footer">
         <p>{MARKETING_POSITIONING.tagline}</p>
         <p>
-          Spine Workspace is built by{" "}
+          {MARKETING_POSITIONING.brand} is built by{" "}
           <a href={referralUrl(COMPANY_SITE, "spineworkspace")} rel="noopener noreferrer">{MARKETING_POSITIONING.companyName}</a>.
         </p>
       </footer>
