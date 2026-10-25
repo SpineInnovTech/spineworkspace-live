@@ -8,43 +8,44 @@ started: 2026-10-22 15:22
 updated: 2026-10-22 16:31
 messages: 69
 tool_calls: 55
-epic: "Marketing Sites"
-work: "Integrate Refined Product Content"
+epic: "Docs Site"
+work: "Apply product site content master"
 status: "In progress"
-outcome: "Completed 2 of 4 tasks for content migration"
-summarized: 2026-10-24 10:23 · @cf/qwen/qwen3-30b-a3b-fp8
+outcome: "Tasks 1-2 completed, tasks 3-4 in progress with branch rule workarounds"
+summarized: 2026-10-25 09:01 · @cf/qwen/qwen3-30b-a3b-fp8
 ---
 
-# Integrate Refined Product Content
+# Apply product site content master
 
-**Epic:** Marketing Sites · **Status:** In progress · **Agent:** kiro-cli · **Updated:** 2026-10-22 16:31
+**Epic:** Docs Site · **Status:** In progress · **Agent:** kiro-cli · **Updated:** 2026-10-22 16:31
 
-**Outcome:** Completed 2 of 4 tasks for content migration
+**Outcome:** Tasks 1-2 completed, tasks 3-4 in progress with branch rule workarounds
 
-**Description:** Applied refined product content to marketing site framework and product pages. Maintained design system consistency. Task 2 passed acceptance checks. Task 3 underway for solution pages with domain Workbench views.
+**Description:** Applied refined product website content master to apps/marketing directory while maintaining design system. Completed frame/home and product pages, ongoing with solution pages and domain Workbench views. Handled dev branch protection workarounds for content deployment.
 
 ## Objective
 
-- Apply refined SpineWorkspace product website content master to apps/marketing
+- Apply refined product website content master to marketing app
 - Maintain design system consistency across 28 pages
 
 ## Important Details
 
-- Branch rule override granted for dev sync
-- PR #493 merged into dev
-- Task 4 requires BRANCH_GUARD_FORCE=1
-- Domain Workbench views required for solution pages
+- Branch protection rules required PR #644 workaround
+- Dev branch sync forced via BRANCH_GUARD_FORCE=1
+- Content files staged in worktree without direct main modification
+- CSS file preservation required
 
 ## Work State
 
 ### Completed
 
-- Frame + home pages implemented (header/footer/routes)
-- Product pages (how it works, platform, connections) completed
+- Frame/home task completion with header/footer implementation
+- Product pages task completion with 404 and route setup
 
 ### Active
 
-- Solution pages (solutions, compare, demo) with domain Workbench views
+- Solution pages implementation with domain Workbench views
+- Trust + forms pages setup
 
 ### Blocked
 
@@ -52,20 +53,20 @@ summarized: 2026-10-24 10:23 · @cf/qwen/qwen3-30b-a3b-fp8
 
 ## Next Move
 
-1. Complete solution pages implementation
-2. Prepare PR for dev merge
+1. Continue solution pages implementation
+2. Validate domain Workbench view integration
 
 ## Relevant Files
 
-- `~/.kiro/crew/uploads/362682a208c94463882809494527c970_SpineWorkspace-Product-Website-Content-Master-Refined__1_.md`: Source content master for migration
-- `apps/marketing/components/workspace-marketing.css`: Design system stylesheet for consistency
+- `~/.kiro/crew/uploads/362682a208c94463882809494527c970_SpineWorkspace-Product-Website-Content-Master-Refined__1_.md`: Primary content source for marketing site updates
+- `apps/marketing/components/workspace-marketing.css`: Design system stylesheet requiring preservation
 
 ## Handoff
 
 ```text
 Continuing work from kiro-cli session 422a2330-7f07-4690-968c-1d05e45f7715 (spineworkspace-live, last active 2026-10-22 16:31). If you need detail that is not here, read sessions/2026-10-22/kiro-cli-1d05e45f7715.md on the desk or on the continuity/sessions branch.
 
-Continuing content migration for SpineWorkspace product site. Task 3: Implement solution pages with domain Workbench views. Current status: 2 of 4 tasks done. Next steps: Complete solution pages, verify design consistency, prepare PR. Relevant files: content master markdown and marketing CSS.
+Working on applying SpineWorkspace product site content master to marketing app. Current status: Tasks 1-2 completed (frame/home, product pages), tasks 3-4 in progress (solution pages, trust forms). Next steps: Complete solution pages with domain Workbench views and validate CSS consistency. Use BRANCH_GUARD_FORCE=1 workaround for dev branch deployment.
 
 @~/.kiro/crew/uploads/362682a208c94463882809494527c970_SpineWorkspace-Product-Website-Content-Master-Refined__1_.md
 @apps/marketing/components/workspace-marketing.css
