@@ -27,7 +27,7 @@
     "@spineworkspace/ui": "workspace:*",
     "@spineworkspace/auth-connectors-mfe": "workspace:*",
     "@spineworkspace/auth-onboarding-mfe": "workspace:*",
-    "hono": "^4.7.0",
+    "hono": "^4.13.11",
     "lucide-react": "^0.400.0"
   },
   "devDependencies": {
