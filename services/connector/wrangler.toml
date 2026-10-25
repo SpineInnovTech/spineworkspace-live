@@ -227,7 +227,7 @@ service = "integratewise-store-staging"
 
 [[env.test.services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "spineworkspace-integration-management-mcp"
+service = "spineworkspace-integration-management-mcp-test"
 
 # [[env.test.secrets_store_secrets]]
 # binding = "NANGO_SECRET_KEY"

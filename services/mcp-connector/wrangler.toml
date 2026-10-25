@@ -4,8 +4,7 @@ main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
 routes = [
-  { pattern = "mcp.dev.spineworkspace.com", custom_domain = true },
-  { pattern = "mcp.test.spineworkspace.com", custom_domain = true }
+  { pattern = "mcp.dev.spineworkspace.com", custom_domain = true }
 ]
 
 [observability]
