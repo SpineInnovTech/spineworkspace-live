@@ -9,43 +9,43 @@ updated: 2026-10-19 07:02
 messages: 10
 tool_calls: 8
 epic: "Marketing Sites"
-work: "Reorder home page sections"
+work: "Rebuild Homepage Narrative"
 status: "In progress"
-outcome: "Restructuring ProductHome to match new narrative with workspace preview hero"
-summarized: 2026-10-22 13:48 · @cf/qwen/qwen3-30b-a3b-fp8
+outcome: "Restructuring homepage sections to match new narrative order with existing components"
+summarized: 2026-10-25 09:32 · @cf/qwen/qwen3-30b-a3b-fp8
 ---
 
-# Reorder home page sections
+# Rebuild Homepage Narrative
 
 **Epic:** Marketing Sites · **Status:** In progress · **Agent:** kiro-cli · **Updated:** 2026-10-19 07:02
 
-**Outcome:** Restructuring ProductHome to match new narrative with workspace preview hero
+**Outcome:** Restructuring homepage sections to match new narrative order with existing components
 
-**Description:** Rebuilt product home page structure to implement new narrative flow: shared workbench hero → boundaries → ecosystem. Reused existing components and CSS classes while reordering sections and updating content placement.
+**Description:** Reorganized product homepage to prioritize shared workbench hero section, followed by governance boundaries and ecosystem connectivity. Reused existing WorkspacePreview component and CSS classes while reordering content sections to match requested narrative flow.
 
 ## Objective
 
-- Reorganize home page content to match specified narrative flow
-- Maintain existing design system constraints
+- Reorganize homepage content to emphasize human-AI collaboration model
+- Maintain existing design system while restructuring sections
 
 ## Important Details
 
-- Used existing WorkspacePreview component for hero visual
-- Reused ws-boundary-grid/wscard for three-column sections
-- Maintained existing CSS classes and component structure
+- Must use existing WorkspacePreview component for hero visual
+- Reuse ws-boundary-grid and ws-boundary-card classes for three-column sections
+- Retain existing product pillars and how-it-works sections
 
 ## Work State
 
 ### Completed
 
 - Identified ProductHome component structure
-- Confirmed WorkspacePreview usage
-- Mapped content sections to new order
+- Confirmed WorkspacePreview contains required hero visual
+- Located relevant CSS classes
 
 ### Active
 
-- Reordering sections in ProductHome
-- Testing layout with existing styles
+- Restructuring content sections in ProductHome
+- Verifying CSS class compatibility for new layout
 
 ### Blocked
 
@@ -54,20 +54,20 @@ summarized: 2026-10-22 13:48 · @cf/qwen/qwen3-30b-a3b-fp8
 ## Next Move
 
 1. Finalize section reordering in ProductHome
-2. Verify layout consistency with existing styles
+2. Validate three-column layout implementation
 
 ## Relevant Files
 
-- `src/pages/ProductHome.tsx`: Contains home page section structure
-- `src/components/WorkspacePreview.tsx`: Hero visual component
-- `src/css/marketing-visuals.css`: Contains boundary card styles
+- `src/pages/ProductHome.tsx`: Contains homepage structure and section order
+- `src/components/WorkspacePreview.tsx`: Provides shared workbench hero visual
+- `src/css/marketing-visuals.css`: Contains boundary/grid CSS classes
 
 ## Handoff
 
 ```text
 Continuing work from kiro-cli session c21cbf3f-af6c-4c1b-a715-f85720fe7719 (spineworkspace-live, last active 2026-10-19 07:02). If you need detail that is not here, read sessions/2026-10-19/kiro-cli-f85720fe7719.md on the desk or on the continuity/sessions branch.
 
-Reordering ProductHome to implement new narrative flow: shared workbench hero → boundaries → ecosystem. Current state: Hero visual confirmed, section order mapped, layout testing in progress. Next step: Finalize section reordering in ProductHome while maintaining existing design system constraints.
+Working on homepage restructure to prioritize shared workbench narrative. Current state: ProductHome component identified, WorkspacePreview confirmed as hero visual, and relevant CSS classes located. Next step: Reorder sections in ProductHome while maintaining existing design system components.
 
 @src/pages/ProductHome.tsx
 @src/components/WorkspacePreview.tsx
