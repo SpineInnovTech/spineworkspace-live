@@ -30,69 +30,52 @@ test("hero stays inside its content column and separates the heading from the le
 test("phone preview keeps its illustrative qualification visible", async ({ page }) => {
   for (const width of [320, 390, 560]) {
     await page.setViewportSize({ width, height: 844 });
-    await expect(page.getByText("Illustrative interface · no live data", { exact: true })).toBeVisible();
+    await expect(page.locator(".ws-illustrative-label").or(page.getByText("Illustrative view"))).toBeVisible();
   }
 });
 
-test("preview tabs support keyboard selection, wrapping, and panel associations", async ({ page }) => {
-  const tabs = page.getByRole("tablist", { name: "Workbench views" });
-  const workbench = tabs.getByRole("tab", { name: "Workbench", exact: true });
-  await workbench.focus();
-  await page.keyboard.press("ArrowRight");
-  const table = tabs.getByRole("tab", { name: "Table", exact: true });
-  await expect(table).toBeFocused();
-  await expect(table).toHaveAttribute("aria-selected", "true");
-  await expect(workbench).toHaveAttribute("tabindex", "-1");
-  await expect(page.getByRole("tabpanel")).toContainText("Source 1");
+test("modern hero preview renders unified entity context, permitted sources, and account anchor", async ({ page }) => {
+  const preview = page.locator("[aria-label='Account context in Spine Fabric']");
+  await expect(preview).toBeVisible();
 
-  await page.keyboard.press("End");
-  const twin = tabs.getByRole("tab", { name: "Twin", exact: true });
-  await expect(twin).toBeFocused();
-  await expect(page.getByRole("tabpanel")).toContainText("A proposed next step still needs review");
-  await expect(twin).toHaveAttribute("aria-controls", await page.getByRole("tabpanel").getAttribute("id") ?? "");
-  await expect(page.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", await twin.getAttribute("id") ?? "");
+  // Verify header context and link
+  await expect(preview.getByText("Spine Fabric · Account context")).toBeVisible();
+  const exploreWorkbench = preview.getByRole("link", { name: /Explore workbench/i });
+  await expect(exploreWorkbench).toBeVisible();
+  await expect(exploreWorkbench).toHaveAttribute("href", "/platform/workbench");
 
-  await page.keyboard.press("ArrowRight");
-  await expect(workbench).toBeFocused();
-  await page.keyboard.press("ArrowLeft");
-  await expect(twin).toBeFocused();
-  await page.keyboard.press("Home");
-  await expect(workbench).toBeFocused();
-  await expect(tabs.locator('[tabindex="0"]')).toHaveCount(1);
+  // Verify Permitted Sources
+  await expect(preview.getByText("Permitted sources")).toBeVisible();
+  await expect(preview.getByText("CRM & Accounts")).toBeVisible();
+  await expect(preview.getByText("Service & Support")).toBeVisible();
+  await expect(preview.getByText("Contracts & Docs")).toBeVisible();
+  await expect(preview.getByText("Finance & Billing")).toBeVisible();
+
+  // Verify Unified Entity Context and Account Anchor
+  await expect(preview.getByText("Unified entity context")).toBeVisible();
+  await expect(preview.getByText("Anchor: account in context")).toBeVisible();
+  await expect(preview.getByText("spine.account")).toBeVisible();
+
+  // Verify Authoritative Systems & Security Guardrails
+  await expect(preview.getByText("Source systems remain authoritative")).toBeVisible();
+  await expect(preview.getByText("Role-scoped access verified")).toBeVisible();
 });
 
-test("all eight preview views still render their distinct content", async ({ page }) => {
-  const modes = [
-    ["Workbench", ".ws-preview-work"],
-    ["Table", ".ws-preview-table"],
-    ["Canvas", ".ws-preview-canvas"],
-    ["Documents", ".ws-preview-documents"],
-    ["Graph", ".ws-preview-graph"],
-    ["Analytics", ".ws-preview-analytics"],
-    ["Automations", ".ws-preview-automation"],
-    ["Twin", ".ws-preview-twin-mode"],
-  ] as const;
-  for (const [name, content] of modes) {
-    const tab = page.getByRole("tab", { name, exact: true });
-    await tab.click();
-    await expect(tab).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("tabpanel").locator(content)).toBeVisible();
+test("platform layer links, workflow CTA, and mobile navigation remain usable", async ({ page }) => {
+  for (const path of ["/platform/fabric", "/platform/workbench", "/platform/twin", "/platform/runtime"]) {
+    await expect(page.locator(`a[href="${path}"]`).first()).toBeVisible();
   }
-});
-
-test("product links, the workflow anchor, and mobile navigation remain usable", async ({ page }) => {
-  for (const path of ["/product/workbench", "/product/twin", "/product/fabric"]) {
-    await expect(page.locator(`.ws-pillar-card[href="${path}"]`)).toBeVisible();
-  }
-  await page.getByRole("link", { name: "See how work comes together", exact: true }).click();
-  await expect(page).toHaveURL(/#how-it-works$/);
-  await expect(page.locator("#how-it-works")).toBeInViewport();
+  const howItWorks = page.getByRole("link", { name: "See how it works", exact: true });
+  await expect(howItWorks).toBeVisible();
+  await howItWorks.click();
+  await expect(page).toHaveURL(/\/how-it-works/);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator(".ws-menu summary").click();
+  const toggle = page.getByRole("button", { name: /navigation/i }).or(page.locator("[data-testid='mobile-nav-toggle']"));
+  await toggle.click();
   const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
   await expect(mobileNav).toBeVisible();
-  await expect(mobileNav.getByRole("link", { name: "Get started", exact: true })).toHaveAttribute(
-    "href", "https://app.spineworkspace.com/signup?next=%2Fworkspace%2Fmy-work",
+  await expect(mobileNav.getByRole("link", { name: "Explore Solutions", exact: true })).toHaveAttribute(
+    "href", "/solutions",
   );
 });

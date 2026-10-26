@@ -104,13 +104,25 @@ describe("Blueprint 10-Item Sidebar Specification", () => {
     expect(container.querySelectorAll('[role="separator"]').length).toBe(2);
   });
 
-  it("renders Recents children (Recent Work & Pinned) and Personal > Bookmarks per Sidebar IA v3", () => {
-    state.pathname = "/workspace/personal/bookmarks";
+  it("renders Recents [7 items] with canonical items and badge counts, and Personal [4 items]", () => {
+    state.pathname = "/workspace/personal";
     render(<IASidebar variant="blueprint" />);
 
-    expect(screen.getByRole("link", { name: "Bookmarks" }).getAttribute("href")).toBe(
-      "/workspace/personal/bookmarks"
-    );
+    // Recents [7 items]
+    expect(screen.getByRole("link", { name: /Inbox/i }).getAttribute("href")).toBe("/workspace/inbox");
+    expect(screen.getByRole("link", { name: /Tasks/i }).getAttribute("href")).toBe("/workspace/tasks");
+    expect(screen.getByRole("link", { name: /My Queue/i }).getAttribute("href")).toBe("/workspace/queue");
+    expect(screen.getByRole("link", { name: /Approvals/i }).getAttribute("href")).toBe("/workspace/approvals");
+    expect(screen.getByRole("link", { name: /Notifications/i }).getAttribute("href")).toBe("/workspace/notifications");
+    expect(screen.getByRole("link", { name: /Recent Work/i }).getAttribute("href")).toBe("/workspace/recent-work");
+    expect(screen.getByRole("link", { name: /Favorites/i }).getAttribute("href")).toBe("/workspace/favorites");
+
+    // Personal [4 items] - strictly 4 items, Bookmarks removed
+    expect(screen.getByRole("link", { name: "Notes" }).getAttribute("href")).toBe("/workspace/personal/notes");
+    expect(screen.getByRole("link", { name: "Knowledge Base" }).getAttribute("href")).toBe("/workspace/personal/knowledge");
+    expect(screen.getByRole("link", { name: "Brainstorming Sessions" }).getAttribute("href")).toBe("/workspace/personal/brainstorming");
+    expect(screen.getByRole("link", { name: "Activity" }).getAttribute("href")).toBe("/workspace/personal/activity");
+    expect(screen.queryByRole("link", { name: "Bookmarks" })).toBeNull();
   });
 
   it("projects granted org domains from the same account and keeps Personal separate", () => {
@@ -129,21 +141,31 @@ describe("Blueprint 10-Item Sidebar Specification", () => {
     expect(screen.getByRole("link", { name: "Personal" }).getAttribute("href")).toBe("/workspace/personal");
   });
 
-  it("renders all 12 Personal Execution Lists per Sidebar IA v3 rows 51-62 under My Work", () => {
-    render(<IASidebar />);
+  it("renders Platform [6 items] and Administration [8 items] in canonical blueprint parity", () => {
+    state.pathname = "/platform";
+    const { rerender } = render(<IASidebar />);
 
-    expect(screen.getByRole("link", { name: "Overview / All Work" }).getAttribute("href")).toBe("/workspace/work");
-    expect(screen.getByRole("link", { name: "Inbox" }).getAttribute("href")).toBe("/workspace/inbox");
-    expect(screen.getByRole("link", { name: "Tasks" }).getAttribute("href")).toBe("/workspace/tasks");
-    expect(screen.getByRole("link", { name: "My Queue" }).getAttribute("href")).toBe("/workspace/queue");
-    expect(screen.getByRole("link", { name: "Approvals" }).getAttribute("href")).toBe("/workspace/approvals");
-    expect(screen.getByRole("link", { name: "Goals" }).getAttribute("href")).toBe("/workspace/work/goals");
-    expect(screen.getByRole("link", { name: "Deliverables" }).getAttribute("href")).toBe("/workspace/work/deliverables");
-    expect(screen.getByRole("link", { name: "Follow-ups" }).getAttribute("href")).toBe("/workspace/work/follow-ups");
-    expect(screen.getByRole("link", { name: "SLA & Commitments" }).getAttribute("href")).toBe("/workspace/work/sla-commitments");
-    expect(screen.getByRole("link", { name: "Notifications" }).getAttribute("href")).toBe("/workspace/notifications");
-    expect(screen.getByRole("link", { name: "Work Calendar" }).getAttribute("href")).toBe("/workspace/work/calendar");
-    expect(screen.getByRole("link", { name: "Operational Objects" }).getAttribute("href")).toBe("/workspace/work/objects");
+    // Platform [6 items]
+    expect(screen.getByRole("link", { name: "Integrations Manager" }).getAttribute("href")).toBe("/platform/integration-manager");
+    expect(screen.getByRole("link", { name: "Connector Marketplace" }).getAttribute("href")).toBe("/platform/connector-marketplace");
+    expect(screen.getByRole("link", { name: "Activation Hub" }).getAttribute("href")).toBe("/platform/activation-hub");
+    expect(screen.getByRole("link", { name: "Capability Manager" }).getAttribute("href")).toBe("/platform/capability-manager");
+    expect(screen.getByRole("link", { name: "Pipelines" }).getAttribute("href")).toBe("/platform/pipelines");
+    expect(screen.getByRole("link", { name: "Observability" }).getAttribute("href")).toBe("/platform/observability");
+
+    // Administration [8 items]
+    fireEvent.click(screen.getByRole("button", { name: "Expand Admin" }));
+    expect(screen.getByRole("link", { name: "Organizations" }).getAttribute("href")).toBe("/admin/organizations");
+    expect(screen.getByRole("link", { name: "Users" }).getAttribute("href")).toBe("/admin/users");
+    expect(screen.getByRole("link", { name: "Roles" }).getAttribute("href")).toBe("/admin/roles");
+    expect(screen.getByRole("link", { name: "Permissions" }).getAttribute("href")).toBe("/admin/permissions");
+    expect(screen.getByRole("link", { name: "Audit" }).getAttribute("href")).toBe("/admin/audit");
+    expect(screen.getByRole("link", { name: "Billing" }).getAttribute("href")).toBe("/admin/billing");
+    expect(screen.getByRole("link", { name: "Deployments" }).getAttribute("href")).toBe("/admin/deployments");
+    expect(screen.getByRole("link", { name: "Security" }).getAttribute("href")).toBe("/admin/security");
+
+    // My Work does NOT contain execution lists
+    expect(screen.queryByText("Execution Lists")).toBeNull();
   });
 
   it("renders authorized domain views in exact canonical workbook order across all 13 domains", () => {
@@ -244,5 +266,34 @@ describe("Blueprint 10-Item Sidebar Specification", () => {
     expect(screen.getByTestId("ia-sidebar-blueprint")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/workspace");
     expect(screen.getByRole("link", { name: "My Work" }).getAttribute("href")).toBe("/workspace/work");
+  });
+
+  it("auto-expands Full-Parity v2 My Work views on domain routes and expands My Team / Organization sub-views", () => {
+    state.pathname = "/workspace/work/account-success/dashboard";
+    render(<IASidebar variant="blueprint" />);
+
+    const domainWorkTree = screen.getByTestId("domain-work-views-tree");
+    expect(domainWorkTree).toBeTruthy();
+    expect(screen.getByRole("link", { name: "CS Today" }).getAttribute("href")).toBe(
+      "/workspace/work/account-success/cs-today"
+    );
+    expect(screen.getByRole("link", { name: "CSM Accounts Hub" }).getAttribute("href")).toBe(
+      "/workspace/work/account-success/csm-accounts-hub"
+    );
+    expect(screen.getByRole("link", { name: "Risk Matrix" }).getAttribute("href")).toBe(
+      "/workspace/work/account-success/risk-matrix"
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand My Team Views" }));
+    expect(screen.getByTestId("domain-team-views-tree")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Success Plans" }).getAttribute("href")).toBe(
+      "/workspace/work/account-success/team/success-plans"
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand Organization Views" }));
+    expect(screen.getByTestId("domain-org-views-tree")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Strategic Objectives" }).getAttribute("href")).toBe(
+      "/workspace/work/account-success/organization/strategic-objectives"
+    );
   });
 });

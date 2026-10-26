@@ -49,57 +49,7 @@ export interface InteractiveCanvasSurfaceProps {
   className?: string;
 }
 
-const DEFAULT_NODES: CanvasNode[] = [
-  {
-    id: "node-1",
-    type: "initiative",
-    title: "Customer Zero Live Validation",
-    description:
-      "End-to-end dogfooding of the Spine Operational Fabric across all internal departments.",
-    x: 80,
-    y: 100,
-    status: "active",
-    tags: ["P0", "GTM", "Dogfooding"],
-    connections: ["node-2", "node-3"],
-    proposalsCount: 1,
-  },
-  {
-    id: "node-2",
-    type: "insight",
-    title: "Cross-Department Memory Sync",
-    description:
-      "Account Success and RevOps signals automatically shared without manual CRM synchronization.",
-    x: 480,
-    y: 80,
-    status: "completed",
-    tags: ["Intelligence", "Spine D1"],
-    connections: ["node-4"],
-  },
-  {
-    id: "node-3",
-    type: "decision",
-    title: "Sole-Writer Canonical Authority",
-    description:
-      "All consequential mutations must pass through Governance and CanonicalSpineWriter.",
-    x: 480,
-    y: 320,
-    status: "active",
-    tags: ["Governance", "Architecture"],
-    connections: ["node-4"],
-  },
-  {
-    id: "node-4",
-    type: "task",
-    title: "Hermes Autonomous Dispatch",
-    description:
-      "Execute pre-approved action packages via vendor-neutral connectors with cryptographic signatures.",
-    x: 880,
-    y: 200,
-    status: "active",
-    tags: ["Execution", "Hermes"],
-    proposalsCount: 2,
-  },
-];
+const DEFAULT_NODES: CanvasNode[] = [];
 
 import { useCanvasStream, type CanvasStreamEvent } from "@/hooks/use-canvas-stream";
 
@@ -517,6 +467,22 @@ export function InteractiveCanvasSurface({
               });
             })}
           </svg>
+
+          {/* Empty Canvas Watermark Prompt */}
+          {filteredNodes.length === 0 && (
+            <div
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center p-8 text-center pointer-events-none select-none max-w-md"
+              data-testid="canvas-empty-watermark"
+            >
+              <div className="rounded-2xl border border-dashed border-border/70 bg-card/40 p-6 backdrop-blur-sm space-y-2 shadow-sm">
+                <Workflow className="w-8 h-8 text-muted-foreground/60 mx-auto mb-2" />
+                <p className="text-sm font-semibold text-foreground">Clean canvas workspace</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Clean canvas workspace. Drag cards, connect Spine entities, or select a canvas blueprint above.
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* Render Nodes */}
           {filteredNodes.map((node) => {

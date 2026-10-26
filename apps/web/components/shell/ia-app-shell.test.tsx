@@ -38,4 +38,10 @@ describe("option-1 workspace shell", () => {
     expect(toggle.getAttribute("aria-label")).toBe("Open navigation");
     expect(toggle.className).toContain("size-9");
   });
+
+  it("renders the window chrome top bar with illustrative interface indicator", () => {
+    render(<IAAppShell><h1>Current work</h1></IAAppShell>);
+    expect(screen.getByText("SPINE WORKSPACE · SHARED WORKBENCH")).toBeTruthy();
+    expect(screen.getByText("ILLUSTRATIVE INTERFACE · NO LIVE DATA")).toBeTruthy();
+  });
 });

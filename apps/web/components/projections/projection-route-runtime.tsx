@@ -4,16 +4,21 @@
 // Takes ProjectionRouteResult (view + authorized payload) → passes to DomainViewShell.
 // Part of the User path: Workbench resolves role-specific View → context:fetch → bundle → render.
 
-import { useLayoutEffect, useState, type ComponentType, type ReactNode } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useLayoutEffect, useState, type ComponentType, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Search } from "lucide-react";
 import { WorkRegionSlots } from "@/components/projections/work-region-slots";
 import { KpiStrip, WorkContextRail } from "@/components/projections/work-context-rail";
 import { WorkbenchScopedContextRibbon } from "@/components/workbench/workbench-scoped-context-ribbon";
+import { BlueprintModeBar } from "@/components/workbench/blueprint/blueprint-mode-bar";
+import { TeleportSwitcher } from "@/components/shell/teleport-switcher";
 import { approveWorkbenchCapabilityPlan } from "@/lib/workbench/governed-capability-flow";
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
+import { canonicalWorkbenchMode, workbenchModePath, type WorkbenchMode } from "@spineworkspace/workbench-config";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 import type { CanvasBlockDefinition } from "@/lib/projection-registry/registry";
 import { PublishNavSummary } from "@/lib/hooks/use-nav-summary";
+import { EditableDomainView } from "@/components/l1/shared/editable-domain-view";
 
 function PublishWorkbenchScope(_props: { scope: unknown }) {
   return null;
@@ -121,8 +126,33 @@ export function ProjectionRouteRuntime({
   }, [result.status, requestedViewPath]);
 
   const router = useRouter();
-
+  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const queryText = searchParams.toString();
+  const currentMode: WorkbenchMode =
+    canonicalWorkbenchMode(searchParams.get("mode") ?? searchParams.get("surface")) ?? "workbench";
+
+  const [isTeleportOpen, setIsTeleportOpen] = useState(false);
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setIsTeleportOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  function handleModeChange(nextMode: WorkbenchMode) {
+    const path = pathname + (queryText ? `?${queryText}` : "");
+    const destination = workbenchModePath(path, nextMode);
+    if (destination) {
+      router.replace(destination, { scroll: false });
+    }
+  }
+
   const requestedEntityId = searchParams.get("entityId") ?? searchParams.get("entity");
 
   // Loader messages surface verbatim: each failure mode carries its own
@@ -137,8 +167,37 @@ export function ProjectionRouteRuntime({
   }
   if (result.status === "error") {
     if (QaView) return <QaView />;
+    const domainFromPath = requestedViewPath?.split("/")[0] || "workbench";
+    const viewFromPath = requestedViewPath?.split("/").slice(1).join("/") || "overview";
     return (
-      <RouteState name="Workspace view unavailable" message={result.message} recovery="retry" />
+      <section role="status" aria-label="Workspace view unavailable" className="flex h-full min-h-0 flex-col">
+        <div className="border-b border-border/80 bg-muted/40 px-6 py-3 text-xs text-muted-foreground flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-foreground">Workspace view unavailable:</span>
+            <span>{result.message}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="inline-flex min-h-7 items-center rounded-md bg-primary px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none"
+          >
+            Retry loading
+          </button>
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+          <BlueprintModeBar
+            activeMode={currentMode}
+            onModeChange={handleModeChange}
+          />
+          <EditableDomainView
+            domainId={domainFromPath}
+            domainLabel={domainFromPath.replace(/-/g, " ").toUpperCase()}
+            viewId={viewFromPath}
+            viewTitle={viewFromPath.replace(/-/g, " ")}
+            viewDescription="Blank-first editable workspace with structured context slots."
+          />
+        </div>
+      </section>
     );
   }
   // Navigation may update URL hints before the fresh authorized RSC result.
@@ -173,21 +232,67 @@ export function ProjectionRouteRuntime({
       ? result.activeContext.selection.entityId
       : undefined;
 
+  const domainSlug =
+    result.profile?.projectionId ||
+    result.view?.path?.split("/")[0] ||
+    "account-success";
+  const domainUpper = domainSlug.replace(/-/g, " ").toUpperCase();
+
   return (
     <>
       {/* Governed nav counts — published only when the canvas carried them. */}
       <PublishNavSummary summary={result.navigationSummary ?? null} />
       <PublishWorkbenchScope scope={result.scopeAvailable ?? null} />
       <div className="flex h-full min-h-0">
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="shrink-0 space-y-3 border-b border-border px-4 py-3 sm:px-6">
+        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+          {/* 1. Persistent Top 8-Mode Bar */}
+          <BlueprintModeBar
+            activeMode={currentMode}
+            onModeChange={handleModeChange}
+          />
+
+          <div className="shrink-0 space-y-4 border-b border-border px-4 py-3 sm:px-6">
+            {/* 2. Full-Width Find a Work View Jump Bar */}
+            <button
+              type="button"
+              aria-label="Find a work view"
+              onClick={() => setIsTeleportOpen(true)}
+              className="flex w-full min-h-10 items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white px-4 py-2 text-sm text-slate-500 shadow-xs hover:border-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 dark:border-border dark:bg-card"
+              title="Find a work view (⌘K)"
+            >
+              <Search className="size-4 shrink-0 text-slate-400" />
+              <span className="flex-1 text-left">Find a work view…</span>
+              <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs text-slate-500 dark:border-border dark:bg-muted">
+                ⌘K
+              </kbd>
+            </button>
+
+            {/* 3. Role-Aware Header & Scoped Context Badge */}
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  {domainUpper} · ROLE-AWARE VIEW
+                </p>
+                <h1 className="text-2xl font-bold tracking-tight text-[#032D60] dark:text-foreground">
+                  {result.view.label}
+                </h1>
+              </div>
+              <span className="inline-flex items-center rounded-full border border-[#CBE5FA] bg-[#EBF7FF] px-3.5 py-1 text-xs font-semibold text-[#006FE8] shadow-xs">
+                Same scoped context
+              </span>
+            </div>
+
+            {/* 4. 3-Column Context Grid (GOAL · EVIDENCE · CONTROL) */}
             <WorkbenchScopedContextRibbon
               goalsContext={result.activeContext?.goalsContext}
               domainLabel={result.view.label}
               accountId={goalsAccountId}
             />
+
             {result.activeContext ? <KpiStrip bundle={result.activeContext} /> : null}
           </div>
+
+          {/* 5. Work Mode Content Surface */}
           <WorkRegionSlots
             workbenchContent={readyContent}
             readyResult={currentResult}
@@ -198,6 +303,7 @@ export function ProjectionRouteRuntime({
             authorizedPayload={result.payload}
             activeContext={activeContext}
             activeContextState={activeContextState}
+            showModeBar={false}
           />
         </div>
         {/* Twin rail — proposals, governed approve, business context,
@@ -208,6 +314,13 @@ export function ProjectionRouteRuntime({
           onApproveProposal={onApproveProposal}
         />
       </div>
+
+      {/* Teleport HUD Modal */}
+      <TeleportSwitcher
+        isOpen={isTeleportOpen}
+        onClose={() => setIsTeleportOpen(false)}
+        currentDomain={domainSlug}
+      />
     </>
   );
 }

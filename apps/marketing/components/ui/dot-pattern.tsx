@@ -1,5 +1,4 @@
 import { useId } from "react";
-
 import { cn } from "@/lib/utils";
 
 interface DotPatternProps extends React.SVGProps<SVGSVGElement> {
@@ -14,13 +13,13 @@ interface DotPatternProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export function DotPattern({
-  width = 16,
-  height = 16,
+  width = 20,
+  height = 20,
   x = 0,
   y = 0,
   cx = 1,
   cy = 1,
-  cr = 1,
+  cr = 1.1,
   className,
   ...props
 }: DotPatternProps) {
@@ -30,7 +29,7 @@ export function DotPattern({
     <svg
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 h-full w-full fill-[#006FE8]/[0.07]",
+        "pointer-events-none absolute inset-0 h-full w-full fill-[#006FE8]/15 [mask-image:radial-gradient(ellipse_at_center,white_25%,transparent_80%)]",
         className
       )}
       {...props}

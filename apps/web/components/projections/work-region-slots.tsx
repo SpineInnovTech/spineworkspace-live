@@ -539,6 +539,7 @@ export function WorkRegionSlots({
   authorityKey,
   workbenchContent,
   readyResult,
+  showModeBar = true,
 }: {
   profile: ResolvedProjectionProfile;
   view: ResolvedWorkView;
@@ -549,6 +550,7 @@ export function WorkRegionSlots({
   authorityKey: string;
   workbenchContent?: ReactNode;
   readyResult?: Extract<ProjectionRouteResult, { status: "ready" }>;
+  showModeBar?: boolean;
 }) {
   useLayoutEffect(() => {
     publishRoutedDepartmentProfile(profile);
@@ -747,12 +749,13 @@ export function WorkRegionSlots({
       isGatewayConfigured
     >
       <div data-testid="work-region-slots" className="flex h-full min-h-0 min-w-0 flex-col">
-        <BlueprintModeBar
-          activeMode={mode}
-          onModeChange={changeMode}
-          unavailable={unavailable}
-          onOpenLibrary={openLibrary}
-        />
+        {showModeBar && (
+          <BlueprintModeBar
+            activeMode={mode}
+            onModeChange={changeMode}
+            unavailable={unavailable}
+          />
+        )}
         {query.get("workId") &&
         query.get("workId") !==
           (activeContext?.workRoot?.workId ?? profile.dimensions.activeWorkId) ? (

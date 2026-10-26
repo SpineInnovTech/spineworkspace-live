@@ -37,8 +37,10 @@ import {
   RefreshCw,
   Search,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Tag,
+  Target,
   Trash2,
   User,
   X,
@@ -309,6 +311,46 @@ export function EditableDomainView({
   const [isCreatingNew, setIsCreatingNew] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
+
+  // View Goal metadata storage key (stored in draft metadata)
+  const metaStorageKey = useMemo(() => {
+    return outboxStorageKey ? `${outboxStorageKey}_meta` : null;
+  }, [outboxStorageKey]);
+
+  const [viewGoal, setViewGoal] = useState<string>(
+    viewDescription || `Operational intent and domain objective for ${viewTitle}.`
+  );
+  const [isEditingGoal, setIsEditingGoal] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !metaStorageKey) return;
+    try {
+      const cached = localStorage.getItem(metaStorageKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed?.goal) {
+          setViewGoal(parsed.goal);
+          return;
+        }
+      }
+    } catch {
+      // ignore parse error
+    }
+    setViewGoal(viewDescription || `Operational intent and domain objective for ${viewTitle}.`);
+  }, [metaStorageKey, viewDescription, viewTitle]);
+
+  const persistViewGoal = useCallback(
+    (newGoal: string) => {
+      setViewGoal(newGoal);
+      if (typeof window === "undefined" || !metaStorageKey) return;
+      try {
+        localStorage.setItem(metaStorageKey, JSON.stringify({ goal: newGoal, updatedAt: new Date().toISOString() }));
+      } catch {
+        // ignore write error
+      }
+    },
+    [metaStorageKey]
+  );
 
   // Governed execution & plan review state
   const [preparedPlan, setPreparedPlan] = useState<WorkbenchPlanDetails | null>(null);
@@ -993,18 +1035,121 @@ export function EditableDomainView({
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-white p-8 text-center text-[#64748B]">
-            <p className="text-base font-semibold text-[#032D60]">No items in {viewTitle}</p>
-            <p className="text-xs text-[#64748B] mt-1">
-              No live records found in this projection context. Create a draft or connect an authorized capability.
-            </p>
-            <button
-              onClick={() => setIsCreatingNew(true)}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#0176D3] text-white text-xs font-semibold px-4 py-2 hover:bg-[#0162B1]"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Create draft {viewTitle}</span>
-            </button>
+          <div className="rounded-xl border border-[#CBD5E1] bg-white p-6 shadow-sm space-y-5" data-testid="empty-workspace-3-slots">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F1F5F9] pb-4">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0176D3]">Shared Workbench Context</span>
+                <h2 className="text-lg font-bold text-[#032D60] mt-0.5">No items in {viewTitle}</h2>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  Clean default workspace ready for operational charter, evidence feeds, and governance policies.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsCreatingNew(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0176D3] text-white text-xs font-semibold px-4 py-2 hover:bg-[#0162B1] transition-colors self-start sm:self-auto shrink-0 shadow-sm"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Create draft {viewTitle}</span>
+              </button>
+            </div>
+
+            {/* 3-Slot Grid: GOAL / EVIDENCE / CONTROL */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Slot 1: GOAL */}
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 flex flex-col justify-between" data-testid="context-slot-goal">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#032D60]">
+                      <Target className="w-4 h-4 text-[#0176D3]" />
+                      <span>GOAL Slot</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingGoal(!isEditingGoal)}
+                      className="text-[11px] font-semibold text-[#0176D3] hover:underline"
+                    >
+                      {isEditingGoal ? "Done" : "Edit"}
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-[#64748B]">
+                    Operational intent, domain objective, target outcome.
+                  </p>
+                  {isEditingGoal ? (
+                    <textarea
+                      value={viewGoal}
+                      onChange={(e) => persistViewGoal(e.target.value)}
+                      rows={3}
+                      className="w-full text-xs border border-[#0176D3] rounded-lg p-2 bg-white focus:outline-none"
+                      placeholder="Define operational intent and domain goal..."
+                    />
+                  ) : (
+                    <p className="text-xs text-[#1E293B] bg-white p-2.5 rounded-lg border border-[#E2E8F0] min-h-[60px] leading-relaxed">
+                      {viewGoal}
+                    </p>
+                  )}
+                </div>
+                <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[10px] text-[#64748B]">
+                  <span>Status: Operational Charter</span>
+                  <span className="font-mono text-emerald-600 font-semibold">Active</span>
+                </div>
+              </div>
+
+              {/* Slot 2: EVIDENCE */}
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 flex flex-col justify-between" data-testid="context-slot-evidence">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#032D60]">
+                      <FileText className="w-4 h-4 text-[#1BA784]" />
+                      <span>EVIDENCE Slot</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setEvidenceModalOpen(true)}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0176D3] hover:underline"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>Attach Evidence</span>
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-[#64748B]">
+                    Spine entity anchors, telemetry feeds, or capability sources.
+                  </p>
+                  <div className="text-xs text-[#64748B] bg-white p-2.5 rounded-lg border border-[#E2E8F0] min-h-[60px] flex items-center justify-center text-center">
+                    No evidence sources bound yet. Attach an authorized capability or record.
+                  </div>
+                </div>
+                <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[10px] text-[#64748B]">
+                  <span>Telemetry Feeds: 0</span>
+                  <span className="font-mono text-slate-500">Unbound</span>
+                </div>
+              </div>
+
+              {/* Slot 3: CONTROL */}
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 flex flex-col justify-between" data-testid="context-slot-control">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#032D60]">
+                      <ShieldCheck className="w-4 h-4 text-purple-600" />
+                      <span>CONTROL Slot</span>
+                    </div>
+                    <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200">
+                      Rule R12
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#64748B]">
+                    Governance policies, SLA alerts, and execution approvals.
+                  </p>
+                  <div className="text-xs text-[#1E293B] bg-white p-2.5 rounded-lg border border-[#E2E8F0] min-h-[60px] flex items-center">
+                    Default: Consequential actions require explicit approval.
+                  </div>
+                </div>
+                <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[10px] text-[#64748B]">
+                  <span>Policy Gate: Human-in-the-Loop</span>
+                  <span className="font-mono text-purple-700 font-semibold">Enforced</span>
+                </div>
+              </div>
+            </div>
           </div>
         )}
 
@@ -1086,9 +1231,23 @@ export function EditableDomainView({
                 {filteredRecords.length === 0 ? (
                   <tr>
                     <td colSpan={columns.length + 1} className="py-8 text-center text-[#64748B]">
-                      {allRecords.length === 0
-                        ? `No items recorded for ${viewTitle}.`
-                        : "No items matching your criteria."}
+                      <div className="flex flex-col items-center justify-center gap-3">
+                        <p className="text-xs text-[#64748B]">
+                          {allRecords.length === 0
+                            ? `No items recorded for ${viewTitle}.`
+                            : "No items matching your criteria."}
+                        </p>
+                        {allRecords.length === 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setIsCreatingNew(true)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0176D3] text-white text-xs font-semibold px-3 py-1.5 hover:bg-[#0162B1] transition-colors shadow-sm"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Add new {viewTitle} record</span>
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ) : (
@@ -1216,6 +1375,24 @@ export function EditableDomainView({
             <span>Showing {filteredRecords.length} of {allRecords.length} items</span>
             <span className="font-mono text-[11px]">Tenant: {tenantId}</span>
           </div>
+        </div>
+
+        {/* 5. Contextual Slot: Spine Twin · Pending Proposals */}
+        <div className="rounded-xl border border-[#E8E8E9] bg-white p-5 shadow-sm space-y-3" data-testid="twin-pending-proposals-slot">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#0176D3]" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#032D60]">
+                Spine Twin · Pending Proposals
+              </h3>
+            </div>
+            <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+              0 pending proposals
+            </span>
+          </div>
+          <p className="text-xs text-[#64748B] leading-relaxed">
+            Your AI Twin formulates reviewable action proposals here as operational signals drift or when you assign domain workflows. All consequential write actions require explicit human verification and minted execution tokens.
+          </p>
         </div>
       </div>
 

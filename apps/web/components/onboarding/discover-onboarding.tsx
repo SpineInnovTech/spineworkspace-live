@@ -255,15 +255,17 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
     membershipRole === "founder";
 
   async function saveRole() {
-    if (!role || !industry.trim() || !organization.trim() || saving) return;
+    if (!role || !industry.trim() || saving) return;
     setSaving(true); setRoleError(null);
     try {
       const payload: Record<string, unknown> = {
         role,
         industry: industry.trim(),
-        organization: organization.trim(),
         entryDomain: canonicalDomain,
       };
+      if (organization.trim()) {
+        payload.organization = organization.trim();
+      }
       if (isOwner && !operatingProfile) {
         payload.operatingProfile = {
           offeringCategory: selectedCategory,
@@ -298,10 +300,10 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
 
   const reported = discovery?.hosts.filter((host) => host.status === "discovered") ?? [];
   return (
-    <main className="min-h-screen bg-[var(--iw-bg-hero,#EAF4FF)]">
+    <main className="min-h-screen bg-gradient-to-b from-[#EBF7FF] via-[#F4FAFF] to-background text-foreground">
       <div className="mx-auto max-w-3xl space-y-8 px-5 py-12 sm:px-8">
         <PlatformBrandLink />
-        <div className="rounded-2xl border border-border bg-background p-6 shadow-sm sm:p-8 space-y-6">
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8 space-y-6 text-card-foreground">
           {!savedProfile ? <>
             <div className="space-y-4">
               <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary">
@@ -312,10 +314,9 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
                 <p className="text-xs font-semibold uppercase tracking-wider text-primary">Ready on day one</p>
                 <h1 className="text-2xl font-bold text-foreground">Set up your workspace</h1>
                 <p className="text-sm text-muted-foreground">Every domain is already projected from Spine Fabric. Your domain workbench opens directly with your organization context.</p>
-                {tenantName ? <p className="text-sm">Current workspace: {tenantName}</p> : null}
               </header>
             </div>
-            {loading ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Loading your role options…</p> : null}
+            {loading ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Loading workspace options…</p> : null}
             {roleError ? <div role="alert" className="space-y-2 text-sm text-destructive"><p>{roleError}</p><Button variant="outline" onClick={() => void loadChoices()}>Retry role options</Button><a className="ml-3 underline" href="/login?next=%2Fonboarding%2Fwelcome">Sign in</a></div> : null}
             {!loading && choices.length > 0 ? <>
               {isOwner && !operatingProfile ? (
@@ -344,20 +345,16 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
                   </Badge>
                 </div>
               ) : null}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="space-y-2 text-sm font-medium">Organization or personal workspace
-                  <input className="block w-full rounded-lg border bg-background px-3 py-2" value={organization} onChange={(event) => setOrganization(event.target.value)} maxLength={200} disabled={saving} />
-                </label>
-                <label className="space-y-2 text-sm font-medium">Industry
+              <div className="space-y-2">
+                <label className="space-y-2 text-sm font-medium block">Industry
                   <select className="block w-full rounded-lg border bg-background px-3 py-2" value={industry} onChange={(event) => setIndustry(event.target.value)} disabled={saving}>
                     <option value="">Choose your industry</option>
                     {[["saas", "SaaS / Technology"], ["retail", "Retail / Commerce"], ["services", "Professional Services"], ["healthcare", "Healthcare"], ["fintech", "Financial Services"], ["manufacturing", "Manufacturing"], ["other", "Other / Personal"]].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
               </div>
-              <p className="text-xs text-muted-foreground">The organization name labels this account. It does not create a second account, join another tenant, or change membership permissions.</p>
-              <Button size="lg" onClick={() => void saveRole()} disabled={saving || !role || !industry || !organization.trim()} className="gap-2">
-                {saving ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}Save role and continue
+              <Button size="lg" onClick={() => void saveRole()} disabled={saving || !role || !industry.trim()} className="gap-2">
+                {saving ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}Continue to Workbench
               </Button>
             </> : null}
           </> : <>

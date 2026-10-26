@@ -38,7 +38,7 @@ import {
   Activity,
 } from "lucide-react";
 import type { ModelRoute } from "@spineworkspace/contracts/infrastructure";
-import { TwinIntentComposer } from "./twin-intent-composer";
+import { TwinIntentComposer, type ContextItemOption } from "./twin-intent-composer";
 import { TwinToolDrawer, MCP_29_TOOLS_CATALOG } from "./twin-tool-drawer";
 import {
   TwinTraceInspector,
@@ -90,8 +90,12 @@ export interface TwinChatViewProps {
   focalContextRef?: string;
   role?: string;
   domain?: string;
+  availableAccounts?: ContextItemOption[];
+  availableKpis?: ContextItemOption[];
+  availableEntities?: ContextItemOption[];
   className?: string;
 }
+
 
 export function createBootstrapTrace(
   tenantId?: string | null,
@@ -209,6 +213,9 @@ export function TwinChatView({
   focalContextRef,
   role: propRole,
   domain: propDomain,
+  availableAccounts,
+  availableKpis,
+  availableEntities,
   className,
 }: TwinChatViewProps) {
   const auth = useAuthenticatedUser();
@@ -794,7 +801,11 @@ export function TwinChatView({
             <TwinIntentComposer
               focalContextRef={focalContextRef}
               onAssignGoal={(text, tags) => handleSendMessage(text, tags)}
+              availableAccounts={availableAccounts}
+              availableKpis={availableKpis}
+              availableEntities={availableEntities}
             />
+
           </div>
         </div>
 

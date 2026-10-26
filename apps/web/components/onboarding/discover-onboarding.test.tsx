@@ -20,7 +20,6 @@ afterEach(() => {
 const choices = { availableWorkRoles: ["sales-rep", "cs-manager", "founder", "personal", "revops", "engineering"], workProfile: null };
 
 function fillContext() {
-  fireEvent.change(screen.getByRole("textbox", { name: "Organization or personal workspace" }), { target: { value: "Example organization" } });
   fireEvent.change(screen.getByRole("combobox", { name: "Industry" }), { target: { value: "saas" } });
 }
 
@@ -40,6 +39,10 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     expect(screen.queryByRole("radio", { name: "Customer Success" })).toBeNull();
     expect(screen.queryByRole("radio", { name: "Sales Representative" })).toBeNull();
     expect(screen.queryByRole("radio", { name: "Founder / Executive" })).toBeNull();
+
+    // Verifies Organization input and raw workspace display are removed
+    expect(screen.queryByLabelText(/Organization or personal workspace/i)).toBeNull();
+    expect(screen.queryByText(/Current workspace:/i)).toBeNull();
   });
 
   it("auto-derives domain from entryDomain prop and maps to default role on submit", async () => {
@@ -47,7 +50,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
       .mockResolvedValueOnce(Response.json(choices))
       .mockResolvedValueOnce(Response.json({
         tenantId: "dynamic-tenant",
-        workProfile: { role: "sales-rep", projectionId: "sales", industry: "saas", organization: "Example organization" },
+        workProfile: { role: "sales-rep", projectionId: "sales", industry: "saas" },
         next: "/workspace/work/sales/dashboard",
       }))
       .mockResolvedValueOnce(Response.json({ hosts: [], externalAccounts: [] }));
@@ -57,7 +60,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
 
     expect(await screen.findByText("Selected Solution Workbench: Sales")).toBeTruthy();
 
-    const saveButton = screen.getByRole("button", { name: "Save role and continue" });
+    const saveButton = screen.getByRole("button", { name: "Continue to Workbench" });
     expect((saveButton as HTMLButtonElement).disabled).toBe(true);
 
     fillContext();
@@ -74,7 +77,6 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     expect(body).toEqual({
       role: "sales-rep",
       industry: "saas",
-      organization: "Example organization",
       entryDomain: "sales",
     });
 
@@ -88,7 +90,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
       .mockResolvedValueOnce(Response.json(choices))
       .mockResolvedValueOnce(Response.json({
         tenantId: "dynamic-tenant",
-        workProfile: { role: "revops", projectionId: "revops", industry: "saas", organization: "Example organization" },
+        workProfile: { role: "revops", projectionId: "revops", industry: "saas" },
         next: "/workspace/work/revops/dashboard",
       }))
       .mockResolvedValueOnce(Response.json({ hosts: [], externalAccounts: [] }));
@@ -99,7 +101,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     expect(await screen.findByText("Selected Solution Workbench: RevOps")).toBeTruthy();
 
     fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Save role and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
 
     await waitFor(() => {
       expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/revops/dashboard");
@@ -110,7 +112,6 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     expect(body).toEqual({
       role: "revops",
       industry: "saas",
-      organization: "Example organization",
       entryDomain: "revops",
     });
   });
@@ -120,7 +121,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
       .mockResolvedValueOnce(Response.json(choices))
       .mockResolvedValueOnce(Response.json({
         tenantId: "dynamic-tenant",
-        workProfile: { role: "sales-rep", projectionId: "sales", industry: "saas", organization: "Example organization" },
+        workProfile: { role: "sales-rep", projectionId: "sales", industry: "saas" },
         next: "/workspace/work/sales/dashboard",
       }))
       .mockResolvedValueOnce(Response.json({ hosts: [], externalAccounts: [] }));
@@ -130,7 +131,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     await screen.findByText("Selected Solution Workbench: Sales");
 
     fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Save role and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
 
     await waitFor(() => {
       expect(navigation.replace).toHaveBeenCalledWith("/workspace/settings");
@@ -147,7 +148,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     await screen.findByText("Selected Solution Workbench: Sales");
 
     fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Save role and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
 
     await screen.findByRole("alert");
     expect(navigation.replace).not.toHaveBeenCalled();
@@ -176,7 +177,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     fireEvent.click(servicesRadio);
 
     fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Save role and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
 
     await waitFor(() => {
       expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/founderops/dashboard");
@@ -214,7 +215,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
       .mockResolvedValueOnce(Response.json(choices))
       .mockResolvedValueOnce(Response.json({
         tenantId: "dynamic-tenant",
-        workProfile: { role: "engineering", projectionId: "productengineering", industry: "saas", organization: "Example organization" },
+        workProfile: { role: "engineering", projectionId: "productengineering", industry: "saas" },
         next: "/workspace/work/productengineering/dashboard",
       }))
       .mockResolvedValueOnce(Response.json({ hosts: [], externalAccounts: [] }));
@@ -224,7 +225,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     expect(await screen.findByText("Selected Solution Workbench: Product Engineering")).toBeTruthy();
 
     fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Save role and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
 
     await waitFor(() => {
       expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/productengineering/dashboard");
@@ -234,7 +235,6 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     expect(body).toEqual({
       role: "engineering",
       industry: "saas",
-      organization: "Example organization",
       entryDomain: "productengineering",
     });
 

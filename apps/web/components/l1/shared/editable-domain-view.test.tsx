@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import React from "react";
 import { EditableDomainView, CLIENT_EDITABLE_STATUSES } from "./editable-domain-view";
@@ -192,7 +192,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
     );
 
     // Click "New Invoice" to open modal
-    fireEvent.click(screen.getByText(/New Invoice/i));
+    fireEvent.click(screen.getAllByText(/New Invoice/i)[0]);
 
     // Fill in draft details
     fireEvent.change(screen.getByPlaceholderText(/Enter title\.\.\./i), {
@@ -1067,5 +1067,51 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
     expect(screen.queryByText(/confidence: 0\.94/i)).toBeNull();
     expect(screen.queryByText(/correlated across 3 source events/i)).toBeNull();
     expect(screen.queryByText(/Hermes execution plane/i)).toBeNull();
+  });
+
+  // ---------------------------------------------------------------------------
+  // 5. Blank-First Workspace & Structured Context Slots (Milestone M3)
+  // ---------------------------------------------------------------------------
+  it("renders structured 3-slot Shared Workbench Header (GOAL / EVIDENCE / CONTROL) and Twin Pending Proposals slot in empty state", () => {
+    mockHydrationState = {
+      data: null,
+      loading: false,
+      error: null,
+      status: { state: "empty", message: "Ready", isPreview: false },
+    };
+
+    render(
+      <EditableDomainView
+        domainId="cs"
+        domainLabel="Customer Success"
+        viewId="at-risk"
+        viewTitle="At-Risk Accounts"
+        viewDescription="Triage accounts at risk of churn"
+      />
+    );
+
+    // 1. Three Context Slots in Empty Workspace
+    expect(screen.getByTestId("empty-workspace-3-slots")).toBeTruthy();
+    const goalSlot = screen.getByTestId("context-slot-goal");
+    expect(goalSlot).toBeTruthy();
+    expect(within(goalSlot).getByText("GOAL Slot")).toBeTruthy();
+    expect(within(goalSlot).getByText("Triage accounts at risk of churn")).toBeTruthy();
+
+    expect(screen.getByTestId("context-slot-evidence")).toBeTruthy();
+    expect(screen.getByText("EVIDENCE Slot")).toBeTruthy();
+    expect(screen.getByText("No evidence sources bound yet. Attach an authorized capability or record.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Attach Evidence/i })).toBeTruthy();
+
+    expect(screen.getByTestId("context-slot-control")).toBeTruthy();
+    expect(screen.getByText("CONTROL Slot")).toBeTruthy();
+    expect(screen.getByText("Default: Consequential actions require explicit approval.")).toBeTruthy();
+
+    // 2. Row creation button in empty table
+    expect(screen.getByRole("button", { name: "Add new At-Risk Accounts record" })).toBeTruthy();
+
+    // 3. Contextual Spine Twin · Pending Proposals Slot
+    expect(screen.getByTestId("twin-pending-proposals-slot")).toBeTruthy();
+    expect(screen.getByText("Spine Twin · Pending Proposals")).toBeTruthy();
+    expect(screen.getByText("0 pending proposals")).toBeTruthy();
   });
 });

@@ -1,16 +1,14 @@
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
-
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote, PageFinalCta } from "@/components/product-sections";
+import { MagicCard } from "@/components/ui/magic-card";
 import { ROUTE_HERO } from "@/lib/route-content";
 import { lead } from "@/lib/scan-copy";
 
 /**
  * /how-it-works — SpineWorkspace Product Website Content Master (Refined,
  * 22 Oct 2026), section 02. Copy verbatim. Hero, CTAs and metadata come from
- * ROUTE_HERO (task 1). One H1 per page (section 26.H).
+ * ROUTE_HERO. One H1 per page.
  */
 const hero = ROUTE_HERO["/how-it-works"];
 
@@ -84,20 +82,34 @@ export function HowItWorksPage() {
 
       {STEPS.map((phase, index) => (
         <section
-          className={`ws-home-section ${index % 2 === 1 ? "ws-home-section-soft" : ""}`}
+          className={`ws-home-section relative border-t border-[#D6E8F8] py-16 sm:py-20 ${
+            index % 2 === 1 ? "ws-home-section-soft bg-[#F0F8FF]" : "bg-white"
+          }`}
           aria-labelledby={`hiw-${phase.step}`}
           key={phase.step}
         >
-          <div className="ws-section-intro">
-            <h2 id={`hiw-${phase.step}`}>{phase.title}</h2>
-          </div>
-          <div className="ws-card-grid">
-            {phase.features.map((feature) => (
-              <article className="ws-content-card" key={feature.title}>
-                <h3>{feature.title}</h3>
-                <p>{lead(feature.body[0])}</p>
-              </article>
-            ))}
+          <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+            <div className="ws-section-intro mb-10 max-w-3xl">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#006FE8]">
+                Phase {phase.step}
+              </span>
+              <h2 id={`hiw-${phase.step}`} className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+                {phase.title}
+              </h2>
+            </div>
+            <div className="ws-card-grid grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {phase.features.map((feature) => (
+                <MagicCard
+                  as="article"
+                  className="ws-content-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs"
+                  innerClassName="gap-3 p-6 text-left"
+                  key={feature.title}
+                >
+                  <h3 className="m-0 text-lg font-semibold text-[#082B5E]">{feature.title}</h3>
+                  <p className="m-0 text-sm leading-relaxed text-[#4E607A]">{lead(feature.body[0])}</p>
+                </MagicCard>
+              ))}
+            </div>
           </div>
         </section>
       ))}

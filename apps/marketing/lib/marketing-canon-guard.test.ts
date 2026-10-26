@@ -32,9 +32,10 @@ describe("Canon Guard: brand and frame", () => {
     expect(MARKETING_POSITIONING.brand).toBe("SpineWorkspace");
   });
 
-  it("exposes product sign-in and sign-up entry points in the header", () => {
-    expect(headerSource).toContain("SITE_LINKS.login");
-    expect(headerSource).toContain("SITE_LINKS.signup");
+  it("enforces subdomain-only entry and locks apex header actions to Explore Solutions", () => {
+    expect(headerSource).toContain("lensSignInUrl");
+    expect(headerSource).toContain("lensSignUpUrl");
+    expect(headerSource).toContain("/solutions");
     expect(headerSource).not.toContain("OPEN_WORKSPACE");
   });
 

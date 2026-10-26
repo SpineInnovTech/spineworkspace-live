@@ -140,7 +140,7 @@ describe("Recovered canonical Workbench modes", () => {
     mount();
     expect(screen.getByRole("tablist", { name: "Workbench modes" })).toBeTruthy();
     expect(screen.getAllByRole("tab").map(tab => tab.textContent?.split(" —")[0])).toEqual(["Workbench", "Table", "Canvas", "Documents", "Graph", "Analytics", "Automations", "Twin"]);
-    expect(screen.getByRole("button", { name: "Library" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Library" })).toBeNull();
     expect(screen.queryByTestId("domain-view-shell")).toBeNull();
     await userEvent.click(screen.getByText("Memory, skills and context"));
     expect(screen.getByRole("region", { name: "Memory" })).toBeTruthy();
@@ -199,9 +199,9 @@ describe("Recovered canonical Workbench modes", () => {
     expect(documentSurface.current.authorizedGraphNodes.map((node: any) => node.id)).toEqual(["account-1", "task-1"]);
     expect(documentSurface.current.authorizedGraphNodes[0].connections).toEqual(["task-1"]);
   });
-  it("opens the existing block library through Documents without a ninth primary mode", async () => {
-    mount(); await userEvent.click(screen.getByRole("button", { name: "Library" }));
-    expect(routerReplace.mock.calls.at(-1)![0]).toContain("mode=documents&library=blocks");
+  it("keeps the block library outside the primary mode bar without an extraneous Library button", () => {
+    mount();
+    expect(screen.queryByRole("button", { name: "Library" })).toBeNull();
     expect(screen.getAllByRole("tab")).toHaveLength(8);
   });
   it("distinguishes unsupported analytics from an empty supported record view", async () => {

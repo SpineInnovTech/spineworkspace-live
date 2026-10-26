@@ -1,9 +1,7 @@
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
-
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote, PageFinalCta } from "@/components/product-sections";
+import { MagicCard } from "@/components/ui/magic-card";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 /**
@@ -33,48 +31,70 @@ export function ConnectionsPage() {
     <ProductFrame>
       <PageHero hero={hero} />
 
-      <section className="ws-home-section" aria-labelledby="conn-decision">
-        <div className="ws-section-intro">
-          <h2 id="conn-decision">Start with the decision</h2>
-        </div>
-        <p className="ws-prose">
-          Identify the work and the context it needs before choosing the access path.
-        </p>
-      </section>
-
-      <section className="ws-home-section ws-home-section-soft" aria-labelledby="conn-authorized">
-        <div className="ws-section-intro">
-          <h2 id="conn-authorized">Use existing authorized connections</h2>
-        </div>
-        <p className="ws-prose">
-          Where a host exposes an existing connection, SpineWorkspace can use that authorized surface.
-          The host keeps the credentials.
-        </p>
-      </section>
-
-      <section className="ws-home-section" aria-labelledby="conn-scope">
-        <div className="ws-section-intro">
-          <h2 id="conn-scope">Establish the scope</h2>
-        </div>
-        <div className="ws-boundary-grid" role="list" aria-label="Questions to confirm about access scope">
-          {SCOPE.map((row) => (
-            <article className="ws-boundary-card" role="listitem" key={row.question}>
-              <span>CONFIRM</span>
-              <h3>{row.question}</h3>
-              <p>{row.confirm}</p>
-            </article>
-          ))}
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="conn-decision">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-6 max-w-3xl">
+            <h2 id="conn-decision" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Start with the decision
+            </h2>
+          </div>
+          <p className="ws-prose max-w-3xl text-base sm:text-lg leading-relaxed text-[#3A506B]">
+            Identify the work and the context it needs before choosing the access path.
+          </p>
         </div>
       </section>
 
-      <section className="ws-home-section ws-home-section-soft" aria-labelledby="conn-review">
-        <div className="ws-section-intro">
-          <h2 id="conn-review">Review your environment with us</h2>
+      <section className="ws-home-section ws-home-section-soft relative border-t border-[#D6E8F8] bg-[#F0F8FF] py-16 sm:py-20" aria-labelledby="conn-authorized">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-6 max-w-3xl">
+            <h2 id="conn-authorized" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Use existing authorized connections
+            </h2>
+          </div>
+          <p className="ws-prose max-w-3xl text-base sm:text-lg leading-relaxed text-[#3A506B]">
+            Where a host exposes an existing connection, SpineWorkspace can use that authorized surface.
+            The host keeps the credentials.
+          </p>
         </div>
-        <p className="ws-prose">
-          Share the business tools, AI hosts and development environments involved in your workflow.
-          We can assess the supported access paths, capability scope and constraints.
-        </p>
+      </section>
+
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="conn-scope">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-10 max-w-3xl">
+            <h2 id="conn-scope" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Establish the scope
+            </h2>
+          </div>
+          <div className="ws-boundary-grid grid gap-6 sm:grid-cols-3" role="list" aria-label="Questions to confirm about access scope">
+            {SCOPE.map((row) => (
+              <MagicCard
+                as="article"
+                className="ws-boundary-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs"
+                innerClassName="gap-3 p-6 text-left"
+                role="listitem"
+                key={row.question}
+              >
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#006FE8]">CONFIRM</span>
+                <h3 className="m-0 text-lg font-semibold text-[#082B5E]">{row.question}</h3>
+                <p className="m-0 text-sm leading-relaxed text-[#4E607A]">{row.confirm}</p>
+              </MagicCard>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="ws-home-section ws-home-section-soft relative border-t border-[#D6E8F8] bg-[#F0F8FF] py-16 sm:py-20" aria-labelledby="conn-review">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-6 max-w-3xl">
+            <h2 id="conn-review" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Review your environment with us
+            </h2>
+          </div>
+          <p className="ws-prose max-w-3xl text-base sm:text-lg leading-relaxed text-[#3A506B]">
+            Share the business tools, AI hosts and development environments involved in your workflow.
+            We can assess the supported access paths, capability scope and constraints.
+          </p>
+        </div>
       </section>
 
       <PageFinalCta

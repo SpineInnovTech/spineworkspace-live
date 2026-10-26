@@ -39,21 +39,18 @@ test.describe("Marketing Solutions & Domain Doors E2E", () => {
     await expect(nav.getByRole("link", { name: "Pricing", exact: true })).toHaveCount(0);
 
     // Verify header right-side actions
-    const actions = page.locator(".ws-bar-actions");
+    const actions = page.getByTestId("header-actions").or(page.locator(".ws-bar-actions"));
     await expect(actions).toBeVisible();
 
-    // Sign in link exists
-    const signIn = actions.locator(".ws-bar-signin");
-    await expect(signIn).toBeVisible();
-    await expect(signIn).toHaveAttribute("href", /login/);
+    // Assert generic Sign in and Sign up links are NOT present in apex header
+    await expect(actions.locator(".ws-bar-signin")).toHaveCount(0);
+    await expect(actions.getByRole("link", { name: /^Sign in$/i })).toHaveCount(0);
+    await expect(actions.getByRole("link", { name: /^Sign up$/i })).toHaveCount(0);
 
     // Explore Solutions primary button
     const exploreBtn = actions.getByRole("link", { name: /Explore Solutions/i });
     await expect(exploreBtn).toBeVisible();
     await expect(exploreBtn).toHaveAttribute("href", "/solutions");
-
-    // Generic Sign up button is NOT present in apex header actions
-    await expect(actions.getByRole("link", { name: /^Sign up$/i })).toHaveCount(0);
   });
 
   test("R1: Solutions mega-menu displays all 13 canonical domain subdomains", async ({ page }) => {
@@ -63,7 +60,7 @@ test.describe("Marketing Solutions & Domain Doors E2E", () => {
     const solutionsTrigger = page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "Solutions", exact: true });
     await solutionsTrigger.click();
 
-    const megaPanel = page.locator(".ws-mega-panel");
+    const megaPanel = page.getByRole("region", { name: "Solutions navigation" }).or(page.locator(".ws-mega-panel"));
     await expect(megaPanel).toBeVisible();
 
     for (const domain of CANONICAL_DOMAINS) {
@@ -73,12 +70,13 @@ test.describe("Marketing Solutions & Domain Doors E2E", () => {
   });
 
   test("R2: All 13 canonical domain solution doors render complete content, preview & pricing", async ({ page }) => {
+    test.setTimeout(90_000);
     for (const domain of CANONICAL_DOMAINS) {
       await page.goto(`/solutions/${domain.slug}?preview=1`);
       await page.evaluate(() => document.fonts.ready);
 
       // 1. Hero section
-      const hero = page.locator(".ws-page-hero").first();
+      const hero = page.locator(".ws-page-hero, [data-testid='page-hero']").first();
       await expect(hero).toBeVisible();
       await expect(page.locator("h1")).toBeVisible();
 
@@ -152,7 +150,7 @@ test.describe("Marketing Solutions & Domain Doors E2E", () => {
 
       // Check double-border collision: ul.ws-card-grid > li should not have outer border when wrapping magic-card
       const borderCollisions = await page.evaluate(() => {
-        const items = Array.from(document.querySelectorAll("ul.ws-card-grid > li"));
+        const items = Array.from(document.querySelectorAll("ul.ws-card-grid > li, .ws-card-grid > *"));
         let collisions = 0;
         for (const li of items) {
           const innerCard = li.querySelector(".magic-card");

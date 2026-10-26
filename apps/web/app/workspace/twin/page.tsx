@@ -24,7 +24,9 @@ export default async function TwinPage({
       result={result}
       requestedViewPath={requestedViewPath}
       readyContent={
-        result.status === "ready" ? <TwinProjectionSurface result={result} tab={tab} /> : undefined
+        result.status === "ready" ? (
+          <TwinProjectionSurface key="twin-surface" result={result} tab={tab} />
+        ) : undefined
       }
     />
   );

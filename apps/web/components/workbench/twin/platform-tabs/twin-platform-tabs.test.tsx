@@ -2,10 +2,10 @@
 
 import { cleanup, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TwinBrainTab } from "./twin-brain-tab";
+import { TwinBrainTab, type IndexingJob } from "./twin-brain-tab";
 import { TwinMcpHubTab } from "./twin-mcp-hub-tab";
 import { TwinAgentFleetTab } from "./twin-agent-fleet-tab";
-import { TwinApprovalQueueTab } from "./twin-approval-queue-tab";
+import { TwinApprovalQueueTab, type Proposal } from "./twin-approval-queue-tab";
 
 // Mock authenticated user
 vi.mock("@/lib/hooks/use-authenticated-user", () => ({
@@ -48,7 +48,7 @@ afterEach(() => {
 });
 
 describe("TwinBrainTab", () => {
-  it("renders knowledge control plane header and 4 metric cards", () => {
+  it("renders knowledge control plane header and 4 metric cards with clean default values", () => {
     render(<TwinBrainTab />);
 
     expect(screen.getByTestId("twin-brain-tab")).toBeDefined();
@@ -57,13 +57,10 @@ describe("TwinBrainTab", () => {
 
     // 4 metric cards
     expect(screen.getByText("Indexed Vectors")).toBeDefined();
-    expect(screen.getByText("18.4M")).toBeDefined();
     expect(screen.getByText("Memory Collections")).toBeDefined();
-    expect(screen.getByText("1,204")).toBeDefined();
     expect(screen.getByText("Recall Latency")).toBeDefined();
-    expect(screen.getByText("88ms")).toBeDefined();
     expect(screen.getByText("Context Hit Rate")).toBeDefined();
-    expect(screen.getByText("91.6%")).toBeDefined();
+    expect(screen.getAllByText("—").length).toBe(4);
   });
 
   it("renders model routing section with active frontier models", () => {
@@ -82,8 +79,33 @@ describe("TwinBrainTab", () => {
     expect(within(modelCard).getByText("12%")).toBeDefined();
   });
 
-  it("renders indexing pipeline table and triggers reindex for failed jobs", async () => {
+  it("renders clean empty state for indexing pipeline when no jobs are active", () => {
     render(<TwinBrainTab />);
+    expect(screen.getByTestId("indexing-jobs-table")).toBeDefined();
+    expect(
+      screen.getByText("0 pending jobs · No active memory ingestion in progress.")
+    ).toBeDefined();
+  });
+
+  it("renders indexing pipeline table and triggers reindex for failed jobs when provided", async () => {
+    const testJobs: IndexingJob[] = [
+      {
+        id: "job-1",
+        tenant: "Tenant A",
+        source: "Google Drive · Legal",
+        progress: 74,
+        status: "indexing",
+      },
+      {
+        id: "job-2",
+        tenant: "Tenant B",
+        source: "Zendesk · Tickets",
+        progress: 12,
+        status: "failed",
+      },
+    ];
+
+    render(<TwinBrainTab initialJobs={testJobs} />);
 
     expect(screen.getByTestId("indexing-jobs-table")).toBeDefined();
     expect(screen.getByText("Google Drive · Legal")).toBeDefined();
@@ -96,6 +118,7 @@ describe("TwinBrainTab", () => {
     expect(screen.getByText(/Reindexing failed jobs.../i)).toBeDefined();
   });
 });
+
 
 describe("TwinMcpHubTab", () => {
   it("renders MCP header, endpoint, and client config generator", () => {
@@ -211,11 +234,99 @@ describe("TwinAgentFleetTab", () => {
     expect(within(workerCard).getByText("wk-us-east-01")).toBeDefined();
     expect(within(workerCard).getByText("wk-us-west-01")).toBeDefined();
   });
+
+  it("enforces Blank-First zero fabricated task counts and updates dynamically when domain changes", () => {
+    const { rerender } = render(<TwinAgentFleetTab userRole="sales-rep" domain="sales" />);
+    expect(screen.getByTestId("stat-tasks").textContent).toContain("0");
+    expect(screen.getByTestId("stat-queued").textContent).toContain("0");
+    expect(screen.getAllByText("Sales Twin").length).toBeGreaterThanOrEqual(1);
+
+    rerender(<TwinAgentFleetTab userRole="csm" domain="account-success" />);
+    expect(screen.queryByText("Sales Twin")).toBeNull();
+    expect(screen.getAllByText("CS Twin").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Customer Intelligence Agent").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Renewal Forecaster").length).toBeGreaterThanOrEqual(1);
+  });
 });
 
+const TEST_PROPOSALS: Proposal[] = [
+  {
+    id: "gov-1041",
+    title: "Draft renewal summary email — Acme Corp",
+    detail:
+      "Prepared from signed quote, billing history and account notes. Twin drafted; no send occurs until approved.",
+    capability: "draft.renewal.email",
+    target: "Gmail · Workspaces",
+    requestedBy: "Twin",
+    requestedAt: "4m ago",
+    pre: { authority: "pass", scope: "pass", policy: "pass" },
+    post: { risk: "medium", evidence: "complete", confidence: 0.86 },
+    state: "AWAIT_HUMAN_APPROVAL",
+  },
+  {
+    id: "gov-1040",
+    title: "Move 8 opportunities to Negotiation",
+    detail:
+      "Stage change based on signed-quote signals from DocuSign. Reversible via projection re-write.",
+    capability: "update.opportunity.stage",
+    target: "Salesforce · Prod",
+    requestedBy: "Twin",
+    requestedAt: "11m ago",
+    pre: { authority: "pass", scope: "pass", policy: "pass" },
+    post: { risk: "low", evidence: "complete", confidence: 0.94 },
+    state: "AWAIT_HUMAN_APPROVAL",
+  },
+  {
+    id: "gov-1039",
+    title: "Page #on-call for incident cluster",
+    detail:
+      "14 correlated gateway errors in 20 minutes. High-risk action requires explicit human authority.",
+    capability: "notify.oncall",
+    target: "Slack · #on-call",
+    requestedBy: "Twin",
+    requestedAt: "18m ago",
+    pre: { authority: "pass", scope: "pass", policy: "pass" },
+    post: { risk: "high", evidence: "partial", confidence: 0.71 },
+    state: "AWAIT_HUMAN_APPROVAL",
+  },
+  {
+    id: "gov-1038",
+    title: "Batch-create 12 Jira issues from triaged intake",
+    detail: "Labels and priorities pre-mapped from this morning's classified signals.",
+    capability: "create.jira.issues",
+    target: "Jira · SPINE",
+    requestedBy: "Twin",
+    requestedAt: "32m ago",
+    pre: { authority: "pass", scope: "pass", policy: "pass" },
+    post: { risk: "low", evidence: "complete", confidence: 0.91 },
+    state: "AWAIT_HUMAN_APPROVAL",
+  },
+  {
+    id: "gov-1037",
+    title: "Execute Redline Contract Revision — Globex Corp",
+    detail:
+      "Automated clause modification on indemnity and liability limits for enterprise contract.",
+    capability: "legal.contract.redline",
+    target: "Ironclad · Legal",
+    requestedBy: "Twin",
+    requestedAt: "45m ago",
+    pre: { authority: "pass", scope: "pass", policy: "pass" },
+    post: { risk: "high", evidence: "complete", confidence: 0.89 },
+    state: "AWAIT_HUMAN_APPROVAL",
+  },
+];
+
 describe("TwinApprovalQueueTab", () => {
-  it("renders pending proposals with risk badges, target systems, and requester IDs", () => {
+  it("renders clear queue state by default when proposals list is empty", () => {
     render(<TwinApprovalQueueTab autoDismissDelayMs={-1} />);
+
+    expect(screen.getByTestId("queue-clear-state")).toBeDefined();
+    expect(screen.getByText("Queue is clear")).toBeDefined();
+    expect(screen.getByText(/Nothing waiting on your decision/i)).toBeDefined();
+  });
+
+  it("renders pending proposals with risk badges, target systems, and requester IDs when passed", () => {
+    render(<TwinApprovalQueueTab initialProposals={TEST_PROPOSALS} autoDismissDelayMs={-1} />);
 
     expect(screen.getByTestId("twin-approval-queue-tab")).toBeDefined();
     expect(screen.getByText("Approval Queue")).toBeDefined();
@@ -240,7 +351,7 @@ describe("TwinApprovalQueueTab", () => {
 
   it("handles approving a proposal with immediate visual feedback", () => {
     const onApprove = vi.fn();
-    render(<TwinApprovalQueueTab autoDismissDelayMs={-1} onApprove={onApprove} />);
+    render(<TwinApprovalQueueTab initialProposals={TEST_PROPOSALS} autoDismissDelayMs={-1} onApprove={onApprove} />);
 
     const approveButtons = screen.getAllByTestId("approve-btn");
     fireEvent.click(approveButtons[0]);
@@ -252,7 +363,7 @@ describe("TwinApprovalQueueTab", () => {
 
   it("handles rejecting a proposal with immediate visual feedback", () => {
     const onReject = vi.fn();
-    render(<TwinApprovalQueueTab autoDismissDelayMs={-1} onReject={onReject} />);
+    render(<TwinApprovalQueueTab initialProposals={TEST_PROPOSALS} autoDismissDelayMs={-1} onReject={onReject} />);
 
     const rejectButtons = screen.getAllByTestId("reject-btn");
     fireEvent.click(rejectButtons[1]); // gov-1040
@@ -260,13 +371,5 @@ describe("TwinApprovalQueueTab", () => {
     expect(onReject).toHaveBeenCalledWith("gov-1040");
     expect(screen.getByTestId("decision-status-gov-1040")).toBeDefined();
     expect(screen.getByText("rejected")).toBeDefined();
-  });
-
-  it("renders clear queue state when proposals list is empty", () => {
-    render(<TwinApprovalQueueTab initialProposals={[]} />);
-
-    expect(screen.getByTestId("queue-clear-state")).toBeDefined();
-    expect(screen.getByText("Queue is clear")).toBeDefined();
-    expect(screen.getByText(/Nothing waiting on your decision/i)).toBeDefined();
   });
 });

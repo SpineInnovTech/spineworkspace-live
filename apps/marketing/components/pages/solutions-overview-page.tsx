@@ -1,9 +1,10 @@
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote, PageFinalCta } from "@/components/product-sections";
+import { MagicCard } from "@/components/ui/magic-card";
 import {
   CANONICAL_LAUNCH_SOLUTIONS,
   launchSolutionById,
@@ -40,127 +41,173 @@ export function SolutionsOverviewPage() {
       <PageHero hero={hero} />
 
       {/* Group 1: Revenue & Customer Focus */}
-      <section className="ws-home-section" aria-labelledby="solutions-customer">
-        <div className="ws-section-intro">
-          <p className="ws-eyebrow">CUSTOMER COMMITMENTS & REVENUE VELOCITY</p>
-          <h2 id="solutions-customer">Account Success, Sales, and Revenue Operations</h2>
-          <p className="ws-lead">
-            Understand customer goals, relationships, support history, and commitments together. Prepare account decisions with the full evidence graph in view.
-          </p>
-        </div>
-        <div className="ws-card-grid">
-          {customerFocus.map((item) => {
-            const content = domainDoorContent(item.id);
-            return (
-              <article className="ws-content-card" key={item.id}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                  <h3 style={{ margin: 0 }}>{item.navLabel}</h3>
-                  <span style={{ fontSize: "0.75rem", color: "var(--ws-accent, #2563eb)", fontWeight: 600 }}>
-                    {item.hostLabel}.spineworkspace.com
-                  </span>
-                </div>
-                <p>{content.hero.description}</p>
-                <div style={{ display: "flex", gap: "1rem", marginTop: "auto", flexWrap: "wrap", alignItems: "center" }}>
-                  <Link className="ws-story-link" href={doorHref(item.id)}>
-                    Explore {item.navLabel} <ArrowRight size={15} />
-                  </Link>
-                  <Link
-                    href={`${item.apexPath}#pricing`}
-                    style={{ fontSize: "0.85rem", color: "var(--ws-text-muted, #6b7280)", textDecoration: "underline" }}
-                  >
-                    Pricing
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="solutions-customer">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-10 max-w-3xl">
+            <p className="ws-eyebrow font-mono text-xs font-bold uppercase tracking-wider text-[#006FE8]">
+              CUSTOMER COMMITMENTS & REVENUE VELOCITY
+            </p>
+            <h2 id="solutions-customer" className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Account Success, Sales, and Revenue Operations
+            </h2>
+            <p className="ws-lead mt-3 text-base sm:text-lg text-[#4E607A]">
+              Understand customer goals, relationships, support history, and commitments together. Prepare account decisions with the full evidence graph in view.
+            </p>
+          </div>
+          <div className="ws-card-grid grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {customerFocus.map((item) => {
+              const content = domainDoorContent(item.id);
+              return (
+                <MagicCard
+                  as="article"
+                  className="ws-content-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs"
+                  innerClassName="flex flex-col justify-between gap-4 p-6 text-left"
+                  key={item.id}
+                >
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2 border-b border-[#D6E8F8] pb-2">
+                      <h3 className="m-0 text-lg font-semibold text-[#082B5E]">{item.navLabel}</h3>
+                      <span className="font-mono text-xs font-semibold text-[#006FE8]">
+                        {item.hostLabel}.spineworkspace.com
+                      </span>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-[#4E607A]">{content.hero.description}</p>
+                  </div>
+                  <div className="mt-auto flex flex-wrap items-center gap-3 pt-3">
+                    <Link className="ws-story-link inline-flex items-center gap-1.5 text-sm font-semibold text-[#006FE8] hover:text-[#0055B8]" href={doorHref(item.id)}>
+                      Explore {item.navLabel} <ArrowRight size={15} />
+                    </Link>
+                    <Link
+                      href={`${item.apexPath}#pricing`}
+                      className="text-xs text-[#526479] underline hover:text-[#082B5E]"
+                    >
+                      Pricing
+                    </Link>
+                  </div>
+                </MagicCard>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* Group 2: Delivery, Engineering & Growth */}
-      <section className="ws-home-section ws-home-section-soft" aria-labelledby="solutions-delivery">
-        <div className="ws-section-intro">
-          <p className="ws-eyebrow">DELIVERY, PRODUCT & CAMPAIGNS</p>
-          <h2 id="solutions-delivery">Support, Services, Engineering & Marketing</h2>
-          <p className="ws-lead">
-            Connect technical reality, code changes, client deliverables, and marketing attribution directly to customer commitments and revenue impact.
-          </p>
-        </div>
-        <div className="ws-card-grid">
-          {deliveryAndEng.map((item) => {
-            const content = domainDoorContent(item.id);
-            return (
-              <article className="ws-content-card" key={item.id}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                  <h3 style={{ margin: 0 }}>{item.navLabel}</h3>
-                  <span style={{ fontSize: "0.75rem", color: "var(--ws-accent, #2563eb)", fontWeight: 600 }}>
-                    {item.hostLabel}.spineworkspace.com
-                  </span>
-                </div>
-                <p>{content.hero.description}</p>
-                <div style={{ display: "flex", gap: "1rem", marginTop: "auto", flexWrap: "wrap", alignItems: "center" }}>
-                  <Link className="ws-story-link" href={doorHref(item.id)}>
-                    Explore {item.navLabel} <ArrowRight size={15} />
-                  </Link>
-                  <Link
-                    href={`${item.apexPath}#pricing`}
-                    style={{ fontSize: "0.85rem", color: "var(--ws-text-muted, #6b7280)", textDecoration: "underline" }}
-                  >
-                    Pricing
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
+      <section className="ws-home-section ws-home-section-soft relative border-t border-[#D6E8F8] bg-[#F0F8FF] py-16 sm:py-20" aria-labelledby="solutions-delivery">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-10 max-w-3xl">
+            <p className="ws-eyebrow font-mono text-xs font-bold uppercase tracking-wider text-[#006FE8]">
+              DELIVERY, PRODUCT & CAMPAIGNS
+            </p>
+            <h2 id="solutions-delivery" className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Support, Services, Engineering & Marketing
+            </h2>
+            <p className="ws-lead mt-3 text-base sm:text-lg text-[#4E607A]">
+              Connect technical reality, code changes, client deliverables, and marketing attribution directly to customer commitments and revenue impact.
+            </p>
+          </div>
+          <div className="ws-card-grid grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {deliveryAndEng.map((item) => {
+              const content = domainDoorContent(item.id);
+              return (
+                <MagicCard
+                  as="article"
+                  className="ws-content-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs"
+                  innerClassName="flex flex-col justify-between gap-4 p-6 text-left"
+                  key={item.id}
+                >
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2 border-b border-[#D6E8F8] pb-2">
+                      <h3 className="m-0 text-lg font-semibold text-[#082B5E]">{item.navLabel}</h3>
+                      <span className="font-mono text-xs font-semibold text-[#006FE8]">
+                        {item.hostLabel}.spineworkspace.com
+                      </span>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-[#4E607A]">{content.hero.description}</p>
+                  </div>
+                  <div className="mt-auto flex flex-wrap items-center gap-3 pt-3">
+                    <Link className="ws-story-link inline-flex items-center gap-1.5 text-sm font-semibold text-[#006FE8] hover:text-[#0055B8]" href={doorHref(item.id)}>
+                      Explore {item.navLabel} <ArrowRight size={15} />
+                    </Link>
+                    <Link
+                      href={`${item.apexPath}#pricing`}
+                      className="text-xs text-[#526479] underline hover:text-[#082B5E]"
+                    >
+                      Pricing
+                    </Link>
+                  </div>
+                </MagicCard>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* Group 3: Operations, Governance & Corporate Truth */}
-      <section className="ws-home-section" aria-labelledby="solutions-operations">
-        <div className="ws-section-intro">
-          <p className="ws-eyebrow">EXECUTIVE TRUTH & GOVERNANCE</p>
-          <h2 id="solutions-operations">Founder Operations, Finance, HR & Legal</h2>
-          <p className="ws-lead">
-            Unify cross-department signals, contracts, cash flow, and talent management with immutable audit lineage and strict personal privacy boundaries.
-          </p>
-        </div>
-        <div className="ws-card-grid">
-          {orgAndOps.map((item) => {
-            const content = domainDoorContent(item.id);
-            return (
-              <article className="ws-content-card" key={item.id}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                  <h3 style={{ margin: 0 }}>{item.navLabel}</h3>
-                  <span style={{ fontSize: "0.75rem", color: "var(--ws-accent, #2563eb)", fontWeight: 600 }}>
-                    {item.hostLabel}.spineworkspace.com
-                  </span>
-                </div>
-                <p>{content.hero.description}</p>
-                <div style={{ display: "flex", gap: "1rem", marginTop: "auto", flexWrap: "wrap", alignItems: "center" }}>
-                  <Link className="ws-story-link" href={doorHref(item.id)}>
-                    Explore {item.navLabel} <ArrowRight size={15} />
-                  </Link>
-                  <Link
-                    href={`${item.apexPath}#pricing`}
-                    style={{ fontSize: "0.85rem", color: "var(--ws-text-muted, #6b7280)", textDecoration: "underline" }}
-                  >
-                    Pricing
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="solutions-operations">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-10 max-w-3xl">
+            <p className="ws-eyebrow font-mono text-xs font-bold uppercase tracking-wider text-[#006FE8]">
+              EXECUTIVE TRUTH & GOVERNANCE
+            </p>
+            <h2 id="solutions-operations" className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Founder Operations, Finance, HR & Legal
+            </h2>
+            <p className="ws-lead mt-3 text-base sm:text-lg text-[#4E607A]">
+              Unify cross-department signals, contracts, cash flow, and talent management with immutable audit lineage and strict personal privacy boundaries.
+            </p>
+          </div>
+          <div className="ws-card-grid grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {orgAndOps.map((item) => {
+              const content = domainDoorContent(item.id);
+              return (
+                <MagicCard
+                  as="article"
+                  className="ws-content-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs"
+                  innerClassName="flex flex-col justify-between gap-4 p-6 text-left"
+                  key={item.id}
+                >
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2 border-b border-[#D6E8F8] pb-2">
+                      <h3 className="m-0 text-lg font-semibold text-[#082B5E]">{item.navLabel}</h3>
+                      <span className="font-mono text-xs font-semibold text-[#006FE8]">
+                        {item.hostLabel}.spineworkspace.com
+                      </span>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-[#4E607A]">{content.hero.description}</p>
+                  </div>
+                  <div className="mt-auto flex flex-wrap items-center gap-3 pt-3">
+                    <Link className="ws-story-link inline-flex items-center gap-1.5 text-sm font-semibold text-[#006FE8] hover:text-[#0055B8]" href={doorHref(item.id)}>
+                      Explore {item.navLabel} <ArrowRight size={15} />
+                    </Link>
+                    <Link
+                      href={`${item.apexPath}#pricing`}
+                      className="text-xs text-[#526479] underline hover:text-[#082B5E]"
+                    >
+                      Pricing
+                    </Link>
+                  </div>
+                </MagicCard>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      <section className="ws-home-section ws-home-section-soft" aria-labelledby="solutions-pricing-summary">
-        <div className="ws-section-intro">
-          <h2 id="solutions-pricing-summary">Domain-based pricing & capacity</h2>
+      <section className="ws-home-section ws-home-section-soft relative border-t border-[#D6E8F8] bg-[#F0F8FF] py-16 sm:py-20" aria-labelledby="solutions-pricing-summary">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-6 max-w-3xl">
+            <h2 id="solutions-pricing-summary" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Domain-based pricing & capacity
+            </h2>
+          </div>
+          <p className="ws-prose max-w-3xl text-base sm:text-lg leading-relaxed text-[#3A506B]">
+            Every solution domain provides transparent pricing from Free to Organization tiers with capacity estimators for your specific systems of record. Explore our{" "}
+            <Link className="ws-story-link text-[#006FE8] underline hover:text-[#0055B8]" href="/pricing">
+              domain pricing overview
+            </Link>{" "}
+            to calculate your team investment.
+          </p>
         </div>
-        <p className="ws-prose">
-          Every solution domain provides transparent pricing from Free to Organization tiers with capacity estimators for your specific systems of record. Explore our{" "}
-          <Link className="ws-story-link" href="/pricing">domain pricing overview</Link> to calculate your team investment.
-        </p>
       </section>
 
       <PageFinalCta

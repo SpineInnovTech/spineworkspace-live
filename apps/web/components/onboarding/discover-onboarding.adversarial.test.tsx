@@ -70,16 +70,13 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       render(<DiscoverOnboarding entryDomain="account-success" />);
       expect(await screen.findByText("Selected Solution Workbench: Account Success")).toBeTruthy();
 
-      // Fill in org & industry
-      fireEvent.change(screen.getByRole("textbox", { name: "Organization or personal workspace" }), {
-        target: { value: "Test Corp" },
-      });
+      // Fill in industry
       fireEvent.change(screen.getByRole("combobox", { name: "Industry" }), {
         target: { value: "saas" },
       });
 
       // Save role
-      fireEvent.click(screen.getByRole("button", { name: "Save role and continue" }));
+      fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
 
       // Wait for saved profile state
       const changeRoleButton = await screen.findByRole("button", { name: "Change work role" });
@@ -96,27 +93,22 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
   });
 
   describe("2. Input Boundary and Sanitization Stress Testing", () => {
-    it("disables submit button when organization name is empty or pure whitespace", async () => {
+    it("verifies organization input is removed and submit button is enabled when role and industry are present", async () => {
       const fetcher = vi.fn().mockResolvedValueOnce(Response.json(defaultChoices));
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding entryDomain="sales" />);
       await screen.findByText("Selected Solution Workbench: Sales");
 
-      const orgInput = screen.getByRole("textbox", { name: "Organization or personal workspace" });
+      expect(screen.queryByRole("textbox", { name: "Organization or personal workspace" })).toBeNull();
       const industrySelect = screen.getByRole("combobox", { name: "Industry" });
-      const saveButton = screen.getByRole("button", { name: "Save role and continue" });
+      const saveButton = screen.getByRole("button", { name: "Continue to Workbench" });
 
-      // Industry filled, but org is empty
+      // Initially industry is empty -> disabled
+      expect((saveButton as HTMLButtonElement).disabled).toBe(true);
+
+      // Industry filled -> enabled
       fireEvent.change(industrySelect, { target: { value: "saas" } });
-      expect((saveButton as HTMLButtonElement).disabled).toBe(true);
-
-      // Org is whitespace only
-      fireEvent.change(orgInput, { target: { value: "     " } });
-      expect((saveButton as HTMLButtonElement).disabled).toBe(true);
-
-      // Valid org
-      fireEvent.change(orgInput, { target: { value: "Acme Corp" } });
       expect((saveButton as HTMLButtonElement).disabled).toBe(false);
     });
 
@@ -127,34 +119,27 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       render(<DiscoverOnboarding entryDomain="sales" />);
       await screen.findByText("Selected Solution Workbench: Sales");
 
-      const orgInput = screen.getByRole("textbox", { name: "Organization or personal workspace" });
       const industrySelect = screen.getByRole("combobox", { name: "Industry" });
-      const saveButton = screen.getByRole("button", { name: "Save role and continue" });
+      const saveButton = screen.getByRole("button", { name: "Continue to Workbench" });
 
-      fireEvent.change(orgInput, { target: { value: "Acme Corp" } });
       fireEvent.change(industrySelect, { target: { value: "" } });
       expect((saveButton as HTMLButtonElement).disabled).toBe(true);
     });
 
-    it("safely handles 200 character boundary and input maxLength attribute", async () => {
+    it("ensures organization input is removed from onboarding form", async () => {
       const fetcher = vi.fn().mockResolvedValueOnce(Response.json(defaultChoices));
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding entryDomain="sales" />);
       await screen.findByText("Selected Solution Workbench: Sales");
 
-      const orgInput = screen.getByRole("textbox", { name: "Organization or personal workspace" });
-      expect(orgInput.getAttribute("maxLength")).toBe("200");
-
-      const longOrgName = "A".repeat(200);
-      fireEvent.change(orgInput, { target: { value: longOrgName } });
-      expect((orgInput as HTMLInputElement).value.length).toBe(200);
+      expect(screen.queryByRole("textbox", { name: "Organization or personal workspace" })).toBeNull();
     });
 
-    it("safely accepts special characters, symbols, and unicode in org name without crashing", async () => {
+    it("safely accepts special characters, symbols, and unicode in org name from tenant metadata without crashing", async () => {
       const complexName = "Acme & Sons / <script>alert('xss')</script> 🚀 (Pvt. Ltd.)";
       const fetcher = vi.fn()
-        .mockResolvedValueOnce(Response.json(defaultChoices))
+        .mockResolvedValueOnce(Response.json({ ...defaultChoices, tenantName: complexName }))
         .mockResolvedValueOnce(
           Response.json({
             tenantId: "tenant-1",
@@ -168,13 +153,10 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       render(<DiscoverOnboarding entryDomain="sales" />);
       await screen.findByText("Selected Solution Workbench: Sales");
 
-      const orgInput = screen.getByRole("textbox", { name: "Organization or personal workspace" });
       const industrySelect = screen.getByRole("combobox", { name: "Industry" });
-
-      fireEvent.change(orgInput, { target: { value: complexName } });
       fireEvent.change(industrySelect, { target: { value: "saas" } });
 
-      const saveButton = screen.getByRole("button", { name: "Save role and continue" });
+      const saveButton = screen.getByRole("button", { name: "Continue to Workbench" });
       fireEvent.click(saveButton);
 
       await waitFor(() => {

@@ -147,7 +147,7 @@ describe("SpineWorkspace edge topology", () => {
 });
 
 describe("workspace entry onboarding gate", () => {
-  it("rejects unauthenticated access to /workspace with 307 redirect to /onboarding", async () => {
+  it("rejects unauthenticated access to /workspace with 307 redirect to /login", async () => {
     const response = await proxy(
       new NextRequest("https://app.spineworkspace.com/workspace", {
         headers: { host: "app.spineworkspace.com" },
@@ -155,12 +155,12 @@ describe("workspace entry onboarding gate", () => {
     );
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe(
-      "https://app.spineworkspace.com/onboarding?next=%2Fworkspace"
+      "https://app.spineworkspace.com/login?next=%2Fworkspace"
     );
   });
 
   it.each(["/inbox", "/app", "/platform"])(
-    "rejects unauthenticated access to %s with 307 redirect to /onboarding",
+    "rejects unauthenticated access to %s with 307 redirect to /login",
     async (path) => {
       const response = await proxy(
         new NextRequest(`https://app.spineworkspace.com${path}`, {
@@ -169,17 +169,17 @@ describe("workspace entry onboarding gate", () => {
       );
       expect(response.status).toBe(307);
       expect(response.headers.get("location")).toBe(
-        `https://app.spineworkspace.com/onboarding?next=${encodeURIComponent(path)}`
+        `https://app.spineworkspace.com/login?next=${encodeURIComponent(path)}`
       );
     }
   );
 
-  it("rejects access when iw_onboarding cookie signature is forged or invalid", async () => {
+  it("rejects authenticated access when iw_onboarding cookie signature is forged or invalid", async () => {
     const response = await proxy(
       new NextRequest("https://app.spineworkspace.com/workspace/work/cs", {
         headers: {
           host: "app.spineworkspace.com",
-          cookie: "iw_onboarding=invalid-payload.fake-sig",
+          cookie: "iw_session=test-session; iw_onboarding=invalid-payload.fake-sig",
         },
       })
     );
@@ -189,7 +189,7 @@ describe("workspace entry onboarding gate", () => {
     );
   });
 
-  it("rejects access when iw_onboarding is partially complete (completed: false)", async () => {
+  it("rejects authenticated access when iw_onboarding is partially complete (completed: false)", async () => {
     const incompleteCookie = await encodeOnboardingState({
       completed: false,
       tenantId: "tenant-demo",
@@ -200,7 +200,7 @@ describe("workspace entry onboarding gate", () => {
       new NextRequest("https://app.spineworkspace.com/workspace/work/cs", {
         headers: {
           host: "app.spineworkspace.com",
-          cookie: `iw_onboarding=${incompleteCookie}`,
+          cookie: `iw_session=test-session; iw_onboarding=${incompleteCookie}`,
         },
       })
     );
@@ -230,7 +230,7 @@ describe("workspace entry onboarding gate", () => {
       new NextRequest("https://app.spineworkspace.com/workspace/work/cs", {
         headers: {
           host: "app.spineworkspace.com",
-          cookie: `iw_onboarding=${completedCookie}`,
+          cookie: `iw_session=test-session; iw_onboarding=${completedCookie}`,
         },
       })
     );

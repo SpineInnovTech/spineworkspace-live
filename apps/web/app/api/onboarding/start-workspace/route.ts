@@ -11,6 +11,7 @@ import {
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
+import { ONBOARDING_COOKIE, encodeOnboardingState, onboardingCookieOptions } from "@/lib/onboarding/server-state";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
@@ -120,11 +121,22 @@ export async function POST(request: NextRequest) {
       organization: typeof typedBody.organization === "string" && typedBody.organization.trim() ? typedBody.organization.trim() : "Acme Cloud",
     };
     const response = json({ tenantId: "tenant-acme", workProfile, next: nextDestination }, 200);
-    response.cookies.set(
-      "iw_onboarding",
-      JSON.stringify({ tenantId: "tenant-acme", organizationId: workProfile.organization, workProfile, completed: true }),
-      { path: "/", sameSite: "lax" }
-    );
+    const onboardingCookieValue = await encodeOnboardingState({
+      completed: true,
+      tenantId: "tenant-acme",
+      steps: {
+        identity: { completed: true, skipped: false },
+        organization: { completed: true, skipped: false },
+        role: { completed: true, skipped: false },
+      },
+      profile: {
+        role: workProfile.role,
+        department: workProfile.projectionId,
+        industry: workProfile.industry,
+        organization: workProfile.organization,
+      },
+    });
+    response.cookies.set(ONBOARDING_COOKIE, onboardingCookieValue, onboardingCookieOptions());
     response.cookies.set("spine_entry_domain", canonicalDomain, { path: "/", sameSite: "lax" });
     return response;
   }
@@ -134,13 +146,13 @@ export async function POST(request: NextRequest) {
       industry: (body as { industry?: unknown }).industry,
       organization: (body as { organization?: unknown }).organization,
     };
-    const response = await (await resolveGatewayFetcher())(`${origin}/api/v1/auth/update`, {
+    const updateRes = await (await resolveGatewayFetcher())(`${origin}/api/v1/auth/update`, {
       method: "PATCH", headers: { authorization: bearer, "content-type": "application/json" },
       body: JSON.stringify({ work_profile: workProfilePayload }), cache: "no-store", signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) {
-      const error = await response.json().catch(() => null) as { error?: string } | null;
-      return json({ error: error?.error || "work_profile_not_saved" }, response.status);
+    if (!updateRes.ok) {
+      const error = await updateRes.json().catch(() => null) as { error?: string } | null;
+      return json({ error: error?.error || "work_profile_not_saved" }, updateRes.status);
     }
     const confirmed = await readWorkspaceIdentity(request.headers);
     const user = confirmed.user;
@@ -192,6 +204,23 @@ export async function POST(request: NextRequest) {
       nextDestination = `/workspace/work/${canonical}/${defaultView}`;
     }
 
-    return json({ tenantId: user.tenantId, workProfile: user.workProfile, next: nextDestination });
+    const response = json({ tenantId: user.tenantId, workProfile: user.workProfile, next: nextDestination });
+    const onboardingCookieValue = await encodeOnboardingState({
+      completed: true,
+      tenantId: user.tenantId,
+      steps: {
+        identity: { completed: true, skipped: false },
+        organization: { completed: true, skipped: false },
+        role: { completed: true, skipped: false },
+      },
+      profile: {
+        role: user.workProfile.role,
+        department: user.workProfile.projectionId,
+        industry: user.workProfile.industry,
+        organization: user.workProfile.organization,
+      },
+    });
+    response.cookies.set(ONBOARDING_COOKIE, onboardingCookieValue, onboardingCookieOptions());
+    return response;
   } catch { return json({ error: "workspace_unavailable" }, 503); }
 }

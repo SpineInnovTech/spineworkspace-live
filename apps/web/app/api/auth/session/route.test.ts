@@ -9,6 +9,7 @@ vi.mock("@descope/nextjs-sdk/server", () => ({
 vi.mock("@/lib/auth/post-auth-destination", async (original) => ({
   ...await original<typeof import("@/lib/auth/post-auth-destination")>(),
   resolvePostAuthReturnTo: dependencies.destination,
+  resolvePostAuthDestination: dependencies.destination,
 }));
 
 import { WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
@@ -55,6 +56,38 @@ describe("platform session after workspace resolution", () => {
     expect(cookie).toContain("iw_session=");
     expect(cookie).toContain("HttpOnly");
     expect(cookie).toContain("Secure");
+  });
+
+  it("sets signed completed iw_onboarding cookie for returning user with existing work profile", async () => {
+    dependencies.destination.mockResolvedValue({
+      returnTo: "/workspace/work/account-success/dashboard",
+      needsWorkProfile: false,
+      tenantId: "tenant-returning",
+      workProfile: { role: "cs-manager", projectionId: "account-success" },
+    });
+    const response = await POST(request());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      authenticated: true,
+      returnTo: "/workspace/work/account-success/dashboard",
+    });
+    const cookie = response.headers.get("set-cookie") ?? "";
+    expect(cookie).toContain("iw_session=");
+    expect(cookie).toContain("iw_onboarding=");
+  });
+
+  it("does not set iw_onboarding cookie when user needs a work profile", async () => {
+    dependencies.destination.mockResolvedValue({
+      returnTo: "/onboarding/welcome?next=%2Fworkspace",
+      needsWorkProfile: true,
+      tenantId: "tenant-new",
+      workProfile: null,
+    });
+    const response = await POST(request());
+    expect(response.status).toBe(200);
+    const cookie = response.headers.get("set-cookie") ?? "";
+    expect(cookie).toContain("iw_session=");
+    expect(cookie).not.toContain("iw_onboarding=");
   });
 
   it("rejects a credential that the SDK does not validate", async () => {

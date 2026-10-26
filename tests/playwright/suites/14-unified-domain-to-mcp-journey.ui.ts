@@ -58,13 +58,10 @@ test.describe("14 - Unified Domain-to-MCP Journey (Cross-App Solution Handoff, N
 
       await expect(page.locator('input[name="work-role"]')).toHaveCount(0);
 
-      await page
-        .getByLabel("Organization or personal workspace")
-        .fill("Acme Cloud");
       await page.getByLabel("Industry").selectOption("saas");
 
       await page
-        .getByRole("button", { name: /Save role and continue/i })
+        .getByRole("button", { name: /Continue to Workbench/i })
         .click();
 
       await page.waitForURL(
@@ -91,13 +88,10 @@ test.describe("14 - Unified Domain-to-MCP Journey (Cross-App Solution Handoff, N
 
       await expect(page.locator('input[name="work-role"]')).toHaveCount(0);
 
-      await page
-        .getByLabel("Organization or personal workspace")
-        .fill("Acme Engineering");
       await page.getByLabel("Industry").selectOption("saas");
 
       await page
-        .getByRole("button", { name: /Save role and continue/i })
+        .getByRole("button", { name: /Continue to Workbench/i })
         .click();
 
       await page.waitForURL(

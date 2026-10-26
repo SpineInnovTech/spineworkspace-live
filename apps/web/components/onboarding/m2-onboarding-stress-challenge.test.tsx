@@ -19,9 +19,6 @@ afterEach(() => {
 const ALL_ROLES = WORK_ROLE_OPTIONS.map((o) => o.role);
 
 function fillFormContext() {
-  fireEvent.change(screen.getByRole("textbox", { name: "Organization or personal workspace" }), {
-    target: { value: "Apex Acme Corp" },
-  });
   fireEvent.change(screen.getByRole("combobox", { name: "Industry" }), {
     target: { value: "saas" },
   });
@@ -58,7 +55,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
           }))
           .mockResolvedValueOnce(Response.json({
             tenantId: "tenant-123",
-            workProfile: { role: expectedRole, projectionId: domain, industry: "saas", organization: "Apex Acme Corp" },
+            workProfile: { role: expectedRole, projectionId: domain, industry: "saas" },
             next: expectedRedirect,
           }))
           .mockResolvedValueOnce(Response.json({ hosts: [], externalAccounts: [] }));
@@ -77,7 +74,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
 
         // 3. Submit and verify direct routing
         fillFormContext();
-        const submitBtn = screen.getByRole("button", { name: /Save role and continue/i });
+        const submitBtn = screen.getByRole("button", { name: /Continue to Workbench/i });
         fireEvent.click(submitBtn);
 
         await waitFor(() => {
@@ -90,7 +87,6 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
         const expectedPayload: Record<string, unknown> = {
           role: expectedRole,
           industry: "saas",
-          organization: "Apex Acme Corp",
           entryDomain: domain,
         };
         expect(body).toEqual(expectedPayload);
@@ -121,7 +117,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
         expect(await screen.findByText(`Selected Solution Workbench: ${t.expectedLabel}`)).toBeTruthy();
 
         fillFormContext();
-        fireEvent.click(screen.getByRole("button", { name: /Save role and continue/i }));
+        fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
 
         await waitFor(() => {
           expect(navigation.replace).toHaveBeenCalledWith(t.redirect);
@@ -173,7 +169,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       expect(productRadio.checked).toBe(false);
 
       fillFormContext();
-      fireEvent.click(screen.getByRole("button", { name: /Save role and continue/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
 
       await waitFor(() => {
         expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/founderops/dashboard");
@@ -228,7 +224,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       expect(screen.getByText("Services Organization")).toBeTruthy();
 
       fillFormContext();
-      fireEvent.click(screen.getByRole("button", { name: /Save role and continue/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
 
       await waitFor(() => {
         expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard");
@@ -276,7 +272,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       await screen.findByText("Selected Solution Workbench: Sales");
 
       fillFormContext();
-      fireEvent.click(screen.getByRole("button", { name: /Save role and continue/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
 
       await waitFor(() => {
         // Must reject evil.com and redirect to /workspace/work/sales/dashboard
@@ -300,7 +296,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       await screen.findByText("Selected Solution Workbench: Sales");
 
       fillFormContext();
-      fireEvent.click(screen.getByRole("button", { name: /Save role and continue/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
 
       await waitFor(() => {
         // Falls back to sales dashboard
@@ -323,7 +319,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       await screen.findByText("Selected Solution Workbench: Sales");
 
       fillFormContext();
-      fireEvent.click(screen.getByRole("button", { name: /Save role and continue/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
 
       await waitFor(() => {
         expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/pipeline");
@@ -345,7 +341,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       await screen.findByText("Selected Solution Workbench: Sales");
 
       fillFormContext();
-      fireEvent.click(screen.getByRole("button", { name: /Save role and continue/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
 
       await waitFor(() => {
         expect(navigation.replace).toHaveBeenCalledWith("/workspace/settings");

@@ -73,8 +73,8 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
       // Extended signature (appended byte)
       expect(await decodeOnboardingState(`${payload}.${sig}A`)).toBeNull();
 
-      // Bit-flipped signature
-      const corruptedSig = sig.slice(0, -1) + (sig.slice(-1) === "A" ? "B" : "A");
+      // Bit-flipped signature (flip first byte character to guarantee HMAC corruption)
+      const corruptedSig = (sig[0] === "A" ? "B" : "A") + sig.slice(1);
       expect(await decodeOnboardingState(`${payload}.${corruptedSig}`)).toBeNull();
     });
 
@@ -249,7 +249,7 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
         );
         expect(res.status).toBe(307);
         expect(res.headers.get("location")).toBe(
-          `https://app.spineworkspace.com/onboarding?next=${encodeURIComponent(p)}`
+          `https://app.spineworkspace.com/login?next=${encodeURIComponent(p)}`
         );
       }
     });
@@ -270,7 +270,7 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
       const res2 = await proxy(req2);
       expect(res2.status).toBe(307);
       expect(res2.headers.get("location")).toBe(
-        "https://app.spineworkspace.com/onboarding?next=%2Fworkspace"
+        "https://app.spineworkspace.com/login?next=%2Fworkspace"
       );
 
       // Trailing slash /workspace/ IS guarded
@@ -319,7 +319,7 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
           new NextRequest(`https://app.spineworkspace.com${prefix}/test`, {
             headers: {
               host: "app.spineworkspace.com",
-              cookie: "iw_onboarding=forged.signature",
+              cookie: "iw_session=test-session; iw_onboarding=forged.signature",
             },
           })
         );
@@ -380,7 +380,7 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
       const proxyReq = new NextRequest("https://app.spineworkspace.com/workspace", {
         headers: {
           host: "app.spineworkspace.com",
-          cookie: `iw_onboarding=${signedCookieValue}`,
+          cookie: `iw_session=test-session; iw_onboarding=${signedCookieValue}`,
         },
       });
       const proxyRes = await proxy(proxyReq);
@@ -405,7 +405,7 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
       });
       const resHeader = await proxy(reqHeader);
       expect(resHeader.status).toBe(307);
-      expect(resHeader.headers.get("location")).toContain("/onboarding");
+      expect(resHeader.headers.get("location")).toContain("/login");
 
       // 2. Attacker sends iw_qa=true cookie
       const reqCookie = new NextRequest("https://app.spineworkspace.com/workspace", {
@@ -416,7 +416,7 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
       });
       const resCookie = await proxy(reqCookie);
       expect(resCookie.status).toBe(307);
-      expect(resCookie.headers.get("location")).toContain("/onboarding");
+      expect(resCookie.headers.get("location")).toContain("/login");
 
       // 3. PLAYWRIGHT env in production
       process.env.PLAYWRIGHT = "true";
@@ -451,7 +451,7 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
       });
       const res = await proxy(req);
       expect(res.status).toBe(307);
-      expect(res.headers.get("location")).toContain("/onboarding");
+      expect(res.headers.get("location")).toContain("/login");
     });
   });
 
@@ -556,7 +556,7 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
       const req = new NextRequest("https://app.spineworkspace.com/workspace", {
         headers: {
           host: "app.spineworkspace.com",
-          cookie: `iw_onboarding=${validCookie}`,
+          cookie: `iw_session=valid-session; iw_onboarding=${validCookie}`,
         },
       });
 

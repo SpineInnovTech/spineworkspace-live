@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { resolvePostAuthReturnTo, safeReturnTo } from "@/lib/auth/post-auth-destination";
+import { resolvePostAuthDestination, resolvePostAuthReturnTo, safeReturnTo } from "@/lib/auth/post-auth-destination";
 
 const gateway = vi.hoisted(() => ({ fetch: vi.fn() }));
 vi.mock("@/lib/server/gateway-transport", async (original) => ({
@@ -90,5 +90,24 @@ describe("verified identity to workspace entry", () => {
     gateway.fetch.mockResolvedValueOnce(Response.json({ user: { id: principalId }, tenant_id: null }));
     await expect(resolvePostAuthReturnTo("Bearer verified-session", "/workspace/my-work"))
       .rejects.toMatchObject({ status: 409, code: "workspace_membership_unresolved" });
+  });
+
+  it("returns full PostAuthDestinationResult structure for returning users with work profile", async () => {
+    const principalId = randomUUID();
+    const tenantId = "tenant-dest-test";
+    const profile = { role: "founder", projectionId: "founderops" };
+    gateway.fetch.mockResolvedValue(Response.json({
+      user: { id: principalId },
+      tenant_id: tenantId,
+      needs_work_profile: false,
+      work_profile: profile,
+    }));
+    const result = await resolvePostAuthDestination("Bearer verified-session", "/workspace/work/founderops/dashboard");
+    expect(result).toEqual({
+      returnTo: "/workspace/work/founderops/dashboard",
+      needsWorkProfile: false,
+      tenantId,
+      workProfile: profile,
+    });
   });
 });

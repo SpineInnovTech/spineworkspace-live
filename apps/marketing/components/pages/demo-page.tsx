@@ -1,10 +1,10 @@
-import { ArrowRight, Bot, ShieldCheck } from "lucide-react";
-import Link from "next/link";
+import { Bot, ShieldCheck } from "lucide-react";
 
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import { SolutionWorkbenchPreview } from "@/components/solution-workbench-preview";
+import { MagicCard } from "@/components/ui/magic-card";
 import { ROUTE_HERO } from "@/lib/route-content";
 import { lead } from "@/lib/scan-copy";
 
@@ -67,48 +67,65 @@ export function DemoPage() {
     <ProductFrame>
       <PageHero hero={hero} />
 
-      <section className="ws-home-section" aria-labelledby="demo-label-section">
-        <div className="ws-section-intro">
-          <span className="ws-demo-label">Illustrative example · Fictional account scenario</span>
-          <h2 id="demo-label-section">A fictional account, start to finish</h2>
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="demo-label-section">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-10 max-w-3xl">
+            <span className="ws-demo-label inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[#006FE8]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#006FE8]" />
+              Illustrative example · Fictional account scenario
+            </span>
+            <h2 id="demo-label-section" className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              A fictional account, start to finish
+            </h2>
+          </div>
+          <div className="ws-card-grid grid gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-12">
+            {[...SCENES, ...DECISION].map((scene) => (
+              <MagicCard
+                as="article"
+                className="ws-content-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs"
+                innerClassName="gap-3 p-6 text-left"
+                key={scene.step}
+              >
+                <div className="ws-feature-card-head flex items-center justify-between border-b border-[#D6E8F8] pb-2">
+                  <span className="font-mono text-xs font-bold text-[#006FE8]">{scene.step}</span>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#526479]">{scene.eyebrow}</span>
+                </div>
+                <h3 id={`demo-${scene.step}`} className="m-0 text-base font-semibold text-[#082B5E]">{scene.heading}</h3>
+                <p className="m-0 text-sm leading-relaxed text-[#4E607A]">{lead(scene.body[0] ?? "")}</p>
+              </MagicCard>
+            ))}
+          </div>
+          <div className="ws-solution-preview-wrap overflow-hidden rounded-2xl border border-[#CBE5FA] bg-white p-4 sm:p-6 shadow-md">
+            <SolutionWorkbenchPreview domain="account-success" />
+          </div>
+          <p className="ws-illustrative-label mt-3 text-center text-xs text-[#526479]">Illustrative view</p>
         </div>
-        <div className="ws-card-grid">
-          {[...SCENES, ...DECISION].map((scene) => (
-            <article className="ws-content-card" key={scene.step}>
-              <div className="ws-feature-card-head">
-                <span>{scene.step}</span>
-                <h3 id={`demo-${scene.step}`}>{scene.heading}</h3>
-              </div>
-              <p>{lead(scene.body[0] ?? "")}</p>
-            </article>
-          ))}
-        </div>
-        <div className="ws-solution-preview-wrap">
-          <SolutionWorkbenchPreview domain="account-success" />
-        </div>
-        <p className="ws-illustrative-label">Illustrative view</p>
       </section>
 
-      <section className="ws-home-section ws-home-section-soft" aria-labelledby="demo-03">
-        <div className="ws-section-intro">
-          <h2 id="demo-03">The Twin prepares. A person reviews.</h2>
-        </div>
-        <div className="ws-twin-exchange">
-          <div className="ws-twin-exchange-head">
-            <span className="ws-twin-exchange-icon">
-              <Bot size={16} />
-            </span>
-            <div>
-              <strong>Spine Twin · Example response</strong>
-              <small>Prepared from permitted account context</small>
-            </div>
+      <section className="ws-home-section ws-home-section-soft relative border-t border-[#D6E8F8] bg-[#F0F8FF] py-16 sm:py-20" aria-labelledby="demo-03">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-8 max-w-3xl">
+            <h2 id="demo-03" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              The Twin prepares. A person reviews.
+            </h2>
           </div>
-          <p>
-            The open integration milestone may affect the planned rollout. The available updates do
-            not confirm a revised delivery date.
-          </p>
-          <div className="ws-preview-review">
-            <ShieldCheck size={14} /> Human review · awaiting approval
+          <div className="ws-twin-exchange mx-auto max-w-2xl rounded-2xl border border-[#CBE5FA] bg-white p-6 sm:p-8 shadow-xs">
+            <div className="ws-twin-exchange-head flex items-center gap-3 border-b border-[#D6E8F8] pb-4">
+              <span className="ws-twin-exchange-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EBF7FF] text-[#006FE8]">
+                <Bot size={18} />
+              </span>
+              <div>
+                <strong className="block text-sm font-bold text-[#082B5E]">Spine Twin · Example response</strong>
+                <small className="block text-xs text-[#526479]">Prepared from permitted account context</small>
+              </div>
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-[#3A506B]">
+              The open integration milestone may affect the planned rollout. The available updates do
+              not confirm a revised delivery date.
+            </p>
+            <div className="ws-preview-review mt-6 inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1 text-xs font-semibold text-amber-900">
+              <ShieldCheck size={14} className="text-amber-600" /> Human review · awaiting approval
+            </div>
           </div>
         </div>
       </section>

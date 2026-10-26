@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Shield } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 
 import { PageHero } from "@/components/page-hero";
@@ -7,6 +7,9 @@ import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import { CANONICAL_LAUNCH_SOLUTIONS } from "@/lib/launch-solutions";
 import { domainDoorContent } from "@/lib/domain-door-content";
 import { ROUTE_HERO } from "@/lib/route-content";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { MagicCard } from "@/components/ui/magic-card";
 
 const hero = ROUTE_HERO["/pricing"];
 
@@ -37,104 +40,106 @@ export function PricingPage() {
       <PageHero hero={hero} />
 
       {/* Domain-based pricing architecture explanation */}
-      <section className="ws-home-section" aria-labelledby="domain-pricing-arch">
-        <div className="ws-section-intro">
-          <p className="ws-eyebrow">DOMAIN-BASED ARCHITECTURE</p>
-          <h2 id="domain-pricing-arch">Pricing Tailored to Each Domain Workspace</h2>
-          <p className="ws-lead">
-            SpineWorkspace pricing is domain-specific. Instead of charging generic platform licenses, each workspace is priced according to its authoritative systems of record, AI Twin actions, and team collaboration scope.
+      <section className="relative overflow-hidden border-t border-[#D6E8F8] bg-white py-20 md:py-24" aria-labelledby="domain-pricing-arch">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#006FE8]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#006FE8]" />
+              DOMAIN-BASED ARCHITECTURE
+            </div>
+            <h2 id="domain-pricing-arch" className="text-[length:min(28px,var(--marketing-heading-size))] font-semibold leading-[1.15] tracking-[-0.03em] text-[#032D60] sm:text-[length:min(34px,var(--marketing-heading-size))]">
+              Pricing Tailored to Each Domain Workspace
+            </h2>
+            <p className="mt-4 text-[16px] leading-[1.65] text-[#4E607A]">
+              SpineWorkspace pricing is domain-specific. Instead of charging generic platform licenses, each workspace is priced according to its authoritative systems of record, AI Twin actions, and team collaboration scope.
+            </p>
+          </div>
+
+          {/* 13-Domain Pricing Selector Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+            {domains.map((domain) => {
+              const content = domainDoorContent(domain.id);
+              return (
+                <MagicCard
+                  key={domain.id}
+                  as="div"
+                  className="rounded-2xl border border-[#D6E8F8] bg-white shadow-xs"
+                  innerClassName="p-6 flex flex-col justify-between h-full"
+                >
+                  <div>
+                    <div className="flex justify-between items-baseline mb-2">
+                      <h3 className="text-lg font-semibold text-[#032D60]">{domain.navLabel}</h3>
+                      <Badge variant="outline" className="border-[#CBE5FA] bg-[#EBF7FF] text-[#006FE8] text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                        From $0 / mo
+                      </Badge>
+                    </div>
+                    <p className="text-sm text-[#4E607A] leading-relaxed mb-4">
+                      {content.hero.description}
+                    </p>
+                    <div className="text-xs text-[#6B7C93] mb-6 space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <Check size={14} className="text-emerald-600 shrink-0" />
+                        <span>Free, User Pro ($19/mo), Team ($249/mo)</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Check size={14} className="text-emerald-600 shrink-0" />
+                        <span>Domain-tailored systems of record</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <Button variant="outline" className="w-full rounded-xl border-[#D6E8F8] text-[#082B5E] hover:bg-[#EBF7FF]" asChild>
+                      <Link href={`${domain.apexPath}#pricing`}>
+                        View {domain.navLabel} Pricing <ArrowRight size={14} className="ml-1" />
+                      </Link>
+                    </Button>
+                  </div>
+                </MagicCard>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="relative overflow-hidden border-t border-[#D6E8F8] bg-[#F8FBFF] py-20 md:py-24" aria-labelledby="pricing-scope">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#006FE8]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#006FE8]" />
+              EVALUATION METHODOLOGY
+            </div>
+            <h2 id="pricing-scope" className="text-[length:min(28px,var(--marketing-heading-size))] font-semibold leading-[1.15] tracking-[-0.03em] text-[#032D60] sm:text-[length:min(34px,var(--marketing-heading-size))]">
+              Define the first workflow
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {SCOPE.map((item) => (
+              <MagicCard key={item.title} as="article" className="rounded-2xl border border-[#D6E8F8] bg-white shadow-xs" innerClassName="p-6">
+                <h3 className="text-base font-semibold text-[#032D60]">{item.title}</h3>
+                <p className="mt-2 text-sm text-[#4E607A] leading-relaxed">{item.body}</p>
+              </MagicCard>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="relative overflow-hidden border-t border-[#D6E8F8] bg-white py-20 md:py-24" aria-labelledby="pricing-terms">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12 text-center">
+          <h2 id="pricing-terms" className="text-[length:min(28px,var(--marketing-heading-size))] font-semibold leading-[1.15] tracking-[-0.03em] text-[#032D60] sm:text-[length:min(34px,var(--marketing-heading-size))]">
+            Discuss commercial terms with the scope in view
+          </h2>
+          <p className="mt-4 max-w-2xl mx-auto text-[16px] text-[#4E607A] leading-relaxed">
+            Confirm the evaluation arrangement, included capabilities, responsibilities, third-party
+            requirements and commercial terms before you proceed.
           </p>
-        </div>
-
-        {/* 13-Domain Pricing Selector Grid */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-            gap: "1.5rem",
-            marginTop: "2rem",
-          }}
-        >
-          {domains.map((domain) => {
-            const content = domainDoorContent(domain.id);
-            return (
-              <div
-                key={domain.id}
-                style={{
-                  border: "1px solid var(--ws-border, #e5e7eb)",
-                  borderRadius: "0.75rem",
-                  background: "var(--ws-bg-card, #ffffff)",
-                  padding: "1.5rem",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                  transition: "border-color 0.15s ease",
-                }}
-              >
-                <div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "0.5rem" }}>
-                    <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 600 }}>{domain.navLabel}</h3>
-                    <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--ws-accent, #2563eb)", background: "rgba(37,99,235,0.08)", padding: "0.15rem 0.5rem", borderRadius: "9999px" }}>
-                      From $0 / mo
-                    </span>
-                  </div>
-                  <p style={{ margin: "0 0 1rem", fontSize: "0.875rem", color: "var(--ws-text-muted, #4b5563)", lineHeight: 1.5 }}>
-                    {content.hero.description}
-                  </p>
-                  <div style={{ fontSize: "0.8rem", color: "var(--ws-text-muted, #6b7280)", marginBottom: "1.5rem", display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                      <Check size={14} style={{ color: "#16a34a" }} />
-                      <span>Free, User Pro ($19/mo), Team ($249/mo)</span>
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                      <Check size={14} style={{ color: "#16a34a" }} />
-                      <span>Domain-tailored systems of record</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <Link
-                    href={`${domain.apexPath}#pricing`}
-                    className="ws-btn ws-btn-secondary"
-                    style={{ width: "100%", justifyContent: "center", fontSize: "0.875rem" }}
-                  >
-                    View {domain.navLabel} Pricing <ArrowRight size={14} />
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="ws-home-section ws-home-section-soft" aria-labelledby="pricing-scope">
-        <div className="ws-section-intro">
-          <p className="ws-eyebrow">EVALUATION METHODOLOGY</p>
-          <h2 id="pricing-scope">Define the first workflow</h2>
-        </div>
-        <div className="ws-card-grid ws-feature-grid-steps">
-          {SCOPE.map((item) => (
-            <article className="ws-content-card" key={item.title}>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="ws-home-section" aria-labelledby="pricing-terms">
-        <div className="ws-section-intro">
-          <h2 id="pricing-terms">Discuss commercial terms with the scope in view</h2>
-        </div>
-        <p className="ws-prose">
-          Confirm the evaluation arrangement, included capabilities, responsibilities, third-party
-          requirements and commercial terms before you proceed.
-        </p>
-        <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href="/contact?topic=pricing">
-            Contact us about pricing <ArrowRight size={16} />
-          </Link>
+          <div className="mt-8 flex justify-center">
+            <Button size="lg" className="rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] text-white shadow-sm hover:from-[#0062CC] hover:to-[#00489E]" asChild>
+              <Link href="/contact?topic=pricing">
+                Contact us about pricing <ArrowRight size={16} className="ml-1.5" />
+              </Link>
+            </Button>
+          </div>
         </div>
       </section>
 
