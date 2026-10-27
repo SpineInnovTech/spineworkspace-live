@@ -8,6 +8,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
+import { URL } from "node:url";
 import {
   PUBLIC_FORM_PATHS,
   isPublicFormPath,

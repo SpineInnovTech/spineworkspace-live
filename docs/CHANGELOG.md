@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-27 — Wire verified Workbench entry to initial data and persisted host models
+
+- Automatically admit eligible initial loads on verified workspace entry, reuse durable runs across retries and returning sessions, preserve workspace/connection authority through full sync, and refresh authorized projections with compact recovery states.
+- Persist exact host model observations with report provenance and withdrawal handling. Discovery does not grant model execution. Host-owned sources await their governed host consumer; legacy OAuth is limited to an explicit verified binding.
+- Proof: 205 local tests, runtime TypeScript checks and 31 architecture checks pass; touched-source lint introduces no violations. No live-connected journey or deployment is claimed. [Evidence and ordered remaining gaps](evidence/2026-10-27/onboarding-data-and-host-inventory-wiring.md). Path: SPINE-AUTH → SPINE-ECO → SPINE-PROJ → SPINE-TWIN → SPINE-EXEC → SPINE-OPS.
+
 ## 2026-10-27 — Require admitted host models and explicit Cloudflare intelligence policy
 
 - Removed environment-key/fixed-model and onboarding fallback admission. Host models remain first; designated Cloudflare Workers AI and AI Gateway routes require explicit scoped policy and preserve their admitted transport. models.dev enriches inventory; AI SDK executes admitted direct connections.

@@ -11,6 +11,10 @@ export interface HostReportedModel {
   is_active_model?: boolean;
   attestation_level?: "self_reported" | "server_verified" | "curated";
   enumeration_complete?: boolean;
+  observed_at?: string;
+  status?: string;
+  report_id?: string;
+  report_attestation?: string;
 }
 
 export interface HostEstateEntry {
@@ -229,15 +233,15 @@ export function deriveHostModelRoutes(
         max_output_tokens: maxOutputTokens,
         modalities,
         cost_basis: costBasis,
-        observed_at: now,
+        observed_at: rep.observed_at || "",
         discovered_via: "host_report",
         attestation_level: rep.attestation_level || "self_reported",
         authorization_state: "pending_consent",
         health_status: "degraded",
-        status,
+        status: ["revoked", "removed", "disconnected", "disabled"].includes(rep.status || "") ? "revoked" : status,
         discovery: {
           source: "host_report",
-          observed_at: now,
+          observed_at: rep.observed_at || "",
           attestation_level: rep.attestation_level || "self_reported",
         },
         metadata: {

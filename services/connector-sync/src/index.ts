@@ -196,6 +196,8 @@ function buildSyncMessage(params: {
   cursor?: string;
   limit?: number;
   jobId?: string;
+  connectionId?: string;
+  workspaceId?: string;
   attempt?: number;
 }): SyncQueueMessage {
   return {
@@ -204,6 +206,8 @@ function buildSyncMessage(params: {
     tenant_id: params.tenantId,
     provider: params.provider,
     connector_instance_id: `${params.provider}-${params.tenantId}`,
+    connection_id: params.connectionId,
+    workspace_id: params.workspaceId,
     entity_types: params.entityTypes,
     phase: params.phase || "delta",
     since: params.since,
@@ -217,6 +221,8 @@ function buildSyncMessage(params: {
 }
 
 interface ConnectorStatus {
+  connectionId?: string;
+  workspaceId?: string;
   provider: ProviderType;
   status: "healthy" | "syncing" | "error" | "not_configured" | "needs_reauth";
   lastSyncStarted?: string;
@@ -433,6 +439,16 @@ app.post("/api/sync/:tenantId", async (c) => {
       ? body.entities
       : await resolveSchemaEntityTypes(c.env, tenantId, provider);
 
+  if (body.initialAdmissionKey !== undefined) {
+    if (!/^[a-f0-9]{64}$/.test(body.initialAdmissionKey) || typeof body.connectionId !== "string" ||
+        !body.connectionId || !body.workspaceId || phase !== "creamy" || !entities.length) return c.json({ error: "initial_sync_invalid" }, 400);
+    if (!c.env.SYNC_SCHEDULER) return c.json({ error: "initial_sync_admission_unavailable" }, 503);
+    return c.env.SYNC_SCHEDULER.get(c.env.SYNC_SCHEDULER.idFromName("global")).fetch(new Request("https://scheduler/initial", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ tenantId, provider, entities, key: body.initialAdmissionKey, connectionId: body.connectionId, workspaceId: body.workspaceId, limit: 100 }),
+    }));
+  }
+
   const status = await getStatus(c.env.CONNECTOR_STATUS, tenantId, provider);
   if (status?.active_job) {
     return c.json({ message: "Sync already in progress", jobId: status.active_job.job_id }, 202);
@@ -522,6 +538,8 @@ async function enqueueNewRun(env: Bindings, job: SyncQueueMessage): Promise<void
     status: "syncing",
     phase: job.phase,
     active_job: job,
+    connectionId: job.connection_id,
+    workspaceId: job.workspace_id,
     activeExtractedCount: 0,
     syncCoverage: undefined,
     lastSyncStarted: now,
@@ -548,6 +566,16 @@ async function applyFinalStatus(
   });
 }
 
+async function authorizedSyncConnection(env: Bindings, job: SyncQueueMessage): Promise<boolean> {
+  if (!env.DB || !job.workspace_id || job.connection_id !== `nango:${job.provider}:${job.tenant_id}`) return false;
+  const rows = await env.DB.prepare(`SELECT id, connector_id, connection_type, status, authorization_status, workspace_id
+    FROM tenant_connections WHERE tenant_id = ? AND provider = ? AND authorization_status = 'active'
+    AND status IN ('healthy', 'connected', 'active', 'authorized')`).bind(job.tenant_id, job.provider)
+    .all<{ id: string; connector_id: string; connection_type: string; workspace_id: string }>();
+  return rows.results?.length === 1 && rows.results[0].id === job.connection_id &&
+    rows.results[0].workspace_id === job.workspace_id && rows.results[0].connection_type === "oauth2" && !/^(host:|managed:)/.test(rows.results[0].connector_id);
+}
+
 async function processSyncJob(job: SyncQueueMessage, env: Bindings): Promise<void> {
   const tenantId = job.tenant_id;
   const provider = job.provider as ProviderType;
@@ -569,6 +597,12 @@ async function processSyncJob(job: SyncQueueMessage, env: Bindings): Promise<voi
       return;
     }
   }
+  if (job.connection_id && !(await authorizedSyncConnection(env, job))) {
+    await updateStatus(env.CONNECTOR_STATUS, tenantId, provider, {
+      provider, status: "needs_reauth", active_job: undefined, error: "connection_authorization_required",
+    });
+    return;
+  }
   const entities = job.entity_types?.length
     ? job.entity_types
     : await resolveSchemaEntityTypes(env, tenantId, provider);
@@ -584,6 +618,8 @@ async function processSyncJob(job: SyncQueueMessage, env: Bindings): Promise<voi
     phase,
     active_job: job,
     activeExtractedCount: previousCount,
+    connectionId: job.connection_id,
+    workspaceId: job.workspace_id,
     lastSyncStarted: started,
     lastSyncHeartbeat: new Date().toISOString(),
     error: undefined,
@@ -606,6 +642,8 @@ async function processSyncJob(job: SyncQueueMessage, env: Bindings): Promise<voi
         headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
         body: JSON.stringify({
           phase,
+          connection_id: job.connection_id,
+          workspace_id: job.workspace_id,
           since: job.since,
           full_sync: isFullSync,
           cursor: job.cursor,
@@ -811,6 +849,8 @@ async function handleScheduled(env: Bindings): Promise<void> {
         provider,
         entityTypes: entities,
         phase: "full",
+        connectionId: status.connectionId,
+      workspaceId: status.workspaceId,
       });
 
       await enqueueNewRun(env, syncMsg);
@@ -825,6 +865,8 @@ async function handleScheduled(env: Bindings): Promise<void> {
       provider,
       entityTypes: entities,
       since,
+      connectionId: status.connectionId,
+      workspaceId: status.workspaceId,
     });
 
     await enqueueNewRun(env, syncMsg);
@@ -947,38 +989,96 @@ export default {
 // Sync Scheduler Durable Object — self-rescheduling Full/Delta scheduler.
 // Replaces the account-wide cron (which hit a trigger-slot limit). Aligns with
 // the per-tenant Continuity model: a DO alarm, not a scarce global cron slot.
-// Armed once via POST /scheduler/arm; thereafter it re-arms hourly in alarm().
+// Initial admission arms recovery automatically; manual arming remains available.
+// Pending deliveries retry each minute; normal background sweeps run hourly.
 // ───────────────────────────────────────────────────────────────────────
 const SCHEDULER_INTERVAL_MS = 60 * 60 * 1000; // hourly
 
+interface InitialRun { job: SyncQueueMessage; delivery: "pending" | "sent" | "done" | "blocked"; }
 export class SyncSchedulerDO {
-  private state: DurableObjectState;
-  private env: Bindings;
-
-  constructor(state: DurableObjectState, env: Bindings) {
-    this.state = state;
-    this.env = env;
+  private mutex: Promise<unknown> = Promise.resolve();
+  constructor(private state: DurableObjectState, private env: Bindings) {}
+  private serialized<T>(fn: () => Promise<T>): Promise<T> {
+    const operation = this.mutex.then(fn);
+    this.mutex = operation.catch(() => undefined);
+    return operation;
   }
-
-  async fetch(_request: Request): Promise<Response> {
-    // Idempotent arm: only set the first alarm if none is pending.
+  private async armSoon() {
+    const due = Date.now() + 60_000;
     const existing = await this.state.storage.getAlarm();
-    if (existing === null) {
-      await this.state.storage.setAlarm(Date.now() + 60_000); // first sweep in ~1 min
+    if (existing === null || existing > due) await this.state.storage.setAlarm(due);
+  }
+  private async deliver(key: string, saved: InitialRun) {
+    const status = await getStatus(this.env.CONNECTOR_STATUS, saved.job.tenant_id, saved.job.provider as ProviderType);
+    if (await this.env.CONNECTOR_STATUS.get(completedJobKey(saved.job)) || status?.lastCompletedJobId === saved.job.job_id) {
+      saved.delivery = "done";
+    } else if (!(await authorizedSyncConnection(this.env, saved.job))) {
+      saved.delivery = "blocked";
+    } else if (status?.active_job && status.active_job.job_id !== saved.job.job_id) {
+      return; // Never replace another run or its cursor.
+    } else {
+      // Recovery sends the persisted continuation; it never resets accumulated progress.
+      await this.env.SYNC_QUEUE.send(status?.active_job || saved.job);
+      saved.delivery = "sent";
     }
-    return new Response(JSON.stringify({ armed: true }), {
-      headers: { "Content-Type": "application/json" },
+    await this.state.storage.put(`initial:${key}`, saved);
+    await this.state.storage.delete(`initial-pending:${key}`);
+  }
+  async fetch(request: Request): Promise<Response> {
+    return this.serialized(async () => {
+      if (new URL(request.url).pathname !== "/initial") {
+        await this.armSoon(); return Response.json({ armed: true });
+      }
+      const body = await request.json() as { tenantId: string; provider: ProviderType; entities: string[]; key: string; connectionId: string; workspaceId: string; limit: number };
+      if (!body.tenantId || !PROVIDER_ENTITY_MAP[body.provider] || !/^[a-f0-9]{64}$/.test(body.key) ||
+          !body.connectionId || !body.workspaceId || !Array.isArray(body.entities) || !body.entities.length) return Response.json({ error: "initial_sync_invalid" }, { status: 400 });
+      const key = `${body.tenantId}:${body.provider}:${body.key}`;
+      let saved = await this.state.storage.get<InitialRun>(`initial:${key}`);
+      const firstDelivery = !saved;
+      if (!saved) {
+        const status = await getStatus(this.env.CONNECTOR_STATUS, body.tenantId, body.provider);
+        if (status?.active_job) return Response.json({ state: "busy", jobId: status.active_job.job_id }, { status: 202 });
+        const job = buildSyncMessage({ tenantId: body.tenantId, provider: body.provider, entityTypes: body.entities,
+          phase: "creamy", connectionId: body.connectionId, workspaceId: body.workspaceId, limit: 100 });
+        if (!(await authorizedSyncConnection(this.env, job))) return Response.json({ error: "connection_authorization_required" }, { status: 403 });
+        saved = { job, delivery: "pending" };
+        await this.state.storage.transaction(async txn => {
+          await txn.put(`initial:${key}`, saved!);
+          await txn.put(`initial-pending:${key}`, true);
+        });
+      }
+      if (saved.delivery === "pending") {
+        await this.armSoon();
+        try {
+          // Initial status is persisted before send so the consumer/recovery owns progress.
+          const status = await getStatus(this.env.CONNECTOR_STATUS, saved.job.tenant_id, saved.job.provider as ProviderType);
+          if (firstDelivery && !status?.active_job && !(await this.env.CONNECTOR_STATUS.get(completedJobKey(saved.job))) && status?.lastCompletedJobId !== saved.job.job_id) {
+            await enqueueNewRun(this.env, saved.job);
+            saved.delivery = "sent";
+            await this.state.storage.put(`initial:${key}`, saved);
+            await this.state.storage.delete(`initial-pending:${key}`);
+          } else await this.deliver(key, saved);
+        } catch { return Response.json({ state: "pending", jobId: saved.job.job_id }, { status: 202 }); }
+      }
+      return Response.json({ state: saved.delivery, jobId: saved.job.job_id, phase: "creamy" }, { status: saved.delivery === "blocked" ? 409 : 200 });
     });
   }
-
   async alarm(): Promise<void> {
-    try {
-      await handleScheduled(this.env);
-      await cleanupOldCheckpoints(this.env);
-    } catch (err) {
-      console.error("[SyncSchedulerDO] sweep error:", err instanceof Error ? err.message : err);
-    }
-    // Always re-arm so the scheduler keeps running.
-    await this.state.storage.setAlarm(Date.now() + SCHEDULER_INTERVAL_MS);
+    return this.serialized(async () => {
+      let pending = false;
+      try {
+        const keys = await this.state.storage.list({ prefix: "initial-pending:", limit: 100 });
+        for (const name of keys.keys()) {
+          const key = name.slice("initial-pending:".length);
+          const saved = await this.state.storage.get<InitialRun>(`initial:${key}`);
+          if (saved) { try { await this.deliver(key, saved); } catch { pending = true; } }
+          else await this.state.storage.delete(name);
+        }
+        pending ||= (await this.state.storage.list({ prefix: "initial-pending:", limit: 1 })).size > 0;
+        await handleScheduled(this.env);
+        await cleanupOldCheckpoints(this.env);
+      } catch (err) { pending = true; console.error("[SyncSchedulerDO] sweep failed", err); }
+      await this.state.storage.setAlarm(Date.now() + (pending ? 60_000 : SCHEDULER_INTERVAL_MS));
+    });
   }
 }
