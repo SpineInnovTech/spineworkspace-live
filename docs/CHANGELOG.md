@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Bind private memory reads to the authenticated user
+
+- Reject query identity substitution and unverified department/team selection before database or provider reads. Preserve approved org and own-user memory, with explicit scope validation.
+- Proof: 54 focused Continuity/Gateway tests, Continuity types and 31 architecture checks. [Evidence](evidence/2026-10-27/personal-memory-authority.md). Twin assertions, session ownership and live memory lifecycle remain open. Path: SPINE-AUTH → SPINE-MEM.
+
 ## 2026-10-27 — Require persisted verification for action receipts
 
 - Separate provider acknowledgement from canonical closure in the execution ledger; reject status-only reconciliation claims and preserve pending state when canonical storage is unavailable.
