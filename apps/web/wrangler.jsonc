@@ -62,6 +62,7 @@
         "ENVIRONMENT": "test",
         // Public URLs remain for browser/client and local `next dev`; server RSC prefers GATEWAY binding.
         "NEXT_PUBLIC_GATEWAY_URL": "https://gateway.test.spineworkspace.com",
+        "NEXT_PUBLIC_MCP_GATEWAY_URL": "https://mcp.test.spineworkspace.com/mcp",
         "IW_GATEWAY_URL": "https://gateway.test.spineworkspace.com",
         "GATEWAY_URL": "https://gateway.test.spineworkspace.com",
         "NEXT_PUBLIC_DESCOPE_PROJECT_ID": "P3KImUawqbaEhUX8Ihoep2ojGTNt",
@@ -96,6 +97,7 @@
       "vars": {
         "ENVIRONMENT": "production",
         "NEXT_PUBLIC_GATEWAY_URL": "https://gateway.spineworkspace.com",
+        "NEXT_PUBLIC_MCP_GATEWAY_URL": "https://mcp.spineworkspace.com/mcp",
         "IW_GATEWAY_URL": "https://gateway.spineworkspace.com",
         "GATEWAY_URL": "https://gateway.spineworkspace.com",
         "NEXT_PUBLIC_DESCOPE_PROJECT_ID": "P3KImUawqbaEhUX8Ihoep2ojGTNt",

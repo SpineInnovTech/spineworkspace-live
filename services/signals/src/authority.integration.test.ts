@@ -7,6 +7,10 @@ import { SignalHandler } from "./handlers";
 import { ReplayEngine } from "./replay";
 import { SignalDeliveryStore, deliveryIdempotencyKey } from "./delivery-store";
 import { authorizedSubscriberEndpoint } from "./request-authority";
+import {
+  assembleSpineContext,
+  type FabricBindings,
+} from "../../../apps/mcp-servers/src/fabric/context";
 
 const SECRET = "synthetic-test-service-assertion";
 const ENDPOINT = "https://events.example.com/signals";
@@ -113,6 +117,108 @@ describe("Signals routed service and tenant authority with real SQLite schema", 
       {} as ExecutionContext
     );
   }
+  describe("MCP degraded context to Signals service authority", () => {
+    const principal = {
+      userId: "user-a",
+      tenantId: "tenant-a",
+      profile: "external" as const,
+      roles: ["member"],
+      permissions: ["signals:read"],
+      allowedDomains: [],
+      allowedConnectors: [],
+      connectedConnectors: [],
+      authMethod: "oauth" as const,
+      requestId: "mcp-context-request",
+    };
+    function signalsBinding(transform?: (request: Request) => Request) {
+      return {
+        fetch: vi.fn(async (request: Request) =>
+          worker.fetch(transform ? transform(request) : request, env, {} as ExecutionContext)
+        ),
+      };
+    }
+    for (const canonical of ["unbound", "unavailable"] as const)
+      it(`includes only principal-owned tenant signals when canonical context is ${canonical}`, async () => {
+        const SIGNALS = signalsBinding();
+        const canonicalFetch = vi.fn(async () => new Response(null, { status: 503 }));
+        const bindings: FabricBindings = {
+          SIGNALS,
+          GATEWAY_CONNECTOR_AUTH_SECRET: SECRET,
+          ...(canonical === "unavailable"
+            ? {
+                CONTEXT_FETCH: { fetch: canonicalFetch },
+                CONTEXT_FETCH_ASSERTION_SECRET: "synthetic-context-assertion",
+              }
+            : {}),
+        };
+        const bundle = await assembleSpineContext(principal, {}, bindings);
+        expect(bundle.degraded).toBe(true);
+        expect(bundle.tenantId).toBe(principal.tenantId);
+        expect(bundle.signals).toMatchObject({ signals: [{ id: "event-tenant-a" }] });
+        expect((bundle.signals as { signals: SignalMessage[] }).signals).toHaveLength(1);
+        expect(SIGNALS.fetch).toHaveBeenCalledOnce();
+        const forwarded = SIGNALS.fetch.mock.calls[0][0];
+        expect(forwarded.headers.get("x-service-secret")).toBe(SECRET);
+        expect(forwarded.headers.get("x-tenant-id")).toBe(principal.tenantId);
+        expect(forwarded.headers.get("x-user-id")).toBe(principal.userId);
+        expect(new URL(forwarded.url).searchParams.get("tenant_id")).toBe(principal.tenantId);
+        expect((await SIGNALS.fetch.mock.results[0].value).status).toBe(200);
+        expect(canonicalFetch).toHaveBeenCalledTimes(canonical === "unavailable" ? 1 : 0);
+      });
+    for (const [secret, status] of [
+      [undefined, 401],
+      ["wrong", 403],
+    ] as const)
+      it(`keeps Signals guarded when the MCP credential is ${secret ? "wrong" : "missing"}`, async () => {
+        const SIGNALS = signalsBinding();
+        const bundle = await assembleSpineContext(
+          principal,
+          {},
+          {
+            SIGNALS,
+            GATEWAY_CONNECTOR_AUTH_SECRET: secret,
+          }
+        );
+        expect(bundle.degraded).toBe(true);
+        expect(bundle).not.toHaveProperty("signals");
+        expect((await SIGNALS.fetch.mock.results[0].value).status).toBe(status);
+        expect(queries).toHaveLength(0);
+      });
+    it("cannot override principal tenant identity in the fan-out query", async () => {
+      const SIGNALS = signalsBinding((request) => {
+        const url = new URL(request.url);
+        url.searchParams.set("tenant_id", "tenant-b");
+        return new Request(url, request);
+      });
+      const bundle = await assembleSpineContext(
+        principal,
+        {},
+        {
+          SIGNALS,
+          GATEWAY_CONNECTOR_AUTH_SECRET: SECRET,
+        }
+      );
+      expect(bundle).not.toHaveProperty("signals");
+      expect((await SIGNALS.fetch.mock.results[0].value).status).toBe(403);
+      expect(queries).toHaveLength(0);
+    });
+    it("does not call Signals when canonical context succeeds", async () => {
+      const SIGNALS = signalsBinding();
+      const bundle = await assembleSpineContext(
+        principal,
+        {},
+        {
+          SIGNALS,
+          GATEWAY_CONNECTOR_AUTH_SECRET: SECRET,
+          CONTEXT_FETCH_ASSERTION_SECRET: "synthetic-context-assertion",
+          CONTEXT_FETCH: { fetch: async () => Response.json({ contextId: "canonical-context" }) },
+        }
+      );
+      expect(bundle).toEqual({ contextId: "canonical-context" });
+      expect(SIGNALS.fetch).not.toHaveBeenCalled();
+      expect(queries).toHaveLength(0);
+    });
+  });
   it("loads the exact committed schema and all operational tables", () => {
     expect(
       db

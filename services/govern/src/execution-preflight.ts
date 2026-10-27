@@ -1,6 +1,7 @@
 /** Fresh authority over the immutable approved plan, immediately before dispatch. */
 import {
   canApprove,
+  capabilityPermissionsForRole,
   isHealthy,
   normalizeGovernanceRole,
   verifyPlanIntegrity,
@@ -32,16 +33,13 @@ async function member(db: D1Like, plan: ExecutionPlan, actorId: string): Promise
   const role = normalizeGovernanceRole(row.role);
   // The same role-derived capability grants as the human BFF; never accept
   // request-supplied roles or a saved proposal's permission snapshot.
-  const elevated = ["Owner", "Admin", "Manager", "Approver"].includes(role);
   return {
     actorId,
     actorType: "human",
     tenantId: plan.tenantId,
     workspaceId: plan.workspaceId,
     roles: [role],
-    permissions: elevated
-      ? ["capability.execute", "proposal:approve", "work:read", "work:write", "twin:ask"]
-      : ["work:read", "work:write", "twin:ask"],
+    permissions: capabilityPermissionsForRole(row.role),
   };
 }
 

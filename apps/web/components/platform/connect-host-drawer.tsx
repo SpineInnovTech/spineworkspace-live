@@ -45,18 +45,18 @@ function HostLogo({ hostId }: { hostId: SupportedHostType }) {
 
 export function configuredHostMcpEndpoint(): string | null {
   try {
-    // Build scripts already pin this public Gateway origin for TEST and production.
-    // Missing local/preview configuration must never silently target production.
-    const gateway = process.env.NEXT_PUBLIC_GATEWAY_URL;
-    // Gateway's /connectors/chatgpt descriptor uses its own /mcp route for
-    // custom clients; the separate MCP host may require Cloudflare Access.
-    const configured = process.env.NEXT_PUBLIC_MCP_GATEWAY_URL || (gateway ? new URL("/mcp", gateway).toString() : undefined);
+    // The public agent surface is configured separately from the API Gateway.
+    // Next.js inlines this value at build time; missing config stays unavailable.
+    const configured = process.env.NEXT_PUBLIC_MCP_GATEWAY_URL;
     if (!configured) return null;
     const endpoint = new URL(configured);
     if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) return null;
-    if (gateway === "https://gateway.test.spineworkspace.com" && ["mcp.spineworkspace.com", "gateway.spineworkspace.com"].includes(endpoint.hostname)) return null;
-    if (gateway === "https://gateway.spineworkspace.com" && ["mcp.test.spineworkspace.com", "gateway.test.spineworkspace.com"].includes(endpoint.hostname)) return null;
+    if (["gateway.spineworkspace.com", "gateway.test.spineworkspace.com"].includes(endpoint.hostname)) return null;
     if (endpoint.pathname === "/") endpoint.pathname = "/mcp";
+    const gateway = process.env.NEXT_PUBLIC_GATEWAY_URL ? new URL(process.env.NEXT_PUBLIC_GATEWAY_URL).origin : null;
+    const publicMcpOrigin = gateway === "https://gateway.spineworkspace.com" ? "https://mcp.spineworkspace.com"
+      : gateway === "https://gateway.test.spineworkspace.com" ? "https://mcp.test.spineworkspace.com" : null;
+    if (publicMcpOrigin && (endpoint.origin !== publicMcpOrigin || endpoint.pathname !== "/mcp")) return null;
     return endpoint.toString();
   } catch { return null; }
 }

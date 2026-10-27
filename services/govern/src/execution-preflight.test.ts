@@ -6,12 +6,14 @@ import {
   StaticPolicySource,
   createCanonicalRegistry,
   policySnapshot,
+  capabilityPermissionsForRole,
+  normalizeGovernanceRole,
   isHealthy,
   type D1Like,
 } from "@spineworkspace/capability";
 import { assertFreshExecutionAuthority } from "./execution-preflight";
 
-async function fixture() {
+async function fixture(options: { actorRole?: string; requiredPermissions?: string[] } = {}) {
   const raw = new DatabaseSync(":memory:");
   raw.exec(`CREATE TABLE tenant_users(id TEXT, principal_id TEXT, tenant_id TEXT, status TEXT, role TEXT);
     CREATE TABLE workspaces(id TEXT, tenant_id TEXT, created_at TEXT);
@@ -53,7 +55,11 @@ async function fixture() {
     grantedScopes: ["https://www.googleapis.com/auth/gmail.send"],
     status: "healthy" as const,
   };
-  const policy = policySnapshot("tenant");
+  const actorRole = options.actorRole ?? "Member";
+  raw.prepare("UPDATE tenant_users SET role = ? WHERE principal_id = 'actor'").run(actorRole);
+  const policy = policySnapshot("tenant", { requiredPermissions: options.requiredPermissions ?? [] });
+  if (options.requiredPermissions) raw.prepare("INSERT INTO governance_policy_snapshots VALUES (?,?,?)")
+    .run("tenant", JSON.stringify(policy), "2026-10-27");
   const fabric = new CapabilityFabric(
     createCanonicalRegistry(),
     new StaticConnectionLookup([connection]),
@@ -65,8 +71,8 @@ async function fixture() {
       actorType: "human",
       tenantId: "tenant",
       workspaceId: "workspace",
-      roles: ["Member"],
-      permissions: [],
+      roles: [normalizeGovernanceRole(actorRole)],
+      permissions: capabilityPermissionsForRole(actorRole),
     },
     intent: {
       capabilityId: "email.send",
@@ -88,6 +94,26 @@ async function fixture() {
 }
 
 describe("fresh execution authority over actual membership rows", () => {
+  it("preserves an unchanged Owner's canonical grants under a policy requiring governance read", async () => {
+    const f = await fixture({ actorRole: "Owner", requiredPermissions: ["platform:governance:read"] });
+    try {
+      expect(f.decision.decision).toBe("approval_required");
+      await expect(assertFreshExecutionAuthority({ ...f, connectionsDb: f.db, approvedBy: "approver" })).resolves.toBeUndefined();
+    } finally { f.raw.close(); }
+  });
+
+  it.each(["demoted", "revoked"])("does not preserve saved Owner grants after current membership is %s", async (change) => {
+    const f = await fixture({ actorRole: "Owner", requiredPermissions: ["platform:governance:read"] });
+    try {
+      await assertFreshExecutionAuthority({ ...f, connectionsDb: f.db, approvedBy: "approver" });
+      if (change === "demoted") f.raw.exec("UPDATE tenant_users SET role='Member' WHERE principal_id='actor'");
+      else f.raw.exec("UPDATE tenant_users SET status='revoked' WHERE principal_id='actor'");
+      await expect(assertFreshExecutionAuthority({ ...f, connectionsDb: f.db, approvedBy: "approver" })).rejects.toThrow(
+        change === "demoted" ? "execution_policy_changed" : "active_membership_required"
+      );
+    } finally { f.raw.close(); }
+  });
+
   for (const change of [
     "actor revoked",
     "approver revoked",

@@ -15,6 +15,7 @@ tests=(
   'app/api/capability/prepare/route.test.ts'
   'app/api/capability/plan/route.test.ts'
   'app/api/capability/approve/route.test.ts'
+  'app/api/capability/approve/prepare-approve.seam.test.ts'
   'app/api/capability/execute/route.test.ts'
   'app/api/capability/verify-receipt/route.test.ts'
   'lib/capability/actor.test.ts'
@@ -31,6 +32,8 @@ tests=(
   'components/core/auth/auth-provider.test.tsx'
   'components/l1/sales/leads-view.test.tsx'
   'components/l1/domain-view-runtime-registry.test.ts'
+  'components/platform/connect-host-drawer.test.tsx'
+  'components/platform/connect-host-drawer.challenge.test.tsx'
 )
 # Vitest accepts partially unmatched filters. A missing required suite must fail.
 for file in "${tests[@]}"; do

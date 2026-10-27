@@ -6,6 +6,8 @@ This is the source list for the accompanying repair commit; generated outputs an
 .cursor/mock-gateway.mjs
 .cursor/mock-workspace-identity.mjs
 .cursor/mock-workspace-identity.test.mjs
+apps/mcp-servers/src/fabric/context.ts
+apps/web/app/api/capability/approve/prepare-approve.seam.test.ts
 apps/web/app/api/capability/approve/route.test.ts
 apps/web/app/api/capability/approve/route.ts
 apps/web/app/api/capability/plan/route.test.ts
@@ -46,6 +48,8 @@ apps/web/components/workbenches/approvals-workbench.test.tsx
 apps/web/components/workbenches/approvals-workbench.tsx
 apps/web/components/workbenches/inbox-workbench.test.tsx
 apps/web/components/workbenches/inbox-workbench.tsx
+apps/web/lib/capability/actor.test.ts
+apps/web/lib/capability/actor.ts
 apps/web/lib/capability/authority-store-isolation.test.ts
 apps/web/lib/capability/authority-store-runtime-target.test.ts
 apps/web/lib/capability/authority-store.ts
@@ -57,9 +61,11 @@ apps/web/lib/projection-registry/view-bindings.ts
 apps/web/lib/spine-network/client.ts
 apps/web/lib/workbench/governed-capability-flow.test.ts
 apps/web/lib/workbench/governed-capability-flow.ts
+apps/web/package.json
 apps/web/public/images/hosts/anthropic.svg
 apps/web/public/images/hosts/openai.svg
 apps/web/public/images/hosts/sources.json
+apps/web/wrangler.jsonc
 docs/CHANGELOG.md
 docs/TRACEABILITY.md
 docs/evidence/2026-10-27/production-readiness-blocker-repairs.md
@@ -76,7 +82,9 @@ packages/capability/src/execution-plan.ts
 packages/capability/src/execution.ts
 packages/capability/src/federation-contracts.test.ts
 packages/capability/src/governance.ts
+packages/capability/src/index.ts
 packages/capability/src/policy-hash-authority.test.ts
+packages/capability/src/role-permissions.ts
 scripts/check-evidence.mjs
 scripts/check-evidence.test.mjs
 scripts/check-governed-wiring-bindings.mjs

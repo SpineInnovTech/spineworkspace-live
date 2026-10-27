@@ -24,9 +24,9 @@ import {
 } from "@/lib/capability/actor";
 import {
   issueApprovalToken,
-  DEFAULT_POLICY_SNAPSHOT,
+  localGovernancePolicySnapshot,
+  LOCAL_GOVERNANCE_APPROVER_ROLES,
   normalizeGovernanceRole,
-  type PolicySnapshot,
   ApprovalError,
 } from "@spineworkspace/capability";
 import {
@@ -63,16 +63,6 @@ function getSigningSecret(): string | null {
   return null;
 }
 
-const AUTHORIZED_APPROVER_ROLES = [
-  "owner",
-  "admin",
-  "approver",
-  "manager",
-  "role:founder",
-  "role:bizops",
-  "role:owner",
-  "role:admin",
-];
 
 export async function POST(request: NextRequest) {
   const actor = await resolveCapabilityActor(request);
@@ -113,7 +103,7 @@ export async function POST(request: NextRequest) {
   // 1. Role Authority Verification (Rule GOV-02)
   const normalizedActorRoles = actor.roles.map((r) => r.toLowerCase().trim());
   const isAuthorized =
-    normalizedActorRoles.some((r) => AUTHORIZED_APPROVER_ROLES.includes(r)) ||
+    normalizedActorRoles.some((r) => LOCAL_GOVERNANCE_APPROVER_ROLES.includes(r)) ||
     actor.permissions.includes("*") ||
     actor.permissions.includes("approval:issue") ||
     actor.permissions.includes("capability:approve");
@@ -285,12 +275,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const policySnapshot: PolicySnapshot = {
-    id: `pol_${actor.tenantId}_live`,
-    tenantId: actor.tenantId,
-    ...DEFAULT_POLICY_SNAPSHOT,
-    approverRoles: AUTHORIZED_APPROVER_ROLES,
-  };
+  const policySnapshot = localGovernancePolicySnapshot(actor.tenantId);
 
   try {
     const actorRoles = Array.from(

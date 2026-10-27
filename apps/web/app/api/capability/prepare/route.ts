@@ -26,10 +26,9 @@ import {
   CapabilityFabric,
   StaticConnectionLookup,
   StaticPolicySource,
-  DEFAULT_POLICY_SNAPSHOT,
+  localGovernancePolicySnapshot,
   isHealthy,
   type Connection,
-  type PolicySnapshot,
   type ExpectedEffectDraft,
 } from "@spineworkspace/capability";
 import {
@@ -222,17 +221,7 @@ export async function POST(request: NextRequest) {
 
       const registry = createCanonicalRegistry();
 
-      const approverRoles = [
-        "owner", "admin", "approver", "manager", "role:founder", "role:bizops",
-        "Owner", "Admin", "Approver", "Manager",
-      ];
-
-      const policySnapshot: PolicySnapshot = {
-        id: `pol_${actor.tenantId}_live`,
-        tenantId: actor.tenantId,
-        ...DEFAULT_POLICY_SNAPSHOT,
-        approverRoles,
-      };
+      const policySnapshot = localGovernancePolicySnapshot(actor.tenantId);
 
       const fabric = new CapabilityFabric(
         registry,

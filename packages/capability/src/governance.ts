@@ -286,3 +286,15 @@ export function policySnapshot(
     tenantId,
   });
 }
+
+/** One local BFF policy contract, shared by preparation and approval hashing. */
+export const LOCAL_GOVERNANCE_APPROVER_ROLES: readonly string[] = Object.freeze([
+  "owner", "admin", "approver", "manager", "role:founder", "role:bizops", "role:owner", "role:admin",
+]);
+
+export function localGovernancePolicySnapshot(tenantId: string): PolicySnapshot {
+  return policySnapshot(tenantId, {
+    id: `pol_${tenantId}_live`,
+    approverRoles: LOCAL_GOVERNANCE_APPROVER_ROLES,
+  });
+}

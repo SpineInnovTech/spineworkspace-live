@@ -4,7 +4,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { ConnectHostDrawer } from "./connect-host-drawer";
 const mocks = vi.hoisted(() => ({ ecosystem: vi.fn(), refetch: vi.fn() }));
 vi.mock("@/lib/platform/connected-ecosystem-client", () => ({ useConnectedEcosystem: mocks.ecosystem }));
-beforeEach(() => { vi.stubEnv("NEXT_PUBLIC_GATEWAY_URL", "https://gateway.spineworkspace.com"); vi.stubEnv("NEXT_PUBLIC_MCP_GATEWAY_URL", ""); mocks.ecosystem.mockReturnValue({ data: { estate: { bindings: [] } }, loading: false, error: null, refetch: mocks.refetch }); });
+beforeEach(() => { vi.stubEnv("NEXT_PUBLIC_GATEWAY_URL", "https://gateway.spineworkspace.com"); vi.stubEnv("NEXT_PUBLIC_MCP_GATEWAY_URL", "https://mcp.spineworkspace.com/mcp"); mocks.ecosystem.mockReturnValue({ data: { estate: { bindings: [] } }, loading: false, error: null, refetch: mocks.refetch }); });
 afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllEnvs(); });
 
 describe("ConnectHostDrawer", () => {
@@ -13,7 +13,7 @@ describe("ConnectHostDrawer", () => {
     expect(screen.getByText("Not verified")).toBeTruthy();
     expect(screen.getByRole("button", { name: "ChatGPT" }).querySelector("img")?.getAttribute("src")).toBe("/images/hosts/openai.svg");
     expect(screen.getByRole("link", { name: "Open ChatGPT" }).getAttribute("href")).toBe("https://chatgpt.com");
-    expect(screen.getByLabelText("Server URL").getAttribute("value")).toBe("https://gateway.spineworkspace.com/mcp");
+    expect(screen.getByLabelText("Server URL").getAttribute("value")).toBe("https://mcp.spineworkspace.com/mcp");
     expect(document.body.textContent).not.toMatch(/work_acme|work_security|res_7f8|Today,|Dual-Funnel|Bearer|tenant_spineworkspace/);
     expect(screen.queryByRole("button", { name: /Authorize Host|Disconnect|Canary/ })).toBeNull();
   });
