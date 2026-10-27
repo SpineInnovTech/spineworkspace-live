@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Validate governed release topology by environment
+
+- Repair Gateway/Govern bindings, include foundational Workers in release plans, reject omitted runtimes and reconcile Signals production configuration with read-only live metadata. Make binding checks hard release prerequisites.
+- Proof: 83 binding/planner/policy tests, six named static validations and 31 architecture checks. [Evidence](evidence/2026-10-27/governed-release-topology.md). Signals schema/TEST resources, other standalone targets and live acceptance remain blocked. Path: SPINE-OPS → SPINE-GOV → SPINE-EXEC.
+
 ## 2026-10-27 — Keep unsupported host write claims unverified
 
 - Stop reporter effects and matching projection metadata from certifying legacy writes; require verified outcome plus canonical persistence and clear stale verification on replay.

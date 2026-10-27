@@ -317,7 +317,7 @@ jobs:
       - setup_pnpm
       - run:
           name: Enforce manual deployment policy
-          command: pnpm run test:deployment-policy && pnpm run check:deployment-policy && pnpm run test:external-hosting && pnpm run check:external-hosting && pnpm run test:governed-url-literals && pnpm run check:governed-url-literals && pnpm run test:infrastructure-config-fabric && pnpm run check:infrastructure-config-fabric
+          command: node --test scripts/check-governed-wiring-bindings.test.mjs && pnpm run check:governed-wiring-bindings && pnpm run test:deployment-policy && pnpm run check:deployment-policy && pnpm run test:external-hosting && pnpm run check:external-hosting && pnpm run test:governed-url-literals && pnpm run check:governed-url-literals && pnpm run test:infrastructure-config-fabric && pnpm run check:infrastructure-config-fabric
       - run:
           name: Validate the canonical release surface
           command: |
