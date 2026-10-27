@@ -11,6 +11,7 @@ import { z } from "zod";
 import { getTraceId } from "../lib/logging";
 import { buildOrSyncDoc } from "../../../../packages/coda-pack/template";
 import { DescopeMcpAdapter, type ResultEmitter } from "../providers/descope";
+import { resolveAccessMembership } from "../lib/access-membership";
 
 export type Log = {
   info: (message: string, data?: Record<string, unknown>) => void;
@@ -1299,6 +1300,7 @@ export async function verifyAuth(
     OAUTH_HS256_SECRET?: string | { get(): Promise<string> };
     GATEWAY_CONNECTOR_AUTH_SECRET?: string;
     DESCOPE_PROJECT_ID?: string;
+    DB?: D1Database;
   },
   tenantHeader: string | null,
   userHeader: string | null,
@@ -1360,18 +1362,26 @@ export async function verifyAuth(
 
       if (payload) {
         const actor = extractActorFromAccess(payload);
-        const tenant_id = (tenantHeader || "").trim() || actor.email.split("@")[0] || "cf-access";
+        const membership = await resolveAccessMembership(env.DB, {
+          subject: actor.user_id,
+          // Only a signed email claim may resolve an existing identity.
+          email: typeof payload.email === "string" ? payload.email : undefined,
+          requestedTenant: tenantHeader,
+        });
+        if (!membership) {
+          log.warn("Cloudflare Access has no unambiguous active tenant membership");
+          return null;
+        }
 
         log.info("Cloudflare Access auth successful", {
-          user_id: actor.user_id,
-          email: actor.email,
-          tenant_id,
+          user_id: membership.user_id,
+          tenant_id: membership.tenant_id,
         });
 
         return {
-          tenant_id,
-          user_id: actor.user_id,
-          roles: ["Member"], // CF Access users get Member role by default
+          tenant_id: membership.tenant_id,
+          user_id: membership.user_id,
+          roles: [membership.role],
         };
       }
     } catch (error) {
@@ -1476,6 +1486,17 @@ export async function verifyAuth(
  * All agents have read access to non-protected tools.
  */
 export function checkPermission(toolName: string, userRoles: string[]): boolean {
+  // Stored membership roles are canonical lowercase values. Normalize only
+  // at this legacy permission boundary; retain the original role in context.
+  const roleAliases: Record<string, string> = {
+    admin: "Admin", owner: "Admin", administrator: "Admin",
+    "platform-admin": "Admin", platform_admin: "Admin", "tenant-admin": "Admin",
+    tenant_admin: "Admin", "super-admin": "Admin", superadmin: "Admin",
+    member: "Member", editor: "Member", operator: "Member",
+    manager: "Member", contributor: "Member", analyst: "Member", approver: "Member",
+    viewer: "Viewer", guest: "Viewer", triagebot: "TriageBot",
+  };
+  const roles = userRoles.map(role => roleAliases[role.trim().toLowerCase()]).filter(Boolean);
   const tool = TOOL_DEFINITIONS.find((t) => t.name === toolName) as
     | {
         name: string;
@@ -1488,18 +1509,18 @@ export function checkPermission(toolName: string, userRoles: string[]): boolean 
   // (Spine tools, signal tools, proposal tools are defined in mcp-server.ts MCP_TOOL_DEFINITIONS)
   if (!tool) {
     return (
-      userRoles.includes("Member") || userRoles.includes("Admin") || userRoles.includes("TriageBot")
+      roles.includes("Member") || roles.includes("Admin") || roles.includes("TriageBot")
     );
   }
 
   // Write-protected tools: TriageBot OR Admin can execute
   // (Admin = Customer Zero / founder operations via OAuth client_credentials)
   if (tool.triage_bot_only) {
-    return userRoles.includes("TriageBot") || userRoles.includes("Admin");
+    return roles.includes("TriageBot") || roles.includes("Admin");
   }
 
   // Read/default tools: any permitted role
-  return tool.permissions.some((perm) => userRoles.includes(perm));
+  return tool.permissions.some((perm) => roles.includes(perm));
 }
 
 /**
@@ -3008,6 +3029,7 @@ export async function invokeHandler(c: Context) {
       OAUTH_PUBLIC_JWK: (env as any).OAUTH_PUBLIC_JWK,
       GATEWAY_CONNECTOR_AUTH_SECRET: env.GATEWAY_CONNECTOR_AUTH_SECRET,
       OAUTH_HS256_SECRET: (env as any).OAUTH_HS256_SECRET,
+      DB: env.DB,
     },
     c.req.header("x-tenant-id") || null,
     c.req.header("x-user-id") || null,
