@@ -268,7 +268,7 @@ service = "intelligence-test"
 [[env.test.d1_databases]]
 binding = "CACHE_DB"
 database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 # --- Canonical Spine D1 (test) ---
 [[env.test.d1_databases]]

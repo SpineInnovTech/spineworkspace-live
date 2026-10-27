@@ -21,7 +21,7 @@ set -eo pipefail
 
 # All deployable workers (have their own wrangler.toml). Gateway is omitted
 # from the shared-package blast radius and added only by touches_gateway.
-ALL_WORKERS="pipeline connector connector-sync intelligence knowledge workflow tenants admin billing webhook-ingress mcp-connector iw-agent-runtime hermes twin-orchestrator projection session-logs folder-watcher mcp-pool"
+ALL_WORKERS="pipeline connector loader connector-sync intelligence knowledge workflow tenants admin billing webhook-ingress mcp-connector iw-agent-runtime hermes twin-orchestrator projection session-logs folder-watcher mcp-pool"
 
 # ── Consolidated worker dependency map ──────────────────────────────────
 # Returns the parent consolidated worker for a sub-service, or empty.
@@ -30,7 +30,7 @@ ALL_WORKERS="pipeline connector connector-sync intelligence knowledge workflow t
 #   gateway     bundles: admin, billing, tenants (via relative imports)
 #               Gateway itself is not auto-selected from unrelated package edits.
 #   pipeline    bundles: normalizer, spine-v2
-#   connector   bundles: loader, mcp-connector, store
+#   connector   bundles: mcp-connector, store; Loader is a separate worker
 #   intelligence bundles: think, act, govern, agents
 get_parent() {
   case "$1" in
@@ -38,7 +38,7 @@ get_parent() {
     # touches_gateway so a non-gateway release cannot inherit it by accident.
     admin|billing|tenants)    echo "" ;;
     normalizer|spine-v2)      echo "pipeline" ;;
-    loader|store)             echo "connector" ;;
+    store)                    echo "connector" ;;
     mcp-connector)            echo "connector" ;;
     think|act|govern|agents)  echo "intelligence" ;;
     *)                        echo "" ;;

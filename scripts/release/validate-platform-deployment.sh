@@ -95,6 +95,7 @@ CORE_SERVICES=(
   mcp-pool
 )
 GATEWAY_SERVICE="gateway"
+# Loader is an explicit standalone target; the default core fleet is unchanged.
 
 contains_core_service() {
   local candidate="$1"
@@ -112,12 +113,17 @@ fi
 
 if [[ "$SERVICE" == "core" ]]; then
   TARGET_SERVICES=("${CORE_SERVICES[@]}")
-elif [[ "$SERVICE" == "$GATEWAY_SERVICE" ]] || contains_core_service "$SERVICE"; then
+elif [[ "$SERVICE" == "$GATEWAY_SERVICE" || "$SERVICE" == "loader" ]] || contains_core_service "$SERVICE"; then
   TARGET_SERVICES=("$SERVICE")
 else
   echo "Unknown core release service: $SERVICE" >&2
-  printf 'Allowed services: core, gateway, %s\n' "${CORE_SERVICES[*]}" >&2
+  printf 'Allowed services: core, gateway, loader, %s\n' "${CORE_SERVICES[*]}" >&2
   exit 2
+fi
+
+# Names and disjoint IDs alone cannot detect absent non-inherited bindings.
+if [[ "$ENVIRONMENT" != "dev" && ( "$SERVICE" == "loader" || "$SERVICE" == "connector-sync" || "$SERVICE" == "core" ) ]]; then
+  node scripts/release/initial-data-bindings.mjs "$ENVIRONMENT"
 fi
 
 environment_worker_name() {

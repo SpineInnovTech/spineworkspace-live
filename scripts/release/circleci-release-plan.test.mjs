@@ -11,6 +11,12 @@ describe("circleci-release-plan", () => {
     assert.deepEqual(selectTargets(["services/hermes/src/index.ts"]), ["hermes"]);
   });
 
+  test("Loader is released independently and survives shared dependency selection", () => {
+    assert.deepEqual(selectTargets(["services/loader/src/index.ts"]), ["loader"]);
+    assert.ok(selectTargets(["services/loader/src/index.ts", "packages/connectors/src/sync.ts"]).includes("loader"));
+    assert.ok(selectTargets(["pnpm-lock.yaml"]).includes("loader"));
+  });
+
   test("web-only changes do not trigger backend deploys", () => {
     assert.deepEqual(selectTargets(["apps/web/app/page.tsx"]), ["web"]);
   });
