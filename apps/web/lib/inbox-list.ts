@@ -3,6 +3,9 @@
  * Missing fields stay blank. Nothing here invents a sender, account, or Twin draft.
  */
 
+import type { PreparedIntent } from "./capability/intent";
+import { parseInboxAction } from "./inbox-action";
+
 const INBOX_SOURCES = ["email", "slack", "signal", "approval", "handoff"] as const;
 const INBOX_URGENCIES = ["urgent", "high", "normal", "low"] as const;
 const ENTITY_TYPES = ["account", "deal", "contact"] as const;
@@ -21,6 +24,7 @@ export interface InboxListRow {
   urgency?: unknown;
   read?: unknown;
   linkedEntities?: unknown;
+  governance_prepare?: unknown;
 }
 
 export interface MappedInboxItem {
@@ -41,6 +45,7 @@ export interface MappedInboxItem {
   linkedEntities: { id: string; name: string; type: string }[];
   extractedActions: { text: string; done: boolean }[];
   fullContent: string;
+  governancePrepare: PreparedIntent | null;
   twinContext: {
     summary: string;
     draftReply: string;
@@ -123,6 +128,7 @@ export function mapInboxListItem(
     linkedEntities: links,
     extractedActions: [],
     fullContent: preview,
+    governancePrepare: parseInboxAction(item.governance_prepare),
     twinContext,
   };
 }

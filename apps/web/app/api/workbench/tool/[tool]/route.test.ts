@@ -172,4 +172,29 @@ describe("Session-BFF Tool Proxy (/api/workbench/tool/[tool])", () => {
     expect(authority.readInbox).not.toHaveBeenCalled();
   });
 
+  it("preserves only a valid explicit action descriptor from authorized signals", async () => {
+    const intent = {
+      capability_id: "crm.account.update", input: { accountId: "account_1", fields: { Escalated: false } },
+      idempotency_key: "proposal-actual-work-1:v1",
+      expected_effects: [{ description: "Account fields updated" }], work_id: "actual_work_1",
+    };
+    const signals = [
+      { id: "sig_action", title: "Review update", governance_prepare: intent },
+      { id: "sig_invalid", title: "Read only", governance_prepare: { ...intent, expected_effects: [] } },
+      { id: "sig_prose", title: "Text suggestion", proposedAction: "Update account" },
+    ];
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+      jsonrpc: "2.0", id: 1, result: { content: [{ type: "text", text: JSON.stringify({ signals }) }] },
+    })));
+    const req = new NextRequest("http://localhost:3000/api/workbench/tool/inbox.list", {
+      method: "POST", headers: { authorization: "Bearer test-session" }, body: JSON.stringify({}),
+    });
+    const res = await POST(req, { params: Promise.resolve({ tool: "inbox.list" }) });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.items[0].governance_prepare).toEqual(intent);
+    expect(body.items[1].governance_prepare).toBeNull();
+    expect(body.items[2].governance_prepare).toBeNull();
+  });
+
 });
