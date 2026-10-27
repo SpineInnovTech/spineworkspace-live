@@ -748,6 +748,10 @@ service = "spineworkspace-tenants"
 binding = "HERMES"
 service = "spineworkspace-hermes"
 
+[[env.prod.services]]
+binding = "GOVERN"
+service = "spineworkspace-govern"
+
 # [[env.prod.services]] — AGENT_REGISTRY unbound: spineworkspace-agent-registry-prod not deployed (only -test deployed)
 # binding = "AGENT_REGISTRY"
 # service = "spineworkspace-agent-registry-prod"

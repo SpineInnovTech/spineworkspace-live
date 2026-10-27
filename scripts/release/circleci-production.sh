@@ -120,6 +120,8 @@ fi
 pnpm run test:deployment-policy
 pnpm run check:deployment-policy
 pnpm run check:architecture
+node --test scripts/check-governed-wiring-bindings.test.mjs
+pnpm run check:governed-wiring-bindings
 pnpm run fabric:check
 pnpm run test:governed-chain
 
