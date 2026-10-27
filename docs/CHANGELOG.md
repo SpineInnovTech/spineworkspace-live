@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Restore the supplied brand mark and simplify marketing navigation
+
+- Render the founder-provided navy/blue vector mark with explicit dimensions, center desktop navigation and keep account actions at the right. Replace the crowded footer pitch with a compact brand row, wider desktop links and native mobile/tablet sections; preserve all domain doors.
+- Proof: 404 marketing tests, TypeScript, production build, 14 production browser cases and responsive visual review. No live publication; the separate development-preview transport issue and existing release blockers remain. [Evidence](evidence/2026-10-27/marketing-brand-and-navigation.md). Path: SPINE-UI.
+
 ## 2026-10-27 — Unify all-domain marketing and standard SaaS entry
 
 - Apply the shared Magic UI presentation to all 13 canonical solutions and existing additional doors; use reviewed Workbench captures, concise catalogs, ordinary signup/login and domain-preserving onboarding without an Account Success fallback.
