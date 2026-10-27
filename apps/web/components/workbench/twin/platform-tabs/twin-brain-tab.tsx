@@ -7,13 +7,13 @@
  * - Knowledge control plane ("Platform Brain") header with "Reindex failed" trigger button (data-testid="reindex-btn")
  * - 4 metric cards: Indexed Vectors, Memory Collections, Recall Latency, Context Hit Rate
  * - Model routing section: share of routed inference traffic across active models
- *   (Claude 3.7 Sonnet, GPT-4o, Gemini 2.5 Flash, DeepSeek-R1) with status dots and percentage progress bars
+ *   reported by authenticated model discovery; no predefined models or traffic shares
  * - Indexing pipeline ingestion jobs table (data-testid="indexing-jobs-table") showing source, progress bar,
  *   and state badge (completed, indexing, failed)
  * - Web-native UI (@/components/ui/*) without cross-app build collisions
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrainCircuit, Database, Gauge, Network, RefreshCw, CheckCircle2, AlertTriangle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -41,7 +41,8 @@ export interface ActiveBrainModel {
   id: string;
   name: string;
   role: string;
-  routedPct: number;
+  routedPct?: number;
+  reportedStatus?: string;
   status: "healthy" | "degraded" | "down";
 }
 
@@ -60,36 +61,7 @@ export const DEFAULT_METRICS: BrainMetric[] = [
   { id: "hitrate", label: "Context Hit Rate", value: "—", sub: "retrieval relevance", icon: BrainCircuit },
 ];
 
-export const DEFAULT_MODELS: ActiveBrainModel[] = [
-  {
-    id: "claude-3-7-sonnet",
-    name: "Claude 3.7 Sonnet",
-    role: "Long-context reasoning & synthesis",
-    routedPct: 38,
-    status: "healthy",
-  },
-  {
-    id: "gpt-4o",
-    name: "GPT-4o",
-    role: "Reasoning & action proposals",
-    routedPct: 32,
-    status: "healthy",
-  },
-  {
-    id: "gemini-3-8-flash",
-    name: "Gemini 3.8 Flash",
-    role: "Multimodal & high-velocity agentic reasoning",
-    routedPct: 18,
-    status: "healthy",
-  },
-  {
-    id: "deepseek-r1",
-    name: "DeepSeek-R1",
-    role: "Deep reasoning & verification math",
-    routedPct: 12,
-    status: "healthy",
-  },
-];
+export const DEFAULT_MODELS: ActiveBrainModel[] = [];
 
 export const DEFAULT_JOBS: IndexingJob[] = [];
 
@@ -114,46 +86,51 @@ export interface TwinBrainTabProps {
   initialJobs?: IndexingJob[];
   initialMetrics?: BrainMetric[];
   initialModels?: ActiveBrainModel[];
+  onReindex?: () => Promise<IndexingJob[]>;
 }
 
 export function TwinBrainTab({
   initialJobs = DEFAULT_JOBS,
   initialMetrics = DEFAULT_METRICS,
-  initialModels = DEFAULT_MODELS,
+  initialModels,
+  onReindex,
 }: TwinBrainTabProps = {}) {
   const [jobs, setJobs] = useState<IndexingJob[]>(initialJobs);
   const [metrics] = useState<BrainMetric[]>(initialMetrics);
-  const [models] = useState<ActiveBrainModel[]>(initialModels);
+  const [models, setModels] = useState<ActiveBrainModel[]>(initialModels ?? []);
+  const [modelsUnavailable, setModelsUnavailable] = useState(false);
+  useEffect(() => {
+    if (initialModels !== undefined) { setModels(initialModels); return; }
+    let active = true;
+    fetch("/api/ai/models", { credentials: "same-origin" }).then(async (response) => {
+      if (!response.ok) throw new Error("models_unavailable");
+      const data: unknown = await response.json();
+      if (!data || typeof data !== "object" || !("models" in data) || !Array.isArray(data.models)) throw new Error("models_invalid");
+      const rows: ActiveBrainModel[] = data.models.flatMap((route: unknown) => {
+        if (!route || typeof route !== "object" || !("route_id" in route) || typeof route.route_id !== "string" ||
+            !("model_id" in route) || typeof route.model_id !== "string" || !("status" in route) || typeof route.status !== "string") return [];
+        return [{ id: route.route_id, name: route.model_id, role: "Connected model", reportedStatus: route.status,
+          status: route.status === "ready" ? "healthy" : "degraded" }];
+      });
+      if (active) { setModels(rows); setModelsUnavailable(false); }
+    }).catch(() => { if (active) { setModels([]); setModelsUnavailable(true); } });
+    return () => { active = false; };
+  }, [initialModels]);
 
   const [isReindexing, setIsReindexing] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
-  const handleReindexFailed = () => {
+  const handleReindexFailed = async () => {
+    if (!onReindex || isReindexing) return;
     setIsReindexing(true);
-    setFeedbackMessage("Reindexing failed jobs...");
-
-    // Genuine state update: transition failed jobs to indexing
-    setJobs((prev) =>
-      prev.map((job) =>
-        job.status === "failed"
-          ? { ...job, status: "indexing" as const, progress: 45 }
-          : job
-      )
-    );
-
-    setTimeout(() => {
-      // Simulate completion of reindexed jobs
-      setJobs((prev) =>
-        prev.map((job) =>
-          job.source.includes("Zendesk") && job.status === "indexing"
-            ? { ...job, status: "completed" as const, progress: 100 }
-            : job
-        )
-      );
-      setIsReindexing(false);
-      setFeedbackMessage("Reindexing completed successfully.");
-      setTimeout(() => setFeedbackMessage(null), 3000);
-    }, 800);
+    setFeedbackMessage(null);
+    try {
+      const observedJobs = await onReindex();
+      if (!Array.isArray(observedJobs)) throw new Error("The indexing result is unavailable.");
+      setJobs(observedJobs);
+      setFeedbackMessage("Indexing status refreshed.");
+    } catch { setFeedbackMessage("Indexing could not be updated. Try again."); }
+    finally { setIsReindexing(false); }
   };
 
   return (
@@ -183,8 +160,8 @@ export function TwinBrainTab({
             type="button"
             variant="outline"
             size="sm"
-            onClick={handleReindexFailed}
-            disabled={isReindexing}
+            onClick={() => void handleReindexFailed()}
+            disabled={!onReindex || isReindexing || !jobs.some((job) => job.status === "failed")}
             className="gap-2"
             data-testid="reindex-btn"
           >
@@ -226,10 +203,11 @@ export function TwinBrainTab({
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-semibold">Model routing</CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
-              Share of routed inference traffic across active models
+              Models reported by your connected hosts
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-0">
+            {models.length === 0 && <p role="status" className="text-sm text-muted-foreground">{modelsUnavailable ? "Model discovery is unavailable." : "No connected models reported yet."}</p>}
             <ul className="divide-y divide-border/60">
               {models.map((model) => (
                 <li key={model.id} className="py-3 first:pt-0 last:pb-0" data-testid={`model-row-${model.id}`}>
@@ -239,9 +217,9 @@ export function TwinBrainTab({
                       <p className="font-mono text-xs font-semibold text-foreground">{model.name}</p>
                       <p className="text-[11px] text-muted-foreground">{model.role}</p>
                     </div>
-                    <span className="font-mono text-xs font-medium text-foreground">{model.routedPct}%</span>
+                    <span className="text-xs text-muted-foreground">{model.reportedStatus ?? model.status}</span>
                   </div>
-                  <div className="mt-2">
+                  {model.routedPct !== undefined && <div className="mt-2">
                     <Progress
                       value={model.routedPct}
                       className={cn(
@@ -249,7 +227,7 @@ export function TwinBrainTab({
                         model.status === "degraded" ? "[&>div]:bg-amber-500" : "[&>div]:bg-primary"
                       )}
                     />
-                  </div>
+                  </div>}
                 </li>
               ))}
             </ul>
@@ -277,7 +255,7 @@ export function TwinBrainTab({
                 {jobs.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={3} className="py-8 text-center text-xs text-muted-foreground">
-                      0 pending jobs · No active memory ingestion in progress.
+                      {initialJobs === DEFAULT_JOBS ? "Indexing status is unavailable." : "No indexing jobs reported."}
                     </TableCell>
                   </TableRow>
                 ) : (

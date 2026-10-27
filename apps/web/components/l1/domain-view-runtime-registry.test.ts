@@ -21,6 +21,11 @@ describe("Registered domain views retain their own implementations", () => {
       );
     }
   );
+  it.each(["sales", "salesops"])("renders %s leads with the lead view rather than Contacts", domain => {
+    expect(hasRuntimeDomainView(domain, "leads")).toBe(true);
+    expect(getRuntimeDomainView(domain, "leads")).toBe(runtimeDomainViewMap[domain].leads);
+    expect(getRuntimeDomainView(domain, "leads")).not.toBe(runtimeDomainViewMap[domain].contacts);
+  });
   it("keeps exact Sales Accounts and Customer Success At Risk renderers", () => {
     expect(getRuntimeDomainView("sales", "accounts")).toBe(
       SSOT_DOMAIN_VIEW_LOADERS.salesops.accounts

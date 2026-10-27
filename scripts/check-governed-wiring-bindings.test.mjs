@@ -13,6 +13,9 @@ import {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const names = {
   gateway: ["gateway-test", "spineworkspace-gateway"],
+  continuity: ["continuity-test", "spineworkspace-continuity"],
+  "mcp-pool": ["spineworkspace-mcp-pool-test", "spineworkspace-mcp-pool"],
+  "iw-agent-runtime": ["iw-agent-runtime-test", "spineworkspace-agent-runtime"],
   govern: ["govern-test", "spineworkspace-govern"],
   hermes: ["spineworkspace-hermes-test", "spineworkspace-hermes"],
   intelligence: ["intelligence-test", "spineworkspace-intelligence"],
@@ -39,7 +42,10 @@ function fixture() {
     configs.gateway.env[lane].services = [
       { binding: "GOVERN", service: target("govern") },
       { binding: "HERMES", service: target("hermes") },
+      { binding: "CONTINUITY", service: target("continuity") },
     ];
+    for (const source of ["mcp-pool", "iw-agent-runtime"])
+      configs[source].env[lane].services = [{ binding: "CONTINUITY", service: target("continuity") }];
     configs.intelligence.env[lane].services = [
       { binding: "CAPABILITY_GOVERN", service: target("govern") },
       { binding: "HERMES", service: target("hermes") },
@@ -333,7 +339,7 @@ test("an entirely absent lane service list does not inherit valid root bindings"
   const pattern =
     /\[\[env\.test\.services\]\]\nbinding = "[^"]+"\nservice = "[^"]+"\n/g;
   const bindings = source.match(pattern);
-  assert.equal(bindings.length, 2);
+  assert.equal(bindings.length, 3);
   source = source
     .replace(pattern, "")
     .replace(
@@ -353,3 +359,14 @@ test("an entirely absent lane service list does not inherit valid root bindings"
   );
   assert.deepEqual(errorsFor(configs, "prod"), []);
 });
+
+for (const source of ["gateway", "mcp-pool", "iw-agent-runtime"]) {
+  test(`${source} cannot send TEST continuity to an obsolete or production Worker`, () => {
+    for (const wrong of ["continuity", "spineworkspace-continuity"]) {
+      const configs = fixture();
+      configs[source].env.test.services.find(item => item.binding === "CONTINUITY").service = wrong;
+      assert.ok(validateGovernedWiringBindings(configs, "test").some(message =>
+        message.includes(`${source}.CONTINUITY`) && message.includes("expected continuity-test")));
+    }
+  });
+}

@@ -124,6 +124,11 @@ node --test scripts/check-governed-wiring-bindings.test.mjs
 pnpm run check:governed-wiring-bindings
 pnpm run fabric:check
 pnpm run test:governed-chain
+bash scripts/check-runtime-boundaries.sh
+bash scripts/check-web-authority.sh
+pnpm --filter @spineworkspace/signals typecheck
+pnpm --filter @spineworkspace/signals test
+node scripts/check-evidence.mjs
 
 for service in "${TARGETS[@]}"; do
   echo "BUILD + PREFLIGHT $service"

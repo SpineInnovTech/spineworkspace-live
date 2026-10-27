@@ -287,6 +287,16 @@ async function getSchemaEntityTypes(
 
 const app = new Hono<{ Bindings: LoaderEnv }>();
 
+app.use("/internal/connections/*", async (c, next) => {
+  if (!c.env.SERVICE_SECRET || c.req.header("x-service-secret") !== c.env.SERVICE_SECRET) {
+    return c.json({ error: "forbidden" }, 403);
+  }
+  if (!c.req.header("x-tenant-id") || !c.req.header("x-workspace-id")) {
+    return c.json({ error: "tenant_and_workspace_required" }, 400);
+  }
+  return next();
+});
+
 // ─── Nango Webhook ───────────────────────────────────────────────────────────
 //
 // Nango calls this URL after every OAuth event:
@@ -648,17 +658,12 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
     return c.json({ error: "Connection store unavailable" }, 503);
   }
   const db = c.env.EDGE_DB as any;
-  // F-V19 repair: the original query bound connectionId for BOTH id and
-  // tenant_id, so a real row could never match. Resolve by id, then enforce
-  // tenant isolation against the caller's x-tenant-id header when present.
-  const callerTenant = c.req.header("x-tenant-id");
-  const connectionRow = (await (
-    callerTenant
-      ? db
-          .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
-          .bind(connectionId, callerTenant)
-      : db.prepare(`SELECT * FROM tenant_connections WHERE id = ?`).bind(connectionId)
-  ).first()) as {
+  const callerTenant = c.req.header("x-tenant-id")!;
+  const callerWorkspace = c.req.header("x-workspace-id")!;
+  const connectionRow = (await db
+    .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ? AND workspace_id = ? AND authorization_status = 'active'`)
+    .bind(connectionId, callerTenant, callerWorkspace)
+    .first()) as {
     id: string;
     tenant_id: string;
     workspace_id: string;
@@ -684,7 +689,8 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
   const body = await c.req.json().catch(() => ({}));
   const input = (body as { input?: Record<string, unknown> }).input || {};
 
-  if (connectionRow.provider === "spine" && operation === "proof.echo") {
+  if (connectionRow.provider === "spine" && connectionRow.connection_type === "spine_proof" &&
+      operation === "proof.echo" && c.req.header("x-tool-capability-id") === "spine.proof.echo@1") {
     const anchor = String(input.proofAnchor ?? "").trim();
     const message = String(input.message ?? "").trim();
     if (!anchor || !message) {
@@ -711,116 +717,18 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
     });
   }
 
-  // Look up the tool capability from the canonical registry
-  // We need the tool capability id based on provider + connection_type
-  const toolCapabilityId = `${connectionRow.provider}-${connectionRow.connection_type}`;
-
-  // Check if there's a bindable tool capability
-  const { NeonCapabilityRegistryStore } =
-    await import("../../integration-management-mcp/src/capability-registry-store");
-  const { neon } = await import("@neondatabase/serverless");
-  const durableRegistry = new NeonCapabilityRegistryStore(neon(c.env.DATABASE_URL) as any);
-  const tools = await durableRegistry.listTools();
-  const bindableTool = tools.find(
-    (tool) =>
-      tool.provider === connectionRow.provider &&
-      tool.connectionType === connectionRow.connection_type
-  );
-
-  if (!bindableTool) {
-    return c.json(
-      {
-        error: "no_bindable_tool_capability",
-        message: `No registered tool capability binds provider "${connectionRow.provider}" over connection type "${connectionRow.connection_type}"`,
-      },
-      409
-    );
-  }
-
-  // Dispatch to connector for real provider execution
-  // The connector has provider-specific bindings (Nango, GitHub, etc.)
-  if (!c.env.CONNECTOR) {
-    return c.json(
-      {
-        error: {
-          code: "connector_unavailable",
-          message: "No connector binding configured; provider dispatch unavailable",
-          retryable: true,
-        },
-      },
-      503
-    );
-  }
-
-  // Build idempotency key for idempotent dispatch
-  const idempotencyKey = body.idempotency_key || crypto.randomUUID();
-
-  // Call connector's dispatch route
-  const connectorReq = new Request("https://connector/internal/capability/dispatch", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-tenant-id": connectionRow.tenant_id,
-      "x-workspace-id": connectionRow.workspace_id,
-      "x-correlation-id": correlationId,
-      "x-idempotency-key": idempotencyKey,
-    },
-    body: JSON.stringify({
-      tool_capability_id: toolCapabilityId,
-      connection_id: connectionId,
-      idempotency_key: idempotencyKey,
-      input: input,
-      execution_plan_id: body.execution_plan_id || crypto.randomUUID(),
-    }),
-  });
-
-  const connectorRes = await c.env.CONNECTOR.fetch(connectorReq).catch(() => null);
-
-  if (!connectorRes) {
-    return c.json(
-      {
-        error: {
-          code: "connector_dispatch_failed",
-          message: "Connector dispatch failed (no response)",
-          retryable: true,
-        },
-      },
-      502
-    );
-  }
-
-  if (!connectorRes.ok) {
-    const errorBody = (await connectorRes.json().catch(() => ({}))) as {
-      error?: { code?: string; message?: string };
-    };
-    return c.json(
-      {
-        error: errorBody.error || {
-          code: "connector_rejected",
-          message: `Connector returned ${connectorRes.status}`,
-        },
-      },
-      connectorRes.status >= 500 ? 502 : 409
-    );
-  }
-
-  const connectorBody = (await connectorRes.json().catch(() => ({}))) as {
-    acknowledged?: boolean;
-    provider_reference?: unknown;
-    id?: unknown;
-    raw?: unknown;
-  };
-
-  // Return the real provider response (not stub)
+  // Loader extracts provider data. It has no authorized provider write
+  // adapter for this operation. Calling Connector's dispatch again would
+  // recurse, and constructing a provider/type id would change the approved
+  // versioned tool. Host-owned operations remain on their admitted host/MCP
+  // route; there is no automatic fallback to native credentials here.
   return c.json({
-    correlationId,
-    acknowledged: connectorBody.acknowledged ?? true,
-    toolCapabilityId,
-    operation,
-    input,
-    provider_reference: connectorBody.provider_reference ?? connectorBody.id,
-    raw: connectorBody.raw,
-  });
+    error: {
+      code: "provider_operation_not_bound",
+      message: "The selected connection has no authorized operation transport",
+      retryable: false,
+    },
+  }, 409);
 });
 
 /**
@@ -842,60 +750,32 @@ app.get("/internal/connections/:connectionId/records/:recordRef", async (c) => {
     return c.json({ error: "Connection store unavailable" }, 503);
   }
 
-  const db = c.env.EDGE_DB as any;
-  const callerTenant = c.req.header("x-tenant-id");
-  const connectionRow = (await (
-    callerTenant
-      ? db
-          .prepare(
-            `SELECT provider, tenant_id FROM tenant_connections WHERE id = ? AND tenant_id = ?`
-          )
-          .bind(connectionId, callerTenant)
-      : db
-          .prepare(`SELECT provider, tenant_id FROM tenant_connections WHERE id = ?`)
-          .bind(connectionId)
-  ).first()) as { provider?: string; tenant_id?: string } | null;
+  const callerTenant = c.req.header("x-tenant-id")!;
+  const callerWorkspace = c.req.header("x-workspace-id")!;
+  const connectionRow = await c.env.EDGE_DB
+    .prepare(`SELECT provider, connection_type FROM tenant_connections WHERE id = ? AND tenant_id = ? AND workspace_id = ? AND authorization_status = 'active' AND status = 'healthy'`)
+    .bind(connectionId, callerTenant, callerWorkspace)
+    .first<{ provider: string; connection_type: string }>();
+  if (!connectionRow) return c.json({ error: "Connection not found" }, 404);
 
-  if (connectionRow?.provider === "spine") {
-    const tenantId = connectionRow.tenant_id ?? callerTenant ?? "";
-    const stored = spineProofEchoRecords.get(spineProofRecordKey(tenantId, recordRef));
-    if (!stored) {
+  if (connectionRow.provider === "spine" && connectionRow.connection_type === "spine_proof" &&
+      c.req.header("x-tool-capability-id") === "spine.proof.echo@1") {
+    const stored = spineProofEchoRecords.get(spineProofRecordKey(callerTenant, recordRef));
+    if (!stored || stored.connection_id !== connectionId) {
       return c.json({ error: "Record not found" }, 404);
     }
-    return c.json(stored);
+    return c.json({
+      record: stored,
+      observation: {
+        source: "provider_read_back", tenant_id: callerTenant, workspace_id: callerWorkspace,
+        connection_id: connectionId, provider: connectionRow.provider,
+        target_id: recordRef, observed_at: new Date().toISOString(),
+      },
+    });
   }
-
-  // Try to fetch records from the appropriate domain partition
-  // The record reference format is typically: <provider>/<entity_type>/<id>
-  const recordParts = recordRef.split("/");
-  const entityType = recordParts[1] || "unknown";
-  const recordId = recordParts[2] || recordRef;
-
-  // Query the domain-specific table for this record
-  // Using a generic approach - query the build_data or entity tables
-  try {
-    const row = await db
-      .prepare(`SELECT * FROM build_data WHERE tenant_id = ? AND entity_type = ? AND record_id = ?`)
-      .bind(connectionId, entityType, recordId)
-      .first();
-
-    if (!row) {
-      // Try alternative table name
-      const altRow = await db
-        .prepare(`SELECT * FROM entities WHERE tenant_id = ? AND entity_type = ? AND id = ?`)
-        .bind(connectionId, entityType, recordId)
-        .first();
-
-      if (!altRow) {
-        return c.json({ error: "Record not found" }, 404);
-      }
-      return c.json({ record: altRow, correlationId });
-    }
-    return c.json({ record: row, correlationId });
-  } catch (err) {
-    console.error(`[Loader] Failed to fetch record ${recordRef}:`, err);
-    return c.json({ error: "Record fetch failed" }, 500);
-  }
+  // Neither build_data nor spine_entities is an independent provider read.
+  // An absent authorized readback adapter leaves reconciliation pending.
+  return c.json({ error: "provider_readback_not_bound", correlationId }, 409);
 });
 
 /**
@@ -915,17 +795,12 @@ app.get("/internal/connections/:connectionId", async (c) => {
   }
 
   const db = c.env.EDGE_DB as any;
-  // F-V19 repair: the original query bound connectionId for BOTH id and
-  // tenant_id, so a real row could never match. Resolve by id, then enforce
-  // tenant isolation against the caller's x-tenant-id header when present.
-  const callerTenant = c.req.header("x-tenant-id");
-  const connectionRow = (await (
-    callerTenant
-      ? db
-          .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
-          .bind(connectionId, callerTenant)
-      : db.prepare(`SELECT * FROM tenant_connections WHERE id = ?`).bind(connectionId)
-  ).first()) as {
+  const callerTenant = c.req.header("x-tenant-id")!;
+  const callerWorkspace = c.req.header("x-workspace-id")!;
+  const connectionRow = (await db
+    .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ? AND workspace_id = ? AND authorization_status = 'active'`)
+    .bind(connectionId, callerTenant, callerWorkspace)
+    .first()) as {
     id: string;
     tenant_id: string;
     workspace_id: string;

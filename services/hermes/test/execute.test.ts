@@ -62,6 +62,22 @@ async function post(body: unknown, env: HermesEnv, headers: Record<string, strin
 }
 
 describe("Hermes /execute is sealed", () => {
+  it.each([403, 503])("never dispatches or consumes approval when fresh authority returns %s", async status => {
+    const govern = new GovernStub();
+    const connector = new ConnectorStub();
+    const authority = await buildAuthority();
+    govern.add(authority);
+    govern.preflightStatus = status;
+    const denied = await post(commandBody(authority.command), envWith(govern, connector));
+    expect(denied.res.status).toBe(status);
+    expect(connector.dispatches).toHaveLength(0);
+    expect(govern.consumedJtis.size).toBe(0);
+    govern.preflightStatus = 200;
+    const retried = await post(commandBody(authority.command), envWith(govern, connector));
+    expect(retried.res.status).toBe(200);
+    expect(connector.dispatches).toHaveLength(1);
+  });
+
   it("refuses the legacy free-form execute payload", async () => {
     const govern = new GovernStub();
     const connector = new ConnectorStub();

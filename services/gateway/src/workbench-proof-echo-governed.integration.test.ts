@@ -136,6 +136,7 @@ describe("spine.proof.echo governed approve", () => {
     );
 
     const chainDb = new ChainDb();
+  chainDb.seedHumanAuthority(TENANT, WORKSPACE, [ACTOR]);
     chainDb.seedConnection({
       ...SPINE_PROOF_CONNECTION,
       tenant_id: TENANT,

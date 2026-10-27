@@ -94,6 +94,21 @@ export async function POST(
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
 
+  const inboxStatus = payload.status === "unread" || payload.status === "read" ? payload.status : "all";
+  const inboxResponse = async (signalItems: Record<string, unknown>[], signalsAvailable: boolean) => {
+    const unavailableSources: Array<"email" | "signals"> = signalsAvailable ? [] : ["signals"];
+    let emailItems: Record<string, unknown>[] = [];
+    try { emailItems = await fetchAuthoritativeInboxItems(tenantId, inboxStatus); }
+    catch { unavailableSources.push("email"); }
+    if (unavailableSources.length === 2) {
+      return NextResponse.json({ error: "inbox_unavailable", unavailableSources }, { status: 503 });
+    }
+    const visibleSignals = signalItems.filter((item) => inboxStatus === "all" ||
+      (inboxStatus === "unread" ? item.read === false : item.read === true));
+    const items = [...emailItems, ...visibleSignals];
+    return NextResponse.json({ items, total: items.length, ...(unavailableSources.length ? { unavailableSources } : {}) });
+  };
+
   const correlationId = request.headers.get("x-correlation-id") || getCorrelationId();
   const mcpPoolUrl = getMcpPoolUrl();
 
@@ -186,14 +201,17 @@ export async function POST(
               : Array.isArray(parsed)
               ? parsed
               : [];
-            const signalItems = rawSignals.map((s: any) => ({
+            const signalItems = rawSignals.filter((s: any) => s && typeof s === "object" &&
+              (typeof s.id === "string" && s.id.trim() || typeof s.signal_id === "string" && s.signal_id.trim()))
+              .map((s: any) => ({
               governance_prepare: parseInboxAction(s.governance_prepare),
-              id: String(s.id || s.signal_id || `sig_${Math.random().toString(36).slice(2, 9)}`),
+              id: String(s.id || s.signal_id),
               source: s.source_type === "email" ? "email" : "signal",
               sender: String(s.source || s.department || "System Signal"),
               subject: String(s.title || s.name || s.signal_type || "Business Signal"),
               preview: String(s.summary || s.description || s.message || ""),
-              timestamp: String(s.created_at || s.timestamp || new Date().toISOString()),
+              timestamp: String(s.created_at || s.timestamp || ""),
+              ...(typeof s.read === "boolean" ? { read: s.read } : {}),
               urgency:
                 s.severity === "critical" || s.severity === "urgent"
                   ? "urgent"
@@ -211,10 +229,7 @@ export async function POST(
                 : [],
             }));
 
-            // Include authoritative ingested emails/inbox items from Spine
-            const emailItems = await fetchAuthoritativeInboxItems(tenantId);
-            const items = [...emailItems, ...signalItems];
-            return NextResponse.json({ items, total: items.length }, { status: 200 });
+            return inboxResponse(signalItems, true);
           }
 
           if (tool === "memory.read") {
@@ -293,8 +308,7 @@ export async function POST(
     return NextResponse.json(data, { status: response.status });
   } catch (error) {
     if (tool === "inbox.list") {
-      const emailItems = await fetchAuthoritativeInboxItems(tenantId);
-      return NextResponse.json({ items: emailItems, total: emailItems.length }, { status: 200 });
+      return inboxResponse([], false);
     }
     console.error("[Workbench Tool BFF] Error:", error);
     return NextResponse.json({ error: "tool_call_unavailable" }, { status: 502 });

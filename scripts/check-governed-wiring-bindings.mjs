@@ -12,6 +12,9 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const LANES = ["test", "prod"];
 const EDGES = [
   ["gateway", "GOVERN", "govern"],
+  ["gateway", "CONTINUITY", "continuity"],
+  ["mcp-pool", "CONTINUITY", "continuity"],
+  ["iw-agent-runtime", "CONTINUITY", "continuity"],
   ["gateway", "HERMES", "hermes"],
   ["intelligence", "CAPABILITY_GOVERN", "govern"],
   ["intelligence", "HERMES", "hermes"],

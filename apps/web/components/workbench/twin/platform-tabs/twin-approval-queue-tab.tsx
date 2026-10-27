@@ -14,7 +14,7 @@
  * - Web-native UI (@/components/ui/*) without cross-app build collisions
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, X, ShieldAlert, ShieldCheck, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -55,36 +55,35 @@ export const DEFAULT_PROPOSALS: Proposal[] = [];
 export interface TwinApprovalQueueTabProps {
   initialProposals?: Proposal[];
   autoDismissDelayMs?: number;
-  onApprove?: (id: string) => void;
-  onReject?: (id: string) => void;
+  onApprove?: (id: string) => Promise<{ id: string; decision: Decision }>;
+  onReject?: (id: string) => Promise<{ id: string; decision: Decision }>;
   className?: string;
 }
 
 export function TwinApprovalQueueTab({
-  initialProposals = DEFAULT_PROPOSALS,
+  initialProposals,
   autoDismissDelayMs = 700,
   onApprove,
   onReject,
   className,
 }: TwinApprovalQueueTabProps = {}) {
-  const [items, setItems] = useState<Proposal[]>(initialProposals);
+  const [items, setItems] = useState<Proposal[]>(initialProposals ?? []);
   const [decided, setDecided] = useState<Record<string, Decision>>({});
 
-  const decide = (id: string, decision: Decision) => {
-    setDecided((prev) => ({ ...prev, [id]: decision }));
-    if (decision === "approved") {
-      onApprove?.(id);
-    } else {
-      onReject?.(id);
-    }
-
-    if (autoDismissDelayMs > 0) {
-      setTimeout(() => {
-        setItems((prev) => prev.filter((a) => a.id !== id));
-      }, autoDismissDelayMs);
-    } else if (autoDismissDelayMs === 0) {
-      setItems((prev) => prev.filter((a) => a.id !== id));
-    }
+  const busy = useRef(new Set<string>());
+  const [pending, setPending] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const decide = async (id: string, decision: Decision) => {
+    const submit = decision === "approved" ? onApprove : onReject;
+    if (!submit || busy.current.has(id) || decided[id]) return;
+    busy.current.add(id); setPending((rows) => [...rows, id]); setError(null);
+    try {
+      const result = await submit(id);
+      if (result?.id !== id || result.decision !== decision) throw new Error("decision_unconfirmed");
+      setDecided((previous) => ({ ...previous, [id]: decision }));
+      // Persisted outcomes alone change the queue; timers never imply approval.
+    } catch { setError("Your decision could not be confirmed. Refresh before trying again."); }
+    finally { busy.current.delete(id); setPending((rows) => rows.filter((value) => value !== id)); }
   };
 
   const pendingCount = items.filter((item) => !decided[item.id]).length;
@@ -119,11 +118,12 @@ export function TwinApprovalQueueTab({
             className="text-xs font-mono"
             data-testid="pending-count-badge"
           >
-            {pendingCount} Pending Review
+            {initialProposals === undefined ? "—" : pendingCount} Pending Review
           </Badge>
         </div>
       </header>
 
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {/* Queue Content */}
       {items.length === 0 ? (
         <div
@@ -134,9 +134,9 @@ export function TwinApprovalQueueTab({
             <Check className="h-6 w-6" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Queue is clear</h3>
+            <h3 className="text-sm font-semibold text-foreground">{initialProposals === undefined ? "Approval queue is unavailable" : "Queue is clear"}</h3>
             <p className="mt-1 text-xs text-muted-foreground max-w-sm">
-              Nothing waiting on your decision. Consequential actions proposed by AI agents will appear here for review.
+              {initialProposals === undefined ? "Open the work item to review its current approval status." : "Nothing waiting on your decision."}
             </p>
           </div>
         </div>
@@ -221,7 +221,8 @@ export function TwinApprovalQueueTab({
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => decide(apr.id, "rejected")}
+                          onClick={() => void decide(apr.id, "rejected")}
+                          disabled={!onReject || pending.includes(apr.id)}
                           className="gap-1.5 text-xs text-muted-foreground hover:text-destructive hover:border-destructive/40"
                           data-testid="reject-btn"
                         >
@@ -231,7 +232,8 @@ export function TwinApprovalQueueTab({
                         <Button
                           type="button"
                           size="sm"
-                          onClick={() => decide(apr.id, "approved")}
+                          onClick={() => void decide(apr.id, "approved")}
+                          disabled={!onApprove || pending.includes(apr.id)}
                           className="gap-1.5 text-xs bg-primary text-primary-foreground hover:opacity-90"
                           data-testid="approve-btn"
                         >

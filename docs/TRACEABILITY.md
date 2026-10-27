@@ -1,5 +1,18 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-27 production readiness follow-up
+
+Evidence: [production readiness blocker repairs](evidence/2026-10-27/production-readiness-blocker-repairs.md). This is the current release decision for the all-domain customer journey; earlier rows retain their historical scope.
+
+| Path | Requirement | Status | Acceptance |
+| --- | --- | --- | --- |
+| SPINE-AUTH → SPINE-GOV | Fresh authority and immutable policy before execution | Proven locally | SQLite revocation, expiry, policy-content and service-boundary tests; live membership/consent acceptance pending |
+| SPINE-EXEC → SPINE-VERIFY | Real host execution and independent canonical outcome | Blocked | Safe claims/pending states implemented; registered ChatGPT consumer, approved field assertions and provider readback missing |
+| SPINE-MEM | Private session ownership and asserted runtime identity | Proven locally | Scoped session/runtime tests; external lifecycle and cross-host resume pending |
+| SPINE-UI → SPINE-PROJ | All-domain entry and truthful first work | In progress | All 13 entry fixtures, Inbox source repair and Sales binding; real initial data, structured proposals and durable resume pending |
+| SPINE-SIG | Authorized signals and durable subscriber retries | Proven locally | 37 tests on exact local migrations, including real context fan-out; live resources, schema and receiver acceptance pending |
+| SPINE-OPS | TEST deployment and protected production promotion | Blocked | Missing TEST fleet/resources, unsupported release lanes and fresh CI/live evidence; no production promotion |
+
 > This repository is evidence-oriented.
 >
 > A Git commit records a claimed improvement.

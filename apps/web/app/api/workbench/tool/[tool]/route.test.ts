@@ -197,4 +197,29 @@ describe("Session-BFF Tool Proxy (/api/workbench/tool/[tool])", () => {
     expect(body.items[2].governance_prepare).toBeNull();
   });
 
+  it("keeps available signals and reports a failed email read instead of an empty healthy inbox", async () => {
+    authority.readInbox.mockRejectedValue(new Error("column missing"));
+    const network = vi.fn().mockResolvedValue(Response.json({ result: { content: [{ text: JSON.stringify({ signals: [{ id: "signal-real", title: "A real signal" }] }) }] } }));
+    vi.stubGlobal("fetch", network);
+    const response = await POST(new NextRequest("http://localhost/api/workbench/tool/inbox.list", { method: "POST", headers: { Authorization: "Bearer test-token" }, body: "{}" }), { params: Promise.resolve({ tool: "inbox.list" }) });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ items: [{ id: "signal-real", timestamp: "" }], unavailableSources: ["email"] });
+    expect(network).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns an actionable unavailable response when both sources fail", async () => {
+    authority.readInbox.mockRejectedValue(new Error("database down"));
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network down")));
+    const response = await POST(new NextRequest("http://localhost/api/workbench/tool/inbox.list", { method: "POST", headers: { Authorization: "Bearer test-token" }, body: "{}" }), { params: Promise.resolve({ tool: "inbox.list" }) });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "inbox_unavailable", unavailableSources: ["signals", "email"] });
+  });
+
+  it("does not turn missing signal read state into unread mail", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ result: { content: [{ text: JSON.stringify({ signals: [{ id: "unknown", title: "Unknown read status" }, { id: "read", title: "Read", read: true }, { id: "unread", title: "Unread", read: false }] }) }] } })));
+    const response = await POST(new NextRequest("http://localhost/api/workbench/tool/inbox.list", { method: "POST", headers: { Authorization: "Bearer test-token" }, body: JSON.stringify({ status: "unread" }) }), { params: Promise.resolve({ tool: "inbox.list" }) });
+    expect((await response.json()).items.map((item: { id: string }) => item.id)).toEqual(["unread"]);
+    expect(authority.readInbox).toHaveBeenCalledWith("customer-zero", "unread");
+  });
+
 });

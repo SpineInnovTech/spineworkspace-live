@@ -3,7 +3,8 @@
 # scripts/circleci/publish-target.sh
 #
 # Deploys a single target (web, marketing, gateway, or a core worker) to the
-# specified environment (test or prod).
+# TEST environment, or validates a TEST/production dry run.
+# Live production uses the protected scripts/release/circleci-production.sh path.
 #
 # Usage:
 #   bash scripts/circleci/publish-target.sh <target> <test|prod> [dry-run]
@@ -13,7 +14,6 @@ set -euo pipefail
 TARGET="${1:?Usage: publish-target.sh <target> <test|prod> [dry_run]}"
 ENVIRONMENT="${2:?Usage: publish-target.sh <target> <test|prod> [dry_run]}"
 DRY_RUN="${3:-false}"
-CONFIRM_PRODUCTION="${CONFIRM_PRODUCTION:-false}"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
@@ -22,10 +22,10 @@ case "$ENVIRONMENT" in test|prod) ;; *) echo "Invalid environment: $ENVIRONMENT"
 case "$DRY_RUN" in true|false) ;; *) echo "Invalid dry_run: $DRY_RUN" >&2; exit 1 ;; esac
 
 if [[ "$ENVIRONMENT" = prod && "$DRY_RUN" != true ]]; then
-  [[ "${CONFIRM_PRODUCTION:-false}" = true && "${CIRCLE_BRANCH:-}" = main && -n "${TEST_RELEASE_EVIDENCE:-}" ]] || {
-    echo "Live production requires explicit confirmation, main and TEST release evidence." >&2
-    exit 1
-  }
+  # The generic publisher does not run the protected production gates or
+  # capture the fleet rollback receipt. Confirmation flags cannot replace them.
+  echo "Live production must use scripts/release/circleci-production.sh (daily/hotfix); generic publishing cannot bypass its gates and rollback evidence." >&2
+  exit 1
 fi
 
 echo "============================================================"

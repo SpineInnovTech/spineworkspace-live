@@ -1,105 +1,57 @@
 /** @vitest-environment jsdom */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { ConnectHostDrawer } from "./connect-host-drawer";
-
-// Mock propose and approve capability flow
-vi.mock("@/lib/workbench/governed-capability-flow", () => ({
-  proposeWorkbenchCapability: vi.fn().mockResolvedValue({
-    status: "proposed",
-    plan: { id: "plan_test_probe" },
-  }),
-  approveWorkbenchCapabilityPlan: vi.fn().mockResolvedValue({
-    status: "reconciled",
-    receiptId: "rcp_probe_verified_123",
-  }),
-  isGovernedWorkbenchClosureComplete: vi.fn().mockReturnValue(true),
-}));
+const mocks = vi.hoisted(() => ({ ecosystem: vi.fn(), refetch: vi.fn() }));
+vi.mock("@/lib/platform/connected-ecosystem-client", () => ({ useConnectedEcosystem: mocks.ecosystem }));
+beforeEach(() => { vi.stubEnv("NEXT_PUBLIC_GATEWAY_URL", "https://gateway.spineworkspace.com"); vi.stubEnv("NEXT_PUBLIC_MCP_GATEWAY_URL", "https://mcp.spineworkspace.com/mcp"); mocks.ecosystem.mockReturnValue({ data: { estate: { bindings: [] } }, loading: false, error: null, refetch: mocks.refetch }); });
+afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllEnvs(); });
 
 describe("ConnectHostDrawer", () => {
-  afterEach(() => {
-    cleanup();
-    document.body.innerHTML = "";
+  it("starts unverified and exposes the host-owned connection flow", () => {
+    render(<ConnectHostDrawer open onOpenChange={() => {}} />);
+    expect(screen.getByText("Not verified")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "ChatGPT" }).querySelector("img")?.getAttribute("src")).toBe("/images/hosts/openai.svg");
+    expect(screen.getByRole("link", { name: "Open ChatGPT" }).getAttribute("href")).toBe("https://chatgpt.com");
+    expect(screen.getByLabelText("Server URL").getAttribute("value")).toBe("https://mcp.spineworkspace.com/mcp");
+    expect(document.body.textContent).not.toMatch(/work_acme|work_security|res_7f8|Today,|Dual-Funnel|Bearer|tenant_spineworkspace/);
+    expect(screen.queryByRole("button", { name: /Authorize Host|Disconnect|Canary/ })).toBeNull();
+  });
+  it("shows a verified binding only for the selected host's observed verified binding", () => {
+    mocks.ecosystem.mockReturnValue({ data: { estate: { bindings: [{ status: "verified", hosts: ["claude"] }, { status: "revoked", hosts: ["chatgpt"] }] } }, loading: false, error: null, refetch: mocks.refetch });
+    render(<ConnectHostDrawer open onOpenChange={() => {}} />);
+    expect(screen.getByText("Not verified")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Claude" }));
+    expect(screen.getByText("Binding verified")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("A verified binding is reported for this host.");
+  });
+  it("does not use caller-provided tenant metadata as authorization or a copied credential", () => {
+    render(<ConnectHostDrawer open onOpenChange={() => {}} tenantId="other-tenant" organizationId="other-org" workspaceId="other-workspace" accountId="private-account" />);
+    expect(document.body.textContent).not.toMatch(/other-tenant|other-org|other-workspace|private-account/);
+    expect(screen.getByText("Not verified")).toBeTruthy();
+  });
+  it("preserves unavailable status and retries the real estate source", () => {
+    mocks.ecosystem.mockReturnValue({ data: {}, loading: false, error: new Error("offline"), refetch: mocks.refetch });
+    render(<ConnectHostDrawer open onOpenChange={() => {}} />);
+    expect(screen.getByRole("status").textContent).toBe("Connection status is unavailable.");
+    expect(screen.getByText("Unavailable")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Refresh connection status" }));
+    expect(mocks.refetch).toHaveBeenCalledOnce();
+  });
+  it("uses neutral host icons when no verified local brand asset is available", () => {
+    render(<ConnectHostDrawer open onOpenChange={() => {}} />);
+    for (const name of ["Cursor", "Devin", "Windsurf", "Other MCP client"]) {
+      const host = screen.getByRole("button", { name });
+      expect(host.querySelector("img")).toBeNull();
+      expect(host.querySelector("svg")).toBeTruthy();
+    }
+  });
+  it("replaces a failed local logo with a neutral icon", () => {
+    render(<ConnectHostDrawer open onOpenChange={() => {}} />);
+    const host = screen.getByRole("button", { name: "ChatGPT" });
+    fireEvent.error(host.querySelector("img")!);
+    expect(host.querySelector("img")).toBeNull();
+    expect(host.querySelector("svg")).toBeTruthy();
   });
 
-  it("renders dual-funnel header and host profiles when open", () => {
-    render(
-      <ConnectHostDrawer
-        open={true}
-        onOpenChange={() => {}}
-        initialHost="chatgpt"
-      />
-    );
-
-    expect(screen.getByText("Spine Network Host Activation")).toBeDefined();
-    expect(screen.getByText("Dual-Funnel Activation")).toBeDefined();
-    expect(screen.getByText("Outside-In")).toBeDefined();
-    expect(screen.getByText("Inside-Out")).toBeDefined();
-    expect(screen.getByText("ChatGPT Setup Guide:")).toBeDefined();
-  });
-
-  it("switches to Claude profile and displays Claude specific instructions", () => {
-    render(
-      <ConnectHostDrawer
-        open={true}
-        onOpenChange={() => {}}
-        initialHost="claude"
-      />
-    );
-
-    expect(screen.getByText("Claude Remote MCP Connector:")).toBeDefined();
-    expect(screen.getAllByText("29 Ratified Tools").length).toBeGreaterThan(0);
-  });
-
-  it("never outputs raw bearer tokens in config snippets", () => {
-    render(
-      <ConnectHostDrawer
-        open={true}
-        onOpenChange={() => {}}
-        initialHost="cursor"
-      />
-    );
-
-    const bodyText = document.body.textContent || "";
-    expect(bodyText).not.toContain("Bearer spine_live_");
-    expect(bodyText).toContain("https://mcp.spineworkspace.com/mcp");
-  });
-
-  it("renders the canonical spinenetworkMCP bridge configuration block and copy button", () => {
-    const writeTextMock = vi.fn().mockResolvedValue(undefined);
-    Object.assign(navigator, {
-      clipboard: {
-        writeText: writeTextMock,
-      },
-    });
-
-    render(
-      <ConnectHostDrawer
-        open={true}
-        onOpenChange={() => {}}
-        initialHost="chatgpt"
-        workspaceId="ws_test_123"
-        tenantId="tenant_test_abc"
-        organizationId="org_test_xyz"
-        clientId="client_test_app"
-        accountId="acc_test_999"
-      />
-    );
-
-    expect(screen.getByText("Spine Network MCP Bridge (spinenetworkMCP)")).toBeDefined();
-    expect(screen.getByText("Canonical Stdio Bridge")).toBeDefined();
-
-    const bodyText = document.body.textContent || "";
-    expect(bodyText).toContain('"spinenetworkMCP"');
-    expect(bodyText).toContain('"SPINEWORKSPACE_MCP_URL": "https://mcp.spineworkspace.com"');
-    expect(bodyText).toContain('"SPINEWORKSPACE_TENANT_ID": "tenant_test_abc"');
-    expect(bodyText).toContain('"SPINEWORKSPACE_ORGANIZATION_ID": "org_test_xyz"');
-    expect(bodyText).toContain('"SPINEWORKSPACE_CLIENT_ID": "client_test_app"');
-    expect(bodyText).toContain('"SPINEWORKSPACE_ACCOUNT_ID": "acc_test_999"');
-
-    const copyBtn = screen.getByText("Copy Bridge Config");
-    expect(copyBtn).toBeDefined();
-    fireEvent.click(copyBtn);
-    expect(writeTextMock).toHaveBeenCalledWith(expect.stringContaining("spinenetworkMCP"));
-  });
 });

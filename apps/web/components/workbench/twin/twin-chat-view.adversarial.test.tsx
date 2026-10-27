@@ -44,6 +44,7 @@ const sampleFrontierModel = {
   discovered_via: "dynamic_discovery",
   attestation_level: "server_verified",
   authorization_state: "authorized",
+    status: "ready",
   health_status: "healthy",
 };
 
@@ -60,6 +61,7 @@ const sampleFastModel = {
   discovered_via: "dynamic_discovery",
   attestation_level: "server_verified",
   authorization_state: "authorized",
+    status: "ready",
   health_status: "healthy",
 };
 
@@ -76,6 +78,7 @@ const sampleFreeModel = {
   discovered_via: "provider_catalog",
   attestation_level: "server_verified",
   authorization_state: "authorized",
+    status: "ready",
   health_status: "healthy",
 };
 
@@ -127,7 +130,7 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
   });
 
   describe("STRESS 1: Multi-Model Selector Robustness & Fallback Matrix", () => {
-    it("handles HTTP 500 error from /api/ai/models by falling back to platform:gateway-default", async () => {
+    it("keeps HTTP 500 discovery non-executable", async () => {
       fetchMock.mockImplementation((url: string) => {
         if (String(url).includes("/api/ai/models")) {
           return Promise.resolve({
@@ -142,10 +145,9 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
       render(<TwinChatView />);
 
       await waitFor(() => {
-        const selector = screen.getByTestId("twin-model-selector") as HTMLSelectElement;
-        expect(selector).toBeDefined();
-        expect(selector.value).toBe("platform:gateway-default");
-        expect(selector.options[0].textContent).toContain("PLATFORM · platform-default-model");
+        expect(screen.queryByTestId("twin-model-selector")).toBeNull();
+        expect(screen.getByTestId("activation-required-link")).toBeTruthy();
+        expect(screen.getByRole("status").textContent).toContain("authorized model connection");
       });
     });
 
@@ -163,8 +165,9 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
       render(<TwinChatView />);
 
       await waitFor(() => {
-        const selector = screen.getByTestId("twin-model-selector") as HTMLSelectElement;
-        expect(selector.value).toBe("platform:gateway-default");
+        expect(screen.queryByTestId("twin-model-selector")).toBeNull();
+        expect(screen.getByTestId("activation-required-link")).toBeTruthy();
+        expect(screen.getByRole("status").textContent).toContain("authorized model connection");
       });
     });
 
@@ -182,8 +185,9 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
       render(<TwinChatView />);
 
       await waitFor(() => {
-        const selector = screen.getByTestId("twin-model-selector") as HTMLSelectElement;
-        expect(selector.value).toBe("platform:gateway-default");
+        expect(screen.queryByTestId("twin-model-selector")).toBeNull();
+        expect(screen.getByTestId("activation-required-link")).toBeTruthy();
+        expect(screen.getByRole("status").textContent).toContain("authorized model connection");
       });
     });
 
@@ -465,6 +469,7 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
       // Send a message
       const composerInput = screen.getByTestId("composer-input");
       fireEvent.change(composerInput, { target: { value: "Review Acme deal stage velocity" } });
+      await screen.findByTestId("twin-model-selector");
       fireEvent.click(screen.getByTestId("assign-goal-btn"));
 
       await waitFor(() => {
@@ -532,13 +537,14 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
         if (String(url).includes("/api/ai/chat")) {
           return Promise.reject(new Error("503 Gateway Down"));
         }
-        return Promise.resolve({ ok: true, json: () => Promise.resolve({ models: [] }) });
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ models: [sampleFrontierModel] }) });
       });
 
       render(<TwinChatView />);
 
       const composerInput = screen.getByTestId("composer-input");
       fireEvent.change(composerInput, { target: { value: "Hello" } });
+      await screen.findByTestId("twin-model-selector");
       fireEvent.click(screen.getByTestId("assign-goal-btn"));
 
       await waitFor(() => {

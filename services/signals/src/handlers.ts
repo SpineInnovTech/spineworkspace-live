@@ -4,9 +4,12 @@
 
 import { SignalMessage } from "./index";
 import { SignalStore } from "./store";
+import { authorizedSubscriberEndpoint } from "./request-authority";
+import { SignalDeliveryStore, deliveryIdempotencyKey } from "./delivery-store";
 
 export interface Env {
   SIGNALS_DB: D1Database;
+  SIGNAL_SUBSCRIBER_ENDPOINTS?: string;
 }
 
 export class SignalHandler {
@@ -14,49 +17,45 @@ export class SignalHandler {
    * Process a signal through the handler chain
    */
   async processSignal(signal: SignalMessage, env: Env): Promise<void> {
+    if (!signal.id || !signal.tenant_id || !signal.signal_type || !signal.source_service || !signal.event_name
+      || !signal.event_data || typeof signal.event_data !== "object" || Array.isArray(signal.event_data))
+      throw new Error("Signal delivery requires a complete tenant-scoped event");
     const store = new SignalStore(env.SIGNALS_DB);
 
-    // Get subscriptions for this signal type
+    await store.emit(signal);
+    const deliveries = new SignalDeliveryStore(env.SIGNALS_DB);
     const subscriptions = await store.getSubscriptions(signal.tenant_id, signal.signal_type);
-
-    if (!subscriptions.length) {
-      console.log(
-        `[signals] No subscribers for ${signal.signal_type} in tenant ${signal.tenant_id}`
-      );
-      return;
-    }
-
-    // Dispatch to each subscriber
+    let failures = 0;
     for (const sub of subscriptions) {
+      let claim: string | null = null;
       try {
-        // Check filter matches
-        if (sub.filter && !this.matchesFilter(signal, sub.filter)) {
-          continue;
-        }
-
-        // Call handler
-        await this.dispatchToHandler(signal, sub.handler_url);
-
-        // Update stats
-        await store.updateSubscriptionStats(sub.id, true);
-      } catch (err) {
-        console.error(`[signals] Failed to dispatch to ${sub.handler_url}:`, err);
-        await store.updateSubscriptionStats(sub.id, false, String(err));
+        if (sub.filter && !this.matchesFilter(signal, sub.filter)) continue;
+        const endpoint = authorizedSubscriberEndpoint(sub.service, sub.handler_url, env.SIGNAL_SUBSCRIBER_ENDPOINTS);
+        if (!endpoint) throw new Error("Subscriber endpoint is not authorized");
+        claim = await deliveries.claim(signal.tenant_id, sub.id, signal.id, endpoint);
+        if (!claim) continue; // This subscription already acknowledged this signal.
+        await this.dispatchToHandler(signal, endpoint, await deliveryIdempotencyKey(signal.tenant_id, sub.id, signal.id));
+        await deliveries.acknowledge(signal.tenant_id, sub.id, signal.id, claim);
+      } catch {
+        failures++;
+        if (claim) await deliveries.fail(signal.tenant_id, sub.id, signal.id, claim);
       }
     }
-
-    // Mark signal as processed
-    await store.markProcessed(signal.id);
+    if (failures) throw new Error(`${failures} subscriber deliveries remain unacknowledged`);
+    await store.markProcessed(signal.id, signal.tenant_id);
   }
 
   /**
    * Dispatch signal to handler endpoint
    */
-  private async dispatchToHandler(signal: SignalMessage, handlerUrl: string): Promise<void> {
+  private async dispatchToHandler(signal: SignalMessage, handlerUrl: string, idempotencyKey: string): Promise<void> {
     const response = await fetch(handlerUrl, {
       method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
       headers: {
         "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey,
         "X-Signal-Type": signal.signal_type,
         "X-Tenant-ID": signal.tenant_id,
         "X-Signal-ID": signal.id,

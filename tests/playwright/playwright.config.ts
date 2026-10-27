@@ -36,6 +36,15 @@ const webServer = [
       ENABLE_LOCAL_GOVERNANCE_FALLBACK: "true",
       IW_GATEWAY_URL: "http://127.0.0.1:8786",
       NEXT_PUBLIC_IW_API_URL: "http://127.0.0.1:8786",
+      // Keep local browser acceptance isolated from ambient deployment credentials.
+      // Empty strings also prevent Next from loading these values from local env files.
+      CLOUDFLARE_API_TOKEN: "",
+      CLOUDFLARE_D1_API_TOKEN: "",
+      DATABASE_URL: "",
+      DATABASE_URL_UNPOOLED: "",
+      NEON_CZ_TEST_DATABASE_URL: "",
+      GOVERN_SERVICE_SECRET: "",
+      PIPELINE_SERVICE_SECRET: "",
     },
   },
 ];

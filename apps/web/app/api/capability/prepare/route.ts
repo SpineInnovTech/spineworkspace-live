@@ -26,10 +26,9 @@ import {
   CapabilityFabric,
   StaticConnectionLookup,
   StaticPolicySource,
-  DEFAULT_POLICY_SNAPSHOT,
+  localGovernancePolicySnapshot,
   isHealthy,
   type Connection,
-  type PolicySnapshot,
   type ExpectedEffectDraft,
 } from "@spineworkspace/capability";
 import {
@@ -38,8 +37,14 @@ import {
   fetchAuthoritativeConnection,
 } from "@/lib/capability/authority-store";
 
-function governUrl(): string {
-  return process.env.GOVERN_URL || "https://govern-test.connect-a1b.workers.dev";
+function governUrl(): string | null {
+  const configured = process.env.GOVERN_URL?.trim();
+  if (!configured) return null;
+  try {
+    const endpoint = new URL(configured);
+    if (!["http:", "https:"].includes(endpoint.protocol) || endpoint.username || endpoint.password) return null;
+    return configured.replace(/\/+$/, "");
+  } catch { return null; }
 }
 
 export const runtime = "nodejs";
@@ -87,6 +92,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const endpoint = governUrl();
+  if (secret && !endpoint) return NextResponse.json({ error: "governance_endpoint_unconfigured" }, { status: 503 });
+
   let governFailed = false;
   let governData: Record<string, unknown> | null = null;
   let governStatus = 502;
@@ -101,7 +109,7 @@ export async function POST(request: NextRequest) {
       ...(body.correlation_id ? { "x-correlation-id": body.correlation_id } : {}),
       "x-service-secret": secret,
     };
-    const response = await fetch(`${governUrl()}/v1/capability/prepare`, {
+    const response = await fetch(`${endpoint}/v1/capability/prepare`, {
       method: "POST",
       headers,
       body: JSON.stringify({
@@ -213,17 +221,7 @@ export async function POST(request: NextRequest) {
 
       const registry = createCanonicalRegistry();
 
-      const approverRoles = [
-        "owner", "admin", "approver", "manager", "role:founder", "role:bizops",
-        "Owner", "Admin", "Approver", "Manager",
-      ];
-
-      const policySnapshot: PolicySnapshot = {
-        id: `pol_${actor.tenantId}_live`,
-        tenantId: actor.tenantId,
-        ...DEFAULT_POLICY_SNAPSHOT,
-        approverRoles,
-      };
+      const policySnapshot = localGovernancePolicySnapshot(actor.tenantId);
 
       const fabric = new CapabilityFabric(
         registry,

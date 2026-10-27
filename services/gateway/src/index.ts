@@ -834,7 +834,7 @@ function routeWebhookIngressRequest(request: Request, env: Env): Promise<Respons
   return resilientFetch("spineworkspace-webhook-ingress", env.WEBHOOK_INGRESS, request);
 }
 
-function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response> {
+async function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   let rewrittenPath = url.pathname;
 
@@ -879,7 +879,16 @@ function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response>
 
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = rewrittenPath;
-  const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
+  const internalHeaders = new Headers(request.headers);
+  internalHeaders.delete("cf-worker");
+  internalHeaders.delete("x-iw-gateway-auth");
+  const gatewayAssertion = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
+  if (!gatewayAssertion) {
+    return Response.json({ error: "Agent runtime authentication unavailable" }, { status: 503 });
+  }
+  internalHeaders.set("cf-worker", "spineworkspace-gateway");
+  internalHeaders.set("x-iw-gateway-auth", gatewayAssertion);
+  const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request, internalHeaders);
 
   if (env.ENVIRONMENT === "dev") {
     // In local dev, service bindings can fail to connect automatically.

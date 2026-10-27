@@ -1,122 +1,89 @@
 /** @vitest-environment jsdom */
-import { cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HostEnvironmentsView } from "./host-environments-view";
 
-vi.mock("@/lib/platform/connected-ecosystem-client", () => ({
-  useConnectedEcosystem: vi.fn(() => ({
-    loading: false,
-    error: null,
-    refetch: vi.fn(),
-    data: {
-      estate: {
-        generatedAt: "2026-10-14T00:00:00.000Z",
-        authoritySet: [{ display_name: "One Access Auth0" }],
-        principals: ["usr_test_123"],
-        bindingsByStatus: { verified: 3 },
-        routesByStatus: { verified: 5 },
-        providers: [
-          {
-            id: "salesforce",
-            name: "Salesforce CRM",
-            declared: true,
-            accounts: [
-              {
-                fingerprint: "acc_sf_123",
-                routes: [
-                  {
-                    routeId: "rt_sf_1",
-                    host: "ChatGPT",
-                    accessSurface: "mcp",
-                    serverId: "mcp-salesforce",
-                    routeStatus: "verified",
-                    classification: "HOST_EXPOSED",
-                    evidenceCount: 1,
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-        bindings: [
-          {
-            id: "bnd_1",
-            provider: "salesforce",
-            principalId: "usr_test_123",
-            authType: "oauth2",
-            credentialOwner: "tenant_admin",
-            status: "verified",
-            hosts: ["ChatGPT"],
-            routeCount: 1,
-          },
-        ],
-      },
-    },
-  })),
-}));
+const mocks = vi.hoisted(() => ({ ecosystem: vi.fn(), propose: vi.fn(), approve: vi.fn(), verify: vi.fn() }));
+vi.mock("@/lib/platform/connected-ecosystem-client", () => ({ useConnectedEcosystem: mocks.ecosystem }));
+vi.mock("@/lib/workbench/governed-capability-flow", () => ({ proposeWorkbenchCapability: mocks.propose, approveWorkbenchCapabilityPlan: mocks.approve }));
+vi.mock("@/lib/capability/receipt-client", () => ({ verifyReceiptViaServerBoundary: mocks.verify }));
+vi.mock("./connect-host-drawer", () => ({ ConnectHostDrawer: () => null }));
 
-vi.mock("@/lib/workbench/governed-capability-flow", () => ({
-  proposeWorkbenchCapability: vi.fn(async (capId: string) => {
-    return {
-      status: "proposed",
-      plan: { planId: `plan_${capId}_hce`, capabilityId: capId },
-    };
-  }),
-  approveWorkbenchCapabilityPlan: vi.fn(async (planId: string) => {
-    return {
-      status: "executed",
-      receiptId: `rcp_hce_${planId}`,
-      verification: { state: "reconciled", verified_at: new Date().toISOString() },
-    };
-  }),
-  isGovernedWorkbenchClosureComplete: vi.fn(() => true),
-}));
+function estate(routeStatus = "verified") {
+  return { providers: [{ id: "salesforce", name: "Salesforce", accounts: [{ routes: [{ routeId: "actual-route", host: "Chosen host", accessSurface: "mcp", serverId: "actual-server", routeStatus, classification: "HOST_EXPOSED", evidenceCount: 1 }] }] }], bindings: [{ id: "binding-1", status: "verified" }, { id: "binding-2", status: "revoked" }] };
+}
+beforeEach(() => {
+  vi.resetAllMocks();
+  mocks.ecosystem.mockReturnValue({ data: { estate: estate() }, loading: false, error: null, refetch: vi.fn() });
+  mocks.propose.mockResolvedValue({ status: "pending_approval", plan: { id: "actual-plan", capabilityId: "spine.proof.echo" } });
+  mocks.approve.mockResolvedValue({ acknowledged: true, planId: "actual-plan", status: "verification_pending", reconciled: false });
+});
+afterEach(cleanup);
 
-describe("HostEnvironmentsView", () => {
-  afterEach(() => {
-    cleanup();
-    vi.unstubAllGlobals();
-  });
-
-  it("renders header, One Access badge, and summary stat cards", () => {
+describe("Host environment evidence", () => {
+  it("shows only observed routes and counts only verified bindings", () => {
     render(<HostEnvironmentsView />);
-
-    expect(screen.getByRole("heading", { name: /Host-Connected Environments \(HCE\)/i })).toBeTruthy();
-    expect(screen.getByText(/One Access Governed/i)).toBeTruthy();
-    expect(screen.getByText(/Connected Hosts/i)).toBeTruthy();
-    expect(screen.getByText(/Discovered Assets/i)).toBeTruthy();
-    expect(screen.getByText(/Authority Bindings/i)).toBeTruthy();
+    expect(screen.getByText("Salesforce (mcp)")).toBeTruthy();
+    expect(screen.getByText("1 Verified")).toBeTruthy();
+    expect(screen.queryByText(/Web Browser & Search|Python Code Interpreter Sandbox|HubSpot Marketing Automation/)).toBeNull();
   });
-
-  it("classifies discovered resources into host-exposed, separately_bound, and unavailable", () => {
+  it("preserves an observed empty estate without fallback connections", () => {
+    mocks.ecosystem.mockReturnValue({ data: { estate: { providers: [], bindings: [] } }, loading: false, error: null, refetch: vi.fn() });
     render(<HostEnvironmentsView />);
-
-    expect(screen.getByRole("button", { name: /Host-Exposed/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Separately Bound/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Unavailable/i })).toBeTruthy();
+    expect(screen.getByText("0 Verified")).toBeTruthy();
+    expect(screen.getByText("No host resources reported yet.")).toBeTruthy();
+    expect(screen.queryByText("3 Verified")).toBeNull();
   });
-
-  it("filters items when classification filter button is clicked", () => {
+  it("shows unavailable discovery instead of claiming an empty verified estate", () => {
+    mocks.ecosystem.mockReturnValue({ data: {}, loading: false, error: new Error("unavailable"), refetch: vi.fn() });
     render(<HostEnvironmentsView />);
-
-    const hostExposedBtn = screen.getByRole("button", { name: /Host-Exposed/i });
-    fireEvent.click(hostExposedBtn);
-
-    expect(screen.getByText(/Web Browser & Search/i)).toBeTruthy();
-    expect(screen.queryByText(/HubSpot Marketing Automation/i)).toBeNull();
+    expect(screen.getByRole("alert").textContent).toContain("Host discovery is unavailable");
+    expect(screen.queryByText("0 Verified")).toBeNull();
+    expect(screen.queryByText("3 Verified")).toBeNull();
   });
-
-  it("executes canary probe and produces execution evidence ledger with cross-host continuity token", async () => {
+  it.each(["unknown", "executed", "denied"])("does not fabricate receipts for proposal status %s", async (status) => {
+    mocks.propose.mockResolvedValue({ status });
     render(<HostEnvironmentsView />);
-
-    const runProbeBtn = screen.getByRole("button", { name: /Run Canary Probe/i });
-    fireEvent.click(runProbeBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText(/Governed Execution Evidence Ledger/i)).toBeTruthy();
-      expect(screen.getByText(/rcp_hce_plan_spine\.proof\.echo_hce/i)).toBeTruthy();
-      expect(screen.getByText(/Cross-Host Continuity Token/i)).toBeTruthy();
-      expect(screen.getByText(/ctx_business_fabric_master/i)).toBeTruthy();
-    });
+    fireEvent.click(screen.getByRole("button", { name: "Run Canary Probe" }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(mocks.approve).not.toHaveBeenCalled();
+    expect(screen.queryByText("Outcome verified")).toBeNull();
+    expect(screen.queryByText(/Cross-Host Continuity Token|ctx_business_fabric_master/)).toBeNull();
+  });
+  it("keeps an acknowledged unsigned echo pending, without invented continuity identifiers", async () => {
+    render(<HostEnvironmentsView />);
+    fireEvent.click(screen.getByRole("button", { name: "Run Canary Probe" }));
+    expect(await screen.findByText("Check acknowledged — awaiting verification")).toBeTruthy();
+    expect(screen.getByText("Plan: actual-plan")).toBeTruthy();
+    expect(mocks.verify).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Cross-Host Continuity Token|ctx_business_fabric_master|Outcome verified/)).toBeNull();
+  });
+  it("requires matching signed and reconciled receipt verification before showing verified", async () => {
+    mocks.approve.mockResolvedValue({ acknowledged: true, planId: "actual-plan", receipt_id: "rcpt_actual_123", reconciled: true });
+    mocks.verify.mockResolvedValue({ valid: true, receiptId: "rcpt_actual_123", cryptographicallyVerified: true, reconciled: true, verifiedAt: "2026-10-27T10:00:00Z" });
+    render(<HostEnvironmentsView />);
+    fireEvent.click(screen.getByRole("button", { name: "Run Canary Probe" }));
+    expect(await screen.findByText("Outcome verified")).toBeTruthy();
+    expect(screen.getByText("Receipt: rcpt_actual_123")).toBeTruthy();
+    expect(screen.queryByText(/Cross-Host Continuity Token|ctx_business_fabric_master/)).toBeNull();
+  });
+  it.each([
+    { valid: true, receiptId: "other", cryptographicallyVerified: true, reconciled: true },
+    { valid: true, receiptId: "rcpt_actual_123", cryptographicallyVerified: false, reconciled: true },
+    { valid: true, receiptId: "rcpt_actual_123", cryptographicallyVerified: true, reconciled: false },
+  ])("does not certify an invalid receipt result %j", async (verification) => {
+    mocks.approve.mockResolvedValue({ acknowledged: true, planId: "actual-plan", receipt_id: "rcpt_actual_123", reconciled: true });
+    mocks.verify.mockResolvedValue(verification);
+    render(<HostEnvironmentsView />);
+    fireEvent.click(screen.getByRole("button", { name: "Run Canary Probe" }));
+    expect(await screen.findByText("Check acknowledged — awaiting verification")).toBeTruthy();
+    expect(screen.queryByText("Outcome verified")).toBeNull();
+  });
+  it("does not execute twice on a rapid probe click", async () => {
+    render(<HostEnvironmentsView />);
+    const button = screen.getByRole("button", { name: "Run Canary Probe" });
+    fireEvent.click(button); fireEvent.click(button);
+    await waitFor(() => expect(mocks.approve).toHaveBeenCalledTimes(1));
+    expect(mocks.propose).toHaveBeenCalledTimes(1);
   });
 });

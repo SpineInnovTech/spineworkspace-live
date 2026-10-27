@@ -1,4 +1,5 @@
 import type { Env, SessionLogParams } from "../types";
+import { continuityHeaders } from "./continuity-auth";
 
 export async function emitTriageInput(
   env: Env,
@@ -9,6 +10,12 @@ export async function emitTriageInput(
   if (!env.CONTINUITY) {
     throw new Error("CONTINUITY service binding is not configured");
   }
+
+  // AI continuity retains its distinct participant namespace; do not assign
+  // AI session history to the human's personal memory.
+  const participantId = params.agent_id?.trim();
+  const headers = participantId ? continuityHeaders(env, tenantId, participantId) : null;
+  if (!headers) throw new Error("Continuity actor authentication unavailable");
 
   // Map the custom kinds from TwinAgent to the types accepted by the live continuity service
   const typeMap: Record<string, "cognition.event" | "decision.event" | "system.event"> = {
@@ -28,12 +35,12 @@ export async function emitTriageInput(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-tenant-id": tenantId,
+        ...headers,
       },
       body: JSON.stringify({
         session_id: params.session_id,
         type: eventType,
-        user_id: params.agent_id || "twin-agent",
+        user_id: participantId,
         content: {
           log_content: params.content,
           kind: params.kind || "ai_chat",

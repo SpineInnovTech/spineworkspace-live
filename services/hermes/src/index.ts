@@ -38,6 +38,7 @@ import {
   GovernIdempotencyStore,
   GovernUnavailableError,
 } from "./authority";
+import { governExecutionPreflight } from "./execution-preflight";
 import { ConnectorCapabilityAdapter } from "./connector-adapter";
 import { MCPPoolCapabilityAdapter } from "./mcp-pool-adapter";
 import { orchestrate, deployWorkflow, setWorkflowActive } from "./orchestrator";
@@ -334,6 +335,7 @@ app.post("/execute", async (c) => {
       idempotencyStore: new GovernIdempotencyStore(c.env.GOVERN, c.env.SERVICE_SECRET),
       approvalSecret: c.env.APPROVAL_SIGNING_SECRET,
       adapters,
+      s5Preflight: governExecutionPreflight(c.env.GOVERN, c.env.SERVICE_SECRET),
     });
   } catch (error) {
     if (error instanceof AuthorityError) {
@@ -436,6 +438,7 @@ function authorityStatus(error: AuthorityError): 400 | 403 | 404 | 409 {
     case "plan_not_found":
     case "decision_not_found":
       return 404;
+    case "execution_authority_revoked":
     case "decision_blocked":
     case "approval_token_required":
     case "approval_token_rejected":

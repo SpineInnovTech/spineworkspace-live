@@ -151,8 +151,12 @@ export class TwinAgent extends Agent<Env, TwinState> {
     `;
   }
 
-  @callable()
   async initTwin(userId: string, tenantId: string) {
+    if (!userId || !tenantId) throw new Error("Twin identity required");
+    if ((this.state.tenant_id && this.state.tenant_id !== tenantId) ||
+        (this.state.user_id && this.state.user_id !== userId)) {
+      throw new Error("Twin identity cannot be reassigned");
+    }
     this.setState({
       ...this.state,
       user_id: userId,

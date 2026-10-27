@@ -2200,31 +2200,23 @@ export async function dispatchBridgeTool(
           (tool) => tool.capability_id === input.capability_id && tool.connected === true
         );
         if (match) {
-          if (match.same_host === true && match.execution_route === "owning_host") {
-            return {
-              status: "owner_executes",
-              capability_id: input.capability_id,
-              intent: input.intent,
-              reconnection_required: false,
-              reason_codes: ["credential_stays_on_host"],
-              message:
-                "This host owns the connection. Execute it here and report the result through store_in_spine. Spine did not call the provider.",
-            };
-          }
-
+          // Connection ownership locates credentials; it does not authorize an
+          // action. Same-host preparation uses the immutable Govern plan and
+          // interactive approval boundary just like cross-host preparation.
           // If the connection is host-private and has no eligible route for this caller:
-          if (!match.available || match.execution_route !== "governed") {
+          if (!match.available || !["governed", "owning_host"].includes(String(match.execution_route))) {
             return {
               status: "not_executable",
               capability_id: input.capability_id,
               intent: input.intent,
               reconnection_required: false,
               reason_codes: ["host_credential_not_delegated", "no_reachable_host_route"],
-              message: `The connection is known for this tenant, but its credentials reside on host '${match.owning_host || "unknown"}'. No managed or delegated route is active. Execute through that host or establish a managed connection.`,
+              message: `The connection is known for this tenant, but its credentials reside on host '${match.owning_host || "unknown"}'. No authorized execution route is active for this caller. Configure a governed route before preparing this action.`,
             };
           }
 
-          // Cross-host or governed execution: route through Spine Governance & Hermes
+          // Govern resolves the current approved capability binding; host metadata
+          // cannot select a provider operation or grant execution authority.
           if (!env.GOVERN || !actor.workspace_id) {
             return {
               status: "unavailable",
@@ -2245,7 +2237,7 @@ export async function dispatchBridgeTool(
                   id: active.eventId,
                   kind: "projection",
                   capturedAt: active.updatedAt,
-                  summary: `Cross-host governed action: ${input.capability_id}`,
+                  summary: `Host action preparation: ${input.capability_id}`,
                 },
               ]
             : [];
@@ -2269,15 +2261,18 @@ export async function dispatchBridgeTool(
             provenance?: Record<string, unknown>;
           };
           return {
-            status: prepared.governance_decision?.decision ?? "prepared",
+            status: prepared.governance_decision?.decision ?? "unknown",
             capability_id: input.capability_id,
             intent: input.intent,
             reconnection_required: false,
             execution_plan_ref: prepared.execution_plan?.id,
             governance_decision_ref: prepared.governance_decision?.id,
-            reason_codes: prepared.governance_decision?.reasonCodes ?? ["cross_host_governed_route"],
+            reason_codes: prepared.governance_decision?.reasonCodes ?? [],
             provenance: prepared.provenance,
-            message: "Action prepared through Spine Governed Execution. No reconnection required.",
+            message:
+              prepared.governance_decision?.decision === "approval_required"
+                ? "An immutable execution plan is ready for human review. It has not been executed."
+                : "Governance evaluated the plan. It has not been executed.",
           };
         }
         return {

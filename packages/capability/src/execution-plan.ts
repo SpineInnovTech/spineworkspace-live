@@ -61,6 +61,8 @@ export interface ExecutionPlan {
   readonly tenantId: string;
   readonly workspaceId: string;
   readonly actorId: string;
+  /** Identity class stamped at preparation and covered by planHash. */
+  readonly actorType?: ActorContext["actorType"];
 
   readonly capabilityId: string;
   readonly toolCapabilityId: string;
@@ -116,6 +118,7 @@ export async function createExecutionPlan(input: CreateExecutionPlanInput): Prom
     tenantId: resolved.tenantId,
     workspaceId: resolved.workspaceId,
     actorId: actor.actorId,
+    actorType: actor.actorType,
     capabilityId: resolved.semanticCapability.id,
     toolCapabilityId: resolved.toolCapability.id,
     connectionId: resolved.connectionId,

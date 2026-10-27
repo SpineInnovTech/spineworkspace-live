@@ -9,10 +9,11 @@
  * - Event sourcing (auditability)
  */
 
-import { Router } from "itty-router";
+import { Router, type IRequest } from "itty-router";
 import { SignalHandler } from "./handlers";
 import { SignalStore } from "./store";
 import { ReplayEngine } from "./replay";
+import { authorizeSignalRequest, authorizedSubscriberEndpoint } from "./request-authority";
 import {
   ACCOUNT_KPI_REQUIREMENTS,
   assembleAccountContext,
@@ -27,9 +28,10 @@ import {
 
 export interface Env {
   SIGNALS_DB: D1Database;
-  SIGNAL_QUEUE: Queue<SignalMessage>;
-  SIGNALS_ANALYTICS?: AnalyticsEngine;
+  SIGNAL_QUEUE: Queue<SignalMessage | KpiEvaluationMessage>;
+  SIGNALS_ANALYTICS?: AnalyticsEngineDataset;
   PIPELINE: Fetcher;
+  SIGNAL_SUBSCRIBER_ENDPOINTS?: string; // Deployment-owned JSON map: service -> exact HTTPS endpoint
   SERVICE_SECRET?: string; // MANDATORY: All canonical signal writes go through Pipeline (Spine Fabric contract)
 }
 
@@ -92,7 +94,17 @@ export interface CanonicalSignalRecordInput {
   metadata?: Record<string, unknown>;
 }
 
-const router = Router<{ Bindings: Env }>();
+interface KpiEvaluationMessage {
+  event_type: "kpi_evaluation_requested";
+  eventId: string;
+  tenantId: string;
+  trigger: string;
+  entityRefs: string[];
+  correlationId: string;
+  occurredAt: string;
+}
+
+const router = Router<IRequest, [Env]>();
 const handler = new SignalHandler();
 
 type KpiRequirement = (typeof ACCOUNT_KPI_REQUIREMENTS)[number];
@@ -846,8 +858,8 @@ router.post("/signals", async (request, env) => {
 router.get("/signals/list", async (request, env) => {
   try {
     const url = new URL(request.url);
-    const tenantId = url.searchParams.get("tenant_id");
-    const signalType = url.searchParams.get("signal_type");
+    const tenantId = request.headers.get("x-tenant-id");
+    const signalType = url.searchParams.get("signal_type") ?? undefined;
     const limit = parseInt(url.searchParams.get("limit") || "100");
     const offset = parseInt(url.searchParams.get("offset") || "0");
 
@@ -877,7 +889,7 @@ router.get("/signals/:id", async (request, env) => {
   try {
     const { id } = request.params;
     const store = new SignalStore(env.SIGNALS_DB);
-    const signal = await store.get(id);
+    const signal = await store.get(id, request.headers.get("x-tenant-id")!);
 
     if (!signal) {
       return new Response("Signal not found", { status: 404 });
@@ -904,6 +916,9 @@ router.post("/signals/subscribe", async (request, env) => {
     };
 
     const store = new SignalStore(env.SIGNALS_DB);
+    if (!authorizedSubscriberEndpoint(subscription.service, subscription.handler_url, env.SIGNAL_SUBSCRIBER_ENDPOINTS)) {
+      return Response.json({ error: "subscriber_endpoint_not_authorized" }, { status: 403 });
+    }
     const sub = await store.subscribe(subscription);
 
     return new Response(JSON.stringify(sub), {
@@ -945,7 +960,7 @@ router.get("/signals/replay/:id", async (request, env) => {
   try {
     const { id } = request.params;
     const replay = new ReplayEngine(env.SIGNALS_DB, env.SIGNAL_QUEUE);
-    const batch = await replay.getStatus(id);
+    const batch = await replay.getStatus(id, request.headers.get("x-tenant-id")!);
 
     if (!batch) {
       return new Response("Replay batch not found", { status: 404 });
@@ -969,13 +984,13 @@ router.get("/health", () => {
 
 // Queue handler for processing subscriptions
 export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext) {
-    return router.fetch(request, env);
+  async fetch(request: Request, env: Env, _ctx: ExecutionContext) {
+    const denied = await authorizeSignalRequest(request, env.SERVICE_SECRET);
+    if (denied) return denied;
+    return (await router.fetch(request, env)) ?? new Response("Not found", { status: 404 });
   },
 
-  async queue(batch: MessageBatch<SignalMessage>, env: Env, ctx: ExecutionContext) {
-    const store = new SignalStore(env.SIGNALS_DB);
-
+  async queue(batch: MessageBatch<SignalMessage>, env: Env, _ctx: ExecutionContext) {
     for (const message of batch.messages) {
       try {
         const body = message.body as SignalMessage & {
@@ -1017,8 +1032,9 @@ export default {
               const dedupeKey = result.signal?.signalId ?? result.resolution?.dedupeKey;
               const priorLink = dedupeKey ? await readSignalChain(env, tenantId, dedupeKey) : null;
               const persisted = await persistEvaluationResult(result, requirement, tenantId, env);
+              if (persisted.error) throw new Error(persisted.error);
               if (persisted.emitted || persisted.resolved || result.resolution) {
-                await applySignalWorkPolicy(
+                const applied = await applySignalWorkPolicy(
                   env,
                   tenantId,
                   entityRef,
@@ -1026,6 +1042,7 @@ export default {
                   result,
                   priorLink
                 );
+                if (applied.reason === "work write failed") throw new Error(applied.reason);
               }
               console.log(
                 `[signals] kpi_eval ${tenantId} ${entityRef} ${requirement.kpiId}: ` +
@@ -1043,6 +1060,7 @@ export default {
 
         if (body.event_type === "goal_remeasurement_requested") {
           const tenantId = body.tenantId ?? body.tenant_id;
+          if (!tenantId) throw new Error("Goal remeasurement requires tenant authority");
           if (tenantId) {
             try {
               const res = await pipelineFetch(
@@ -1064,10 +1082,10 @@ export default {
                 })
               );
               if (!res.ok) {
-                console.warn("[signals] goal_remeasurement pipeline call failed:", res.status);
+                throw new Error(`Goal remeasurement rejected (${res.status})`);
               }
             } catch (err) {
-              console.warn("[signals] goal_remeasurement pipeline call error:", err);
+              throw err;
             }
           }
           message.ack();
@@ -1078,7 +1096,7 @@ export default {
         message.ack();
       } catch (err) {
         console.error("[signals] Queue handler error:", err);
-        message.retry();
+        message.retry({ delaySeconds: 60 });
       }
     }
   },
