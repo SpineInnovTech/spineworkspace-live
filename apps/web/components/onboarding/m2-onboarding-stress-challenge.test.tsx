@@ -74,11 +74,13 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
 
         // 3. Submit and verify direct routing
         fillFormContext();
-        const submitBtn = screen.getByRole("button", { name: /Continue to Workbench/i });
+        const submitBtn = screen.getByRole("button", { name: /Continue to connections/i });
         fireEvent.click(submitBtn);
 
         await waitFor(() => {
-          expect(navigation.replace).toHaveBeenCalledWith(expectedRedirect);
+          expect(navigation.replace).toHaveBeenCalled();
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").pathname).toBe("/onboarding/connect");
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").searchParams.get("next")).toBe(expectedRedirect);
         });
 
         // Verify payload sent to /api/onboarding/start-workspace
@@ -117,10 +119,12 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
         expect(await screen.findByText(`${t.expectedLabel} workbench`)).toBeTruthy();
 
         fillFormContext();
-        fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
+        fireEvent.click(screen.getByRole("button", { name: /Continue to connections/i }));
 
         await waitFor(() => {
-          expect(navigation.replace).toHaveBeenCalledWith(t.redirect);
+          expect(navigation.replace).toHaveBeenCalled();
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").pathname).toBe("/onboarding/connect");
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").searchParams.get("next")).toBe(t.redirect);
         });
 
         const body = JSON.parse(fetcher.mock.calls[1][1].body);
@@ -169,10 +173,12 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       expect(productRadio.checked).toBe(false);
 
       fillFormContext();
-      fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Continue to connections/i }));
 
       await waitFor(() => {
-        expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/founderops/dashboard");
+        expect(navigation.replace).toHaveBeenCalled();
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").pathname).toBe("/onboarding/connect");
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").searchParams.get("next")).toBe("/workspace/work/founderops/dashboard");
       });
 
       const body = JSON.parse(fetcher.mock.calls[1][1].body);
@@ -224,10 +230,12 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       expect(screen.getByText("Services Organization")).toBeTruthy();
 
       fillFormContext();
-      fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Continue to connections/i }));
 
       await waitFor(() => {
-        expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard");
+        expect(navigation.replace).toHaveBeenCalled();
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").pathname).toBe("/onboarding/connect");
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").searchParams.get("next")).toBe("/workspace/work/sales/dashboard");
       });
 
       // Member does NOT include operatingProfile in payload
@@ -272,11 +280,13 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       await screen.findByText("Sales workbench");
 
       fillFormContext();
-      fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Continue to connections/i }));
 
       await waitFor(() => {
         // Must reject evil.com and redirect to /workspace/work/sales/dashboard
-        expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard");
+        expect(navigation.replace).toHaveBeenCalled();
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").pathname).toBe("/onboarding/connect");
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").searchParams.get("next")).toBe("/workspace/work/sales/dashboard");
       });
     });
 
@@ -296,11 +306,13 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       await screen.findByText("Sales workbench");
 
       fillFormContext();
-      fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Continue to connections/i }));
 
       await waitFor(() => {
         // Falls back to sales dashboard
-        expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard");
+        expect(navigation.replace).toHaveBeenCalled();
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").pathname).toBe("/onboarding/connect");
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").searchParams.get("next")).toBe("/workspace/work/sales/dashboard");
       });
     });
 
@@ -319,10 +331,12 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       await screen.findByText("Sales workbench");
 
       fillFormContext();
-      fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Continue to connections/i }));
 
       await waitFor(() => {
-        expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/pipeline");
+        expect(navigation.replace).toHaveBeenCalled();
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").pathname).toBe("/onboarding/connect");
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").searchParams.get("next")).toBe("/workspace/work/sales/pipeline");
       });
     });
 
@@ -341,10 +355,12 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       await screen.findByText("Sales workbench");
 
       fillFormContext();
-      fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Continue to connections/i }));
 
       await waitFor(() => {
-        expect(navigation.replace).toHaveBeenCalledWith("/workspace/settings");
+        expect(navigation.replace).toHaveBeenCalled();
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").pathname).toBe("/onboarding/connect");
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").searchParams.get("next")).toBe("/workspace/settings");
       });
     });
   });

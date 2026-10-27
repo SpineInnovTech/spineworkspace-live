@@ -2,8 +2,10 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { OnboardingContainer } from "@/components/onboarding/onboarding-container";
-import { crossAuthLink, resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
+import { crossAuthLink, resolveMarketingAuthEntry, domainFromWorkspaceEntryPath } from "@/lib/auth/marketing-entry";
 import { onboardingEntryDomain } from "@/lib/onboarding/entry-context";
+import { ConnectOnboarding } from "@/components/onboarding/connect-onboarding";
+import { resolveSolutionEntry } from "@spineworkspace/workbench-config";
 import { DiscoverOnboarding } from "@/components/onboarding/discover-onboarding";
 import { onboardingStepForRoute, ONBOARDING_ROUTE_SEGMENTS } from "@/lib/onboarding/routes";
 import { onboardingStepMeta } from "@/lib/onboarding/steps";
@@ -46,6 +48,7 @@ export default async function OnboardingStepPage({ params, searchParams }: Onboa
   // Keep the existing later-stage components, with real tenant identity and a
   // saved role prerequisite. No preview or failed lookup supplies a demo tenant.
   if (!user.tenantId || user.needsTenantSelection || !user.workProfile) redirect(welcome);
+  if (step === "connect") return <ConnectOnboarding nextPath={next} organization={user.tenantName} domainLabel={resolveSolutionEntry(domainFromWorkspaceEntryPath(next) ?? user.workProfile.projectionId)?.title ?? "Your workbench"} />;
   return <OnboardingContainer userId={user.userId} tenantId={user.tenantId}
     initialName={user.name ?? ""} initialEmail={user.email ?? ""} routeStep={routeStep} nextPath={next} />;
 }

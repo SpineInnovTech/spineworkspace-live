@@ -2530,11 +2530,9 @@ const handler = {
               }
             );
           }
-          const storeProfile = await fetchProfileByEmail(
-            user.email,
-            env,
-            descopePrincipal.tenantId
-          );
+          const principalMemberships = env.DB ? await listPrincipalMemberships(env.DB, user.id) : [];
+          const selectedMembership = principalMemberships.find((membership) => membership.tenantId === descopePrincipal.tenantId);
+          const storeProfile = selectedMembership ? { role: selectedMembership.role, team_id: null } : null;
           const workspaceId = env.DB
             ? await findTenantPrimaryWorkspaceId(env.DB, descopePrincipal.tenantId).catch(
                 () => null
@@ -2549,9 +2547,12 @@ const handler = {
               : storeProfile?.role || descopePrincipal.roles?.[0] || "member",
           };
         } else {
-          profile = await fetchProfileByEmail(user.email, env);
-          const needsSelection = Boolean(profile?.needsTenantSelection);
-          if ((!profile || !profile.tenant_id) && !needsSelection && env.DB) {
+          profile = null;
+          const needsSelection = Boolean(descopePrincipal.needsTenantSelection);
+          if (needsSelection) {
+            profile = { tenant_id: null, org_id: null, team_id: null, role: "member", needsTenantSelection: true };
+          }
+          if (!needsSelection && env.DB) {
             const memberships = await listPrincipalMemberships(env.DB, user.id);
             if (memberships.length > 1) {
               profile = {
@@ -2576,7 +2577,7 @@ const handler = {
               org_id: null,
               team_id: null,
               role: descopePrincipal.roles?.[0] || "member",
-              needsTenantSelection: needsSelection,
+              needsTenantSelection: Boolean(profile?.needsTenantSelection || needsSelection),
             };
           }
         }

@@ -1,3 +1,4 @@
+import { externalWorkspaceTenantId } from "./external-workspace";
 const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
   | (typeof import("node:sqlite"))["DatabaseSync"]
   | undefined;
@@ -81,6 +82,11 @@ function d1(raw: SqliteDatabase) {
     },
   });
   return {
+    async batch(statements: Array<{run(): Promise<unknown>}>) {
+      raw.exec("BEGIN");
+      try { const results=[]; for (const stmt of statements) results.push(await stmt.run()); raw.exec("COMMIT"); return results; }
+      catch (error) { raw.exec("ROLLBACK"); throw error; }
+    },
     prepare(sql: string) {
       return { ...statement(sql, []), bind: (...args: unknown[]) => statement(sql, args as Param[]) };
     },
@@ -165,7 +171,7 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     const bearer = await token(principalId, email);
     await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
     raw.prepare("UPDATE tenant_users SET status = ? WHERE principal_id = ?").run(status, principalId);
-    const tenantId = `tenant-${principalId}`;
+    const tenantId = await externalWorkspaceTenantId(principalId);
     identity.resolve.mockResolvedValue({
       userId: principalId, email, roles: ["owner"], tenantId,
       membershipTenantIds: [tenantId], needsTenantSelection: false,
@@ -185,7 +191,7 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     const email = "shared-address@example.test";
     const bearer = await token("original-owner", email);
     await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
-    const tenantId = "tenant-original-owner";
+    const tenantId = await externalWorkspaceTenantId("original-owner");
     identity.resolve.mockResolvedValue({
       userId: "different-principal", email, roles: ["member"], tenantId,
       membershipTenantIds: [tenantId], needsTenantSelection: false,
@@ -243,7 +249,7 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     const raw = sqliteDb();
     const e = { ...env(raw), OAUTH_HS256_SECRET: SECRET };
     const principalId = "revoked-owner";
-    const tenantId = `tenant-${principalId}`;
+    const tenantId = await externalWorkspaceTenantId(principalId);
     const bearer = await token(principalId, "revoked-owner@example.test");
     await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
     raw.prepare("UPDATE tenant_users SET status = 'revoked', metadata = ? WHERE principal_id = ?")
@@ -304,8 +310,8 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     const onboard = await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
     expect(onboard.status).toBe(201);
     expect(await onboard.json()).toMatchObject({
-      tenant_id: "tenant-fresh-user-1",
-      workspace_id: "ws-tenant-fresh-user-1",
+      tenant_id: await externalWorkspaceTenantId("fresh-user-1"),
+      workspace_id: `ws-${await externalWorkspaceTenantId("fresh-user-1")}`,
       created: true,
       base_workbench_provisioned: true,
       workbench_state: "new_workspace",
@@ -314,8 +320,8 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     const entry1 = (await (await gateway.fetch(call("/api/v1/entry", bearer), e, ctx)).json()) as any;
     expect(entry1).toMatchObject({
       decision: "resume",
-      active_tenant: "tenant-fresh-user-1",
-      active_workspace: "ws-tenant-fresh-user-1",
+      active_tenant: await externalWorkspaceTenantId("fresh-user-1"),
+      active_workspace: `ws-${await externalWorkspaceTenantId("fresh-user-1")}`,
       role: "owner",
       workbench_state: "new_workspace",
       connections_count: 0,
@@ -423,6 +429,25 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     );
     expect(proxyResponse.status).toBe(200);
     expect(await proxyResponse.json()).toEqual({ workspace: provisioned.workspace_id, access: "admin" });
+  });
+
+  it("does not reuse an organization solely because an unselected principal shares its email",async()=>{
+    const raw=sqliteDb(), e=env(raw);
+    await gateway.fetch(call("/api/v1/onboarding/workspace",await token("original","same@example.test"),"POST"),e,ctx);
+    identity.resolve.mockResolvedValue({userId:"different",email:"same@example.test",roles:["member"],tenantId:null,needsTenantSelection:false});
+    const response=await gateway.fetch(call("/api/v1/entry","verified-fixture"),{...e,DESCOPE_PROJECT_ID:"fixture-project"},ctx);
+    expect(await response.json()).toMatchObject({decision:"onboard",active_tenant:null});
+    raw.close();
+  });
+  it("preserves selection required for several D1 memberships without a selected identity tenant",async()=>{
+    const raw=sqliteDb(),e=env(raw);
+    for(const p of ["first","second"]) await gateway.fetch(call("/api/v1/onboarding/workspace",await token(p,`${p}@example.test`),"POST"),e,ctx);
+    raw.prepare("UPDATE tenant_users SET principal_id = 'same'").run();
+    identity.resolve.mockResolvedValue({userId:"same",email:"same@example.test",roles:["member"],tenantId:null,needsTenantSelection:false});
+    const response=await gateway.fetch(call("/api/v1/onboarding/workspace","verified-fixture","POST"),{...e,DESCOPE_PROJECT_ID:"fixture-project"},ctx);
+    expect(response.status).toBe(409);
+    expect(raw.prepare("SELECT COUNT(*) AS n FROM tenants").get()).toEqual({n:2});
+    raw.close();
   });
 
 });

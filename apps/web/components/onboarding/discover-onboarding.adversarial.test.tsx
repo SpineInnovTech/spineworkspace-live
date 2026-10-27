@@ -76,10 +76,10 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       });
 
       // Save role
-      fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
+      fireEvent.click(screen.getByRole("button", { name: "Continue to connections" }));
 
-      expect(await screen.findByRole("heading", { name: "Opening your workspace…" })).toBeTruthy();
-      expect(screen.getByRole("link", { name: "Open workbench" }).getAttribute("href")).toBe("/workspace/work/account-success/dashboard");
+      expect(await screen.findByRole("heading", { name: "Preparing your next step…" })).toBeTruthy();
+      expect(new URL(screen.getByRole("link", { name: "Continue to connections" }).getAttribute("href")!, "https://app.test").searchParams.get("next")).toBe("/workspace/work/account-success/dashboard");
       expect(screen.queryByText("No host reports yet")).toBeNull();
       expect(screen.queryByRole("button", { name: "Change work role" })).toBeNull();
 
@@ -99,7 +99,7 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
 
       expect(screen.queryByRole("textbox", { name: "Organization or personal workspace" })).toBeNull();
       const industrySelect = screen.getByRole("combobox", { name: "Industry" });
-      const saveButton = screen.getByRole("button", { name: "Continue to Workbench" });
+      const saveButton = screen.getByRole("button", { name: "Continue to connections" });
 
       // Initially industry is empty -> disabled
       expect((saveButton as HTMLButtonElement).disabled).toBe(true);
@@ -117,7 +117,7 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       await screen.findByText("Sales workbench");
 
       const industrySelect = screen.getByRole("combobox", { name: "Industry" });
-      const saveButton = screen.getByRole("button", { name: "Continue to Workbench" });
+      const saveButton = screen.getByRole("button", { name: "Continue to connections" });
 
       fireEvent.change(industrySelect, { target: { value: "" } });
       expect((saveButton as HTMLButtonElement).disabled).toBe(true);
@@ -153,7 +153,7 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       const industrySelect = screen.getByRole("combobox", { name: "Industry" });
       fireEvent.change(industrySelect, { target: { value: "saas" } });
 
-      const saveButton = screen.getByRole("button", { name: "Continue to Workbench" });
+      const saveButton = screen.getByRole("button", { name: "Continue to connections" });
       fireEvent.click(saveButton);
 
       await waitFor(() => {

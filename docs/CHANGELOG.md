@@ -22,6 +22,12 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI · SPINE-AUTH · SPINE-ECO]** Continue familiar SaaS onboarding through host connection (2026-10-27). Add verified organization selection, a compact host screen and requested-workbench status; preserve solution context and direct returning-user entry. Separate personal preferences from shared organization schema and make first-organization writes transactional.
+  Proof: 117 web and 48 Gateway checks, web TypeScript, scoped lint and 31 architecture boundaries; 19 browser checks across 16 solution entries and desktop/mobile accessibility.
+  Boundary: separate local-only onboarding/backend commits remain unavailable for integration. Schema generation/replication convergence and live host execution remain unproven; no deployment or migration.
+  Trace: SPINE-UI, SPINE-AUTH, SPINE-ECO. Evidence: `docs/evidence/2026-10-27/saas-onboarding-continuation.md`.
+
+
 - **[SPINE-UI · SPINE-AUTH · SPINE-TWIN]** Preserve subdomain intent through marketing, onboarding and the contextual Twin UI (2026-10-27). Expose all requested solution doors, derive distinct work profiles without repeated role/domain questions, keep recovery and Twin navigation in the selected domain, and reject mismatched composition context. Preserve existing shared views; document later cross-department expansion in any direction.
   Proof: 396 marketing, 201 web, 36 Gateway and 16 work-profile tests; app TypeScript, scoped lint, architecture boundaries, all 16 host journeys and fixture onboarding checks.
   Boundary: local/intercepted verification; effective membership policies remain authoritative, including current TAM restrictions; no deployment or live Twin execution claim.

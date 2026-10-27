@@ -29,7 +29,6 @@ import { canonicalDomainIds, WORK_ROLE_OPTIONS, workProfileFromMetadata, workPro
 import { roleGrantFor } from "./domain-grants";
 import { ensureVerifiedTenantMembership } from "./tenant-membership-sync";
 import { provisionExternalWorkspace } from "./external-workspace";
-import { ensureCanonicalTenant } from "./canonical-registration";
 
 // A legacy row id can link a principal only while explicit authority is absent.
 const SQL_VERIFIED_PRINCIPAL_MATCH = "(principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))";
@@ -745,28 +744,8 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
   }
   const allowedDomains = roleGrantFor(confirmed.role, confirmed.metadata ?? null).departments;
   if (!allowedDomains.includes(option.projectionId)) return json({ error: "work_role_not_permitted" }, 403);
-  try {
-    if (typeof workProfile.organization === "string" && workProfile.organization) {
-      await db.prepare(`UPDATE tenants SET name = ?, updated_at = datetime('now') WHERE id = ?`)
-        .bind(workProfile.organization, membership.tenant_id).run();
-    }
-    await db.prepare(
-      `INSERT INTO tenant_spine_config (tenant_id, domains, industry, schema_version, subscription_tier, created_at, updated_at)
-       VALUES (?, ?, ?, '1', 'free', datetime('now'), datetime('now'))
-       ON CONFLICT(tenant_id) DO UPDATE SET
-         domains = excluded.domains,
-         industry = CASE WHEN excluded.industry != 'unknown' THEN excluded.industry ELSE tenant_spine_config.industry END,
-         updated_at = datetime('now')`
-    ).bind(membership.tenant_id, JSON.stringify(allowedDomains), workProfile.industry || "unknown").run();
-    if (env.HYPERDRIVE) {
-      await ensureCanonicalTenant(env.HYPERDRIVE, {
-        tenantId: membership.tenant_id,
-        name: workProfile.organization || undefined,
-      }).catch(() => null);
-    }
-  } catch {
-    // Non-fatal on lightweight test stores without tenant_spine_config
-  }
+  // A personal work profile never renames the organization or replaces its
+  // shared schema. Organization setup is a separate, owner-authorized operation.
   return json({ success: true, work_profile: workProfile,
     allowed_domains: allowedDomains,
     default_next: workProfileHomePath(workProfile) });

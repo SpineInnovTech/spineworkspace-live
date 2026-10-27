@@ -241,18 +241,16 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
       const profile = workProfileFromMetadata({ work_profile: data.workProfile });
       if (!response.ok || !profile || profile.role !== role || profile.projectionId !== canonicalDomain) throw new Error("role_not_saved");
 
-      // Trigger host discovery non-blockingly in the background
-      void fetch("/api/onboarding/host-discovery", { cache: "no-store" }).catch(() => {});
-
-      // Direct navigation to domain dashboard (or safe nextPath)
+      // Preserve solution intent through the host connection step.
       const hasExplicitNext = Boolean(nextPath && nextPath !== "/workspace/my-work");
       const destination =
         (hasExplicitNext && nextPath && safeWorkspacePath(nextPath) && (!nextPath.startsWith("/workspace/work/") || nextPath.startsWith(`/workspace/work/${canonicalDomain}/`)))
           ? nextPath
           : (data.next || defaultDestination);
 
-      setDestination(destination);
-      router.replace(destination);
+      const continuation = `/onboarding/connect?${new URLSearchParams({next: destination, entry_domain: canonicalDomain})}`;
+      setDestination(continuation);
+      router.replace(continuation);
       router.refresh();
     } catch { setDestination(null); setSaveError("Your preferences could not be saved. Please try again."); }
     finally { setSaving(false); }
@@ -315,19 +313,19 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
               <div className="border-t border-border pt-6">
                 <Button size="lg" type="submit" disabled={saving || !role || !industry.trim()} className="w-full gap-2">
                   {saving ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-                  {saving ? "Saving your preferences…" : "Continue to Workbench"}
+                  {saving ? "Saving your preferences…" : "Continue to connections"}
                   {!saving ? <ArrowRight className="size-4" aria-hidden="true" /> : null}
                 </Button>
-                <p className="mt-3 text-center text-xs text-[#526479] dark:text-slate-400">You can connect your tools from the workbench.</p>
+                <p className="mt-3 text-center text-xs text-[#526479] dark:text-slate-400">Next, connect the host you work with.</p>
               </div>
             </form> : null}
           </> : <>
             <div role="status" className="space-y-4 py-8 text-center">
               <Loader2 className="mx-auto size-7 animate-spin text-primary" aria-hidden="true" />
-              <h1 className="text-2xl font-semibold tracking-tight">Opening your workspace…</h1>
+              <h1 className="text-2xl font-semibold tracking-tight">Preparing your next step…</h1>
               <p className="text-sm text-[#526479] dark:text-slate-400">Your preferences are saved.</p>
             </div>
-            <a href={destination} className="flex items-center justify-center gap-2 rounded-md text-sm font-medium text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring">Open workbench <ArrowRight className="size-4" aria-hidden="true" /></a>
+            <a href={destination} className="flex items-center justify-center gap-2 rounded-md text-sm font-medium text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring">Continue to connections <ArrowRight className="size-4" aria-hidden="true" /></a>
           </>}
         </div>
       </div>

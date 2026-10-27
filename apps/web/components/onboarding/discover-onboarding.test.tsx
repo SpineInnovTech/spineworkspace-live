@@ -60,7 +60,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
 
     expect(await screen.findByText("Sales workbench")).toBeTruthy();
 
-    const saveButton = screen.getByRole("button", { name: "Continue to Workbench" });
+    const saveButton = screen.getByRole("button", { name: "Continue to connections" });
     expect((saveButton as HTMLButtonElement).disabled).toBe(true);
 
     fillContext();
@@ -69,7 +69,9 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     fireEvent.click(saveButton);
 
     await waitFor(() => {
-      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard");
+      expect(navigation.replace).toHaveBeenCalled();
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").pathname).toBe("/onboarding/connect");
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").searchParams.get("next")).toBe("/workspace/work/sales/dashboard");
     });
 
     expect(fetcher.mock.calls[1][0]).toBe("/api/onboarding/start-workspace");
@@ -80,8 +82,8 @@ describe("domain-driven onboarding without role picker (R4)", () => {
       entryDomain: "sales",
     });
 
-    // Background non-blocking host discovery was fired
-    expect(fetcher.mock.calls[2][0]).toBe("/api/onboarding/host-discovery");
+    // Host setup has its own continuation; profile save does not imply discovery.
+    expect(fetcher).toHaveBeenCalledTimes(2);
     expect(navigation.refresh).toHaveBeenCalled();
   });
 
@@ -101,10 +103,12 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     expect(await screen.findByText("RevOps workbench")).toBeTruthy();
 
     fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to connections" }));
 
     await waitFor(() => {
-      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/revops/dashboard");
+      expect(navigation.replace).toHaveBeenCalled();
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").pathname).toBe("/onboarding/connect");
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").searchParams.get("next")).toBe("/workspace/work/revops/dashboard");
     });
 
     expect(fetcher.mock.calls[1][0]).toBe("/api/onboarding/start-workspace");
@@ -131,10 +135,12 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     await screen.findByText("Sales workbench");
 
     fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to connections" }));
 
     await waitFor(() => {
-      expect(navigation.replace).toHaveBeenCalledWith("/workspace/settings");
+      expect(navigation.replace).toHaveBeenCalled();
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").pathname).toBe("/onboarding/connect");
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").searchParams.get("next")).toBe("/workspace/settings");
     });
   });
 
@@ -148,7 +154,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     await screen.findByText("Sales workbench");
 
     fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to connections" }));
 
     await screen.findByRole("alert");
     expect(navigation.replace).not.toHaveBeenCalled();
@@ -159,8 +165,10 @@ describe("domain-driven onboarding without role picker (R4)", () => {
       workProfile: { role: "sales-rep", projectionId: "sales", industry: "saas" },
       next: "/workspace/work/sales/dashboard",
     })).mockResolvedValueOnce(Response.json({ hosts: [], externalAccounts: [] }));
-    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
-    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard"));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to connections" }));
+    await waitFor(() => { expect(navigation.replace).toHaveBeenCalled();
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").pathname).toBe("/onboarding/connect");
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").searchParams.get("next")).toBe("/workspace/work/sales/dashboard"); });
     expect(fetcher.mock.calls[2][1].method).toBe("POST");
     expect(JSON.parse(fetcher.mock.calls[2][1].body).industry).toBe("saas");
   });
@@ -188,10 +196,12 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     fireEvent.click(servicesRadio);
 
     fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to connections" }));
 
     await waitFor(() => {
-      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/founderops/dashboard");
+      expect(navigation.replace).toHaveBeenCalled();
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").pathname).toBe("/onboarding/connect");
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").searchParams.get("next")).toBe("/workspace/work/founderops/dashboard");
     });
 
     expect(fetcher.mock.calls[1][0]).toBe("/api/onboarding/start-workspace");
@@ -236,10 +246,12 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     expect(await screen.findByText("Product Engineering workbench")).toBeTruthy();
 
     fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to connections" }));
 
     await waitFor(() => {
-      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/productengineering/dashboard");
+      expect(navigation.replace).toHaveBeenCalled();
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").pathname).toBe("/onboarding/connect");
+      expect(new URL(navigation.replace.mock.calls.at(-1)![0], "https://app.test").searchParams.get("next")).toBe("/workspace/work/productengineering/dashboard");
     });
 
     const body = JSON.parse(fetcher.mock.calls[1][1].body);
@@ -265,7 +277,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     const recovery = new URL(screen.getByRole("link", { name: "Sign in", exact: true }).getAttribute("href")!, "https://app.test");
     expect(recovery.searchParams.get("entry_domain")).toBe("content");
     expect(recovery.searchParams.get("next")).toBe("/workspace/work/content/dashboard");
-    expect(screen.queryByRole("button", { name: /Continue to Workbench/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Continue to connections/ })).toBeNull();
     expect(fetcher.mock.calls.every((call) => call.length === 1 || !call[1]?.method)).toBe(true);
   });
 

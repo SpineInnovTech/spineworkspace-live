@@ -100,10 +100,8 @@ describe("verified membership work-profile persistence", () => {
     const saved = raw.prepare("SELECT metadata FROM tenant_users").get() as { metadata: string };
     expect(JSON.parse(saved.metadata)).toMatchObject({ preference: "retain", membership_source: "verified_identity" });
     const tenantRow = raw.prepare("SELECT name FROM tenants WHERE id = ?").get(tenantId) as { name: string };
-    expect(tenantRow.name).toBe("Spine InnovTech");
-    const spineCfg = raw.prepare("SELECT domains, industry FROM tenant_spine_config WHERE tenant_id = ?").get(tenantId) as { domains: string; industry: string };
-    expect(spineCfg.industry).toBe("saas");
-    expect(JSON.parse(spineCfg.domains)).toEqual(expect.arrayContaining(["sales", "personal"]));
+    expect(tenantRow.name).toBe("Example organization");
+    expect(raw.prepare("SELECT * FROM tenant_spine_config WHERE tenant_id = ?").get(tenantId)).toBeUndefined();
   });
   it("does not bind a selected tenant by matching another principal's email", async () => {
     identity.resolve.mockResolvedValue({ userId: randomUUID(), email: "member@example.test", tenantId, roles: ["owner"] });
