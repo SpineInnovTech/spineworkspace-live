@@ -50,13 +50,14 @@ import type { CanvasBlockDefinition } from "@/lib/projection-registry/registry";
 import { ApiError } from "@/lib/api-client";
 import {
   approveWorkbenchCapabilityPlan,
-  invokeInputForCapability,
   isGovernedWorkbenchClosureComplete,
   proposeWorkbenchCapability,
   refreshWorkProjectionSurface,
   type WorkbenchApproveResponse,
+  type WorkbenchPlanDetails,
 } from "@/lib/workbench/governed-capability-flow";
 import { cn } from "@/lib/utils";
+import { CapabilityInputReview } from "./capability-input-review";
 
 function projectionPayloadMatches(
   expected: ResolvedProjectionProfile,
@@ -97,10 +98,12 @@ function capabilityIdForBinding(binding: ResolvedBindingDescriptor): string | nu
 
 function BindingRow({
   binding,
-  projectionId,
+  expectedViewId,
+  expectedEntityId,
 }: {
   binding: ResolvedBindingDescriptor;
-  projectionId?: string;
+  expectedViewId?: string;
+  expectedEntityId?: string;
 }) {
   const router = useRouter();
   const capabilityId = capabilityIdForBinding(binding);
@@ -111,34 +114,15 @@ function BindingRow({
   const [planId, setPlanId] = useState<string | null>(null);
   const [closure, setClosure] = useState<WorkbenchApproveResponse | null>(null);
 
-  async function proposeExecution() {
-    if (!capabilityId || phase === "submitting") return;
-    setPhase("submitting");
-    setLiveMessage(`Proposing ${binding.label}…`);
-    setPlanId(null);
+  const [inputOpen, setInputOpen] = useState(false);
+  const [preparedPlan, setPreparedPlan] = useState<WorkbenchPlanDetails | null>(null);
+  function acceptPreparedPlan(plan: WorkbenchPlanDetails) {
+    setInputOpen(false);
+    setPreparedPlan(plan);
+    setPlanId(plan.id);
     setClosure(null);
-    try {
-      const invokeInput = invokeInputForCapability(capabilityId, {
-        source: "work-region-slot",
-        bindingId: binding.id,
-        ...(projectionId ? { projectionId } : {}),
-      });
-      const result = await proposeWorkbenchCapability(capabilityId, invokeInput);
-      const pending = result.status === "pending_approval";
-      const nextPlanId = result.plan?.id?.trim() || null;
-      setPlanId(nextPlanId);
-      setPhase("proposed");
-      setLiveMessage(
-        pending
-          ? `${binding.label} proposed — pending approval`
-          : `${binding.label} submitted for governance`
-      );
-    } catch (error) {
-      setPhase("error");
-      setLiveMessage(
-        error instanceof ApiError ? error.message : `Could not propose ${binding.label}`
-      );
-    }
+    setPhase("proposed");
+    setLiveMessage(`${binding.label} proposed — pending approval`);
   }
 
   async function approveExecution() {
@@ -194,6 +178,9 @@ function BindingRow({
             {liveMessage}
           </p>
         ) : null}
+        {preparedPlan && <dl aria-label="Proposed changes" className="mt-2 space-y-1 text-xs">
+          {Object.entries(preparedPlan.review).map(([name, value]) => <div key={name} className="flex gap-2"><dt className="capitalize text-muted-foreground">{name.replace(/([a-z])([A-Z])/g, "$1 $2")}</dt><dd className="break-words">{Array.isArray(value) ? value.join(", ") : String(value)}</dd></div>)}
+        </dl>}
         {closure?.verification?.state ? (
           <p className="mt-1 font-mono text-[10px] text-muted-foreground">
             verification:{closure.verification.state}
@@ -214,8 +201,9 @@ function BindingRow({
           <>
             <button
               type="button"
-              onClick={() => void proposeExecution()}
+              onClick={() => setInputOpen(true)}
               disabled={
+                planId !== null ||
                 phase === "submitting" ||
                 phase === "proposed" ||
                 phase === "approving" ||
@@ -223,7 +211,11 @@ function BindingRow({
               }
               className="min-h-9 rounded-md border border-border bg-background px-3 text-xs font-medium normal-case tracking-normal text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
             >
-              {phase === "submitting"
+              {phase === "acknowledged"
+                ? "Verification pending"
+                : phase === "error" && planId
+                  ? "Review pending action"
+                  : phase === "submitting"
                 ? "Proposing…"
                 : phase === "proposed" || phase === "approving" || phase === "reconciled"
                   ? "Proposed"
@@ -242,6 +234,9 @@ function BindingRow({
           </>
         ) : null}
       </div>
+      {inputOpen && capabilityId && <CapabilityInputReview capabilityId={capabilityId} label={binding.label}
+        expectedViewId={expectedViewId} expectedEntityId={expectedEntityId}
+        onClose={() => setInputOpen(false)} onPrepared={acceptPreparedPlan} />}
     </li>
   );
 }
@@ -249,22 +244,25 @@ function BindingRow({
 function BindingSlot({
   title,
   bindings,
-  projectionId,
+  scopeKey,
+  expectedViewId,
+  expectedEntityId,
 }: {
   title: string;
   bindings: readonly ResolvedBindingDescriptor[];
-  projectionId?: string;
+  scopeKey: string;
+  expectedViewId: string;
+  expectedEntityId?: string;
 }) {
   return (
     <section aria-label={title} className="space-y-4 px-6 py-8 sm:px-8">
       <h2 className="text-lg font-semibold tracking-tight text-pretty">{title}</h2>
       <p className="max-w-2xl text-sm text-muted-foreground text-pretty">
-        Declared on this projection and filtered by the resolved authority profile. Propose routes
-        through governed capability invoke — never direct Hermes.
+        Review the details before proposing an action. Approval is required before it runs.
       </p>
       <ul className="divide-y divide-border border-y border-border">
         {bindings.map((binding) => (
-          <BindingRow key={binding.id} binding={binding} projectionId={projectionId} />
+          <BindingRow key={`${scopeKey}:${binding.id}:${capabilityIdForBinding(binding)}:${expectedViewId}:${expectedEntityId ?? ""}`} binding={binding} expectedViewId={expectedViewId} expectedEntityId={expectedEntityId} />
         ))}
       </ul>
     </section>
@@ -871,7 +869,9 @@ export function WorkRegionSlots({
                 <BindingSlot
                   title="Automations"
                   bindings={profile.workflows}
-                  projectionId={profile.projectionId ?? undefined}
+                  scopeKey={authorityKey}
+                  expectedViewId={view.id}
+                  expectedEntityId={focal?.id}
                 />
               ) : null}
               {mode === "twin" && readyResult ? (
@@ -895,14 +895,18 @@ export function WorkRegionSlots({
             <BindingSlot
               title="Skills"
               bindings={profile.skills}
-              projectionId={profile.projectionId ?? undefined}
+              scopeKey={authorityKey}
+                  expectedViewId={view.id}
+                  expectedEntityId={focal?.id}
             />
           ) : null}
           {profile.agents.length ? (
             <BindingSlot
               title="Agents"
               bindings={profile.agents}
-              projectionId={profile.projectionId ?? undefined}
+              scopeKey={authorityKey}
+                  expectedViewId={view.id}
+                  expectedEntityId={focal?.id}
             />
           ) : null}
           {profile.interactionPolicy.controls.length ? <TwinOodaSlot profile={profile} /> : null}

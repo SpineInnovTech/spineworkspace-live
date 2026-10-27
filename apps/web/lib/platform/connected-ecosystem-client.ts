@@ -12,14 +12,7 @@ async function fetchConnectedEcosystem(): Promise<ConnectedEcosystemResponse> {
   }
   const data = (await res.json()) as ConnectedEcosystemResponse;
   if (!data || typeof data !== "object" || !data.version) {
-    return {
-      version: "connected-ecosystem-evidence.v1",
-      generatedAt: new Date().toISOString(),
-      activation: { source: "bootstrap", configVersion: "0", routeCount: 0 },
-      routes: [],
-      integrations: [],
-      activeWorkContext: { state: "none" },
-    };
+    throw new Error("connected_ecosystem_invalid_response");
   }
   return data;
 }

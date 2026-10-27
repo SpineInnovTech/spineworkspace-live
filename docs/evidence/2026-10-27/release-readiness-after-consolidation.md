@@ -2,6 +2,8 @@
 
 Date: 2026-10-27. Recommendation: **do not promote to production yet**. Merge and publishing authorization is established. Remaining gates are concrete defects and missing live evidence.
 
+Follow-up repairs and newer validation are recorded in [production readiness blocker repairs](production-readiness-blocker-repairs.md). The ledger below is the consolidation baseline, not the latest test result. The evidence-check defects are repaired in that follow-up. Fresh inventory also establishes that D1 list `num_tables=0` is inconclusive for schema presence; read-only schema inspection is required before migration decisions.
+
 ## Integrated baseline and continuity checkpoint
 
 All four originally open PRs were reconciled into dev: marketing #676, documentation #667, dependencies #666 and Workbench #665. Follow-up PRs #677–#683 repair domain authority, persisted receipts, memory selection, browser interaction, Inbox tenant authority, host claim truth and release topology. The final Inbox action-truth change is documented below. Feature branches are removed after merge; staging/main remain separate promotion lanes. Historical commit 26889a0 remains in /workspace/spineworkspace-live. The unrelated Schema AI TEST KV draft remains preserved in the named local stash, outside the clean integration tree.

@@ -29,6 +29,7 @@ const ACCOUNT_REF = "001ABCDEF123456";
 
 function chain() {
   const chainDb = new ChainDb();
+  chainDb.seedHumanAuthority(TENANT, WORKSPACE, ["user-a"]);
   chainDb.seedConnection({ ...SALESFORCE_CONNECTION, tenant_id: TENANT, workspace_id: WORKSPACE });
   const provider = new ProviderTransport();
   provider.seedRecord(ACCOUNT_REF, { Id: ACCOUNT_REF, Status: "Prospect", Rating: "Warm" });

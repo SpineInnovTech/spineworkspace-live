@@ -170,7 +170,7 @@ function InboxItemRow({
             !item.read ? "font-medium text-foreground" : "text-muted-foreground"
           )}
         >
-          {item.subject}
+          {item.subject || "No subject"}
         </p>
         <p className="mt-0.5 truncate text-xs text-muted-foreground">{item.preview}</p>
         <div className="mt-1.5 flex items-center gap-1.5">
@@ -218,7 +218,7 @@ function InboxDetailPanel({ item, onClose }: { item: InboxItem; onClose: () => v
         <div className="min-w-0">
           <p className="text-xs text-muted-foreground">{item.senderRole}</p>
           <h2 className="mt-0.5 text-base font-semibold leading-snug text-foreground">
-            {item.subject}
+            {item.subject || "No subject"}
           </h2>
           <div className="mt-1.5 flex items-center gap-2">
             <Badge
@@ -526,7 +526,7 @@ export function InboxWorkbench({
     <ProjectionShell
       breadcrumb={["My Work", "Inbox"]}
       title="Inbox"
-      description="All signals, emails, handoffs, and approvals routed to you — prioritised by Twin."
+      description="Your emails, signals and proposed actions in one place."
       entity="work_item"
       projection="feed"
       projectionSwitcher={["feed", "table"]}
@@ -620,6 +620,14 @@ export function InboxWorkbench({
             </div>
           </div>
 
+          {(error || inboxData.unavailableSources?.length) ? (
+            <div role="alert" className="border-b border-border px-3 py-2 text-sm">
+              <p>{error ? "Inbox could not be refreshed. Displayed items may be out of date." :
+                `Some ${inboxData.unavailableSources?.join(" and ")} items are unavailable.`}</p>
+              <Button variant="link" size="sm" onClick={() => void mutate()}>Retry inbox</Button>
+            </div>
+          ) : null}
+
           {/* List */}
           <div className="flex-1 overflow-y-auto">
             {filteredItems.length === 0 ? (
@@ -628,7 +636,7 @@ export function InboxWorkbench({
                 <p className="text-sm text-muted-foreground">
                   {isLoading
                     ? "Loading inbox"
-                    : error
+                    : error || inboxData.unavailableSources?.length
                       ? "Inbox is unavailable"
                       : items.length === 0
                         ? "No inbox items"

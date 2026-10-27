@@ -210,6 +210,8 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
 
         {/* Mobile Sidebar */}
         <div
+          inert={!isMobileOpen}
+          aria-hidden={!isMobileOpen}
           className={cn(
             "fixed inset-0 z-40 md:hidden transition-transform duration-300 transform",
             isMobileOpen ? "translate-x-0" : "-translate-x-full"

@@ -350,6 +350,58 @@ describe("store_in_spine host-observation branch", () => {
     expect(noGovernResult.reason_codes).toContain("governance_unavailable");
   });
 
+  it("prepares same-host actions through Govern without authorizing host execution", async () => {
+    const rows = [{
+      provider_config_key: "github", status: "active", workspace_id: "ws-1",
+      metadata: JSON.stringify({ origin: "host_composed", host: "chatgpt" }),
+    }];
+    const db = { prepare: () => ({ bind: () => ({ all: async () => ({ results: rows }) }) }) };
+    const governFetch = vi.fn(async (_request: Request) => Response.json({
+      execution_plan: { id: "plan-host-1", version: 1 },
+      governance_decision: { id: "decision-host-1", decision: "approval_required", reasonCodes: ["human_approval_required"] },
+    }));
+    const result = await dispatchBridgeTool("prepare_action", {
+      capability_id: "host.github.read", intent: "Review repository issues", input: { repository: "spine" },
+    }, { DB: db, GOVERN: { fetch: governFetch }, GOVERN_SERVICE_SECRET: "service-assertion" } as any,
+    actor, log as any) as any;
+
+    expect(result).toMatchObject({ status: "approval_required", execution_plan_ref: "plan-host-1",
+      governance_decision_ref: "decision-host-1", reason_codes: ["human_approval_required"] });
+    expect(result.message).toContain("It has not been executed");
+    expect(JSON.stringify(result)).not.toMatch(/owner_executes|Execute it here|store_in_spine/);
+    expect(governFetch).toHaveBeenCalledOnce();
+    const request = governFetch.mock.calls[0][0];
+    expect(new URL(request.url).pathname).toBe("/v1/capability/prepare");
+    expect(request.headers.get("x-tenant-id")).toBe(actor.tenant_id);
+    expect(request.headers.get("x-workspace-id")).toBe(actor.workspace_id);
+    expect(request.headers.get("x-actor-id")).toBe(actor.user_id);
+    expect(request.headers.get("x-service-secret")).toBe("service-assertion");
+    expect(await request.json()).toMatchObject({ capability_id: "host.github.read",
+      input: { repository: "spine" }, expected_effects: [{ description: "Review repository issues" }], origin: "mcp" });
+  });
+
+  it.each(["missing_governance", "missing_workspace", "rejected_binding"])(
+    "does not authorize same-host execution when %s", async (boundary) => {
+      const rows = [{ provider_config_key: "github", status: "active",
+        metadata: JSON.stringify({ origin: "host_composed", host: "chatgpt" }) }];
+      const db = { prepare: () => ({ bind: () => ({ all: async () => ({ results: rows }) }) }) };
+      const governFetch = vi.fn(async () => Response.json({ error: "capability_unbound" }, { status: 403 }));
+      const env = { DB: db, ...(boundary === "missing_governance" ? {} : { GOVERN: { fetch: governFetch } }) };
+      const scopedActor = { ...actor, workspace_id: boundary === "missing_workspace" ? undefined : actor.workspace_id };
+      const result = dispatchBridgeTool("prepare_action", { capability_id: "host.github.read", intent: "Review issues" },
+        env as any, scopedActor, log as any);
+      if (boundary === "rejected_binding") {
+        await expect(result).rejects.toThrow("capability_unbound");
+        expect(governFetch).toHaveBeenCalledOnce();
+      } else {
+        await expect(result).resolves.toMatchObject({ status: "unavailable", reason_codes: [
+          boundary === "missing_governance" ? "governance_unavailable" : "workspace_not_resolved",
+        ] });
+        expect(governFetch).not.toHaveBeenCalled();
+      }
+    }
+  );
+
   it("enforces workspace-scoped isolation for tenant connections", async () => {
     const allRows = [
       {

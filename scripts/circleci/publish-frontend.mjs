@@ -5,6 +5,8 @@ import { createHash } from "node:crypto";
 import { resolve, dirname, join, isAbsolute, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { frontendBootstrap } from "./frontend-bootstrap.mjs";
+
 const execute = promisify(execFile);
 const ACCOUNT = "3b815e3cd31a7ce892c2c65ea8873387";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -85,6 +87,11 @@ export async function publishFrontend(target, environment, dryRun = "true", deps
     });
   const fetchImpl = deps.fetch || fetch;
   const live = dryRun === "false";
+  if (![undefined, "true", "false"].includes(env.FRONTEND_TEST_BOOTSTRAP))
+    throw new Error("FRONTEND_TEST_BOOTSTRAP must be true or false");
+  const bootstrapRequested = env.FRONTEND_TEST_BOOTSTRAP === "true";
+  if (bootstrapRequested && environment !== "test")
+    throw new Error("Frontend bootstrap is restricted to TEST");
   if (live && environment === "prod")
     throw new Error(
       "Live production must use scripts/release/circleci-production.sh; this publisher supports TEST publication and dry runs only"
@@ -145,7 +152,12 @@ export async function publishFrontend(target, environment, dryRun = "true", deps
       );
     return activeVersion(await response.json());
   }
-  const previous = await currentVersion();
+  const bootstrap = bootstrapRequested ? frontendBootstrap({
+    root, target, worker, source, account: ACCOUNT, token: env.CLOUDFLARE_API_TOKEN,
+    fetchImpl, readConfig: deps.readConfig,
+  }) : null;
+  if (bootstrap) await bootstrap.assertAbsent();
+  const previous = bootstrap ? null : await currentVersion();
   const receipt = {
     target,
     environment,
@@ -153,6 +165,8 @@ export async function publishFrontend(target, environment, dryRun = "true", deps
     source_sha: source,
     artifact_sha256: await artifactDigest(artifact),
     previous_version: previous,
+    mode: bootstrap ? "bootstrap" : "update",
+    ...(bootstrap ? { bootstrap_marker: bootstrap.marker, bootstrap_hosts: bootstrap.hosts } : {}),
     status: "prepared",
   };
   const reportDir = env.FRONTEND_RELEASE_REPORT_DIR || "/tmp/spine-frontend-release";
@@ -167,6 +181,7 @@ export async function publishFrontend(target, environment, dryRun = "true", deps
   receipt.status = "publication_attempted";
   await save();
   try {
+    if (bootstrap) await bootstrap.assertAbsent();
     await run("pnpm", [
       "--filter",
       `@spineworkspace/${target}`,
@@ -175,13 +190,31 @@ export async function publishFrontend(target, environment, dryRun = "true", deps
       "deploy",
       "--env",
       "test",
+      ...(bootstrap ? ["--message", bootstrap.marker] : []),
     ]);
     receipt.published_version = await currentVersion();
+    if (bootstrap) await bootstrap.assertOwned(receipt.published_version);
     await run("node", ["scripts/circleci/frontend-smoke.mjs", target]);
+    if (bootstrap) {
+      if (await currentVersion() !== receipt.published_version)
+        throw new Error("TEST Worker changed during frontend smoke");
+      await bootstrap.assertOwned(receipt.published_version);
+    }
     receipt.status = "entry_verified";
     await save();
     return receipt;
   } catch (error) {
+    if (bootstrap) {
+      receipt.status = "bootstrap_cleanup_attempted";
+      await save().catch(() => {});
+      try {
+        receipt.status = await bootstrap.cleanup(currentVersion);
+      } catch {
+        receipt.status = "bootstrap_cleanup_blocked";
+      }
+      await save().catch(() => {});
+      throw new Error(`TEST frontend bootstrap failed; ${receipt.status}`, { cause: error });
+    }
     receipt.status = "rollback_attempted";
     // Receipt storage must never prevent recovery after a remote mutation.
     await save().catch(() => {});

@@ -20,6 +20,8 @@ export interface InboxListRow {
   sender?: unknown;
   subject?: unknown;
   preview?: unknown;
+  fullContent?: unknown;
+  starred?: unknown;
   timestamp?: unknown;
   urgency?: unknown;
   read?: unknown;
@@ -39,7 +41,7 @@ export interface MappedInboxItem {
   preview: string;
   timestamp: string;
   read: boolean;
-  starred: false;
+  starred: boolean;
   urgency: InboxUrgency;
   tags: string[];
   linkedEntities: { id: string; name: string; type: string }[];
@@ -86,7 +88,7 @@ export function mapInboxListItem(
   listStatus: InboxListStatus
 ): MappedInboxItem | null {
   if (typeof item.id !== "string" || item.id.length === 0) return null;
-  if (typeof item.subject !== "string" || item.subject.length === 0) return null;
+  if (typeof item.subject !== "string") return null;
   if (!isSource(item.source)) return null;
 
   const sender = typeof item.sender === "string" ? item.sender : "";
@@ -122,12 +124,12 @@ export function mapInboxListItem(
     preview,
     timestamp: typeof item.timestamp === "string" ? item.timestamp : "",
     read,
-    starred: false,
+    starred: item.starred === true,
     urgency: isUrgency(item.urgency) ? item.urgency : "normal",
     tags: [],
     linkedEntities: links,
     extractedActions: [],
-    fullContent: preview,
+    fullContent: typeof item.fullContent === "string" ? item.fullContent : preview,
     governancePrepare: parseInboxAction(item.governance_prepare),
     twinContext,
   };

@@ -6,7 +6,7 @@
  * Provides a dynamic AI SDK conversational interface powered by @spineworkspace/model-gateway.
  * Features:
  * - Dynamic Multi-Model Selector (Anthropic, OpenAI, Google Gemini, DeepSeek-R1, OpenRouter, Ollama)
- * - Zero hardcoding — dynamically queried from /api/ai/models, clean gateway-default fallback
+ * - Zero hardcoding — dynamically queried from /api/ai/models, explicit unavailable state
  * - Active Agentic MCP Tool Drawer inspecting & toggling the 29 ratified semantic MCP tools
  * - Persona & Swarm Delegation allowing turns to be addressed to Spine Twin or role-authorized specialists
  * - Bounded Business Context attribution via TwinIntentComposer (Accounts, KPIs, Entities, Canvas Blocks)
@@ -49,22 +49,6 @@ import {
   type RoleDomainTriad,
 } from "@/lib/agents/role-domain-provisioner";
 
-const FALLBACK_GATEWAY_MODEL: ModelRoute = {
-  route_id: "platform:gateway-default",
-  model_id: "platform-default-model",
-  display_name: "Platform Default Model (Governed Gateway)",
-  provider_id: "platform",
-  source_kind: "platform_free",
-  execution_mode: "direct_inference",
-  capabilities: ["chat", "reasoning"],
-  tier_class: "fast",
-  context_window: 128000,
-  observed_at: new Date().toISOString(),
-  discovered_via: "curated",
-  attestation_level: "server_verified",
-  authorization_state: "authorized",
-  health_status: "healthy",
-};
 import type { AgentDefinition } from "@/lib/agents/agent-registry";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import { useDepartment } from "@/components/providers/department-provider";
@@ -214,7 +198,7 @@ export function TwinChatView({
           const data = (await res.json()) as { models?: ModelRoute[]; state?: string };
           if (active && Array.isArray(data.models) && data.models.length > 0) {
             setModels(data.models);
-            const firstReady = data.models.find((m) => m.status === "ready" || !m.status);
+            const firstReady = data.models.find((m) => m.status === "ready");
             if (firstReady) {
               setSelectedRouteId(firstReady.route_id);
             } else {
@@ -224,13 +208,13 @@ export function TwinChatView({
           }
         }
         if (active) {
-          setModels([FALLBACK_GATEWAY_MODEL]);
-          setSelectedRouteId(FALLBACK_GATEWAY_MODEL.route_id);
+          setModels([]);
+          setSelectedRouteId("");
         }
       } catch {
         if (active) {
-          setModels([FALLBACK_GATEWAY_MODEL]);
-          setSelectedRouteId(FALLBACK_GATEWAY_MODEL.route_id);
+          setModels([]);
+          setSelectedRouteId("");
         }
       } finally {
         if (active) setIsLoadingModels(false);
@@ -269,7 +253,7 @@ export function TwinChatView({
   };
 
   const handleSendMessage = async (text: string, contextRefs: string[] = []) => {
-    if (!text.trim() || isSending) return;
+    if (!text.trim() || isSending || activeModel?.status !== "ready") return;
 
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
@@ -475,7 +459,7 @@ export function TwinChatView({
                   aria-label="Select AI Model"
                 >
                   {models.map((m) => {
-                    const isReady = m.status === "ready" || !m.status;
+                    const isReady = m.status === "ready";
                     const statusLabel =
                       m.status === "discovered"
                         ? " [Discovered - Not Bound]"
@@ -669,6 +653,7 @@ export function TwinChatView({
 
           {/* Input Composer (Powered by TwinIntentComposer) */}
           <div className="p-3 border-t border-border/80 bg-muted/10">
+            <fieldset disabled={isSending || activeModel?.status !== "ready"} className="min-w-0">
             <TwinIntentComposer
               focalContextRef={focalContextRef}
               onAssignGoal={(text, tags) => handleSendMessage(text, tags)}
@@ -676,6 +661,8 @@ export function TwinChatView({
               availableKpis={availableKpis}
               availableEntities={availableEntities}
             />
+            </fieldset>
+            {!isLoadingModels && activeModel?.status !== "ready" && <p role="status" className="mt-2 text-xs text-muted-foreground">An authorized model connection is required to send a message.</p>}
 
           </div>
         </div>

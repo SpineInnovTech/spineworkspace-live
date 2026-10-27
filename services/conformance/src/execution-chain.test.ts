@@ -32,6 +32,7 @@ import {
 
 import {
   ACTOR,
+  APPROVER,
   APPROVAL_SIGNING_SECRET,
   ChainDb,
   ProviderTransport,
@@ -71,6 +72,7 @@ interface Chain {
 
 function buildChain(providerMode: ProviderMode = "apply"): Chain {
   const db = new ChainDb();
+  db.seedHumanAuthority(TENANT, WORKSPACE, [ACTOR, APPROVER]);
   db.seedConnection({ ...SALESFORCE_CONNECTION });
 
   const provider = new ProviderTransport();
@@ -587,7 +589,7 @@ describe("EXEC-CHAIN-04: tenant scope and origin discipline hold end-to-end", ()
     expect(chain.provider.dispatches).toHaveLength(0);
   });
 
-  it("requires human approval for a Twin-originated intent, then executes", async () => {
+  it("requires explicit current delegation for a Twin-originated intent even after approval", async () => {
     const chain = buildChain();
     const prepared = await prepare(
       chain.governEnv,
@@ -600,7 +602,7 @@ describe("EXEC-CHAIN-04: tenant scope and origin discipline hold end-to-end", ()
     );
 
     // A twin cannot self-approve: the approval endpoint is exercised by the
-    // manager actor, and execution proceeds under the issued token.
+    // manager actor, but that approval does not supply a current delegation.
     const approval = await approve(chain.governEnv, {
       plan: prepared.body.execution_plan,
       decision: prepared.body.governance_decision,
@@ -633,10 +635,10 @@ describe("EXEC-CHAIN-04: tenant scope and origin discipline hold end-to-end", ()
     );
     await settled();
     const body = (await res.json()) as Record<string, any>;
-    expect(res.status).toBe(200);
-    expect(body.complete).toBe(true);
-    expect(chain.provider.dispatches).toHaveLength(1);
-    expect(chain.queue.messages).toHaveLength(1);
+    expect(res.status).toBe(403);
+    expect(body.error.code).toBe("execution_authority_revoked");
+    expect(chain.provider.dispatches).toHaveLength(0);
+    expect(chain.queue.messages).toHaveLength(0);
   });
 
   it("refuses a capability that is not in the canonical catalog", async () => {

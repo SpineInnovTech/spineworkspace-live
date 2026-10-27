@@ -81,20 +81,16 @@ export function isGovernedWorkbenchClosureComplete(
   body: WorkbenchApproveResponse | null | undefined
 ): boolean {
   if (!body) return false;
+  // Gateway's canonical closure takes precedence over provider/Hermes readback.
+  // Verified effects can still be pending when canonical evidence did not commit.
+  if (body.reconciled === false || body.governed?.complete === false ||
+      (body.status !== undefined && body.status !== "reconciled" && body.status !== "promoted")) {
+    return false;
+  }
   if (body.reconciled === true) return true;
-  if (body.status === "reconciled") return true;
-
-  const reconciliationState = body.governed?.reconciliation_state;
-  if (reconciliationState === "reconciled" || reconciliationState === "promoted") {
-    return true;
-  }
-
-  const vState = body.verification?.state;
-  if (vState === "reconciled" || vState === "promoted") {
-    return true;
-  }
-
-  return false;
+  // Nested verification describes provider/Hermes progress. Only Gateway's
+  // canonical closure can establish that the business outcome was persisted.
+  return body.status === "reconciled" || body.status === "promoted";
 }
 
 export function workbenchProofCorrelationId(scope: string): string {

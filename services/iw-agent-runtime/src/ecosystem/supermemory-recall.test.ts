@@ -68,6 +68,7 @@ test("searchSupermemoryHistorical filters to historical_episodic metadata", asyn
 test("recallHistoricalContext prefers CONTINUITY binding over direct API key", async () => {
   let continuityCalled = false;
   const env = {
+    GATEWAY_CONNECTOR_AUTH_SECRET: "local-only-test-assertion",
     CONTINUITY: {
       fetch: async (url: string) => {
         continuityCalled = true;

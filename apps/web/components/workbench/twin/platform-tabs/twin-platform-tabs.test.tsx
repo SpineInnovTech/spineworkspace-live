@@ -34,6 +34,7 @@ vi.mock("@/components/providers/department-provider", () => ({
 }));
 
 beforeEach(() => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ models: [] }) }));
   // Mock clipboard API
   Object.assign(navigator, {
     clipboard: {
@@ -45,80 +46,49 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("TwinBrainTab", () => {
-  it("renders knowledge control plane header and 4 metric cards with clean default values", () => {
+  it("shows unknown metrics and no invented model routing or indexing success", async () => {
     render(<TwinBrainTab />);
-
-    expect(screen.getByTestId("twin-brain-tab")).toBeDefined();
-    expect(screen.getByText("Platform Brain")).toBeDefined();
-    expect(screen.getByText("Knowledge control plane")).toBeDefined();
-
-    // 4 metric cards
-    expect(screen.getByText("Indexed Vectors")).toBeDefined();
-    expect(screen.getByText("Memory Collections")).toBeDefined();
-    expect(screen.getByText("Recall Latency")).toBeDefined();
-    expect(screen.getByText("Context Hit Rate")).toBeDefined();
     expect(screen.getAllByText("—").length).toBe(4);
+    expect(await screen.findByText("No connected models reported yet.")).toBeTruthy();
+    expect(screen.queryByText("GPT-4o")).toBeNull();
+    expect(screen.queryByText("38%")).toBeNull();
+    expect(screen.getByText("Indexing status is unavailable.")).toBeTruthy();
+    expect(screen.getByTestId("reindex-btn").hasAttribute("disabled")).toBe(true);
   });
-
-  it("renders model routing section with active frontier models", () => {
+  it("shows models from authenticated discovery without inventing traffic shares", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ models: [{ route_id: "host:actual:model", model_id: "actual-host-model", status: "discovered" }] }) }));
     render(<TwinBrainTab />);
-
-    const modelCard = screen.getByTestId("model-routing-card");
-    expect(modelCard).toBeDefined();
-
-    expect(within(modelCard).getByText("Claude 3.7 Sonnet")).toBeDefined();
-    expect(within(modelCard).getByText("38%")).toBeDefined();
-    expect(within(modelCard).getByText("GPT-4o")).toBeDefined();
-    expect(within(modelCard).getByText("32%")).toBeDefined();
-    expect(within(modelCard).getByText("Gemini 3.8 Flash")).toBeDefined();
-    expect(within(modelCard).getByText("18%")).toBeDefined();
-    expect(within(modelCard).getByText("DeepSeek-R1")).toBeDefined();
-    expect(within(modelCard).getByText("12%")).toBeDefined();
+    expect(await screen.findByText("actual-host-model")).toBeTruthy();
+    expect(screen.getByText("discovered")).toBeTruthy();
+    expect(screen.queryByText(/38%|32%/)).toBeNull();
   });
-
-  it("renders clean empty state for indexing pipeline when no jobs are active", () => {
+  it("keeps discovery failures distinct from empty results", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
     render(<TwinBrainTab />);
-    expect(screen.getByTestId("indexing-jobs-table")).toBeDefined();
-    expect(
-      screen.getByText("0 pending jobs · No active memory ingestion in progress.")
-    ).toBeDefined();
+    expect(await screen.findByText("Model discovery is unavailable.")).toBeTruthy();
   });
-
-  it("renders indexing pipeline table and triggers reindex for failed jobs when provided", async () => {
-    const testJobs: IndexingJob[] = [
-      {
-        id: "job-1",
-        tenant: "Tenant A",
-        source: "Google Drive · Legal",
-        progress: 74,
-        status: "indexing",
-      },
-      {
-        id: "job-2",
-        tenant: "Tenant B",
-        source: "Zendesk · Tickets",
-        progress: 12,
-        status: "failed",
-      },
-    ];
-
-    render(<TwinBrainTab initialJobs={testJobs} />);
-
-    expect(screen.getByTestId("indexing-jobs-table")).toBeDefined();
-    expect(screen.getByText("Google Drive · Legal")).toBeDefined();
-    expect(screen.getByText("Zendesk · Tickets")).toBeDefined();
-
-    const reindexBtn = screen.getByTestId("reindex-btn");
-    expect(reindexBtn).toBeDefined();
-
-    fireEvent.click(reindexBtn);
-    expect(screen.getByText(/Reindexing failed jobs.../i)).toBeDefined();
+  it("only changes indexing status after a real callback resolves", async () => {
+    const job: IndexingJob = { id: "job-1", tenant: "Tenant A", source: "Source A", status: "failed", progress: 12 };
+    const onReindex = vi.fn().mockResolvedValue([{ ...job, status: "indexing", progress: 14 }]);
+    render(<TwinBrainTab initialJobs={[job]} onReindex={onReindex} />);
+    fireEvent.click(screen.getByTestId("reindex-btn"));
+    expect(await screen.findByText("Indexing status refreshed.")).toBeTruthy();
+    expect(screen.getByTestId("badge-status-job-1").textContent).toBe("indexing");
+    expect(onReindex).toHaveBeenCalledOnce();
+    expect(screen.queryByText("completed")).toBeNull();
+  });
+  it("retains failed job state if the update fails", async () => {
+    const job: IndexingJob = { id: "job-1", tenant: "Tenant A", source: "Source A", status: "failed", progress: 12 };
+    render(<TwinBrainTab initialJobs={[job]} onReindex={async () => { throw new Error("rejected"); }} />);
+    fireEvent.click(screen.getByTestId("reindex-btn"));
+    expect(await screen.findByText("Indexing could not be updated. Try again.")).toBeTruthy();
+    expect(screen.getByTestId("badge-status-job-1").textContent).toBe("failed");
   });
 });
-
 
 describe("TwinMcpHubTab", () => {
   it("renders MCP header, endpoint, and client config generator", () => {
@@ -186,66 +156,19 @@ describe("TwinMcpHubTab", () => {
 });
 
 describe("TwinAgentFleetTab", () => {
-  it("renders fleet telemetry counters and deploy bar", () => {
+  it("shows role-scoped definitions without fabricating running agents or workers", () => {
     render(<TwinAgentFleetTab userRole="sales-rep" domain="sales" />);
-
-    expect(screen.getByTestId("twin-agent-fleet-tab")).toBeDefined();
-    expect(screen.getByTestId("fleet-deploy-bar")).toBeDefined();
-    expect(screen.getByTestId("stat-running")).toBeDefined();
-    expect(screen.getByTestId("stat-tasks")).toBeDefined();
-    expect(screen.getByTestId("stat-queued")).toBeDefined();
-    expect(screen.getByTestId("deploy-agent-btn")).toBeDefined();
-  });
-
-  it("renders role-gated agents for sales-rep without cross-domain leakage", () => {
-    render(<TwinAgentFleetTab userRole="sales-rep" domain="sales" />);
-
-    expect(screen.getByText(/Role-gated swarm active for sales-rep · sales/i)).toBeDefined();
-    // Sales Twin is present
-    expect(screen.getAllByText("Sales Twin").length).toBeGreaterThanOrEqual(1);
-
-    // Cross-domain twins must NOT be present
+    expect(screen.getAllByText("Sales Twin").length).toBeGreaterThan(0);
     expect(screen.queryByText("CS Twin")).toBeNull();
-    expect(screen.queryByText("Founder Twin")).toBeNull();
-    expect(screen.queryByText("Engineering Twin")).toBeNull();
+    expect(screen.queryByText("wk-us-east-01")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Pause agent|Deploy agent|Stop agent/ })).toBeNull();
+    expect(screen.getByRole("status").textContent).toContain("unavailable");
   });
-
-  it("handles agent pause and deploy action toggles", async () => {
-    render(<TwinAgentFleetTab userRole="sales-rep" domain="sales" />);
-
-    // Find first agent action button (pause)
-    const actionButtons = screen.getAllByTestId("agent-action-btn");
-    expect(actionButtons.length).toBeGreaterThan(0);
-
-    fireEvent.click(actionButtons[0]);
-
-    // Click deploy agent button
-    const deployBtn = screen.getByTestId("deploy-agent-btn");
-    fireEvent.click(deployBtn);
-    expect(screen.getByText("Deploying...")).toBeDefined();
-  });
-
-  it("renders worker nodes telemetry card", () => {
-    render(<TwinAgentFleetTab userRole="sales-rep" domain="sales" />);
-
-    const workerCard = screen.getByTestId("worker-nodes-card");
-    expect(workerCard).toBeDefined();
-    expect(within(workerCard).getByText("Worker nodes")).toBeDefined();
-    expect(within(workerCard).getByText("wk-us-east-01")).toBeDefined();
-    expect(within(workerCard).getByText("wk-us-west-01")).toBeDefined();
-  });
-
-  it("enforces Blank-First zero fabricated task counts and updates dynamically when domain changes", () => {
+  it("updates the catalog when the domain changes without retaining another domain's Twin", () => {
     const { rerender } = render(<TwinAgentFleetTab userRole="sales-rep" domain="sales" />);
-    expect(screen.getByTestId("stat-tasks").textContent).toContain("0");
-    expect(screen.getByTestId("stat-queued").textContent).toContain("0");
-    expect(screen.getAllByText("Sales Twin").length).toBeGreaterThanOrEqual(1);
-
     rerender(<TwinAgentFleetTab userRole="csm" domain="account-success" />);
     expect(screen.queryByText("Sales Twin")).toBeNull();
-    expect(screen.getAllByText("CS Twin").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("Customer Intelligence Agent").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("Renewal Forecaster").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("CS Twin").length).toBeGreaterThan(0);
   });
 });
 
@@ -317,12 +240,12 @@ const TEST_PROPOSALS: Proposal[] = [
 ];
 
 describe("TwinApprovalQueueTab", () => {
-  it("renders clear queue state by default when proposals list is empty", () => {
+  it("does not claim the queue is clear without an observed source", () => {
     render(<TwinApprovalQueueTab autoDismissDelayMs={-1} />);
 
     expect(screen.getByTestId("queue-clear-state")).toBeDefined();
-    expect(screen.getByText("Queue is clear")).toBeDefined();
-    expect(screen.getByText(/Nothing waiting on your decision/i)).toBeDefined();
+    expect(screen.getByText("Approval queue is unavailable")).toBeDefined();
+    expect(screen.queryByText("Queue is clear")).toBeNull();
   });
 
   it("renders pending proposals with risk badges, target systems, and requester IDs when passed", () => {
@@ -349,27 +272,39 @@ describe("TwinApprovalQueueTab", () => {
     expect(rejectButtons.length).toBe(5);
   });
 
-  it("handles approving a proposal with immediate visual feedback", () => {
-    const onApprove = vi.fn();
+  it("confirms approval only after the authority callback acknowledges it", async () => {
+    const onApprove = vi.fn().mockResolvedValue({ id: "gov-1041", decision: "approved" });
     render(<TwinApprovalQueueTab initialProposals={TEST_PROPOSALS} autoDismissDelayMs={-1} onApprove={onApprove} />);
 
     const approveButtons = screen.getAllByTestId("approve-btn");
     fireEvent.click(approveButtons[0]);
 
     expect(onApprove).toHaveBeenCalledWith("gov-1041");
-    expect(screen.getByTestId("decision-status-gov-1041")).toBeDefined();
+    expect(await screen.findByTestId("decision-status-gov-1041")).toBeDefined();
     expect(screen.getByText("approved")).toBeDefined();
   });
 
-  it("handles rejecting a proposal with immediate visual feedback", () => {
-    const onReject = vi.fn();
+  it("confirms rejection only after the authority callback acknowledges it", async () => {
+    const onReject = vi.fn().mockResolvedValue({ id: "gov-1040", decision: "rejected" });
     render(<TwinApprovalQueueTab initialProposals={TEST_PROPOSALS} autoDismissDelayMs={-1} onReject={onReject} />);
 
     const rejectButtons = screen.getAllByTestId("reject-btn");
     fireEvent.click(rejectButtons[1]); // gov-1040
 
     expect(onReject).toHaveBeenCalledWith("gov-1040");
-    expect(screen.getByTestId("decision-status-gov-1040")).toBeDefined();
+    expect(await screen.findByTestId("decision-status-gov-1040")).toBeDefined();
     expect(screen.getByText("rejected")).toBeDefined();
   });
+  it("disables decisions without an authority callback", () => {
+    render(<TwinApprovalQueueTab initialProposals={TEST_PROPOSALS} />);
+    expect(screen.getAllByTestId("approve-btn").every((button) => button.hasAttribute("disabled"))).toBe(true);
+    expect(screen.getAllByTestId("reject-btn").every((button) => button.hasAttribute("disabled"))).toBe(true);
+  });
+  it.each([undefined, { id: "other", decision: "approved" }, { id: "gov-1041", decision: "rejected" }])("does not confirm malformed or mismatched decision %j", async (result) => {
+    render(<TwinApprovalQueueTab initialProposals={TEST_PROPOSALS} onApprove={vi.fn().mockResolvedValue(result)} />);
+    fireEvent.click(screen.getAllByTestId("approve-btn")[0]);
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.queryByTestId("decision-status-gov-1041")).toBeNull();
+  });
+
 });

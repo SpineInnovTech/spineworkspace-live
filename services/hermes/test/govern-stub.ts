@@ -136,6 +136,7 @@ export async function buildAuthority(
 /** A Governance worker stand-in that serves the authority records. */
 export class GovernStub {
   readonly consumedJtis = new Set<string>();
+  preflightStatus = 200;
   readonly #replay = new InMemoryReplayStore();
   readonly #idempotency = new InMemoryIdempotencyStore();
   readonly #plans = new Map<string, ExecutionPlan>();
@@ -177,6 +178,16 @@ export class GovernStub {
     if (decisionMatch) {
       const decision = this.#decisions.get(`${tenantId}:${decodeURIComponent(decisionMatch[1])}`);
       return decision ? json({ governance_decision: decision }) : json({ error: "not_found" }, 404);
+    }
+
+    // Explicit fixture for the independently tested fresh authority service.
+    if (url.pathname === "/v1/authority/execution-preflight") {
+      if (this.preflightStatus !== 200) return json({error:"current_authority_denied"},this.preflightStatus);
+      const body = await request.json() as { execution_plan_id: string; governance_decision_id: string };
+      const plan = this.#plans.get(`${tenantId}:${body.execution_plan_id}`);
+      const decision = this.#decisions.get(`${tenantId}:${body.governance_decision_id}`);
+      if (!plan || !decision || decision.planHash !== plan.planHash) return json({ error: "authority_missing" }, 403);
+      return json({ allowed: true, plan_hash: plan.planHash, decision_id: decision.id });
     }
 
     if (url.pathname === "/v1/authority/approvals/consume") {

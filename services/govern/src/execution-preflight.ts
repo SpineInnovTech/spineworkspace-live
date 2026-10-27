@@ -1,0 +1,135 @@
+/** Fresh authority over the immutable approved plan, immediately before dispatch. */
+import {
+  canApprove,
+  isHealthy,
+  normalizeGovernanceRole,
+  verifyPlanIntegrity,
+  hashPolicySnapshot,
+  type ActorContext,
+  type CapabilityFabric,
+  type D1Like,
+  type ExecutionPlan,
+  type GovernanceDecision,
+  D1PolicySource,
+  D1ResolutionBoundaryLookup,
+} from "@spineworkspace/capability";
+
+export class ExecutionPreflightDenied extends Error {}
+const deny = (reason: string): never => {
+  throw new ExecutionPreflightDenied(reason);
+};
+
+async function member(db: D1Like, plan: ExecutionPlan, actorId: string): Promise<ActorContext> {
+  const row = await db
+    .prepare(
+      `SELECT role FROM tenant_users
+    WHERE tenant_id = ? AND (principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))
+      AND status = 'active'`
+    )
+    .bind(plan.tenantId, actorId, actorId)
+    .first<{ role: string }>();
+  if (!row?.role) return deny("active_membership_required");
+  const role = normalizeGovernanceRole(row.role);
+  // The same role-derived capability grants as the human BFF; never accept
+  // request-supplied roles or a saved proposal's permission snapshot.
+  const elevated = ["Owner", "Admin", "Manager", "Approver"].includes(role);
+  return {
+    actorId,
+    actorType: "human",
+    tenantId: plan.tenantId,
+    workspaceId: plan.workspaceId,
+    roles: [role],
+    permissions: elevated
+      ? ["capability.execute", "proposal:approve", "work:read", "work:write", "twin:ask"]
+      : ["work:read", "work:write", "twin:ask"],
+  };
+}
+
+export async function assertFreshExecutionAuthority(input: {
+  db: D1Like;
+  connectionsDb: D1Like;
+  fabric: CapabilityFabric;
+  plan: ExecutionPlan;
+  decision: GovernanceDecision;
+  approvedBy?: string;
+}): Promise<void> {
+  const { db, connectionsDb, fabric, plan, decision } = input;
+  if (
+    !(await verifyPlanIntegrity(plan)) ||
+    decision.planHash !== plan.planHash ||
+    decision.executionPlanId !== plan.id
+  )
+    return deny("plan_authority_mismatch");
+  // A policy-wide capability allowlist is not a principal-specific delegation.
+  // Legacy plans must be prepared again with their immutable identity class.
+  if (plan.actorType !== "human" || decision.decision === "bounded_delegation")
+    return deny("verified_actor_delegation_required");
+  const actor = await member(connectionsDb, plan, plan.actorId);
+  const workspace = await connectionsDb
+    .prepare("SELECT id FROM workspaces WHERE tenant_id = ? ORDER BY created_at ASC LIMIT 1")
+    .bind(plan.tenantId)
+    .first<{ id: string }>();
+  if (workspace?.id !== plan.workspaceId) return deny("workspace_authority_changed");
+  const policy = await new D1PolicySource(db).snapshotFor(plan.tenantId);
+  if (
+    policy.id !== decision.policySnapshotId ||
+    !decision.policySnapshotHash ||
+    decision.policySnapshotHash !== (await hashPolicySnapshot(policy))
+  )
+    return deny("policy_authority_changed");
+  if (decision.decision === "approval_required") {
+    if (!input.approvedBy) return deny("current_approver_required");
+    if (!canApprove(await member(connectionsDb, plan, input.approvedBy), policy))
+      return deny("approver_authority_revoked");
+  }
+  const boundary = await new D1ResolutionBoundaryLookup(connectionsDb).boundaryFor({
+    tenantId: plan.tenantId,
+  });
+  if (boundary.activationState?.resolutionPlane === "unavailable")
+    throw new Error("binding_registry_unavailable");
+  const current = await fabric.prepareAction({
+    actor,
+    intent: {
+      capabilityId: plan.capabilityId,
+      connectionId: plan.connectionId,
+      input: plan.normalizedInput,
+    },
+    context: {
+      correlationId: plan.correlationId,
+      origin: "workbench",
+      workId: plan.workId,
+      entityId: plan.entityId,
+    },
+    expectedEffects: plan.expectedEffects,
+    evidenceContext: plan.evidenceContext,
+    idempotencyKey: plan.idempotencyKey,
+    boundary,
+  });
+  if (!isHealthy(current)) return deny("execution_binding_unavailable");
+  const fresh = current.data;
+  if (fresh.binding.kind === "operational_connection") {
+    const consent = await connectionsDb
+      .prepare(
+        "SELECT authorization_status FROM tenant_connections WHERE tenant_id = ? AND workspace_id = ? AND id = ?"
+      )
+      .bind(plan.tenantId, plan.workspaceId, plan.connectionId)
+      .first<{ authorization_status: string }>();
+    if (consent?.authorization_status !== "active") return deny("connection_consent_revoked");
+  }
+  // Re-resolution may veto this plan but may never substitute another route.
+  if (
+    fresh.plan.connectionId !== plan.connectionId ||
+    fresh.plan.toolCapabilityId !== plan.toolCapabilityId ||
+    fresh.plan.route !== plan.route ||
+    fresh.plan.riskClass !== plan.riskClass ||
+    fresh.plan.reversibility !== plan.reversibility ||
+    JSON.stringify(fresh.plan.expectedEffects) !== JSON.stringify(plan.expectedEffects)
+  )
+    return deny("approved_route_changed");
+  if (
+    fresh.decision.decision !== decision.decision ||
+    fresh.decision.policySnapshotId !== decision.policySnapshotId ||
+    fresh.decision.policySnapshotHash !== decision.policySnapshotHash
+  )
+    return deny("execution_policy_changed");
+}

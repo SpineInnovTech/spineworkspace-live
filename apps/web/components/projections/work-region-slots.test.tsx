@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedProjectionProfile, ResolvedWorkView } from "@spineworkspace/workbench-config";
@@ -261,17 +261,29 @@ describe("Recovered canonical Workbench modes", () => {
     expect(screen.queryByTestId("current-twin-runtime")).toBeNull();
     expect(screen.getByRole("status", { name: "Authorized projection unavailable" })).toBeTruthy();
   });
-  it("keeps proposals pending and does not mark acknowledged execution complete", async () => {
+  it.each(["acknowledged", "unavailable"])("keeps %s approval pending without permitting another proposal", async (outcome) => {
     const profile = baseProfile(); profile.workflows = [{ id: "forecast", label: "Forecast", description: "Forecast proposal", capabilityRef: "sales.forecast", execution: { kind: "descriptor" } }];
     location.query = "mode=automations"; mount(profile);
-    apiFetch.mockResolvedValueOnce({ status: "pending_approval", plan: { id: "plan-1" } });
+    const activeContext = { contextId: "ctx-forecast", viewId: "pipeline" };
+    apiFetch.mockImplementation(async (path) => path.endsWith("/resolve") ? {
+      activeContext, capabilities: [{ id: "sales.forecast", title: "Forecast", category: "sales", inputFields: [{ name: "period", label: "Period", type: "text", required: true }] }],
+    } : { status: "pending_approval", plan: { id: "plan-1", status: "pending_approval", capabilityId: "sales.forecast", context: activeContext, review: { period: "This quarter" } } });
     await userEvent.click(screen.getByRole("button", { name: "Propose execution" }));
+    await userEvent.type(await screen.findByLabelText("Period *"), "This quarter");
+    await userEvent.click(screen.getByRole("button", { name: "Review changes" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Propose execution" }));
     await screen.findByText("Forecast proposed — pending approval");
     expect(apiFetch).toHaveBeenCalledWith("/api/v1/workbench/capabilities/sales.forecast/invoke", expect.objectContaining({ method: "POST" }));
-    apiFetch.mockResolvedValueOnce({ status: "accepted", acknowledged: true, reconciled: false });
+    if (outcome === "acknowledged") apiFetch.mockResolvedValueOnce({ status: "accepted", acknowledged: true, reconciled: false });
+    else apiFetch.mockRejectedValueOnce(new Error("Approval response lost"));
     await userEvent.click(screen.getByRole("button", { name: "Approve" }));
-    await screen.findByText(/acknowledged — verification pending/);
+    await screen.findByText(outcome === "acknowledged" ? /acknowledged — verification pending/ : /Could not approve Forecast/);
     expect(screen.queryByText(/executed and reconciled/)).toBeNull();
+    const pending = screen.getByRole("button", { name: outcome === "acknowledged" ? "Verification pending" : "Review pending action" });
+    expect(pending.hasAttribute("disabled")).toBe(true);
+    await userEvent.click(pending);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(apiFetch.mock.calls.filter(([path]) => path.endsWith("/invoke"))).toHaveLength(1);
   });
   it("binds document proposals to exact authorized actions without approving or accepting forged blocks", async () => {
     location.query = "mode=documents&entity=account-1";
@@ -301,4 +313,27 @@ describe("Recovered canonical Workbench modes", () => {
     expect(screen.getAllByTestId("work-region-slots")).toHaveLength(1);
     expect(screen.queryByTestId("l1-domain-view")).toBeNull();
   });
+  it.each(["entity", "capability"])("closes stale input review when the selected %s changes", async (change) => {
+    const profile = baseProfile();
+    profile.skills = [{ id: "update", label: "Update account", description: "", capabilityRef: "salesforce.account.update", execution: { kind: "descriptor" } }];
+    const authorizedPayload = payloadFor(profile, view);
+    authorizedPayload.workbench.entities = { account: [
+      { id: "account-1", name: "First account", entity_type: "account", metadata: {} },
+      { id: "account-2", name: "Second account", entity_type: "account", metadata: {} },
+    ] };
+    location.query = "entity=account-1";
+    apiFetch.mockResolvedValue({ activeContext: { contextId: "ctx-1", viewId: "pipeline", entityId: "account-1" }, capabilities: [{
+      id: "salesforce.account.update", title: "Update account", category: "crm", inputFields: [{ name: "industry", label: "Industry", type: "text" }],
+    }] });
+    const rendered = mount(profile, view, { authorizedPayload });
+    await userEvent.click(screen.getByText("Memory, skills and context"));
+    await userEvent.click(screen.getByRole("button", { name: "Propose execution" }));
+    await userEvent.type(await screen.findByLabelText("Industry"), "Old draft");
+    if (change === "entity") location.query = "entity=account-2";
+    else profile.skills[0].capabilityRef = "gmail.message.send";
+    rendered.rerender(<WorkRegionSlots authorityKey="verified" profile={profile} view={view} authorizedPayload={authorizedPayload} activeContext={null} activeContextState="not_requested" />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(apiFetch.mock.calls.some(([path]) => path.endsWith("/invoke"))).toBe(false);
+  });
+
 });

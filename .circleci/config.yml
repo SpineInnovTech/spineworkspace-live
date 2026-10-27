@@ -6,21 +6,21 @@
 # with zero jobs). This config is the working CI/CD surface meanwhile.
 #
 # Pipeline 1 — `ci` (automatic): the test gate, runs on every push/PR.
-#   Hard gates:   deployment policy · frozen install · build (minus the
-#                 known-red 7 — tracked in the build step).
-#   Soft signals: typecheck · lint · unit tests · architecture (R13 debt) ·
-#                 governed chain (capability/mcp-connector debt) — all
-#                 non-blocking until their pre-existing debt is fixed;
-#                 promote to hard when green.
+#   Hard gates: deployment policy, frozen install, configured build, evidence,
+#               architecture boundaries and governed execution chain.
+#   Soft signals: broad typecheck, lint and active-package unit tests retain
+#                 separately tracked debt; a green CI gate does not certify
+#                 production or waive affected-package and live acceptance.
 #
-# Pipeline 2 — `deploy-*` (MANUAL ONLY, parameterized): release to dev/test/prod.
+# Pipeline 2 — `deploy-*` (MANUAL ONLY, parameterized): dev/TEST and dry runs.
 #   Mirrors deploy-workers/deploy-gateway/deploy-services/deploy-cloudflare.yml.
 #   Triggered from the CircleCI UI ("Trigger Pipeline") or API with parameters.
 #   Push-triggered publishing is deliberately impossible — the repo's
 #   deployment policy (scripts/check-deployment-policy.mjs) forbids publishing
 #   workflows on push; this config honors that rule by construction.
-#   Prod additionally requires: branch main · confirm_production=true ·
-#   test_release_evidence · a manual approval hold (CircleCI `approval` job).
+#   Generic live production publishing is rejected. Use release_mode=daily or
+#   hotfix on protected main, with reviewed TEST evidence and the release hold;
+#   release_mode=rollback requires the recorded immutable rollback target.
 #
 # Secrets (Project Settings → Environment Variables; source of truth Infisical
 # `iw-providers` / existing GitHub Actions secrets):
@@ -248,20 +248,27 @@ jobs:
               --filter='!@spineworkspace/integration-tests' \
               || echo "unit tests failed — non-blocking signal (known test-harness debt)"
       - run:
-          name: Architecture boundaries (non-blocking — R13 debt, promote to hard when fixed)
-          command: |
-            # Known-red on main 2026-10-04: Rule R13 flags SQL-string patterns in
-            # services/gateway/src/test/governed-workbench-harness.ts:221,225
-            # (test harness lacks EDGE_PROJECTION_WRITE declaration). Promote to
-            # hard gate once the declaration/exemption lands.
-            pnpm run check:architecture || echo "architecture failed — non-blocking signal (R13 test-harness debt, see comment)"
+          name: Architecture boundaries (hard gate)
+          command: pnpm run check:architecture
       - run:
-          name: Governed execution chain (non-blocking — capability/mcp-connector debt, promote to hard when fixed)
+          name: Governed execution chain (hard gate)
+          command: pnpm run test:governed-chain
+      - run:
+          name: Signals authority and delivery (hard gate)
           command: |
-            # Known-red on main 2026-10-04: capability spine_read_cache anchor tests
-            # (4) + mcp-connector CAPABILITIES-undefined at discovery-tools.ts:108 (2).
-            # Promote to hard gate once those land.
-            pnpm run test:governed-chain || echo "governed chain failed — non-blocking signal (pre-existing test debt, see comment)"
+            pnpm --filter @spineworkspace/signals typecheck
+            pnpm --filter @spineworkspace/signals test
+      - run:
+          name: Runtime identity and continuity (hard gate)
+          command: bash scripts/check-runtime-boundaries.sh
+      - run:
+          name: Web authority and verified outcomes (hard gate)
+          command: bash scripts/check-web-authority.sh
+      - run:
+          name: Evidence integrity (hard gate)
+          command: |
+            node --test scripts/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/check-web-authority.test.mjs
+            node scripts/check-evidence.mjs
       - run:
           name: Collect CI gate evidence
           when: always

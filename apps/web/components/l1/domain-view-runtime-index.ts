@@ -102,7 +102,6 @@ export const VIEW_ALIASES: Record<string, Record<string, string>> = {
   salesops: {
     "sales-today": "dashboard",
     accounts: "clients",
-    leads: "contacts",
     forecast: "analytics",
     opportunities: "pipeline",
   },
@@ -446,6 +445,7 @@ export const L1_VIEW_KEYS: Record<string, ReadonlySet<string>> = buildKeySetsWit
     "health",
   ],
   salesops: [
+    "leads",
     "dashboard",
     "pipeline",
     "deals",

@@ -39,7 +39,7 @@ class FakeLoader implements Fetcher {
 
   async fetch(input: Request | string | URL, init?: RequestInit): Promise<Response> {
     this.request = input instanceof Request ? input : new Request(String(input), init);
-    return Response.json({ provider_reference: "provider_record_001" });
+    return Response.json({ acknowledged: true, provider_reference: "provider_record_001" });
   }
   connect(): Socket {
     throw new Error("not implemented");
@@ -90,6 +90,7 @@ class FakeD1 {
             status,
             owner_actor_id,
             last_checked_at: null,
+            authorization_status: "active",
           });
           return { success: true };
         }
@@ -107,6 +108,7 @@ const headers = {
   "content-type": "application/json",
   "x-service-secret": SERVICE_SECRET,
   "x-tenant-id": TENANT,
+  "x-workspace-id": WORKSPACE,
 };
 
 describe("Connector durable capability metadata", () => {
@@ -159,6 +161,9 @@ describe("Connector durable capability metadata", () => {
 
     expect(dispatch.status).toBe(200);
     expect(loader.request).not.toBeNull();
+    expect(loader.request?.headers.get("x-service-secret")).toBe(SERVICE_SECRET);
+    expect(loader.request?.headers.get("x-workspace-id")).toBe(WORKSPACE);
+    expect(loader.request?.headers.get("x-tool-capability-id")).toBe(durableOnlyTool.id);
     expect(loader.request?.url).toContain(
       `/operations/${encodeURIComponent(durableOnlyTool.operation)}`
     );

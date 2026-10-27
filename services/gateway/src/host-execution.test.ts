@@ -17,6 +17,7 @@ vi.mock("./spine-postgres", () => ({
 const hyperdrive = { connectionString: "postgres://hyperdrive.local/db" };
 
 const actor = { tenantId: "tenant-cz", userId: "user-founder", role: "owner" };
+const outcomeActor = { tenantId: "tenant-cz", userId: "host-principal", role: "host", hostAdapter: "devin" };
 
 interface Row {
   [key: string]: unknown;
@@ -49,6 +50,7 @@ function createDb(options: DbOptions = {}) {
   const stateLog = [...(options.stateLog || [])];
   const entities = [...(options.entities || [])];
   const inserted: { table: string; binds: unknown[] }[] = [];
+  let lastChanges = 0;
 
   const stmt = (sql: string, binds: unknown[]) => ({
     all: vi.fn(async () => {
@@ -82,6 +84,9 @@ function createDb(options: DbOptions = {}) {
       if (sql.includes("SELECT status FROM tenant_integrations")) {
         const key = binds[1];
         return options.integrations?.find((i) => i.provider_config_key === key) || null;
+      }
+      if (sql.includes("FROM handoff_state_log")) {
+        return stateLog.filter(row => row.package_id === binds[0] && row.to_state === "EXECUTING").at(-1) ?? null;
       }
       if (sql.includes("FROM handoff_packages")) {
         const id = sql.includes("tenant_id = ?") ? binds[0] : binds[0];
@@ -117,6 +122,12 @@ function createDb(options: DbOptions = {}) {
       return null;
     }),
     run: vi.fn(async () => {
+      if (sql.includes("UPDATE handoff_packages")) {
+        const row = packages.find(pkg => pkg.package_id === binds[2] && pkg.tenant_id === binds[3] && pkg.state === binds[4]);
+        lastChanges = row ? 1 : 0;
+        if (row) { row.state = binds[0]; row.updated_at = binds[1]; }
+        return { success: true, meta: { changes: lastChanges } };
+      }
       if (sql.includes("INSERT INTO handoff_packages")) {
         // real binds: package_id, proposal_id, tenant_id, adapter_target,
         // payload_json, state, idempotency_key, created_at, updated_at, expires_at
@@ -130,6 +141,7 @@ function createDb(options: DbOptions = {}) {
         });
       }
       if (sql.includes("INSERT INTO handoff_state_log")) {
+        if (sql.includes("WHERE changes() = 1") && lastChanges !== 1) return { success: true, meta: { changes: 0 } };
         stateLog.push({
           package_id: binds[1],
           from_state: binds[2],
@@ -163,15 +175,17 @@ function createDb(options: DbOptions = {}) {
         }
       }
       inserted.push({ table: sql.slice(0, 60), binds });
-      return { success: true };
+      lastChanges = 1;
+      return { success: true, meta: { changes: 1 } };
     }),
   });
 
   return {
     prepare: vi.fn((sql: string) => ({ bind: (...b: unknown[]) => stmt(sql, b) })),
     batch: vi.fn(async (stmts: { run?: () => unknown }[]) => {
-      // transition() uses batch([update, insert]) — apply state change
-      return stmts.map(() => ({ success: true }));
+      const results = [];
+      for (const statement of stmts) results.push(await statement.run?.());
+      return results;
     }),
     _packages: packages,
     _stateLog: stateLog,
@@ -371,6 +385,16 @@ describe("Host execution route", () => {
     expect(((await res!.json()) as { error: string }).error).toBe("work_not_found");
   });
 
+  function createClaimedDb(options: DbOptions) {
+    return createDb({ ...options,
+      integrations: [{ provider_config_key: "devin", status: "active" }],
+      stateLog: (options.packages || []).map(pkg => ({
+        package_id: pkg.package_id, to_state: "EXECUTING", actor: "host:host-principal",
+        occurred_at: "2026-09-29T10:01:00.000Z",
+      })),
+    });
+  }
+
   const executingPackage = {
     package_id: "0300b68d-9c54-4514-993d-5c13a29f99db",
     tenant_id: "tenant-cz",
@@ -404,7 +428,7 @@ describe("Host execution route", () => {
   }
 
   it("reconciles outcome into canonical Spine + edge serving copies", async () => {
-    const db = createDb({
+    const db = createClaimedDb({
       packages: [{ ...executingPackage }],
       entities: [{ ...workEntity }],
     });
@@ -421,11 +445,11 @@ describe("Host execution route", () => {
         },
       }),
       { DB: db, HYPERDRIVE: hyperdrive },
-      actor
+      outcomeActor
     );
     expect(res?.status).toBe(200);
     const body = (await res!.json()) as { package_state: string; evidence_entity: string };
-    expect(body.package_state).toBe("COMPLETED");
+    expect(body.package_state).toBe("AWAITING_OUTCOME");
     expect(body.evidence_entity).toMatch(/^ent_ev_/);
 
     // CANONICAL — both entities committed to the Neon write contract,
@@ -462,7 +486,7 @@ describe("Host execution route", () => {
   });
 
   it("fails closed without a canonical binding — no D1-only reconciliation", async () => {
-    const db = createDb({
+    const db = createClaimedDb({
       packages: [{ ...executingPackage }],
       entities: [{ ...workEntity }],
     });
@@ -476,7 +500,7 @@ describe("Host execution route", () => {
         reconciliation: { finding: "unhealthy", work_status: "attention_required" },
       }),
       { DB: db }, // no HYPERDRIVE — canonical pool unbound
-      actor
+      outcomeActor
     );
     expect(res?.status).toBe(200);
     const body = (await res!.json()) as { package_state: string; evidence_entity: string | null };
@@ -493,7 +517,7 @@ describe("Host execution route", () => {
   });
 
   it("a successful execution alone does not resolve the Work", async () => {
-    const db = createDb({
+    const db = createClaimedDb({
       packages: [{ ...executingPackage }],
       entities: [{ ...workEntity }],
     });
@@ -507,7 +531,7 @@ describe("Host execution route", () => {
         reconciliation: { finding: "Deployment verified healthy" },
       }),
       { DB: db, HYPERDRIVE: hyperdrive },
-      actor
+      outcomeActor
     );
     expect(res?.status).toBe(200);
     const work = (db as unknown as { _entities: Row[] })._entities.find(
@@ -529,7 +553,7 @@ describe("Host execution route", () => {
         resolved_routes: [{ capabilityId: "crm.account.update", provider: "salesforce" }],
       }),
     };
-    const db = createDb({
+    const db = createClaimedDb({
       packages: [{ ...verifiedPackage }],
       entities: [
         { ...workEntity },
@@ -553,7 +577,7 @@ describe("Host execution route", () => {
         evidence: [],
       }),
       { DB: db, HYPERDRIVE: hyperdrive },
-      actor
+      outcomeActor
     );
     expect(res?.status).toBe(200);
     const body = (await res!.json()) as {
@@ -584,7 +608,7 @@ describe("Host execution route", () => {
   });
 
   it("does not complete Work from reporter work_status without verified reconciliation", async () => {
-    const db = createDb({
+    const db = createClaimedDb({
       packages: [{ ...executingPackage }],
       entities: [{ ...workEntity }],
     });
@@ -598,7 +622,7 @@ describe("Host execution route", () => {
         reconciliation: { finding: "Looks done", work_status: "completed" },
       }),
       { DB: db, HYPERDRIVE: hyperdrive },
-      actor
+      outcomeActor
     );
     expect(res?.status).toBe(200);
     const work = (db as unknown as { _entities: Row[] })._entities.find(
@@ -608,7 +632,7 @@ describe("Host execution route", () => {
   });
 
   it("an unobservable success report stays unverified", async () => {
-    const db = createDb({
+    const db = createClaimedDb({
       packages: [{ ...executingPackage }],
       entities: [{ ...workEntity }],
     });
@@ -621,7 +645,7 @@ describe("Host execution route", () => {
         evidence: [],
       }),
       { DB: db, HYPERDRIVE: hyperdrive },
-      actor
+      outcomeActor
     );
     expect(res?.status).toBe(200);
     const body = (await res!.json()) as { verification?: { state: string }; reconciled: boolean; evidence_entity: string };
@@ -640,6 +664,21 @@ describe("Host execution route", () => {
     expect(ev!.status).toBe("host_reported_success");
   });
 
+  it.each([
+    actor,
+    { ...outcomeActor, userId: "another-principal" },
+    { ...outcomeActor, hostAdapter: "another-host" },
+    { ...outcomeActor, tenantId: "another-tenant" },
+  ])("rejects outcome and replay from a non-owning principal %j before writes", async (reporter) => {
+    const db = createClaimedDb({ packages: [{ ...executingPackage }], entities: [{ ...workEntity }] });
+    const response = await routeHostExecutionRequest(outcomeRequest({
+      handoff_id: executingPackage.package_id, status: "success", source: "devin", idempotency_key: "foreign-report",
+    }), { DB: db, HYPERDRIVE: hyperdrive }, reporter);
+    expect([403, 404]).toContain(response?.status);
+    expect(db._inserted).toEqual([]);
+    expect(canonicalWrites).toEqual([]);
+  });
+
   const observableReadPackage = {
     ...executingPackage,
     package_id: "pkg-read-verified",
@@ -656,15 +695,16 @@ describe("Host execution route", () => {
   };
 
   it.each([true, false])("reports reconciliation only when independently verified read evidence is canonical (binding=%s)", async (bound) => {
-    const db = createDb({ packages: [{ ...observableReadPackage }], entities: [{ ...workEntity }, { ...observedAccount }] });
+    const db = createClaimedDb({ packages: [{ ...observableReadPackage }], entities: [{ ...workEntity }, { ...observedAccount }] });
     const response = await routeHostExecutionRequest(outcomeRequest({
       handoff_id: observableReadPackage.package_id, status: "success", source: "devin",
       idempotency_key: `read-${bound}`, evidence: [],
-    }), { DB: db, ...(bound ? { HYPERDRIVE: hyperdrive } : {}) }, actor);
+    }), { DB: db, ...(bound ? { HYPERDRIVE: hyperdrive } : {}) }, outcomeActor);
     expect(response?.status).toBe(200);
     const result = await response!.json() as { verification: { state: string }; reconciled: boolean; evidence_entity: string | null };
     expect(result.verification.state).toBe("reconciled");
     expect(result.reconciled).toBe(bound);
+    expect((result as { package_state?: string }).package_state).toBe(bound ? "COMPLETED" : "AWAITING_OUTCOME");
     if (bound) expect(result.evidence_entity).toMatch(/^ent_ev_/);
     else expect(result.evidence_entity).toBeNull();
   });
@@ -675,14 +715,14 @@ describe("Host execution route", () => {
       work: { id: "ent_work_cz_production_health" },
       resolved_routes: [{ capabilityId: "crm.account.update", provider: "salesforce" }],
     }) };
-    const db = createDb({ packages: [pkg], entities: [{ ...workEntity }] });
+    const db = createClaimedDb({ packages: [pkg], entities: [{ ...workEntity }] });
     const response = await routeHostExecutionRequest(outcomeRequest({
       handoff_id: pkg.package_id, status: "success", source: "devin", idempotency_key: "reporter-only",
       evidence: [{ kind: "crm_account", details: { operation: "update", target_type: "salesforce_account", target_id: "acct-7" } }],
       reconciliation: { work_status: "resolved", observed_effects: [{
         kind: "crm_account", operation: "update", target_type: "salesforce_account", target_id: "acct-7",
       }] },
-    }), { DB: db, HYPERDRIVE: hyperdrive }, actor);
+    }), { DB: db, HYPERDRIVE: hyperdrive }, outcomeActor);
     expect(response?.status).toBe(200);
     const result = await response!.json() as { verification: { state: string }; reconciled: boolean; evidence_entity: string };
     expect(result.verification.state).toBe("unverifiable");
@@ -694,7 +734,7 @@ describe("Host execution route", () => {
 
   it("re-verifies stored replay claims and clears a stale verified timestamp", async () => {
     const pkg = { ...executingPackage, state: "COMPLETED" };
-    const db = createDb({
+    const db = createClaimedDb({
       packages: [pkg], entities: [{ ...workEntity }],
       outcomes: [{
         id: "old-outcome", package_id: pkg.package_id, status: "success", idempotency_key: "replay-unverified",
@@ -704,10 +744,11 @@ describe("Host execution route", () => {
     });
     const response = await routeHostExecutionRequest(outcomeRequest({
       handoff_id: pkg.package_id, status: "success", source: "devin", idempotency_key: "replay-unverified",
-    }), { DB: db, HYPERDRIVE: hyperdrive }, actor);
+    }), { DB: db, HYPERDRIVE: hyperdrive }, outcomeActor);
     expect(response?.status).toBe(200);
     const result = await response!.json() as { duplicate: boolean; verification: { state: string }; reconciled: boolean; evidence_entity: string };
     expect(result.duplicate).toBe(true);
+    expect((result as { package_state?: string }).package_state).toBe("AWAITING_OUTCOME");
     expect(result.verification.state).toBe("unverifiable");
     expect(result.reconciled).toBe(false);
     expect(result.evidence_entity).toMatch(/^ent_ev_/);

@@ -44,6 +44,7 @@ const mockModels = [
     discovered_via: "dynamic_discovery",
     attestation_level: "server_verified",
     authorization_state: "authorized",
+    status: "ready",
     health_status: "healthy",
   },
   {
@@ -59,6 +60,7 @@ const mockModels = [
     discovered_via: "dynamic_discovery",
     attestation_level: "server_verified",
     authorization_state: "authorized",
+    status: "ready",
     health_status: "healthy",
   },
   {
@@ -74,6 +76,7 @@ const mockModels = [
     discovered_via: "dynamic_discovery",
     attestation_level: "server_verified",
     authorization_state: "authorized",
+    status: "ready",
     health_status: "healthy",
   },
   {
@@ -89,6 +92,7 @@ const mockModels = [
     discovered_via: "host_report",
     attestation_level: "self_reported",
     authorization_state: "authorized",
+    status: "ready",
     health_status: "healthy",
   },
 ];
@@ -165,7 +169,7 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
       expect(selector.value).toBe("deepseek:deepseek-r1");
     });
 
-    it("falls back to platform:gateway-default when /api/ai/models returns empty list", async () => {
+    it("keeps model discovery empty without inventing a platform route", async () => {
       fetchMock.mockImplementation((url: string) => {
         if (String(url).includes("/api/ai/models")) {
           return Promise.resolve({
@@ -179,13 +183,13 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
       render(<TwinChatView />);
 
       await waitFor(() => {
-        const selector = screen.getByTestId("twin-model-selector") as HTMLSelectElement;
-        expect(selector.value).toBe("platform:gateway-default");
-        expect(selector.options[0].textContent).toContain("platform-default-model");
+        expect(screen.queryByTestId("twin-model-selector")).toBeNull();
+        expect(screen.getByTestId("activation-required-link")).toBeTruthy();
+        expect(screen.getByRole("status").textContent).toContain("authorized model connection");
       });
     });
 
-    it("falls back gracefully to platform:gateway-default when /api/ai/models network error occurs", async () => {
+    it("keeps unavailable discovery non-executable after network failure", async () => {
       fetchMock.mockImplementation((url: string) => {
         if (String(url).includes("/api/ai/models")) {
           return Promise.reject(new Error("Network offline"));
@@ -196,10 +200,21 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
       render(<TwinChatView />);
 
       await waitFor(() => {
-        const selector = screen.getByTestId("twin-model-selector") as HTMLSelectElement;
-        expect(selector.value).toBe("platform:gateway-default");
+        expect(screen.queryByTestId("twin-model-selector")).toBeNull();
+        expect(screen.getByTestId("activation-required-link")).toBeTruthy();
+        expect(screen.getByRole("status").textContent).toContain("authorized model connection");
       });
     });
+  });
+
+  it.each(["discovered", "revoked", undefined])("never sends through a route whose readiness is %s", async (status) => {
+    fetchMock.mockImplementation((url: string) => Promise.resolve({ ok: true, json: async () => ({ models: [{ ...mockModels[0], status }] }) }));
+    render(<TwinChatView />);
+    await screen.findByTestId("twin-model-selector");
+    fireEvent.change(screen.getByTestId("composer-input"), { target: { value: "Review the work" } });
+    fireEvent.click(screen.getByTestId("assign-goal-btn"));
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/ai/chat"))).toBe(false);
+    expect(screen.getByRole("status").textContent).toContain("authorized model connection");
   });
 
   describe("2. Active Agentic Tool Drawer & 29 MCP Tools", () => {
@@ -402,6 +417,7 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
         />
       );
 
+      await screen.findByTestId("twin-model-selector");
       // Attach Account and KPI
       fireEvent.click(screen.getByTestId("attach-account-btn"));
       fireEvent.click(screen.getByTestId("select-account-acc_acme_corp"));
@@ -471,6 +487,7 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
       const input = screen.getByTestId("composer-input");
       fireEvent.change(input, { target: { value: "Triage deal slippage" } });
 
+      await screen.findByTestId("twin-model-selector");
       fireEvent.click(screen.getByTestId("assign-goal-btn"));
 
       await waitFor(() => {
@@ -494,13 +511,14 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
 
     it.each([409, 202])("shows no successful execution trace for a %s response", async status => {
       fetchMock.mockImplementation((url: string) => Promise.resolve({
-        ok: status < 400, status,
+        ok: !String(url).includes("/api/ai/chat") || status < 400, status: String(url).includes("/api/ai/chat") ? status : 200,
         json: () => Promise.resolve(String(url).includes("/api/ai/chat")
           ? { response: "Connected model not ready", context_state: "activation_required" }
           : { models: mockModels }),
       }));
       render(<TwinChatView />);
       fireEvent.change(screen.getByTestId("composer-input"), { target: { value: "Review quota" } });
+      await screen.findByTestId("twin-model-selector");
       fireEvent.click(screen.getByTestId("assign-goal-btn"));
       await waitFor(() => expect(screen.getByText("Connected model not ready")).toBeDefined());
       expect(screen.queryByTestId("toggle-trace-btn")).toBeNull();
@@ -582,6 +600,7 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
 
       const input = screen.getByTestId("composer-input");
       fireEvent.change(input, { target: { value: "Review quota pacing" } });
+      await screen.findByTestId("twin-model-selector");
       fireEvent.click(screen.getByTestId("assign-goal-btn"));
 
       await waitFor(() => {

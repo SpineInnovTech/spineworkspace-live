@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Local Web identity, tenant isolation, approval and verified-outcome contracts.
+# Provider execution and fresh-user browser acceptance are separate release gates.
+set -euo pipefail
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+unset DATABASE_URL
+export NODE_OPTIONS="${NODE_OPTIONS:-} --experimental-sqlite"
+
+pnpm --filter @spineworkspace/web typecheck
+
+tests=(
+  'app/api/workbench/tool/[tool]/route.test.ts'
+  'app/api/workbench/tool/[tool]/route.authority.test.ts'
+  'app/api/capability/prepare/route.test.ts'
+  'app/api/capability/plan/route.test.ts'
+  'app/api/capability/approve/route.test.ts'
+  'app/api/capability/execute/route.test.ts'
+  'app/api/capability/verify-receipt/route.test.ts'
+  'lib/capability/actor.test.ts'
+  'lib/capability/authority-store-isolation.test.ts'
+  'lib/capability/authority-store-runtime-target.test.ts'
+  'lib/capability/inbox-authority.test.ts'
+  'lib/inbox-list.test.ts'
+  'lib/inbox-action.test.ts'
+  'lib/workbench/governed-capability-flow.test.ts'
+  'components/workbenches/inbox-workbench.test.tsx'
+  'components/workbenches/approvals-workbench.test.tsx'
+  'components/projections/work-region-slots.test.tsx'
+  'components/projections/capability-input-review.test.tsx'
+  'components/core/auth/auth-provider.test.tsx'
+  'components/l1/sales/leads-view.test.tsx'
+  'components/l1/domain-view-runtime-registry.test.ts'
+)
+# Vitest accepts partially unmatched filters. A missing required suite must fail.
+for file in "${tests[@]}"; do
+  [[ -f "apps/web/$file" ]] || { echo "Missing required Web authority suite: $file" >&2; exit 1; }
+done
+pnpm --filter @spineworkspace/web exec vitest run "${tests[@]}"

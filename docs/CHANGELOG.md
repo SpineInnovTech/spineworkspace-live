@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-27 — Repair execution authority, private continuity and release gates
+
+- Recheck membership, consent, approver and immutable policy before dispatch; bind host claims to one principal and keep outcomes pending until independent verification and canonical persistence. Remove same-host approval bypass instructions, fabricated provider results and cross-scope memory access.
+- Correct Inbox source queries, Founder Ops identity and Sales lead projection; replace invented Twin/host activity with observed state. Secure Signals ingress and subscriber delivery with tenant authority, exact endpoints and durable retry receipts. Make affected execution, identity, continuity, Signals and evidence checks hard CI gates.
+- Collect and review explicit capability inputs, preserve canonical pending outcomes, and remove seeded demo authority, cross-workspace plan access and fabricated approval cards. Restore mobile work space and keyboard navigation. Close generic production-publisher bypasses; require the scoped Web authority gate in the protected release path.
+- Proof and remaining acceptance gates: [production readiness blocker repairs](evidence/2026-10-27/production-readiness-blocker-repairs.md). Local tests do not prove production: actual model/host execution, durable action resume, TEST fleet/resources and fresh live acceptance remain blocked. No live publication or migration. Path: SPINE-AUTH → SPINE-GOV → SPINE-EXEC → SPINE-VERIFY → SPINE-MEM → SPINE-UI → SPINE-OPS.
+
 ## 2026-10-27 — Preserve governed Inbox intent and truthful outcomes
 
 - Execute only structured source proposals with stable retry identity, obtain actual approval tokens and keep accepted/unverified outcomes pending. Reset stale selected-item state and prevent repeated dispatch across regenerated plans.
@@ -1788,7 +1795,7 @@ architecture decisions
 - **[SPINE-OPS · SPINE-PROJ]** TEST lane projection inventory + deploy gates: `cloudflare-test.yaml` uses worker script **`projection-test`**; config-fabric omits external `PROJECTION_AUTHORITY` service binding (One Access authority on gateway via `enable_ctx_exports`); deploy readiness allows missing PA on test with documented loopback path.
 
   Proof: `pnpm --filter @spineworkspace/config-fabric test` — 20/20 pass
-  Proof: `SPINE_ENV=test pnpm fabric:check` — PASS (`docs/evidence/2026-10-07/t1-fabric-check-post-pa-loopback.log`)
+  Proof: `SPINE_ENV=test pnpm fabric:check` — historically reported PASS; the named `t1-fabric-check-post-pa-loopback.log` was not retained in this checkout. This historical claim is not accepted as current release evidence.
   Proof: `node scripts/p0-6-deploy-readiness.mjs` — `ready_for_deploy_attempt: true`
   Proof: `pnpm run release:deploy -- --environment test --service gateway --allow-wrangler-warnings` — gateway-test `5d8509f1-ed3b-43e2-b54b-5e4214ed8a1e`
   Boundary: T1/T2/T3 tiers remain **NO-GO** until live dry-run PASS with valid session; `projection-test` worker deploy still blocked (module format)
@@ -1967,7 +1974,7 @@ architecture decisions
   Proof: `pnpm fabric:check` — PASS; `pnpm --filter @spineworkspace/gateway exec vitest run src/effective-config-boot.test.ts src/session-context.test.ts src/ingest-flow-order.test.ts` — 6/6 pass; `apps/web` `proxy.test.ts` — 49/49 pass
   Boundary: test deploy bundle asset wiring not performed; gateway full suite 2 pre-existing failures unchanged.
   Trace: SPINE-OPS · SPINE-AUTH · SPINE-UI · SPINE-DOC
-  Evidence: docs/evidence/2026-10-06/runtime-alignment-*.md
+  Evidence: docs/evidence/2026-10-06/runtime-alignment-baseline.md, docs/evidence/2026-10-06/runtime-alignment-shadow-boot.md, docs/evidence/2026-10-06/runtime-alignment-session-order.md
 
 - **[SPINE-ECO · SPINE-UI · SPINE-CAP]** Platform Activation Wiring P1: shared `@spineworkspace/contracts` platform evidence types, Gateway `GET /api/v1/workbench/mcp-pool`, workbench-config surface bindings, and Workbench Platform pages wired to authenticated BFFs (ecosystem, activation readiness, capability plans, MCP pool read-only). Connected Ecosystem no longer fabricates authority from host-discovery; control-plane nav opens via env origin.
 

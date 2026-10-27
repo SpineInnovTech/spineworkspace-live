@@ -13,8 +13,14 @@ import {
 
 export const runtime = "nodejs";
 
-function governUrl(): string {
-  return process.env.GOVERN_URL || "https://govern-test.connect-a1b.workers.dev";
+function governUrl(): string | null {
+  const configured = process.env.GOVERN_URL?.trim();
+  if (!configured) return null;
+  try {
+    const endpoint = new URL(configured);
+    if (!["http:", "https:"].includes(endpoint.protocol) || endpoint.username || endpoint.password) return null;
+    return configured.replace(/\/+$/, "");
+  } catch { return null; }
 }
 
 export async function GET(request: NextRequest) {
@@ -43,8 +49,10 @@ export async function GET(request: NextRequest) {
   // 1. If remote Govern is configured, try remote Govern first
   const governSecret = process.env.GOVERN_SERVICE_SECRET;
   if (governSecret && governSecret.trim().length > 0) {
+    const endpoint = governUrl();
+    if (!endpoint) return NextResponse.json({ error: "governance_endpoint_unconfigured" }, { status: 503 });
     try {
-      const res = await fetch(`${governUrl()}/v1/capability/plans/${encodeURIComponent(planId)}`, {
+      const res = await fetch(`${endpoint}/v1/capability/plans/${encodeURIComponent(planId)}`, {
         headers: {
           "Content-Type": "application/json",
           ...actorHeaders(actor),
@@ -52,14 +60,22 @@ export async function GET(request: NextRequest) {
         },
         signal: AbortSignal.timeout(5000),
       });
+      // An explicit authority denial cannot be overridden by a cached record.
+      if (!res.ok && res.status >= 400 && res.status < 500) {
+        return NextResponse.json(
+          { error: res.status === 404 ? "plan_not_found" : "plan_access_denied" },
+          { status: res.status }
+        );
+      }
       if (res.ok) {
         const body = (await res.json().catch(() => ({}))) as {
           plan?: PreparedPlan;
           found?: boolean;
         };
-        if (body?.plan) {
-          plan = body.plan;
+        if (!body?.plan) {
+          return NextResponse.json({ error: "plan_not_found" }, { status: 404 });
         }
+        plan = body.plan;
       }
     } catch {
       // Remote govern unavailable; fall back to local store
@@ -78,8 +94,19 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  if (plan.id !== planId || plan.tenantId !== actor.tenantId ||
+      !plan.workspaceId || plan.workspaceId !== actor.workspaceId) {
+    return NextResponse.json({ error: "plan_access_denied" }, { status: 403 });
+  }
+
   if (decisionId) {
     decision = await getGovernanceDecision(decisionId, actor.tenantId);
+    if (!decision) return NextResponse.json({ error: "governance_decision_not_found" }, { status: 404 });
+    const authority = decision as StoredGovernanceDecision & { workspaceId?: string; executionPlanId?: string };
+    if (decision.id !== decisionId || decision.tenantId !== actor.tenantId ||
+        authority.workspaceId !== actor.workspaceId || authority.executionPlanId !== plan.id) {
+      return NextResponse.json({ error: "plan_decision_authority_mismatch" }, { status: 403 });
+    }
   }
 
   return NextResponse.json({

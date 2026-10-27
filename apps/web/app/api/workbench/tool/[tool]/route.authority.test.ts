@@ -112,7 +112,7 @@ describe("Inbox tool authority boundary", () => {
     const response = await POST(request(), inboxParams);
     expect(response.status).toBe(200);
     expect(storage.readInbox).toHaveBeenCalledOnce();
-    expect(storage.readInbox).toHaveBeenCalledWith(actor.tenant_id);
+    expect(storage.readInbox).toHaveBeenCalledWith(actor.tenant_id, "all");
     expect((await response.json()).items).toEqual([{ id: "email_allowed", source: "email", subject: "Authorized email" }]);
   });
 
@@ -123,7 +123,7 @@ describe("Inbox tool authority boundary", () => {
     expect(response.status).toBe(200);
     expect(mcp).toHaveBeenCalledTimes(2);
     expect(storage.readInbox).toHaveBeenCalledOnce();
-    expect(storage.readInbox).toHaveBeenCalledWith(actor.tenant_id);
+    expect(storage.readInbox).toHaveBeenCalledWith(actor.tenant_id, "all");
     expect((await response.json()).items[0].id).toBe("email_allowed");
   });
 });

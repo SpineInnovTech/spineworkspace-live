@@ -61,6 +61,10 @@ async function fixture(t, options = {}) {
   }
   const calls = [];
   let active = PREVIOUS;
+  let exists = !options.absent;
+  let marker;
+  let deleted = false;
+  let settingsReads = 0;
   const env = {
     CIRCLE_SHA1: SHA,
     CLOUDFLARE_ACCOUNT_ID: "3b815e3cd31a7ce892c2c65ea8873387",
@@ -71,6 +75,11 @@ async function fixture(t, options = {}) {
   const deps = {
     root,
     env,
+    readConfig: () => ({ env: { test: {
+      name: "spineworkspace-marketing-test", workers_dev: false, preview_urls: false,
+      routes: [{ pattern: "marketing-site.test.spineworkspace.com", custom_domain: true }],
+      ...options.config,
+    } } }),
     run: async (command, args) => {
       calls.push([command, ...args]);
       if (command === "git")
@@ -79,7 +88,10 @@ async function fixture(t, options = {}) {
         throw new Error("build failed");
       if (options.failPreflight && args.includes("--dry-run")) throw new Error("preflight failed");
       if (args.includes("opennextjs-cloudflare")) {
+        if (options.failBeforeCreation) throw new Error("upload failed before mutation");
         active = CURRENT;
+        exists = true;
+        marker = args[args.indexOf("--message") + 1];
         if (options.breakReceipt) {
           await rm(env.FRONTEND_RELEASE_REPORT_DIR, { recursive: true });
           await writeFile(env.FRONTEND_RELEASE_REPORT_DIR, "blocked");
@@ -99,8 +111,33 @@ async function fixture(t, options = {}) {
       }
       return "";
     },
-    fetch: async () => {
-      calls.push(["fetch"]);
+    fetch: async (url, init = {}) => {
+      calls.push(["fetch", url, init.method || "GET"]);
+      const ok = (result) => ({ ok: true, status: 200, json: async () => ({ success: true, result }) });
+      if (url.endsWith("/settings")) {
+        settingsReads++;
+        if (options.raceBeforeDeploy && settingsReads > 2) exists = true;
+        if (options.absenceError) return { ok: false, status: options.absenceError,
+          json: async () => ({ success: false, errors: [{ code: options.errorCode || 10007 }] }) };
+        return exists ? ok({}) : { ok: false, status: 404,
+          json: async () => ({ success: false, errors: [{ code: 10007 }] }) };
+      }
+      if (url.includes("/domains?")) {
+        if (url.includes("hostname=")) return ok(options.occupiedHost ? [{ service: "other" }] : []);
+        return ok(exists ? [{ service: "spineworkspace-marketing-test",
+          hostname: options.foreignDomain ? "foreign.test.spineworkspace.com" : "marketing-site.test.spineworkspace.com" }] : []);
+      }
+      if (url.includes("/versions?")) return ok({ items: [
+        { id: CURRENT, number: 1 }, ...(options.extraVersion ? [{ id: PREVIOUS, number: 2 }] : []),
+      ] });
+      if (url.endsWith(`/versions/${CURRENT}`)) return ok({ id: CURRENT, number: 1,
+        annotations: { "workers/message": options.foreignMarker ? "foreign" : marker } });
+      if (init.method === "DELETE") {
+        assert.ok(exists);
+        deleted = true;
+        exists = false;
+        return ok(null);
+      }
       return {
         ok: true,
         json: async () =>
@@ -111,6 +148,7 @@ async function fixture(t, options = {}) {
   return {
     deps,
     calls,
+    deleted: () => deleted,
     receipt: () =>
       readFile(join(env.FRONTEND_RELEASE_REPORT_DIR, "marketing-test.json"), "utf8").then(
         JSON.parse
@@ -200,4 +238,67 @@ test("live production stays in the protected production executor", async (t) => 
   for (const target of ["web", "marketing"])
     await assert.rejects(publishFrontend(target, "prod", "false", f.deps), /circleci-production/);
   assert.equal(f.calls.length, 0);
+});
+
+
+test("explicit TEST bootstrap records the owned first version and source marker", async (t) => {
+  const f = await fixture(t, { absent: true, env: { FRONTEND_TEST_BOOTSTRAP: "true" } });
+  const result = await publishFrontend("marketing", "test", "false", f.deps);
+  assert.equal(result.mode, "bootstrap");
+  assert.equal(result.previous_version, null);
+  assert.equal(result.published_version, CURRENT);
+  assert.equal(result.status, "entry_verified");
+  assert.match(result.bootstrap_marker, /^spine-test-bootstrap:[a-f0-9-]+:a{40}$/);
+  assert.deepEqual(result.bootstrap_hosts, ["marketing-site.test.spineworkspace.com"]);
+  assert.equal(f.deleted(), false);
+});
+
+for (const [name, options] of Object.entries({
+  existing: {},
+  forbidden: { absent: true, absenceError: 403 },
+  notFoundWrongCode: { absent: true, absenceError: 404, errorCode: 7003 },
+  occupiedHostname: { absent: true, occupiedHost: true },
+  appearedBeforeDeploy: { absent: true, raceBeforeDeploy: true },
+  productionHostname: { absent: true, config: { routes: [{ pattern: "spineworkspace.com", custom_domain: true }] } },
+  publicPreview: { absent: true, config: { workers_dev: true } },
+  wrongIdentity: { absent: true, config: { name: "spineworkspace-marketing" } },
+})) {
+  test(`bootstrap ${name} cannot publish or delete`, async (t) => {
+    const f = await fixture(t, { ...options, env: { FRONTEND_TEST_BOOTSTRAP: "true" } });
+    await assert.rejects(publishFrontend("marketing", "test", "false", f.deps));
+    assert.equal(mutates(f.calls), false);
+    assert.equal(f.deleted(), false);
+  });
+}
+
+for (const options of [{ failDeploy: true }, { failSmoke: true }, { failSmoke: true, breakReceipt: true }]) {
+  test(`owned failed bootstrap cleans up without a rollback version ${JSON.stringify(options)}`, async (t) => {
+    const f = await fixture(t, { ...options, absent: true, env: { FRONTEND_TEST_BOOTSTRAP: "true" } });
+    await assert.rejects(publishFrontend("marketing", "test", "false", f.deps), /bootstrap_removed/);
+    assert.equal(f.deleted(), true);
+    assert.equal(f.calls.some(c => c.includes("rollback")), false);
+  });
+}
+for (const options of [{ foreignMarker: true }, { extraVersion: true }, { foreignDomain: true }]) {
+  test(`bootstrap ownership conflict refuses cleanup ${JSON.stringify(options)}`, async (t) => {
+    const f = await fixture(t, { ...options, absent: true, env: { FRONTEND_TEST_BOOTSTRAP: "true" } });
+    await assert.rejects(publishFrontend("marketing", "test", "false", f.deps), /bootstrap_cleanup_blocked/);
+    assert.equal(f.deleted(), false);
+  });
+}
+test("failed bootstrap before upload confirms absence without deletion", async (t) => {
+  const f = await fixture(t, { absent: true, failBeforeCreation: true, env: { FRONTEND_TEST_BOOTSTRAP: "true" } });
+  await assert.rejects(publishFrontend("marketing", "test", "false", f.deps), /bootstrap_not_created/);
+  assert.equal(f.deleted(), false);
+});
+test("bootstrap cannot target production, including dry runs", async (t) => {
+  const f = await fixture(t, { env: { FRONTEND_TEST_BOOTSTRAP: "true" } });
+  await assert.rejects(publishFrontend("marketing", "prod", "true", f.deps), /restricted to TEST/);
+  assert.equal(f.calls.length, 0);
+});
+test("bootstrap dry run never reads or changes remote resources", async (t) => {
+  const f = await fixture(t, { env: { FRONTEND_TEST_BOOTSTRAP: "true" } });
+  const result = await publishFrontend("marketing", "test", "true", f.deps);
+  assert.equal(result.published, false);
+  assert.equal(f.calls.some(c => c[0] === "fetch"), false);
 });

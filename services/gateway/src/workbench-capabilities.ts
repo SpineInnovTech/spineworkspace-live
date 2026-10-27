@@ -1649,13 +1649,6 @@ async function resolveCapabilities(
   if (!env.DB) return json({ error: "capability_service_unavailable" }, 503);
 
   try {
-    if (!(await readSecret(env.NANGO_SECRET_KEY))) {
-      throw new CapabilityError(
-        503,
-        "provider_runtime_unavailable",
-        "The connected capability runtime is not configured."
-      );
-    }
     const [activeContext, manifest] = await Promise.all([
       getActiveContext(env.DB, actor),
       getActivatedRuntimeManifest(env.DB, actor.tenantId),
@@ -1665,6 +1658,11 @@ async function resolveCapabilities(
     for (const definition of WORKBENCH_CAPABILITIES) {
       const route = routeForDefinition(manifest, definition);
       if (!route) continue;
+      // Discovery must admit the same runtime as preparation. Governed
+      // capabilities sign with SERVICE_SECRET; only Nango routes require a
+      // Nango key. Missing runtime authority never exposes an executable action.
+      const { secret } = await resolvePlanSigningSecret(env, definition.id);
+      if (!secret) continue;
       // Canonical authority gate — a capability the fabric cannot resolve for
       // this tenant right now (revoked projection, drifted plane) is never
       // offered to the browser.

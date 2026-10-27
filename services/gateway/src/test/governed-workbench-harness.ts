@@ -308,6 +308,7 @@ export function writeGovernedE2eJwt(jwt: string): void {
 
 export function buildGovernedChainServices() {
   const chainDb = new ChainDb();
+  chainDb.seedHumanAuthority(governedTenantId, "wsp_tenant-a", [ACTOR]);
   chainDb.seedConnection({
     ...SALESFORCE_CONNECTION,
     tenant_id: governedTenantId,

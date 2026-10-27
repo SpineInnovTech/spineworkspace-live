@@ -149,6 +149,7 @@ describe("Workbench approve enters Govern → Hermes → Connector", () => {
     );
 
     const chainDb = new ChainDb();
+  chainDb.seedHumanAuthority(TENANT, WORKSPACE, [ACTOR]);
     chainDb.seedConnection({ ...SALESFORCE_CONNECTION, tenant_id: TENANT, workspace_id: WORKSPACE });
     const provider = new ProviderTransport();
     provider.seedRecord(ACCOUNT_REF, { Id: ACCOUNT_REF, Status: "Prospect", Rating: "Warm" });

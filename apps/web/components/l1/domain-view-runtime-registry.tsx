@@ -394,6 +394,7 @@ export const runtimeDomainViewMap: Record<string, Record<string, ComponentType>>
     health: load(() => import("./revops/revops-views"), "MetricsView"),
   },
   sales: {
+    leads: load(() => import("./sales/leads-view"), "SalesLeadsView"),
     dashboard: load(() => import("./salesops/dashboard"), "SalesOpsDashboard"),
     "sales-today": load(() => import("./salesops/dashboard"), "SalesOpsDashboard"),
     pipeline: load(() => import("./salesops/views/pipeline-view"), "PipelineView"),
@@ -408,6 +409,7 @@ export const runtimeDomainViewMap: Record<string, Record<string, ComponentType>>
     "business-context": load(() => import("./sales/business-context"), "BusinessContextView"),
   },
   salesops: {
+    leads: load(() => import("./sales/leads-view"), "SalesLeadsView"),
     dashboard: load(() => import("./salesops/dashboard"), "SalesOpsDashboard"),
     pipeline: load(() => import("./salesops/views/pipeline-view"), "PipelineView"),
     deals: load(() => import("@/components/domain-views/salesops/views/deals-view"), "DealsView"),

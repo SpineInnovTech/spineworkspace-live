@@ -10,10 +10,9 @@
  * its /invoke surface is protected by the pool API-key guard. Hermes never
  * sees provider credentials.
  *
- * `observe` is deliberately conservative: an MCP invocation result is the
- * provider response for THIS call, not proof that canonical state changed.
- * Observed effects are surfaced only when the response explicitly carries
- * them; otherwise reconciliation refuses to report completion (ack ≠ done).
+ * An invocation response is an executor claim. The Pool currently exposes no
+ * separately authorized readback contract, so this adapter cannot certify
+ * its own dispatch response as an independently observed business outcome.
  */
 
 import type {
@@ -57,6 +56,7 @@ export class MCPPoolCapabilityAdapter implements ProviderCapabilityAdapter {
             tenantId: request.plan.tenantId,
             workspaceId: request.plan.workspaceId,
             actorId: request.plan.actorId,
+            userId: request.plan.actorId,
             executionPlanId: request.plan.id,
             idempotencyKey: request.idempotencyKey,
             connectionId: request.connectionId,
@@ -101,12 +101,12 @@ export class MCPPoolCapabilityAdapter implements ProviderCapabilityAdapter {
 
   async observe(
     _request: ProviderDispatch,
-    dispatchResult: ProviderDispatchResult
+    _dispatchResult: ProviderDispatchResult
   ): Promise<readonly ObservedEffect[]> {
-    // The dispatch response is the provider reality we have. Effects are
-    // surfaced only when explicitly present — never inferred from success.
-    const raw = dispatchResult.raw as { observed_effects?: ObservedEffect[] } | undefined;
-    return Array.isArray(raw?.observed_effects) ? raw!.observed_effects : [];
+    // A field named observed_effects is still part of the dispatch response.
+    // Do not let an executor choose its own verification result. Completion
+    // requires a separately authorized provider readback/event contract.
+    return [];
   }
 
   private headers(request?: ProviderDispatch): Record<string, string> {

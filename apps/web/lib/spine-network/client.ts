@@ -101,6 +101,8 @@ export interface InboxListRequest {
 }
 
 export interface InboxListResponse {
+  /** Source failures must remain visible even when other sources returned items. */
+  unavailableSources?: Array<"email" | "signals">;
   items: Array<{
     id: string;
     source: string;

@@ -4,13 +4,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const inboxState = {
   items: [] as Array<Record<string, unknown>>,
+  unavailableSources: undefined as Array<"email" | "signals"> | undefined,
   isLoading: false,
   error: undefined as unknown,
 };
 
 vi.mock("@/lib/spine-network/hooks", () => ({
   useInboxList: () => ({
-    data: { items: inboxState.items, total: inboxState.items.length },
+    data: { items: inboxState.items, total: inboxState.items.length, unavailableSources: inboxState.unavailableSources },
     isLoading: inboxState.isLoading,
     error: inboxState.error,
     mutate: async () => undefined,
@@ -27,6 +28,7 @@ afterEach(() => {
   inboxState.items = [];
   inboxState.isLoading = false;
   inboxState.error = undefined;
+  inboxState.unavailableSources = undefined;
 });
 
 describe("InboxWorkbench", () => {
@@ -58,6 +60,22 @@ describe("InboxWorkbench", () => {
     expect(screen.getAllByText("Ada Lovelace").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Renewal note").length).toBeGreaterThan(0);
     expect(document.body.textContent).not.toMatch(/Item from email|% confidence/);
+  });
+
+  it("shows partial-source failure alongside available items and offers retry", () => {
+    inboxState.items = [{ id: "email-1", source: "email", subject: "Still available", preview: "Read me" }];
+    inboxState.unavailableSources = ["signals"];
+    render(<InboxWorkbench destination={destination} />);
+    expect(screen.getByRole("alert").textContent).toContain("signals items are unavailable");
+    expect(screen.getByRole("button", { name: "Retry inbox" })).toBeTruthy();
+    expect(screen.getAllByText("Still available").length).toBeGreaterThan(0);
+  });
+
+  it("keeps subjectless real mail visible without making up a customer inquiry", () => {
+    inboxState.items = [{ id: "email-1", source: "email", subject: "", fullContent: "Actual body", preview: "Preview" }];
+    render(<InboxWorkbench destination={destination} />);
+    expect(screen.getAllByText("No subject").length).toBeGreaterThan(0);
+    expect(screen.getByText("Actual body")).toBeTruthy();
   });
 
   const intent = {

@@ -9,6 +9,7 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fixtureIdentity, updateFixtureProfile } from "./mock-workspace-identity.mjs";
 
 const PORT = Number(process.env.IW_MOCK_GATEWAY_PORT ?? 8786);
 const HOST = process.env.IW_MOCK_GATEWAY_HOST ?? "127.0.0.1";
@@ -116,6 +117,14 @@ function agenticFor(projectionId) {
 }
 
 const VIEW_PROFILES = {
+  "account-360": {
+    projectionId: "account-success", department: "account-success", domain: "ACCOUNT_SUCCESS",
+    view: { id: "account-360", label: "Account 360", path: "account-360", kind: "canvas", entity: "account", description: "Authorized account context" },
+  },
+  leads: {
+    projectionId: "sales", department: "sales", domain: "REVENUE",
+    view: { id: "leads", label: "Leads", path: "leads", kind: "table", entity: "lead", description: "Authorized Sales leads" },
+  },
   tickets: {
     projectionId: "support",
     department: "support",
@@ -239,7 +248,7 @@ const VIEW_PROFILES = {
 function corsHeaders() {
   return {
     "access-control-allow-origin": "*",
-    "access-control-allow-methods": "GET,POST,PUT,OPTIONS",
+    "access-control-allow-methods": "GET,POST,PUT,PATCH,OPTIONS",
     "access-control-allow-headers": "authorization,content-type,x-correlation-id",
   };
 }
@@ -254,7 +263,7 @@ function json(res, status, body) {
   res.end(payload);
 }
 
-function profileForView(viewPath, projectionOverride = null) {
+function profileForView(viewPath, projectionOverride = null, identity = null) {
   const entry = VIEW_PROFILES[viewPath] ?? {
     projectionId: projectionOverride ?? "support",
     department: projectionOverride ?? "support",
@@ -279,21 +288,25 @@ function profileForView(viewPath, projectionOverride = null) {
         }
       : entry.view;
   const demoNorthwindId = "demo-uat-acme-acct-northwind";
+  // The governed harness owns a different focused account than the general demo.
+  const governedIdentity = identity?.tenant_id === "tenant-a" && identity?.user.id === "act_rep";
   const activeEntityId =
-    projectionId === "account-success" && view.entity === "account" ? demoNorthwindId : null;
+    projectionId === "account-success" && view.entity === "account"
+      ? governedIdentity ? "spine-acme" : demoNorthwindId
+      : null;
   return {
     status: "configured",
     projectionId,
     dimensions: {
-      tenantId: "tenant-demo",
-      workspaceId: "workspace-tenant-demo",
-      principalId: "principal-demo",
+      tenantId: identity?.tenant_id ?? "tenant-demo",
+      workspaceId: identity?.workspace_id ?? "workspace-tenant-demo",
+      principalId: identity?.user.id ?? "principal-demo",
       hostname: `${projectionId}.spineworkspace.com`,
       roleIds: [projectionId, "support-agent"],
       departmentIds: [projectionId, entry.department],
       industryId: "saas",
       activeEntityId,
-      activeWorkId: activeEntityId ? "demo-uat-acme-work-renewal-save" : null,
+      activeWorkId: activeEntityId && !governedIdentity ? "demo-uat-acme-work-renewal-save" : null,
       policySnapshotId: "policy-demo",
     },
     navigation: {
@@ -425,7 +438,7 @@ function mockGoalsContextPayload(tenantId, accountId) {
       goal_title: "Hold gross revenue retention at 92%+ this half (DEMO)",
       account_id: northwindId,
       result: "at_risk",
-      progress: 87.5,
+      progress: 0.875,
       explanation: "GRR at 87.5% vs 92% target — seeded demo fixture.",
       evaluated_at: stamp,
     },
@@ -483,7 +496,7 @@ function mockGoalsCanvasSlice() {
         goal_title: "Hold gross revenue retention at 92%+ this half (DEMO)",
         account_id: "demo-uat-acme-acct-northwind",
         result: "at_risk",
-        progress: 87.5,
+        progress: 0.875,
         explanation: "GRR at 87.5% vs 92% target — seeded demo fixture.",
         evaluated_at: stamp,
       },
@@ -493,7 +506,7 @@ function mockGoalsCanvasSlice() {
 }
 
 /** Minimal ActiveContextBundle for parseActiveContextBundle (apps/web). */
-function mockActiveContextBundle({ entityId, entityType, projectionId, viewId, route }) {
+function mockActiveContextBundle({ entityId, entityType, projectionId, viewId, route, identity }) {
   const stamp = new Date().toISOString();
   const uncertainty = {
     code: "demo_fixture",
@@ -520,11 +533,11 @@ function mockActiveContextBundle({ entityId, entityType, projectionId, viewId, r
   };
   return {
     contextId: `context-${entityId}`,
-    tenantId: "tenant-demo",
+    tenantId: identity.tenant_id,
     principal: {
-      principalId: "principal-demo",
+      principalId: identity.user.id,
       sessionId: "mock-session",
-      workspaceId: "workspace-tenant-demo",
+      workspaceId: identity.workspace_id,
       roles: ["account-success"],
       permissions: ["context:read"],
     },
@@ -725,14 +738,15 @@ function seedEntitiesForProfile(profile, { accountId = null } = {}) {
 
   if (projectionId === "account-success" && seedEntityType === "account") {
     const northwindId = "demo-uat-acme-acct-northwind";
-    const focusId = accountId ?? northwindId;
+    const focusId = accountId ?? profile.dimensions?.activeEntityId ?? northwindId;
+    const focusName = focusId === "spine-acme" ? "Acme Corp" : "Northwind Logistics (DEMO)";
     return {
       account: mapAuthorizedEntities(tenantId, "account", [
         {
           id: focusId,
           account_id: focusId,
-          account_name: "Northwind Logistics (DEMO)",
-          name: "Northwind Logistics (DEMO)",
+          account_name: focusName,
+          name: focusName,
           segment: "Enterprise",
           industry: "SaaS",
           csm: "Demo CSM",
@@ -926,6 +940,11 @@ function composePayload(profile, { workId = null, accountId = null } = {}) {
 }
 
 const server = createServer(async (req, res) => {
+  let governedToken = null;
+  if (GOVERNED_PROXY_BASE) {
+    try { governedToken = readFileSync(join(HERE, ".governed-e2e-jwt"), "utf8").trim(); } catch { /* harness not ready */ }
+  }
+  const identity = fixtureIdentity(req.headers.authorization, governedToken);
   const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
 
   if (req.method === "OPTIONS") {
@@ -942,7 +961,14 @@ const server = createServer(async (req, res) => {
   if (url.pathname === "/api/v1/projections/profile" && req.method === "GET") {
     const view = url.searchParams.get("view") ?? "tickets";
     const projectionHint = url.searchParams.get("projection");
-    json(res, 200, { profile: profileForView(view, projectionHint) });
+    if (!identity?.tenant_id) { json(res, 401, { error: "authentication_required" }); return; }
+    if (projectionHint && !identity.allowed_domains.includes(projectionHint)) { json(res, 403, { error: "projection_not_authorized" }); return; }
+    if (!projectionHint && !VIEW_PROFILES[view]) {
+      // The profile endpoint exists; its resolver returns invalid_view/200 for
+      // an unknown view in a known projection (an upstream route404 is an outage).
+      json(res, 200, { profile: { status: "invalid_view", projectionId: identity.work_profile?.projectionId ?? null, selectedView: null } }); return;
+    }
+    json(res, 200, { profile: profileForView(view, projectionHint, identity) });
     return;
   }
 
@@ -950,7 +976,9 @@ const server = createServer(async (req, res) => {
   if (composeMatch && req.method === "GET") {
     const view = url.searchParams.get("view") ?? "dashboard";
     const projectionId = decodeURIComponent(composeMatch[1]);
-    const profile = profileForView(view, projectionId);
+    if (!identity?.tenant_id) { json(res, 401, { error: "authentication_required" }); return; }
+    if (!identity.allowed_domains.includes(projectionId)) { json(res, 403, { error: "projection_not_authorized" }); return; }
+    const profile = profileForView(view, projectionId, identity);
     json(
       res,
       200,
@@ -959,6 +987,20 @@ const server = createServer(async (req, res) => {
         accountId: url.searchParams.get("account_id"),
       })
     );
+    return;
+  }
+
+  // Capability schemas/target are resolved by the actual governed harness.
+  // Never invent an activated capability when that harness is unavailable.
+  if (url.pathname === "/api/v1/workbench/capabilities/resolve" && req.method === "POST") {
+    if (!identity?.tenant_id) { json(res, 401, { error: "authentication_required" }); return; }
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    if (await governedGatewayReachable()) {
+      await forwardWorkbenchToGovernedGateway(req, res, url.pathname, url.search, body);
+      return;
+    }
+    json(res, 503, { error: "capability_authority_unavailable" });
     return;
   }
 
@@ -1387,42 +1429,46 @@ const server = createServer(async (req, res) => {
     return;
   }
 
+  // Empty authorized connection inventory: fixture projection rows are not a
+  // successful host sync. This models the real initial-data contract honestly.
+  if (url.pathname === "/api/v1/workspace/initial-data" && ["GET", "POST"].includes(req.method)) {
+    if (!identity?.tenant_id || identity.needsTenantSelection) {
+      json(res, identity ? 403 : 401, { error: "membership_required" }); return;
+    }
+    json(res, 200, { providers: [] });
+    return;
+  }
+
   if (url.pathname === "/api/v1/auth/me" && req.method === "GET") {
-    json(res, 200, {
-      tenant_id: "tenant-demo",
-      workspace_id: "workspace-tenant-demo",
-      tenant: { id: "tenant-demo", name: "Customer Zero Demo" },
-      user: {
-        id: "principal-demo",
-        email: "demo@test.local",
-        name: "Demo User",
-        role: "admin",
-      },
-      work_profile: {
-        role: "cs-manager",
-        industry: "saas",
-      },
-      allowed_domains: [
-        "account-success", "bizops", "finance", "it-admin", "marketing",
-        "personal", "procurement", "product-engineering", "revops", "salesops",
-        "service", "student-teacher", "leads", "support", "content",
-        "brandstore", "humanresources", "legal", "ops", "founderops",
-        "business-intelligence", "campaigns", "knowledge-management",
-        "technical-account-success", "book-of-records", "sales", "productengineering"
-      ],
-    });
+    json(res, identity ? 200 : 401, identity ?? { error: "authentication_required" });
+    return;
+  }
+
+  if (url.pathname === "/api/v1/auth/update" && req.method === "PATCH") {
+    let body;
+    try {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      body = JSON.parse(raw);
+    } catch { json(res, 400, { error: "invalid_json" }); return; }
+    const result = updateFixtureProfile(identity, body);
+    json(res, result.status, result.body);
     return;
   }
 
   if (url.pathname === "/api/v1/workbench/actor" && req.method === "GET") {
+    if (!identity?.tenant_id || identity.needsTenantSelection) {
+      json(res, identity ? 403 : 401, { error: "membership_required" });
+      return;
+    }
     json(res, 200, {
-      actor_id: "principal-demo",
+      actor_id: identity.user.id,
       actor_type: "human",
-      tenant_id: "tenant-demo",
-      workspace_id: "workspace-tenant-demo",
-      roles: ["owner", "admin", "approver"],
+      tenant_id: identity.tenant_id,
+      workspace_id: identity.workspace_id,
+      roles: [identity.user.role],
       permissions: ["*"],
-      accessible_domains: ["account-success", "sales", "productengineering", "support"]
+      accessible_domains: identity.allowed_domains,
     });
     return;
   }
@@ -1509,6 +1555,11 @@ const server = createServer(async (req, res) => {
       poolHealthy: true,
       services: [{ id: "iw-spine", name: "Spine MCP", healthy: true }],
       capabilities: [{ capability: "spine.entity.get", serviceId: "iw-spine" }],
+      discoveredEnvironments: [
+        { id: "fixture-chatgpt", provider: "ChatGPT (Host 1)", status: "discovered", category: "AI Host Runtime" },
+        { id: "fixture-claude", provider: "Claude Code", status: "discovered", category: "AI Host Runtime" },
+        { id: "fixture-cursor", provider: "Cursor IDE", status: "discovered", category: "Developer Environment" },
+      ],
     });
     return;
   }
@@ -1519,6 +1570,7 @@ const server = createServer(async (req, res) => {
   }
 
   if (url.pathname === "/api/v1/context:fetch" && req.method === "POST") {
+    if (!identity?.tenant_id) { json(res, 401, { error: "authentication_required" }); return; }
     const authHeader = req.headers.authorization ?? "";
     if (authHeader === "Bearer denied-token") {
       json(res, 403, { error: "projection_not_authorized" });
@@ -1539,12 +1591,13 @@ const server = createServer(async (req, res) => {
     const entityType = selection.entityType ?? "account";
     const projectionId = projection.projectionId ?? "account-success";
     const viewId = projection.viewId ?? "cs-accounts-hub";
+    if (!identity.allowed_domains.includes(projectionId)) { json(res, 403, { error: "projection_not_authorized" }); return; }
     const route =
       body.returnState?.route ?? `/workspace/work/${projectionId}/${viewId}`;
     json(
       res,
       200,
-      mockActiveContextBundle({ entityId, entityType, projectionId, viewId, route })
+      mockActiveContextBundle({ entityId, entityType, projectionId, viewId, route, identity })
     );
     return;
   }

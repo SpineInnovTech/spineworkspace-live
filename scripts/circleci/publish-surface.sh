@@ -10,10 +10,10 @@ fail() { echo "ERROR: $*" >&2; exit 1; }
 : "${DRY_RUN:=true}"
 
 if [[ "$ENVIRONMENT" = prod && "$DRY_RUN" != true ]]; then
-  [[ "${CONFIRM_PRODUCTION:-false}" = true && "${CIRCLE_BRANCH:-}" = main && -n "${TEST_RELEASE_EVIDENCE:-}" ]] || {
-    echo "Live production requires explicit confirmation, main and TEST release evidence." >&2
-    exit 1
-  }
+  # The generic publisher does not run the protected production gates or
+  # capture the fleet rollback receipt. Confirmation flags cannot replace them.
+  echo "Live production must use scripts/release/circleci-production.sh (daily/hotfix); generic publishing cannot bypass its gates and rollback evidence." >&2
+  exit 1
 fi
 
 case "$COMPONENT" in

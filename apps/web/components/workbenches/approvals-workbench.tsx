@@ -4,7 +4,7 @@
 // Publishing, budget, connector, AI, write-back, customer, deployment, security approvals.
 // Part of the governed execution loop: every write crossing a system boundary passes through governance.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -63,6 +63,7 @@ interface ApprovalItem {
 
   executionPlanId?: string;
   governanceDecisionId?: string;
+  approvalExpiresAt?: number;
 }
 
 // ─── Live data ────────────────────────────────────────────────────────────────
@@ -148,6 +149,48 @@ function toApprovalItem(row: OrgMemoryCandidate): ApprovalItem {
     linkedEntities: [],
     twinReasoning: typeof meta.rationale === "string" ? meta.rationale : null,
   };
+}
+
+function record(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
+}
+function text(value: unknown): string | null { return typeof value === "string" && value.trim() ? value : null; }
+function approvalFromPlan(body: unknown, requestedPlanId: string, requestedDecisionId: string | null): { item?: ApprovalItem; error?: string } {
+  const envelope = record(body), plan = record(envelope?.plan), decision = record(envelope?.decision);
+  if (envelope?.ok !== true || envelope?.found !== true || !plan || plan.id !== requestedPlanId ||
+    !text(plan.capabilityId) || !record(plan.normalizedInput)) return { error: "The returned approval plan could not be verified. Refresh to try again." };
+  if (!decision || !text(decision.id)) return { error: "This plan has no current approval decision. Open an updated approval link." };
+  const linkedPlan = decision.executionPlanId ?? decision.execution_plan_id ?? record(decision.metadata)?.executionPlanId;
+  if (linkedPlan !== plan.id || (requestedDecisionId && decision.id !== requestedDecisionId) ||
+    ["tenantId", "workspaceId", "planHash"].some((key) => plan[key] !== undefined && decision[key] !== undefined && plan[key] !== decision[key])) {
+    return { error: "The approval decision does not match this plan. Open an updated approval link." };
+  }
+  if (decision.decision === "denied" || decision.decision === "blocked") return { error: "Approval is not permitted for this plan." };
+  if (decision.decision !== "approval_required" && decision.decision !== "approved") return { error: "This plan is not awaiting approval." };
+  const expiryValues = [plan.expiresAt, decision.expiresAt].filter((value) => value !== undefined && value !== null);
+  if (expiryValues.some((value) => !text(value) || !Number.isFinite(Date.parse(String(value))))) return { error: "The plan's approval expiry could not be verified. Refresh to try again." };
+  const expiry = expiryValues.length ? Math.min(...expiryValues.map((value) => Date.parse(String(value)))) : undefined;
+  if (expiry !== undefined && expiry <= Date.now()) return { error: "This approval plan has expired. Request a new proposal." };
+  const effects = Array.isArray(plan.expectedEffects) ? plan.expectedEffects.map((effect) => text(effect) ?? text(record(effect)?.description)).filter((value): value is string => value !== null) : [];
+  const evidence = Array.isArray(plan.evidence) ? plan.evidence.map((item) => text(item) ?? text(record(item)?.summary) ?? text(record(item)?.id)).filter((value): value is string => value !== null) : [];
+  const score = typeof decision.riskScore === "number" && Number.isFinite(decision.riskScore) && decision.riskScore >= 0 && decision.riskScore <= 100 ? decision.riskScore : null;
+  const risk = typeof plan.riskClass === "string" && ["low", "medium", "high", "critical"].includes(plan.riskClass) ? plan.riskClass as ApprovalRisk : score === null ? null : score > 70 ? "high" : score > 30 ? "medium" : "low";
+  const entityId = text(plan.entityId), entityType = text(plan.entityType);
+  return { item: {
+    id: requestedPlanId, executionPlanId: requestedPlanId, governanceDecisionId: String(decision.id), approvalExpiresAt: expiry,
+    category: "capability", status: decision.decision === "approved" ? "approved" : "pending",
+    title: `Execute: ${plan.capabilityId}`, subtitle: "Prepared capability action",
+    proposedBy: text(plan.actorId) ?? NOT_AVAILABLE, proposedByRole: text(plan.origin) ?? NOT_AVAILABLE,
+    proposedAt: relativeTime(text(plan.createdAt) ?? text(decision.issuedAt)),
+    expiresIn: expiry === undefined ? null : new Date(expiry).toLocaleString(),
+    entity: entityId ? `${entityType ?? "Entity"}: ${entityId}` : `Capability · ${plan.capabilityId}`,
+    entityType: entityType ?? "capability", what: effects.length ? effects.join(", ") : JSON.stringify(plan.normalizedInput),
+    why: stringList(decision.reasons ?? decision.reasonCodes).join("; ") || NOT_AVAILABLE,
+    evidence, ifApproved: ["Approval is recorded. Execution and outcome verification are separate."], ifRejected: [],
+    risk, confidence: null,
+    linkedEntities: entityId ? [{ id: entityId, name: entityId, type: entityType ?? "entity" }] : [],
+    twinReasoning: null,
+  } };
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -248,14 +291,14 @@ function ApprovalCard({
             )}
           </div>
         </div>
-        <div className="flex flex-shrink-0 items-center gap-1.5">
+        {item.confidence !== null && <div className="flex flex-shrink-0 items-center gap-1.5">
           <div className="flex flex-col items-center gap-0.5">
             <span className="text-lg font-bold text-foreground">
               {item.confidence == null ? "—" : `${item.confidence}%`}
             </span>
             <span className="text-[10px] text-muted-foreground">confidence</span>
           </div>
-        </div>
+        </div>}
       </button>
 
       {/* Expanded detail */}
@@ -296,7 +339,7 @@ function ApprovalCard({
             )}
 
             {/* If approved / rejected */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className={cn("grid gap-3", item.ifRejected.length > 0 && "grid-cols-2")}>
               <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-400">
                   If approved
@@ -310,7 +353,7 @@ function ApprovalCard({
                   ))}
                 </ul>
               </div>
-              <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3">
+              {item.ifRejected.length > 0 && <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3">
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-red-400">
                   If rejected
                 </p>
@@ -322,7 +365,7 @@ function ApprovalCard({
                     </li>
                   ))}
                 </ul>
-              </div>
+              </div>}
             </div>
 
             {/* Twin reasoning */}
@@ -375,7 +418,8 @@ function ApprovalCard({
               <Button
                 size="sm"
                 variant="outline"
-                disabled={deciding}
+                disabled={deciding || item.category === "capability"}
+                title={item.category === "capability" ? "Rejection is unavailable from this view" : undefined}
                 className="gap-1.5 border-red-500/30 text-red-400 hover:bg-red-500/10"
                 onClick={() => onReject(item.id)}
               >
@@ -492,183 +536,76 @@ export function ApprovalsWorkbench({
   const [decidingId, setDecidingId] = useState<string | null>(null);
   const [decisionErrors, setDecisionErrors] = useState<Record<string, string>>({});
 
+  const [planError, setPlanError] = useState<string | null>(null);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const requestKey = JSON.stringify([planParam, decisionParam]);
+  const loadVersion = useRef(0);
+  const deciding = useRef(false);
+
   const load = useCallback(async () => {
+    const version = ++loadVersion.current;
     setLoading(true);
     setFetchError(null);
-    try {
-      const [memRes, planRes] = await Promise.all([
-        fetch("/api/memory-promotion/pending", { cache: "no-store" }),
-        planParam
-          ? fetch(
-              `/api/capability/plan?id=${encodeURIComponent(planParam)}${
-                decisionParam ? `&decision=${encodeURIComponent(decisionParam)}` : ""
-              }`,
-              { cache: "no-store" }
-            )
-          : Promise.resolve(null),
-      ]);
-
-      const memBody = (await memRes.json().catch(() => ({}))) as {
-        error?: string;
-        data?: OrgMemoryCandidate[];
-      };
-
-      const rows: OrgMemoryCandidate[] = Array.isArray(memBody?.data) ? memBody.data : [];
-      let mapped = rows.map(toApprovalItem);
-
-      if (planRes && planRes.ok) {
-        const planBody = (await planRes.json().catch(() => ({}))) as {
-          plan?: any;
-          decision?: any;
-        };
-        if (planBody?.plan) {
-          const capPlan = planBody.plan;
-          const capDecision = planBody.decision;
-          const capItem: ApprovalItem = {
-            id: capPlan.id,
-            executionPlanId: capPlan.id,
-            governanceDecisionId: decisionParam || capDecision?.id || `dec_${capPlan.id}`,
-            category: "capability",
-            status: "pending",
-            title: `Execute: ${capPlan.capabilityId || capPlan.toolCapabilityId || "Governed Action"}`,
-            subtitle: `Prepared capability action · ${capPlan.origin || "MCP Host"} · ${capPlan.actorId || "AI Host"}`,
-            proposedBy: capPlan.actorId || "Host Agent",
-            proposedByRole: capPlan.origin || "mcp_host",
-            proposedAt: "Just now",
-            expiresIn: "15m",
-            entity: capPlan.entityId
-              ? `${capPlan.entityType || "Entity"}: ${capPlan.entityId}`
-              : `Capability · ${capPlan.capabilityId || "Execution"}`,
-            entityType: capPlan.entityType || "capability",
-            what:
-              Array.isArray(capPlan.expectedEffects) && capPlan.expectedEffects.length > 0
-                ? capPlan.expectedEffects
-                    .map((e: any) =>
-                      typeof e === "string" ? e : e?.description || JSON.stringify(e)
-                    )
-                    .join(", ")
-                : `Execute capability with parameters ${JSON.stringify(
-                    capPlan.normalizedInput || {}
-                  )}`,
-            why:
-              capDecision?.reasons?.join("; ") ||
-              "Governed capability requires explicit human-in-the-loop sign-off.",
-            evidence:
-              Array.isArray(capPlan.evidence) && capPlan.evidence.length > 0
-                ? capPlan.evidence.map((ev: any) => ev.summary || ev.id || JSON.stringify(ev))
-                : ["Host connection verified", "Governance policy evaluated"],
-            ifApproved: [
-              "Single-use HMAC-SHA256 approval token issued",
-              "Dispatched to Hermes execution engine for verified provider execution",
-              "Recorded in spine.decision_records",
-            ],
-            ifRejected: [
-              "Action execution cancelled",
-              "Decision state marked as denied in governance audit",
-            ],
-            risk: (capDecision?.riskScore && capDecision.riskScore > 70
-              ? "high"
-              : capDecision?.riskScore && capDecision.riskScore > 30
-              ? "medium"
-              : "low") as ApprovalRisk,
-            confidence: 95,
-            linkedEntities: capPlan.entityId
-              ? [{ id: capPlan.entityId, name: capPlan.entityId, type: capPlan.entityType || "entity" }]
-              : [],
-            twinReasoning:
-              "Host proposed an action requiring elevated authority. Review the parameters and sign off to proceed.",
-          };
-          mapped = [capItem, ...mapped.filter((i) => i.id !== capItem.id)];
-        }
-      } else if (planParam) {
-        // Fallback card if plan lookup is not populated or in preview mode
-        const capItem: ApprovalItem = {
-          id: planParam,
-          executionPlanId: planParam,
-          governanceDecisionId: decisionParam || `dec_${planParam}`,
-          category: "capability",
-          status: "pending",
-          title: `Execute capability plan: ${planParam}`,
-          subtitle: `Prepared action · ${
-            decisionParam ? `Decision: ${decisionParam}` : "Awaiting approval"
-          }`,
-          proposedBy: "Host Agent",
-          proposedByRole: "mcp_host",
-          proposedAt: "Just now",
-          expiresIn: "15m",
-          entity: "Capability · Action",
-          entityType: "capability",
-          what: `Action plan ${planParam} awaits human sign-off.`,
-          why: "Governed action requiring explicit human authorization.",
-          evidence: ["Host proposal received over Continuity Bridge"],
-          ifApproved: [
-            "Single-use HMAC-SHA256 approval token issued",
-            "Dispatched to Hermes execution runtime",
-          ],
-          ifRejected: ["Execution cancelled"],
-          risk: "medium",
-          confidence: 90,
-          linkedEntities: [],
-          twinReasoning: "Host proposed an action requiring elevated authority.",
-        };
-        mapped = [capItem, ...mapped.filter((i) => i.id !== capItem.id)];
-      }
-
-      if (!memRes.ok && mapped.length === 0) {
-        setItems([]);
-        setFetchError(memBody?.error || `Pending candidates unavailable (${memRes.status})`);
-        return;
-      }
-
-      setItems(mapped);
-      setSelectedId((prev) => {
-        if (planParam && mapped.some((i) => i.id === planParam)) return planParam;
-        return prev && mapped.some((i) => i.id === prev) ? prev : (mapped[0]?.id ?? null);
-      });
-    } catch {
-      if (planParam) {
-        const capItem: ApprovalItem = {
-          id: planParam,
-          executionPlanId: planParam,
-          governanceDecisionId: decisionParam || `dec_${planParam}`,
-          category: "capability",
-          status: "pending",
-          title: `Execute capability plan: ${planParam}`,
-          subtitle: `Prepared action · ${
-            decisionParam ? `Decision: ${decisionParam}` : "Awaiting approval"
-          }`,
-          proposedBy: "Host Agent",
-          proposedByRole: "mcp_host",
-          proposedAt: "Just now",
-          expiresIn: "15m",
-          entity: "Capability · Action",
-          entityType: "capability",
-          what: `Action plan ${planParam} awaits human sign-off.`,
-          why: "Governed action requiring explicit human authorization.",
-          evidence: ["Host proposal received over Continuity Bridge"],
-          ifApproved: ["Single-use HMAC-SHA256 approval token issued"],
-          ifRejected: ["Execution cancelled"],
-          risk: "medium",
-          confidence: 90,
-          linkedEntities: [],
-          twinReasoning: "Host proposed an action requiring elevated authority.",
-        };
-        setItems([capItem]);
-        setSelectedId(planParam);
-      } else {
-        setItems([]);
-        setFetchError("Pending candidates unavailable — request failed");
-      }
-    } finally {
-      setLoading(false);
+    setPlanError(null);
+    setItems([]);
+    setSelectedId(null);
+    setLoadedKey(null);
+    const [memoryResult, planResult] = await Promise.allSettled([
+      fetch("/api/memory-promotion/pending", { cache: "no-store" }).then(async (response) => ({ response, body: await response.json() })),
+      planParam ? fetch(`/api/capability/plan?id=${encodeURIComponent(planParam)}${decisionParam ? `&decision=${encodeURIComponent(decisionParam)}` : ""}`, { cache: "no-store" })
+        .then(async (response) => ({ response, body: await response.json().catch(() => null) })) : Promise.resolve(null),
+    ]);
+    if (version !== loadVersion.current) return;
+    let mapped: ApprovalItem[] = [];
+    const memoryBody = memoryResult.status === "fulfilled" ? record(memoryResult.value.body) : null;
+    if (memoryResult.status === "fulfilled" && memoryResult.value.response.ok && Array.isArray(memoryBody?.data)) {
+      try { mapped = memoryBody.data.map(toApprovalItem); }
+      catch { setFetchError("Pending memory candidates are unavailable. Refresh to try again."); }
+    } else {
+      const status = memoryResult.status === "fulfilled" ? memoryResult.value.response.status : null;
+      setFetchError(status === 403 ? "You do not have access to these approvals." :
+        status === 401 ? "Sign in again to view pending approvals." :
+        "Pending approvals are unavailable. Refresh to try again.");
     }
+    if (planParam) {
+      if (planResult.status !== "fulfilled" || !planResult.value) {
+        setPlanError("This approval plan is unavailable. Refresh to try again.");
+      } else {
+        const { response, body } = planResult.value;
+        if (!response.ok) {
+          setPlanError(response.status === 404 ? "This approval plan was not found. Check the link or refresh." :
+            response.status === 401 || response.status === 403 ? "You do not have access to this approval plan." :
+            "This approval plan is unavailable. Refresh to try again.");
+        } else {
+          const result = approvalFromPlan(body, planParam, decisionParam);
+          if (result.error) setPlanError(result.error);
+          if (result.item) mapped = [result.item, ...mapped.filter((item) => item.id !== result.item!.id)];
+        }
+      }
+    }
+    setItems(mapped);
+    setSelectedId(mapped[0]?.id ?? null);
+    setLoadedKey(JSON.stringify([planParam, decisionParam]));
+    setLoading(false);
   }, [planParam, decisionParam]);
 
   useEffect(() => {
     void load();
+    return () => { loadVersion.current += 1; };
   }, [load]);
 
   const decide = async (id: string, decision: "approve" | "reject") => {
+    const targetItem = items.find((item) => item.id === id);
+    if (deciding.current || loading || loadedKey !== requestKey || !targetItem || targetItem.status !== "pending") return;
+    if (targetItem.category === "capability" && (planError || decision !== "approve" ||
+      targetItem.executionPlanId !== planParam || !targetItem.governanceDecisionId)) return;
+    if (targetItem.approvalExpiresAt !== undefined && targetItem.approvalExpiresAt <= Date.now()) {
+      setPlanError("This approval plan has expired. Request a new proposal.");
+      setItems((current) => current.filter((item) => item.id !== targetItem.id));
+      return;
+    }
+    deciding.current = true;
+    const decisionVersion = loadVersion.current;
     setDecidingId(id);
     setDecisionErrors((prev) => {
       const next = { ...prev };
@@ -676,26 +613,34 @@ export function ApprovalsWorkbench({
       return next;
     });
     try {
-      const targetItem = items.find((i) => i.id === id);
-      if (targetItem?.category === "capability" || id === planParam) {
+      if (targetItem.category === "capability") {
         if (decision === "approve") {
           const res = await fetch("/api/capability/approve", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              execution_plan_id: targetItem?.executionPlanId || id,
-              governance_decision_id:
-                targetItem?.governanceDecisionId || decisionParam || `dec_${id}`,
+              execution_plan_id: targetItem.executionPlanId,
+              governance_decision_id: targetItem.governanceDecisionId,
               review_notes: "Approved by human authority in Workbench",
             }),
           });
           const body = (await res.json().catch(() => ({}))) as {
             error?: string;
             message?: string;
+            ok?: boolean;
+            approval_token?: string;
+            execution_plan_id?: string;
+            governance_decision_id?: string;
           };
+          if (decisionVersion !== loadVersion.current) return;
           if (!res.ok) {
             const msg = body?.message || body?.error || `Approval failed (${res.status})`;
             setDecisionErrors((prev) => ({ ...prev, [id]: msg }));
+            return;
+          }
+          if (body.ok !== true || typeof body.approval_token !== "string" || !body.approval_token.trim() ||
+            body.execution_plan_id !== targetItem.executionPlanId || body.governance_decision_id !== targetItem.governanceDecisionId) {
+            setDecisionErrors((prev) => ({ ...prev, [id]: "Approval was not confirmed. Refresh the plan before trying again." }));
             return;
           }
         }
@@ -721,6 +666,7 @@ export function ApprovalsWorkbench({
         error?: string;
         message?: string;
       };
+      if (decisionVersion !== loadVersion.current) return;
       if (!res.ok) {
         const msg = body?.message || body?.error || `Decision failed (${res.status})`;
         setDecisionErrors((prev) => ({ ...prev, [id]: msg }));
@@ -737,8 +683,9 @@ export function ApprovalsWorkbench({
         )
       );
     } catch {
-      setDecisionErrors((prev) => ({ ...prev, [id]: "Decision request failed" }));
+      if (decisionVersion === loadVersion.current) setDecisionErrors((prev) => ({ ...prev, [id]: "Decision request failed" }));
     } finally {
+      deciding.current = false;
       setDecidingId(null);
     }
   };
@@ -746,7 +693,8 @@ export function ApprovalsWorkbench({
   const handleApprove = (id: string) => void decide(id, "approve");
   const handleReject = (id: string) => void decide(id, "reject");
 
-  const filteredItems = filter === "all" ? items : items.filter((i) => i.status === filter);
+  const visibleItems = loadedKey === requestKey ? items : [];
+  const filteredItems = filter === "all" ? visibleItems : visibleItems.filter((i) => i.status === filter);
 
   const FILTERS: { key: typeof filter; label: string }[] = [
     { key: "all", label: "All" },
@@ -755,7 +703,7 @@ export function ApprovalsWorkbench({
     { key: "rejected", label: "Rejected" },
   ];
 
-  const selectedItem = items.find((i) => i.id === selectedId);
+  const selectedItem = visibleItems.find((i) => i.id === selectedId);
 
   return (
     <ProjectionShell
@@ -779,19 +727,23 @@ export function ApprovalsWorkbench({
       }
     >
       {/* Stats */}
-      <ApprovalStats items={items} loading={loading} onRefresh={load} />
+      {!fetchError && !planError && <ApprovalStats items={visibleItems} loading={loading} onRefresh={load} />}
 
       {/* Fetch state */}
       {fetchError && (
         <div
           role="status"
           aria-label="Approvals unavailable"
-          className="mb-3 rounded-lg border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-400"
+          className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 p-4 text-sm"
         >
-          {fetchError}
+          <p>{fetchError}</p>
+          <Button size="sm" variant="outline" onClick={() => void load()} disabled={loading}>Retry approvals</Button>
         </div>
       )}
-      {!loading && !fetchError && filteredItems.length === 0 && (
+      {planError && <div role="status" aria-label="Requested approval unavailable" className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 p-4 text-sm">
+        <p>{planError}</p><Button size="sm" variant="outline" onClick={() => void load()} disabled={loading}>Retry plan</Button>
+      </div>}
+      {!loading && !fetchError && !planError && filteredItems.length === 0 && (
         <div
           role="status"
           aria-label="No pending approvals"

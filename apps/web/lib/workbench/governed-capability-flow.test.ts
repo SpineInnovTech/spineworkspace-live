@@ -12,6 +12,22 @@ import {
 } from "./governed-capability-flow";
 
 describe("isGovernedWorkbenchClosureComplete", () => {
+  it.each([
+    { reconciled: false },
+    { reconciled: false, status: "reconciled" },
+    { status: "verification_pending" },
+    { status: "reconciliation_pending" },
+    { status: "reconciliation_failed" },
+    { status: "verification_pending", reconciled: true },
+  ])("preserves canonical non-completion despite nested provider verification: %j", (closure) => {
+    expect(isGovernedWorkbenchClosureComplete({
+      acknowledged: true,
+      ...closure,
+      verification: { state: "reconciled", verified_at: "2026-10-27T12:00:00.000Z" },
+      governed: { complete: true, reconciliation_state: "promoted" },
+    })).toBe(false);
+  });
+
   it("status=executed → false (execution ≠ verified effect)", () => {
     expect(
       isGovernedWorkbenchClosureComplete({
@@ -63,30 +79,41 @@ describe("isGovernedWorkbenchClosureComplete", () => {
     ).toBe(true);
   });
 
-  it("promoted → true", () => {
+  it("provider promotion alone does not establish canonical completion", () => {
     expect(
       isGovernedWorkbenchClosureComplete({
         verification: { state: "promoted", verified_at: "2026-10-05T00:00:00.000Z" },
       })
-    ).toBe(true);
+    ).toBe(false);
   });
 
-  it("verified_at + reconciled verification → true", () => {
+  it("provider verification alone does not establish canonical completion", () => {
     expect(
       isGovernedWorkbenchClosureComplete({
         acknowledged: true,
         verification: { state: "reconciled", verified_at: "2026-10-05T00:00:00.000Z" },
       })
-    ).toBe(true);
+    ).toBe(false);
   });
 
-  it("Hermes reconciliation_state reconciled → true (complete is informational only)", () => {
+  it("Hermes reconciliation alone does not establish canonical completion", () => {
     expect(
       isGovernedWorkbenchClosureComplete({
         acknowledged: true,
         governed: { complete: true, reconciliation_state: "reconciled" },
       })
-    ).toBe(true);
+    ).toBe(false);
+  });
+
+  it("does not certify an explicitly incomplete governed receipt", () => {
+    expect(isGovernedWorkbenchClosureComplete({
+      reconciled: true, status: "reconciled",
+      governed: { complete: false, reconciliation_state: "reconciled" },
+    })).toBe(false);
+  });
+
+  it("accepts explicit canonical promotion", () => {
+    expect(isGovernedWorkbenchClosureComplete({ status: "promoted" })).toBe(true);
   });
 
   it("Hermes complete alone without reconciled/promoted state → false", () => {

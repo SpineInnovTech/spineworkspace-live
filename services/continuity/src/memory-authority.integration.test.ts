@@ -253,7 +253,7 @@ describe("Continuity memory authority through the real HTTP handler", () => {
     providerFetch.mockResolvedValueOnce(Response.json({
       results: [{
         chunk: "A fixture for the authenticated user's historical context",
-        metadata: { authority: SUPERMEMORY_HISTORICAL_AUTHORITY },
+        metadata: { authority: SUPERMEMORY_HISTORICAL_AUTHORITY, tenantId: "t1", userId: "u1" },
       }],
     }));
     const response = await request(`/v1/continuity/historical-recall?q=context${selection}`);

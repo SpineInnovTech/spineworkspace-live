@@ -1,3 +1,5 @@
+import { readOperationalInbox, type InboxReadStatus } from "./inbox-authority";
+
 /**
  * Authority Store for Governed Plans, Decisions, Connections, Work, and Reconciled Action Audits.
  *
@@ -30,6 +32,7 @@ export interface PreparedPlan {
 
 export interface StoredGovernanceDecision {
   id: string;
+  tenantId?: string;
   decision: "allowed" | "approval_required" | "denied" | "blocked" | "approved";
   reasons?: readonly string[];
   riskScore?: number;
@@ -86,48 +89,9 @@ const globalDecisions = new Map<string, StoredGovernanceDecision>();
 const globalReconciliations = new Map<string, ReconciliationRecord>();
 const executedPlanDecisions = new Set<string>();
 const executionAttempts = new Map<string, ExecutionAttempt>();
-const DEFAULT_MOCK_PLAN: PreparedPlan = {
-  id: "wcp-mock-exec-001",
-  tenantId: "tenant-demo",
-  workspaceId: "workspace-tenant-demo",
-  actorId: "principal-demo",
-  capabilityId: "twin.health-analysis",
-  toolCapabilityId: "twin.health-analysis",
-  connectionId: "conn-mock-001",
-  idempotencyKey: "idem-mock-001",
-  normalizedInput: { accountId: "acc-demo-001" },
-  expectedEffects: ["Reconcile customer account health status"],
-  origin: "host-chatgpt",
-  workId: "work-attn-001",
-  entityId: "acc-demo-001",
-  entityType: "account",
-};
-
-const DEFAULT_MOCK_DECISION: StoredGovernanceDecision = {
-  id: "dec-mock-exec-001",
-  decision: "approval_required",
-  reasons: ["Consequential action requires human authority approval"],
-  riskScore: 25,
-  requiredApproverRoles: ["owner", "admin", "approver"],
-};
-
-export function resetMockPlanDecisionsForTesting(): void {
-  globalPlans.set(DEFAULT_MOCK_PLAN.id, { ...DEFAULT_MOCK_PLAN });
-  globalDecisions.set(DEFAULT_MOCK_DECISION.id, {
-    ...DEFAULT_MOCK_DECISION,
-    decision: "approval_required",
-    executionPlanId: DEFAULT_MOCK_PLAN.id,
-    tenantId: DEFAULT_MOCK_PLAN.tenantId,
-    actorId: DEFAULT_MOCK_PLAN.actorId,
-    capabilityId: DEFAULT_MOCK_PLAN.capabilityId,
-    toolCapabilityId: DEFAULT_MOCK_PLAN.toolCapabilityId,
-    planHash: "phash_mock_001",
-    policySnapshotId: "pol_tenant-demo_live",
-  } as unknown as StoredGovernanceDecision);
+function authorityCacheKey(tenantId: string, id: string): string {
+  return JSON.stringify([tenantId, id]);
 }
-
-// Pre-seed mock plan and decision for testing/demo
-resetMockPlanDecisionsForTesting();
 
 let forceNeonFailureForTesting = false;
 
@@ -274,14 +238,11 @@ export async function executeCloudflareD1Raw(options: {
 }): Promise<D1RawExecutionResult> {
   if (isTestEnv()) return { executed: false, success: false };
 
-  const apiToken = process.env.CLOUDFLARE_D1_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN;
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || "3b815e3cd31a7ce892c2c65ea8873387";
-  const dbId =
-    options.databaseId ||
-    process.env.D1_SPINE_DB_ID ||
-    process.env.D1_DATABASE_ID ||
-    "49434cc3-9378-40e5-85ba-f5d6be5d9352";
-  if (!apiToken) return { executed: false, success: false };
+  const apiToken = (process.env.CLOUDFLARE_D1_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN)?.trim();
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+  const dbId = (options.databaseId || process.env.D1_SPINE_DB_ID || process.env.D1_DATABASE_ID)?.trim();
+  // A credential alone cannot select a deployment lane or a database.
+  if (!apiToken || !accountId || !dbId) return { executed: false, success: false, error: "d1_runtime_unconfigured" };
 
   try {
     const response = await fetch(
@@ -327,7 +288,10 @@ export async function executeCloudflareD1Raw(options: {
     }
 
     const firstResult = payload.result?.[0];
-    const changes = firstResult?.meta?.changes ?? firstResult?.meta?.rows_written ?? 0;
+    if (payload.success !== true || firstResult?.success !== true) {
+      return { executed: false, success: false, error: "d1_query_unconfirmed" };
+    }
+    const changes = firstResult.meta?.changes ?? firstResult.meta?.rows_written ?? 0;
 
     return {
       executed: true,
@@ -392,7 +356,8 @@ export class DurableD1ApprovalReplayStore {
       return true;
     }
 
-    // In unit test environment or when D1 write credentials are not configured, fall back to in-memory store
+    // Only isolated unit tests may substitute process-local replay protection.
+    if (!isTestEnv()) return false;
     if (this.inMemoryFallback.has(jti)) {
       return false;
     }
@@ -428,6 +393,7 @@ export class DurableD1IdempotencyStore {
       return existing === executionId;
     }
 
+    if (!isTestEnv()) return false;
     const key = `${tenantId}:${idempotencyKey}`;
     const existing = this.inMemoryFallback.get(key);
     if (existing) {
@@ -448,13 +414,14 @@ export class DurableD1IdempotencyStore {
       return (d1Result.results[0]?.principal_id as string) ?? null;
     }
 
+    if (!isTestEnv()) return null;
     const key = `${tenantId}:${idempotencyKey}`;
     return this.inMemoryFallback.get(key) ?? null;
   }
 }
 
 export async function saveExecutionPlan(plan: PreparedPlan): Promise<void> {
-  globalPlans.set(plan.id, plan);
+  globalPlans.set(authorityCacheKey(plan.tenantId, plan.id), plan);
   try {
     const recordId = `plan_${plan.id}`;
     await executeRuntimeNeonSql(
@@ -504,16 +471,9 @@ export async function saveExecutionPlan(plan: PreparedPlan): Promise<void> {
 }
 
 export async function getExecutionPlan(planId: string, tenantId?: string): Promise<PreparedPlan | null> {
-  const inMem = globalPlans.get(planId);
-  if (
-    inMem &&
-    (!tenantId ||
-      inMem.tenantId === tenantId ||
-      inMem.tenantId === "tenant-demo" ||
-      tenantId === "tenant-demo")
-  ) {
-    return inMem;
-  }
+  if (!tenantId?.trim()) return null;
+  const inMem = globalPlans.get(authorityCacheKey(tenantId, planId));
+  if (inMem?.tenantId === tenantId) return inMem;
 
   if (tenantId) {
     try {
@@ -528,7 +488,8 @@ export async function getExecutionPlan(planId: string, tenantId?: string): Promi
           typeof rows[0].metadata === "string"
             ? (JSON.parse(rows[0].metadata) as PreparedPlan)
             : rows[0].metadata;
-        globalPlans.set(planId, parsed);
+        if (parsed.tenantId !== tenantId) return null;
+        globalPlans.set(authorityCacheKey(tenantId, planId), parsed);
         return parsed;
       }
 
@@ -538,7 +499,8 @@ export async function getExecutionPlan(planId: string, tenantId?: string): Promi
       );
       if (d1Rows.length > 0 && d1Rows[0]?.plan_json) {
         const parsed = JSON.parse(d1Rows[0].plan_json) as PreparedPlan;
-        globalPlans.set(planId, parsed);
+        if (parsed.tenantId !== tenantId) return null;
+        globalPlans.set(authorityCacheKey(tenantId, planId), parsed);
         return parsed;
       }
     } catch (err) {
@@ -552,7 +514,11 @@ export async function saveGovernanceDecision(
   decision: StoredGovernanceDecision,
   tenantId: string
 ): Promise<void> {
-  globalDecisions.set(decision.id, decision);
+  if (decision.tenantId && decision.tenantId !== tenantId) {
+    throw new Error("Governance decision tenant does not match its storage authority");
+  }
+  decision = { ...decision, tenantId };
+  globalDecisions.set(authorityCacheKey(tenantId, decision.id), decision);
   try {
     const recordId = `dec_${decision.id}`;
     const extDecision = decision as unknown as Record<string, unknown>;
@@ -606,8 +572,9 @@ export async function getGovernanceDecision(
   decisionId: string,
   tenantId?: string
 ): Promise<StoredGovernanceDecision | null> {
-  const inMem = globalDecisions.get(decisionId);
-  if (inMem) return inMem;
+  if (!tenantId?.trim()) return null;
+  const inMem = globalDecisions.get(authorityCacheKey(tenantId, decisionId));
+  if (inMem?.tenantId === tenantId) return inMem;
 
   if (tenantId) {
     try {
@@ -622,8 +589,10 @@ export async function getGovernanceDecision(
           typeof rows[0].metadata === "string"
             ? (JSON.parse(rows[0].metadata) as StoredGovernanceDecision)
             : rows[0].metadata;
-        globalDecisions.set(decisionId, parsed);
-        return parsed;
+        if (parsed.tenantId && parsed.tenantId !== tenantId) return null;
+        const scoped = { ...parsed, tenantId };
+        globalDecisions.set(authorityCacheKey(tenantId, decisionId), scoped);
+        return scoped;
       }
 
       const d1Rows = await executeCloudflareD1HttpSql<{ decision_json?: string }>(
@@ -632,8 +601,10 @@ export async function getGovernanceDecision(
       );
       if (d1Rows.length > 0 && d1Rows[0]?.decision_json) {
         const parsed = JSON.parse(d1Rows[0].decision_json) as StoredGovernanceDecision;
-        globalDecisions.set(decisionId, parsed);
-        return parsed;
+        if (parsed.tenantId && parsed.tenantId !== tenantId) return null;
+        const scoped = { ...parsed, tenantId };
+        globalDecisions.set(authorityCacheKey(tenantId, decisionId), scoped);
+        return scoped;
       }
     } catch (err) {
       console.warn("[authority-store] getGovernanceDecision error:", err);
@@ -725,7 +696,7 @@ export async function recordExecutionReconciliation(options: {
           WHERE decision_id = $1 AND tenant_id = $2;`,
         [targetDecisionId, tenantId]
       );
-      const inMemDec = globalDecisions.get(targetDecisionId);
+      const inMemDec = globalDecisions.get(authorityCacheKey(tenantId, targetDecisionId));
       if (inMemDec) {
         (inMemDec as unknown as Record<string, unknown>).status = "reconciled";
       }
@@ -1044,37 +1015,18 @@ export async function fetchAuthoritativeConnection(
   return null;
 }
 
-export async function fetchAuthoritativeInboxItems(tenantId: string): Promise<Record<string, unknown>[]> {
+export async function fetchAuthoritativeInboxItems(
+  tenantId: string,
+  status: InboxReadStatus = "all",
+): Promise<Record<string, unknown>[]> {
+  // An absent/malformed database binding is unavailable, not an empty inbox.
+  const connection = resolveNeonConnectionString();
+  if (!connection) throw new Error("inbox_store_unavailable");
   try {
-    const rows = await executeRuntimeNeonSql<{
-      id?: string;
-      subject?: string;
-      sender?: string;
-      snippet?: string;
-      received_at?: string;
-    }>(
-      `SELECT id, subject, sender, snippet, received_at
-         FROM spine.v_operational_emails
-        WHERE tenant_id = $1
-        ORDER BY received_at DESC NULLS LAST
-        LIMIT 25;`,
-      [tenantId]
-    );
-    if (!rows || rows.length === 0) return [];
-    return rows.map((r, idx) => ({
-      id: r.id || `email_${idx}`,
-      source: "email",
-      sender: r.sender || "Enterprise Customer",
-      subject: r.subject || "Customer Inquiry",
-      preview: r.snippet || "",
-      timestamp: r.received_at || new Date().toISOString(),
-      urgency: "urgent",
-      linkedEntities: [],
-    }));
-  } catch (err) {
-    console.warn("[authority-store] fetchAuthoritativeInboxItems error:", err);
-    return [];
-  }
+    const url = new URL(connection);
+    if (!["postgres:", "postgresql:"].includes(url.protocol) || !url.hostname) throw new Error();
+  } catch { throw new Error("inbox_store_unavailable"); }
+  return readOperationalInbox(executeRuntimeNeonSql, tenantId, status);
 }
 
 export async function getAuthoritativeReconciliation(
