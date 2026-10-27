@@ -451,3 +451,84 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
   });
 
 });
+
+
+describe.skipIf(!DatabaseSync)("semantic host facade authority", () => {
+  it.each([
+    ["full", "member", "continuity:read continuity:write"],
+    ["full", "viewer", "continuity:read"],
+    ["continuity:read", "owner", "continuity:read"],
+    ["", "owner", ""],
+  ])("maps session %s with membership %s to %s", async (scope, role, expected) => {
+    const raw = sqliteDb();
+    try {
+      const e = env(raw);
+      const provisioned = await gateway.fetch(call("/api/v1/onboarding/workspace", await token("facade-user", "facade@example.test"), "POST"), e, ctx);
+      const { tenant_id: tenantId } = await provisioned.json() as { tenant_id: string };
+      raw.prepare("UPDATE tenant_users SET role = ? WHERE principal_id = ?").run(role, "facade-user");
+      const bearer = await signJWT({ iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com", sub: "facade-user", tenant_id: tenantId, role: "owner", scope, exp: Math.floor(Date.now()/1000)+600 }, undefined, SECRET);
+      const forwarded = vi.fn(async (_url: string, init: RequestInit) => Response.json({ headers: Object.fromEntries(new Headers(init.headers)) }));
+      e.MCP_CONNECTOR = { fetch: forwarded }; e.GATEWAY_CONNECTOR_AUTH_SECRET = "test-gateway-secret";
+      const response = await gateway.fetch(call("/api/v1/spine-network/tools/store_in_spine", bearer, "POST", { arguments: {} }, { "x-workspace-id": "forged", "x-user-role": "host", "x-oauth-scope": "internal continuity:approve", "x-host-adapter": "devin" }), e, ctx);
+      expect(response.status).toBe(200);
+      const body = await response.json() as { headers: Record<string,string> };
+      expect(body.headers["x-oauth-scope"]).toBe(expected);
+      expect(body.headers["x-user-role"]).toBe(role);
+      expect(body.headers["x-user-id"]).toBe("facade-user");
+      expect(body.headers["x-workspace-id"]).toBe((raw.prepare("SELECT id FROM workspaces WHERE tenant_id = ?").get(tenantId) as {id:string}).id);
+      expect(body.headers["x-host-adapter"]).toBeUndefined();
+      delete e.GATEWAY_CONNECTOR_AUTH_SECRET;
+      expect((await gateway.fetch(call("/api/v1/spine-network/tools/store_in_spine", bearer, "POST"), e, ctx)).status).toBe(503);
+      expect(forwarded).toHaveBeenCalledOnce();
+    } finally { raw.close(); }
+  });
+  it("accepts scoped native MCP tokens with Descope configured and keeps the consent tenant", async () => {
+    const raw = sqliteDb();
+    try {
+      const e = env(raw);
+      const provisioned = await gateway.fetch(call("/api/v1/onboarding/workspace", await token("oauth-user", "oauth@example.test"), "POST"), e, ctx);
+      const { tenant_id: tenantId } = await provisioned.json() as { tenant_id: string };
+      e.DESCOPE_PROJECT_ID = "fixture-project"; e.GATEWAY_CONNECTOR_AUTH_SECRET = "fixture-channel";
+      identity.resolve.mockResolvedValue(null);
+      const forwarded = vi.fn(async (url: string, init: RequestInit) => Response.json({ url, headers: Object.fromEntries(new Headers(init.headers)), body: JSON.parse(String(init.body)) }));
+      e.MCP_CONNECTOR = { fetch: forwarded };
+      for (const scope of ["continuity:read", ""]) {
+        const bearer = await signJWT({ iss: "https://auth.spineworkspace.com", aud: "https://mcp.spineworkspace.com", sub: "oauth-user", tenant_id: tenantId, role: "owner", scope, exp: Math.floor(Date.now()/1000)+600 }, undefined, SECRET);
+        const response = await gateway.fetch(call("/api/v1/spine-network/tools/store_in_spine", bearer, "POST", { arguments: {title: "Observation"} }), e, ctx);
+        expect(response.status).toBe(200);
+        const body = await response.json() as {url:string; headers: Record<string,string>; body:unknown};
+        expect(body.url).toBe("https://mcp.internal/v1/continuity-bridge/tools/store_in_spine");
+        expect(body.headers["x-oauth-scope"]).toBe(scope);
+        expect(body.body).toEqual({arguments:{title:"Observation"}});
+      }
+      const foreign = await signJWT({ iss: "https://auth.spineworkspace.com", aud: "https://mcp.spineworkspace.com", sub: "oauth-user", tenant_id: "former-tenant", role: "owner", scope: "continuity:write", exp: Math.floor(Date.now()/1000)+600 }, undefined, SECRET);
+      expect((await gateway.fetch(call("/api/v1/spine-network/tools/store_in_spine", foreign, "POST"), e, ctx)).status).toBe(403);
+      expect(forwarded).toHaveBeenCalledTimes(2);
+    } finally { raw.close(); }
+  });
+  it("preserves internal scope only for an authenticated bound host", async () => {
+    const raw = sqliteDb();
+    try {
+      const e = env(raw);
+      const provisioned = await gateway.fetch(call("/api/v1/onboarding/workspace", await token("host-user", "host@example.test"), "POST"), e, ctx);
+      const { tenant_id: tenantId } = await provisioned.json() as { tenant_id: string };
+      identity.resolve.mockResolvedValue({ userId: "host-user", roles: ["host"], hostAdapter: "devin", tenantId, membershipTenantIds: [tenantId] });
+      e.DESCOPE_PROJECT_ID = "test-project"; e.GATEWAY_CONNECTOR_AUTH_SECRET = "test-gateway-secret";
+      e.MCP_CONNECTOR = { fetch: async (_url: string, init: RequestInit) => Response.json({ headers: Object.fromEntries(new Headers(init.headers)) }) };
+      const response = await gateway.fetch(call("/api/v1/handoff/tools/call", "host-key", "POST", { name: "fetch_secret_refs", arguments: {} }), e, ctx);
+      expect(response.status).toBe(200);
+      const body = await response.json() as { headers: Record<string,string> };
+      expect(body.headers["x-oauth-scope"].split(" ")).toContain("internal");
+      expect(body.headers["x-host-adapter"]).toBe("devin");
+      expect(body.headers["x-user-role"]).toBe("host");
+    } finally { raw.close(); }
+  });
+  it("retires legacy host ingestion without forwarding to Loader", async () => {
+    const raw = sqliteDb();
+    try {
+      const e = env(raw); e.LOADER = { fetch: vi.fn() };
+      const response = await gateway.fetch(call("/api/v1/host-ingestion", "legacy", "POST"), e, ctx);
+      expect(response.status).toBe(410); expect(e.LOADER.fetch).not.toHaveBeenCalled();
+    } finally { raw.close(); }
+  });
+});

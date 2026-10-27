@@ -19,6 +19,7 @@ import {
   resolveScopes,
   validateUserTenantAccess,
 } from "./oauth-clients";
+import { resolveAccessMembership } from "./access-membership";
 import { issueRefreshToken, consumeRefreshToken } from "./oauth-refresh";
 
 type OAuthStore = {
@@ -747,7 +748,8 @@ export async function handleTokenExchange(
         }
       }
       // Verify grant type is allowed
-      if (!client.grant_types.includes(grant_type || "")) {
+      if (!client.grant_types.includes(grant_type || "")
+        && !(grant_type === "refresh_token" && client.grant_types.includes("authorization_code"))) {
         return jsonError(400, "unauthorized_client", "Grant type not allowed for this client");
       }
     }
@@ -806,7 +808,7 @@ export async function handleTokenExchange(
       return jsonError(500, "server_error", "Refresh tokens require D1 database");
     }
 
-    const record = await consumeRefreshToken(env.DB, refreshToken);
+    const record = await consumeRefreshToken(env.DB, refreshToken, clientId || undefined);
     if (!record) {
       return jsonError(400, "invalid_grant", "Invalid, expired, or revoked refresh token");
     }
@@ -816,8 +818,22 @@ export async function handleTokenExchange(
       return jsonError(400, "invalid_grant", "Refresh token does not belong to this client");
     }
 
+    // Refresh preserves the consenting person, never substitutes the client.
+    // Older records without identity require a new consent flow.
+    if (!record.user_id) return jsonError(400, "invalid_grant", "Sign in again to renew consent");
+    const refreshClient = await getClient(env.DB, record.client_id);
+    const membership = await resolveAccessMembership(env.DB, {
+      subject: record.user_id, requestedTenant: record.tenant_id,
+    });
+    if (!refreshClient || !membership || !(refreshClient.grant_types.includes("refresh_token") || refreshClient.grant_types.includes("authorization_code"))) {
+      return jsonError(400, "invalid_grant", "Client or workspace membership is no longer active");
+    }
+    if (refreshClient.tenant_id && refreshClient.tenant_id !== record.tenant_id) {
+      return jsonError(400, "invalid_grant", "Client workspace binding changed");
+    }
     tenant_id = record.tenant_id;
-    scope = record.scopes;
+    userSub = membership.user_id;
+    scope = record.scopes.split(/\s+/).filter(s => refreshClient.allowed_scopes.includes(s)).join(" ");
     clientId = record.client_id;
   } else {
     return jsonError(400, "unsupported_grant_type", "Grant type not supported");
@@ -846,6 +862,7 @@ export async function handleTokenExchange(
     refresh_token = await issueRefreshToken(env.DB, {
       client_id: clientId || "mcp-client",
       tenant_id,
+      user_id: userSub,
       scopes: scope,
     });
   }

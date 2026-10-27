@@ -2148,11 +2148,15 @@ export default {
             `SELECT id, topic, category, content, confidence, lineage_ref, metadata,
                     approved_by, approved_at, updated_at
                FROM org_memory
-              WHERE tenant_id = ? AND governance_state = 'approved' AND lineage_ref = ?
+              WHERE tenant_id = ? AND governance_state = 'approved'
+                AND (lineage_ref = ? OR EXISTS (
+                  SELECT 1 FROM json_each(CASE WHEN json_valid(related_entity_ids) THEN related_entity_ids ELSE '[]' END)
+                  WHERE value = ?
+                ))
               ORDER BY COALESCE(approved_at, updated_at) DESC
               LIMIT ?`
           )
-            .bind(tenantId, entityId, limit)
+            .bind(tenantId, entityId, entityId, limit)
             .all()
         : await env.CACHE_DB.prepare(
             `SELECT id, topic, category, content, confidence, lineage_ref, metadata,

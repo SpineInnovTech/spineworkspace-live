@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-27 — Deliver host observations to governed review and preserve returning access
+
+- Advertise host observation inputs, resolve verified membership/workspace through the npm Gateway facade, and persist retry-safe review candidates before queue acknowledgment. Approved observations appear in entity context; submissions cannot authorize connections or overwrite canonical business data. Retire the legacy ingestion HTTP bypass.
+- Preserve consenting identity during OAuth refresh, restrict renewed scopes, reject revoked membership and prevent concurrent rotation. Keep normal application and bound-host tool access working with Descope and native MCP tokens.
+- Proof: 549 passing local tests, four runtime TypeScript checks, npm build, Gateway TEST configuration validation and 31 architecture checks. Existing skipped suites and lint debt remain. No deployment, canonical CRM hydration or real host action is claimed. [Evidence and remaining deployment blockers](evidence/2026-10-27/host-observation-delivery-and-readback.md). Path: SPINE-AUTH → SPINE-ECO → SPINE-GOV → SPINE-MEM → SPINE-VERIFY.
+
 ## 2026-10-27 — Wire verified Workbench entry to initial data and persisted host models
 
 - Automatically admit eligible initial loads on verified workspace entry, reuse durable runs across retries and returning sessions, preserve workspace/connection authority through full sync, and refresh authorized projections with compact recovery states.

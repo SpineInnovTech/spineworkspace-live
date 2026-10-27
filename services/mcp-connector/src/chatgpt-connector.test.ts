@@ -246,6 +246,7 @@ describe("ChatGPT Host 1 Governed Context Flow & Memory Isolation", () => {
       roles: ["Member"],
       scope: "continuity:read continuity:think continuity:write continuity:approve",
       host_adapter: "chatgpt",
+    workspace_id: "workspace-fixture",
       ...overrides,
     };
   }
@@ -562,7 +563,7 @@ describe("ChatGPT Host 1 Governed Context Flow & Memory Isolation", () => {
       makeLog()
     )) as any;
 
-    expect(result.status).toBe("observation_ingested");
+    expect(result.status).toBe("observation_queued");
     expect(result.provider).toBe("salesforce");
     expect(result.host).toBe("chatgpt");
 
