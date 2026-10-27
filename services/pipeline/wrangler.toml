@@ -194,7 +194,7 @@ routes = [{ pattern = "pipeline.test.spineworkspace.com", custom_domain = true }
 
 [[env.test.hyperdrive]]
 binding = "HYPERDRIVE"
-id = "0a275ba61e2647efa1a47fd23dc96a35"
+id = "833d7d40b45b4c529fd98e43cadbe4fa"
 
 [env.test.vars]
 ENVIRONMENT = "test"
@@ -274,27 +274,27 @@ database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 [[env.test.d1_databases]]
 binding = "CANONICAL_SPINE_DB"
 database_name = "spineworkspace-canonical-spine-test"
-database_id = "7ed968b2-0383-4262-90dc-525c9ade4936"
+database_id = "de954165-974e-48cc-ab45-a1fcd3f2939b"
 
 [[env.test.kv_namespaces]]
 binding = "CACHE"
-id = "18f20cce477a4e92a6be398074d21449"
+id = "cb64d32f4273443b8e12e42877f782e2"
 
 [[env.test.kv_namespaces]]
 binding = "SIGNAL_CACHE"
-id = "aca2d53875ab42e9a355c703d67cb3db"
+id = "df0dab8b742e43a4bc802cff97144ed8"
 
 [[env.test.kv_namespaces]]
 binding = "METRICS"
-id = "544e126e70624b8087a5dc7b7491d3b0"
+id = "a7a042b7d5524b7594f0c27af51229a5"
 
 [[env.test.kv_namespaces]]
 binding = "SCHEMA_CACHE"
-id = "18f20cce477a4e92a6be398074d21449"
+id = "cb64d32f4273443b8e12e42877f782e2"
 
 [[env.test.kv_namespaces]]
 binding = "KV_CACHE"
-id = "18f20cce477a4e92a6be398074d21449"
+id = "cb64d32f4273443b8e12e42877f782e2"
 
 # [[env.test.ai_search_namespaces]]
 # binding = "AI_SEARCH"

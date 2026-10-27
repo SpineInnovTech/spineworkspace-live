@@ -66,16 +66,20 @@ They do not establish whether a rejection originated at Infisical or its proxy.
 
 ## Current boundary
 
-On 2026-10-27 the official MCP server starts and advertises the restricted read
-tool. The request for `NEON_CZ_TEST_DATABASE_URL` fails with an expiry error using
-the managed `INFISICAL_API_TOEKN` binding. Its value was not printed. A new key
-saved inside Infisical has not updated this environment's binding. The platform
-tool inventory and plugin search exposed no callable Infisical connector in this
-chat; that does not establish whether the user's connection exists elsewhere.
+On 2026-10-27, after the user updated the Cloud Environment's credential binding,
+the official MCP probe successfully read `NEON_CZ_TEST_DATABASE_URL` with masked
+values. The earlier expiry blocker is resolved. Updating GitHub Actions secrets
+alone had not changed this environment's credential. The direct stdio MCP path
+remains available even when no hosted Infisical connector is exposed to the chat.
 
 Cloudflare metadata independently confirms production Hyperdrive
 `41b0649f6f274b589bccc9d2e6690637` and the deployed Spine Worker's matching binding.
-The TEST Hyperdrive is absent. Production must not substitute for the isolated
-TEST database. See [verification evidence](../evidence/2026-10-27/hyperdrive-vault-access-recovery.md).
-After the scoped vault read succeeds, resume the TEST sequence in
+TEST Hyperdrive `833d7d40b45b4c529fd98e43cadbe4fa` now targets the separately
+verified `cz-test` endpoint with TLS required and query caching disabled. Its
+connection check returned the branch to `ready`; a separate read-only Neon query
+succeeded. Gateway, Pipeline and Spine TEST configs bind the new ID. Production
+must not substitute for this isolated TEST database. See
+[resource verification](../evidence/2026-10-27/test-hyperdrive-and-resource-reconciliation.md)
+and [initial access recovery](../evidence/2026-10-27/hyperdrive-vault-access-recovery.md).
+Continue schema and service readiness in the TEST sequence documented in
 `docs/operations/cloudflare-workers-builds-e2e01.md`.

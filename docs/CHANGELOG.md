@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Clear vault access and provision isolated TEST Hyperdrive
+
+- Verified the updated environment credential through Infisical MCP, created the isolated `cz-test` Hyperdrive with TLS and no query cache, and wired Gateway/Pipeline/Spine to its verified ID. Reconciled six TEST KV namespaces, canonical TEST D1 and stale Gateway service targets.
+- Proof: live resource readback, successful direct TEST database query, six Worker dry runs, 12 deployment/binding checks and 31 architecture checks. TEST schema preparation and service publication remain pending; Schema AI's separate configuration draft still fails its pre-existing Vectorize placeholder. [Evidence](evidence/2026-10-27/test-hyperdrive-and-resource-reconciliation.md). Path: SPINE-AUTH → SPINE-OPS → SPINE-CTX.
+
 ## 2026-10-27 — Reconcile Hyperdrive and diagnose the vault access blocker
 
 - Match Spine's production Hyperdrive configuration to the user-supplied, verified live binding. Restore the scoped Infisical MCP probe using the existing managed credential name, masked responses and bounded diagnostics; preserve proxy/CA settings and avoid forwarding unrelated credentials.

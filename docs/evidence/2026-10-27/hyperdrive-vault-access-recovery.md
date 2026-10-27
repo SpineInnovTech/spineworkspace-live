@@ -44,7 +44,12 @@ Trace: SPINE-AUTH → SPINE-OPS → SPINE-CTX.
   `ep-floral-mode-awdkcrir` (idle). The old TEST Hyperdrive reference
   `0a275ba61e2647efa1a47fd23dc96a35` does not exist.
 
-## Remaining blocker and continuation
+## Initial blocker and continuation
+
+**Resolved later on 2026-10-27:** the user applied the replacement to this Cloud
+Environment. The scoped vault read now succeeds and isolated TEST Hyperdrive is
+created and verified. See [follow-up evidence](test-hyperdrive-and-resource-reconciliation.md).
+The observations below describe the initial blocked state, not the current state.
 
 The replacement Infisical authentication credential must be applied to the running
 Cloud Environment's secret binding. This session has read-only environment status

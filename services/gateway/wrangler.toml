@@ -489,14 +489,13 @@ service = "hub-controller-api-test"
 # binding = "MARKETPLACE_INSTALLATION"
 # service = "spineworkspace-marketplace-installation-test"
 
-# Live inventory name (2026-10-05): integratewise-integration-management-mcp-test
-# (spineworkspace-*-test twin does not exist)
+# TEST inventory reconciled 2026-10-27; bindings must match named targets.
 [[env.test.services]]
 binding = "INTEGRATION_MANAGEMENT_MCP"
-service = "integratewise-integration-management-mcp-test"
+service = "spineworkspace-integration-management-mcp-test"
 [[env.test.services]]
 binding = "HERMES"
-service = "integratewise-hermes-test"
+service = "spineworkspace-hermes-test"
 
 # GOVERN → govern-test (services/govern [env.test]; live, D1 spineworkspace-spine-test).
 # Never bind prod spineworkspace-govern here. The governed Govern → Hermes chain
@@ -540,11 +539,11 @@ service = "context-fetch-test"
 
 [[env.test.kv_namespaces]]
 binding = "RATE_LIMITS"
-id = "4a54bcf8dbf04afaaa49a860e7fa8908"
+id = "bf51e71dc0b845b9979fd66635a5ed0e"
 
 [[env.test.kv_namespaces]]
 binding = "SESSIONS"
-id = "d842e2a04fe0493e8d361f64b390b305"
+id = "e238944846654019a549a954cf736911"
 
 [[env.test.kv_namespaces]]
 binding = "CONNECTOR_STATUS"
@@ -552,15 +551,15 @@ id = "ef7c584a2a354e94b840a8e1b72b58be"
 
 [[env.test.kv_namespaces]]
 binding = "SIGNAL_CACHE"
-id = "aca2d53875ab42e9a355c703d67cb3db"
+id = "df0dab8b742e43a4bc802cff97144ed8"
 
 [[env.test.kv_namespaces]]
 binding = "METRICS"
-id = "544e126e70624b8087a5dc7b7491d3b0"
+id = "a7a042b7d5524b7594f0c27af51229a5"
 
 [[env.test.kv_namespaces]]
 binding = "OAUTH_STATE_KV"
-id = "072dd2265c824a2abf44c2d338ddaae8"
+id = "b38db77644964ef185e445cf60a6fc26"
 
 [[env.test.d1_databases]]
 binding = "DB"
@@ -573,7 +572,7 @@ database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 # per storage doctrine: test and prod never share canonical pools.
 [[env.test.hyperdrive]]
 binding = "HYPERDRIVE"
-id = "0a275ba61e2647efa1a47fd23dc96a35"
+id = "833d7d40b45b4c529fd98e43cadbe4fa"
 
 # ═══════════════════════════════════════════════
 # PROD ENVIRONMENT
