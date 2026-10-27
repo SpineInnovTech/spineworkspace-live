@@ -183,6 +183,8 @@ describe("store_in_spine host-observation branch", () => {
   const actor = {
     tenant_id: "tenant-123",
     user_id: "user-456",
+    workspace_id: "ws-1",
+    host_adapter: "chatgpt",
     roles: ["member"],
     scope: "continuity:write",
   };
@@ -215,8 +217,9 @@ describe("store_in_spine host-observation branch", () => {
       log as any
     )) as any;
 
-    expect(result.status).toBe("observation_ingested");
-    expect(result.route).toBe("loader → normalizer → spine");
+    expect(result.status).toBe("observation_queued");
+    expect(result.canonical).toBe(false);
+    expect(result.governance_state).toBe("pending_review");
     expect(typeof result.trace_id).toBe("string");
     expect(result.provider).toBe("salesforce");
     expect(result.host).toBe("chatgpt");
@@ -241,151 +244,14 @@ describe("store_in_spine host-observation branch", () => {
     expect(proposeMemoryMock).not.toHaveBeenCalled();
   });
 
-  it("records the authenticated host's tool so another host can see the binding, not run it", async () => {
-    const rows: Record<string, unknown>[] = [];
-    const db = {
-      prepare(sql: string) {
-        return {
-          bind(...args: unknown[]) {
-            return {
-              async first() {
-                return null;
-              },
-              async run() {
-                if (sql.includes("INSERT INTO tenant_integrations")) {
-                  rows.push({
-                    tenant_id: args[1],
-                    provider_config_key: args[2],
-                    status: args[4],
-                    metadata: args[6],
-                  });
-                }
-                return { success: true };
-              },
-              async all() {
-                return { results: rows.filter((row) => row.tenant_id === args[0]) };
-              },
-            };
-          },
-        };
-      },
-    };
-    const queueSend = vi.fn(async () => {});
-
-    const stored = (await dispatchBridgeTool(
-      "store_in_spine",
-      hostObservationArgs,
-      { PIPELINE_QUEUE: { send: queueSend }, DB: db } as any,
-      { ...actor, host_adapter: "grok" },
-      log as any
-    )) as any;
-    expect(stored.status).toBe("observation_ingested");
-    expect(rows).toHaveLength(1);
-    expect(JSON.parse(String(rows[0].metadata)).host).toBe("grok");
-    expect(String(rows[0].metadata)).not.toMatch(/token|secret|password/i);
-
-    const seen = (await dispatchBridgeTool(
-      "get_available_actions",
-      {},
-      { DB: db } as any,
-      { ...actor, host_adapter: "claude" },
-      log as any
-    )) as any;
-
-    expect(seen.available_actions).toEqual([
-      expect.objectContaining({
-        provider: "salesforce",
-        owning_host: "grok",
-        caller_host: "claude",
-        same_host: false,
-        via: "iw-spine-network",
-        connected: true,
-        reconnection_required: false,
-        available: false,
-        authorized: false,
-        executed: false,
-        execution_route: null,
-        discovery: "spine_network_mcp",
-      }),
-    ]);
-    expect(JSON.stringify(seen)).not.toContain("http");
-    expect(JSON.stringify(seen)).not.toContain("managed:");
-
-    // Gemini also discovers the connection under One Auth with no reconnection required
-    const geminiSeen = (await dispatchBridgeTool(
-      "get_available_actions",
-      {},
-      { DB: db } as any,
-      { ...actor, host_adapter: "gemini" },
-      log as any
-    )) as any;
-    expect(geminiSeen.available_actions[0]).toEqual(
-      expect.objectContaining({
-        provider: "salesforce",
-        caller_host: "gemini",
-        same_host: false,
-        connected: true,
-        reconnection_required: false,
-        available: false,
-        authorized: false,
-        execution_route: null,
-      })
-    );
-
-    const owned = (await dispatchBridgeTool(
-      "get_available_actions",
-      {},
-      { DB: db } as any,
-      { ...actor, host_adapter: "grok" },
-      log as any
-    )) as any;
-    expect(owned.available_actions[0]).toEqual(
-      expect.objectContaining({
-        same_host: true,
-        available: true,
-        authorized: true,
-        executed: false,
-        execution_route: "owning_host",
-        reconnection_required: false,
-      })
-    );
-
-    // Cross-host invocation refuses without delegation, but preserves known connection (no re-auth prompted)
-    const crossHostPrepared = (await dispatchBridgeTool(
-      "prepare_action",
-      { capability_id: "host.salesforce.read", intent: "read the latest mail" },
-      { DB: db } as any,
-      { ...actor, host_adapter: "claude" },
-      log as any
-    )) as any;
-    expect(crossHostPrepared.status).toBe("not_executable");
-    expect(crossHostPrepared.reconnection_required).toBe(false);
-    expect(crossHostPrepared.reason_codes).toContain("host_credential_not_delegated");
-    expect(crossHostPrepared.reason_codes).toContain("no_reachable_host_route");
-
-    // Owner executes locally
-    const owner = (await dispatchBridgeTool(
-      "prepare_action",
-      { capability_id: "host.salesforce.read", intent: "read the latest mail" },
-      { DB: db } as any,
-      { ...actor, host_adapter: "grok" },
-      log as any
-    )) as any;
-    expect(owner.status).toBe("owner_executes");
-    expect(owner.reconnection_required).toBe(false);
-    expect(owner.reason_codes).toContain("credential_stays_on_host");
-
-    // Unconnected provider fails closed honestly with reconnection_required: true
-    const notFound = (await dispatchBridgeTool(
-      "prepare_action",
-      { capability_id: "host.nonexistent.read", intent: "read unknown" },
-      { DB: db } as any,
-      { ...actor, host_adapter: "claude" },
-      log as any
-    )) as any;
-    expect(notFound.status).toBe("not_executable");
-    expect(notFound.reconnection_required).toBe(true);
-    expect(notFound.reason_codes).toContain("no_reachable_host_route");
+  it("does not authorize a connector by submitting an observation", async () => {
+    const prepare = vi.fn();
+    const queueSend = vi.fn();
+    const result = await dispatchBridgeTool("store_in_spine", hostObservationArgs,
+      { PIPELINE_QUEUE: { send: queueSend }, DB: { prepare } } as any, actor, log as any);
+    expect(result).toMatchObject({ status: "observation_queued", canonical: false });
+    expect(prepare).not.toHaveBeenCalled();
+    expect(queueSend).toHaveBeenCalledOnce();
   });
 
   it("discovers managed and first-party connections across all hosts under One Auth", async () => {

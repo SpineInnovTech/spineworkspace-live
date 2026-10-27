@@ -278,8 +278,8 @@ describe("Pipeline handler: Work verification & closed-loop reconciliation (FEAT
       )
     ).toBe(true);
 
-    // Queue verification: reconciliation_completed notification emitted
-    expect(queueSend).toHaveBeenCalledTimes(1);
+    // Reconciliation refreshes both KPIs and goals for the verified account.
+    expect(queueSend).toHaveBeenCalledTimes(2);
     expect(queueSend).toHaveBeenCalledWith(
       expect.objectContaining({
         event_type: "kpi_evaluation_requested",
@@ -288,6 +288,9 @@ describe("Pipeline handler: Work verification & closed-loop reconciliation (FEAT
         correlationId: "reconcile:sig-renewal-risk-001",
       })
     );
+    expect(queueSend).toHaveBeenCalledWith(expect.objectContaining({
+      event_type: "goal_remeasurement_requested", tenantId: "tenant-1", reason: "reconciliation",
+    }));
   });
 
   it("POST /api/v1/pipeline/v1/spine/work/verify (Gateway path) normalizes and verifies chain", async () => {

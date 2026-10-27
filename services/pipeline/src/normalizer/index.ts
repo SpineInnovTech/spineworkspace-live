@@ -34,6 +34,8 @@
  * - SIGNAL_QUEUE: Real-time signal broadcast (optional)
  */
 
+import { stageHostObservation } from "../host-observation-staging";
+import { isAiOrigin } from "../memory-promoter";
 import {
   resolveTenantAdaptiveSchema,
   getAllowedFieldSetForEntity,
@@ -147,6 +149,11 @@ export interface PipelineMessage {
     synced_at?: string;
     /** Record identity for dedup (from PipelineQueueMessage) */
     identity?: RecordIdentity;
+    flow_type?: string;
+    actor_id?: string;
+    workspace_id?: string;
+    host?: string | null;
+    provider?: string;
   };
 }
 
@@ -392,6 +399,21 @@ export default {
       const startTime = Date.now();
 
       try {
+        // A host/AI observation is not a provider extract. Enforce Flow C before
+        // any stage can write operational or canonical business entities.
+        const executionOutcome = payload.source_type === "execution_outcome" || (payload.stage as string) === "normalize";
+        const flowC = isAiOrigin({
+          tenant_id: payload.tenant_id,
+          entity_id: String(payload.payload._source_id || payload.payload.source_id || ""),
+          entity_type: String(payload.payload._entity_type || ""),
+          source: payload.source,
+          data: { ...payload.payload, flow_type: payload.payload.flow_type ?? payload.metadata.flow_type },
+        });
+        if (payload.source_type === "host_observation" || (!executionOutcome && flowC)) {
+          await stageHostObservation(env.D1 || env.CACHE_DB, payload);
+          msg.ack();
+          continue;
+        }
         // Dedicated execution-outcome path: Hermes promotion envelopes are
         // reconciled outcomes, not provider entities — they must never enter
         // generic entity classification (analyze/classify) or the entity

@@ -104,6 +104,8 @@ head_sampling_rate = 0.1
 name = "spineworkspace-gateway-dev"
 
 [vars]
+OAUTH_ISSUER = "https://auth.spineworkspace.com"
+OAUTH_RESOURCE = "https://mcp.spineworkspace.com"
 ENVIRONMENT = "dev"
 TENANT_HEADER = "x-tenant-id"
 AI_GATEWAY_ID = "spineworkspace-ai-gateway"
@@ -340,6 +342,8 @@ routes = [
 ]
 
 [env.test.vars]
+OAUTH_ISSUER = "https://auth.test.spineworkspace.com"
+OAUTH_RESOURCE = "https://mcp.test.spineworkspace.com"
 ENVIRONMENT = "test"
 TENANT_HEADER = "x-tenant-id"
 AI_GATEWAY_ID = "iw-cognition"
@@ -584,6 +588,8 @@ routes = [
 ]
 
 [env.prod.vars]
+OAUTH_ISSUER = "https://auth.spineworkspace.com"
+OAUTH_RESOURCE = "https://mcp.spineworkspace.com"
 ENVIRONMENT = "prod"
 TENANT_HEADER = "x-tenant-id"
 AI_GATEWAY_ID = "spineworkspace-ai-gateway"
