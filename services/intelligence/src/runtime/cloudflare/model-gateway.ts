@@ -30,19 +30,18 @@ export function createModelGatewayFromEnv(
   options?: {
     availableRoutes?: ModelRoute[];
     authority?: ModelRoutingAuthority;
+    intent?: string;
+    workersAiBindingId?: string;
+    resolveCredential?: Parameters<typeof createCloudflareModelGateway>[0]["resolveCredential"];
   }
 ): ModelGateway {
   return createCloudflareModelGateway({
     ai: env.AI,
-    openRouterApiKey: env.OPENROUTER_API_KEY,
-    openaiApiKey: env.OPENAI_API_KEY,
-    xaiApiKey: env.XAI_API_KEY,
-    googleApiKey: env.GOOGLE_API_KEY,
-    anthropicApiKey: env.ANTHROPIC_API_KEY,
-    aiGatewayId: env.AI_GATEWAY_ID,
-    aiGatewayAccountId: env.AI_GATEWAY_ACCOUNT_ID,
+    workersAiBindingId: options?.workersAiBindingId,
     aiSearch: env.AI_SEARCH,
     availableRoutes: options?.availableRoutes,
     authority: options?.authority,
+    intent: options?.intent,
+    resolveCredential: options?.resolveCredential,
   });
 }

@@ -86,7 +86,7 @@ describe("host-model-routes", () => {
     expect(r.context_window).toBe(200000);
   });
 
-  it("derives ready route when authorized execution adapter exists", () => {
+  it("does not manufacture execution authority from an adapter hint", () => {
     const hostEstate = {
       hosts: [
         {
@@ -110,10 +110,10 @@ describe("host-model-routes", () => {
     expect(routes).toHaveLength(1);
     const r = routes[0];
     expect(r.route_id).toBe("host:opencode:gpt-4o");
-    expect(r.status).toBe("ready");
-    expect(r.authorization_state).toBe("authorized");
-    expect(r.health_status).toBe("healthy");
-    expect(r.execution_binding_id).toBe("binding:host:opencode");
+    expect(r.status).toBe("discovered");
+    expect(r.authorization_state).toBe("pending_consent");
+    expect(r.health_status).toBe("degraded");
+    expect(r.execution_binding_id).toBeUndefined();
   });
 
   it("preserves uncataloged host models without fabricating metadata", () => {

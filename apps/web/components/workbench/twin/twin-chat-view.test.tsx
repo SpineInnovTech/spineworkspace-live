@@ -486,35 +486,25 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
   });
 
   describe("5. Langfuse-Grade Observability & Memory Trace Plane", () => {
-    it("renders the Trace button in assistant message bubbles", () => {
+    it("does not fabricate execution evidence on the welcome message", () => {
       render(<TwinChatView />);
-
-      const traceBtn = screen.getByTestId("toggle-trace-btn");
-      expect(traceBtn).toBeDefined();
-      expect(traceBtn.textContent).toContain("Trace");
+      expect(screen.queryByTestId("toggle-trace-btn")).toBeNull();
+      expect(screen.queryByTestId("trace-inspector")).toBeNull();
     });
 
-    it("expands TwinTraceInspector on Trace button click and collapses on second click", async () => {
+    it.each([409, 202])("shows no successful execution trace for a %s response", async status => {
+      fetchMock.mockImplementation((url: string) => Promise.resolve({
+        ok: status < 400, status,
+        json: () => Promise.resolve(String(url).includes("/api/ai/chat")
+          ? { response: "Connected model not ready", context_state: "activation_required" }
+          : { models: mockModels }),
+      }));
       render(<TwinChatView />);
-
-      // Initially collapsed
+      fireEvent.change(screen.getByTestId("composer-input"), { target: { value: "Review quota" } });
+      fireEvent.click(screen.getByTestId("assign-goal-btn"));
+      await waitFor(() => expect(screen.getByText("Connected model not ready")).toBeDefined());
+      expect(screen.queryByTestId("toggle-trace-btn")).toBeNull();
       expect(screen.queryByTestId("trace-inspector")).toBeNull();
-
-      // Click Trace button to expand
-      const traceBtn = screen.getByTestId("toggle-trace-btn");
-      fireEvent.click(traceBtn);
-
-      await waitFor(() => {
-        expect(screen.getByTestId("trace-inspector")).toBeDefined();
-        expect(screen.getByTestId("trace-waterfall")).toBeDefined();
-      });
-
-      // Click Trace button again to collapse
-      fireEvent.click(traceBtn);
-
-      await waitFor(() => {
-        expect(screen.queryByTestId("trace-inspector")).toBeNull();
-      });
     });
 
     it("displays newly generated trace when assistant responds to user turn", async () => {
@@ -598,12 +588,12 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
         expect(screen.getByText("Grounded assistant answer with trace")).toBeDefined();
       });
 
-      // Find all trace buttons (one on welcome message, one on new assistant message)
+      // Only the actual response has execution evidence.
       const traceBtns = screen.getAllByTestId("toggle-trace-btn");
-      expect(traceBtns.length).toBeGreaterThanOrEqual(2);
+      expect(traceBtns.length).toBe(1);
 
       // Expand the new assistant message trace
-      fireEvent.click(traceBtns[1]);
+      fireEvent.click(traceBtns[0]);
 
       await waitFor(() => {
         expect(screen.getByTestId("trace-inspector")).toBeDefined();
@@ -611,17 +601,5 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
       });
     });
 
-    it("dynamically formats supermemoryContainer from authenticated user session", async () => {
-      render(<TwinChatView />);
-
-      const traceBtn = screen.getByTestId("toggle-trace-btn");
-      fireEvent.click(traceBtn);
-
-      await waitFor(() => {
-        expect(screen.getByTestId("trace-inspector")).toBeDefined();
-      });
-      const matches = screen.getAllByText(/sw:tenant_tenant-spineworkspace:user_usr-sales-1/);
-      expect(matches.length).toBeGreaterThanOrEqual(1);
-    });
   });
 });

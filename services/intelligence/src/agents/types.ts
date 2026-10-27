@@ -50,7 +50,11 @@ export interface AgentResult {
 
 // Ensure Env uses the unified Intelligence Env
 import { Env } from "../index";
-export type IntelligenceEnv = Env;
+export type IntelligenceEnv = Env & {
+  /** Trusted composition resolves a gateway scoped to this actor and designated intent. */
+  resolveModelGateway?: (scope: { tenantId: string; principalId: string; intent: string }) =>
+    import("@spineworkspace/contracts/infrastructure").ModelGateway;
+};
 
 export interface BulkLoadTask {
   taskId: string;
