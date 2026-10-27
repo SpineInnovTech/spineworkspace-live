@@ -1466,7 +1466,8 @@ export function DomainViewShell({
   })();
 
   return (
-    <ProjectionDataProvider payload={payload} projectionId={profile.projectionId}>
+    <ProjectionDataProvider payload={payload} projectionId={profile.projectionId}
+      activeContext={activeContext}>
       <div className="flex min-h-full">
         <div className="min-w-0 flex-1 space-y-4 p-4 sm:p-6 lg:p-8">
           <header className="space-y-3">

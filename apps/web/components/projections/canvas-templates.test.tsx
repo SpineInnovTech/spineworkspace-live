@@ -95,7 +95,7 @@ describe("Canvas Templates Catalog (77 Master Blueprints)", () => {
     render(<InteractiveCanvasSurface initialNodes={[]} />);
 
     expect(
-      screen.getByText(/Clean canvas workspace. Drag cards, connect Spine entities, or select a canvas blueprint above./i)
+      screen.getByText(/No authorized entities in this canvas yet/i)
     ).toBeDefined();
   });
 });

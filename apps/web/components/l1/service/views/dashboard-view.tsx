@@ -1,9 +1,3 @@
-"use client";
-
-import { ProjectionRecordList } from "@/components/projections/projection-record-list";
-
-export function ServiceDashboardView() {
-  return <ProjectionRecordList label="Service" />;
-}
-
-export default ServiceDashboardView;
+/** @deprecated Canonical implementation lives in components/domain-views. */
+export * from "@/components/domain-views/service/views/dashboard-view";
+export { default } from "@/components/domain-views/service/views/dashboard-view";

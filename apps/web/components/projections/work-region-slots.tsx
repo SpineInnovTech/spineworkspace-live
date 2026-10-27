@@ -750,6 +750,7 @@ export function WorkRegionSlots({
       payload={authorizedPayload}
       projectionId={profile.projectionId}
       isGatewayConfigured
+      activeContext={activeContext}
     >
       <div data-testid="work-region-slots" className="flex h-full min-h-0 min-w-0 flex-col">
         {showModeBar && (

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Reconcile Workbench recovery with current all-domain entry
+
+- Retain current auth, onboarding, marketing and authority guards while recovering named KPI hydration, scoped drafts, truthful operational dashboards, Canvas editing/streams and explicit renderer exports. Remove static Work-list business claims.
+- Proof: affected local tests, web TypeScript, strict architecture and independent source review; browser release gate remains failing/incomplete and live provider outcomes unproven. [Evidence](evidence/2026-10-27/pr-consolidation-workbench.md). Path: SPINE-UI → SPINE-PROJ → SPINE-VERIFY.
+
 ## 2026-10-27 — Reconcile dependency PR with the integrated runtime
 
 - Integrate PR #666 without losing current PostgreSQL/Hyperdrive dependencies. Retain the reviewed Hono, MCP SDK and Electron updates and regenerate the lockfile using pinned pnpm 10.4.1.

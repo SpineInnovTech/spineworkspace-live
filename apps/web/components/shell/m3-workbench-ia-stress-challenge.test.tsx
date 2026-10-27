@@ -81,7 +81,6 @@ import {
 import { IASidebar } from "@/components/shell/ia-sidebar";
 import {
   renderWorkViewPage,
-  PersonalExecutionListView,
 } from "@/lib/workbench/work-view-page";
 import PlatformLayout from "@/app/platform/layout";
 import AdminLayout from "@/app/admin/layout";
@@ -464,29 +463,17 @@ describe("Empirical Challenger: 3. Intercept All 12 Personal Execution Lists (R5
     { slug: "objects", expectedTitle: "Operational Objects" },
   ];
 
-  IN_SHELL_EXECUTION_LISTS.forEach(({ slug, expectedTitle }) => {
-    it(`[${slug}] intercepts and renders PersonalExecutionListView inside IAAppShell with zero 404s`, async () => {
-      const loadRouteMock = vi.fn();
-
+  IN_SHELL_EXECUTION_LISTS.forEach(({ slug }) => {
+    it(`[${slug}] requires an authorized projection and never substitutes static business results`, async () => {
+      const denied = { status: "forbidden" as const, message: "Membership does not permit this view." };
+      const loadRouteMock = vi.fn().mockResolvedValue(denied);
+      const requestHeaders = new Headers({ "x-user-id": "usr-1" });
       const element = await renderWorkViewPage({
-        params: Promise.resolve({ view: [slug] }),
-        requestHeaders: new Headers(),
-        loadRoute: loadRouteMock,
+        params: Promise.resolve({ view: [slug] }), requestHeaders, loadRoute: loadRouteMock,
       });
-
-      // loadRoute MUST NOT be called!
-      expect(loadRouteMock).not.toHaveBeenCalled();
-
-      render(element);
-
-      // Verify execution list container rendered with expected testid and title
-      const listContainer = screen.getByTestId(`execution-list-${slug}`);
-      expect(listContainer).toBeTruthy();
-      expect(screen.getByText(expectedTitle)).toBeTruthy();
-
-      // Verify stats and items rendered
-      expect(screen.getByText(/Active Items/)).toBeTruthy();
-      expect(screen.getByRole("link", { name: /All Work/i }).getAttribute("href")).toBe("/workspace/work");
+      expect(loadRouteMock).toHaveBeenCalledWith({ viewPath: slug, projectionId: undefined, requestHeaders });
+      expect(element.props.result).toBe(denied);
+      expect(element.props.requestedViewPath).toBe(slug);
     });
   });
 

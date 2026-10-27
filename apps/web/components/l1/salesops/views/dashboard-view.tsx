@@ -1,13 +1,3 @@
-"use client";
-
-import { ProjectionRecordList } from "@/components/projections/projection-record-list";
-
-export function SalesopsDashboardView() {
-  return (
-    <div className="w-full h-full overflow-y-auto" data-testid="salesops-dashboard-view">
-      <ProjectionRecordList label="Sales" />
-    </div>
-  );
-}
-
-export default SalesopsDashboardView;
+/** @deprecated Canonical implementation lives in components/domain-views. */
+export * from "@/components/domain-views/salesops/views/dashboard-view";
+export { default } from "@/components/domain-views/salesops/views/dashboard-view";

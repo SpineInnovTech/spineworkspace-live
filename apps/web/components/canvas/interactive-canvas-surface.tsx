@@ -5,7 +5,7 @@
 // Supports initiative, insight, decision, task, and entity node types.
 // From tools we extract context and business context — canvas visualizes that context spatially.
 
-import { useState, useRef, useCallback, type MouseEvent } from "react";
+import { useState, useRef, useCallback, type MouseEvent, type SetStateAction } from "react";
 import {
   Sparkles,
   Plus,
@@ -21,7 +21,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { canvasNodesFromContextEnvelope } from "@/components/projections/canvas-nodes-from-payload";
 
 export interface CanvasNode {
   id: string;
@@ -47,14 +46,18 @@ export interface InteractiveCanvasSurfaceProps {
   onAssignTwin?: (node: CanvasNode, objective?: string) => void;
   onApproveAction?: (node: CanvasNode) => void;
   className?: string;
+  selectedEntityId?: string | null;
+  onSelectEntity?: (id: string | null) => void;
+  onInvalidate?: () => void;
+  scopeKey?: string;
 }
 
-const DEFAULT_NODES: CanvasNode[] = [];
+const EMPTY_NODES: CanvasNode[] = [];
 
 import { useCanvasStream, type CanvasStreamEvent } from "@/hooks/use-canvas-stream";
 
 export function InteractiveCanvasSurface({
-  initialNodes = DEFAULT_NODES,
+  initialNodes = EMPTY_NODES,
   domain = "workbench",
   title = "Interactive Operational Canvas",
   onStoreInSpine,
@@ -62,9 +65,49 @@ export function InteractiveCanvasSurface({
   onAssignTwin,
   onApproveAction,
   className,
+  selectedEntityId,
+  onSelectEntity,
+  onInvalidate,
+  scopeKey,
 }: InteractiveCanvasSurfaceProps) {
-  const [nodes, setNodes] = useState<CanvasNode[]>(initialNodes);
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const sourceKey = scopeKey ?? domain;
+  const [nodeState, setNodeState] = useState({ sourceKey, sourceIds: initialNodes.map(node => node.id), nodes: initialNodes });
+  const reconcileNodes = (previous: typeof nodeState): CanvasNode[] => {
+    if (previous.sourceKey !== sourceKey) return initialNodes;
+    const previousSourceIds = new Set(previous.sourceIds);
+    const currentSourceIds = new Set(initialNodes.map(node => node.id));
+    const projected = initialNodes.map(node => {
+      const local = previous.nodes.find(candidate => previousSourceIds.has(candidate.id) && candidate.id === node.id && candidate.entityRef === node.entityRef);
+      // Source content/authority always wins; retain only the local layout.
+      return local ? { ...node, x: local.x, y: local.y } : node;
+    });
+    const drafts = previous.nodes.filter(node => !previousSourceIds.has(node.id) && !currentSourceIds.has(node.id));
+    return [...projected, ...drafts];
+  };
+  const nodes = reconcileNodes(nodeState);
+  const setNodes = (value: SetStateAction<CanvasNode[]>) => setNodeState(previous => {
+    const current = reconcileNodes(previous);
+    return { sourceKey, sourceIds: initialNodes.map(node => node.id), nodes: typeof value === "function" ? value(current) : value };
+  });
+  const [localSelection, setLocalSelection] = useState<{
+    sourceKey: string;
+    entityId: string | null | undefined;
+    nodeId: string | null;
+  } | null>(null);
+  const currentLocalSelection = localSelection?.sourceKey === sourceKey &&
+    localSelection.entityId === selectedEntityId ? localSelection : null;
+  const selectedLocalDraft = nodes.find(node => node.id === currentLocalSelection?.nodeId && !node.entityRef);
+  const selectedNodeId = selectedLocalDraft?.id ?? (selectedEntityId === undefined
+    ? currentLocalSelection?.nodeId ?? null
+    : nodes.find(node => node.entityRef === selectedEntityId)?.id ?? null);
+  const setSelectedNodeId = (id: string | null) => {
+    setLocalSelection({ sourceKey, entityId: selectedEntityId, nodeId: id });
+    const entityRef = nodes.find(node => node.id === id)?.entityRef;
+    // Local composition nodes are editable without becoming an authenticated
+    // entity URL. Only a projection-supplied entity reference changes context.
+    if (entityRef) onSelectEntity?.(entityRef);
+    else if (id === null && nodes.find(node => node.id === selectedNodeId)?.entityRef) onSelectEntity?.(null);
+  };
   const [scale, setScale] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
@@ -78,150 +121,13 @@ export function InteractiveCanvasSurface({
   const [activeInlineAction, setActiveInlineAction] = useState<"ask" | "assign" | null>(null);
   const [inlineInput, setInlineInput] = useState("");
 
+  // Stream notifications invalidate the authorized projection. They never replace its
+  // entity set or turn a transport acknowledgement into business completion.
   const handleStreamEvent = useCallback((event: CanvasStreamEvent) => {
-    if (event.type === "signal" && event.data?.nodeId) {
-      setNodes((prev) =>
-        prev.map((n) =>
-          n.id === event.data.nodeId ? { ...n, status: event.data.status || "at-risk" } : n
-        )
-      );
-    } else if (event.type === "proposal" && event.data?.nodeId) {
-      setNodes((prev) =>
-        prev.map((n) =>
-          n.id === event.data.nodeId ? { ...n, proposalsCount: (n.proposalsCount || 0) + 1 } : n
-        )
-      );
-    } else if (event.type === "canvas_hydrate" && event.data?.envelope) {
-      const hydrated = canvasNodesFromContextEnvelope(event.data.envelope);
-      if (hydrated.length > 0) {
-        setNodes(hydrated);
-      }
-    } else if (event.type === "node_update" && event.data?.node) {
-      setNodes((prev) =>
-        prev.map((n) => (n.id === event.data.node.id ? { ...n, ...event.data.node } : n))
-      );
-    }
-  }, []);
-
-
-  const { isConnected: isStreamConnected, lastPing: _lastPing } = useCanvasStream(domain, handleStreamEvent);
-
-  // Default Four-Button Handlers calling /api/twin
-  const defaultStoreInSpine = async (node: CanvasNode) => {
-    if (onStoreInSpine) {
-      onStoreInSpine(node);
-      return;
-    }
-    try {
-      await fetch("/api/twin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "store",
-          entity: { id: node.id, title: node.title, description: node.description, domain },
-        }),
-      });
-      setNodes((prev) => prev.map((n) => (n.id === node.id ? { ...n, status: "active" } : n)));
-    } catch (e) {
-      console.error("Store in Spine failed:", e);
-    }
-  };
-
-  const defaultAskTwin = async (node: CanvasNode, prompt?: string) => {
-    if (onAskTwin) {
-      onAskTwin(node, prompt);
-      return;
-    }
-    try {
-      const res = await fetch("/api/twin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "ask",
-          prompt: prompt || `Analyze ${node.title}`,
-          context: { nodeId: node.id, title: node.title, domain },
-        }),
-      });
-      const data = (await res.json()) as any;
-      if (data.response) {
-        setNodes((prev) =>
-          prev.map((n) =>
-            n.id === node.id
-              ? { ...n, description: `${node.description}\n\n[Twin Insight]: ${data.response}` }
-              : n
-          )
-        );
-      }
-    } catch (e) {
-      console.error("Ask your Twin failed:", e);
-    }
-  };
-
-  const defaultAssignTwin = async (node: CanvasNode, objective?: string) => {
-    if (onAssignTwin) {
-      onAssignTwin(node, objective);
-      return;
-    }
-    try {
-      await fetch("/api/twin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "assign",
-          prompt: objective || `Execute objective for ${node.title}`,
-          context: { nodeId: node.id, title: node.title, domain },
-        }),
-      });
-      setNodes((prev) =>
-        prev.map((n) =>
-          n.id === node.id ? { ...n, proposalsCount: (n.proposalsCount || 0) + 1 } : n
-        )
-      );
-    } catch (e) {
-      console.error("Assign your Twin failed:", e);
-    }
-  };
-
-  const defaultApproveAction = async (node: CanvasNode) => {
-    if (onApproveAction) {
-      onApproveAction(node);
-      return;
-    }
-    try {
-      const response = await fetch("/api/twin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "approve",
-          proposal: { nodeId: node.id, title: node.title },
-        }),
-      });
-      const payload = (await response.json().catch(() => null)) as {
-        error?: string;
-        success?: boolean;
-      } | null;
-      if (!response.ok || payload?.error || payload?.success === false) {
-        setNodes((prev) =>
-          prev.map((n) =>
-            n.id === node.id ? { ...n, status: "failed", lastError: payload?.error ?? "approve_failed" } : n
-          )
-        );
-        return;
-      }
-      setNodes((prev) =>
-        prev.map((n) => (n.id === node.id ? { ...n, proposalsCount: 0, status: "completed" } : n))
-      );
-    } catch (e) {
-      console.error("Approve Twin's Action failed:", e);
-      setNodes((prev) =>
-        prev.map((n) =>
-          n.id === node.id
-            ? { ...n, status: "failed", lastError: e instanceof Error ? e.message : "approve_failed" }
-            : n
-        )
-      );
-    }
-  };
+    if (event.type === "invalidation" && event.data?.initial === true) return;
+    if (["invalidation", "signal", "proposal", "sync", "node_update", "canvas_hydrate"].includes(event.type)) onInvalidate?.();
+  }, [onInvalidate]);
+  const { status: streamStatus, isConnected: isStreamConnected } = useCanvasStream(domain, handleStreamEvent);
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const startPanRef = useRef({ x: 0, y: 0 });
@@ -295,8 +201,8 @@ export function InteractiveCanvasSurface({
       description: newNodeDesc || "Created in Interactive Operational Canvas",
       x: 200 - pan.x / scale,
       y: 200 - pan.y / scale,
-      status: "active",
-      tags: [domain, newNodeType],
+      status: "draft",
+      tags: ["Local draft", domain, newNodeType],
     };
     setNodes((prev) => [...prev, newNode]);
     setSelectedNodeId(newNode.id);
@@ -352,7 +258,7 @@ export function InteractiveCanvasSurface({
                   isStreamConnected ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
                 )}
               />
-              <span>{isStreamConnected ? "Live SSE Stream" : "Connecting..."}</span>
+              <span role="status">{isStreamConnected ? "Event transport connected" : streamStatus === "connecting" ? "Connecting event transport…" : "Event transport unavailable"}</span>
               <span>•</span>
               <span className="font-mono">{nodes.length} Nodes</span>
             </div>
@@ -387,7 +293,7 @@ export function InteractiveCanvasSurface({
             onClick={() => setIsAddingNode(true)}
           >
             <Plus className="h-3.5 w-3.5" />
-            Add Node
+            Add Draft Node
           </Button>
           <div className="h-4 w-px bg-border mx-1" />
           <Button
@@ -428,6 +334,7 @@ export function InteractiveCanvasSurface({
         onMouseUp={handleMouseUp}
         className="relative flex-1 cursor-grab active:cursor-grabbing overflow-hidden bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:20px_20px]"
       >
+        {nodes.length === 0 && <p role="status" className="absolute left-6 top-6 max-w-sm text-sm text-muted-foreground">No authorized entities in this canvas yet. Local draft nodes stay in this view.</p>}
         {/* Transform Container */}
         <div
           className="absolute inset-0 origin-top-left transition-transform duration-75"
@@ -467,22 +374,6 @@ export function InteractiveCanvasSurface({
               });
             })}
           </svg>
-
-          {/* Empty Canvas Watermark Prompt */}
-          {filteredNodes.length === 0 && (
-            <div
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center p-8 text-center pointer-events-none select-none max-w-md"
-              data-testid="canvas-empty-watermark"
-            >
-              <div className="rounded-2xl border border-dashed border-border/70 bg-card/40 p-6 backdrop-blur-sm space-y-2 shadow-sm">
-                <Workflow className="w-8 h-8 text-muted-foreground/60 mx-auto mb-2" />
-                <p className="text-sm font-semibold text-foreground">Clean canvas workspace</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Clean canvas workspace. Drag cards, connect Spine entities, or select a canvas blueprint above.
-                </p>
-              </div>
-            </div>
-          )}
 
           {/* Render Nodes */}
           {filteredNodes.map((node) => {
@@ -540,12 +431,12 @@ export function InteractiveCanvasSurface({
                 <div className="mt-2 border-t border-border/40 pt-2.5 flex items-center justify-between gap-1">
                   <button
                     type="button"
-                    title="Store in Spine (Digital Memory)"
+                    title={onStoreInSpine ? "Store in Spine (Digital Memory)" : "Store unavailable · no authorized action binding"}
+                    disabled={!onStoreInSpine}
                     className="flex h-7 flex-1 items-center justify-center gap-1 rounded bg-muted/50 px-1.5 text-[10px] font-medium text-foreground hover:bg-muted transition-colors"
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (onStoreInSpine) onStoreInSpine(node);
-                      else defaultStoreInSpine(node);
+                      onStoreInSpine?.(node);
                     }}
                   >
                     <Database className="h-3 w-3 text-purple-500" />
@@ -554,7 +445,8 @@ export function InteractiveCanvasSurface({
 
                   <button
                     type="button"
-                    title="Ask Your Twin (Ground in context)"
+                    title={onAskTwin ? "Ask Your Twin (Ground in context)" : "Ask Twin unavailable · no authorized context handler"}
+                    disabled={!onAskTwin}
                     className="flex h-7 flex-1 items-center justify-center gap-1 rounded bg-muted/50 px-1.5 text-[10px] font-medium text-foreground hover:bg-muted transition-colors"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -568,7 +460,8 @@ export function InteractiveCanvasSurface({
 
                   <button
                     type="button"
-                    title="Assign Your Twin (Delegate task)"
+                    title={onAssignTwin ? "Assign Your Twin (Delegate task)" : "Assignment unavailable · no authorized action binding"}
+                    disabled={!onAssignTwin}
                     className="flex h-7 flex-1 items-center justify-center gap-1 rounded bg-muted/50 px-1.5 text-[10px] font-medium text-foreground hover:bg-muted transition-colors"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -582,13 +475,12 @@ export function InteractiveCanvasSurface({
 
                   <button
                     type="button"
-                    title="Approve Twin Action"
-                    disabled={!node.proposalsCount}
+                    title={onApproveAction ? "Approve Twin Action" : "Approval unavailable · no server-authoritative proposal binding"}
+                    disabled={!onApproveAction || !node.proposalsCount}
                     className="flex h-7 flex-1 items-center justify-center gap-1 rounded bg-muted/50 px-1.5 text-[10px] font-medium text-foreground hover:bg-emerald-500/10 disabled:opacity-40 disabled:hover:bg-muted/50 transition-colors"
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (onApproveAction) onApproveAction(node);
-                      else defaultApproveAction(node);
+                      onApproveAction?.(node);
                     }}
                   >
                     <ShieldCheck className="h-3 w-3 text-emerald-500" />
@@ -629,11 +521,9 @@ export function InteractiveCanvasSurface({
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && inlineInput.trim()) {
                     if (activeInlineAction === "ask") {
-                      if (onAskTwin) onAskTwin(selectedNode, inlineInput);
-                      else defaultAskTwin(selectedNode, inlineInput);
+                      onAskTwin?.(selectedNode, inlineInput);
                     } else {
-                      if (onAssignTwin) onAssignTwin(selectedNode, inlineInput);
-                      else defaultAssignTwin(selectedNode, inlineInput);
+                      onAssignTwin?.(selectedNode, inlineInput);
                     }
                     setInlineInput("");
                     setActiveInlineAction(null);
@@ -646,11 +536,9 @@ export function InteractiveCanvasSurface({
                 onClick={() => {
                   if (inlineInput.trim()) {
                     if (activeInlineAction === "ask") {
-                      if (onAskTwin) onAskTwin(selectedNode, inlineInput);
-                      else defaultAskTwin(selectedNode, inlineInput);
+                      onAskTwin?.(selectedNode, inlineInput);
                     } else {
-                      if (onAssignTwin) onAssignTwin(selectedNode, inlineInput);
-                      else defaultAssignTwin(selectedNode, inlineInput);
+                      onAssignTwin?.(selectedNode, inlineInput);
                     }
                     setInlineInput("");
                     setActiveInlineAction(null);
@@ -699,7 +587,7 @@ export function InteractiveCanvasSurface({
           <div className="w-full max-w-md rounded-xl border bg-card p-5 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="text-base font-semibold text-foreground">
-                Add Operational Canvas Node
+                Add Local Canvas Draft
               </h3>
               <button
                 type="button"
@@ -754,7 +642,7 @@ export function InteractiveCanvasSurface({
                 Cancel
               </Button>
               <Button size="sm" onClick={handleAddNode}>
-                Create Node
+                Create Draft Node
               </Button>
             </div>
           </div>

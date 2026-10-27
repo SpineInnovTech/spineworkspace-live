@@ -1,9 +1,5 @@
-"use client";
-
-import { ProjectionRecordList } from "@/components/projections/projection-record-list";
-
-export function FinanceDashboard() {
-  return <ProjectionRecordList label="Finance" />;
-}
-
-export default FinanceDashboard;
+/** @deprecated Canonical dashboard implementation lives in components/domain-views. */
+export {
+  FinanceDashboard,
+  FinanceDashboard as default,
+} from "@/components/domain-views/finance/dashboard";

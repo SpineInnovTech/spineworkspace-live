@@ -4,11 +4,10 @@
 // Inspired by Coda (Superhuman Docs) & enhanced with Spine Fabric, governed business context, and Twin.
 // Modes: Document (rich blocks + live data) · Database (structured table) · Graph (spatial context graph).
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -25,43 +24,35 @@ import {
   CheckCircle2,
   Bot,
   Brain,
-  LayoutGrid,
   Plus,
   Trash2,
   ArrowUp,
   ArrowDown,
   Sparkles,
-  CheckSquare,
   Activity,
-  ExternalLink,
   ShieldCheck,
   Play,
   RefreshCw,
-  Eye,
   Layers,
   Search,
-  Check,
   TrendingUp,
   FileCode,
-  Image as ImageIcon,
   Library,
   LayoutTemplate,
   SlidersHorizontal,
-  Wrench,
   X,
 } from "lucide-react";
 import type { SelectedEntity } from "@/components/projections/projection-shell";
 import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
+import type { CanvasNode } from "@/components/canvas/interactive-canvas-surface";
+import { canvasDraftStorageKey, useCanvasDocumentDraft, type CanvasStorageScope } from "./canvas-document-draft";
 import type {
   CanvasBlock,
   CanvasBlockType,
   CanvasViewMode,
 } from "@spineworkspace/contracts";
-import {
-  ALL_WORKBENCH_TEMPLATES,
-  type WorkbenchTemplate,
-} from "./canvas-templates-catalog";
 
+import { ALL_WORKBENCH_TEMPLATES, type WorkbenchTemplate } from "./canvas-templates-catalog";
 
 const InteractiveCanvasSurface = dynamic(
   () =>
@@ -107,6 +98,15 @@ export interface CanvasSurfaceProps {
   domain?: string;
   /** Initial view mode */
   defaultMode?: CanvasViewMode;
+  hideModeSwitcher?: boolean;
+  initialLibraryOpen?: boolean;
+  storageScope?: CanvasStorageScope;
+  authorizedGraphNodes?: CanvasNode[];
+  sources?: { slug: string; name: string }[];
+  onProposeAction?: (block: CanvasBlock) => Promise<{ status: string; message?: string }>;
+  onAskTwin?: (prompt: string) => Promise<string>;
+  onDeselect?: () => void;
+  onInvalidate?: () => void;
 }
 
 const PAGE_ICON = {
@@ -117,12 +117,6 @@ const PAGE_ICON = {
   calendar: Calendar,
 };
 
-const SOURCE_APPS = [
-  { slug: "salesforce", name: "Salesforce" },
-  { slug: "slack", name: "Slack" },
-  { slug: "github", name: "GitHub" },
-  { slug: "notion", name: "Notion" },
-];
 
 function CalloutBlock({
   variant = "info",
@@ -184,7 +178,7 @@ export const UI_COMPONENT_CATALOG: UIComponentItem[] = [
     categoryLabel: "Metrics & KPIs",
     title: "KPI Metric Strip",
     badge: "Business Context",
-    description: "3-up operational summary showing NRR, Account Health, and Open Pipeline with trend directions.",
+    description: "Metric blocks that display values only when their metric keys are bound to the current projection.",
     createBlock: () => ({
       id: `blk-kpi-${Date.now()}`,
       type: "kpi_strip",
@@ -216,14 +210,14 @@ export const UI_COMPONENT_CATALOG: UIComponentItem[] = [
     id: "comp-live-table",
     category: "table",
     categoryLabel: "Data & Spine Fabric",
-    title: "Live Spine Fabric Table",
+    title: "Spine Fabric Table",
     badge: "Spine Fabric",
-    description: "Two-way synchronized relational table connected directly to Spine Fabric CRM/account entities.",
+    description: "Read the current authorized records in a structured table.",
     createBlock: () => ({
       id: `blk-table-${Date.now()}`,
       type: "table",
-      properties: { title: "Live Spine Fabric Table" },
-      dataBinding: { resourceType: "crm.account", liveSync: true },
+      properties: { title: "Authorized records" },
+      dataBinding: { resourceType: "projection.records" },
     }),
   },
   {
@@ -232,16 +226,12 @@ export const UI_COMPONENT_CATALOG: UIComponentItem[] = [
     categoryLabel: "Governed Actions",
     title: "Hermes Governed Action (Route B)",
     badge: "Hermes Runtime",
-    description: "Policy-gated action button that executes mutations via Hermes and captures cryptographic receipts.",
+    description: "A proposal control requiring an authorized capability binding and a server-side handler.",
     createBlock: () => ({
       id: `blk-action-${Date.now()}`,
       type: "action_button",
-      content: "Execute Governed Renewal (Route B)",
-      properties: {
-        capabilityId: "crm.account.update",
-        policyRef: "dec_approve_24m_renewal",
-        riskClass: "medium",
-      },
+      content: "Propose action",
+      properties: {},
     }),
   },
   {
@@ -263,11 +253,11 @@ export const UI_COMPONENT_CATALOG: UIComponentItem[] = [
     categoryLabel: "AI Twin & Intelligence",
     title: "Executive Synthesis Callout",
     badge: "Twin Intelligence",
-    description: "AI-generated executive summary highlight for risk mitigation and strategic review.",
+    description: "A local summary block for notes and evidence.",
     createBlock: () => ({
       id: `blk-callout-${Date.now()}`,
       type: "callout",
-      content: "Executive Context Synthesis: All critical milestones on track. 1 high-impact renewal due in Q4 requires sovereign SLA confirmation under Clause 14.2.",
+      content: "Add your summary and link supporting evidence.",
       properties: { variant: "tip" },
     }),
   },
@@ -277,14 +267,13 @@ export const UI_COMPONENT_CATALOG: UIComponentItem[] = [
     categoryLabel: "Document Vault & Evidence",
     title: "Document & Contract Vault",
     badge: "R2 Object Storage",
-    description: "Governed R2 object storage attachment with SHA-256 verification and sovereign clause tags.",
+    description: "A document reference block; attach evidence from an authorized source.",
     createBlock: () => ({
       id: `blk-doc-${Date.now()}`,
       type: "document_vault",
       properties: {
-        title: "Master Service Agreement PDF",
-        storageUri: "r2://spine-documents/contracts/master-agreement.pdf",
-        clauses: ["Clause 14.2 (Sovereignty)", "Clause 19.1 (Renewal Auto-Extend)"],
+        title: "Document reference",
+        clauses: [],
       },
     }),
   },
@@ -347,44 +336,38 @@ export function CanvasSurface({
   initialBlocks,
   domain: _domain = "account_success",
   defaultMode = "document",
+  hideModeSwitcher = false,
+  initialLibraryOpen = false,
+  storageScope,
+  authorizedGraphNodes = [],
+  sources = [],
+  onProposeAction,
+  onAskTwin,
+  onDeselect,
+  onInvalidate,
 }: CanvasSurfaceProps) {
   const [viewMode, setViewMode] = useState<CanvasViewMode>(defaultMode);
-  const [docTitle, setDocTitle] = useState(pageTitle);
-  const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "synced">("synced");
   const [searchFilter, setSearchFilter] = useState("");
-  const [governedActionOutput, setGovernedActionOutput] = useState<{
-    action: string;
-    decision: string;
-    receiptId: string;
-    timestamp: string;
-  } | null>(null);
+  const [governedActionOutput, setGovernedActionOutput] = useState<{ action: string; status: string; message: string } | null>(null);
+  const [proposalPending, setProposalPending] = useState(false);
+  useEffect(() => setViewMode(defaultMode), [defaultMode]);
 
   // Twin Block state
   const [twinPrompt, setTwinPrompt] = useState("");
   const [twinProposal, setTwinProposal] = useState<string | null>(null);
   const [isTwinThinking, setIsTwinThinking] = useState(false);
+  const [twinError, setTwinError] = useState<string | null>(null);
 
   // UI Component Library & Editable Workbench State
-  const [isComponentLibraryOpen, setIsComponentLibraryOpen] = useState(false);
+  const [isComponentLibraryOpen, setIsComponentLibraryOpen] = useState(initialLibraryOpen);
+  useEffect(() => { if (initialLibraryOpen) setIsComponentLibraryOpen(true); }, [initialLibraryOpen]);
   const [isTemplatesMenuOpen, setIsTemplatesMenuOpen] = useState(false);
   const [isEditLayoutMode, setIsEditLayoutMode] = useState(false);
   const [libraryFilterCategory, setLibraryFilterCategory] = useState<string>("all");
   const [librarySearchQuery, setLibrarySearchQuery] = useState("");
+
   const [templateFilterCategory, setTemplateFilterCategory] = useState<string>("all");
   const [templateSearchQuery, setTemplateSearchQuery] = useState("");
-
-  const filteredComponents = useMemo(() => {
-    return UI_COMPONENT_CATALOG.filter((item) => {
-      const matchesCategory =
-        libraryFilterCategory === "all" || item.category === libraryFilterCategory;
-      const matchesSearch =
-        !librarySearchQuery.trim() ||
-        item.title.toLowerCase().includes(librarySearchQuery.toLowerCase()) ||
-        item.description.toLowerCase().includes(librarySearchQuery.toLowerCase()) ||
-        item.badge.toLowerCase().includes(librarySearchQuery.toLowerCase());
-      return matchesCategory && matchesSearch;
-    });
-  }, [libraryFilterCategory, librarySearchQuery]);
 
   const filteredTemplates = useMemo(() => {
     return WORKBENCH_TEMPLATES.filter((tmpl) => {
@@ -402,62 +385,37 @@ export function CanvasSurface({
     });
   }, [templateFilterCategory, templateSearchQuery]);
 
-  // Local blocks for Document mode
-  const [blocks, setBlocks] = useState<CanvasBlock[]>(() => {
-    if (initialBlocks && initialBlocks.length > 0) return initialBlocks;
-    if (records.length > 0) {
-      return [
-        {
-          id: "blk-intro-1",
-          type: "paragraph",
-          content: `${pageTitle} enterprise workspace — collaborative operating surface grounded in Spine Fabric. All blocks synchronize with source systems.`,
-          properties: {},
-        },
-        {
-          id: "blk-kpi-1",
-          type: "kpi_strip",
-          properties: {
-            kpis: [
-              { label: "Net Revenue Retention", value: "—", trend: "unbound", status: "unbound", metricKey: "retention.nrr" },
-              { label: "Account Health", value: "—", trend: "unbound", status: "unbound", metricKey: "health.score" },
-              { label: "Open Pipeline", value: "—", trend: "unbound", status: "unbound", metricKey: "pipeline.open" },
-            ],
-          },
-        },
-        {
-          id: "blk-table-1",
-          type: "table",
-          properties: { title: "Live Spine Fabric Table" },
-          dataBinding: { resourceType: "crm.account", liveSync: true },
-        },
-        {
-          id: "blk-action-1",
-          type: "action_button",
-          content: "Execute Governed Renewal (Route B)",
-          properties: {
-            capabilityId: "crm.account.update",
-            policyRef: "dec_approve_24m_renewal",
-            riskClass: "medium",
-          },
-        },
-        {
-          id: "blk-twin-1",
-          type: "twin_assistant",
-          properties: { entityTitle: pageTitle },
-        },
-        {
-          id: "blk-doc-1",
-          type: "document_vault",
-          properties: {
-            title: "Master Service Agreement PDF",
-            storageUri: "r2://spine-documents/contracts/master-agreement.pdf",
-            clauses: ["Clause 14.2 (Sovereignty)", "Clause 19.1 (Renewal Auto-Extend)"],
-          },
-        },
-      ];
+  const filteredComponents = useMemo(() => {
+    return UI_COMPONENT_CATALOG.filter((item) => {
+      const matchesCategory =
+        libraryFilterCategory === "all" || item.category === libraryFilterCategory;
+      const matchesSearch =
+        !librarySearchQuery.trim() ||
+        item.title.toLowerCase().includes(librarySearchQuery.toLowerCase()) ||
+        item.description.toLowerCase().includes(librarySearchQuery.toLowerCase()) ||
+        item.badge.toLowerCase().includes(librarySearchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    });
+  }, [libraryFilterCategory, librarySearchQuery]);
+
+  const seedBlocks = useMemo<CanvasBlock[]>(() => initialBlocks ?? (records.length ? [
+    { id: "document-intro", type: "paragraph", content: intro, properties: {} },
+    { id: "authorized-records", type: "table", properties: { title: "Authorized records" }, dataBinding: { resourceType: "projection.records" } },
+  ] : []), [initialBlocks, records.length, intro]);
+  const draft = useCanvasDocumentDraft(storageScope, pageTitle, seedBlocks);
+  const { title: docTitle, setTitle: setDocTitle, blocks, setBlocks } = draft;
+  const currentMetricBindings = useMemo(() => {
+    const metrics = new Map<string, Record<string, unknown>>();
+    for (const block of initialBlocks ?? []) {
+      if (block.type !== "kpi_strip" || !Array.isArray(block.properties.kpis)) continue;
+      for (const metric of block.properties.kpis as Record<string, unknown>[]) {
+        const id = metric.metricKey ?? metric.kpiId ?? metric.id;
+        if (typeof id === "string") metrics.set(id, metric);
+      }
     }
-    return [];
-  });
+    return metrics;
+  }, [initialBlocks]);
+  const updateBlock = useCallback((id: string, change: Partial<CanvasBlock>) => setBlocks(previous => previous.map(block => block.id === id ? { ...block, ...change } : block)), [setBlocks]);
 
   // Block management
   const moveBlock = useCallback((index: number, direction: "up" | "down") => {
@@ -469,11 +427,11 @@ export function CanvasSurface({
       next.splice(target, 0, moved);
       return next;
     });
-  }, []);
+  }, [setBlocks]);
 
   const deleteBlock = useCallback((id: string) => {
     setBlocks((prev) => prev.filter((b) => b.id !== id));
-  }, []);
+  }, [setBlocks]);
 
   const addBlock = useCallback((type: CanvasBlockType) => {
     const newBlock: CanvasBlock = {
@@ -490,31 +448,29 @@ export function CanvasSurface({
               : undefined,
     };
     setBlocks((prev) => [...prev, newBlock]);
-  }, []);
+  }, [setBlocks]);
 
-  // Governed action execution simulator
-  const handleExecuteGovernedAction = useCallback(
-    (actionName: string, _policyRef: string) => {
-      setSyncStatus("synced");
-      setGovernedActionOutput({
-        action: actionName,
-        decision: "allow",
-        receiptId: `rcp_hermes_${Date.now().toString(36)}`,
-        timestamp: new Date().toLocaleTimeString(),
-      });
-    },
-    []
-  );
+  const handleProposeAction = useCallback(async (block: CanvasBlock) => {
+    if (!onProposeAction || !block.properties.capabilityId || proposalPending) return;
+    setProposalPending(true);
+    setGovernedActionOutput(null);
+    try {
+      const result = await onProposeAction(block);
+      setGovernedActionOutput({ action: block.content ?? "Governed action", status: result.status, message: result.message ?? "Proposal submitted; approval and verification remain server-authoritative." });
+    } catch {
+      setGovernedActionOutput({ action: block.content ?? "Governed action", status: "error", message: "The proposal could not be submitted. No completion is recorded." });
+    } finally { setProposalPending(false); }
+  }, [onProposeAction, proposalPending]);
 
-  // Twin inline reasoning
-  const handleAskTwin = useCallback(() => {
-    if (!twinPrompt.trim()) return;
-    setIsTwinThinking(false);
-    setTwinProposal(
-      `Twin Analysis for ${docTitle}: Grounded across active entity records in Spine Fabric. Continuous compliance verified. Recommended action: Proceed with 24-month contract execution under Clause 14.2 sovereignty commitments.`
-    );
-  }, [docTitle, twinPrompt]);
-
+  const handleAskTwin = useCallback(async () => {
+    if (!twinPrompt.trim() || !onAskTwin) return;
+    setIsTwinThinking(true);
+    setTwinProposal(null);
+    setTwinError(null);
+    try { setTwinProposal(await onAskTwin(twinPrompt)); }
+    catch { setTwinError("Twin preparation is unavailable. No analysis or action was completed."); }
+    finally { setIsTwinThinking(false); }
+  }, [onAskTwin, twinPrompt]);
 
   const handleInsertTwinProposal = useCallback(() => {
     if (!twinProposal) return;
@@ -527,7 +483,7 @@ export function CanvasSurface({
     setBlocks((prev) => [...prev, insertedBlock]);
     setTwinProposal(null);
     setTwinPrompt("");
-  }, [twinProposal]);
+  }, [twinProposal, setBlocks]);
 
   const filteredRecords = useMemo(() => {
     if (!searchFilter.trim()) return records;
@@ -539,35 +495,6 @@ export function CanvasSurface({
         (r.stage && r.stage.toLowerCase().includes(q))
     );
   }, [records, searchFilter]);
-
-  // Production fixture guard: empty records with no custom blocks
-  if (records.length === 0 && blocks.length === 0) {
-    return (
-      <div className="mx-auto max-w-4xl py-6 px-4">
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-4">
-          {breadcrumbs.map((b, i) => (
-            <span key={b} className="flex items-center gap-1.5">
-              {i > 0 && <ChevronRight className="h-3 w-3" />}
-              {b}
-            </span>
-          ))}
-        </div>
-        <div className="flex items-center gap-3 mb-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <BookOpen className="h-5 w-5" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight">{pageTitle}</h1>
-        </div>
-        <SectionHeading icon={<LayoutGrid className="h-4 w-4" />}>
-          Records · {pageTitle}
-        </SectionHeading>
-        <Card className="p-8 text-center text-sm text-muted-foreground">
-          No entities in this canvas projection yet. Records appear when Spine returns authorized
-          data for this view.
-        </Card>
-      </div>
-    );
-  }
 
   return (
     <div className="mx-auto max-w-4xl py-4 px-2 sm:px-4">
@@ -585,8 +512,8 @@ export function CanvasSurface({
         <div className="flex items-center gap-2">
           {/* Live Spine sync pill */}
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border bg-primary/5 border-primary/20 text-primary">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            {syncStatus === "syncing" ? "Syncing to Spine..." : "Live Spine Sync"}
+            <span className="w-2 h-2 rounded-full bg-primary" />
+            {draft.writeFailed ? "Local draft · Storage unavailable" : draft.isPersisted ? "Local draft · Saved on this device" : "Local draft · Not persisted"}
           </div>
 
           {/* UI Block Library button */}
@@ -630,7 +557,7 @@ export function CanvasSurface({
           </Button>
 
           {/* Mode Switcher Tabs */}
-          <div className="inline-flex rounded-lg border border-border bg-muted/30 p-0.5 text-xs">
+          {!hideModeSwitcher && <div className="inline-flex rounded-lg border border-border bg-muted/30 p-0.5 text-xs">
             <button
               onClick={() => setViewMode("document")}
               className={cn(
@@ -664,35 +591,37 @@ export function CanvasSurface({
             >
               <Layers className="w-3.5 h-3.5" /> Context Graph
             </button>
-          </div>
+          </div>}
         </div>
       </div>
 
       {/* ── Document Title & Meta ── */}
-      <div className="mt-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="mt-4 flex min-w-0 items-center justify-between">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <BookOpen className="h-6 w-6" />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <input
               value={docTitle}
+              aria-label="Document title"
               onChange={(e) => setDocTitle(e.target.value)}
-              className="text-2xl font-bold tracking-tight text-foreground bg-transparent border-none outline-none focus:ring-1 focus:ring-primary/40 rounded px-1"
+              className="w-full min-w-0 text-2xl font-bold tracking-tight text-foreground bg-transparent border-none outline-none focus:ring-1 focus:ring-primary/40 rounded px-1"
             />
             <p className="text-xs text-muted-foreground mt-0.5 px-1">{intro}</p>
           </div>
         </div>
 
         {/* Source connectors strip */}
-        <div className="hidden sm:flex items-center gap-2">
+        {sources.length > 0 && <div className="hidden sm:flex items-center gap-2">
           <span className="text-[10px] text-muted-foreground">Sources:</span>
-          {SOURCE_APPS.map((a) => (
+          {sources.map((a) => (
             <AppLogo key={a.slug} {...a} />
           ))}
-        </div>
+        </div>}
       </div>
 
+      {records.length === 0 && <p role="status" className="mt-4 text-sm text-muted-foreground">No entities in this canvas projection yet. You can prepare a local document draft.</p>}
       {/* ════════════════════════════════════════════════════════════════════
           MODE 1: DOCUMENT MODE (Coda / Superhuman Docs Block-Based View)
           ════════════════════════════════════════════════════════════════════ */}
@@ -979,13 +908,11 @@ export function CanvasSurface({
 
           {/* Governed Action Feedback Banner */}
           {governedActionOutput && (
-            <div className="p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 text-emerald-700 dark:text-emerald-400 text-xs flex items-center justify-between">
+            <div role="status" className="p-3 rounded-lg border border-border bg-muted/20 text-foreground text-xs flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 flex-shrink-0" />
                 <span>
-                  <strong>Governed Hermes Execution:</strong> Action{" "}
-                  <code>{governedActionOutput.action}</code> verified under policy. Receipt:{" "}
-                  <code>{governedActionOutput.receiptId}</code> at {governedActionOutput.timestamp}.
+                  <strong>{governedActionOutput.action}:</strong> {governedActionOutput.status}. {governedActionOutput.message}
                 </span>
               </div>
               <Button
@@ -1043,14 +970,14 @@ export function CanvasSurface({
 
                 {/* ── Block Type: Paragraph ── */}
                 {block.type === "paragraph" && (
-                  <p className="text-sm leading-relaxed text-foreground/90">
+                  <p contentEditable={isEditLayoutMode} suppressContentEditableWarning role={isEditLayoutMode ? "textbox" : undefined} aria-label={isEditLayoutMode ? `Edit paragraph ${index + 1}` : undefined} onBlur={event => updateBlock(block.id, { content: event.currentTarget.textContent ?? "" })} className="text-sm leading-relaxed text-foreground/90">
                     {block.content}
                   </p>
                 )}
 
                 {/* ── Block Type: Heading ── */}
                 {block.type === "heading" && (
-                  <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                  <h2 contentEditable={isEditLayoutMode} suppressContentEditableWarning role={isEditLayoutMode ? "textbox" : undefined} aria-label={isEditLayoutMode ? `Edit heading ${index + 1}` : undefined} onBlur={event => updateBlock(block.id, { content: event.currentTarget.textContent ?? "" })} className="text-lg font-semibold tracking-tight text-foreground">
                     {block.content}
                   </h2>
                 )}
@@ -1073,14 +1000,14 @@ export function CanvasSurface({
                       <div className="flex items-center gap-2">
                         <Database className="w-3.5 h-3.5 text-primary" />
                         <span className="text-xs font-semibold">
-                          {(block.properties?.title as string) || "Live Spine Fabric Table"}
+                          {(block.properties?.title as string) || "Authorized records"}
                         </span>
                         <Badge variant="secondary" className="text-[10px]">
                           {filteredRecords.length} records
                         </Badge>
                       </div>
                       <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                        <Check className="w-3 h-3 text-emerald-500" /> Synced with Spine Fabric
+                        <ShieldCheck className="w-3 h-3" /> Authorized projection
                       </span>
                     </div>
 
@@ -1127,13 +1054,10 @@ export function CanvasSurface({
                                   className="h-6 px-2 text-[10px]"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    handleExecuteGovernedAction(
-                                      `quick_update_${row.id}`,
-                                      "dec_quick_update"
-                                    );
+                                    onSelect({ id: row.id, title: row.title, type: row.type });
                                   }}
                                 >
-                                  Update
+                                  Inspect
                                 </Button>
                               </td>
                             </tr>
@@ -1147,26 +1071,10 @@ export function CanvasSurface({
                 {/* ── Block Type: KPI Strip ── */}
                 {block.type === "kpi_strip" && (
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {((block.properties?.kpis as any[]) || [
-                      { label: "Net Revenue Retention", value: "—", trend: "unbound", metricKey: "retention.nrr" },
-                      { label: "Account Health", value: "—", trend: "unbound", metricKey: "health.score" },
-                      { label: "Open Pipeline", value: "—", trend: "unbound", metricKey: "pipeline.open" },
-                    ]).map((k, i) => {
-                      // Rule R11: Zero fabrication. Use bound value or extract from projection records; fallback to "—"
-                      let displayVal = k.value;
-                      if (!displayVal || displayVal === "—" || displayVal === "118%" || displayVal === "88/100" || displayVal === "$450,000" || displayVal === "$1,250,000") {
-                        displayVal = "—";
-                        if (records && records.length > 0) {
-                          const matchedRecord = records.find(
-                            (r) =>
-                              (r.stage && r.stage.includes("%")) ||
-                              (r.metric && r.metric.length > 0)
-                          );
-                          if (matchedRecord?.metric) {
-                            displayVal = matchedRecord.metric;
-                          }
-                        }
-                      }
+                    {((block.properties?.kpis as Record<string, unknown>[]) || []).map((k, i) => {
+                      const metricId = k.metricKey ?? k.kpiId ?? k.id;
+                      const authorized = typeof metricId === "string" ? currentMetricBindings.get(metricId) : undefined;
+                      const displayVal = authorized && (typeof authorized.value === "string" || typeof authorized.value === "number") ? String(authorized.value) : "—";
                       const isUnbound = displayVal === "—";
                       return (
                         <div
@@ -1174,7 +1082,7 @@ export function CanvasSurface({
                           className="rounded-lg border border-border p-3 bg-background flex flex-col justify-between"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-[11px] text-muted-foreground">{k.label}</span>
+                            <span className="text-[11px] text-muted-foreground">{String(k.label ?? "Metric")}</span>
                             {isUnbound && (
                               <span className="text-[9px] font-mono px-1 py-0.5 rounded bg-muted text-muted-foreground">
                                 unbound
@@ -1183,9 +1091,9 @@ export function CanvasSurface({
                           </div>
                           <div className="flex items-baseline justify-between mt-1">
                             <span className="text-xl font-bold text-foreground">{displayVal}</span>
-                            {!isUnbound && k.trend && k.trend !== "unbound" && (
+                            {!isUnbound && typeof authorized?.trend === "string" && authorized.trend !== "unbound" && (
                               <span className="text-xs text-emerald-600 font-medium flex items-center gap-0.5">
-                                <TrendingUp className="w-3.5 h-3.5" /> {k.trend}
+                                <TrendingUp className="w-3.5 h-3.5" /> {String(authorized?.trend ?? "")}
                               </span>
                             )}
                           </div>
@@ -1199,19 +1107,15 @@ export function CanvasSurface({
                 {block.type === "action_button" && (
                   <div className="flex items-center gap-3 p-3 rounded-lg border border-primary/20 bg-primary/5">
                     <Button
-                      onClick={() =>
-                        handleExecuteGovernedAction(
-                          block.content || "Governed Action",
-                          (block.properties?.policyRef as string) || "policy_default"
-                        )
-                      }
+                      onClick={() => handleProposeAction(block)}
+                      disabled={!onProposeAction || !block.properties.capabilityId || proposalPending}
                       className="gap-2 text-xs"
                       size="sm"
                     >
                       <Play className="w-3.5 h-3.5" /> {block.content}
                     </Button>
                     <span className="text-[11px] text-muted-foreground">
-                      Governed Hermes execution · requires valid policy authorization
+                      {onProposeAction && block.properties.capabilityId ? "Proposal requires server authorization and human review" : "Action unavailable · no authorized capability binding"}
                     </span>
                   </div>
                 )}
@@ -1232,7 +1136,7 @@ export function CanvasSurface({
                       <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
                         <span className="flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                          Orchestrating Sub-Agents (Schema, Autotuner, Triage, Hermes)
+                          {onAskTwin ? "Contextual preparation available" : "Twin preparation unavailable"}
                         </span>
                       </div>
                     </div>
@@ -1247,7 +1151,7 @@ export function CanvasSurface({
                       <Button
                         size="sm"
                         onClick={handleAskTwin}
-                        disabled={isTwinThinking || !twinPrompt.trim()}
+                        disabled={!onAskTwin || isTwinThinking || !twinPrompt.trim()}
                         className="h-8 text-xs gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium"
                       >
                         {isTwinThinking ? (
@@ -1259,6 +1163,7 @@ export function CanvasSurface({
                       </Button>
                     </div>
 
+                    {twinError && <p role="alert" className="mt-3 text-xs text-muted-foreground">{twinError}</p>}
                     {twinProposal && (
                       <div className="mt-3 p-3 rounded-lg border border-indigo-500/30 bg-background text-xs shadow-xs">
                         <div className="flex items-center gap-2 mb-1.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
@@ -1277,18 +1182,7 @@ export function CanvasSurface({
                           >
                             <Plus className="w-3 h-3" /> Insert into Document
                           </Button>
-                          <Button
-                            size="sm"
-                            onClick={() =>
-                              handleExecuteGovernedAction(
-                                "twin_proposal_execute",
-                                "dec_twin_proposal"
-                              )
-                            }
-                            className="h-6 text-[10px] gap-1 bg-amber-600 hover:bg-amber-700 text-white font-medium"
-                          >
-                            <ShieldCheck className="w-3 h-3" /> Execute via Route B (Hermes)
-                          </Button>
+
                         </div>
                       </div>
                     )}
@@ -1317,7 +1211,7 @@ export function CanvasSurface({
                       </div>
                     </div>
                     <Badge variant="secondary" className="text-[10px]">
-                      R2 Grounded
+                      Evidence reference
                     </Badge>
                   </div>
                 )}
@@ -1325,7 +1219,7 @@ export function CanvasSurface({
                 {/* ── Block Type: Checklist ── */}
                 {block.type === "checklist" && (
                   <div className="flex items-center gap-2 text-sm text-foreground/90">
-                    <input type="checkbox" className="rounded border-border text-primary" />
+                    <input type="checkbox" aria-label={block.content ?? "Checklist item"} checked={block.properties.completed === true} onChange={event => updateBlock(block.id, { properties: { ...block.properties, completed: event.currentTarget.checked } })} className="rounded border-border text-primary" />
                     <span>{block.content}</span>
                   </div>
                 )}
@@ -1381,12 +1275,12 @@ export function CanvasSurface({
                 className="pl-8 text-xs h-8"
               />
             </div>
-            <Button size="sm" variant="outline" className="text-xs h-8 gap-1.5">
+            <Button size="sm" variant="outline" disabled title="Use the registered domain view to prepare a record draft" className="text-xs h-8 gap-1.5">
               <Plus className="w-3.5 h-3.5" /> Add Record
             </Button>
           </div>
 
-          <div className="rounded-lg border border-border overflow-hidden bg-background">
+          <div className="rounded-lg border border-border overflow-x-auto bg-background">
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/30 text-muted-foreground text-left font-medium">
@@ -1429,7 +1323,7 @@ export function CanvasSurface({
                         className="h-6 px-2 text-[10px]"
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleExecuteGovernedAction(`row_action_${row.id}`, "dec_row");
+                          onSelect({ id: row.id, title: row.title, type: row.type });
                         }}
                       >
                         Inspect
@@ -1453,18 +1347,30 @@ export function CanvasSurface({
               <Layers className="w-4 h-4 text-primary" /> Spatial Context Graph Projection
             </span>
             <span className="text-[11px] text-muted-foreground">
-              BridgeKey Edges: monitors · triggers · focuses · governed_by · illustrates · requires
+              Relationships from the current authorized projection
             </span>
           </div>
           <div className="h-[550px] w-full">
-            <InteractiveCanvasSurface domain={_domain} />
+            <InteractiveCanvasSurface
+              domain={_domain}
+              initialNodes={authorizedGraphNodes}
+              scopeKey={canvasDraftStorageKey(storageScope ? { ...storageScope, entityId: undefined } : undefined) ?? undefined}
+              selectedEntityId={selected?.id}
+              onSelectEntity={id => {
+                if (id === null) { onDeselect?.(); return; }
+                const record = records.find(item => item.id === id);
+                if (record) onSelect({ id: record.id, title: record.title, type: record.type });
+              }}
+              onInvalidate={onInvalidate}
+              onAskTwin={onAskTwin ? async (node, prompt) => { await onAskTwin(`${prompt ?? "Review this context"} — ${node.title}`); } : undefined}
+            />
           </div>
         </div>
       )}
 
       <Separator className="my-8" />
       <p className="pb-6 text-center text-xs text-muted-foreground">
-        Spine Canvas · Document-first workspace · Edits write back to Spine Fabric
+        Spine Canvas · Local document draft · Source changes require governed actions
       </p>
     </div>
   );
