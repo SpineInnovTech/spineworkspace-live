@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@spineworkspace/types": "workspace:*",
-    "hono": "^4.12.4",
+    "hono": "^4.13.11",
     "zod": "^3.24.0",
     "@spineworkspace/capability": "workspace:*",
     "@spineworkspace/context-contracts": "workspace:*"

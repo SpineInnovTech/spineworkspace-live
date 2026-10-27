@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Reconcile dependency PR with the integrated runtime
+
+- Integrate PR #666 without losing current PostgreSQL/Hyperdrive dependencies. Retain the reviewed Hono, MCP SDK and Electron updates and regenerate the lockfile using pinned pnpm 10.4.1.
+- Proof: frozen install, 940 governed-chain tests (139 existing skips), 64 focused Gateway tests, 22 Spine Network tests, Network/Desktop builds, Desktop TypeScript, 31 architecture rules and six deployment-policy tests pass under Node 22.19. No desktop GUI, live provider execution or production readiness claim. [Evidence](evidence/2026-10-27/pr-consolidation-dependencies.md). Path: SPINE-OPS → SPINE-CAP → SPINE-AUTH.
+
 ## 2026-10-27 — Restore the supplied brand mark and simplify marketing navigation
 
 - Render the founder-provided navy/blue vector mark with explicit dimensions, center desktop navigation and keep account actions at the right. Replace the crowded footer pitch with a compact brand row, wider desktop links and native mobile/tablet sections; preserve all domain doors.
