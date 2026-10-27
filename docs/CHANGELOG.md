@@ -22,6 +22,12 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI]** Hide internal mapping codes from Workbench labels (2026-10-27). Remove redundant S2/S3/S4 badges, retain mappings as nonvisual metadata, and use plain labels for related layer/milestone references and Twin policy explanations.
+  Proof: 47 existing component tests; frontend TypeScript; architecture boundaries; desktop/mobile browser inspection; no mapping codes in Twin rendered text or accessible names.
+  Boundary: local presentation change; no deployment or backend contract change.
+  Trace: SPINE-UI.
+  Evidence: `docs/evidence/2026-10-27/workbench-internal-labels.md`.
+
 - **[SPINE-UI · SPINE-TWIN · SPINE-GOV]** Workbench frontend continuation (2026-10-27): prioritize work and unresolved signals, remove duplicate My Work/Twin chrome, group Twin navigation, disclose explanatory context on demand, and simplify shared empty views to a local-draft action. “Review plan” no longer approves before confirmation. Preserve real urgent signals and remove unsupported host/model/goal availability displays.
   Proof: 54 targeted component tests; frontend TypeScript; architecture boundaries; twelve responsive browser/axe checks pass. Scoped lint: 0 errors, 46 existing explicit-any warnings.
   Boundary: local fixtures only; unpublished work from four other sessions is not integrated; no deployment or production acceptance.

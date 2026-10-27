@@ -394,7 +394,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
               <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
               <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Background triggers and scheduled DAG workflows for domain: <span className="font-semibold text-foreground">{wb.department}</span>.
-                Single-owner invariant enforced (Rule R13).
+                Each workflow has one owner.
               </p>
             </details>
 
@@ -432,7 +432,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
             <details className="rounded-lg border border-border bg-card px-4 py-3">
               <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
               <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Strict separation across personal, conversational, agent, org_staging, and org_published (Rule R23).
+                Strict separation across personal, conversational, agent, org_staging, and org_published.
                 Zero-Auto-Promote invariant: AI-sourced memories unconditionally land in staging.
               </p>
             </details>
@@ -474,7 +474,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
             <details className="rounded-lg border border-border bg-card px-4 py-3">
               <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
               <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Confirmed capability routes resolved through Spine with provenance and authority boundaries intact (Rule R8).
+                Confirmed capability routes resolved through Spine with provenance and authority boundaries intact.
               </p>
             </details>
 
@@ -504,7 +504,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
             <details className="rounded-lg border border-border bg-card px-4 py-3">
               <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
               <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Golden Rule: AI proposes, human approves. Consequential mutations require minted approval tokens (Rule R10).
+                Golden Rule: AI proposes, human approves. Consequential mutations require minted approval tokens.
               </p>
             </details>
             <TwinApprovalQueueTab />
@@ -518,11 +518,11 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
             <details className="rounded-lg border border-border bg-card px-4 py-3">
               <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
               <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Rule R15: Zero plaintext secrets stored in repository or client bundle. Credentials resolved via account Secrets Store.
+                Zero plaintext secrets stored in repository or client bundle. Credentials resolved via account Secrets Store.
               </p>
             </details>
 
-            <Section title="Tenant Parameterized Identifiers (Rule R27)">
+            <Section title="Workspace connection details">
               <div className="space-y-2 text-xs">
                 {[
                   { name: "SPINEWORKSPACE_MCP_URL", value: "https://mcp.spineworkspace.com" },
@@ -610,7 +610,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
             <details className="rounded-lg border border-border bg-card px-4 py-3">
               <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
               <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Rule R9 Invariant: Capability → Governance → Hermes → Provider → Outcome Event → Observation → Context Update.
+                Execution flow: Capability → Governance → Hermes → Provider → Outcome Event → Observation → Context Update.
               </p>
             </details>
 
@@ -640,7 +640,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
             <details className="rounded-lg border border-border bg-card px-4 py-3">
               <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
               <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Rule R25: ACP governs Agent ↔ Agent and Agent ↔ Twin handoffs of Work + Context envelopes over the Continuity Bridge.
+                ACP governs Agent ↔ Agent and Agent ↔ Twin handoffs of Work + Context envelopes over the Continuity Bridge.
               </p>
             </details>
 

@@ -63,6 +63,7 @@ export function WorkbenchLibrarySurface({
     <div
       className={cn("flex flex-col space-y-6 p-6 max-w-7xl mx-auto w-full", className)}
       data-testid="workbench-library-surface"
+      data-surface-code="S4"
     >
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/80 pb-4">
@@ -71,9 +72,6 @@ export function WorkbenchLibrarySurface({
             <h2 className="text-xl font-bold tracking-tight text-foreground">
               Workbench & Canvas Library
             </h2>
-            <Badge variant="outline" className="text-xs font-mono">
-              S4 Library
-            </Badge>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
             Pre-configured domain operating layouts, Canvas templates, and governed UI components.
