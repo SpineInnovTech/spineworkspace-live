@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Require verified tenant authority for Inbox reads
+
+- Resolve identity before MCP or privileged storage, reject caller scope conflicts, and preserve HTTP/MCP denials without local fallback.
+- Proof: 24 route/actor tests, web types and 31 architecture checks. [Evidence](evidence/2026-10-27/inbox-tenant-authority.md). Data-view compatibility, action wiring and live acceptance remain open. Path: SPINE-AUTH → SPINE-UI → SPINE-SEC.
+
 ## 2026-10-27 — Repair Workbench context, transport and profile interaction
 
 - Keep optional business alignment safe, reject malformed KPIs, use configured local Gateway transport, and make profile pointer/keyboard interaction reliable after hydration.
