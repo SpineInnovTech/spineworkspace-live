@@ -19,7 +19,7 @@
  */
 
 import Link from "next/link";
-import { Fragment, useId, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Activity, BarChart3, Bell, BookOpen, Bot, Boxes, BriefcaseBusiness, Building2, Cable,
@@ -664,6 +664,10 @@ function BlueprintProfileMenu({ compact, pathname }: { compact: boolean; pathnam
   const logoutIdentitySession = useDescopeSessionLogout();
   const [loggingOut, setLoggingOut] = useState(false);
   const [open, setOpen] = useState(false);
+  // Pointer events on server-rendered Radix triggers are not replayed during
+  // hydration. Advertise readiness only once this menu can handle the click.
+  const [interactive, setInteractive] = useState(false);
+  useEffect(() => setInteractive(true), []);
 
   const actorLabel =
     user?.name?.trim() ||
@@ -699,10 +703,9 @@ function BlueprintProfileMenu({ compact, pathname }: { compact: boolean; pathnam
 
   return (
     <DropdownMenu open={open} onOpenChange={(nextOpen) => { if (!loggingOut) setOpen(nextOpen); }}>
-      <DropdownMenuTrigger asChild>
+      <DropdownMenuTrigger asChild disabled={!interactive || loggingOut}>
         <button
           type="button"
-          onClick={() => setOpen((v) => !v)}
           aria-label={`Profile — ${actorLabel}`}
           className={cn(
             "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30",

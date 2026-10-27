@@ -73,9 +73,14 @@ export async function GET(request: Request) {
     },
   };
 
-  const profileResponse = await binding.fetch(
-    new Request("https://gateway.internal/api/v1/projections/profile")
-  );
+  let profileResponse: Response;
+  try {
+    profileResponse = await binding.fetch(
+      new Request("https://gateway.internal/api/v1/projections/profile")
+    );
+  } catch {
+    return NextResponse.json({ error: "identity_unavailable" }, { status: 503 });
+  }
   if (profileResponse.status === 401 || profileResponse.status === 403) {
     return NextResponse.json({ error: "identity_unavailable", authorization: "denied" }, { status: 401 });
   }

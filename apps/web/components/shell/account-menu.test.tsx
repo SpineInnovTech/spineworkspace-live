@@ -2,6 +2,7 @@
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { ThemeProvider } from "@/components/theme-provider";
 import { createContext, useContext } from "react";
 import { DescopeAuthProvider } from "@/components/providers/descope-auth-provider";
@@ -63,6 +64,36 @@ async function openSidebarAccount() {
 }
 
 describe("Workbench account menu", () => {
+  it("keeps the Blueprint profile menu open after a complete primary-pointer click", async () => {
+    vi.stubGlobal("PointerEvent", MouseEvent);
+    const user = userEvent.setup();
+    render(<ThemeProvider attribute="class" defaultTheme="light"><DescopeAuthProvider><IASidebar /></DescopeAuthProvider></ThemeProvider>);
+    const trigger = screen.getByRole("button", { name: "Profile — Alex Morgan" });
+
+    // Exercise pointerdown + pointerup + click: a click-only test misses Radix's toggle.
+    await user.click(trigger);
+    const menu = await screen.findByRole("menu");
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(within(menu).getByRole("menuitem", { name: "My Profile" })).toBeTruthy();
+    expect(within(menu).getByRole("menuitem", { name: "Preferences", exact: true })).toBeTruthy();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it.each(["{Enter}", " "])("opens the Blueprint profile menu with keyboard %j and restores focus on Escape", async (key) => {
+    const user = userEvent.setup();
+    render(<ThemeProvider attribute="class" defaultTheme="light"><DescopeAuthProvider><IASidebar /></DescopeAuthProvider></ThemeProvider>);
+    const trigger = screen.getByRole("button", { name: "Profile — Alex Morgan" });
+    trigger.focus();
+    await user.keyboard(key);
+    expect(await screen.findByRole("menuitem", { name: "My Profile" })).toBeTruthy();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it("shows real identity and usable Dashboard, My Settings, and Help destinations", async () => {
     const menu = await openSidebarAccount();
     expect(within(menu).getByText("alex@example.test")).toBeTruthy();
