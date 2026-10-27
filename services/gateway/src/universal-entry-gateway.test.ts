@@ -71,7 +71,11 @@ function sqliteDb(): SqliteDatabase {
 function d1(raw: SqliteDatabase) {
   const statement = (sql: string, params: Param[]) => ({
     async first<T>() {
-      return (raw.prepare(sql).get(...params) as T | undefined) ?? null;
+      // node:sqlite treats D1 numbered placeholders as named parameters.
+      const row = /\?\d+/.test(sql)
+        ? raw.prepare(sql).get(Object.fromEntries(params.map((value, index) => [String(index + 1), value])))
+        : raw.prepare(sql).get(...params);
+      return (row as T | undefined) ?? null;
     },
     async all<T>() {
       return { results: raw.prepare(sql).all(...params) as T[] };

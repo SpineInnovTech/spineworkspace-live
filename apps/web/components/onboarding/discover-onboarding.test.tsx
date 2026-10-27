@@ -36,6 +36,17 @@ function fixture(existing: unknown = null) {
   return fetcher;
 }
 describe("automatic workbench entry", () => {
+  it.each([["tam", "technical-account-success"], ["content", "content"], ["service", "service"], ["ops", "ops"]])("automatically enters authorized %s without another role or domain question", async (role, domain) => {
+    const fetcher = vi.fn(async (url: string, init?: RequestInit) => url.endsWith("/state") ? ready(domain) : init?.method === "POST" ? Response.json({ workProfile: { role, projectionId: domain } }) : Response.json({ availableWorkRoles: [role], workProfile: null }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<DiscoverOnboarding entryDomain={domain} />);
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith(`/workspace/work/${domain}/dashboard`));
+    const posts = fetcher.mock.calls.filter(call => call[1]?.method === "POST");
+    expect(posts).toHaveLength(1);
+    expect(JSON.parse(posts[0][1]!.body as string)).toEqual({ role, entryDomain: domain });
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Where would you like to work?" })).toBeNull();
+  });
   it("asks once for a domain on generic first entry without silently choosing Account Success", async () => {
     const fetcher = fixture();
     render(<DiscoverOnboarding />);

@@ -17,7 +17,7 @@ Date: 2026-10-27. Recommendation: do not promote to production yet. Founder auth
 
 ## Ordered remediation
 
-1. **Authority and entry (P1):** Gateway auth.ts generic metadata update can self-grant allowed_domains. Remove unsupported generic writes; preserve strict active-membership work_profile updates. domain-grants.ts omits TAM from owner/admin grants; auth/me filters restricted-role options using the already-selected presentation profile. Cover every supported solution and denied/revoked memberships.
+1. **Authority and entry (P1, locally repaired; deployment/live acceptance pending):** Gateway auth.ts generic metadata update can self-grant allowed_domains. Remove unsupported generic writes; preserve strict active-membership work_profile updates. domain-grants.ts omits TAM from owner/admin grants; auth/me filters restricted-role options using the already-selected presentation profile. Cover every supported solution and denied/revoked memberships.
 2. **Outcome truth (P1):** Gateway workbench-capabilities.ts action-audit derives reconciled from authorized/success/any executed audit event; persist canonical closure in action_runs.result and use that evidence alone. Host outcome verification currently trusts reporter effects. Require independent readback/field assertions and persisted verified closure. Test accepted, delayed, failed and missing-evidence cases.
 3. **Personal continuity (P1):** Continuity memory route prefers query user_id over verified actor; reject impersonation before DB/provider reads. Twin Continuity calls omit the required private assertion and silently degrade to no memory. Verify actual service-to-service calls and revocation.
 4. **Execution (P1):** Connector→Loader dispatch loops back to Connector with wrong target/missing service authorization; proof.echo and fake provider adapters mask the seam. S5 preflight is optional and absent at Hermes call sites. Wire admitted host execution with membership, consent, delegation/revocation, idempotency and independent readback; do not introduce hardcoded models.
@@ -25,6 +25,8 @@ Date: 2026-10-27. Recommendation: do not promote to production yet. Founder auth
 6. **Deployment configuration (P1):** Production Gateway lacks GOVERN. Validate each named environment and binding type/target independently. Govern TEST references production Integration Management. Signals has conflicting production lane/database configuration; inspect live metadata before selecting its authority store.
 7. **Release execution (P1):** Include changed standalone Spine/Govern/Signals Workers in the release plan only after valid named configurations. Add explicit TEST frontend first-deployment bootstrap, owned rollback/cleanup and immutable receipts. CircleCI soft checks and GitHub gate differences require explicit required-gate accounting.
 8. **Validation and live acceptance:** Repair stale browser setup to establish real fixture membership/profile before asserting entry. Keep production guards and negative assertions. Run serial browser suites, desktop/mobile/keyboard checks, fresh signup, a founder-selected domain action/readback and returning-user cross-host continuity. All13 domains need entry/projection coverage; no domain is preselected as the proving ground.
+
+Current remediation evidence: [domain-entry-authority.md](domain-entry-authority.md). The diagnostic82-case browser run completed54passed/28failed; it is not a release pass.
 
 ## Still outside completed proof
 

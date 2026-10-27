@@ -443,7 +443,10 @@ export function buildMeResponse(input: {
     allowed_domains: input.tenantId ? roleGrantFor(input.user.role, input.membershipMetadata ?? null).departments : [],
     available_work_roles: WORK_ROLE_OPTIONS.filter((option) => {
       if ("requiresDomainGrant" in option && option.requiresDomainGrant) {
-        return Boolean(input.tenantId) && canonicalDomainIds(roleGrantFor(input.user.role, input.membershipMetadata ?? null).departments).includes(option.projectionId);
+        const availableDomains = input.user.role === "member"
+          ? membershipDomains
+          : canonicalDomainIds(roleGrantFor(input.user.role).departments);
+        return Boolean(input.tenantId) && availableDomains.includes(option.projectionId);
       }
       if (input.user.role === "member") {
         return option.role !== "founder" && (
@@ -579,8 +582,8 @@ async function meResponseFromDescope(
 
 // ============================================================================
 // UPDATE — PATCH /api/v1/auth/update
-// Persists onboarding metadata (department, domain, onboarding_complete, etc.)
-// to tenant_users.metadata in D1. No Supabase.
+// Persists a strictly validated work profile through active membership.
+// Authority and arbitrary metadata are not browser-editable preferences.
 // ============================================================================
 
 async function handleUpdate(request: Request, env: Env): Promise<Response> {
@@ -596,57 +599,7 @@ async function handleUpdate(request: Request, env: Env): Promise<Response> {
   if (Object.hasOwn(patch, "work_profile")) {
     return updateWorkProfile(token, patch, env);
   }
-  const result = await verifyJWT(
-    token,
-    authIssuer(env),
-    authAudience(env),
-    undefined,
-    env.OAUTH_HS256_SECRET,
-    { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
-  );
-
-  if (!result.valid || !result.payload) {
-    return json({ error: result.error || "Invalid token" }, 401);
-  }
-
-  const { sub: userId, tenant_id } = result.payload;
-
-  const db = getTenantsDb(env);
-  if (!db) return json({ error: "Database not available" }, 503);
-
-  // Merge incoming patch into existing metadata JSON.
-  const existing = await db
-    .prepare(
-      `SELECT metadata, department FROM tenant_users WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH}`
-    )
-    .bind(tenant_id, userId, userId)
-    .first<{ metadata: string | null; department: string | null }>();
-
-  let metadata: Record<string, any> = {};
-  if (existing?.metadata) {
-    try {
-      metadata = JSON.parse(existing.metadata);
-    } catch {
-      /* ignore */
-    }
-  }
-  const merged = { ...metadata, ...patch };
-  const department = typeof patch.department === "string" ? patch.department : existing?.department || null;
-
-  await db
-    .prepare(
-      `UPDATE tenant_users SET metadata = ?, department = ?, updated_at = datetime('now')
-       WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH}`
-    )
-    .bind(JSON.stringify(merged), department, tenant_id, userId, userId)
-    .run();
-
-  // Never echo sensitive fields (password hashes, tokens) back to the client.
-  const safe = { ...merged };
-  delete safe.password_hash;
-  delete safe.passwordHash;
-  delete safe.password;
-  return json({ success: true, metadata: safe });
+  return json({ error: "work_profile_required" }, 400);
 }
 
 /** A work role narrows presentation; it cannot mutate membership or privileges. */
@@ -736,12 +689,14 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
   };
   const updatedAllowedDomains = Array.from(new Set([...existingAllowed, option.projectionId, "personal"]));
 
-  await db.prepare(`UPDATE tenant_users SET metadata = json_set(
+  const saved = await db.prepare(`UPDATE tenant_users SET metadata = json_set(
     CASE WHEN json_valid(metadata) THEN CASE WHEN json_type(metadata) = 'object' THEN metadata ELSE '{}' END ELSE '{}' END,
     '$.work_profile', json(?),
     '$.allowed_domains', json(?)), updated_at = datetime('now')
-    WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active' AND role = ?`)
-    .bind(JSON.stringify(workProfile), JSON.stringify(updatedAllowedDomains), membership.tenant_id, principalId, principalId, membership.role).run();
+    WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active' AND role = ? AND metadata IS ?`)
+    .bind(JSON.stringify(workProfile), JSON.stringify(updatedAllowedDomains), membership.tenant_id, principalId, principalId, membership.role, membership.metadata ?? null).run();
+  // A concurrent grant revocation/profile update must not be overwritten by the old snapshot.
+  if (saved.meta.changes !== 1) return json({ error: "work_profile_not_saved" }, 503);
   const confirmed = await db.prepare(`SELECT metadata, role FROM tenant_users
     WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active'`)
     .bind(membership.tenant_id, principalId, principalId).first<{ metadata?: string; role: string }>();

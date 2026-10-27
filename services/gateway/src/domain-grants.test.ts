@@ -34,7 +34,7 @@ describe("One Access role → domain grants", () => {
     expect(owner).toContain("account-success");
     expect(owner).toContain("operations"); // businessops alias collapsed
     expect(owner).not.toContain("businessops");
-    expect(owner).not.toContain("technical-account-success");
+    expect(owner).toContain("technical-account-success");
     expect(new Set(owner).size).toBe(owner.length);
     expect(allowedDomainsForRole("member")).toEqual(["account-success", "personal"]);
   });
