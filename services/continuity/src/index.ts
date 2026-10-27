@@ -52,9 +52,9 @@ import {
 import {
   assembleContinuity,
   parseGroundingContextInput,
-  type ContinuityScope,
 } from "./continuity-assembler";
 import type { CurrentBusinessContext } from "@spineworkspace/spine-schema";
+import { resolveMemoryReadAuthority } from "./memory-read-authority";
 
 // ============================================================================
 // Environment
@@ -635,15 +635,13 @@ app.post("/v1/continuity/sessions/:id/triage", async (c) => {
 // ============================================================================
 
 app.get("/v1/continuity/assemble", async (c) => {
-  const tenantId = c.req.header("x-tenant-id");
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
-
-  const userId = c.req.query("user_id") || c.req.header("x-user-id") || undefined;
-  const role = c.req.query("role") || undefined;
-  const scopesParam = c.req.query("scopes");
-  const scopes = scopesParam
-    ? (scopesParam.split(",").map((s) => s.trim()) as ContinuityScope[])
-    : undefined;
+  const authority = resolveMemoryReadAuthority(c.get("actor"), {
+    userId: c.req.query("user_id"),
+    role: c.req.query("role"),
+    scopes: c.req.query("scopes"),
+  });
+  if (!authority.ok) return c.json({ error: authority.error }, authority.status);
+  const { tenantId, userId, scopes } = authority;
   const limit = c.req.query("limit") ? parseInt(c.req.query("limit") as string, 10) : undefined;
   const entityId = c.req.query("entity_id") || undefined;
   const accountId = c.req.query("account_id") || undefined;
@@ -665,8 +663,8 @@ app.get("/v1/continuity/assemble", async (c) => {
     {
       tenantId,
       userId,
-      role,
       scopes,
+      allowTenantRoleFallback: false,
       limit,
       entityId,
       accountId,
@@ -678,13 +676,17 @@ app.get("/v1/continuity/assemble", async (c) => {
 });
 
 app.get("/v1/continuity/historical-recall", async (c) => {
-  const tenantId = c.req.header("x-tenant-id");
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  const authority = resolveMemoryReadAuthority(c.get("actor"), {
+    userId: c.req.query("user_id"),
+    role: c.req.query("role"),
+    scopes: c.req.query("scopes"),
+  }, "historical");
+  if (!authority.ok) return c.json({ error: authority.error }, authority.status);
+  const { tenantId, userId } = authority;
 
   const query = c.req.query("q")?.trim();
   if (!query) return c.json({ error: "q query parameter required" }, 400);
 
-  const userId = c.req.query("user_id") || c.req.header("x-user-id") || undefined;
   const limit = c.req.query("limit") ? parseInt(c.req.query("limit") as string, 10) : undefined;
 
   const { recallHistoricalContext } = await import("./supermemory-recall.js");
