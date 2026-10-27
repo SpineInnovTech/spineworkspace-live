@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProjectionRouteRuntime } from "./projection-route-runtime";
 
 vi.mock("@/components/l1/domain-view-runtime-registry", () => ({ getRuntimeDomainView: () => undefined }));
-vi.mock("@/components/projections/work-region-slots", () => ({ WorkRegionSlots: () => null }));
+vi.mock("@/components/projections/work-region-slots", () => ({ WorkRegionSlots: ({ workbenchContent }: { workbenchContent?: React.ReactNode }) => workbenchContent ?? null }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
   usePathname: () => "/work",
@@ -64,11 +64,19 @@ describe("projection recovery", () => {
       } as any,
     };
 
-    render(<ProjectionRouteRuntime result={readyResult} />);
+    const { rerender } = render(<ProjectionRouteRuntime result={readyResult} />);
     expect(screen.getByRole("tablist", { name: "Workbench modes" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Find a work view" })).toBeTruthy();
     expect(screen.getByText("ACCOUNT SUCCESS · ROLE-AWARE VIEW")).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "Account 360" })).toBeTruthy();
     expect(screen.getByText("Same scoped context")).toBeTruthy();
+
+    rerender(<ProjectionRouteRuntime result={readyResult} readyContent={<h1>My Work</h1>} />);
+    expect(screen.getByRole("heading", { level: 1, name: "My Work" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { level: 1, name: "Account 360" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Find a work view" })).toBeNull();
+    expect(screen.queryByText("Same scoped context")).toBeNull();
+    expect(screen.queryByLabelText("Twin prepared")).toBeNull();
+    expect(screen.getByRole("tablist", { name: "Workbench modes" })).toBeTruthy();
   });
 });

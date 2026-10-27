@@ -22,6 +22,12 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI · SPINE-TWIN · SPINE-GOV]** Workbench frontend continuation (2026-10-27): prioritize work and unresolved signals, remove duplicate My Work/Twin chrome, group Twin navigation, disclose explanatory context on demand, and simplify shared empty views to a local-draft action. “Review plan” no longer approves before confirmation. Preserve real urgent signals and remove unsupported host/model/goal availability displays.
+  Proof: 54 targeted component tests; frontend TypeScript; architecture boundaries; twelve responsive browser/axe checks pass. Scoped lint: 0 errors, 46 existing explicit-any warnings.
+  Boundary: local fixtures only; unpublished work from four other sessions is not integrated; no deployment or production acceptance.
+  Trace: SPINE-UI, SPINE-TWIN, SPINE-GOV.
+  Evidence: `docs/evidence/2026-10-27/workbench-ux-takeover.md`.
+
 - **[SPINE-AUTH · SPINE-UI · SPINE-PROJ · SPINE-DOC]** Production external Workbench go-live evidence pack — Account Success as first **projection** (2026-10-24).
   Scope lock Gate A (prod fresh signup → `projection=account-success`) and Gate B (TEST-lane DEMO seed only);
   live probes for prod gateway/login; operator runbooks for TEST `dry-run-demo-tenant.ts` / Descope OTP wrapper;

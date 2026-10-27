@@ -45,6 +45,7 @@ import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import { useDepartment } from "@/components/providers/department-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   Bot,
   Cpu,
@@ -64,9 +65,8 @@ import {
   Play,
   Send,
   ExternalLink,
-  ShieldCheck,
-  CheckCircle2,
   Clock,
+  ChevronDown,
   type LucideIcon,
 } from "lucide-react";
 import type { TwinGoal } from "@spineworkspace/contracts";
@@ -76,7 +76,6 @@ import { TwinAgentFleetTab } from "@/components/workbench/twin/platform-tabs/twi
 import { TwinApprovalQueueTab } from "@/components/workbench/twin/platform-tabs/twin-approval-queue-tab";
 import {
   resolveRoleDomainTriad,
-  CANONICAL_29_MCP_TOOLS,
 } from "@/lib/agents/role-domain-provisioner";
 
 type Ready = Extract<ProjectionRouteResult, { status: "ready" }>;
@@ -134,23 +133,23 @@ export type TwinTab = (typeof TABS)[number];
 
 export const FACET_LABELS: Record<TwinTab, string> = {
   // 17 Canonical Facets
-  agents: "Domain Specialist Agents & Twin Swarm",
-  "ai-models": "Model Routing & Connected Fabric",
-  knowledge: "Living Context & Knowledge Fabric",
-  connected: "Connected Host & Tool Estate",
-  mcp: "Parameterized Spine MCP & 29 Ratified Tools",
-  workflows: "Pre-Wired Operating Workflow DAGs",
-  automation: "Autonomous Triggers & Scheduled Tasks",
-  memory: "5-Scope Governed Memory Plane",
-  continuity: "Session Continuity & Checkpoint Ledger",
-  capability: "Authorized Capability Registry",
-  governance: "Human Signoff & Approval Queue",
-  "api-keys": "Secret Store & Credential Invariants",
-  skills: "Domain Skill Packs & Instruction Sets",
-  plugins: "Platform Plugins & Connector Extensions",
-  proposals: "Twin Intent & Recommendation Queue",
-  executions: "Hermes Execution Receipts & DORA Log",
-  handoff: "Agent Continuity Protocol (ACP) Handoff",
+  agents: "Agents",
+  "ai-models": "AI models",
+  knowledge: "Knowledge",
+  connected: "Connected tools",
+  mcp: "MCP tools",
+  workflows: "Workflows",
+  automation: "Automations",
+  memory: "Memory",
+  continuity: "Continuity",
+  capability: "Capabilities",
+  governance: "Approvals",
+  "api-keys": "API access",
+  skills: "Skills",
+  plugins: "Plugins",
+  proposals: "Proposals",
+  executions: "Execution history",
+  handoff: "Handoffs",
 
   // Legacy Tabs
   "openwebui-chat": "AI Chat & Prompt Composer",
@@ -182,6 +181,13 @@ const FACET_CONFIG: Array<{ id: CanonicalFacet; label: string; icon: LucideIcon 
   { id: "proposals", label: "Proposals", icon: FileText },
   { id: "executions", label: "Executions", icon: Play },
   { id: "handoff", label: "Handoff", icon: Send },
+];
+
+const PRIMARY_FACETS: readonly CanonicalFacet[] = ["agents", "workflows", "proposals", "governance"];
+const MORE_FACET_GROUPS: Array<{ label: string; facets: CanonicalFacet[] }> = [
+  { label: "Context", facets: ["knowledge", "memory", "continuity"] },
+  { label: "Tools", facets: ["connected", "ai-models", "mcp", "capability", "skills", "plugins"] },
+  { label: "Activity & access", facets: ["automation", "executions", "handoff", "api-keys"] },
 ];
 
 function isTab(value: string | undefined): value is TwinTab {
@@ -247,14 +253,14 @@ function capabilityRows(capabilities: AuthorizedCapability[]): Row[] {
 
 function List({ items, emptyText = "No items recorded." }: { items: Row[]; emptyText?: string }) {
   if (items.length === 0) {
-    return <p className="text-sm text-muted-foreground">{emptyText}</p>;
+    return <p className="text-sm text-slate-600 dark:text-slate-400">{emptyText}</p>;
   }
   return (
     <ul className="divide-y divide-border border-y border-border">
       {items.map((item) => (
         <li key={item.id} className="py-2.5">
           <p className="text-sm font-medium text-foreground">{item.title}</p>
-          {item.detail ? <p className="text-xs text-muted-foreground">{item.detail}</p> : null}
+          {item.detail ? <p className="text-xs text-slate-600 dark:text-slate-400">{item.detail}</p> : null}
         </li>
       ))}
     </ul>
@@ -264,7 +270,7 @@ function List({ items, emptyText = "No items recorded." }: { items: Row[]; empty
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</h2>
+      <h2 className="text-sm font-semibold text-foreground">{title}</h2>
       {children}
     </section>
   );
@@ -275,6 +281,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: string }) {
   // If tab is legacy "active-work", preserve active-work. If tab is provided and valid, use it; otherwise default to "agents".
   const active: TwinTab = isTab(tab) ? tab : tab === "active-work" ? "active-work" : "agents";
+  const selectedFacet = LEGACY_TAB_TO_CANONICAL_FACET[active] ?? active;
   const wb = result.payload.workbench;
   const twin = wb.twinContext;
 
@@ -315,16 +322,12 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
         );
         return (
           <div className="space-y-6" data-testid="twin-ai-models-section">
-            <div className="p-4 rounded-xl border border-border bg-card">
-              <div className="flex items-center gap-2">
-                <Cpu className="h-5 w-5 text-[#006FE8]" />
-                <h3 className="text-sm font-bold text-foreground">Connected Model Fabric</h3>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                Dynamic model routing mediated strictly through @spineworkspace/model-gateway (Rule R21).
-                Direct unmediated SDK execution is strictly prohibited.
+            <details className="rounded-lg border border-border bg-card px-4 py-3">
+              <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                Models available to your workspace, with their current status.
               </p>
-            </div>
+            </details>
 
             <Section title="Active Model Routes">
               {modelCapabilities.length > 0 ? (
@@ -336,8 +339,8 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
                   }))}
                 />
               ) : (
-                <div className="p-4 rounded-lg border border-dashed border-border text-center text-xs text-muted-foreground">
-                  Defaulting to governed tenant model gateway (Claude 3.7 Sonnet / Gemini 2.5 Flash / GPT-4o).
+                <div className="p-4 rounded-lg border border-dashed border-border text-center text-xs text-slate-600 dark:text-slate-400">
+                  No model routes reported for this workspace.
                 </div>
               )}
             </Section>
@@ -354,7 +357,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
             <Section title="Knowledge Topics & Summaries">
               <List
                 items={rowsFromUnknown(twin.knowledge.topic_summaries, "topic")}
-                emptyText="No topic summaries indexed in Spine knowledge plane."
+                emptyText="No knowledge summaries yet."
               />
             </Section>
           </div>
@@ -363,37 +366,8 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       // ── 4. Connected Estate
       case "connected":
         return (
-          <div className="space-y-6" data-testid="twin-connected-section">
-            <div className="p-4 rounded-xl border border-border bg-card">
-              <div className="flex items-center gap-2">
-                <Globe className="h-5 w-5 text-[#006FE8]" />
-                <h3 className="text-sm font-bold text-foreground">Host Connected Environment</h3>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                Connected hosts & tool providers enforcing Discovery ≠ Eligibility (Rules R5, R6, R7).
-              </p>
-            </div>
-
-            <Section title="Registered Host Adapters">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {[
-                  { name: "Cursor / Kiro", protocol: "MCP Bridge", status: "eligible_bound", host: "IDE" },
-                  { name: "Claude Code / Codex", protocol: "ACP Continuity", status: "eligible_bound", host: "Terminal" },
-                  { name: "Antigravity", protocol: "Governed Runtime", status: "eligible_bound", host: "Local Subagent" },
-                  { name: "Devin / Windsurf", protocol: "MCP Stream", status: "discovered_only", host: "Cloud Sandbox" },
-                ].map((adapter) => (
-                  <div key={adapter.name} className="p-3 rounded-lg border border-border bg-card/60 flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-foreground">{adapter.name}</p>
-                      <p className="text-xs text-muted-foreground">{adapter.host} · {adapter.protocol}</p>
-                    </div>
-                    <Badge variant={adapter.status === "eligible_bound" ? "secondary" : "outline"} className="text-[10px] font-mono">
-                      {adapter.status}
-                    </Badge>
-                  </div>
-                ))}
-              </div>
-            </Section>
+          <div className="space-y-4" data-testid="twin-connected-section">
+            <HostEstatePanel />
           </div>
         );
 
@@ -416,16 +390,13 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       case "automation":
         return (
           <div className="space-y-6" data-testid="twin-automation-section">
-            <div className="p-4 rounded-xl border border-border bg-card">
-              <div className="flex items-center gap-2">
-                <Zap className="h-5 w-5 text-[#006FE8]" />
-                <h3 className="text-sm font-bold text-foreground">Autonomous Triggers & Scheduled Tasks</h3>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
+            <details className="rounded-lg border border-border bg-card px-4 py-3">
+              <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Background triggers and scheduled DAG workflows for domain: <span className="font-semibold text-foreground">{wb.department}</span>.
                 Single-owner invariant enforced (Rule R13).
               </p>
-            </div>
+            </details>
 
             <Section title="Pre-Wired Autonomous Workflows">
               <div className="divide-y divide-border border-y border-border">
@@ -433,7 +404,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
                   <div key={dag.id} className="py-3 flex items-start justify-between gap-4">
                     <div>
                       <p className="text-sm font-medium text-foreground">{dag.name}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{dag.description}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{dag.description}</p>
                       <div className="flex items-center gap-2 mt-2">
                         <Badge variant="outline" className="text-[10px] font-mono">
                           Trigger: {dag.trigger}
@@ -441,7 +412,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
                         <Badge variant="secondary" className="text-[10px] font-mono">
                           Target: {dag.targetRole}
                         </Badge>
-                        <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                        <span className="text-[10px] text-slate-600 dark:text-slate-400 flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {Math.round(dag.estimatedDurationMs / 1000)}s
                         </span>
@@ -458,16 +429,13 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       case "memory":
         return (
           <div className="space-y-6" data-testid="twin-memory-section">
-            <div className="p-4 rounded-xl border border-border bg-card">
-              <div className="flex items-center gap-2">
-                <Database className="h-5 w-5 text-[#006FE8]" />
-                <h3 className="text-sm font-bold text-foreground">5-Scope Governed Memory Plane</h3>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
+            <details className="rounded-lg border border-border bg-card px-4 py-3">
+              <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Strict separation across personal, conversational, agent, org_staging, and org_published (Rule R23).
                 Zero-Auto-Promote invariant: AI-sourced memories unconditionally land in staging.
               </p>
-            </div>
+            </details>
 
             <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 text-center text-xs">
               {[
@@ -479,7 +447,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
               ].map((m) => (
                 <div key={m.scope} className="p-3 rounded-lg border border-border bg-card">
                   <Badge variant="secondary" className="text-[10px] font-mono mb-1">{m.scope}</Badge>
-                  <p className="text-[11px] font-mono text-muted-foreground">{m.table}</p>
+                  <p className="text-[11px] font-mono text-slate-600 dark:text-slate-400">{m.table}</p>
                   <p className="text-[10px] text-muted-foreground/80 mt-1">{m.note}</p>
                 </div>
               ))}
@@ -503,15 +471,12 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       case "capability":
         return (
           <div className="space-y-6" data-testid="twin-capability-section">
-            <div className="p-4 rounded-xl border border-border bg-card">
-              <div className="flex items-center gap-2">
-                <Layers3 className="h-5 w-5 text-[#006FE8]" />
-                <h3 className="text-sm font-bold text-foreground">Authorized Capability Registry</h3>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
+            <details className="rounded-lg border border-border bg-card px-4 py-3">
+              <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Confirmed capability routes resolved through Spine with provenance and authority boundaries intact (Rule R8).
               </p>
-            </div>
+            </details>
 
             <Section title="Authorized Capabilities">
               {twin.active_capabilities.length > 0 ? (
@@ -536,15 +501,12 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       case "governance":
         return (
           <div className="space-y-6" data-testid="twin-governance-section">
-            <div className="p-4 rounded-xl border border-border bg-card">
-              <div className="flex items-center gap-2">
-                <Lock className="h-5 w-5 text-[#006FE8]" />
-                <h3 className="text-sm font-bold text-foreground">Governance & Human-in-the-Loop Signoff</h3>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
+            <details className="rounded-lg border border-border bg-card px-4 py-3">
+              <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Golden Rule: AI proposes, human approves. Consequential mutations require minted approval tokens (Rule R10).
               </p>
-            </div>
+            </details>
             <TwinApprovalQueueTab />
           </div>
         );
@@ -553,15 +515,12 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       case "api-keys":
         return (
           <div className="space-y-6" data-testid="twin-api-keys-section">
-            <div className="p-4 rounded-xl border border-border bg-card">
-              <div className="flex items-center gap-2">
-                <Key className="h-5 w-5 text-[#006FE8]" />
-                <h3 className="text-sm font-bold text-foreground">Secret Store & Credential Invariants</h3>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
+            <details className="rounded-lg border border-border bg-card px-4 py-3">
+              <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Rule R15: Zero plaintext secrets stored in repository or client bundle. Credentials resolved via account Secrets Store.
               </p>
-            </div>
+            </details>
 
             <Section title="Tenant Parameterized Identifiers (Rule R27)">
               <div className="space-y-2 text-xs">
@@ -572,7 +531,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
                   { name: "SPINEWORKSPACE_CLIENT_ID", value: "Active Host Session Token" },
                 ].map((item) => (
                   <div key={item.name} className="p-3 rounded-lg border border-border bg-card/60 flex items-center justify-between">
-                    <span className="font-mono text-muted-foreground">{item.name}</span>
+                    <span className="font-mono text-slate-600 dark:text-slate-400">{item.name}</span>
                     <span className="font-mono font-medium text-foreground">{item.value}</span>
                   </div>
                 ))}
@@ -585,15 +544,12 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       case "skills":
         return (
           <div className="space-y-6" data-testid="twin-skills-section">
-            <div className="p-4 rounded-xl border border-border bg-card">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-[#006FE8]" />
-                <h3 className="text-sm font-bold text-foreground">Domain Skill Packs</h3>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
+            <details className="rounded-lg border border-border bg-card px-4 py-3">
+              <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Instruction sets and methodologies provisioned for {wb.department} with zero cross-department leakage.
               </p>
-            </div>
+            </details>
 
             <Section title="Provisioned Skill Packs">
               <div className="divide-y divide-border border-y border-border">
@@ -614,18 +570,15 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       case "plugins":
         return (
           <div className="space-y-6" data-testid="twin-plugins-section">
-            <div className="p-4 rounded-xl border border-border bg-card">
-              <div className="flex items-center gap-2">
-                <Puzzle className="h-5 w-5 text-[#006FE8]" />
-                <h3 className="text-sm font-bold text-foreground">Platform Plugins & Connector Extensions</h3>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
+            <details className="rounded-lg border border-border bg-card px-4 py-3">
+              <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Ecosystem plugins resolved via One Access capability boundaries.
               </p>
-            </div>
+            </details>
 
             <Section title="Active Workspace Plugins">
-              <p className="text-sm text-muted-foreground">No third-party plugin extensions registered for current workspace boundary.</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">No plugins reported for this workspace.</p>
             </Section>
           </div>
         );
@@ -634,20 +587,17 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       case "proposals":
         return (
           <div className="space-y-6" data-testid="twin-proposals-section">
-            <div className="p-4 rounded-xl border border-border bg-card">
-              <div className="flex items-center gap-2">
-                <FileText className="h-5 w-5 text-[#006FE8]" />
-                <h3 className="text-sm font-bold text-foreground">Twin Proposal & Intent Queue</h3>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
+            <details className="rounded-lg border border-border bg-card px-4 py-3">
+              <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Candidate business actions proposed by specialized domain agents awaiting review.
               </p>
-            </div>
+            </details>
 
             <Section title="Recent AI Proposals">
               <List
                 items={proposalRows(twin.recent_proposals)}
-                emptyText="No pending AI proposals in current operational window."
+                emptyText="No proposals awaiting review."
               />
             </Section>
           </div>
@@ -657,28 +607,25 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       case "executions":
         return (
           <div className="space-y-6" data-testid="twin-executions-section">
-            <div className="p-4 rounded-xl border border-border bg-card">
-              <div className="flex items-center gap-2">
-                <Play className="h-5 w-5 text-[#006FE8]" />
-                <h3 className="text-sm font-bold text-foreground">Hermes Execution Receipts & Verification Trail</h3>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
+            <details className="rounded-lg border border-border bg-card px-4 py-3">
+              <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Rule R9 Invariant: Capability → Governance → Hermes → Provider → Outcome Event → Observation → Context Update.
               </p>
-            </div>
+            </details>
 
             <Section title="Execution Provenance">
               <div className="p-4 rounded-lg border border-border bg-card text-xs space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Projection Version:</span>
+                  <span className="text-slate-600 dark:text-slate-400">Projection Version:</span>
                   <span className="font-mono font-medium">{wb.provenance.projection_version || "canonical-v1"}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Composed At:</span>
+                  <span className="text-slate-600 dark:text-slate-400">Composed At:</span>
                   <span className="font-mono">{wb.provenance.composed_at}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Compose Duration:</span>
+                  <span className="text-slate-600 dark:text-slate-400">Compose Duration:</span>
                   <span className="font-mono">{wb.provenance.compose_duration_ms}ms</span>
                 </div>
               </div>
@@ -690,18 +637,15 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       case "handoff":
         return (
           <div className="space-y-6" data-testid="twin-handoff-section">
-            <div className="p-4 rounded-xl border border-border bg-card">
-              <div className="flex items-center gap-2">
-                <Send className="h-5 w-5 text-[#006FE8]" />
-                <h3 className="text-sm font-bold text-foreground">Agent Continuity Protocol (ACP) Handoff Surface</h3>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
+            <details className="rounded-lg border border-border bg-card px-4 py-3">
+              <summary className="cursor-pointer rounded text-sm font-medium text-slate-600 dark:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">About this view</summary>
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                 Rule R25: ACP governs Agent ↔ Agent and Agent ↔ Twin handoffs of Work + Context envelopes over the Continuity Bridge.
               </p>
-            </div>
+            </details>
 
             <Section title="Active Handoff Envelopes">
-              <p className="text-sm text-muted-foreground">No active inter-agent handoff envelopes awaiting pickup.</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">No handoffs awaiting pickup.</p>
             </Section>
           </div>
         );
@@ -713,7 +657,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       case "plans-goals":
         return (
           <div className="space-y-6">
-            <TwinGoalBoard goal={activeGoal} steps={[]} />
+            {firstGoal ? <TwinGoalBoard goal={activeGoal} steps={[]} /> : <p className="text-sm text-slate-600 dark:text-slate-400">No goals have been linked yet.</p>}
             <Section title="Spine Business Goals">
               <List items={entityRows(wb.entities["goal"] ?? [])} />
             </Section>
@@ -726,7 +670,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
             <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-card">
               <div>
                 <h3 className="text-sm font-bold text-foreground">Interactive Living Canvas</h3>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   Flow B & Flow C context assembled into Coda-style rich documents and spatial nodes.
                 </p>
               </div>
@@ -749,53 +693,72 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
 
   return (
     <section
-      className="mx-auto w-full max-w-5xl space-y-5 px-6 py-6"
+      className="mx-auto w-full max-w-6xl space-y-6 px-4 py-5 sm:px-6 sm:py-6"
       data-testid="twin-projection-surface"
       data-tab={active}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-foreground">My Twin</h1>
-            <Badge variant="secondary" className="text-xs capitalize font-medium">
-              {active.replace("-", " ")}
-            </Badge>
-          </div>
-          <p className="text-xs text-muted-foreground mt-0.5">{FACET_LABELS[active]}</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">My Twin</h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{FACET_LABELS[active]}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="text-[11px] font-mono">
+          <Badge variant="outline" className="max-w-full break-words text-xs font-normal">
             Role: {userRole}
           </Badge>
         </div>
       </div>
 
-      {/* 17-Facet Ice-Blue Tab Navigation Bar */}
+      {/* Keep frequent work visible; all remaining destinations stay keyboard accessible. */}
       <div className="pb-1">
         <nav
-          className="flex flex-wrap items-center gap-1.5 border-b border-border/60 pb-2.5"
+          className="flex flex-wrap items-center gap-1 border-b border-border pb-3"
           aria-label="My Twin Facet Navigation"
         >
-          {FACET_CONFIG.map((facet) => {
+          {FACET_CONFIG.filter((facet) => PRIMARY_FACETS.includes(facet.id)).map((facet) => {
             const Icon = facet.icon;
             const isSelected = active === facet.id || LEGACY_TAB_TO_CANONICAL_FACET[active] === facet.id;
             return (
               <Link
                 key={facet.id}
                 href={`/workspace/twin?tab=${facet.id}`}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 border ${
+                className={`flex min-h-10 items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isSelected
-                    ? "bg-[#EBF7FF] text-[#006FE8] border-[#006FE8] shadow-sm dark:bg-[#032D60] dark:text-[#EBF7FF] dark:border-[#006FE8]"
-                    : "text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/60"
+                    ? "bg-[#EBF7FF] text-[#005BB5] border-[#005BB5] shadow-sm dark:bg-[#032D60] dark:text-[#EBF7FF] dark:border-[#005BB5]"
+                    : "text-slate-600 dark:text-slate-400 border-transparent hover:text-foreground hover:bg-muted/60"
                 }`}
                 aria-current={isSelected ? "page" : undefined}
               >
-                <Icon className={`h-3.5 w-3.5 ${isSelected ? "text-[#006FE8] dark:text-[#EBF7FF]" : "text-muted-foreground"}`} />
-                <span>{facet.label}</span>
+                <Icon className={`h-3.5 w-3.5 ${isSelected ? "text-[#005BB5] dark:text-[#EBF7FF]" : "text-slate-600 dark:text-slate-400"}`} />
+                <span>{FACET_LABELS[facet.id]}</span>
               </Link>
             );
           })}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" aria-label="More Twin views" className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${PRIMARY_FACETS.includes(selectedFacet as CanonicalFacet) ? "border-transparent text-slate-600 dark:text-slate-400 hover:bg-muted" : "border-primary bg-primary/5 text-[#005BB5] dark:text-primary"}`}>
+                More
+                <ChevronDown aria-hidden="true" className="size-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              {MORE_FACET_GROUPS.map((group) => (
+                <DropdownMenuGroup key={group.label}>
+                  <DropdownMenuLabel className="pt-3 text-xs font-medium text-slate-600 dark:text-slate-400">{group.label}</DropdownMenuLabel>
+                  {group.facets.map((id) => {
+                    const Icon = FACET_CONFIG.find((facet) => facet.id === id)!.icon;
+                    return <DropdownMenuItem key={id} asChild className="min-h-10">
+                      <Link href={`/workspace/twin?tab=${id}`} aria-current={selectedFacet === id ? "page" : undefined}>
+                        <Icon aria-hidden="true" className="size-4" />
+                        {FACET_LABELS[id]}
+                      </Link>
+                    </DropdownMenuItem>;
+                  })}
+                </DropdownMenuGroup>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </nav>
       </div>
 

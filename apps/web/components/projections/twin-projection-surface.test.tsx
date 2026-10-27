@@ -175,6 +175,16 @@ describe("TwinProjectionSurface", () => {
     expect(screen.getAllByText("Close Enterprise Deals").length).toBeGreaterThanOrEqual(1);
   });
 
+  it("does not invent a goal when the projection contains none", () => {
+    const withoutGoals = {
+      ...mockReadyResult,
+      payload: { workbench: { ...mockReadyResult.payload.workbench, entities: {} } },
+    };
+    render(<TwinProjectionSurface result={withoutGoals} tab="plans-goals" />);
+    expect(screen.queryByTestId("twin-goal-board")).toBeNull();
+    expect(screen.getByText("No goals have been linked yet.")).toBeDefined();
+  });
+
   it("renders platform brain on memory-continuity tab", () => {
     render(<TwinProjectionSurface result={mockReadyResult} tab="memory-continuity" />);
 
