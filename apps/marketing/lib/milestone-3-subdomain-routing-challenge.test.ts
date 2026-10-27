@@ -445,7 +445,7 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       expect(hasGenericSignUp, "Apex SiteHeader must not render generic 'Sign up' link").toBe(false);
     });
 
-    it("renders subdomain SiteHeader with domain-scoped Sign in and Start Workspace CTA", () => {
+    it("renders subdomain SiteHeader with domain-scoped Sign in and Get started CTA", () => {
       const html = renderToStaticMarkup(
         React.createElement<SiteHeaderProps>(SiteHeader, { variant: "lens", lensHostLabel: "sales" })
       );
@@ -454,7 +454,7 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       // renderToStaticMarkup escapes & to &amp; in href attributes
       expect(html).toContain(lensSignInUrl("sales").replace(/&/g, "&amp;"));
       expect(html).toContain(lensSignUpUrl("sales").replace(/&/g, "&amp;"));
-      expect(html).toContain("Start Sales Workspace");
+      expect(html).toContain("Get started");
       expect(html).toContain("Sign in");
     });
 
