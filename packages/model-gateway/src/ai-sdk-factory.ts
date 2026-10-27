@@ -55,7 +55,7 @@ export function resolveProviderBaseUrl(
 
   const providerKey = route.provider_id.toLowerCase().replace(/[^a-z0-9]/g, "");
   for (const [key, url] of Object.entries(DEFAULT_PROVIDER_BASE_URLS)) {
-    if (providerKey === key || providerKey.includes(key)) {
+    if (providerKey === key) {
       return url;
     }
   }
@@ -71,12 +71,18 @@ export function createAISDKLanguageModel(
   route: ModelRoute,
   credential: ResolvedModelCredential = {}
 ): LanguageModel {
-  const apiKey = credential.apiKey || "";
-  const driverType = route.driver_type || "openai-compatible";
-  const providerId = route.provider_id.toLowerCase();
+  if (route.execution_mode === "host_execution") throw new Error("HOST_HANDOFF_REQUIRED");
+  if (!route.driver_type || route.driver_type === "unsupported" || route.driver_type === "custom") throw new Error("Unsupported AI SDK driver");
+  if (!credential.apiKey?.trim()) throw new Error("Connected model credential required");
+  if (route.execution_transport === "workers_ai_binding") throw new Error("Workers AI binding transport required");
+  if (route.execution_mode === "platform_gateway" && !credential.baseUrl?.trim() && !route.base_url?.trim()) {
+    throw new Error("Explicit AI Gateway endpoint required");
+  }
+  const apiKey = credential.apiKey;
+  const driverType = route.driver_type;
 
   // 1. Anthropic Claude
-  if (driverType === "anthropic" || providerId === "anthropic") {
+  if (driverType === "anthropic") {
     const anthropic = createAnthropic({
       apiKey,
       baseURL: resolveProviderBaseUrl(route, credential),
@@ -86,7 +92,7 @@ export function createAISDKLanguageModel(
   }
 
   // 2. Google Gemini
-  if (driverType === "google" || providerId === "google" || providerId === "gemini") {
+  if (driverType === "google") {
     const google = createGoogleGenerativeAI({
       apiKey,
       baseURL: resolveProviderBaseUrl(route, credential),
@@ -101,6 +107,9 @@ export function createAISDKLanguageModel(
 
   // 3. OpenAI or OpenAI-Compatible (covers 80%+ of modern inference providers)
   const baseURL = resolveProviderBaseUrl(route, credential);
+  if (driverType === "openai-compatible" && route.provider_id !== "openai" && !baseURL) {
+    throw new Error("Explicit compatible-provider endpoint required");
+  }
   const openai = createOpenAI({
     apiKey,
     baseURL,

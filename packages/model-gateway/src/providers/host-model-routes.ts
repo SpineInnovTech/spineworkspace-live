@@ -34,8 +34,8 @@ export interface HostEstateReport {
 export interface HostRouteDerivationOptions {
   context?: TenantRouteContext;
   /**
-   * Evaluates whether an authorized execution transport or adapter exists for this host.
-   * If false or undefined, the route is marked "discovered" rather than "ready".
+   * @deprecated Adapter presence is discovery only and cannot establish execution authority.
+   * Retained for caller compatibility; ignored by route derivation.
    */
   hasExecutionAdapter?: (hostId: string, hostFamily?: string) => boolean;
 }
@@ -145,11 +145,9 @@ export function deriveHostModelRoutes(
     const hostFamily = host.host_family;
     const reportedModels = Array.isArray(host.models) ? host.models : [];
 
-    const isExecutionReady = options.hasExecutionAdapter
-      ? options.hasExecutionAdapter(hostId, hostFamily)
-      : false;
-
-    const status: ModelRouteStatus = isExecutionReady ? "ready" : "discovered";
+    // A boolean adapter hint is not scoped consent or an execution binding.
+    // Discovery stays non-executable until server admission joins real binding evidence.
+    const status: ModelRouteStatus = "discovered";
 
     for (const rep of reportedModels) {
       const modelId = rep.model_id;
@@ -220,7 +218,7 @@ export function deriveHostModelRoutes(
         host_adapter: hostId,
         host_family: hostFamily,
         execution_mode: "host_execution",
-        execution_binding_id: isExecutionReady ? `binding:host:${hostId}` : undefined,
+        execution_binding_id: undefined,
         tenant_id: ctx.tenantId,
         workspace_id: ctx.workspaceId,
         connection_id: ctx.connectionId,
@@ -234,8 +232,8 @@ export function deriveHostModelRoutes(
         observed_at: now,
         discovered_via: "host_report",
         attestation_level: rep.attestation_level || "self_reported",
-        authorization_state: isExecutionReady ? "authorized" : "pending_consent",
-        health_status: isExecutionReady ? "healthy" : "degraded",
+        authorization_state: "pending_consent",
+        health_status: "degraded",
         status,
         discovery: {
           source: "host_report",

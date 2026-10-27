@@ -33,7 +33,7 @@ export interface ModelResponse {
   model: string;
   cached: boolean;
   provider: string;
-  cost: number;
+  cost?: number;
   sources?: ModelResponseSource[];
 }
 
@@ -95,6 +95,7 @@ export interface ModelRoute {
   source_id?: string;
   execution_mode: ModelExecutionMode;
   execution_binding_id?: string;
+  execution_transport?: "ai_sdk" | "workers_ai_binding";
   tenant_id?: string;
   workspace_id?: string;
   connection_id?: string;
@@ -142,6 +143,17 @@ export interface ModelRoutingAuthority {
   activeHost?: string;
   workId?: string;
   purpose?: string;
+  /** Trusted server policy for an explicitly configured platform intelligence route. */
+  platformRouteAuthorization?: {
+    tenantId: string;
+    principalId: string;
+    workspaceId?: string;
+    policyId: string;
+    policyRevision: string;
+    allowedRouteIds: string[];
+    allowedIntents: string[];
+    expiresAt: string;
+  };
   delegationEvidence?: {
     delegatedFromHost?: string;
     delegationToken?: string;

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-27 — Require admitted host models and explicit Cloudflare intelligence policy
+
+- Removed environment-key/fixed-model and onboarding fallback admission. Host models remain first; designated Cloudflare Workers AI and AI Gateway routes require explicit scoped policy and preserve their admitted transport. models.dev enriches inventory; AI SDK executes admitted direct connections.
+- Host handoff is not a completed answer. Agent reasoning and memory synthesis require scoped gateways; web chat and Twin no longer manufacture successful traces for blocked execution.
+- Proof: 161 affected tests, model gateway/adapter/web TypeScript, package builds and all 31 architecture checks pass. Intelligence retains two existing unrelated TypeScript errors; touched-file lint improves without new violations. Verified host inventory, actual dispatch/readback and deployment remain open. The earlier diagnostic billing question is superseded. [Evidence and next blockers](evidence/2026-10-27/admitted-host-and-cloudflare-model-routing.md). Path: SPINE-ECO → SPINE-GOV → SPINE-TWIN → SPINE-EXEC → SPINE-MEM.
+
+
 
 ## 2026-10-27 — Bind direct MCP Access to verified tenant membership
 
