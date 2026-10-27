@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Close domain-entry authority gaps
+
+- Reject arbitrary membership metadata updates, admit supported owner/admin solution roles before profile selection, and prevent concurrent grant revocation from being overwritten. Preserve domain-specific automatic onboarding.
+- Proof:282 Gateway tests,25 frontend entry tests, Gateway types and31 architecture rules. [Evidence](evidence/2026-10-27/domain-entry-authority.md). No deployment; browser/live release gate remains open. Path: SPINE-AUTH → SPINE-PROJ.
+
 ## 2026-10-27 — Reconcile Workbench recovery with current all-domain entry
 
 - Retain current auth, onboarding, marketing and authority guards while recovering named KPI hydration, scoped drafts, truthful operational dashboards, Canvas editing/streams and explicit renderer exports. Remove static Work-list business claims.
