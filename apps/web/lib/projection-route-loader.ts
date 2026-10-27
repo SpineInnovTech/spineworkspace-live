@@ -567,12 +567,16 @@ export async function loadProjectionRoute({
   const fetcher = inputFetcher ?? await resolveGatewayFetcher();
   const headers = gatewayHeaders(requestHeaders);
   // Pass projection ID so gateway can resolve it without hostname dependency.
-  // Auto-detect from view path when not explicitly provided (e.g., "sales/dashboard" → "sales")
-  const resolvedProjectionId = projectionId ?? (viewPath.includes("/") ? viewPath.split("/")[0] : undefined);
+  // Auto-detect from view path when not explicitly provided (e.g., "sales/dashboard" → "sales"),
+  // but guard against scope prefixes ("team", "organization") so namespaced routes are not broken.
+  const cleanViewPath = viewPath.trim().replace(/^\/+|\/+$/g, "");
+  const firstSegment = cleanViewPath.includes("/") ? cleanViewPath.split("/")[0] : "";
+  const isScopePrefix = firstSegment === "team" || firstSegment === "organization";
+  const resolvedProjectionId = projectionId ?? (!isScopePrefix && firstSegment ? firstSegment : undefined);
   // Strip projection prefix from view path for the gateway (e.g., "sales/dashboard" → "dashboard")
-  const gatewayViewPath = resolvedProjectionId && viewPath.startsWith(resolvedProjectionId + "/")
-    ? viewPath.slice(resolvedProjectionId.length + 1)
-    : viewPath;
+  const gatewayViewPath = resolvedProjectionId && cleanViewPath.startsWith(resolvedProjectionId + "/")
+    ? cleanViewPath.slice(resolvedProjectionId.length + 1)
+    : cleanViewPath;
 
   // One governed canvas query answers the whole view when the binding exists —
   // an explicit fetcher means a test/dev override, so stay on the multi-read path.
@@ -606,7 +610,7 @@ export async function loadProjectionRoute({
     seedProfile &&
     seedProfile.status === "configured" &&
     seedProfile.projectionId &&
-    seedProfile.selectedView?.path === gatewayViewPath &&
+    (seedProfile.selectedView?.path ?? "").replace(/^\/+|\/+$/g, "") === gatewayViewPath &&
     (!projectionId || seedProfile.projectionId === projectionId)
   ) {
     profile = seedProfile;
@@ -639,7 +643,7 @@ export async function loadProjectionRoute({
     profile.status !== "configured" ||
     !profile.projectionId ||
     !view ||
-    view.path !== gatewayViewPath
+    (view.path ?? "").replace(/^\/+|\/+$/g, "") !== gatewayViewPath
   ) {
     return { status: "not_found", message: "The selected server Work view was not found." };
   }

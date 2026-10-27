@@ -42,7 +42,7 @@ account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 [[env.test.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 migrations_dir = "migrations"
 
 [env.staging]

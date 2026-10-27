@@ -57,12 +57,13 @@ script_name = "spineworkspace-task-management-dev"
 # customer-zero profile. Deploys as spineworkspace-task-management-test and is the
 # TASK_MANAGEMENT target for spineworkspace-mcp-pool-test.
 [env.test]
+name = "spineworkspace-task-management-test"
 vars = { ENVIRONMENT = "test", TASK_SERVICE_PRINCIPAL_ID = "svc:task-management" }
 
 [[env.test.d1_databases]]
 binding = "TASK_DB"
 database_name = "spineworkspace-tasks-test"
-database_id = ""
+database_id = "43cf3cc4-02ca-459a-b546-4677e1088ec6"
 
 [[env.test.services]]
 binding = "MCP_POOL"
@@ -72,41 +73,24 @@ service = "spineworkspace-mcp-pool-test"
 binding = "DLQ"
 queue = "ops-dlq-test"
 
-[[env.test.queues.consumers]]
-binding = "DLQ"
-queue = "ops-dlq-test"
-max_batch_size = 10
-max_retries = 3
-retry_delay = 60
-dead_letter_queue = "ops-dlq-test"
-
 [[env.test.durable_objects.bindings]]
 name = "SCHEDULER"
 class_name = "SchedulerDO"
-script_name = "spineworkspace-task-management-test"
+
+[[env.test.migrations]]
+tag = "v1"
+new_sqlite_classes = ["SchedulerDO"]
 
 [env.prod]
+name = "spineworkspace-task-management"
 vars = { ENVIRONMENT = "production", TASK_SERVICE_PRINCIPAL_ID = "svc:task-management" }
 
 [[env.prod.d1_databases]]
 binding = "TASK_DB"
-database_name = "spineworkspace-tasks-prod"
-database_id = ""
+database_name = "spineworkspace-tasks"
+database_id = "30438502-ac2e-45d3-8f71-a0163a83ba12"
 
 [[env.prod.queues.producers]]
 binding = "DLQ"
-queue = "ops-dlq-prod"
-
-[[env.prod.queues.consumers]]
-binding = "DLQ"
-queue = "ops-dlq-prod"
-max_batch_size = 10
-max_retries = 3
-retry_delay = 60
-dead_letter_queue = "ops-dlq-prod"
-
-[[env.prod.durable_objects.bindings]]
-name = "SCHEDULER"
-class_name = "SchedulerDO"
-script_name = "spineworkspace-task-management-prod"
+queue = "ops-dlq"
 

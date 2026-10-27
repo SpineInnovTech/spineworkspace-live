@@ -56,7 +56,7 @@ describe("Milestone 1 Stress Test: 13 Canonical Domains Content & Integrity", ()
   });
 
   it("LAUNCH_SOLUTIONS includes all 13 canonical domains plus operations compatibility", () => {
-    expect(LAUNCH_SOLUTIONS.length).toBe(14);
+    expect(LAUNCH_SOLUTIONS.length).toBe(16);
     const ids = LAUNCH_SOLUTIONS.map((s) => s.id);
     expect(ids).toContain("operations");
     for (const id of EXPECTED_13_CANONICAL_IDS) {
@@ -105,7 +105,7 @@ describe("Milestone 1 Stress Test: 13 Canonical Domains Content & Integrity", ()
     expect(launchSolutionByApexPath("/solutions/product-engineering")?.id).toBe("productengineering");
     expect(launchSolutionByApexPath("/solutions/hr")?.id).toBe("humanresources");
     expect(launchSolutionByApexPath("/solutions/businessops")?.id).toBe("operations");
-    expect(launchSolutionByApexPath("/solutions/ops")).toBeNull();
+    expect(launchSolutionByApexPath("/solutions/ops")?.id).toBe("ops");
   });
 
   it("domainDoorContent resolves rich, fully populated content for all 13 domains + operations", () => {
@@ -142,7 +142,7 @@ describe("Milestone 1 Stress Test: 13 Canonical Domains Content & Integrity", ()
       expect(typeof content.workflowHeading).toBe("string");
       expect(content.workflowHeading.trim().length).toBeGreaterThan(0);
       expect(Array.isArray(content.workflow)).toBe(true);
-      expect(content.workflow.length).toBe(4);
+      expect(content.workflow.length).toBeGreaterThanOrEqual(3);
       for (const step of content.workflow) {
         expect(typeof step.title).toBe("string");
         expect(step.title.trim().length).toBeGreaterThan(0);

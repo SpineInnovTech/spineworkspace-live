@@ -1,9 +1,8 @@
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
-
+import { HomeHeroPreview } from "@/components/home/home-hero-preview";
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote, PageFinalCta } from "@/components/product-sections";
+import { MagicCard } from "@/components/ui/magic-card";
 import { ROUTE_HERO } from "@/lib/route-content";
 import { lead } from "@/lib/scan-copy";
 
@@ -47,23 +46,32 @@ const SECTIONS = [
 export function WorkbenchPage() {
   return (
     <ProductFrame>
-      <PageHero hero={hero} />
+      <PageHero hero={hero} art={<HomeHeroPreview />} />
 
-      <section className="ws-home-section" aria-labelledby="wb-points">
-        <div className="ws-section-intro">
-          <h2 id="wb-points">Where the work happens</h2>
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="wb-points">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-10 max-w-3xl">
+            <h2 id="wb-points" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Where the work happens
+            </h2>
+          </div>
+          <div className="ws-card-grid grid gap-6 sm:grid-cols-2">
+            {SECTIONS.map((section) => (
+              <MagicCard
+                as="article"
+                className="ws-content-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs"
+                innerClassName="gap-3 p-6 text-left"
+                key={section.id}
+              >
+                <h3 id={section.id} className="m-0 text-lg font-semibold text-[#082B5E]">{section.title}</h3>
+                <p className="m-0 text-sm leading-relaxed text-[#4E607A]">{lead(section.body[0] ?? "")}</p>
+              </MagicCard>
+            ))}
+          </div>
+          <p className="ws-home-note mt-8 border-l-2 border-[#006FE8] pl-4 text-sm font-medium text-[#526479]">
+            A view determines what is relevant to you. Authorization determines what you can see and do.
+          </p>
         </div>
-        <div className="ws-card-grid">
-          {SECTIONS.map((section) => (
-            <article className="ws-content-card" key={section.id}>
-              <h3 id={section.id}>{section.title}</h3>
-              <p>{lead(section.body[0] ?? "")}</p>
-            </article>
-          ))}
-        </div>
-        <p className="ws-home-note">
-          A view determines what is relevant to you. Authorization determines what you can see and do.
-        </p>
       </section>
 
       <PageFinalCta
@@ -71,7 +79,7 @@ export function WorkbenchPage() {
         title="Prepare the next step with your Twin."
         actions={[
           { href: "/platform/twin", label: "Meet your Twin" },
-          { href: "/demo", label: "Walk through an example", variant: "secondary" },
+          { href: "/demo", label: "Take a product tour", variant: "secondary" },
         ]}
       />
 

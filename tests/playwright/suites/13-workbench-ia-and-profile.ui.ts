@@ -54,7 +54,7 @@ test.describe("Workbench IA v3, Onboarding & Domain Routing E2E", () => {
       await expect(page.locator("input[name='work-role']")).toHaveCount(0);
 
       // Verify minimal onboarding inputs exist
-      await expect(page.getByText("Organization or personal workspace")).toBeVisible();
+      await expect(page.getByText("Organization or personal workspace")).toHaveCount(0);
       await expect(page.getByRole("combobox", { name: "Industry" })).toBeVisible();
       await expect(page.getByText("Organization operating model")).toBeVisible();
     });

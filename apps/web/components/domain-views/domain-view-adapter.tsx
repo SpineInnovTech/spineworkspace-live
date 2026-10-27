@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { EditableDomainView } from "@/components/l1/shared/editable-domain-view";
 
 import { SalesPipelineAdapter } from "@/components/domain-views/sales/pipeline-adapter";
 import { SalesDealsAdapter } from "@/components/domain-views/sales/deals-adapter";
@@ -1926,10 +1927,16 @@ export function DomainViewAdapter(props: DomainViewAdapterProps) {
   return (
     <div
       role="status"
-      aria-label="Donor adapter unavailable"
-      className="rounded-lg border p-4 text-sm"
+      aria-label="Donor adapter fallback"
+      className="flex-1 overflow-y-auto"
     >
-      The authorized view has no reviewed runtime adapter.
+      <EditableDomainView
+        domainId={props.binding.host || "workbench"}
+        domainLabel={props.viewLabel || props.binding.host || "Workspace"}
+        viewId={props.binding.viewKind}
+        viewTitle={props.viewLabel || props.binding.viewKind}
+        viewDescription="Clean operational workspace with structured context slots."
+      />
     </div>
   );
 }

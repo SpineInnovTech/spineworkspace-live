@@ -9,6 +9,13 @@ fail() { echo "ERROR: $*" >&2; exit 1; }
 : "${PAGES_TARGET:=web}"
 : "${DRY_RUN:=true}"
 
+if [[ "$ENVIRONMENT" = prod && "$DRY_RUN" != true ]]; then
+  [[ "${CONFIRM_PRODUCTION:-false}" = true && "${CIRCLE_BRANCH:-}" = main && -n "${TEST_RELEASE_EVIDENCE:-}" ]] || {
+    echo "Live production requires explicit confirmation, main and TEST release evidence." >&2
+    exit 1
+  }
+fi
+
 case "$COMPONENT" in
   services)
     if [ "$ENVIRONMENT" = "dev" ]; then
@@ -56,47 +63,14 @@ case "$COMPONENT" in
     ;;
 
   pages)
-    if [ "$PAGES_TARGET" = "web" ]; then
-      export NEXT_PUBLIC_API_BASE_URL="${VITE_API_BASE_URL:-}"
-      export NEXT_PUBLIC_STREAM_URL="${VITE_STREAM_URL:-}"
-      export NEXT_PUBLIC_POSTHOG_KEY="${VITE_POSTHOG_KEY:-}"
-      export NEXT_PUBLIC_SENTRY_DSN="${VITE_SENTRY_DSN:-}"
-      export NEXT_PUBLIC_LANDING_URL="${VITE_LANDING_URL:-}"
-      export NEXT_PUBLIC_DESCOPE_PROJECT_ID="${VITE_DESCOPE_PROJECT_ID:-}"
-      pnpm --filter @spineworkspace/web build
-      project="spineworkspace"
-      output="apps/web/out"
-    elif [ "$PAGES_TARGET" = "marketing" ]; then
-      pnpm --filter @spineworkspace/marketing build
-      project="spineworkspace-marketing"
-      output="apps/marketing/out"
-    elif [ "$PAGES_TARGET" = "auth" ]; then
+    # Compatibility parameter name; the applications now publish Workers.
+    if [ "$PAGES_TARGET" = auth ]; then
+      [ "$DRY_RUN" = true ] || fail "auth has no supported standalone publish target"
       pnpm --filter @spineworkspace/one-access-auth build
-      if [ "$DRY_RUN" != "true" ]; then
-        fail "PAGES_TARGET=auth build OK but Pages publish is not wired (needs static/OpenNext output); use dry-run until ops adds deploy target"
-      fi
-      echo "dry run — built auth (one-access), not publishing."
-      rm -f /tmp/cc_release_planned
-      exit 0
     else
-      fail "invalid PAGES_TARGET: $PAGES_TARGET (web|marketing|auth)"
+      bash scripts/circleci/publish-frontend.sh "$PAGES_TARGET" "$ENVIRONMENT" "$DRY_RUN"
     fi
-
-    if [ "$DRY_RUN" = "true" ]; then
-      echo "dry run — built $PAGES_TARGET, not publishing."
-      rm -f /tmp/cc_release_planned
-      exit 0
-    fi
-
-    if [ "$ENVIRONMENT" = "prod" ]; then
-      branch="main"
-    else
-      branch="$ENVIRONMENT"
-    fi
-    pnpm exec wrangler pages deploy "$output" \
-      --project-name="$project" \
-      --branch="$branch" \
-      --commit-dirty=true
+    if [ "$DRY_RUN" = true ]; then rm -f /tmp/cc_release_planned; fi
     ;;
 
   *)

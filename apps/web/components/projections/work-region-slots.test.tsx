@@ -140,7 +140,7 @@ describe("Recovered canonical Workbench modes", () => {
     mount();
     expect(screen.getByRole("tablist", { name: "Workbench modes" })).toBeTruthy();
     expect(screen.getAllByRole("tab").map(tab => tab.textContent?.split(" —")[0])).toEqual(["Workbench", "Table", "Canvas", "Documents", "Graph", "Analytics", "Automations", "Twin"]);
-    expect(screen.getByRole("button", { name: "Library" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Library" })).toBeNull();
     expect(screen.queryByTestId("domain-view-shell")).toBeNull();
     await userEvent.click(screen.getByText("Memory, skills and context"));
     expect(screen.getByRole("region", { name: "Memory" })).toBeTruthy();
@@ -199,9 +199,9 @@ describe("Recovered canonical Workbench modes", () => {
     expect(documentSurface.current.authorizedGraphNodes.map((node: any) => node.id)).toEqual(["account-1", "task-1"]);
     expect(documentSurface.current.authorizedGraphNodes[0].connections).toEqual(["task-1"]);
   });
-  it("opens the existing block library through Documents without a ninth primary mode", async () => {
-    mount(); await userEvent.click(screen.getByRole("button", { name: "Library" }));
-    expect(routerReplace.mock.calls.at(-1)![0]).toContain("mode=documents&library=blocks");
+  it("keeps the block library outside the primary mode bar without an extraneous Library button", () => {
+    mount();
+    expect(screen.queryByRole("button", { name: "Library" })).toBeNull();
     expect(screen.getAllByRole("tab")).toHaveLength(8);
   });
   it("distinguishes unsupported analytics from an empty supported record view", async () => {
@@ -215,6 +215,24 @@ describe("Recovered canonical Workbench modes", () => {
     mount(profile, view, { authorizedPayload });
     expect(screen.getByRole("status", { name: "Authorized projection unavailable" })).toBeTruthy();
     expect(screen.queryByRole("tablist")).toBeNull();
+  });
+  it.each(["projection", "tenant", "workspace", "principal", "policy"])("rejects an internally valid payload for another %s", (dimension) => {
+    const profile = baseProfile(), other = baseProfile();
+    if (dimension === "projection") other.projectionId = "finance";
+    else if (dimension === "tenant") other.dimensions.tenantId = "other";
+    else if (dimension === "workspace") other.dimensions.workspaceId = "other";
+    else if (dimension === "principal") other.dimensions.principalId = "other";
+    else other.dimensions.policySnapshotId = "other";
+    mount(profile, view, { authorizedPayload: payloadFor(other, view) });
+    expect(screen.getByRole("status", { name: "Authorized projection unavailable" })).toBeTruthy();
+    expect(screen.queryByRole("tablist")).toBeNull();
+  });
+  it("rejects a Twin result from another workbench", () => {
+    location.query = "mode=twin";
+    const profile = baseProfile(), other = { ...baseProfile(), projectionId: "finance" };
+    mount(profile, view, { readyResult: { status: "ready", authorityKey: "verified", profile: other, view, payload: payloadFor(other, view) } });
+    expect(screen.queryByTestId("current-twin-runtime")).toBeNull();
+    expect(screen.getByRole("status", { name: "Authorized projection unavailable" })).toBeTruthy();
   });
   it("keeps proposals pending and does not mark acknowledged execution complete", async () => {
     const profile = baseProfile(); profile.workflows = [{ id: "forecast", label: "Forecast", description: "Forecast proposal", capabilityRef: "sales.forecast", execution: { kind: "descriptor" } }];

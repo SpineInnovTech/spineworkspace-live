@@ -137,7 +137,7 @@ describe("ai-model-discovery (Host-Derived Model Discovery v3)", () => {
     expect(result.state).toBe("activation_required"); // No ready routes!
   });
 
-  it("3. Gate: Host model with execution adapter -> ready route with execution binding", async () => {
+  it("3. Gate: Adapter hint cannot establish model execution authority", async () => {
     const hostEstate = {
       hosts: [
         {
@@ -161,13 +161,13 @@ describe("ai-model-discovery (Host-Derived Model Discovery v3)", () => {
       hasExecutionAdapter: (hostId) => hostId === "opencode",
     });
 
-    expect(result.state).toBe("ready");
+    expect(result.state).toBe("activation_required");
     expect(result.routes).toHaveLength(1);
 
     const r = result.routes[0];
-    expect(r.status).toBe("ready");
-    expect(r.authorization_state).toBe("authorized");
-    expect(r.execution_binding_id).toBe("binding:host:opencode");
+    expect(r.status).toBe("discovered");
+    expect(r.authorization_state).toBe("pending_consent");
+    expect(r.execution_binding_id).toBeUndefined();
   });
 
   it("4. Gate: Provider catalog model without valid credential -> not executable / omitted", async () => {
@@ -181,40 +181,13 @@ describe("ai-model-discovery (Host-Derived Model Discovery v3)", () => {
     expect(result.routes).toHaveLength(0);
   });
 
-  it("5. Gate: Provider catalog model with valid credential -> ready route with models.dev metadata", async () => {
-    process.env.OPENAI_API_KEY = "sk-test-openai-key";
-
-    const result = await discoverAvailableModelRoutes({
-      tenantId: "tenant-creds",
-      allowBootstrap: false,
-    });
-
-    expect(result.state).toBe("ready");
-    expect(result.discoveredVia.providerCount).toBe(1);
-
-    const r = result.routes[0];
-    expect(r.route_id).toBe("openai:gpt-4o");
-    expect(r.provider_id).toBe("openai");
-    expect(r.driver_type).toBe("openai");
-    expect(r.status).toBe("ready");
-    expect(r.cost_basis?.inputPerMillion).toBe(2.5);
-    expect(r.metadata?.source).toBe("models.dev");
-  });
-
-  it("6. Gate: Unsupported AI SDK driver -> route marked unavailable, never silently downgraded", async () => {
-    process.env.UNSUPPORTED_AI_KEY = "test-unsupported-key";
-
-    const result = await discoverAvailableModelRoutes({
-      tenantId: "tenant-unsupported",
-      allowBootstrap: false,
-    });
-
-    expect(result.discoveredVia.providerCount).toBe(1);
-    const r = result.routes[0];
-    expect(r.driver_type).toBe("unsupported");
-    expect(r.status).toBe("unavailable");
-    expect(r.authorization_state).toBe("denied");
-    expect(result.state).toBe("activation_required"); // Unavailable route does not make workspace ready
+  it("server credentials never activate catalog or bootstrap models", async () => {
+    process.env.OPENAI_API_KEY = "platform-key";
+    process.env.OPENROUTER_API_KEY = "platform-key";
+    const result = await discoverAvailableModelRoutes({ tenantId: "tenant-creds", allowBootstrap: true });
+    expect(result.state).toBe("activation_required");
+    expect(result.routes).toEqual([]);
+    expect(result.discoveredVia).toEqual({ hostCount: 0, providerCount: 0, bootstrapCount: 0 });
   });
 
   it("7. Gate: Catalog temporarily unreachable -> fails closed to empty catalog without fabricating models", async () => {

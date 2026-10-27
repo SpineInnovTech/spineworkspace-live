@@ -1,0 +1,99 @@
+{
+  "database_id": "6d70293f-713a-4545-98be-0f45a3b339d4",
+  "database_name": "spineworkspace-spine-test",
+  "sha256": "df37f06b58f491d5314162c860425bccc65fe18bdffaa29f311b8791276d7fd8",
+  "statements": 53,
+  "allStatementsSucceeded": true,
+  "readback": [
+    {
+      "success": true,
+      "results": [
+        {
+          "name": "active_work_context"
+        },
+        {
+          "name": "connectors"
+        },
+        {
+          "name": "host_estate_reports"
+        },
+        {
+          "name": "oauth_clients"
+        },
+        {
+          "name": "oauth_refresh_tokens"
+        },
+        {
+          "name": "oauth_revocations"
+        },
+        {
+          "name": "spine_entities"
+        },
+        {
+          "name": "sync_checkpoints"
+        },
+        {
+          "name": "tenant_connections"
+        },
+        {
+          "name": "tenant_fabric_objects"
+        },
+        {
+          "name": "tenant_integrations"
+        },
+        {
+          "name": "tenant_spine_config"
+        },
+        {
+          "name": "tenant_users"
+        },
+        {
+          "name": "tenant_view_registry"
+        },
+        {
+          "name": "tenants"
+        },
+        {
+          "name": "workspaces"
+        }
+      ]
+    },
+    {
+      "success": true,
+      "results": []
+    },
+    {
+      "success": true,
+      "results": [
+        {
+          "tenants": 0
+        }
+      ]
+    },
+    {
+      "success": true,
+      "results": [
+        {
+          "memberships": 0
+        }
+      ]
+    },
+    {
+      "success": true,
+      "results": [
+        {
+          "receipts": 0
+        }
+      ]
+    },
+    {
+      "success": true,
+      "results": [
+        {
+          "views": 0
+        }
+      ]
+    }
+  ],
+  "productionTouched": false
+}

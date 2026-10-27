@@ -293,7 +293,7 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
     render(<UnifiedWorkbench records={[]} />);
 
     expect(
-      screen.getByText(/No records found in this projection \(Rule R11: Zero fabrication\)/i)
+      screen.getByText(/No records found in this view\./i)
     ).toBeTruthy();
     expect(screen.queryByText("$1,250,000")).toBeNull();
   });

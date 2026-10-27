@@ -53,14 +53,14 @@ export interface IndexingJob {
   status: "completed" | "indexing" | "failed" | "queued";
 }
 
-const DEFAULT_METRICS: BrainMetric[] = [
-  { id: "vectors", label: "Indexed Vectors", value: "18.4M", sub: "across 156 tenants", icon: Database },
-  { id: "collections", label: "Memory Collections", value: "1,204", sub: "namespaced per tenant", icon: Network },
-  { id: "recall", label: "Recall Latency", value: "88ms", sub: "p95 · 214ms", icon: Gauge },
-  { id: "hitrate", label: "Context Hit Rate", value: "91.6%", sub: "retrieval relevance", icon: BrainCircuit },
+export const DEFAULT_METRICS: BrainMetric[] = [
+  { id: "vectors", label: "Indexed Vectors", value: "—", sub: "Spine Vectorize index", icon: Database },
+  { id: "collections", label: "Memory Collections", value: "—", sub: "namespaced per tenant", icon: Network },
+  { id: "recall", label: "Recall Latency", value: "—", sub: "p95 retrieval target", icon: Gauge },
+  { id: "hitrate", label: "Context Hit Rate", value: "—", sub: "retrieval relevance", icon: BrainCircuit },
 ];
 
-const DEFAULT_MODELS: ActiveBrainModel[] = [
+export const DEFAULT_MODELS: ActiveBrainModel[] = [
   {
     id: "claude-3-7-sonnet",
     name: "Claude 3.7 Sonnet",
@@ -91,43 +91,7 @@ const DEFAULT_MODELS: ActiveBrainModel[] = [
   },
 ];
 
-const DEFAULT_JOBS: IndexingJob[] = [
-  {
-    id: "job-1",
-    tenant: "Stark Industries",
-    source: "Google Drive · Legal",
-    progress: 74,
-    status: "indexing",
-  },
-  {
-    id: "job-2",
-    tenant: "Umbrella Inc",
-    source: "Confluence · Ops",
-    progress: 100,
-    status: "completed",
-  },
-  {
-    id: "job-3",
-    tenant: "Acme Corp",
-    source: "Salesforce · Accounts",
-    progress: 31,
-    status: "indexing",
-  },
-  {
-    id: "job-4",
-    tenant: "Globex",
-    source: "Notion · Handbook",
-    progress: 0,
-    status: "queued",
-  },
-  {
-    id: "job-5",
-    tenant: "Northwind Traders",
-    source: "Zendesk · Tickets",
-    progress: 12,
-    status: "failed",
-  },
-];
+export const DEFAULT_JOBS: IndexingJob[] = [];
 
 function StatusDot({ status }: { status: "healthy" | "degraded" | "down" }) {
   const colorClass =
@@ -146,8 +110,21 @@ function StatusDot({ status }: { status: "healthy" | "degraded" | "down" }) {
   );
 }
 
-export function TwinBrainTab() {
-  const [jobs, setJobs] = useState<IndexingJob[]>(DEFAULT_JOBS);
+export interface TwinBrainTabProps {
+  initialJobs?: IndexingJob[];
+  initialMetrics?: BrainMetric[];
+  initialModels?: ActiveBrainModel[];
+}
+
+export function TwinBrainTab({
+  initialJobs = DEFAULT_JOBS,
+  initialMetrics = DEFAULT_METRICS,
+  initialModels = DEFAULT_MODELS,
+}: TwinBrainTabProps = {}) {
+  const [jobs, setJobs] = useState<IndexingJob[]>(initialJobs);
+  const [metrics] = useState<BrainMetric[]>(initialMetrics);
+  const [models] = useState<ActiveBrainModel[]>(initialModels);
+
   const [isReindexing, setIsReindexing] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
@@ -223,7 +200,7 @@ export function TwinBrainTab() {
         className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
         data-testid="brain-metrics-grid"
       >
-        {DEFAULT_METRICS.map((metric) => {
+        {metrics.map((metric) => {
           const Icon = metric.icon;
           return (
             <Card key={metric.id} className="border-border/80 bg-card/60" data-testid="brain-metric-card">
@@ -254,7 +231,7 @@ export function TwinBrainTab() {
           </CardHeader>
           <CardContent className="pt-0">
             <ul className="divide-y divide-border/60">
-              {DEFAULT_MODELS.map((model) => (
+              {models.map((model) => (
                 <li key={model.id} className="py-3 first:pt-0 last:pb-0" data-testid={`model-row-${model.id}`}>
                   <div className="flex items-center gap-3">
                     <StatusDot status={model.status} />
@@ -297,46 +274,55 @@ export function TwinBrainTab() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {jobs.map((job) => (
-                  <TableRow key={job.id} data-testid={`job-row-${job.id}`}>
-                    <TableCell className="py-2.5">
-                      <p className="font-medium text-xs text-foreground">{job.tenant}</p>
-                      <p className="text-[11px] text-muted-foreground">{job.source}</p>
-                    </TableCell>
-                    <TableCell className="py-2.5">
-                      <div className="flex items-center gap-2">
-                        <Progress
-                          value={job.progress}
-                          className={cn(
-                            "h-1.5 flex-1",
-                            job.status === "failed" ? "[&>div]:bg-rose-500" : "[&>div]:bg-primary"
-                          )}
-                        />
-                        <span className="w-8 font-mono text-[11px] text-muted-foreground text-right">
-                          {job.progress}%
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="py-2.5 text-right">
-                      <Badge
-                        variant={job.status === "failed" ? "destructive" : "secondary"}
-                        className={cn(
-                          "capitalize text-[10px] font-mono",
-                          job.status === "completed" && "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20",
-                          job.status === "indexing" && "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20",
-                          job.status === "queued" && "bg-muted text-muted-foreground"
-                        )}
-                        data-testid={`badge-status-${job.id}`}
-                      >
-                        {job.status}
-                      </Badge>
+                {jobs.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={3} className="py-8 text-center text-xs text-muted-foreground">
+                      0 pending jobs · No active memory ingestion in progress.
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : (
+                  jobs.map((job) => (
+                    <TableRow key={job.id} data-testid={`job-row-${job.id}`}>
+                      <TableCell className="py-2.5">
+                        <p className="font-medium text-xs text-foreground">{job.tenant}</p>
+                        <p className="text-[11px] text-muted-foreground">{job.source}</p>
+                      </TableCell>
+                      <TableCell className="py-2.5">
+                        <div className="flex items-center gap-2">
+                          <Progress
+                            value={job.progress}
+                            className={cn(
+                              "h-1.5 flex-1",
+                              job.status === "failed" ? "[&>div]:bg-rose-500" : "[&>div]:bg-primary"
+                            )}
+                          />
+                          <span className="w-8 font-mono text-[11px] text-muted-foreground text-right">
+                            {job.progress}%
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="py-2.5 text-right">
+                        <Badge
+                          variant={job.status === "failed" ? "destructive" : "secondary"}
+                          className={cn(
+                            "capitalize text-[10px] font-mono",
+                            job.status === "completed" && "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20",
+                            job.status === "indexing" && "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20",
+                            job.status === "queued" && "bg-muted text-muted-foreground"
+                          )}
+                          data-testid={`badge-status-${job.id}`}
+                        >
+                          {job.status}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </CardContent>
         </Card>
+
       </div>
     </div>
   );

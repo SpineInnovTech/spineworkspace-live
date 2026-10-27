@@ -16,7 +16,7 @@ export { ToolRuntimeAdapter } from "./tool-runtime-adapter";
 
 // ─── Scoped Connected Model Routes & Dynamic Resolution ───────────────────────
 
-export { resolveConnectedModelRoute } from "./connected-model-routes";
+export { resolveConnectedModelRoute, isVerifiedModelRoute } from "./connected-model-routes";
 
 export {
   createAISDKLanguageModel,
@@ -76,14 +76,12 @@ export type {
 export {
   getGovernedBootstrapRoutes,
   DEFAULT_ONBOARDING_TURNS_ALLOWANCE,
-  BOOTSTRAP_WORKERS_AI_MODEL,
-  BOOTSTRAP_OPENROUTER_MODEL,
 } from "./bootstrap-routes";
 export type { BootstrapRouteOptions } from "./bootstrap-routes";
 
 // ─── Tenant Model Gateway Factory (Backend Services) ─────────────────────────
 
-export { createTenantModelGateway } from "./tenant-model-gateway";
+export { createTenantModelGateway, HostModelHandoffRequiredError } from "./tenant-model-gateway";
 export type {
   TenantModelGatewayEnv,
   TenantModelGatewayOptions,

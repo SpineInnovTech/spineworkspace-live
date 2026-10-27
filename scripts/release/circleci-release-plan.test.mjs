@@ -11,8 +11,20 @@ describe("circleci-release-plan", () => {
     assert.deepEqual(selectTargets(["services/hermes/src/index.ts"]), ["hermes"]);
   });
 
+  test("Loader is released independently and survives shared dependency selection", () => {
+    assert.deepEqual(selectTargets(["services/loader/src/index.ts"]), ["loader"]);
+    assert.ok(selectTargets(["services/loader/src/index.ts", "packages/connectors/src/sync.ts"]).includes("loader"));
+    assert.ok(selectTargets(["pnpm-lock.yaml"]).includes("loader"));
+  });
+
   test("web-only changes do not trigger backend deploys", () => {
     assert.deepEqual(selectTargets(["apps/web/app/page.tsx"]), ["web"]);
+  });
+
+  test("marketing changes select marketing and shared frontend changes retain both apps", () => {
+    assert.deepEqual(selectTargets(["apps/marketing/app/page.tsx"]), ["marketing"]);
+    assert.deepEqual(selectTargets(["apps/web/app/page.tsx", "apps/marketing/app/page.tsx"]), ["marketing", "web"]);
+    assert.ok(selectTargets(["packages/workbench-config/src/solution-entry-contract.ts"]).includes("marketing"));
   });
 
   test("gateway dependencies trigger the gateway release", () => {

@@ -448,13 +448,17 @@ describe("Consent chain E2E — session-bound authorization", () => {
     is_active: 1,
   };
 
+  const persistedReceipts: unknown[][] = [];
   const genericDb = {
     prepare: vi.fn((sql: string) => ({
       bind: vi.fn((...binds: unknown[]) => ({
         first: vi.fn(async () =>
           sql.includes("oauth_clients") && binds[0] === clientRow.client_id ? clientRow : null
         ),
-        run: vi.fn(async () => ({})),
+        run: vi.fn(async () => {
+          if (sql.includes("INSERT INTO host_estate_reports")) persistedReceipts.push(binds);
+          return {};
+        }),
       })),
     })),
   } as any;
@@ -561,21 +565,28 @@ describe("Consent chain E2E — session-bound authorization", () => {
   it("302 — auto-provisions external tenant when new external user authorizes host first (EUJ-04)", async () => {
     const jwt = await makeSessionJwt({ sub: "U_fresh_external", email: "fresh@example.com", dct: undefined, tenants: {} });
     let provisionCalled = false;
+    let provisionedTenant = "";
+    let provisionedWorkspace = "";
     const dbNewUser = {
+      batch: async (statements: Array<{run(): Promise<unknown>}>) => {
+        const result = []; for (const statement of statements) result.push(await statement.run()); return result;
+      },
       prepare: vi.fn((sql: string) => ({
         bind: vi.fn((...binds: unknown[]) => ({
           first: vi.fn(async () => {
             if (sql.includes("oauth_clients") && binds[0] === clientRow.client_id) return { ...clientRow, tenant_id: "" };
-            if (sql.includes("SELECT tenant_id FROM tenant_users")) return { tenant_id: "tenant-u-fresh-external" };
+            if (sql.includes("SELECT tenant_id, role FROM tenant_users") && provisionCalled) return {tenant_id: provisionedTenant, role: "owner"};
+            if (sql.includes("SELECT id FROM workspaces") && provisionedWorkspace) return {id: provisionedWorkspace};
             return null;
           }),
           all: vi.fn(async () => {
             if (sql.includes("FROM tenant_users") && !provisionCalled) return { results: [] };
-            if (sql.includes("FROM tenant_users") && provisionCalled) return { results: [{ tenant_id: "tenant-u-fresh-external" }] };
+            if (sql.includes("FROM tenant_users") && provisionCalled) return { results: [{ tenant_id: provisionedTenant, role: "owner" }] };
             return { results: [] };
           }),
           run: vi.fn(async () => {
-            if (sql.includes("INSERT OR IGNORE INTO tenant_users")) provisionCalled = true;
+            if (sql.includes("INSERT INTO tenant_users")) {provisionCalled = true; provisionedTenant = String(binds[1]);}
+            if (sql.includes("INSERT INTO workspaces")) provisionedWorkspace = String(binds[0]);
             return {};
           }),
         })),
@@ -584,6 +595,8 @@ describe("Consent chain E2E — session-bound authorization", () => {
     const env = e2eEnv({ DB: dbNewUser });
     const res = await confirm(env, jwt);
     expect(res.status).toBe(302);
+    expect(provisionedTenant).toMatch(/^tenant-[a-f0-9]{64}$/);
+    expect(provisionedWorkspace).toBe(`ws-${provisionedTenant}`);
   });
 
   it("403 — verified session but tenant mismatch", async () => {
@@ -592,6 +605,7 @@ describe("Consent chain E2E — session-bound authorization", () => {
   });
 
   it("302 + one-shot code → Member token carrying verified identity", async () => {
+    persistedReceipts.length = 0;
     const env = e2eEnv(); // shared — code + exchange must see the same KV
     const jwt = await makeSessionJwt();
     await seedTxn(env, { client_id: "test-consent-client" });
@@ -631,6 +645,17 @@ describe("Consent chain E2E — session-bound authorization", () => {
     expect(claims.tenant_id).toBe("iw-customer-zero");
     expect(claims.role).toBe("Member");
     expect(claims.scope).not.toContain("continuity:write");
+
+    expect(persistedReceipts).toHaveLength(1);
+    const receipt = persistedReceipts[0];
+    expect(receipt[1]).toBe("iw-customer-zero");
+    expect(receipt[8]).toBe("U_verified_user_1");
+    const summary = JSON.parse(String(receipt[9]));
+    expect(summary).toEqual({ mcp_servers: 1, capabilities: 1 });
+    expect(JSON.parse(String(receipt[10]))).toMatchObject({
+      connected_via: "oauth_exchange", attestation: "oauth_exchange",
+      client_id: "test-consent-client",
+    });
 
     // replay — the code is consumed
     const replay = await app.request(

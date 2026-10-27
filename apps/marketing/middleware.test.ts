@@ -89,14 +89,14 @@ describe("marketing middleware — refined content-master route estate", () => {
     expect(docs.headers.get("location")).toBe("https://docs.spineworkspace.com/");
   });
 
-  it("redirects apex /login and /signup to the app auth surface", async () => {
+  it("redirects apex /login and /signup to /solutions", async () => {
     const login = await middleware(requestFor("www.spineworkspace.com", "/login?return=/"));
     expect(login.status).toBe(302);
-    expect(login.headers.get("location")).toBe("https://app.spineworkspace.com/login?return=/");
+    expect(login.headers.get("location")).toBe("https://www.spineworkspace.com/solutions");
 
     const signup = await middleware(requestFor("spineworkspace.com", "/signup"));
     expect(signup.status).toBe(302);
-    expect(signup.headers.get("location")).toBe("https://app.spineworkspace.com/signup");
+    expect(signup.headers.get("location")).toBe("https://spineworkspace.com/solutions");
   });
 
   it("serves lens doors on work subdomains", async () => {

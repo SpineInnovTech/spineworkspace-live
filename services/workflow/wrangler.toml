@@ -125,12 +125,12 @@ binding = "ACT_QUEUE"
 [[env.test.d1_databases]]
 binding = "ANALYTICS_DB"
 database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 [[env.test.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 [env.test.durable_objects]
 bindings = [
@@ -146,7 +146,7 @@ id = "86bba61e74da40f3973c395b39f8e0f0"
 
 [[env.test.kv_namespaces]]
 binding = "RATE_LIMIT"
-id = "4a54bcf8dbf04afaaa49a860e7fa8908"
+id = "bf51e71dc0b845b9979fd66635a5ed0e"
 
 # R2 is disabled on this account's plan — FILES stays unbound under env.test.
 # hitl.ts guards every use with `if (this.env.FILES)`; audit-record writes are
@@ -218,10 +218,13 @@ bindings = [
   { name = "ROOM", class_name = "RoomDO" }
 ]
 
-# Free-plan DOs require new_sqlite_classes; migrations are not env-inherited.
 [[env.prod.migrations]]
-tag = "v1-do-sqlite"
-new_sqlite_classes = ["HITLGate","SignalStreamDO","PresenceDO","RoomDO"]
+tag = "v1-hitl-gate"
+new_sqlite_classes = ["HITLGate"]
+
+[[env.prod.migrations]]
+tag = "v2-stream-gateway"
+new_sqlite_classes = ["SignalStreamDO", "PresenceDO", "RoomDO"]
 
 # [[env.prod.secrets_store_secrets]]
 # binding = "SUPABASE_SERVICE_ROLE_KEY"

@@ -5,7 +5,9 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IAAppShell } from "./ia-app-shell";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/workspace/home", useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
+const route = vi.hoisted(() => ({ pathname: "/workspace/home" }));
+
+vi.mock("next/navigation", () => ({ usePathname: () => route.pathname, useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/components/providers/department-provider", () => ({
   useDepartment: () => ({ department: null, profile: null }),
 }));
@@ -14,7 +16,7 @@ vi.mock("@/lib/twin-context", () => ({ TwinProvider: ({ children }: { children: 
 vi.mock("./teleport-switcher", () => ({ TeleportSwitcher: () => null }));
 vi.mock("@/lib/twin-handoff", () => ({ openAIWorkbench: vi.fn() }));
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); route.pathname = "/workspace/home"; });
 
 describe("option-1 workspace shell", () => {
   it("prioritizes the work canvas without fabricated health claims", () => {
@@ -32,10 +34,25 @@ describe("option-1 workspace shell", () => {
     expect(breadcrumb.textContent).toContain("Home");
   });
 
+  it.each([
+    ["/workspace/my-work", "My Work"],
+    ["/workspace/twin", "My Twin"],
+  ])("labels %s by its destination", (pathname, label) => {
+    route.pathname = pathname;
+    render(<IAAppShell><h1>Current work</h1></IAAppShell>);
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" }).textContent).toContain(label);
+  });
+
   it("renders mobile navigation toggle with accessible touch target", () => {
     render(<IAAppShell><h1>Current work</h1></IAAppShell>);
     const toggle = screen.getByTestId("mobile-nav-toggle");
     expect(toggle.getAttribute("aria-label")).toBe("Open navigation");
     expect(toggle.className).toContain("size-9");
+  });
+
+  it("renders the window chrome top bar with illustrative interface indicator", () => {
+    render(<IAAppShell><h1>Current work</h1></IAAppShell>);
+    expect(screen.getByText("SPINE WORKSPACE · SHARED WORKBENCH")).toBeTruthy();
+    expect(screen.getByText("ILLUSTRATIVE INTERFACE · NO LIVE DATA")).toBeTruthy();
   });
 });

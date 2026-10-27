@@ -1,9 +1,8 @@
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
-
+import { ContextVisual } from "@/components/marketing/context-visual";
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote, PageFinalCta } from "@/components/product-sections";
+import { MagicCard } from "@/components/ui/magic-card";
 import { ROUTE_HERO } from "@/lib/route-content";
 import { lead } from "@/lib/scan-copy";
 
@@ -54,19 +53,34 @@ const SECTIONS = [
 export function SpineNetworkPage() {
   return (
     <ProductFrame>
-      <PageHero hero={hero} />
+      <PageHero hero={hero} work={<ContextVisual />} />
 
-      <section className="ws-home-section" aria-labelledby="sn-points">
-        <div className="ws-section-intro">
-          <h2 id="sn-points">How work continues across environments</h2>
-        </div>
-        <div className="ws-card-grid">
-          {SECTIONS.map((section) => (
-            <article className="ws-content-card" key={section.id}>
-              <h3 id={section.id}>{section.title}</h3>
-              <p>{lead(section.body[0] ?? "")}</p>
-            </article>
-          ))}
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="sn-points">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-10 max-w-3xl">
+            <h2 id="sn-points" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              How work continues across environments
+            </h2>
+          </div>
+          <div className="ws-card-grid grid gap-6 sm:grid-cols-2">
+            {SECTIONS.map((section) => (
+              <MagicCard
+                as="article"
+                className="ws-content-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs"
+                innerClassName="gap-3 p-6 text-left"
+                key={section.id}
+              >
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#006FE8]">
+                  {section.eyebrow}
+                </span>
+                <h3 id={section.id} className="m-0 text-lg font-semibold text-[#082B5E]">{section.title}</h3>
+                <p className="m-0 text-sm leading-relaxed text-[#4E607A]">{lead(section.body[0] ?? "")}</p>
+                {section.body[1] ? (
+                  <p className="m-0 text-sm leading-relaxed text-[#526479]">{section.body[1]}</p>
+                ) : null}
+              </MagicCard>
+            ))}
+          </div>
         </div>
       </section>
 

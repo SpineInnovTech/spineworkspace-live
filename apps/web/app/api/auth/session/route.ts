@@ -13,10 +13,13 @@
  *   GET    → { authenticated: boolean } (presence check, not validation)
  */
 
+import { workProfileFromMetadata } from "@spineworkspace/workbench-config";
+import { verifiedOnboardingProgress } from "@/lib/onboarding/verified-progress";
 import { NextRequest, NextResponse } from "next/server";
 import { createSdk } from "@descope/nextjs-sdk/server";
 import { PLATFORM_SESSION_COOKIE, readCookieValue } from "@/lib/session";
-import { resolvePostAuthReturnTo, WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
+import { ONBOARDING_COOKIE, encodeOnboardingState, onboardingCookieOptions } from "@/lib/onboarding/server-state";
+import { resolvePostAuthDestination, WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
 
 export const dynamic = "force-dynamic";
 
@@ -97,19 +100,23 @@ export async function POST(request: NextRequest) {
     : DEFAULT_COOKIE_AGE_SECONDS;
 
   const bearer = credential.startsWith("Bearer ") ? credential : `Bearer ${credential}`;
-  let returnTo: string;
+  let rawDest: unknown;
   try {
-    returnTo = await resolvePostAuthReturnTo(bearer, body.returnTo);
+    rawDest = await resolvePostAuthDestination(bearer, body.returnTo);
   } catch (error) {
     const status = error instanceof WorkspaceEntryError ? error.status : 503;
     const code = error instanceof WorkspaceEntryError ? error.code : "workspace_unavailable";
     return NextResponse.json({ error: code }, { status });
   }
 
+  const destResult = typeof rawDest === "string"
+    ? { returnTo: rawDest, needsWorkProfile: false, tenantId: null, workProfile: null }
+    : (rawDest as { returnTo: string; needsWorkProfile: boolean; tenantId: string | null; workProfile: { role?: string; projectionId?: string; [key: string]: unknown } | null });
+
   const response = NextResponse.json({
     authenticated: true,
     userId: validated.userId,
-    returnTo,
+    returnTo: destResult.returnTo,
   });
   response.cookies.set(PLATFORM_SESSION_COOKIE, credential, {
     httpOnly: true,
@@ -118,6 +125,16 @@ export async function POST(request: NextRequest) {
     path: "/",
     maxAge,
   });
+
+  // Replace progress on every sign-in, including a new identity on a browser
+  // that still carries another organization's old completion cookie.
+  const onboardingCookieValue = await encodeOnboardingState(verifiedOnboardingProgress({
+    userId: validated.userId,
+    tenantId: destResult.tenantId,
+    workProfile: destResult.needsWorkProfile ? null : workProfileFromMetadata({work_profile:destResult.workProfile}),
+  }));
+  response.cookies.set(ONBOARDING_COOKIE, onboardingCookieValue, onboardingCookieOptions(maxAge));
+
   return response;
 }
 

@@ -22,11 +22,11 @@ import Link from "next/link";
 import { Fragment, useId, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
-  Activity, BarChart3, Bell, Bookmark, BookOpen, BriefcaseBusiness, Building2, Cable,
-  CalendarDays, CheckSquare2, ChevronDown, CircleDollarSign, CircleUser, CreditCard, Database,
+  Activity, BarChart3, Bell, BookOpen, Bot, Boxes, BriefcaseBusiness, Building2, Cable,
+  CalendarDays, CheckSquare2, ChevronDown, CircleDollarSign, CircleUser, Cpu, CreditCard, Database,
   FileText, GitMerge, Globe, HelpCircle, History, Home, Inbox, Key, Layers, Layers3,
   ListTodo, Lock, LogOut, Mail, MessageCircle, MessageSquare, Network, NotebookPen, Phone,
-  Radio, Rocket, Settings, ShieldCheck, SlidersHorizontal, Sparkles, Star, Target, UserCog, UserRound,
+  Play, Puzzle, Radio, RefreshCw, Rocket, Send, Settings, ShieldCheck, SlidersHorizontal, Sparkles, Star, Target, UserCog, UserRound,
   UsersRound, Workflow, Zap, type LucideIcon,
 } from "lucide-react";
 import {
@@ -35,6 +35,11 @@ import {
   orgSpineNav,
   resolveOperationalProjection,
   defaultViewForProjection,
+  domainShellWorkMenu,
+  domainWorkRoute,
+  domainTeamRoute,
+  domainOrganizationRoute,
+  type DomainShellWorkMenu,
   type ResolvedProjectionProfile,
   type ShellGroup,
   type ShellGroupId,
@@ -486,15 +491,18 @@ function BlueprintSubNavItem({
   label,
   icon: Icon,
   active,
+  badge,
 }: {
   href: string;
   label: string;
   icon?: LucideIcon;
   active: boolean;
+  badge?: number;
 }) {
   return (
     <Link
       href={href}
+      aria-current={active ? "page" : undefined}
       className={cn(
         "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
         active
@@ -504,6 +512,11 @@ function BlueprintSubNavItem({
     >
       {Icon ? <Icon className="size-3.5 shrink-0 text-slate-400" /> : <span className="size-1 rounded-full bg-slate-400 shrink-0 ml-0.5 mr-1" />}
       <span className="truncate">{label}</span>
+      {typeof badge === "number" && badge > 0 && (
+        <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-white/20 px-1 text-[10px] font-semibold text-white">
+          {badge}
+        </span>
+      )}
     </Link>
   );
 }
@@ -608,27 +621,43 @@ function resolveAuthorizedDomainViews(accessibleDomains: readonly string[]): { i
   });
 }
 
-interface PersonalExecutionItem {
-  readonly href: string;
-  readonly label: string;
-  readonly icon: LucideIcon;
-  readonly badgeId?: "inbox" | "tasks" | "queue" | "approvals" | "notifications";
+const SHELL_DOMAIN_OVERRIDE_MAP: Record<string, string> = {
+  product: "productengineering",
+};
+
+function resolveShellDomainId(raw?: string | null): string | null {
+  if (!raw || typeof raw !== "string") return null;
+  const norm = raw.trim().toLowerCase().replaceAll("_", "-");
+  if (!norm || norm === "team" || norm === "organization") return null;
+  const aliased = Object.prototype.hasOwnProperty.call(DOMAIN_ALIAS_MAP, norm)
+    ? DOMAIN_ALIAS_MAP[norm]
+    : (resolveOperationalProjection(norm) ?? norm);
+  const canonicalCandidate = SHELL_DOMAIN_OVERRIDE_MAP[aliased] ?? aliased;
+  return canonicalCandidate;
 }
 
-const PERSONAL_EXECUTION_LISTS: readonly PersonalExecutionItem[] = [
-  { href: "/workspace/work", label: "Overview / All Work", icon: BriefcaseBusiness },
-  { href: "/workspace/inbox", label: "Inbox", icon: Inbox, badgeId: "inbox" },
-  { href: "/workspace/tasks", label: "Tasks", icon: ListTodo, badgeId: "tasks" },
-  { href: "/workspace/queue", label: "My Queue", icon: Target, badgeId: "queue" },
-  { href: "/workspace/approvals", label: "Approvals", icon: CheckSquare2, badgeId: "approvals" },
-  { href: "/workspace/work/goals", label: "Goals", icon: Target },
-  { href: "/workspace/work/deliverables", label: "Deliverables", icon: CheckSquare2 },
-  { href: "/workspace/work/follow-ups", label: "Follow-ups", icon: History },
-  { href: "/workspace/work/sla-commitments", label: "SLA & Commitments", icon: ShieldCheck },
-  { href: "/workspace/notifications", label: "Notifications", icon: Bell, badgeId: "notifications" },
-  { href: "/workspace/work/calendar", label: "Work Calendar", icon: CalendarDays },
-  { href: "/workspace/work/objects", label: "Operational Objects", icon: Layers3 },
-];
+function resolveActiveDomainShellMenu(
+  domainFromPath: string | null,
+  projectionId?: string | null,
+  departmentSlug?: string | null,
+  accessibleDomains?: readonly string[]
+): DomainShellWorkMenu | null {
+  // An explicit workbench without a full menu keeps its own native navigation.
+  // Never borrow another granted domain's menu for the current workbench.
+  for (const selected of [domainFromPath, projectionId, departmentSlug]) {
+    const resolved = resolveShellDomainId(selected);
+    if (resolved) return domainShellWorkMenu(resolved);
+  }
+  const candidates = accessibleDomains ?? [];
+  for (const candidate of candidates) {
+    const resolved = resolveShellDomainId(candidate);
+    if (resolved) {
+      const menu = domainShellWorkMenu(resolved);
+      if (menu) return menu;
+    }
+  }
+  return null;
+}
 
 function BlueprintProfileMenu({ compact, pathname }: { compact: boolean; pathname: string }) {
   const { user, status, clearIdentity } = useAuthenticatedUser();
@@ -773,9 +802,9 @@ function BlueprintSidebarContent({
   className,
   pathname,
   profile,
-  profileState,
+  profileState: _profileState,
   department,
-  canAdminister,
+  canAdminister: _canAdminister,
   navSummary,
   accessibleDomains,
 }: {
@@ -791,11 +820,42 @@ function BlueprintSidebarContent({
 }) {
   const [workExpanded, setWorkExpanded] = useState(true);
   const [domainsExpanded, setDomainsExpanded] = useState(true);
+  const [domainWorkToggle, setDomainWorkToggle] = useState<boolean | null>(null);
+  const [teamToggle, setTeamToggle] = useState<boolean | null>(null);
+  const [orgToggle, setOrgToggle] = useState<boolean | null>(null);
   const searchParams = useSearchParams();
-  const currentTab = searchParams?.get("tab") || "active-work";
+  const currentTab = searchParams?.get("tab") || "agents";
   const isWorkActive = pathname.startsWith("/workspace/work") || pathname === "/workspace/my-work";
-  const workItems = workNavItems(profile);
   const orgDomains = resolveAuthorizedDomainViews(accessibleDomains);
+
+  const workPathSegments = pathname.startsWith("/workspace/work/")
+    ? pathname.slice("/workspace/work/".length).split("/").filter(Boolean)
+    : [];
+  const domainFromPath = resolveShellDomainId(workPathSegments[0]);
+  const workItems = domainFromPath && resolveShellDomainId(profile?.projectionId) !== domainFromPath
+    ? [] : workNavItems(profile);
+  const twinDomain = domainFromPath ?? resolveShellDomainId(profile?.projectionId);
+  function twinHref(tab?: string) {
+    const params = new URLSearchParams();
+    if (tab) params.set("tab", tab);
+    if (twinDomain) params.set("projection", twinDomain);
+    return `/workspace/twin${params.size ? `?${params}` : ""}`;
+  }
+  const isDomainWorkRoute = Boolean(domainFromPath);
+  const isTeamSubroute = isDomainWorkRoute && workPathSegments[1] === "team";
+  const isOrgSubroute = isDomainWorkRoute && workPathSegments[1] === "organization";
+
+  const activeDomainMenu = resolveActiveDomainShellMenu(
+    domainFromPath,
+    profile?.projectionId,
+    department?.slug,
+    accessibleDomains
+  );
+
+  const domainWorkViewsExpanded =
+    domainWorkToggle ?? (isDomainWorkRoute && !isTeamSubroute && !isOrgSubroute);
+  const teamViewsExpanded = teamToggle ?? isTeamSubroute;
+  const orgViewsExpanded = orgToggle ?? isOrgSubroute;
 
   return (
     <div
@@ -837,16 +897,52 @@ function BlueprintSidebarContent({
           icon={History}
           active={
             pathname === "/workspace/recents" ||
+            pathname === "/workspace/inbox" ||
+            pathname === "/workspace/tasks" ||
+            pathname === "/workspace/queue" ||
+            pathname === "/workspace/approvals" ||
+            pathname === "/workspace/notifications" ||
             pathname === "/workspace/recent-work" ||
             pathname === "/workspace/favorites"
           }
           compact={compact}
-          defaultExpanded={
-            pathname === "/workspace/recents" ||
-            pathname === "/workspace/recent-work" ||
-            pathname === "/workspace/favorites"
-          }
+          defaultExpanded={!isDomainWorkRoute}
         >
+          <BlueprintSubNavItem
+            href="/workspace/inbox"
+            label="Inbox"
+            icon={Inbox}
+            active={pathname === "/workspace/inbox"}
+            badge={navSummary?.unreadNotifications}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/tasks"
+            label="Tasks"
+            icon={ListTodo}
+            active={pathname === "/workspace/tasks"}
+            badge={navSummary?.openWork}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/queue"
+            label="My Queue"
+            icon={Target}
+            active={pathname === "/workspace/queue"}
+            badge={navSummary?.openWork}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/approvals"
+            label="Approvals"
+            icon={CheckSquare2}
+            active={pathname === "/workspace/approvals"}
+            badge={navSummary?.pendingApprovals}
+          />
+          <BlueprintSubNavItem
+            href="/workspace/notifications"
+            label="Notifications"
+            icon={Bell}
+            active={pathname === "/workspace/notifications"}
+            badge={navSummary?.unreadNotifications}
+          />
           <BlueprintSubNavItem
             href="/workspace/recent-work"
             label="Recent Work"
@@ -855,7 +951,7 @@ function BlueprintSidebarContent({
           />
           <BlueprintSubNavItem
             href="/workspace/favorites"
-            label="Pinned"
+            label="Favorites"
             icon={Star}
             active={pathname === "/workspace/favorites"}
           />
@@ -883,15 +979,9 @@ function BlueprintSidebarContent({
           />
           <BlueprintSubNavItem
             href="/workspace/personal/brainstorming"
-            label="Brainstorming"
+            label="Brainstorming Sessions"
             icon={Layers3}
             active={pathname === "/workspace/personal/brainstorming"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/personal/bookmarks"
-            label="Bookmarks"
-            icon={Bookmark}
-            active={pathname === "/workspace/personal/bookmarks"}
           />
           <BlueprintSubNavItem
             href="/workspace/personal/activity"
@@ -947,7 +1037,7 @@ function BlueprintSidebarContent({
           />
           <BlueprintSubNavItem
             href="/workspace/communications/documents"
-            label="Shared Documents"
+            label="Documents Shared"
             icon={FileText}
             active={pathname === "/workspace/communications/documents"}
           />
@@ -989,33 +1079,195 @@ function BlueprintSidebarContent({
               </button>
             </div>
 
-            {/* Subitems: My Team, Organization, Authorized Domain Views & In-Page Personal Execution Lists */}
+            {/* Subitems: My Team, Organization, Domain Work Views & Authorized Domain Views */}
             {workExpanded && (
               <div className="pt-2 pl-4 space-y-1">
-                <Link
-                  href="/workspace/work/team"
-                  className={cn(
-                    "flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors",
-                    pathname === "/workspace/work/team" || pathname === "/workspace/my-work"
-                      ? "bg-white/20 text-white font-semibold"
-                      : "text-white/85 hover:text-white hover:bg-white/10"
+                <div>
+                  <div className="flex items-center justify-between">
+                    <Link
+                      href="/workspace/work/team"
+                      className={cn(
+                        "flex flex-1 items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors",
+                        pathname === "/workspace/work/team" || pathname === "/workspace/my-work" || isTeamSubroute
+                          ? "bg-white/20 text-white font-semibold"
+                          : "text-white/85 hover:text-white hover:bg-white/10"
+                      )}
+                    >
+                      <UsersRound className="size-4 shrink-0" />
+                      <span>My Team</span>
+                    </Link>
+                    {activeDomainMenu && (
+                      <button
+                        type="button"
+                        onClick={() => setTeamToggle(!teamViewsExpanded)}
+                        className="p-1 rounded hover:bg-white/10 text-white/80"
+                        aria-label={teamViewsExpanded ? "Collapse My Team Views" : "Expand My Team Views"}
+                      >
+                        <ChevronDown
+                          className={cn("size-3.5 transition-transform", !teamViewsExpanded && "-rotate-90")}
+                        />
+                      </button>
+                    )}
+                  </div>
+                  {teamViewsExpanded && activeDomainMenu && (
+                    <div className="pl-3 mt-0.5 space-y-0.5 border-l border-white/15 ml-3" data-testid="domain-team-views-tree">
+                      {activeDomainMenu.myTeam.map((view) => {
+                        const href = domainTeamRoute(activeDomainMenu.domainId, view.id);
+                        const isViewActive = pathname === href;
+                        return (
+                          <Link
+                            key={view.id}
+                            href={href}
+                            aria-current={isViewActive ? "page" : undefined}
+                            className={cn(
+                              "flex items-center gap-2 px-2 py-1 rounded-lg text-[12.5px] transition-colors",
+                              isViewActive
+                                ? "bg-white/20 text-white font-semibold"
+                                : "text-white/80 hover:text-white hover:bg-white/10"
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "size-1.5 rounded-full shrink-0",
+                                isViewActive ? "bg-white" : "bg-white/60"
+                              )}
+                            />
+                            <span className="truncate">{view.label}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
                   )}
-                >
-                  <UsersRound className="size-4 shrink-0" />
-                  <span>My Team</span>
-                </Link>
-                <Link
-                  href="/workspace/work/organization"
-                  className={cn(
-                    "flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors",
-                    pathname === "/workspace/work/organization"
-                      ? "bg-white/20 text-white font-semibold"
-                      : "text-white/85 hover:text-white hover:bg-white/10"
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between">
+                    <Link
+                      href="/workspace/work/organization"
+                      className={cn(
+                        "flex flex-1 items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors",
+                        pathname === "/workspace/work/organization" || isOrgSubroute
+                          ? "bg-white/20 text-white font-semibold"
+                          : "text-white/85 hover:text-white hover:bg-white/10"
+                      )}
+                    >
+                      <Building2 className="size-4 shrink-0" />
+                      <span>Organization</span>
+                    </Link>
+                    {activeDomainMenu && (
+                      <button
+                        type="button"
+                        onClick={() => setOrgToggle(!orgViewsExpanded)}
+                        className="p-1 rounded hover:bg-white/10 text-white/80"
+                        aria-label={orgViewsExpanded ? "Collapse Organization Views" : "Expand Organization Views"}
+                      >
+                        <ChevronDown
+                          className={cn("size-3.5 transition-transform", !orgViewsExpanded && "-rotate-90")}
+                        />
+                      </button>
+                    )}
+                  </div>
+                  {orgViewsExpanded && activeDomainMenu && (
+                    <div className="pl-3 mt-0.5 space-y-0.5 border-l border-white/15 ml-3" data-testid="domain-org-views-tree">
+                      {activeDomainMenu.myOrganization.map((view) => {
+                        const href = domainOrganizationRoute(activeDomainMenu.domainId, view.id);
+                        const isViewActive = pathname === href;
+                        return (
+                          <Link
+                            key={view.id}
+                            href={href}
+                            aria-current={isViewActive ? "page" : undefined}
+                            className={cn(
+                              "flex items-center gap-2 px-2 py-1 rounded-lg text-[12.5px] transition-colors",
+                              isViewActive
+                                ? "bg-white/20 text-white font-semibold"
+                                : "text-white/80 hover:text-white hover:bg-white/10"
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "size-1.5 rounded-full shrink-0",
+                                isViewActive ? "bg-white" : "bg-white/60"
+                              )}
+                            />
+                            <span className="truncate">{view.label}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
                   )}
-                >
-                  <Building2 className="size-4 shrink-0" />
-                  <span>Organization</span>
-                </Link>
+                </div>
+
+                {/* Curated Active Domain Views (Full-Parity v2: 22–25 views per domain) */}
+                {activeDomainMenu && (
+                  <div className="pt-1.5 mt-1 border-t border-white/10" data-testid="domain-work-views-tree">
+                    <div className="flex items-center justify-between px-2.5 py-1 text-white/80 hover:text-white">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-white/75 truncate">
+                        Domain Views ({activeDomainMenu.myWork.length})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setDomainWorkToggle(!domainWorkViewsExpanded)}
+                        className="p-1 rounded hover:bg-white/10 text-white/80"
+                        aria-label={domainWorkViewsExpanded ? "Collapse Domain Work Views" : "Expand Domain Work Views"}
+                      >
+                        <ChevronDown
+                          className={cn("size-3.5 transition-transform", !domainWorkViewsExpanded && "-rotate-90")}
+                        />
+                      </button>
+                    </div>
+                    {domainWorkViewsExpanded && (
+                      <div className="pl-2 space-y-0.5 mt-0.5">
+                        {activeDomainMenu.myWork
+                          .filter((view) => {
+                            const href = domainWorkRoute(activeDomainMenu.domainId, view.id);
+                            const lowerLabel = view.label.toLowerCase();
+                            const conflictsWithOrgDomain = orgDomains.some(
+                              (d) => d.href === href || d.label.toLowerCase() === lowerLabel
+                            );
+                            const conflictsWithWorkItem = workItems.some(
+                              (w) =>
+                                w.id !== "all-work" &&
+                                w.id !== "inbox" &&
+                                !w.planned &&
+                                (w.href === href || w.label.toLowerCase() === lowerLabel)
+                            );
+                            return !conflictsWithOrgDomain && !conflictsWithWorkItem;
+                          })
+                          .map((view) => {
+                            const href = domainWorkRoute(activeDomainMenu.domainId, view.id);
+                            const isViewActive =
+                              pathname === href ||
+                              (isDomainWorkRoute &&
+                                !isTeamSubroute &&
+                                !isOrgSubroute &&
+                                workPathSegments[1]?.toLowerCase() === view.id.toLowerCase());
+                            return (
+                              <Link
+                                key={view.id}
+                                href={href}
+                                aria-current={isViewActive ? "page" : undefined}
+                                className={cn(
+                                  "flex items-center gap-2.5 px-2 py-1 rounded-lg text-[13px] transition-colors",
+                                  isViewActive
+                                    ? "bg-white/20 text-white font-semibold"
+                                    : "text-white/80 hover:text-white hover:bg-white/10"
+                                )}
+                              >
+                                <span
+                                  className={cn(
+                                    "size-1.5 rounded-full ml-1 mr-1 shrink-0",
+                                    isViewActive ? "bg-white" : "bg-white/70"
+                                  )}
+                                />
+                                <span className="truncate">{view.label}</span>
+                              </Link>
+                            );
+                          })}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Collapsible Authorized Domain Views Tree (R5.2) */}
                 <div className="pt-1.5 mt-1 border-t border-white/10" data-testid="authorized-domain-views-tree">
@@ -1104,45 +1356,6 @@ function BlueprintSidebarContent({
                   )}
                 </div>
 
-                {/* Personal Execution Lists (Sidebar IA v3 R51-R62) */}
-                <div className="pt-1.5 mt-1.5 border-t border-white/15 space-y-0.5">
-                  <div className="px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/60">
-                    Execution Lists
-                  </div>
-                  {PERSONAL_EXECUTION_LISTS.map((execItem) => {
-                    const ExecIcon = execItem.icon;
-                    const isActive = pathname === execItem.href;
-                    const badgeCount =
-                      execItem.badgeId === "approvals"
-                        ? navSummary?.pendingApprovals
-                        : execItem.badgeId === "notifications"
-                          ? navSummary?.unreadNotifications
-                          : execItem.badgeId === "queue"
-                            ? navSummary?.openWork
-                            : undefined;
-
-                    return (
-                      <Link
-                        key={execItem.href}
-                        href={execItem.href}
-                        className={cn(
-                          "flex items-center gap-2 px-2.5 py-1 rounded-lg text-[12px] transition-colors",
-                          isActive
-                            ? "bg-white/20 text-white font-semibold"
-                            : "text-white/75 hover:text-white hover:bg-white/10"
-                        )}
-                      >
-                        <ExecIcon className="size-3.5 shrink-0 text-white/80" />
-                        <span className="truncate">{execItem.label}</span>
-                        {typeof badgeCount === "number" && badgeCount > 0 && (
-                          <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-white/20 px-1 text-[10px] font-semibold text-white">
-                            {badgeCount}
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
               </div>
             )}
           </div>
@@ -1150,7 +1363,7 @@ function BlueprintSidebarContent({
 
         {/* 4. Lower Navigation Items: My Twin, Platform, Admin */}
         <BlueprintCollapsibleNavItem
-          href="/workspace/twin"
+          href={twinHref()}
           label="My Twin"
           icon={Sparkles}
           active={pathname === "/workspace/twin" || pathname.startsWith("/workspace/twin")}
@@ -1158,64 +1371,106 @@ function BlueprintSidebarContent({
           defaultExpanded={pathname.startsWith("/workspace/twin")}
         >
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=openwebui-chat"
-            label="Chat"
-            icon={MessageCircle}
-            active={pathname === "/workspace/twin" && currentTab === "openwebui-chat"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/twin?tab=sessions-projects"
-            label="Sessions & Projects"
-            icon={Layers3}
-            active={pathname === "/workspace/twin" && currentTab === "sessions-projects"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/twin?tab=active-work"
-            label="Workbench"
-            icon={BriefcaseBusiness}
-            active={pathname === "/workspace/twin" && currentTab === "active-work"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/twin?tab=agent-fleet"
+            href={twinHref("agents")}
             label="Agents"
-            icon={Sparkles}
-            active={pathname === "/workspace/twin" && currentTab === "agent-fleet"}
+            icon={Bot}
+            active={pathname === "/workspace/twin" && (currentTab === "agents" || currentTab === "agent-fleet")}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=plans-goals"
-            label="Plans & Goals"
-            icon={Target}
-            active={pathname === "/workspace/twin" && currentTab === "plans-goals"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/twin?tab=host-estate"
-            label="Context & Knowledge"
-            icon={BookOpen}
-            active={pathname === "/workspace/twin" && currentTab === "host-estate"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/twin?tab=artifacts-canvas"
-            label="Artifacts & Canvas"
-            icon={FileText}
-            active={pathname === "/workspace/twin" && currentTab === "artifacts-canvas"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/twin?tab=memory-continuity"
-            label="Memory & Continuity"
-            icon={History}
-            active={pathname === "/workspace/twin" && currentTab === "memory-continuity"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/twin?tab=capabilities-mcp"
-            label="Approvals & Execution"
-            icon={ShieldCheck}
-            active={pathname === "/workspace/twin" && currentTab === "capabilities-mcp"}
-          />
-          <BlueprintSubNavItem
-            href="/workspace/twin?tab=ai-models"
-            label="Settings"
-            icon={Settings}
+            href={twinHref("ai-models")}
+            label="AI Models"
+            icon={Cpu}
             active={pathname === "/workspace/twin" && currentTab === "ai-models"}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("knowledge")}
+            label="Knowledge"
+            icon={BookOpen}
+            active={pathname === "/workspace/twin" && (currentTab === "knowledge" || currentTab === "host-estate")}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("connected")}
+            label="Connected Estate"
+            icon={Globe}
+            active={pathname === "/workspace/twin" && currentTab === "connected"}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("mcp")}
+            label="MCP Tools"
+            icon={Boxes}
+            active={pathname === "/workspace/twin" && (currentTab === "mcp" || currentTab === "capabilities-mcp")}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("workflows")}
+            label="Workflows"
+            icon={Workflow}
+            active={pathname === "/workspace/twin" && (currentTab === "workflows" || currentTab === "active-work")}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("automation")}
+            label="Automation"
+            icon={Zap}
+            active={pathname === "/workspace/twin" && currentTab === "automation"}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("memory")}
+            label="Memory"
+            icon={Database}
+            active={pathname === "/workspace/twin" && currentTab === "memory"}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("continuity")}
+            label="Continuity"
+            icon={RefreshCw}
+            active={pathname === "/workspace/twin" && (currentTab === "continuity" || currentTab === "memory-continuity")}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("capability")}
+            label="Capabilities"
+            icon={Layers3}
+            active={pathname === "/workspace/twin" && currentTab === "capability"}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("governance")}
+            label="Governance"
+            icon={Lock}
+            active={pathname === "/workspace/twin" && currentTab === "governance"}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("api-keys")}
+            label="API Keys"
+            icon={Key}
+            active={pathname === "/workspace/twin" && currentTab === "api-keys"}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("skills")}
+            label="Skills"
+            icon={Sparkles}
+            active={pathname === "/workspace/twin" && currentTab === "skills"}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("plugins")}
+            label="Plugins"
+            icon={Puzzle}
+            active={pathname === "/workspace/twin" && currentTab === "plugins"}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("proposals")}
+            label="Proposals"
+            icon={FileText}
+            active={pathname === "/workspace/twin" && currentTab === "proposals"}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("executions")}
+            label="Executions"
+            icon={Play}
+            active={pathname === "/workspace/twin" && currentTab === "executions"}
+          />
+          <BlueprintSubNavItem
+            href={twinHref("handoff")}
+            label="Handoff"
+            icon={Send}
+            active={pathname === "/workspace/twin" && currentTab === "handoff"}
           />
         </BlueprintCollapsibleNavItem>
 
@@ -1223,22 +1478,13 @@ function BlueprintSidebarContent({
           href="/platform"
           label="Platform"
           icon={Network}
-          active={pathname === "/platform" || pathname.startsWith("/platform") || pathname === "/workspace/platform"}
+          active={pathname === "/platform" || pathname.startsWith("/platform")}
           compact={compact}
-          defaultExpanded={pathname.startsWith("/platform") || pathname === "/workspace/platform"}
+          defaultExpanded={pathname.startsWith("/platform")}
         >
           <BlueprintSubNavItem
-            href="/workspace/platform"
-            label="Platform Hub"
-            icon={Network}
-            active={pathname === "/workspace/platform"}
-          />
-          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Connected Ecosystem
-          </div>
-          <BlueprintSubNavItem
             href="/platform/integration-manager"
-            label="Integration Manager"
+            label="Integrations Manager"
             icon={GitMerge}
             active={pathname === "/platform/integration-manager"}
           />
@@ -1254,9 +1500,6 @@ function BlueprintSidebarContent({
             icon={Zap}
             active={pathname === "/platform/activation-hub"}
           />
-          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Capability & AI Infrastructure
-          </div>
           <BlueprintSubNavItem
             href="/platform/capability-manager"
             label="Capability Manager"
@@ -1264,55 +1507,10 @@ function BlueprintSidebarContent({
             active={pathname === "/platform/capability-manager"}
           />
           <BlueprintSubNavItem
-            href="/platform/mcp-pool"
-            label="MCP Pool"
-            icon={Database}
-            active={pathname === "/platform/mcp-pool"}
-          />
-          <BlueprintSubNavItem
-            href="/platform/ai-models"
-            label="AI Models"
-            icon={Radio}
-            active={pathname === "/platform/ai-models"}
-          />
-          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Spine Intelligence
-          </div>
-          <BlueprintSubNavItem
-            href="/platform/knowledge"
-            label="Knowledge"
-            icon={BookOpen}
-            active={pathname === "/platform/knowledge"}
-          />
-          <BlueprintSubNavItem
-            href="/platform/memory-continuity"
-            label="Memory & Continuity"
-            icon={History}
-            active={pathname === "/platform/memory-continuity"}
-          />
-          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Automation & Data
-          </div>
-          <BlueprintSubNavItem
-            href="/platform/automation"
-            label="Automation"
-            icon={Workflow}
-            active={pathname === "/platform/automation"}
-          />
-          <BlueprintSubNavItem
             href="/platform/pipelines"
             label="Pipelines"
             icon={GitMerge}
             active={pathname === "/platform/pipelines"}
-          />
-          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Trust & Operations
-          </div>
-          <BlueprintSubNavItem
-            href="/platform/governance"
-            label="Governance"
-            icon={ShieldCheck}
-            active={pathname === "/platform/governance"}
           />
           <BlueprintSubNavItem
             href="/platform/observability"
@@ -1326,19 +1524,10 @@ function BlueprintSidebarContent({
           href="/admin"
           label="Admin"
           icon={ShieldCheck}
-          active={pathname === "/admin" || pathname.startsWith("/admin") || pathname === "/workspace/admin"}
+          active={pathname === "/admin" || pathname.startsWith("/admin")}
           compact={compact}
-          defaultExpanded={pathname.startsWith("/admin") || pathname === "/workspace/admin"}
+          defaultExpanded={pathname.startsWith("/admin")}
         >
-          <BlueprintSubNavItem
-            href="/workspace/admin"
-            label="Admin Hub"
-            icon={Settings}
-            active={pathname === "/workspace/admin"}
-          />
-          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Organization & People
-          </div>
           <BlueprintSubNavItem
             href="/admin/organizations"
             label="Organizations"
@@ -1346,37 +1535,22 @@ function BlueprintSidebarContent({
             active={pathname === "/admin/organizations"}
           />
           <BlueprintSubNavItem
-            href="/admin/workspaces"
-            label="Workspaces"
-            icon={Layers3}
-            active={pathname === "/admin/workspaces"}
-          />
-          <BlueprintSubNavItem
             href="/admin/users"
-            label="Users & Teams"
+            label="Users"
             icon={UserRound}
             active={pathname === "/admin/users"}
           />
-          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Access & Security
-          </div>
           <BlueprintSubNavItem
             href="/admin/roles"
-            label="Roles & Permissions"
+            label="Roles"
             icon={UserCog}
-            active={pathname === "/admin/roles" || pathname === "/admin/permissions"}
+            active={pathname === "/admin/roles"}
           />
           <BlueprintSubNavItem
-            href="/admin/security"
-            label="Identity & Security"
-            icon={Lock}
-            active={pathname === "/admin/security"}
-          />
-          <BlueprintSubNavItem
-            href="/admin/policies"
-            label="Policies & Compliance"
+            href="/admin/permissions"
+            label="Permissions"
             icon={ShieldCheck}
-            active={pathname === "/admin/policies"}
+            active={pathname === "/admin/permissions"}
           />
           <BlueprintSubNavItem
             href="/admin/audit"
@@ -1384,20 +1558,11 @@ function BlueprintSidebarContent({
             icon={FileText}
             active={pathname === "/admin/audit"}
           />
-          <div className="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Billing & Operations
-          </div>
           <BlueprintSubNavItem
             href="/admin/billing"
-            label="Billing & Licensing"
+            label="Billing"
             icon={CreditCard}
             active={pathname === "/admin/billing" || pathname === "/admin/plan-usage"}
-          />
-          <BlueprintSubNavItem
-            href="/admin/api-keys"
-            label="API Access"
-            icon={Key}
-            active={pathname === "/admin/api-keys"}
           />
           <BlueprintSubNavItem
             href="/admin/deployments"
@@ -1406,10 +1571,10 @@ function BlueprintSidebarContent({
             active={pathname === "/admin/deployments"}
           />
           <BlueprintSubNavItem
-            href="/admin/settings"
-            label="Settings"
-            icon={Settings}
-            active={pathname === "/admin/settings"}
+            href="/admin/security"
+            label="Security"
+            icon={Lock}
+            active={pathname === "/admin/security"}
           />
         </BlueprintCollapsibleNavItem>
       </nav>

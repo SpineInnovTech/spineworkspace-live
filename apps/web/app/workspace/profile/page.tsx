@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function ProfilePage() {
-  return <SettingsSurface />;
+  return <SettingsSurface initialTab="my-profile" />;
 }

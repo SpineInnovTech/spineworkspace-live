@@ -15,7 +15,6 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { FileText, Database, Share2, Bot, ArrowLeft } from "lucide-react";
 import { CanvasSurface } from "@/components/projections/canvas-surface";
 import type { CanvasViewMode } from "@spineworkspace/contracts";
@@ -49,6 +48,7 @@ export function CanvasWorkspaceSurface({
     <div
       className={cn("flex flex-col space-y-4 p-6 max-w-7xl mx-auto w-full", className)}
       data-testid="canvas-workspace-surface"
+      data-surface-code="S2"
     >
       <WorkbenchScopedContextRibbon
         goalsContext={goalsContext}
@@ -75,9 +75,6 @@ export function CanvasWorkspaceSurface({
               <h2 className="text-lg font-bold tracking-tight text-foreground">
                 Spine Canvas Document
               </h2>
-              <Badge variant="outline" className="text-xs font-mono">
-                S2 Canvas
-              </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
               Document-first collaborative workspace shared between human authority and Spine Twin.

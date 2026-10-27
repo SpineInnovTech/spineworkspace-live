@@ -1,16 +1,4 @@
-/**
- * Scoped Connected Model Route Resolver — pure resolution without side-effects.
- *
- * Implements the Host-Derived Model Fabric resolution sequence:
- * 1. Scope and authority boundary (tenant/workspace isolation).
- * 2. Data classification and privacy gate (e.g. personal data excluded from platform-free).
- * 3. Freshness, expiration, and health gates.
- * 4. Capability floor enforcement (unknown capabilities never satisfy a required floor; INV-03).
- * 5. Host-first precedence for active/assigned host.
- * 6. Tenant-authorized direct inference ranking.
- * 7. Admitted platform-free pool ranking.
- * 8. Explicit terminal states (never returns a synthetic/unconfigured default).
- */
+/** Resolve verified host routes first; platform intelligence requires explicit policy. */
 
 import type {
   ModelRoute,
@@ -31,10 +19,10 @@ export function resolveConnectedModelRoute(
   requirements: IntelligenceRequirements,
   routes: ModelRoute[]
 ): ModelRouteResolution {
-  if (!authority.tenantId) {
+  if (!authority.tenantId || !authority.principalId) {
     return {
       state: "authorization_denied",
-      reason: "Missing tenant authority in request context",
+      reason: "Missing tenant or principal authority in request context",
     };
   }
 
@@ -47,71 +35,41 @@ export function resolveConnectedModelRoute(
   }
 
   const now = Date.now();
-  const isPersonalScope = requirements.dataClassification === "personal";
-  const isRestrictedScope =
-    requirements.dataClassification === "restricted" ||
-    requirements.dataClassification === "confidential";
-
-  let hadPersonalDataPrivacyRejection = false;
   let hadFloorExclusion = false;
 
   // Step 1: Filter to candidates within authority and health boundaries
   const eligibleCandidates: ModelRoute[] = [];
 
   for (const route of routes) {
-    // 1. Tenant & workspace boundary
-    if (route.source_kind !== "platform_free" && route.source_kind !== "platform_managed") {
-      if (!route.tenant_id || route.tenant_id !== authority.tenantId) {
-        continue;
-      }
-      if (
-        authority.workspaceId &&
-        route.workspace_id &&
-        route.workspace_id !== authority.workspaceId
-      ) {
-        continue;
-      }
-    }
+    // Routes arrive from trusted server inventory, never client-provided claims.
+    if (!isVerifiedModelRoute(route)) continue;
+    if (route.tenant_id !== authority.tenantId || route.actor_id !== authority.principalId) continue;
+    if (route.workspace_id && route.workspace_id !== authority.workspaceId) continue;
 
-    // 2. Authorization state
-    if (
-      route.authorization_state === "denied" ||
-      route.authorization_state === "revoked"
-    ) {
-      continue;
+    if (route.source_kind !== "host" && route.source_kind !== "tenant_provider") {
+      const policy = authority.platformRouteAuthorization;
+      const policyExpiry = policy ? Date.parse(policy.expiresAt) : NaN;
+      if (!policy || policy.tenantId !== authority.tenantId || policy.principalId !== authority.principalId ||
+          policy.workspaceId !== authority.workspaceId || !Number.isFinite(policyExpiry) || policyExpiry <= now ||
+          route.policy_id !== policy.policyId ||
+          route.binding_policy_revision !== policy.policyRevision ||
+          !policy.allowedRouteIds.includes(route.route_id) ||
+          !policy.allowedIntents.includes(requirements.intent)) continue;
     }
 
     // 3. Expiry check
     if (route.expires_at) {
       const expiry = new Date(route.expires_at).getTime();
-      if (!Number.isNaN(expiry) && expiry <= now) {
+      if (!Number.isFinite(expiry) || expiry <= now) {
         continue;
       }
     }
 
     // 4. Freshness and staleness check
-    if (requirements.maxStalenessMs !== undefined) {
-      if (!route.observed_at) {
-        continue;
-      }
-      const observedTime = new Date(route.observed_at).getTime();
-      if (Number.isNaN(observedTime) || now - observedTime > requirements.maxStalenessMs) {
-        continue;
-      }
-    }
-
-    // 5. Health status
-    if (route.health_status === "unhealthy") {
-      continue;
-    }
-
-    // 6. Data Privacy Gate
-    if (route.source_kind === "platform_free") {
-      if (isPersonalScope || isRestrictedScope) {
-        hadPersonalDataPrivacyRejection = true;
-        continue;
-      }
-    }
+    const observedTime = Date.parse(route.observed_at);
+    if (observedTime > now || now - observedTime > (requirements.maxStalenessMs ?? 15 * 60_000)) continue;
+    if (requirements.preferredModelId && ![route.route_id, route.model_id, route.canonical_model_id,
+      `${route.provider_id}/${route.model_id}`].includes(requirements.preferredModelId)) continue;
 
     // 7. Capability Floor Gate
     if (requirements.capabilityFloor) {
@@ -171,14 +129,6 @@ export function resolveConnectedModelRoute(
 
   // If no candidates survived, determine precise terminal state
   if (eligibleCandidates.length === 0) {
-    if (hadPersonalDataPrivacyRejection) {
-      return {
-        state: "authorization_denied",
-        reason:
-          "Personal or restricted data cannot be dispatched to shared platform-free pools without an authorized tenant provider connection.",
-      };
-    }
-
     if (hadFloorExclusion) {
       return {
         state: "activation_required",
@@ -193,112 +143,31 @@ export function resolveConnectedModelRoute(
     };
   }
 
-  const matchesPreferred = (r: ModelRoute): boolean => {
-    if (!requirements.preferredModelId) return false;
-    const pref = requirements.preferredModelId.toLowerCase().trim();
-    const modelId = r.model_id.toLowerCase().trim();
-    const routeId = r.route_id.toLowerCase().trim();
-    const providerId = (r.provider_id || "").toLowerCase().trim();
-    const qualifiedId = `${providerId}/${modelId}`;
-    return (
-      modelId === pref ||
-      routeId === pref ||
-      qualifiedId === pref ||
-      modelId.endsWith(`/${pref}`) ||
-      pref.endsWith(`/${modelId}`) ||
-      routeId.endsWith(`:${pref}`) ||
-      pref.endsWith(`:${modelId}`) ||
-      modelId.includes(pref)
-    );
+  const rank = (a: ModelRoute, b: ModelRoute): number => {
+    const matches = (r: ModelRoute) => Boolean(requirements.preferredModelId) && [r.route_id, r.model_id, r.canonical_model_id,
+      `${r.provider_id}/${r.model_id}`].includes(requirements.preferredModelId);
+    return Number(matches(b)) - Number(matches(a)) ||
+      (TIER_ORDER[b.tier_class || ""] ?? -1) - (TIER_ORDER[a.tier_class || ""] ?? -1);
   };
+  // Active host is a preference, never a conversion from host transport to API transport.
+  const hosts = eligibleCandidates.filter(r => r.source_kind === "host").sort((a, b) =>
+    Number(b.host_adapter === authority.activeHost) - Number(a.host_adapter === authority.activeHost) || rank(a, b));
+  if (hosts[0]) return { state: "resolved_host", route: hosts[0], handoffRequired: true };
 
-  // Step 2: Host-first capability rule (Mode A: host_execution)
-  if (authority.activeHost) {
-    const activeHostNorm = authority.activeHost.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const hostCandidates = eligibleCandidates.filter((r) => {
-      if (r.source_kind !== "host") return false;
-      const hostAdapterNorm = (r.host_adapter || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-      const providerIdNorm = (r.provider_id || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-      return (
-        r.host_adapter === authority.activeHost ||
-        r.provider_id === authority.activeHost ||
-        (hostAdapterNorm && hostAdapterNorm.includes(activeHostNorm)) ||
-        (providerIdNorm && providerIdNorm.includes(activeHostNorm)) ||
-        (activeHostNorm && hostAdapterNorm && activeHostNorm.includes(hostAdapterNorm))
-      );
-    });
-    if (hostCandidates.length > 0) {
-      // Pick best host candidate (prefer preferredModelId, then highest tier)
-      hostCandidates.sort((a, b) => {
-        const prefA = matchesPreferred(a) ? 1 : 0;
-        const prefB = matchesPreferred(b) ? 1 : 0;
-        if (prefB !== prefA) return prefB - prefA;
-        const tierA = a.tier_class ? TIER_ORDER[a.tier_class] ?? 0 : 0;
-        const tierB = b.tier_class ? TIER_ORDER[b.tier_class] ?? 0 : 0;
-        return tierB - tierA;
-      });
-      const selectedHostRoute = hostCandidates[0];
-      return {
-        state: "resolved_host",
-        route: selectedHostRoute,
-        handoffRequired: selectedHostRoute.execution_mode === "host_execution",
-      };
-    }
-  }
+  const connected = eligibleCandidates.filter(r => r.source_kind === "tenant_provider").sort(rank);
+  const platform = eligibleCandidates.filter(r => r.source_kind !== "tenant_provider").sort(rank);
+  return { state: "resolved_provider", route: connected[0] || platform[0] };
+}
 
-  // Step 3: Tenant-authorized direct inference (Mode B: direct_inference)
-  const tenantProviderCandidates = eligibleCandidates.filter(
-    (r) =>
-      (r.source_kind === "tenant_provider" || r.source_kind === "platform_managed") &&
-      r.execution_mode === "direct_inference"
-  );
-
-  if (tenantProviderCandidates.length > 0) {
-    // Sort by preferredModelId match, then tier_class desc, then healthy over degraded
-    tenantProviderCandidates.sort((a, b) => {
-      const prefA = matchesPreferred(a) ? 1 : 0;
-      const prefB = matchesPreferred(b) ? 1 : 0;
-      if (prefB !== prefA) return prefB - prefA;
-      const tierA = a.tier_class ? TIER_ORDER[a.tier_class] ?? 0 : 0;
-      const tierB = b.tier_class ? TIER_ORDER[b.tier_class] ?? 0 : 0;
-      if (tierB !== tierA) return tierB - tierA;
-      const healthA = a.health_status === "healthy" ? 1 : 0;
-      const healthB = b.health_status === "healthy" ? 1 : 0;
-      return healthB - healthA;
-    });
-
-    return {
-      state: "resolved_provider",
-      route: tenantProviderCandidates[0],
-    };
-  }
-
-  // Step 4: Admitted platform-free pool (Mode C: platform_free direct_inference)
-  const platformFreeCandidates = eligibleCandidates.filter(
-    (r) => r.source_kind === "platform_free"
-  );
-
-  if (platformFreeCandidates.length > 0) {
-    platformFreeCandidates.sort((a, b) => {
-      const prefA = matchesPreferred(a) ? 1 : 0;
-      const prefB = matchesPreferred(b) ? 1 : 0;
-      return prefB - prefA;
-    });
-    return {
-      state: "resolved_platform_free",
-      route: platformFreeCandidates[0],
-      allowanceRemaining: platformFreeCandidates[0].quota_remaining,
-    };
-  }
-
-  // Step 5: Fallback to any remaining eligible route (e.g. other_inference)
-  eligibleCandidates.sort((a, b) => {
-    const prefA = matchesPreferred(a) ? 1 : 0;
-    const prefB = matchesPreferred(b) ? 1 : 0;
-    return prefB - prefA;
-  });
-  return {
-    state: "resolved_provider",
-    route: eligibleCandidates[0],
-  };
+/** Structural evidence gate; scope and policy must still be checked by the resolver. */
+export function isVerifiedModelRoute(route: ModelRoute): boolean {
+  if (!route.tenant_id || !route.actor_id || !route.connection_id || !route.execution_binding_id ||
+      !route.model_id || !route.route_id || route.status !== "ready" ||
+      route.authorization_state !== "authorized" || route.attestation_level !== "server_verified" ||
+      route.health_status !== "healthy" || !Number.isFinite(Date.parse(route.observed_at))) return false;
+  if (route.source_kind === "host") return !!route.host_adapter && route.execution_mode === "host_execution";
+  if (route.source_kind === "tenant_provider") return !!route.host_adapter && route.execution_mode === "direct_inference" &&
+    route.execution_transport !== "workers_ai_binding";
+  return (route.source_kind === "platform_managed" || route.source_kind === "platform_provider") &&
+    (route.execution_mode === "direct_inference" || route.execution_mode === "platform_gateway");
 }

@@ -78,7 +78,7 @@ function ViewsWorkbenchView() {
         <Stat label="Live Views" value={String(views.filter((view) => view.status === 'live').length)} hint="available now" />
         <Stat label="Draft Views" value={String(views.filter((view) => view.status === 'draft').length)} hint="Twin proposed" />
         <Stat label="Linked Pages" value={String(articles.filter((article) => article.embeddedViewIds.length > 0).length)} hint="narrative embeds" />
-        <Stat label="Projections Covered" value={String(new Set(views.map((view) => view.departmentId).filter(Boolean)).size)} hint="L1 + workbench catalog" />
+        <Stat label="Projections Covered" value={String(new Set(views.map((view) => view.departmentId).filter(Boolean)).size)} hint="Workspace view catalog" />
         <Stat label="Projected Records" value={String(selectedEntities.length)} hint={selectedView?.name ?? 'select a view'} />
       </StatRow>
 

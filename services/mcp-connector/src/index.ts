@@ -8,6 +8,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { z } from "zod";
+import { resolveAccessMembership } from "./lib/access-membership";
 import { structuredLog, getRequestId } from "./lib/logging";
 import { invokeHandler } from "./handlers/tools";
 // Coda proxy removed — Coda is a connector, not an MCP tool. See D2026-05-27-001.
@@ -133,6 +134,7 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
       GATEWAY_CONNECTOR_AUTH_SECRET: c.env.GATEWAY_CONNECTOR_AUTH_SECRET,
       OAUTH_HS256_SECRET: (c.env as any).OAUTH_HS256_SECRET,
       DESCOPE_PROJECT_ID: c.env.DESCOPE_PROJECT_ID,
+      DB: c.env.DB,
     },
     c.req.header("x-tenant-id") || null,
     c.req.header("x-user-id") || null,
@@ -143,20 +145,37 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
     c.req.header("x-host-adapter") || null
   );
 
-  return auth
-    ? {
-        tenant_id: auth.tenant_id,
-        organization_id: c.req.header("x-organization-id") || undefined,
-        client_id: c.req.header("x-client-id") || undefined,
-        account_id: c.req.header("x-account-id") || undefined,
-        // Resolved at the trust boundary, never asserted by the browser.
-        workspace_id: c.req.header("x-workspace-id") || undefined,
-        user_id: auth.user_id,
-        roles: auth.roles,
-        scope: auth.scope,
-        host_adapter: auth.host_adapter,
-      }
-    : null;
+  if (!auth) return null;
+  const trusted = await isTrustedGatewayRequest(c);
+  let workspaceId: string | undefined;
+  let roles = auth.roles;
+  // Recheck membership even for Gateway-forwarded OAuth: a signed token may
+  // outlive membership. The private channel authenticates headers, not consent.
+  const membership = await resolveAccessMembership(c.env.DB, {
+    subject: auth.user_id, requestedTenant: auth.tenant_id,
+  });
+  if (!membership) return null;
+  roles = auth.roles.includes("host") ? ["host"]
+    : trusted && auth.roles.includes("internal") && auth.host_adapter ? ["internal"]
+    : [membership.role];
+  if (c.env.DB) {
+    try {
+      const requestedWorkspace = trusted ? c.req.header("x-workspace-id") : undefined;
+      const rows = requestedWorkspace
+        ? await c.env.DB.prepare("SELECT id FROM workspaces WHERE tenant_id = ? AND id = ?")
+            .bind(auth.tenant_id, requestedWorkspace).all()
+        : await c.env.DB.prepare("SELECT id FROM workspaces WHERE tenant_id = ? ORDER BY created_at, id LIMIT 2")
+            .bind(auth.tenant_id).all();
+      if (rows.results?.length === 1) workspaceId = rows.results[0].id;
+    } catch { /* Reads may proceed; governed writes require a resolved workspace. */ }
+  }
+  return {
+    tenant_id: auth.tenant_id, user_id: auth.user_id, roles,
+    organization_id: trusted ? c.req.header("x-organization-id") || undefined : undefined,
+    client_id: trusted ? c.req.header("x-client-id") || undefined : undefined,
+    account_id: trusted ? c.req.header("x-account-id") || undefined : undefined,
+    workspace_id: workspaceId, scope: auth.scope, host_adapter: auth.host_adapter,
+  };
 }
 
 // CORS for preflight
@@ -774,7 +793,7 @@ app.post("/v1/continuity-bridge/tools/:toolName", async (c) => {
     return c.json({ error: "unknown_public_tool" }, 404);
   }
 
-  if (actor.scope && !isAlias && !hasContinuityBridgeToolScope(toolName, actor.scope)) {
+  if (!isAlias && !hasContinuityBridgeToolScope(toolName, actor.scope)) {
     return c.json({ error: "insufficient_scope" }, 403);
   }
 

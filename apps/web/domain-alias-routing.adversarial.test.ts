@@ -453,7 +453,7 @@ describe("Adversarial Challenger: Domain Alias Registration & Routing Suite", ()
                 "cs.spineworkspace.com",
                 `/workspace/work/cs?req=${i}`,
                 {
-                  cookie: `iw_onboarding=${validCookie}`,
+                  cookie: `iw_session=mock-session; iw_onboarding=${validCookie}`,
                 }
               )
             )
@@ -506,7 +506,7 @@ describe("Adversarial Challenger: Domain Alias Registration & Routing Suite", ()
 
         if (bucket === 0) {
           expect(res.status, `req ${i} should redirect 307`).toBe(307);
-          expect(res.headers.get("location")).toContain("/onboarding?next=");
+          expect(res.headers.get("location")).toContain("/login?next=");
           expect(res.headers.get("x-spine-domain")).toBe("productengineering");
         } else if (bucket === 1) {
           expect(res.status, `req ${i} should pass 200`).toBe(200);

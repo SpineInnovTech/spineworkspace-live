@@ -100,3 +100,52 @@
 - **Canonical Endpoint Standards:** Code, bridge scripts, contracts, and OpenAPI specifications standardize exclusively on the canonical cloud origin `https://mcp.spineworkspace.com` (JSON-RPC at `/mcp`, token exchange at `/oauth/token`).
 - **Zero Storage Invariant:** Architecture Rule R14 verifies that `services/mcp-pool/wrangler.toml` maintains zero storage bindings (`d1_databases`, `kv_namespaces`, `r2_buckets`, `hyperdrive`, `vectorize`, `supabase`, `neon`), acting strictly as a catalog projection.
 - **Publication & Activation Policy:** Live DNS records, Cloudflare custom domain bindings (`mcp.spineworkspace.com`), and TLS certificates are tracked in deployment receipts under the repository's manual-only production publication doctrine. Local passing tests and Host-header routing verification do not constitute live production activation without explicit operator promotion.
+
+---
+
+## 6. Full Production Deployment & Zero-Hardcode Verification Receipt (Executed 2026-10-25)
+
+### 6.1 Zero-Hardcode Customer Zero Implementation (M1)
+
+- **`apps/web/app/api/connections/provider-connect/route.ts`**: Removed `"tenant-customer-zero"` fallback. Missing tenant context returns `401 Unauthorized` (`{ error: "Authenticated tenant context required", code: "TENANT_REQUIRED" }`).
+- **`apps/web/lib/ai-model-discovery.ts`**: Removed `options.tenantId || "customer-zero"`. Only passes `tenantId` when non-empty, and gates bootstrap routes to real authenticated tenants.
+- **`apps/web/lib/capability/authority-store.ts`**: Updated `DurableD1ApprovalReplayStore` fallback from `"iw-customer-zero"` to `"replay-guard-global"`.
+- **`scripts/check-architecture-boundaries.mjs`**: Permanent AST/regex assertions added, verifying zero occurrences of `"tenant-customer-zero"`, `|| "customer-zero"`, or `= "iw-customer-zero"` in active production code.
+- **Verification**: `pnpm check:architecture` passes all `31/31` boundary rules. Full Web vitest suite passes `206/206` test files, `2,493/2,493` tests.
+
+### 6.2 Cloudflare Backend Workers Production Deployment (M2)
+
+Cloudflare Account ID: `3b815e3cd31a7ce892c2c65ea8873387` (`nirmpapri@gmail.com`).
+
+| Worker Service | Version ID / Status | Custom Domains & Routes | Key Bindings Verified |
+| :--- | :--- | :--- | :--- |
+| **`spineworkspace-gateway`** | `b0d0e421-6592-4e92-8b52-5441fdcfdfa8` | `gateway.spineworkspace.com`, `auth.spineworkspace.com` | D1, KV, Queues, Service Bindings (11 workers) |
+| **`spineworkspace-pipeline`** | `8c7ba1ba-d527-42c1-81e6-a2abce02fbac` | `pipeline.spineworkspace.com` | D1, KV, Queues (`pipeline-process-prod`, etc.) |
+| **`spineworkspace-connector`** | Upload complete (8.49s) | `connector.spineworkspace.com` | KV, Queues, D1 (`spineworkspace-spine-cache`), Service Bindings |
+| **`spineworkspace-mcp-connector`** | `137308f9-26ae-4b26-a6f3-cfac8717221d` | `mcp.spineworkspace.com` | 29 Ratified Semantic Tools, KV, Service Bindings |
+| **`spineworkspace-connector-sync`** | `ef7fab4a-8f09-4769-afc0-646512016cd9` | Queue consumer | KV (`spineworkspace-cache`), D1, Queues |
+| **`spineworkspace-knowledge`** | `4a0d61cf-b3a2-47ec-aeff-d711e464361f` | `spineworkspace-knowledge.nirmpapri.workers.dev` | Vectorize (`spine-knowledge-embeddings`), D1 |
+| **`spineworkspace-continuity`** | `8c089afb-a958-4bcb-9c3b-aee2edcf6627` | RPC Worker | KV (`continuity-cache`), D1 |
+| **`spineworkspace-intelligence`** | `29be11c1-2614-4b8e-9cda-63885ff0ff9e` | `intelligence.spineworkspace.com` | Workflows (`triage-workflow`, `spineworkspace-intelligence`), DO (`HandoffTimeoutDO`) |
+| **`spineworkspace-agent-runtime`** | `3d997b20-3cce-4dc2-ad93-c4b0bc8951be` | RPC Worker | Worker AI, KV, D1 |
+| **`spineworkspace-hermes`** | `1ba246cd-eb0b-4afe-83f4-9fd14f4eb09a` | RPC Worker | Service Bindings to Connector & Gateway |
+| **`spineworkspace-workflow`** | `fe664744-c349-4db2-ad18-1011522940e3` | RPC Worker | Durable Objects (`HITLGate`, `SignalStreamDO`, `PresenceDO`, `RoomDO`) |
+| **`spineworkspace-mcp-pool`** | `c8df4872-c5af-4776-aa27-4cb22626ebc0` | RPC Worker | Verified 5/5 Bindings (`PROVIDER_MANAGEMENT`, `INTEGRATION_MANAGEMENT`, `TASK_MANAGEMENT`, `SPINE`, `CONTINUITY`) |
+
+### 6.3 Frontend Applications Production Deployment (M3)
+
+| Application | Environment | Current Version ID | Triggers / Custom Domains | Build & Test Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| **`@spineworkspace/marketing`** | `production` | `8cd053e5-f2b3-4bc5-bf80-91c84236375d` | `spineworkspace.com`, `www.spineworkspace.com` | Vitest `14/14` (146 tests), `tsc --noEmit` clean, `44/44` static pages |
+| **`@spineworkspace/web`** | `production` | `f4129f51-3616-47a2-aa26-37ecefd40c8b` | `app.spineworkspace.com` + 20 Custom Domains (`account-success`, `productengineering`, `sales`, etc.) | OpenNext build (`114/114` pages), 767 static assets uploaded, Vitest `206/206` (2,493 tests) |
+
+### 6.4 Live Production HTTPS Smoke Probes (M4)
+
+All probes verified live over public TLS:
+- `curl -s -o /dev/null -w "%{http_code}" https://spineworkspace.com` ➔ **`200 OK`**
+- `curl -L -s -o /dev/null -w "%{http_code}" https://spineworkspace.com/solutions/customer-success` ➔ **`200 OK`** (via `https://account-success.spineworkspace.com/`)
+- `curl -s -o /dev/null -w "%{http_code}" https://app.spineworkspace.com` ➔ **`200 OK`**
+- `curl -s -o /dev/null -w "%{http_code}" https://app.spineworkspace.com/login` ➔ **`200 OK`**
+- `curl -s -o /dev/null -w "%{http_code}" "https://app.spineworkspace.com/login?solution=customer-success"` ➔ **`200 OK`**
+- `curl -s https://gateway.spineworkspace.com/health` ➔ **`200 OK`** (`{"status":"ok","service":"gateway"}`)
+- `curl -s https://mcp.spineworkspace.com/health` ➔ **`200 OK`** (`{"status":"ok","worker":"iw-spine-network","tools":{"count":29}}`)

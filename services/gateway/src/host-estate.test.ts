@@ -314,6 +314,24 @@ describe("GET /host-estate — persisted truth only", () => {
     );
   }
 
+  it.each([true, false])("returns numeric summary counts for current and legacy OAuth receipts (legacy=%s)", async (legacy) => {
+    db = createDb(); env.DB = db;
+    const summary = {mcp_servers: 1, capabilities: 1, ...(legacy ? {connected_via: "oauth_exchange"} : {})};
+    db.reports.push({tenant_id: OPERATOR.tenantId, host: "openai-chatgpt", report_id: "oauth-receipt", attestation: "oauth_exchange", summary_json: JSON.stringify(summary)});
+    const body = await (await get()).json() as {hosts: Array<{id: string; summary: Record<string, unknown>; attestation?: string}>};
+    const host = body.hosts.find(host => host.id === "openai-chatgpt")!;
+    expect(host.summary).toEqual({mcp_servers: 1, capabilities: 1});
+    expect(host.attestation).toBe("oauth_exchange");
+    expect(JSON.parse(String(db.reports[0].summary_json))).toEqual(summary);
+  });
+
+  it("does not normalize arbitrary metadata or hide malformed count values", async () => {
+    db = createDb(); env.DB = db;
+    db.reports.push({tenant_id: OPERATOR.tenantId, host: "openai-chatgpt", attestation: "oauth_exchange", summary_json: JSON.stringify({mcp_servers: -1, connected_via: "unverified"})});
+    const body = await (await get()).json() as {hosts: Array<{id: string; summary: Record<string, unknown>}>};
+    expect(body.hosts.find(host => host.id === "openai-chatgpt")!.summary).toEqual({mcp_servers: -1, connected_via: "unverified"});
+  });
+
   it("reports adapters that self-reported and never synthesizes absence", async () => {
     db = createDb();
     env.DB = db;

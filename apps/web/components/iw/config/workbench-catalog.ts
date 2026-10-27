@@ -190,7 +190,7 @@ export const DEPARTMENT_L1_BRIDGES: Record<DepartmentId, DepartmentL1Bridge> = {
   'customer-success': {
     coverage: 'native',
     domains: ['account-success'],
-    note: 'Customer Success maps directly onto the Account Success L1 layer.',
+    note: 'Customer Success uses the Account Success views.',
   },
   sales: {
     coverage: 'composed',
@@ -201,7 +201,7 @@ export const DEPARTMENT_L1_BRIDGES: Record<DepartmentId, DepartmentL1Bridge> = {
   support: {
     coverage: 'native',
     domains: ['service'],
-    note: 'Support maps directly onto the service L1 domain.',
+    note: 'Support uses the service views.',
   },
   'project-management': {
     coverage: 'composed',
@@ -212,7 +212,7 @@ export const DEPARTMENT_L1_BRIDGES: Record<DepartmentId, DepartmentL1Bridge> = {
   marketing: {
     coverage: 'native',
     domains: ['marketing'],
-    note: 'Marketing inherits the dedicated marketing L1 workspace.',
+    note: 'Marketing uses its dedicated workspace.',
   },
   'business-operations': {
     coverage: 'native',
@@ -234,7 +234,7 @@ export const DEPARTMENT_L1_BRIDGES: Record<DepartmentId, DepartmentL1Bridge> = {
   finance: {
     coverage: 'native',
     domains: ['finance'],
-    note: 'Finance maps to the dedicated finance L1 workspace.',
+    note: 'Finance uses its dedicated workspace.',
   },
   legal: {
     coverage: 'composed',
@@ -245,7 +245,7 @@ export const DEPARTMENT_L1_BRIDGES: Record<DepartmentId, DepartmentL1Bridge> = {
   personal: {
     coverage: 'native',
     domains: ['personal'],
-    note: 'Personal maps directly onto the private personal L1 workspace and continuity layer.',
+    note: 'Personal uses your private workspace and continuity history.',
   },
 }
 

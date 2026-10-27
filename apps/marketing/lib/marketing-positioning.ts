@@ -44,7 +44,7 @@ export const MARKETING_POSITIONING = {
   },
   /** Header CTA + secondary action (section 00). */
   primaryCta: { href: "/get-started", label: "Get started" },
-  secondaryContact: { href: "/contact", label: "Contact for evaluation" },
+  secondaryContact: { href: "/contact", label: "Contact us" },
   /** Shared closing CTA (section 00). */
   closingCta: {
     heading: "Start with one account and a decision that matters.",

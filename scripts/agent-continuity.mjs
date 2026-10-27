@@ -16,7 +16,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const LATEST_HANDOFF_REL_PATH = "docs/continuity/LATEST-HANDOFF.md";
-export const SUPERMEMORY_CONTAINER_TAG = "spineworkspace";
+/** v5 namespace for dev-agent curated handoffs (Runtime Invariant #16). */
+export const SUPERMEMORY_NAMESPACE = "spineworkspace";
+/** @deprecated alias — same value as SUPERMEMORY_NAMESPACE (legacy containerTag name). */
+export const SUPERMEMORY_CONTAINER_TAG = SUPERMEMORY_NAMESPACE;
+
+const SUPERMEMORY_API_BASE = "https://api.supermemory.ai";
 
 const SECRET_PATTERNS = [
   { name: "openai_key", regex: /\bsk-[A-Za-z0-9_-]{16,}\b/ },
@@ -99,17 +104,22 @@ export function buildSupermemorySummaryCard({
 }) {
   const datePart = timestamp.slice(0, 10);
   const shortSha = headSha.slice(0, 12);
+  const id = `dev-handoff-${datePart}-${host}-${shortSha}`.slice(0, 255);
+  const content = [
+    `CURATED DEV AGENT HANDOFF — ${host} — ${timestamp}`,
+    `Branch: ${branch} (${shortSha})`,
+    `Goal: ${goal.trim()}`,
+    `Decisions: ${decisions.trim()}`,
+    `Verification Gates: ${gates.trim()}`,
+    `Open Items: ${openItems.trim()}`,
+  ].join("\n");
   return {
-    containerTag: SUPERMEMORY_CONTAINER_TAG,
-    customId: `dev-handoff-${datePart}-${host}-${shortSha}`.slice(0, 255),
-    content: [
-      `CURATED DEV AGENT HANDOFF — ${host} — ${timestamp}`,
-      `Branch: ${branch} (${shortSha})`,
-      `Goal: ${goal.trim()}`,
-      `Decisions: ${decisions.trim()}`,
-      `Verification Gates: ${gates.trim()}`,
-      `Open Items: ${openItems.trim()}`,
-    ].join("\n"),
+    namespace: SUPERMEMORY_NAMESPACE,
+    id,
+    content,
+    taskType: "memory",
+    dreaming: "instant",
+    date: timestamp,
     metadata: {
       kind: "dev_agent_handoff",
       host,
@@ -118,6 +128,47 @@ export function buildSupermemorySummaryCard({
       timestamp,
       curated: true,
     },
+  };
+}
+
+/**
+ * POST /ns/{namespace}/document (Supermemory API v5).
+ * @returns {Promise<{ skipped?: boolean; ok?: boolean; id?: string; status?: string; reason?: string; httpStatus?: number }>}
+ */
+export async function pushHandoffToSupermemory(document, apiKey, fetchImpl = fetch) {
+  if (!apiKey) {
+    return { skipped: true, reason: "SUPERMEMORY_API_KEY not set" };
+  }
+  const namespace = document.namespace || SUPERMEMORY_NAMESPACE;
+  const url = `${SUPERMEMORY_API_BASE}/ns/${encodeURIComponent(namespace)}/document`;
+  const response = await fetchImpl(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      content: document.content,
+      id: document.id,
+      metadata: document.metadata,
+      taskType: document.taskType ?? "memory",
+      dreaming: document.dreaming ?? "instant",
+      date: document.date,
+    }),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    return {
+      ok: false,
+      httpStatus: response.status,
+      reason: detail.slice(0, 200) || response.statusText,
+    };
+  }
+  const body = await response.json().catch(() => ({}));
+  return {
+    ok: true,
+    id: typeof body.id === "string" ? body.id : document.id,
+    status: typeof body.status === "string" ? body.status : "queued",
   };
 }
 
@@ -244,6 +295,29 @@ async function main() {
     mkdirSync(dirname(outPath), { recursive: true });
     writeFileSync(outPath, markdown, "utf8");
     console.log(`Wrote redacted cross-agent handoff to ${LATEST_HANDOFF_REL_PATH}`);
+
+    const smDoc = buildSupermemorySummaryCard({
+      host,
+      timestamp,
+      branch,
+      headSha,
+      goal,
+      decisions,
+      gates,
+      openItems,
+    });
+    const smResult = await pushHandoffToSupermemory(smDoc, process.env.SUPERMEMORY_API_KEY);
+    if (smResult.skipped) {
+      console.log(`Supermemory sync skipped (${smResult.reason}).`);
+    } else if (smResult.ok) {
+      console.log(
+        `Supermemory sync queued namespace=${SUPERMEMORY_NAMESPACE} id=${smResult.id} status=${smResult.status}`
+      );
+    } else {
+      console.warn(
+        `Supermemory sync failed (HTTP ${smResult.httpStatus ?? "?"}): ${smResult.reason ?? "unknown"}`
+      );
+    }
     return;
   }
 

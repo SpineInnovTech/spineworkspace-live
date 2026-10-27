@@ -42,7 +42,7 @@ export const SITE_NAV: NavGroup[] = [
       { label: "Overview", href: "/product" },
       { label: "Features", href: "/features" },
       { label: "How it works", href: "/how-it-works" },
-      { label: "Guided example", href: "/demo" },
+      { label: "Product tour", href: "/demo" },
       { label: "Connections", href: "/connections" },
       { label: "Compare approaches", href: "/compare" },
       { label: "Frequently asked questions", href: "/faq" },
@@ -58,7 +58,7 @@ export const SITE_NAV: NavGroup[] = [
 
 /** Supporting text shown inside the Solutions menu (section 00). */
 export const SOLUTIONS_MENU_SUPPORTING =
-  "Explore all 13 canonical domain workbenches with domain-based pricing and integrated AI Twin counterparts.";
+  "Choose your domain to explore its features, workbench and Twin.";
 
 /** Flat set of top-level nav links for the compact (mobile) bar. */
 export const SITE_NAV_PRIMARY: NavChild[] = [
@@ -95,7 +95,7 @@ export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
       { label: "Product overview", href: "/product" },
       { label: "Features", href: "/features" },
       { label: "How it works", href: "/how-it-works" },
-      { label: "Guided example", href: "/demo" },
+      { label: "Product tour", href: "/demo" },
       { label: "Connections", href: "/connections" },
       { label: "Compare approaches", href: "/compare" },
       { label: "Pricing", href: "/pricing" },
@@ -121,7 +121,7 @@ export const FOOTER_GROUPS: { title: string; links: NavChild[] }[] = [
     links: [
       { label: "Insights", href: "/insights" },
       { label: "Security & governance", href: "/security" },
-      { label: "Contact for evaluation", href: "/contact" },
+      { label: "Contact us", href: "/contact" },
     ],
   },
   {

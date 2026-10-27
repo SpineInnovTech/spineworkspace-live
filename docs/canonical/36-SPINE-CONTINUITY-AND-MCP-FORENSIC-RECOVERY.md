@@ -1,7 +1,7 @@
 # 36 — Spine Continuity & MCP Platform Forensic Recovery and Architecture Synthesis
 
-**Declaration:** I have read the SpineInnovLabs constitutional documents.  
-**Hierarchy & Authority:** Parent = Spine InnovLabs. Product = SpineWorkspace (`spineworkspace.com`).  
+**Declaration:** I have read the Spine InnovTech constitutional documents.  
+**Hierarchy & Authority:** Parent = Spine InnovTech. Product = SpineWorkspace (`spineworkspace.com`).  
 **Distribution Policy:** Single external public distribution = **Spine Network MCP** (`iw-spine-network`, 29 ratified tools). Continuity Bridge is an internal subsystem and capability fabric, not an independently distributed marketplace product.
 
 ---
@@ -23,7 +23,7 @@ Three distinct events occurred:
 
 ## 2. Who Holds What: Hierarchy of Ownership
 
-Under the Spine InnovLabs constitutional doctrine, the division of ownership is strict and immutable:
+Under the Spine InnovTech constitutional doctrine, the division of ownership is strict and immutable:
 
 | Asset | Holder | Governance & Scope |
 |---|---|---|
@@ -209,7 +209,7 @@ sequenceDiagram
 
 ## 7. Conclusion
 
-The Continuity Bridge was never lost; it was recovered, consolidated, and promoted to its proper architectural place. Under the Spine InnovLabs constitutional doctrine:
+The Continuity Bridge was never lost; it was recovered, consolidated, and promoted to its proper architectural place. Under the Spine InnovTech constitutional doctrine:
 - The **Continuity Bridge** is the internal connectivity and context assembly fabric connecting tools, platforms, and AI hosts.
 - The **Spine Network MCP** is the single public external distribution through which all external AI hosts connect under One Auth.
 - **Truth remains with the user in Spine Fabric; AI reasoning remains rented across hosts.**

@@ -1,5 +1,69 @@
 # Changelog
 
+## 2026-10-27 — Reconcile dependency PR with the integrated runtime
+
+- Integrate PR #666 without losing current PostgreSQL/Hyperdrive dependencies. Retain the reviewed Hono, MCP SDK and Electron updates and regenerate the lockfile using pinned pnpm 10.4.1.
+- Proof: frozen install, 940 governed-chain tests (139 existing skips), 64 focused Gateway tests, 22 Spine Network tests, Network/Desktop builds, Desktop TypeScript, 31 architecture rules and six deployment-policy tests pass under Node 22.19. No desktop GUI, live provider execution or production readiness claim. [Evidence](evidence/2026-10-27/pr-consolidation-dependencies.md). Path: SPINE-OPS → SPINE-CAP → SPINE-AUTH.
+
+## 2026-10-27 — Restore the supplied brand mark and simplify marketing navigation
+
+- Render the founder-provided navy/blue vector mark with explicit dimensions, center desktop navigation and keep account actions at the right. Replace the crowded footer pitch with a compact brand row, wider desktop links and native mobile/tablet sections; preserve all domain doors.
+- Proof: 404 marketing tests, TypeScript, production build, 14 production browser cases and responsive visual review. No live publication; the separate development-preview transport issue and existing release blockers remain. [Evidence](evidence/2026-10-27/marketing-brand-and-navigation.md). Path: SPINE-UI.
+
+## 2026-10-27 — Unify all-domain marketing and standard SaaS entry
+
+- Apply the shared Magic UI presentation to all 13 canonical solutions and existing additional doors; use reviewed Workbench captures, concise catalogs, ordinary signup/login and domain-preserving onboarding without an Account Success fallback.
+- Record the founder's domain-neutral development/testing scope. Add marketing release selection, all-domain smoke, route ownership recovery and correct multi-service version receipts.
+- Proof: 404 marketing tests, 91 onboarding tests, both TypeScript checks, 47 browser cases, 45 screenshots, production OpenNext build/dry run, 51 release/schema checks, the governed execution chain, Configuration Fabric and architecture/deployment policy checks. Publication remains pending TEST bootstrap, live journey proof and CI dispatch access. [Evidence](evidence/2026-10-27/all-domain-marketing-and-release.md). Path: SPINE-AUTH → SPINE-PROJ → SPINE-VERIFY → SPINE-OPS.
+
+## 2026-10-27 — Prepare TEST data delivery and guarded frontend releases
+
+- Apply reviewed additive schemas to the exact operational and canonical TEST D1 databases; preserve identity/OAuth tables and keep customer data empty. Route Pipeline Hyperdrive through PostgreSQL TCP, and drain both promotion outboxes independently with a TEST-only schedule.
+- Add frontend build/preflight, immutable-source checks, rendered entry validation, receipts and exact-version rollback; stop legacy rollback jobs from republishing the current source. Live production stays in its protected executor.
+- Proof: 302 Pipeline/journey tests, 42 schema/release checks, Pipeline TypeScript and TEST Worker dry run, 31 architecture checks, and live D1 schema/FK readback. No Worker publication or migration 107. TEST frontend first-deployment and authenticated host journey remain open. [Evidence](evidence/2026-10-27/test-data-delivery-and-frontend-release.md). Path: SPINE-CTX → SPINE-MEM → SPINE-VERIFY → SPINE-OPS.
+
+## 2026-10-27 — Clear vault access and provision isolated TEST Hyperdrive
+
+- Verified the updated environment credential through Infisical MCP, created the isolated `cz-test` Hyperdrive with TLS and no query cache, and wired Gateway/Pipeline/Spine to its verified ID. Reconciled six TEST KV namespaces, canonical TEST D1 and stale Gateway service targets.
+- Proof: live resource readback, successful direct TEST database query, six Worker dry runs, 12 deployment/binding checks and 31 architecture checks. TEST schema preparation and service publication remain pending; Schema AI's separate configuration draft still fails its pre-existing Vectorize placeholder. [Evidence](evidence/2026-10-27/test-hyperdrive-and-resource-reconciliation.md). Path: SPINE-AUTH → SPINE-OPS → SPINE-CTX.
+
+## 2026-10-27 — Reconcile Hyperdrive and diagnose the vault access blocker
+
+- Match Spine's production Hyperdrive configuration to the user-supplied, verified live binding. Restore the scoped Infisical MCP probe using the existing managed credential name, masked responses and bounded diagnostics; preserve proxy/CA settings and avoid forwarding unrelated credentials.
+- Proof: 15 database/binding tests, 5 vault-helper tests and the Spine production deployment dry run pass. The TEST vault read still reports expiry; the replacement saved inside Infisical must be applied to the Cloud Environment's authentication binding. No deployment, TEST Hyperdrive or database mutation. [Evidence](evidence/2026-10-27/hyperdrive-vault-access-recovery.md). Path: SPINE-AUTH → SPINE-OPS → SPINE-CTX.
+
+## 2026-10-27 — Deliver host observations to governed review and preserve returning access
+
+- Advertise host observation inputs, resolve verified membership/workspace through the npm Gateway facade, and persist retry-safe review candidates before queue acknowledgment. Approved observations appear in entity context; submissions cannot authorize connections or overwrite canonical business data. Retire the legacy ingestion HTTP bypass.
+- Preserve consenting identity during OAuth refresh, restrict renewed scopes, reject revoked membership and prevent concurrent rotation. Keep normal application and bound-host tool access working with Descope and native MCP tokens.
+- Proof: 549 passing local tests, four runtime TypeScript checks, npm build, Gateway TEST configuration validation and 31 architecture checks. Existing skipped suites and lint debt remain. No deployment, canonical CRM hydration or real host action is claimed. [Evidence and remaining deployment blockers](evidence/2026-10-27/host-observation-delivery-and-readback.md). Path: SPINE-AUTH → SPINE-ECO → SPINE-GOV → SPINE-MEM → SPINE-VERIFY.
+
+## 2026-10-27 — Wire verified Workbench entry to initial data and persisted host models
+
+- Automatically admit eligible initial loads on verified workspace entry, reuse durable runs across retries and returning sessions, preserve workspace/connection authority through full sync, and refresh authorized projections with compact recovery states.
+- Persist exact host model observations with report provenance and withdrawal handling. Discovery does not grant model execution. Host-owned sources await their governed host consumer; legacy OAuth is limited to an explicit verified binding.
+- Proof: 205 local tests, runtime TypeScript checks and 31 architecture checks pass; touched-source lint introduces no violations. No live-connected journey or deployment is claimed. [Evidence and ordered remaining gaps](evidence/2026-10-27/onboarding-data-and-host-inventory-wiring.md). Path: SPINE-AUTH → SPINE-ECO → SPINE-PROJ → SPINE-TWIN → SPINE-EXEC → SPINE-OPS.
+
+## 2026-10-27 — Require admitted host models and explicit Cloudflare intelligence policy
+
+- Removed environment-key/fixed-model and onboarding fallback admission. Host models remain first; designated Cloudflare Workers AI and AI Gateway routes require explicit scoped policy and preserve their admitted transport. models.dev enriches inventory; AI SDK executes admitted direct connections.
+- Host handoff is not a completed answer. Agent reasoning and memory synthesis require scoped gateways; web chat and Twin no longer manufacture successful traces for blocked execution.
+- Proof: 161 affected tests, model gateway/adapter/web TypeScript, package builds and all 31 architecture checks pass. Intelligence retains two existing unrelated TypeScript errors; touched-file lint improves without new violations. Verified host inventory, actual dispatch/readback and deployment remain open. The earlier diagnostic billing question is superseded. [Evidence and next blockers](evidence/2026-10-27/admitted-host-and-cloudflare-model-routing.md). Path: SPINE-ECO → SPINE-GOV → SPINE-TWIN → SPINE-EXEC → SPINE-MEM.
+
+
+
+## 2026-10-27 — Bind direct MCP Access to verified tenant membership
+
+- Direct Cloudflare Access MCP requests now resolve active D1 membership instead of accepting a tenant header or inventing an organization from email. All authentication callers forward the membership database; canonical principal/role are preserved, ambiguous or revoked memberships fail closed, and legacy permission checks understand stored roles without upgrading unknown roles.
+- Proof: 80 affected Access/OAuth/host/context tests, including SQLite and routed MCP initialization, pass; MCP TypeScript and architecture checks pass. Created the private test R2 bucket already referenced by Twin config. The user's GPT-4.1 AI Gateway smoke request reached Cloudflare but failed with HTTP 402; no BYOK provider is configured. No portal, pipeline, Worker publication or successful inference is claimed. [Evidence](evidence/2026-10-27/cloudflare-capabilities-and-access-membership.md). Path: SPINE-AUTH → SPINE-ECO.
+
+
+## 2026-10-27 — Restore Loader release routing and isolated initial-data test resources
+
+- Loader is now an explicit guarded release target; changes no longer select the wrong Worker or disappear when shared packages change. Named Loader/Sync environments declare private service, queue, scheduler, database and status bindings. New release checks fail on missing non-inherited bindings.
+- Provisioned an isolated empty test D1, two KV namespaces and a sync queue; replaced missing test references. Applied the reviewed fresh onboarding schema only to that new database, including Base Workbench views linked to the real tenant key. All 53 statements passed; all 16 application tables are empty and foreign keys are valid.
+- Proof: 22 release/schema tests, 35 Loader/Sync runtime tests and 10 deployment-policy/build tests pass; four named dry-runs are warning-free, all 31 architecture rules pass. No Worker publication, scheduler arming, production migration, real signup or host action. Remaining test bindings and canonical ingestion require completion. [Evidence](evidence/2026-10-27/initial-data-release-and-test-bootstrap.md). Path: SPINE-AUTH → SPINE-ECO → SPINE-OPS.
+
 All notable changes to SpineWorkspace and the SpineWorkspace Platform
 are recorded here.
 
@@ -21,6 +85,55 @@ deployment · `SPINE-SEC` Security and isolation · `SPINE-DOC` Canon, ADRs,
 architecture decisions
 
 ## [Unreleased]
+
+- **[SPINE-ECO · SPINE-AUTH · SPINE-UI · SPINE-OPS]** Integrate completed Workbench/onboarding work into dev and fix the first end-to-end release blockers (2026-10-27). Preserve numeric OAuth receipt summaries with legacy readback, recognize canonical ChatGPT inventory IDs, and keep test solution/signup navigation, server bindings and public-form CORS within their intended environment.
+  Proof: 78 backend, 20 web and 398 marketing checks; two desktop/mobile local navigation journeys; frontend TypeScript/lint and 31 architecture boundaries. Read-only live inventory and Wrangler preflights identify concrete remaining deployment gaps.
+  Boundary: PR #668 merged eight prior commits into dev; CircleCI was pending. No deployment, migration or verified real host connection. Test Workers/database and Loader/sync binding prerequisites remain open; 20 documentation issues unchanged.
+  Trace: SPINE-ECO, SPINE-AUTH, SPINE-UI, SPINE-OPS. Evidence: `docs/evidence/2026-10-27/e2e-release-blocker-pass.md`.
+
+- **[SPINE-ECO · SPINE-OPS · SPINE-PROJ]** Make initial extraction and background sync resumable without false readiness (2026-10-27). Separate queued extraction from materialization, retain page/entity continuations and cumulative progress, preserve successful delta watermarks, recover queue failures and suppress unsupported full-source traversal. Full sync becomes eligible on the next scheduler sweep instead of waiting 36 hours.
+  Proof: 68 focused checks; Loader, Connector Sync and web TypeScript; 31 architecture boundaries; valid TOML. New test lint passes; existing implementation lint decreases from 262 to 240 errors.
+  Boundary: local provider/queue fixtures; no atomic KV ownership or Pipeline readback proof. Host installation/schema integration, entry-path data orchestration and live deployment remain pending; documentation baseline unchanged.
+  Trace: SPINE-ECO, SPINE-OPS, SPINE-PROJ. Evidence: `docs/evidence/2026-10-27/initial-data-and-background-sync.md`.
+
+- **[SPINE-UI · SPINE-AUTH]** Replace the onboarding questionnaire and instruction detour with automatic workbench entry (2026-10-27). Reuse/create the verified workspace, map the permitted solution profile, preserve saved context, refresh access and open the requested view without setup clicks. Add bounded retry and protect saved profiles from historical domain cookies.
+  Proof: 246 web checks, 20 browser matrix checks plus local Account Success landing; TypeScript, scoped lint and 31 architecture boundaries pass.
+  Boundary: local fixtures; actual host installation/return verification and separate schema integration remain pending. Unknown business classification stays unset. No deployment or migration; unchanged documentation baseline.
+  Trace: SPINE-UI, SPINE-AUTH. Evidence: `docs/evidence/2026-10-27/automatic-workbench-entry.md`.
+
+- **[SPINE-AUTH · SPINE-UI · SPINE-SEC]** Close signup identity reuse and make onboarding progress truthful and resumable (2026-10-27). Require sign-in for an existing email, retain normalized login, derive progress from verified membership, verify organization preferences before profile resume, and recover old onboarding links without repeating setup.
+  Proof: 177 web and 63 Gateway checks; 21 browser checks; web TypeScript, scoped lint and all 31 architecture boundaries pass.
+  Boundary: local SQLite/SDK-boundary and browser fixtures; separate integration commits and live organization/host proof remain pending. No deployment or migration; 20 unchanged documentation violations.
+  Trace: SPINE-AUTH, SPINE-UI, SPINE-SEC. Evidence: `docs/evidence/2026-10-27/next-blockers-and-onboarding-safeguards.md`.
+
+- **[SPINE-UI · SPINE-AUTH · SPINE-ECO]** Continue familiar SaaS onboarding through host connection (2026-10-27). Add verified organization selection, a compact host screen and requested-workbench status; preserve solution context and direct returning-user entry. Separate personal preferences from shared organization schema and make first-organization writes transactional.
+  Proof: 117 web and 48 Gateway checks, web TypeScript, scoped lint and 31 architecture boundaries; 19 browser checks across 16 solution entries and desktop/mobile accessibility.
+  Boundary: separate local-only onboarding/backend commits remain unavailable for integration. Schema generation/replication convergence and live host execution remain unproven; no deployment or migration.
+  Trace: SPINE-UI, SPINE-AUTH, SPINE-ECO. Evidence: `docs/evidence/2026-10-27/saas-onboarding-continuation.md`.
+
+
+- **[SPINE-UI · SPINE-AUTH · SPINE-TWIN]** Preserve subdomain intent through marketing, onboarding and the contextual Twin UI (2026-10-27). Expose all requested solution doors, derive distinct work profiles without repeated role/domain questions, keep recovery and Twin navigation in the selected domain, and reject mismatched composition context. Preserve existing shared views; document later cross-department expansion in any direction.
+  Proof: 396 marketing, 201 web, 36 Gateway and 16 work-profile tests; app TypeScript, scoped lint, architecture boundaries, all 16 host journeys and fixture onboarding checks.
+  Boundary: local/intercepted verification; effective membership policies remain authoritative, including current TAM restrictions; no deployment or live Twin execution claim.
+  Trace: SPINE-UI, SPINE-AUTH, SPINE-TWIN. Evidence: `docs/evidence/2026-10-27/subdomain-entry-and-shared-views.md`.
+
+- **[SPINE-UI · SPINE-AUTH]** Marketing and onboarding UX continuation (2026-10-27). Recover and reconcile the prior marketing patch; simplify the homepage example and platform navigation, bring the evaluation form forward with optional context, repair solution-host inquiry links and keyboard controls, and make onboarding a concise setup-to-workbench transition with recoverable save errors. Compact signup/login framing and correct the parent-company name.
+  Proof: 389 marketing and 59 web tests; both TypeScript checks; 29 browser checks across initial and targeted final runs; responsive and scoped axe checks; scoped lint and architecture boundaries.
+  Boundary: local synthetic-data and intercepted-submission checks; identity provider unavailable locally; no deployment or backend contract change.
+  Trace: SPINE-UI, SPINE-AUTH.
+  Evidence: `docs/evidence/2026-10-27/marketing-onboarding-ux.md`.
+
+- **[SPINE-UI]** Hide internal mapping codes from Workbench labels (2026-10-27). Remove redundant S2/S3/S4 badges, retain mappings as nonvisual metadata, and use plain labels for related layer/milestone references and Twin policy explanations.
+  Proof: 47 existing component tests; frontend TypeScript; architecture boundaries; desktop/mobile browser inspection; no mapping codes in Twin rendered text or accessible names.
+  Boundary: local presentation change; no deployment or backend contract change.
+  Trace: SPINE-UI.
+  Evidence: `docs/evidence/2026-10-27/workbench-internal-labels.md`.
+
+- **[SPINE-UI · SPINE-TWIN · SPINE-GOV]** Workbench frontend continuation (2026-10-27): prioritize work and unresolved signals, remove duplicate My Work/Twin chrome, group Twin navigation, disclose explanatory context on demand, and simplify shared empty views to a local-draft action. “Review plan” no longer approves before confirmation. Preserve real urgent signals and remove unsupported host/model/goal availability displays.
+  Proof: 54 targeted component tests; frontend TypeScript; architecture boundaries; twelve responsive browser/axe checks pass. Scoped lint: 0 errors, 46 existing explicit-any warnings.
+  Boundary: local fixtures only; unpublished work from four other sessions is not integrated; no deployment or production acceptance.
+  Trace: SPINE-UI, SPINE-TWIN, SPINE-GOV.
+  Evidence: `docs/evidence/2026-10-27/workbench-ux-takeover.md`.
 
 - **[SPINE-AUTH · SPINE-UI · SPINE-PROJ · SPINE-DOC]** Production external Workbench go-live evidence pack — Account Success as first **projection** (2026-10-24).
   Scope lock Gate A (prod fresh signup → `projection=account-success`) and Gate B (TEST-lane DEMO seed only);

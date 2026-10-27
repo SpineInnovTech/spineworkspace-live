@@ -69,37 +69,37 @@ const DEFAULT_WORKERS: WorkerNode[] = [
     id: "wk-us-east-01",
     region: "us-east-1",
     status: "healthy",
-    agents: 18,
-    cpu: 62,
-    mem: 58,
+    agents: 0,
+    cpu: 0,
+    mem: 0,
     version: "v2.4.1",
   },
   {
     id: "wk-us-west-01",
     region: "us-west-2",
     status: "healthy",
-    agents: 9,
-    cpu: 39,
-    mem: 44,
+    agents: 0,
+    cpu: 0,
+    mem: 0,
     version: "v2.4.1",
   },
   {
     id: "wk-eu-west-01",
     region: "eu-west-1",
-    status: "degraded",
-    agents: 3,
-    cpu: 88,
-    mem: 81,
-    version: "v2.3.9",
+    status: "healthy",
+    agents: 0,
+    cpu: 0,
+    mem: 0,
+    version: "v2.4.1",
   },
   {
     id: "wk-ap-south-01",
     region: "ap-south-1",
     status: "healthy",
-    agents: 4,
-    cpu: 28,
-    mem: 35,
-    version: "v2.4.0",
+    agents: 0,
+    cpu: 0,
+    mem: 0,
+    version: "v2.4.1",
   },
 ];
 
@@ -147,9 +147,9 @@ export function TwinAgentFleetTab({
         domain: triad.agents.primaryTwin.domain || triad.domain,
         status: "running",
         autonomy: "propose",
-        tasksToday: 384,
-        successRate: 98,
-        queueDepth: 2,
+        tasksToday: 0,
+        successRate: 0,
+        queueDepth: 0,
         worker: "wk-us-east-01",
         version: "v2.4.1",
       });
@@ -166,16 +166,16 @@ export function TwinAgentFleetTab({
         domain: sp.domain || triad.domain,
         status: idx === 0 ? "running" : idx % 2 === 0 ? "paused" : "running",
         autonomy: "propose",
-        tasksToday: 140 - idx * 25 > 0 ? 140 - idx * 25 : 42,
-        successRate: 95 - idx,
-        queueDepth: idx + 1,
+        tasksToday: 0,
+        successRate: 0,
+        queueDepth: 0,
         worker: idx % 2 === 0 ? "wk-us-east-01" : "wk-us-west-01",
         version: "v2.4.1",
       });
     });
 
     // 3. Core System Agents (representative sample)
-    triad.agents.core.slice(0, 3).forEach((coreAgent, idx) => {
+    triad.agents.core.slice(0, 3).forEach((coreAgent) => {
       if (seenIds.has(coreAgent.id)) return;
       seenIds.add(coreAgent.id);
       items.push({
@@ -185,9 +185,9 @@ export function TwinAgentFleetTab({
         domain: "system",
         status: "running",
         autonomy: "observe",
-        tasksToday: 850 + idx * 120,
-        successRate: 99,
-        queueDepth: 4 + idx,
+        tasksToday: 0,
+        successRate: 0,
+        queueDepth: 0,
         worker: "wk-us-east-01",
         version: "v2.4.1",
       });
@@ -196,14 +196,19 @@ export function TwinAgentFleetTab({
     return items;
   }, [triad]);
 
-  const [agents, setAgents] = useState<FleetAgentItem[]>(initialAgents);
+  const [statusOverrides, setStatusOverrides] = useState<Record<string, AgentStatus>>({});
+  const agents = useMemo<FleetAgentItem[]>(
+    () =>
+      initialAgents.map((agent) =>
+        statusOverrides[agent.id] ? { ...agent, status: statusOverrides[agent.id] } : agent
+      ),
+    [initialAgents, statusOverrides]
+  );
   const [workers] = useState<WorkerNode[]>(DEFAULT_WORKERS);
   const [deployingId, setDeployingId] = useState<string | null>(null);
 
   const updateAgentStatus = (id: string, newStatus: AgentStatus) => {
-    setAgents((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, status: newStatus } : a))
-    );
+    setStatusOverrides((prev) => ({ ...prev, [id]: newStatus }));
   };
 
   const handleDeployAgent = () => {

@@ -67,8 +67,7 @@ test.describe("Adversarial Challenge: Workbench IA, Onboarding & Routing", () =>
         await expect(page.locator("input[type='radio'][name='role']")).toHaveCount(0);
 
         // 3. Verify minimal inputs exist and are functional
-        const orgInput = page.getByLabel("Organization or personal workspace");
-        await expect(orgInput).toBeVisible();
+        await expect(page.getByText("Organization or personal workspace")).toHaveCount(0);
 
         const industrySelect = page.getByRole("combobox", { name: "Industry" });
         await expect(industrySelect).toBeVisible();
@@ -103,13 +102,10 @@ test.describe("Adversarial Challenge: Workbench IA, Onboarding & Routing", () =>
         timeout: 15_000,
       });
 
-      const submitButton = page.getByRole("button", { name: /Save role and continue/i });
-      const orgInput = page.getByLabel("Organization or personal workspace");
-      await orgInput.fill("");
+      const submitButton = page.getByRole("button", { name: /Continue to Workbench/i });
       await expect(submitButton).toBeDisabled();
 
-      // Now fill all required fields
-      await orgInput.fill("Empirical Challenger Corp");
+      // Now fill industry
       await page.getByRole("combobox", { name: "Industry" }).selectOption("saas");
       await expect(submitButton).toBeEnabled();
     });

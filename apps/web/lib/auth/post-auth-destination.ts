@@ -34,10 +34,17 @@ export function safeReturnTo(value: string | undefined | null): string {
   return contractSafeReturnTo(value, "/workspace");
 }
 
-export async function resolvePostAuthReturnTo(
+export interface PostAuthDestinationResult {
+  returnTo: string;
+  needsWorkProfile: boolean;
+  tenantId: string | null;
+  workProfile: { role?: string; projectionId?: string; [key: string]: unknown } | null;
+}
+
+export async function resolvePostAuthDestination(
   bearer: string,
   requested?: string | null
-): Promise<string> {
+): Promise<PostAuthDestinationResult> {
   const next = workspaceEntryPath(safeReturnTo(requested));
   const destination = (identity: GatewayIdentity) => identity.needs_work_profile || !identity.work_profile
     ? `/onboarding/welcome?next=${encodeURIComponent(next)}` : next;
@@ -65,7 +72,14 @@ export async function resolvePostAuthReturnTo(
       return identity;
     };
     const identity = await readIdentity();
-    if (tenantFromIdentity(identity)) return destination(identity);
+    if (tenantFromIdentity(identity)) {
+      return {
+        returnTo: destination(identity),
+        needsWorkProfile: Boolean(identity.needs_work_profile || !identity.work_profile),
+        tenantId: tenantFromIdentity(identity),
+        workProfile: identity.work_profile ?? null,
+      };
+    }
 
     // Identity was verified but has no membership. Gateway owns the creation
     // decision, IDs, and idempotency; neither the browser nor this BFF supplies
@@ -91,9 +105,22 @@ export async function resolvePostAuthReturnTo(
     }
     // Canvas remains authoritative for the requested projection. Tool setup
     // and discovery do not become prerequisites for an authorized workspace.
-    return destination(confirmed);
+    return {
+      returnTo: destination(confirmed),
+      needsWorkProfile: Boolean(confirmed.needs_work_profile || !confirmed.work_profile),
+      tenantId: tenantFromIdentity(confirmed),
+      workProfile: confirmed.work_profile ?? null,
+    };
   } catch (error) {
     if (error instanceof WorkspaceEntryError) throw error;
     throw new WorkspaceEntryError("workspace_unavailable", 503);
   }
+}
+
+export async function resolvePostAuthReturnTo(
+  bearer: string,
+  requested?: string | null
+): Promise<string> {
+  const result = await resolvePostAuthDestination(bearer, requested);
+  return result.returnTo;
 }

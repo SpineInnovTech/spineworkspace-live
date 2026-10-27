@@ -1,5 +1,5 @@
 import { InsightArticle } from "@/components/pages/insight-article";
-import { launchSolutionById, launchSolutionOrigin } from "@/lib/launch-solutions";
+import { launchSolutionById, launchSolutionHref } from "@/lib/launch-solutions";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 /**
@@ -45,7 +45,7 @@ export function TechnicalEscalationInsightPage() {
       closing="SpineWorkspace's Technical Account Success focus brings those questions into a shared review: what is known, what remains uncertain, who can decide and what evidence will confirm the outcome."
       cta={{
         label: "Explore Technical Account Success",
-        href: `${launchSolutionOrigin(launchSolutionById("technical-account-success"))}/`,
+        href: launchSolutionHref(launchSolutionById("technical-account-success")),
       }}
     />
   );

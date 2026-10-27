@@ -27,6 +27,7 @@
  * shapes, file counts, and content HASHES (for dedup) are captured. Chat and
  * memory stores are indexed as counts only — contents never leave the host.
  */
+import { hostModelObjects } from "./lib/host-model-observations.mjs";
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
@@ -706,9 +707,8 @@ if (args.includes("--snapshot")) {
 
 // --reports prints one envelope per host; --submit posts each envelope to the
 // gateway with the host's own minted credential (descope-accesskey:env:X in
-// config/hosts/host-adapters.json). report_id is deterministic per estate
-// content — resubmitting an unchanged estate is a server-side duplicate, a
-// changed estate mints a new report row. Credentials are never read into the
+// config/hosts/host-adapters.json). report_id identifies this capture, so retrying its payload is idempotent.
+// A later unchanged capture refreshes evidence without changing the content hash. Credentials are never read into the
 // report; the bearer key IS the signature (gateway binds host_adapter claim).
 const GATEWAY = process.env.IW_GATEWAY_URL || "https://gateway.spineworkspace.com";
 const ADAPTER_LIST = loadAdapters();
@@ -722,7 +722,8 @@ if (args.includes("--reports") || args.includes("--submit")) {
   const reportedAt = new Date().toISOString();
   for (const [host, e] of Object.entries(hosts)) {
     if (onlyHost && host !== onlyHost) continue;
-    const objectCount = (e.skills?.length || 0) + (e.plugins?.length || 0) + (e.context_files?.length || 0) +
+    const modelObjects = hostModelObjects(nodeList, host);
+    const objectCount = modelObjects.length + (e.skills?.length || 0) + (e.plugins?.length || 0) + (e.context_files?.length || 0) +
       (e.workflows?.length || 0) + (e.agents?.length || 0) + (e.memory_stores?.length || 0) +
       (e.chat_stores?.length || 0) + (e.accounts?.length || 0);
     if (!e.mcp_servers?.length && !objectCount) continue;
@@ -746,6 +747,7 @@ if (args.includes("--reports") || args.includes("--submit")) {
       };
     });
     const objects = [
+      ...modelObjects,
       ...(e.skills || []).map((s) => ({ object_type: "skill", object_key: `skill:${s}`, name: s })),
       ...(e.plugins || []).map((p) => ({ object_type: "plugin", object_key: `plugin:${p}`, name: p })),
       ...(e.context_files || []).map((c) => ({ object_type: "context", object_key: `context:${c.name}`, name: c.name })),
@@ -762,7 +764,7 @@ if (args.includes("--reports") || args.includes("--submit")) {
     const payload = {
       report: {
         schema_version: "host-estate-report/1",
-        report_id: `hr_${host}_${estateHash.slice(0, 24)}`,
+        report_id: `hr_${createHash("sha256").update(`${host}:${reportedAt}:${estateHash}`).digest("hex")}`,
         host,
         reported_at: reportedAt,
         summary: {

@@ -1,83 +1,77 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-
-import { InquiryForm } from "@/components/inquiry-form";
-import { PageHero } from "@/components/page-hero";
+import { redirect } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote } from "@/components/product-sections";
+import { PageHero } from "@/components/page-hero";
+import { MagicCard } from "@/components/ui/magic-card";
+import { LAUNCH_SOLUTIONS, launchSolutionByApexPath } from "@/lib/launch-solutions";
+import { lensSignUpUrl } from "@/lib/workspace-lenses";
 import { ROUTE_HERO } from "@/lib/route-content";
-const hero = ROUTE_HERO["/get-started"];
+import { SITE_LINKS } from "@/lib/site-links";
 
+const hero = ROUTE_HERO["/get-started"];
 export const metadata: Metadata = {
   title: hero.title,
   description: hero.description,
   alternates: { canonical: "/get-started" },
-  openGraph: {
-    title: hero.title,
-    description: hero.description,
-    url: "/get-started",
-  },
 };
 
-const NEXT_STEPS = [
-  { title: "Review the fit", body: "Discuss the responsibility, required context and systems involved." },
-  {
-    title: "Establish the scope",
-    body: "Confirm supported access paths, available capabilities, review conditions and commercial terms.",
-  },
-  {
-    title: "Define useful evidence",
-    body: "Agree what the evaluation should demonstrate and how to assess the result.",
-  },
-] as const;
+type EntryParams = Record<string, string | string[] | undefined>;
+export default async function GetStartedPage({
+  searchParams,
+}: {
+  searchParams: Promise<EntryParams>;
+}) {
+  const params = await searchParams;
+  const candidate = params.solution ?? params.entry_domain ?? params.workflow ?? params.domain;
+  const solution =
+    typeof candidate === "string" ? launchSolutionByApexPath(`/solutions/${candidate}`) : null;
+  // Only registry-backed destinations may leave marketing; preserve the chosen domain.
+  if (solution) redirect(lensSignUpUrl(solution.hostLabel));
 
-export default function GetStartedPage() {
   return (
     <ProductFrame>
-      <PageHero hero={hero} />
-
-      <section className="ws-content-section" aria-labelledby="get-started-form-title">
-        <div className="ws-content-section-inner">
-          <header className="ws-content-section-heading">
-            <span>01</span>
-            <h2 id="get-started-form-title">Tell us where to begin.</h2>
-          </header>
-          {/* Section 26.G: editable query preselection; form never fakes
-              success and posts to no fabricated destination. */}
-          <Suspense fallback={null}>
-            <InquiryForm variant="evaluation" />
-          </Suspense>
-        </div>
-      </section>
-
-      <section className="ws-content-section ws-content-section-soft" aria-labelledby="get-started-next-title">
-        <div className="ws-content-section-inner">
-          <header className="ws-content-section-heading">
-            <span>02</span>
-            <h2 id="get-started-next-title">What happens next</h2>
-          </header>
-          <div className="ws-card-grid">
-            {NEXT_STEPS.map((step) => (
-              <article className="ws-content-card" key={step.title}>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
-              </article>
+      <PageHero
+        badge="Get started"
+        headline="Your team. Your workspace."
+        subhead="Choose where you work. We'll carry it through signup."
+      />
+      <section className="px-5 pb-20 sm:px-8" aria-label="Choose your workspace">
+        <div className="mx-auto max-w-[1180px]">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {LAUNCH_SOLUTIONS.map((item) => (
+              <MagicCard key={item.id} innerClassName="p-0">
+                <Link
+                  href={lensSignUpUrl(item.hostLabel)}
+                  className="flex min-h-24 items-center justify-between gap-3 p-5 text-sm font-semibold text-[#122d4c] focus-visible:outline-2 focus-visible:outline-blue-600"
+                >
+                  {item.navLabel}
+                  <ArrowRight size={17} className="shrink-0 text-[#006fe8]" aria-hidden />
+                </Link>
+              </MagicCard>
             ))}
           </div>
-          <p className="ws-home-note">
-            Evaluating as a design partner? Tell us what you want to learn and how your team could help
-            evaluate a concrete workflow. Participation and scope can be discussed as part of the same
-            inquiry.
+          <p className="mt-8 text-center text-sm text-[#526479]">
+            Already have an account?{" "}
+            <Link
+              href={`${SITE_LINKS.app}/login`}
+              className="inline-flex min-h-11 items-center font-semibold text-[#0055b8] underline-offset-4 hover:underline"
+            >
+              Log in
+            </Link>
           </p>
-          <Link className="ws-story-link" href="/contact">
-            Ask a question first <ArrowRight size={15} />
-          </Link>
+          <p className="mt-2 text-center text-sm text-[#526479]">
+            Need help choosing?{" "}
+            <Link
+              href="/contact?topic=evaluation"
+              className="inline-flex min-h-11 items-center font-semibold text-[#0055b8] underline-offset-4 hover:underline"
+            >
+              Talk to us
+            </Link>
+          </p>
         </div>
       </section>
-
-      <ClaimNote />
     </ProductFrame>
   );
 }

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
+import { cleanup, render, screen, fireEvent, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CanvasSurface } from "./canvas-surface";
 import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
@@ -221,9 +221,10 @@ describe("CanvasSurface (Coda / Superhuman Docs-Inspired Architecture)", () => {
     expect(screen.getByText("Revenue & Deal Room")).toBeTruthy();
 
     // Apply Deal Closing Room template
-    const applyBtns = screen.getAllByRole("button", { name: /Apply Template/i });
-    // Index 1 corresponds to Deal Closing Room
-    fireEvent.click(applyBtns[1]);
+    const dealCard = screen.getByText("Revenue & Deal Room").closest("div.rounded-lg")!;
+    const applyBtn = within(dealCard as HTMLElement).getByRole("button", { name: /Apply Template/i });
+    fireEvent.click(applyBtn);
+
 
     // Deal room blocks now rendered
     expect(screen.getByText(/Acme Deal Workspace · Deal Closing Room/i)).toBeTruthy();

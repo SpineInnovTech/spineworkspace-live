@@ -8,7 +8,6 @@ import {
   FileCode,
   FileText,
   LayoutDashboard,
-  Library,
   Share2,
   Table as TableIcon,
   Workflow,
@@ -35,7 +34,7 @@ export function BlueprintModeBar({
   activeMode: WorkbenchMode;
   onModeChange: (mode: WorkbenchMode) => void;
   unavailable?: Partial<Record<WorkbenchMode, string>>;
-  onOpenLibrary: () => void;
+  onOpenLibrary?: () => void;
 }) {
   const id = useId();
   function keyboard(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -56,13 +55,13 @@ export function BlueprintModeBar({
   }
   return (
     <div
-      className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-card/70 px-4 py-2.5"
+      className="flex shrink-0 items-center justify-start border-b border-border/60 bg-transparent px-4 py-2 sm:px-6"
       data-testid="blueprint-mode-bar"
     >
       <div
         role="tablist"
         aria-label="Workbench modes"
-        className="flex min-w-0 max-w-full flex-wrap gap-1 rounded-lg border border-border/80 bg-muted/40 p-1"
+        className="flex min-w-0 max-w-full flex-wrap gap-1 rounded-2xl border border-slate-200/80 bg-white/90 p-1 shadow-xs backdrop-blur-sm dark:border-border dark:bg-card"
       >
         {WORKBENCH_MODES.map((mode, index) => {
           const Icon = ICONS[mode.id],
@@ -81,10 +80,10 @@ export function BlueprintModeBar({
               onClick={() => onModeChange(mode.id)}
               onKeyDown={(event) => keyboard(event, index)}
               className={cn(
-                "flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-primary",
+                "flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-1 text-xs font-medium transition-all focus-visible:outline-2 focus-visible:outline-primary",
                 active
-                  ? "bg-background font-semibold text-foreground shadow-xs ring-1 ring-border"
-                  : "text-muted-foreground hover:bg-background/50 hover:text-foreground"
+                  ? "bg-[#EBF7FF] font-semibold text-[#006FE8] shadow-xs ring-1 ring-[#CBE5FA] dark:bg-primary/20 dark:text-primary dark:ring-primary/40"
+                  : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 dark:text-muted-foreground dark:hover:bg-muted dark:hover:text-foreground"
               )}
             >
               <Icon className="size-3.5" aria-hidden="true" />
@@ -94,14 +93,6 @@ export function BlueprintModeBar({
           );
         })}
       </div>
-      <button
-        type="button"
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium focus-visible:outline-2 focus-visible:outline-primary"
-        onClick={onOpenLibrary}
-      >
-        <Library size={14} aria-hidden="true" />
-        Library
-      </button>
     </div>
   );
 }
