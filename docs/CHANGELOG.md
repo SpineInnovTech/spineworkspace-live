@@ -22,6 +22,11 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI · SPINE-AUTH]** Replace the onboarding questionnaire and instruction detour with automatic workbench entry (2026-10-27). Reuse/create the verified workspace, map the permitted solution profile, preserve saved context, refresh access and open the requested view without setup clicks. Add bounded retry and protect saved profiles from historical domain cookies.
+  Proof: 246 web checks, 20 browser matrix checks plus local Account Success landing; TypeScript, scoped lint and 31 architecture boundaries pass.
+  Boundary: local fixtures; actual host installation/return verification and separate schema integration remain pending. Unknown business classification stays unset. No deployment or migration; unchanged documentation baseline.
+  Trace: SPINE-UI, SPINE-AUTH. Evidence: `docs/evidence/2026-10-27/automatic-workbench-entry.md`.
+
 - **[SPINE-AUTH · SPINE-UI · SPINE-SEC]** Close signup identity reuse and make onboarding progress truthful and resumable (2026-10-27). Require sign-in for an existing email, retain normalized login, derive progress from verified membership, verify organization preferences before profile resume, and recover old onboarding links without repeating setup.
   Proof: 177 web and 63 Gateway checks; 21 browser checks; web TypeScript, scoped lint and all 31 architecture boundaries pass.
   Boundary: local SQLite/SDK-boundary and browser fixtures; separate integration commits and live organization/host proof remain pending. No deployment or migration; 20 unchanged documentation violations.

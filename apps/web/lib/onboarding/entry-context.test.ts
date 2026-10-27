@@ -3,6 +3,10 @@ import { onboardingEntryDomain } from "./entry-context";
 
 describe("onboarding domain continuity", () => {
   const stale = new Headers({ cookie: "spine_entry_domain=account-success" });
+  it("does not promote a historical cookie into a new profile selection", () => {
+    expect(onboardingEntryDomain({}, stale, "/workspace/my-work")).toBeNull();
+    expect(onboardingEntryDomain({}, stale)).toBeNull();
+  });
   it.each([
     ["/workspace/work/sales/dashboard", "sales"],
     ["/workspace/my-work?projection=finance", "finance"],
@@ -12,11 +16,30 @@ describe("onboarding domain continuity", () => {
     expect(onboardingEntryDomain({}, stale, next)).toBe(domain);
   });
   it("keeps an explicit current solution and recognizes the host hint", () => {
-    expect(onboardingEntryDomain({ solution: "content" }, stale, "/workspace/work/sales/dashboard")).toBe("content");
-    expect(onboardingEntryDomain({}, new Headers({ cookie: "spine_entry_domain=sales", "x-spine-domain": "ops" }))).toBe("ops");
+    expect(
+      onboardingEntryDomain({ solution: "content" }, stale, "/workspace/work/sales/dashboard")
+    ).toBe("content");
+    expect(
+      onboardingEntryDomain(
+        {},
+        new Headers({ cookie: "spine_entry_domain=sales", "x-spine-domain": "ops" })
+      )
+    ).toBe("ops");
   });
   it("ignores invalid and malformed hints without inventing a domain", () => {
-    expect(onboardingEntryDomain({}, new Headers({ cookie: "spine_entry_domain=%ZZ" }), "https://evil.test/workspace/work/sales/dashboard")).toBeNull();
-    expect(onboardingEntryDomain({ solution: "unknown" }, new Headers(), "/workspace/work/sales/../../admin")).toBeNull();
+    expect(
+      onboardingEntryDomain(
+        {},
+        new Headers({ cookie: "spine_entry_domain=%ZZ" }),
+        "https://evil.test/workspace/work/sales/dashboard"
+      )
+    ).toBeNull();
+    expect(
+      onboardingEntryDomain(
+        { solution: "unknown" },
+        new Headers(),
+        "/workspace/work/sales/../../admin"
+      )
+    ).toBeNull();
   });
 });

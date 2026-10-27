@@ -1,14 +1,8 @@
 /** Authenticated onboarding; identity and tenant are always resolved server-side. */
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import {
-  crossAuthLink,
-  resolveMarketingAuthEntry,
-  domainFromWorkspaceEntryPath,
-} from "@/lib/auth/marketing-entry";
+import { crossAuthLink, resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
 import { onboardingEntryDomain } from "@/lib/onboarding/entry-context";
-import { ConnectOnboarding } from "@/components/onboarding/connect-onboarding";
-import { resolveSolutionEntry } from "@spineworkspace/workbench-config";
 import { DiscoverOnboarding } from "@/components/onboarding/discover-onboarding";
 import { onboardingStepForRoute, ONBOARDING_ROUTE_SEGMENTS } from "@/lib/onboarding/routes";
 import { onboardingStepMeta } from "@/lib/onboarding/steps";
@@ -62,39 +56,7 @@ export default async function OnboardingStepPage({
         </a>
       </main>
     );
-  const user = identity.user;
-  if (step === "welcome") {
-    const requestedDomain = domainFromWorkspaceEntryPath(next);
-    // Resume the same saved solution; a newly selected solution still needs
-    // its own permitted profile mapping. No repeated preference questions.
-    if (
-      user.tenantId &&
-      !user.needsTenantSelection &&
-      !user.needsWorkProfile &&
-      user.workProfile &&
-      (!requestedDomain || requestedDomain === user.workProfile.projectionId)
-    ) {
-      redirect(
-        `/onboarding/connect?${new URLSearchParams({ next, ...(entryDomain ? { entry_domain: entryDomain } : {}) })}`
-      );
-    }
-    return <DiscoverOnboarding nextPath={next} entryDomain={entryDomain} />;
-  }
-  // Old wizard links resume the current flow with their destination intact.
-  if (!user.tenantId || user.needsTenantSelection || user.needsWorkProfile || !user.workProfile)
-    redirect(welcome);
-  if (step === "connect")
-    return (
-      <ConnectOnboarding
-        nextPath={next}
-        organization={user.tenantName}
-        domainLabel={
-          resolveSolutionEntry(domainFromWorkspaceEntryPath(next) ?? user.workProfile.projectionId)
-            ?.title ?? "Your workbench"
-        }
-      />
-    );
-  redirect(
-    `/onboarding/connect?${new URLSearchParams({ next, ...(entryDomain ? { entry_domain: entryDomain } : {}) })}`
-  );
+  // Every old setup URL resumes the same automatic entry. The client refreshes
+  // verified progress before navigation, so a missing cookie cannot loop here.
+  return <DiscoverOnboarding nextPath={next} entryDomain={entryDomain} />;
 }

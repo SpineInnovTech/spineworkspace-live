@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
   let operatingProfile = null;
   const bearer = bearerFromRequestHeaders(request.headers);
   const origin = configuredGatewayOrigin();
-  if (bearer && origin) {
+  if (bearer && origin && request.nextUrl.searchParams.get("mode") !== "entry") {
     try {
       const profileRes = await (
         await resolveGatewayFetcher()
