@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote } from "@/components/product-sections";
-import { LAUNCH_SOLUTIONS, launchSolutionOrigin } from "@/lib/launch-solutions";
+import { LAUNCH_SOLUTIONS, launchSolutionHref } from "@/lib/launch-solutions";
 import { domainDoorContent } from "@/lib/domain-door-content";
 
 const GROUPS = [
@@ -25,7 +25,7 @@ export function SolutionsOverviewPage() {
         <h2 id={`solution-group-${index}`} className="mb-6 text-2xl font-semibold text-[#032D60]">{group.title}</h2>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {group.ids.map((id) => LAUNCH_SOLUTIONS.find((solution) => solution.id === id)!).map((solution) => {
-            const href = `${launchSolutionOrigin(solution)}/`;
+            const href = launchSolutionHref(solution);
             return <article key={solution.id} className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[#D6E8F8] bg-white p-6">
               <div><h3 className="text-lg font-semibold text-[#032D60]">{solution.navLabel}</h3><p className="mt-1 break-words text-xs text-[#526479]">{solution.hostLabel}.spineworkspace.com</p></div>
               <p className="text-sm leading-relaxed text-[#4E607A]">{domainDoorContent(solution.id).hero.description}</p>

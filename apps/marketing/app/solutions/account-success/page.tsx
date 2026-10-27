@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
 
 import { DomainDoor } from "@/components/domain-door";
-import { launchSolutionByApexPath, launchSolutionOrigin } from "@/lib/launch-solutions";
+import { launchSolutionByApexPath, launchSolutionHref } from "@/lib/launch-solutions";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 const PATH = "/solutions/account-success" as const;
@@ -29,5 +29,5 @@ export default async function Page({
     return <DomainDoor id={door.id} />;
   }
 
-  permanentRedirect(`${launchSolutionOrigin(door)}/`);
+  permanentRedirect(launchSolutionHref(door));
 }

@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { DomainDoor } from "@/components/domain-door";
 import {
   launchSolutionByApexPath,
-  launchSolutionOrigin,
+  launchSolutionHref,
   type LaunchSolutionId,
 } from "@/lib/launch-solutions";
 import { ROUTE_HERO } from "@/lib/route-content";
@@ -60,5 +60,5 @@ export default async function Page({ params, searchParams }: Props) {
   }
 
   // In production apex navigation, permanentRedirect to subdomain door
-  permanentRedirect(`${launchSolutionOrigin(door)}/`);
+  permanentRedirect(launchSolutionHref(door));
 }

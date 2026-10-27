@@ -7,6 +7,7 @@
  * by the integration tests in gateway.test.ts.
  */
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
 import {
   PUBLIC_FORM_PATHS,
   isPublicFormPath,
@@ -110,4 +111,18 @@ describe("publicFormPreflight — OPTIONS for the form routes", () => {
     expect(res!.headers.get("Access-Control-Allow-Methods")).not.toContain("GET");
     expect(res!.headers.get("Access-Control-Allow-Methods")).not.toContain("DELETE");
   });
+});
+
+it("keeps configured TEST marketing form access separate from credentialed app access", () => {
+  const config = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+  const testVars = config.split("[env.test.vars]")[1].split(/\n\[/)[0];
+  const read = (key: string) => parseAllowedOrigins(testVars.match(new RegExp(`^${key} = "([^"\\n]*)"`, "m"))?.[1] || "");
+  const appOrigins = read("ALLOWED_ORIGINS"), formOrigins = read("PUBLIC_FORM_ORIGINS");
+  const marketing = "https://marketing-site.test.spineworkspace.com";
+  expect(appOrigins).toContain("https://app.test.spineworkspace.com");
+  expect(appOrigins).not.toContain(marketing);
+  expect(formOrigins).toContain(marketing);
+  const preflight = publicFormPreflight(reqWithOrigin(marketing, "OPTIONS"), formOrigins);
+  expect(preflight?.status).toBe(204);
+  expect(preflight?.headers.get("Access-Control-Allow-Credentials")).toBeNull();
 });

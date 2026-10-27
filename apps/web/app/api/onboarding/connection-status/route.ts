@@ -77,7 +77,7 @@ export async function GET(request: NextRequest) {
   const hosts = Array.isArray(reports?.hosts) ? reports.hosts.map(record) : null;
   const report = hosts?.find(
     (host) =>
-      host.id === "chatgpt" &&
+      (host.id === "openai-chatgpt" || host.id === "chatgpt") &&
       host.state === "reported" &&
       typeof host.report_id === "string" &&
       typeof host.received_at === "string"

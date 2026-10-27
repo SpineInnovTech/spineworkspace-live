@@ -9,7 +9,7 @@
  */
 
 import { resolveSolutionEntry } from "@spineworkspace/workbench-config";
-import { subdomainWorkspaceUrl } from "./runtime-url-bindings";
+import { subdomainWorkspaceUrl, solutionWorkspaceUrl } from "./runtime-url-bindings";
 import type { SolutionDomain } from "./solution-domain-views";
 
 export type LaunchSolutionId =
@@ -250,11 +250,16 @@ export function launchSolutionOrigin(solution: LaunchSolution): string {
   return subdomainWorkspaceUrl(solution.hostLabel);
 }
 
+/** Environment-aware entry; TEST and previews do not escape to production. */
+export function launchSolutionHref(solution: LaunchSolution): string {
+  return solutionWorkspaceUrl(solution.hostLabel, solution.apexPath);
+}
+
 /** All public solution doors, including the founder hostname inventory. */
 export function launchSolutionNavChildren(): { label: string; href: string }[] {
   return LAUNCH_SOLUTIONS.map((s) => ({
     label: s.navLabel,
-    href: `${launchSolutionOrigin(s)}/`,
+    href: launchSolutionHref(s),
   }));
 }
 
@@ -265,5 +270,5 @@ export function launchSolutionNavChildren(): { label: string; href: string }[] {
 export function launchSolutionApexRedirect(pathname: string): string | null {
   const match = launchSolutionByApexPath(pathname);
   if (!match) return null;
-  return `${launchSolutionOrigin(match)}/`;
+  return launchSolutionHref(match);
 }

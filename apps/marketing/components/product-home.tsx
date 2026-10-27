@@ -8,7 +8,7 @@ import { MarketingCtaLink } from "@/components/marketing-cta";
 import { ClaimNote } from "@/components/product-sections";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { MagicCard } from "@/components/ui/magic-card";
-import { launchSolutionById, launchSolutionOrigin } from "@/lib/launch-solutions";
+import { launchSolutionById, launchSolutionHref } from "@/lib/launch-solutions";
 import { MARKETING_HOME } from "@/lib/marketing-home-content";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
@@ -20,8 +20,8 @@ import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 const HERO = MARKETING_POSITIONING.hero;
 const HOME = MARKETING_HOME;
 
-const accountDoor = `${launchSolutionOrigin(launchSolutionById("account-success"))}/`;
-const technicalDoor = `${launchSolutionOrigin(launchSolutionById("technical-account-success"))}/`;
+const accountDoor = launchSolutionHref(launchSolutionById("account-success"));
+const technicalDoor = launchSolutionHref(launchSolutionById("technical-account-success"));
 
 export function ProductHome() {
   return (

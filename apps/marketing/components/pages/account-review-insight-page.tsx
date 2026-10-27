@@ -1,5 +1,5 @@
 import { InsightArticle } from "@/components/pages/insight-article";
-import { launchSolutionById, launchSolutionOrigin } from "@/lib/launch-solutions";
+import { launchSolutionById, launchSolutionHref } from "@/lib/launch-solutions";
 import { ROUTE_HERO } from "@/lib/route-content";
 
 /**
@@ -47,7 +47,7 @@ export function AccountReviewInsightPage() {
       closing="This is the workflow SpineWorkspace is designed around: permitted context, AI preparation, human judgment and an outcome that stays connected to the account. The supported sources and operations need to be established for each evaluation."
       cta={{
         label: "Explore Account Success",
-        href: `${launchSolutionOrigin(launchSolutionById("account-success"))}/`,
+        href: launchSolutionHref(launchSolutionById("account-success")),
       }}
     />
   );

@@ -72,11 +72,11 @@ it("requires a persisted report receipt, not just a reported flag", async () => 
   mocks.gateway.mockResolvedValue(Response.json({ hosts: [{ id: "chatgpt", state: "reported" }] }));
   expect((await (await GET(request())).json()).host.report).toBe("waiting");
 });
-it("reports persisted host evidence without implying a data sync", async () => {
+it.each(["openai-chatgpt", "chatgpt"])("reports persisted %s evidence without implying a data sync", async (hostId) => {
   mocks.gateway.mockResolvedValue(
     Response.json({
       hosts: [
-        { id: "chatgpt", state: "reported", report_id: "r", received_at: "2026-10-27T00:00:00Z" },
+        { id: hostId, state: "reported", report_id: "r", received_at: "2026-10-27T00:00:00Z" },
       ],
     })
   );
@@ -111,4 +111,9 @@ it("checks the requested authorized domain and view, independently of the saved 
   expect(mocks.projection).toHaveBeenCalledWith(
     expect.objectContaining({ projectionId: "marketing", viewPath: "campaigns" })
   );
+});
+
+it("does not guess a ChatGPT connection from an arbitrary dynamic client receipt", async()=>{
+  mocks.gateway.mockResolvedValue(Response.json({hosts:[{id:"dyn_openai_lookalike",state:"reported",report_id:"r",received_at:"2026-10-27T00:00:00Z"}]}));
+  expect((await (await GET(request())).json()).host.report).toBe("waiting");
 });

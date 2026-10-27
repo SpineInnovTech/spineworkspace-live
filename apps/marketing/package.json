@@ -10,8 +10,8 @@
     "test:e2e": "playwright test --config=playwright.config.ts",
     "verify:auth-entry": "node scripts/verify-auth-entry.mjs",
     "typecheck": "tsc --noEmit",
-    "build:cf:test": "opennextjs-cloudflare build --env test",
-    "build:cf:prod": "opennextjs-cloudflare build --env prod",
+    "build:cf:test": "WEB_APP_URL=https://app.test.spineworkspace.com NEXT_PUBLIC_WEB_URL=https://app.test.spineworkspace.com AUTH_ORIGIN=https://auth.test.spineworkspace.com NEXT_PUBLIC_AUTH_ORIGIN=https://auth.test.spineworkspace.com SPINE_WORKSPACE_APEX=https://marketing-site.test.spineworkspace.com NEXT_PUBLIC_SPINE_WORKSPACE_APEX=https://marketing-site.test.spineworkspace.com GATEWAY_URL=https://gateway.test.spineworkspace.com opennextjs-cloudflare build --env test",
+    "build:cf:prod": "WEB_APP_URL=https://app.spineworkspace.com NEXT_PUBLIC_WEB_URL=https://app.spineworkspace.com AUTH_ORIGIN=https://auth.spineworkspace.com NEXT_PUBLIC_AUTH_ORIGIN=https://auth.spineworkspace.com SPINE_WORKSPACE_APEX=https://spineworkspace.com NEXT_PUBLIC_SPINE_WORKSPACE_APEX=https://spineworkspace.com GATEWAY_URL=https://gateway.spineworkspace.com opennextjs-cloudflare build --env prod",
     "deploy:cf:test": "pnpm test && pnpm typecheck && pnpm build:cf:test && opennextjs-cloudflare deploy --env test",
     "deploy:cf:prod": "pnpm test && pnpm typecheck && pnpm build:cf:prod && opennextjs-cloudflare deploy --env prod"
   },

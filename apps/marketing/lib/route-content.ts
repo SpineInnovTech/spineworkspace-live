@@ -12,12 +12,12 @@
  * Launch solution detail CTAs point at subdomain DomainDoors.
  */
 
-import { launchSolutionById, launchSolutionOrigin } from "./launch-solutions";
+import { launchSolutionById, launchSolutionHref } from "./launch-solutions";
 
 function launchDoorHref(
   id: Parameters<typeof launchSolutionById>[0],
 ): string {
-  return `${launchSolutionOrigin(launchSolutionById(id))}/`;
+  return launchSolutionHref(launchSolutionById(id));
 }
 
 export type HeroCta = { label: string; href: string };
