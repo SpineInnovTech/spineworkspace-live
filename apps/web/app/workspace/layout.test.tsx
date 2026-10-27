@@ -8,6 +8,7 @@ vi.mock("@/lib/server/workspace-identity", () => ({ readWorkspaceIdentity: bound
 vi.mock("@/components/providers/department-provider", () => ({ DepartmentProvider: ({ children, departmentSlug }: { children: React.ReactNode; departmentSlug: string }) => <div data-testid="department" data-department={departmentSlug}>{children}</div> }));
 vi.mock("@/components/shell/ia-app-shell", () => ({ IAAppShell: ({ children }: { children: React.ReactNode }) => children }));
 import WorkspaceLayout from "./layout";
+import { encodeOnboardingState } from "@/lib/onboarding/server-state";
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 const content = <p>Protected work</p>;
 const actor = { userId: "verified", tenantId: "dynamic", needsTenantSelection: false, needsWorkProfile: false, accessibleDomains: ["sales", "personal"], workProfile: { role: "sales-rep", projectionId: "sales" } };
@@ -39,5 +40,15 @@ describe("workspace membership and role gate", () => {
     render(await WorkspaceLayout({ children: content }));
     expect(screen.getByText("Workspace membership required")).toBeTruthy();
     expect(screen.queryByText("Protected work")).toBeNull();
+  });
+  it("denies a revoked membership despite previously verified progress", async () => {
+    const originalCookie=boundary.incoming.get("cookie")!;
+    boundary.incoming.set("cookie",`DS=fixture; iw_onboarding=${await encodeOnboardingState({completed:false,profileReady:true,principalId:actor.userId,tenantId:actor.tenantId,steps:{},profile:actor.workProfile})}`);
+    try {
+      boundary.read.mockResolvedValue({status:403,user:null});
+      render(await WorkspaceLayout({children:content}));
+      expect(screen.getByRole("alert")).toBeTruthy();
+      expect(screen.queryByText("Protected work")).toBeNull();
+    } finally {boundary.incoming.set("cookie",originalCookie);}
   });
 });

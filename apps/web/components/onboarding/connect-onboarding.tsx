@@ -34,6 +34,8 @@ export function ConnectOnboarding({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [profileReady, setProfileReady] = useState(false);
+  const [progressError, setProgressError] = useState<string | null>(null);
   const sequence = useRef(0);
   const refresh = useCallback(async () => {
     const current = ++sequence.current;
@@ -41,6 +43,9 @@ export function ConnectOnboarding({
     setError(null);
     setData(null);
     setCopied(false);
+    setProgressError(null);
+    setProfileReady(false);
+    setSchema("checking");
     const [connection, organizationSchema] = await Promise.allSettled([
       fetch(
         `/api/onboarding/connection-status?${new URLSearchParams({ next: safeWorkspacePath(nextPath) ? nextPath : "/workspace/my-work" })}`,
@@ -52,6 +57,23 @@ export function ConnectOnboarding({
         cache: "no-store",
         signal: AbortSignal.timeout(15000),
       }),
+      fetch("/api/onboarding/state", { cache: "no-store", signal: AbortSignal.timeout(10000) })
+        .then(async (response) => {
+          const result = response.ok
+            ? ((await response.json().catch(() => null)) as {
+                state?: { profileReady?: boolean };
+              } | null)
+            : null;
+          if (current !== sequence.current) return;
+          setProfileReady(result?.state?.profileReady === true);
+          if (!result?.state?.profileReady)
+            setProgressError("We couldn't verify workspace access. Refresh or sign in again.");
+        })
+        .catch(() => {
+          if (current !== sequence.current) return;
+          setProfileReady(false);
+          setProgressError("We couldn't verify workspace access. Refresh or sign in again.");
+        }),
     ]);
     if (current !== sequence.current) return;
     try {
@@ -70,9 +92,7 @@ export function ConnectOnboarding({
       setData(result);
     } catch {
       if (current === sequence.current)
-        setError(
-          "We couldn't check your connections. You can retry or continue to your workspace."
-        );
+        setError("We couldn't check your connections. Refresh to try again.");
     } finally {
       if (current === sequence.current) setLoading(false);
     }
@@ -219,10 +239,18 @@ export function ConnectOnboarding({
               )}
             </Button>
           </div>
-          {error ? (
+          {progressError || error ? (
             <p role="alert" className="text-sm text-destructive">
-              {error}
+              {progressError || error}
             </p>
+          ) : null}
+          {progressError ? (
+            <a
+              className="text-sm text-primary underline"
+              href={`/login?next=${encodeURIComponent(next)}`}
+            >
+              Sign in
+            </a>
           ) : null}
           <details className="text-xs text-[#526479] dark:text-slate-400">
             <summary className="cursor-pointer">Workspace setup details</summary>
@@ -239,12 +267,18 @@ export function ConnectOnboarding({
             </p>
           </details>
           <div className="border-t pt-5">
-            <Button asChild size="lg" className="w-full gap-2">
-              <a href={next}>
-                Continue to workbench
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </a>
-            </Button>
+            {profileReady ? (
+              <Button asChild size="lg" className="w-full gap-2">
+                <a href={next}>
+                  Continue to workbench
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </a>
+              </Button>
+            ) : (
+              <Button disabled size="lg" className="w-full">
+                {progressError ? "Workspace verification needed" : "Checking workspace access…"}
+              </Button>
+            )}
             <p className="mt-3 text-center text-xs text-[#526479] dark:text-slate-400">
               You can finish connecting from your workspace.
             </p>

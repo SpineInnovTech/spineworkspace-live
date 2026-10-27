@@ -13,6 +13,8 @@
  *   GET    → { authenticated: boolean } (presence check, not validation)
  */
 
+import { workProfileFromMetadata } from "@spineworkspace/workbench-config";
+import { verifiedOnboardingProgress } from "@/lib/onboarding/verified-progress";
 import { NextRequest, NextResponse } from "next/server";
 import { createSdk } from "@descope/nextjs-sdk/server";
 import { PLATFORM_SESSION_COOKIE, readCookieValue } from "@/lib/session";
@@ -124,23 +126,14 @@ export async function POST(request: NextRequest) {
     maxAge,
   });
 
-  // Returning user with existing work profile: mint signed completed iw_onboarding cookie
-  if (!destResult.needsWorkProfile && destResult.workProfile) {
-    const onboardingCookieValue = await encodeOnboardingState({
-      completed: true,
-      tenantId: destResult.tenantId,
-      steps: {
-        identity: { completed: true, skipped: false },
-        organization: { completed: true, skipped: false },
-        role: { completed: true, skipped: false },
-      },
-      profile: {
-        role: destResult.workProfile.role,
-        department: destResult.workProfile.projectionId,
-      },
-    });
-    response.cookies.set(ONBOARDING_COOKIE, onboardingCookieValue, onboardingCookieOptions(maxAge));
-  }
+  // Replace progress on every sign-in, including a new identity on a browser
+  // that still carries another organization's old completion cookie.
+  const onboardingCookieValue = await encodeOnboardingState(verifiedOnboardingProgress({
+    userId: validated.userId,
+    tenantId: destResult.tenantId,
+    workProfile: destResult.needsWorkProfile ? null : workProfileFromMetadata({work_profile:destResult.workProfile}),
+  }));
+  response.cookies.set(ONBOARDING_COOKIE, onboardingCookieValue, onboardingCookieOptions(maxAge));
 
   return response;
 }

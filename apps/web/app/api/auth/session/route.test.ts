@@ -12,6 +12,7 @@ vi.mock("@/lib/auth/post-auth-destination", async (original) => ({
   resolvePostAuthDestination: dependencies.destination,
 }));
 
+import { decodeOnboardingState, encodeOnboardingState } from "@/lib/onboarding/server-state";
 import { WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
 import { DELETE, GET, POST } from "./route";
 
@@ -58,7 +59,7 @@ describe("platform session after workspace resolution", () => {
     expect(cookie).toContain("Secure");
   });
 
-  it("sets signed completed iw_onboarding cookie for returning user with existing work profile", async () => {
+  it("sets verified profile progress without claiming organization completion for returning users", async () => {
     dependencies.destination.mockResolvedValue({
       returnTo: "/workspace/work/account-success/dashboard",
       needsWorkProfile: false,
@@ -74,20 +75,24 @@ describe("platform session after workspace resolution", () => {
     const cookie = response.headers.get("set-cookie") ?? "";
     expect(cookie).toContain("iw_session=");
     expect(cookie).toContain("iw_onboarding=");
+    expect(await decodeOnboardingState(response.cookies.get("iw_onboarding")?.value)).toMatchObject({profileReady:true,completed:false,tenantId:"tenant-returning"});
   });
 
-  it("does not set iw_onboarding cookie when user needs a work profile", async () => {
+  it("replaces old progress with incomplete progress when user needs a work profile", async () => {
     dependencies.destination.mockResolvedValue({
       returnTo: "/onboarding/welcome?next=%2Fworkspace",
       needsWorkProfile: true,
       tenantId: "tenant-new",
       workProfile: null,
     });
-    const response = await POST(request());
+    const req = request();
+    req.headers.set("cookie", `iw_onboarding=${await encodeOnboardingState({completed:true,profileReady:true,tenantId:"previous-org",principalId:"previous-principal",steps:{},profile:null})}`);
+    const response = await POST(req);
     expect(response.status).toBe(200);
     const cookie = response.headers.get("set-cookie") ?? "";
     expect(cookie).toContain("iw_session=");
-    expect(cookie).not.toContain("iw_onboarding=");
+    expect(cookie).toContain("iw_onboarding=");
+    expect(await decodeOnboardingState(response.cookies.get("iw_onboarding")?.value)).toMatchObject({profileReady:false,completed:false,tenantId:"tenant-new"});
   });
 
   it("rejects a credential that the SDK does not validate", async () => {

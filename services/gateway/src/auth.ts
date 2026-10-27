@@ -98,14 +98,16 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
     return json({ error: "Invalid JSON" }, 400);
   }
 
-  const { email, password, name, company_name, slug } = body;
+  const { password, company_name, slug } = body ?? {};
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const name = typeof body?.name === "string" ? body.name.trim() : "";
 
-  if (!email || !password || !name) {
+  if (!email || typeof password !== "string" || !password || !name) {
     return json({ error: "email, password, and name are required" }, 400);
   }
 
-  // A new tenant membership. Reuse the existing principal when this email
-  // already belongs to other tenants — signup must not mint a second person.
+  // This endpoint is unauthenticated. An email address is not proof that the
+  // caller owns an existing identity; additional organizations require sign-in.
   const tenantId = crypto.randomUUID();
   const workspaceId = crypto.randomUUID();
   const now = new Date().toISOString();
@@ -124,11 +126,14 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
 
   const existingPrincipal = await tenantsDb
     .prepare(
-      `SELECT COALESCE(principal_id, id) AS principal_id FROM tenant_users WHERE lower(email) = lower(?) LIMIT 1`
+      `SELECT id FROM tenant_users WHERE lower(trim(email)) = ? LIMIT 1`
     )
     .bind(email)
-    .first<{ principal_id?: string }>();
-  const userId = existingPrincipal?.principal_id || crypto.randomUUID();
+    .first<{ id: string }>();
+  if (existingPrincipal) {
+    return json({ error: "account_exists_sign_in_required", message: "Sign in to use your existing account." }, 409);
+  }
+  const userId = crypto.randomUUID();
 
   // Check slug uniqueness
   const slugExists = await tenantsDb
@@ -220,10 +225,11 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
     return json({ error: "Invalid JSON" }, 400);
   }
 
-  const { email, password } = body;
-  const requestedTenantId = typeof body.tenant_id === "string" ? body.tenant_id.trim() : "";
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const password = body?.password;
+  const requestedTenantId = typeof body?.tenant_id === "string" ? body.tenant_id.trim() : "";
 
-  if (!email || !password) {
+  if (!email || typeof password !== "string" || !password) {
     return json({ error: "email and password are required" }, 400);
   }
 
@@ -239,7 +245,7 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
                   t.name as tenant_name, t.slug, t.plan
            FROM tenant_users tu
            JOIN tenants t ON t.id = tu.tenant_id
-           WHERE tu.email = ? AND tu.status = 'active'`
+           WHERE lower(trim(tu.email)) = ? AND tu.status = 'active'`
         )
         .bind(email)
         .all<{

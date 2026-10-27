@@ -9,12 +9,12 @@
  *    - path: "/"
  *    - maxAge boundary cases
  * 2. Returning User Flow & Work Profile Routing:
- *    - Returning user with valid work profile gets signed completed iw_onboarding cookie
+ *    - Returning user with valid work profile gets signed profile-progress iw_onboarding cookie
  *    - Returning user is routed directly to target workspace, never bounced to /onboarding
  *    - Multiple canonical roles (founder, cs-manager, sales-rep, product, engineering)
  *    - Open redirect protection on returnTo (/evil.com, https://evil.com, etc.)
  *    - Edge proxy lets authenticated returning user pass through without redirect loops
- *    - User needing work profile gets routed to /onboarding/welcome and no onboarding cookie is minted
+ *    - User needing work profile gets routed to /onboarding/welcome and incomplete progress replaces any previous cookie
  *    - Degraded work_profile (null, empty, invalid role) forces needsWorkProfile: true
  *    - Unauthenticated user to guarded surfaces always fails closed to /login (Session Gate First)
  *    - Even with forged/valid onboarding cookie, unauthenticated user is sent to /login
@@ -124,8 +124,8 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     vi.unstubAllEnvs();
   });
 
-  it("returning user with work profile receives direct workspace returnTo and signed completed iw_onboarding cookie", async () => {
-    const principalId = randomUUID();
+  it("returning user with work profile receives direct workspace returnTo and signed profile-progress iw_onboarding cookie", async () => {
+    const principalId = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).sub;
     const tenantId = "tenant-returning-corp";
     const profile = { role: "founder", projectionId: "founderops", industry: "saas", organization: "Returning Corp" };
 
@@ -178,11 +178,12 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     // 4. Decode the minted onboarding cookie value
     const decoded = await decodeOnboardingState(onboardingCookie?.value);
     expect(decoded).not.toBeNull();
-    expect(decoded?.completed).toBe(true);
+    expect(decoded?.completed).toBe(false);
+    expect(decoded?.profileReady).toBe(true);
     expect(decoded?.tenantId).toBe(tenantId);
     expect(decoded?.steps.identity.completed).toBe(true);
-    expect(decoded?.steps.organization.completed).toBe(true);
-    expect(decoded?.steps.role.completed).toBe(true);
+    expect(decoded?.steps.organization.completed).toBe(false);
+    expect(decoded?.steps["work-profile"].completed).toBe(true);
     expect(decoded?.profile?.role).toBe("founder");
     expect(decoded?.profile?.department).toBe("founderops");
 
@@ -206,8 +207,8 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     ["sales-rep", "sales", "/workspace/work/sales/dashboard"],
     ["revops", "revops", "/workspace/work/revops/dashboard"],
     ["engineering", "product-engineering", "/workspace/work/product-engineering/dashboard"],
-  ])("mints completed onboarding cookie for domain role %s (%s)", async (role, projectionId, destination) => {
-    const principalId = randomUUID();
+  ])("mints verified profile progress for domain role %s (%s)", async (role, projectionId, destination) => {
+    const principalId = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).sub;
     const tenantId = `tenant-${role}`;
     const profile = { role, projectionId };
 
@@ -239,9 +240,10 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     const onboardingCookie = res.cookies.get(ONBOARDING_COOKIE);
     expect(onboardingCookie).toBeDefined();
     const decoded = await decodeOnboardingState(onboardingCookie?.value);
-    expect(decoded?.completed).toBe(true);
+    expect(decoded?.completed).toBe(false);
+    expect(decoded?.profileReady).toBe(true);
     expect(decoded?.profile?.role).toBe(role);
-    expect(decoded?.profile?.department).toBe(projectionId);
+    expect(decoded?.profile?.department).toBe(projectionId === "product-engineering" ? "productengineering" : projectionId);
   });
 
   it("sanitizes open-redirect attempts in requested returnTo destination", async () => {
@@ -261,8 +263,8 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     expect(safeReturnTo("/workspace/work/sales")).toBe("/workspace/work/sales");
   });
 
-  it("new user needing work profile does NOT receive iw_onboarding cookie and is sent to /onboarding/welcome", async () => {
-    const principalId = randomUUID();
+  it("new user receives incomplete progress and is sent to /onboarding/welcome", async () => {
+    const principalId = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).sub;
     const tenantId = "tenant-new-corp";
 
     dependencies.gatewayFetch.mockImplementation(async (url: string) => {
@@ -293,16 +295,16 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     const data = await sessionRes.json();
     expect(data.returnTo).toBe("/onboarding/welcome?next=%2Fworkspace%2Fwork%2Fsales%2Fdashboard");
 
-    // iw_onboarding must NOT be set
-    expect(sessionRes.cookies.get(ONBOARDING_COOKIE)).toBeUndefined();
-    const setCookie = sessionRes.headers.get("set-cookie") ?? "";
-    expect(setCookie).not.toContain("iw_onboarding=");
+    const progressCookie = sessionRes.cookies.get(ONBOARDING_COOKIE);
+    expect(await decodeOnboardingState(progressCookie?.value)).toMatchObject({
+      principalId, tenantId, profileReady: false, completed: false,
+    });
 
-    // When this authenticated user visits /workspace/work/sales/dashboard without iw_onboarding cookie:
+    // Incomplete progress still sends the authenticated user to onboarding.
     const proxyReq = new NextRequest("https://app.spineworkspace.com/workspace/work/sales/dashboard", {
       headers: {
         host: "app.spineworkspace.com",
-        cookie: "iw_session=valid-session",
+        cookie: `iw_session=valid-session; ${ONBOARDING_COOKIE}=${progressCookie?.value}`,
       },
     });
     const proxyRes = await proxy(proxyReq);
@@ -312,8 +314,8 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     );
   });
 
-  it("handles missing work_profile or needs_work_profile flag gracefully without minting cookie", async () => {
-    const principalId = randomUUID();
+  it("keeps progress incomplete when work_profile is missing", async () => {
+    const principalId = JSON.parse(Buffer.from(credential.split(".")[1], "base64url").toString()).sub;
     const tenantId = "tenant-broken-profile";
 
     dependencies.gatewayFetch.mockImplementation(async (url: string) => {
@@ -340,7 +342,9 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     });
     const sessionRes = await sessionPOST(req);
     expect(sessionRes.status).toBe(200);
-    expect(sessionRes.cookies.get(ONBOARDING_COOKIE)).toBeUndefined();
+    expect(await decodeOnboardingState(sessionRes.cookies.get(ONBOARDING_COOKIE)?.value)).toMatchObject({
+      principalId, tenantId, profileReady: false, completed: false,
+    });
   });
 
   it("unauthenticated request to guarded routes fails closed to /login (Session Gate First), even if iw_onboarding cookie is present", async () => {
@@ -400,7 +404,7 @@ describe("Milestone 4 Empirical Challenge: Start-Workspace Route Cookie Minting"
     vi.unstubAllEnvs();
   });
 
-  it("mints signed completed iw_onboarding cookie with hardened options on local QA fallback path", async () => {
+  it("mints signed profile-progress iw_onboarding cookie with hardened options on local QA fallback path", async () => {
     vi.stubEnv("NODE_ENV", "test");
     delete process.env.IW_GATEWAY_URL;
 
@@ -427,7 +431,8 @@ describe("Milestone 4 Empirical Challenge: Start-Workspace Route Cookie Minting"
     expect(onboardingCookie?.path).toBe("/");
 
     const decoded = await decodeOnboardingState(onboardingCookie?.value);
-    expect(decoded?.completed).toBe(true);
+    expect(decoded?.completed).toBe(false);
+    expect(decoded?.profileReady).toBe(true);
     expect(decoded?.profile?.role).toBe("founder");
   });
 

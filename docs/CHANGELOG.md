@@ -22,6 +22,11 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-AUTH · SPINE-UI · SPINE-SEC]** Close signup identity reuse and make onboarding progress truthful and resumable (2026-10-27). Require sign-in for an existing email, retain normalized login, derive progress from verified membership, verify organization preferences before profile resume, and recover old onboarding links without repeating setup.
+  Proof: 177 web and 63 Gateway checks; 21 browser checks; web TypeScript, scoped lint and all 31 architecture boundaries pass.
+  Boundary: local SQLite/SDK-boundary and browser fixtures; separate integration commits and live organization/host proof remain pending. No deployment or migration; 20 unchanged documentation violations.
+  Trace: SPINE-AUTH, SPINE-UI, SPINE-SEC. Evidence: `docs/evidence/2026-10-27/next-blockers-and-onboarding-safeguards.md`.
+
 - **[SPINE-UI · SPINE-AUTH · SPINE-ECO]** Continue familiar SaaS onboarding through host connection (2026-10-27). Add verified organization selection, a compact host screen and requested-workbench status; preserve solution context and direct returning-user entry. Separate personal preferences from shared organization schema and make first-organization writes transactional.
   Proof: 117 web and 48 Gateway checks, web TypeScript, scoped lint and 31 architecture boundaries; 19 browser checks across 16 solution entries and desktop/mobile accessibility.
   Boundary: separate local-only onboarding/backend commits remain unavailable for integration. Schema generation/replication convergence and live host execution remain unproven; no deployment or migration.

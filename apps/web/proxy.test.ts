@@ -291,3 +291,9 @@ describe("workspace entry onboarding gate", () => {
     else process.env.IW_WORK_ENTRY_STRICT_ONBOARDING = prevStrict;
   });
 });
+
+it("lets a verified profile enter while organization setup remains pending",async()=>{
+  const progress=await encodeOnboardingState({tenantId:"org",principalId:"principal",profileReady:true,completed:false,steps:{organization:{completed:false,skipped:false}},profile:{role:"sales-rep"}});
+  const response=await proxy(new NextRequest("https://app.spineworkspace.com/workspace/work/sales/dashboard",{headers:{host:"app.spineworkspace.com",cookie:`iw_session=fixture; iw_onboarding=${progress}`}}));
+  expect(response.headers.get("x-middleware-next")).toBe("1");expect(response.headers.get("location")).toBeNull();
+});

@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { onboardingEntryDomain } from "@/lib/onboarding/entry-context";
-import { DiscoverOnboarding } from "@/components/onboarding/discover-onboarding";
+import { redirect } from "next/navigation";
 import { workspaceEntryPath } from "@/lib/auth/session-identity";
 
 interface OnboardingIndexPageProps {
@@ -12,7 +12,7 @@ export const metadata = {
   description: "Set up your SpineWorkspace work environment",
 };
 
-/** Canonical entry — extracts entry context and renders domain-driven onboarding. */
+/** Normalize the entry URL; the welcome route owns verified identity and resume. */
 export default async function OnboardingPage({ searchParams }: OnboardingIndexPageProps) {
   const [query, incoming] = await Promise.all([searchParams, headers()]);
   const rawNext = Array.isArray(query.next) ? query.next[0] : query.next;
@@ -20,5 +20,6 @@ export default async function OnboardingPage({ searchParams }: OnboardingIndexPa
 
   const entryDomain = onboardingEntryDomain(query, new Headers(incoming), next);
 
-  return <DiscoverOnboarding nextPath={next} entryDomain={entryDomain} />;
+  const params = new URLSearchParams({...(next ? {next} : {}),...(entryDomain ? {entry_domain:entryDomain} : {})});
+  redirect(`/onboarding/welcome${params.size ? `?${params}` : ""}`);
 }
