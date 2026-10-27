@@ -114,6 +114,9 @@ export type RecordDisposition = "new" | "update" | "duplicate" | "stale" | "repl
  * Triggers sync for a specific tenant+provider+entity combination.
  */
 export interface SyncQueueMessage {
+  /** Exact authorized connection for automatic initial/full sync. */
+  connection_id?: string;
+  workspace_id?: string;
   /** Message schema version — increment when shape changes */
   message_version: 1;
   /** Unique message ID for dedup */

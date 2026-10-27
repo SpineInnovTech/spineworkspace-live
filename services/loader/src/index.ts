@@ -13,6 +13,7 @@
  *   not an ETL tool.
  */
 
+import { resolveBoundSync, SyncBindingDenied } from "./bound-sync";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Env as LoaderEnv, TenantSpineConfig } from "./types";
@@ -297,10 +298,10 @@ const app = new Hono<{ Bindings: LoaderEnv }>();
 //
 // Nango calls this URL after every OAuth event:
 //   auth.created  → user connected a tool → write D1 status (tenant_spine_config + connectors)
-//                   + resolve schema from D1 + inline trigger of processCreamyLayer (full 8-stage path to D1 Spine)
-//   auth.revoked / deleted → mark in Supabase (compat) + future D1 mirror
+//                   + register the explicit legacy connection for verified workspace admission
+//   auth.revoked / deleted → revoke its D1 execution binding
 //
-// The inline creamy path + D1 schema read closes the connect→hydrate loop on the Cloudflare plane.
+// Workspace entry owns initial extraction; this webhook never launches a parallel run.
 
 // Legacy Nango webhook route (maintained for backward compatibility with existing webhook configurations;
 // new host-connected integrations execute via host_adapter and owner_executes)
@@ -309,7 +310,8 @@ app.post("/nango/webhook", async (c) => {
   const signature = c.req.header("x-nango-signature") || "";
   const webhookSecret = (c.env as any).NANGO_WEBHOOK_SECRET as string | undefined;
 
-  // Verify signature if secret is configured
+  if (!webhookSecret || !c.env.EDGE_DB) return c.json({ error: "webhook_verification_unavailable" }, 503);
+  // A webhook may register execution authority only after signature verification.
   if (webhookSecret) {
     const valid = await verifyNangoWebhook(webhookSecret, rawBody, signature);
     if (!valid) {
@@ -368,14 +370,17 @@ app.post("/nango/webhook", async (c) => {
           }
         }
 
-        // Write to tenant_connections table
+        const workspaces = await db.prepare("SELECT id FROM workspaces WHERE tenant_id = ? LIMIT 2")
+          .bind(tenantId).all<{ id: string }>();
+        if (workspaces.results.length !== 1) return c.json({ error: "connection_workspace_ambiguous" }, 409);
+        // Stable, explicit Nango tenant/provider mapping; never a random capability ID.
         await db
           .prepare(
             `
           INSERT INTO tenant_connections
             (id, tenant_id, workspace_id, connector_id, connection_type, provider,
-             granted_scopes, status, owner_actor_id, last_checked_at, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             granted_scopes, status, authorization_status, owner_actor_id, last_checked_at, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?)
           ON CONFLICT(id) DO UPDATE SET
             workspace_id = excluded.workspace_id,
             connector_id = excluded.connector_id,
@@ -383,21 +388,22 @@ app.post("/nango/webhook", async (c) => {
             provider = excluded.provider,
             granted_scopes = excluded.granted_scopes,
             status = excluded.status,
+            authorization_status = 'active',
             owner_actor_id = excluded.owner_actor_id,
             last_checked_at = excluded.last_checked_at,
             updated_at = excluded.updated_at
         `
           )
           .bind(
-            crypto.randomUUID(), // id
+            `nango:${providerConfigKey}:${tenantId}`, // explicit credential mapping
             tenantId, // tenant_id
-            tenantId, // workspace_id (derived from tenant)
+            workspaces.results[0].id, // verified single workspace
             providerConfigKey, // connector_id
             "oauth2", // connection_type
             providerConfigKey, // provider
             JSON.stringify(grantedScopes), // granted_scopes
             "healthy", // status
-            undefined, // owner_actor_id
+            null, // owner_actor_id
             now, // last_checked_at
             now, // created_at
             now // updated_at
@@ -408,7 +414,8 @@ app.post("/nango/webhook", async (c) => {
           `[Loader:Nango] Connection registered in tenant_connections for ${providerConfigKey}`
         );
       } catch (connErr) {
-        console.warn(`[Loader:Nango] Connection registration non-fatal:`, connErr);
+        console.warn(`[Loader:Nango] Connection registration failed:`, connErr);
+        return c.json({ error: "connection_registration_unavailable" }, 503);
       }
     }
     {
@@ -459,64 +466,10 @@ app.post("/nango/webhook", async (c) => {
         }
       }
 
-      // Trigger Creamy sync immediately — don't wait for cron.
-      // 1) Legacy via CONNECTOR_SYNC (if bound)
-      if (c.env.CONNECTOR_SYNC && schemaEntityTypes.length > 0) {
-        c.executionCtx?.waitUntil?.(
-          c.env.CONNECTOR_SYNC.fetch(
-            new Request(`http://connector-sync/api/sync/${tenantId}`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-tenant-id": tenantId,
-              },
-              body: JSON.stringify({
-                provider: providerConfigKey,
-                phase: "creamy",
-                entities: schemaEntityTypes,
-              }),
-            })
-          ).catch((err: Error) =>
-            console.error(
-              `[Loader:Nango] Failed to trigger creamy via CONNECTOR_SYNC: ${err.message}`
-            )
-          )
-        );
-      }
+      // Verified workspace entry owns initial admission and deduplication.
+      // A webhook registers the connection; it must not race that coordinator
+      // with an unbound queue job or a second inline extraction.
 
-      // 2) INLINE direct trigger using the exact same creamy handler (re-uses Nango token resolve + processCreamyLayer + PIPELINE_QUEUE enqueue).
-      // This ensures the 8-stage normalizer runs and data lands in the live D1 domain partitions (build_data etc.)
-      // even if CONNECTOR_SYNC path has timing/empty-schema issues.
-      if (schemaEntityTypes.length > 0) {
-        c.executionCtx?.waitUntil?.(
-          (async () => {
-            try {
-              const creamyReq = new Request("http://internal/creamy", {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "x-tenant-id": tenantId,
-                },
-                body: JSON.stringify({
-                  connector: providerConfigKey,
-                  entityTypes: schemaEntityTypes,
-                  options: { limit: 100 },
-                }),
-              });
-              const creamyResp = await app.fetch(creamyReq, c.env as any, c.executionCtx);
-              const data: any = await creamyResp.json().catch(() => ({}));
-              console.log(
-                `[Loader:Nango] Inline creamy for ${providerConfigKey} → job ${data?.jobId || "started"}`
-              );
-            } catch (inlineErr) {
-              console.error(
-                `[Loader:Nango] Inline creamy trigger failed for ${providerConfigKey}:`,
-                inlineErr
-              );
-            }
-          })()
-        );
-      }
     }
   } else if (eventType === "auth.revoked" || eventType === "auth.deleted") {
     // Cloudflare-only (DECISION 22): disconnect handled on D1 only.
@@ -524,6 +477,8 @@ app.post("/nango/webhook", async (c) => {
       try {
         const db = (c.env as any).EDGE_DB as any;
         const now = new Date().toISOString();
+        await db.prepare(`UPDATE tenant_connections SET authorization_status = 'revoked', status = 'disconnected', updated_at = ?
+          WHERE tenant_id = ? AND id = ?`).bind(now, tenantId, `nango:${providerConfigKey}:${tenantId}`).run();
         await db
           .prepare(
             `UPDATE connectors SET status = 'disconnected', updated_at = ? WHERE tenant_id = ? AND provider = ?`
@@ -548,7 +503,7 @@ app.post("/nango/webhook", async (c) => {
               .run();
           } catch {}
         }
-      } catch {}
+      } catch { return c.json({ error: "connection_revocation_unavailable" }, 503); }
     }
 
     console.log(
@@ -1225,13 +1180,24 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
   try {
     const body = (await c.req.json().catch(() => ({}))) as {
       phase?: string;
+      connection_id?: string;
+      workspace_id?: string;
       since?: string;
       cursor?: string;
       limit?: number;
     };
 
-    // Resolve connection: token (Nango → legacy) + metadata row.
     let accessToken: string | null = null;
+    let metadata: Record<string, unknown> = {};
+    if (body.connection_id) {
+      try {
+        const bound = await resolveBoundSync(c.env, { tenantId, provider,
+          connectionId: body.connection_id, workspaceId: body.workspace_id || "" });
+        accessToken = bound.accessToken; metadata = bound.metadata;
+      } catch (error) { return c.json({ error: "sync_binding_unavailable" }, error instanceof SyncBindingDenied ? 403 : 503); }
+    } else {
+    // Resolve connection: token (Nango → legacy) + metadata row.
+
     const nangoKey = c.env.NANGO_SECRET_KEY;
     if (nangoKey) {
       try {
@@ -1260,7 +1226,8 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
       }
     }
 
-    const metadata = await getConnectionMetadata(c.env, tenantId, provider);
+    metadata = await getConnectionMetadata(c.env, tenantId, provider);
+    }
     let connectorInstance: Record<string, any>;
     try {
       connectorInstance = buildConnectorInstance(provider, accessToken, metadata);

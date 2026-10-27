@@ -76,6 +76,7 @@ import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
 import { routeWorkbenchMcpPoolRequest } from "./workbench-mcp-pool";
 import { routeTemplateInstanceRequest } from "./template-instances";
 import { gatewayResolutionBoundary } from "./canonical-resolution";
+import { routeInitialData } from "./initial-data";
 import { routeHostExecutionRequest } from "./host-execution";
 import { routeTwinProposalRequest } from "./twin-proposal";
 import { getPluginManifest } from "./ai-plugin-marketplace";
@@ -2453,7 +2454,7 @@ const handler = {
       team_id: string | null;
       role: string;
       needsTenantSelection?: boolean;
-    } = { tenant_id: null, org_id: null, team_id: null, role: "member" };
+    } | null = { tenant_id: null, org_id: null, team_id: null, role: "member" };
     // Set inside the Descope branch when a host access key resolves — carries
     // the minted adapter identity for the trusted forwarding channel.
     let resolvedHostAdapter: string | undefined;
@@ -3158,6 +3159,17 @@ const handler = {
       corsTraces.headers.set("Access-Control-Allow-Credentials", "true");
       corsTraces.headers.set("Vary", "Origin");
       return corsTraces;
+    }
+
+    if (url.pathname === "/api/v1/workspace/initial-data") {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      const response = await routeInitialData(enrichedRequest, env, { tenantId, workspaceId, userId: user.id });
+      const corsResponse = new Response(response.body, response);
+      corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
+      corsResponse.headers.set("Vary", "Origin");
+      return corsResponse;
     }
 
     // ─── Integration routes (Nango-backed, D1-direct) ────────────────────

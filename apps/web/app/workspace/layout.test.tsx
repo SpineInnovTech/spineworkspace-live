@@ -7,6 +7,7 @@ vi.mock("next/navigation", () => ({ redirect: (href: string) => { throw new Erro
 vi.mock("@/lib/server/workspace-identity", () => ({ readWorkspaceIdentity: boundary.read }));
 vi.mock("@/components/providers/department-provider", () => ({ DepartmentProvider: ({ children, departmentSlug }: { children: React.ReactNode; departmentSlug: string }) => <div data-testid="department" data-department={departmentSlug}>{children}</div> }));
 vi.mock("@/components/shell/ia-app-shell", () => ({ IAAppShell: ({ children }: { children: React.ReactNode }) => children }));
+vi.mock("@/components/onboarding/workspace-initial-data", () => ({ WorkspaceInitialData: () => null }));
 import WorkspaceLayout from "./layout";
 import { encodeOnboardingState } from "@/lib/onboarding/server-state";
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
