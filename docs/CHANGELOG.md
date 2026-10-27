@@ -1,5 +1,12 @@
 # Changelog
 
+
+## 2026-10-27 — Restore Loader release routing and isolated initial-data test resources
+
+- Loader is now an explicit guarded release target; changes no longer select the wrong Worker or disappear when shared packages change. Named Loader/Sync environments declare private service, queue, scheduler, database and status bindings. New release checks fail on missing non-inherited bindings.
+- Provisioned an isolated empty test D1, two KV namespaces and a sync queue; replaced missing test references. Applied the reviewed fresh onboarding schema only to that new database, including Base Workbench views linked to the real tenant key. All 53 statements passed; all 16 application tables are empty and foreign keys are valid.
+- Proof: 22 release/schema tests, 35 Loader/Sync runtime tests and 10 deployment-policy/build tests pass; four named dry-runs are warning-free, all 31 architecture rules pass. No Worker publication, scheduler arming, production migration, real signup or host action. Remaining test bindings and canonical ingestion require completion. [Evidence](evidence/2026-10-27/initial-data-release-and-test-bootstrap.md). Path: SPINE-AUTH → SPINE-ECO → SPINE-OPS.
+
 All notable changes to SpineWorkspace and the SpineWorkspace Platform
 are recorded here.
 

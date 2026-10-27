@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 
 export const SERVICES = [
-  "pipeline", "connector", "mcp-connector", "connector-sync", "knowledge",
+  "pipeline", "connector", "mcp-connector", "loader", "connector-sync", "knowledge",
   "continuity", "intelligence", "iw-agent-runtime", "hermes", "workflow",
   "mcp-pool", "context-fetch", "gateway", "web",
 ];
@@ -15,7 +15,6 @@ export const SERVICE_DEPENDENT_MAP = {
   billing: "gateway",
   tenants: "gateway",
   normalizer: "pipeline",
-  loader: "connector-sync",
   context: "context-fetch",
   "task-management": "workflow",
   "twin-orchestrator": "intelligence",
