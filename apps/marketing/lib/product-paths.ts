@@ -45,6 +45,8 @@ export const PRODUCT_ROUTES = [
   "/solutions/legal",
   "/solutions/founderops",
   "/solutions/operations",
+  "/solutions/personal",
+  "/solutions/ops",
   "/compare",
   "/demo",
   "/pricing",
@@ -111,21 +113,18 @@ const RETIRED_EXACT: Record<string, string> = {
   "/use-cases": "/solutions",
   "/story": "/why",
   // Retired solution slugs → closest canonical destination or overview.
-  "/solutions/business-operations": "/solutions/founderops",
+  "/solutions/business-operations": "/solutions/operations",
   "/solutions/revenue": "/solutions/sales",
   "/solutions/founders": "/solutions/founderops",
   "/solutions/teams": "/solutions",
   "/solutions/procurement": "/solutions/operations",
   "/solutions/product-engineering": "/solutions/productengineering",
   "/solutions/service-support": "/solutions/service",
-  "/solutions/it-administration": "/solutions/operations",
-  "/solutions/personal-workspace": "/solutions",
+  "/solutions/it-administration": "/solutions/ops",
+  "/solutions/personal-workspace": "/solutions/personal",
   "/solutions/knowledge-records": "/solutions",
   "/solutions/people-legal": "/solutions/humanresources",
   // Retired workspace-lens host-label slugs — redirect each to its closest new destination.
-  "/solutions/businessops": "/solutions/founderops",
-  "/solutions/ops": "/solutions/founderops",
-  "/solutions/personal": "/solutions",
 };
 
 const RETIRED_PREFIX: { prefix: string; to: string }[] = [

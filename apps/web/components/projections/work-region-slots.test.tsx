@@ -216,6 +216,24 @@ describe("Recovered canonical Workbench modes", () => {
     expect(screen.getByRole("status", { name: "Authorized projection unavailable" })).toBeTruthy();
     expect(screen.queryByRole("tablist")).toBeNull();
   });
+  it.each(["projection", "tenant", "workspace", "principal", "policy"])("rejects an internally valid payload for another %s", (dimension) => {
+    const profile = baseProfile(), other = baseProfile();
+    if (dimension === "projection") other.projectionId = "finance";
+    else if (dimension === "tenant") other.dimensions.tenantId = "other";
+    else if (dimension === "workspace") other.dimensions.workspaceId = "other";
+    else if (dimension === "principal") other.dimensions.principalId = "other";
+    else other.dimensions.policySnapshotId = "other";
+    mount(profile, view, { authorizedPayload: payloadFor(other, view) });
+    expect(screen.getByRole("status", { name: "Authorized projection unavailable" })).toBeTruthy();
+    expect(screen.queryByRole("tablist")).toBeNull();
+  });
+  it("rejects a Twin result from another workbench", () => {
+    location.query = "mode=twin";
+    const profile = baseProfile(), other = { ...baseProfile(), projectionId: "finance" };
+    mount(profile, view, { readyResult: { status: "ready", authorityKey: "verified", profile: other, view, payload: payloadFor(other, view) } });
+    expect(screen.queryByTestId("current-twin-runtime")).toBeNull();
+    expect(screen.getByRole("status", { name: "Authorized projection unavailable" })).toBeTruthy();
+  });
   it("keeps proposals pending and does not mark acknowledged execution complete", async () => {
     const profile = baseProfile(); profile.workflows = [{ id: "forecast", label: "Forecast", description: "Forecast proposal", capabilityRef: "sales.forecast", execution: { kind: "descriptor" } }];
     location.query = "mode=automations"; mount(profile);

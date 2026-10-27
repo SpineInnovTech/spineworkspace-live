@@ -4,6 +4,7 @@ import {
     getLensFromHost,
     LENS_HOST_LABELS,
     lensSignInUrl,
+    lensSignUpUrl,
     SPINE_INNOVLABS_SITE,
     WORKSPACE_LENS_DOORS,
 } from "./workspace-lenses";
@@ -31,8 +32,7 @@ describe("workspace lens doors", () => {
   it("builds app-domain auth URLs with next and entry_domain hints", () => {
     const url = lensSignInUrl("finance");
     expect(url).toMatch(/^https:\/\/app\.spineworkspace\.com\/login\?/);
-    expect(url).toContain("next=%2Fworkspace%2Fmy-work");
-    expect(url).toContain("projection%3Dfinance");
+    expect(url).toContain("next=%2Fworkspace%2Fwork%2Ffinance%2Fdashboard");
     expect(url).toContain("entry_domain=finance");
   });
 
@@ -41,7 +41,19 @@ describe("workspace lens doors", () => {
     expect(lens?.title).toBe("Services");
     expect(lens?.projectionId).toBe("service");
     const url = lensSignInUrl("service");
-    expect(url).toContain(encodeURIComponent("projection=service"));
+    expect(url).toContain(encodeURIComponent("/workspace/work/service/dashboard"));
     expect(url).not.toContain(encodeURIComponent("projection=support"));
   });
+});
+
+it.each([
+  ["businessops", "/workspace/work/operations/dashboard"],
+  ["ops", "/workspace/work/ops/dashboard"],
+  ["personal", "/workspace/personal/notes"],
+])("preserves %s in both auth entries", (domain, destination) => {
+  for (const builder of [lensSignInUrl, lensSignUpUrl]) {
+    const url = new URL(builder(domain));
+    expect(url.searchParams.get("next")).toBe(destination);
+    expect(url.searchParams.get("entry_domain")).toBe(domain);
+  }
 });

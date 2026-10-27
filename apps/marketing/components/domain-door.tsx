@@ -36,12 +36,15 @@ export function DomainDoor({ id }: DomainDoorProps) {
     <ProductFrame headerVariant="lens" lensHostLabel={meta.hostLabel}>
       <PageHero hero={{
         ...content.hero,
-        primary: content.hero.primary && { ...content.hero.primary, href: evaluateHref },
-        secondary: content.hero.secondary && {
-          ...content.hero.secondary,
-          href: apexMarketingUrl(content.hero.secondary.href),
-        },
+        primary: { label: "Sign up", href: signUpHref },
+        secondary: { label: "View the workbench", href: "#workbench" },
       }} />
+
+      <nav aria-label="Solution sections" className="border-b border-[#D9E4EF] bg-white">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap gap-x-6 px-5 sm:px-8 lg:px-12">
+          {[['#features', 'Features'], ['#workbench', 'Workbench'], ['#pricing', 'Pricing'], [signInHref, 'Log in']].map(([href, label]) => <Link key={label} href={href} className="inline-flex min-h-11 items-center text-sm font-medium text-[#0055B8] hover:underline">{label}</Link>)}
+        </div>
+      </nav>
 
       <section id="why-domain" className="ws-home-section py-16 sm:py-20 border-b border-[#D9E4EF] bg-white" aria-labelledby={`${id}-intro`}>
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">

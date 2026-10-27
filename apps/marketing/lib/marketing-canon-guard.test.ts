@@ -90,7 +90,7 @@ describe("Canon Guard: homepage is a scan, not an essay", () => {
 
 describe("Canon Guard: the product route map (section 26.H + /product, /features)", () => {
   it("has the apex routes the app serves", () => {
-    expect(PRODUCT_ROUTES).toHaveLength(39);
+    expect(PRODUCT_ROUTES).toHaveLength(41);
     for (const route of PRODUCT_ROUTES) {
       expect(isApexProductPath(route), `${route} must be a product route`).toBe(true);
     }
@@ -135,17 +135,17 @@ describe("Canon Guard: the product route map (section 26.H + /product, /features
   });
 
   it("308s retired workspace-lens host-label solution paths to current domains", () => {
-    expect(retiredRouteRedirect("/solutions/businessops")).toBe("/solutions/founderops");
-    expect(retiredRouteRedirect("/solutions/ops")).toBe("/solutions/founderops");
+    expect(retiredRouteRedirect("/solutions/businessops")).toBeNull();
+    expect(retiredRouteRedirect("/solutions/ops")).toBeNull();
     expect(retiredRouteRedirect("/solutions/product-engineering")).toBe("/solutions/productengineering");
     expect(retiredRouteRedirect("/solutions/service-support")).toBe("/solutions/service");
-    expect(retiredRouteRedirect("/solutions/personal")).toBe("/solutions");
-    expect(retiredRouteRedirect("/solutions/business-operations")).toBe("/solutions/founderops");
+    expect(retiredRouteRedirect("/solutions/personal")).toBeNull();
+    expect(retiredRouteRedirect("/solutions/business-operations")).toBe("/solutions/operations");
     expect(retiredRouteRedirect("/solutions/revenue")).toBe("/solutions/sales");
     expect(retiredRouteRedirect("/solutions/founders")).toBe("/solutions/founderops");
     expect(retiredRouteRedirect("/solutions/procurement")).toBe("/solutions/operations");
-    expect(retiredRouteRedirect("/solutions/it-administration")).toBe("/solutions/operations");
-    expect(retiredRouteRedirect("/solutions/personal-workspace")).toBe("/solutions");
+    expect(retiredRouteRedirect("/solutions/it-administration")).toBe("/solutions/ops");
+    expect(retiredRouteRedirect("/solutions/personal-workspace")).toBe("/solutions/personal");
     expect(retiredRouteRedirect("/solutions/knowledge-records")).toBe("/solutions");
     expect(retiredRouteRedirect("/solutions/people-legal")).toBe("/solutions/humanresources");
   });

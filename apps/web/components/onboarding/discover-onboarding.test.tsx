@@ -257,4 +257,16 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     render(<DiscoverOnboarding />);
     expect(await screen.findByText("Account Success workbench")).toBeTruthy();
   });
+  it("does not substitute Account Success when the selected domain is unavailable", async () => {
+    const fetcher = vi.fn().mockResolvedValue(Response.json({ availableWorkRoles: ["cs-manager"], workProfile: null }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<DiscoverOnboarding entryDomain="content" />);
+    expect(await screen.findByText(/does not have access to this workbench/)).toBeTruthy();
+    const recovery = new URL(screen.getByRole("link", { name: "Sign in", exact: true }).getAttribute("href")!, "https://app.test");
+    expect(recovery.searchParams.get("entry_domain")).toBe("content");
+    expect(recovery.searchParams.get("next")).toBe("/workspace/work/content/dashboard");
+    expect(screen.queryByRole("button", { name: /Continue to Workbench/ })).toBeNull();
+    expect(fetcher.mock.calls.every((call) => call.length === 1 || !call[1]?.method)).toBe(true);
+  });
+
 });

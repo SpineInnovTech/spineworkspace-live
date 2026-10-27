@@ -199,11 +199,11 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       expect(defaultRole).toBe("legal");
     });
 
-    it("resolves alias 'tam' to Technical Account Success label and cs-manager role in DiscoverOnboarding", () => {
+    it("resolves alias 'tam' to Technical Account Success label and tam role in DiscoverOnboarding", () => {
       const label = resolveDomainLabel("tam");
       const defaultRole = DOMAIN_TO_DEFAULT_ROLE["tam"];
       expect(label).toBe("Technical Account Success");
-      expect(defaultRole).toBe("cs-manager");
+      expect(defaultRole).toBe("tam");
     });
   });
 });

@@ -97,6 +97,9 @@ export async function POST(request: NextRequest) {
   }
   const option = workRoleOption((body as { role?: unknown }).role);
   if (!option) return json({ error: "work_role_invalid" }, 400);
+  const entryProjection = typeof rawEntryDomain === "string" ? resolveSolutionEntry(rawEntryDomain.trim().toLowerCase() === "human-resources" ? "humanresources" : rawEntryDomain)?.operationalProjection : option.projectionId;
+  if (entryProjection !== option.projectionId) return json({ error: "work_role_domain_mismatch" }, 403);
+
 
   const origin = configuredGatewayOrigin();
   if (!origin) {
@@ -113,7 +116,7 @@ export async function POST(request: NextRequest) {
       estateProjectionIdForLabel(normalizedRaw) ||
       normalizedRaw;
     const defaultView = defaultViewForProjection(canonicalDomain);
-    const nextDestination = `/workspace/work/${canonicalDomain}/${defaultView}`;
+    const nextDestination = canonicalDomain === "personal" ? "/workspace/personal/notes" : `/workspace/work/${canonicalDomain}/${defaultView}`;
     const workProfile = {
       role: option.role,
       projectionId: canonicalDomain,
@@ -201,7 +204,7 @@ export async function POST(request: NextRequest) {
     if (typeof rawEntryDomain === "string" && rawEntryDomain.trim()) {
       const canonical = resolveOperationalProjection(rawEntryDomain) || estateProjectionIdForLabel(rawEntryDomain.trim().toLowerCase()) || rawEntryDomain.trim().toLowerCase();
       const defaultView = defaultViewForProjection(canonical);
-      nextDestination = `/workspace/work/${canonical}/${defaultView}`;
+      nextDestination = canonical === "personal" ? "/workspace/personal/notes" : `/workspace/work/${canonical}/${defaultView}`;
     }
 
     const response = json({ tenantId: user.tenantId, workProfile: user.workProfile, next: nextDestination });

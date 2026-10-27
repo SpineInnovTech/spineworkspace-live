@@ -30,10 +30,11 @@ export const ROLE_TO_DOMAIN_MAP: Record<string, string[]> = {
   bdr: ["sales", "leads"],
 
   // Customer Success
-  "cs-manager": ["cs", "account-success", "technical-account-success"],
-  "account-success": ["cs", "account-success", "technical-account-success"],
+  "cs-manager": ["cs", "account-success"],
+  "account-success": ["cs", "account-success"],
   csm: ["cs", "account-success"],
-  "technical-account-success": ["technical-account-success", "cs"],
+  "technical-account-success": ["technical-account-success"],
+  tam: ["technical-account-success"],
 
   // RevOps
   revops: ["revops", "salesops", "business-intelligence"],
@@ -42,18 +43,21 @@ export const ROLE_TO_DOMAIN_MAP: Record<string, string[]> = {
   support: ["support"],
 
   // Marketing
-  marketing: ["marketing", "campaigns", "content"],
+  marketing: ["marketing", "campaigns"],
+  content: ["content"],
+  service: ["service"],
 
   // Finance
   finance: ["finance"],
 
   // Operations
-  operations: ["operations", "bizops", "ops"],
+  operations: ["operations", "bizops"],
+  ops: ["ops"],
   bizops: ["bizops", "operations"],
 
   // Product & Engineering
   product: ["product"],
-  engineering: ["engineering", "productengineering", "ops"],
+  engineering: ["engineering", "productengineering"],
   devops: ["engineering", "ops"],
 
   // HR & Legal

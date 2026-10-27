@@ -437,10 +437,13 @@ export function buildMeResponse(input: {
     needs_work_profile: Boolean(input.tenantId && !workProfile),
     allowed_domains: input.tenantId ? roleGrantFor(input.user.role, input.membershipMetadata ?? null).departments : [],
     available_work_roles: WORK_ROLE_OPTIONS.filter((option) => {
+      if ("requiresDomainGrant" in option && option.requiresDomainGrant) {
+        return Boolean(input.tenantId) && canonicalDomainIds(roleGrantFor(input.user.role, input.membershipMetadata ?? null).departments).includes(option.projectionId);
+      }
       if (input.user.role === "member") {
         return option.role !== "founder" && (
           membershipDomains.includes(option.projectionId) ||
-          !savedProfile
+          (!savedProfile && !("requiresDomainGrant" in option && option.requiresDomainGrant))
         );
       }
       return membershipDomains.includes(option.projectionId);
@@ -713,11 +716,13 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
   }
 
   const roleBaseDepartments = canonicalDomainIds(roleGrantFor(membership.role).departments);
-  const permitted = membership.role === "member"
-    ? (option.role === "founder"
-        ? roleBaseDepartments
-        : canonicalDomainIds([...roleBaseDepartments, ...existingAllowed, option.projectionId]))
-    : roleBaseDepartments;
+  const requiresDomainGrant = "requiresDomainGrant" in option && option.requiresDomainGrant;
+  const existingGrants = canonicalDomainIds([...roleBaseDepartments, ...existingAllowed]);
+  const permitted = requiresDomainGrant
+    ? (membership.role === "member" ? existingGrants : roleBaseDepartments)
+    : membership.role === "member"
+      ? (option.role === "founder" ? roleBaseDepartments : canonicalDomainIds([...existingGrants, option.projectionId]))
+      : roleBaseDepartments;
 
   if (!permitted.includes(option.projectionId)) return json({ error: "work_role_not_permitted" }, 403);
   const workProfile = { role: option.role, projectionId: option.projectionId,

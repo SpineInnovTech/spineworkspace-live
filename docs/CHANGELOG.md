@@ -22,6 +22,11 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI · SPINE-AUTH · SPINE-TWIN]** Preserve subdomain intent through marketing, onboarding and the contextual Twin UI (2026-10-27). Expose all requested solution doors, derive distinct work profiles without repeated role/domain questions, keep recovery and Twin navigation in the selected domain, and reject mismatched composition context. Preserve existing shared views; document later cross-department expansion in any direction.
+  Proof: 396 marketing, 201 web, 36 Gateway and 16 work-profile tests; app TypeScript, scoped lint, architecture boundaries, all 16 host journeys and fixture onboarding checks.
+  Boundary: local/intercepted verification; effective membership policies remain authoritative, including current TAM restrictions; no deployment or live Twin execution claim.
+  Trace: SPINE-UI, SPINE-AUTH, SPINE-TWIN. Evidence: `docs/evidence/2026-10-27/subdomain-entry-and-shared-views.md`.
+
 - **[SPINE-UI · SPINE-AUTH]** Marketing and onboarding UX continuation (2026-10-27). Recover and reconcile the prior marketing patch; simplify the homepage example and platform navigation, bring the evaluation form forward with optional context, repair solution-host inquiry links and keyboard controls, and make onboarding a concise setup-to-workbench transition with recoverable save errors. Compact signup/login framing and correct the parent-company name.
   Proof: 389 marketing and 59 web tests; both TypeScript checks; 29 browser checks across initial and targeted final runs; responsive and scoped axe checks; scoped lint and architecture boundaries.
   Boundary: local synthetic-data and intercepted-submission checks; identity provider unavailable locally; no deployment or backend contract change.

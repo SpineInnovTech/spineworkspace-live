@@ -15,6 +15,7 @@ import {
   type WorkProfile,
   type WorkRole,
 } from "@spineworkspace/workbench-config";
+import { domainFromWorkspaceEntryPath } from "@/lib/auth/marketing-entry";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
@@ -39,12 +40,12 @@ export interface DiscoverOnboardingProps {
 
 const BASE_ROLE_BY_PROJECTION: Record<string, WorkRole> = {
   "account-success": "cs-manager",
-  "technical-account-success": "cs-manager",
+  "technical-account-success": "tam",
   sales: "sales-rep",
   revops: "revops",
   marketing: "marketing",
-  content: "marketing",
-  service: "operations",
+  content: "content",
+  service: "service",
   support: "support",
   productengineering: "engineering",
   product: "product",
@@ -53,7 +54,7 @@ const BASE_ROLE_BY_PROJECTION: Record<string, WorkRole> = {
   legal: "legal",
   founderops: "founder",
   operations: "operations",
-  ops: "founder",
+  ops: "ops",
   personal: "personal",
 };
 
@@ -79,7 +80,7 @@ export const DOMAIN_TO_DEFAULT_ROLE: Record<string, WorkRole> = {
   "product-engineering": "engineering",
   "founder-ops": "founder",
   founder: "founder",
-  ops: "founder",
+  ops: "ops",
 };
 
 export function resolveDomainLabel(domain: string): string {
@@ -114,12 +115,7 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
     searchParamDomain = sp.get("solution") || sp.get("entry_domain") || sp.get("domain") || null;
   }
 
-  // Extract from nextPath
-  let nextPathDomain: string | null = null;
-  if (nextPath) {
-    const match = nextPath.match(/\/workspace\/work\/([^/?#]+)/);
-    if (match) nextPathDomain = match[1];
-  }
+  const nextPathDomain = domainFromWorkspaceEntryPath(nextPath);
 
   // Extract from cookies
   let cookieDomain: string | null = null;
@@ -164,12 +160,17 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
     estateProjectionIdForLabel(normalizedDomain) ||
     normalizedDomain;
   const domainLabel = resolveDomainLabel(canonicalDomain);
+  const defaultDestination = canonicalDomain === "personal" ? "/workspace/personal/notes"
+    : `/workspace/work/${canonicalDomain}/${resolveSolutionEntry(canonicalDomain)?.defaultView ?? "dashboard"}`;
+  const signInHref = `/login?${new URLSearchParams({
+    next: safeWorkspacePath(nextPath) || defaultDestination, entry_domain: canonicalDomain,
+  })}`;
 
   const loadChoices = useCallback(async () => {
     setLoading(true); setRoleError(null);
     try {
       const response = await fetch("/api/onboarding/start-workspace", { cache: "no-store" });
-      if (response.status === 401) { router.replace("/login?next=%2Fonboarding%2Fwelcome"); return; }
+      if (response.status === 401) { router.replace(signInHref); return; }
       if (!response.ok) throw new Error("roles_unavailable");
       const data = await response.json() as RoleResponse;
       const permitted = WORK_ROLE_OPTIONS.filter((option) => data.availableWorkRoles?.includes(option.role));
@@ -185,17 +186,17 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
       const targetRole =
         DOMAIN_TO_DEFAULT_ROLE[canonicalDomain] ||
         DOMAIN_TO_DEFAULT_ROLE[normalizedDomain] ||
-        "cs-manager";
-      let resolvedRole: WorkRole = targetRole;
-      if (!permittedRoles.includes(targetRole)) {
-        // Find matching role for this projection if available
-        const matching = WORK_ROLE_OPTIONS.find(
-          (opt) => permittedRoles.includes(opt.role) && opt.projectionId === canonicalDomain
-        );
-        resolvedRole = matching ? matching.role : permittedRoles[0];
+        null;
+      const existingRole = existing?.projectionId === canonicalDomain && permittedRoles.includes(existing.role) ? existing.role : null;
+      const matching = WORK_ROLE_OPTIONS.find((option) => option.projectionId === canonicalDomain && permittedRoles.includes(option.role));
+      const resolvedRole = existingRole ?? (targetRole && permittedRoles.includes(targetRole) ? targetRole : matching?.role);
+      if (!resolvedRole) {
+        setChoices([]);
+        setRole(null);
+        setRoleError("Your account does not have access to this workbench. Sign in with an authorized account.");
+        return;
       }
-
-      setRole(existing?.role && !initialEntryDomain && !searchParamDomain ? existing.role : resolvedRole);
+      setRole(resolvedRole);
       setIndustry(existing?.industry ?? "");
       setOrganization(existing?.organization ?? data.tenantName ?? "");
       setTenantName(data.tenantName ?? null);
@@ -206,7 +207,7 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
       }
     } catch { setRoleError("We couldn't load your workspace membership. Retry or return to sign in."); }
     finally { setLoading(false); }
-  }, [router, canonicalDomain, initialEntryDomain, searchParamDomain]);
+  }, [router, canonicalDomain, normalizedDomain, signInHref]);
   useEffect(() => { void loadChoices(); }, [loadChoices]);
 
   const isOwner =
@@ -235,16 +236,15 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (response.status === 401) { router.replace("/login?next=%2Fonboarding%2Fwelcome"); return; }
+      if (response.status === 401) { router.replace(signInHref); return; }
       const data = await response.json() as { workProfile?: WorkProfile; next?: string };
       const profile = workProfileFromMetadata({ work_profile: data.workProfile });
-      if (!response.ok || !profile || profile.role !== role) throw new Error("role_not_saved");
+      if (!response.ok || !profile || profile.role !== role || profile.projectionId !== canonicalDomain) throw new Error("role_not_saved");
 
       // Trigger host discovery non-blockingly in the background
       void fetch("/api/onboarding/host-discovery", { cache: "no-store" }).catch(() => {});
 
       // Direct navigation to domain dashboard (or safe nextPath)
-      const defaultDestination = `/workspace/work/${canonicalDomain}/dashboard`;
       const hasExplicitNext = Boolean(nextPath && nextPath !== "/workspace/my-work");
       const destination =
         (hasExplicitNext && nextPath && safeWorkspacePath(nextPath) && (!nextPath.startsWith("/workspace/work/") || nextPath.startsWith(`/workspace/work/${canonicalDomain}/`)))
@@ -275,7 +275,7 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
               </header>
             </div>
             {loading ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Loading workspace options…</p> : null}
-            {roleError ? <div role="alert" className="space-y-2 text-sm text-destructive"><p>{roleError}</p><Button variant="outline" onClick={() => void loadChoices()}>Retry role options</Button><a className="ml-3 underline" href="/login?next=%2Fonboarding%2Fwelcome">Sign in</a></div> : null}
+            {roleError ? <div role="alert" className="space-y-2 text-sm text-destructive"><p>{roleError}</p><Button variant="outline" onClick={() => void loadChoices()}>Retry role options</Button><a className="ml-3 underline" href={signInHref}>Sign in</a></div> : null}
             {!loading && !roleError && choices.length > 0 ? <form className="space-y-6" onSubmit={(event) => { event.preventDefault(); void saveRole(); }}>
               {isOwner && !operatingProfile ? (
                 <fieldset className="grid gap-3 sm:grid-cols-2">

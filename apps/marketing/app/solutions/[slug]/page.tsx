@@ -24,6 +24,8 @@ const STATIC_SLUGS: LaunchSolutionId[] = [
   "humanresources",
   "legal",
   "founderops",
+  "personal",
+  "ops",
 ];
 
 export function generateStaticParams() {

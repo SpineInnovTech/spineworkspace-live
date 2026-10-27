@@ -446,8 +446,8 @@ describe("role-domain-provisioner", () => {
         "rev-rec-audit-asc606",
         "invoice-threeway-matching",
       ],
-      operations: [
-        "vendor-spend-optimization",
+      operations: ["vendor-spend-optimization"],
+      ops: [
         "data-pipeline-freshness-audit",
         "soc2-compliance-drift-audit",
       ],
@@ -529,5 +529,20 @@ describe("role-domain-provisioner", () => {
         }
       }
     });
+  });
+});
+
+describe("separate operations Twins", () => {
+  it.each([
+    ["operations", "businessops", "operations-twin"],
+    ["ops", "ops", "ops-twin"],
+    ["founder", "founderops", "founder-twin"],
+  ])("keeps %s on its own specialist", (role, domain, expectedTwin) => {
+    const result = resolveRoleDomainTriad(role, domain);
+    const ids = result.agents.domainSpecialists.map((agent) => agent.id);
+    expect(ids).toContain(expectedTwin);
+    for (const other of ["operations-twin", "ops-twin", "founder-twin"].filter((id) => id !== expectedTwin)) {
+      expect(ids).not.toContain(other);
+    }
   });
 });

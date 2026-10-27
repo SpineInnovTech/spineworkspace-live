@@ -12,11 +12,12 @@ export const metadata: Metadata = {
 export default async function TwinPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; projection?: string }>;
 }) {
-  const [{ tab }, headerList] = await Promise.all([searchParams, headers()]);
+  const [{ tab, projection }, headerList] = await Promise.all([searchParams, headers()]);
   const result = await loadMyWorkProjection({
     requestHeaders: new Headers(headerList),
+    projectionHint: projection ?? null,
   });
   const requestedViewPath = result.status === "ready" ? result.view.path : "";
   return (

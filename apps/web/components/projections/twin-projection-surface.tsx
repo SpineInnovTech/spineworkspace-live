@@ -42,7 +42,7 @@ import { TwinChatView } from "@/components/workbench/twin/twin-chat-view";
 import { TwinGoalBoard } from "@/components/workbench/twin/twin-goal-board";
 import { ArtifactInspector } from "@/components/workbench/twin/artifact-inspector";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
-import { useDepartment } from "@/components/providers/department-provider";
+import { WORK_ROLE_OPTIONS, workRoleOption, resolveOperationalProjection } from "@spineworkspace/workbench-config";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -286,15 +286,14 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
   const twin = wb.twinContext;
 
   const { user } = useAuthenticatedUser();
-  const { slug } = useDepartment();
-
-  // Resolve user's work role: profile role > user role array > fallback
-  const userRole =
-    user?.workProfile?.role ||
-    user?.roles?.[0] ||
-    (typeof slug === "string" ? slug : "sales-rep");
-
-  const triad = resolveRoleDomainTriad(userRole, wb.department);
+  // This surface receives a server-authorized ready projection. Its selected domain
+  // determines presentation; a saved profile for another workbench cannot override it.
+  const domain = resolveOperationalProjection(wb.department) ?? wb.department;
+  const savedRole = workRoleOption(user?.workProfile?.role);
+  const userRole = savedRole?.projectionId === domain
+    ? savedRole.role
+    : WORK_ROLE_OPTIONS.find((option) => option.projectionId === domain)?.role ?? domain;
+  const triad = resolveRoleDomainTriad(userRole, domain);
 
   const goalEntities = wb.entities["goal"] ?? [];
   const firstGoal = goalEntities[0];
@@ -313,7 +312,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       // ── 1. Agents (and legacy agent-fleet)
       case "agents":
       case "agent-fleet":
-        return <TwinAgentFleetTab userRole={userRole} domain={wb.department} />;
+        return <TwinAgentFleetTab userRole={userRole} domain={domain} />;
 
       // ── 2. AI Models
       case "ai-models": {
@@ -381,7 +380,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
       case "active-work":
         return (
           <div className="space-y-8" data-testid="twin-active-work-section">
-            <TwinWorkSurface domainId={wb.department} />
+            <TwinWorkSurface domainId={domain} userRole={userRole} />
             <TwinApprovalQueueTab />
           </div>
         );
@@ -652,7 +651,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
 
       // ── Legacy Tabs
       case "openwebui-chat":
-        return <TwinChatView />;
+        return <TwinChatView role={userRole} domain={domain} />;
 
       case "plans-goals":
         return (
@@ -722,7 +721,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
             return (
               <Link
                 key={facet.id}
-                href={`/workspace/twin?tab=${facet.id}`}
+                href={`/workspace/twin?${new URLSearchParams({ tab: facet.id, projection: domain })}`}
                 className={`flex min-h-10 items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isSelected
                     ? "bg-[#EBF7FF] text-[#005BB5] border-[#005BB5] shadow-sm dark:bg-[#032D60] dark:text-[#EBF7FF] dark:border-[#005BB5]"
@@ -749,7 +748,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
                   {group.facets.map((id) => {
                     const Icon = FACET_CONFIG.find((facet) => facet.id === id)!.icon;
                     return <DropdownMenuItem key={id} asChild className="min-h-10">
-                      <Link href={`/workspace/twin?tab=${id}`} aria-current={selectedFacet === id ? "page" : undefined}>
+                      <Link href={`/workspace/twin?${new URLSearchParams({ tab: id, projection: domain })}`} aria-current={selectedFacet === id ? "page" : undefined}>
                         <Icon aria-hidden="true" className="size-4" />
                         {FACET_LABELS[id]}
                       </Link>

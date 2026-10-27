@@ -217,6 +217,26 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     secondary: { label: "Read an escalation example", href: "/insights/technical-escalation" },
     visualSlug: "technical-account-success",
   },
+  "/solutions/personal": {
+    title: "Personal — SpineWorkspace",
+    description: "Keep private notes, knowledge and ideas together in your Personal workbench.",
+    eyebrow: "PERSONAL",
+    heading: "A workspace for your own thinking and follow-through.",
+    intro: ["Capture notes, organize knowledge and develop ideas. Share deliberately when work is ready for others."],
+    primary: { label: "Discuss your Personal workflow", href: "/contact?topic=workflow" },
+    secondary: { label: "Explore all solutions", href: "/solutions" },
+    visualSlug: "solutions",
+  },
+  "/solutions/ops": {
+    title: "Ops — SpineWorkspace",
+    description: "Review incidents, acknowledge ownership and track mitigation in the Ops workbench.",
+    eyebrow: "OPS",
+    heading: "Keep the incident and its next step in view.",
+    intro: ["Bring severity, ownership and mitigation history into one incident review. Missing evidence stays visible."],
+    primary: { label: "Discuss your Ops workflow", href: "/contact?topic=workflow" },
+    secondary: { label: "Explore all solutions", href: "/solutions" },
+    visualSlug: "solutions",
+  },
   "/solutions/sales": {
     title: "Sales Workflow Evaluation — SpineWorkspace",
     description:

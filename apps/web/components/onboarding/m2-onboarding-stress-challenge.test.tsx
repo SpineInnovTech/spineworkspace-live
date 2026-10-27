@@ -27,12 +27,12 @@ function fillFormContext() {
 describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Operating Model (R4)", () => {
   const CANONICAL_DOMAINS = [
     { domain: "account-success", expectedLabel: "Account Success", expectedRole: "cs-manager", expectedRedirect: "/workspace/work/account-success/dashboard" },
-    { domain: "technical-account-success", expectedLabel: "Technical Account Success", expectedRole: "cs-manager", expectedRedirect: "/workspace/work/technical-account-success/dashboard" },
+    { domain: "technical-account-success", expectedLabel: "Technical Account Success", expectedRole: "tam", expectedRedirect: "/workspace/work/technical-account-success/dashboard" },
     { domain: "sales", expectedLabel: "Sales", expectedRole: "sales-rep", expectedRedirect: "/workspace/work/sales/dashboard" },
     { domain: "revops", expectedLabel: "RevOps", expectedRole: "revops", expectedRedirect: "/workspace/work/revops/dashboard" },
     { domain: "marketing", expectedLabel: "Marketing", expectedRole: "marketing", expectedRedirect: "/workspace/work/marketing/dashboard" },
-    { domain: "content", expectedLabel: "Content", expectedRole: "marketing", expectedRedirect: "/workspace/work/content/dashboard" },
-    { domain: "service", expectedLabel: "Services", expectedRole: "operations", expectedRedirect: "/workspace/work/service/dashboard" },
+    { domain: "content", expectedLabel: "Content", expectedRole: "content", expectedRedirect: "/workspace/work/content/dashboard" },
+    { domain: "service", expectedLabel: "Services", expectedRole: "service", expectedRedirect: "/workspace/work/service/dashboard" },
     { domain: "support", expectedLabel: "Support", expectedRole: "support", expectedRedirect: "/workspace/work/support/dashboard" },
     { domain: "productengineering", expectedLabel: "Product Engineering", expectedRole: "engineering", expectedRedirect: "/workspace/work/productengineering/dashboard" },
     { domain: "finance", expectedLabel: "Finance", expectedRole: "finance", expectedRedirect: "/workspace/work/finance/dashboard" },

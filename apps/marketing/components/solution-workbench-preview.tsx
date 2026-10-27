@@ -155,7 +155,7 @@ export function SolutionWorkbenchPreview({ domain }: { domain: SolutionDomain })
           const Icon = tileIcon(shape);
           return (
             <article
-              className={`ws-bento-tile flex min-h-36 min-w-0 flex-col gap-4 rounded-xl border border-[#D6E8F8] bg-white p-4 ${tile.isMain ? "ws-bento-tile-main sm:col-span-2 lg:row-span-2" : ""}`}
+              className={`ws-bento-tile flex min-h-36 min-w-0 flex-col gap-4 rounded-xl border border-[#D6E8F8] bg-white p-4 ${tile.isMain ? tiles.length === 1 ? "ws-bento-tile-main sm:col-span-2 lg:col-span-4" : "ws-bento-tile-main sm:col-span-2 lg:row-span-2" : ""}`}
               key={tile.label}
             >
               <header className="ws-bento-tile-head flex items-start gap-2">

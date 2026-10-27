@@ -166,12 +166,12 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
    * -------------------------------------------------------------------------- */
   const ALL_13_CANONICAL = [
     { slug: "account-success", role: "cs-manager", domain: "account-success" },
-    { slug: "technical-account-success", role: "cs-manager", domain: "technical-account-success" },
+    { slug: "technical-account-success", role: "tam", domain: "technical-account-success" },
     { slug: "sales", role: "sales-rep", domain: "sales" },
     { slug: "revops", role: "revops", domain: "revops" },
     { slug: "marketing", role: "marketing", domain: "marketing" },
-    { slug: "content", role: "marketing", domain: "content" },
-    { slug: "service", role: "operations", domain: "service" },
+    { slug: "content", role: "content", domain: "content" },
+    { slug: "service", role: "service", domain: "service" },
     { slug: "support", role: "support", domain: "support" },
     { slug: "productengineering", role: "engineering", domain: "productengineering" },
     { slug: "finance", role: "finance", domain: "finance" },
@@ -254,7 +254,7 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
   describe("5. Required Domain Aliases Resolution", () => {
     const verifiedAliases = [
       { alias: "cs", expectedTarget: "account-success", role: "cs-manager", domain: "account-success" },
-      { alias: "ops", expectedTarget: "ops", role: "founder", domain: "founderops" },
+      { alias: "ops", expectedTarget: "ops", role: "ops", domain: "ops" },
       { alias: "businessops", expectedTarget: "operations", role: "operations", domain: "operations" },
       { alias: "engineering", expectedTarget: "productengineering", role: "engineering", domain: "productengineering" },
       { alias: "hr", expectedTarget: "humanresources", role: "hr", domain: "humanresources" },
@@ -284,16 +284,16 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
 
     it("resolves alias 'tam' to canonical '/workspace/work/technical-account-success/dashboard'", async () => {
       upstream.fetch
-        .mockResolvedValueOnce(Response.json({ success: true, work_profile: { role: "cs-manager", projectionId: "technical-account-success" } }))
+        .mockResolvedValueOnce(Response.json({ success: true, work_profile: { role: "tam", projectionId: "technical-account-success" } }))
         .mockResolvedValueOnce(Response.json({
           user: { id: "user-1", role: "member" },
           tenant_id: "tenant-1",
-          work_profile: { role: "cs-manager", projectionId: "technical-account-success" },
+          work_profile: { role: "tam", projectionId: "technical-account-success" },
           allowed_domains: ["technical-account-success", "account-success", "personal"],
         }));
 
       const response = await routes.POST(createRequest({
-        role: "cs-manager",
+        role: "tam",
         entryDomain: "tam",
       }));
 

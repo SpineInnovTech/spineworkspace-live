@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { CANONICAL_LAUNCH_SOLUTIONS } from "../lib/launch-solutions";
+import { LAUNCH_SOLUTIONS } from "../lib/launch-solutions";
 import { SITE_LINKS } from "../lib/site-links";
 
-for (const domain of CANONICAL_LAUNCH_SOLUTIONS) {
+for (const domain of LAUNCH_SOLUTIONS) {
   test(`${domain.id}: actual host reaches evaluation and renders a preview grid`, async ({ page, baseURL }) => {
     const local = new URL(baseURL!);
     const apex = new URL(SITE_LINKS.product);
@@ -25,9 +25,13 @@ for (const domain of CANONICAL_LAUNCH_SOLUTIONS) {
     await expect(page.locator('a[href^="/"]')).toHaveCount(0);
     for (const action of ["login", "signup"]) {
       const href = await page.locator(`header a[href^="${SITE_LINKS.app}/${action}?"]`).first().getAttribute("href");
-      expect(new URL(href!).searchParams.get("entry_domain")).toBe(domain.hostLabel);
+      const auth = new URL(href!);
+      expect(auth.searchParams.get("entry_domain")).toBe(domain.hostLabel);
+      expect(auth.searchParams.get("next")).toBe(domain.id === "personal"
+        ? "/workspace/personal/notes"
+        : `/workspace/work/${domain.id}/${domain.id === "founderops" ? "company-overview" : "dashboard"}`);
     }
-    const evaluation = page.locator('main a').filter({ hasText: /Evaluate|Discuss/ }).first();
+    const evaluation = page.locator('main a').filter({ hasText: /evaluation|Evaluate|Discuss/i }).last();
     const destination = new URL((await evaluation.getAttribute("href"))!);
     expect(destination.origin).toBe(apex.origin);
     expect(["/get-started", "/contact"]).toContain(destination.pathname);
@@ -97,7 +101,7 @@ test("reduced motion disables hero blur and skip link focuses content", async ({
 test("public pages and all canonical domains pass automated WCAG A/AA checks", async ({ page }) => {
   test.setTimeout(180_000); await page.emulateMedia({ reducedMotion: "reduce" }); await page.setViewportSize({ width: 390, height: 900 });
   const routes = ["/", "/product", "/platform", "/pricing", "/contact", "/get-started", "/solutions", "/security", "/connections",
-    ...CANONICAL_LAUNCH_SOLUTIONS.map((domain) => `/solutions/${domain.id}?preview=1`)];
+    ...LAUNCH_SOLUTIONS.map((domain) => `/solutions/${domain.id}?preview=1`)];
   for (const route of routes) {
     await page.goto(route);
     // Match the existing visual-suite adapter for axe/playwright Page type skew.

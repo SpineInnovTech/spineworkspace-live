@@ -48,6 +48,28 @@ spineworkspace.com
 │                   Friendly projection entry routes
 ```
 
+### Domain entry and shared views (founder direction, 2026-10-27)
+
+The product site exposes Home, Platform, Product, Solutions and Features. The
+Solutions directory opens each domain's subdomain, which shows its features,
+Workbench preview and sign-in/signup entry. Domain intent continues through
+authentication and onboarding into the work profile and contextual Twin UI.
+Do not ask the user to select the same role or domain again. A hostname selects
+presentation; verified membership still determines access.
+
+Domain-specific changes belong to that domain. Shared views are intentional
+and may flow in any direction: Sales or Campaigns views can appear in Account
+Success, and Account Success views can appear elsewhere. Preserve existing
+sharing. Expansion of cross-department views is a later stage, not a prerequisite
+for the current marketing/onboarding work.
+
+For a domain-specific change, identify its consuming views and test the affected
+domain. For a shared view, shell or contract change, explicitly identify the
+participating domains and check each affected composition. Keep domain-specific
+behavior in that domain's adapter/configuration; sharing must preserve the current
+projection, tenant, workspace, principal and policy context. Do not equate code
+reuse or view availability with a new permission grant.
+
 ### Rule for every work subdomain
 
 A subdomain is a route to a default Workbench projection. It is NOT a separate
