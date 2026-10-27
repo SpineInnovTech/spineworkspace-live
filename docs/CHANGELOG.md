@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Reconcile Hyperdrive and diagnose the vault access blocker
+
+- Match Spine's production Hyperdrive configuration to the user-supplied, verified live binding. Restore the scoped Infisical MCP probe using the existing managed credential name, masked responses and bounded diagnostics; preserve proxy/CA settings and avoid forwarding unrelated credentials.
+- Proof: 15 database/binding tests, 5 vault-helper tests and the Spine production deployment dry run pass. The TEST vault read still reports expiry; the replacement saved inside Infisical must be applied to the Cloud Environment's authentication binding. No deployment, TEST Hyperdrive or database mutation. [Evidence](evidence/2026-10-27/hyperdrive-vault-access-recovery.md). Path: SPINE-AUTH → SPINE-OPS → SPINE-CTX.
+
 ## 2026-10-27 — Deliver host observations to governed review and preserve returning access
 
 - Advertise host observation inputs, resolve verified membership/workspace through the npm Gateway facade, and persist retry-safe review candidates before queue acknowledgment. Approved observations appear in entity context; submissions cannot authorize connections or overwrite canonical business data. Retire the legacy ingestion HTTP bypass.
