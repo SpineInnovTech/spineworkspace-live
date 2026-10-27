@@ -202,8 +202,7 @@ CREATE INDEX IF NOT EXISTS idx_spine_resolution_canonical
 
 -- Index: external lookup (provider + external_id)
 CREATE INDEX IF NOT EXISTS idx_spine_resolution_external
-    ON spine_entity_resolution(tenant_id, provider, external_id)
-    WHERE valid_until IS NULL;
+    ON spine_entity_resolution(tenant_id, provider, external_id);
 
 -- Index: entity type for bulk resolution
 CREATE INDEX IF NOT EXISTS idx_spine_resolution_type

@@ -32,7 +32,7 @@ export type RouteHero = {
   intro: string[];
   primary?: HeroCta;
   secondary?: HeroCta;
-  /** Visual slug for the hero illustration; "Illustrative view" labelled. */
+  /** Visual slug for the shared hero composition. */
   visualSlug?: string;
   /** When true the page is kept out of search + sitemap (26.H: /thank-you). */
   noindex?: boolean;
@@ -75,7 +75,7 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
       "Connect what you are authorized to see. Let your Twin prepare from that context. You review, decide, and carry the outcome forward — without rebuilding the story in every tool.",
     ],
     primary: { label: "Get started", href: "/get-started" },
-    secondary: { label: "Walk through an account example", href: "/demo" },
+    secondary: { label: "Take a product tour", href: "/demo" },
     visualSlug: "how-it-works",
   },
   "/platform": {
@@ -114,7 +114,7 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     intro: [
       "Role-aware surfaces for the account, commitment, or decision in front of you — with the evidence and history you need to act.",
     ],
-    primary: { label: "Walk through an example", href: "/demo" },
+    primary: { label: "Take a product tour", href: "/demo" },
     secondary: { label: "Get started", href: "/get-started" },
     visualSlug: "workbench",
   },
@@ -173,13 +173,13 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
   "/solutions": {
     title: "Solutions — SpineWorkspace",
     description:
-      "Start with Account Success and Technical Account Success, or discuss a focused evaluation for another business responsibility.",
+      "Explore workspaces for all 13 domains, from Sales and Founder Ops to Finance and Account Success.",
     eyebrow: "CONTEXT SHAPED BY RESPONSIBILITY",
     heading: "Different roles. Same shared context.",
     intro: [
-      "Views adapt to responsibility — Account Success, Technical Account Success, and evaluation paths for other teams — without splitting the account story.",
+      "Choose your domain and work from connected context, with views shaped by your responsibilities and permissions.",
     ],
-    primary: { label: "Evaluate a workflow", href: "/get-started" },
+    primary: { label: "Get started", href: "/get-started" },
     secondary: { label: "See how it works", href: "/how-it-works" },
     visualSlug: "solutions",
   },
@@ -187,7 +187,7 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     title: "Account Success — SpineWorkspace",
     description:
       "Evaluate shared account context across goals, relationships, support history and commitments with AI preparation and human review.",
-    eyebrow: "INITIAL WORKFLOW FOCUS · ACCOUNT SUCCESS",
+    eyebrow: "ACCOUNT SUCCESS",
     heading: "Understand the account before you decide the next step.",
     intro: [
       "Bring customer goals, stakeholder relationships, support history and open commitments into one governed account story.",
@@ -197,14 +197,14 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
       label: "Evaluate Account Success",
       href: "/get-started?workflow=account-success",
     },
-    secondary: { label: "Walk through an account example", href: "/demo" },
+    secondary: { label: "Take a product tour", href: "/demo" },
     visualSlug: "account-success",
   },
   "/solutions/technical-account-success": {
     title: "Technical Account Success — SpineWorkspace",
     description:
       "Evaluate context connecting incidents, dependencies and engineering work to customer commitments and outcomes.",
-    eyebrow: "INITIAL WORKFLOW FOCUS · TECHNICAL ACCOUNT SUCCESS",
+    eyebrow: "TECHNICAL ACCOUNT SUCCESS",
     heading: "Connect technical reality to the customer outcome.",
     intro: [
       "An incident, integration dependency or adoption blocker matters because of the customer commitment or goal it affects.",
@@ -415,25 +415,21 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
       "Your tools record activity, integrations move information, and AI helps investigate or prepare. SpineWorkspace brings those contributions into a governed workspace around the business decision.",
       "Compare that role with the capabilities you already have.",
     ],
-    primary: { label: "Evaluate your workflow", href: "/get-started" },
-    secondary: { label: "Walk through an example", href: "/demo" },
+    primary: { label: "Get started", href: "/get-started" },
+    secondary: { label: "Take a product tour", href: "/demo" },
     visualSlug: "compare",
   },
   "/demo": {
-    title: "Guided Account Workflow — SpineWorkspace",
-    description:
-      "Follow a fictional account example from scattered evidence to AI preparation, human review and a continuing outcome checkpoint.",
-    eyebrow: "A GUIDED WORKFLOW",
-    heading: "Follow an account decision from context to next step.",
-    intro: [
-      "Follow a fictional account through shared context, Twin preparation, human review and governed follow-through.",
-      "Illustrative example · Fictional account scenario.",
-      "Source and action availability must be confirmed for the environment being evaluated.",
-    ],
-    primary: { label: "Request a product walkthrough", href: "/contact?topic=demo" },
-    secondary: { label: "Evaluate your own workflow", href: "/get-started" },
+    title: "Product tour — SpineWorkspace",
+    description: "Explore Workbench views across your teams and domains.",
+    eyebrow: "PRODUCT TOUR",
+    heading: "One workspace. Every team's work.",
+    intro: ["Explore connected context, work and next steps in SpineWorkspace."],
+    primary: { label: "Get started", href: "/get-started" },
+    secondary: { label: "Find your solution", href: "/solutions" },
     visualSlug: "workbench",
   },
+
   "/pricing": {
     title: "Pricing & Evaluation — SpineWorkspace",
     description:
@@ -495,7 +491,7 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
       "Explore how context, AI preparation, human authority and continuity fit into account work and the handoffs around it.",
     ],
     primary: { label: "Get started", href: "/get-started" },
-    secondary: { label: "Contact for evaluation", href: "/contact" },
+    secondary: { label: "Contact us", href: "/contact" },
     visualSlug: "why",
   },
   "/insights/account-review": {
@@ -538,17 +534,16 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
     visualSlug: "spine-network",
   },
   "/get-started": {
-    title: "Get Started — SpineWorkspace",
-    description:
-      "Request a focused evaluation around the account review, technical commitment or business decision you want to improve.",
-    eyebrow: "START WITH A FOCUSED EVALUATION",
-    heading: "Bring one workflow. Establish the right context.",
-    intro: [
-      "Tell us which account review, technical commitment or business decision you want to improve. We will review the context it needs, the environment involved and the scope an evaluation can support.",
-    ],
-    secondary: { label: "Ask a question first", href: "/contact" },
-    visualSlug: "connect",
+    title: "Create your workspace — SpineWorkspace",
+    description: "Choose your domain, sign up and connect your existing host to start working.",
+    eyebrow: "GET STARTED",
+    heading: "Your team. Your workspace.",
+    intro: ["Choose where you work. We'll carry it through signup."],
+    primary: { label: "Explore solutions", href: "/solutions" },
+    secondary: { label: "Contact us", href: "/contact" },
+    visualSlug: "solutions",
   },
+
   "/contact": {
     title: "Contact — SpineWorkspace",
     description:
@@ -559,7 +554,7 @@ export const ROUTE_HERO: Record<string, RouteHero> = {
       "Ask about workflow fit, a product walkthrough, your connected environment, commercial options or security requirements.",
       "Already have a workflow in mind? Use Get started to request an evaluation.",
     ],
-    primary: { label: "Start a workflow evaluation", href: "/get-started" },
+    primary: { label: "Create your workspace", href: "/get-started" },
     visualSlug: "connect",
   },
   "/thank-you": {

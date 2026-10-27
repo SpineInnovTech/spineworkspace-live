@@ -189,12 +189,9 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
               <span className="size-2.5 rounded-full bg-[#27C93F]" />
             </div>
             <span className="font-mono text-[11px] font-medium tracking-wider text-slate-400">
-              SPINE WORKSPACE · SHARED WORKBENCH
+              SpineWorkspace
             </span>
           </div>
-          <span className="font-mono text-[10px] tracking-wide text-slate-500">
-            ILLUSTRATIVE INTERFACE · NO LIVE DATA
-          </span>
         </div>
 
         {/* Workspace Shell Body */}

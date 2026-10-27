@@ -111,7 +111,7 @@ export function ComparePage() {
         title="Bring your workflow."
         actions={[
           { href: "/contact?topic=workflow", label: "Bring your workflow" },
-          { href: "/demo", label: "Walk through an example", variant: "secondary" },
+          { href: "/demo", label: "Take a product tour", variant: "secondary" },
         ]}
       />
 

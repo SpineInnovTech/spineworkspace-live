@@ -1,3 +1,4 @@
+import { createCanonicalSql, hasCanonicalDatabase } from "./canonical/sql-client";
 /**
  * Consolidated Pipeline Worker (v3.6 Architecture)
  * Merges: normalizer + spine-v2
@@ -45,7 +46,7 @@ import {
 } from "./memory-promoter";
 import {
   buildOutboxEventStatement,
-  drainPromotionOutbox,
+  drainBoundPromotionOutboxes,
   markOutboxReady,
 } from "./canonical/promotion-outbox";
 import { drainWorkRetryOutbox } from "./canonical/work-retry-outbox";
@@ -85,6 +86,7 @@ export interface Env {
   FORTRESS_DATABASE_AUTH_TOKEN?: string;
   /** Neon PostgreSQL connection string (canonical Spine database) */
   DATABASE_URL?: string;
+  HYPERDRIVE?: { connectionString?: string };
   SERVICE_SECRET?: string; // Internal auth — rejects external requests without this
   SPINE?: Fetcher;
   PIPELINE_QUEUE: Queue;
@@ -2349,7 +2351,7 @@ export default {
     if (url.pathname === "/v1/spine/kpi" && request.method === "POST") {
       const tenantId = request.headers.get("x-tenant-id") || "";
       if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
-      if (!env.DATABASE_URL) {
+      if (!hasCanonicalDatabase(env)) {
         return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
       }
 
@@ -2366,9 +2368,7 @@ export default {
         // Enforce tenant isolation — the header is authoritative.
         kpi.tenant_id = tenantId;
 
-        const neonSql = (await import("@neondatabase/serverless")).neon(
-          (await resolveDatabaseUrl(env)) as string
-        );
+        const neonSql = await createCanonicalSql(env);
         const service = new KpiSignalChainService(neonSql as any, env.CANONICAL_SPINE_DB);
         const result = await service.writeKpiAndEvaluate(kpi, {
           signalId: body.signal_id,
@@ -2406,7 +2406,7 @@ export default {
     if (url.pathname === "/v1/spine/signal/canonical" && request.method === "POST") {
       const tenantId = request.headers.get("x-tenant-id") || "";
       if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
-      if (!env.DATABASE_URL) {
+      if (!hasCanonicalDatabase(env)) {
         return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
       }
 
@@ -2454,9 +2454,7 @@ export default {
           if (!target?.signal_id) {
             return json({ error: "resolve.signal_id required" }, { status: 400 });
           }
-          const neonSql = (await import("@neondatabase/serverless")).neon(
-            (await resolveDatabaseUrl(env)) as string
-          );
+          const neonSql = await createCanonicalSql(env);
           const writer = new SignalCanonicalWriter(neonSql as any, env.CANONICAL_SPINE_DB);
           const res = await writer.resolve(
             target.signal_id,
@@ -2480,9 +2478,7 @@ export default {
         // Enforce tenant isolation — the header is authoritative.
         signal.tenant_id = tenantId;
 
-        const neonSql = (await import("@neondatabase/serverless")).neon(
-          (await resolveDatabaseUrl(env)) as string
-        );
+        const neonSql = await createCanonicalSql(env);
         const writer = new SignalCanonicalWriter(neonSql as any, env.CANONICAL_SPINE_DB);
         const result = await writer.write(signal);
 
@@ -2523,16 +2519,14 @@ export default {
     if (url.pathname === "/v1/spine/signal/chain" && request.method === "GET") {
       const tenantId = request.headers.get("x-tenant-id") || "";
       if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
-      if (!env.DATABASE_URL) {
+      if (!hasCanonicalDatabase(env)) {
         return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
       }
       const signalId = url.searchParams.get("signal_id");
       if (!signalId) return json({ error: "signal_id required" }, { status: 400 });
 
       try {
-        const neonSql = (await import("@neondatabase/serverless")).neon(
-          (await resolveDatabaseUrl(env)) as string
-        );
+        const neonSql = await createCanonicalSql(env);
         const rows = await neonSql`
           SELECT l.signal_id, l.kpi_id, l.work_id, l.chain_state,
                  s.severity AS signal_severity, s.status AS signal_status,
@@ -2565,7 +2559,7 @@ export default {
     if (url.pathname === "/v1/spine/continuity-run/advance" && request.method === "POST") {
       const tenantId = request.headers.get("x-tenant-id") || "";
       if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
-      if (!env.DATABASE_URL) {
+      if (!hasCanonicalDatabase(env)) {
         return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
       }
 
@@ -2591,9 +2585,7 @@ export default {
           );
         }
 
-        const neonSql = (await import("@neondatabase/serverless")).neon(
-          (await resolveDatabaseUrl(env)) as string
-        );
+        const neonSql = await createCanonicalSql(env);
         const writer = new ContinuityRunCanonicalWriter(neonSql as any, env.CACHE_DB);
         const advanced = await writer.appendStage(
           tenantId,
@@ -2627,7 +2619,7 @@ export default {
     if (url.pathname === "/v1/spine/continuity-run" && request.method === "POST") {
       const tenantId = request.headers.get("x-tenant-id") || "";
       if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
-      if (!env.DATABASE_URL) {
+      if (!hasCanonicalDatabase(env)) {
         return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
       }
 
@@ -2663,9 +2655,7 @@ export default {
           ];
         }
 
-        const neonSql = (await import("@neondatabase/serverless")).neon(
-          (await resolveDatabaseUrl(env)) as string
-        );
+        const neonSql = await createCanonicalSql(env);
         // Fail closed: a run may only be opened against a canonical Work
         // row owned by this tenant — never a dangling work_id reference.
         const workRows = await neonSql`
@@ -2712,7 +2702,7 @@ export default {
     if (url.pathname === "/v1/spine/work" && request.method === "POST") {
       const tenantId = request.headers.get("x-tenant-id") || "";
       if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
-      if (!env.DATABASE_URL) {
+      if (!hasCanonicalDatabase(env)) {
         return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
       }
 
@@ -2728,9 +2718,7 @@ export default {
         // Enforce tenant isolation — the header is authoritative.
         work.tenant_id = tenantId;
 
-        const neonSql = (await import("@neondatabase/serverless")).neon(
-          (await resolveDatabaseUrl(env)) as string
-        );
+        const neonSql = await createCanonicalSql(env);
 
         // F1: Ensure Work is assigned to the tenant's primary active user rather than staying unassigned
         if (!work.owner_id || work.owner_id === "unassigned") {
@@ -2753,7 +2741,10 @@ export default {
               }
             }
           } catch (assignErr) {
-            console.warn("[pipeline] Tenant user resolution for Work assignment fallback:", assignErr);
+            console.warn(
+              "[pipeline] Tenant user resolution for Work assignment fallback:",
+              assignErr
+            );
           }
         }
 
@@ -2793,13 +2784,11 @@ export default {
           { status: 403 }
         );
       }
-      if (!env.DATABASE_URL) {
+      if (!hasCanonicalDatabase(env)) {
         return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
       }
       try {
-        const neonSql = (await import("@neondatabase/serverless")).neon(
-          (await resolveDatabaseUrl(env)) as string
-        );
+        const neonSql = await createCanonicalSql(env);
         const rows = await neonSql`
           SELECT DISTINCT tenant_id, entity_id, entity_type
           FROM spine.signal_records
@@ -2819,7 +2808,7 @@ export default {
     if (url.pathname === "/v1/spine/work/verify" && request.method === "POST") {
       const tenantId = request.headers.get("x-tenant-id") || "";
       if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
-      if (!env.DATABASE_URL) {
+      if (!hasCanonicalDatabase(env)) {
         return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
       }
 
@@ -2831,9 +2820,7 @@ export default {
           tenant_id?: string;
         };
 
-        const neonSql = (await import("@neondatabase/serverless")).neon(
-          (await resolveDatabaseUrl(env)) as string
-        );
+        const neonSql = await createCanonicalSql(env);
 
         let signalId = body?.source_signal_id;
         if (!signalId && body?.work_id) {
@@ -2946,10 +2933,8 @@ export default {
         // back to the legacy entity-type-map path (pre-G-18 behaviour).
         let mappingResolver: Awaited<ReturnType<typeof loadMappingResolver>>;
         let canonicalSql: any = null;
-        if (env.DATABASE_URL) {
-          canonicalSql = (await import("@neondatabase/serverless")).neon(
-            (await resolveDatabaseUrl(env)) as string
-          );
+        if (hasCanonicalDatabase(env)) {
+          canonicalSql = await createCanonicalSql(env);
           try {
             mappingResolver = await loadMappingResolver(canonicalSql, {
               tenantId: tenantId || undefined,
@@ -3068,7 +3053,7 @@ export default {
         // marked) and sweep stale pending rows to 'orphaned'.
         if (env.MEMORY_PROMOTE) {
           try {
-            await drainPromotionOutbox(env.CACHE_DB, env.MEMORY_PROMOTE, { tenantId });
+            await drainBoundPromotionOutboxes(env, { tenantId });
           } catch (drainErr: any) {
             console.warn(
               `[pipeline] outbox drain failed (non-fatal): ${drainErr?.message || drainErr}`
@@ -3106,12 +3091,10 @@ export default {
       if (!tenantId || !workspaceId) {
         return json({ error: "x-tenant-id and x-workspace-id required" }, { status: 400 });
       }
-      if (!env.DATABASE_URL) {
+      if (!hasCanonicalDatabase(env)) {
         return json({ error: "DATABASE_URL not configured" }, { status: 503 });
       }
-      const neonSql = (await import("@neondatabase/serverless")).neon(
-        (await resolveDatabaseUrl(env)) as string
-      );
+      const neonSql = await createCanonicalSql(env);
       const { ConnectionBindingCanonicalStore } =
         await import("./canonical/connection-binding-store");
       const store = new ConnectionBindingCanonicalStore(neonSql as any);
@@ -3126,7 +3109,7 @@ export default {
       if (!tenantId || !workspaceId) {
         return json({ error: "x-tenant-id and x-workspace-id required" }, { status: 400 });
       }
-      if (!env.DATABASE_URL) {
+      if (!hasCanonicalDatabase(env)) {
         return json({ error: "DATABASE_URL not configured" }, { status: 503 });
       }
       try {
@@ -3136,9 +3119,7 @@ export default {
         if (!body?.binding?.id) {
           return json({ error: "binding with id required" }, { status: 400 });
         }
-        const neonSql = (await import("@neondatabase/serverless")).neon(
-          (await resolveDatabaseUrl(env)) as string
-        );
+        const neonSql = await createCanonicalSql(env);
         const { ConnectionBindingCanonicalStore } =
           await import("./canonical/connection-binding-store");
         const store = new ConnectionBindingCanonicalStore(neonSql as any);
@@ -3162,12 +3143,11 @@ export default {
       if (!tenantId) {
         return json({ kpis: [] });
       }
-      if (!env.DATABASE_URL) {
+      if (!hasCanonicalDatabase(env)) {
         return json({ kpis: [] });
       }
       try {
-        const { neon } = await import("@neondatabase/serverless");
-        const neonSql = neon(env.DATABASE_URL);
+        const neonSql = await createCanonicalSql(env);
         const entityType = url.searchParams.get("entity_type");
         const entityId = url.searchParams.get("entity_id");
         const domain = url.searchParams.get("domain");
@@ -3232,15 +3212,13 @@ export default {
       const tenantId = String(
         request.headers.get("x-tenant-id") ?? body.tenantId ?? body.tenant_id ?? ""
       );
-      if (!tenantId || !env.DATABASE_URL) {
+      if (!tenantId || !hasCanonicalDatabase(env)) {
         return json({ error: "tenant_or_database_unavailable" }, { status: 503 });
       }
       try {
-        const { neon } = await import("@neondatabase/serverless");
-        const neonSql = neon(env.DATABASE_URL);
-        const { ingestGoalRemeasurementRequest } = await import(
-          "./goals/goal-remeasurement-processor.js"
-        );
+        const neonSql = await createCanonicalSql(env);
+        const { ingestGoalRemeasurementRequest } =
+          await import("./goals/goal-remeasurement-processor.js");
         const result = await ingestGoalRemeasurementRequest(neonSql as never, {
           tenantId: String(body.tenantId ?? body.tenant_id ?? tenantId),
           tenant_id: String(body.tenantId ?? body.tenant_id ?? tenantId),
@@ -3270,12 +3248,11 @@ export default {
       if (!tenantId) {
         return json({ goals: [] });
       }
-      if (!env.DATABASE_URL) {
+      if (!hasCanonicalDatabase(env)) {
         return json({ goals: [] });
       }
       try {
-        const { neon } = await import("@neondatabase/serverless");
-        const neonSql = neon(env.DATABASE_URL);
+        const neonSql = await createCanonicalSql(env);
         const limit = Math.min(parseInt(url.searchParams.get("limit") || "200", 10) || 200, 500);
         const rows = await neonSql`
           SELECT goal_id, tenant_id, name, description, target_value, current_value,
@@ -3364,11 +3341,10 @@ export default {
           // the KPI → Signal auto-generation chain. Best-effort and non-fatal:
           // a failure here never fails accelerator processing (metrics are
           // still emitted to the intelligence queue below).
-          if (entities.length > 0 && env.DATABASE_URL && body.tenant_id) {
+          if (entities.length > 0 && hasCanonicalDatabase(env) && body.tenant_id) {
             try {
-              const { neon } = await import("@neondatabase/serverless");
               const { ingestKpiMetrics } = await import("./canonical/kpi-ingestion");
-              const neonSql = neon(env.DATABASE_URL);
+              const neonSql = await createCanonicalSql(env);
               await ingestKpiMetrics(
                 neonSql,
                 buildAcceleratorKpiMetrics(body.tenant_id, entities),
@@ -3425,17 +3401,17 @@ export default {
    * when a cron trigger is attached. Harmless no-op otherwise.
    */
   async scheduled(_event: ScheduledEvent, env: Env): Promise<void> {
-    if (!env.CACHE_DB || !env.MEMORY_PROMOTE) return;
+    const r = await drainBoundPromotionOutboxes(env);
+    if (r.sent || r.failed || r.orphaned || r.database_failures.length) {
+      console.log(JSON.stringify({ event: "outbox_drain", ...r, ts: new Date().toISOString() }));
+    }
+    if (!env.CACHE_DB) return;
     try {
-      const r = await drainPromotionOutbox(env.CACHE_DB, env.MEMORY_PROMOTE);
-      if (r.sent || r.failed || r.orphaned) {
-        console.log(JSON.stringify({ event: "outbox_drain", ...r, ts: new Date().toISOString() }));
-      }
       // Work canonical retry drain — replays pending canonical-write intents
       // whose Neon write failed (or never confirmed) before a restart.
       const dbUrl = await resolveDatabaseUrl(env);
       if (dbUrl) {
-        const neonSql = (await import("@neondatabase/serverless")).neon(dbUrl);
+        const neonSql = await createCanonicalSql(env);
         const {
           WorkCanonicalWriter,
           DecisionCanonicalWriter,
@@ -3456,13 +3432,16 @@ export default {
             JSON.stringify({ event: "work_retry_drain", ...wr, ts: new Date().toISOString() })
           );
         }
-        const { drainGoalRemeasurementOutbox } = await import(
-          "./goals/goal-remeasurement-processor.js"
-        );
+        const { drainGoalRemeasurementOutbox } =
+          await import("./goals/goal-remeasurement-processor.js");
         const gr = await drainGoalRemeasurementOutbox(neonSql as never, 25);
         if (gr.processed || gr.evaluations) {
           console.log(
-            JSON.stringify({ event: "goal_remeasurement_drain", ...gr, ts: new Date().toISOString() })
+            JSON.stringify({
+              event: "goal_remeasurement_drain",
+              ...gr,
+              ts: new Date().toISOString(),
+            })
           );
         }
       }

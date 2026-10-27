@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import { compileTestOnboardingSchema } from "../../../scripts/release/test-onboarding-schema.mjs";
 import { afterEach, expect, it, vi } from "vitest";
 import app from "./index";
 import { issueRefreshToken, consumeRefreshToken } from "./lib/oauth-refresh";
@@ -8,14 +9,12 @@ afterEach(() => databases.splice(0).forEach((db) => db.close()));
 function fixture() {
   const sql = new DatabaseSync(":memory:");
   databases.push(sql);
-  sql.exec(`CREATE TABLE oauth_clients(client_id TEXT PRIMARY KEY,client_secret_hash TEXT,client_name TEXT,redirect_uris TEXT,allowed_scopes TEXT,tenant_id TEXT,grant_types TEXT,is_active INTEGER);
-    INSERT INTO oauth_clients VALUES('test-client','','Test','[]','["continuity:read","continuity:write"]','tenant-a','["authorization_code"]',1);
-    CREATE TABLE oauth_refresh_tokens(token_hash TEXT PRIMARY KEY,client_id TEXT,tenant_id TEXT,user_id TEXT,scopes TEXT,expires_at INTEGER,created_at INTEGER,revoked INTEGER DEFAULT 0);
-    CREATE TABLE oauth_revocations(token_hash TEXT PRIMARY KEY,client_id TEXT,reason TEXT);
-    CREATE TABLE tenant_users(id TEXT,principal_id TEXT,tenant_id TEXT,role TEXT,status TEXT);
-    INSERT INTO tenant_users VALUES('membership-a','user-a','tenant-a','member','active');
-    CREATE TABLE workspaces(id TEXT,tenant_id TEXT,created_at TEXT);
-    INSERT INTO workspaces VALUES('workspace-a','tenant-a','2026-01-01');`);
+  sql.exec("PRAGMA foreign_keys=ON");
+  sql.exec(compileTestOnboardingSchema().sql);
+  sql.exec(`INSERT INTO tenants(id,name,slug) VALUES('tenant-a','Synthetic','synthetic');
+    INSERT INTO oauth_clients(client_id,client_secret_hash,client_name,redirect_uris,allowed_scopes,tenant_id,grant_types,is_active) VALUES('test-client','','Test','[]','["continuity:read","continuity:write"]','tenant-a','["authorization_code"]',1);
+    INSERT INTO tenant_users(id,principal_id,tenant_id,email,name,role,status) VALUES('membership-a','user-a','tenant-a','a@example.test','A','member','active');
+    INSERT INTO workspaces(id,tenant_id,name,created_at) VALUES('workspace-a','tenant-a','Work','2026-01-01');`);
   const db = {
     prepare(query: string) {
       let values: unknown[] = [];

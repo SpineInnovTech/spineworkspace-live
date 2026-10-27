@@ -36,6 +36,40 @@ function fixture(existing: unknown = null) {
   return fetcher;
 }
 describe("automatic workbench entry", () => {
+  it("asks once for a domain on generic first entry without silently choosing Account Success", async () => {
+    const fetcher = fixture();
+    render(<DiscoverOnboarding />);
+    await screen.findByRole("heading", { name: "Where would you like to work?" });
+    expect(navigation.replace).not.toHaveBeenCalled();
+    expect(fetcher.mock.calls.some((call) => call[1]?.method === "POST")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Sales" }));
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard")
+    );
+    const post = fetcher.mock.calls.find((call) => call[1]?.method === "POST")!;
+    expect(JSON.parse(post[1]!.body as string)).toEqual({
+      role: "sales-rep",
+      entryDomain: "sales",
+    });
+  });
+
+  it("automatically uses the only authorized domain on generic first entry", async () => {
+    const fetcher = vi.fn(async (url: string, init?: RequestInit) =>
+      url.endsWith("/state")
+        ? ready()
+        : init?.method === "POST"
+          ? Response.json({ workProfile: sales })
+          : Response.json({ availableWorkRoles: ["sales-rep", "sales-manager"], workProfile: null })
+    );
+    vi.stubGlobal("fetch", fetcher);
+    render(<DiscoverOnboarding />);
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard")
+    );
+    expect(screen.queryByRole("heading", { name: "Where would you like to work?" })).toBeNull();
+    expect(screen.queryByText("Example workspace")).toBeNull();
+  });
+
   it("prepares a new workspace without questions, fake preferences, or a connection instruction page", async () => {
     const fetcher = fixture();
     render(<DiscoverOnboarding entryDomain="sales" nextPath="/workspace/work/sales/pipeline" />);

@@ -4,7 +4,7 @@ import { LAUNCH_SOLUTIONS } from "../lib/launch-solutions";
 import { SITE_LINKS } from "../lib/site-links";
 
 for (const domain of LAUNCH_SOLUTIONS) {
-  test(`${domain.id}: actual host reaches evaluation and renders a preview grid`, async ({ page, baseURL }) => {
+  test(`${domain.id}: actual host preserves signup context and offers optional contact`, async ({ page, baseURL }) => {
     const local = new URL(baseURL!);
     const apex = new URL(SITE_LINKS.product);
     // Test the host middleware while every GET stays on the local server.
@@ -18,10 +18,10 @@ for (const domain of LAUNCH_SOLUTIONS) {
     });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const grid = page.locator(".ws-bento-grid");
+    const grid = page.getByRole("list", { name: "Included workbench views" });
     await expect(grid).toHaveCSS("display", "grid");
     expect(await grid.evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(" ").length)).toBeGreaterThan(1);
-    await expect(page.locator(".ws-bento-tile").first()).toHaveCSS("border-top-width", "1px");
+    await expect(page.getByRole("list", { name: "Included workbench views" }).locator("li").first()).toHaveCSS("border-top-width", "1px");
     await expect(page.locator('a[href^="/"]')).toHaveCount(0);
     for (const action of ["login", "signup"]) {
       const href = await page.locator(`header a[href^="${SITE_LINKS.app}/${action}?"]`).first().getAttribute("href");
@@ -31,7 +31,7 @@ for (const domain of LAUNCH_SOLUTIONS) {
         ? "/workspace/personal/notes"
         : `/workspace/work/${domain.id}/${domain.id === "founderops" ? "company-overview" : "dashboard"}`);
     }
-    const evaluation = page.locator('main a').filter({ hasText: /evaluation|Evaluate|Discuss/i }).last();
+    const evaluation = page.getByRole("link", { name: "Talk to us", exact: true });
     const destination = new URL((await evaluation.getAttribute("href"))!);
     expect(destination.origin).toBe(apex.origin);
     expect(["/get-started", "/contact"]).toContain(destination.pathname);
@@ -59,6 +59,8 @@ test("pricing exposes keyboard billing, named sliders and toggle state", async (
   const annual = page.getByRole("radio", { name: /Annual billing/ }), monthly = page.getByRole("radio", { name: "Monthly billing" });
   await annual.focus(); await page.keyboard.press("ArrowLeft"); await expect(monthly).toBeChecked();
   await page.keyboard.press("ArrowRight"); await expect(annual).toBeChecked();
+  const estimator = page.locator("summary").filter({ hasText: "Estimate your team’s capacity" });
+  await estimator.focus(); await page.keyboard.press("Enter");
   const seats = page.getByRole("slider", { name: "Team Seats" });
   await seats.focus(); await page.keyboard.press("ArrowRight"); await expect(seats).toHaveValue("6");
   await page.keyboard.press("ArrowLeft"); await expect(seats).toHaveValue("5");
@@ -119,7 +121,7 @@ test("evaluation keeps optional context and input through a failed submission", 
     payloads.push(route.request().postDataJSON());
     return route.fulfill({ status: accepted ? 201 : 503, headers: { "access-control-allow-origin": "*" }, json: accepted ? { success: true, id: "local-test" } : { error: "unavailable" } });
   });
-  await page.goto("/get-started?workflow=account-success");
+  await page.goto("/contact?topic=evaluation&workflow=account-success");
   await expect(page.getByLabel("What would you like to evaluate?")).toHaveValue("Account Success");
   expect((await page.getByLabel("Your name", { exact: true }).boundingBox())!.y).toBeLessThan(500);
   await expect(page.getByLabel("Your role or responsibility")).toBeHidden();

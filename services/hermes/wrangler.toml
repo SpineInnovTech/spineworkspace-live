@@ -142,7 +142,7 @@ id = "86bba61e74da40f3973c395b39f8e0f0"
 
 [[env.test.kv_namespaces]]
 binding = "RATE_LIMIT"
-id = "4a54bcf8dbf04afaaa49a860e7fa8908"
+id = "bf51e71dc0b845b9979fd66635a5ed0e"
 
 [[env.test.queues.producers]]
 queue = "ops-dlq-test"

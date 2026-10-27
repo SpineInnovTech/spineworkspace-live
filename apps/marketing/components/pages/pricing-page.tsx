@@ -51,7 +51,7 @@ export function PricingPage() {
               Pricing Tailored to Each Domain Workspace
             </h2>
             <p className="mt-4 text-[16px] leading-[1.65] text-[#4E607A]">
-              SpineWorkspace pricing is domain-specific. Instead of charging generic platform licenses, each workspace is priced according to its authoritative systems of record, AI Twin actions, and team collaboration scope.
+              Choose your domain to compare plans, included capacity and team options.
             </p>
           </div>
 
@@ -102,26 +102,13 @@ export function PricingPage() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden border-t border-[#D6E8F8] bg-[#F8FBFF] py-20 md:py-24" aria-labelledby="pricing-scope">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#0055B8]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#006FE8]" />
-              EVALUATION METHODOLOGY
-            </div>
-            <h2 id="pricing-scope" className="text-[length:min(28px,var(--marketing-heading-size))] font-semibold leading-[1.15] tracking-[-0.03em] text-[#032D60] sm:text-[length:min(34px,var(--marketing-heading-size))]">
-              Define the first workflow
-            </h2>
+      <section className="border-t border-[#D6E8F8] bg-[#F8FBFF] px-5 py-8 sm:px-8" aria-label="Planning for your organization">
+        <details className="mx-auto max-w-[1180px] rounded-xl border border-[#dce6f1] bg-white px-6">
+          <summary className="flex min-h-14 cursor-pointer items-center text-sm font-semibold text-[#122d4c]">Planning a rollout for your organization</summary>
+          <div className="grid gap-5 pb-6 sm:grid-cols-2 lg:grid-cols-4">
+            {SCOPE.map((item) => <div key={item.title}><h3 className="text-sm font-semibold text-[#122d4c]">{item.title}</h3><p className="mt-2 text-sm leading-relaxed text-[#526479]">{item.body}</p></div>)}
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {SCOPE.map((item) => (
-              <MagicCard key={item.title} as="article" className="rounded-2xl border border-[#D6E8F8] bg-white shadow-xs" innerClassName="p-6">
-                <h3 className="text-base font-semibold text-[#032D60]">{item.title}</h3>
-                <p className="mt-2 text-sm text-[#4E607A] leading-relaxed">{item.body}</p>
-              </MagicCard>
-            ))}
-          </div>
-        </div>
+        </details>
       </section>
 
       <section className="relative overflow-hidden border-t border-[#D6E8F8] bg-white py-20 md:py-24" aria-labelledby="pricing-terms">
@@ -147,8 +134,8 @@ export function PricingPage() {
         titleId="pricing-final"
         title="Start with one workflow and the people who own it."
         actions={[
-          { href: "/contact?topic=pricing", label: "Request evaluation and pricing" },
-          { href: "/solutions", label: "Explore the initial workflows", variant: "secondary" },
+          { href: "/contact?topic=pricing", label: "Talk to us about pricing" },
+          { href: "/solutions", label: "Explore all solutions", variant: "secondary" },
         ]}
       />
 

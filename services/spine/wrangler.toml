@@ -46,11 +46,11 @@ database_name = "spineworkspace-spine-test"
 database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 # Canonical Neon TEST plane — the same isolated pool gateway-test binds
-# (Hyperdrive integratewise-neon-test → iw-evolutional-memory cz-test branch).
+# (Hyperdrive spineworkspace-neon-test → iw-evolutional-memory cz-test branch).
 # Never the prod pool.
 [[env.test.hyperdrive]]
 binding = "HYPERDRIVE"
-id = "0a275ba61e2647efa1a47fd23dc96a35"
+id = "833d7d40b45b4c529fd98e43cadbe4fa"
 
 [env.prod]
 # Gateway's prod SPINE service binding targets `spineworkspace-spine-prod`
@@ -74,4 +74,4 @@ database_id = "08d9f306-0f89-435a-8141-45097e3a0769"
 # in the Hyperdrive config, workers bind by reference.
 [[env.prod.hyperdrive]]
 binding = "HYPERDRIVE"
-id = "61b606441e3946b59c8861154a315573"
+id = "41b0649f6f274b589bccc9d2e6690637"

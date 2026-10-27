@@ -90,7 +90,7 @@ export const DOMAIN_DOOR_CONTENT: Record<LaunchSolutionId, DomainDoorContent> = 
     finalEyebrow: "INITIAL WORKFLOW FOCUS · ACCOUNT SUCCESS",
     finalHeading: "Start an Account Success evaluation.",
     evaluateCta: "Start an Account Success evaluation",
-    secondaryCtaLabel: "Walk through an account example",
+    secondaryCtaLabel: "Take a product tour",
     secondaryCtaHref: "/demo",
   },
   "technical-account-success": {

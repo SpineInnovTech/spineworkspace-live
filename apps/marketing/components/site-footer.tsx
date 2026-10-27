@@ -18,7 +18,7 @@ export function SiteFooter({ domainDoor = false }: { domainDoor?: boolean }) {
   return (
     <footer className="border-t-4 border-[#006FE8] bg-[#082B5E] text-white">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12 py-16 lg:py-20">
-        <div className="grid gap-12 border-b border-white/20 pb-16 lg:grid-cols-[1.1fr_1.9fr] lg:gap-16">
+        <div className="grid gap-12 border-b border-white/20 pb-12 lg:grid-cols-[1fr_2.4fr] lg:gap-12">
           <div className="space-y-6">
             <Link
               href={publicHref("/")}
@@ -46,13 +46,13 @@ export function SiteFooter({ domainDoor = false }: { domainDoor?: boolean }) {
             </div>
           </div>
 
-          <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
+          <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
             {FOOTER_GROUPS.map((group) => (
-              <div key={group.title} className="space-y-4">
+              <div key={group.title} className={`space-y-4 ${group.title === "Solutions" ? "col-span-2" : ""}`}>
                 <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9BCAFF]">
                   {group.title}
                 </h3>
-                <ul className="space-y-2.5">
+                <ul className={group.title === "Solutions" ? "grid grid-cols-2 gap-x-4 gap-y-2.5" : "space-y-2.5"}>
                   {group.links.map((link) => {
                     const external = link.href.startsWith("http");
                     return (

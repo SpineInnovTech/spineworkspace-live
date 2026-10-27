@@ -5,12 +5,14 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
 });
 
-test("hero stays inside its content column and separates the heading from the lead", async ({ page }) => {
+test("hero stays inside its content column and separates the heading from the lead", async ({
+  page,
+}) => {
   for (const width of [320, 375, 390, 560, 720, 768, 979, 980, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    const bounds = await page.locator(".ws-home-hero-copy").evaluate((copy) => {
+    const bounds = await page.locator(".ws-page-hero-copy").evaluate((copy) => {
       const title = copy.querySelector("h1");
-      const lead = copy.querySelector(".ws-home-lead");
+      const lead = copy.querySelector("p");
       const column = copy.parentElement;
       if (!title || !lead || !column) throw new Error("Hero content is missing");
       const copyRect = copy.getBoundingClientRect();
@@ -27,27 +29,47 @@ test("hero stays inside its content column and separates the heading from the le
   }
 });
 
-test("phone preview keeps its illustrative qualification visible", async ({ page }) => {
+test("phone gallery stays usable with real screenshot imagery", async ({ page }) => {
   for (const width of [320, 390, 560]) {
     await page.setViewportSize({ width, height: 844 });
-    await expect(page.locator(".ws-illustrative-label").or(page.getByText("Illustrative view"))).toBeVisible();
+    await expect(page.getByRole("tablist", { name: "Workbench views" })).toBeVisible();
+    const panel = page.getByRole("tabpanel");
+    await expect(panel.locator("img")).toHaveAttribute("src", /\/images\/workbench\//);
+    expect(
+      await panel
+        .locator("img")
+        .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)
+    ).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBe(true);
   }
 });
 
-test("hero shows an illustrative decision with evidence and human review", async ({ page }) => {
-  const preview = page.locator("[aria-label='Illustrative account review']");
-  await expect(preview).toBeVisible();
-  await expect(preview.getByText("Illustrative view")).toBeVisible();
-  await expect(preview.getByRole("heading", { name: "Prepare the renewal conversation" })).toBeVisible();
-  await expect(preview.getByText("Renewal terms", { exact: true })).toBeVisible();
-  await expect(preview.getByText("Open support follow-up")).toBeVisible();
-  await expect(preview.getByText("Twin suggestion · For your review")).toBeVisible();
-  await expect(preview.getByRole("link", { name: "Explore workbench" })).toHaveAttribute("href", "/platform/workbench");
-  await expect(preview).not.toContainText("Role-scoped access verified");
+test("product gallery supports keyboard tabs and full-size viewing", async ({ page }) => {
+  const tabs = page.getByRole("tablist", { name: "Workbench views" }).getByRole("tab");
+  await expect(tabs).toHaveCount(5);
+  await tabs.first().focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(1)).toBeFocused();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  const enlarge = page.getByRole("button", { name: /^Enlarge/ });
+  await enlarge.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(enlarge).toBeFocused();
 });
 
-test("platform layer links, workflow CTA, and mobile navigation remain usable", async ({ page }) => {
-  for (const path of ["/platform/fabric", "/platform/workbench", "/platform/twin", "/platform/runtime"]) {
+test("platform layer links, workflow CTA, and mobile navigation remain usable", async ({
+  page,
+}) => {
+  for (const path of [
+    "/platform/fabric",
+    "/platform/workbench",
+    "/platform/twin",
+    "/platform/runtime",
+  ]) {
     await expect(page.locator(`a[href="${path}"]`).first()).toBeVisible();
   }
   const howItWorks = page.getByRole("link", { name: "See how it works", exact: true });
@@ -56,11 +78,13 @@ test("platform layer links, workflow CTA, and mobile navigation remain usable", 
   await expect(page).toHaveURL(/\/how-it-works/);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const toggle = page.getByRole("button", { name: /navigation/i }).or(page.locator("[data-testid='mobile-nav-toggle']"));
+  const toggle = page
+    .getByRole("button", { name: /navigation/i })
+    .or(page.locator("[data-testid='mobile-nav-toggle']"));
   await toggle.click();
   const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
   await expect(mobileNav).toBeVisible();
-  await expect(mobileNav.getByRole("link", { name: "Explore Solutions", exact: true })).toHaveAttribute(
-    "href", "/solutions",
-  );
+  await expect(
+    mobileNav.getByRole("link", { name: "Get started", exact: true })
+  ).toHaveAttribute("href", "/get-started");
 });

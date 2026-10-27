@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-10-27 — Unify all-domain marketing and standard SaaS entry
+
+- Apply the shared Magic UI presentation to all 13 canonical solutions and existing additional doors; use reviewed Workbench captures, concise catalogs, ordinary signup/login and domain-preserving onboarding without an Account Success fallback.
+- Record the founder's domain-neutral development/testing scope. Add marketing release selection, all-domain smoke, route ownership recovery and correct multi-service version receipts.
+- Proof: 404 marketing tests, 91 onboarding tests, both TypeScript checks, 47 browser cases, 45 screenshots, production OpenNext build/dry run, 51 release/schema checks, the governed execution chain, Configuration Fabric and architecture/deployment policy checks. Publication remains pending TEST bootstrap, live journey proof and CI dispatch access. [Evidence](evidence/2026-10-27/all-domain-marketing-and-release.md). Path: SPINE-AUTH → SPINE-PROJ → SPINE-VERIFY → SPINE-OPS.
+
+## 2026-10-27 — Prepare TEST data delivery and guarded frontend releases
+
+- Apply reviewed additive schemas to the exact operational and canonical TEST D1 databases; preserve identity/OAuth tables and keep customer data empty. Route Pipeline Hyperdrive through PostgreSQL TCP, and drain both promotion outboxes independently with a TEST-only schedule.
+- Add frontend build/preflight, immutable-source checks, rendered entry validation, receipts and exact-version rollback; stop legacy rollback jobs from republishing the current source. Live production stays in its protected executor.
+- Proof: 302 Pipeline/journey tests, 42 schema/release checks, Pipeline TypeScript and TEST Worker dry run, 31 architecture checks, and live D1 schema/FK readback. No Worker publication or migration 107. TEST frontend first-deployment and authenticated host journey remain open. [Evidence](evidence/2026-10-27/test-data-delivery-and-frontend-release.md). Path: SPINE-CTX → SPINE-MEM → SPINE-VERIFY → SPINE-OPS.
+
+## 2026-10-27 — Clear vault access and provision isolated TEST Hyperdrive
+
+- Verified the updated environment credential through Infisical MCP, created the isolated `cz-test` Hyperdrive with TLS and no query cache, and wired Gateway/Pipeline/Spine to its verified ID. Reconciled six TEST KV namespaces, canonical TEST D1 and stale Gateway service targets.
+- Proof: live resource readback, successful direct TEST database query, six Worker dry runs, 12 deployment/binding checks and 31 architecture checks. TEST schema preparation and service publication remain pending; Schema AI's separate configuration draft still fails its pre-existing Vectorize placeholder. [Evidence](evidence/2026-10-27/test-hyperdrive-and-resource-reconciliation.md). Path: SPINE-AUTH → SPINE-OPS → SPINE-CTX.
+
+## 2026-10-27 — Reconcile Hyperdrive and diagnose the vault access blocker
+
+- Match Spine's production Hyperdrive configuration to the user-supplied, verified live binding. Restore the scoped Infisical MCP probe using the existing managed credential name, masked responses and bounded diagnostics; preserve proxy/CA settings and avoid forwarding unrelated credentials.
+- Proof: 15 database/binding tests, 5 vault-helper tests and the Spine production deployment dry run pass. The TEST vault read still reports expiry; the replacement saved inside Infisical must be applied to the Cloud Environment's authentication binding. No deployment, TEST Hyperdrive or database mutation. [Evidence](evidence/2026-10-27/hyperdrive-vault-access-recovery.md). Path: SPINE-AUTH → SPINE-OPS → SPINE-CTX.
+
 ## 2026-10-27 — Deliver host observations to governed review and preserve returning access
 
 - Advertise host observation inputs, resolve verified membership/workspace through the npm Gateway facade, and persist retry-safe review candidates before queue acknowledgment. Approved observations appear in entity context; submissions cannot authorize connections or overwrite canonical business data. Retire the legacy ingestion HTTP bypass.

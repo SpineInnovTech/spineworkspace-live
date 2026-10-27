@@ -136,7 +136,7 @@ database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 [[env.test.kv_namespaces]]
 binding = "CACHE"
-id = "18f20cce477a4e92a6be398074d21449"
+id = "cb64d32f4273443b8e12e42877f782e2"
 
 [[env.test.r2_buckets]]
 binding = "FILES"

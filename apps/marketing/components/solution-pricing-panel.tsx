@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { ArrowRight, Check, Shield, Zap } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Shield, Zap } from "lucide-react";
 import Link from "next/link";
 import {
   calculateWorkspaceEstimate,
@@ -90,34 +90,30 @@ export function SolutionPricingPanel({
   );
 
   return (
-    <section id="pricing" className="relative overflow-hidden border-t border-[#D6E8F8] bg-[#F8FBFF] py-20 md:py-24" aria-labelledby="solution-pricing-heading">
+    <section id="pricing" className="relative overflow-hidden border-t border-[#D6E8F8] bg-[#F8FBFF] py-12 md:py-16" aria-labelledby="solution-pricing-heading">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
-        <div className="text-center max-w-3xl mx-auto mb-14">
+        <div className="text-center max-w-3xl mx-auto mb-6">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#0055B8]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#006FE8]" />
-            GOVERNED DOMAIN PRICING
+            PRICING
           </div>
           <h2 id="solution-pricing-heading" className="text-[length:min(28px,var(--marketing-heading-size))] font-semibold leading-[1.15] tracking-[-0.03em] text-[#032D60] sm:text-[length:min(34px,var(--marketing-heading-size))]">
-            {solutionName} Workspace Investment
+            Start small. Grow with your team.
           </h2>
-          <p className="mt-4 text-[16px] leading-[1.65] text-[#4E607A]">
-            Predictable seat and capacity pricing anchored to your systems of record, AI Twin proposals, and governed workflows.
+          <p className="mt-3 text-[16px] leading-[1.65] text-[#4E607A]">
+            Plans for your {solutionName} workspace.
           </p>
         </div>
 
-        {/* Domain pricing criteria callout */}
-        <div className="mb-8 flex items-start gap-4 rounded-xl border border-[#D6E8F8] bg-white p-5 md:p-6 shadow-xs">
-          <Shield size={22} className="text-[#0055B8] shrink-0 mt-0.5" aria-hidden="true" />
-          <div>
-            <h3 className="text-[16px] font-semibold text-[#032D60]">Domain-Specific Governance & Systems of Record</h3>
-            <p className="mt-1.5 text-[14px] text-[#4E607A] leading-relaxed">
-              Evaluate {solutionName} with sources your connected hosts are authorized to expose. Source systems remain authoritative. Live context, permitted actions and outcome verification are confirmed for your workspace during evaluation.
-            </p>
-          </div>
+        <div className="mx-auto mb-6 flex max-w-3xl items-start gap-2.5 text-sm leading-relaxed text-[#4E607A]">
+          <Shield size={18} className="mt-0.5 shrink-0 text-[#0055B8]" aria-hidden="true" />
+          <p>
+            Sources stay authoritative. Available context, actions and outcome verification depend on authorized hosts and are confirmed during evaluation.
+          </p>
         </div>
 
         {/* Monthly / Annual toggle */}
-        <div className="mb-10 flex justify-center">
+        <div className="mb-8 flex justify-center">
           <div
             role="radiogroup"
             aria-label="Billing frequency"
@@ -141,19 +137,19 @@ export function SolutionPricingPanel({
         </div>
 
         {/* 4-Tier Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-12">
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {/* Tier 1: Free */}
-          <MagicCard className="p-7 flex flex-col justify-between">
+          <MagicCard className="p-5 md:p-6" innerClassName="justify-between">
             <div>
               <h3 className="text-xl font-semibold text-[#032D60]">Free</h3>
-              <p className="mt-1 text-sm text-[#4E607A] min-h-[40px]">
-                For individual evaluation and read-only observation.
+              <p className="mt-1 text-sm text-[#4E607A]">
+                Explore with read-only access.
               </p>
-              <div className="my-5 flex items-baseline gap-1">
+              <div className="my-4 flex flex-wrap items-baseline gap-1">
                 <span className="text-4xl font-bold text-[#032D60]">$0</span>
                 <span className="text-sm text-[#4E607A]">/month</span>
               </div>
-              <ul className="my-4 space-y-3 text-sm text-[#3A506B]">
+              <ul className="my-3 space-y-2 text-sm text-[#3A506B]">
                 <li className="flex items-center gap-2">
                   <Check size={16} className="text-emerald-600 shrink-0" /> 1 seat included
                 </li>
@@ -171,7 +167,7 @@ export function SolutionPricingPanel({
                 </li>
               </ul>
             </div>
-            <div className="pt-6">
+            <div className="pt-4">
               <Button variant="outline" className="w-full rounded-xl border-[#D6E8F8] text-[#082B5E] hover:bg-[#EBF7FF]" asChild>
                 <Link href={signUpHref}>Start free</Link>
               </Button>
@@ -179,13 +175,13 @@ export function SolutionPricingPanel({
           </MagicCard>
 
           {/* Tier 2: User Pro */}
-          <MagicCard className="p-7 flex flex-col justify-between">
+          <MagicCard className="p-5 md:p-6" innerClassName="justify-between">
             <div>
               <h3 className="text-xl font-semibold text-[#032D60]">User Pro</h3>
-              <p className="mt-1 text-sm text-[#4E607A] min-h-[40px]">
-                For solo practitioners and power users who need active Twin preparation.
+              <p className="mt-1 text-sm text-[#4E607A]">
+                Your personal workspace and Twin.
               </p>
-              <div className="my-5 flex items-baseline gap-1">
+              <div className="my-4 flex flex-wrap items-baseline gap-1">
                 <span className="text-4xl font-bold text-[#032D60]">{isAnnual ? "$15.20" : "$19.00"}</span>
                 <span className="text-sm text-[#4E607A]">/month</span>
               </div>
@@ -194,7 +190,7 @@ export function SolutionPricingPanel({
                   $182.40/yr invoiced annually
                 </p>
               )}
-              <ul className="my-4 space-y-3 text-sm text-[#3A506B]">
+              <ul className="my-3 space-y-2 text-sm text-[#3A506B]">
                 <li className="flex items-center gap-2">
                   <Check size={16} className="text-emerald-600 shrink-0" /> 1 seat included
                 </li>
@@ -212,7 +208,7 @@ export function SolutionPricingPanel({
                 </li>
               </ul>
             </div>
-            <div className="pt-6">
+            <div className="pt-4">
               <Button variant="outline" className="w-full rounded-xl border-[#D6E8F8] text-[#082B5E] hover:bg-[#EBF7FF]" asChild>
                 <Link href={signUpHref}>Start User Pro</Link>
               </Button>
@@ -220,16 +216,13 @@ export function SolutionPricingPanel({
           </MagicCard>
 
           {/* Tier 3: Team (Highlighted) */}
-          <MagicCard className="p-7 flex flex-col justify-between border-2 border-[#006FE8] shadow-[0_10px_30px_rgba(0,111,232,0.12)] relative">
-            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-[#006FE8] px-3.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
-              Recommended for Teams
-            </div>
+          <MagicCard className="relative border-2 border-[#006FE8] p-5 shadow-[0_10px_30px_rgba(0,111,232,0.12)] md:p-6" innerClassName="justify-between">
             <div>
               <h3 className="text-xl font-semibold text-[#032D60]">Team</h3>
-              <p className="mt-1 text-sm text-[#4E607A] min-h-[40px]">
-                For teams evaluating shared work, approval workflows and continuity. Availability is confirmed for your workspace.
+              <p className="mt-1 text-sm text-[#4E607A]">
+                Shared work, approvals and continuity.
               </p>
-              <div className="my-5 flex items-baseline gap-1">
+              <div className="my-4 flex flex-wrap items-baseline gap-1">
                 <span className="text-4xl font-bold text-[#032D60]">{isAnnual ? "$199.20" : "$249.00"}</span>
                 <span className="text-sm text-[#4E607A]">/month for 5 seats</span>
               </div>
@@ -241,7 +234,7 @@ export function SolutionPricingPanel({
               <p className="text-xs text-[#4E607A] mb-4">
                 +$29.00/month per additional seat ($23.20 billed annually)
               </p>
-              <ul className="my-4 space-y-3 text-sm text-[#3A506B]">
+              <ul className="my-3 space-y-2 text-sm text-[#3A506B]">
                 <li className="flex items-center gap-2">
                   <Check size={16} className="text-emerald-600 shrink-0" /> 5 seats included (expandable)
                 </li>
@@ -262,27 +255,27 @@ export function SolutionPricingPanel({
                 </li>
               </ul>
             </div>
-            <div className="pt-6">
+            <div className="pt-4">
               <Button className="w-full rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] text-white shadow-sm hover:from-[#0062CC] hover:to-[#00489E]" asChild>
                 <Link href={signUpHref}>
-                  Start {solutionName} Workspace <ArrowRight size={16} aria-hidden="true" className="ml-1" />
+                  Start Team <ArrowRight size={16} aria-hidden="true" className="ml-1" />
                 </Link>
               </Button>
             </div>
           </MagicCard>
 
           {/* Tier 4: Organization */}
-          <MagicCard className="p-7 flex flex-col justify-between">
+          <MagicCard className="p-5 md:p-6" innerClassName="justify-between">
             <div>
               <h3 className="text-xl font-semibold text-[#032D60]">Organization</h3>
-              <p className="mt-1 text-sm text-[#4E607A] min-h-[40px]">
-                Enterprise compliance, custom security boundary, and bespoke connector integrations.
+              <p className="mt-1 text-sm text-[#4E607A]">
+                Custom security and integration needs.
               </p>
-              <div className="my-5 flex items-baseline gap-1">
+              <div className="my-4 flex flex-wrap items-baseline gap-1">
                 <span className="text-4xl font-bold text-[#032D60]">Custom</span>
                 <span className="text-sm text-[#4E607A]">annual agreement</span>
               </div>
-              <ul className="my-4 space-y-3 text-sm text-[#3A506B]">
+              <ul className="my-3 space-y-2 text-sm text-[#3A506B]">
                 <li className="flex items-center gap-2">
                   <Check size={16} className="text-emerald-600 shrink-0" /> Custom seat count & volume discounts
                 </li>
@@ -300,7 +293,7 @@ export function SolutionPricingPanel({
                 </li>
               </ul>
             </div>
-            <div className="pt-6">
+            <div className="pt-4">
               <Button variant="outline" className="w-full rounded-xl border-[#D6E8F8] text-[#082B5E] hover:bg-[#EBF7FF]" asChild>
                 <Link href={contactHref}>Contact for Enterprise</Link>
               </Button>
@@ -308,15 +301,19 @@ export function SolutionPricingPanel({
           </MagicCard>
         </div>
 
-        {/* Interactive Capacity & Tool Estimator */}
-        <div className="rounded-2xl border border-[#D6E8F8] bg-white p-6 md:p-8 shadow-xs">
+        <details className="group/estimate rounded-2xl border border-[#D6E8F8] bg-white shadow-xs">
+          <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-5 py-5 text-[#032D60] outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#0055B8] md:px-6 [&::-webkit-details-marker]:hidden">
+            <Zap size={20} className="shrink-0 text-[#0055B8]" aria-hidden="true" />
+            <span className="flex-1 text-base font-semibold">Estimate your team’s capacity</span>
+            <ChevronDown size={18} className="shrink-0 transition-transform group-open/estimate:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="border-t border-[#D6E8F8] p-5 md:p-6">
           <div className="mb-6">
             <div className="flex items-center gap-2">
-              <Zap size={20} className="text-[#0055B8]" />
               <h3 className="text-xl font-semibold text-[#032D60]">Interactive Capacity & Tool Estimator</h3>
             </div>
             <p className="mt-1 text-sm text-[#4E607A]">
-              Configure your {solutionName} team size, systems of record, and sync velocity to estimate your monthly plan.
+              Adjust seats, sync streams and proposals to estimate your plan.
             </p>
           </div>
 
@@ -355,7 +352,7 @@ export function SolutionPricingPanel({
                 <label className="block text-sm font-semibold text-[#082B5E] mb-2">
                   Systems to discuss ({selectedSystems.length} selected)
                 </label>
-                <p className="mb-2 text-xs text-[#526479]">Illustrative examples for an evaluation conversation. Selecting a system does not connect it or confirm support; available capabilities come from your authorized hosts.</p>
+                <p className="mb-2 text-xs text-[#526479]">Selecting a system does not connect it or confirm support; available capabilities come from your authorized hosts.</p>
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Systems to discuss">
                   {availableSystems.map((sys) => {
                     const active = selectedSystems.includes(sys);
@@ -573,11 +570,11 @@ export function SolutionPricingPanel({
               <div className="mt-8 space-y-3">
                 <Button className="w-full rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] text-white shadow-sm hover:from-[#0062CC] hover:to-[#00489E]" asChild>
                   <Link href={signUpHref}>
-                    Start {solutionName} Workspace <ArrowRight size={16} aria-hidden="true" className="ml-1.5" />
+                    Start Team <ArrowRight size={16} aria-hidden="true" className="ml-1.5" />
                   </Link>
                 </Button>
                 <div className="flex justify-between items-center text-xs text-[#526479]">
-                  <span>Already have a tenant?</span>
+                  <span>Already have an account?</span>
                   <Link href={signInHref} className="text-[#0055B8] underline font-medium hover:text-[#0055B8]">
                     Sign in
                   </Link>
@@ -585,7 +582,8 @@ export function SolutionPricingPanel({
               </div>
             </div>
           </div>
-        </div>
+          </div>
+        </details>
       </div>
     </section>
   );

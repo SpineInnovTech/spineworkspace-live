@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const TEST_ONBOARDING_MIGRATIONS = [
   "sql-migrations/d1/016_gateway_auth_tables.sql",
@@ -21,7 +21,7 @@ export const TEST_ONBOARDING_MIGRATIONS = [
   "sql-migrations/d1/025_onboarding_view_registry.sql",
 ];
 
-export function compileTestOnboardingSchema(root = process.cwd()) {
+export function compileTestOnboardingSchema(root = fileURLToPath(new URL("../../", import.meta.url))) {
   const sql = TEST_ONBOARDING_MIGRATIONS.map(path => `-- Source: ${path}\n${readFileSync(resolve(root, path), "utf8")}\n`).join("\n") + "\n";
   return { sql, sha256: createHash("sha256").update(sql).digest("hex") };
 }

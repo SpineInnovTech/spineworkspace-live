@@ -9,11 +9,11 @@ import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import {
   A11Y_LABELS,
-  CONTACT_FOR_EVALUATION,
   type NavGroup,
   SITE_NAV,
   SOLUTIONS_MENU_SUPPORTING,
 } from "@/lib/site-structure";
+import { SITE_LINKS } from "@/lib/site-links";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { lensSignInUrl, lensSignUpUrl } from "@/lib/workspace-lenses";
 import { launchSolutionByHost } from "@/lib/launch-solutions";
@@ -333,15 +333,15 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
               <>
                 <Link
                   className="text-[14px] font-semibold text-[#082B5E] transition hover:text-[#0055B8] px-3 py-2 rounded-lg"
-                  href={CONTACT_FOR_EVALUATION.href}
+                  href={`${SITE_LINKS.app}/login`}
                 >
-                  {CONTACT_FOR_EVALUATION.label}
+                  Log in
                 </Link>
                 <Link
                   className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-4 py-2 text-[14px] font-semibold text-white shadow-[0_4px_14px_rgba(0,111,232,0.25)] hover:from-[#0062CC] hover:to-[#00489E] transition-all"
-                  href="/solutions"
+                  href="/get-started"
                 >
-                  Explore Solutions
+                  Get started
                   <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </>
@@ -464,17 +464,17 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                 <div className="pt-4 border-t border-[#D6E8F8] space-y-2.5">
                   <Link
                     className="block w-full text-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] py-2.5 text-[14px] font-semibold text-white"
-                    href="/solutions"
+                    href="/get-started"
                     onClick={closeMobile}
                   >
-                    Explore Solutions
+                    Get started
                   </Link>
                   <Link
                     className="block w-full text-center rounded-xl border border-[#D6E8F8] py-2.5 text-[14px] font-semibold text-[#082B5E]"
-                    href={CONTACT_FOR_EVALUATION.href}
+                    href={`${SITE_LINKS.app}/login`}
                     onClick={closeMobile}
                   >
-                    {CONTACT_FOR_EVALUATION.label}
+                    Log in
                   </Link>
                 </div>
               </div>

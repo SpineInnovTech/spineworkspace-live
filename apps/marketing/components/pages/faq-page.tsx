@@ -99,19 +99,19 @@ const QA: { q: string; a: string[] }[] = [
   {
     q: "Which workflows should we start with?",
     a: [
-      "Account Success and Technical Account Success are the initial focus. Choose one account review or technical commitment and establish its context, authority and expected outcome.",
+      "Choose the domain where you work. All 13 domain solutions share the same workspace, with views and actions shaped by your permissions.",
     ],
   },
   {
-    q: "Can another department evaluate SpineWorkspace?",
+    q: "Can different departments use SpineWorkspace?",
     a: [
-      "Contact us about the specific workflow. Sales, Finance and Operations pages invite that discussion; supported scope must be assessed for the use case.",
+      "Yes. Each solution has its own entry page and workbench views. Your organization and access stay consistent as you move between authorized domains.",
     ],
   },
   {
     q: "How do we get started, and what does it cost?",
     a: [
-      "Submit your workflow through Get started. We will discuss the supported scope, evaluation arrangement and commercial terms before you proceed.",
+      "Choose your domain, create an account and connect your existing host. Visit Pricing for plans, or contact us about your organization’s requirements.",
     ],
   },
 ];

@@ -13,10 +13,11 @@ test("corporate referral, apex auth redirects, and solution discovery remain cle
     const nav = isMobile
       ? page.getByRole("navigation", { name: "Mobile navigation" })
       : page.getByTestId("header-actions");
-    await expect(nav.getByRole("link", { name: "Explore Solutions", exact: true })).toHaveAttribute(
+    await expect(nav.getByRole("link", { name: "Get started", exact: true })).toHaveAttribute(
       "href",
-      "/solutions",
+      "/get-started",
     );
+    await expect(nav.getByRole("link", { name: "Log in", exact: true })).toHaveAttribute("href", /\/login$/);
     await expect(nav.getByRole("link", { name: /^Sign in$/i })).toHaveCount(0);
     if (isMobile) {
       await page.getByTestId("mobile-nav-toggle").click();
@@ -60,15 +61,18 @@ test("subdomain Host headers serve DomainDoors with dynamic canonical metadata a
   }
 });
 
-test("product canonicals and sitemap stay on the product host", async ({ page, request }) => {
-  for (const path of ["/", "/platform/workbench", "/connections", "/why", "/pricing"]) {
+for (const path of ["/", "/platform/workbench", "/connections", "/why", "/pricing"]) {
+  test(`canonical for ${path} stays on the product host`, async ({ page }) => {
     await page.goto(path);
     const canonical = page.locator('link[rel="canonical"]');
     await expect(canonical).toHaveCount(1);
     expect(new URL((await canonical.getAttribute("href")) ?? "").href).toBe(
       new URL(`https://spineworkspace.com${path}`).href,
     );
-  }
+  });
+}
+
+test("sitemap and robots stay on the product host", async ({ request }) => {
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   expect(sitemap.headers()["content-type"]).toContain("xml");

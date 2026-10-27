@@ -56,8 +56,8 @@ jobs:
       - run:
           name: Perform rollback
           command: |
-            # TODO: add rollback logic using ${TARGET_VERSION}
-            bash scripts/circleci/deploy-affected.sh prod
+            echo "Legacy rollback cannot map source SHA to a Worker version. Use the recorded Cloudflare version and protected rollback executor." >&2
+            exit 1
       - run:
           name: Update deployment status to failed
           command: circleci run release update deploy-affected-prod-rollback --status=FAILED
@@ -94,8 +94,8 @@ jobs:
       - run:
           name: Perform rollback
           command: |
-            # TODO: add rollback logic using ${TARGET_VERSION}
-            bash scripts/circleci/deploy-affected.sh test
+            echo "Legacy rollback cannot map source SHA to a Worker version. Use the recorded Cloudflare version and protected rollback executor." >&2
+            exit 1
       - run:
           name: Update deployment status to failed
           command: circleci run release update deploy-affected-test-rollback --status=FAILED
@@ -132,11 +132,8 @@ jobs:
       - run:
           name: Perform rollback
           command: |
-            export CONFIRM_PRODUCTION="true"
-            bash scripts/circleci/publish-target.sh \
-              "${COMPONENT_NAME}" \
-              "${ENVIRONMENT_NAME}" \
-              "false"
+            echo "Legacy rollback cannot map source SHA to a Worker version. Use the recorded Cloudflare version and protected rollback executor." >&2
+            exit 1
       - run:
           name: Update deployment status to failed
           command: circleci run release update manual-deploy-rollback --status=FAILED
@@ -166,7 +163,6 @@ jobs:
     validation:
       enabled: true
 
-
 workflows:
   rollback:
     jobs:
@@ -183,7 +179,7 @@ workflows:
       - cancel-deploy-affected-prod-rollback:
           requires:
             - deploy-affected-prod-rollback:
-              - canceled
+                - canceled
       - deploy-affected-test-rollback:
           filters:
             branches:
@@ -197,7 +193,7 @@ workflows:
       - cancel-deploy-affected-test-rollback:
           requires:
             - deploy-affected-test-rollback:
-              - canceled
+                - canceled
       - manual-deploy-rollback
       - manual-deploy-rollback-release:
           requires:
@@ -205,4 +201,4 @@ workflows:
       - cancel-manual-deploy-rollback:
           requires:
             - manual-deploy-rollback:
-              - canceled
+                - canceled

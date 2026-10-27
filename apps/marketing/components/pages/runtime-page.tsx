@@ -1,3 +1,4 @@
+import { ReviewVisual } from "@/components/marketing/context-visual";
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote, PageFinalCta } from "@/components/product-sections";
@@ -30,7 +31,7 @@ const DECISIONS = [
 export function RuntimePage() {
   return (
     <ProductFrame>
-      <PageHero hero={hero} />
+      <PageHero hero={hero} work={<ReviewVisual />} />
 
       <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="runtime-evaluate">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">

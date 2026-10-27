@@ -1,3 +1,4 @@
+import { SITE_LINKS } from "./site-links";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import React from "react";
@@ -418,10 +419,10 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
   });
 
   // ──────────────────────────────────────────────────────────────────────────
-  // Dimension 4: DOM Conformance & Zero Generic Auth on Apex
+  // Dimension 4: DOM Conformance & Standard SaaS Entry
   // ──────────────────────────────────────────────────────────────────────────
-  describe("4. DOM & Navigation Conformance: Zero Generic Auth on Apex", () => {
-    it("renders apex SiteHeader with Explore Solutions and zero generic Sign in or Sign up links", () => {
+  describe("4. DOM & Navigation Conformance: Standard SaaS Entry", () => {
+    it("renders apex SiteHeader with normal login and domain-preserving signup discovery", () => {
       const html = renderToStaticMarkup(
         React.createElement<SiteHeaderProps>(SiteHeader, { variant: "default" })
       );
@@ -430,10 +431,11 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       expect(html).not.toContain("ws-bar-signin");
 
       // Verify actions container
-      expect(html).toContain('href="/solutions"');
-      expect(html).toContain("Explore Solutions");
-      expect(html).toContain('href="/contact"');
-      expect(html).toContain("Contact for evaluation");
+      expect(html).toContain("Solutions");
+      expect(html).toContain("Get started");
+      expect(html).toContain('href="/get-started"');
+      expect(html).toContain(`href="${SITE_LINKS.app}/login"`);
+      expect(html).toContain("Log in");
 
       // Verify no generic sign in / sign up links
       // When rendered as default, "Sign in" should not appear in desktop or mobile
@@ -456,19 +458,18 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       expect(html).toContain("Sign in");
     });
 
-    it("renders ProductOverviewPage with #product-solutions and zero generic auth links", () => {
+    it("renders product solution discovery, signup entry and returning-user login", () => {
       const html = renderToStaticMarkup(React.createElement(ProductOverviewPage));
 
-      expect(html).toContain('id="product-solutions"');
       expect(html).toContain('href="/solutions"');
-      expect(html).toContain("Explore domain solutions");
+      expect(html).toContain("All solutions");
       expect(html).toContain('href="/get-started"');
       expect(html).toContain("Get started");
 
       // Must not contain links to /login or /signup
       expect(html).not.toContain('href="/login"');
       expect(html).not.toContain('href="/signup"');
-      expect(html).not.toContain("https://app.spineworkspace.com/login");
+      expect(html).toContain(`href="${SITE_LINKS.app}/login"`);
       expect(html).not.toContain("https://app.spineworkspace.com/signup");
     });
   });

@@ -123,11 +123,41 @@ export async function drainPromotionOutbox(
     .prepare(
       `UPDATE pipeline_outbox_events
        SET status = 'orphaned', last_error = 'canonical_write_unconfirmed'
-       WHERE status = 'pending' AND created_at < ?`
+       WHERE status = 'pending' AND created_at < ? ${opts.tenantId ? "AND tenant_id = ?" : ""}`
     )
-    .bind(new Date(Date.now() - ORPHAN_AFTER_MS).toISOString())
+    .bind(
+      new Date(Date.now() - ORPHAN_AFTER_MS).toISOString(),
+      ...(opts.tenantId ? [opts.tenantId] : [])
+    )
     .run();
   result.orphaned = orphan.meta?.changes ?? 0;
 
+  return result;
+}
+
+/** Drain both producers' stores independently, including binding aliases. */
+export async function drainBoundPromotionOutboxes(
+  env: { CACHE_DB?: D1Database; CANONICAL_SPINE_DB?: D1Database; MEMORY_PROMOTE?: Queue },
+  opts: { tenantId?: string; limit?: number } = {}
+): Promise<OutboxDrainResult & { database_failures: string[] }> {
+  const result = { sent: 0, failed: 0, orphaned: 0, database_failures: [] as string[] };
+  if (!env.MEMORY_PROMOTE) return result;
+  const seen = new Set<D1Database>();
+  for (const [name, db] of [
+    ["cache", env.CACHE_DB],
+    ["canonical", env.CANONICAL_SPINE_DB],
+  ] as const) {
+    if (!db || seen.has(db)) continue;
+    seen.add(db);
+    try {
+      const drained = await drainPromotionOutbox(db, env.MEMORY_PROMOTE, opts);
+      result.sent += drained.sent;
+      result.failed += drained.failed;
+      result.orphaned += drained.orphaned;
+    } catch {
+      result.database_failures.push(name);
+      console.error(JSON.stringify({ event: "promotion_outbox_database_failed", database: name }));
+    }
+  }
   return result;
 }
