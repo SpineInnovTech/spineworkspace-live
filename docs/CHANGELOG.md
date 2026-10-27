@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Require persisted verification for action receipts
+
+- Separate provider acknowledgement from canonical closure in the execution ledger; reject status-only reconciliation claims and preserve pending state when canonical storage is unavailable.
+- Proof:49 focused Gateway/Pipeline/BFF tests, Gateway types, strict architecture and independent review. [Evidence](evidence/2026-10-27/verified-outcome-receipts.md). Real provider verification remains an open release gate. Path: SPINE-EXEC → SPINE-VERIFY.
+
 ## 2026-10-27 — Close domain-entry authority gaps
 
 - Reject arbitrary membership metadata updates, admit supported owner/admin solution roles before profile selection, and prevent concurrent grant revocation from being overwritten. Preserve domain-specific automatic onboarding.

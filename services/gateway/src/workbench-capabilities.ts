@@ -1505,7 +1505,8 @@ async function verifyAndReconcileWorkbenchExecution(
   );
   await invalidateAssembledContextAfterApproval(env, actor, input.execution.activeContext.entityId);
 
-  const closureStatus = reconciled ? "reconciled" : closureStatusFromVerification(verification);
+  const observedStatus = closureStatusFromVerification(verification);
+  const closureStatus = reconciled ? "reconciled" : observedStatus === "reconciled" ? "verification_pending" : observedStatus;
 
   return { closureStatus, verification, reconciled, evidenceEntityId };
 }
@@ -1591,7 +1592,8 @@ async function closeWorkbenchHermesExecution(
   );
   await invalidateAssembledContextAfterApproval(env, actor, input.execution.activeContext.entityId);
 
-  const closureStatus = reconciled ? "reconciled" : closureStatusFromVerification(verification);
+  const observedStatus = closureStatusFromVerification(verification);
+  const closureStatus = reconciled ? "reconciled" : observedStatus === "reconciled" ? "verification_pending" : observedStatus;
 
   return { closureStatus, verification, reconciled, evidenceEntityId };
 }
@@ -2087,6 +2089,23 @@ async function approvePlan(
             reference,
             dispatchedAt,
           });
+      // A provider acknowledgement is not a durable verified closure. Store the
+      // bounded closure only after verification and canonical reconciliation.
+      await completeActionRun(env.DB, runId, "success", {
+        ...reference,
+        closure: {
+          status: closure.closureStatus,
+          reconciled: closure.reconciled,
+          evidence_entity: closure.evidenceEntityId,
+          verification: {
+            state: closure.verification.state,
+            reconciliation_id: closure.verification.reconciliationId,
+            expected: closure.verification.expectedCount,
+            matched: closure.verification.matchedCount,
+            verified_at: closure.verification.verifiedAt ?? null,
+          },
+        },
+      });
       await appendAudit(env.DB, actor, "workbench_capability.executed", planId, {
         capabilityId: execution.capabilityId,
         provider: execution.provider,
@@ -2322,13 +2341,16 @@ async function getActionAuditRecord(
         created_at?: string;
       }>();
 
+    const planId = auditRow?.action?.startsWith("workbench_capability.") && auditRow.entity_id
+      ? auditRow.entity_id : actionId;
     const runRow = await env.DB.prepare(
       `SELECT id, tenant_id, plan_id, status, actor_id, result, created_at
          FROM action_runs
         WHERE (id = ? OR plan_id = ?) AND tenant_id = ?
+        ORDER BY created_at DESC, id DESC
         LIMIT 1`
     )
-      .bind(actionId, actionId, actor.tenantId)
+      .bind(actionId, planId, actor.tenantId)
       .first<{
         id?: string;
         tenant_id?: string;
@@ -2349,12 +2371,19 @@ async function getActionAuditRecord(
       );
     }
 
-    const isReconciled =
-      runRow?.status === "success" ||
-      runRow?.status === "authorized" ||
-      runRow?.status === "reconciled" ||
-      auditRow?.action?.includes("reconciled") ||
-      auditRow?.action?.includes("executed");
+    const object = (value: unknown): Record<string, unknown> =>
+      value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+    const closure = object(safeJson(runRow?.result).closure);
+    const verification = object(closure.verification);
+    const isReconciled = (runRow?.status === "success" || runRow?.status === "reconciled") &&
+      closure.reconciled === true && closure.status === "reconciled" &&
+      typeof closure.evidence_entity === "string" && closure.evidence_entity.trim().length > 0 &&
+      (verification.state === "reconciled" || verification.state === "promoted") &&
+      typeof verification.reconciliation_id === "string" && verification.reconciliation_id.trim().length > 0 &&
+      typeof verification.verified_at === "string" && Number.isFinite(Date.parse(verification.verified_at)) &&
+      typeof verification.expected === "number" && Number.isInteger(verification.expected) && verification.expected > 0 &&
+      verification.matched === verification.expected;
+
 
     return json({
       ok: true,

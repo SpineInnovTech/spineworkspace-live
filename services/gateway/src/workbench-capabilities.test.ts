@@ -965,7 +965,54 @@ describe("Workbench Capability Fabric", () => {
     const body = (await response?.json()) as any;
     expect(body.ok).toBe(true);
     expect(body.receipt.id).toBe("audit_exe_test_01");
-    expect(body.receipt.reconciled).toBe(true);
+    expect(body.receipt.reconciled).toBe(false);
+  });
+
+  it.each(["authorized", "running", "success", "reconciled"])("never infers reconciliation from run status %s without closure", async status => {
+    const { db } = createDb({ actionRun: { id: "run-1", tenant_id: actor.tenantId, status, result: "{}" } });
+    const response = await routeWorkbenchCapabilityRequest(new Request("https://app.spineworkspace.com/api/v1/workbench/action-audit/run-1"), { DB: db as any }, actor);
+    expect(await response?.json()).toMatchObject({ receipt: { status, reconciled: false } });
+  });
+
+  const verifiedClosure = {
+    status: "reconciled", reconciled: true, evidence_entity: "evidence-1",
+    verification: { state: "reconciled", reconciliation_id: "reconciliation-1", expected: 1, matched: 1, verified_at: "2026-10-27T12:00:00Z" },
+  };
+  it.each(["authorized", "running", "failed"])("does not attach a verified closure to a noncompleted run (%s)", async status => {
+    const { db } = createDb({ actionRun: { id: "run-1", tenant_id: actor.tenantId, status, result: JSON.stringify({ closure: verifiedClosure }) } });
+    const response = await routeWorkbenchCapabilityRequest(new Request("https://app.spineworkspace.com/api/v1/workbench/action-audit/run-1"), { DB: db as any }, actor);
+    expect(await response?.json()).toMatchObject({ receipt: { status, reconciled: false } });
+  });
+  it("reads a durable closure through the tenant-bound audit plan and deterministically selects its latest run", async () => {
+    const { db, calls } = createDb({
+      actionAudit: { id: "audit-1", tenant_id: actor.tenantId, action: "workbench_capability.executed", entity_id: "plan-1" },
+      actionRun: { id: "run-1", tenant_id: actor.tenantId, plan_id: "plan-1", status: "success", result: JSON.stringify({ closure: verifiedClosure }) },
+    });
+    const response = await routeWorkbenchCapabilityRequest(new Request("https://app.spineworkspace.com/api/v1/workbench/action-audit/audit-1"), { DB: db as any }, actor);
+    expect(await response?.json()).toMatchObject({ receipt: { reconciled: true } });
+    const lookup = calls.find(call => call.sql.includes("FROM action_runs"));
+    expect(lookup?.binds).toEqual(["audit-1", "plan-1", actor.tenantId]);
+    expect(lookup?.sql).toContain("ORDER BY created_at DESC, id DESC");
+  });
+  it.each([
+    { ...verifiedClosure, reconciled: false },
+    { ...verifiedClosure, evidence_entity: null },
+    { ...verifiedClosure, verification: { ...verifiedClosure.verification, verified_at: "invalid" } },
+    { ...verifiedClosure, verification: { ...verifiedClosure.verification, matched: 0 } },
+    { ...verifiedClosure, verification: { ...verifiedClosure.verification, expected: 0, matched: 0 } },
+    { ...verifiedClosure, verification: { ...verifiedClosure.verification, state: "unverifiable" } },
+    { ...verifiedClosure, verification: { ...verifiedClosure.verification, reconciliation_id: "" } },
+    null,
+  ])("keeps incomplete persisted evidence unverified (%j)", async closure => {
+    const { db } = createDb({ actionRun: { id: "run-1", tenant_id: actor.tenantId, status: "success", result: JSON.stringify({ closure }) } });
+    const response = await routeWorkbenchCapabilityRequest(new Request("https://app.spineworkspace.com/api/v1/workbench/action-audit/run-1"), { DB: db as any }, actor);
+    expect(await response?.json()).toMatchObject({ receipt: { reconciled: false } });
+  });
+  it("does not reinterpret another kind of audit entity as a Workbench plan", async () => {
+    const { db, calls } = createDb({ actionAudit: { id: "audit-1", action: "other.executed", entity_id: "foreign-plan" } });
+    const response = await routeWorkbenchCapabilityRequest(new Request("https://app.spineworkspace.com/api/v1/workbench/action-audit/audit-1"), { DB: db as any }, actor);
+    expect(await response?.json()).toMatchObject({ receipt: { reconciled: false } });
+    expect(calls.find(call => call.sql.includes("FROM action_runs"))?.binds).toEqual(["audit-1", "audit-1", actor.tenantId]);
   });
 
   it("returns 404 when action_audit record does not exist in tenant ledger", async () => {
