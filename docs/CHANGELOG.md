@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Align host entry, workspace routing and TEST access
+
+- Keep host metadata on canonical MCP/auth origins, isolate native TEST tokens, preserve verified application continuity, and reject forged private OAuth forwarding. Carry verified workspace identity into model routing.
+- Add a read-only TEST deployment preflight and record recovered vault-backed access plus creation of one missing context assertion. [Proof, remaining deployment blockers and rollback](evidence/2026-10-27/host-entry-and-test-access.md). No Worker publication or migration. Path: SPINE-AUTH → SPINE-MEM → SPINE-CAP → SPINE-OPS.
+
 ## 2026-10-27 — Repair execution authority, private continuity and release gates
 
 - Recheck membership, consent, approver and immutable policy before dispatch; bind host claims to one principal and keep outcomes pending until independent verification and canonical persistence. Remove same-host approval bypass instructions, fabricated provider results and cross-scope memory access.

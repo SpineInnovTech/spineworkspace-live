@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-27 host entry and TEST access
+
+[Host entry and access evidence](evidence/2026-10-27/host-entry-and-test-access.md): **Proven locally** for OAuth/workspace routing; **Demonstrated** for read-only vault/account access and the single missing-key creation. TEST resources, actual host execution and live customer acceptance remain **Blocked**. PR #685 is merged into dev with a passed CircleCI gate; this is not production promotion.
+
 ## 2026-10-27 production readiness follow-up
 
 Evidence: [production readiness blocker repairs](evidence/2026-10-27/production-readiness-blocker-repairs.md). This is the current release decision for the all-domain customer journey; earlier rows retain their historical scope.

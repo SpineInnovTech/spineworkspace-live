@@ -64,6 +64,7 @@ export async function POST(request: Request) {
 
     const tenantId = bounded.bundle.tenantId;
     const principalId = bounded.bundle.principal?.principalId;
+    const workspaceId = bounded.bundle.principal?.workspaceId;
 
     if (!tenantId || !principalId) {
       return NextResponse.json(
@@ -78,6 +79,7 @@ export async function POST(request: Request) {
 
     const authority: ModelRoutingAuthority = {
       tenantId,
+      workspaceId,
       principalId,
       workId: bounded.bundle.workRoot?.workId,
       purpose: "ai-chat",
@@ -97,6 +99,7 @@ export async function POST(request: Request) {
     const bearerToken = bearerFromRequestHeaders(request.headers);
     const discovery = await discoverAvailableModelRoutes({
       tenantId,
+      workspaceId,
       bearerToken,
     });
     const availableRoutes: ModelRoute[] = discovery.routes;

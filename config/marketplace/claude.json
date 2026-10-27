@@ -20,7 +20,7 @@
       "transport": "streamable-http",
       "authentication": {
         "type": "oauth",
-        "authorization_server": "https://mcp.spineworkspace.com/.well-known/oauth-authorization-server"
+        "authorization_server": "https://auth.spineworkspace.com/.well-known/oauth-authorization-server"
       }
     }
   ],

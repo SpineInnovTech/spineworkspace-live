@@ -92,13 +92,18 @@ function externalOAuthEnabled(env: Bindings): boolean {
   return (env.MCP_EXTERNAL_OAUTH_ENABLED || "").trim().toLowerCase() === "true";
 }
 
-function isAuthorizationServerHost(requestUrl: string, env: Bindings, req?: any): boolean {
-  if (req && (req.header?.("x-forwarded-by") === "spineworkspace-gateway" || req.header?.("cf-worker") === "spineworkspace-gateway")) {
-    return true;
+async function isAuthorizationServerHost(requestUrl: string, env: Bindings, req?: any): Promise<boolean> {
+  // Forwarded labels alone are caller-controlled on the public MCP endpoint.
+  if (req && await isTrustedGatewayRequest({ env, req })) return true;
+  try {
+    const requestOrigin = new URL(requestUrl);
+    if (!env.OAUTH_ISSUER && !/^auth\.(?:test\.)?spineworkspace\.(?:com|local)$/.test(requestOrigin.hostname)) return false;
+    const issuer = new URL(resolveOAuthIssuer(requestOrigin.hostname, env.OAUTH_ISSUER));
+    if (issuer.protocol !== "https:" || issuer.username || issuer.password || issuer.search || issuer.hash || issuer.pathname !== "/") return false;
+    return requestOrigin.origin === issuer.origin;
+  } catch {
+    return false;
   }
-  const requestHost = new URL(requestUrl).hostname;
-  const issuerHost = new URL(resolveOAuthIssuer(requestHost, env.OAUTH_ISSUER)).hostname;
-  return requestHost === issuerHost || requestHost.startsWith("auth.");
 }
 
 async function isTrustedGatewayRequest(c: any): Promise<boolean> {
@@ -256,31 +261,31 @@ app.get("/.well-known/oauth-protected-resource", (c) => {
   });
 });
 
-app.get("/.well-known/oauth-authorization-server", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
+app.get("/.well-known/oauth-authorization-server", async (c) => {
+  if (!await isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   const url = new URL(c.req.url);
   return c.json(authorizationServerMetadata(url, c.env), 200, {
     "Access-Control-Allow-Origin": "*",
   });
 });
 
-app.get("/.well-known/openid-configuration", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
+app.get("/.well-known/openid-configuration", async (c) => {
+  if (!await isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   const url = new URL(c.req.url);
   return c.json(authorizationServerMetadata(url, c.env), 200, {
     "Access-Control-Allow-Origin": "*",
   });
 });
 
-app.get("/.well-known/jwks.json", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
+app.get("/.well-known/jwks.json", async (c) => {
+  if (!await isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   return c.json(jwksDocument(), 200, {
     "Access-Control-Allow-Origin": "*",
   });
 });
 
-app.get("/oauth/authorize", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
+app.get("/oauth/authorize", async (c) => {
+  if (!await isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json(
       {
@@ -296,32 +301,32 @@ app.get("/oauth/authorize", (c) => {
   return handleOAuthAuthorize(c.req.raw, c.env);
 });
 
-app.get("/oauth/login", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
+app.get("/oauth/login", async (c) => {
+  if (!await isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) return c.json({ error: "private_alpha_only" }, 403);
   return handleOAuthLogin(c.req.raw, c.env);
 });
 
-app.get("/oauth/callback", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
+app.get("/oauth/callback", async (c) => {
+  if (!await isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) return c.json({ error: "private_alpha_only" }, 403);
   return handleOAuthCallback(c.req.raw, c.env);
 });
 
-app.get("/oauth/logout", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
+app.get("/oauth/logout", async (c) => {
+  if (!await isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   return handleOAuthLogout(c.req.raw, c.env);
 });
 
-app.post("/oauth/authorize/confirm", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
+app.post("/oauth/authorize/confirm", async (c) => {
+  if (!await isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json({ error: "private_alpha_only" }, 403);
   }
   return handleAuthorizeConfirm(c.req.raw, c.env);
 });
-app.post("/oauth/token", (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
+app.post("/oauth/token", async (c) => {
+  if (!await isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json({ error: "private_alpha_only" }, 403);
   }
@@ -331,7 +336,7 @@ app.post("/oauth/token", (c) => {
 // OAuth 2.0 Dynamic Client Registration (RFC 7591)
 // Required by MCP spec for clients like Kiro, Claude Desktop, Cursor to auto-register
 app.post("/oauth/register", async (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
+  if (!await isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json(
       {
@@ -409,7 +414,7 @@ app.post("/oauth/register", async (c) => {
 
 // OAuth 2.0 Token Revocation (RFC 7009)
 app.post("/oauth/revoke", async (c) => {
-  if (!isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
+  if (!await isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
     return c.json({ error: "private_alpha_only" }, 403);
   }

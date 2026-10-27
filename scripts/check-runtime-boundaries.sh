@@ -12,6 +12,7 @@ pnpm --filter @spineworkspace/gateway typecheck
 pnpm --filter @spineworkspace/govern typecheck
 pnpm --filter @spineworkspace/hermes typecheck
 pnpm --filter @spineworkspace/connector typecheck
+pnpm --filter @spineworkspace/mcp-connector typecheck
 pnpm --filter @spineworkspace/continuity exec vitest run \
   src/memory-authority.integration.test.ts src/session-authority.integration.test.ts \
   src/supermemory-recall.test.ts
@@ -21,5 +22,6 @@ node --test services/iw-agent-runtime/src/ecosystem/continuity-grounding.test.ts
   services/iw-agent-runtime/src/ecosystem/supermemory-recall.test.ts
 pnpm --filter @spineworkspace/gateway exec vitest run \
   src/host-execution.test.ts src/host-execution-claim.test.ts src/agent-runtime-forwarding.test.ts \
+  src/mcp-endpoint-metadata.test.ts \
   src/workbench-governed-execution.test.ts src/workbench-proof-echo-governed.integration.test.ts \
   src/workbench-capability-runtime-discovery.integration.test.ts src/workbench-capabilities.test.ts
