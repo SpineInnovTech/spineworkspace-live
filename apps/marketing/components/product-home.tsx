@@ -35,7 +35,6 @@ export function ProductHome() {
                 {HERO.headline} <em>{HERO.accent}</em>
               </h1>
               <p className="ws-home-lead mt-6 text-[18px] sm:text-[20px] font-medium leading-[1.6] text-[#3A506B]">{HERO.lead}</p>
-              <p className="ws-home-supporting mt-4 text-[15px] sm:text-[16px] leading-[1.7] text-[#4E607A]">{HERO.supporting}</p>
               <div className="ws-cta-row mt-8 flex flex-wrap items-center gap-4">
                 <MarketingCtaLink href="/get-started">Get started</MarketingCtaLink>
                 <MarketingCtaLink href="/how-it-works" variant="secondary" showArrow={false}>
@@ -45,7 +44,6 @@ export function ProductHome() {
             </div>
             <div className="ws-home-hero-visual relative min-w-0 max-w-full">
               <HomeHeroPreview />
-              <p className="ws-illustrative-label mt-2 text-center text-xs text-[#526479]">Illustrative view</p>
             </div>
           </div>
         </div>
@@ -68,7 +66,7 @@ export function ProductHome() {
             <h2 id="home-what" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">{HOME.whatWeMake.title}</h2>
             <p className="ws-section-lead mt-3 text-base sm:text-lg text-[#4E607A]">{HOME.whatWeMake.lead}</p>
           </div>
-          <ul className="ws-card-grid ws-card-grid-magic grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="ws-card-grid ws-card-grid-magic grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {HOME.whatWeMake.layers.map((layer) => (
               <li key={layer.name}>
                 <MagicCard as="article" className="h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs" innerClassName="gap-3 p-6 text-left">

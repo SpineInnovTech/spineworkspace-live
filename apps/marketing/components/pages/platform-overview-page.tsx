@@ -74,14 +74,14 @@ export function PlatformOverviewPage() {
                 key={component.name}
               >
                 <FeatureGlyph label={component.name} />
-                <p className="ws-card-label m-0 font-mono text-xs font-bold uppercase tracking-wider text-[#006FE8]">
+                <p className="ws-card-label m-0 font-mono text-xs font-bold uppercase tracking-wider text-[#0055B8]">
                   {component.name}
                 </p>
                 <h3 className="m-0 text-lg font-semibold text-[#082B5E]">{component.title}</h3>
                 <p className="m-0 text-sm leading-relaxed text-[#4E607A]">{component.body}</p>
                 {component.cta ? (
                   <Link
-                    className="ws-story-link mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#006FE8] hover:text-[#0055B8]"
+                    className="ws-story-link mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0055B8] hover:text-[#0055B8]"
                     href={component.cta.href}
                   >
                     {component.cta.label} <ArrowRight size={15} />
@@ -105,7 +105,7 @@ export function PlatformOverviewPage() {
             remain limited by role and permission.
           </p>
           <div className="mt-6">
-            <Link className="ws-story-link inline-flex items-center gap-1.5 text-sm font-semibold text-[#006FE8] hover:text-[#0055B8]" href="/security">
+            <Link className="ws-story-link inline-flex items-center gap-1.5 text-sm font-semibold text-[#0055B8] hover:text-[#0055B8]" href="/security">
               Read about security and governance <ArrowRight size={15} />
             </Link>
           </div>

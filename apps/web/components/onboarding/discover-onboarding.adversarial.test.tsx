@@ -44,7 +44,7 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding />);
-      expect(await screen.findByText(/Selected Solution Workbench:/i)).toBeTruthy();
+      expect(await screen.findByText(/Account Success workbench/i)).toBeTruthy();
 
       // No role fieldset, radios, or dropdowns
       expect(screen.queryByRole("group", { name: /Work role/i })).toBeNull();
@@ -54,7 +54,7 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       expect(screen.queryByRole("combobox", { name: /Work role/i })).toBeNull();
     });
 
-    it("even if user resets savedProfile via 'Change work role', role picker is still completely absent", async () => {
+    it("opens the saved workspace without presenting a second setup or role picker", async () => {
       const fetcher = vi.fn()
         .mockResolvedValueOnce(Response.json(defaultChoices))
         .mockResolvedValueOnce(
@@ -68,7 +68,7 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding entryDomain="account-success" />);
-      expect(await screen.findByText("Selected Solution Workbench: Account Success")).toBeTruthy();
+      expect(await screen.findByText("Account Success workbench")).toBeTruthy();
 
       // Fill in industry
       fireEvent.change(screen.getByRole("combobox", { name: "Industry" }), {
@@ -78,14 +78,11 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       // Save role
       fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
 
-      // Wait for saved profile state
-      const changeRoleButton = await screen.findByRole("button", { name: "Change work role" });
-      expect(changeRoleButton).toBeTruthy();
+      expect(await screen.findByRole("heading", { name: "Opening your workspace…" })).toBeTruthy();
+      expect(screen.getByRole("link", { name: "Open workbench" }).getAttribute("href")).toBe("/workspace/work/account-success/dashboard");
+      expect(screen.queryByText("No host reports yet")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Change work role" })).toBeNull();
 
-      // Click "Change work role"
-      fireEvent.click(changeRoleButton);
-
-      // Back on form: verify NO role picker exists
       expect(screen.queryByRole("group", { name: /Work role/i })).toBeNull();
       expect(screen.queryByRole("radio", { name: /Sales/i })).toBeNull();
       expect(screen.queryByRole("radio", { name: /Founder/i })).toBeNull();
@@ -98,7 +95,7 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding entryDomain="sales" />);
-      await screen.findByText("Selected Solution Workbench: Sales");
+      await screen.findByText("Sales workbench");
 
       expect(screen.queryByRole("textbox", { name: "Organization or personal workspace" })).toBeNull();
       const industrySelect = screen.getByRole("combobox", { name: "Industry" });
@@ -117,7 +114,7 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding entryDomain="sales" />);
-      await screen.findByText("Selected Solution Workbench: Sales");
+      await screen.findByText("Sales workbench");
 
       const industrySelect = screen.getByRole("combobox", { name: "Industry" });
       const saveButton = screen.getByRole("button", { name: "Continue to Workbench" });
@@ -131,7 +128,7 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding entryDomain="sales" />);
-      await screen.findByText("Selected Solution Workbench: Sales");
+      await screen.findByText("Sales workbench");
 
       expect(screen.queryByRole("textbox", { name: "Organization or personal workspace" })).toBeNull();
     });
@@ -151,7 +148,7 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding entryDomain="sales" />);
-      await screen.findByText("Selected Solution Workbench: Sales");
+      await screen.findByText("Sales workbench");
 
       const industrySelect = screen.getByRole("combobox", { name: "Industry" });
       fireEvent.change(industrySelect, { target: { value: "saas" } });
@@ -191,7 +188,7 @@ describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", ()
         vi.stubGlobal("fetch", fetcher);
 
         render(<DiscoverOnboarding entryDomain={domain} />);
-        expect(await screen.findByText(`Selected Solution Workbench: ${expectedLabel}`)).toBeTruthy();
+        expect(await screen.findByText(`${expectedLabel} workbench`)).toBeTruthy();
       });
     }
 

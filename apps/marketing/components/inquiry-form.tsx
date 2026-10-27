@@ -229,7 +229,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
             <input className={inputClasses} type="email" name="email" required autoComplete="email" disabled={isSending} />
           </label>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5">
           <label className="ws-field flex flex-col gap-1.5 text-left">
             <span className="text-[13px] font-semibold text-[#032D60]">Company or organization</span>
             <input
@@ -241,14 +241,11 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
               disabled={isSending}
             />
           </label>
-          <label className="ws-field flex flex-col gap-1.5 text-left">
-            <span className="text-[13px] font-semibold text-[#032D60]">Your role or responsibility</span>
-            <input className={inputClasses} type="text" name="responsibility" disabled={isSending} />
-          </label>
+
         </div>
         <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
           <span className="text-[13px] font-semibold text-[#032D60]">What would you like to evaluate?</span>
-          <select className={inputClasses} name="workflow" defaultValue={workflowDefault} disabled={isSending}>
+          <select className={inputClasses} name="workflow" required defaultValue={workflowDefault} disabled={isSending}>
             <option value="" disabled>
               Select one
             </option>
@@ -257,27 +254,39 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
             ))}
           </select>
         </label>
-        <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
-          <span className="text-[13px] font-semibold text-[#032D60]">Which tools or environments are involved?</span>
-          <input
-            className={inputClasses}
-            type="text"
-            name="environment"
-            placeholder="List tool names only…"
-            disabled={isSending}
-          />
-        </label>
+
         <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
           <span className="text-[13px] font-semibold text-[#032D60]">What decision or handoff would you like to improve?</span>
           <textarea
-            className={`${inputClasses} min-h-[120px]`}
+            className={`${inputClasses} min-h-[96px]`}
             name="goal"
-            rows={5}
+            rows={3}
             required
-            placeholder="Describe the work, who owns it, and where context is split…"
+            placeholder="For example, prepare account reviews with fewer handoffs."
             disabled={isSending}
           />
         </label>
+        <details className="rounded-xl border border-[#D9E4EF] px-4">
+          <summary className="cursor-pointer py-3 text-sm font-medium text-[#0055B8] focus-visible:outline-2 focus-visible:outline-offset-2">
+            Add more context <span className="font-normal text-[#526479]">(optional)</span>
+          </summary>
+          <div className="grid gap-4 pb-4">
+            <label className="ws-field flex flex-col gap-1.5 text-left">
+              <span className="text-[13px] font-semibold text-[#032D60]">Your role or responsibility</span>
+              <input className={inputClasses} type="text" name="responsibility" disabled={isSending} />
+            </label>
+            <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
+              <span className="text-[13px] font-semibold text-[#032D60]">Which tools or environments are involved?</span>
+              <input
+                className={inputClasses}
+                type="text"
+                name="environment"
+                placeholder="For example, Salesforce and Zendesk"
+                disabled={isSending}
+              />
+            </label>
+          </div>
+        </details>
         <div className="ws-cta-row mt-2">
           <button className="ws-btn ws-btn-primary inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_4px_14px_-2px_rgba(0,111,232,0.35)] hover:from-[#0062CC] hover:to-[#00489E] transition-all disabled:opacity-60 cursor-pointer" type="submit" disabled={isSending}>
             {isSending ? sendingLabel : submitLabel}
@@ -286,8 +295,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
         {statusRegion}
         <div className="ws-note text-[13px] leading-relaxed text-[#526479] mt-2">
           <p>
-            Keep credentials and confidential customer records out of this form. A brief description
-            is enough to start.
+            A brief description is enough. Please omit credentials and confidential records.
           </p>
         </div>
       </form>

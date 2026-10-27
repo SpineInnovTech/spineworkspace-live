@@ -64,7 +64,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
         render(<DiscoverOnboarding entryDomain={domain} />);
 
         // 1. Solution workbench pill is rendered
-        expect(await screen.findByText(`Selected Solution Workbench: ${expectedLabel}`)).toBeTruthy();
+        expect(await screen.findByText(`${expectedLabel} workbench`)).toBeTruthy();
 
         // 2. Manual role selection grid is completely absent
         expect(screen.queryByRole("heading", { name: /Choose your work role/i })).toBeNull();
@@ -114,7 +114,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
         vi.stubGlobal("fetch", fetcher);
 
         render(<DiscoverOnboarding entryDomain={t.alias} />);
-        expect(await screen.findByText(`Selected Solution Workbench: ${t.expectedLabel}`)).toBeTruthy();
+        expect(await screen.findByText(`${t.expectedLabel} workbench`)).toBeTruthy();
 
         fillFormContext();
         fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
@@ -151,7 +151,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding entryDomain="founderops" />);
-      await screen.findByText("Selected Solution Workbench: Founder Ops");
+      await screen.findByText("Founder Ops workbench");
 
       // Legend present
       expect(screen.getByText("Organization operating model")).toBeTruthy();
@@ -189,7 +189,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding entryDomain="founderops" />);
-      await screen.findByText("Selected Solution Workbench: Founder Ops");
+      await screen.findByText("Founder Ops workbench");
 
       expect(screen.queryByRole("radio", { name: /Services Organization/i })).toBeNull();
       expect(screen.getByText("Organization operating model:")).toBeTruthy();
@@ -213,7 +213,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding entryDomain="sales" />);
-      await screen.findByText("Selected Solution Workbench: Sales");
+      await screen.findByText("Sales workbench");
 
       // Verify ZERO radio buttons rendered
       expect(screen.queryByRole("radio", { name: /Product Organization/i })).toBeNull();
@@ -245,7 +245,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding entryDomain="sales" />);
-      await screen.findByText("Selected Solution Workbench: Sales");
+      await screen.findByText("Sales workbench");
 
       // Neither radio buttons nor badge should exist
       expect(screen.queryByRole("radio", { name: /Product Organization/i })).toBeNull();
@@ -269,7 +269,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding entryDomain="sales" nextPath="https://evil.com/phish" />);
-      await screen.findByText("Selected Solution Workbench: Sales");
+      await screen.findByText("Sales workbench");
 
       fillFormContext();
       fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
@@ -293,7 +293,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
 
       // Entry domain is sales, but nextPath specifies engineering
       render(<DiscoverOnboarding entryDomain="sales" nextPath="/workspace/work/productengineering/sprints" />);
-      await screen.findByText("Selected Solution Workbench: Sales");
+      await screen.findByText("Sales workbench");
 
       fillFormContext();
       fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
@@ -316,7 +316,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding entryDomain="sales" nextPath="/workspace/work/sales/pipeline" />);
-      await screen.findByText("Selected Solution Workbench: Sales");
+      await screen.findByText("Sales workbench");
 
       fillFormContext();
       fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));
@@ -338,7 +338,7 @@ describe("Empirical Challenger: Milestone 2 — Domain-Driven Onboarding & Opera
       vi.stubGlobal("fetch", fetcher);
 
       render(<DiscoverOnboarding entryDomain="sales" nextPath="/workspace/settings" />);
-      await screen.findByText("Selected Solution Workbench: Sales");
+      await screen.findByText("Sales workbench");
 
       fillFormContext();
       fireEvent.click(screen.getByRole("button", { name: /Continue to Workbench/i }));

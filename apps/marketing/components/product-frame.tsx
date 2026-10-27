@@ -18,10 +18,10 @@ export function ProductFrame({
         Skip to content
       </a>
       <SiteHeader variant={headerVariant === "lens" ? "lens" : "default"} lensHostLabel={lensHostLabel} />
-      <main id="content" className="flex-1 w-full">
+      <main id="content" tabIndex={-1} className="flex-1 w-full">
         {children}
       </main>
-      <SiteFooter />
+      <SiteFooter domainDoor={headerVariant === "lens"} />
     </div>
   );
 }

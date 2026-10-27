@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { ArrowRight, Check, Shield, Zap } from "lucide-react";
 import Link from "next/link";
 import {
@@ -42,6 +42,7 @@ export function SolutionPricingPanel({
   workflowParam,
   hostLabel,
 }: SolutionPricingPanelProps) {
+  const controlId = useId();
   const [isAnnual, setIsAnnual] = useState(true);
   const [seats, setSeats] = useState(5);
   const [syncStreams, setSyncStreams] = useState(10);
@@ -92,7 +93,7 @@ export function SolutionPricingPanel({
     <section id="pricing" className="relative overflow-hidden border-t border-[#D6E8F8] bg-[#F8FBFF] py-20 md:py-24" aria-labelledby="solution-pricing-heading">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#006FE8]">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#0055B8]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#006FE8]" />
             GOVERNED DOMAIN PRICING
           </div>
@@ -106,11 +107,11 @@ export function SolutionPricingPanel({
 
         {/* Domain pricing criteria callout */}
         <div className="mb-8 flex items-start gap-4 rounded-xl border border-[#D6E8F8] bg-white p-5 md:p-6 shadow-xs">
-          <Shield size={22} className="text-[#006FE8] shrink-0 mt-0.5" aria-hidden="true" />
+          <Shield size={22} className="text-[#0055B8] shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <h3 className="text-[16px] font-semibold text-[#032D60]">Domain-Specific Governance & Systems of Record</h3>
             <p className="mt-1.5 text-[14px] text-[#4E607A] leading-relaxed">
-              Each {solutionName} workspace connects securely to your authoritative domain tools. Spine never duplicates your database of record; it extracts live business context, verifies authority, and gates AI actions behind minted approvals.
+              Evaluate {solutionName} with sources your connected hosts are authorized to expose. Source systems remain authoritative. Live context, permitted actions and outcome verification are confirmed for your workspace during evaluation.
             </p>
           </div>
         </div>
@@ -122,37 +123,20 @@ export function SolutionPricingPanel({
             aria-label="Billing frequency"
             className="inline-flex items-center rounded-full border border-[#D6E8F8] bg-[#EBF7FF] p-1"
           >
-            <button
-              type="button"
-              role="radio"
-              aria-checked={!isAnnual}
-              onClick={() => setIsAnnual(false)}
-              className={cn(
-                "cursor-pointer rounded-full px-5 py-2 text-sm font-medium transition-all",
-                !isAnnual
-                  ? "bg-white text-[#082B5E] shadow-sm font-semibold"
-                  : "text-[#4E607A] hover:text-[#082B5E]",
-              )}
-            >
-              Monthly billing
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={isAnnual}
-              onClick={() => setIsAnnual(true)}
-              className={cn(
-                "cursor-pointer flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition-all",
-                isAnnual
-                  ? "bg-white text-[#082B5E] shadow-sm font-semibold"
-                  : "text-[#4E607A] hover:text-[#082B5E]",
-              )}
-            >
-              <span>Annual billing</span>
-              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
-                Save 20%
-              </span>
-            </button>
+            {([false, true] as const).map((annual) => (
+              <label key={String(annual)} className="relative cursor-pointer rounded-full">
+                <input type="radio" name={`${controlId}-billing`} value={annual ? "annual" : "monthly"}
+                  checked={isAnnual === annual} onChange={() => setIsAnnual(annual)}
+                  className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+                <span className={cn(
+                  "flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#0055B8]",
+                  isAnnual === annual ? "bg-white text-[#082B5E] shadow-sm font-semibold" : "text-[#4E607A] hover:text-[#082B5E]",
+                )}>
+                  {annual ? "Annual billing" : "Monthly billing"}
+                  {annual && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">Save 20%</span>}
+                </span>
+              </label>
+            ))}
           </div>
         </div>
 
@@ -174,7 +158,7 @@ export function SolutionPricingPanel({
                   <Check size={16} className="text-emerald-600 shrink-0" /> 1 seat included
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={16} className="text-emerald-600 shrink-0" /> 2 connected domain systems
+                  <Check size={16} className="text-emerald-600 shrink-0" /> 2 domain system allowances
                 </li>
                 <li className="flex items-center gap-2">
                   <Check size={16} className="text-emerald-600 shrink-0" /> 1 sync stream included
@@ -215,7 +199,7 @@ export function SolutionPricingPanel({
                   <Check size={16} className="text-emerald-600 shrink-0" /> 1 seat included
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={16} className="text-emerald-600 shrink-0" /> 5 connected domain systems
+                  <Check size={16} className="text-emerald-600 shrink-0" /> 5 domain system allowances
                 </li>
                 <li className="flex items-center gap-2">
                   <Check size={16} className="text-emerald-600 shrink-0" /> 3 sync streams included
@@ -243,7 +227,7 @@ export function SolutionPricingPanel({
             <div>
               <h3 className="text-xl font-semibold text-[#032D60]">Team</h3>
               <p className="mt-1 text-sm text-[#4E607A] min-h-[40px]">
-                Full team collaboration with governed approval workflows and continuity bridge.
+                For teams evaluating shared work, approval workflows and continuity. Availability is confirmed for your workspace.
               </p>
               <div className="my-5 flex items-baseline gap-1">
                 <span className="text-4xl font-bold text-[#032D60]">{isAnnual ? "$199.20" : "$249.00"}</span>
@@ -262,7 +246,7 @@ export function SolutionPricingPanel({
                   <Check size={16} className="text-emerald-600 shrink-0" /> 5 seats included (expandable)
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={16} className="text-emerald-600 shrink-0" /> 15 connected domain systems included
+                  <Check size={16} className="text-emerald-600 shrink-0" /> 15 domain system allowances included
                 </li>
                 <li className="flex items-center gap-2">
                   <Check size={16} className="text-emerald-600 shrink-0" /> 10 sync streams included (pooled)
@@ -328,7 +312,7 @@ export function SolutionPricingPanel({
         <div className="rounded-2xl border border-[#D6E8F8] bg-white p-6 md:p-8 shadow-xs">
           <div className="mb-6">
             <div className="flex items-center gap-2">
-              <Zap size={20} className="text-[#006FE8]" />
+              <Zap size={20} className="text-[#0055B8]" />
               <h3 className="text-xl font-semibold text-[#032D60]">Interactive Capacity & Tool Estimator</h3>
             </div>
             <p className="mt-1 text-sm text-[#4E607A]">
@@ -353,7 +337,7 @@ export function SolutionPricingPanel({
                     type="checkbox"
                     checked={isDesignPartnerPreview}
                     onChange={(e) => setIsDesignPartnerPreview(e.target.checked)}
-                    className="mt-1 h-4 w-4 rounded border-[#D6E8F8] text-[#006FE8] accent-[#006FE8]"
+                    className="mt-1 h-4 w-4 rounded border-[#D6E8F8] text-[#0055B8] accent-[#006FE8]"
                   />
                   <div>
                     <span className="block text-sm font-semibold text-[#082B5E]">
@@ -369,9 +353,10 @@ export function SolutionPricingPanel({
               {/* Systems of Record selector */}
               <div>
                 <label className="block text-sm font-semibold text-[#082B5E] mb-2">
-                  Active Systems of Record ({selectedSystems.length} selected)
+                  Systems to discuss ({selectedSystems.length} selected)
                 </label>
-                <div className="flex flex-wrap gap-2">
+                <p className="mb-2 text-xs text-[#526479]">Illustrative examples for an evaluation conversation. Selecting a system does not connect it or confirm support; available capabilities come from your authorized hosts.</p>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Systems to discuss">
                   {availableSystems.map((sys) => {
                     const active = selectedSystems.includes(sys);
                     return (
@@ -379,10 +364,11 @@ export function SolutionPricingPanel({
                         key={sys}
                         type="button"
                         onClick={() => toggleSystem(sys)}
+                        aria-pressed={active}
                         className={cn(
                           "cursor-pointer flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition-colors",
                           active
-                            ? "border border-[#006FE8] bg-[#EBF7FF] text-[#006FE8] font-semibold"
+                            ? "border border-[#006FE8] bg-[#EBF7FF] text-[#0055B8] font-semibold"
                             : "border border-[#D6E8F8] bg-white text-[#4E607A] hover:bg-[#F8FBFF]",
                         )}
                       >
@@ -397,8 +383,8 @@ export function SolutionPricingPanel({
               {/* Seats Slider & Stepper */}
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <label className="text-sm font-semibold text-[#082B5E]">Team Seats</label>
-                  <span className="text-sm font-bold text-[#006FE8]">
+                  <label htmlFor={`${controlId}-seats`} className="text-sm font-semibold text-[#082B5E]">Team Seats</label>
+                  <span className="text-sm font-bold text-[#0055B8]">
                     {seats} {seats === 1 ? "seat" : "seats"}
                   </span>
                 </div>
@@ -408,6 +394,7 @@ export function SolutionPricingPanel({
                     min={5}
                     max={50}
                     step={1}
+                    id={`${controlId}-seats`}
                     value={seats}
                     onChange={(e) => setSeats(Number(e.target.value))}
                     className="flex-1 accent-[#006FE8]"
@@ -415,6 +402,7 @@ export function SolutionPricingPanel({
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
+                      aria-label="Decrease team seats"
                       onClick={() => setSeats((s) => Math.max(5, s - 1))}
                       disabled={seats <= 5}
                       className="cursor-pointer h-7 w-7 rounded border border-[#D6E8F8] bg-[#F8FBFF] flex items-center justify-center text-sm font-semibold text-[#082B5E] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#EBF7FF]"
@@ -423,6 +411,7 @@ export function SolutionPricingPanel({
                     </button>
                     <button
                       type="button"
+                      aria-label="Increase team seats"
                       onClick={() => setSeats((s) => Math.min(50, s + 1))}
                       disabled={seats >= 50}
                       className="cursor-pointer h-7 w-7 rounded border border-[#D6E8F8] bg-[#F8FBFF] flex items-center justify-center text-sm font-semibold text-[#082B5E] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#EBF7FF]"
@@ -431,7 +420,7 @@ export function SolutionPricingPanel({
                     </button>
                   </div>
                 </div>
-                <p className="mt-1 text-xs text-[#6B7C93]">
+                <p className="mt-1 text-xs text-[#526479]">
                   Team base includes 5 seats. Additional seats: ${isAnnual && !isDesignPartnerPreview ? "23.20" : "29.00"}/seat/month.
                 </p>
               </div>
@@ -439,8 +428,8 @@ export function SolutionPricingPanel({
               {/* Sync Streams Stepper */}
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <label className="text-sm font-semibold text-[#082B5E]">Active Sync Streams</label>
-                  <span className="text-sm font-bold text-[#006FE8]">
+                  <label htmlFor={`${controlId}-streams`} className="text-sm font-semibold text-[#082B5E]">Active Sync Streams</label>
+                  <span className="text-sm font-bold text-[#0055B8]">
                     {syncStreams} concurrent {syncStreams === 1 ? "stream" : "streams"}
                   </span>
                 </div>
@@ -450,6 +439,7 @@ export function SolutionPricingPanel({
                     min={10}
                     max={30}
                     step={1}
+                    id={`${controlId}-streams`}
                     value={syncStreams}
                     onChange={(e) => setSyncStreams(Number(e.target.value))}
                     className="flex-1 accent-[#006FE8]"
@@ -457,6 +447,7 @@ export function SolutionPricingPanel({
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
+                      aria-label="Decrease sync streams"
                       onClick={() => setSyncStreams((s) => Math.max(10, s - 1))}
                       disabled={syncStreams <= 10}
                       className="cursor-pointer h-7 w-7 rounded border border-[#D6E8F8] bg-[#F8FBFF] flex items-center justify-center text-sm font-semibold text-[#082B5E] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#EBF7FF]"
@@ -465,6 +456,7 @@ export function SolutionPricingPanel({
                     </button>
                     <button
                       type="button"
+                      aria-label="Increase sync streams"
                       onClick={() => setSyncStreams((s) => Math.min(30, s + 1))}
                       disabled={syncStreams >= 30}
                       className="cursor-pointer h-7 w-7 rounded border border-[#D6E8F8] bg-[#F8FBFF] flex items-center justify-center text-sm font-semibold text-[#082B5E] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#EBF7FF]"
@@ -473,7 +465,7 @@ export function SolutionPricingPanel({
                     </button>
                   </div>
                 </div>
-                <p className="mt-1 text-xs text-[#6B7C93]">
+                <p className="mt-1 text-xs text-[#526479]">
                   10 streams included (pooled). Additional standard streams: ${isAnnual && !isDesignPartnerPreview ? "6.40" : "8.00"}/stream/month.
                 </p>
               </div>
@@ -481,8 +473,8 @@ export function SolutionPricingPanel({
               {/* AI Twin Proposal Packs */}
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <label className="text-sm font-semibold text-[#082B5E]">Additional AI Proposal Packs</label>
-                  <span className="text-sm font-bold text-[#006FE8]">
+                  <label htmlFor={`${controlId}-proposals`} className="text-sm font-semibold text-[#082B5E]">Additional AI Proposal Packs</label>
+                  <span className="text-sm font-bold text-[#0055B8]">
                     +{proposalPacks * 1000} proposals
                   </span>
                 </div>
@@ -492,6 +484,7 @@ export function SolutionPricingPanel({
                     min={0}
                     max={10}
                     step={1}
+                    id={`${controlId}-proposals`}
                     value={proposalPacks}
                     onChange={(e) => setProposalPacks(Number(e.target.value))}
                     className="flex-1 accent-[#006FE8]"
@@ -499,6 +492,7 @@ export function SolutionPricingPanel({
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
+                      aria-label="Decrease proposal packs"
                       onClick={() => setProposalPacks((p) => Math.max(0, p - 1))}
                       disabled={proposalPacks <= 0}
                       className="cursor-pointer h-7 w-7 rounded border border-[#D6E8F8] bg-[#F8FBFF] flex items-center justify-center text-sm font-semibold text-[#082B5E] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#EBF7FF]"
@@ -507,6 +501,7 @@ export function SolutionPricingPanel({
                     </button>
                     <button
                       type="button"
+                      aria-label="Increase proposal packs"
                       onClick={() => setProposalPacks((p) => Math.min(10, p + 1))}
                       disabled={proposalPacks >= 10}
                       className="cursor-pointer h-7 w-7 rounded border border-[#D6E8F8] bg-[#F8FBFF] flex items-center justify-center text-sm font-semibold text-[#082B5E] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#EBF7FF]"
@@ -515,7 +510,7 @@ export function SolutionPricingPanel({
                     </button>
                   </div>
                 </div>
-                <p className="mt-1 text-xs text-[#6B7C93]">
+                <p className="mt-1 text-xs text-[#526479]">
                   1,500 proposals included in Team. Packs of 1,000: ${isAnnual && !isDesignPartnerPreview ? "16.00" : "20.00"}/pack/month.
                 </p>
               </div>
@@ -524,14 +519,14 @@ export function SolutionPricingPanel({
             {/* Estimate Summary Box */}
             <div className="flex flex-col justify-between rounded-xl border border-[#D6E8F8] bg-[#F8FBFF] p-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#6B7C93] mb-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#526479] mb-2">
                   Estimated Monthly Investment
                 </p>
                 <div className="flex flex-wrap items-baseline gap-2 mb-3">
                   <span className="text-4xl font-extrabold text-[#032D60]">
                     {estimate.display.monthlyEquivalentFormatted}
                   </span>
-                  <span className="text-sm text-[#6B7C93]">
+                  <span className="text-sm text-[#526479]">
                     /month {isAnnual && !isDesignPartnerPreview ? `(billed annually as ${estimate.display.totalInvoicedFormatted})` : "(billed monthly)"}
                   </span>
                 </div>
@@ -581,9 +576,9 @@ export function SolutionPricingPanel({
                     Start {solutionName} Workspace <ArrowRight size={16} aria-hidden="true" className="ml-1.5" />
                   </Link>
                 </Button>
-                <div className="flex justify-between items-center text-xs text-[#6B7C93]">
+                <div className="flex justify-between items-center text-xs text-[#526479]">
                   <span>Already have a tenant?</span>
-                  <Link href={signInHref} className="text-[#006FE8] underline font-medium hover:text-[#0055B8]">
+                  <Link href={signInHref} className="text-[#0055B8] underline font-medium hover:text-[#0055B8]">
                     Sign in
                   </Link>
                 </div>

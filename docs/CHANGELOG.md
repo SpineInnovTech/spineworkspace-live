@@ -22,6 +22,12 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-UI · SPINE-AUTH]** Marketing and onboarding UX continuation (2026-10-27). Recover and reconcile the prior marketing patch; simplify the homepage example and platform navigation, bring the evaluation form forward with optional context, repair solution-host inquiry links and keyboard controls, and make onboarding a concise setup-to-workbench transition with recoverable save errors. Compact signup/login framing and correct the parent-company name.
+  Proof: 389 marketing and 59 web tests; both TypeScript checks; 29 browser checks across initial and targeted final runs; responsive and scoped axe checks; scoped lint and architecture boundaries.
+  Boundary: local synthetic-data and intercepted-submission checks; identity provider unavailable locally; no deployment or backend contract change.
+  Trace: SPINE-UI, SPINE-AUTH.
+  Evidence: `docs/evidence/2026-10-27/marketing-onboarding-ux.md`.
+
 - **[SPINE-UI]** Hide internal mapping codes from Workbench labels (2026-10-27). Remove redundant S2/S3/S4 badges, retain mappings as nonvisual metadata, and use plain labels for related layer/milestone references and Twin policy explanations.
   Proof: 47 existing component tests; frontend TypeScript; architecture boundaries; desktop/mobile browser inspection; no mapping codes in Twin rendered text or accessible names.
   Boundary: local presentation change; no deployment or backend contract change.

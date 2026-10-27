@@ -64,7 +64,6 @@ describe("Canon Guard: homepage is a scan, not an essay", () => {
   it("binds the homepage headline and YC hero copy to positioning", () => {
     expect(homeSource).toContain("{HERO.headline} <em>{HERO.accent}</em>");
     expect(homeSource).toContain("{HERO.lead}");
-    expect(homeSource).toContain("{HERO.supporting}");
     expect(homeSource).toContain("MARKETING_HOME");
   });
 
@@ -84,7 +83,8 @@ describe("Canon Guard: homepage is a scan, not an essay", () => {
   });
 
   it("labels the illustrative Workbench view (section 26.F)", () => {
-    expect(homeSource).toContain("Illustrative view");
+    const previewSource = readFileSync(new URL("../components/home/home-hero-preview.tsx", import.meta.url), "utf8");
+    expect(previewSource).toContain("Illustrative view");
   });
 });
 

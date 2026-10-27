@@ -44,7 +44,7 @@ export function SolutionsOverviewPage() {
       <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="solutions-customer">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="ws-section-intro mb-10 max-w-3xl">
-            <p className="ws-eyebrow font-mono text-xs font-bold uppercase tracking-wider text-[#006FE8]">
+            <p className="ws-eyebrow font-mono text-xs font-bold uppercase tracking-wider text-[#0055B8]">
               CUSTOMER COMMITMENTS & REVENUE VELOCITY
             </p>
             <h2 id="solutions-customer" className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
@@ -67,14 +67,14 @@ export function SolutionsOverviewPage() {
                   <div>
                     <div className="flex items-baseline justify-between gap-2 border-b border-[#D6E8F8] pb-2">
                       <h3 className="m-0 text-lg font-semibold text-[#082B5E]">{item.navLabel}</h3>
-                      <span className="font-mono text-xs font-semibold text-[#006FE8]">
+                      <span className="font-mono text-xs font-semibold text-[#0055B8]">
                         {item.hostLabel}.spineworkspace.com
                       </span>
                     </div>
                     <p className="mt-3 text-sm leading-relaxed text-[#4E607A]">{content.hero.description}</p>
                   </div>
                   <div className="mt-auto flex flex-wrap items-center gap-3 pt-3">
-                    <Link className="ws-story-link inline-flex items-center gap-1.5 text-sm font-semibold text-[#006FE8] hover:text-[#0055B8]" href={doorHref(item.id)}>
+                    <Link className="ws-story-link inline-flex items-center gap-1.5 text-sm font-semibold text-[#0055B8] hover:text-[#0055B8]" href={doorHref(item.id)}>
                       Explore {item.navLabel} <ArrowRight size={15} />
                     </Link>
                     <Link
@@ -95,7 +95,7 @@ export function SolutionsOverviewPage() {
       <section className="ws-home-section ws-home-section-soft relative border-t border-[#D6E8F8] bg-[#F0F8FF] py-16 sm:py-20" aria-labelledby="solutions-delivery">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="ws-section-intro mb-10 max-w-3xl">
-            <p className="ws-eyebrow font-mono text-xs font-bold uppercase tracking-wider text-[#006FE8]">
+            <p className="ws-eyebrow font-mono text-xs font-bold uppercase tracking-wider text-[#0055B8]">
               DELIVERY, PRODUCT & CAMPAIGNS
             </p>
             <h2 id="solutions-delivery" className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
@@ -118,14 +118,14 @@ export function SolutionsOverviewPage() {
                   <div>
                     <div className="flex items-baseline justify-between gap-2 border-b border-[#D6E8F8] pb-2">
                       <h3 className="m-0 text-lg font-semibold text-[#082B5E]">{item.navLabel}</h3>
-                      <span className="font-mono text-xs font-semibold text-[#006FE8]">
+                      <span className="font-mono text-xs font-semibold text-[#0055B8]">
                         {item.hostLabel}.spineworkspace.com
                       </span>
                     </div>
                     <p className="mt-3 text-sm leading-relaxed text-[#4E607A]">{content.hero.description}</p>
                   </div>
                   <div className="mt-auto flex flex-wrap items-center gap-3 pt-3">
-                    <Link className="ws-story-link inline-flex items-center gap-1.5 text-sm font-semibold text-[#006FE8] hover:text-[#0055B8]" href={doorHref(item.id)}>
+                    <Link className="ws-story-link inline-flex items-center gap-1.5 text-sm font-semibold text-[#0055B8] hover:text-[#0055B8]" href={doorHref(item.id)}>
                       Explore {item.navLabel} <ArrowRight size={15} />
                     </Link>
                     <Link
@@ -146,7 +146,7 @@ export function SolutionsOverviewPage() {
       <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="solutions-operations">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="ws-section-intro mb-10 max-w-3xl">
-            <p className="ws-eyebrow font-mono text-xs font-bold uppercase tracking-wider text-[#006FE8]">
+            <p className="ws-eyebrow font-mono text-xs font-bold uppercase tracking-wider text-[#0055B8]">
               EXECUTIVE TRUTH & GOVERNANCE
             </p>
             <h2 id="solutions-operations" className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
@@ -169,14 +169,14 @@ export function SolutionsOverviewPage() {
                   <div>
                     <div className="flex items-baseline justify-between gap-2 border-b border-[#D6E8F8] pb-2">
                       <h3 className="m-0 text-lg font-semibold text-[#082B5E]">{item.navLabel}</h3>
-                      <span className="font-mono text-xs font-semibold text-[#006FE8]">
+                      <span className="font-mono text-xs font-semibold text-[#0055B8]">
                         {item.hostLabel}.spineworkspace.com
                       </span>
                     </div>
                     <p className="mt-3 text-sm leading-relaxed text-[#4E607A]">{content.hero.description}</p>
                   </div>
                   <div className="mt-auto flex flex-wrap items-center gap-3 pt-3">
-                    <Link className="ws-story-link inline-flex items-center gap-1.5 text-sm font-semibold text-[#006FE8] hover:text-[#0055B8]" href={doorHref(item.id)}>
+                    <Link className="ws-story-link inline-flex items-center gap-1.5 text-sm font-semibold text-[#0055B8] hover:text-[#0055B8]" href={doorHref(item.id)}>
                       Explore {item.navLabel} <ArrowRight size={15} />
                     </Link>
                     <Link
@@ -202,7 +202,7 @@ export function SolutionsOverviewPage() {
           </div>
           <p className="ws-prose max-w-3xl text-base sm:text-lg leading-relaxed text-[#3A506B]">
             Every solution domain provides transparent pricing from Free to Organization tiers with capacity estimators for your specific systems of record. Explore our{" "}
-            <Link className="ws-story-link text-[#006FE8] underline hover:text-[#0055B8]" href="/pricing">
+            <Link className="ws-story-link text-[#0055B8] underline hover:text-[#0055B8]" href="/pricing">
               domain pricing overview
             </Link>{" "}
             to calculate your team investment.

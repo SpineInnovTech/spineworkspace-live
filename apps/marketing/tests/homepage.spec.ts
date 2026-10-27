@@ -34,31 +34,16 @@ test("phone preview keeps its illustrative qualification visible", async ({ page
   }
 });
 
-test("modern hero preview renders unified entity context, permitted sources, and account anchor", async ({ page }) => {
-  const preview = page.locator("[aria-label='Account context in Spine Fabric']");
+test("hero shows an illustrative decision with evidence and human review", async ({ page }) => {
+  const preview = page.locator("[aria-label='Illustrative account review']");
   await expect(preview).toBeVisible();
-
-  // Verify header context and link
-  await expect(preview.getByText("Spine Fabric · Account context")).toBeVisible();
-  const exploreWorkbench = preview.getByRole("link", { name: /Explore workbench/i });
-  await expect(exploreWorkbench).toBeVisible();
-  await expect(exploreWorkbench).toHaveAttribute("href", "/platform/workbench");
-
-  // Verify Permitted Sources
-  await expect(preview.getByText("Permitted sources")).toBeVisible();
-  await expect(preview.getByText("CRM & Accounts")).toBeVisible();
-  await expect(preview.getByText("Service & Support")).toBeVisible();
-  await expect(preview.getByText("Contracts & Docs")).toBeVisible();
-  await expect(preview.getByText("Finance & Billing")).toBeVisible();
-
-  // Verify Unified Entity Context and Account Anchor
-  await expect(preview.getByText("Unified entity context")).toBeVisible();
-  await expect(preview.getByText("Anchor: account in context")).toBeVisible();
-  await expect(preview.getByText("spine.account")).toBeVisible();
-
-  // Verify Authoritative Systems & Security Guardrails
-  await expect(preview.getByText("Source systems remain authoritative")).toBeVisible();
-  await expect(preview.getByText("Role-scoped access verified")).toBeVisible();
+  await expect(preview.getByText("Illustrative view")).toBeVisible();
+  await expect(preview.getByRole("heading", { name: "Prepare the renewal conversation" })).toBeVisible();
+  await expect(preview.getByText("Renewal terms", { exact: true })).toBeVisible();
+  await expect(preview.getByText("Open support follow-up")).toBeVisible();
+  await expect(preview.getByText("Twin suggestion · For your review")).toBeVisible();
+  await expect(preview.getByRole("link", { name: "Explore workbench" })).toHaveAttribute("href", "/platform/workbench");
+  await expect(preview).not.toContainText("Role-scoped access verified");
 });
 
 test("platform layer links, workflow CTA, and mobile navigation remain usable", async ({ page }) => {

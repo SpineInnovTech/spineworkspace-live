@@ -9,9 +9,11 @@ import {
 } from "@/lib/site-structure";
 import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { referralUrl, SITE_LINKS } from "@/lib/site-links";
+import { apexMarketingUrl } from "@/lib/marketing-apex-url";
 
-export function SiteFooter() {
+export function SiteFooter({ domainDoor = false }: { domainDoor?: boolean }) {
   const corporateUrl = referralUrl(SITE_LINKS.corporate, "spineworkspace");
+  const publicHref = (href: string) => domainDoor ? apexMarketingUrl(href) : href;
 
   return (
     <footer className="border-t-4 border-[#006FE8] bg-[#082B5E] text-white">
@@ -19,7 +21,7 @@ export function SiteFooter() {
         <div className="grid gap-12 border-b border-white/20 pb-16 lg:grid-cols-[1.1fr_1.9fr] lg:gap-16">
           <div className="space-y-6">
             <Link
-              href="/"
+              href={publicHref("/")}
               className="inline-flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9BCAFF]"
               aria-label={`${MARKETING_POSITIONING.brand} home`}
             >
@@ -36,7 +38,7 @@ export function SiteFooter() {
             </p>
             <div>
               <Link
-                href="/contact"
+                href={publicHref("/contact")}
                 className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#9BCAFF] transition hover:text-white"
               >
                 Talk to Spine InnovTech <ArrowUpRight className="h-4 w-4" />
@@ -66,7 +68,7 @@ export function SiteFooter() {
                           </a>
                         ) : (
                           <Link
-                            href={link.href}
+                            href={publicHref(link.href)}
                             className="text-[13px] text-[#CBD9EB] transition hover:text-white"
                           >
                             {link.label}

@@ -70,7 +70,7 @@ function LoginContent() {
       <AuthHeroShell caption="One Auth is required to enter SpineWorkspace.">
         <div className="space-y-5">
           <div role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-5">
-            <h2 className="font-semibold text-foreground">Sign-in is temporarily unavailable</h2>
+            <h1 className="font-semibold text-foreground">Sign-in is temporarily unavailable</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               The identity provider is not configured for this environment. No workspace session has been created.
             </p>
@@ -100,21 +100,17 @@ function LoginContent() {
     <AuthHeroShell
       caption={
         domainLabel
-          ? `Sign in to continue to ${domainLabel} — your workspace context will be ${
-              entryDomain === "personal"
-                ? "your personal space"
-                : `the ${domainLabel} domain`
-            }.`
+          ? `Sign in to continue to ${domainLabel}.`
           : "Sign in to continue to your workspace."
       }
     >
       <div className="space-y-5">
-        <h2 className="text-lg font-semibold text-foreground">
+        <h1 className="text-xl font-semibold text-foreground">
           Sign in to your workspace
-        </h2>
+        </h1>
 
         {/* Descope widget */}
-        <div className="rounded-lg border border-border bg-card p-4">
+        <div className="space-y-4">
           <DescopeSignIn next={resolvedNext} />
         </div>
 

@@ -31,7 +31,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     render(<DiscoverOnboarding />);
 
     // Renders the solution workbench pill
-    expect(await screen.findByText("Selected Solution Workbench: Account Success")).toBeTruthy();
+    expect(await screen.findByText("Account Success workbench")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Set up your workspace" })).toBeTruthy();
 
     // Verifies manual role selection grid is completely removed
@@ -58,7 +58,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
 
     render(<DiscoverOnboarding entryDomain="sales" />);
 
-    expect(await screen.findByText("Selected Solution Workbench: Sales")).toBeTruthy();
+    expect(await screen.findByText("Sales workbench")).toBeTruthy();
 
     const saveButton = screen.getByRole("button", { name: "Continue to Workbench" });
     expect((saveButton as HTMLButtonElement).disabled).toBe(true);
@@ -98,7 +98,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
 
     render(<DiscoverOnboarding nextPath="/workspace/work/revops/dashboard" />);
 
-    expect(await screen.findByText("Selected Solution Workbench: RevOps")).toBeTruthy();
+    expect(await screen.findByText("RevOps workbench")).toBeTruthy();
 
     fillContext();
     fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
@@ -128,7 +128,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     vi.stubGlobal("fetch", fetcher);
 
     render(<DiscoverOnboarding nextPath="/workspace/settings" entryDomain="sales" />);
-    await screen.findByText("Selected Solution Workbench: Sales");
+    await screen.findByText("Sales workbench");
 
     fillContext();
     fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
@@ -145,13 +145,24 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     vi.stubGlobal("fetch", fetcher);
 
     render(<DiscoverOnboarding entryDomain="sales" />);
-    await screen.findByText("Selected Solution Workbench: Sales");
+    await screen.findByText("Sales workbench");
 
     fillContext();
     fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
 
     await screen.findByRole("alert");
     expect(navigation.replace).not.toHaveBeenCalled();
+    expect((screen.getByRole("combobox", { name: "Industry" }) as HTMLSelectElement).value).toBe("saas");
+    expect(screen.queryByRole("button", { name: "Retry role options" })).toBeNull();
+
+    fetcher.mockResolvedValueOnce(Response.json({
+      workProfile: { role: "sales-rep", projectionId: "sales", industry: "saas" },
+      next: "/workspace/work/sales/dashboard",
+    })).mockResolvedValueOnce(Response.json({ hosts: [], externalAccounts: [] }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard"));
+    expect(fetcher.mock.calls[2][1].method).toBe("POST");
+    expect(JSON.parse(fetcher.mock.calls[2][1].body).industry).toBe("saas");
   });
 
   it("renders operating model selector for owner and persists selected category", async () => {
@@ -169,7 +180,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     vi.stubGlobal("fetch", fetcher);
 
     render(<DiscoverOnboarding entryDomain="founderops" />);
-    await screen.findByText("Selected Solution Workbench: Founder Ops");
+    await screen.findByText("Founder Ops workbench");
 
     // Operating model selector is visible for owner
     expect(screen.getByText("Organization operating model")).toBeTruthy();
@@ -200,7 +211,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     vi.stubGlobal("fetch", fetcher);
 
     render(<DiscoverOnboarding entryDomain="sales" />);
-    await screen.findByText("Selected Solution Workbench: Sales");
+    await screen.findByText("Sales workbench");
 
     // Read-only operating model summary displayed
     expect(screen.getByText("Organization operating model:")).toBeTruthy();
@@ -222,7 +233,7 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     vi.stubGlobal("fetch", fetcher);
 
     render(<DiscoverOnboarding />);
-    expect(await screen.findByText("Selected Solution Workbench: Product Engineering")).toBeTruthy();
+    expect(await screen.findByText("Product Engineering workbench")).toBeTruthy();
 
     fillContext();
     fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
@@ -244,6 +255,6 @@ describe("domain-driven onboarding without role picker (R4)", () => {
     vi.stubGlobal("fetch", fetcher2);
 
     render(<DiscoverOnboarding />);
-    expect(await screen.findByText("Selected Solution Workbench: Account Success")).toBeTruthy();
+    expect(await screen.findByText("Account Success workbench")).toBeTruthy();
   });
 });

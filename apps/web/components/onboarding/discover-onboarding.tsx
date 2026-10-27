@@ -1,16 +1,14 @@
 "use client";
 
-/** Identity → durable work profile → verified host reports → authorized workspace. */
+/** Identity → durable work profile → authorized workspace. */
 import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   WORK_ROLE_OPTIONS,
   workProfileFromMetadata,
-  workProfileEntryPath,
   safeWorkspacePath,
   estateProjectionIdForLabel,
   WORK_PROJECTIONS,
-  WORK_ALIASES,
   CANONICAL_SOLUTION_ENTRIES,
   resolveSolutionEntry,
   resolveOperationalProjection,
@@ -20,13 +18,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PlatformBrandLink } from "@/components/brand/platform-brand-link";
-import { Loader2, ArrowRight, CheckCircle, Globe, Copy, Check, ExternalLink, Sparkles } from "lucide-react";
+import { Loader2, ArrowRight, Building2, PanelsTopLeft } from "lucide-react";
 
-interface HostReport {
-  id: string; kind: string; status: "discovered" | "declared" | "unavailable";
-  mcpServers: number | null; skills: number | null; plugins: number | null; agents: number | null;
-}
-interface DiscoveryResult { hosts: HostReport[]; externalAccounts: { provider: string; account: string; hosts: string[] }[] }
 interface RoleResponse {
   availableWorkRoles?: WorkRole[];
   workProfile?: WorkProfile | null;
@@ -105,13 +98,6 @@ export function resolveDomainLabel(domain: string): string {
   return domain.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function hostSummary(host: HostReport): string {
-  const counts = [[host.mcpServers, "MCP servers"], [host.skills, "skills"], [host.plugins, "plugins"], [host.agents, "agents"]] as const;
-  const known = counts.filter(([count]) => typeof count === "number");
-  if (!known.length) return "Environment reported; tool counts are unavailable.";
-  return `${known.map(([count, label]) => `${count} ${label}`).join(" · ")} reported${known.length < counts.length ? " · Other tool counts are unknown." : ""}`;
-}
-
 export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }: DiscoverOnboardingProps) {
   const router = useRouter();
 
@@ -152,14 +138,11 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
   const [membershipRole, setMembershipRole] = useState<string | null>(null);
   const [operatingProfile, setOperatingProfile] = useState<RoleResponse["operatingProfile"] | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<"product" | "services">("product");
-  const [savedProfile, setSavedProfile] = useState<WorkProfile | null>(null);
+  const [destination, setDestination] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [roleError, setRoleError] = useState<string | null>(null);
-  const [discovery, setDiscovery] = useState<DiscoveryResult | null>(null);
-  const [discovering, setDiscovering] = useState(false);
-  const [discoveryError, setDiscoveryError] = useState<string | null>(null);
-  const [copiedMcpUrl, setCopiedMcpUrl] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [profileDomain, setProfileDomain] = useState<string | null>(null);
 
   const isFounderHost =
@@ -181,16 +164,6 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
     estateProjectionIdForLabel(normalizedDomain) ||
     normalizedDomain;
   const domainLabel = resolveDomainLabel(canonicalDomain);
-
-  const copyMcp = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText("https://mcp.spineworkspace.com");
-      setCopiedMcpUrl(true);
-      setTimeout(() => setCopiedMcpUrl(false), 2000);
-    } catch {
-      // ignore clipboard error
-    }
-  }, []);
 
   const loadChoices = useCallback(async () => {
     setLoading(true); setRoleError(null);
@@ -236,19 +209,6 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
   }, [router, canonicalDomain, initialEntryDomain, searchParamDomain]);
   useEffect(() => { void loadChoices(); }, [loadChoices]);
 
-  async function explore() {
-    setDiscovering(true); setDiscoveryError(null); setDiscovery(null);
-    try {
-      const response = await fetch("/api/onboarding/host-discovery", { cache: "no-store" });
-      if (response.status === 401) { router.replace("/login?next=%2Fonboarding%2Fwelcome"); return; }
-      if (!response.ok) throw new Error("discovery_unavailable");
-      const data = await response.json() as DiscoveryResult;
-      if (!Array.isArray(data.hosts) || !Array.isArray(data.externalAccounts)) throw new Error("invalid_report");
-      setDiscovery(data);
-    } catch { setDiscoveryError("We couldn't load host reports. This does not tell us whether your host has connected tools."); }
-    finally { setDiscovering(false); }
-  }
-
   const isOwner =
     membershipRole === "owner" ||
     membershipRole === "admin" ||
@@ -256,7 +216,7 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
 
   async function saveRole() {
     if (!role || !industry.trim() || saving) return;
-    setSaving(true); setRoleError(null);
+    setSaving(true); setSaveError(null);
     try {
       const payload: Record<string, unknown> = {
         role,
@@ -279,7 +239,6 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
       const data = await response.json() as { workProfile?: WorkProfile; next?: string };
       const profile = workProfileFromMetadata({ work_profile: data.workProfile });
       if (!response.ok || !profile || profile.role !== role) throw new Error("role_not_saved");
-      setSavedProfile(profile);
 
       // Trigger host discovery non-blockingly in the background
       void fetch("/api/onboarding/host-discovery", { cache: "no-store" }).catch(() => {});
@@ -292,33 +251,32 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
           ? nextPath
           : (data.next || defaultDestination);
 
+      setDestination(destination);
       router.replace(destination);
       router.refresh();
-    } catch { setRoleError("Your work profile wasn't saved. Retry before continuing to the workspace."); }
+    } catch { setDestination(null); setSaveError("Your preferences could not be saved. Please try again."); }
     finally { setSaving(false); }
   }
 
-  const reported = discovery?.hosts.filter((host) => host.status === "discovered") ?? [];
   return (
     <main className="min-h-screen bg-gradient-to-b from-[#EBF7FF] via-[#F4FAFF] to-background text-foreground">
-      <div className="mx-auto max-w-3xl space-y-8 px-5 py-12 sm:px-8">
+      <div className="mx-auto max-w-2xl space-y-8 px-5 py-8 sm:px-8 sm:py-14">
         <PlatformBrandLink />
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8 space-y-6 text-card-foreground">
-          {!savedProfile ? <>
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary">
-                <Sparkles className="size-3.5" />
-                <span>Selected Solution Workbench: {domainLabel}</span>
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-10 space-y-7 text-card-foreground">
+          {!destination ? <>
+            <div className="space-y-5">
+              <div className="flex items-center gap-3 text-sm text-[#526479] dark:text-slate-400">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><PanelsTopLeft className="size-5" aria-hidden="true" /></span>
+                <div><p className="font-medium text-foreground">{domainLabel} workbench</p>{tenantName ? <p className="mt-0.5 flex items-center gap-1.5 text-xs"><Building2 className="size-3" aria-hidden="true" />{tenantName}</p> : null}</div>
               </div>
               <header className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-primary">Ready on day one</p>
-                <h1 className="text-2xl font-bold text-foreground">Set up your workspace</h1>
-                <p className="text-sm text-muted-foreground">Every domain is already projected from Spine Fabric. Your domain workbench opens directly with your organization context.</p>
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Set up your workspace</h1>
+                <p className="text-sm leading-relaxed text-[#526479] dark:text-slate-400">Choose your industry to tailor your workspace.</p>
               </header>
             </div>
             {loading ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Loading workspace options…</p> : null}
             {roleError ? <div role="alert" className="space-y-2 text-sm text-destructive"><p>{roleError}</p><Button variant="outline" onClick={() => void loadChoices()}>Retry role options</Button><a className="ml-3 underline" href="/login?next=%2Fonboarding%2Fwelcome">Sign in</a></div> : null}
-            {!loading && choices.length > 0 ? <>
+            {!loading && !roleError && choices.length > 0 ? <form className="space-y-6" onSubmit={(event) => { event.preventDefault(); void saveRole(); }}>
               {isOwner && !operatingProfile ? (
                 <fieldset className="grid gap-3 sm:grid-cols-2">
                   <legend className="mb-3 font-medium">Organization operating model</legend>
@@ -326,19 +284,19 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
                     <input type="radio" name="operating-model" value="product" checked={selectedCategory === "product"} onChange={() => setSelectedCategory("product")} disabled={saving} />
                     <div>
                       <span className="text-sm font-semibold block">Product Organization</span>
-                      <span className="text-xs text-muted-foreground block mt-0.5">Software, SaaS, subscriptions, adoption & retention</span>
+                      <span className="text-xs text-[#526479] dark:text-slate-400 block mt-0.5">Software, SaaS, subscriptions, adoption & retention</span>
                     </div>
                   </label>
                   <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 ${selectedCategory === "services" ? "border-primary bg-primary/5" : "border-border"}`}>
                     <input type="radio" name="operating-model" value="services" checked={selectedCategory === "services"} onChange={() => setSelectedCategory("services")} disabled={saving} />
                     <div>
                       <span className="text-sm font-semibold block">Services Organization</span>
-                      <span className="text-xs text-muted-foreground block mt-0.5">Consulting, deliverables, milestones & utilization</span>
+                      <span className="text-xs text-[#526479] dark:text-slate-400 block mt-0.5">Consulting, deliverables, milestones & utilization</span>
                     </div>
                   </label>
                 </fieldset>
               ) : operatingProfile ? (
-                <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-center justify-between">
+                <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-[#526479] dark:text-slate-400 flex items-center justify-between">
                   <span>Organization operating model:</span>
                   <Badge variant="outline" className="font-medium text-foreground">
                     {operatingProfile.primary_category === "services" ? "Services Organization" : "Product Organization"}
@@ -347,72 +305,29 @@ export function DiscoverOnboarding({ nextPath, entryDomain: initialEntryDomain }
               ) : null}
               <div className="space-y-2">
                 <label className="space-y-2 text-sm font-medium block">Industry
-                  <select className="block w-full rounded-lg border bg-background px-3 py-2" value={industry} onChange={(event) => setIndustry(event.target.value)} disabled={saving}>
+                  <select className="block min-h-11 w-full rounded-lg border bg-background px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" required value={industry} onChange={(event) => setIndustry(event.target.value)} disabled={saving}>
                     <option value="">Choose your industry</option>
                     {[["saas", "SaaS / Technology"], ["retail", "Retail / Commerce"], ["services", "Professional Services"], ["healthcare", "Healthcare"], ["fintech", "Financial Services"], ["manufacturing", "Manufacturing"], ["other", "Other / Personal"]].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
               </div>
-              <Button size="lg" onClick={() => void saveRole()} disabled={saving || !role || !industry.trim()} className="gap-2">
-                {saving ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}Continue to Workbench
-              </Button>
-            </> : null}
-          </> : <>
-            <header className="space-y-2">
-              <p className="text-sm font-semibold text-primary">{WORK_ROLE_OPTIONS.find((option) => option.role === savedProfile.role)?.label} · profile saved</p>
-              <h1 className="text-2xl font-bold">{discovering ? "Loading host reports" : discoveryError ? "Host discovery unavailable" : reported.length > 0 ? "This account already has a host connection" : "No host reports yet"}</h1>
-              <p className="text-sm text-muted-foreground">One sign-in covers the account. A host connection is reused for every domain. SpineWorkspace does not open a second connection for a tool the host already has, and it does not copy the host’s credentials.</p>
-              {savedProfile.role === "founder" ? <p className="text-sm text-muted-foreground">As founder you see every domain from this one account. Each domain reads the same Spine Fabric.</p> : <p className="text-sm text-muted-foreground">Your role opens its views first. Those views read the same Spine Fabric as the rest of the account.</p>}
-            </header>
-            {discovering ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />Checking reported environments…</p> : null}
-            {discoveryError ? <div role="alert" className="space-y-3"><p className="text-sm text-destructive">{discoveryError}</p><Button variant="outline" onClick={() => void explore()}>Retry discovery</Button></div> : null}
-            {!discovering && !discoveryError && reported.length === 0 ? (
-              <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-4">
-                <div className="flex items-center gap-2 text-primary font-semibold text-sm">
-                  <Sparkles className="size-4" />
-                  <span>Connect your first AI Host or Data Source</span>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  SpineWorkspace connects once to your existing tools and host environment. Add the Governed MCP endpoint (<code className="font-mono text-xs">spinenetworkMCP</code>) to ChatGPT, Claude, or Cursor to begin automatic discovery (with <code className="font-mono text-xs">SPINEWORKSPACE_TENANT_ID</code>, <code className="font-mono text-xs">SPINEWORKSPACE_ORGANIZATION_ID</code>, <code className="font-mono text-xs">SPINEWORKSPACE_CLIENT_ID</code>):
-                </p>
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                  <code className="flex-1 rounded-md border border-border bg-background px-3 py-2 text-xs font-mono select-all break-all">
-                    https://mcp.spineworkspace.com
-                  </code>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => void copyMcp()}
-                    className="gap-2 shrink-0"
-                  >
-                    {copiedMcpUrl ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
-                    {copiedMcpUrl ? "Copied" : "Copy MCP URL"}
-                  </Button>
-                </div>
-                <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 text-xs text-muted-foreground">
-                  <span>Prefer connecting SaaS systems first?</span>
-                  <a
-                    href="/workspace/connected-ecosystem"
-                    className="text-primary hover:underline inline-flex items-center gap-1 font-medium"
-                  >
-                    Connected Ecosystem <ExternalLink className="size-3" />
-                  </a>
-                </div>
+              {saveError ? <p role="alert" className="text-sm text-destructive">{saveError}</p> : null}
+              <div className="border-t border-border pt-6">
+                <Button size="lg" type="submit" disabled={saving || !role || !industry.trim()} className="w-full gap-2">
+                  {saving ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+                  {saving ? "Saving your preferences…" : "Continue to Workbench"}
+                  {!saving ? <ArrowRight className="size-4" aria-hidden="true" /> : null}
+                </Button>
+                <p className="mt-3 text-center text-xs text-[#526479] dark:text-slate-400">You can connect your tools from the workbench.</p>
               </div>
-            ) : null}
-            {!discovering && !discoveryError && reported.length > 0 ? <p className="text-sm text-muted-foreground">These host reports are the account’s connections. Open the workspace. Do not connect the same host again.</p> : null}
-            <ul className="space-y-3">
-              {discovery?.hosts.map((host) => <li key={host.id} className="flex items-start gap-3 rounded-lg border p-4">
-                {host.status === "discovered" ? <CheckCircle className="size-5 text-primary" /> : <Globe className="size-5 text-muted-foreground" />}
-                <div className="min-w-0 flex-1"><p className="font-medium">{host.id}</p><p className="text-xs text-muted-foreground">{host.status === "discovered" ? hostSummary(host) : "Tools remain unknown until this host submits an authorized report."}</p></div>
-                <Badge variant="secondary">{host.status === "discovered" ? "Reported" : host.status === "declared" ? "Not reported" : "Unavailable"}</Badge>
-              </li>)}
-            </ul>
-            <div className="flex flex-wrap gap-3">
-              <Button onClick={() => { router.replace(workProfileEntryPath(savedProfile, nextPath)); router.refresh(); }} className="gap-2">Continue to workspace<ArrowRight className="size-4" /></Button>
-              <Button variant="outline" disabled={discovering} onClick={() => { setSavedProfile(null); setDiscovery(null); }}>Change work role</Button>
+            </form> : null}
+          </> : <>
+            <div role="status" className="space-y-4 py-8 text-center">
+              <Loader2 className="mx-auto size-7 animate-spin text-primary" aria-hidden="true" />
+              <h1 className="text-2xl font-semibold tracking-tight">Opening your workspace…</h1>
+              <p className="text-sm text-[#526479] dark:text-slate-400">Your preferences are saved.</p>
             </div>
+            <a href={destination} className="flex items-center justify-center gap-2 rounded-md text-sm font-medium text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring">Open workbench <ArrowRight className="size-4" aria-hidden="true" /></a>
           </>}
         </div>
       </div>

@@ -43,7 +43,7 @@ export function SectionHeader({
   return (
     <BlurFade inView className={`mb-14 ${alignClass}`}>
       {label && (
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#006FE8]">
+        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#0055B8]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#006FE8]" />
           {label}
         </div>

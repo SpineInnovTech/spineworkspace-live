@@ -14,6 +14,7 @@ import { lead } from "@/lib/scan-copy";
 import type { LaunchSolutionId } from "@/lib/launch-solutions";
 import { launchSolutionById } from "@/lib/launch-solutions";
 import { lensSignInUrl, lensSignUpUrl } from "@/lib/workspace-lenses";
+import { apexMarketingUrl } from "@/lib/marketing-apex-url";
 
 type DomainDoorProps = {
   id: LaunchSolutionId;
@@ -27,13 +28,20 @@ type DomainDoorProps = {
 export function DomainDoor({ id }: DomainDoorProps) {
   const content = domainDoorContent(id);
   const meta = launchSolutionById(id);
-  const evaluateHref = content.hero.primary?.href ?? `/contact?topic=${meta.workflowParam}`;
+  const evaluateHref = apexMarketingUrl(content.hero.primary?.href ?? `/contact?topic=${meta.workflowParam}`);
   const signInHref = lensSignInUrl(meta.hostLabel);
   const signUpHref = lensSignUpUrl(meta.hostLabel);
 
   return (
     <ProductFrame headerVariant="lens" lensHostLabel={meta.hostLabel}>
-      <PageHero hero={content.hero} />
+      <PageHero hero={{
+        ...content.hero,
+        primary: content.hero.primary && { ...content.hero.primary, href: evaluateHref },
+        secondary: content.hero.secondary && {
+          ...content.hero.secondary,
+          href: apexMarketingUrl(content.hero.secondary.href),
+        },
+      }} />
 
       <section id="why-domain" className="ws-home-section py-16 sm:py-20 border-b border-[#D9E4EF] bg-white" aria-labelledby={`${id}-intro`}>
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
@@ -63,7 +71,7 @@ export function DomainDoor({ id }: DomainDoorProps) {
             <BorderBeam size={280} duration={16} colorFrom="#006FE8" colorTo="#38BDF8" />
             <SolutionWorkbenchPreview domain={meta.previewDomain} />
           </div>
-          <p className="ws-illustrative-label mt-4 text-[12px] font-semibold uppercase tracking-wider text-[#006FE8]">
+          <p className="ws-illustrative-label mt-4 text-[12px] font-semibold uppercase tracking-wider text-[#0055B8]">
             Illustrative view
           </p>
           <p className="ws-home-note mt-1 text-[13px] text-[#526479]">
@@ -108,7 +116,7 @@ export function DomainDoor({ id }: DomainDoorProps) {
             <ul className="ws-point-grid grid gap-4 sm:grid-cols-2 max-w-3xl">
               {content.establish.map((item) => (
                 <li key={item} className="flex items-start gap-3 rounded-xl border border-[#D9E4EF] bg-white p-4 shadow-2xs">
-                  <span className="ws-point-check flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EAF5FC] text-[#006FE8]">
+                  <span className="ws-point-check flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EAF5FC] text-[#0055B8]">
                     <Check size={14} aria-hidden="true" />
                   </span>
                   <span className="text-[14px] font-medium text-[#032D60]">{item}</span>
@@ -154,13 +162,13 @@ export function DomainDoor({ id }: DomainDoorProps) {
                 className="h-11 rounded-xl border border-[#C5D8EC] bg-white px-6 text-[14px] font-semibold text-[#032D60] shadow-2xs hover:border-[#006FE8] hover:bg-[#F3F8FE] transition-all"
                 asChild
               >
-                <Link href={content.secondaryCtaHref} className="ws-btn ws-btn-ghost">
+                <Link href={apexMarketingUrl(content.secondaryCtaHref)} className="ws-btn ws-btn-ghost">
                   {content.secondaryCtaLabel}
                 </Link>
               </Button>
             </div>
             <div className="ws-cta-row mt-4 flex flex-wrap items-center justify-center gap-4 text-[13px]">
-              <a className="ws-btn ws-btn-secondary inline-flex items-center text-[#006FE8] font-semibold hover:underline" href={signInHref}>
+              <a className="ws-btn ws-btn-secondary inline-flex items-center text-[#0055B8] font-semibold hover:underline" href={signInHref}>
                 Sign in to {meta.navLabel}
               </a>
               <span className="text-[#94A3B8]" aria-hidden="true">·</span>
