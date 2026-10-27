@@ -36,6 +36,7 @@
       // hosts + web-served common hosts. auth/mcp/gateway(.test) are owned by
       // other workers and are NOT listed. Internal hosts are never routed here.
       "routes": [
+        { "pattern": "app.test.spineworkspace.com", "custom_domain": true },
         { "pattern": "account-success.test.spineworkspace.com", "custom_domain": true },
         { "pattern": "technical-account-success.test.spineworkspace.com", "custom_domain": true },
         { "pattern": "businessops.test.spineworkspace.com", "custom_domain": true },
@@ -69,11 +70,11 @@
       "services": [
         {
           "binding": "GATEWAY",
-          "service": "spineworkspace-gateway"
+          "service": "gateway-test"
         },
         {
           "binding": "PROJECTION_CANVAS",
-          "service": "spineworkspace-gateway",
+          "service": "gateway-test",
           "entrypoint": "ProjectionCanvas"
         }
       ]

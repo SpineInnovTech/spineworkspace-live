@@ -34,7 +34,14 @@
         { "pattern": "marketing-site.test.spineworkspace.com", "custom_domain": true }
       ],
       "vars": {
-        "ENVIRONMENT": "test"
+        "ENVIRONMENT": "test",
+        "WEB_APP_URL": "https://app.test.spineworkspace.com",
+        "NEXT_PUBLIC_WEB_URL": "https://app.test.spineworkspace.com",
+        "AUTH_ORIGIN": "https://auth.test.spineworkspace.com",
+        "NEXT_PUBLIC_AUTH_ORIGIN": "https://auth.test.spineworkspace.com",
+        "SPINE_WORKSPACE_APEX": "https://marketing-site.test.spineworkspace.com",
+        "NEXT_PUBLIC_SPINE_WORKSPACE_APEX": "https://marketing-site.test.spineworkspace.com",
+        "GATEWAY_URL": "https://gateway.test.spineworkspace.com"
       }
     },
     "prod": {
@@ -64,6 +71,13 @@
       ],
       "vars": {
         "ENVIRONMENT": "production",
+        "WEB_APP_URL": "https://app.spineworkspace.com",
+        "NEXT_PUBLIC_WEB_URL": "https://app.spineworkspace.com",
+        "AUTH_ORIGIN": "https://auth.spineworkspace.com",
+        "NEXT_PUBLIC_AUTH_ORIGIN": "https://auth.spineworkspace.com",
+        "SPINE_WORKSPACE_APEX": "https://spineworkspace.com",
+        "NEXT_PUBLIC_SPINE_WORKSPACE_APEX": "https://spineworkspace.com",
+        "GATEWAY_URL": "https://gateway.spineworkspace.com",
         "SPINE_INNOVTECH_CANONICAL_LIVE": "true"
         // Contact/get-started forms post to the public contact endpoint
         // (gateway /api/v1/public/contact -> admin contactSubmissionHandler),

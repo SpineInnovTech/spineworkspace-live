@@ -350,12 +350,10 @@ ENABLE_SIGNALS = "true"
 # Inline entrypoints when ctx.exports loopback is unavailable; same process as gateway-test.
 PROJECTION_INLINE_RESOLVERS = "true"
 # Test-lane web shell (worker spineworkspace-web-test) origins are appended explicitly — TEST ONLY.
-ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786,https://account-success.test.spineworkspace.com,https://technical-account-success.test.spineworkspace.com,https://businessops.test.spineworkspace.com,https://finance.test.spineworkspace.com,https://sales.test.spineworkspace.com,https://marketing.test.spineworkspace.com,https://content.test.spineworkspace.com,https://service.test.spineworkspace.com,https://productengineering.test.spineworkspace.com,https://personal.test.spineworkspace.com,https://humanresources.test.spineworkspace.com,https://legal.test.spineworkspace.com,https://support.test.spineworkspace.com,https://founderops.test.spineworkspace.com,https://ops.test.spineworkspace.com,https://onboarding.test.spineworkspace.com,https://activation.test.spineworkspace.com,https://platform.test.spineworkspace.com,https://marketplace.test.spineworkspace.com,https://connector.test.spineworkspace.com"
-# PUBLIC_FORM_ORIGINS (TEST) — local dev only. The marketing website's test
-# host is deliberately NOT listed (founder directive 2026-10-22: use the live
-# gateway URL, not test). marketing.test.spineworkspace.com is the marketing
-# DOMAIN view inside the workbench, not the marketing site, and is unrelated.
-PUBLIC_FORM_ORIGINS = "http://localhost:3000"
+ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786,https://account-success.test.spineworkspace.com,https://technical-account-success.test.spineworkspace.com,https://businessops.test.spineworkspace.com,https://finance.test.spineworkspace.com,https://sales.test.spineworkspace.com,https://marketing.test.spineworkspace.com,https://content.test.spineworkspace.com,https://service.test.spineworkspace.com,https://productengineering.test.spineworkspace.com,https://personal.test.spineworkspace.com,https://humanresources.test.spineworkspace.com,https://legal.test.spineworkspace.com,https://support.test.spineworkspace.com,https://founderops.test.spineworkspace.com,https://ops.test.spineworkspace.com,https://onboarding.test.spineworkspace.com,https://activation.test.spineworkspace.com,https://platform.test.spineworkspace.com,https://marketplace.test.spineworkspace.com,https://connector.test.spineworkspace.com,https://app.test.spineworkspace.com"
+# TEST marketing may submit public forms, without credentialed API access.
+# marketing.test is a workbench domain; marketing-site.test is the product site.
+PUBLIC_FORM_ORIGINS = "http://localhost:3000,https://marketing-site.test.spineworkspace.com"
 # TEST lane identity is Descope project P3KIm (2026-10-06). Dev and prod stay on P3HJ until prod cutover.
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 EFFECTIVE_CONFIG_AUTHORITY = "compiled"

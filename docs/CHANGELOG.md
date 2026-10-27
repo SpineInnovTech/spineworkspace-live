@@ -22,6 +22,11 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-ECO · SPINE-AUTH · SPINE-UI · SPINE-OPS]** Integrate completed Workbench/onboarding work into dev and fix the first end-to-end release blockers (2026-10-27). Preserve numeric OAuth receipt summaries with legacy readback, recognize canonical ChatGPT inventory IDs, and keep test solution/signup navigation, server bindings and public-form CORS within their intended environment.
+  Proof: 78 backend, 20 web and 398 marketing checks; two desktop/mobile local navigation journeys; frontend TypeScript/lint and 31 architecture boundaries. Read-only live inventory and Wrangler preflights identify concrete remaining deployment gaps.
+  Boundary: PR #668 merged eight prior commits into dev; CircleCI was pending. No deployment, migration or verified real host connection. Test Workers/database and Loader/sync binding prerequisites remain open; 20 documentation issues unchanged.
+  Trace: SPINE-ECO, SPINE-AUTH, SPINE-UI, SPINE-OPS. Evidence: `docs/evidence/2026-10-27/e2e-release-blocker-pass.md`.
+
 - **[SPINE-ECO · SPINE-OPS · SPINE-PROJ]** Make initial extraction and background sync resumable without false readiness (2026-10-27). Separate queued extraction from materialization, retain page/entity continuations and cumulative progress, preserve successful delta watermarks, recover queue failures and suppress unsupported full-source traversal. Full sync becomes eligible on the next scheduler sweep instead of waiting 36 hours.
   Proof: 68 focused checks; Loader, Connector Sync and web TypeScript; 31 architecture boundaries; valid TOML. New test lint passes; existing implementation lint decreases from 262 to 240 errors.
   Boundary: local provider/queue fixtures; no atomic KV ownership or Pipeline readback proof. Host installation/schema integration, entry-path data orchestration and live deployment remain pending; documentation baseline unchanged.

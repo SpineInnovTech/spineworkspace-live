@@ -871,10 +871,10 @@ export async function handleTokenExchange(
       const nowIso = new Date().toISOString();
       const summary = {
         mcp_servers: 1,
-        capabilities: scope ? scope.split(/\s+/).filter(Boolean).length : 4,
-        connected_via: "oauth_exchange",
+        capabilities: scope ? scope.split(/\s+/).filter(Boolean).length : 0,
       };
       const evidence = {
+        connected_via: "oauth_exchange",
         client_id: clientId,
         grant_type,
         scopes: scope ? scope.split(/\s+/).filter(Boolean) : [],
