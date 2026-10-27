@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { MARKETING_HOME } from "./marketing-home-content";
 import { MARKETING_POSITIONING } from "./marketing-positioning";
 import { PRODUCT_ROUTES, isApexProductPath, retiredRouteRedirect } from "./product-paths";
 import { ROUTE_HERO } from "./route-content";
@@ -61,30 +60,28 @@ describe("Canon Guard: brand and frame", () => {
 });
 
 describe("Canon Guard: homepage is a scan, not an essay", () => {
-  it("binds the homepage headline and YC hero copy to positioning", () => {
-    expect(homeSource).toContain("{HERO.headline} <em>{HERO.accent}</em>");
-    expect(homeSource).toContain("{HERO.lead}");
-    expect(homeSource).toContain("MARKETING_HOME");
+  it("keeps human authority and the next step clear beside the product preview", () => {
+    expect(homeSource).toContain("Humans govern the business.");
+    expect(homeSource).toContain("AI helps the work.");
+    expect(homeSource).toContain("Your Twin prepares the next step. You decide.");
+    expect(homeSource).toContain("art={<HomeHeroPreview />}");
+    expect(homeSource).toContain('href: "/get-started"');
   });
 
-  it("follows the YC one-pager section flow on the homepage", () => {
-    expect(homeSource).toContain("HOME.problem");
-    expect(homeSource).toContain("HOME.whatWeMake");
-    expect(homeSource).toContain("HOME.different");
-    expect(homeSource).toContain("HOME.loop");
-    expect(homeSource).toContain("HOME.workflows");
-    expect(homeSource).toContain("HOME.closing");
-    expect(MARKETING_HOME.problem.title).toBe("The problem");
-    expect(MARKETING_HOME.whatWeMake.title).toBe("What we make");
-    expect(MARKETING_HOME.different.title).toBe("How it is different");
-    expect(MARKETING_HOME.closing.title).toBe("Bring one decision.");
+  it("uses visual feature and solution discovery while retaining claim qualifications", () => {
+    expect(homeSource).toContain("<FeatureBento />");
+    expect(homeSource).toContain("<SolutionLinks />");
+    expect(homeSource).toContain("<MarketingClose />");
+    expect(homeSource).toContain("<ClaimNote />");
     expect(homeSource).not.toContain("THE GAP");
     expect(homeSource).not.toContain("ONE GOVERNED VIEW");
   });
 
-  it("labels the illustrative Workbench view (section 26.F)", () => {
+  it("uses reviewed application captures instead of invented product panels", () => {
     const previewSource = readFileSync(new URL("../components/home/home-hero-preview.tsx", import.meta.url), "utf8");
-    expect(previewSource).toContain("Illustrative view");
+    expect(previewSource).toContain("getFeaturedDemoCaptures()");
+    expect(previewSource).toContain("WorkbenchCaptureGallery");
+    expect(previewSource).not.toContain("Illustrative view");
   });
 });
 

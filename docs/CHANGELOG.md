@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-27 — Unify all-domain marketing and standard SaaS entry
+
+- Apply the shared Magic UI presentation to all 13 canonical solutions and existing additional doors; use reviewed Workbench captures, concise catalogs, ordinary signup/login and domain-preserving onboarding without an Account Success fallback.
+- Record the founder's domain-neutral development/testing scope. Add marketing release selection, all-domain smoke, route ownership recovery and correct multi-service version receipts.
+- Proof: 404 marketing tests, 91 onboarding tests, both TypeScript checks, 47 browser cases, 45 screenshots, production OpenNext build/dry run, 51 release/schema checks, the governed execution chain, Configuration Fabric and architecture/deployment policy checks. Publication remains pending TEST bootstrap, live journey proof and CI dispatch access. [Evidence](evidence/2026-10-27/all-domain-marketing-and-release.md). Path: SPINE-AUTH → SPINE-PROJ → SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-10-27 — Prepare TEST data delivery and guarded frontend releases
 
 - Apply reviewed additive schemas to the exact operational and canonical TEST D1 databases; preserve identity/OAuth tables and keep customer data empty. Route Pipeline Hyperdrive through PostgreSQL TCP, and drain both promotion outboxes independently with a TEST-only schedule.

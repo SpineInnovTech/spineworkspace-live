@@ -19,6 +19,7 @@ export default defineConfig({
     baseURL,
     browserName: "chromium",
     channel: process.env.PLAYWRIGHT_CHANNEL,
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH },
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },

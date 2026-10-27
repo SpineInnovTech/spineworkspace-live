@@ -7,7 +7,7 @@ import { writeFileSync } from "node:fs";
 export const SERVICES = [
   "pipeline", "connector", "mcp-connector", "loader", "connector-sync", "knowledge",
   "continuity", "intelligence", "iw-agent-runtime", "hermes", "workflow",
-  "mcp-pool", "context-fetch", "gateway", "web",
+  "mcp-pool", "context-fetch", "gateway", "marketing", "web",
 ];
 
 export const SERVICE_DEPENDENT_MAP = {
@@ -79,6 +79,10 @@ export function selectTargets(changedPaths) {
   for (const name of paths) {
     if (name.startsWith("apps/web/")) {
       targets.add("web");
+      continue;
+    }
+    if (name.startsWith("apps/marketing/")) {
+      targets.add("marketing");
       continue;
     }
     const match = name.match(/^services\/([^/]+)\//);

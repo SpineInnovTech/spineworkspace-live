@@ -89,15 +89,6 @@ export function LensAuthDoor({ lens, fontClassName }: Props) {
           <blockquote className="ws-work-line mt-5 border-l-2 border-[#006FE8] pl-4 text-[14px] sm:text-[15px] italic text-[#3A506B]">
             {lens.workLine}
           </blockquote>
-          {lens.example ? (
-            <div className="ws-example mt-5 rounded-xl border border-[#D9E4EF] bg-[#F8FBFF] p-4 text-[13px]">
-              <span className="ws-example-label block text-[11px] font-bold uppercase tracking-wider text-[#006FE8] mb-1">
-                Illustrative example
-              </span>
-              <span className="block font-medium text-[#032D60] mb-1">{lens.example.label}</span>
-              <span className="ws-example-sources block text-[#526479]">Sources: {lens.example.sources}</span>
-            </div>
-          ) : null}
           <p className="ws-proof-line mt-5 flex items-center gap-2 text-[13px] font-medium text-[#032D60]">
             <ShieldCheck className="text-[#006FE8]" size={17} /> Nothing consequential runs until you accept it.
           </p>

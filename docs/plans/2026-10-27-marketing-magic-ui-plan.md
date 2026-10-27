@@ -1,7 +1,15 @@
 # apps/marketing — Magic UI delivery plan
 
-Status: plan established before further UI implementation. Existing layout edits are an
-unpublished draft, not the accepted visual baseline.
+Status: implementation in progress. Publication authorized by the founder after
+validation; existing drafts are not a completed or deployed release.
+
+Standing scope correction (2026-10-27): develop the complete product across all 13
+canonical domains and preserve all existing doors/aliases. No domain is fixed as
+the proving ground; the founder can choose any of the 13 for E2E validation.
+YC demonstrations can use Founder Ops, Sales Ops or any domain selected later.
+Use standard SaaS presentation throughout; no example-workspace framing in the
+customer journey. The [broader Cloudflare plan](2026-10-27-cloudflare-platform-integration-plan.md)
+adds platform capabilities in phases without narrowing this scope.
 
 ## Outcome and founder requirements
 
@@ -17,11 +25,11 @@ The founder's latest instructions govern this plan:
   product screens with invented cards, skeleton charts or simulated marketing data.
 - Use Magic UI layout, components and styling throughout the marketing application.
 - Keep subdomain-based domain entry, seamless onboarding and host connection intact.
-- Show desktop and mobile previews before publishing.
+- Validate and capture desktop/mobile views, then publish the finished changes.
 
 This plan supersedes older requirements for verbatim long marketing paragraphs or
 abstract placeholder previews where they conflict with those instructions. Product
-truth, tenant isolation, membership authority and honest demo labels still apply.
+truth, tenant isolation, membership authority and accurate capture provenance still apply.
 
 ## 1. Shared design system
 
@@ -34,7 +42,8 @@ headings, neutral secondary text and generous but purposeful spacing.
 - **Hero:** short eyebrow, one headline, one supporting sentence, primary action and
   at most one secondary action. A large real product capture supplies the proof.
 - **Product gallery:** authentic Workbench captures, named view tabs, responsive images,
-  keyboard navigation and full-size enlargement. Caption: “Demo workspace · sample data”.
+  keyboard navigation and full-size enlargement. Use normal view titles and keep
+  provenance in the capture manifest; never imply that sample metrics are live results.
   A screenshot is not presented as an interactive live application.
 - **BentoGrid/BentoCard:** asymmetric feature layouts with actual product crops or small
   explanatory visuals. Each tile has a short title and one sentence, not paragraphs.
@@ -130,7 +139,7 @@ new capture depends on it; do not retouch screenshot values.
 | `/solutions` | Compact grouped domain selector, using MagicCard/Bento layouts | Preserve the registry's 13 canonical domains and additional existing doors/aliases; no silent pruning. |
 | Every solution subdomain and `/solutions/*` entry | Domain benefit → matching real Workbench gallery → concise feature bento → visible plan summary → expandable estimator → CTA | Sign up/log in on the selected domain context; current redirects and aliases remain covered by tests. |
 | `/how-it-works` | Short visual journey: sign in → use/connect host → prepare → review → verify/continue | Real application captures, no long numbered prose cards. |
-| `/demo` | Guided gallery or demo-login entry with clear sample-data label | Current seeded demo workspace; preserve auth and tenant boundaries. |
+| `/demo` | Product tour with real views across domains and ordinary signup entry | Preserve actual media provenance, auth and tenant boundaries; no fictional scenario. |
 | `/connections` | Supported-app logos grouped by capability, actual Integration Manager/host view, compact requirements | Distinguish supported, available and connected; no fake connected badges. |
 | `/pricing` and solution pricing | Comparable plans, visible billing/limits, optional capacity estimator and concise FAQ | Preserve price arithmetic, annual totals, scope and signup context. |
 | `/compare`, `/why` | Compact comparison/outcome sections with concrete product proof | Evidence-based distinctions; no unsupported competitor claims. |
@@ -142,8 +151,8 @@ new capture depends on it; do not retouch screenshot values.
 | `/thank-you` | Simple real submission confirmation and next action | Only show confirmed success, never infer a completed signup. |
 | Removed routes / catch-all | Existing intentional 404 behavior | Do not recreate corporate-site pages in this product application. |
 
-The homepage, Product, Platform, Features, Solutions and Account Success are the first
-complete visual slice. Detail pages and every remaining domain then use the same
+The homepage, Product, Platform, Features, Solutions and every domain door are the first
+complete visual slice. Detail pages and all domain pages use the same
 approved component contracts. Cross-department sharing remains a later product phase.
 
 ## 4. Signup, login and onboarding contract
@@ -167,11 +176,11 @@ approved component contracts. Cross-department sharing remains a later product p
 | Phase | Work | Exit evidence |
 | --- | --- | --- |
 | A — Inventory and source selection | Enumerate routes/components, audit captures, confirm demo login and projection provenance | Route map and media manifest; no mislabeled or fabricated product view. Initial audit above is complete; demo-source verification remains next. |
-| B — Shared foundation | Finalize shell, type/spacing tokens, Magic UI primitives and real capture gallery | Desktop/mobile Home and Account Success previews demonstrate the same system with actual app imagery. |
-| C — Primary pages | Complete Home, Product, Platform, Features, Solutions and Account Success | Page hierarchy, authentic screenshots, links and mobile interaction verified. |
+| B — Shared foundation | Finalize shell, type/spacing tokens, Magic UI primitives and real capture gallery | Desktop/mobile Home and all domain doors demonstrate the same system; actual app imagery where available, real view catalogs otherwise. |
+| C — Primary pages | Complete Home, Product, Platform, Features, Solutions and all 13 canonical domain solutions | Page hierarchy, authentic screenshots, domain-preserving entry and mobile interaction verified across every existing door. |
 | D — Full coverage | Apply templates to platform detail pages, every domain, pricing, trust, content and forms | Every route accounted for; domain isolation and actual image mappings verified. |
 | E — Journey and quality | Verify CTA → login/signup → selected-domain continuity; accessibility, keyboard, mobile and performance | All affected tests pass, no horizontal overflow/broken images; screenshots at 390, 768 and 1440px; meaningful keyboard and reduced-motion checks. |
-| F — Build and preview | Build from isolated pinned dependencies, OpenNext/Worker dry run, assemble reviewable preview | Verified artifact, source SHA, screenshots and explicit outstanding limitations. No public publication before the preview is shown. |
+| F — Build and preview | Build from isolated pinned dependencies, OpenNext/Worker dry run, assemble reviewable preview | Verified artifact, source SHA, screenshots and explicit outstanding limitations. Publication is authorized once release validation passes; capture the finished preview as release evidence. |
 | G — Release | Integrate through dev and existing release controls; prove TEST journey before production | Approved release evidence, rollback/first-deployment handling and authenticated journey proof. |
 
 ### Quality gates
@@ -188,32 +197,37 @@ approved component contracts. Cross-department sharing remains a later product p
 
 ## 6. Current implementation and release state
 
-- Current Magic UI layout changes are draft work. The newly drawn HomeHeroPreview and
-  skeleton SolutionWorkbenchPreview must be replaced by the real capture gallery before
-  this plan is considered implemented. The prior visual screenshots are superseded.
-- The last complete marketing unit run passed 398 tests across 19 files. Those tests
-  cover the draft state; final screenshot-gallery changes require revalidation.
-- Browser verification is incomplete. One cold development-route navigation timed out;
-  no complete browser-suite pass is claimed.
-- Next compilation/typechecking succeeded. OpenNext bundling is blocked by this worktree's
-  shared `.pnpm` symlink resolving unpatched dependencies outside the build. Isolate the
-  worktree dependency store and rebuild; do not patch shared dependencies or fake Sharp.
-- TEST web/marketing Workers do not yet exist. First deployment needs an explicit verified
-  bootstrap path; a previous-version rollback cannot be claimed beforehand.
-- The separate infrastructure phase is committed as `2b2d5d5d3`: TEST D1 additions verified,
-  Hyperdrive transport and outbox delivery fixed. No Worker was published and migration107
-  remains unapplied. These facts do not establish the full authenticated product journey.
+- Shared Magic UI layouts, real-capture gallery, domain view catalogs and standard
+  SaaS signup/login entry now cover the 13 canonical domains and all three existing
+  additional doors. No domain has a privileged testing or demonstration designation.
+- Marketing unit checks pass 404 tests across 20 files. Web onboarding/entry checks
+  pass 91 tests across five suites. Both applications pass TypeScript.
+- All 47 browser cases pass across the complete run and the corrected navigation
+  rerun. Checks include all domain entries, WCAG checks, responsive layouts, keyboard
+  controls, actual images, metadata and submission recovery. Forty-five screenshots
+  cover Home, Solutions and all 13 domains at three widths.
+- The isolated pinned dependency store is repaired without manifest/lock changes.
+  Marketing OpenNext TEST and production builds pass; the production Worker dry run
+  passes. Final production publication must rebuild from the committed release source.
+- Production planning now includes marketing; all-domain entry smoke, route ownership
+  snapshots and automatic rollback restoration are implemented and locally tested.
+- TEST web/marketing Workers do not yet exist. First publication still requires an
+  explicit bootstrap; the publisher correctly rejects a nonexistent prior version.
+- CI dispatch from this environment is blocked by its proxy before reaching CircleCI.
+  The existing PR's CircleCI gate passes; Infisical contains the existing credential.
+  This is not evidence of an expired credential or exhausted CircleCI capacity.
+- Full authenticated host action/readback and returning-user proof remain pending.
+  Migration107 remains unapplied. No frontend publication is claimed.
 
-Next action: establish the actual demo/capture source and create the reviewed image
-manifest, then implement the shared real-capture gallery. All later page work follows
-this plan rather than introducing separate visual treatments.
+See [current implementation evidence](../evidence/2026-10-27/all-domain-marketing-and-release.md)
+for the exact checks and outstanding release blockers.
 
 ## Phase A continuation — verified source blockers
 
 The existing browser at localhost3420 uses the local screenshot fixture gateway, not
 persisted demo projections. `/api/auth/demo-login` returns403 intentionally. Fresh
 persisted-data captures must use normal Descope login and selected demo membership,
-then the current Account Success route `/work/domains/customer-success/cs-accounts-hub`.
+then the authorized Workbench route for the selected domain. No particular domain is required.
 Do not enable a bypass or count the QA fixture server as that journey.
 
 The demo seed helper still names the retired D1 target and its provisioning adapter

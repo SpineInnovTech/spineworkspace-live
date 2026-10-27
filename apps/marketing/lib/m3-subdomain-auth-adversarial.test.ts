@@ -50,12 +50,15 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
       expect(violations, "middleware.ts must not contain spineworkspace.com literals").toEqual([]);
     });
 
-    it("verifies apps/marketing/components/site-header.tsx has NO SITE_LINKS or bare login references on apex", () => {
+    it("uses environment-aware apex login and preserves domain-scoped authentication", () => {
       const headerPath = path.resolve(__dirname, "../components/site-header.tsx");
       const content = readFileSync(headerPath, "utf8");
 
-      expect(content).not.toContain('from "@/lib/site-links"');
-      expect(content).not.toContain("SITE_LINKS.login");
+      expect(content).toContain('from "@/lib/site-links"');
+      expect(content).toContain('href={`${SITE_LINKS.app}/login`}');
+      expect(content).toContain("href={lensSignIn}");
+      expect(content).toContain("href={lensSignUp}");
+      expect(content).not.toContain('href="https://app.spineworkspace.com/login"');
       expect(content).not.toContain("SITE_LINKS.signup");
     });
 
@@ -65,9 +68,10 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
 
       expect(content).not.toContain("product-auth");
       expect(content).not.toContain("SITE_LINKS");
-      expect(content).toContain("product-solutions");
-      expect(content).toContain('href="/solutions"');
-      expect(content).toContain('href="/get-started"');
+      expect(content).toContain("<SolutionLinks />");
+      const solutionLinks = readFileSync(path.resolve(__dirname, "../components/marketing/visual-sections.tsx"), "utf8");
+      expect(solutionLinks).toContain('href="/solutions"');
+      expect(content).toContain('href: "/get-started"');
     });
   });
 

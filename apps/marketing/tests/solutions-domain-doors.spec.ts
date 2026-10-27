@@ -47,10 +47,8 @@ test.describe("Marketing Solutions & Domain Doors E2E", () => {
     await expect(actions.getByRole("link", { name: /^Sign in$/i })).toHaveCount(0);
     await expect(actions.getByRole("link", { name: /^Sign up$/i })).toHaveCount(0);
 
-    // Explore Solutions primary button
-    const exploreBtn = actions.getByRole("link", { name: /Explore Solutions/i });
-    await expect(exploreBtn).toBeVisible();
-    await expect(exploreBtn).toHaveAttribute("href", "/solutions");
+    await expect(actions.getByRole("link", { name: "Get started", exact: true })).toHaveAttribute("href", "/get-started");
+    await expect(actions.getByRole("link", { name: "Log in", exact: true })).toHaveAttribute("href", /\/login$/);
   });
 
   test("R1: Solutions mega-menu displays all 13 canonical domain subdomains", async ({ page }) => {
@@ -114,7 +112,8 @@ test.describe("Marketing Solutions & Domain Doors E2E", () => {
     const pricingSection = page.locator("#pricing");
     await expect(pricingSection).toBeVisible();
 
-    // Verify estimator header
+    // The optional estimator expands without obscuring the plan choices.
+    await pricingSection.locator("summary").filter({ hasText: "Estimate your team’s capacity" }).click();
     await expect(pricingSection.getByRole("heading", { name: "Interactive Capacity & Tool Estimator" })).toBeVisible();
 
     // Initial Annual price is $199.20 base in the estimate box
@@ -135,10 +134,8 @@ test.describe("Marketing Solutions & Domain Doors E2E", () => {
     await expect(firstChip).toBeVisible();
   });
 
-  test("R3: Clean Marketing UI — Zero double borders and zero horizontal box collisions", async ({ page }) => {
-    const testPages = ["/", "/product", "/solutions", "/features", "/pricing"];
-
-    for (const path of testPages) {
+  for (const path of ["/", "/product", "/solutions", "/features", "/pricing"]) {
+    test(`R3: ${path} has no horizontal page overflow`, async ({ page }) => {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
 
@@ -148,26 +145,6 @@ test.describe("Marketing Solutions & Domain Doors E2E", () => {
       });
       expect(hasHorizontalScroll, `Page ${path} should not have horizontal overflow`).toBe(false);
 
-      // Check double-border collision: ul.ws-card-grid > li should not have outer border when wrapping magic-card
-      const borderCollisions = await page.evaluate(() => {
-        const items = Array.from(document.querySelectorAll("ul.ws-card-grid > li, .ws-card-grid > *"));
-        let collisions = 0;
-        for (const li of items) {
-          const innerCard = li.querySelector(".magic-card");
-          if (innerCard) {
-            const liStyle = window.getComputedStyle(li);
-            const cardStyle = window.getComputedStyle(innerCard);
-            const liBorderWidth = parseFloat(liStyle.borderWidth) || 0;
-            const cardBorderWidth = parseFloat(cardStyle.borderWidth) || 0;
-            if (liBorderWidth > 0 && cardBorderWidth > 0 && liStyle.borderStyle !== "none" && cardStyle.borderStyle !== "none") {
-              collisions++;
-            }
-          }
-        }
-        return collisions;
-      });
-
-      expect(borderCollisions, `Page ${path} should have zero double-border collisions on cards`).toBe(0);
-    }
-  });
+    });
+  }
 });

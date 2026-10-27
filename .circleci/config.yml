@@ -469,9 +469,13 @@ jobs:
       RELEASE_SERVICE: << pipeline.parameters.release_service >>
       RELEASE_REASON: << pipeline.parameters.release_reason >>
       ROLLBACK_VERSION_ID: << pipeline.parameters.rollback_version_id >>
+      TEST_RELEASE_EVIDENCE: << pipeline.parameters.test_release_evidence >>
     steps:
       - checkout
       - setup_pnpm
+      - run:
+          name: Install frontend verification browser
+          command: pnpm exec playwright install --with-deps chromium
       - run:
           name: Changed-service gates, CircleCI build, controlled Cloudflare release
           no_output_timeout: 30m
@@ -644,7 +648,7 @@ workflows:
     jobs:
       - production-orchestrator:
           context: spine-production
-          serial-group: << pipeline.project.slug >>/production
+          serial-group: << pipeline.project.slug >>/release/prod
           filters:
             branches:
               only: main
@@ -661,7 +665,7 @@ workflows:
       - production-orchestrator:
           name: publish-emergency
           context: spine-production
-          serial-group: << pipeline.project.slug >>/production
+          serial-group: << pipeline.project.slug >>/release/prod
           requires:
             - approve-emergency
           filters:
@@ -680,7 +684,7 @@ workflows:
       - production-orchestrator:
           name: rollback-explicit-version
           context: spine-production
-          serial-group: << pipeline.project.slug >>/production
+          serial-group: << pipeline.project.slug >>/release/prod
           requires:
             - approve-rollback
           filters:

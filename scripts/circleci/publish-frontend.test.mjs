@@ -1,13 +1,45 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, readFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { activeVersion, publishFrontend } from "./publish-frontend.mjs";
+import { activeVersion, artifactDigest, publishFrontend } from "./publish-frontend.mjs";
 
 const SHA = "a".repeat(40);
 const PREVIOUS = "11111111-1111-1111-1111-111111111111";
 const CURRENT = "22222222-2222-2222-2222-222222222222";
+test("artifact digest supports contained OpenNext links and records target content", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "artifact-digest-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, "packages"));
+  await writeFile(join(root, "packages/runtime.js"), "first");
+  await symlink("packages/runtime.js", join(root, "runtime.js"));
+  const first = await artifactDigest(root);
+  assert.equal(await artifactDigest(root), first);
+  await writeFile(join(root, "packages/runtime.js"), "second");
+  assert.notEqual(await artifactDigest(root), first);
+});
+
+for (const kind of ["absolute", "escape", "broken", "indirect-escape"]) {
+  test(`artifact digest rejects ${kind} links`, async (t) => {
+    const parent = await mkdtemp(join(tmpdir(), "artifact-boundary-"));
+    t.after(() => rm(parent, { recursive: true, force: true }));
+    const root = join(parent, "artifact");
+    await mkdir(root);
+    await writeFile(join(parent, "outside.js"), "outside");
+    if (kind === "indirect-escape") await symlink("../outside.js", join(root, "target.js"));
+    const target =
+      kind === "absolute"
+        ? join(parent, "outside.js")
+        : kind === "escape"
+          ? "../outside.js"
+          : kind === "broken"
+            ? "missing.js"
+            : "target.js";
+    await symlink(target, join(root, "link.js"));
+    await assert.rejects(artifactDigest(root));
+  });
+}
 const deployment = (version) => ({
   success: true,
   result: {

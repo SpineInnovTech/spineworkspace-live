@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const OUTBOX_SOURCE = "sql-migrations/100_pipeline_outbox_and_tenant_promotion_policy.sql";
 const DOMAIN_SOURCE = "services/pipeline/migrations/0003_entity_spine.sql";
@@ -43,7 +43,7 @@ function creates(root, path, tables) {
   );
 }
 
-export function compileTestDataSchema(kind, root = process.cwd()) {
+export function compileTestDataSchema(kind, root = fileURLToPath(new URL("../../", import.meta.url))) {
   const outbox = creates(root, OUTBOX_SOURCE, ["pipeline_outbox_events"]);
   let sql;
   if (kind === "canonical") {

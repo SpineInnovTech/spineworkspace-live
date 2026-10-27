@@ -319,10 +319,12 @@ describe("Milestone 1 Adversarial Challenge: Layout Width Constraints & max-w-[1
     expect(ctaSource).toMatch(/mx-auto.*max-w-\[1280px\]/);
   });
 
-  it("verifies max-w-[1280px] container wrapper in marketing/page-hero.tsx", () => {
+  it("keeps the visual hero in a centered content container no wider than the site chrome", () => {
     const heroSource = fs.readFileSync(path.join(componentsDir, "marketing/page-hero.tsx"), "utf-8");
-    expect(heroSource).toContain("max-w-[1280px]");
-    expect(heroSource).toMatch(/mx-auto.*max-w-\[1280px\]/);
+    const container = heroSource.match(/mx-auto max-w-\[(\d+)px\]/);
+    expect(container).not.toBeNull();
+    expect(Number(container![1])).toBeGreaterThan(0);
+    expect(Number(container![1])).toBeLessThanOrEqual(1280);
   });
 
   it("verifies components/page-hero.tsx re-exports marketing/page-hero.tsx", () => {

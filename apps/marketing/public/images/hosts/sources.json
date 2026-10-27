@@ -1,0 +1,17 @@
+[
+  {
+    "file": "anthropic.svg",
+    "source": "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/anthropic/default.svg",
+    "sha256": "7fea3100bfc2a9480e181fc615d4791cab014f54674b83953785abb86dc293f0"
+  },
+  {
+    "file": "github.svg",
+    "source": "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/github/default.svg",
+    "sha256": "5ca23571194899d8eb1d26a622bba6f59d7fe03abc08e2cd2970eb3795874ece"
+  },
+  {
+    "file": "openai.svg",
+    "source": "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/openai/default.svg",
+    "sha256": "db81a8225166f02f773304ba4d8f0141343da5f43870d8b41f10bf6bc59840c8"
+  }
+]

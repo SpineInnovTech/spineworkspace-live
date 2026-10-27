@@ -1,15 +1,12 @@
 "use client";
 
+import { LAUNCH_SOLUTIONS } from "@/lib/launch-solutions";
+
 import { useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
-import {
-  FORM_COPY,
-  presentResult,
-  submitInquiry,
-  type InquiryInput,
-} from "@/lib/inquiry-submit";
+import { FORM_COPY, presentResult, submitInquiry, type InquiryInput } from "@/lib/inquiry-submit";
 import { SITE_LINKS } from "@/lib/site-links";
 
 /**
@@ -37,7 +34,10 @@ import { SITE_LINKS } from "@/lib/site-links";
  *     sees the honest pointer, never a fake success or a dead "try again".
  */
 
-const WORKFLOW_OPTIONS = ["Account Success", "Technical Account Success", "Another workflow"] as const;
+const WORKFLOW_OPTIONS = [
+  ...LAUNCH_SOLUTIONS.map((solution) => solution.navLabel),
+  "Another workflow",
+];
 
 const TOPIC_OPTIONS = [
   "Product evaluation",
@@ -53,10 +53,9 @@ const TOPIC_OPTIONS = [
 ] as const;
 
 /** ?workflow= → Get started selection (26.G). */
-const WORKFLOW_FROM_QUERY: Record<string, (typeof WORKFLOW_OPTIONS)[number]> = {
-  "account-success": "Account Success",
-  "technical-account-success": "Technical Account Success",
-};
+const WORKFLOW_FROM_QUERY: Record<string, string> = Object.fromEntries(
+  LAUNCH_SOLUTIONS.map((solution) => [solution.workflowParam, solution.navLabel])
+);
 
 /** ?topic= → Contact topic selection (26.G). sales/finance/operations route to
  *  "Workflow fit"; the domain is indicated in the message, not a scope change. */
@@ -89,8 +88,8 @@ function HonestFallbackNotice() {
   return (
     <div className="ws-form-notice" role="status" aria-live="polite">
       <p>
-        Online submission is not available right now. Please send your inquiry to the Spine InnovTech
-        contact channel on the corporate site, and we will follow up by email.
+        Online submission is not available right now. Please send your inquiry to the Spine
+        InnovTech contact channel on the corporate site, and we will follow up by email.
       </p>
       <a className="ws-story-link" href={`${SITE_LINKS.corporate}/contact`}>
         Contact Spine InnovTech <ArrowRight size={15} />
@@ -204,9 +203,13 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
   // Live region for the error / sending / fallback messages (role=status, aria-live).
   const statusRegion = (
     <div className="ws-form-status mt-2" role="status" aria-live="polite">
-      {isSending ? <p className="ws-form-sending text-[13px] font-medium text-[#006FE8]">{sendingLabel}</p> : null}
+      {isSending ? (
+        <p className="ws-form-sending text-[13px] font-medium text-[#006FE8]">{sendingLabel}</p>
+      ) : null}
       {status === "error" && errorMessage ? (
-        <p className="ws-form-error rounded-xl border border-rose-200 bg-rose-50 p-4 text-[13px] text-rose-700 leading-relaxed">{errorMessage}</p>
+        <p className="ws-form-error rounded-xl border border-rose-200 bg-rose-50 p-4 text-[13px] text-rose-700 leading-relaxed">
+          {errorMessage}
+        </p>
       ) : null}
       {status === "fallback" ? <HonestFallbackNotice /> : null}
     </div>
@@ -217,21 +220,42 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
 
   if (variant === "evaluation") {
     return (
-      <form className="ws-form grid gap-5 max-w-2xl" key={formKey} onSubmit={handleSubmit} noValidate>
+      <form
+        className="ws-form grid gap-5 max-w-2xl"
+        key={formKey}
+        onSubmit={handleSubmit}
+        noValidate
+      >
         {honeypot}
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="ws-field flex flex-col gap-1.5 text-left">
             <span className="text-[13px] font-semibold text-[#032D60]">Your name</span>
-            <input className={inputClasses} type="text" name="name" required autoComplete="name" disabled={isSending} />
+            <input
+              className={inputClasses}
+              type="text"
+              name="name"
+              required
+              autoComplete="name"
+              disabled={isSending}
+            />
           </label>
           <label className="ws-field flex flex-col gap-1.5 text-left">
             <span className="text-[13px] font-semibold text-[#032D60]">Work email</span>
-            <input className={inputClasses} type="email" name="email" required autoComplete="email" disabled={isSending} />
+            <input
+              className={inputClasses}
+              type="email"
+              name="email"
+              required
+              autoComplete="email"
+              disabled={isSending}
+            />
           </label>
         </div>
         <div className="grid gap-5">
           <label className="ws-field flex flex-col gap-1.5 text-left">
-            <span className="text-[13px] font-semibold text-[#032D60]">Company or organization</span>
+            <span className="text-[13px] font-semibold text-[#032D60]">
+              Company or organization
+            </span>
             <input
               className={inputClasses}
               type="text"
@@ -241,11 +265,18 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
               disabled={isSending}
             />
           </label>
-
         </div>
         <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
-          <span className="text-[13px] font-semibold text-[#032D60]">What would you like to evaluate?</span>
-          <select className={inputClasses} name="workflow" required defaultValue={workflowDefault} disabled={isSending}>
+          <span className="text-[13px] font-semibold text-[#032D60]">
+            What would you like to evaluate?
+          </span>
+          <select
+            className={inputClasses}
+            name="workflow"
+            required
+            defaultValue={workflowDefault}
+            disabled={isSending}
+          >
             <option value="" disabled>
               Select one
             </option>
@@ -256,7 +287,9 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
         </label>
 
         <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
-          <span className="text-[13px] font-semibold text-[#032D60]">What decision or handoff would you like to improve?</span>
+          <span className="text-[13px] font-semibold text-[#032D60]">
+            What decision or handoff would you like to improve?
+          </span>
           <textarea
             className={`${inputClasses} min-h-[96px]`}
             name="goal"
@@ -272,11 +305,20 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
           </summary>
           <div className="grid gap-4 pb-4">
             <label className="ws-field flex flex-col gap-1.5 text-left">
-              <span className="text-[13px] font-semibold text-[#032D60]">Your role or responsibility</span>
-              <input className={inputClasses} type="text" name="responsibility" disabled={isSending} />
+              <span className="text-[13px] font-semibold text-[#032D60]">
+                Your role or responsibility
+              </span>
+              <input
+                className={inputClasses}
+                type="text"
+                name="responsibility"
+                disabled={isSending}
+              />
             </label>
             <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
-              <span className="text-[13px] font-semibold text-[#032D60]">Which tools or environments are involved?</span>
+              <span className="text-[13px] font-semibold text-[#032D60]">
+                Which tools or environments are involved?
+              </span>
               <input
                 className={inputClasses}
                 type="text"
@@ -288,15 +330,17 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
           </div>
         </details>
         <div className="ws-cta-row mt-2">
-          <button className="ws-btn ws-btn-primary inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_4px_14px_-2px_rgba(0,111,232,0.35)] hover:from-[#0062CC] hover:to-[#00489E] transition-all disabled:opacity-60 cursor-pointer" type="submit" disabled={isSending}>
+          <button
+            className="ws-btn ws-btn-primary inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_4px_14px_-2px_rgba(0,111,232,0.35)] hover:from-[#0062CC] hover:to-[#00489E] transition-all disabled:opacity-60 cursor-pointer"
+            type="submit"
+            disabled={isSending}
+          >
             {isSending ? sendingLabel : submitLabel}
           </button>
         </div>
         {statusRegion}
         <div className="ws-note text-[13px] leading-relaxed text-[#526479] mt-2">
-          <p>
-            A brief description is enough. Please omit credentials and confidential records.
-          </p>
+          <p>A brief description is enough. Please omit credentials and confidential records.</p>
         </div>
       </form>
     );
@@ -308,20 +352,45 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="ws-field flex flex-col gap-1.5 text-left">
           <span className="text-[13px] font-semibold text-[#032D60]">Your name</span>
-          <input className={inputClasses} type="text" name="name" required autoComplete="name" disabled={isSending} />
+          <input
+            className={inputClasses}
+            type="text"
+            name="name"
+            required
+            autoComplete="name"
+            disabled={isSending}
+          />
         </label>
         <label className="ws-field flex flex-col gap-1.5 text-left">
           <span className="text-[13px] font-semibold text-[#032D60]">Email address</span>
-          <input className={inputClasses} type="email" name="email" required autoComplete="email" disabled={isSending} />
+          <input
+            className={inputClasses}
+            type="email"
+            name="email"
+            required
+            autoComplete="email"
+            disabled={isSending}
+          />
         </label>
       </div>
       <label className="ws-field flex flex-col gap-1.5 text-left">
         <span className="text-[13px] font-semibold text-[#032D60]">Company or organization</span>
-        <input className={inputClasses} type="text" name="organization" autoComplete="organization" disabled={isSending} />
+        <input
+          className={inputClasses}
+          type="text"
+          name="organization"
+          autoComplete="organization"
+          disabled={isSending}
+        />
       </label>
       <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
         <span className="text-[13px] font-semibold text-[#032D60]">Inquiry topic</span>
-        <select className={inputClasses} name="topic" defaultValue={topicDefault} disabled={isSending}>
+        <select
+          className={inputClasses}
+          name="topic"
+          defaultValue={topicDefault}
+          disabled={isSending}
+        >
           <option value="" disabled>
             Select one
           </option>
@@ -343,13 +412,19 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
         />
       </label>
       <div className="ws-cta-row mt-2">
-        <button className="ws-btn ws-btn-primary inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_4px_14px_-2px_rgba(0,111,232,0.35)] hover:from-[#0062CC] hover:to-[#00489E] transition-all disabled:opacity-60 cursor-pointer" type="submit" disabled={isSending}>
+        <button
+          className="ws-btn ws-btn-primary inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_4px_14px_-2px_rgba(0,111,232,0.35)] hover:from-[#0062CC] hover:to-[#00489E] transition-all disabled:opacity-60 cursor-pointer"
+          type="submit"
+          disabled={isSending}
+        >
           {isSending ? sendingLabel : submitLabel}
         </button>
       </div>
       {statusRegion}
       <div className="ws-note text-[13px] leading-relaxed text-[#526479] mt-2">
-        <p>Please leave credentials and confidential customer information out of the initial message.</p>
+        <p>
+          Please leave credentials and confidential customer information out of the initial message.
+        </p>
       </div>
     </form>
   );

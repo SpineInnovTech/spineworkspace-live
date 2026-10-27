@@ -60,7 +60,8 @@ const HYPHENATED_SOLUTION_ALIASES: Record<string, string> = {
 export const DOMAIN_TO_DEFAULT_ROLE: Record<string, WorkRole> = {
   ...Object.fromEntries(
     CANONICAL_SOLUTION_ENTRIES.flatMap((entry) => {
-      const defaultRole = BASE_ROLE_BY_PROJECTION[entry.operationalProjection] ?? "cs-manager";
+      const defaultRole = BASE_ROLE_BY_PROJECTION[entry.operationalProjection];
+      if (!defaultRole) return [];
       const keys = [
         entry.publicSolutionSlug,
         entry.operationalProjection,
@@ -102,9 +103,13 @@ export function DiscoverOnboarding({
   const search = useSearchParams();
   const queryDomain =
     search?.get("solution") || search?.get("entry_domain") || search?.get("domain");
+  const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
+  const [availableDomains, setAvailableDomains] = useState<string[]>([]);
   const explicitDomain =
-    initialEntryDomain || domainFromWorkspaceEntryPath(nextPath) || queryDomain;
-  const [phase, setPhase] = useState<"finding" | "preparing" | "opening" | "error">("finding");
+    initialEntryDomain || domainFromWorkspaceEntryPath(nextPath) || queryDomain || selectedDomain;
+  const [phase, setPhase] = useState<"finding" | "choosing" | "preparing" | "opening" | "error">(
+    "finding"
+  );
   const [domainLabel, setDomainLabel] = useState(
     explicitDomain ? resolveDomainLabel(explicitDomain) : ""
   );
@@ -141,19 +146,30 @@ export function DiscoverOnboarding({
         const data = (await response.json()) as RoleResponse;
         if (!active()) return;
         const existing = workProfileFromMetadata({ work_profile: data.workProfile });
-        // Resolve the saved profile before choosing a fallback. Generic entry must
-        // never overwrite an existing department with Account Success.
-        const raw = (explicitDomain || existing?.projectionId || "account-success")
-          .trim()
-          .toLowerCase();
+        const permitted = WORK_ROLE_OPTIONS.filter((option) =>
+          data.availableWorkRoles?.includes(option.role)
+        );
+        const domains = [...new Set(permitted.map((option) => option.projectionId))];
+        setTenantName(data.tenantName ?? null);
+        // Known entry and saved profiles remain automatic. A generic first visit
+        // uses the sole authorized domain or lets the user choose once.
+        const preferredDomain =
+          explicitDomain || existing?.projectionId || (domains.length === 1 ? domains[0] : null);
+        if (!preferredDomain) {
+          if (!domains.length)
+            throw new EntryError(
+              "This account doesn't have access to a workbench. Sign in with an authorized account."
+            );
+          setAvailableDomains(domains);
+          setPhase("choosing");
+          return;
+        }
+        const raw = preferredDomain.trim().toLowerCase();
         const canonical =
           HYPHENATED_SOLUTION_ALIASES[raw] ||
           resolveOperationalProjection(raw) ||
           estateProjectionIdForLabel(raw) ||
           raw;
-        const permitted = WORK_ROLE_OPTIONS.filter((option) =>
-          data.availableWorkRoles?.includes(option.role)
-        );
         const sameProfile =
           existing?.projectionId === canonical &&
           permitted.some((option) => option.role === existing.role);
@@ -162,7 +178,6 @@ export function DiscoverOnboarding({
           : permitted.find((option) => option.role === DOMAIN_TO_DEFAULT_ROLE[canonical])?.role ||
             permitted.find((option) => option.projectionId === canonical)?.role;
         setDomainLabel(resolveDomainLabel(canonical));
-        setTenantName(data.tenantName ?? null);
         if (!role)
           throw new EntryError(
             "This account doesn't have access to this workbench. Sign in with an authorized account."
@@ -271,11 +286,13 @@ export function DiscoverOnboarding({
           </span>
           <p className="mb-2 text-sm font-medium text-primary">{domainLabel || "Your workspace"}</p>
           <h1 className="text-2xl font-semibold tracking-tight">
-            {phase === "error"
-              ? "Let's get you in"
-              : phase === "opening"
-                ? "Opening your workbench…"
-                : "Preparing your workbench"}
+            {phase === "choosing"
+              ? "Where would you like to work?"
+              : phase === "error"
+                ? "Let's get you in"
+                : phase === "opening"
+                  ? "Opening your workbench…"
+                  : "Preparing your workbench"}
           </h1>
           {tenantName ? (
             <p className="mt-3 flex items-center gap-2 text-sm text-[#526479] dark:text-slate-400">
@@ -283,7 +300,21 @@ export function DiscoverOnboarding({
               {tenantName}
             </p>
           ) : null}
-          {phase === "error" ? (
+          {phase === "choosing" ? (
+            <div className="mt-6 grid gap-2" aria-label="Available workbenches">
+              {availableDomains.map((domain) => (
+                <Button
+                  key={domain}
+                  variant="outline"
+                  className="min-h-11 justify-between"
+                  onClick={() => setSelectedDomain(domain)}
+                >
+                  {resolveDomainLabel(domain)}
+                  <ArrowRight className="size-4" aria-hidden />
+                </Button>
+              ))}
+            </div>
+          ) : phase === "error" ? (
             <div className="mt-7 space-y-5">
               <p
                 role="alert"

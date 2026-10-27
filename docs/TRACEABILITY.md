@@ -33,6 +33,12 @@ statuses. Historical validation is context, not go-live evidence.
 
 ## TEST lane go-live — tiered gaps (7 October 2026)
 
+### All-domain marketing and entry — 27 October 2026
+
+| Work | Evidence | Boundary | Status |
+| --- | --- | --- | --- |
+| Shared Magic UI, real product imagery, domain-preserving SaaS entry and frontend release recovery | [Implementation and validation](evidence/2026-10-27/all-domain-marketing-and-release.md) | All 13 canonical domains plus existing additional doors; no fixed proving ground. TEST bootstrap, live authenticated outcome and publication remain pending. | Proven locally |
+
 ### Public marketing presentation — 18 October 2026
 
 | Scope | Evidence | Boundary | Status |

@@ -1,8 +1,17 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { compileTestOnboardingSchema } from "./test-onboarding-schema.mjs";
 import { compileTestDataSchema } from "./test-data-schema.mjs";
+
+test("data schema compilation works from the Pipeline test runner directory", () => {
+  const result = execFileSync(process.execPath, ["--input-type=module", "-e",
+    `import { compileTestDataSchema } from ${JSON.stringify(new URL("./test-data-schema.mjs", import.meta.url).href)}; console.log(compileTestDataSchema('canonical').sha256);`],
+    { cwd: fileURLToPath(new URL("../../services/pipeline/", import.meta.url)), encoding: "utf8" });
+  assert.equal(result.trim(), compileTestDataSchema("canonical").sha256);
+});
 
 test("operational additions replay without losing identity or OAuth records", () => {
   const db = new DatabaseSync(":memory:");

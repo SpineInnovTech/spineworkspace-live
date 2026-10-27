@@ -42,8 +42,6 @@ export type LaunchSolution = {
   previewDomain: SolutionDomain;
   /** `/get-started?workflow=` value. */
   workflowParam: string;
-  /** Initial focus callout in Content Master. */
-  initialFocus: boolean;
   /** Optional historical or alternative aliases. */
   aliases?: readonly string[];
 };
@@ -59,7 +57,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/account-success",
     previewDomain: "account-success",
     workflowParam: "account-success",
-    initialFocus: true,
     aliases: ["cs", "accounts", "success"],
   },
   {
@@ -69,7 +66,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/technical-account-success",
     previewDomain: "technical-account-success",
     workflowParam: "technical-account-success",
-    initialFocus: true,
     aliases: ["tam", "technical-success"],
   },
   {
@@ -79,7 +75,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/sales",
     previewDomain: "sales",
     workflowParam: "sales",
-    initialFocus: false,
     aliases: ["revenue"],
   },
   {
@@ -89,7 +84,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/revops",
     previewDomain: "revops",
     workflowParam: "revops",
-    initialFocus: false,
     aliases: ["revenue-ops"],
   },
   {
@@ -99,7 +93,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/marketing",
     previewDomain: "marketing",
     workflowParam: "marketing",
-    initialFocus: false,
     aliases: ["demand", "growth"],
   },
   {
@@ -109,7 +102,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/content",
     previewDomain: "content",
     workflowParam: "content",
-    initialFocus: false,
     aliases: ["editorial"],
   },
   {
@@ -119,7 +111,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/service",
     previewDomain: "service",
     workflowParam: "service",
-    initialFocus: false,
     aliases: ["services", "delivery", "ps"],
   },
   {
@@ -129,7 +120,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/support",
     previewDomain: "support",
     workflowParam: "support",
-    initialFocus: false,
     aliases: ["customer-support", "helpdesk"],
   },
   {
@@ -139,7 +129,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/productengineering",
     previewDomain: "productengineering",
     workflowParam: "productengineering",
-    initialFocus: false,
     aliases: ["engineering", "product", "eng", "product-engineering"],
   },
   {
@@ -149,7 +138,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/finance",
     previewDomain: "finance",
     workflowParam: "finance",
-    initialFocus: false,
     aliases: ["finops", "fpna"],
   },
   {
@@ -159,7 +147,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/humanresources",
     previewDomain: "humanresources",
     workflowParam: "humanresources",
-    initialFocus: false,
     aliases: ["hr", "people", "talent"],
   },
   {
@@ -169,7 +156,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/legal",
     previewDomain: "legal",
     workflowParam: "legal",
-    initialFocus: false,
     aliases: ["contracts", "compliance", "counsel"],
   },
   {
@@ -179,7 +165,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/founderops",
     previewDomain: "founderops",
     workflowParam: "founderops",
-    initialFocus: false,
     aliases: ["founder", "founder-ops", "executive"],
   },
 ] as const;
@@ -192,15 +177,14 @@ const OPERATIONS_ENTRY: LaunchSolution = {
   apexPath: "/solutions/operations",
   previewDomain: "operations",
   workflowParam: "operations",
-  initialFocus: false,
   aliases: ["businessops", "bizops", "business-operations"],
 };
 
 export const LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
   ...CANONICAL_LAUNCH_SOLUTIONS,
   OPERATIONS_ENTRY,
-  { id: "personal", hostLabel: "personal", navLabel: "Personal", apexPath: "/solutions/personal", previewDomain: "personal", workflowParam: "personal", initialFocus: false },
-  { id: "ops", hostLabel: "ops", navLabel: "Ops", apexPath: "/solutions/ops", previewDomain: "ops", workflowParam: "ops", initialFocus: false },
+  { id: "personal", hostLabel: "personal", navLabel: "Personal", apexPath: "/solutions/personal", previewDomain: "personal", workflowParam: "personal" },
+  { id: "ops", hostLabel: "ops", navLabel: "Ops", apexPath: "/solutions/ops", previewDomain: "ops", workflowParam: "ops" },
 ] as const;
 
 const BY_HOST = new Map<string, LaunchSolution>();

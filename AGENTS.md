@@ -57,6 +57,16 @@ Every agent working in this repository (local or cloud: Kiro, Codex, Claude Code
 
 ## E2E-first delivery priority (founder directive — 2026-10-09)
 
+**Founder scope correction — 2026-10-27:** Complete the product end to end across
+all 13 canonical domain solutions using the existing shared codebases. No domain,
+including Account Success, is fixed as the first/final proving ground or YC demo.
+The founder may choose any of the 13. Marketing, solution subdomains, signup/login,
+onboarding and Workbench development must cover all domains; preserve existing
+additional doors/aliases. A known solution entry must retain its context, and
+generic entry must not silently default to Account Success. Use standard SaaS
+product language, not example-workspace framing. See the current
+[marketing delivery plan](docs/plans/2026-10-27-marketing-magic-ui-plan.md).
+
 Read and follow [`docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md`](docs/canon/E2E-FIRST-DELIVERY-DOCTRINE.md) before delivery, testing, deployment or credentials work. One complete, demonstrably working user journey has priority over **routine secret rotation, API-key churn and optional vault/infrastructure cleanup**. Only a verified compromised credential, a credential directly blocking that journey, or an immediate material security requirement justifies a minimal repair. Do not turn these exceptions into broad key-rotation projects. Preserve authorization and secret-safety boundaries.
 
 ---

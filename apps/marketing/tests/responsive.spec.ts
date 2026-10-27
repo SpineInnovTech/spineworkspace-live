@@ -6,7 +6,7 @@ test("home hero preview stays contained across mobile, tablet, and desktop width
 
   for (const width of [320, 390, 560, 768, 980, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    const preview = page.locator("[aria-label='Illustrative account review']");
+    const preview = page.getByRole("tabpanel");
     await expect(preview).toBeVisible();
 
     const metrics = await preview.evaluate((el) => {
@@ -25,7 +25,7 @@ test("home hero preview stays contained across mobile, tablet, and desktop width
   }
 });
 
-test("phone navigation drawer exposes domain discovery and evaluation CTAs without generic sign-in", async ({ page }) => {
+test("phone navigation drawer exposes domain discovery and normal signup", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -39,8 +39,8 @@ test("phone navigation drawer exposes domain discovery and evaluation CTAs witho
   await toggle.click();
   const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
   await expect(mobileNav).toBeVisible();
-  await expect(mobileNav.getByRole("link", { name: "Explore Solutions", exact: true })).toHaveAttribute("href", "/solutions");
-  await expect(mobileNav.getByRole("link", { name: "Contact for evaluation", exact: true })).toHaveAttribute("href", "/contact");
+  await expect(mobileNav.getByRole("link", { name: "Get started", exact: true })).toHaveAttribute("href", "/get-started");
+  await expect(mobileNav.getByRole("link", { name: "Log in", exact: true })).toHaveAttribute("href", /\/login$/);
   await expect(mobileNav.getByRole("link", { name: /^Sign in$/i })).toHaveCount(0);
   await expect(mobileNav.getByRole("link", { name: /^Sign up$/i })).toHaveCount(0);
 });

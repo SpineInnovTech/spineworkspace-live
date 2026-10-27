@@ -1,8 +1,8 @@
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
-import { readFile, readdir, mkdir, writeFile, stat } from "node:fs/promises";
+import { readFile, readdir, mkdir, writeFile, stat, readlink, realpath } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { resolve, dirname, join } from "node:path";
+import { resolve, dirname, join, isAbsolute, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const execute = promisify(execFile);
@@ -20,19 +20,39 @@ export function activeVersion(data) {
     );
   return versions[0].version_id;
 }
-async function artifactDigest(directory) {
+export async function artifactDigest(directory) {
   const hash = createHash("sha256");
+  const root = await realpath(directory);
+  const contained = (path) => {
+    const rel = relative(root, path);
+    return rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
+  };
   async function visit(path, label) {
     const entries = (await readdir(path, { withFileTypes: true })).sort((a, b) =>
       a.name.localeCompare(b.name)
     );
     for (const entry of entries) {
-      if (entry.isSymbolicLink()) throw new Error("Release artifacts cannot contain symlinks");
       const key = `${label}/${entry.name}`;
-      if (entry.isDirectory()) await visit(join(path, entry.name), key);
-      else {
-        hash.update(key);
-        hash.update(await readFile(join(path, entry.name)));
+      const file = join(path, entry.name);
+      if (entry.isSymbolicLink()) {
+        const target = await readlink(file);
+        if (
+          isAbsolute(target) ||
+          !contained(resolve(path, target)) ||
+          !contained(await realpath(file))
+        )
+          throw new Error("Release artifact symlink escapes artifact directory");
+        hash.update(JSON.stringify(["link", key, target]) + "\n");
+      } else if (entry.isDirectory()) {
+        hash.update(JSON.stringify(["directory", key]) + "\n");
+        await visit(file, key);
+      } else if (entry.isFile()) {
+        const digest = createHash("sha256")
+          .update(await readFile(file))
+          .digest("hex");
+        hash.update(JSON.stringify(["file", key, digest]) + "\n");
+      } else {
+        throw new Error("Unsupported release artifact file type");
       }
     }
   }

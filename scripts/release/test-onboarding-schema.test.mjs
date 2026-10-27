@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { compileTestOnboardingSchema } from "./test-onboarding-schema.mjs";
+
+test("schema compilation works from a service test runner's working directory", () => {
+  const result = execFileSync(process.execPath, ["--input-type=module", "-e",
+    `import { compileTestOnboardingSchema } from ${JSON.stringify(new URL("./test-onboarding-schema.mjs", import.meta.url).href)}; console.log(compileTestOnboardingSchema().sha256);`],
+    { cwd: fileURLToPath(new URL("../../services/mcp-connector/", import.meta.url)), encoding: "utf8" });
+  assert.equal(result.trim(), compileTestOnboardingSchema().sha256);
+});
 
 test("fresh operational schema supports signup, host receipts and sync readback without seed data", () => {
   const db = new DatabaseSync(":memory:");
