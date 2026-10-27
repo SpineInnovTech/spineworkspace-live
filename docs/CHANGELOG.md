@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Update affected production dependencies
+
+- Update compatible Next, Sharp, Fast URI and NanoID resolutions with the pinned package manager; preserve existing major-version families elsewhere.
+- Proof: affected types/tests, three frontend builds, five Worker bundles, 90 Web and 40 Marketing browser cases; production audit critical findings 15 → 0, high 49 → 33. [Evidence and limits](evidence/2026-10-27/compatible-dependency-remediation.md). Live release and remaining advisories stay open. Path: SPINE-OPS → SPINE-SEC → SPINE-UI.
+
 ## 2026-10-27 — Repair execution authority, private continuity and release gates
 
 - Recheck membership, consent, approver and immutable policy before dispatch; bind host claims to one principal and keep outcomes pending until independent verification and canonical persistence. Remove same-host approval bypass instructions, fabricated provider results and cross-scope memory access.

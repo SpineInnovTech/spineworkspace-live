@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-27 compatible dependency remediation
+
+[Dependency evidence](evidence/2026-10-27/compatible-dependency-remediation.md): **Proven locally** for the bounded dependency candidate. Affected builds and fixture browser checks pass; remaining high advisories, combined revision validation and live acceptance prevent a release-ready claim.
+
 ## 2026-10-27 production readiness follow-up
 
 Evidence: [production readiness blocker repairs](evidence/2026-10-27/production-readiness-blocker-repairs.md). This is the current release decision for the all-domain customer journey; earlier rows retain their historical scope.
