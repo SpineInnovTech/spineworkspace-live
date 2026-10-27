@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Preserve governed Inbox intent and truthful outcomes
+
+- Execute only structured source proposals with stable retry identity, obtain actual approval tokens and keep accepted/unverified outcomes pending. Reset stale selected-item state and prevent repeated dispatch across regenerated plans.
+- Proof: 88 focused UI/BFF/parser/SQLite tests, web/capability types and 31 architecture checks. [Evidence](evidence/2026-10-27/inbox-governed-action-truth.md). Real proposal production, email-view compatibility and pending resume remain open. Path: SPINE-UI → SPINE-GOV → SPINE-EXEC → SPINE-VERIFY.
+
 ## 2026-10-27 — Validate governed release topology by environment
 
 - Repair Gateway/Govern bindings, include foundational Workers in release plans, reject omitted runtimes and reconcile Signals production configuration with read-only live metadata. Make binding checks hard release prerequisites.

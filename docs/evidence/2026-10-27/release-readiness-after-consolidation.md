@@ -1,35 +1,50 @@
 # Release readiness after PR consolidation
 
-Date: 2026-10-27. Recommendation: do not promote to production yet. Founder authorization to merge and go live is established; the remaining gates are concrete product/release defects and missing evidence.
+Date: 2026-10-27. Recommendation: **do not promote to production yet**. Merge and publishing authorization is established. Remaining gates are concrete defects and missing live evidence.
 
-## Lifecycle evidence
+## Integrated baseline and continuity checkpoint
 
-| Stage | Current evidence | Remaining gate |
+All four originally open PRs were reconciled into dev: marketing #676, documentation #667, dependencies #666 and Workbench #665. Follow-up PRs #677–#683 repair domain authority, persisted receipts, memory selection, browser interaction, Inbox tenant authority, host claim truth and release topology. The final Inbox action-truth change is documented below. Feature branches are removed after merge; staging/main remain separate promotion lanes. Historical commit 26889a0 remains in /workspace/spineworkspace-live. The unrelated Schema AI TEST KV draft remains preserved in the named local stash, outside the clean integration tree.
+
+No domain is fixed as the proving ground or demo. Cover all 13 canonical domains and preserve additional doors/aliases; the founder can choose any domain.
+
+## Journey evidence
+
+| Stage | Current evidence | Remaining acceptance gate |
 | --- | --- | --- |
-| Solution entry | All canonical domain doors plus aliases retained; marketing tests/build/browser evidence committed | Exact release host ownership, deployment and routing readback |
-| Authentication/membership | Verified identity, active D1 membership and safe return-path logic; focused local tests | Fresh Descope signup, multi-membership choice and expired-session acceptance |
-| Onboarding/initial useful work | Automatic domain profile, nonblocking initial-data request/poll and background sync UI | Fix restricted-role discovery; real authorized source ingestion and refreshed projection |
-| Workbench/context/Twin | Authorized route guards, restored renderers, truthful KPI mapping, scoped drafts | Remaining fabricated platform/Twin states; real proposal/model admission |
-| Approval/execution | Local Govern/Hermes proofs exist with provider substitution | Inbox approval/capability preservation, fresh S5 authority, actual host consumer |
-| Outcome | In-memory probes reproduce false reconciliation | Independent provider readback, canonical promotion and truthful persisted receipts |
-| Return/resume | Signout clears identity/cache; returning identity reverified | Trusted Continuity calls, actor-bound personal memory and real cross-host resume |
-| Release | Dependency compatibility and architecture checks pass | Correct named bindings, release target inventory, TEST bootstrap, fresh immutable journey evidence |
+| Marketing/solution entry | Reviewed branding/navigation, actual captures and domain doors; earlier 404 marketing tests/build/browser evidence | Final release build and deployed host/routing ownership |
+| Authentication/membership | Strict profile updates, concurrent revocation protection and all-domain role fixes; 307 focused tests | Fresh Descope signup, expired sessions and multiple-membership selection |
+| Onboarding/first useful work | Domain retained, automatic profile, nonblocking initial-data and background-sync UI | Real authorized ingestion, initial useful subset, full sync and refreshed projections |
+| Workbench/context/Twin | Static Work lists removed, KPI hydration/scoped drafts/context safety; 130 focused tests and 3 Chromium cases | Remaining canned Twin/platform/activation states; real proposal/model admission; responsive/keyboard/error acceptance |
+| Inbox/approval | Verified tenant before privileged reads; exact structured intent, stable retry key and approval token; 88 action tests | Real proposal producer, operational email view compatibility and pending resume |
+| Execution | Govern/Hermes local proofs and SQLite cross-plan duplicate suppression | Connector→Loader dispatch, actual host consumer and fresh S5 membership/consent/delegation/revocation |
+| Verified outcome | Receipts require canonical closure; unbound host writes remain unverified; 87 focused tests | Approved desired-field assertions, trusted dispatch boundary, independent readback, promotion and refreshed context |
+| Return/resume | Identity/cache cleanup and actor-bound personal reads; 54 focused tests | Twin assertions, scoped session ownership/sharing, provider filtering and memory lifecycle |
+| Release | Named bindings, hard binding gate and foundational inventory; 83 tests and 6 named static validations | Other standalone targets, Signals schema/resources, TEST bootstrap and immutable live evidence |
 
-## Ordered remediation
+Counts are per area and overlap across runs; do not add them into one total. Provider/canonical fixtures do not establish live business outcomes.
 
-1. **Authority and entry (P1, locally repaired; deployment/live acceptance pending):** Gateway auth.ts generic metadata update can self-grant allowed_domains. Remove unsupported generic writes; preserve strict active-membership work_profile updates. domain-grants.ts omits TAM from owner/admin grants; auth/me filters restricted-role options using the already-selected presentation profile. Cover every supported solution and denied/revoked memberships.
-2. **Outcome truth (P1; false claims locally repaired, actual host write verification still blocked):** Receipts now require persisted canonical closure. Legacy host writes remain unverified because approved desired fields, trusted claim time and independent source provenance are unbound; reporter claims cannot certify them. Wire the complete approved contract and real provider readback before release. [Receipt evidence](verified-outcome-receipts.md), [host boundary evidence](host-outcome-claim-boundary.md).
-3. **Personal continuity (P1; query selection locally repaired):** Continuity assembly/recall now bind personal reads to the verified actor and reject unverified team/role hints. Twin Continuity calls still omit the required private assertion and silently degrade to no memory; session ownership and external provider visibility remain open. Verify actual service-to-service calls and revocation. [Local evidence](personal-memory-authority.md).
-4. **Execution (P1):** Connector→Loader dispatch loops back to Connector with wrong target/missing service authorization; proof.echo and fake provider adapters mask the seam. S5 preflight is optional and absent at Hermes call sites. Wire admitted host execution with membership, consent, delegation/revocation, idempotency and independent readback; do not introduce hardcoded models.
-5. **UI action/state truth (P1/P2):** Inbox substitutes email.send and can label pending/failed responses completed. Preserve proposal capability/inputs, acquire actual approval and distinguish acknowledgement from verified outcome. Replace reachable canned Twin responses and activation verified defaults with actual unavailable/ready state.
-6. **Deployment configuration (P1; local declarations repaired):** Gateway/Govern named binding checks now pass and are hard release prerequisites. Signals prod matches live read-only metadata, but its database reports zero tables and TEST Worker/DLQ are absent. [Evidence](governed-release-topology.md).
-7. **Release execution (P1; foundational inventory repaired):** Spine/Govern/Signals are real release targets. Other changed unregistered standalone Workers now stop planning; complete their lanes/rollback identities. TEST frontend first-deployment bootstrap, owned rollback/cleanup and immutable receipts remain open. Broader CircleCI soft checks and GitHub gate differences require explicit required-gate accounting.
-8. **Validation and live acceptance:** Repair stale browser setup to establish real fixture membership/profile before asserting entry. Keep production guards and negative assertions. Run serial browser suites, desktop/mobile/keyboard checks, fresh signup, a founder-selected domain action/readback and returning-user cross-host continuity. All13 domains need entry/projection coverage; no domain is preselected as the proving ground.
+## Ordered remediation and verification criteria
 
-Current remediation evidence: [domain-entry-authority.md](domain-entry-authority.md), [verified-outcome-receipts.md](verified-outcome-receipts.md). The diagnostic82-case browser run completed54passed/28failed; it is not a release pass.
+1. **Actual execution/outcome (P1):** repair Connector→Loader's loop/wrong target and service assertion; bind S5 to fresh membership, consent, delegation and revocation. Bind approved desired fields, server dispatch time and authorized readback with tenant/provider/connection/target provenance. Prove a real approved action, denied/revoked and duplicate attempts, delayed/error/contradictory readback, canonical persistence and refreshed context. Legacy host writes stay unverified until this works.
+2. **Continuity isolation (P1):** repair Twin→Continuity assertions; authorize session list/read/resume/search/delete by verified owner or explicit sharing. Verify external filtering/tags, retention/deletion, two-user/two-tenant denial, logout/login and second-host resume. Role/team memory remains unavailable until verified grants are carried.
+3. **First useful work/UI truth (P1/P2):** prove real initial data and background sync; repair Inbox email view/query mismatch and expose read failures; wire actual structured proposals and read-only pending status refresh. Remove remaining canned Twin/platform/activation claims. Preserve unknown/empty/error distinctions and all-domain behavior.
+4. **Release substrate (P1):** complete named targets/rollback identities for other changed standalone Workers. Live metadata reports zero production Signals tables, absent TEST Signals Worker/DLQ and an unused TEST signals queue. Validate required schema and resources through the existing release path. Add TEST frontend bootstrap with ownership-checked cleanup. Migration 107 remains unapplied live and requires its exact approved target.
+5. **Fresh final acceptance (P1):** repair stale browser fixtures without relaxing guards; run the five nested suites serially with governed local Gateway, final production builds and required CI gates. Inspect 1440×900 and 390×844, keyboard/focus/errors and all 13 domain doors. Capture fresh signup→useful work→proposal→approval→real action→independent readback→return/resume against immutable TEST versions, then promote dev→staging→main and verify production.
 
-## Still outside completed proof
+## Validation limits
 
-Migration107 live application/target approval, storage replay and tenant-reference protection, scheduled execution ownership and full memory retention/deletion remain explicit release prerequisites where needed by the selected journey. Existing20 documentation-check issues are not silently cleared. No production deployment or live provider outcome is claimed.
+Final broad local checks: governed-chain 953 passed, 139 existing skips; 15 tasks completed without cache. Full-stack wiring passed 93 tests with substituted provider/canonical fixtures. The evidence checker reproduces the same20 pre-existing violations. Logs: final-governed-chain.log, final-full-stack-wiring.log and final-evidence-check.log under the artifact directory below. These counts overlap focused suites and are not a live journey certification.
 
-Detailed review and reproduction artifacts are in /workspace/artifacts/release-consolidation/ (customer-entry-and-pr665-audit.md, work-route-data-audit.md, governed-outcome-review.md, governed-minimal-remediation.md, continuity-memory-remediation.md, release-blocker-patch-recommendations.md). Historical review commit26889a0 remains preserved in the other checkout. Findings must be rechecked against each remedial commit and deployed version.
+The diagnostic 82-case run finished 54 passed / 28 failed. Classification separates stale identity/onboarding fixtures, obsolete static-list assertions, MCP fixture mismatch and concrete browser defects. Three affected browser scenarios now pass; the full suite has not been recertified. Earlier marketing evidence proves its own SHA only. No fresh CircleCI green or production acceptance is claimed.
+
+Migration 107, storage replay/tenant-reference protection, scheduled ownership and full memory lifecycle remain prerequisites where needed by the journey. Existing 20 documentation-check issues and generated-spreadsheet importer drift remain unresolved. This phase used read-only Cloudflare metadata; no Worker publication, live provider action or database mutation occurred during consolidation/remediation.
+
+## Evidence
+
+- [Workbench consolidation](pr-consolidation-workbench.md), [dependencies](pr-consolidation-dependencies.md), [marketing](marketing-brand-and-navigation.md).
+- [Domain authority](domain-entry-authority.md), [durable receipts](verified-outcome-receipts.md), [private memory](personal-memory-authority.md).
+- [Browser recovery](workbench-browser-recovery.md), [Inbox tenant boundary](inbox-tenant-authority.md), [Inbox action truth](inbox-governed-action-truth.md).
+- [Host claim boundary](host-outcome-claim-boundary.md), [release topology](governed-release-topology.md).
+
+Detailed source traces/logs remain under /workspace/artifacts/release-consolidation/: customer-entry-and-pr665-audit.md, work-route-data-audit.md, governed-outcome-review.md, governed-minimal-remediation.md, continuity-memory-remediation.md, release-blocker-patch-recommendations.md and pr665-browser-failure-classification.md. Recheck remaining findings against the release SHA and deployed version before closing them.

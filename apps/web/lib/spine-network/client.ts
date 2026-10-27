@@ -110,6 +110,7 @@ export interface InboxListResponse {
     timestamp: string;
     urgency: string;
     linkedEntities: Array<{ id: string; type: string; name: string }>;
+    governance_prepare?: unknown;
   }>;
   total: number;
 }

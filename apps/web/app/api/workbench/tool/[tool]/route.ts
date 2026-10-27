@@ -11,6 +11,7 @@ import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
 import { resolveCapabilityActor } from "@/lib/capability/actor";
 import { fetchAuthoritativeInboxItems } from "@/lib/capability/authority-store";
+import { parseInboxAction } from "@/lib/inbox-action";
 
 export const dynamic = "force-dynamic";
 
@@ -186,6 +187,7 @@ export async function POST(
               ? parsed
               : [];
             const signalItems = rawSignals.map((s: any) => ({
+              governance_prepare: parseInboxAction(s.governance_prepare),
               id: String(s.id || s.signal_id || `sig_${Math.random().toString(36).slice(2, 9)}`),
               source: s.source_type === "email" ? "email" : "signal",
               sender: String(s.source || s.department || "System Signal"),
