@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Keep unsupported host write claims unverified
+
+- Stop reporter effects and matching projection metadata from certifying legacy writes; require verified outcome plus canonical persistence and clear stale verification on replay.
+- Proof: 87 focused outcome/host/receipt/governed-path tests, capability/Gateway types and 31 architecture checks. [Evidence](evidence/2026-10-27/host-outcome-claim-boundary.md). Approved field assertions and real independent host readback remain release blockers. Path: SPINE-EXEC → SPINE-VERIFY.
+
 ## 2026-10-27 — Require verified tenant authority for Inbox reads
 
 - Resolve identity before MCP or privileged storage, reject caller scope conflicts, and preserve HTTP/MCP denials without local fallback.

@@ -31,6 +31,8 @@ interface DbOptions {
   packages?: Row[];
   /** seeded outcome idempotency keys */
   outcomeKeys?: string[];
+  /** Stored outcomes for replay verification regression tests. */
+  outcomes?: Row[];
   /** seeded spine_entities */
   entities?: Row[];
   stateLog?: Row[];
@@ -89,7 +91,7 @@ function createDb(options: DbOptions = {}) {
         return pkg;
       }
       if (sql.includes("FROM outcome_events") && sql.includes("idempotency_key")) {
-        return outcomeKeys.has(String(binds[0])) ? { id: "dup" } : null;
+        return options.outcomes?.find((row) => row.idempotency_key === binds[0]) ?? (outcomeKeys.has(String(binds[0])) ? { id: "dup" } : null);
       }
       if (sql.includes("SELECT id FROM spine_entities WHERE id = ?")) {
         return entities.find((e) => e.id === binds[0]) || null;
@@ -516,7 +518,7 @@ describe("Host execution route", () => {
     expect(work!.status).toBe("in_progress");
   });
 
-  it("verifies a reported outcome against the projected actual state", async () => {
+  it("does not verify a write from matching projection metadata without a bound desired-effect contract", async () => {
     const verifiedPackage = {
       ...executingPackage,
       package_id: "pkg-verify-1",
@@ -557,25 +559,28 @@ describe("Host execution route", () => {
     const body = (await res!.json()) as {
       verification?: { state: string };
       evidence_entity: string;
+      reconciled: boolean;
     };
-    expect(body.verification?.state).toBe("reconciled");
+    expect(body.verification?.state).toBe("unverifiable");
+    expect(body.evidence_entity).toMatch(/^ent_ev_/);
+    expect(body.reconciled).toBe(false);
 
-    // verified_at stamped — the UPDATE ran with a non-null timestamp
+    // Report persisted; no approved desired assertion or independent source provenance is bound.
     const verifyUpdate = (db as { _inserted: { table: string; binds: unknown[] }[] })._inserted.find(
       (i) => i.table.includes("UPDATE outcome_events")
     );
     expect(verifyUpdate).toBeTruthy();
-    expect(verifyUpdate!.binds[0]).toBeTruthy();
+    expect(verifyUpdate!.binds[0]).toBeNull();
 
-    // The evidence entity records the verified status, not a bare report
+    // Canonical persistence of a report does not make its claimed result verified.
     const ev = (db as unknown as { _entities: Row[] })._entities.find(
       (e) => e.entity_type === "execution_evidence"
     );
     expect(ev).toBeTruthy();
-    expect(ev!.status).toBe("verified");
+    expect(ev!.status).toBe("host_reported_success");
     const evData = JSON.parse(String(ev!.data));
-    expect(evData.verification.state).toBe("reconciled");
-    expect(evData.verification.observation_sources).toContain("provider_read_back");
+    expect(evData.verification.state).toBe("unverifiable");
+    expect(evData.verification.observation_sources).toEqual([]);
   });
 
   it("does not complete Work from reporter work_status without verified reconciliation", async () => {
@@ -619,8 +624,10 @@ describe("Host execution route", () => {
       actor
     );
     expect(res?.status).toBe(200);
-    const body = (await res!.json()) as { verification?: { state: string } };
+    const body = (await res!.json()) as { verification?: { state: string }; reconciled: boolean; evidence_entity: string };
     expect(body.verification?.state).toBe("unverifiable");
+    expect(body.evidence_entity).toMatch(/^ent_ev_/);
+    expect(body.reconciled).toBe(false);
     const verifyUpdate = (db as { _inserted: { table: string; binds: unknown[] }[] })._inserted.find(
       (i) => i.table.includes("UPDATE outcome_events")
     );
@@ -631,6 +638,84 @@ describe("Host execution route", () => {
       (e) => e.entity_type === "execution_evidence"
     );
     expect(ev!.status).toBe("host_reported_success");
+  });
+
+  const observableReadPackage = {
+    ...executingPackage,
+    package_id: "pkg-read-verified",
+    created_at: "2026-09-29T10:00:00.000Z",
+    payload_json: JSON.stringify({
+      action: { kind: "read", target: "acct-7" },
+      work: { id: "ent_work_cz_production_health" },
+      resolved_routes: [{ capabilityId: "crm.account.read", provider: "salesforce" }],
+    }),
+  };
+  const observedAccount = {
+    id: "e-acct7", tenant_id: "tenant-cz", source_id: "acct-7", entity_type: "account",
+    status: "active", data: JSON.stringify({ name: "Acme" }), updated_at: "2026-09-29T10:04:00.000Z",
+  };
+
+  it.each([true, false])("reports reconciliation only when independently verified read evidence is canonical (binding=%s)", async (bound) => {
+    const db = createDb({ packages: [{ ...observableReadPackage }], entities: [{ ...workEntity }, { ...observedAccount }] });
+    const response = await routeHostExecutionRequest(outcomeRequest({
+      handoff_id: observableReadPackage.package_id, status: "success", source: "devin",
+      idempotency_key: `read-${bound}`, evidence: [],
+    }), { DB: db, ...(bound ? { HYPERDRIVE: hyperdrive } : {}) }, actor);
+    expect(response?.status).toBe(200);
+    const result = await response!.json() as { verification: { state: string }; reconciled: boolean; evidence_entity: string | null };
+    expect(result.verification.state).toBe("reconciled");
+    expect(result.reconciled).toBe(bound);
+    if (bound) expect(result.evidence_entity).toMatch(/^ent_ev_/);
+    else expect(result.evidence_entity).toBeNull();
+  });
+
+  it("does not promote structured reporter effects into verified Work", async () => {
+    const pkg = { ...executingPackage, package_id: "pkg-reporter-only", payload_json: JSON.stringify({
+      action: { kind: "update", target: "acct-7" },
+      work: { id: "ent_work_cz_production_health" },
+      resolved_routes: [{ capabilityId: "crm.account.update", provider: "salesforce" }],
+    }) };
+    const db = createDb({ packages: [pkg], entities: [{ ...workEntity }] });
+    const response = await routeHostExecutionRequest(outcomeRequest({
+      handoff_id: pkg.package_id, status: "success", source: "devin", idempotency_key: "reporter-only",
+      evidence: [{ kind: "crm_account", details: { operation: "update", target_type: "salesforce_account", target_id: "acct-7" } }],
+      reconciliation: { work_status: "resolved", observed_effects: [{
+        kind: "crm_account", operation: "update", target_type: "salesforce_account", target_id: "acct-7",
+      }] },
+    }), { DB: db, HYPERDRIVE: hyperdrive }, actor);
+    expect(response?.status).toBe(200);
+    const result = await response!.json() as { verification: { state: string }; reconciled: boolean; evidence_entity: string };
+    expect(result.verification.state).toBe("unverifiable");
+    expect(result.reconciled).toBe(false);
+    expect(result.evidence_entity).toMatch(/^ent_ev_/);
+    expect(db._entities.find((entity) => entity.id === workEntity.id)?.status).toBe("in_progress");
+    expect(db._entities.find((entity) => entity.entity_type === "execution_evidence")?.status).toBe("host_reported_success");
+  });
+
+  it("re-verifies stored replay claims and clears a stale verified timestamp", async () => {
+    const pkg = { ...executingPackage, state: "COMPLETED" };
+    const db = createDb({
+      packages: [pkg], entities: [{ ...workEntity }],
+      outcomes: [{
+        id: "old-outcome", package_id: pkg.package_id, status: "success", idempotency_key: "replay-unverified",
+        occurred_at: "2026-09-29T10:00:00.000Z", verified_at: "2026-09-29T10:00:00.000Z",
+        evidence_json: JSON.stringify({ evidence: [], reconciliation: { work_status: "resolved" }, verification: { state: "reconciled" } }),
+      }],
+    });
+    const response = await routeHostExecutionRequest(outcomeRequest({
+      handoff_id: pkg.package_id, status: "success", source: "devin", idempotency_key: "replay-unverified",
+    }), { DB: db, HYPERDRIVE: hyperdrive }, actor);
+    expect(response?.status).toBe(200);
+    const result = await response!.json() as { duplicate: boolean; verification: { state: string }; reconciled: boolean; evidence_entity: string };
+    expect(result.duplicate).toBe(true);
+    expect(result.verification.state).toBe("unverifiable");
+    expect(result.reconciled).toBe(false);
+    expect(result.evidence_entity).toMatch(/^ent_ev_/);
+    const update = db._inserted.find((entry) => entry.table.includes("UPDATE outcome_events"));
+    expect(update).toBeTruthy();
+    expect(update!.binds[0]).toBeNull();
+    expect(JSON.parse(String(update!.binds[1])).verification.state).toBe("unverifiable");
+    expect(db._entities.find((entity) => entity.id === workEntity.id)?.status).toBe("in_progress");
   });
 
   const proposedPackage = {

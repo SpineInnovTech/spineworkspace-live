@@ -4,16 +4,12 @@
  *   outcome_event → build expected effects from the package's resolved routes
  *   → observe actual state → compareEffects → verification verdict
  *
- * Observation channels, strongest first:
- *   1. provider read-back via the edge projection — the entity the write
- *      targeted, materialized back through the connector sync path
- *      (`source: "provider_read_back"` — provider state, not reporter claim).
- *   2. reporter-structured `reconciliation.observed_effects` / structured
- *      evidence items (`source: "provider_response"` — attested facts whose
- *      shape can be checked against the declared expectation).
- *
- * A report that cannot be observed by any channel is `unverifiable` — not
- * verified, not contradicted. Only `reconciled` earns `verified_at`.
+ * Reporter effects are audit claims, never an independent observation.
+ * Read-class observations may come from a fresh projection or a trusted
+ * point-read callback. Legacy handoffs do not bind approved write assertions,
+ * claim time and provider/connection provenance, so this path cannot certify
+ * write outcomes. Those reports stay unverifiable until that contract exists.
+ * Govern → Hermes executes and verifies its separate immutable plan contract.
  */
 
 import type { Effect } from "./execution-plan";
@@ -69,22 +65,20 @@ function expectedEffectsFromPayload(payload: HandoffPayload): Effect[] {
   const expected: Effect[] = [];
   for (const route of payload.resolved_routes ?? []) {
     const capabilityId = route.capabilityId;
-    if (!capabilityId || seen.has(capabilityId)) continue;
-    seen.add(capabilityId);
+    if (!capabilityId || !route.provider) return [];
+    const routeKey = `${capabilityId}:${route.provider}`;
+    if (seen.has(routeKey)) continue;
+    seen.add(routeKey);
     // The route's provider disambiguates provider-specific effect signatures.
-    const tool =
-      TOOL_CAPABILITIES.find(
-        (t) =>
-          t.enabled &&
-          t.capabilityId === capabilityId &&
-          t.provider === route.provider &&
-          t.effectSignature
-      ) ??
-      TOOL_CAPABILITIES.find(
-        (t) => t.enabled && t.capabilityId === capabilityId && t.effectSignature
-      );
+    const tool = TOOL_CAPABILITIES.find(
+      (t) =>
+        t.enabled &&
+        t.capabilityId === capabilityId &&
+        t.provider === route.provider &&
+        t.effectSignature
+    );
     const sig = tool?.effectSignature;
-    if (!sig) continue;
+    if (!sig) return [];
     expected.push({
       kind: sig.kind,
       operation: sig.operation,
@@ -96,60 +90,10 @@ function expectedEffectsFromPayload(payload: HandoffPayload): Effect[] {
   return expected;
 }
 
-function reporterObservedEffects(body: {
-  evidence?: { kind?: string; details?: Record<string, unknown> }[];
-  reconciliation?: { observed_effects?: ReporterObservedEffect[] };
-}): ObservedEffect[] {
-  const observed: ObservedEffect[] = [];
-  for (const raw of body.reconciliation?.observed_effects ?? []) {
-    const kind = raw.kind?.trim();
-    const operation = raw.operation?.trim() as ObservedEffect["operation"] | undefined;
-    const targetType = (raw.target_type ?? raw.targetType)?.trim();
-    if (!kind || !operation || !targetType) continue;
-    observed.push({
-      kind,
-      operation,
-      targetType,
-      targetId: raw.target_id ?? raw.targetId,
-      observedAt: raw.observed_at ?? raw.observedAt ?? new Date().toISOString(),
-      source: "provider_response",
-      attributes: raw.attributes,
-    });
-  }
-  // Structured evidence entries count as attested effects only when they carry
-  // a machine-checkable shape (kind + operation + target type in details).
-  for (const item of body.evidence ?? []) {
-    const details = item.details;
-    if (!details) continue;
-    const kind = String(details.kind ?? item.kind ?? "").trim();
-    const operation = String(details.operation ?? "").trim() as
-      | ObservedEffect["operation"]
-      | "";
-    const targetType = String(details.target_type ?? details.targetType ?? "").trim();
-    if (!kind || !operation || !targetType) continue;
-    observed.push({
-      kind,
-      operation,
-      targetType,
-      targetId:
-        typeof details.target_id === "string"
-          ? details.target_id
-          : typeof details.targetId === "string"
-            ? details.targetId
-            : undefined,
-      observedAt: new Date().toISOString(),
-      source: "provider_response",
-      attributes: details,
-    });
-  }
-  return observed;
-}
-
 /**
- * Provider-state observation through the edge projection: the write's target
- * materialized back via connector sync is independent of the reporter. The
- * observation must postdate dispatch — a stale row proves nothing changed.
- * For `delete`, absence of the row is the observation; presence contradicts.
+ * Read-class observation through a fresh edge projection. A projection is
+ * not an approved write assertion or a causal provider receipt. Cache absence
+ * and database failures cannot prove a deletion or any other provider effect.
  */
 async function projectionObservedEffects(
   db: D1Like,
@@ -159,7 +103,7 @@ async function projectionObservedEffects(
 ): Promise<ObservedEffect[]> {
   const observed: ObservedEffect[] = [];
   for (const effect of expected) {
-    if (!effect.targetId) continue;
+    if (!effect.targetId || effect.operation !== "read") continue;
     const row = await db
       .prepare(
         `SELECT id, source_id, status, data, updated_at FROM spine_entities
@@ -175,32 +119,7 @@ async function projectionObservedEffects(
       }>()
       .catch(() => null);
 
-    if (effect.operation === "delete") {
-      if (row && (row.status ?? "") !== "deleted") {
-        // Still present post-dispatch — an observed fact that corresponds to
-        // nothing expected, landing as an unexpected effect (contradiction).
-        observed.push({
-          kind: effect.kind,
-          operation: "read",
-          targetType: effect.targetType,
-          targetId: effect.targetId,
-          observedAt: row.updated_at ?? new Date().toISOString(),
-          source: "provider_read_back",
-        });
-      } else {
-        observed.push({
-          kind: effect.kind,
-          operation: "delete",
-          targetType: effect.targetType,
-          targetId: effect.targetId,
-          observedAt: new Date().toISOString(),
-          source: "provider_read_back",
-        });
-      }
-      continue;
-    }
-
-    if (!row || !row.updated_at || row.updated_at < dispatchedAt) continue;
+    if (!row || !observationIsFresh(row.updated_at, dispatchedAt)) continue;
     let attributes: Record<string, unknown> | undefined;
     try {
       attributes = row.data ? (JSON.parse(row.data) as Record<string, unknown>) : undefined;
@@ -212,7 +131,7 @@ async function projectionObservedEffects(
       operation: effect.operation,
       targetType: effect.targetType,
       targetId: effect.targetId,
-      observedAt: row.updated_at,
+      observedAt: row.updated_at!,
       source: "provider_read_back",
       attributes,
     });
@@ -220,11 +139,17 @@ async function projectionObservedEffects(
   return observed;
 }
 
+function observationIsFresh(observedAt: string | undefined, dispatchedAt: string): boolean {
+  const observedTime = observedAt ? Date.parse(observedAt) : Number.NaN;
+  const dispatchTime = Date.parse(dispatchedAt);
+  return Number.isFinite(observedTime) && Number.isFinite(dispatchTime) && observedTime >= dispatchTime;
+}
+
 export interface VerifyOutcomeOptions {
   /**
-   * E2E-G05: Immediate targeted point read-back hook.
-   * Triggered when edge projection read-back hasn't caught up post-dispatch.
-   * Allows direct entity point lookup against the source provider or cache.
+   * Trusted read-class point lookup when projection data is unavailable.
+   * This callback cannot supply the missing approved write verification
+   * contract. Write handoffs remain unverified even when a callback exists.
    */
   pointReadBack?: (targetId: string, effect: Effect) => Promise<ObservedEffect | null>;
 }
@@ -233,7 +158,7 @@ export async function verifyOutcome(
   db: D1Like,
   tenantId: string,
   pkg: { package_id: string; payload_json?: string; created_at?: string },
-  body: {
+  _body: {
     status?: string;
     evidence?: { kind?: string; details?: Record<string, unknown> }[];
     reconciliation?: {
@@ -255,8 +180,26 @@ export async function verifyOutcome(
   }
 
   const expected = expectedEffectsFromPayload(payload);
+  const reconciliationId = `ver_${pkg.package_id.replace(/-/g, "").slice(0, 16)}`;
 
-  const reporter = reporterObservedEffects(body);
+  // A matching kind/operation/target or recently updated row says nothing
+  // about the approved desired fields, actual execution boundary or source
+  // connection. Do not certify any write from this incomplete legacy payload.
+  const readKind = /^(?:read|get|list|inspect|discover|query|search|describe)$/i;
+  if (
+    expected.some((effect) => effect.operation !== "read") ||
+    (expected.length > 0 && !readKind.test(payload.action?.kind?.trim() ?? ""))
+  ) {
+    return {
+      state: "unverifiable",
+      reconciliationId,
+      expectedCount: expected.length,
+      matchedCount: 0,
+      observationSources: [],
+      mismatchReasons: ["approved_write_verification_unbound"],
+    };
+  }
+
   const projection = await projectionObservedEffects(db, tenantId, expected, dispatchedAt);
   const pointObserved: ObservedEffect[] = [];
   if (options?.pointReadBack && projection.length === 0) {
@@ -264,14 +207,20 @@ export async function verifyOutcome(
       if (effect.targetId) {
         try {
           const res = await options.pointReadBack(effect.targetId, effect);
-          if (res) pointObserved.push(res);
+          if (
+            res &&
+            (res.source === "provider_read_back" || res.source === "provider_event") &&
+            observationIsFresh(res.observedAt, dispatchedAt)
+          ) {
+            pointObserved.push(res);
+          }
         } catch {
           // ignore non-fatal point read-back failure
         }
       }
     }
   }
-  const observedEffects = [...projection, ...pointObserved, ...reporter];
+  const observedEffects = [...projection, ...pointObserved];
 
   const comparison = compareEffects({
     expectedEffects: expected,
@@ -298,7 +247,7 @@ export async function verifyOutcome(
 
   return {
     state,
-    reconciliationId: `ver_${pkg.package_id.replace(/-/g, "").slice(0, 16)}`,
+    reconciliationId,
     expectedCount: comparison.expectedCount,
     matchedCount: comparison.matchedCount,
     observationSources: sources,

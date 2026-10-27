@@ -70,6 +70,10 @@ const ALLOWED: Record<HandoffState, HandoffState[]> = {
   CANCELLED: [],
 };
 
+function isVerifiedOutcome(verification: OutcomeVerification): boolean {
+  return verification.state === "reconciled" || verification.state === "promoted";
+}
+
 /** Read-class capabilities carry no provider-side mutation: auto-approvable. */
 const READ_CAPABILITY = /(?:^|[._])(read|get|list|inspect|discover|query|search|describe)(?:[._]|$)/i;
 
@@ -630,13 +634,26 @@ async function handleOutcome(
       pkg.created_at || now2,
       now2
     );
-    if (replayVerification.verifiedAt) {
-      await db
-        .prepare("UPDATE outcome_events SET verified_at = ? WHERE id = ?")
-        .bind(replayVerification.verifiedAt, existing.id)
-        .run()
-        .catch(() => undefined);
-    }
+    await db
+      .prepare("UPDATE outcome_events SET verified_at = ?, evidence_json = ? WHERE id = ?")
+      .bind(
+        replayVerification.verifiedAt ?? null,
+        JSON.stringify({
+          evidence: Array.isArray(replayBody.evidence) ? replayBody.evidence.slice(0, 50) : [],
+          reconciliation: replayBody.reconciliation || null,
+          verification: {
+            state: replayVerification.state,
+            reconciliation_id: replayVerification.reconciliationId,
+            expected: replayVerification.expectedCount,
+            matched: replayVerification.matchedCount,
+            observation_sources: replayVerification.observationSources,
+            mismatches: replayVerification.mismatchReasons.slice(0, 20),
+          },
+        }),
+        existing.id
+      )
+      .run()
+      .catch(() => undefined);
     const retryEvidenceId = await reconcileIntoSpine(
       env,
       db,
@@ -653,7 +670,7 @@ async function handleOutcome(
       package_state: pkg.state,
       duplicate: true,
       evidence_entity: retryEvidenceId,
-      reconciled: Boolean(retryEvidenceId),
+      reconciled: Boolean(retryEvidenceId) && isVerifiedOutcome(replayVerification),
       verification: { state: replayVerification.state },
     });
   }
@@ -759,10 +776,9 @@ async function handleOutcome(
   return json({
     package_state: target,
     evidence_entity: evidenceEntityId,
-    // Explicit reconciliation signal — a terminal package with reconciled:false
-    // means canonical Work state did not land; retry the same idempotency key
-    // to heal it (the replay path re-runs reconciliation).
-    reconciled: Boolean(evidenceEntityId),
+    // Persisting a host claim is not verified business completion. Both an
+    // independently verified outcome and canonical evidence must have landed.
+    reconciled: Boolean(evidenceEntityId) && isVerifiedOutcome(verification),
     verification: {
       state: verification.state,
       expected: verification.expectedCount,
