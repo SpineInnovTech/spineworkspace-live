@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 2026-10-27 — Bind direct MCP Access to verified tenant membership
+
+- Direct Cloudflare Access MCP requests now resolve active D1 membership instead of accepting a tenant header or inventing an organization from email. All authentication callers forward the membership database; canonical principal/role are preserved, ambiguous or revoked memberships fail closed, and legacy permission checks understand stored roles without upgrading unknown roles.
+- Proof: 80 affected Access/OAuth/host/context tests, including SQLite and routed MCP initialization, pass; MCP TypeScript and architecture checks pass. Created the private test R2 bucket already referenced by Twin config. The user's GPT-4.1 AI Gateway smoke request reached Cloudflare but failed with HTTP 402; no BYOK provider is configured. No portal, pipeline, Worker publication or successful inference is claimed. [Evidence](evidence/2026-10-27/cloudflare-capabilities-and-access-membership.md). Path: SPINE-AUTH → SPINE-ECO.
+
+
 ## 2026-10-27 — Restore Loader release routing and isolated initial-data test resources
 
 - Loader is now an explicit guarded release target; changes no longer select the wrong Worker or disappear when shared packages change. Named Loader/Sync environments declare private service, queue, scheduler, database and status bindings. New release checks fail on missing non-inherited bindings.
