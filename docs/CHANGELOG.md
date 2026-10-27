@@ -22,6 +22,11 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-ECO · SPINE-OPS · SPINE-PROJ]** Make initial extraction and background sync resumable without false readiness (2026-10-27). Separate queued extraction from materialization, retain page/entity continuations and cumulative progress, preserve successful delta watermarks, recover queue failures and suppress unsupported full-source traversal. Full sync becomes eligible on the next scheduler sweep instead of waiting 36 hours.
+  Proof: 68 focused checks; Loader, Connector Sync and web TypeScript; 31 architecture boundaries; valid TOML. New test lint passes; existing implementation lint decreases from 262 to 240 errors.
+  Boundary: local provider/queue fixtures; no atomic KV ownership or Pipeline readback proof. Host installation/schema integration, entry-path data orchestration and live deployment remain pending; documentation baseline unchanged.
+  Trace: SPINE-ECO, SPINE-OPS, SPINE-PROJ. Evidence: `docs/evidence/2026-10-27/initial-data-and-background-sync.md`.
+
 - **[SPINE-UI · SPINE-AUTH]** Replace the onboarding questionnaire and instruction detour with automatic workbench entry (2026-10-27). Reuse/create the verified workspace, map the permitted solution profile, preserve saved context, refresh access and open the requested view without setup clicks. Add bounded retry and protect saved profiles from historical domain cookies.
   Proof: 246 web checks, 20 browser matrix checks plus local Account Success landing; TypeScript, scoped lint and 31 architecture boundaries pass.
   Boundary: local fixtures; actual host installation/return verification and separate schema integration remain pending. Unknown business classification stays unset. No deployment or migration; unchanged documentation baseline.

@@ -71,6 +71,11 @@ binding = "PIPELINE_QUEUE"
 binding = "MCP_IDEMPOTENCY"
 id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
+# Shared extraction/job status used by Connector Sync and the Gateway.
+[[kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
+
 # D1 for connector cursors + dedup
 [[d1_databases]]
 binding = "EDGE_DB"
@@ -132,3 +137,12 @@ port = 8791
 [[services]]
 binding = "CONNECTOR"
 service = "spineworkspace-connector"
+
+# KV bindings are not inherited by named environments.
+[[env.staging.kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "a39351b73d014883a638b1eccd1faf11"
+
+[[env.production.kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "16c5d1dcbfc2460882d8b8f72ee8abc9"

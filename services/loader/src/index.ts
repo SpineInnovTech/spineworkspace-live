@@ -21,13 +21,11 @@ import { getValidAccessToken, TokenExpiredError } from "./lib/token-refresh";
 import { getConnectionToken, verifyNangoWebhook, toNangoIntegrationId } from "./lib/nango";
 import {
   universalSync,
-  createGitHubConnector,
   createProviderConnector,
   hasProviderAdapter,
   ConnectorBindingError,
   type SyncOptions,
 } from "@spineworkspace/connectors";
-import { stampSpineReadAnchors } from "@spineworkspace/capability";
 import {
   hostIngestionSignatureMatches,
   hostPushEntityType,
@@ -99,18 +97,21 @@ function spineProofRecordKey(tenantId: string, anchor: string): string {
 // Types
 // ───────────────────────────────────────────────────────────────────────
 
-interface CreamyJob {
+export interface CreamyJob {
   jobId: string;
   tenantId: string;
   connector: string;
   entityTypes: string[];
-  status: "pending" | "running" | "completed" | "failed";
+  status: "pending" | "running" | "extracted" | "completed" | "failed";
   progress: {
     total: number;
     processed: number;
     percentage: number;
   };
   extractedCount: number;
+  hasMore?: boolean;
+  coverage?: "bounded";
+  extractedAt?: string;
   createdAt: string;
   completedAt?: string;
   error?: string;
@@ -149,46 +150,48 @@ async function getJob(env: LoaderEnv, jobId: string): Promise<CreamyJob | null> 
 }
 
 async function saveJob(env: LoaderEnv, job: CreamyJob): Promise<void> {
-  if (!env.CONNECTOR_STATUS) return;
+  if (!env.CONNECTOR_STATUS) throw new Error("job_storage_unavailable");
   await env.CONNECTOR_STATUS.put(`${JOB_KV_PREFIX}${job.jobId}`, JSON.stringify(job), {
     expirationTtl: JOB_TTL_SECONDS,
   });
 }
 
-/**
- * Write/merge the connector-sync status marker (`sync:{tenant}:{provider}`) so the
- * connector-sync Full/Delta scheduler sees that creamy started for this connector.
- * `last_creamy_at` anchors the 24–48h Full-hydration timer; the first creamy wins
- * (we never reset it on re-trigger). Shared status key with connector-sync.
- */
-async function writeCreamyStatusMarker(
-  env: LoaderEnv,
-  tenantId: string,
-  connector: string
-): Promise<void> {
-  if (!env.CONNECTOR_STATUS) return;
-  try {
-    const key = `sync:${tenantId}:${connector}`;
-    const now = new Date().toISOString();
-    const raw = await env.CONNECTOR_STATUS.get(key);
-    const existing = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
-    const merged = {
-      ...existing,
-      provider: connector,
-      status: "healthy",
-      last_creamy_at: (existing.last_creamy_at as string) || now,
-      lastSyncStarted: now,
-    };
-    // 30-day TTL — must persist between scheduler runs.
-    await env.CONNECTOR_STATUS.put(key, JSON.stringify(merged), {
-      expirationTtl: 30 * 24 * 60 * 60,
-    });
-  } catch (err) {
-    console.warn(
-      "[Loader] Failed to write creamy status marker (non-fatal):",
-      err instanceof Error ? err.message : err
-    );
-  }
+/** Persist extraction observations separately from materialized workspace readiness. */
+async function writeCreamyStatusMarker(env: LoaderEnv, job: CreamyJob): Promise<void> {
+  if (!env.CONNECTOR_STATUS) throw new Error("job_storage_unavailable");
+  const key = `sync:${job.tenantId}:${job.connector}`;
+  const raw = await env.CONNECTOR_STATUS.get(key);
+  const existing = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+  // A background/full job owns its own health and watermark. Initial loading
+  // may update only its observation while that separate phase is running.
+  const ownsStatus = !existing.phase || existing.phase === "creamy";
+  const merged = {
+    ...existing,
+    provider: job.connector,
+    ...(ownsStatus
+      ? {
+          phase: "creamy",
+          status:
+            job.status === "failed" ? "error" : job.status === "extracted" ? "healthy" : "syncing",
+          lastSyncStarted: job.createdAt,
+          error: job.error,
+        }
+      : {}),
+    ...(job.status === "extracted"
+      ? { last_creamy_at: existing.last_creamy_at || job.extractedAt }
+      : {}),
+    initial_load: {
+      jobId: job.jobId,
+      status: job.status,
+      extractedCount: job.extractedCount,
+      hasMore: job.hasMore,
+      coverage: job.coverage,
+      startedAt: job.createdAt,
+      extractedAt: job.extractedAt,
+      error: job.error,
+    },
+  };
+  await env.CONNECTOR_STATUS.put(key, JSON.stringify(merged), { expirationTtl: 30 * 24 * 60 * 60 });
 }
 
 // ───────────────────────────────────────────────────────────────────────
@@ -570,6 +573,8 @@ app.post("/internal/creamy", async (c) => {
     return c.json({ error: "Missing tenant ID" }, 400);
   }
 
+  if (!c.env.CONNECTOR_STATUS) return c.json({ error: "job_storage_unavailable" }, 503);
+
   try {
     const body = await c.req.json();
     const data = CreamyRequestSchema.parse(body);
@@ -621,11 +626,7 @@ app.post("/internal/creamy", async (c) => {
     // Persist job in KV (survives worker eviction)
     await saveJob(c.env, job);
 
-    // Mark the connector-sync status so the Full/Delta scheduler (connector-sync cron)
-    // sees that creamy started for this connector and schedules Full hydration ~24–48h
-    // later, then Delta. Creamy is triggered via the loader on onboarding; the scheduler
-    // reads this marker (single status key shared with connector-sync).
-    await writeCreamyStatusMarker(c.env, tenantId, data.connector);
+    await writeCreamyStatusMarker(c.env, job);
 
     // Update onboarding state with job ID (best-effort — never block creamy on it).
     // NOTE: legacy external-DB write; tracked for migration to D1. The authoritative
@@ -649,12 +650,14 @@ app.post("/internal/creamy", async (c) => {
     const creamyTask = processCreamyLayer(c.env, job, {
       ...data,
       entityTypes: effectiveEntityTypes,
-    }).catch((err) => {
-      console.error(`[Loader] Creamy job ${jobId} failed:`, err);
-      job.status = "failed";
-      job.error = err instanceof Error ? err.message : String(err);
-      saveJob(c.env, job).catch(() => {});
-    });
+    })
+      .catch(async (err) => {
+        console.error(`[Loader] Creamy job ${jobId} failed:`, err);
+        job.status = "failed";
+        job.error = err instanceof Error ? err.message : String(err);
+        await saveJob(c.env, job);
+      })
+      .then(() => writeCreamyStatusMarker(c.env, job));
     c.executionCtx?.waitUntil?.(creamyTask);
 
     return c.json({
@@ -748,10 +751,7 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
       tenant_id: connectionRow.tenant_id,
       connection_id: connectionId,
     };
-    spineProofEchoRecords.set(
-      spineProofRecordKey(connectionRow.tenant_id, anchor),
-      record
-    );
+    spineProofEchoRecords.set(spineProofRecordKey(connectionRow.tenant_id, anchor), record);
     return c.json({
       correlationId,
       acknowledged: true,
@@ -899,9 +899,13 @@ app.get("/internal/connections/:connectionId/records/:recordRef", async (c) => {
   const connectionRow = (await (
     callerTenant
       ? db
-          .prepare(`SELECT provider, tenant_id FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
+          .prepare(
+            `SELECT provider, tenant_id FROM tenant_connections WHERE id = ? AND tenant_id = ?`
+          )
           .bind(connectionId, callerTenant)
-      : db.prepare(`SELECT provider, tenant_id FROM tenant_connections WHERE id = ?`).bind(connectionId)
+      : db
+          .prepare(`SELECT provider, tenant_id FROM tenant_connections WHERE id = ?`)
+          .bind(connectionId)
   ).first()) as { provider?: string; tenant_id?: string } | null;
 
   if (connectionRow?.provider === "spine") {
@@ -1007,9 +1011,13 @@ app.get("/internal/creamy/:jobId", async (c) => {
   const jobId = c.req.param("jobId");
   const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
 
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "Missing tenant ID" }, 400);
+  if (!c.env.CONNECTOR_STATUS) return c.json({ error: "job_storage_unavailable" }, 503);
+
   const job = await getJob(c.env, jobId);
 
-  if (!job) {
+  if (!job || job.tenantId !== tenantId) {
     return c.json({ error: "Job not found" }, 404);
   }
 
@@ -1018,6 +1026,11 @@ app.get("/internal/creamy/:jobId", async (c) => {
     status: job.status,
     progress: job.progress,
     extractedCount: job.extractedCount,
+    hasMore: job.hasMore,
+    coverage: job.coverage,
+    extractedAt: job.extractedAt,
+    phase: "creamy",
+    materialization: "unverified",
     entityTypes: job.entityTypes,
     createdAt: job.createdAt,
     completedAt: job.completedAt,
@@ -1158,11 +1171,7 @@ app.post("/api/v1/host-ingestion", async (c) => {
       if (prior) return c.json({ status: "idempotent_replay", trace_id: prior }, 200);
     }
 
-    const sourceUuid = await stableSourceUuid(
-      tenantId,
-      parsed.provider,
-      parsed.provider_object_id
-    );
+    const sourceUuid = await stableSourceUuid(tenantId, parsed.provider, parsed.provider_object_id);
     const traceId = crypto.randomUUID();
     const now = new Date().toISOString();
     await enqueuePipelineMessage(c.env, {
@@ -1291,7 +1300,8 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
           })),
         });
       } catch (ingestErr) {
-        const message = ingestErr instanceof Error ? ingestErr.message : "pipeline_queue_unavailable";
+        const message =
+          ingestErr instanceof Error ? ingestErr.message : "pipeline_queue_unavailable";
         console.error(`[Loader] queue ingest failed for ${provider}:`, ingestErr);
         return c.json({ error: message, correlation_id: correlationId }, 503);
       }
@@ -1301,6 +1311,7 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
       synced: queued,
       queued,
       next_cursor: syncResult.next_cursor,
+      coverage: syncResult.coverage,
       correlation_id: correlationId,
     });
   } catch (error) {
@@ -1323,7 +1334,7 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
  * Process Creamy layer — Phase 1 schema-driven extraction.
  * Only extracts entity types the schema defines. No placeholders.
  */
-async function processCreamyLayer(
+export async function processCreamyLayer(
   env: LoaderEnv,
   job: CreamyJob,
   request: z.infer<typeof CreamyRequestSchema>
@@ -1408,12 +1419,19 @@ async function processCreamyLayer(
   const syncOpts: SyncOptions = {
     phase: "creamy",
     limit,
+    since: request.options?.since,
   };
 
   let extracted: Array<Record<string, any>> = [];
 
   try {
     const syncResult = await universalSync(connector, connectorInstance, syncOpts);
+    job.coverage = syncResult.coverage;
+    job.hasMore = syncResult.next_cursor
+      ? true
+      : syncResult.coverage === "bounded"
+        ? undefined
+        : false;
 
     if (syncResult.entities.length > 0) {
       // The adapter decides what this tool emits. A department schema list
@@ -1437,31 +1455,18 @@ async function processCreamyLayer(
         `[Loader] No data returned from ${connector} for tenant ${job.tenantId}. ` +
           `This is normal for new or empty accounts.`
       );
-      // A completed pass over an empty surface is still materialized truth —
-      // stamp the anchor so cache resolution can serve "empty, fresh, complete".
-      const db = env.EDGE_DB;
-      if (db) {
-        await stampSpineReadAnchors(db, {
-          tenantId: job.tenantId,
-          workspaceId: "",
-          entityTypes,
-          complete: !syncResult.next_cursor,
-          producer: "loader:creamy",
-        }).catch((err: unknown) => {
-          console.warn(`[Loader] spine_read_cache anchor (non-fatal):`, err);
-        });
-      }
     }
   } catch (syncErr) {
-    // Sync adapter error — log it, don't generate fake records.
-    // The job will be marked as completed with 0 records.
     console.error(`[Loader] Sync adapter error for ${connector}:`, syncErr);
+    job.status = "failed";
     job.error = syncErr instanceof Error ? syncErr.message : String(syncErr);
+    await saveJob(env, job);
+    return;
   }
 
   // Update progress
   job.progress.processed = extracted.length;
-  job.progress.percentage = 100;
+  job.extractedCount = extracted.length;
   await saveJob(env, job);
 
   // Hand extracted rows to the normalizer. Spine Fabric is written there.
@@ -1485,27 +1490,13 @@ async function processCreamyLayer(
     }
   }
 
-  // Mark job complete
-  job.status = "completed";
-  job.extractedCount = extracted.length;
-  job.completedAt = new Date().toISOString();
+  // Queue acknowledgement is extraction completion, not a Spine commit.
+  // Only Pipeline's successful materialization may stamp read-cache anchors.
+  job.status = "extracted";
+  job.progress.percentage = 100;
+  job.extractedAt = new Date().toISOString();
   await saveJob(env, job);
-
-  // E2E-G07: Stamp spine_read_cache anchor on successful materialization pass
-  const edgeDb = env.EDGE_DB;
-  if (edgeDb && entityTypes.length > 0) {
-    await stampSpineReadAnchors(edgeDb, {
-      tenantId: job.tenantId,
-      workspaceId: "",
-      entityTypes,
-      complete: true,
-      producer: "loader:creamy",
-    }).catch((err: unknown) => {
-      console.warn(`[Loader] spine_read_cache anchor on job completion (non-fatal):`, err);
-    });
-  }
-
-  console.log(`[Loader] Creamy layer complete for job ${job.jobId}: ${extracted.length} records`);
+  console.log(`[Loader] Initial extraction queued for ${job.jobId}: ${extracted.length} records`);
 }
 
 // ───────────────────────────────────────────────────────────────────────
@@ -1827,80 +1818,9 @@ function buildConnectorInstance(
     // Other provider methods are handled via optional chaining in sync adapters
   };
 
-  if (provider === "github" && accessToken) {
-    // Return a thin wrapper + the real GitHubConnector for syncGitHub to use directly.
-    // This enables real creamy + delta fetches for GitHub (Nango token path).
-    try {
-      const gh = createGitHubConnector({ token: accessToken });
-      return {
-        ...base,
-        // High-level names expected by sync adapters (and direct)
-        listRepos: (p?: any) => gh.listRepos(p),
-        getRepos: (p?: any) => gh.listRepos(p),
-        listIssues: (owner?: string, repo?: string, p?: any) => {
-          if (owner && repo) return gh.listIssues(owner, repo, p);
-          // Fallback for no-arg callers: sample top repos
-          return (async () => {
-            const rs = await gh.listRepos({ per_page: 5 });
-            const out: any[] = [];
-            for (const r of (rs || []).slice(0, 3)) {
-              const full = r.full_name;
-              if (!full) continue;
-              const [o, n] = full.split("/");
-              if (o && n) {
-                try {
-                  out.push(...(await gh.listIssues(o, n, { per_page: 5, state: "all" })));
-                } catch {}
-              }
-            }
-            return out;
-          })();
-        },
-        getIssues: (o?: string, r?: string, p?: any) => (base as any).listIssues(o, r, p),
-        listPullRequests: (owner?: string, repo?: string, p?: any) => {
-          if (owner && repo) return gh.listPullRequests(owner, repo, p);
-          return (async () => {
-            const rs = await gh.listRepos({ per_page: 5 });
-            const out: any[] = [];
-            for (const r of (rs || []).slice(0, 3)) {
-              const full = r.full_name;
-              if (!full) continue;
-              const [o, n] = full.split("/");
-              if (o && n) {
-                try {
-                  out.push(...(await gh.listPullRequests(o, n, { per_page: 5, state: "all" })));
-                } catch {}
-              }
-            }
-            return out;
-          })();
-        },
-        getPullRequests: (o?: string, r?: string, p?: any) =>
-          (base as any).listPullRequests(o, r, p),
-        listCommits: (owner?: string, repo?: string, p?: any) => {
-          if (owner && repo) return gh.listCommits(owner, repo, p);
-          return (async () => {
-            const rs = await gh.listRepos({ per_page: 3 });
-            const out: any[] = [];
-            for (const r of (rs || []).slice(0, 2)) {
-              const full = r.full_name;
-              if (!full) continue;
-              const [o, n] = full.split("/");
-              if (o && n) {
-                try {
-                  out.push(...(await gh.listCommits(o, n, { per_page: 5 })));
-                } catch {}
-              }
-            }
-            return out;
-          })();
-        },
-        getCommits: () => (base as any).listCommits(),
-      };
-    } catch (e) {
-      // fallthrough to base token; syncGitHub will also try to construct
-    }
-  }
+  // syncGitHub constructs the real client from this token. Do not supply
+  // no-argument aliases that silently swallow provider errors or call missing methods.
+  if (provider === "github" && accessToken) return base;
 
   // Google Sheets methods (existing)
   base.listSpreadsheets = accessToken
