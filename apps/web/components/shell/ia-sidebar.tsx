@@ -22,7 +22,7 @@ import Link from "next/link";
 import { Fragment, useId, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
-  Activity, BarChart3, Bell, Bookmark, BookOpen, Bot, Boxes, BriefcaseBusiness, Building2, Cable,
+  Activity, BarChart3, Bell, BookOpen, Bot, Boxes, BriefcaseBusiness, Building2, Cable,
   CalendarDays, CheckSquare2, ChevronDown, CircleDollarSign, CircleUser, Cpu, CreditCard, Database,
   FileText, GitMerge, Globe, HelpCircle, History, Home, Inbox, Key, Layers, Layers3,
   ListTodo, Lock, LogOut, Mail, MessageCircle, MessageSquare, Network, NotebookPen, Phone,
@@ -623,22 +623,17 @@ function resolveAuthorizedDomainViews(accessibleDomains: readonly string[]): { i
 
 const SHELL_DOMAIN_OVERRIDE_MAP: Record<string, string> = {
   product: "productengineering",
-  operations: "founderops",
-  ops: "founderops",
-  businessops: "founderops",
-  bizops: "founderops",
 };
 
 function resolveShellDomainId(raw?: string | null): string | null {
   if (!raw || typeof raw !== "string") return null;
   const norm = raw.trim().toLowerCase().replaceAll("_", "-");
-  if (!norm || norm === "personal" || norm === "team" || norm === "organization") return null;
+  if (!norm || norm === "team" || norm === "organization") return null;
   const aliased = Object.prototype.hasOwnProperty.call(DOMAIN_ALIAS_MAP, norm)
     ? DOMAIN_ALIAS_MAP[norm]
     : (resolveOperationalProjection(norm) ?? norm);
   const canonicalCandidate = SHELL_DOMAIN_OVERRIDE_MAP[aliased] ?? aliased;
-  const menu = domainShellWorkMenu(canonicalCandidate);
-  return menu ? menu.domainId : null;
+  return canonicalCandidate;
 }
 
 function resolveActiveDomainShellMenu(
@@ -647,12 +642,13 @@ function resolveActiveDomainShellMenu(
   departmentSlug?: string | null,
   accessibleDomains?: readonly string[]
 ): DomainShellWorkMenu | null {
-  const candidates = [
-    domainFromPath,
-    projectionId,
-    departmentSlug,
-    ...(accessibleDomains ?? []),
-  ];
+  // An explicit workbench without a full menu keeps its own native navigation.
+  // Never borrow another granted domain's menu for the current workbench.
+  for (const selected of [domainFromPath, projectionId, departmentSlug]) {
+    const resolved = resolveShellDomainId(selected);
+    if (resolved) return domainShellWorkMenu(resolved);
+  }
+  const candidates = accessibleDomains ?? [];
   for (const candidate of candidates) {
     const resolved = resolveShellDomainId(candidate);
     if (resolved) {
@@ -806,9 +802,9 @@ function BlueprintSidebarContent({
   className,
   pathname,
   profile,
-  profileState,
+  profileState: _profileState,
   department,
-  canAdminister,
+  canAdminister: _canAdminister,
   navSummary,
   accessibleDomains,
 }: {
@@ -830,13 +826,21 @@ function BlueprintSidebarContent({
   const searchParams = useSearchParams();
   const currentTab = searchParams?.get("tab") || "agents";
   const isWorkActive = pathname.startsWith("/workspace/work") || pathname === "/workspace/my-work";
-  const workItems = workNavItems(profile);
   const orgDomains = resolveAuthorizedDomainViews(accessibleDomains);
 
   const workPathSegments = pathname.startsWith("/workspace/work/")
     ? pathname.slice("/workspace/work/".length).split("/").filter(Boolean)
     : [];
   const domainFromPath = resolveShellDomainId(workPathSegments[0]);
+  const workItems = domainFromPath && resolveShellDomainId(profile?.projectionId) !== domainFromPath
+    ? [] : workNavItems(profile);
+  const twinDomain = domainFromPath ?? resolveShellDomainId(profile?.projectionId);
+  function twinHref(tab?: string) {
+    const params = new URLSearchParams();
+    if (tab) params.set("tab", tab);
+    if (twinDomain) params.set("projection", twinDomain);
+    return `/workspace/twin${params.size ? `?${params}` : ""}`;
+  }
   const isDomainWorkRoute = Boolean(domainFromPath);
   const isTeamSubroute = isDomainWorkRoute && workPathSegments[1] === "team";
   const isOrgSubroute = isDomainWorkRoute && workPathSegments[1] === "organization";
@@ -1359,7 +1363,7 @@ function BlueprintSidebarContent({
 
         {/* 4. Lower Navigation Items: My Twin, Platform, Admin */}
         <BlueprintCollapsibleNavItem
-          href="/workspace/twin"
+          href={twinHref()}
           label="My Twin"
           icon={Sparkles}
           active={pathname === "/workspace/twin" || pathname.startsWith("/workspace/twin")}
@@ -1367,103 +1371,103 @@ function BlueprintSidebarContent({
           defaultExpanded={pathname.startsWith("/workspace/twin")}
         >
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=agents"
+            href={twinHref("agents")}
             label="Agents"
             icon={Bot}
             active={pathname === "/workspace/twin" && (currentTab === "agents" || currentTab === "agent-fleet")}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=ai-models"
+            href={twinHref("ai-models")}
             label="AI Models"
             icon={Cpu}
             active={pathname === "/workspace/twin" && currentTab === "ai-models"}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=knowledge"
+            href={twinHref("knowledge")}
             label="Knowledge"
             icon={BookOpen}
             active={pathname === "/workspace/twin" && (currentTab === "knowledge" || currentTab === "host-estate")}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=connected"
+            href={twinHref("connected")}
             label="Connected Estate"
             icon={Globe}
             active={pathname === "/workspace/twin" && currentTab === "connected"}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=mcp"
+            href={twinHref("mcp")}
             label="MCP Tools"
             icon={Boxes}
             active={pathname === "/workspace/twin" && (currentTab === "mcp" || currentTab === "capabilities-mcp")}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=workflows"
+            href={twinHref("workflows")}
             label="Workflows"
             icon={Workflow}
             active={pathname === "/workspace/twin" && (currentTab === "workflows" || currentTab === "active-work")}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=automation"
+            href={twinHref("automation")}
             label="Automation"
             icon={Zap}
             active={pathname === "/workspace/twin" && currentTab === "automation"}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=memory"
+            href={twinHref("memory")}
             label="Memory"
             icon={Database}
             active={pathname === "/workspace/twin" && currentTab === "memory"}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=continuity"
+            href={twinHref("continuity")}
             label="Continuity"
             icon={RefreshCw}
             active={pathname === "/workspace/twin" && (currentTab === "continuity" || currentTab === "memory-continuity")}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=capability"
+            href={twinHref("capability")}
             label="Capabilities"
             icon={Layers3}
             active={pathname === "/workspace/twin" && currentTab === "capability"}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=governance"
+            href={twinHref("governance")}
             label="Governance"
             icon={Lock}
             active={pathname === "/workspace/twin" && currentTab === "governance"}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=api-keys"
+            href={twinHref("api-keys")}
             label="API Keys"
             icon={Key}
             active={pathname === "/workspace/twin" && currentTab === "api-keys"}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=skills"
+            href={twinHref("skills")}
             label="Skills"
             icon={Sparkles}
             active={pathname === "/workspace/twin" && currentTab === "skills"}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=plugins"
+            href={twinHref("plugins")}
             label="Plugins"
             icon={Puzzle}
             active={pathname === "/workspace/twin" && currentTab === "plugins"}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=proposals"
+            href={twinHref("proposals")}
             label="Proposals"
             icon={FileText}
             active={pathname === "/workspace/twin" && currentTab === "proposals"}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=executions"
+            href={twinHref("executions")}
             label="Executions"
             icon={Play}
             active={pathname === "/workspace/twin" && currentTab === "executions"}
           />
           <BlueprintSubNavItem
-            href="/workspace/twin?tab=handoff"
+            href={twinHref("handoff")}
             label="Handoff"
             icon={Send}
             active={pathname === "/workspace/twin" && currentTab === "handoff"}

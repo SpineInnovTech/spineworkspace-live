@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orgSpineNav, workProfileEntryPath, workProfileFromMetadata } from "./work-profile";
+import { orgSpineNav, workProfileHomePath, workProfileEntryPath, workProfileFromMetadata } from "./work-profile";
 const sales = { role: "sales-rep" as const, projectionId: "sales" };
 describe("saved role entry intent", () => {
   it("keeps shared workspace and same-role view destinations", () => {
@@ -19,4 +19,11 @@ describe("saved role entry intent", () => {
       id: "founderops", label: "Founder", href: "/workspace/work/founderops/company-overview",
     });
   });
+});
+
+it.each([["tam", "technical-account-success"], ["content", "content"], ["service", "service"], ["ops", "ops"]])("keeps the %s profile distinct", (role, projectionId) => {
+  expect(workProfileFromMetadata({ work_profile: { role, projectionId: "account-success" } })).toEqual({ role, projectionId });
+});
+it("opens Personal at the actual Notes workbench", () => {
+  expect(workProfileHomePath({ role: "personal", projectionId: "personal" })).toBe("/workspace/personal/notes");
 });

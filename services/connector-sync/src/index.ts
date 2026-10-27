@@ -104,7 +104,14 @@ async function updateSyncCheckpoint(
   if (!env.DB) return;
 
   // Known, fixed column names (no user input) — safe to interpolate into SET.
-  const allowedKeys = ["status", "last_cursor", "records_processed", "error", "completed_at"];
+  const allowedKeys = [
+    "status",
+    "cursor_value",
+    "records_processed",
+    "records_written",
+    "error",
+    "completed_at",
+  ];
   const cols: string[] = [];
   const binds: unknown[] = [];
   for (const [key, value] of Object.entries(updates)) {
@@ -214,6 +221,10 @@ interface ConnectorStatus {
   status: "healthy" | "syncing" | "error" | "not_configured" | "needs_reauth";
   lastSyncStarted?: string;
   lastSyncCompleted?: string;
+  lastSuccessfulSyncStarted?: string;
+  activeExtractedCount?: number;
+  initial_load?: { status: string };
+  syncCoverage?: "bounded";
   last_creamy_at?: string;
   last_full_sync_at?: string;
   entitiesSynced?: number;
@@ -222,9 +233,13 @@ interface ConnectorStatus {
   entity_cursors?: Record<string, string>;
   last_full_entity?: string;
   last_full_entity_cursor?: string;
+  phase?: SyncQueueMessage["phase"];
+  lastSyncHeartbeat?: string;
+  active_job?: SyncQueueMessage;
+  lastCompletedJobId?: string;
 }
 
-const DEFAULT_FULL_SYNC_DELAY_HOURS = 36; // mid-point of the 24–48h Full-hydration window
+const DEFAULT_FULL_SYNC_DELAY_HOURS = 0; // background work starts on the next scheduler sweep
 
 /**
  * KV TTL for connector status entries.
@@ -242,8 +257,8 @@ function normalizeSyncPhase(value?: string): SyncPhase | undefined {
 }
 
 function getFullSyncDelayMs(env: Bindings): number {
-  const hours = Number(env.FULL_SYNC_DELAY_HOURS || DEFAULT_FULL_SYNC_DELAY_HOURS);
-  const safeHours = Number.isFinite(hours) && hours > 0 ? hours : DEFAULT_FULL_SYNC_DELAY_HOURS;
+  const hours = Number(env.FULL_SYNC_DELAY_HOURS ?? DEFAULT_FULL_SYNC_DELAY_HOURS);
+  const safeHours = Number.isFinite(hours) && hours >= 0 ? hours : DEFAULT_FULL_SYNC_DELAY_HOURS;
   return safeHours * 60 * 60 * 1000;
 }
 
@@ -258,7 +273,7 @@ const PROVIDER_ENTITY_MAP: Record<ProviderType, string[]> = {
   stripe: ["account", "subscription", "invoice"],
   quickbooks: ["account", "invoice"],
   chargebee: ["account", "subscription", "invoice"],
-  github: ["project", "ticket"],
+  github: ["repository", "task", "pull_request", "activity"],
   "google-analytics": ["interaction_event"],
   mixpanel: ["interaction_event"],
   linear: ["ticket"],
@@ -418,17 +433,13 @@ app.post("/api/sync/:tenantId", async (c) => {
       ? body.entities
       : await resolveSchemaEntityTypes(c.env, tenantId, provider);
 
-  // Delta: use lastSyncCompleted as since when available
-  let since: string | undefined;
-  if (phase) {
-    since = undefined; // initial load (creamy/full) does not use since
-  } else if (fullSync) {
-    since = undefined;
-  } else {
-    const statusRaw = await c.env.CONNECTOR_STATUS.get(`sync:${tenantId}:${provider}`);
-    const status = statusRaw ? (JSON.parse(statusRaw) as ConnectorStatus) : null;
-    since = status?.lastSyncCompleted ?? new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const status = await getStatus(c.env.CONNECTOR_STATUS, tenantId, provider);
+  if (status?.active_job) {
+    return c.json({ message: "Sync already in progress", jobId: status.active_job.job_id }, 202);
   }
+  // Use the beginning of the last successful run so changes made while paging
+  // are included next time. Legacy states without a watermark replay safely.
+  const since = phase || fullSync ? undefined : status?.lastSuccessfulSyncStarted;
 
   const syncMsg = buildSyncMessage({
     tenantId,
@@ -440,20 +451,18 @@ app.post("/api/sync/:tenantId", async (c) => {
     limit,
   });
 
-  await c.env.SYNC_QUEUE.send(syncMsg);
-
-  await updateStatus(c.env.CONNECTOR_STATUS, tenantId, provider, {
-    provider,
-    status: "syncing",
-    lastSyncStarted: new Date().toISOString(),
-  });
+  try {
+    await enqueueNewRun(c.env, syncMsg);
+  } catch {
+    return c.json({ error: "sync_queue_unavailable", jobId: syncMsg.job_id }, 503);
+  }
 
   return c.json({
     message: "Sync job queued",
     tenantId,
     provider,
     entities,
-    phase: phase ?? "delta",
+    phase: syncMsg.phase,
     since,
     fullSync,
     jobId: syncMsg.job_id,
@@ -496,167 +505,243 @@ app.get("/api/status/:tenantId/:provider", async (c) => {
 // Queue consumer — processes sync jobs for any provider
 // ───────────────────────────────────────────────────────────────────────
 
+function completedJobKey(job: SyncQueueMessage): string {
+  return `sync-completed:${job.tenant_id}:${job.provider}:${job.job_id}`;
+}
+
+function samePage(a: SyncQueueMessage, b: SyncQueueMessage): boolean {
+  return a.cursor === b.cursor && JSON.stringify(a.entity_types) === JSON.stringify(b.entity_types);
+}
+
+async function enqueueNewRun(env: Bindings, job: SyncQueueMessage): Promise<void> {
+  const now = new Date().toISOString();
+  // Persist the recoverable envelope before delivery; a fast consumer must not
+  // have its completed status overwritten by the producer.
+  await updateStatus(env.CONNECTOR_STATUS, job.tenant_id, job.provider as ProviderType, {
+    provider: job.provider as ProviderType,
+    status: "syncing",
+    phase: job.phase,
+    active_job: job,
+    activeExtractedCount: 0,
+    syncCoverage: undefined,
+    lastSyncStarted: now,
+    lastSyncHeartbeat: now,
+    error: undefined,
+  });
+  await env.SYNC_QUEUE.send(job);
+}
+
+async function applyFinalStatus(
+  env: Bindings,
+  job: SyncQueueMessage,
+  serialized: string
+): Promise<void> {
+  const outcome = JSON.parse(serialized) as ConnectorStatus;
+  await updateStatus(env.CONNECTOR_STATUS, job.tenant_id, job.provider as ProviderType, {
+    ...outcome,
+    active_job: undefined,
+    activeExtractedCount: undefined,
+    entity_cursors: {},
+    last_full_entity: undefined,
+    last_full_entity_cursor: undefined,
+    error: outcome.error,
+  });
+}
+
 async function processSyncJob(job: SyncQueueMessage, env: Bindings): Promise<void> {
   const tenantId = job.tenant_id;
   const provider = job.provider as ProviderType;
-  const existingStatus = await getStatus(env.CONNECTOR_STATUS, tenantId, provider);
-  const entityCursors = { ...(existingStatus?.entity_cursors || {}) };
-
-  // Schema-driven: resolve entity types if not already provided in the job
-  const entities =
-    job.entity_types && job.entity_types.length > 0
-      ? job.entity_types
-      : await resolveSchemaEntityTypes(env, tenantId, provider);
-
-  if (entities.length === 0) {
-    console.warn(
-      `[ConnectorSync] No entity types for ${provider} (tenant ${tenantId}). ` +
-        `Check tenant_spine_config.`
-    );
+  const existing = await getStatus(env.CONNECTOR_STATUS, tenantId, provider);
+  const completion = await env.CONNECTOR_STATUS.get(completedJobKey(job));
+  if (completion) {
+    // Recover a crash between the completion marker and the status write, but
+    // never overwrite a subsequent run when an old delivery arrives late.
+    if (existing?.active_job?.job_id === job.job_id) {
+      await applyFinalStatus(env, job, completion);
+    }
     return;
   }
-
-  const isFullSync = job.phase === "full";
-  let totalSynced = 0;
-  let lastFullEntity = existingStatus?.last_full_entity;
-  let lastFullEntityCursor = existingStatus?.last_full_entity_cursor;
-
-  for (const entityType of entities) {
-    // Write a durable sync checkpoint before starting this entity type
-    const checkpointId = await writeSyncCheckpoint(env, {
-      tenantId,
-      provider,
-      entityType,
-      phase: job.phase || "delta",
-      jobId: job.job_id,
-      cursor: job.cursor,
-    });
-
-    try {
-      const entityCursor =
-        job.cursor ||
-        (Object.prototype.hasOwnProperty.call(entityCursors, entityType)
-          ? entityCursors[entityType]
-          : undefined);
-      const res = await env.CONNECTOR.fetch(
-        new Request(`http://connector/api/v1/connector/sync/${provider}/${entityType}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-tenant-id": tenantId,
-          },
-          body: JSON.stringify({
-            ...(job.phase === "creamy" ? { phase: "creamy" } : {}),
-            since: job.since,
-            full_sync: isFullSync,
-            cursor: entityCursor,
-            limit: job.limit,
-          }),
-        })
-      );
-
-      if (res.ok) {
-        const data = (await res.json()) as {
-          synced?: number;
-          entities?: any[];
-          next_cursor?: string;
-        };
-        const synced = data.synced || data.entities?.length || 0;
-        totalSynced += synced;
-        const nextCursor = data.next_cursor;
-        if (nextCursor) {
-          entityCursors[entityType] = nextCursor;
-          lastFullEntity = entityType;
-          lastFullEntityCursor = nextCursor;
-
-          if (isFullSync) {
-            await env.SYNC_QUEUE.send(
-              buildSyncMessage({
-                tenantId,
-                provider,
-                entityTypes: [entityType],
-                phase: "full",
-                cursor: nextCursor,
-                jobId: job.job_id,
-                attempt: job.attempt,
-              })
-            );
-          }
-        } else if (isFullSync) {
-          delete entityCursors[entityType];
-          if (lastFullEntity === entityType) {
-            lastFullEntity = undefined;
-            lastFullEntityCursor = undefined;
-          }
-        }
-        // NOTE: The Connector service enqueues records into pipeline-process queue
-        // as part of the sync contract. This worker handles orchestration + status only.
-
-        console.log(
-          `[ConnectorSync] ${provider}/${entityType}: ${synced} entities for tenant ${tenantId}`
-        );
-
-        // Update durable checkpoint with progress
-        if (checkpointId) {
-          await updateSyncCheckpoint(env, checkpointId, {
-            records_processed: synced,
-            records_written: synced,
-            cursor_value: nextCursor || null,
-            status: nextCursor ? "partial" : "completed",
-            ...(nextCursor ? {} : { completed_at: new Date().toISOString() }),
-          });
-        }
-      } else {
-        const errText = await res.text().catch(() => "Unknown error");
-        console.error(`[ConnectorSync] ${provider}/${entityType} failed: ${res.status} ${errText}`);
-
-        // Mark checkpoint as failed
-        if (checkpointId) {
-          await updateSyncCheckpoint(env, checkpointId, {
-            status: "failed",
-            error: `HTTP ${res.status}: ${errText.slice(0, 200)}`,
-            completed_at: new Date().toISOString(),
-          });
-        }
-
-        if (res.status === 401 || res.status === 403) {
-          await updateStatus(env.CONNECTOR_STATUS, tenantId, provider, {
-            provider,
-            status: "needs_reauth",
-            error: "Authentication expired or revoked",
-            lastSyncCompleted: new Date().toISOString(),
-          });
-          return;
-        }
-      }
-    } catch (err: any) {
-      console.error(`[ConnectorSync] ${provider}/${entityType} error: ${err.message}`);
-
-      // Mark checkpoint as failed on exception
-      if (checkpointId) {
-        await updateSyncCheckpoint(env, checkpointId, {
-          status: "failed",
-          error: err.message?.slice(0, 200),
-          completed_at: new Date().toISOString(),
-        });
-      }
+  if (existing?.lastCompletedJobId === job.job_id) return;
+  if (existing?.active_job) {
+    if (existing.active_job.job_id !== job.job_id) throw new Error("sync_run_busy");
+    if (!samePage(existing.active_job, job)) {
+      await env.SYNC_QUEUE.send(existing.active_job);
+      return;
     }
   }
-
-  const now = new Date().toISOString();
-  const nextSyncDue = new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString();
+  const entities = job.entity_types?.length
+    ? job.entity_types
+    : await resolveSchemaEntityTypes(env, tenantId, provider);
+  if (!entities.length) throw new Error("sync_entity_types_unavailable");
+  const phase = job.phase || "delta";
+  const isFullSync = phase === "full";
+  const continuing = existing?.active_job?.job_id === job.job_id;
+  const started = (continuing && existing.lastSyncStarted) || new Date().toISOString();
+  const previousCount = continuing ? existing.activeExtractedCount || 0 : 0;
   await updateStatus(env.CONNECTOR_STATUS, tenantId, provider, {
     provider,
-    status: "healthy",
-    lastSyncCompleted: now,
-    ...(job.phase === "creamy" ? { last_creamy_at: now } : {}),
-    ...(isFullSync ? { last_full_sync_at: now } : {}),
-    entitiesSynced: totalSynced,
-    nextSyncDue,
-    entity_cursors: entityCursors,
-    last_full_entity: lastFullEntity,
-    last_full_entity_cursor: lastFullEntityCursor,
+    status: "syncing",
+    phase,
+    active_job: job,
+    activeExtractedCount: previousCount,
+    lastSyncStarted: started,
+    lastSyncHeartbeat: new Date().toISOString(),
+    error: undefined,
   });
+  // One source page per delivery bounds each unit of background work and makes
+  // both page and entity boundaries resumable.
+  const entityType = entities[0];
+  const checkpointId = await writeSyncCheckpoint(env, {
+    tenantId,
+    provider,
+    entityType,
+    phase,
+    jobId: job.job_id,
+    cursor: job.cursor,
+  });
+  try {
+    const response = await env.CONNECTOR.fetch(
+      new Request(`http://connector/api/v1/connector/sync/${provider}/${entityType}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
+        body: JSON.stringify({
+          phase,
+          since: job.since,
+          full_sync: isFullSync,
+          cursor: job.cursor,
+          limit: job.limit,
+        }),
+      })
+    );
+    if (!response.ok) {
+      if (checkpointId)
+        await updateSyncCheckpoint(env, checkpointId, {
+          status: "failed",
+          error: `HTTP ${response.status}`,
+        });
+      if (response.status === 401 || response.status === 403) {
+        await updateStatus(env.CONNECTOR_STATUS, tenantId, provider, {
+          provider,
+          status: "needs_reauth",
+          active_job: undefined,
+          activeExtractedCount: undefined,
+          error: "Authentication expired or revoked",
+          lastSyncHeartbeat: new Date().toISOString(),
+        });
+        return;
+      }
+      throw new Error(`sync_upstream_${response.status}`);
+    }
+    const result = (await response.json()) as {
+      synced?: number;
+      entities?: unknown[];
+      next_cursor?: string;
+      coverage?: "bounded";
+    };
+    const extracted =
+      typeof result.synced === "number" ? result.synced : result.entities?.length || 0;
+    const totalExtracted = previousCount + extracted;
+    if (result.coverage === "bounded" && phase !== "creamy") {
+      // Keep the usable sample, but stop this unsupported traversal. Retrying
+      // the same bounded adapter cannot establish full source coverage.
+      const incomplete: ConnectorStatus = {
+        provider,
+        status: "error",
+        phase,
+        syncCoverage: "bounded",
+        error: "Source adapter supports an initial sample; complete sync is unavailable",
+        entitiesSynced: totalExtracted,
+        active_job: undefined,
+        activeExtractedCount: undefined,
+        lastSyncHeartbeat: new Date().toISOString(),
+        entity_cursors: {},
+        last_full_entity: undefined,
+        last_full_entity_cursor: undefined,
+      };
+      if (checkpointId)
+        await updateSyncCheckpoint(env, checkpointId, {
+          status: "partial",
+          records_processed: extracted,
+          error: "source_coverage_bounded",
+        });
+      await env.CONNECTOR_STATUS.put(completedJobKey(job), JSON.stringify(incomplete), {
+        expirationTtl: STATUS_KV_TTL_SECONDS,
+      });
+      await updateStatus(env.CONNECTOR_STATUS, tenantId, provider, incomplete);
+      return;
+    }
+    const nextCursor = result.next_cursor;
+    if (nextCursor && nextCursor === job.cursor) throw new Error("sync_cursor_did_not_advance");
+    // Queued extraction is not evidence of canonical writes.
+    if (checkpointId)
+      await updateSyncCheckpoint(env, checkpointId, {
+        records_processed: extracted,
+        cursor_value: nextCursor || null,
+        status: nextCursor ? "partial" : "completed",
+        ...(!nextCursor ? { completed_at: new Date().toISOString() } : {}),
+      });
+    const remainingEntities = nextCursor && phase !== "creamy" ? entities : entities.slice(1);
+    if (remainingEntities.length) {
+      const continuation: SyncQueueMessage = {
+        ...job,
+        entity_types: remainingEntities,
+        cursor: nextCursor && phase !== "creamy" ? nextCursor : undefined,
+        message_id: crypto.randomUUID(),
+        enqueued_at: new Date().toISOString(),
+      };
+      await updateStatus(env.CONNECTOR_STATUS, tenantId, provider, {
+        provider,
+        status: "syncing",
+        phase,
+        active_job: continuation,
+        activeExtractedCount: totalExtracted,
+        lastSyncHeartbeat: new Date().toISOString(),
+        entitiesSynced: totalExtracted,
+        entity_cursors: continuation.cursor ? { [entityType]: continuation.cursor } : {},
+        last_full_entity: isFullSync ? remainingEntities[0] : undefined,
+        last_full_entity_cursor: isFullSync ? continuation.cursor : undefined,
+      });
+      try {
+        await env.SYNC_QUEUE.send(continuation);
+      } catch {
+        throw new Error("sync_continuation_delivery_failed");
+      }
+      return;
+    }
+    const now = new Date().toISOString();
+    const completed: ConnectorStatus = {
+      provider,
+      status: "healthy",
+      phase,
+      lastSyncCompleted: now,
+      lastSyncHeartbeat: now,
+      ...(phase === "creamy" ? { last_creamy_at: now } : { lastSuccessfulSyncStarted: started }),
+      ...(isFullSync ? { last_full_sync_at: now } : {}),
+      entitiesSynced: totalExtracted,
+      nextSyncDue: new Date(
+        Date.now() + (phase === "creamy" ? getFullSyncDelayMs(env) : 6 * 60 * 60 * 1000)
+      ).toISOString(),
+      active_job: undefined,
+      activeExtractedCount: undefined,
+      lastCompletedJobId: job.job_id,
+      syncCoverage: undefined,
+      entity_cursors: {},
+      last_full_entity: undefined,
+      last_full_entity_cursor: undefined,
+      error: undefined,
+    };
+    await env.CONNECTOR_STATUS.put(completedJobKey(job), JSON.stringify(completed), {
+      expirationTtl: STATUS_KV_TTL_SECONDS,
+    });
+    await updateStatus(env.CONNECTOR_STATUS, tenantId, provider, completed);
+  } catch (error) {
+    if (checkpointId)
+      await updateSyncCheckpoint(env, checkpointId, {
+        status: "failed",
+        error: error instanceof Error ? error.message : "sync_failed",
+      });
+    throw error;
+  }
 }
 
 // ───────────────────────────────────────────────────────────────────────
@@ -684,6 +769,27 @@ async function handleScheduled(env: Bindings): Promise<void> {
     const tenantId = parts[1];
     const provider = parts[2] as ProviderType;
 
+    if (status.active_job) {
+      const heartbeat = Date.parse(status.lastSyncHeartbeat || status.lastSyncStarted || "");
+      if (Number.isFinite(heartbeat) && Date.now() - heartbeat < 30 * 60 * 1000) continue;
+      await updateStatus(env.CONNECTOR_STATUS, tenantId, provider, {
+        provider,
+        status: "syncing",
+        lastSyncHeartbeat: new Date().toISOString(),
+      });
+      await env.SYNC_QUEUE.send(status.active_job);
+      continue;
+    }
+    if (status.syncCoverage === "bounded") continue;
+    if (
+      !status.last_full_sync_at &&
+      status.initial_load &&
+      status.initial_load.status !== "extracted"
+    )
+      continue;
+    const due = Date.parse(status.nextSyncDue || "");
+    if (Number.isFinite(due) && due > Date.now()) continue;
+
     // Schema-driven: resolve entity types from schema config
     const entities = await resolveSchemaEntityTypes(env, tenantId, provider);
     if (entities.length === 0) {
@@ -707,14 +813,12 @@ async function handleScheduled(env: Bindings): Promise<void> {
         phase: "full",
       });
 
-      await env.SYNC_QUEUE.send(syncMsg);
+      await enqueueNewRun(env, syncMsg);
       console.log(`[ConnectorSync] Queued delayed full sync: ${provider} for tenant ${tenantId}`);
       continue;
     }
 
-    // Delta only: use lastSyncCompleted so we only fetch changes since last run
-    const since =
-      status.lastSyncCompleted ?? new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
+    const since = status.lastSuccessfulSyncStarted;
 
     const syncMsg = buildSyncMessage({
       tenantId,
@@ -723,7 +827,7 @@ async function handleScheduled(env: Bindings): Promise<void> {
       since,
     });
 
-    await env.SYNC_QUEUE.send(syncMsg);
+    await enqueueNewRun(env, syncMsg);
     console.log(`[ConnectorSync] Queued delta sync: ${provider} for tenant ${tenantId}`);
   }
 }
@@ -739,13 +843,7 @@ async function updateStatus(
   status: ConnectorStatus
 ): Promise<void> {
   const existing = await getStatus(kv, tenantId, provider);
-  const merged = {
-    ...(existing || {}),
-    ...status,
-    entity_cursors: status.entity_cursors ?? existing?.entity_cursors,
-    last_full_entity: status.last_full_entity ?? existing?.last_full_entity,
-    last_full_entity_cursor: status.last_full_entity_cursor ?? existing?.last_full_entity_cursor,
-  } as ConnectorStatus;
+  const merged = { ...(existing || {}), ...status } as ConnectorStatus;
 
   if (merged.entity_cursors && Object.keys(merged.entity_cursors).length === 0) {
     delete merged.entity_cursors;
@@ -809,13 +907,36 @@ export default {
       } catch (error: any) {
         console.error(`[ConnectorSync] Job failed:`, error.message);
         const job = message.body;
-        await updateStatus(env.CONNECTOR_STATUS, job.tenant_id, job.provider as ProviderType, {
-          provider: job.provider as ProviderType,
-          status: "error",
-          lastSyncCompleted: new Date().toISOString(),
-          error: error.message,
-          entitiesSynced: 0,
-        });
+        const latest = await getStatus(
+          env.CONNECTOR_STATUS,
+          job.tenant_id,
+          job.provider as ProviderType
+        );
+        const completion = await env.CONNECTOR_STATUS.get(completedJobKey(job));
+        if (completion) {
+          if (latest?.active_job?.job_id === job.job_id)
+            await applyFinalStatus(env, job, completion);
+          message.ack();
+          continue;
+        }
+        if (!latest?.active_job || latest.active_job.job_id === job.job_id) {
+          await updateStatus(env.CONNECTOR_STATUS, job.tenant_id, job.provider as ProviderType, {
+            provider: job.provider as ProviderType,
+            status: "error",
+            error: error.message,
+          });
+        }
+        // A persisted continuation survives a failed send. Retry that envelope,
+        // rather than acknowledging an older page without delivering its successor.
+        if (latest?.active_job?.job_id === job.job_id && !samePage(latest.active_job, job)) {
+          try {
+            await env.SYNC_QUEUE.send(latest.active_job);
+            message.ack();
+            continue;
+          } catch {
+            /* broker retry remains pending */
+          }
+        }
         message.retry();
       }
     }

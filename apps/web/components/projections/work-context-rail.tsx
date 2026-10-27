@@ -15,18 +15,14 @@ import {
   Calendar,
   Clock,
   ExternalLink,
-  FileCheck,
   FileText,
-  ShieldCheck,
   Sparkles,
   Target,
   User,
   X,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import type {
   AuthorizedProjectionPayload,
-  AuthorizedProposal,
 } from "@/components/projections/domain-view-shell";
 import type { ContextActionOwner } from "@/components/context-actions/context-action-slot";
 
@@ -240,15 +236,7 @@ export function WorkContextRail({
           <div className="mt-4 flex flex-col gap-2">
             <button
               type="button"
-              onClick={() => {
-                if (pendingProposal && onApproveProposal) {
-                  onApproveProposal(pendingProposal.id, {
-                    kind: pendingProposal.owner.kind,
-                    id: pendingProposal.owner.id,
-                  } as ContextActionOwner);
-                }
-                setReviewModalOpen(true);
-              }}
+              onClick={() => setReviewModalOpen(true)}
               className="inline-flex min-h-9 w-full items-center justify-center rounded-lg bg-[#0176D3] px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5CAB]"
             >
               Review plan

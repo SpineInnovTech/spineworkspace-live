@@ -9,7 +9,6 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Card } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { crossAuthLink, resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
@@ -26,7 +25,7 @@ function SignupContent() {
     return (
       <AuthHeroShell caption="Your workspace account is protected by One Auth.">
         <div role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-5">
-          <h2 className="font-semibold text-foreground">Sign-up is temporarily unavailable</h2>
+          <h1 className="font-semibold text-foreground">Sign-up is temporarily unavailable</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             The identity provider is not configured for this environment. No session has been created.
           </p>
@@ -36,19 +35,19 @@ function SignupContent() {
   }
 
   return (
-    <AuthHeroShell caption="Create an account to enter your authorized workspace.">
+    <AuthHeroShell caption="Create an account to open your workspace.">
 
       <div className="space-y-5">
         <div className="space-y-1">
-          <h2 className="text-lg font-semibold text-foreground">Create your workspace account</h2>
+          <h1 className="text-xl font-semibold text-foreground">Create your workspace account</h1>
           <p className="text-xs text-muted-foreground">
-            Sign in or sign up through an enabled identity provider. Connected apps can be discovered after entry.
+            Use your preferred sign-in method to continue.
           </p>
         </div>
 
-        <Card className="p-5 space-y-4 border-border">
+        <div className="space-y-4">
           <DescopeSignIn next={next} />
-        </Card>
+        </div>
 
         <div className="text-center text-xs text-muted-foreground space-y-2">
           <p>

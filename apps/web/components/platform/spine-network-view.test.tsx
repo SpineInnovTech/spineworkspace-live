@@ -53,10 +53,10 @@ describe("SpineNetworkView", () => {
   it("navigates to S6 Runtime Verification tab and executes live 4-path workflow", async () => {
     render(<SpineNetworkView />);
 
-    const s6Tab = screen.getByRole("button", { name: "S6 Runtime Verification" });
+    const s6Tab = screen.getByRole("button", { name: "Runtime Verification" });
     fireEvent.click(s6Tab);
 
-    expect(screen.getByText("Milestone S6: Multi-Path Runtime Verification & Durable Orchestration")).toBeDefined();
+    expect(screen.getByText("Multi-Path Runtime Verification & Durable Orchestration")).toBeDefined();
     expect(screen.getByText("Path A: Live Host")).toBeDefined();
     expect(screen.getByText("Path B: Spine Fabric")).toBeDefined();
     expect(screen.getByText("Path C: ACIE / RAG")).toBeDefined();
@@ -65,7 +65,7 @@ describe("SpineNetworkView", () => {
     expect(screen.getByText("6/6 Guarantees Active")).toBeDefined();
 
     // Trigger execution
-    const runBtn = screen.getByText("Run Live S6 Workflow");
+    const runBtn = screen.getByText("Run Live Workflow");
     fireEvent.click(runBtn);
 
     // Wait for execution completion

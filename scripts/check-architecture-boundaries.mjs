@@ -1133,8 +1133,9 @@ check(
     const violations = [];
     const resolverPath = join(
       ROOT,
-      "apps/web/components/l1/domain-view-runtime-resolver.tsx"
+      "apps/web/components/l1/domain-view-runtime-registry.tsx"
     );
+    if (!existsSync(resolverPath)) violations.push("Missing native domain view registry");
     if (existsSync(resolverPath)) {
       const resolverSrc = readFileSync(resolverPath, "utf-8");
       for (const requiredExport of [
@@ -1145,18 +1146,19 @@ check(
       ]) {
         if (!resolverSrc.includes(requiredExport)) {
           violations.push(
-            `apps/web/components/l1/domain-view-runtime-resolver.tsx: missing native view binding ${requiredExport}`
+            `apps/web/components/l1/domain-view-runtime-registry.tsx: missing native view binding ${requiredExport}`
           );
         }
       }
     }
 
-    const shellPath = join(ROOT, "apps/web/components/shell/app-shell.tsx");
+    const shellPath = join(ROOT, "apps/web/components/shell/ia-app-shell.tsx");
+    if (!existsSync(shellPath)) violations.push("Missing canonical application shell");
     if (existsSync(shellPath)) {
       const shellSrc = readFileSync(shellPath, "utf-8");
       if (!shellSrc.includes('data-testid="ia-app-shell"')) {
         violations.push(
-          'apps/web/components/shell/app-shell.tsx: must preserve data-testid="ia-app-shell"'
+          'apps/web/components/shell/ia-app-shell.tsx: must preserve data-testid="ia-app-shell"'
         );
       }
     }

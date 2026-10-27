@@ -59,6 +59,7 @@ import {
 import { cn } from "@/lib/utils";
 
 function projectionPayloadMatches(
+  expected: ResolvedProjectionProfile,
   view: ResolvedWorkView,
   payload: AuthorizedProjectionPayload
 ): boolean {
@@ -67,11 +68,17 @@ function projectionPayloadMatches(
   if (!profile?.dimensions || !payload.workbench || !payload.metadata) return false;
   return (
     profile.status === "configured" &&
+    expected.status === "configured" &&
+    profile.projectionId === expected.projectionId &&
+    profile.dimensions.tenantId === expected.dimensions.tenantId &&
+    profile.dimensions.workspaceId === expected.dimensions.workspaceId &&
+    profile.dimensions.principalId === expected.dimensions.principalId &&
+    profile.dimensions.policySnapshotId === expected.dimensions.policySnapshotId &&
     Boolean(profile.projectionId) &&
     profile.projectionId === payload.workbench.projection_id &&
     profile.dimensions.tenantId === payload.workbench.tenant_id &&
     profile.dimensions.workspaceId === payload.workbench.workspace_id &&
-    payload.metadata.source_tenants.includes(payload.workbench.tenant_id) &&
+    (payload.metadata.source_tenants.length > 0 && payload.metadata.source_tenants.every((tenant) => tenant === payload.workbench.tenant_id)) &&
     Boolean(selected) &&
     selected?.id === view.id &&
     selected?.path === view.path &&
@@ -552,9 +559,13 @@ export function WorkRegionSlots({
   readyResult?: Extract<ProjectionRouteResult, { status: "ready" }>;
   showModeBar?: boolean;
 }) {
+  const validProjection = projectionPayloadMatches(profile, view, authorizedPayload) &&
+    (!readyResult || (readyResult.authorityKey === authorityKey &&
+      projectionPayloadMatches(profile, view, readyResult.payload) &&
+      projectionPayloadMatches(readyResult.profile, readyResult.view, authorizedPayload)));
   useLayoutEffect(() => {
-    publishRoutedDepartmentProfile(profile);
-  }, [profile]);
+    if (validProjection) publishRoutedDepartmentProfile(profile);
+  }, [profile, validProjection]);
   const router = useRouter(),
     pathname = usePathname(),
     query = useSearchParams();
@@ -720,15 +731,7 @@ export function WorkRegionSlots({
         "Submitted for server review. Approval, execution and reconciliation remain pending.",
     };
   }
-  function openLibrary() {
-    const destination = workbenchModePath(path, "documents");
-    if (!destination) return;
-    const url = new URL(destination, window.location.origin);
-    url.searchParams.set("library", "blocks");
-    setPendingMode("documents");
-    router.replace(url.pathname + url.search, { scroll: false });
-  }
-  if (!projectionPayloadMatches(view, authorizedPayload))
+  if (!validProjection)
     return (
       <section role="status" aria-label="Authorized projection unavailable" className="p-8">
         <h2 className="text-xl font-semibold">Authorized projection unavailable</h2>

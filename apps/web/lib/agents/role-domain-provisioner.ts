@@ -1232,6 +1232,7 @@ export type CanonicalDomain =
   | "engineering"
   | "founder"
   | "operations"
+  | "ops"
   | "humanresources";
 
 /** Normalizes raw domain slugs and aliases into canonical domain keys */
@@ -1275,14 +1276,14 @@ const DOMAIN_ALIAS_MAP: Record<string, CanonicalDomain> = {
   executive: "founder-ops",
   ceo: "founder-ops",
   "business-intelligence": "founder-ops",
-  operations: "founder-ops",
-  bizops: "founder-ops",
-  businessops: "founder-ops",
-  "business-operations": "founder-ops",
-  ops: "founder-ops",
-  "it-admin": "founder-ops",
-  it: "founder-ops",
-  procurement: "founder-ops",
+  operations: "operations",
+  bizops: "operations",
+  businessops: "operations",
+  "business-operations": "operations",
+  ops: "ops",
+  "it-admin": "ops",
+  it: "ops",
+  procurement: "operations",
 
   // RevOps
   revops: "revops",
@@ -1365,8 +1366,9 @@ const ROLE_TO_DOMAIN_MAP: Record<string, CanonicalDomain> = {
   services: "service",
   marketing: "marketing",
   content: "content",
-  operations: "founder-ops",
-  bizops: "founder-ops",
+  operations: "operations",
+  bizops: "operations",
+  ops: "ops",
   hr: "human-resources",
   humanresources: "human-resources",
   "human-resources": "human-resources",
@@ -1456,6 +1458,10 @@ const DOMAIN_SKILL_PACKS: Record<CanonicalDomain, string[]> = {
     "@spineworkspace/skill-pack-full",
   ],
   operations: [
+    "@spineworkspace/skill-pack-core",
+    "@spineworkspace/skill-pack-mcp",
+  ],
+  ops: [
     "@spineworkspace/skill-pack-core",
     "@spineworkspace/skill-pack-mcp",
   ],
@@ -1703,6 +1709,17 @@ const DOMAIN_MCP_TOOLS: Record<CanonicalDomain, string[]> = {
     "approve_action",
   ],
   operations: [
+    "get_my_continuity",
+    "get_active_context",
+    "get_signals",
+    "get_changes",
+    "get_evidence",
+    "prepare_action",
+    "approve_action",
+    "store_in_spine",
+    "ask_twin",
+  ],
+  ops: [
     "get_my_continuity",
     "get_active_context",
     "get_signals",
@@ -4118,13 +4135,11 @@ const DOMAIN_WORKFLOWS_MAP: Record<CanonicalDomain, WorkflowDagDefinition[]> = {
     BUSINESS_WORKFLOW_DAGS["invoice-threeway-matching"],
   ],
   operations: [
-    BUSINESS_WORKFLOW_DAGS["vendor-spend-optimization"],
-    BUSINESS_WORKFLOW_DAGS["data-pipeline-freshness-audit"],
-    BUSINESS_WORKFLOW_DAGS["soc2-compliance-drift-audit"],
-    BUSINESS_WORKFLOW_DAGS["strategic-okr-alignment"],
-    BUSINESS_WORKFLOW_DAGS["investor-update-assembly"],
-    BUSINESS_WORKFLOW_DAGS["runway-burn-forecaster"],
-    BUSINESS_WORKFLOW_DAGS["cross-dept-health-audit"],
+    { ...BUSINESS_WORKFLOW_DAGS["vendor-spend-optimization"], domain: "operations" },
+  ],
+  ops: [
+    { ...BUSINESS_WORKFLOW_DAGS["data-pipeline-freshness-audit"], domain: "ops" },
+    { ...BUSINESS_WORKFLOW_DAGS["soc2-compliance-drift-audit"], domain: "ops" },
   ],
   "human-resources": [
     BUSINESS_WORKFLOW_DAGS["employee-onboarding-provisioning"],
@@ -4301,8 +4316,7 @@ export function resolveSpecialistAgentsForDomain(domain: CanonicalDomain | strin
       ];
     }
     case "founder-ops":
-    case "founder":
-    case "operations": {
+    case "founder": {
       const founderTwin = DOMAIN_SPECIALIZED_AGENTS.find((a) => a.id === "founder-twin");
       const biTwin = DOMAIN_SPECIALIZED_AGENTS.find(
         (a) => a.id === "business-intelligence-twin"
@@ -4320,6 +4334,10 @@ export function resolveSpecialistAgentsForDomain(domain: CanonicalDomain | strin
         OPERATIONS_BRIEFING_AGENT,
       ];
     }
+    case "operations":
+      return DOMAIN_SPECIALIZED_AGENTS.filter((agent) => agent.id === "operations-twin");
+    case "ops":
+      return DOMAIN_SPECIALIZED_AGENTS.filter((agent) => agent.id === "ops-twin");
     case "personal":
     case "general":
     default:
@@ -4343,8 +4361,10 @@ export function resolvePrimaryTwinForDomain(
     return specialists.find((a) => a.id === "engineering-twin") || specialists.find((a) => a.id === "product-twin");
   if (domain === "product-engineering")
     return specialists.find((a) => a.id === "engineering-twin") || specialists.find((a) => a.id === "product-twin");
-  if (domain === "founder-ops" || domain === "founder" || domain === "operations")
+  if (domain === "founder-ops" || domain === "founder")
     return specialists.find((a) => a.id === "founder-twin");
+  if (domain === "operations") return specialists.find((a) => a.id === "operations-twin");
+  if (domain === "ops") return specialists.find((a) => a.id === "ops-twin");
   if (domain === "revops") return specialists.find((a) => a.id === "revops-twin");
   if (domain === "marketing") return specialists.find((a) => a.id === "marketing-twin");
   if (domain === "content") return specialists.find((a) => a.id === "content-twin");

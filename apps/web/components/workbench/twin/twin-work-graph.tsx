@@ -45,7 +45,7 @@ export function TwinWorkGraph({ steps, onApproveStep, onRejectStep, className }:
           className="p-8 text-center text-xs text-muted-foreground border border-dashed rounded-xl bg-muted/10"
           data-testid="zero-fabrication-dag-empty"
         >
-          No active multi-agent execution steps in DAG (Rule R11: Zero fabrication). Assign a goal above or select an entity from Workbench to orchestrate specialized agents.
+          No active steps yet. Assign a goal or select a record from Workbench to get started.
         </div>
       ) : (
         <div className="space-y-3">

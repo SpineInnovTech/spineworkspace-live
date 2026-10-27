@@ -1,249 +1,172 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DiscoverOnboarding } from "./discover-onboarding";
-
-const searchParamsMock = vi.hoisted(() => ({ current: new URLSearchParams() }));
-const navigation = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
+const search = vi.hoisted(() => ({ current: new URLSearchParams() }));
+const navigation = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => navigation,
-  useSearchParams: () => searchParamsMock.current,
+  useSearchParams: () => search.current,
 }));
-
 afterEach(() => {
   cleanup();
-  searchParamsMock.current = new URLSearchParams();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+  vi.useRealTimers();
+  search.current = new URLSearchParams();
 });
-
-const choices = { availableWorkRoles: ["sales-rep", "cs-manager", "founder", "personal", "revops", "engineering"], workProfile: null };
-
-function fillContext() {
-  fireEvent.change(screen.getByRole("combobox", { name: "Industry" }), { target: { value: "saas" } });
+const sales = { role: "sales-rep", projectionId: "sales" };
+const choices = {
+  availableWorkRoles: ["sales-rep", "cs-manager", "founder"],
+  workProfile: null,
+  tenantName: "Northstar",
+};
+const ready = (domain = "sales") =>
+  Response.json({ state: { profileReady: true, profile: { department: domain } } });
+function fixture(existing: unknown = null) {
+  const fetcher = vi.fn(async (url: string, init?: RequestInit) =>
+    url.endsWith("/state")
+      ? ready()
+      : init?.method === "POST"
+        ? Response.json({ workProfile: sales })
+        : Response.json({ ...choices, workProfile: existing })
+  );
+  vi.stubGlobal("fetch", fetcher);
+  return fetcher;
 }
-
-describe("domain-driven onboarding without role picker (R4)", () => {
-  it("auto-derives default domain (account-success) and renders Selected Solution Workbench pill with zero role radio buttons", async () => {
-    const fetcher = vi.fn().mockResolvedValueOnce(Response.json(choices));
-    vi.stubGlobal("fetch", fetcher);
-
-    render(<DiscoverOnboarding />);
-
-    // Renders the solution workbench pill
-    expect(await screen.findByText("Selected Solution Workbench: Account Success")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Set up your workspace" })).toBeTruthy();
-
-    // Verifies manual role selection grid is completely removed
-    expect(screen.queryByRole("heading", { name: "Choose your work role" })).toBeNull();
-    expect(screen.queryByRole("radio", { name: "Customer Success" })).toBeNull();
-    expect(screen.queryByRole("radio", { name: "Sales Representative" })).toBeNull();
-    expect(screen.queryByRole("radio", { name: "Founder / Executive" })).toBeNull();
-
-    // Verifies Organization input and raw workspace display are removed
-    expect(screen.queryByLabelText(/Organization or personal workspace/i)).toBeNull();
-    expect(screen.queryByText(/Current workspace:/i)).toBeNull();
-  });
-
-  it("auto-derives domain from entryDomain prop and maps to default role on submit", async () => {
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce(Response.json(choices))
-      .mockResolvedValueOnce(Response.json({
-        tenantId: "dynamic-tenant",
-        workProfile: { role: "sales-rep", projectionId: "sales", industry: "saas" },
-        next: "/workspace/work/sales/dashboard",
-      }))
-      .mockResolvedValueOnce(Response.json({ hosts: [], externalAccounts: [] }));
-    vi.stubGlobal("fetch", fetcher);
-
-    render(<DiscoverOnboarding entryDomain="sales" />);
-
-    expect(await screen.findByText("Selected Solution Workbench: Sales")).toBeTruthy();
-
-    const saveButton = screen.getByRole("button", { name: "Continue to Workbench" });
-    expect((saveButton as HTMLButtonElement).disabled).toBe(true);
-
-    fillContext();
-    expect((saveButton as HTMLButtonElement).disabled).toBe(false);
-
-    fireEvent.click(saveButton);
-
-    await waitFor(() => {
-      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard");
-    });
-
-    expect(fetcher.mock.calls[1][0]).toBe("/api/onboarding/start-workspace");
-    const body = JSON.parse(fetcher.mock.calls[1][1].body);
-    expect(body).toEqual({
+describe("automatic workbench entry", () => {
+  it("prepares a new workspace without questions, fake preferences, or a connection instruction page", async () => {
+    const fetcher = fixture();
+    render(<DiscoverOnboarding entryDomain="sales" nextPath="/workspace/work/sales/pipeline" />);
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/pipeline")
+    );
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByRole("radio")).toBeNull();
+    const post = fetcher.mock.calls.find((c) => c[1]?.method === "POST")!;
+    expect(JSON.parse(post[1]!.body as string)).toEqual({
       role: "sales-rep",
-      industry: "saas",
       entryDomain: "sales",
     });
-
-    // Background non-blocking host discovery was fired
-    expect(fetcher.mock.calls[2][0]).toBe("/api/onboarding/host-discovery");
-    expect(navigation.refresh).toHaveBeenCalled();
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(navigation.replace.mock.calls.some((c) => c[0].startsWith("/onboarding/"))).toBe(false);
   });
-
-  it("auto-derives domain from nextPath URL and maps to canonical domain", async () => {
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce(Response.json(choices))
-      .mockResolvedValueOnce(Response.json({
-        tenantId: "dynamic-tenant",
-        workProfile: { role: "revops", projectionId: "revops", industry: "saas" },
-        next: "/workspace/work/revops/dashboard",
-      }))
-      .mockResolvedValueOnce(Response.json({ hosts: [], externalAccounts: [] }));
-    vi.stubGlobal("fetch", fetcher);
-
-    render(<DiscoverOnboarding nextPath="/workspace/work/revops/dashboard" />);
-
-    expect(await screen.findByText("Selected Solution Workbench: RevOps")).toBeTruthy();
-
-    fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
-
-    await waitFor(() => {
-      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/revops/dashboard");
-    });
-
-    expect(fetcher.mock.calls[1][0]).toBe("/api/onboarding/start-workspace");
-    const body = JSON.parse(fetcher.mock.calls[1][1].body);
-    expect(body).toEqual({
-      role: "revops",
-      industry: "saas",
-      entryDomain: "revops",
-    });
+  it("repairs progress for a saved profile without rewriting it", async () => {
+    const fetcher = fixture(sales);
+    render(<DiscoverOnboarding entryDomain="sales" nextPath="/workspace/work/sales/pipeline" />);
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/pipeline")
+    );
+    expect(fetcher.mock.calls.some((c) => c[1]?.method === "POST")).toBe(false);
   });
-
-  it("lets an authorized user preserve safe nextPath when provided", async () => {
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce(Response.json(choices))
-      .mockResolvedValueOnce(Response.json({
-        tenantId: "dynamic-tenant",
-        workProfile: { role: "sales-rep", projectionId: "sales", industry: "saas" },
-        next: "/workspace/work/sales/dashboard",
-      }))
-      .mockResolvedValueOnce(Response.json({ hosts: [], externalAccounts: [] }));
-    vi.stubGlobal("fetch", fetcher);
-
-    render(<DiscoverOnboarding nextPath="/workspace/settings" entryDomain="sales" />);
-    await screen.findByText("Selected Solution Workbench: Sales");
-
-    fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
-
-    await waitFor(() => {
-      expect(navigation.replace).toHaveBeenCalledWith("/workspace/settings");
-    });
+  it("uses the saved solution for generic entry instead of overwriting it with Account Success", async () => {
+    const fetcher = fixture(sales);
+    render(<DiscoverOnboarding nextPath="/workspace/my-work" />);
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/workspace/my-work"));
+    expect(fetcher.mock.calls.some((c) => c[1]?.method === "POST")).toBe(false);
+    expect(screen.getByText("Sales")).toBeTruthy();
   });
-
-  it("keeps a save failure on the onboarding form and displays alert without navigating", async () => {
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce(Response.json(choices))
-      .mockResolvedValueOnce(Response.json({ error: "work_profile_not_saved" }, { status: 503 }));
-    vi.stubGlobal("fetch", fetcher);
-
+  it("preserves existing context when changing solutions without changing the shared organization", async () => {
+    const fetcher = fixture({
+      role: "cs-manager",
+      projectionId: "account-success",
+      industry: "services",
+      organization: "Northstar",
+    });
     render(<DiscoverOnboarding entryDomain="sales" />);
-    await screen.findByText("Selected Solution Workbench: Sales");
-
-    fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
-
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalled());
+    expect(
+      JSON.parse(fetcher.mock.calls.find((c) => c[1]?.method === "POST")![1]!.body as string)
+    ).toEqual({
+      role: "sales-rep",
+      entryDomain: "sales",
+      industry: "services",
+      organization: "Northstar",
+    });
+  });
+  it("retries by reading durable state after an uncertain save, avoiding a repeated write", async () => {
+    let saved = false;
+    const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/state")) return ready();
+      if (init?.method === "POST") {
+        saved = true;
+        throw new TypeError("lost response");
+      }
+      return Response.json({ ...choices, workProfile: saved ? sales : null });
+    });
+    vi.stubGlobal("fetch", fetcher);
+    render(<DiscoverOnboarding entryDomain="sales" />);
     await screen.findByRole("alert");
     expect(navigation.replace).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard")
+    );
+    expect(fetcher.mock.calls.filter((c) => c[1]?.method === "POST")).toHaveLength(1);
   });
-
-  it("renders operating model selector for owner and persists selected category", async () => {
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce(Response.json({
-        availableWorkRoles: ["founder", "cs-manager"],
-        workProfile: null,
-        membershipRole: "owner",
-      }))
-      .mockResolvedValueOnce(Response.json({
-        workProfile: { role: "founder", projectionId: "founderops" },
-        next: "/workspace/work/founderops/dashboard",
-      }))
-      .mockResolvedValueOnce(Response.json({ hosts: [], externalAccounts: [] }));
-    vi.stubGlobal("fetch", fetcher);
-
-    render(<DiscoverOnboarding entryDomain="founderops" />);
-    await screen.findByText("Selected Solution Workbench: Founder Ops");
-
-    // Operating model selector is visible for owner
-    expect(screen.getByText("Organization operating model")).toBeTruthy();
-    const servicesRadio = screen.getByRole("radio", { name: /Services Organization/i });
-    fireEvent.click(servicesRadio);
-
-    fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
-
-    await waitFor(() => {
-      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/founderops/dashboard");
-    });
-
-    expect(fetcher.mock.calls[1][0]).toBe("/api/onboarding/start-workspace");
-    const sentBody = JSON.parse(fetcher.mock.calls[1][1].body);
-    expect(sentBody.operatingProfile).toEqual({ offeringCategory: "services" });
-    expect(sentBody.role).toBe("founder");
-    expect(sentBody.entryDomain).toBe("founderops");
+  it("does not duplicate the profile write under StrictMode", async () => {
+    const fetcher = fixture();
+    render(
+      <StrictMode>
+        <DiscoverOnboarding entryDomain="sales" />
+      </StrictMode>
+    );
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalled());
+    expect(fetcher.mock.calls.filter((c) => c[1]?.method === "POST")).toHaveLength(1);
   });
-
-  it("renders read-only operating model summary for non-owner members", async () => {
-    const fetcher = vi.fn().mockResolvedValueOnce(Response.json({
-      availableWorkRoles: ["sales-rep"],
-      workProfile: null,
-      membershipRole: "member",
-      operatingProfile: { primary_category: "services" },
-    }));
-    vi.stubGlobal("fetch", fetcher);
-
+  it("offers retry after a stalled request instead of spinning indefinitely", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise(() => {}))
+    );
     render(<DiscoverOnboarding entryDomain="sales" />);
-    await screen.findByText("Selected Solution Workbench: Sales");
-
-    // Read-only operating model summary displayed
-    expect(screen.getByText("Organization operating model:")).toBeTruthy();
-    expect(screen.getByText("Services Organization")).toBeTruthy();
-    // Operating model selector is NOT rendered
-    expect(screen.queryByRole("radio", { name: /Product Organization/i })).toBeNull();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30000);
+    });
+    expect(screen.getByRole("alert").textContent).toContain("longer than expected");
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+    expect(navigation.replace).not.toHaveBeenCalled();
   });
-
-  it("resolves ?solution=product-engineering and ?solution=account-success from search params", async () => {
-    searchParamsMock.current = new URLSearchParams("solution=product-engineering");
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce(Response.json(choices))
-      .mockResolvedValueOnce(Response.json({
-        tenantId: "dynamic-tenant",
-        workProfile: { role: "engineering", projectionId: "productengineering", industry: "saas" },
-        next: "/workspace/work/productengineering/dashboard",
-      }))
-      .mockResolvedValueOnce(Response.json({ hosts: [], externalAccounts: [] }));
+  it("preserves an access denial after the settled attempt's timeout", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(Response.json({ ...choices, availableWorkRoles: [] }))
+    );
+    render(<DiscoverOnboarding entryDomain="sales" />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByRole("alert").textContent).toContain("doesn't have access");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30000);
+    });
+    expect(screen.getByRole("alert").textContent).toContain("doesn't have access");
+  });
+  it("ignores an obsolete response after the requested solution changes", async () => {
+    let first!: (r: Response) => void;
+    const fetcher = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<Response>((resolve) => {
+            first = resolve;
+          })
+      )
+      .mockResolvedValueOnce(Response.json({ ...choices, workProfile: sales }))
+      .mockResolvedValueOnce(ready());
     vi.stubGlobal("fetch", fetcher);
-
-    render(<DiscoverOnboarding />);
-    expect(await screen.findByText("Selected Solution Workbench: Product Engineering")).toBeTruthy();
-
-    fillContext();
-    fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
-
-    await waitFor(() => {
-      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/productengineering/dashboard");
+    const view = render(<DiscoverOnboarding entryDomain="account-success" />);
+    view.rerender(<DiscoverOnboarding entryDomain="sales" />);
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard")
+    );
+    await act(async () => {
+      first(Response.json(choices));
     });
-
-    const body = JSON.parse(fetcher.mock.calls[1][1].body);
-    expect(body).toEqual({
-      role: "engineering",
-      industry: "saas",
-      entryDomain: "productengineering",
-    });
-
-    cleanup();
-    searchParamsMock.current = new URLSearchParams("solution=account-success");
-    const fetcher2 = vi.fn().mockResolvedValueOnce(Response.json(choices));
-    vi.stubGlobal("fetch", fetcher2);
-
-    render(<DiscoverOnboarding />);
-    expect(await screen.findByText("Selected Solution Workbench: Account Success")).toBeTruthy();
+    expect(navigation.replace).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledTimes(3);
   });
 });

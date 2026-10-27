@@ -22,6 +22,50 @@ architecture decisions
 
 ## [Unreleased]
 
+- **[SPINE-ECO · SPINE-OPS · SPINE-PROJ]** Make initial extraction and background sync resumable without false readiness (2026-10-27). Separate queued extraction from materialization, retain page/entity continuations and cumulative progress, preserve successful delta watermarks, recover queue failures and suppress unsupported full-source traversal. Full sync becomes eligible on the next scheduler sweep instead of waiting 36 hours.
+  Proof: 68 focused checks; Loader, Connector Sync and web TypeScript; 31 architecture boundaries; valid TOML. New test lint passes; existing implementation lint decreases from 262 to 240 errors.
+  Boundary: local provider/queue fixtures; no atomic KV ownership or Pipeline readback proof. Host installation/schema integration, entry-path data orchestration and live deployment remain pending; documentation baseline unchanged.
+  Trace: SPINE-ECO, SPINE-OPS, SPINE-PROJ. Evidence: `docs/evidence/2026-10-27/initial-data-and-background-sync.md`.
+
+- **[SPINE-UI · SPINE-AUTH]** Replace the onboarding questionnaire and instruction detour with automatic workbench entry (2026-10-27). Reuse/create the verified workspace, map the permitted solution profile, preserve saved context, refresh access and open the requested view without setup clicks. Add bounded retry and protect saved profiles from historical domain cookies.
+  Proof: 246 web checks, 20 browser matrix checks plus local Account Success landing; TypeScript, scoped lint and 31 architecture boundaries pass.
+  Boundary: local fixtures; actual host installation/return verification and separate schema integration remain pending. Unknown business classification stays unset. No deployment or migration; unchanged documentation baseline.
+  Trace: SPINE-UI, SPINE-AUTH. Evidence: `docs/evidence/2026-10-27/automatic-workbench-entry.md`.
+
+- **[SPINE-AUTH · SPINE-UI · SPINE-SEC]** Close signup identity reuse and make onboarding progress truthful and resumable (2026-10-27). Require sign-in for an existing email, retain normalized login, derive progress from verified membership, verify organization preferences before profile resume, and recover old onboarding links without repeating setup.
+  Proof: 177 web and 63 Gateway checks; 21 browser checks; web TypeScript, scoped lint and all 31 architecture boundaries pass.
+  Boundary: local SQLite/SDK-boundary and browser fixtures; separate integration commits and live organization/host proof remain pending. No deployment or migration; 20 unchanged documentation violations.
+  Trace: SPINE-AUTH, SPINE-UI, SPINE-SEC. Evidence: `docs/evidence/2026-10-27/next-blockers-and-onboarding-safeguards.md`.
+
+- **[SPINE-UI · SPINE-AUTH · SPINE-ECO]** Continue familiar SaaS onboarding through host connection (2026-10-27). Add verified organization selection, a compact host screen and requested-workbench status; preserve solution context and direct returning-user entry. Separate personal preferences from shared organization schema and make first-organization writes transactional.
+  Proof: 117 web and 48 Gateway checks, web TypeScript, scoped lint and 31 architecture boundaries; 19 browser checks across 16 solution entries and desktop/mobile accessibility.
+  Boundary: separate local-only onboarding/backend commits remain unavailable for integration. Schema generation/replication convergence and live host execution remain unproven; no deployment or migration.
+  Trace: SPINE-UI, SPINE-AUTH, SPINE-ECO. Evidence: `docs/evidence/2026-10-27/saas-onboarding-continuation.md`.
+
+
+- **[SPINE-UI · SPINE-AUTH · SPINE-TWIN]** Preserve subdomain intent through marketing, onboarding and the contextual Twin UI (2026-10-27). Expose all requested solution doors, derive distinct work profiles without repeated role/domain questions, keep recovery and Twin navigation in the selected domain, and reject mismatched composition context. Preserve existing shared views; document later cross-department expansion in any direction.
+  Proof: 396 marketing, 201 web, 36 Gateway and 16 work-profile tests; app TypeScript, scoped lint, architecture boundaries, all 16 host journeys and fixture onboarding checks.
+  Boundary: local/intercepted verification; effective membership policies remain authoritative, including current TAM restrictions; no deployment or live Twin execution claim.
+  Trace: SPINE-UI, SPINE-AUTH, SPINE-TWIN. Evidence: `docs/evidence/2026-10-27/subdomain-entry-and-shared-views.md`.
+
+- **[SPINE-UI · SPINE-AUTH]** Marketing and onboarding UX continuation (2026-10-27). Recover and reconcile the prior marketing patch; simplify the homepage example and platform navigation, bring the evaluation form forward with optional context, repair solution-host inquiry links and keyboard controls, and make onboarding a concise setup-to-workbench transition with recoverable save errors. Compact signup/login framing and correct the parent-company name.
+  Proof: 389 marketing and 59 web tests; both TypeScript checks; 29 browser checks across initial and targeted final runs; responsive and scoped axe checks; scoped lint and architecture boundaries.
+  Boundary: local synthetic-data and intercepted-submission checks; identity provider unavailable locally; no deployment or backend contract change.
+  Trace: SPINE-UI, SPINE-AUTH.
+  Evidence: `docs/evidence/2026-10-27/marketing-onboarding-ux.md`.
+
+- **[SPINE-UI]** Hide internal mapping codes from Workbench labels (2026-10-27). Remove redundant S2/S3/S4 badges, retain mappings as nonvisual metadata, and use plain labels for related layer/milestone references and Twin policy explanations.
+  Proof: 47 existing component tests; frontend TypeScript; architecture boundaries; desktop/mobile browser inspection; no mapping codes in Twin rendered text or accessible names.
+  Boundary: local presentation change; no deployment or backend contract change.
+  Trace: SPINE-UI.
+  Evidence: `docs/evidence/2026-10-27/workbench-internal-labels.md`.
+
+- **[SPINE-UI · SPINE-TWIN · SPINE-GOV]** Workbench frontend continuation (2026-10-27): prioritize work and unresolved signals, remove duplicate My Work/Twin chrome, group Twin navigation, disclose explanatory context on demand, and simplify shared empty views to a local-draft action. “Review plan” no longer approves before confirmation. Preserve real urgent signals and remove unsupported host/model/goal availability displays.
+  Proof: 54 targeted component tests; frontend TypeScript; architecture boundaries; twelve responsive browser/axe checks pass. Scoped lint: 0 errors, 46 existing explicit-any warnings.
+  Boundary: local fixtures only; unpublished work from four other sessions is not integrated; no deployment or production acceptance.
+  Trace: SPINE-UI, SPINE-TWIN, SPINE-GOV.
+  Evidence: `docs/evidence/2026-10-27/workbench-ux-takeover.md`.
+
 - **[SPINE-AUTH · SPINE-UI · SPINE-PROJ · SPINE-DOC]** Production external Workbench go-live evidence pack — Account Success as first **projection** (2026-10-24).
   Scope lock Gate A (prod fresh signup → `projection=account-success`) and Gate B (TEST-lane DEMO seed only);
   live probes for prod gateway/login; operator runbooks for TEST `dry-run-demo-tenant.ts` / Descope OTP wrapper;

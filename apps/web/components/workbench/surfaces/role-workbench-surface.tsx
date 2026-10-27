@@ -347,7 +347,7 @@ export function RoleWorkbenchSurface({
             className="p-10 text-center text-xs text-muted-foreground border border-dashed rounded-xl bg-muted/10"
             data-testid="zero-fabrication-empty-state"
           >
-            No records found in this projection (Rule R11: Zero fabrication)
+            No records found in this view.
           </div>
         ) : (
           <div className="border border-border/70 rounded-xl overflow-x-auto bg-background/50">

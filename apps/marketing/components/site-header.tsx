@@ -18,6 +18,7 @@ import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { lensSignInUrl, lensSignUpUrl } from "@/lib/workspace-lenses";
 import { launchSolutionByHost } from "@/lib/launch-solutions";
 import { cn } from "@/lib/utils";
+import { apexMarketingUrl } from "@/lib/marketing-apex-url";
 
 function isGroupCurrent(pathname: string, group: NavGroup): boolean {
   if (group.href && group.href.startsWith("http")) return false;
@@ -55,6 +56,8 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
+  const menuTriggers = useRef(new Map<string, HTMLButtonElement>());
+  const mobileTrigger = useRef<HTMLButtonElement | null>(null);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -99,6 +102,11 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        clearTimers();
+        if (headerRef.current?.contains(document.activeElement)) {
+          if (mobileOpen) mobileTrigger.current?.focus();
+          else if (openMenu) menuTriggers.current.get(openMenu)?.focus();
+        }
         setOpenMenu(null);
         closeMobile();
       }
@@ -115,7 +123,7 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
       window.removeEventListener("mousedown", onPointerDown);
       clearTimers();
     };
-  }, [clearTimers, closeMobile]);
+  }, [clearTimers, closeMobile, openMenu, mobileOpen]);
 
   return (
     <>
@@ -131,38 +139,38 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
         <div className="mx-auto flex h-16 md:h-20 max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6 lg:gap-8">
             <Link
-              href="/"
+              href={isLens ? apexMarketingUrl("/") : "/"}
               className="inline-flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#006FE8]"
               aria-label={`${MARKETING_POSITIONING.brand} home`}
             >
               <BrandMark />
               <span className="text-[20px] font-bold tracking-tight text-[#082B5E]" translate="no">
-                Spine<span className="text-[#006FE8]">Workspace</span>
+                Spine<span className="text-[#0055B8]">Workspace</span>
               </span>
             </Link>
 
             {isLens ? (
               <nav className="hidden lg:flex items-center gap-6" aria-label="Domain in-page navigation">
                 <a
-                  className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#006FE8]"
+                  className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#0055B8]"
                   href="#why-domain"
                 >
                   Why {domainLabel}
                 </a>
                 <a
-                  className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#006FE8]"
+                  className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#0055B8]"
                   href="#features"
                 >
                   Features
                 </a>
                 <a
-                  className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#006FE8]"
+                  className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#0055B8]"
                   href="#workbench"
                 >
                   Workbench
                 </a>
                 <a
-                  className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#006FE8]"
+                  className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#0055B8]"
                   href="#pricing"
                 >
                   Pricing
@@ -182,8 +190,8 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                       <a
                         key={group.label}
                         className={cn(
-                          "inline-flex h-10 items-center rounded-lg px-3 text-[14px] font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8]",
-                          active ? "bg-[#EBF7FF] font-semibold text-[#006FE8]" : "text-[#4E607A]",
+                          "inline-flex h-10 items-center rounded-lg px-3 text-[14px] font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#0055B8]",
+                          active ? "bg-[#EBF7FF] font-semibold text-[#0055B8]" : "text-[#4E607A]",
                         )}
                         href={group.href}
                       >
@@ -193,8 +201,8 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                       <Link
                         key={group.label}
                         className={cn(
-                          "inline-flex h-10 items-center rounded-lg px-3 text-[14px] font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8]",
-                          active ? "bg-[#EBF7FF] font-semibold text-[#006FE8]" : "text-[#4E607A]",
+                          "inline-flex h-10 items-center rounded-lg px-3 text-[14px] font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#0055B8]",
+                          active ? "bg-[#EBF7FF] font-semibold text-[#0055B8]" : "text-[#4E607A]",
                         )}
                         href={group.href}
                         aria-current={active ? "page" : undefined}
@@ -212,9 +220,13 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                       onMouseLeave={handleLeave}
                     >
                       <button
+                        ref={(element) => {
+                          if (element) menuTriggers.current.set(group.label, element);
+                          else menuTriggers.current.delete(group.label);
+                        }}
                         type="button"
                         className={cn(
-                          "inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[14px] font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006FE8]",
+                          "inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[14px] font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#0055B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006FE8]",
                           isOpen || active
                             ? "bg-[#EBF7FF] font-semibold text-[#082B5E]"
                             : "text-[#4E607A]",
@@ -222,9 +234,10 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                         aria-expanded={isOpen}
                         aria-haspopup="true"
                         aria-current={active ? "page" : undefined}
-                        onClick={() =>
-                          setOpenMenu((prev) => (prev === group.label ? null : group.label))
-                        }
+                        onClick={() => {
+                          clearTimers();
+                          setOpenMenu((prev) => (prev === group.label ? null : group.label));
+                        }}
                       >
                         <span>{group.label}</span>
                         <ChevronDown
@@ -249,13 +262,13 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                         >
                           <div className="overflow-hidden rounded-2xl border border-[#CBE5FA] bg-white/98 p-4 shadow-[0_20px_50px_rgba(8,43,94,0.12)] backdrop-blur-md">
                             <div className="mb-3 flex items-center justify-between border-b border-[#D6E8F8] pb-2.5">
-                              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#006FE8]">
+                              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#0055B8]">
                                 {group.label}
                               </span>
                               {group.href && !group.href.startsWith("http") ? (
                                 <Link
                                   href={group.href}
-                                  className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#4E607A] hover:text-[#006FE8]"
+                                  className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#4E607A] hover:text-[#0055B8]"
                                   onClick={() => setOpenMenu(null)}
                                 >
                                   Overview <ArrowRight size={12} aria-hidden="true" />
@@ -273,8 +286,8 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                                   key={child.href}
                                   href={child.href}
                                   className={cn(
-                                    "flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium text-[#082B5E] transition-colors hover:bg-[#EBF7FF] hover:text-[#006FE8]",
-                                    pathname === child.href && "bg-[#F0F8FF] text-[#006FE8] font-semibold",
+                                    "flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium text-[#082B5E] transition-colors hover:bg-[#EBF7FF] hover:text-[#0055B8]",
+                                    pathname === child.href && "bg-[#F0F8FF] text-[#0055B8] font-semibold",
                                   )}
                                   aria-current={pathname === child.href ? "page" : undefined}
                                   onClick={() => setOpenMenu(null)}
@@ -303,7 +316,7 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
             {isLens ? (
               <>
                 <a
-                  className="ws-bar-signin text-[14px] font-semibold text-[#082B5E] transition hover:text-[#006FE8] px-3 py-2 rounded-lg"
+                  className="ws-bar-signin text-[14px] font-semibold text-[#082B5E] transition hover:text-[#0055B8] px-3 py-2 rounded-lg"
                   href={lensSignIn}
                 >
                   Sign in
@@ -319,7 +332,7 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
             ) : (
               <>
                 <Link
-                  className="text-[14px] font-semibold text-[#082B5E] transition hover:text-[#006FE8] px-3 py-2 rounded-lg"
+                  className="text-[14px] font-semibold text-[#082B5E] transition hover:text-[#0055B8] px-3 py-2 rounded-lg"
                   href={CONTACT_FOR_EVALUATION.href}
                 >
                   {CONTACT_FOR_EVALUATION.label}
@@ -341,6 +354,7 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
               className="ws-menu-trigger inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#D6E8F8] text-[#082B5E] hover:bg-[#EBF7FF]"
               aria-label={mobileOpen ? A11Y_LABELS.closeNav : A11Y_LABELS.openNav}
               aria-expanded={mobileOpen}
+              ref={mobileTrigger}
               data-testid="mobile-nav-toggle"
               onClick={() => setMobileOpen((prev) => !prev)}
             >
@@ -354,11 +368,11 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
           <nav
             aria-label="Mobile navigation"
             data-testid="mobile-nav"
-            className="lg:hidden border-t border-[#D6E8F8] bg-white px-4 py-6 shadow-xl"
+            className="lg:hidden max-h-[calc(100dvh-4rem)] md:max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-[#D6E8F8] bg-white px-4 py-6 shadow-xl"
           >
             {isLens ? (
               <div className="space-y-3">
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#006FE8]">
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#0055B8]">
                   {domainLabel} Solutions
                 </p>
                 <a
@@ -412,7 +426,7 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                   const external = Boolean(group.href && group.href.startsWith("http"));
                   return (
                     <div key={group.label} className="space-y-1.5">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#006FE8]">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#0055B8]">
                         {group.label}
                       </p>
                       {group.href ? (
@@ -430,7 +444,7 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                             href={group.href}
                             onClick={closeMobile}
                           >
-                            {group.label === "Product" ? "Home" : `All ${group.label}`}
+                            {group.children?.length ? `${group.label} overview` : group.label}
                           </Link>
                         )
                       ) : null}
@@ -438,7 +452,7 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                         <Link
                           key={child.href}
                           href={child.href}
-                          className="block text-[13px] text-[#4E607A] pl-3 py-1 hover:text-[#006FE8]"
+                          className="block text-[13px] text-[#4E607A] pl-3 py-1 hover:text-[#0055B8]"
                           onClick={closeMobile}
                         >
                           {child.label}

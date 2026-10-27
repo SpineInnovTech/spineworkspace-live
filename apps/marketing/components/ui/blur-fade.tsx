@@ -5,6 +5,7 @@ import {
   AnimatePresence,
   motion,
   useInView,
+  useReducedMotion,
   type MotionProps,
   type Variants,
 } from "framer-motion"
@@ -45,6 +46,7 @@ export function BlurFade({
   ...props
 }: BlurFadeProps) {
   const ref = useRef(null)
+  const reducedMotion = useReducedMotion()
   const inViewResult = useInView(ref, { once: true, margin: inViewMargin })
   const isInView = !inView || inViewResult
   const defaultVariants: Variants = {
@@ -74,11 +76,11 @@ export function BlurFade({
     <AnimatePresence>
       <motion.div
         ref={ref}
-        initial="hidden"
-        animate={isInView ? "visible" : "hidden"}
-        exit="hidden"
+        initial={reducedMotion ? false : "hidden"}
+        animate={reducedMotion ? { opacity: 1, filter: "none", x: 0, y: 0 } : isInView ? "visible" : "hidden"}
+        exit={reducedMotion ? undefined : "hidden"}
         variants={combinedVariants}
-        transition={{
+        transition={reducedMotion ? { duration: 0, delay: 0 } : {
           delay: 0.04 + delay,
           duration,
           ease: "easeOut",

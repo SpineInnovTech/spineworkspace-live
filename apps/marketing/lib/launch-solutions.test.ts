@@ -23,7 +23,7 @@ describe("launch solutions — subdomain DomainDoors", () => {
 
   it("nav children are absolute subdomain doors", () => {
     const children = launchSolutionNavChildren();
-    expect(children).toHaveLength(13);
+    expect(children).toHaveLength(16);
     expect(children.map((c) => c.label)).toEqual([
       "Account Success",
       "Technical Account Success",
@@ -38,6 +38,9 @@ describe("launch solutions — subdomain DomainDoors", () => {
       "Human Resources",
       "Legal",
       "Founder & Operations",
+      "Business Operations",
+      "Personal",
+      "Ops",
     ]);
     for (const child of children) {
       expect(child.href).toMatch(/^https:\/\/.+\.spineworkspace\.com\/$/);

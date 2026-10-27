@@ -58,7 +58,7 @@ export const SITE_NAV: NavGroup[] = [
 
 /** Supporting text shown inside the Solutions menu (section 00). */
 export const SOLUTIONS_MENU_SUPPORTING =
-  "Explore all 13 canonical domain workbenches with domain-based pricing and integrated AI Twin counterparts.";
+  "Choose your domain to explore its features, workbench and Twin.";
 
 /** Flat set of top-level nav links for the compact (mobile) bar. */
 export const SITE_NAV_PRIMARY: NavChild[] = [

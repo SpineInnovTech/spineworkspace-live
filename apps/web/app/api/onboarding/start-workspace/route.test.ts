@@ -21,6 +21,13 @@ describe("durable role selection before discovery", () => {
     expect(await response.json()).toMatchObject({ availableWorkRoles: ["sales-rep", "personal"], workProfile: null });
     expect(upstream.fetch.mock.calls[0][0]).toContain("/api/v1/auth/me");
   });
+  it("prepares automatic entry without waiting for optional organization preferences", async () => {
+    upstream.fetch.mockResolvedValueOnce(Response.json(identity));
+    const response = await routes.GET(new NextRequest("https://app.test/api/onboarding/start-workspace?mode=entry", {headers:{cookie:"DS=verified-session"}}));
+    expect(response.status).toBe(200);
+    expect(upstream.fetch).toHaveBeenCalledTimes(1);
+    expect(upstream.fetch.mock.calls[0][0]).toContain("/api/v1/auth/me");
+  });
   it("auto-provisions workspace when a verified user has no tenant yet (EUJ-02)", async () => {
     upstream.fetch
       .mockResolvedValueOnce(Response.json({
@@ -84,16 +91,11 @@ describe("durable role selection before discovery", () => {
       next: "/workspace/work/sales/dashboard",
     });
   });
-  it("resolves domain aliases to canonical domain dashboard", async () => {
-    upstream.fetch
-      .mockResolvedValueOnce(Response.json({ success: true, work_profile: { role: "sales-rep", projectionId: "sales" } }))
-      .mockResolvedValueOnce(Response.json({ ...identity, work_profile: { role: "sales-rep", projectionId: "sales" }, allowed_domains: ["sales", "personal"] }));
+  it("rejects a domain hint that conflicts with the chosen role before writing", async () => {
     const response = await routes.POST(request({ role: "sales-rep", entryDomain: "cs" }));
-    expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({
-      tenantId: "dynamic-tenant",
-      next: "/workspace/work/account-success/dashboard",
-    });
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: "work_role_domain_mismatch" });
+    expect(upstream.fetch).not.toHaveBeenCalled();
   });
   it("rejects invalid entryDomain with 400 entry_domain_invalid", async () => {
     const response = await routes.POST(request({ role: "sales-rep", entryDomain: "not-a-real-domain" }));

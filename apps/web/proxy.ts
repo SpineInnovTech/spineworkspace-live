@@ -126,13 +126,14 @@ export async function proxy(request: NextRequest) {
       }
 
       // 2. Onboarding gate: evaluate SECOND (only for authenticated principals).
-      // Fail-closed redirect (HTTP 307) to /onboarding when the signed iw_onboarding
-      // cookie is missing, invalid, or incomplete.
+      // A verified profile can enter an empty workspace while organization setup
+      // remains pending. Legacy completed cookies remain compatible; neither
+      // cookie field grants membership or certifies current schema readiness.
       const strictOnboarding = process.env.IW_WORK_ENTRY_STRICT_ONBOARDING !== "false";
       if (strictOnboarding) {
         const onboardingCookie = request.cookies.get(ONBOARDING_COOKIE)?.value;
         const onboardingState = await decodeOnboardingState(onboardingCookie);
-        if (!onboardingState || !onboardingState.completed) {
+        if (!onboardingState || (!onboardingState.profileReady && !onboardingState.completed)) {
           const url = request.nextUrl.clone();
           url.pathname = "/onboarding";
           url.search = `?next=${encodeURIComponent(pathname + search)}`;

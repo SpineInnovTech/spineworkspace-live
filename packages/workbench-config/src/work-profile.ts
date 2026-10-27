@@ -4,6 +4,11 @@ export const WORK_ROLE_OPTIONS = [
   { role: "sales-rep", label: "Sales Representative", projectionId: "sales", homeView: "dashboard" },
   { role: "sales-manager", label: "Sales Manager", projectionId: "sales", homeView: "dashboard" },
   { role: "revops", label: "Revenue Operations", projectionId: "revops", homeView: "dashboard" },
+  // These domain-specific profiles require an existing membership grant.
+  { role: "tam", label: "Technical Account Success", projectionId: "technical-account-success", homeView: "dashboard", requiresDomainGrant: true },
+  { role: "content", label: "Content", projectionId: "content", homeView: "dashboard", requiresDomainGrant: true },
+  { role: "service", label: "Services", projectionId: "service", homeView: "dashboard", requiresDomainGrant: true },
+  { role: "ops", label: "Ops", projectionId: "ops", homeView: "dashboard", requiresDomainGrant: true },
   { role: "cs-manager", label: "Customer Success", projectionId: "account-success", homeView: "dashboard" },
   { role: "support", label: "Customer Support", projectionId: "support", homeView: "dashboard" },
   { role: "marketing", label: "Marketing & Growth", projectionId: "marketing", homeView: "dashboard" },
@@ -13,7 +18,7 @@ export const WORK_ROLE_OPTIONS = [
   { role: "engineering", label: "Engineering / DevOps", projectionId: "productengineering", homeView: "dashboard" },
   { role: "hr", label: "People / HR", projectionId: "humanresources", homeView: "dashboard" },
   { role: "legal", label: "Legal & Compliance", projectionId: "legal", homeView: "dashboard" },
-  { role: "personal", label: "Personal Work", projectionId: "personal", homeView: "dashboard" },
+  { role: "personal", label: "Personal Work", projectionId: "personal", homeView: "notes" },
 ] as const;
 
 export type WorkRole = (typeof WORK_ROLE_OPTIONS)[number]["role"];
@@ -77,6 +82,7 @@ export function orgSpineNav(domainIds: readonly string[]): { id: string; label: 
 
 export function workProfileHomePath(profile: WorkProfile): string {
   const option = workRoleOption(profile.role);
+  if (option?.projectionId === "personal") return "/workspace/personal/notes";
   return option ? `/workspace/work/${option.projectionId}/${option.homeView}` : "/workspace/my-work";
 }
 

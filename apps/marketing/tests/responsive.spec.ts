@@ -6,7 +6,7 @@ test("home hero preview stays contained across mobile, tablet, and desktop width
 
   for (const width of [320, 390, 560, 768, 980, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    const preview = page.locator("[aria-label='Account context in Spine Fabric']");
+    const preview = page.locator("[aria-label='Illustrative account review']");
     await expect(preview).toBeVisible();
 
     const metrics = await preview.evaluate((el) => {

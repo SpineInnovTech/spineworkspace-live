@@ -290,7 +290,7 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
         const lens = getLensFromHost(host);
         expect(lens).not.toBeNull();
         const launch = lens ? launchSolutionByHost(lens.hostLabel) : null;
-        expect(launch).toBeNull();
+        expect(launch?.id).toBe(lensLabel);
 
         expect(lens!.title).toBeTruthy();
         expect(lens!.body).toBeTruthy();

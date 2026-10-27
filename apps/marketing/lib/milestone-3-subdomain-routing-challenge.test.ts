@@ -208,7 +208,7 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
         },
         {
           host: "ops.spineworkspace.com",
-          expectedTitle: "Operations — SpineWorkspace",
+          expectedTitle: "Ops — SpineWorkspace",
           expectedCanonical: "https://ops.spineworkspace.com/",
         },
       ];

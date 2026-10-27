@@ -104,9 +104,9 @@ export function ProjectionRouteRuntime({
   /**
    * Optional surface rendered in place of WorkRegionSlots when the route is
    * authorized-ready (e.g. MyWorkCanvas on /workspace/my-work). Authority
-   * states, nav-summary publishing, and the Twin rail stay in force — only
-   * the generic domain dashboard is suppressed, per the blueprint
-   * composition contract (no duplicate dashboards).
+   * states and nav-summary publishing stay in force. Custom surfaces own
+   * their heading and summary; the context rail appears for a selected record
+   * or work item, avoiding a duplicate empty dashboard around My Work/Twin.
    */
   readyContent?: ReactNode;
 }) {
@@ -131,6 +131,8 @@ export function ProjectionRouteRuntime({
   const queryText = searchParams.toString();
   const currentMode: WorkbenchMode =
     canonicalWorkbenchMode(searchParams.get("mode") ?? searchParams.get("surface")) ?? "workbench";
+
+  const hasCustomCanvas = readyContent != null && currentMode === "workbench";
 
   const [isTeleportOpen, setIsTeleportOpen] = useState(false);
 
@@ -251,7 +253,7 @@ export function ProjectionRouteRuntime({
             onModeChange={handleModeChange}
           />
 
-          <div className="shrink-0 space-y-4 border-b border-border px-4 py-3 sm:px-6">
+          {!hasCustomCanvas && <div className="shrink-0 space-y-4 border-b border-border px-4 py-3 sm:px-6">
             {/* 2. Full-Width Find a Work View Jump Bar */}
             <button
               type="button"
@@ -290,7 +292,7 @@ export function ProjectionRouteRuntime({
             />
 
             {result.activeContext ? <KpiStrip bundle={result.activeContext} /> : null}
-          </div>
+          </div>}
 
           {/* 5. Work Mode Content Surface */}
           <WorkRegionSlots
@@ -308,11 +310,11 @@ export function ProjectionRouteRuntime({
         </div>
         {/* Twin rail — proposals, governed approve, business context,
             evidence, signals. Hidden below xl (self-managed). */}
-        <WorkContextRail
+        {(!hasCustomCanvas || activeContext?.selection.entityId || activeContext?.workRoot?.workId) && <WorkContextRail
           payload={result.payload}
           activeContext={activeContext}
           onApproveProposal={onApproveProposal}
-        />
+        />}
       </div>
 
       {/* Teleport HUD Modal */}

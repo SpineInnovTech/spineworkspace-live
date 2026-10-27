@@ -149,6 +149,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
 
   const isWorkRoute = pathname.startsWith("/workspace/work/");
   const currentViewLabel =
+    ({ "/workspace/my-work": "My Work", "/workspace/twin": "My Twin" } as Record<string, string>)[pathname] ??
     COMMON_NAV_ITEMS.find((item) => item.href === pathname)?.label ??
     profile?.navigation.common.find((item) => item.href === pathname)?.label ??
     WORKBENCH_SHELL.flatMap((group) => group.items).find((item) => item.href === pathname)?.label ??

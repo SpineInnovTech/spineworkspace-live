@@ -1,212 +1,107 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  DiscoverOnboarding,
-  DOMAIN_TO_DEFAULT_ROLE,
-  resolveDomainLabel,
-} from "./discover-onboarding";
-
-const navigation = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { DiscoverOnboarding } from "./discover-onboarding";
+const navigation = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => navigation,
   useSearchParams: () => new URLSearchParams(),
 }));
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
-
-const defaultChoices = {
-  availableWorkRoles: [
-    "cs-manager",
-    "sales-rep",
-    "revops",
-    "marketing",
-    "operations",
-    "support",
-    "engineering",
-    "finance",
-    "hr",
-    "legal",
-    "founder",
-    "personal",
-  ],
-  workProfile: null,
-};
-
-describe("Milestone 2 Component Stress Test: DiscoverOnboarding Adversarial", () => {
-  describe("1. Strict Inaccessibility of Manual Work Role Selection", () => {
-    it("never renders role radio buttons, checkboxes, or role dropdowns across states", async () => {
-      const fetcher = vi.fn().mockResolvedValueOnce(Response.json(defaultChoices));
-      vi.stubGlobal("fetch", fetcher);
-
-      render(<DiscoverOnboarding />);
-      expect(await screen.findByText(/Selected Solution Workbench:/i)).toBeTruthy();
-
-      // No role fieldset, radios, or dropdowns
-      expect(screen.queryByRole("group", { name: /Work role/i })).toBeNull();
-      expect(screen.queryByRole("radio", { name: /Sales/i })).toBeNull();
-      expect(screen.queryByRole("radio", { name: /Customer Success/i })).toBeNull();
-      expect(screen.queryByRole("radio", { name: /Founder/i })).toBeNull();
-      expect(screen.queryByRole("combobox", { name: /Work role/i })).toBeNull();
-    });
-
-    it("even if user resets savedProfile via 'Change work role', role picker is still completely absent", async () => {
-      const fetcher = vi.fn()
-        .mockResolvedValueOnce(Response.json(defaultChoices))
+const sales = { role: "sales-rep", projectionId: "sales" };
+const choices = { availableWorkRoles: ["sales-rep"], workProfile: null };
+it.each(["founderops", "unknown-domain"])(
+  "never falls back to another permitted role for denied %s",
+  async (domain) => {
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json(choices));
+    vi.stubGlobal("fetch", fetcher);
+    render(<DiscoverOnboarding entryDomain={domain} />);
+    await screen.findByRole("alert");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(navigation.replace).not.toHaveBeenCalled();
+  }
+);
+it.each([401, 403, 503])("does not save or enter after identity returns %s", async (status) => {
+  const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ error: "failed" }, { status }));
+  vi.stubGlobal("fetch", fetcher);
+  render(<DiscoverOnboarding entryDomain="sales" nextPath="/workspace/work/sales/pipeline" />);
+  if (status === 401)
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenCalledWith(
+        "/login?next=%2Fworkspace%2Fwork%2Fsales%2Fpipeline&entry_domain=sales"
+      )
+    );
+  else {
+    await screen.findByRole("alert");
+    expect(navigation.replace).not.toHaveBeenCalled();
+  }
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it.each([
+  Response.json({ error: "denied" }, { status: 403 }),
+  Response.json({ workProfile: { role: "founder", projectionId: "founderops" } }),
+  new Response("broken"),
+])("requires a valid profile save/readback", async (response) => {
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json(choices))
+    .mockResolvedValueOnce(response);
+  vi.stubGlobal("fetch", fetcher);
+  render(<DiscoverOnboarding entryDomain="sales" />);
+  await screen.findByRole("alert");
+  expect(navigation.replace).not.toHaveBeenCalled();
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});
+it.each([{ profileReady: false }, { profileReady: true, profile: { department: "founderops" } }])(
+  "does not navigate on missing or foreign verified progress",
+  async (state) => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(Response.json({ ...choices, workProfile: sales }))
+        .mockResolvedValueOnce(Response.json({ state }))
+    );
+    render(<DiscoverOnboarding entryDomain="sales" />);
+    await screen.findByRole("alert");
+    expect(navigation.replace).not.toHaveBeenCalled();
+  }
+);
+it.each(["https://evil.test", "//evil.test", "/workspace/work/founderops/company-overview"])(
+  "bounds an incompatible destination %s",
+  async (next) => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(Response.json({ ...choices, workProfile: sales }))
         .mockResolvedValueOnce(
-          Response.json({
-            tenantId: "tenant-1",
-            workProfile: { role: "cs-manager", projectionId: "account-success" },
-            next: "/workspace/work/account-success/dashboard",
-          })
+          Response.json({ state: { profileReady: true, profile: { department: "sales" } } })
         )
-        .mockResolvedValue(Response.json({ hosts: [], externalAccounts: [] }));
-      vi.stubGlobal("fetch", fetcher);
-
-      render(<DiscoverOnboarding entryDomain="account-success" />);
-      expect(await screen.findByText("Selected Solution Workbench: Account Success")).toBeTruthy();
-
-      // Fill in industry
-      fireEvent.change(screen.getByRole("combobox", { name: "Industry" }), {
-        target: { value: "saas" },
-      });
-
-      // Save role
-      fireEvent.click(screen.getByRole("button", { name: "Continue to Workbench" }));
-
-      // Wait for saved profile state
-      const changeRoleButton = await screen.findByRole("button", { name: "Change work role" });
-      expect(changeRoleButton).toBeTruthy();
-
-      // Click "Change work role"
-      fireEvent.click(changeRoleButton);
-
-      // Back on form: verify NO role picker exists
-      expect(screen.queryByRole("group", { name: /Work role/i })).toBeNull();
-      expect(screen.queryByRole("radio", { name: /Sales/i })).toBeNull();
-      expect(screen.queryByRole("radio", { name: /Founder/i })).toBeNull();
-    });
-  });
-
-  describe("2. Input Boundary and Sanitization Stress Testing", () => {
-    it("verifies organization input is removed and submit button is enabled when role and industry are present", async () => {
-      const fetcher = vi.fn().mockResolvedValueOnce(Response.json(defaultChoices));
-      vi.stubGlobal("fetch", fetcher);
-
-      render(<DiscoverOnboarding entryDomain="sales" />);
-      await screen.findByText("Selected Solution Workbench: Sales");
-
-      expect(screen.queryByRole("textbox", { name: "Organization or personal workspace" })).toBeNull();
-      const industrySelect = screen.getByRole("combobox", { name: "Industry" });
-      const saveButton = screen.getByRole("button", { name: "Continue to Workbench" });
-
-      // Initially industry is empty -> disabled
-      expect((saveButton as HTMLButtonElement).disabled).toBe(true);
-
-      // Industry filled -> enabled
-      fireEvent.change(industrySelect, { target: { value: "saas" } });
-      expect((saveButton as HTMLButtonElement).disabled).toBe(false);
-    });
-
-    it("disables submit button when industry is unselected", async () => {
-      const fetcher = vi.fn().mockResolvedValueOnce(Response.json(defaultChoices));
-      vi.stubGlobal("fetch", fetcher);
-
-      render(<DiscoverOnboarding entryDomain="sales" />);
-      await screen.findByText("Selected Solution Workbench: Sales");
-
-      const industrySelect = screen.getByRole("combobox", { name: "Industry" });
-      const saveButton = screen.getByRole("button", { name: "Continue to Workbench" });
-
-      fireEvent.change(industrySelect, { target: { value: "" } });
-      expect((saveButton as HTMLButtonElement).disabled).toBe(true);
-    });
-
-    it("ensures organization input is removed from onboarding form", async () => {
-      const fetcher = vi.fn().mockResolvedValueOnce(Response.json(defaultChoices));
-      vi.stubGlobal("fetch", fetcher);
-
-      render(<DiscoverOnboarding entryDomain="sales" />);
-      await screen.findByText("Selected Solution Workbench: Sales");
-
-      expect(screen.queryByRole("textbox", { name: "Organization or personal workspace" })).toBeNull();
-    });
-
-    it("safely accepts special characters, symbols, and unicode in org name from tenant metadata without crashing", async () => {
-      const complexName = "Acme & Sons / <script>alert('xss')</script> 🚀 (Pvt. Ltd.)";
-      const fetcher = vi.fn()
-        .mockResolvedValueOnce(Response.json({ ...defaultChoices, tenantName: complexName }))
-        .mockResolvedValueOnce(
-          Response.json({
-            tenantId: "tenant-1",
-            workProfile: { role: "sales-rep", projectionId: "sales", organization: complexName.trim(), industry: "saas" },
-            next: "/workspace/work/sales/dashboard",
-          })
-        )
-        .mockResolvedValue(Response.json({ hosts: [], externalAccounts: [] }));
-      vi.stubGlobal("fetch", fetcher);
-
-      render(<DiscoverOnboarding entryDomain="sales" />);
-      await screen.findByText("Selected Solution Workbench: Sales");
-
-      const industrySelect = screen.getByRole("combobox", { name: "Industry" });
-      fireEvent.change(industrySelect, { target: { value: "saas" } });
-
-      const saveButton = screen.getByRole("button", { name: "Continue to Workbench" });
-      fireEvent.click(saveButton);
-
-      await waitFor(() => {
-        expect(fetcher).toHaveBeenCalledWith("/api/onboarding/start-workspace", expect.anything());
-      });
-
-      const body = JSON.parse(fetcher.mock.calls[1][1].body);
-      expect(body.organization).toBe(complexName.trim());
-    });
-  });
-
-  describe("3. Role and Domain Derivation Mapping Check", () => {
-    const domainExpectations = [
-      { domain: "account-success", expectedRole: "cs-manager", expectedLabel: "Account Success" },
-      { domain: "technical-account-success", expectedRole: "cs-manager", expectedLabel: "Technical Account Success" },
-      { domain: "sales", expectedRole: "sales-rep", expectedLabel: "Sales" },
-      { domain: "revops", expectedRole: "revops", expectedLabel: "RevOps" },
-      { domain: "marketing", expectedRole: "marketing", expectedLabel: "Marketing" },
-      { domain: "content", expectedRole: "marketing", expectedLabel: "Content" },
-      { domain: "service", expectedRole: "operations", expectedLabel: "Services" },
-      { domain: "support", expectedRole: "support", expectedLabel: "Support" },
-      { domain: "productengineering", expectedRole: "engineering", expectedLabel: "Product Engineering" },
-      { domain: "finance", expectedRole: "finance", expectedLabel: "Finance" },
-      { domain: "humanresources", expectedRole: "hr", expectedLabel: "Human Resources" },
-      { domain: "legal", expectedRole: "legal", expectedLabel: "Legal" },
-      { domain: "founderops", expectedRole: "founder", expectedLabel: "Founder Ops" },
-    ];
-
-    for (const { domain, expectedRole, expectedLabel } of domainExpectations) {
-      it(`derives role "${expectedRole}" and label "${expectedLabel}" for canonical domain "${domain}"`, async () => {
-        const fetcher = vi.fn().mockResolvedValueOnce(Response.json(defaultChoices));
-        vi.stubGlobal("fetch", fetcher);
-
-        render(<DiscoverOnboarding entryDomain={domain} />);
-        expect(await screen.findByText(`Selected Solution Workbench: ${expectedLabel}`)).toBeTruthy();
-      });
-    }
-
-    it("resolves alias 'contracts' to Legal label and legal role in DiscoverOnboarding", () => {
-      const label = resolveDomainLabel("contracts");
-      const defaultRole = DOMAIN_TO_DEFAULT_ROLE["contracts"];
-      expect(label).toBe("Legal");
-      expect(defaultRole).toBe("legal");
-    });
-
-    it("resolves alias 'tam' to Technical Account Success label and cs-manager role in DiscoverOnboarding", () => {
-      const label = resolveDomainLabel("tam");
-      const defaultRole = DOMAIN_TO_DEFAULT_ROLE["tam"];
-      expect(label).toBe("Technical Account Success");
-      expect(defaultRole).toBe("cs-manager");
-    });
-  });
+    );
+    render(<DiscoverOnboarding entryDomain="sales" nextPath={next} />);
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard")
+    );
+  }
+);
+it("ignores a forged destination in profile-save output", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(choices))
+      .mockResolvedValueOnce(Response.json({ workProfile: sales, next: "https://evil.test" }))
+      .mockResolvedValueOnce(
+        Response.json({ state: { profileReady: true, profile: { department: "sales" } } })
+      )
+  );
+  render(<DiscoverOnboarding entryDomain="sales" />);
+  await waitFor(() =>
+    expect(navigation.replace).toHaveBeenCalledWith("/workspace/work/sales/dashboard")
+  );
 });

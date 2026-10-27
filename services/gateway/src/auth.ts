@@ -29,7 +29,6 @@ import { canonicalDomainIds, WORK_ROLE_OPTIONS, workProfileFromMetadata, workPro
 import { roleGrantFor } from "./domain-grants";
 import { ensureVerifiedTenantMembership } from "./tenant-membership-sync";
 import { provisionExternalWorkspace } from "./external-workspace";
-import { ensureCanonicalTenant } from "./canonical-registration";
 
 // A legacy row id can link a principal only while explicit authority is absent.
 const SQL_VERIFIED_PRINCIPAL_MATCH = "(principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))";
@@ -99,14 +98,16 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
     return json({ error: "Invalid JSON" }, 400);
   }
 
-  const { email, password, name, company_name, slug } = body;
+  const { password, company_name, slug } = body ?? {};
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const name = typeof body?.name === "string" ? body.name.trim() : "";
 
-  if (!email || !password || !name) {
+  if (!email || typeof password !== "string" || !password || !name) {
     return json({ error: "email, password, and name are required" }, 400);
   }
 
-  // A new tenant membership. Reuse the existing principal when this email
-  // already belongs to other tenants — signup must not mint a second person.
+  // This endpoint is unauthenticated. An email address is not proof that the
+  // caller owns an existing identity; additional organizations require sign-in.
   const tenantId = crypto.randomUUID();
   const workspaceId = crypto.randomUUID();
   const now = new Date().toISOString();
@@ -125,11 +126,14 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
 
   const existingPrincipal = await tenantsDb
     .prepare(
-      `SELECT COALESCE(principal_id, id) AS principal_id FROM tenant_users WHERE lower(email) = lower(?) LIMIT 1`
+      `SELECT id FROM tenant_users WHERE lower(trim(email)) = ? LIMIT 1`
     )
     .bind(email)
-    .first<{ principal_id?: string }>();
-  const userId = existingPrincipal?.principal_id || crypto.randomUUID();
+    .first<{ id: string }>();
+  if (existingPrincipal) {
+    return json({ error: "account_exists_sign_in_required", message: "Sign in to use your existing account." }, 409);
+  }
+  const userId = crypto.randomUUID();
 
   // Check slug uniqueness
   const slugExists = await tenantsDb
@@ -221,10 +225,11 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
     return json({ error: "Invalid JSON" }, 400);
   }
 
-  const { email, password } = body;
-  const requestedTenantId = typeof body.tenant_id === "string" ? body.tenant_id.trim() : "";
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const password = body?.password;
+  const requestedTenantId = typeof body?.tenant_id === "string" ? body.tenant_id.trim() : "";
 
-  if (!email || !password) {
+  if (!email || typeof password !== "string" || !password) {
     return json({ error: "email and password are required" }, 400);
   }
 
@@ -240,7 +245,7 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
                   t.name as tenant_name, t.slug, t.plan
            FROM tenant_users tu
            JOIN tenants t ON t.id = tu.tenant_id
-           WHERE tu.email = ? AND tu.status = 'active'`
+           WHERE lower(trim(tu.email)) = ? AND tu.status = 'active'`
         )
         .bind(email)
         .all<{
@@ -437,10 +442,13 @@ export function buildMeResponse(input: {
     needs_work_profile: Boolean(input.tenantId && !workProfile),
     allowed_domains: input.tenantId ? roleGrantFor(input.user.role, input.membershipMetadata ?? null).departments : [],
     available_work_roles: WORK_ROLE_OPTIONS.filter((option) => {
+      if ("requiresDomainGrant" in option && option.requiresDomainGrant) {
+        return Boolean(input.tenantId) && canonicalDomainIds(roleGrantFor(input.user.role, input.membershipMetadata ?? null).departments).includes(option.projectionId);
+      }
       if (input.user.role === "member") {
         return option.role !== "founder" && (
           membershipDomains.includes(option.projectionId) ||
-          !savedProfile
+          (!savedProfile && !("requiresDomainGrant" in option && option.requiresDomainGrant))
         );
       }
       return membershipDomains.includes(option.projectionId);
@@ -713,11 +721,13 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
   }
 
   const roleBaseDepartments = canonicalDomainIds(roleGrantFor(membership.role).departments);
-  const permitted = membership.role === "member"
-    ? (option.role === "founder"
-        ? roleBaseDepartments
-        : canonicalDomainIds([...roleBaseDepartments, ...existingAllowed, option.projectionId]))
-    : roleBaseDepartments;
+  const requiresDomainGrant = "requiresDomainGrant" in option && option.requiresDomainGrant;
+  const existingGrants = canonicalDomainIds([...roleBaseDepartments, ...existingAllowed]);
+  const permitted = requiresDomainGrant
+    ? (membership.role === "member" ? existingGrants : roleBaseDepartments)
+    : membership.role === "member"
+      ? (option.role === "founder" ? roleBaseDepartments : canonicalDomainIds([...existingGrants, option.projectionId]))
+      : roleBaseDepartments;
 
   if (!permitted.includes(option.projectionId)) return json({ error: "work_role_not_permitted" }, 403);
   const workProfile = { role: option.role, projectionId: option.projectionId,
@@ -740,28 +750,8 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
   }
   const allowedDomains = roleGrantFor(confirmed.role, confirmed.metadata ?? null).departments;
   if (!allowedDomains.includes(option.projectionId)) return json({ error: "work_role_not_permitted" }, 403);
-  try {
-    if (typeof workProfile.organization === "string" && workProfile.organization) {
-      await db.prepare(`UPDATE tenants SET name = ?, updated_at = datetime('now') WHERE id = ?`)
-        .bind(workProfile.organization, membership.tenant_id).run();
-    }
-    await db.prepare(
-      `INSERT INTO tenant_spine_config (tenant_id, domains, industry, schema_version, subscription_tier, created_at, updated_at)
-       VALUES (?, ?, ?, '1', 'free', datetime('now'), datetime('now'))
-       ON CONFLICT(tenant_id) DO UPDATE SET
-         domains = excluded.domains,
-         industry = CASE WHEN excluded.industry != 'unknown' THEN excluded.industry ELSE tenant_spine_config.industry END,
-         updated_at = datetime('now')`
-    ).bind(membership.tenant_id, JSON.stringify(allowedDomains), workProfile.industry || "unknown").run();
-    if (env.HYPERDRIVE) {
-      await ensureCanonicalTenant(env.HYPERDRIVE, {
-        tenantId: membership.tenant_id,
-        name: workProfile.organization || undefined,
-      }).catch(() => null);
-    }
-  } catch {
-    // Non-fatal on lightweight test stores without tenant_spine_config
-  }
+  // A personal work profile never renames the organization or replaces its
+  // shared schema. Organization setup is a separate, owner-authorized operation.
   return json({ success: true, work_profile: workProfile,
     allowed_domains: allowedDomains,
     default_next: workProfileHomePath(workProfile) });

@@ -51,7 +51,7 @@ export default function SettingsView() {
     {
       id: "insight-notifications",
       label: "AI Insight Notifications",
-      description: "L2 intelligence insights pushed to notification center",
+      description: "AI insights sent to the notification center",
       enabled: true,
     },
   ]);
@@ -197,7 +197,7 @@ export default function SettingsView() {
               <div>
                 <div className="text-sm font-medium">Intelligence Access</div>
                 <div className="text-xs text-muted-foreground">
-                  L2 cognitive overlay permissions
+                  AI insight permissions
                 </div>
               </div>
               <Badge className="bg-iw-slate-mid/10 text-iw-slate">Full Access</Badge>

@@ -9,6 +9,7 @@ import { BorderBeam } from "@/components/ui/border-beam";
 import { DotPattern } from "@/components/ui/dot-pattern";
 import type { RouteHero } from "@/lib/route-content";
 import type { ReactNode } from "react";
+import { SITE_LINKS } from "@/lib/site-links";
 
 export type PageHeroProps = {
   hero?: RouteHero;
@@ -235,7 +236,9 @@ export function PageHero({
                       asChild
                     >
                       {secondaryCta.href.startsWith("http") ? (
-                        <a href={secondaryCta.href} target="_blank" rel="noopener noreferrer">
+                        <a href={secondaryCta.href}
+                          target={new URL(secondaryCta.href).origin === SITE_LINKS.product ? undefined : "_blank"}
+                          rel="noopener noreferrer">
                           {secondaryCta.label}
                         </a>
                       ) : (

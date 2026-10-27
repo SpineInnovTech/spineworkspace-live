@@ -1,5 +1,6 @@
 import {
   WORKBOOK_DOMAIN_PROJECTIONS,
+  SHARED_SHELL_NAV,
   workbookViewsForProjection,
   type WorkbookViewDefinition,
 } from "@spineworkspace/workbench-config";
@@ -38,7 +39,9 @@ export type SolutionDomain =
   | "humanresources"
   | "legal"
   | "founderops"
-  | "operations";
+  | "operations"
+  | "personal"
+  | "ops";
 
 /** Workbook projection id for each catalog-backed solution domain. */
 export const SOLUTION_DOMAIN_PROJECTION: Record<
@@ -209,6 +212,8 @@ const BENTO_PICKS: Record<SolutionDomain, { main: string; views: string[] }> = {
     main: "Founder Ops",
     views: ["Dashboard", "Founder Ops", "CEO", "COO", "Strategy & Leadership", "Operations Center"],
   },
+  personal: { main: "Notes", views: [...SHARED_SHELL_NAV.personal] },
+  ops: { main: "Incident command", views: ["Incident command"] },
   operations: {
     main: "Operations Center",
     views: [
@@ -224,6 +229,9 @@ const BENTO_PICKS: Record<SolutionDomain, { main: string; views: string[] }> = {
 
 /** Resolve the domain's full view labels, in order, from the repo descriptors. */
 export function solutionDomainViewLabels(domain: SolutionDomain): string[] {
+  if (domain === "personal") return [...SHARED_SHELL_NAV.personal];
+  // One actual incident surface, not six invented pages.
+  if (domain === "ops") return ["Incident command"];
   if (domain === "technical-account-success") {
     return [...TECHNICAL_ACCOUNT_SUCCESS_VIEWS];
   }

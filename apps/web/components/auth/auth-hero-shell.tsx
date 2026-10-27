@@ -19,7 +19,7 @@ export function AuthHeroShell({
   children: ReactNode;
 }) {
   return (
-    <div
+    <main
       className="min-h-screen"
       style={{
         background:
@@ -37,36 +37,23 @@ export function AuthHeroShell({
       />
       <div className="mx-auto flex min-h-screen max-w-6xl flex-col lg:flex-row">
         {/* Left — product brand block, not marketing */}
-        <div className="flex flex-1 flex-col justify-center gap-5 px-6 py-10 lg:px-12">
+        <div className="flex flex-1 flex-col justify-center gap-3 px-5 pt-8 pb-4 sm:px-8 lg:gap-5 lg:px-12 lg:py-10">
           <PlatformBrandLink />
-          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary">
-            SpineWorkspace by Spine InnovLabs
+          <p className="hidden text-xs font-semibold uppercase tracking-[0.15em] text-primary lg:block">
+            SpineWorkspace by Spine InnovTech
           </p>
           {caption ? (
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
               {caption}
             </p>
           ) : null}
-          <ul className="flex max-w-md flex-col gap-2 text-xs text-muted-foreground">
-            <li className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
-              Business context
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
-              Governed work
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
-              Connected capabilities
-            </li>
-          </ul>
+
         </div>
 
         {/* Right — auth card */}
-        <div className="flex w-full items-center justify-center px-6 py-10 lg:w-[480px] lg:px-8">
+        <div className="flex w-full items-center justify-center px-5 pt-4 pb-10 sm:px-8 lg:w-[480px] lg:py-10">
           <div
-            className="w-full max-w-md rounded-2xl border bg-card/80 p-6 backdrop-blur-sm"
+            className="w-full max-w-md rounded-2xl border bg-card/80 p-5 sm:p-6 backdrop-blur-sm"
             style={{
               borderColor: "var(--iw-glass-border, color-mix(in srgb, var(--iw-info) 10%, transparent))",
               boxShadow: "var(--iw-shadow-hero, 0 8px 30px rgba(30,124,232,0.10), 0 2px 8px rgba(10,37,64,0.06))",
@@ -76,6 +63,6 @@ export function AuthHeroShell({
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

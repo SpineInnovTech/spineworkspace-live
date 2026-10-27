@@ -1,12 +1,9 @@
 /**
  * Onboarding server state — signed, httpOnly, edge-compatible.
  *
- * Canonical state lives in the tenants service (`PUT /v1/tenants/:id/onboarding`,
- * stored in tenants.metadata). This signed cookie is the edge-readable
- * projection the middleware checks — the same edge-cache + canonical-source
- * pattern the platform uses elsewhere (R8 lineage). The cookie is tamper-proof
- * (HMAC-SHA256 via Web Crypto, no Node APIs) but browser-scoped; the tenants
- * service record is the durable truth.
+ * This cookie describes progress only. Verified membership and projection
+ * authorization remain server-side. A saved profile permits workspace entry;
+ * organization schema readiness is verified independently by its owning API.
  */
 
 import { getCorrelationId, traceHeaders } from "@/lib/trace";
@@ -17,6 +14,9 @@ const ONBOARDING_VERSION = 1;
 export interface OnboardingServerState {
   v: number;
   tenantId: string | null;
+  principalId?: string | null;
+  /** Verified profile progress, separate from complete organization setup. */
+  profileReady?: boolean;
   /** Per-step completion from lib/onboarding state machine. */
   steps: Record<string, { completed: boolean; skipped: boolean }>;
   profile: {

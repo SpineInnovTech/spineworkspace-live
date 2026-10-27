@@ -47,7 +47,7 @@ new_sqlite_classes = ["SyncSchedulerDO"]
 
 [vars]
 ENVIRONMENT = "dev"
-FULL_SYNC_DELAY_HOURS = "36"
+FULL_SYNC_DELAY_HOURS = "0"
 
 [env.test]
 name = "connector-sync-test"
@@ -55,7 +55,7 @@ account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [env.test.vars]
 ENVIRONMENT = "test"
-FULL_SYNC_DELAY_HOURS = "36"
+FULL_SYNC_DELAY_HOURS = "0"
 
 [[env.test.services]]
 binding = "CONNECTOR"
@@ -72,7 +72,7 @@ account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
-FULL_SYNC_DELAY_HOURS = "36"
+FULL_SYNC_DELAY_HOURS = "0"
 
 [[env.prod.services]]
 binding = "CONNECTOR"
@@ -116,3 +116,6 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 1
 
+[[env.test.kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "a39351b73d014883a638b1eccd1faf11"

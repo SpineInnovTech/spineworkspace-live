@@ -26,7 +26,9 @@ export type LaunchSolutionId =
   | "humanresources"
   | "legal"
   | "founderops"
-  | "operations";
+  | "operations"
+  | "personal"
+  | "ops";
 
 export type LaunchSolution = {
   id: LaunchSolutionId;
@@ -182,11 +184,11 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
   },
 ] as const;
 
-/** Operations compatibility entry mapping to businessops host */
+/** Business Operations has its own public door and authorized projection. */
 const OPERATIONS_ENTRY: LaunchSolution = {
   id: "operations",
   hostLabel: "businessops",
-  navLabel: "Operations",
+  navLabel: "Business Operations",
   apexPath: "/solutions/operations",
   previewDomain: "operations",
   workflowParam: "operations",
@@ -197,6 +199,8 @@ const OPERATIONS_ENTRY: LaunchSolution = {
 export const LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
   ...CANONICAL_LAUNCH_SOLUTIONS,
   OPERATIONS_ENTRY,
+  { id: "personal", hostLabel: "personal", navLabel: "Personal", apexPath: "/solutions/personal", previewDomain: "personal", workflowParam: "personal", initialFocus: false },
+  { id: "ops", hostLabel: "ops", navLabel: "Ops", apexPath: "/solutions/ops", previewDomain: "ops", workflowParam: "ops", initialFocus: false },
 ] as const;
 
 const BY_HOST = new Map<string, LaunchSolution>();
@@ -214,7 +218,7 @@ for (const s of LAUNCH_SOLUTIONS) {
 BY_HOST.set("businessops", OPERATIONS_ENTRY);
 
 export function launchSolutionByHost(hostLabel: string): LaunchSolution | null {
-  return BY_HOST.get(hostLabel) ?? null;
+  return BY_HOST.get(hostLabel.toLowerCase()) ?? null;
 }
 
 export function launchSolutionByApexPath(pathname: string): LaunchSolution | null {
@@ -246,9 +250,9 @@ export function launchSolutionOrigin(solution: LaunchSolution): string {
   return subdomainWorkspaceUrl(solution.hostLabel);
 }
 
-/** Nav child hrefs — all 13 canonical domain doors on subdomains. */
+/** All public solution doors, including the founder hostname inventory. */
 export function launchSolutionNavChildren(): { label: string; href: string }[] {
-  return CANONICAL_LAUNCH_SOLUTIONS.map((s) => ({
+  return LAUNCH_SOLUTIONS.map((s) => ({
     label: s.navLabel,
     href: `${launchSolutionOrigin(s)}/`,
   }));

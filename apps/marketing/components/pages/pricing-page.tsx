@@ -43,7 +43,7 @@ export function PricingPage() {
       <section className="relative overflow-hidden border-t border-[#D6E8F8] bg-white py-20 md:py-24" aria-labelledby="domain-pricing-arch">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="text-center max-w-3xl mx-auto mb-12">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#006FE8]">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#0055B8]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#006FE8]" />
               DOMAIN-BASED ARCHITECTURE
             </div>
@@ -69,7 +69,7 @@ export function PricingPage() {
                   <div>
                     <div className="flex justify-between items-baseline mb-2">
                       <h3 className="text-lg font-semibold text-[#032D60]">{domain.navLabel}</h3>
-                      <Badge variant="outline" className="border-[#CBE5FA] bg-[#EBF7FF] text-[#006FE8] text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                      <Badge variant="outline" className="border-[#CBE5FA] bg-[#EBF7FF] text-[#0055B8] text-xs font-semibold px-2.5 py-0.5 rounded-full">
                         From $0 / mo
                       </Badge>
                     </div>
@@ -105,7 +105,7 @@ export function PricingPage() {
       <section className="relative overflow-hidden border-t border-[#D6E8F8] bg-[#F8FBFF] py-20 md:py-24" aria-labelledby="pricing-scope">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="text-center max-w-3xl mx-auto mb-12">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#006FE8]">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#CCE3F5] bg-[#EAF5FC] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#0055B8]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#006FE8]" />
               EVALUATION METHODOLOGY
             </div>
