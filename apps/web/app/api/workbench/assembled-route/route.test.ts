@@ -100,4 +100,13 @@ describe("assembled-route Gateway transport", () => {
     expect(gateway).toHaveBeenCalledOnce();
     expect(assemble).not.toHaveBeenCalled();
   });
+  it("returns unavailable without assembling Fabric when the Gateway cannot be reached", async () => {
+    gateway.mockRejectedValueOnce(new TypeError("fetch failed"));
+    const response = await GET(request({ cookie: "DS=fixture-session" }));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "identity_unavailable" });
+    expect(gateway).toHaveBeenCalledOnce();
+    expect(assemble).not.toHaveBeenCalled();
+  });
+
 });

@@ -616,7 +616,9 @@ export function WorkRegionSlots({
   const L1View =
     getRuntimeDomainView(profile.projectionId ?? "", view.id) ??
     getRuntimeDomainView(profile.projectionId ?? "", view.path);
-  const hasMetrics = Boolean(activeContext?.businessContext.kpis.length);
+  // A valid Active Context may omit business alignment while other context is available.
+  const businessKpis = activeContext?.businessContext?.kpis ?? [];
+  const hasMetrics = businessKpis.length > 0;
   const unavailable: Partial<Record<WorkbenchMode, string>> = {
     ...(!L1View && !workbenchContent
       ? { workbench: "This view has no registered Workbench renderer." }
@@ -664,13 +666,13 @@ export function WorkRegionSlots({
     }
   }
   const documentBlocks: CanvasBlock[] = [
-    ...(activeContext?.businessContext.kpis.length
+    ...(businessKpis.length
       ? [
           {
             id: "context-metrics",
             type: "kpi_strip" as const,
             properties: {
-              kpis: activeContext.businessContext.kpis.map((kpi) => ({
+              kpis: businessKpis.map((kpi) => ({
                 metricKey: kpi.dimension,
                 label: kpi.label,
                 value: kpi.currentValue ?? "—",

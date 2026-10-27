@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedProjectionProfile, ResolvedWorkView } from "@spineworkspace/workbench-config";
 
 import { WorkRegionSlots } from "./work-region-slots";
+import { parseActiveContextBundle } from "@/lib/projection-runtime-contract";
 
 const documentSurface = vi.hoisted(() => ({ current: null as any }));
 const apiFetch = vi.fn();
@@ -209,6 +210,32 @@ describe("Recovered canonical Workbench modes", () => {
     expect(screen.getByRole("status").textContent).toContain("Analytics unavailable");
     expect(screen.queryByTestId("l1-domain-view")).toBeNull();
   });
+  it.each([undefined, null])("keeps Documents available when valid context has no business alignment (%s)", async (businessContext) => {
+    const activeContext = parseActiveContextBundle({
+      contextId: "context-no-kpis", tenantId: "t1",
+      principal: { principalId: "p1", workspaceId: "w1", sessionId: "s1", roles: ["sales"], permissions: [] },
+      projection: { projectionId: "sales", viewId: "pipeline" },
+      selection: { entityId: "deal-1", entityType: "deal", fields: {} },
+      entityContext: {}, entity360: null, formation: {},
+      knowledge: { items: [] },
+      memory: { user: [], work: [], session: [], entity: [], organization: [] },
+      evidence: { items: [] }, capabilities: [], policy: {},
+      freshness: { status: "unknown", sources: [] },
+      uncertainty: { items: [], unresolvedLinkCount: 0 },
+      returnState: { route: "/workspace/work/sales/pipeline", projectionId: "sales" },
+      expiresAt: "2026-10-28T00:00:00.000Z", businessContext,
+    });
+    expect(activeContext).not.toBeNull();
+    location.query = "mode=documents";
+    mount(baseProfile(), view, { activeContext, activeContextState: "available" });
+    await screen.findByTestId("routed-canvas-document");
+    expect(documentSurface.current.initialBlocks.some((block: { type: string }) => block.type === "kpi_strip")).toBe(false);
+    expect(screen.getAllByRole("tab")).toHaveLength(8);
+    await userEvent.click(screen.getByRole("tab", { name: /Analytics/ }));
+    expect(screen.getByRole("heading", { name: "Analytics unavailable" })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Key indicators" })).toBeNull();
+  });
+
   it("denies mismatched tenant payloads before rendering any mode content", () => {
     const profile = baseProfile(), authorizedPayload = payloadFor(profile, view);
     authorizedPayload.workbench.tenant_id = "other-tenant";

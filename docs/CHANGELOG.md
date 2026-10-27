@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-27 — Repair Workbench context, transport and profile interaction
+
+- Keep optional business alignment safe, reject malformed KPIs, use configured local Gateway transport, and make profile pointer/keyboard interaction reliable after hydration.
+- Proof: 130 focused tests, web types, 31 architecture checks and three existing Chromium scenarios. [Evidence](evidence/2026-10-27/workbench-browser-recovery.md). Broader browser and live acceptance gates remain open. Path: SPINE-UI → SPINE-PROJ → SPINE-AUTH.
+
 ## 2026-10-27 — Bind private memory reads to the authenticated user
 
 - Reject query identity substitution and unverified department/team selection before database or provider reads. Preserve approved org and own-user memory, with explicit scope validation.
