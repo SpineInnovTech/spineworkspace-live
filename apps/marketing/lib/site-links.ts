@@ -1,13 +1,11 @@
-import { canonicalProductPath } from "@spineworkspace/workbench-config";
 import {
   AUTH_ORIGIN,
-  subdomainWorkspaceUrl,
   SPINE_INNOVLABS_SITE,
   SPINE_WORKSPACE_APEX,
   SPINE_WORKSPACE_APP,
 } from "./runtime-url-bindings";
 
-export const WORKSPACE_ENTRY_PATH = "/work";
+export const WORKSPACE_ENTRY_PATH = "/workspace/my-work";
 
 function publicOrigin(value: string, name: string): string {
   let url: URL;
@@ -28,12 +26,11 @@ export function appAuthUrl(
   target: "login" | "signup",
   options?: { next?: string; entryDomain?: string | null },
 ): string {
-  const next = canonicalProductPath(options?.next ?? WORKSPACE_ENTRY_PATH);
-  if (!next) throw new Error("Auth return paths must stay within the product");
+  const next = options?.next ?? WORKSPACE_ENTRY_PATH;
   const destination = new URL(next, appOrigin);
   if (!next.startsWith("/") || next.startsWith("//") || next.includes("\\")
-    || destination.origin !== appOrigin) {
-    throw new Error("Auth return paths must stay within the product");
+    || destination.origin !== appOrigin || !/^\/workspace(?:\/|$)/.test(destination.pathname)) {
+    throw new Error("Auth return paths must stay within the workspace");
   }
   const params = new URLSearchParams({ next });
   if (options?.entryDomain) params.set("entry_domain", options.entryDomain);
@@ -64,7 +61,7 @@ export const SITE_LINKS = {
   login: appAuthUrl("login"),
   authLogin: `${authOrigin}/login`,
   authSignup: `${authOrigin}/signup`,
-  documentation: `${subdomainWorkspaceUrl("docs")}/`,
+  documentation: "https://docs.spineworkspace.com/",
 } as const;
 
 /** Explicit site attribution; never copy the current URL's auth or return parameters. */

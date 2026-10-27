@@ -367,7 +367,7 @@ export async function executeCloudflareD1HttpSql<T = Record<string, unknown>>(
 export class DurableD1ApprovalReplayStore {
   private inMemoryFallback = new Map<string, number>();
 
-  constructor(private readonly defaultTenantId: string = "iw-customer-zero") {}
+  constructor(private readonly defaultTenantId: string = "replay-guard-global") {}
 
   async consume(jti: string, expiresAtEpochMs: number): Promise<boolean> {
     const nonce = `jti_${jti.replace(/[^a-zA-Z0-9_-]/g, "_")}`;

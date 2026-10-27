@@ -48,10 +48,18 @@ function inferDriverType(providerId: string): ModelDriverType {
 
 export async function POST(request: NextRequest) {
   try {
-    const tenantId =
+    const tenantId = (
       request.headers.get("x-tenant-id") ||
       request.cookies.get("iw_tenant_id")?.value ||
-      "tenant-customer-zero";
+      ""
+    ).trim();
+
+    if (!tenantId) {
+      return NextResponse.json(
+        { error: "Authenticated tenant context required", code: "TENANT_REQUIRED" },
+        { status: 401 }
+      );
+    }
 
     let body: ProviderConnectRequestBody;
     try {

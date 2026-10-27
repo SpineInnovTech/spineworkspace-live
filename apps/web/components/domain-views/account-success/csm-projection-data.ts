@@ -1,4 +1,3 @@
-import { domainViewPath } from "@spineworkspace/workbench-config";
 
 type Data = Record<string, unknown> | null;
 type Search = { get(name: string): string | null; getAll(name: string): string[] };
@@ -57,11 +56,8 @@ export function customerSuccessViewHref(view: string, search: Search): string {
       } as Record<string, string>
     )[view] ?? view;
   const lens = search.get("projection");
-  const path = domainViewPath(
-    "customer-success",
-    target,
-    lens === "technical-account-success" ? lens : undefined
-  );
+  const projection = lens === "technical-account-success" ? lens : "account-success";
+  const path = `/workspace/work/${projection}/${target}`;
   const query = new URLSearchParams(path.split("?")[1]);
   for (const key of ["scope", "team", "entity", "entityId", "workId", "mode"]) {
     for (const value of search.getAll(key)) query.append(key, value);

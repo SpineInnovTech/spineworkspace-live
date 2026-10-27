@@ -1,8 +1,7 @@
 /** Canonical public language for the marketing application.
  *
  * Source of truth: SpineWorkspace Product Website Content Master — Refined,
- * 22 October 2026, with concise presentation directed by the founder on
- * 24 October 2026. This edition supersedes all earlier marketing copy,
+ * 22 October 2026. This edition supersedes all earlier marketing copy,
  * including the earlier "One workbench for people and AI" home idea.
  * Brand renders as "SpineWorkspace" (one word) in all visitor-facing prose
  * per section 26.B. Company is "Spine InnovTech"
@@ -17,9 +16,12 @@ export const MARKETING_POSITIONING = {
   /** Section 00 header brand. */
   brand: "SpineWorkspace",
   category: "SPINEWORKSPACE",
-  /** Canonical one-liner (master front matter). */
+  /** Canonical one-liner (YC application + site). */
   oneLiner:
     "SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.",
+  /** One sentence for reviewers — leads with outcome, not plumbing. */
+  corePositioning:
+    "SpineWorkspace is where humans and AI share one governed view of the business, while your existing tools keep the record.",
   summary:
     "SpineWorkspace is the governed workspace where humans and AI share one view of the business, while your existing tools remain the systems of record.",
   /** Footer brand statement + closing line (section 00). */
@@ -28,16 +30,21 @@ export const MARKETING_POSITIONING = {
     "Source systems stay authoritative. Authority stays with people. Context stays with the work.",
   tagline:
     "Source systems stay authoritative. Authority stays with people. Context stays with the work.",
-  /** Homepage hero — concise founder revision, 24 Oct 2026. */
+  /** Homepage hero — section 01, verbatim. */
   hero: {
     eyebrow: "SPINEWORKSPACE",
     headline: "Humans govern the business.",
     accent: "AI helps the work.",
-    lead: "Bring your tools, context and AI into one workspace. Keep every decision in your team’s hands.",
+    lead:
+      "SpineWorkspace is where humans and AI share one governed view of the business. Your existing tools keep the record. Your Twin prepares the next step. You decide. The story continues.",
+    body:
+      "Prepare the next step with AI. Review the evidence. Decide what happens next. Carry the decision forward with its context.",
+    supporting:
+      "Source systems stay authoritative. Authority stays with people. Context stays with the work.",
   },
   /** Header CTA + secondary action (section 00). */
-  primaryCta: { href: "/#solutions", label: "Get started" },
-  secondaryContact: { href: "/contact", label: "Contact for evaluation" },
+  primaryCta: { href: "/get-started", label: "Get started" },
+  secondaryContact: { href: "/contact", label: "Contact us" },
   /** Shared closing CTA (section 00). */
   closingCta: {
     heading: "Start with one account and a decision that matters.",

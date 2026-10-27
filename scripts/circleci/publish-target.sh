@@ -3,28 +3,29 @@
 # scripts/circleci/publish-target.sh
 #
 # Deploys a single target (web, marketing, gateway, or a core worker) to the
-# specified environment (dev or prod).
+# specified environment (test or prod).
 #
 # Usage:
-#   bash scripts/circleci/publish-target.sh <target> <dev|prod> [dry-run]
+#   bash scripts/circleci/publish-target.sh <target> <test|prod> [dry-run]
 # ────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
-TARGET="${1:?Usage: publish-target.sh <target> <dev|prod> [dry_run]}"
-ENVIRONMENT="${2:?Usage: publish-target.sh <target> <dev|prod> [dry_run]}"
+TARGET="${1:?Usage: publish-target.sh <target> <test|prod> [dry_run]}"
+ENVIRONMENT="${2:?Usage: publish-target.sh <target> <test|prod> [dry_run]}"
 DRY_RUN="${3:-false}"
 CONFIRM_PRODUCTION="${CONFIRM_PRODUCTION:-false}"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
-ENVIRONMENT="$(node scripts/deployment-environment.mjs "$ENVIRONMENT")"
-if [[ "$ENVIRONMENT" == "dev" ]]; then
-  echo "Use local development or an explicit dev Worker configuration; this legacy publisher is production-only." >&2
-  exit 2
-fi
 
-if [[ "$ENVIRONMENT" == "prod" ]]; then
-  CONFIRM_PRODUCTION="true"
+case "$ENVIRONMENT" in test|prod) ;; *) echo "Invalid environment: $ENVIRONMENT" >&2; exit 1 ;; esac
+case "$DRY_RUN" in true|false) ;; *) echo "Invalid dry_run: $DRY_RUN" >&2; exit 1 ;; esac
+
+if [[ "$ENVIRONMENT" = prod && "$DRY_RUN" != true ]]; then
+  [[ "${CONFIRM_PRODUCTION:-false}" = true && "${CIRCLE_BRANCH:-}" = main && -n "${TEST_RELEASE_EVIDENCE:-}" ]] || {
+    echo "Live production requires explicit confirmation, main and TEST release evidence." >&2
+    exit 1
+  }
 fi
 
 echo "============================================================"
@@ -35,13 +36,7 @@ echo "============================================================"
 
 case "$TARGET" in
   web|marketing)
-    echo "--> Building apps/$TARGET for production..."
-    pnpm --filter "@spineworkspace/$TARGET" build:cf:prod
-    if [[ "$DRY_RUN" == "true" ]]; then
-      pnpm --filter "@spineworkspace/$TARGET" exec wrangler deploy --env prod --dry-run
-    else
-      pnpm --filter "@spineworkspace/$TARGET" exec opennextjs-cloudflare deploy --env prod
-    fi
+    bash scripts/circleci/publish-frontend.sh "$TARGET" "$ENVIRONMENT" "$DRY_RUN"
     ;;
 
   gateway)
@@ -66,7 +61,7 @@ case "$TARGET" in
       if [[ "$ENVIRONMENT" == "prod" ]]; then
         url="https://gateway.spineworkspace.com/health"
       else
-        url="https://gateway.dev.spineworkspace.com/health"
+        url="https://gateway.test.spineworkspace.com/health"
       fi
       echo "Verifying Gateway health at $url..."
       if curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$url" >/dev/null 2>&1; then

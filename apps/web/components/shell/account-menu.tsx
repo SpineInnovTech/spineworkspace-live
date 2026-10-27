@@ -91,8 +91,8 @@ export function AccountMenu({ variant = "sidebar", compact = false }: {
           <RefreshCw aria-hidden="true" className="size-4" /> Retry identity
         </DropdownMenuItem> : null}
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild><Link href="/home"><LayoutDashboard aria-hidden="true" className="size-4" />Dashboard</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild><Link href="/profile"><SlidersHorizontal aria-hidden="true" className="size-4" />My Settings</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link href="/workspace/home"><LayoutDashboard aria-hidden="true" className="size-4" />Dashboard</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link href="/workspace/settings"><SlidersHorizontal aria-hidden="true" className="size-4" />My Settings</Link></DropdownMenuItem>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger><Palette aria-hidden="true" className="size-4" />Appearance</DropdownMenuSubTrigger>
           <DropdownMenuSubContent>

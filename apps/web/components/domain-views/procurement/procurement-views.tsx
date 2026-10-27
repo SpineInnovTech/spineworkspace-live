@@ -6,10 +6,10 @@
  */
 import { useState, useMemo } from "react";
 import {
-  Building2,
-  Search,
-  Plus,
-  X,
+  Building2,  
+  Search, 
+  Plus, 
+  X, 
   CheckCircle,
   AlertTriangle} from "lucide-react";
 import {

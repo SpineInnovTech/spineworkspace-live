@@ -65,6 +65,7 @@ function makeChatgptActor(overrides: Partial<ContinuityBridgeActor> = {}): Conti
     roles: ["Member"],
     scope: "continuity:read continuity:think continuity:write continuity:approve",
     host_adapter: "chatgpt",
+    workspace_id: "workspace-fixture",
     ...overrides,
   };
 }
@@ -108,7 +109,7 @@ describe("Milestone 2 Empirical Challenge: Zero Auto-Promote Invariant", () => {
           makeLog()
         )) as any;
 
-        expect(result.status).toBe("observation_ingested");
+        expect(result.status).toBe("observation_queued");
         expect(result.provider).toBe(provider);
         expect(result.host).toBe("chatgpt");
 
@@ -346,28 +347,14 @@ describe("Milestone 2 Empirical Challenge: Zero Auto-Promote Invariant", () => {
       expect(env.dbRun).toHaveBeenCalledOnce();
     });
 
-    it("falls back to proposeMemory when provider is missing and sets status 'pending_review'", async () => {
+    it("rejects an incomplete host observation without falling back to memory", async () => {
       const env = makeMockBridgeEnv();
-      const actor = makeChatgptActor();
-
-      const result = (await dispatchBridgeTool(
-        "store_in_spine",
-        {
-          content_type: "insight",
-          source_plane: "host",
-          host: "chatgpt",
-          // provider is intentionally omitted
-          title: "Host observation without provider",
-          body: "Missing provider field",
-        },
-        env as any,
-        actor,
-        makeLog()
-      )) as any;
-
-      expect(result.status).toBe("pending_review");
+      await expect(dispatchBridgeTool("store_in_spine", {
+        content_type: "insight", source_plane: "host", host: "chatgpt",
+        title: "Host observation without provider", body: "Missing provider field",
+      }, env as any, makeChatgptActor(), makeLog())).rejects.toThrow("invalid_provider");
       expect(env.queueSend).not.toHaveBeenCalled();
-      expect(env.dbRun).toHaveBeenCalledOnce();
+      expect(env.dbRun).not.toHaveBeenCalled();
     });
 
     it("strictly blocks store_in_spine when token scope lacks continuity:write", async () => {
@@ -418,6 +405,7 @@ describe("Milestone 2 Empirical Challenge: Zero Auto-Promote Invariant", () => {
           source_plane: "host",
           host: "chatgpt",
           provider: "jira",
+          provider_object_id: "issue-42",
           title: "Flow override attack",
           body: "Attempting to pass flow_type: 'A' in observation",
           observation: {
@@ -471,7 +459,7 @@ describe("Milestone 2 Empirical Challenge: Zero Auto-Promote Invariant", () => {
 
           expect(response.isError).toBeFalsy();
           const content = JSON.parse(response.content[0].text);
-          expect(content.status).toBe("observation_ingested");
+          expect(content.status).toBe("observation_queued");
           expect(content.provider).toBe(provider);
           expect(content.host).toBe("chatgpt");
 

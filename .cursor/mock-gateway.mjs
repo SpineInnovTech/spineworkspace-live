@@ -278,6 +278,9 @@ function profileForView(viewPath, projectionOverride = null) {
           // Keep requested view path; department/domain follow the compose host.
         }
       : entry.view;
+  const demoNorthwindId = "demo-uat-acme-acct-northwind";
+  const activeEntityId =
+    projectionId === "account-success" && view.entity === "account" ? demoNorthwindId : null;
   return {
     status: "configured",
     projectionId,
@@ -289,8 +292,8 @@ function profileForView(viewPath, projectionOverride = null) {
       roleIds: [projectionId, "support-agent"],
       departmentIds: [projectionId, entry.department],
       industryId: "saas",
-      activeEntityId: null,
-      activeWorkId: null,
+      activeEntityId,
+      activeWorkId: activeEntityId ? "demo-uat-acme-work-renewal-save" : null,
       policySnapshotId: "policy-demo",
     },
     navigation: {
@@ -411,11 +414,257 @@ function patchSpineWork(workId, patchBody, authHeader) {
   };
 }
 
+/** Demo goals slice — mirrors scripts/uat/seed-demo-tenant.ts fixture labels (local spine fabric). */
+function mockGoalsContextPayload(tenantId, accountId) {
+  const stamp = new Date().toISOString();
+  const northwindId = "demo-uat-acme-acct-northwind";
+  const evaluations = [
+    {
+      evaluation_id: "demo-uat-acme-eval-grr",
+      goal_id: "demo-uat-acme-goal-grr",
+      goal_title: "Hold gross revenue retention at 92%+ this half (DEMO)",
+      account_id: northwindId,
+      result: "at_risk",
+      progress: 87.5,
+      explanation: "GRR at 87.5% vs 92% target — seeded demo fixture.",
+      evaluated_at: stamp,
+    },
+  ];
+  const filtered =
+    accountId && accountId !== northwindId
+      ? evaluations.filter((e) => e.account_id === accountId)
+      : evaluations;
+  return {
+    tenant_id: tenantId,
+    operating_profile_ref: {
+      profile_id: `opp_${tenantId}_v1`,
+      version: 1,
+      primary_category: "product",
+      active_categories: ["product"],
+    },
+    evaluations: filtered,
+    coverage_note:
+      filtered.length === 0
+        ? "No goal evaluations for this account in the mock demo fixture."
+        : "Mock gateway demo spine — not production truth.",
+  };
+}
+
+function mockOrganizationProfilePayload(tenantId) {
+  return {
+    tenant_id: tenantId,
+    profile: {
+      profile_id: `opp_${tenantId}_v1`,
+      tenant_id: tenantId,
+      version: 1,
+      primary_category: "product",
+      active_categories: ["product"],
+      industry: "saas",
+      offering_label: "SpineWorkspace (demo)",
+      lifecycle_state: "active",
+    },
+  };
+}
+
+function mockGoalsCanvasSlice() {
+  const stamp = new Date().toISOString();
+  return {
+    contract_version: "goals-canvas.v1",
+    operating_profile_ref: {
+      profile_id: "opp_tenant-demo_v1",
+      version: 1,
+      primary_category: "product",
+      active_categories: ["product"],
+    },
+    evaluations: [
+      {
+        evaluation_id: "demo-uat-acme-eval-grr",
+        goal_id: "demo-uat-acme-goal-grr",
+        goal_title: "Hold gross revenue retention at 92%+ this half (DEMO)",
+        account_id: "demo-uat-acme-acct-northwind",
+        result: "at_risk",
+        progress: 87.5,
+        explanation: "GRR at 87.5% vs 92% target — seeded demo fixture.",
+        evaluated_at: stamp,
+      },
+    ],
+    coverage_explanation: "Mock gateway demo spine — not production truth.",
+  };
+}
+
+/** Minimal ActiveContextBundle for parseActiveContextBundle (apps/web). */
+function mockActiveContextBundle({ entityId, entityType, projectionId, viewId, route }) {
+  const stamp = new Date().toISOString();
+  const uncertainty = {
+    code: "demo_fixture",
+    summary: "Mock context assembly for local first-host run.",
+    sourceRefs: ["uat_seed:demo-uat-acme"],
+  };
+  const anchor = {
+    canonicalId: entityId,
+    canonicalType: entityType,
+    lifecycleState: "active",
+    externalIdentities: [{ source: "uat_seed", externalId: entityId }],
+    provenance: [{ sourceRef: `uat_seed:${entityId}`, observedAt: stamp }],
+    freshness: 0.9,
+    evidence: [
+      {
+        sourceRef: `uat_seed:${entityId}`,
+        observedAt: stamp,
+        summary: "Seeded account-success demo row.",
+      },
+    ],
+    knownRelationships: [],
+    unresolvedLinks: [],
+    uncertainties: [uncertainty],
+  };
+  return {
+    contextId: `context-${entityId}`,
+    tenantId: "tenant-demo",
+    principal: {
+      principalId: "principal-demo",
+      sessionId: "mock-session",
+      workspaceId: "workspace-tenant-demo",
+      roles: ["account-success"],
+      permissions: ["context:read"],
+    },
+    projection: {
+      projectionId,
+      viewId,
+      requestedScopes: ["entity", "evidence", "capabilities"],
+      relationshipTraversal: { requested: 1, applied: 1, maximum: 2 },
+    },
+    selection: { entityId, entityType, fields: {} },
+    entityContext: {
+      anchor,
+      resolvedRelatedEntities: [],
+      coverage: 0.75,
+      freshness: 0.9,
+      confidence: 0.85,
+      evidence: anchor.evidence,
+      provenance: anchor.provenance,
+      knownRelationships: [],
+      unresolvedLinks: [],
+      uncertainties: [uncertainty],
+    },
+    entity360: null,
+    formation: {
+      state: "partial",
+      anchorEntityId: entityId,
+      resolvedRelatedEntityCount: 0,
+      requiredRelationshipGroups: [],
+      satisfiedRelationshipGroups: [],
+      missingRelationshipGroups: [],
+      requiredRelationshipClasses: [],
+      satisfiedRelationshipClasses: [],
+      missingRelationshipClasses: [],
+      unresolvedLinks: [],
+      uncertainties: [uncertainty],
+      coverage: 0.75,
+      freshness: 0.9,
+      confidence: 0.85,
+      evidenceCount: 1,
+      evaluatedAt: stamp,
+      policyVersion: "formation.v1",
+    },
+    knowledge: { items: [], completeness: "partial", missingSources: [] },
+    memory: { session: [], user: [], work: [], entity: [], organization: [] },
+    evidence: {
+      items: [
+        {
+          evidenceId: "evidence-demo-1",
+          sourceRef: `uat_seed:${entityId}`,
+          observedAt: stamp,
+          freshness: "recent",
+          authority: "canonical",
+          summary: "Demo evidence artifact (R2 stub — local mock).",
+          redacted: false,
+        },
+      ],
+      aiOutputs: [],
+    },
+    capabilities: [
+      {
+        capabilityId: "crm.account.read",
+        allowed: true,
+        reason: "Demo host capability.",
+        requiresApproval: false,
+      },
+    ],
+    policy: {
+      policyId: "policy-demo",
+      version: "1",
+      evaluatedAt: stamp,
+      maximumRelationshipDepth: 2,
+      redactedFields: [],
+      allowDegradedEntity360: true,
+      allowedScopes: ["entity", "evidence", "capabilities"],
+    },
+    freshness: {
+      status: "recent",
+      sources: [{ sourceRef: `uat_seed:${entityId}`, observedAt: stamp, status: "recent" }],
+    },
+    uncertainty: { items: [uncertainty], unresolvedLinkCount: 0 },
+    returnState: {
+      route,
+      projectionId,
+      selectionId: entityId,
+      owner: { kind: "record", id: entityId },
+    },
+    assemblyIntent: { purpose: "workbench_view" },
+    receipt: {
+      configSha: null,
+      configAuthority: "unknown",
+      policyId: "policy-demo",
+      policyVersion: "1",
+      assembledAt: stamp,
+      sourceRefs: [`uat_seed:${entityId}`],
+    },
+    goalsContext: mockGoalsCanvasSlice(),
+    expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+    composedAt: stamp,
+  };
+}
+
+function mockCapabilityStatusLayers() {
+  const layer = (extra = {}) => ({
+    configured: true,
+    healthy: true,
+    latencyMs: 1,
+    ...extra,
+  });
+  return {
+    checkedAt: new Date().toISOString(),
+    tenantId: "tenant-demo",
+    layers: {
+      spinePostgres: layer({ detail: { via: "mock-hyperdrive", tenantEntityCount: 3 } }),
+      d1: layer(),
+      kv: layer(),
+      workersAi: layer({ detail: { model: "@cf/baai/bge-small-en-v1.5", dimensions: 384 } }),
+      aiGateway: layer({ detail: { gatewayId: "mock-ai-gateway" } }),
+      r2: layer({
+        detail: {
+          bucket: "integratewise-files-demo",
+          note: "Mock local — simulates R2 enabled for first-host Account Success run.",
+        },
+      }),
+    },
+  };
+}
+
 function spineRows(pathname, searchParams, authHeader) {
   if (authHeader === "Bearer denied-token") {
     return { status: 403, body: { error: "projection_not_authorized" } };
   }
   const limit = Math.min(Number(searchParams.get("limit") ?? 50) || 50, 100);
+  if (pathname === "/api/v1/spine/goals/context") {
+    const tenantId = MOCK_SPINE.tenant_id;
+    const accountId = searchParams.get("account_id")?.trim() || undefined;
+    return { status: 200, body: mockGoalsContextPayload(tenantId, accountId) };
+  }
+  if (pathname === "/api/v1/spine/organization/profile") {
+    return { status: 200, body: mockOrganizationProfilePayload(MOCK_SPINE.tenant_id) };
+  }
   if (pathname === "/api/v1/spine/kpis") {
     const data = MOCK_SPINE.kpis.slice(0, limit);
     return { status: 200, body: { data, tenant_id: MOCK_SPINE.tenant_id, count: data.length } };
@@ -475,21 +724,48 @@ function seedEntitiesForProfile(profile, { accountId = null } = {}) {
   const seedId = accountId ?? `mock-${projectionId}-1`;
 
   if (projectionId === "account-success" && seedEntityType === "account") {
+    const northwindId = "demo-uat-acme-acct-northwind";
+    const focusId = accountId ?? northwindId;
     return {
       account: mapAuthorizedEntities(tenantId, "account", [
         {
-          id: seedId,
-          account_id: seedId,
-          account_name: "Customer Zero Renewal Co.",
-          name: "Customer Zero Renewal Co.",
+          id: focusId,
+          account_id: focusId,
+          account_name: "Northwind Logistics (DEMO)",
+          name: "Northwind Logistics (DEMO)",
           segment: "Enterprise",
           industry: "SaaS",
           csm: "Demo CSM",
-          arr: 480_000,
-          health_score: 82,
-          status: "healthy",
-          renewal_date: "2026-12-01",
+          arr: 184_000,
+          health_score: 38,
+          status: "at_risk",
+          renewal_date: new Date(Date.now() + 21 * 86_400_000).toISOString().slice(0, 10),
           last_touch: new Date().toISOString(),
+          metadata: { is_demo: true, source: "uat_seed", risk: "high" },
+        },
+        {
+          id: "demo-uat-acme-acct-globex",
+          account_id: "demo-uat-acme-acct-globex",
+          account_name: "Globex Retail (DEMO)",
+          name: "Globex Retail (DEMO)",
+          segment: "Mid-Market",
+          industry: "Retail",
+          arr: 92_000,
+          health_score: 64,
+          status: "watch",
+          metadata: { is_demo: true, source: "uat_seed" },
+        },
+        {
+          id: "demo-uat-acme-acct-initech",
+          account_id: "demo-uat-acme-acct-initech",
+          account_name: "Initech Health (DEMO)",
+          name: "Initech Health (DEMO)",
+          segment: "Enterprise",
+          industry: "Healthcare",
+          arr: 128_000,
+          health_score: 86,
+          status: "healthy",
+          metadata: { is_demo: true, source: "uat_seed" },
         },
       ]),
     };
@@ -980,7 +1256,9 @@ const server = createServer(async (req, res) => {
   if (
     (url.pathname === "/api/v1/spine/kpis" ||
       url.pathname === "/api/v1/spine/signals" ||
-      url.pathname === "/api/v1/spine/work") &&
+      url.pathname === "/api/v1/spine/work" ||
+      url.pathname === "/api/v1/spine/goals/context" ||
+      url.pathname === "/api/v1/spine/organization/profile") &&
     req.method === "GET"
   ) {
     const authHeader = req.headers.authorization ?? "";
@@ -989,6 +1267,16 @@ const server = createServer(async (req, res) => {
       json(res, hit.status, hit.body);
       return;
     }
+  }
+
+  if (url.pathname === "/api/v1/spine/organization/profile" && req.method === "POST") {
+    const authHeader = req.headers.authorization ?? "";
+    if (authHeader === "Bearer denied-token") {
+      json(res, 403, { error: "projection_not_authorized" });
+      return;
+    }
+    json(res, 200, { profile_id: `opp_${MOCK_SPINE.tenant_id}_v1`, version: 1 });
+    return;
   }
 
   const pipelineEntityPatch = url.pathname.match(/^\/api\/v1\/pipeline\/entity\/([^/]+)$/);
@@ -1148,11 +1436,14 @@ const server = createServer(async (req, res) => {
       account: {
         canonical_id: accountId,
         entity_type: "account",
-        name: "Customer Zero Renewal Co.",
+        name:
+          accountId === "demo-uat-acme-acct-northwind"
+            ? "Northwind Logistics (DEMO)"
+            : "Customer Zero Renewal Co.",
         domain: "customerzero.example",
-        status: "active",
-        health_score: 88,
-        arr_usd: 120000,
+        status: accountId === "demo-uat-acme-acct-northwind" ? "at_risk" : "active",
+        health_score: accountId === "demo-uat-acme-acct-northwind" ? 38 : 88,
+        arr_usd: accountId === "demo-uat-acme-acct-northwind" ? 184000 : 120000,
         open_deals_count: 2,
         open_deals_pipeline_usd: 45000,
         pending_invoices_count: 0,
@@ -1218,6 +1509,54 @@ const server = createServer(async (req, res) => {
       poolHealthy: true,
       services: [{ id: "iw-spine", name: "Spine MCP", healthy: true }],
       capabilities: [{ capability: "spine.entity.get", serviceId: "iw-spine" }],
+    });
+    return;
+  }
+
+  if (url.pathname === "/api/v1/capabilities/status" && req.method === "GET") {
+    json(res, 200, mockCapabilityStatusLayers());
+    return;
+  }
+
+  if (url.pathname === "/api/v1/context:fetch" && req.method === "POST") {
+    const authHeader = req.headers.authorization ?? "";
+    if (authHeader === "Bearer denied-token") {
+      json(res, 403, { error: "projection_not_authorized" });
+      return;
+    }
+    let body = {};
+    try {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      body = raw ? JSON.parse(raw) : {};
+    } catch {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const selection = body.selection ?? {};
+    const projection = body.projection ?? {};
+    const entityId = selection.entityId ?? "demo-uat-acme-acct-northwind";
+    const entityType = selection.entityType ?? "account";
+    const projectionId = projection.projectionId ?? "account-success";
+    const viewId = projection.viewId ?? "cs-accounts-hub";
+    const route =
+      body.returnState?.route ?? `/workspace/work/${projectionId}/${viewId}`;
+    json(
+      res,
+      200,
+      mockActiveContextBundle({ entityId, entityType, projectionId, viewId, route })
+    );
+    return;
+  }
+
+  if (url.pathname === "/api/v1/files/presign" && req.method === "POST") {
+    json(res, 200, {
+      url: "https://mock-r2.local/demo/evidence/northwind-renewal-brief.pdf",
+      method: "PUT",
+      headers: { "x-amz-meta-tenant": "tenant-demo" },
+      expires_at: new Date(Date.now() + 900_000).toISOString(),
+      bucket: "integratewise-files-demo",
+      r2: true,
     });
     return;
   }

@@ -7,7 +7,7 @@ import { QueueWorkbench } from "./queue-workbench";
 const destination = {
   id: "queue",
   label: "Queue",
-  href: "/work/queue",
+  href: "/workspace/queue",
   group: "my-work",
 } as never;
 

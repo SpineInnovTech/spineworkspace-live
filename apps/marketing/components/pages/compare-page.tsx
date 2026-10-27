@@ -1,20 +1,121 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
 import { ROUTE_HERO } from "@/lib/route-content";
+
+/**
+ * /compare — SpineWorkspace Product Website Content Master (Refined,
+ * 22 Oct 2026), section 16. Copy verbatim. One H1 per page (section 26.H).
+ * The "Ask what each layer contributes" table is rendered as an accessible
+ * styled grid preserving role="table", role="row", role="columnheader", role="cell".
+ */
+const hero = ROUTE_HERO["/compare"];
+
 const LAYERS = [
-  ["Systems of record", "Authoritative records", "The context around the record"],
-  ["Integration and automation", "Supported operations", "The purpose, approval and outcome"],
-  ["Dashboards and reports", "Measures and status", "The decision and next step"],
-  ["AI assistants", "Investigation and drafting", "Permitted evidence and bounded action"],
-  ["Task tools", "Ownership and progress", "The decision behind the handoff"],
-];
+  {
+    layer: "Systems of record",
+    role: "Maintain authoritative records and source permissions.",
+    question:
+      "Can people and AI understand the related business context while the source retains authority?",
+  },
+  {
+    layer: "Integration and automation",
+    role: "Move information and coordinate supported operations.",
+    question: "Does the operation stay connected to its business purpose, approval and outcome?",
+  },
+  {
+    layer: "Dashboards and reporting",
+    role: "Present measures, status and information.",
+    question: "Can a reviewer move from understanding to a governed next step?",
+  },
+  {
+    layer: "AI assistants and agents",
+    role: "Investigate, generate or operate within available capabilities.",
+    question:
+      "Does preparation use authorized context, and does action stay within delegated authority?",
+  },
+  {
+    layer: "Project and task tools",
+    role: "Track ownership, activity and progress.",
+    question: "Do the decisions and evidence behind the task survive the handoff?",
+  },
+] as const;
+
 export function ComparePage() {
-  return <ProductFrame><PageHero hero={ROUTE_HERO["/compare"]} />
-    <section className="ws-home-section" aria-labelledby="compare-title"><div className="ws-section-intro"><h2 id="compare-title">A workspace around your existing systems.</h2></div>
-      <div className="ws-compare-scroll"><table className="ws-simple-table"><thead><tr><th>Existing layer</th><th>Its role</th><th>SpineWorkspace adds</th></tr></thead><tbody>{LAYERS.map(row => <tr key={row[0]}>{row.map((cell, index) => index === 0 ? <th scope="row" key={cell}>{cell}</th> : <td key={cell}>{cell}</td>)}</tr>)}</tbody></table></div>
-      <p className="ws-demo-caption">Use this framework to assess your own tools. Capabilities vary by product and deployment.</p>
-    </section><section className="ws-final-cta ws-page-final-cta"><h2>Follow one decision through the work.</h2><Link className="ws-btn ws-btn-primary" href="/demo">See the example<ArrowRight size={16} aria-hidden="true" /></Link></section>
-  </ProductFrame>;
+  return (
+    <ProductFrame>
+      <PageHero hero={hero} />
+
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="cmp-layers">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-10 max-w-3xl">
+            <h2 id="cmp-layers" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Ask what each layer contributes
+            </h2>
+          </div>
+          <div
+            className="ws-cmp-table overflow-hidden rounded-2xl border border-[#CBE5FA] bg-white shadow-xs"
+            role="table"
+            aria-labelledby="cmp-layers"
+          >
+            <div
+              className="ws-cmp-row ws-cmp-head hidden sm:grid sm:grid-cols-[1.2fr_1.8fr_2fr] gap-4 border-b border-[#D6E8F8] bg-[#F0F8FF] px-6 py-4 text-xs font-bold uppercase tracking-wider text-[#006FE8]"
+              role="row"
+            >
+              <span role="columnheader">Existing layer</span>
+              <span role="columnheader">Its role</span>
+              <span role="columnheader">The question SpineWorkspace adds</span>
+            </div>
+            {LAYERS.map((row, idx) => (
+              <div
+                className={`ws-cmp-row grid gap-3 p-6 sm:grid-cols-[1.2fr_1.8fr_2fr] sm:gap-4 sm:items-start border-b border-[#E6F2FC] last:border-b-0 ${
+                  idx % 2 === 1 ? "bg-[#F8FBFF]" : "bg-white"
+                }`}
+                role="row"
+                key={row.layer}
+              >
+                <div role="cell" className="text-sm font-bold text-[#082B5E]">
+                  <strong>{row.layer}</strong>
+                </div>
+                <p role="cell" className="text-sm leading-relaxed text-[#4E607A]">
+                  {row.role}
+                </p>
+                <p role="cell" className="ws-cmp-ask text-sm font-medium leading-relaxed text-[#006FE8]">
+                  {row.question}
+                </p>
+              </div>
+            ))}
+          </div>
+          <p className="ws-home-note mt-8 border-l-2 border-[#006FE8] pl-4 text-sm font-medium text-[#526479]">
+            Use these questions to assess your own tools; capabilities vary across products and
+            deployments.
+          </p>
+        </div>
+      </section>
+
+      <section className="ws-home-section ws-home-section-soft relative border-t border-[#D6E8F8] bg-[#F0F8FF] py-16 sm:py-20" aria-labelledby="cmp-complete">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-6 max-w-3xl">
+            <h2 id="cmp-complete" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Evaluate the complete work
+            </h2>
+          </div>
+          <p className="ws-prose max-w-3xl text-base sm:text-lg leading-relaxed text-[#3A506B]">
+            Start with a real decision and check context, review, authority and the outcome.
+          </p>
+        </div>
+      </section>
+
+      <PageFinalCta
+        titleId="cmp-final"
+        title="Bring your workflow."
+        actions={[
+          { href: "/contact?topic=workflow", label: "Bring your workflow" },
+          { href: "/demo", label: "Take a product tour", variant: "secondary" },
+        ]}
+      />
+
+      <ClaimNote />
+    </ProductFrame>
+  );
 }

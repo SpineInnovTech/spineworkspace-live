@@ -19,9 +19,46 @@ export async function GET(request: Request) {
       description:
         "One MCP connection to all your business data. Spine-native verbs over all connected systems.",
     },
-    servers: [{ url: "https://mcp-gateway.spineworkspace.com" }, { url: baseUrl }],
+    servers: [{ url: "https://mcp.spineworkspace.com" }, { url: baseUrl }],
     paths: {
       "/api/mcp": {
+        parameters: [
+          {
+            name: "x-tenant-id",
+            in: "header",
+            required: true,
+            schema: { type: "string" },
+            description: "Canonical Tenant identifier",
+          },
+          {
+            name: "x-organization-id",
+            in: "header",
+            required: true,
+            schema: { type: "string" },
+            description: "Canonical Organization identifier",
+          },
+          {
+            name: "x-client-id",
+            in: "header",
+            required: true,
+            schema: { type: "string" },
+            description: "OAuth / Client identifier",
+          },
+          {
+            name: "x-account-id",
+            in: "header",
+            required: false,
+            schema: { type: "string" },
+            description: "Optional customer account anchor",
+          },
+          {
+            name: "x-work-id",
+            in: "header",
+            required: false,
+            schema: { type: "string" },
+            description: "Optional active work item anchor",
+          },
+        ],
         get: {
           operationId: "getServerManifest",
           summary: "Get MCP server manifest and available tools",
@@ -139,7 +176,8 @@ export async function OPTIONS() {
     headers: {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers":
+        "Content-Type, Authorization, x-tenant-id, x-organization-id, x-client-id, x-account-id, x-work-id",
     },
   });
 }

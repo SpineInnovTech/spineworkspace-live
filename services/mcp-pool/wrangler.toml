@@ -119,12 +119,11 @@ vars = { ENVIRONMENT = "production" }
 
 [[env.prod.services]]
 binding = "PROVIDER_MANAGEMENT"
-service = "integratewise-provider-management-mcp"
+service = "spineworkspace-provider-management-mcp"
 
-# [[env.prod.services]] — no prod task-management worker exists (only -test);
-# live integratewise-mcp-pool-prod runs with zero bindings.
-# binding = "TASK_MANAGEMENT"
-# service = "integratewise-task-management"
+[[env.prod.services]]
+binding = "TASK_MANAGEMENT"
+service = "spineworkspace-task-management"
 
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT"

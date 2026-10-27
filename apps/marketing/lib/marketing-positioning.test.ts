@@ -27,18 +27,26 @@ describe("Marketing Positioning — refined content master", () => {
     expect(MARKETING_POSITIONING.tagline).toBe(MARKETING_POSITIONING.closingLine);
   });
 
-  it("keeps the founder's concise hero while preserving the product positioning", () => {
+  it("locks the homepage hero copy verbatim (section 01)", () => {
+    expect(MARKETING_POSITIONING.hero.eyebrow).toBe("SPINEWORKSPACE");
     expect(MARKETING_POSITIONING.hero.headline).toBe("Humans govern the business.");
     expect(MARKETING_POSITIONING.hero.accent).toBe("AI helps the work.");
-    expect(MARKETING_POSITIONING.hero.lead.split(/\s+/).length).toBeLessThanOrEqual(20);
-    expect(MARKETING_POSITIONING.hero.lead).toContain("decision");
+    expect(MARKETING_POSITIONING.hero.lead).toBe(
+      "SpineWorkspace is where humans and AI share one governed view of the business. Your existing tools keep the record. Your Twin prepares the next step. You decide. The story continues.",
+    );
+    expect(MARKETING_POSITIONING.hero.body).toBe(
+      "Prepare the next step with AI. Review the evidence. Decide what happens next. Carry the decision forward with its context.",
+    );
+    expect(MARKETING_POSITIONING.hero.supporting).toBe(
+      "Source systems stay authoritative. Authority stays with people. Context stays with the work.",
+    );
   });
 
-  it("points Get started at the thirteen-domain entry selector", () => {
-    expect(MARKETING_POSITIONING.primaryCta.href).toBe("/#solutions");
+  it("points Get started at standard workspace entry", () => {
+    expect(MARKETING_POSITIONING.primaryCta.href).toBe("/get-started");
     expect(MARKETING_POSITIONING.primaryCta.label).toBe("Get started");
     expect(MARKETING_POSITIONING.secondaryContact.href).toBe("/contact");
-    expect(MARKETING_POSITIONING.secondaryContact.label).toBe("Contact for evaluation");
+    expect(MARKETING_POSITIONING.secondaryContact.label).toBe("Contact us");
   });
 
   it("carries the footer brand statement and shared closing CTA", () => {

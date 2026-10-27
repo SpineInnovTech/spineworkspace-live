@@ -7,7 +7,8 @@
  */
 
 import { useEffect, useState } from "react";
-import { Plug } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, Plug } from "lucide-react";
 
 interface ReportedHost {
   id: string;
@@ -19,12 +20,10 @@ type PanelState = "loading" | "unavailable" | "ready";
 
 export function HostEstatePanel() {
   const [state, setState] = useState<PanelState>("loading");
-  const [refresh, setRefresh] = useState(0);
   const [hosts, setHosts] = useState<ReportedHost[]>([]);
 
   useEffect(() => {
     let cancelled = false;
-    setState("loading");
     void fetch("/api/onboarding/host-discovery", { method: "GET" })
       .then(async (response) => {
         if (!response.ok) {
@@ -42,30 +41,33 @@ export function HostEstatePanel() {
     return () => {
       cancelled = true;
     };
-  }, [refresh]);
+  }, []);
 
   return (
-    <section
+    <details
       aria-label="Host estate"
-      className="rounded-xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(10,37,64,0.04)]"
+      className="group rounded-xl border border-border bg-card"
     >
-      <header className="mb-3 flex items-center gap-2">
-        <Plug aria-hidden="true" className="size-4 text-primary" />
-        <h2 className="text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">
-          Connected hosts
-        </h2>
-      </header>
+      <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <Plug aria-hidden="true" className="size-4 shrink-0 text-primary" />
+        <span className="font-medium text-foreground">Reported hosts</span>
+        <span className="ml-auto text-xs text-slate-600 dark:text-slate-400" role="status">
+          {state === "loading" ? "Checking…" : state === "unavailable" ? "Status unavailable" : `${hosts.length} ${hosts.length === 1 ? "host" : "hosts"} reported`}
+        </span>
+        <ChevronDown aria-hidden="true" className="size-4 text-slate-600 dark:text-slate-400 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+      </summary>
+      <div className="space-y-3 border-t border-border px-4 py-4">
       {state === "loading" ? (
-        <p className="text-sm text-muted-foreground">Checking your host connections…</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400">Checking reported host estate…</p>
       ) : null}
       {state === "unavailable" ? (
-        <p className="text-sm text-muted-foreground">
-          Host connections are not available for this session.
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Host estate is not available for this session.
         </p>
       ) : null}
       {state === "ready" && hosts.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No host connection has been verified yet. You can connect a host now or return later.
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          No hosts have reported yet. You can keep working here.
         </p>
       ) : null}
       {state === "ready" && hosts.length > 0 ? (
@@ -73,14 +75,17 @@ export function HostEstatePanel() {
           {hosts.map((host) => (
             <li key={host.id} className="flex items-baseline justify-between gap-3 text-sm">
               <span className="truncate font-medium text-foreground">{host.id}</span>
-              <span className="shrink-0 text-xs capitalize text-muted-foreground">
+              <span className="shrink-0 text-xs capitalize text-slate-600 dark:text-slate-400">
                 {host.kind} · {host.status === "discovered" ? "reported" : host.status}
               </span>
             </li>
           ))}
         </ul>
       ) : null}
-      {state !== "loading" ? <button type="button" onClick={() => setRefresh(value => value + 1)} className="mt-3 rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-secondary">Refresh host connections</button> : null}
-    </section>
+        <Link href="/platform/ecosystem" className="inline-flex min-h-9 items-center rounded-md text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          Manage connected tools
+        </Link>
+      </div>
+    </details>
   );
 }

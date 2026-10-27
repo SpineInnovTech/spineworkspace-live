@@ -177,6 +177,33 @@ export type {
   WorkbookViewClassification,
 } from "./workbook-view-catalog";
 
+/** Full-Parity v2 domain shell IA (blank-first, 13 domains, Twin packs). */
+export {
+  DOMAIN_SHELL_IA_VERSION,
+  SHARED_SHELL_NAV,
+  SHARED_SHELL_ROUTES,
+  SHARED_BLANK_CANVAS_BLUEPRINTS,
+  WORKBENCH_MODES_V2,
+  MY_TWIN_FACETS_V2,
+  CANONICAL_DOMAIN_SHELL_IDS,
+  DOMAIN_SHELL_WORK_MENUS,
+  DOMAIN_SHELL_SUFFICIENCY_FLOOR,
+  domainShellWorkMenu,
+  domainShellViewCount,
+  domainShellIsSufficient,
+  domainWorkRoute,
+  domainTeamRoute,
+  domainOrganizationRoute,
+  twinFacetRoute,
+} from "./domain-shell-ia";
+export type {
+  DomainShellViewStatus,
+  DomainShellView,
+  DomainShellWorkMenu,
+  DomainShellTwinPack,
+  CanonicalDomainShellId,
+} from "./domain-shell-ia";
+
 /** Work as projection packages: Base + domain package + role/department + connectors + tenant config. */
 export {
   WORK_PACKAGES_VERSION,
@@ -212,9 +239,22 @@ export {
 } from "./sidebar-nav";
 export type { SidebarNavItem, CommonNavItem, CommonNavGroup } from "./sidebar-nav";
 
-import type { RoleConfig, RoleId } from "./types";
-export { PRODUCT_AREAS, BUSINESS_DOMAINS, LEGACY_PRODUCT_ROUTES, WORKBENCH_MODES, canonicalWorkbenchMode, workbenchModePath, canonicalProductPath, domainViewPath, domainEntryPath, resolveDomainRoute, compatibilityDestination } from "./product-routes";
+export {
+  PRODUCT_AREAS,
+  BUSINESS_DOMAINS,
+  LEGACY_PRODUCT_ROUTES,
+  WORKBENCH_MODES,
+  canonicalWorkbenchMode,
+  workbenchModePath,
+  canonicalProductPath,
+  domainViewPath,
+  domainEntryPath,
+  resolveDomainRoute,
+  compatibilityDestination,
+} from "./product-routes";
 export type { CompatibilityApp, WorkbenchMode } from "./product-routes";
+
+import type { RoleConfig, RoleId } from "./types";
 import { roleConfigs } from "./generated/roles";
 
 /** Get role config by ID. */
@@ -237,7 +277,7 @@ export {
   getWorkNavigationForDomain,
 } from "./domain-workbenches";
 export type { DomainWorkbench, InternalSurface, CommonPlatformHost } from "./domain-workbenches";
-export { WORK_ROLE_OPTIONS, ORG_SPINE_DOMAINS, orgSpineNav, workRoleOption, workRoleForEntryDomain, workProfileFromMetadata, workProfileHomePath, workProfileEntryPath, safeWorkspacePath } from "./work-profile";
+export { WORK_ROLE_OPTIONS, ORG_SPINE_DOMAINS, orgSpineNav, workRoleOption, workProfileFromMetadata, workProfileHomePath, workProfileEntryPath, safeWorkspacePath } from "./work-profile";
 export type { WorkProfile, WorkRole } from "./work-profile";
 
 /** Governed template action → capability mappings (G16). */
@@ -297,8 +337,8 @@ export {
   type DomainRequestInput,
 } from "./domain-resolution";
 
-export { publicSolutions, publicSolutionForHost, publicSolutionForLegacyHost,
-  publicSolutionForSlug,
-  publicSolutionEntryUrl, publicSolutionAuthPath } from "./domain-catalog";
-export type { PublicSolution } from "./domain-catalog";
-export { WORKSPACE_PRICING, estimateWorkspacePrice } from "./workspace-pricing";
+// Solution entry contract (Detail A)
+export * from "./solution-entry-contract";
+
+// Domain pricing contract (Detail C)
+export * from "./domain-pricing-contract";

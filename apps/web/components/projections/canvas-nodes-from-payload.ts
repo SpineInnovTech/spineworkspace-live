@@ -96,7 +96,7 @@ export function canvasNodesFromPayload(
           : null;
     if (!source || !target || !readableIds.has(source) || !readableIds.has(target)) continue;
     const list = relationshipTargets.get(source) ?? [];
-    list.push(target);
+    if (!list.includes(target)) list.push(target);
     relationshipTargets.set(source, list);
   }
 

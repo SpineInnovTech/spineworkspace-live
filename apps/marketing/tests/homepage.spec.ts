@@ -1,58 +1,90 @@
 import { expect, test } from "@playwright/test";
 
-test("actual Workbench screenshots have explicit example labels and accessible zoom", async ({
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+});
+
+test("hero stays inside its content column and separates the heading from the lead", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const width of [1280, 390]) {
+  for (const width of [320, 375, 390, 560, 720, 768, 979, 980, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of ["/", "/platform/workbench", "/demo"]) {
-      await page.goto(route);
-      const gallery = page.locator(".sw-capture-gallery");
-      await expect(
-        gallery
-          .locator(".sw-capture-toolbar")
-          .getByText("Actual product UI · Example data", { exact: true })
-      ).toBeVisible();
-      const tabs = gallery.getByRole("tab");
-      await tabs.first().focus();
-      await page.keyboard.press("ArrowRight");
-      await expect(tabs.nth(1)).toBeFocused();
-      await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-      await expect(gallery.getByRole("tabpanel")).toContainText(
-        "Records and values are fictional."
-      );
-      const enlarge = gallery.getByRole("button", { name: /Enlarge.*screenshot/ });
-      await enlarge.click();
-      await expect(page.getByRole("dialog")).toBeVisible();
-      const dialog = page.getByRole("dialog");
-      const bounds = await dialog.boundingBox();
-      const viewport = page.viewportSize()!;
-      expect(bounds!.x).toBeGreaterThanOrEqual(0);
-      expect(bounds!.y).toBeGreaterThanOrEqual(0);
-      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewport.width);
-      expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(viewport.height);
-      await expect(dialog).toHaveCSS("animation-name", "none");
-      await expect(page.locator(".sw-capture-backdrop")).toHaveCSS("animation-name", "none");
-      await page.keyboard.press("Escape");
-      await expect(page.getByRole("dialog")).not.toBeVisible();
-      await expect(enlarge).toBeFocused();
-      if (route === "/demo")
-        await expect(
-          page.getByText("Illustrative example · Fictional account scenario", { exact: true })
-        ).toBeVisible();
-    }
+    const bounds = await page.locator(".ws-page-hero-copy").evaluate((copy) => {
+      const title = copy.querySelector("h1");
+      const lead = copy.querySelector("p");
+      const column = copy.parentElement;
+      if (!title || !lead || !column) throw new Error("Hero content is missing");
+      const copyRect = copy.getBoundingClientRect();
+      const columnRect = column.getBoundingClientRect();
+      return {
+        left: copyRect.left - columnRect.left,
+        right: copyRect.right - columnRect.right,
+        gap: lead.getBoundingClientRect().top - title.getBoundingClientRect().bottom,
+      };
+    });
+    expect(bounds.left, `left edge at ${width}px`).toBeGreaterThanOrEqual(-1);
+    expect(bounds.right, `right edge at ${width}px`).toBeLessThanOrEqual(1);
+    expect(bounds.gap, `heading-to-lead gap at ${width}px`).toBeGreaterThanOrEqual(20);
   }
 });
 
-test("every gallery tab selects a real current-build image", async ({ page }) => {
-  await page.goto("/");
-  for (const tab of await page.getByRole("tab").all()) {
-    await tab.click();
-    await expect(tab).toHaveAttribute("aria-selected", "true");
-    const image = page.getByRole("tabpanel").locator("img");
-    await expect(image).toHaveAttribute("src", /images\/workbench\/current\/.+\.webp$/);
-    await expect(image).toHaveJSProperty("complete", true);
-    expect(await image.evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBe(1600);
+test("phone gallery stays usable with real screenshot imagery", async ({ page }) => {
+  for (const width of [320, 390, 560]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(page.getByRole("tablist", { name: "Workbench views" })).toBeVisible();
+    const panel = page.getByRole("tabpanel");
+    await expect(panel.locator("img")).toHaveAttribute("src", /\/images\/workbench\//);
+    expect(
+      await panel
+        .locator("img")
+        .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)
+    ).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBe(true);
   }
+});
+
+test("product gallery supports keyboard tabs and full-size viewing", async ({ page }) => {
+  const tabs = page.getByRole("tablist", { name: "Workbench views" }).getByRole("tab");
+  await expect(tabs).toHaveCount(5);
+  await tabs.first().focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(1)).toBeFocused();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  const enlarge = page.getByRole("button", { name: /^Enlarge/ });
+  await enlarge.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(enlarge).toBeFocused();
+});
+
+test("platform layer links, workflow CTA, and mobile navigation remain usable", async ({
+  page,
+}) => {
+  for (const path of [
+    "/platform/fabric",
+    "/platform/workbench",
+    "/platform/twin",
+    "/platform/runtime",
+  ]) {
+    await expect(page.locator(`a[href="${path}"]`).first()).toBeVisible();
+  }
+  const howItWorks = page.getByRole("link", { name: "See how it works", exact: true });
+  await expect(howItWorks).toBeVisible();
+  await howItWorks.click();
+  await expect(page).toHaveURL(/\/how-it-works/);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const toggle = page
+    .getByRole("button", { name: /navigation/i })
+    .or(page.locator("[data-testid='mobile-nav-toggle']"));
+  await toggle.click();
+  const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
+  await expect(mobileNav).toBeVisible();
+  await expect(
+    mobileNav.getByRole("link", { name: "Get started", exact: true })
+  ).toHaveAttribute("href", "/get-started");
 });

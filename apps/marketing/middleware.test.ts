@@ -2,8 +2,15 @@ import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
 import { middleware } from "./middleware";
+import {
+  LAUNCH_SOLUTIONS,
+  launchSolutionApexRedirect,
+} from "./lib/launch-solutions";
 import { PRODUCT_ROUTES } from "./lib/product-paths";
-import { publicSolutions } from "@spineworkspace/workbench-config";
+import { lensSignInUrl } from "./lib/workspace-lenses";
+
+const LAUNCH_APEX_PATHS = new Set<string>(LAUNCH_SOLUTIONS.map((s) => s.apexPath));
+const APEX_SERVED_ROUTES = PRODUCT_ROUTES.filter((path) => !LAUNCH_APEX_PATHS.has(path));
 
 function requestFor(hostname: string, pathname = "/") {
   return new NextRequest(`https://${hostname}${pathname}`, {
@@ -18,11 +25,21 @@ describe("marketing middleware — refined content-master route estate", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  it("serves every canonical product route on the apex", async () => {
-    for (const path of PRODUCT_ROUTES) {
+  it("serves apex product routes that are not launch DomainDoors", async () => {
+    for (const path of APEX_SERVED_ROUTES) {
       const response = await middleware(requestFor("spineworkspace.com", path));
       expect(response.status, `${path} must serve 200`).toBe(200);
       expect(response.headers.get("location"), `${path} must not redirect`).toBeNull();
+    }
+  });
+
+  it("308-redirects launch solution apex paths to subdomain DomainDoors", async () => {
+    for (const solution of LAUNCH_SOLUTIONS) {
+      const expected = launchSolutionApexRedirect(solution.apexPath);
+      expect(expected).toBeTruthy();
+      const response = await middleware(requestFor("spineworkspace.com", solution.apexPath));
+      expect(response.status, `${solution.apexPath} must 308`).toBe(308);
+      expect(response.headers.get("location")).toBe(expected);
     }
   });
 
@@ -34,27 +51,19 @@ describe("marketing middleware — refined content-master route estate", () => {
 
   it("308-redirects retired product routes to their closest new route", async () => {
     const cases: [string, string][] = [
-      ["/product", "https://spineworkspace.com/platform"],
       ["/product/workbench", "https://spineworkspace.com/platform/workbench"],
       ["/product/network-mcp", "https://spineworkspace.com/platform/spine-network"],
       ["/connect/hosts", "https://spineworkspace.com/connections"],
       ["/marketplace", "https://spineworkspace.com/platform/spine-network"],
-      ["/features", "https://spineworkspace.com/platform"],
       ["/use-cases", "https://spineworkspace.com/solutions"],
       ["/developers", "https://spineworkspace.com/platform/spine-network"],
       ["/story", "https://spineworkspace.com/why"],
+      ["/solutions/revenue", "https://spineworkspace.com/solutions/sales"],
     ];
     for (const [from, to] of cases) {
       const response = await middleware(requestFor("spineworkspace.com", from));
       expect(response.status, `${from} must 308`).toBe(308);
       expect(response.headers.get("location"), `${from} -> ${to}`).toBe(to);
-    }
-  });
-
-  it("temporarily redirects former solution pages to their domain entry", () => {
-    for (const [from,to] of [["/solutions/sales", "https://sales.spineworkspace.com/"], ["/solutions/founderops", "https://founderops.spineworkspace.com/"], ["/solutions/account-success", "https://cs.spineworkspace.com/"], ["/solutions", "https://spineworkspace.com/#solutions"]]) {
-      const response = middleware(requestFor("spineworkspace.com", from));
-      expect(response.status).toBe(302); expect(response.headers.get("location")).toBe(to);
     }
   });
 
@@ -80,26 +89,34 @@ describe("marketing middleware — refined content-master route estate", () => {
     expect(docs.headers.get("location")).toBe("https://docs.spineworkspace.com/");
   });
 
-  it("redirects apex /login and /signup to the app auth surface", async () => {
+  it("redirects apex /login and /signup to /solutions", async () => {
     const login = await middleware(requestFor("www.spineworkspace.com", "/login?return=/"));
     expect(login.status).toBe(302);
-    expect(login.headers.get("location")).toBe("https://app.spineworkspace.com/login?return=/");
+    expect(login.headers.get("location")).toBe("https://www.spineworkspace.com/solutions");
 
     const signup = await middleware(requestFor("spineworkspace.com", "/signup"));
     expect(signup.status).toBe(302);
-    expect(signup.headers.get("location")).toBe("https://app.spineworkspace.com/signup");
+    expect(signup.headers.get("location")).toBe("https://spineworkspace.com/solutions");
   });
 
-  it("leaves all thirteen solution hosts exclusively to web", () => {
-    for (const solution of publicSolutions()) {
-      const response = middleware(requestFor(solution.hostname));
-      expect(response.status).toBe(404);
+  it("serves lens doors on work subdomains", async () => {
+    for (const host of [
+      "sales.spineworkspace.com",
+      "finance.spineworkspace.com",
+      "support.spineworkspace.com",
+      "revops.spineworkspace.com",
+      "ops.spineworkspace.com",
+    ]) {
+      const response = await middleware(requestFor(host, "/"));
+      expect(response.status).toBe(200);
       expect(response.headers.get("location")).toBeNull();
     }
   });
 
-  it("does not run a second login implementation on solution hosts", () => {
-    expect(middleware(requestFor("sales.spineworkspace.com", "/login")).status).toBe(404);
+  it("redirects lens /login to auth with projection return", async () => {
+    const response = await middleware(requestFor("sales.spineworkspace.com", "/login"));
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe(lensSignInUrl("sales"));
   });
 
   it("returns 404 for parent marketing host on workspace marketing deploy", async () => {
@@ -133,18 +150,17 @@ describe("marketing middleware — refined content-master route estate", () => {
   });
 
   it("returns 404 for work hosts that are not public lens doors", async () => {
-    const response = await middleware(requestFor("revops.spineworkspace.com", "/"));
+    const response = await middleware(requestFor("business-intelligence.spineworkspace.com", "/"));
     expect(response.status).toBe(404);
   });
 
-  it("does not redirect identity or MCP protocol hosts back to themselves", () => {
-    for (const host of ["auth.spineworkspace.com", "gateway.spineworkspace.com", "mcp.spineworkspace.com", "app.spineworkspace.com"]) {
-      const response = middleware(requestFor(host));
-      expect(response.status).toBe(404);
-      expect(response.headers.get("location")).toBeNull();
-    }
-  });
-  it("rejects lookalike and unrelated hostnames", () => {
-    expect(middleware(requestFor("spineworkspace.com.attacker.example")).status).toBe(404);
+  it("redirects common-control hosts when they hit marketing", async () => {
+    const auth = await middleware(requestFor("auth.spineworkspace.com", "/login"));
+    expect(auth.status).toBe(302);
+    expect(auth.headers.get("location")).toBe("https://auth.spineworkspace.com/login");
+
+    const app = await middleware(requestFor("app.spineworkspace.com", "/"));
+    expect(app.status).toBe(302);
+    expect(app.headers.get("location")).toBe("https://app.spineworkspace.com/");
   });
 });

@@ -29,6 +29,7 @@ export interface SpineRequestContext {
   userId: string;
   tenantId: string;
   orgId?: string;
+  clientId?: string;
   profile: SpineAccessProfile;
 
   // Account context
@@ -92,21 +93,30 @@ export async function resolveRequestContext(
   // Extract optional context hints from headers
   const headerAccountId = request.headers.get("x-account-id") ?? undefined;
   const headerWorkId = request.headers.get("x-work-id") ?? undefined;
+  const headerTenantId = request.headers.get("x-tenant-id") ?? undefined;
+  const headerOrgId = request.headers.get("x-organization-id") ?? undefined;
+  const headerClientId = request.headers.get("x-client-id") ?? undefined;
+
+  // Enforce JWT/token claim precedence for security:
+  const tenantId = identity.tenantId || headerTenantId || "spineworkspace";
+  const orgId = identity.orgId ?? headerOrgId;
+  const clientId = headerClientId;
+  const accountId = headerAccountId ?? identity.defaultAccountId;
 
   // Resolve access profile (dev | customerzero | external)
   const profile = resolveAccessProfile(
-    identity.tenantId,
+    tenantId,
     identity.roles,
     identity.profileClaim
   );
 
   // Resolve connected connectors for this tenant
-  const connectedConnectors = await resolveConnectedConnectors(identity.tenantId, env);
+  const connectedConnectors = await resolveConnectedConnectors(tenantId, env);
 
   // Resolve allowed domains and connectors
   const { allowedDomains, allowedConnectors } = await resolvePermissions(
     identity.userId,
-    identity.tenantId,
+    tenantId,
     env
   );
 
@@ -123,10 +133,11 @@ export async function resolveRequestContext(
 
   return {
     userId: identity.userId,
-    tenantId: identity.tenantId,
-    orgId: identity.orgId,
+    tenantId,
+    orgId,
+    clientId,
     profile,
-    accountId: headerAccountId ?? identity.defaultAccountId,
+    accountId,
     accountName: identity.defaultAccountName,
     workId: headerWorkId,
     roles: identity.roles,

@@ -14,6 +14,7 @@ import {
   workbenchPostgresSql,
   workbenchRelationalStore,
 } from "./relational-store-binding";
+import { mountGoalsNeonRoutes } from "./goals-neon-routes.js";
 
 interface DiscoveryPrincipal {
   userId: string;
@@ -291,7 +292,7 @@ function unregisteredTenantProjection(tenantId: string) {
   return { data: [], tenant_id: tenantId, count: 0, canonical_tenant: "unregistered" as const };
 }
 
-async function ensureCanonicalMembership(
+export async function ensureCanonicalMembership(
   sql: NeonSql,
   tenantId: string,
   actorId: string,
@@ -1402,4 +1403,6 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
       return c.json(response.body, response.status);
     }
   });
+
+  mountGoalsNeonRoutes(app);
 }

@@ -26,7 +26,7 @@ import { Menu, X, Search, ChevronRight, ChevronDown, PanelLeftClose, PanelLeftOp
 import { cn } from "@/lib/utils";
 import { TeleportSwitcher } from "./teleport-switcher";
 import { openAIWorkbench } from "@/lib/twin-handoff";
-import { PRODUCT_AREAS, canonicalProductPath, COMMON_NAV_ITEMS, WORKBENCH_SHELL } from "@spineworkspace/workbench-config";
+import { COMMON_NAV_ITEMS, WORKBENCH_SHELL } from "@spineworkspace/workbench-config";
 import { HostConnectionIndicator } from "@/components/platform/host-connection-indicator";
 
 interface IAAppShellProps {
@@ -48,8 +48,6 @@ function WorkspaceSelector() {
   const { user } = useAuthenticatedUser();
   const { department, profile } = useDepartment();
   const router = useRouter();
-  const selectorPath = canonicalProductPath(usePathname())?.split("?")[0] ?? "/home";
-  if (!selectorPath.startsWith("/work")) return <span className="text-sm font-medium">{user?.tenantName || "Workspace"}</span>;
   const domains = user?.accessibleDomains ?? [];
   const current = profile?.projectionId ?? department?.slug ?? null;
 
@@ -76,7 +74,7 @@ function WorkspaceSelector() {
         value={current && domains.includes(current) ? current : ""}
         onChange={(event) => {
           const domain = event.target.value;
-          if (domain && domain !== current) router.push(canonicalProductPath(`/workspace/work/${domain}/dashboard`) ?? "/work");
+          if (domain && domain !== current) router.push(`/workspace/work/${domain}/dashboard`);
         }}
       >
         {current && !domains.includes(current) ? (
@@ -141,8 +139,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isTeleportOpen, setIsTeleportOpen] = useState(false);
   const { department, profile } = useDepartment();
-  const browserPath = usePathname();
-  const pathname = canonicalProductPath(browserPath)?.split("?")[0] ?? browserPath;
+  const pathname = usePathname();
   const router = useRouter();
 
   const interactionPolicy = profile?.interactionPolicy;
@@ -150,9 +147,9 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
   const placement = interactionPolicy?.placement ?? "contextual";
   const controls = interactionPolicy?.controls ?? [];
 
-  const isWorkRoute = pathname.startsWith("/work/") || pathname === "/work";
+  const isWorkRoute = pathname.startsWith("/workspace/work/");
   const currentViewLabel =
-    PRODUCT_AREAS.find((area) => area.href === pathname)?.label ??
+    ({ "/workspace/my-work": "My Work", "/workspace/twin": "My Twin" } as Record<string, string>)[pathname] ??
     COMMON_NAV_ITEMS.find((item) => item.href === pathname)?.label ??
     profile?.navigation.common.find((item) => item.href === pathname)?.label ??
     WORKBENCH_SHELL.flatMap((group) => group.items).find((item) => item.href === pathname)?.label ??
@@ -182,16 +179,32 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
       controls={controls}
       onOpen={handleTwinOpen}
     >
-      <div className="flex h-dvh overflow-hidden bg-[#e6ebf1]">
-        <a href="#workspace-content" className="sr-only z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to work</a>
-        {/* Desktop Sidebar */}
-        <nav
-          aria-label="Workspace"
-          className={cn(
-            "hidden shrink-0 flex-col transition-[width] duration-200 motion-reduce:transition-none md:flex",
-            isCollapsed ? "w-16" : "w-[17rem]"
-          )}
-        >
+      <div data-testid="ia-app-shell" className="flex h-dvh flex-col overflow-hidden bg-[#F4F8FA]">
+        {/* Window Chrome Top Bar */}
+        <div className="flex h-8 shrink-0 items-center justify-between border-b border-[#1e293b]/50 bg-[#071422] px-4 text-xs select-none">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5" aria-hidden="true">
+              <span className="size-2.5 rounded-full bg-[#FF5F56]" />
+              <span className="size-2.5 rounded-full bg-[#FFBD2E]" />
+              <span className="size-2.5 rounded-full bg-[#27C93F]" />
+            </div>
+            <span className="font-mono text-[11px] font-medium tracking-wider text-slate-400">
+              SpineWorkspace
+            </span>
+          </div>
+        </div>
+
+        {/* Workspace Shell Body */}
+        <div className="flex flex-1 min-h-0 overflow-hidden">
+          <a href="#workspace-content" className="sr-only z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to work</a>
+          {/* Desktop Sidebar */}
+          <nav
+            aria-label="Workspace"
+            className={cn(
+              "hidden shrink-0 flex-col transition-[width] duration-200 motion-reduce:transition-none md:flex",
+              isCollapsed ? "w-16" : "w-[17rem]"
+            )}
+          >
           <IASidebar compact={isCollapsed} variant="blueprint" />
         </nav>
 
@@ -282,7 +295,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
                 size="icon"
                 aria-label="Notifications"
                 className="relative size-9"
-                onClick={() => router.push("/work/notifications")}
+                onClick={() => router.push("/workspace/notifications")}
               >
                 <Bell aria-hidden="true" className="size-4" />
                 <span aria-hidden="true" className="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary" />
@@ -293,18 +306,19 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
 
           {/* Content Area */}
           <div className="flex-1 flex flex-col overflow-hidden">
-            <main id="workspace-content" tabIndex={-1} className="min-w-0 flex-1 overflow-auto bg-[#e6ebf1] outline-none">{children}</main>
+            <main id="workspace-content" tabIndex={-1} className="min-w-0 flex-1 overflow-auto bg-[#F4F8FA] outline-none">{children}</main>
             <WorkbenchStatusBar />
           </div>
         </div>
-
-        {/* Teleport HUD Modal */}
-        <TeleportSwitcher
-          isOpen={isTeleportOpen}
-          onClose={() => setIsTeleportOpen(false)}
-          currentDomain={department?.slug}
-        />
       </div>
+
+      {/* Teleport HUD Modal */}
+      <TeleportSwitcher
+        isOpen={isTeleportOpen}
+        onClose={() => setIsTeleportOpen(false)}
+        currentDomain={department?.slug}
+      />
+    </div>
     </TwinProvider>
     </WorkbenchNavSummaryProvider>
     </AuthenticatedUserProvider>

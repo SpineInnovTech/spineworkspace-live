@@ -66,7 +66,7 @@ export async function establishSession(
     });
     if (!res.ok) return null;
     const data = (await res.json().catch(() => null)) as { returnTo?: string } | null;
-    return { returnTo: data?.returnTo || returnTo || "/home" };
+    return { returnTo: data?.returnTo || returnTo || "/workspace" };
   } catch {
     return null;
   }

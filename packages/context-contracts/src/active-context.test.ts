@@ -320,4 +320,41 @@ describe("Typed ActiveContextBundle budget allocation & pre-inference redaction"
     expect(rendered).toContain("=== 6. PROVENANCE, FRESHNESS & UNCERTAINTY ===");
     expect(rendered).not.toContain("should-be-redacted");
   });
+
+  it("preserves goalsContext in workAndObjectives during allocateActiveContextBudget", () => {
+    const bundleWithGoals: ActiveContextBundle = {
+      contractVersion: ACTIVE_CONTEXT_CONTRACT_VERSION,
+      contextId: "ctx-goals-1",
+      tenantId: "tenant-goals",
+      selection: {
+        domain: "account_success",
+        view: "dashboard",
+      },
+      goalsContext: {
+        contract_version: "goals-canvas.v1",
+        operating_profile_ref: {
+          profile_id: "opp_1",
+          version: 1,
+          primary_category: "product",
+          active_categories: ["product"],
+        },
+        evaluations: [
+          {
+            evaluation_id: "eval-1",
+            goal_title: "Reduce Time to Initial Customer Value",
+            progress: 0.85,
+            result: "on_track",
+          },
+        ],
+      },
+    };
+
+    const allocated = allocateActiveContextBudget(bundleWithGoals);
+    expect(allocated.workAndObjectives.goalsContext).toBeDefined();
+    expect(allocated.workAndObjectives.goalsContext?.operating_profile_ref?.primary_category).toBe("product");
+    expect(allocated.workAndObjectives.goalsContext?.evaluations).toHaveLength(1);
+
+    const prompt = renderInferenceContextFromBundle(allocated);
+    expect(prompt).toContain("Reduce Time to Initial Customer Value");
+  });
 });

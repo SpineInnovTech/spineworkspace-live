@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 const libDir = dirname(fileURLToPath(import.meta.url));
 
-const EDGE_ENTRY_FILES = ["../middleware.ts", "./site-links.ts", "./runtime-url-bindings.ts"];
+const EDGE_ENTRY_FILES = ["../middleware.ts", "./workspace-lenses.ts", "./runtime-url-bindings.ts"];
 
 const FORBIDDEN_SUBSTRINGS = [
   "public-sites-config",
@@ -22,7 +22,7 @@ function readRelative(rel: string): string {
 }
 
 describe("marketing Edge import boundary", () => {
-  it("middleware → site-links → runtime-url-bindings does not load YAML/fs SSOT", () => {
+  it("middleware → workspace-lenses → runtime-url-bindings does not load YAML/fs SSOT", () => {
     for (const rel of EDGE_ENTRY_FILES) {
       const source = readRelative(rel);
       for (const forbidden of FORBIDDEN_SUBSTRINGS) {

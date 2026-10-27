@@ -488,7 +488,7 @@ export function HomeView() {
         <section aria-label="Active work">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-medium text-muted-foreground">Active work</h2>
-            <Link href="/work" className="text-xs text-primary hover:underline">View all work</Link>
+            <Link href="/workspace/my-work" className="text-xs text-primary hover:underline">View all work</Link>
           </div>
           {loading ? (
             <div className="h-40 animate-pulse rounded-lg bg-muted" />

@@ -1,5 +1,4 @@
 import type { WorkflowEngine } from "@spineworkspace/contracts/infrastructure";
-import { AIProvider } from "@spineworkspace/lib";
 import { AgentMessage, AgentTask, AgentResult, IntelligenceEnv } from "./types";
 
 export abstract class BaseAgent {
@@ -7,8 +6,6 @@ export abstract class BaseAgent {
   protected agentId: string;
   protected systemPrompt: string;
 
-  // Model Tiering: Orchestrators get claude-3-5-sonnet/gemini-1.5-pro, Doers get gpt-4o
-  protected model: string;
   protected isOrchestrator: boolean;
 
   constructor(
@@ -21,7 +18,6 @@ export abstract class BaseAgent {
     this.agentId = agentId;
     this.systemPrompt = systemPrompt;
     this.isOrchestrator = isOrchestrator;
-    this.model = "openrouter/free";
   }
 
   /**
@@ -71,17 +67,19 @@ export abstract class BaseAgent {
   }
 
   async think(messages: AgentMessage[], task?: AgentTask): Promise<string> {
-    const ai = new AIProvider({
-      openaiApiKey: (this.env as any).OPENAI_API_KEY,
-      githubToken: (this.env as any).GITHUB_TOKEN,
-      anthropicApiKey: (this.env as any).ANTHROPIC_API_KEY,
-      defaultModel: task?.model || this.model,
-      defaultProvider: task?.provider,
+    if (!task?.tenantId || !task.userId || !this.env.resolveModelGateway) {
+      throw new Error("Activation required: an authorized model gateway is required for this task");
+    }
+    const gateway = this.env.resolveModelGateway({
+      tenantId: task.tenantId, principalId: task.userId, intent: "agent-reasoning",
     });
-
-    const dynamicPrompt = this.buildSystemPrompt(task);
-
-    const result = await ai.complete([{ role: "system", content: dynamicPrompt }, ...messages]);
+    const result = await gateway.generate({
+      prompt: task.objective,
+      systemPrompt: this.buildSystemPrompt(task),
+      messages,
+      model: task.model,
+    });
+    if (!result.content?.trim()) throw new Error("Model returned no task response");
     return result.content;
   }
 

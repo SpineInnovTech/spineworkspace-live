@@ -175,7 +175,7 @@ function HeroSection() {
           Start with your Twin
         </Link>
         <Link
-          href="/home"
+          href="/workspace"
           className={buttonVariants({
             variant: "outline",
             size: "lg",
@@ -400,7 +400,7 @@ function CTASection() {
             Get started free
           </Link>
           <Link
-            href="/home"
+            href="/workspace"
             className={buttonVariants({
               variant: "outline",
               size: "lg",

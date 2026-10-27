@@ -1,3 +1,29 @@
-/** @deprecated Canonical implementation lives in components/domain-views. */
-export * from "@/components/domain-views/finance/views/compliance-view";
-export { default } from "@/components/domain-views/finance/views/compliance-view";
+"use client";
+
+/**
+ * Finance & Billing — Compliance View
+ *
+ * Governed operational surface matching Spine InnovLabs marketing design system tokens
+ * (#0176D3, #032D60, #1BA784) and UI Bakery-style editable table & decision workflows.
+ */
+
+import { EditableDomainView } from "@/components/l1/shared/editable-domain-view";
+import { getDomainViewPreset } from "@/components/l1/shared/domain-view-presets";
+
+export function FinanceComplianceView() {
+  const preset = getDomainViewPreset("finance", "compliance");
+  return (
+    <EditableDomainView
+      domainId="finance"
+      domainLabel="Finance & Billing"
+      viewId="compliance"
+      viewTitle={preset.viewTitle}
+      viewDescription={preset.viewDescription}
+      kpis={preset.kpis}
+      initialRecords={preset.initialRecords}
+      heroRecord={preset.heroRecord}
+    />
+  );
+}
+
+export default FinanceComplianceView;

@@ -13,15 +13,15 @@
 # - Audit logging
 #
 # Usage: ./scripts/deploy-production.sh [options]
-#   --target=workers                 Backend deployment (frontend/all are retired)
-#   --env=production|dev         Environment (default: production)
+#   --target=frontend|workers|all    What to deploy (default: frontend)
+#   --env=production|staging         Environment (default: production)
 #   --skip-tests                     Skip test suite (emergency only)
 #   --dry-run                        Validate without deploying
 #   --force                          Skip confirmation prompts
 #
 # Examples:
-#   COMPONENT=pages PAGES_TARGET=web ENVIRONMENT=prod DRY_RUN=true bash scripts/circleci/publish-surface.sh
-#   ./scripts/deploy-production.sh --target=workers --dry-run
+#   ./scripts/deploy-production.sh --target=frontend --env=production
+#   ./scripts/deploy-production.sh --target=all --dry-run
 #   ./scripts/deploy-production.sh --target=workers --skip-tests --force
 # ============================================================================
 
@@ -44,7 +44,7 @@ LOG_FILE="/tmp/deploy-${DEPLOYMENT_ID}.log"
 
 # Default values
 TARGET="frontend"
-ENV="dev"
+ENV="staging"
 SKIP_TESTS=false
 DRY_RUN=false
 FORCE=false
@@ -61,8 +61,8 @@ for arg in "$@"; do
             echo "Usage: $0 [options]"
             echo ""
             echo "Options:"
-            echo "  --target=workers                Backend deployment; frontend/all are retired"
-            echo "  --env=production|dev        Environment (default: production)"
+            echo "  --target=frontend|workers|all   Deployment target (default: frontend)"
+            echo "  --env=production|staging        Environment (default: production)"
             echo "  --skip-tests                    Skip validation (emergency only)"
             echo "  --dry-run                       Validate without deploying"
             echo "  --force                         Skip confirmation prompts"
@@ -72,26 +72,21 @@ for arg in "$@"; do
     esac
 done
 
-# Retired lanes fail before accessing credentials or deployment tools.
-ENV="$(node "$ROOT_DIR/scripts/deployment-environment.mjs" "$ENV")"
-# Legacy frontend builds used static exports and Doppler prerequisites. They
-# cannot safely inherit the Worker release runner's build/session assumptions.
-case "$TARGET" in
-    frontend|web|app|marketing|all)
-        echo "Legacy frontend/all publication is retired. Use the existing frontend Worker release workflow." >&2
-        echo "Validate web: COMPONENT=pages PAGES_TARGET=web ENVIRONMENT=prod DRY_RUN=true bash scripts/circleci/publish-surface.sh" >&2
-        echo "For the product site, use PAGES_TARGET=marketing. Release backend workers separately with --target=workers." >&2
-        exit 2
-        ;;
-esac
-
-if [[ "$ENV" == "dev" ]]; then
-    echo "Development uses pnpm dev / wrangler dev. Use the explicit production release for publication."
-    exit 2
+# Normalize environment
+if [[ "$ENV" == "prod" || "$ENV" == "production" ]]; then
+    ENV_SHORT="prod"
+    CF_BRANCH="main"
+    DOPPLER_CONFIG="prd_web"
+    IS_PRODUCTION=true
+elif [[ "$ENV" == "stg" || "$ENV" == "staging" || "$ENV" == "test" ]]; then
+    ENV_SHORT="test"
+    CF_BRANCH="staging"
+    DOPPLER_CONFIG="stg_web"
+    IS_PRODUCTION=false
+else
+    echo -e "${RED}✗ Invalid environment: $ENV${NC}"
+    exit 1
 fi
-ENV_SHORT="prod"
-DOPPLER_CONFIG="prd_web"
-IS_PRODUCTION=true
 
 # ============================================================================
 # Logging & Observability
@@ -308,6 +303,65 @@ run_validation() {
 }
 
 # ============================================================================
+# Frontend Deployment (Cloudflare Pages)
+# ============================================================================
+
+deploy_frontend() {
+    log_section "DEPLOYING FRONTEND TO CLOUDFLARE PAGES"
+    
+    cd "$ROOT_DIR/apps/web"
+    
+    # Create deployment marker
+    echo "{\"deployment_id\":\"$DEPLOYMENT_ID\",\"commit\":\"$(git rev-parse HEAD)\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"environment\":\"$ENV\"}" > public/deployment.json
+    
+    log_step "Building production bundle..."
+    doppler run --config "$DOPPLER_CONFIG" --project spineworkspace -- pnpm build 2>&1 | tee -a "$LOG_FILE" | tail -20
+    
+    if [[ "$DRY_RUN" == true ]]; then
+        log_warning "DRY RUN: Skipping actual deployment"
+        log "Would deploy to: spineworkspace.pages.dev (branch: $CF_BRANCH)"
+        return 0
+    fi
+    
+    # Enforce Pages branch protection policy (never deploy main/production directly)
+    if [[ "$CF_BRANCH" == "main" || "$CF_BRANCH" == "production" ]]; then
+        COMMIT_SHA=$(git rev-parse --short HEAD 2>/dev/null || echo "latest")
+        SAFE_BRANCH="preview-${COMMIT_SHA}"
+        log_warning "⚠️  Policy Violation: Direct Pages deployment to branch '${CF_BRANCH}' is prohibited."
+        log_warning "   Redirecting deployment to preview branch '${SAFE_BRANCH}'."
+        log_warning "   Production promotion must be performed manually via the Cloudflare Pages Dashboard."
+        CF_BRANCH="$SAFE_BRANCH"
+    fi
+
+    log_step "Deploying to Cloudflare Pages..."
+    log "  Project: spineworkspace"
+    log "  Branch: $CF_BRANCH"
+    log "  Deployment ID: $DEPLOYMENT_ID"
+    
+    # Deploy with atomic flag
+    if wrangler pages deploy dist \
+        --project-name="spineworkspace" \
+        --branch="$CF_BRANCH" \
+        --commit-dirty=true \
+        2>&1 | tee -a "$LOG_FILE"; then
+        log_success "Frontend deployed successfully"
+    else
+        log_error "Frontend deployment failed"
+        exit 1
+    fi
+    
+    cd "$ROOT_DIR"
+    
+    # Output URLs
+    log ""
+    log "${CYAN}Deployment URLs:${NC}"
+    log "  Preview: https://$CF_BRANCH.spineworkspace.pages.dev"
+    if [[ "$IS_PRODUCTION" == true ]]; then
+        log "  Production: https://spineworkspace.com"
+    fi
+}
+
+# ============================================================================
 # Worker Deployment (Cloudflare Workers)
 # ============================================================================
 
@@ -406,6 +460,14 @@ health_check() {
     
     local ENDPOINTS=()
     
+    if [[ "$TARGET" == "frontend" || "$TARGET" == "all" ]]; then
+        if [[ "$IS_PRODUCTION" == true ]]; then
+            ENDPOINTS+=("https://spineworkspace.com/deployment.json")
+        else
+            ENDPOINTS+=("https://$CF_BRANCH.spineworkspace.pages.dev/deployment.json")
+        fi
+    fi
+    
     if [[ "$TARGET" == "workers" || "$TARGET" == "all" ]]; then
         ENDPOINTS+=("https://gateway.spineworkspace.com/health")
     fi
@@ -434,7 +496,12 @@ health_check() {
 rollback() {
     log_error "Deployment failed! Initiating rollback..."
     
-    log "To rollback Workers manually: wrangler rollback -c <wrangler.toml>"
+    # Note: Cloudflare Pages doesn't have instant rollback via CLI
+    # Workers can be rolled back via wrangler rollback
+    
+    log "To rollback manually:"
+    log "  1. For Pages: Use Cloudflare Dashboard → Pages → spineworkspace"
+    log "  2. For Workers: wrangler rollback -c <wrangler.toml>"
     
     log "Rollback instructions logged to: $LOG_FILE"
 }
@@ -488,7 +555,14 @@ main() {
     
     # Deploy based on target
     case "$TARGET" in
+        frontend)
+            deploy_frontend
+            ;;
         workers)
+            deploy_workers
+            ;;
+        all)
+            deploy_frontend
             deploy_workers
             ;;
         *)

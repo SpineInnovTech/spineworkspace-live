@@ -1,16 +1,31 @@
-import { redirect } from "next/navigation";
-import { compatibilityDestination } from "@spineworkspace/workbench-config";
-export default async function CompatibilityPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(await searchParams)) {
-    if (Array.isArray(value)) value.forEach((entry) => query.append(key, entry));
-    else if (value !== undefined) query.append(key, value);
-  }
-  const destination = compatibilityDestination("auth", "/providers" + (query.size ? `?${query}` : ""));
-  const origin = process.env.WEB_APP_URL || process.env.NEXT_PUBLIC_WEB_URL || process.env.IW_APP_URL || process.env.NEXT_PUBLIC_IW_APP_URL || process.env.NEXT_PUBLIC_APP_URL;
-  if (destination && origin) {
-    const url = new URL(destination, origin);
-    if (url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname))) redirect(url.toString());
-  }
-  return <main><h1>Product entry unavailable</h1><p>Please try again later.</p></main>;
+import { HealthBadge } from "@spineworkspace/one-access-ui";
+import { SubPage, DataTable } from "../../components/subpage";
+import { PROVIDERS } from "../../lib/fixtures";
+
+export default function ProvidersPage() {
+  return (
+    <SubPage
+      title="Connected providers"
+      description="Provider-owned connections. Clients receive scoped grants, never credentials."
+    >
+      <DataTable
+        columns={["Provider", "Account", "Scopes", "Health", "Shared with"]}
+        rows={PROVIDERS.map((p) => [
+          <span key="p" className="font-medium text-foreground">
+            {p.provider}
+          </span>,
+          <code key="a" className="font-mono text-xs text-muted-foreground">
+            {p.account}
+          </code>,
+          <span key="s" className="text-xs text-muted-foreground">
+            {p.scopes.join(", ")}
+          </span>,
+          <HealthBadge key="h" status={p.health} />,
+          <span key="sh" className="text-xs text-muted-foreground">
+            {p.sharedWith.length ? p.sharedWith.join(", ") : "Not shared"}
+          </span>,
+        ])}
+      />
+    </SubPage>
+  );
 }

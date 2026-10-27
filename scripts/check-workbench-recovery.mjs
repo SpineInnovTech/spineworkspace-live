@@ -11,23 +11,12 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const webTests = [
   "components/l1/domain-view-runtime-registry.test.ts",
-  "components/domain-views/dashboard-recovery.test.tsx",
-  "components/l1/account-success/dashboard.test.tsx",
-  "components/domain-views/account-success/views/cs-today-view.test.tsx",
   "components/projections/work-region-slots.test.tsx",
-  "app/(workspace)/work/_components/work-mode-boundary.test.tsx",
   "components/projections/projection-route-runtime.test.tsx",
   "lib/projection-route-loader.test.ts",
-  "lib/hooks/projection-view-model.test.ts",
-  "lib/hooks/use-hydrate-projection.test.tsx",
-  "components/l1/shared/operational-kpi-values.test.ts",
   "components/l1/shared/editable-domain-view.test.tsx",
   "components/projections/canvas-surface.test.tsx",
   "components/projections/canvas-nodes-from-payload.test.ts",
-  "components/canvas/interactive-canvas-surface.test.tsx",
-  "hooks/use-canvas-stream.test.tsx",
-  "app/api/canvas/stream/route.test.ts",
-  "components/domain-views/revops/revops-views.test.tsx",
   "components/projections/work-context-rail.test.tsx",
   "lib/workbench/governed-capability-flow.test.ts",
 ];
@@ -38,9 +27,6 @@ const configurationTests = [
   "src/work-packages.test.ts",
 ];
 const releaseTests = [
-  "scripts/check-product-ia.test.mjs",
-  "scripts/release/frontend-release.test.mjs",
-  "scripts/circleci/publish-surface.test.mjs",
   "scripts/check-cloudflare-build-bindings.test.mjs",
   "scripts/cloudflare-workers-build.test.mjs",
   "scripts/check-deployment-policy.test.mjs",

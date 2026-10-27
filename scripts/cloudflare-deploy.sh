@@ -5,19 +5,19 @@
 # Usage: ./scripts/cloudflare-deploy.sh [target] [environment]
 # 
 # Targets:
-#   frontend      - Retired; use scripts/circleci/publish-surface.sh
+#   frontend      - Deploy web app to Cloudflare Pages
 #   workers       - Deploy all Workers (pipeline, connector, etc.)
 #   gateway       - Deploy API Gateway only
-#   all           - Retired; release frontend and backend separately
+#   all           - Deploy everything (frontend + workers)
 #
 # Environments:
 #   production    - Production deployment
 #   staging       - Staging deployment
 #
 # Examples:
-#   COMPONENT=pages PAGES_TARGET=web ENVIRONMENT=prod DRY_RUN=true bash scripts/circleci/publish-surface.sh
+#   ./scripts/cloudflare-deploy.sh frontend production
 #   ./scripts/cloudflare-deploy.sh workers production
-#   ./scripts/cloudflare-deploy.sh gateway production
+#   ./scripts/cloudflare-deploy.sh all production
 # ============================================================================
 
 set -e
@@ -34,20 +34,11 @@ NC='\033[0m' # No Color
 TARGET=${1:-frontend}
 ENV=${2:-staging}
 
-# Retire mixed/frontend entrypoints before credentials or backend effects.
-case "$TARGET" in
-    frontend|web|app|marketing|all)
-        echo "Legacy frontend/all publication is retired. Use the existing frontend Worker release workflow." >&2
-        echo "Validate web: COMPONENT=pages PAGES_TARGET=web ENVIRONMENT=prod DRY_RUN=true bash scripts/circleci/publish-surface.sh" >&2
-        echo "For the product site, use PAGES_TARGET=marketing. Release backend workers or gateway separately." >&2
-        exit 2
-        ;;
-esac
-
 # Normalize environment
 if [ "$ENV" == "prod" ] || [ "$ENV" == "production" ]; then
     ENV="prod"
     ENV_SHORT="prod"
+    CF_BRANCH="main"
     DOPPLER_CONFIG="prd_web"
     
     # Enforce Policy: No direct production deployments of Workers from local terminals
@@ -62,12 +53,16 @@ if [ "$ENV" == "prod" ] || [ "$ENV" == "production" ]; then
 elif [ "$ENV" == "stg" ] || [ "$ENV" == "staging" ] || [ "$ENV" == "test" ]; then
     ENV="test"
     ENV_SHORT="test"
+    CF_BRANCH="staging"
     DOPPLER_CONFIG="stg_web"
 else
     echo -e "${RED}Error: Invalid environment '$ENV'${NC}"
     echo "Valid: production, staging, test (or prod, stg)"
     exit 1
 fi
+
+# Cloudflare Project Names
+CF_PAGES_PROJECT="spineworkspace"
 
 # ============================================================================
 # Helper Functions
@@ -107,6 +102,49 @@ verify_secrets() {
 # ============================================================================
 # Deployment Functions
 # ============================================================================
+
+deploy_frontend() {
+    echo ""
+    echo -e "${CYAN}╔══════════════════════════════════════════════════════════════════════╗${NC}"
+    echo -e "${CYAN}║        Deploying Frontend to Cloudflare Pages                      ║${NC}"
+    echo -e "${CYAN}╚══════════════════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    
+    verify_secrets "$DOPPLER_CONFIG"
+    
+    cd apps/web
+    
+    echo -e "${BLUE}▶ Installing dependencies...${NC}"
+    pnpm install --frozen-lockfile
+    
+    echo -e "${BLUE}▶ Building with Doppler secrets...${NC}"
+    doppler run --config "$DOPPLER_CONFIG" --project spineworkspace -- pnpm build
+    
+    # Enforce Pages branch protection policy (never deploy main/production directly)
+    if [ "$CF_BRANCH" == "main" ] || [ "$CF_BRANCH" == "production" ]; then
+        COMMIT_SHA=$(git rev-parse --short HEAD 2>/dev/null || echo "latest")
+        SAFE_BRANCH="preview-${COMMIT_SHA}"
+        echo -e "${YELLOW}⚠️  Policy Violation: Direct Pages deployment to branch '${CF_BRANCH}' is prohibited.${NC}"
+        echo -e "${YELLOW}   Redirecting deployment to preview branch '${SAFE_BRANCH}'.${NC}"
+        echo -e "${YELLOW}   Production promotion must be performed manually via the Cloudflare Pages Dashboard.${NC}"
+        CF_BRANCH="$SAFE_BRANCH"
+    fi
+
+    echo -e "${BLUE}▶ Deploying to Cloudflare Pages...${NC}"
+    echo -e "   Project: ${YELLOW}$CF_PAGES_PROJECT${NC}"
+    echo -e "   Branch:  ${YELLOW}$CF_BRANCH${NC}"
+    
+    wrangler pages deploy dist \
+        --project-name="$CF_PAGES_PROJECT" \
+        --branch="$CF_BRANCH" \
+        --commit-dirty=true
+    
+    cd ../..
+    
+    echo ""
+    echo -e "${GREEN}✅ Frontend deployed successfully!${NC}"
+    echo -e "${CYAN}URL: https://$CF_BRANCH.$CF_PAGES_PROJECT.pages.dev${NC}"
+}
 
 deploy_worker() {
     local service=$1
@@ -236,15 +274,23 @@ echo ""
 
 # Execute deployment based on target
 case "$TARGET" in
+    frontend|web|app)
+        deploy_frontend
+        ;;
     workers)
         deploy_workers
         ;;
     gateway)
         deploy_gateway
         ;;
+    all)
+        deploy_frontend
+        deploy_workers
+        health_check
+        ;;
     *)
         echo -e "${RED}Error: Unknown target '$TARGET'${NC}"
-        echo "Valid backend targets: workers, gateway"
+        echo "Valid targets: frontend, workers, gateway, all"
         exit 1
         ;;
 esac
@@ -254,6 +300,13 @@ echo -e "${CYAN}╔════════════════════�
 echo -e "${CYAN}║              Cloudflare Deployment Complete!                        ║${NC}"
 echo -e "${CYAN}╚══════════════════════════════════════════════════════════════════════╝${NC}"
 echo ""
+
+if [ "$TARGET" == "frontend" ] || [ "$TARGET" == "all" ]; then
+    echo -e "${GREEN}Frontend:${NC} https://$CF_BRANCH.$CF_PAGES_PROJECT.pages.dev"
+    if [ "$ENV_SHORT" == "prd" ]; then
+        echo -e "${GREEN}Production:${NC} https://spineworkspace.com"
+    fi
+fi
 
 if [ "$TARGET" == "workers" ] || [ "$TARGET" == "all" ]; then
     echo -e "${GREEN}Gateway:${NC} https://gateway.spineworkspace.com"

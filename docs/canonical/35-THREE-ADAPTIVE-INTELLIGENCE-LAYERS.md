@@ -1,7 +1,7 @@
 # 35 — Spine Workspace: Three Adaptive Intelligence Layers
 
 **Status:** Canonical Target Architecture (ADR-2026-10-15-01)  
-**Parent Entity:** Spine InnovLabs  
+**Parent Entity:** Spine InnovTech Private Limited (ADR-2026-10-16-01; name correction only)  
 **Product Identity:** Spine Workspace (`spineworkspace.com`)  
 **Scope:** Universal Workspace Architecture  
 

@@ -7,6 +7,7 @@ import {
   DOMAIN_ID_ALIASES,
   PROJECTION_TO_DOMAIN,
   VIEW_ALIASES,
+  hasRuntimeDomainView,
 } from "@/components/l1/domain-view-runtime-index";
 
 const load = (loader: () => Promise<{ [key: string]: any }>, name: string) =>
@@ -130,6 +131,9 @@ export const runtimeDomainViewMap: Record<string, Record<string, ComponentType>>
       () => import("@/components/domain-views/account-success/views/cs-accounts-view"),
       "CSAccountsView"
     ),
+    renewals: load(() => import("./account-success/renewals-view"), "RenewalsView"),
+    "risk-matrix": load(() => import("./account-success/risk-matrix-view"), "RiskMatrixView"),
+    "at-risk": load(() => import("./account-success/views/at-risk-view"), "CSAtRiskView"),
   },
   bizops: {
     "strategic-hub": load(
@@ -343,7 +347,22 @@ export const runtimeDomainViewMap: Record<string, Record<string, ComponentType>>
       () => import("@/components/domain-views/product-engineering/views/projects-view"),
       "ProjectsView"
     ),
-    incidents: load(() => import("./product-engineering/product-views"), "ProductBugsView"),
+    incidents: load(
+      () => import("./product-engineering/views/incident-queue-view"),
+      "ProductEngineeringIncidentQueueView"
+    ),
+    "incident-queue": load(
+      () => import("./product-engineering/views/incident-queue-view"),
+      "ProductEngineeringIncidentQueueView"
+    ),
+    deployments: load(
+      () => import("./product-engineering/views/deployments-view"),
+      "ProductEngineeringDeploymentsView"
+    ),
+    "code-reviews": load(
+      () => import("./product-engineering/views/code-reviews-view"),
+      "ProductEngineeringCodeReviewsView"
+    ),
     connections: load(
       () => import("@/components/domain-views/product-engineering/views/data-flow-view"),
       "DataFlowView"
@@ -374,6 +393,20 @@ export const runtimeDomainViewMap: Record<string, Record<string, ComponentType>>
     handoff: load(() => import("./revops/revops-views"), "PipelineView"),
     health: load(() => import("./revops/revops-views"), "MetricsView"),
   },
+  sales: {
+    dashboard: load(() => import("./salesops/dashboard"), "SalesOpsDashboard"),
+    "sales-today": load(() => import("./salesops/dashboard"), "SalesOpsDashboard"),
+    pipeline: load(() => import("./salesops/views/pipeline-view"), "PipelineView"),
+    deals: load(() => import("@/components/domain-views/salesops/views/deals-view"), "DealsView"),
+    contacts: load(() => import("./salesops/salesops-views"), "ContactsView"),
+    activities: load(() => import("./salesops/salesops-views"), "ActivitiesView"),
+    meetings: load(() => import("./sales/meetings"), "MeetingsView"),
+    territory: load(() => import("./sales/territory"), "TerritoryView"),
+    "account-plans": load(() => import("./sales/account-plans"), "AccountPlansView"),
+    stakeholders: load(() => import("./sales/stakeholders"), "StakeholdersView"),
+    risks: load(() => import("./sales/risks"), "RisksView"),
+    "business-context": load(() => import("./sales/business-context"), "BusinessContextView"),
+  },
   salesops: {
     dashboard: load(() => import("./salesops/dashboard"), "SalesOpsDashboard"),
     pipeline: load(() => import("./salesops/views/pipeline-view"), "PipelineView"),
@@ -394,6 +427,12 @@ export const runtimeDomainViewMap: Record<string, Record<string, ComponentType>>
       () => import("@/components/domain-views/salesops/views/client-detail-view"),
       "ClientDetailView"
     ),
+    meetings: load(() => import("./sales/meetings"), "MeetingsView"),
+    territory: load(() => import("./sales/territory"), "TerritoryView"),
+    "account-plans": load(() => import("./sales/account-plans"), "AccountPlansView"),
+    stakeholders: load(() => import("./sales/stakeholders"), "StakeholdersView"),
+    risks: load(() => import("./sales/risks"), "RisksView"),
+    "business-context": load(() => import("./sales/business-context"), "BusinessContextView"),
   },
   service: {
     dashboard: load(
@@ -738,6 +777,16 @@ export function getRuntimeDomainView(domainId: string, viewId: string): Componen
       const compatibility =
         runtimeDomainViewMap[domain]?.[alias] ?? SSOT_DOMAIN_VIEW_LOADERS[domain]?.[alias];
       if (compatibility) return compatibility;
+    }
+  }
+
+  // If the view is an authorized runtime domain view (e.g. Blank-First canvas / work view)
+  // but lacks a dedicated component, provide the domain's dashboard or workbench fallback
+  if (hasRuntimeDomainView(domainId, viewId)) {
+    for (const domain of domains) {
+      const fallback =
+        runtimeDomainViewMap[domain]?.["dashboard"] ?? SSOT_DOMAIN_VIEW_LOADERS[domain]?.["dashboard"];
+      if (fallback) return fallback;
     }
   }
 

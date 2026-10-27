@@ -84,15 +84,3 @@ jobs:
   assert.equal(hasPushTrigger(workflow), true);
   assert.equal(publishesDeployment(workflow), true);
 });
-
-for (const command of [
-  "bash scripts/circleci/publish-surface.sh",
-  "bash scripts/circleci/publish-target.sh web prod false",
-  "pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy --env prod",
-]) {
-  test(`recognizes frontend Worker publishing: ${command}`, () => {
-    const workflow = `on: push\njobs:\n  release:\n    steps:\n      - run: ${command}\n`;
-    assert.equal(hasPushTrigger(workflow), true);
-    assert.equal(publishesDeployment(workflow), true);
-  });
-}

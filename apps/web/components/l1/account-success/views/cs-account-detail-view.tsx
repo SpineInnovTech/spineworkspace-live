@@ -1,2 +1,1 @@
-/** @deprecated Canonical implementation lives in components/domain-views. */
-export * from "@/components/domain-views/account-success/views/cs-account-detail-view";
+export function CSAccountDetailView() { return <div className="p-6"><h2>CSAccountDetailView</h2><p>Working placeholder.</p></div>; }

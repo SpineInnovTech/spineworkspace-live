@@ -343,7 +343,7 @@ export function HostConnectionIndicator() {
             type="button"
             onClick={() => {
               setOpen(false);
-              router.push("/platform/access/hosts");
+              router.push("/workspace/host-environments");
             }}
             className="flex items-center gap-1 text-[11px] font-semibold text-[#5C6F84] hover:underline"
           >

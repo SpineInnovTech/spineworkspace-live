@@ -190,7 +190,12 @@ export interface SyncJob {
   jobId: string;
   connector: string;
   phase: "creamy" | "needed" | "delta";
-  status: "pending" | "running" | "completed" | "failed";
+  status: "pending" | "running" | "extracted" | "completed" | "failed";
+  extractedCount?: number;
+  extractedAt?: string;
+  hasMore?: boolean;
+  coverage?: "bounded";
+  materialization?: "unverified";
   progress: {
     total?: number;
     processed?: number;

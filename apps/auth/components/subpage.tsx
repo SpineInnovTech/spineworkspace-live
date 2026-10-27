@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PageHeader } from "@spineworkspace/design-system";
+import { PageHeader } from "@spineworkspace/one-access-ui";
 import { AuthShell } from "./auth-shell";
 
 export function SubPage({

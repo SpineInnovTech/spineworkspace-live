@@ -1,3 +1,4 @@
+import type { ModelGateway } from "@spineworkspace/contracts/infrastructure";
 import { D1Database } from "@cloudflare/workers-types";
 
 export interface EvolutionaryEvent {
@@ -19,9 +20,10 @@ export interface EvolutionaryEvent {
 
 export interface IntelligenceEnv {
   D1: D1Database;
-  AI: Ai; // Cloudflare Workers AI binding — used for memory synthesis
+  AI: Ai; // Binding presence alone never authorizes model execution
   AI_SEARCH?: any; // AI Search Namespace (optional — semantic vector sink is guarded; write skips gracefully when absent)
-  OPENAI_API_KEY?: string; // optional — only used if explicitly configured; CF Workers AI is primary
+  OPENAI_API_KEY?: string;
+  resolveMemoryGateway?: (tenantId: string, intent: "memory-synthesis") => ModelGateway;
 }
 
 /**
@@ -40,7 +42,7 @@ export async function uploadEvolutionaryMemory(
   let existingContent = "";
   let existingIterationCount = 0;
 
-  try {
+  {
     const existingRow = await env.D1.prepare(
       "SELECT content, metadata FROM org_memory WHERE id = ? AND tenant_id = ?"
     )
@@ -55,30 +57,18 @@ export async function uploadEvolutionaryMemory(
         existingIterationCount = Math.max(...matches.map((m) => parseInt(m[1])));
       }
     }
-  } catch (err: any) {
-    console.warn(
-      `[EvolutionaryMemory] Failed to read from D1 for chapter ${chapterId}:`,
-      err.message
-    );
   }
 
   const nextIteration = existingIterationCount + 1;
   let newPreface = "";
 
-  // 2. Synthesize New Preface via CF Workers AI (if chapter exists)
-  if (existingContent && env.AI) {
-    try {
-      newPreface = await synthesizePreface(env, event.topicTitle, existingContent, event.content);
-    } catch (err: any) {
-      console.error(`[EvolutionaryMemory] LLM Synthesis failed:`, err.message);
-      newPreface = `(Synthesis failed. Appending new iteration statically.)\n\n${event.content.substring(0, 500)}...`;
-    }
-  } else if (!existingContent) {
-    // First pass — the event content essentially forms the baseline preface
-    newPreface = `This topic was initialized with the following core event:\n\n${event.content.substring(0, 500)}...\n\n(This overview will evolve as new events are appended).`;
+  // Existing chapters require admitted intelligence; a failed synthesis is not a revision.
+  if (existingContent) {
+    const gateway = env.resolveMemoryGateway?.(event.tenantId, "memory-synthesis");
+    if (!gateway) throw new Error("Activation required: memory synthesis model is unavailable");
+    newPreface = await synthesizePreface(gateway, event.topicTitle, existingContent, event.content);
   } else {
-    // Fallback if Workers AI binding missing
-    newPreface = `(Workers AI unavailable. Manual synthesis required. New event appended below.)`;
+    newPreface = `Initial event (not synthesized):\n\n${event.content.substring(0, 500)}`;
   }
 
   // 3. Construct the Concept Lineage Markdown
@@ -94,7 +84,7 @@ export async function uploadEvolutionaryMemory(
   // 4. Dual-Write to D1 and AI Search
 
   // A. Write to D1 org_memory (Canonical Truth / Text Store)
-  try {
+  {
     const combinedMetadata = {
       type: event.type,
       topic_key: event.topicKey,
@@ -131,8 +121,6 @@ export async function uploadEvolutionaryMemory(
       .run();
 
     console.log(`[EvolutionaryMemory] Successfully persisted chapter ${chapterId} to D1.`);
-  } catch (err: any) {
-    console.error(`[EvolutionaryMemory] Failed to write chapter ${chapterId} to D1:`, err.message);
   }
 
   // B. Write to AI Search (Semantic Vector Sink)
@@ -161,11 +149,10 @@ export async function uploadEvolutionaryMemory(
 }
 
 /**
- * Synthesizes the existing memory chapter with the new event using CF Workers AI.
- * Model: @cf/meta/llama-3.3-70b-instruct-fp8-fast (balanced quality for memory synthesis).
+ * Synthesizes through the explicitly admitted memory intelligence route.
  */
 async function synthesizePreface(
-  env: IntelligenceEnv,
+  gateway: ModelGateway,
   title: string,
   existingContent: string,
   newEvent: string
@@ -188,12 +175,9 @@ ${newEvent.substring(0, 1500)}
 
 Please write the updated overview/preface now (output just the text):`;
 
-  const result = (await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast" as any, {
-    messages: [{ role: "user", content: prompt }],
-    max_tokens: 800,
-  })) as { response?: string; text?: string };
-
-  return (result.response || result.text || "").trim();
+  const result = await gateway.generate({ prompt, maxTokens: 800 });
+  if (!result.content?.trim()) throw new Error("Model returned no memory synthesis");
+  return result.content.trim();
 }
 
 /**

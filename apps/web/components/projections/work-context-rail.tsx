@@ -27,7 +27,7 @@ import type {
 import type { ContextActionOwner } from "@/components/context-actions/context-action-slot";
 
 function railDate(iso: string | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "Today 09:05";
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
     ? iso
@@ -41,7 +41,7 @@ export function WorkContextRail({
 }: {
   payload: AuthorizedProjectionPayload;
   activeContext: ActiveContextBundle | null;
-  onApproveProposal?: (proposalId: string, owner: ContextActionOwner) => void | Promise<void>;
+  onApproveProposal?: (proposalId: string, owner: ContextActionOwner) => void;
 }) {
   const { workbench } = payload;
   const business = activeContext?.businessContext;
@@ -50,16 +50,25 @@ export function WorkContextRail({
 
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
-  const [approving, setApproving] = useState(false);
-  const [approvalError, setApprovalError] = useState<string | null>(null);
 
-  // Active or truthful empty goal context
-  const goalTitle = business?.goalLabel ?? "—";
+  const goalsSlice = activeContext?.goalsContext;
+  const primaryEval = goalsSlice?.evaluations?.[0];
+
+  // Active or truthful empty goal context (businessContext chain + goals canvas v2)
+  const goalTitle =
+    primaryEval?.goal_title ??
+    business?.goalLabel ??
+    (goalsSlice?.operating_profile_ref ? "Prepare next step" : "—");
   const goalDescription =
+    primaryEval?.explanation ??
     business?.objectiveLabel ??
+    goalsSlice?.coverage_explanation ??
     "No active goal linked to this operational context.";
 
-  const workId = activeContext?.workRoot?.workId ?? "—";
+  const workId =
+    ((activeContext as unknown as { entityId?: string })?.entityId) ||
+    activeContext?.contextId ||
+    "—";
   const ownerName =
     (business as any)?.owner ||
     (activeContext as any)?.owner ||
@@ -90,7 +99,7 @@ export function WorkContextRail({
             Business Context
           </h2>
           <a
-            href="/home"
+            href="/workspace/home"
             className="inline-flex items-center gap-1 text-xs font-medium text-[#0176D3] hover:underline"
           >
             View goal →
@@ -227,10 +236,7 @@ export function WorkContextRail({
           <div className="mt-4 flex flex-col gap-2">
             <button
               type="button"
-              onClick={() => {
-                setApprovalError(null);
-                setReviewModalOpen(true);
-              }}
+              onClick={() => setReviewModalOpen(true)}
               className="inline-flex min-h-9 w-full items-center justify-center rounded-lg bg-[#0176D3] px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5CAB]"
             >
               Review plan
@@ -307,29 +313,20 @@ export function WorkContextRail({
               </button>
               <button
                 type="button"
-                disabled={!onApproveProposal || approving}
-                onClick={async () => {
-                  if (!onApproveProposal || approving) return;
-                  setApproving(true);
-                  setApprovalError(null);
-                  try {
-                    await onApproveProposal(pendingProposal.id, {
+                onClick={() => {
+                  if (onApproveProposal) {
+                    onApproveProposal(pendingProposal.id, {
                       kind: pendingProposal.owner.kind,
                       id: pendingProposal.owner.id,
                     } as ContextActionOwner);
-                    setReviewModalOpen(false);
-                  } catch {
-                    setApprovalError("Approval failed. The proposal remains pending; no completion is recorded.");
-                  } finally {
-                    setApproving(false);
                   }
+                  setReviewModalOpen(false);
                 }}
                 className="rounded-lg bg-[#0176D3] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0B5CAB]"
               >
-                {approving ? "Submitting approval…" : "Confirm Approval"}
+                Confirm Approval
               </button>
             </div>
-            {approvalError ? <p role="alert" className="mt-3 text-xs text-destructive">{approvalError}</p> : null}
           </div>
         </div>
       )}

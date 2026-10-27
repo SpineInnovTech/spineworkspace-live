@@ -42,6 +42,11 @@ describe("domain-estate inventory", () => {
     expect(estateProjectionIdForLabel("businessops")).toBe("operations");
     expect(estateProjectionIdForLabel("service")).toBe("service");
     expect(estateProjectionIdForLabel("engineering")).toBe("productengineering");
+    expect(estateProjectionIdForLabel("tam")).toBe("technical-account-success");
+    expect(estateProjectionIdForLabel("technical-success")).toBe("technical-account-success");
+    expect(estateProjectionIdForLabel("contracts")).toBe("legal");
+    expect(estateProjectionIdForLabel("compliance")).toBe("legal");
+    expect(estateProjectionIdForLabel("counsel")).toBe("legal");
   });
 
   it("includes founder department hosts as work projections", () => {

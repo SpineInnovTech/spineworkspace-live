@@ -204,7 +204,7 @@ function CopyButton({
 
 export function TwinMcpHubTab() {
   const [selectedPlatform, setSelectedPlatform] = useState<AiPlatformConfig["id"]>("claude");
-  const [apiKey, setApiKey] = useState("spineworkspace_live_sk_89f02b1c7a");
+  const [apiKey, setApiKey] = useState("<YOUR_SPINEWORKSPACE_TOKEN>");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedType, setSelectedType] = useState<"all" | "read" | "write">("all");

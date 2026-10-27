@@ -9,10 +9,10 @@ on:
       environment:
         description: "Target release surface"
         required: true
-        default: dev
+        default: test
         type: choice
         options:
-          - dev
+          - test
           - prod
       service:
         description: "Non-gateway service"
@@ -24,6 +24,7 @@ on:
           - connector
           - mcp-connector
           - connector-sync
+          - loader
           - knowledge
           - continuity
           - intelligence
@@ -39,7 +40,7 @@ on:
         default: false
         type: boolean
       test_release_evidence:
-        description: "Required for prod: successful development validation run URL or change record"
+        description: "Required for prod: successful test release run URL or change record"
         required: false
         type: string
 
@@ -59,7 +60,7 @@ jobs:
     name: Deploy ${{ inputs.service }} to ${{ inputs.environment }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    environment: ${{ inputs.environment == 'prod' && 'production' || 'dev' }}
+    environment: ${{ inputs.environment == 'prod' && 'production' || 'test' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -81,7 +82,7 @@ jobs:
             exit 1
           fi
           if [ -z "$TEST_RELEASE_EVIDENCE" ]; then
-            echo "::error::Production releases require successful development validation evidence."
+            echo "::error::Production releases require successful test release evidence."
             exit 1
           fi
 

@@ -1,21 +1,38 @@
-import { BUSINESS_DOMAINS, canonicalProductPath, publicSolutionForHost, resolveRequestedDomain } from "@spineworkspace/workbench-config";
 /** Marketing/lens entry hints select a view only; One Access remains authoritative. */
 import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
+import { resolveOperationalProjection, resolveSolutionEntry, safeWorkspacePath } from "@spineworkspace/workbench-config";
 
 const ENTRY_DOMAINS: Readonly<Record<string, string>> = {
-  platform: "platform",
   "account-success": "dashboard",
   "technical-account-success": "dashboard",
   sales: "dashboard", cs: "dashboard", support: "dashboard",
   marketing: "dashboard", content: "dashboard", finance: "dashboard",
   legal: "dashboard", operations: "dashboard", revops: "dashboard",
-  productengineering: "dashboard", humanresources: "dashboard",
-  "knowledge-management": "dashboard", personal: "dashboard",
-  founderops: "company-overview", founder: "company-overview",
+  productengineering: "dashboard", "product-engineering": "dashboard",
+  humanresources: "dashboard", "human-resources": "dashboard",
+  "knowledge-management": "dashboard", personal: "notes",
+  founderops: "company-overview", "founder-ops": "company-overview",
+  founder: "company-overview",
   product: "dashboard", engineering: "dashboard",
   service: "dashboard", ops: "dashboard", businessops: "dashboard",
   "business-intelligence": "dashboard", campaigns: "dashboard",
   "book-of-records": "dashboard",
+  accounts: "dashboard", success: "dashboard", tam: "dashboard",
+  hr: "dashboard", contracts: "dashboard",
+};
+
+const SLUG_TO_CANONICAL_PROJECTION: Readonly<Record<string, string>> = {
+  "product-engineering": "productengineering",
+  "human-resources": "humanresources",
+  "founder-ops": "founderops",
+  "account-success": "account-success",
+  "technical-account-success": "technical-account-success",
+  accounts: "account-success",
+  success: "account-success",
+  cs: "account-success",
+  tam: "technical-account-success",
+  hr: "humanresources",
+  contracts: "legal",
 };
 
 export interface MarketingAuthEntry {
@@ -23,32 +40,28 @@ export interface MarketingAuthEntry {
   entryDomain: string | null;
 }
 
+function resolveCanonicalMarketingDomain(rawHint: string | null): string | null {
+  if (!rawHint) return null;
+  const trimmed = rawHint.trim().toLowerCase();
+  if (!trimmed) return null;
+  if (trimmed === "founder") return "founder";
+  const mapped =
+    SLUG_TO_CANONICAL_PROJECTION[trimmed] ??
+    resolveOperationalProjection(trimmed) ??
+    trimmed;
+  return Object.hasOwn(ENTRY_DOMAINS, mapped) ? mapped : null;
+}
+
 /** Keep a trusted in-app return path through both Descope flows. */
-export function resolveMarketingAuthEntry(params: URLSearchParams, hostname?: string): MarketingAuthEntry {
-  const hint = params.get("entry_domain");
-  const hosted = resolveRequestedDomain({ host: hostname });
-  let entryDomain = hosted.known && hosted.domainClass === "work" && !hosted.internalOnly
-    ? hosted.domain : hint && Object.hasOwn(ENTRY_DOMAINS, hint) ? hint : null;
-  if (publicSolutionForHost(hostname ?? "")?.domainId === "platform") entryDomain = "platform";
+export function resolveMarketingAuthEntry(params: URLSearchParams): MarketingAuthEntry {
+  const hint = params.get("solution") ?? params.get("entry_domain") ?? params.get("domain");
+  const canonicalDomain = resolveCanonicalMarketingDomain(hint);
   const requested = pickReturnFromSearchParams(params);
-  const canonical = canonicalProductPath(requested);
-  if (!entryDomain && canonical) {
-    const url = new URL(canonical, "https://product.invalid");
-    const slug = url.pathname.match(/^\/work\/domains\/([^/]+)/)?.[1];
-    entryDomain = BUSINESS_DOMAINS.find((domain) => domain.slug === slug)?.projectionId ??
-      (url.pathname.startsWith("/personal") ? "personal" : url.searchParams.get("entry_domain"));
-    if (entryDomain && !Object.hasOwn(ENTRY_DOMAINS, entryDomain)) entryDomain = null;
-  }
-  const fallback = entryDomain === "platform" ? "/platform" : entryDomain
-    ? `/workspace/work/${entryDomain}/${ENTRY_DOMAINS[entryDomain]}`
-    : "/work";
-  let next = canonicalProductPath(requested ?? fallback) ?? "/work";
-  if (entryDomain && !/^\/work\/domains\/|^\/personal(?:\/|\?|$)/.test(next)) {
-    const url = new URL(next, "https://product.invalid");
-    url.searchParams.set("entry_domain", entryDomain);
-    next = url.pathname + url.search + url.hash;
-  }
-  return { next, entryDomain };
+  const defaultView = canonicalDomain ? (ENTRY_DOMAINS[canonicalDomain] ?? "dashboard") : "dashboard";
+  const fallback = canonicalDomain === "personal" ? "/workspace/personal/notes" : canonicalDomain
+    ? `/workspace/work/${canonicalDomain}/${defaultView}`
+    : "/workspace/my-work";
+  return { next: requested ?? fallback, entryDomain: canonicalDomain };
 }
 
 export function crossAuthLink(
@@ -58,4 +71,15 @@ export function crossAuthLink(
   const params = new URLSearchParams({ next: entry.next });
   if (entry.entryDomain) params.set("entry_domain", entry.entryDomain);
   return `/${target}?${params.toString()}`;
+}
+
+/** Recover domain intent from a bounded return path, including older marketing links. */
+export function domainFromWorkspaceEntryPath(requested?: string | null): string | null {
+  const safe = safeWorkspacePath(requested);
+  if (!safe) return null;
+  const url = new URL(safe, "https://workspace-entry.invalid");
+  const segment = url.pathname.startsWith("/workspace/work/") ? url.pathname.split("/")[3]
+    : url.pathname.startsWith("/workspace/personal/") ? "personal"
+    : url.pathname === "/workspace/my-work" ? url.searchParams.get("projection") : null;
+  return segment ? resolveSolutionEntry(segment)?.operationalProjection ?? null : null;
 }

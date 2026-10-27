@@ -105,8 +105,9 @@ describe("Routed Canvas document recovery", () => {
     fireEvent.click(button("Add to Workbench"));
     expect(screen.getByText("Add your summary and link supporting evidence.")).toBeTruthy();
     fireEvent.click(button("Templates"));
-    fireEvent.click(screen.getAllByRole("button", { name: "Apply Template" })[1]);
-    expect(screen.getByText("Northstar workspace · Deal Closing Room")).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText("Search 77 blueprints..."), { target: { value: "Freeform Workspace Canvas" } });
+    fireEvent.click(screen.getAllByRole("button", { name: "Apply Template" })[0]);
+    expect(screen.getByText("Northstar workspace · Freeform Workspace")).toBeTruthy();
     expect(screen.queryByText(/Sponsor confirmed|Clause 14.2|24-month/)).toBeNull();
   });
   it("uses only supplied graph nodes and hides duplicate inner mode controls", () => {

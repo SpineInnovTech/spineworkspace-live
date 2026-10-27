@@ -1,4 +1,3 @@
-import { SPINE_OPEN_GRAPH_IMAGES } from "@/lib/spine-social";
 import type { Metadata, Viewport } from "next";
 
 import { marketingFontClassName } from "./fonts";
@@ -18,7 +17,6 @@ export const metadata: Metadata = {
   generator: MARKETING_POSITIONING.brand,
   icons: { icon: "/icon.svg" },
   openGraph: {
-    images: SPINE_OPEN_GRAPH_IMAGES,
     type: "website",
     siteName: SOCIAL.siteName,
     title: SOCIAL.title,
@@ -42,8 +40,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={marketingFontClassName}>
-      <body className="antialiased">{children}</body>
+    <html lang="en" data-scroll-behavior="smooth" className={marketingFontClassName}>
+      <body className={`${marketingFontClassName} antialiased`}>{children}</body>
     </html>
   );
 }

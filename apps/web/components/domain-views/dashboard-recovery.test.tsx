@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AccountSuccessDashboard } from "./account-success/dashboard";
 import { FinanceDashboard } from "./finance/dashboard";
 import { MarketingDashboard } from "./marketing/dashboard";
 import { RevOpsDashboard } from "./revops/dashboard";
@@ -12,7 +13,7 @@ import { CockpitView } from "./bizops/views/cockpit-view";
 const state = vi.hoisted(() => ({ data: {} as Record<string, unknown>, push: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: state.push }),
-  usePathname: () => "/work/domains/operations/cockpit",
+  usePathname: () => "/workspace/work/operations/cockpit",
   useSearchParams: () => new URLSearchParams("scope=team&team=t1&workId=w1"),
 }));
 vi.mock("@/lib/hooks/use-hydrate-projection", () => ({
@@ -49,6 +50,20 @@ afterEach(() => {
 });
 
 describe("Existing rich dashboards use supplied facts", () => {
+  it("does not turn absent collections or missing renewal fields into zero work", () => {
+    state.data = { accounts: [{ id: "account-only", name: "Authorized account" }] };
+    render(<AccountSuccessDashboard />);
+    for (const label of ["Engagement data unavailable", "Task data unavailable", "Risk data unavailable", "Renewal data unavailable"]) expect(screen.getByText(label, { exact: false })).toBeTruthy();
+    expect(screen.queryByText(/No engagements/)).toBeNull();
+    expect(screen.queryByText(/0 overdue/)).toBeNull();
+  });
+  it("shows zero work for explicitly supplied empty collections", () => {
+    state.data = { accounts: [], engagements: [], tasks: [], risks: [] };
+    render(<AccountSuccessDashboard />);
+    expect(screen.getByText(/No engagements/)).toBeTruthy();
+    expect(screen.getByText(/0 overdue/)).toBeTruthy();
+    expect(screen.queryByText(/Renewal data unavailable/)).toBeNull();
+  });
   it.each([
     [FinanceDashboard, "ARR Growth vs Target (Millions)"],
     [MarketingDashboard, "Lead Generation Trend"],
@@ -101,7 +116,7 @@ describe("Existing rich dashboards use supplied facts", () => {
     state.data = {};
     render(<CockpitView />);
     expect(screen.getByRole("link", { name: /Open Deals/ }).getAttribute("href")).toBe(
-      "/work/domains/sales/deals?scope=team&team=t1&workId=w1"
+      "/workspace/work/sales/deals?scope=team&team=t1&workId=w1"
     );
   });
   it("preserves an explicit source zero and opens the existing scoped invoice review", () => {
@@ -113,7 +128,7 @@ describe("Existing rich dashboards use supplied facts", () => {
     expect(screen.getByText("$0")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Review invoice" }));
     expect(state.push).toHaveBeenCalledWith(
-      "/work/domains/finance/invoice-approvals?scope=team&team=t1&workId=w1&entity=i1"
+      "/workspace/work/finance/invoice-approvals?scope=team&team=t1&workId=w1&entity=i1"
     );
   });
 });

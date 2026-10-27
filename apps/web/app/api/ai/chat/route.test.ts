@@ -1,194 +1,54 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const { fetchAiBoundedContext, mockGenerate } = vi.hoisted(() => ({
-  fetchAiBoundedContext: vi.fn(),
-  mockGenerate: vi.fn(),
-}));
-
-vi.mock("@/lib/ai-bounded-context", () => ({
-  fetchAiBoundedContext,
-}));
-
-vi.mock("@spineworkspace/model-gateway", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@spineworkspace/model-gateway")>();
-  return {
-    ...actual,
-    resolveConnectedModelRoute: vi.fn((authority, requirements, availableRoutes) => {
-      if (availableRoutes && availableRoutes.length > 0) {
-        return {
-          state: "available",
-          route: availableRoutes[0],
-        };
-      }
-      return {
-        state: "activation_required",
-      };
-    }),
-    UniversalAISDKGenerator: vi.fn().mockImplementation(() => ({
-      generate: mockGenerate,
-    })),
-  };
-});
-
+const { context, discover } = vi.hoisted(() => ({ context: vi.fn(), discover: vi.fn() }));
+vi.mock("@/lib/ai-bounded-context", () => ({ fetchAiBoundedContext: context }));
+vi.mock("@/lib/ai-model-discovery", () => ({ discoverAvailableModelRoutes: discover }));
 import { POST } from "./route";
-import { resetModelDiscoveryCache } from "@/lib/ai-model-discovery";
-
-describe("AI chat authority convergence (G18)", () => {
-  beforeEach(() => {
-    resetModelDiscoveryCache();
-    fetchAiBoundedContext.mockReset();
-    mockGenerate.mockReset();
-    mockGenerate.mockResolvedValue({ content: "Grounded answer" });
+const route = {
+  route_id: "host:model", model_id: "host-model", provider_id: "host", source_kind: "host",
+  execution_mode: "host_execution", host_adapter: "connected-host", tenant_id: "t", actor_id: "u",
+  connection_id: "c", execution_binding_id: "b", tier_class: "balanced", status: "ready",
+  authorization_state: "authorized", attestation_level: "server_verified", health_status: "healthy",
+  observed_at: new Date().toISOString(), discovered_via: "host_report",
+};
+const request = (body = {}) => new Request("https://app.spineworkspace.com/api/ai/chat", {
+  method: "POST", headers: { authorization: "Bearer test", "content-type": "application/json" },
+  body: JSON.stringify({ message: "Account summary", ...body }),
+});
+describe("chat admitted host boundary (real resolver)", () => {
+  beforeEach(() => { vi.clearAllMocks(); context.mockResolvedValue({ status: "available", bundle: { tenantId: "t", principal: { principalId: "u" } } }); discover.mockResolvedValue({ routes: [] }); });
+  it("requires verified identity", async () => {
+    context.mockResolvedValue({ status: "available", bundle: {} });
+    expect((await POST(request())).status).toBe(401); expect(discover).not.toHaveBeenCalled();
   });
-
-  it("rejects untrusted identity fields in request body", async () => {
-    const response = await POST(
-      new Request("https://app.spineworkspace.com/api/ai/chat", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ message: "hello", role: "Founder" }),
-      })
-    );
-
-    expect(response.status).toBe(403);
-    expect(await response.json()).toMatchObject({ error: "UNTRUSTED_IDENTITY_REJECTED" });
-    expect(fetchAiBoundedContext).not.toHaveBeenCalled();
+  it("requires bounded context", async () => {
+    context.mockResolvedValue({ status: "unavailable", code: "CONTEXT_UNAVAILABLE" });
+    expect((await POST(request())).status).toBe(503); expect(discover).not.toHaveBeenCalled();
   });
-
-  it("fails closed when bounded context is unavailable", async () => {
-    fetchAiBoundedContext.mockResolvedValue({ status: "unavailable", code: "CONTEXT_FETCH_503" });
-
-    const response = await POST(
-      new Request("https://app.spineworkspace.com/api/ai/chat", {
-        method: "POST",
-        headers: { authorization: "Bearer test", "content-type": "application/json" },
-        body: JSON.stringify({ message: "What is pipeline health?" }),
-      })
-    );
-
-    expect(response.status).toBe(503);
-    expect(await response.json()).toMatchObject({ context_state: "degraded" });
-    expect(mockGenerate).not.toHaveBeenCalled();
-  });
-
-  it("uses authorized bounded context for model prompt", async () => {
-    fetchAiBoundedContext.mockResolvedValue({
-      status: "available",
-      summary: "Authorized context (workspace scope); evidence items: 1",
-      bundle: {
-        selection: { entityId: "acct-1", entityType: "account" },
-        evidence: [{ id: "ev-1", summary: "Renewal risk" }],
-        knowledge: [],
-        capabilities: [{ id: "crm.read" }],
-      },
-    });
-
-    const response = await POST(
-      new Request("https://app.spineworkspace.com/api/ai/chat", {
-        method: "POST",
-        headers: { authorization: "Bearer test", "content-type": "application/json" },
-        body: JSON.stringify({ message: "Summarize account risk" }),
-      })
-    );
-
-    expect(response.status).toBe(200);
-    expect(mockGenerate).toHaveBeenCalled();
+  it("returns a separate host handoff state without a completed inference trace", async () => {
+    discover.mockResolvedValue({ routes: [route] });
+    const response = await POST(request({ modelId: route.model_id }));
+    expect(response.status).toBe(202);
     const body = await response.json();
-    expect(body.context_state).toBe("authorized_bounded");
-    expect(body.authority).toBe("trusted_server_context");
-    expect(body.response).toBe("Grounded answer");
+    expect(body).toMatchObject({ context_state: "host_handoff_required", targetHost: "connected-host" });
+    expect(body.trace).toBeUndefined(); expect(body.provenance).toBeUndefined();
   });
-
-  it("injects client-attached contextRefs into prompt grounding", async () => {
-    fetchAiBoundedContext.mockResolvedValue({
-      status: "available",
-      summary: "Authorized context (workspace scope); evidence items: 1",
-      bundle: {
-        selection: { entityId: "acct-1", entityType: "account" },
-        evidence: [],
-        knowledge: [],
-        capabilities: [],
-      },
-    });
-
-    const contextRefs = ["spine.account:acc_acme_corp", "kpi:nrr", "canvas_block:kpi_strip"];
-    const response = await POST(
-      new Request("https://app.spineworkspace.com/api/ai/chat", {
-        method: "POST",
-        headers: { authorization: "Bearer test", "content-type": "application/json" },
-        body: JSON.stringify({
-          message: "Analyze Acme retention",
-          contextRefs,
-        }),
-      })
-    );
-
-    expect(response.status).toBe(200);
-    expect(mockGenerate).toHaveBeenCalled();
-    const callArgs = mockGenerate.mock.calls[0][0];
-    expect(callArgs.prompt).toContain("Explicit Client Context References Attached:");
-    expect(callArgs.prompt).toContain("- spine.account:acc_acme_corp");
-    expect(callArgs.prompt).toContain("- kpi:nrr");
-    expect(callArgs.prompt).toContain("- canvas_block:kpi_strip");
-
-    const json = await response.json();
-    expect(json.contextRefs).toEqual(contextRefs);
+  it.each([
+    { authorization_state: "revoked" }, { status: "discovered" }, { tenant_id: "other" }, { actor_id: "other" },
+  ])("explicit selection cannot bypass admission %j", async patch => {
+    discover.mockResolvedValue({ routes: [{ ...route, ...patch }] });
+    const response = await POST(request({ routeId: route.route_id }));
+    expect(response.status).toBe(409); expect((await response.json()).trace).toBeUndefined();
   });
-
-  it("supports DeepSeek route selection when configured in environment", async () => {
-    const prevKey = process.env.DEEPSEEK_API_KEY;
-    process.env.DEEPSEEK_API_KEY = "test-deepseek-key";
-
-    fetchAiBoundedContext.mockResolvedValue({
-      status: "available",
-      summary: "Server context",
-      bundle: { selection: {}, evidence: [], knowledge: [], capabilities: [] },
-    });
-
-    const response = await POST(
-      new Request("https://app.spineworkspace.com/api/ai/chat", {
-        method: "POST",
-        headers: { authorization: "Bearer test", "content-type": "application/json" },
-        body: JSON.stringify({
-          message: "Reason through problem",
-          routeId: "deepseek:deepseek-flash",
-        }),
-      })
-    );
-
-    expect(response.status).toBe(200);
-    const json = await response.json();
-    expect(json.provenance.provider_id).toBe("deepseek");
-    expect(json.provenance.model_id).toBe("deepseek-flash");
-
-    process.env.DEEPSEEK_API_KEY = prevKey;
+  it("does not substitute another host model for an unavailable selection", async () => {
+    discover.mockResolvedValue({ routes: [route] });
+    expect((await POST(request({ modelId: "not-connected" }))).status).toBe(409);
   });
-
-  it("supports OpenAI route selection when configured in environment", async () => {
-    const prevKey = process.env.OPENAI_API_KEY;
-    process.env.OPENAI_API_KEY = "test-openai-key";
-
-    fetchAiBoundedContext.mockResolvedValue({
-      status: "available",
-      summary: "Server context",
-      bundle: { selection: {}, evidence: [], knowledge: [], capabilities: [] },
-    });
-
-    const response = await POST(
-      new Request("https://app.spineworkspace.com/api/ai/chat", {
-        method: "POST",
-        headers: { authorization: "Bearer test", "content-type": "application/json" },
-        body: JSON.stringify({
-          message: "Test openai",
-          routeId: "openai:gpt-4o",
-        }),
-      })
-    );
-
-    expect(response.status).toBe(200);
-    const json = await response.json();
-    expect(json.provenance.provider_id).toBe("openai");
-
-    process.env.OPENAI_API_KEY = prevKey;
+  it("does not invent success or activate server keys for empty inventory", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "platform-key");
+    try {
+      const response = await POST(request());
+      expect(response.status).toBe(409);
+      expect(await response.json()).toEqual({ response: "Your connected model is not ready yet.", context_state: "activation_required", authority: "trusted_server_context" });
+    } finally { vi.unstubAllEnvs(); }
   });
 });

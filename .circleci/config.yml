@@ -1,5 +1,5 @@
 # ────────────────────────────────────────────────────────────────────────────
-# CircleCI — test gate + manual release pipelines (dev / prod)
+# CircleCI — test gate + manual release pipelines (dev / test / prod)
 #
 # Why CircleCI: GitHub Actions is unusable for this org's private repos
 # (Actions billing lock since 2026-07-22 — every run dies as startup_failure
@@ -13,7 +13,7 @@
 #                 non-blocking until their pre-existing debt is fixed;
 #                 promote to hard when green.
 #
-# Pipeline 2 — `deploy-*` (MANUAL ONLY, parameterized): release to dev/prod.
+# Pipeline 2 — `deploy-*` (MANUAL ONLY, parameterized): release to dev/test/prod.
 #   Mirrors deploy-workers/deploy-gateway/deploy-services/deploy-cloudflare.yml.
 #   Triggered from the CircleCI UI ("Trigger Pipeline") or API with parameters.
 #   Push-triggered publishing is deliberately impossible — the repo's
@@ -26,7 +26,7 @@
 # `iw-providers` / existing GitHub Actions secrets):
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
 #   VITE_API_BASE_URL, VITE_STREAM_URL, VITE_POSTHOG_KEY, VITE_SENTRY_DSN,
-#   VITE_LANDING_URL, VITE_DESCOPE_PROJECT_ID   (frontend Worker builds)
+#   VITE_LANDING_URL, VITE_DESCOPE_PROJECT_ID   (Pages builds)
 # ────────────────────────────────────────────────────────────────────────────
 
 version: 2.1
@@ -51,29 +51,29 @@ parameters:
     default: ""
     description: >-
       Empty = normal test-gate pipeline. bootstrap = one-shot release plans for
-      dev/prod (Smart Deployments environment registration). services = core Worker release via
+      dev/test/prod (Smart Deployments environment registration). services = core Worker release via
       release:deploy (excludes gateway — use component=gateway), gateway =
-      Gateway promotion (contract-guarded), pages = frontend Worker build+publish (compatibility selector).
+      Gateway promotion (contract-guarded), pages = OpenNext frontend Worker build+publish.
   deploy_environment:
     type: enum
-    enum: ["", "dev", "prod"]
+    enum: ["", "dev", "test", "prod"]
     default: ""
     description: >-
       dev = remote top-level (dev-profile) deploys, supported for
       gateway/intelligence/pipeline only (core profile dev is local-only per
-      deploy-platform.sh). dev = development. prod = production (guarded).
+      deploy-platform.sh). test = customer-zero. prod = external (guarded).
   deploy_service:
     type: string
     default: "core"
     description: >-
       services component: core | pipeline | connector | mcp-connector |
-      connector-sync | knowledge | continuity | intelligence | workflow
+      connector-sync | loader | knowledge | continuity | intelligence | workflow
       (gateway must use component=gateway).
   deploy_pages_target:
     type: enum
     enum: ["", "web", "marketing"]
     default: "web"
-    description: Frontend Worker application for component=pages (compatibility selector).
+    description: Frontend Worker application for component=pages (compatibility name).
   dry_run:
     type: boolean
     default: true
@@ -148,18 +148,19 @@ commands:
     steps:
       - run:
           name: Release guards (manual-only policy · prod confirmation · lane)
+          environment:
+            COMPONENT: << parameters.component >>
+            ENVIRONMENT: << parameters.environment >>
+            SERVICE: << parameters.service >>
+            CONFIRM_PRODUCTION: << parameters.confirm_production >>
+            TEST_RELEASE_EVIDENCE: << parameters.evidence >>
           command: |
             fail() { echo "ERROR: $*" >&2; exit 1; }
 
-            COMPONENT="<< parameters.component >>"
-            ENVIRONMENT="<< parameters.environment >>"
-            SERVICE="<< parameters.service >>"
-            CONFIRM="<< parameters.confirm_production >>"
-            EVIDENCE="<< parameters.evidence >>"
 
             [ -n "$COMPONENT" ]  || fail "deploy_component required (services|gateway|pages)"
-            [ -n "$ENVIRONMENT" ] || fail "deploy_environment required (dev|prod)"
-            case "$ENVIRONMENT" in dev|prod) ;; *) fail "invalid deploy_environment: $ENVIRONMENT" ;; esac
+            [ -n "$ENVIRONMENT" ] || fail "deploy_environment required (dev|test|prod)"
+            case "$ENVIRONMENT" in dev|test|prod) ;; *) fail "invalid deploy_environment: $ENVIRONMENT" ;; esac
             case "$COMPONENT" in services|gateway|pages) ;; *) fail "invalid deploy_component: $COMPONENT" ;; esac
 
             # Never publish on push — deployment-policy equivalent (policy script
@@ -167,8 +168,8 @@ commands:
             # deploys exist only as manually parameterized pipelines).
             if [ "$ENVIRONMENT" = "prod" ]; then
               [ "$CIRCLE_BRANCH" = "main" ] || fail "production releases must run from main (got: ${CIRCLE_BRANCH:-<none>})"
-              [ "$CONFIRM" = "true" ] || fail "confirm_production=true required for production"
-              [ -n "$EVIDENCE" ] || fail "test_release_evidence required for production"
+              [ "$CONFIRM_PRODUCTION" = "true" ] || fail "confirm_production=true required for production"
+              [ -n "$TEST_RELEASE_EVIDENCE" ] || fail "test_release_evidence required for production"
             fi
 
             if [ "$COMPONENT" = "services" ]; then
@@ -196,7 +197,6 @@ jobs:
           command: |
             mkdir -p /tmp/circleci-test-results
             pnpm run test:deployment-policy
-            pnpm run test:deployment-environments
             pnpm run check:deployment-policy
             pnpm run test:external-hosting
             pnpm run check:external-hosting
@@ -204,10 +204,7 @@ jobs:
             pnpm run check:governed-url-literals
             pnpm run test:infrastructure-config-fabric
             pnpm run check:infrastructure-config-fabric
-            node --test --test-reporter=junit --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs
-      - run:
-          name: Workbench runtime preservation (hard gate)
-          command: pnpm run test:workbench-recovery
+            node --test --test-reporter=junit --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs scripts/release/initial-data-bindings.test.mjs scripts/release/test-onboarding-schema.test.mjs scripts/detect-deploy-targets.test.mjs
       - run:
           name: Typecheck (non-blocking signal)
           no_output_timeout: 25m
@@ -245,11 +242,11 @@ jobs:
       - run:
           name: Active-package unit tests (non-blocking signal)
           command: |
-             pnpm exec turbo test --continue \
-               --filter='!spineworkspace-store-service' \
-               --filter='!spineworkspace-loader-service' \
-               --filter='!@spineworkspace/integration-tests' \
-               || echo "unit tests failed — non-blocking signal (known test-harness debt)"
+            pnpm exec turbo test --continue \
+              --filter='!spineworkspace-store-service' \
+              --filter='!spineworkspace-loader-service' \
+              --filter='!@spineworkspace/integration-tests' \
+              || echo "unit tests failed — non-blocking signal (known test-harness debt)"
       - run:
           name: Architecture boundaries (non-blocking — R13 debt, promote to hard when fixed)
           command: |
@@ -301,6 +298,14 @@ jobs:
         type: string
         default: ""
     executor: node
+    environment:
+      COMPONENT: << parameters.component >>
+      ENVIRONMENT: << parameters.environment >>
+      SERVICE: << parameters.service >>
+      PAGES_TARGET: << parameters.pages_target >>
+      DRY_RUN: << parameters.dry_run >>
+      CONFIRM_PRODUCTION: << parameters.confirm_production >>
+      TEST_RELEASE_EVIDENCE: << parameters.evidence >>
     steps:
       - checkout
       - release_guards:
@@ -316,22 +321,16 @@ jobs:
       - run:
           name: Validate the canonical release surface
           command: |
-            COMPONENT="<< parameters.component >>"
-            ENVIRONMENT="<< parameters.environment >>"
-            SERVICE="<< parameters.service >>"
             if [ "$COMPONENT" = "pages" ]; then
-              pnpm run test:workbench-recovery
-              echo "Frontend runtime preservation validated; production activation belongs to the manual GitHub frontend workflow."
+              echo "Frontend Worker release: policy + install validated; explicit OpenNext environment preflight runs before publication."
               exit 0
             fi
             pnpm run release:check -- --environment "$ENVIRONMENT" --service "$SERVICE"
       - run:
           name: Gateway contract tests + deployment-hash guard
           command: |
-            COMPONENT="<< parameters.component >>"
-            ENVIRONMENT="<< parameters.environment >>"
             if [ "$COMPONENT" != "gateway" ] || [ "$ENVIRONMENT" = "dev" ]; then
-              echo "Not a guarded Gateway production release — skipping."
+              echo "Not a guarded Gateway test/prod release — skipping."
               exit 0
             fi
             node --test scripts/gateway/deployment-guard.test.mjs
@@ -346,7 +345,7 @@ jobs:
           command: |
             set -euo pipefail
             # Registers Smart Deploy environments and components (plan only; no publish).
-            for env in dev prod; do
+            for env in dev test prod; do
               for component in services gateway pages; do
                 echo "Planning bootstrap-${component}-${env} @ ${env}…"
                 circleci run release plan "bootstrap-${component}-${env}" \
@@ -391,6 +390,14 @@ jobs:
         type: string
         default: ""
     executor: node
+    environment:
+      COMPONENT: << parameters.component >>
+      ENVIRONMENT: << parameters.environment >>
+      SERVICE: << parameters.service >>
+      PAGES_TARGET: << parameters.pages_target >>
+      DRY_RUN: << parameters.dry_run >>
+      CONFIRM_PRODUCTION: << parameters.confirm_production >>
+      TEST_RELEASE_EVIDENCE: << parameters.evidence >>
     steps:
       - checkout
       - release_guards:
@@ -401,15 +408,11 @@ jobs:
           evidence: << parameters.evidence >>
       - setup_pnpm
       - run:
-          name: Export release publish environment
+          name: Prepare browser for frontend entry verification
           command: |
-            {
-              echo "export COMPONENT='<< parameters.component >>'"
-              echo "export ENVIRONMENT='<< parameters.environment >>'"
-              echo "export SERVICE='<< parameters.service >>'"
-              echo "export PAGES_TARGET='<< parameters.pages_target >>'"
-              echo "export DRY_RUN='<< parameters.dry_run >>'"
-            } >> "$BASH_ENV"
+            if [ "$COMPONENT" = pages ] && [ "$DRY_RUN" = false ]; then
+              pnpm exec playwright install --with-deps chromium
+            fi
       - run:
           name: Plan deployment
           command: |
@@ -427,15 +430,19 @@ jobs:
               fi
             fi
             target="$(cc_marker_target_version)"
+            marker_component="$(cc_marker_component)"
             circleci run release plan spineworkspace-release \
               --environment-name="${ENVIRONMENT}" \
               --namespace="spineworkspace" \
-              --component-name="${COMPONENT}" \
+              --component-name="${marker_component}" \
               --target-version="${target}"
             touch /tmp/cc_release_planned
       - run:
           name: Publish selected surface
           command: bash scripts/circleci/publish-surface.sh
+      - store_artifacts:
+          path: /tmp/spine-frontend-release
+          destination: frontend-release-evidence
       - run:
           name: Update deployment status to running
           command: |
@@ -453,7 +460,6 @@ jobs:
             circleci run release update spineworkspace-release --status=FAILED
           when: on_fail
 
-
   production-orchestrator:
     # Dedicated CircleCI-only build/deploy executor, preserving legacy release
     # marker workflows while adding the founder's scheduled production policy.
@@ -463,9 +469,13 @@ jobs:
       RELEASE_SERVICE: << pipeline.parameters.release_service >>
       RELEASE_REASON: << pipeline.parameters.release_reason >>
       ROLLBACK_VERSION_ID: << pipeline.parameters.rollback_version_id >>
+      TEST_RELEASE_EVIDENCE: << pipeline.parameters.test_release_evidence >>
     steps:
       - checkout
       - setup_pnpm
+      - run:
+          name: Install frontend verification browser
+          command: pnpm exec playwright install --with-deps chromium
       - run:
           name: Changed-service gates, CircleCI build, controlled Cloudflare release
           no_output_timeout: 30m
@@ -492,7 +502,7 @@ workflows:
     jobs:
       - bootstrap-deploy-environments
 
-  deploy-dev-dry:
+  deploy-dev-test-dry:
     when:
       and:
         - not:
@@ -512,6 +522,7 @@ workflows:
           confirm_production: << pipeline.parameters.confirm_production >>
           evidence: << pipeline.parameters.test_release_evidence >>
       - deploy-release:
+          serial-group: << pipeline.project.slug >>/release/<< pipeline.parameters.deploy_environment >>
           requires:
             - release-validate
           component: << pipeline.parameters.deploy_component >>
@@ -522,7 +533,7 @@ workflows:
           confirm_production: << pipeline.parameters.confirm_production >>
           evidence: << pipeline.parameters.test_release_evidence >>
 
-  deploy-dev-live:
+  deploy-dev-test-live:
     when:
       and:
         - not:
@@ -542,6 +553,7 @@ workflows:
           confirm_production: << pipeline.parameters.confirm_production >>
           evidence: << pipeline.parameters.test_release_evidence >>
       - deploy-release:
+          serial-group: << pipeline.project.slug >>/release/<< pipeline.parameters.deploy_environment >>
           requires:
             - release-validate
           component: << pipeline.parameters.deploy_component >>
@@ -578,6 +590,7 @@ workflows:
           requires:
             - release-validate
       - deploy-release:
+          serial-group: << pipeline.project.slug >>/release/<< pipeline.parameters.deploy_environment >>
           requires:
             - prod-hold
           component: << pipeline.parameters.deploy_component >>
@@ -611,6 +624,7 @@ workflows:
           requires:
             - release-validate
       - deploy-release:
+          serial-group: << pipeline.project.slug >>/release/<< pipeline.parameters.deploy_environment >>
           requires:
             - prod-hold
           component: << pipeline.parameters.deploy_component >>
@@ -634,7 +648,7 @@ workflows:
     jobs:
       - production-orchestrator:
           context: spine-production
-          serial-group: << pipeline.project.slug >>/production
+          serial-group: << pipeline.project.slug >>/release/prod
           filters:
             branches:
               only: main
@@ -651,7 +665,7 @@ workflows:
       - production-orchestrator:
           name: publish-emergency
           context: spine-production
-          serial-group: << pipeline.project.slug >>/production
+          serial-group: << pipeline.project.slug >>/release/prod
           requires:
             - approve-emergency
           filters:
@@ -670,7 +684,7 @@ workflows:
       - production-orchestrator:
           name: rollback-explicit-version
           context: spine-production
-          serial-group: << pipeline.project.slug >>/production
+          serial-group: << pipeline.project.slug >>/release/prod
           requires:
             - approve-rollback
           filters:

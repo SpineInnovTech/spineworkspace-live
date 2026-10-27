@@ -1,16 +1,35 @@
-import { redirect } from "next/navigation";
-import { compatibilityDestination } from "@spineworkspace/workbench-config";
-export default async function CompatibilityPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(await searchParams)) {
-    if (Array.isArray(value)) value.forEach((entry) => query.append(key, entry));
-    else if (value !== undefined) query.append(key, value);
-  }
-  const destination = compatibilityDestination("activation", "/complete" + (query.size ? `?${query}` : ""));
-  const origin = process.env.WEB_APP_URL || process.env.NEXT_PUBLIC_WEB_URL || process.env.IW_APP_URL || process.env.NEXT_PUBLIC_IW_APP_URL || process.env.NEXT_PUBLIC_APP_URL;
-  if (destination && origin) {
-    const url = new URL(destination, origin);
-    if (url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname))) redirect(url.toString());
-  }
-  return <main><h1>Product entry unavailable</h1><p>Please try again later.</p></main>;
+import { Button, PageHeader, Panel } from "@spineworkspace/design-system";
+import { Check } from "lucide-react";
+import { ActivationShell } from "../../components/activation-shell";
+import { APP_URLS } from "../../lib/fixtures";
+
+export default function CompletePage() {
+  return (
+    <ActivationShell>
+      <PageHeader
+        title="Activation complete"
+        description="Summary of the activated tenant and workspace."
+      />
+      <div className="px-4 py-6 lg:px-6">
+        <Panel className="max-w-2xl">
+          <div className="flex flex-col items-center gap-3 py-6 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <Check className="h-6 w-6" aria-hidden />
+            </span>
+            <p className="text-lg font-semibold">Acme Corp · Production</p>
+            <p className="max-w-md text-sm text-muted-foreground leading-6">
+              Activated via ChatGPT. Two inherited connections, readiness validated, and teammates
+              invited.
+            </p>
+            <div className="mt-2 flex gap-2">
+              <Button>Return to host</Button>
+              <a href={APP_URLS.connector}>
+                <Button variant="secondary">Open Connector</Button>
+              </a>
+            </div>
+          </div>
+        </Panel>
+      </div>
+    </ActivationShell>
+  );
 }

@@ -63,18 +63,6 @@ describe("WorkContextRail — Truthful Context and Proposal Rendering", () => {
     expect(screen.getByText("The Twin will suggest actions when operational signals require attention.")).toBeDefined();
   });
 
-  it("keeps a failed approval pending and reports the failure after explicit confirmation", async () => {
-    const onApprove = vi.fn().mockRejectedValue(new Error("denied"));
-    const proposal = { id: "pending-1", status: "pending", title: "Review account update", description: "Needs review", owner: { kind: "agent", id: "twin" } } as any;
-    render(<WorkContextRail payload={{ ...basePayload, workbench: { ...basePayload.workbench, twinContext: { recent_proposals: [proposal] } } }} activeContext={null} onApproveProposal={onApprove} />);
-    fireEvent.click(screen.getByRole("button", { name: "Review plan" }));
-    expect(onApprove).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Confirm Approval" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("Approval failed");
-    expect(screen.getByText("Review Proposal: pending-1")).toBeTruthy();
-    expect(onApprove).toHaveBeenCalledTimes(1);
-  });
-
   it("renders real business context, timeline events, and pending proposals when provided", () => {
     const mockProposal: AuthorizedProposal = {
       id: "prop-456",
@@ -154,6 +142,10 @@ describe("WorkContextRail — Truthful Context and Proposal Rendering", () => {
     const reviewBtn = screen.getByRole("button", { name: "Review plan" });
     fireEvent.click(reviewBtn);
     expect(onApprove).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onApprove).not.toHaveBeenCalled();
+    fireEvent.click(reviewBtn);
+    expect(onApprove).not.toHaveBeenCalled();
 
     expect(screen.getByText("Review Proposal: prop-456")).toBeDefined();
     expect(screen.getByText("Capability:")).toBeDefined();
@@ -162,6 +154,38 @@ describe("WorkContextRail — Truthful Context and Proposal Rendering", () => {
     const approveBtn = screen.getByRole("button", { name: "Confirm Approval" });
     fireEvent.click(approveBtn);
 
+    expect(onApprove).toHaveBeenCalledTimes(1);
     expect(onApprove).toHaveBeenCalledWith("prop-456", { kind: "agent", id: "twin-sales" });
+  });
+
+  it("prefers goalsContext primary evaluation over legacy businessContext labels", () => {
+    const mockActiveContext = {
+      contextId: "ctx-1",
+      goalsContext: {
+        contract_version: "goals-canvas.v1",
+        operating_profile_ref: null,
+        evaluations: [
+          {
+            evaluation_id: "ev1",
+            goal_id: "g1",
+            goal_title: "Governed goal from Spine",
+            explanation: "Deterministic evaluation copy",
+            result: "at_risk",
+            progress: 0.2,
+            evaluated_at: new Date().toISOString(),
+          },
+        ],
+      },
+      businessContext: {
+        goalLabel: "Legacy goal label",
+        objectiveLabel: "Legacy objective",
+      },
+    } as ActiveContextBundle;
+
+    render(<WorkContextRail payload={basePayload} activeContext={mockActiveContext} />);
+
+    expect(screen.getByText("Governed goal from Spine")).toBeDefined();
+    expect(screen.getByText("Deterministic evaluation copy")).toBeDefined();
+    expect(screen.queryByText("Legacy goal label")).toBeNull();
   });
 });

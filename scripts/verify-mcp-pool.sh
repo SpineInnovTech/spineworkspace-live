@@ -48,7 +48,7 @@ DRY_LOG="$(mktemp "${TMPDIR:-/tmp}/mcp-pool-verify.XXXXXX")"
 trap 'rm -f "$DRY_LOG"' EXIT
 
 if ! (cd "$ROOT_DIR/services/mcp-pool" \
-  && CLOUDFLARE_API_TOKEN="" wrangler deploy -c wrangler.toml --env "$ENVIRONMENT" \
+  && CLOUDFLARE_API_TOKEN="" npx wrangler deploy -c wrangler.toml --env "$ENVIRONMENT" \
     --dry-run --keep-vars) >"$DRY_LOG" 2>&1; then
   echo "❌ Wrangler dry-run failed; cannot resolve bindings:" >&2
   cat "$DRY_LOG" >&2

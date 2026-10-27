@@ -109,7 +109,7 @@ describe("context-specific Gateway assertion", () => {
       permissions: ["context:read"],
     });
     const [payload, signature] = assertion.split(".");
-    const changedSignature = `${signature.slice(0, -1)}${signature.endsWith("A") ? "B" : "A"}`;
+    const changedSignature = `${signature.startsWith("A") ? "B" : "A"}${signature.slice(1)}`;
 
     await expect(
       verifyContextGatewayAssertion("context-only-secret", `${payload}.${changedSignature}`)

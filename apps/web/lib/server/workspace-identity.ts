@@ -1,4 +1,4 @@
-import { workProfileFromMetadata, workRoleOption, type WorkProfile, type WorkRole } from "@spineworkspace/workbench-config";
+import { WORK_ROLE_OPTIONS, workProfileFromMetadata, workRoleOption, type WorkProfile, type WorkRole } from "@spineworkspace/workbench-config";
 import { bearerFromRequestHeaders } from "@/lib/session";
 import { configuredGatewayOrigin, resolveGatewayFetcher } from "./gateway-transport";
 
@@ -45,7 +45,7 @@ export async function readWorkspaceIdentity(incoming: Headers): Promise<{ status
         needsWorkspace: false,
         needsTenantSelection: false,
         needsWorkProfile: false,
-        availableWorkRoles: [],
+        availableWorkRoles: WORK_ROLE_OPTIONS.map((option) => option.role),
       }
     };
   }

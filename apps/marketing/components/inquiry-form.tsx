@@ -1,16 +1,12 @@
 "use client";
 
+import { LAUNCH_SOLUTIONS } from "@/lib/launch-solutions";
+
 import { useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { publicSolutionForSlug } from "@spineworkspace/workbench-config";
 import { ArrowRight } from "lucide-react";
 
-import {
-  FORM_COPY,
-  presentResult,
-  submitInquiry,
-  type InquiryInput,
-} from "@/lib/inquiry-submit";
+import { FORM_COPY, presentResult, submitInquiry, type InquiryInput } from "@/lib/inquiry-submit";
 import { SITE_LINKS } from "@/lib/site-links";
 
 /**
@@ -38,7 +34,10 @@ import { SITE_LINKS } from "@/lib/site-links";
  *     sees the honest pointer, never a fake success or a dead "try again".
  */
 
-const WORKFLOW_OPTIONS = ["Account Success", "Technical Account Success", "Another workflow"] as const;
+const WORKFLOW_OPTIONS = [
+  ...LAUNCH_SOLUTIONS.map((solution) => solution.navLabel),
+  "Another workflow",
+];
 
 const TOPIC_OPTIONS = [
   "Product evaluation",
@@ -54,10 +53,9 @@ const TOPIC_OPTIONS = [
 ] as const;
 
 /** ?workflow= → Get started selection (26.G). */
-const WORKFLOW_FROM_QUERY: Record<string, (typeof WORKFLOW_OPTIONS)[number]> = {
-  "account-success": "Account Success",
-  "technical-account-success": "Technical Account Success",
-};
+const WORKFLOW_FROM_QUERY: Record<string, string> = Object.fromEntries(
+  LAUNCH_SOLUTIONS.map((solution) => [solution.workflowParam, solution.navLabel])
+);
 
 /** ?topic= → Contact topic selection (26.G). sales/finance/operations route to
  *  "Workflow fit"; the domain is indicated in the message, not a scope change. */
@@ -90,8 +88,8 @@ function HonestFallbackNotice() {
   return (
     <div className="ws-form-notice" role="status" aria-live="polite">
       <p>
-        Online submission is not available right now. Please send your inquiry to the Spine InnovTech
-        contact channel on the corporate site, and we will follow up by email.
+        Online submission is not available right now. Please send your inquiry to the Spine
+        InnovTech contact channel on the corporate site, and we will follow up by email.
       </p>
       <a className="ws-story-link" href={`${SITE_LINKS.corporate}/contact`}>
         Contact Spine InnovTech <ArrowRight size={15} />
@@ -125,13 +123,12 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
   const messageHint = useMemo(() => {
     if (variant !== "contact") return "";
     const raw = searchParams.get("topic")?.toLowerCase() ?? "";
-    const domain = publicSolutionForSlug(searchParams.get("domain") ?? "");
-    return domain ? `${raw === "pricing" ? "Pricing" : "Inquiry"} for ${domain.label}. ${TOPIC_MESSAGE_HINT[raw] ?? ""}`.trim() : TOPIC_MESSAGE_HINT[raw] ?? "";
+    return TOPIC_MESSAGE_HINT[raw] ?? "";
   }, [searchParams, variant]);
 
   // A changing ?query value should re-seed the controls; key the form on the
   // resolved defaults so React remounts the uncontrolled inputs when they move.
-  const formKey = `${variant}:${workflowDefault}:${topicDefault}:${messageHint}`;
+  const formKey = `${variant}:${workflowDefault}:${topicDefault}`;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -195,7 +192,7 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
   // ignores unknown body keys, but we also block client-side, so nothing is
   // sent when it is filled.
   const honeypot = (
-    <div aria-hidden="true" className="ws-hp" style={{ position: "absolute", left: "-9999px" }}>
+    <div aria-hidden="true" className="ws-hp absolute -left-[9999px] opacity-0 pointer-events-none">
       <label>
         Company website
         <input type="text" name="company_website" tabIndex={-1} autoComplete="off" />
@@ -205,44 +202,81 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
 
   // Live region for the error / sending / fallback messages (role=status, aria-live).
   const statusRegion = (
-    <div className="ws-form-status" role="status" aria-live="polite">
-      {isSending ? <p className="ws-form-sending">{sendingLabel}</p> : null}
+    <div className="ws-form-status mt-2" role="status" aria-live="polite">
+      {isSending ? (
+        <p className="ws-form-sending text-[13px] font-medium text-[#006FE8]">{sendingLabel}</p>
+      ) : null}
       {status === "error" && errorMessage ? (
-        <p className="ws-form-error">{errorMessage}</p>
+        <p className="ws-form-error rounded-xl border border-rose-200 bg-rose-50 p-4 text-[13px] text-rose-700 leading-relaxed">
+          {errorMessage}
+        </p>
       ) : null}
       {status === "fallback" ? <HonestFallbackNotice /> : null}
     </div>
   );
 
+  const inputClasses =
+    "w-full rounded-xl border border-[#C5D8EC] bg-white px-4 py-2.5 text-[14px] text-[#032D60] placeholder:text-[#889BB0] focus:border-[#006FE8] focus:outline-none focus:ring-2 focus:ring-[#006FE8]/20 transition-all disabled:opacity-60";
+
   if (variant === "evaluation") {
     return (
-      <form className="ws-form" key={formKey} onSubmit={handleSubmit} noValidate>
+      <form
+        className="ws-form grid gap-5 max-w-2xl"
+        key={formKey}
+        onSubmit={handleSubmit}
+        noValidate
+      >
         {honeypot}
-        <label className="ws-field">
-          <span>Your name</span>
-          <input type="text" name="name" required autoComplete="name" disabled={isSending} />
-        </label>
-        <label className="ws-field">
-          <span>Work email</span>
-          <input type="email" name="email" required autoComplete="email" disabled={isSending} />
-        </label>
-        <label className="ws-field">
-          <span>Company or organization</span>
-          <input
-            type="text"
-            name="organization"
+        <div className="grid gap-5 sm:grid-cols-2">
+          <label className="ws-field flex flex-col gap-1.5 text-left">
+            <span className="text-[13px] font-semibold text-[#032D60]">Your name</span>
+            <input
+              className={inputClasses}
+              type="text"
+              name="name"
+              required
+              autoComplete="name"
+              disabled={isSending}
+            />
+          </label>
+          <label className="ws-field flex flex-col gap-1.5 text-left">
+            <span className="text-[13px] font-semibold text-[#032D60]">Work email</span>
+            <input
+              className={inputClasses}
+              type="email"
+              name="email"
+              required
+              autoComplete="email"
+              disabled={isSending}
+            />
+          </label>
+        </div>
+        <div className="grid gap-5">
+          <label className="ws-field flex flex-col gap-1.5 text-left">
+            <span className="text-[13px] font-semibold text-[#032D60]">
+              Company or organization
+            </span>
+            <input
+              className={inputClasses}
+              type="text"
+              name="organization"
+              required
+              autoComplete="organization"
+              disabled={isSending}
+            />
+          </label>
+        </div>
+        <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
+          <span className="text-[13px] font-semibold text-[#032D60]">
+            What would you like to evaluate?
+          </span>
+          <select
+            className={inputClasses}
+            name="workflow"
             required
-            autoComplete="organization"
+            defaultValue={workflowDefault}
             disabled={isSending}
-          />
-        </label>
-        <label className="ws-field">
-          <span>Your role or responsibility</span>
-          <input type="text" name="responsibility" disabled={isSending} />
-        </label>
-        <label className="ws-field ws-field-wide">
-          <span>What would you like to evaluate?</span>
-          <select name="workflow" defaultValue={workflowDefault} disabled={isSending}>
+          >
             <option value="" disabled>
               Select one
             </option>
@@ -251,54 +285,112 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
             ))}
           </select>
         </label>
-        <label className="ws-field ws-field-wide">
-          <span>Which tools or environments are involved?</span>
-          <input type="text" name="environment" placeholder="List names only." disabled={isSending} />
-        </label>
-        <label className="ws-field ws-field-wide">
-          <span>What decision or handoff would you like to improve?</span>
+
+        <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
+          <span className="text-[13px] font-semibold text-[#032D60]">
+            What decision or handoff would you like to improve?
+          </span>
           <textarea
+            className={`${inputClasses} min-h-[96px]`}
             name="goal"
-            rows={5}
+            rows={3}
             required
-            placeholder="Describe the work, who is responsible and where the context is currently fragmented."
+            placeholder="For example, prepare account reviews with fewer handoffs."
             disabled={isSending}
           />
         </label>
-        <div className="ws-cta-row">
-          <button className="ws-btn ws-btn-primary" type="submit" disabled={isSending}>
+        <details className="rounded-xl border border-[#D9E4EF] px-4">
+          <summary className="cursor-pointer py-3 text-sm font-medium text-[#0055B8] focus-visible:outline-2 focus-visible:outline-offset-2">
+            Add more context <span className="font-normal text-[#526479]">(optional)</span>
+          </summary>
+          <div className="grid gap-4 pb-4">
+            <label className="ws-field flex flex-col gap-1.5 text-left">
+              <span className="text-[13px] font-semibold text-[#032D60]">
+                Your role or responsibility
+              </span>
+              <input
+                className={inputClasses}
+                type="text"
+                name="responsibility"
+                disabled={isSending}
+              />
+            </label>
+            <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
+              <span className="text-[13px] font-semibold text-[#032D60]">
+                Which tools or environments are involved?
+              </span>
+              <input
+                className={inputClasses}
+                type="text"
+                name="environment"
+                placeholder="For example, Salesforce and Zendesk"
+                disabled={isSending}
+              />
+            </label>
+          </div>
+        </details>
+        <div className="ws-cta-row mt-2">
+          <button
+            className="ws-btn ws-btn-primary inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_4px_14px_-2px_rgba(0,111,232,0.35)] hover:from-[#0062CC] hover:to-[#00489E] transition-all disabled:opacity-60 cursor-pointer"
+            type="submit"
+            disabled={isSending}
+          >
             {isSending ? sendingLabel : submitLabel}
           </button>
         </div>
         {statusRegion}
-        <div className="ws-note">
-          <p>
-            Keep credentials and confidential customer records out of this form. A brief description
-            is enough to start.
-          </p>
+        <div className="ws-note text-[13px] leading-relaxed text-[#526479] mt-2">
+          <p>A brief description is enough. Please omit credentials and confidential records.</p>
         </div>
       </form>
     );
   }
 
   return (
-    <form className="ws-form" key={formKey} onSubmit={handleSubmit} noValidate>
+    <form className="ws-form grid gap-5 max-w-2xl" key={formKey} onSubmit={handleSubmit} noValidate>
       {honeypot}
-      <label className="ws-field">
-        <span>Your name</span>
-        <input type="text" name="name" required autoComplete="name" disabled={isSending} />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className="ws-field flex flex-col gap-1.5 text-left">
+          <span className="text-[13px] font-semibold text-[#032D60]">Your name</span>
+          <input
+            className={inputClasses}
+            type="text"
+            name="name"
+            required
+            autoComplete="name"
+            disabled={isSending}
+          />
+        </label>
+        <label className="ws-field flex flex-col gap-1.5 text-left">
+          <span className="text-[13px] font-semibold text-[#032D60]">Email address</span>
+          <input
+            className={inputClasses}
+            type="email"
+            name="email"
+            required
+            autoComplete="email"
+            disabled={isSending}
+          />
+        </label>
+      </div>
+      <label className="ws-field flex flex-col gap-1.5 text-left">
+        <span className="text-[13px] font-semibold text-[#032D60]">Company or organization</span>
+        <input
+          className={inputClasses}
+          type="text"
+          name="organization"
+          autoComplete="organization"
+          disabled={isSending}
+        />
       </label>
-      <label className="ws-field">
-        <span>Email address</span>
-        <input type="email" name="email" required autoComplete="email" disabled={isSending} />
-      </label>
-      <label className="ws-field">
-        <span>Company or organization</span>
-        <input type="text" name="organization" autoComplete="organization" disabled={isSending} />
-      </label>
-      <label className="ws-field ws-field-wide">
-        <span>Inquiry topic</span>
-        <select name="topic" defaultValue={topicDefault} disabled={isSending}>
+      <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
+        <span className="text-[13px] font-semibold text-[#032D60]">Inquiry topic</span>
+        <select
+          className={inputClasses}
+          name="topic"
+          defaultValue={topicDefault}
+          disabled={isSending}
+        >
           <option value="" disabled>
             Select one
           </option>
@@ -307,25 +399,32 @@ export function InquiryForm({ variant }: { variant: "evaluation" | "contact" }) 
           ))}
         </select>
       </label>
-      <label className="ws-field ws-field-wide">
-        <span>Your question</span>
+      <label className="ws-field ws-field-wide flex flex-col gap-1.5 text-left">
+        <span className="text-[13px] font-semibold text-[#032D60]">Your question</span>
         <textarea
+          className={`${inputClasses} min-h-[120px]`}
           name="message"
           rows={5}
           required
           defaultValue={messageHint ? `${messageHint}: ` : ""}
-          placeholder="Tell us what you are evaluating and what you need to understand."
+          placeholder="Tell us what you are evaluating and what you need to understand…"
           disabled={isSending}
         />
       </label>
-      <div className="ws-cta-row">
-        <button className="ws-btn ws-btn-primary" type="submit" disabled={isSending}>
+      <div className="ws-cta-row mt-2">
+        <button
+          className="ws-btn ws-btn-primary inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_4px_14px_-2px_rgba(0,111,232,0.35)] hover:from-[#0062CC] hover:to-[#00489E] transition-all disabled:opacity-60 cursor-pointer"
+          type="submit"
+          disabled={isSending}
+        >
           {isSending ? sendingLabel : submitLabel}
         </button>
       </div>
       {statusRegion}
-      <div className="ws-note">
-        <p>Please leave credentials and confidential customer information out of the initial message.</p>
+      <div className="ws-note text-[13px] leading-relaxed text-[#526479] mt-2">
+        <p>
+          Please leave credentials and confidential customer information out of the initial message.
+        </p>
       </div>
     </form>
   );

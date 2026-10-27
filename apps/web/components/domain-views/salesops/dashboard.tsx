@@ -1,6 +1,5 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
-import { domainViewPath } from "@spineworkspace/workbench-config";
 import { sourceMeasurement, measurement, currencyMeasurement } from "../dashboard-measurements";
 
 /**
@@ -27,7 +26,7 @@ export function SalesOpsDashboard() {
   const openContacts = () => {
     const context = new URLSearchParams(search);
     context.delete("projection");
-    router.push(`${domainViewPath("sales", "contacts")}${context.size ? `?${context}` : ""}`);
+    router.push(`/workspace/work/sales/contacts${context.size ? `?${context}` : ""}`);
   };
   const { data: projection, loading } = useHydrateProjection<any>("sales");
 

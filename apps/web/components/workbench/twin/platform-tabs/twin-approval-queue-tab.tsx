@@ -49,72 +49,8 @@ export interface Proposal {
   state?: string;
 }
 
-export const DEFAULT_PROPOSALS: Proposal[] = [
-  {
-    id: "gov-1041",
-    title: "Draft renewal summary email — Acme Corp",
-    detail:
-      "Prepared from signed quote, billing history and account notes. Twin drafted; no send occurs until approved.",
-    capability: "draft.renewal.email",
-    target: "Gmail · Workspaces",
-    requestedBy: "Twin",
-    requestedAt: "4m ago",
-    pre: { authority: "pass", scope: "pass", policy: "pass" },
-    post: { risk: "medium", evidence: "complete", confidence: 0.86 },
-    state: "AWAIT_HUMAN_APPROVAL",
-  },
-  {
-    id: "gov-1040",
-    title: "Move 8 opportunities to Negotiation",
-    detail:
-      "Stage change based on signed-quote signals from DocuSign. Reversible via projection re-write.",
-    capability: "update.opportunity.stage",
-    target: "Salesforce · Prod",
-    requestedBy: "Twin",
-    requestedAt: "11m ago",
-    pre: { authority: "pass", scope: "pass", policy: "pass" },
-    post: { risk: "low", evidence: "complete", confidence: 0.94 },
-    state: "AWAIT_HUMAN_APPROVAL",
-  },
-  {
-    id: "gov-1039",
-    title: "Page #on-call for incident cluster",
-    detail:
-      "14 correlated gateway errors in 20 minutes. High-risk action requires explicit human authority.",
-    capability: "notify.oncall",
-    target: "Slack · #on-call",
-    requestedBy: "Twin",
-    requestedAt: "18m ago",
-    pre: { authority: "pass", scope: "pass", policy: "pass" },
-    post: { risk: "high", evidence: "partial", confidence: 0.71 },
-    state: "AWAIT_HUMAN_APPROVAL",
-  },
-  {
-    id: "gov-1038",
-    title: "Batch-create 12 Jira issues from triaged intake",
-    detail: "Labels and priorities pre-mapped from this morning's classified signals.",
-    capability: "create.jira.issues",
-    target: "Jira · SPINE",
-    requestedBy: "Twin",
-    requestedAt: "32m ago",
-    pre: { authority: "pass", scope: "pass", policy: "pass" },
-    post: { risk: "low", evidence: "complete", confidence: 0.91 },
-    state: "AWAIT_HUMAN_APPROVAL",
-  },
-  {
-    id: "gov-1037",
-    title: "Execute Redline Contract Revision — Globex Corp",
-    detail:
-      "Automated clause modification on indemnity and liability limits for enterprise contract.",
-    capability: "legal.contract.redline",
-    target: "Ironclad · Legal",
-    requestedBy: "Twin",
-    requestedAt: "45m ago",
-    pre: { authority: "pass", scope: "pass", policy: "pass" },
-    post: { risk: "high", evidence: "complete", confidence: 0.89 },
-    state: "AWAIT_HUMAN_APPROVAL",
-  },
-];
+export const DEFAULT_PROPOSALS: Proposal[] = [];
+
 
 export interface TwinApprovalQueueTabProps {
   initialProposals?: Proposal[];

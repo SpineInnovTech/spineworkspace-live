@@ -7,7 +7,6 @@ import {
 } from "../dashboard-measurements";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { domainViewPath } from "@spineworkspace/workbench-config";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +30,7 @@ export function FinanceDashboard() {
     const context = new URLSearchParams(search);
     context.delete("projection");
     context.set("entity", id);
-    router.push(`${domainViewPath("finance", "invoice-approvals")}?${context}`);
+    router.push(`/workspace/work/finance/invoice-approvals?${context}`);
   };
   const { data: projection, loading } = useHydrateProjection<any>("finance");
 

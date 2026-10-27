@@ -3,6 +3,7 @@
 import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TwinChatView } from "./twin-chat-view";
+import type { ContextItemOption } from "./twin-intent-composer";
 import { CANONICAL_29_MCP_TOOLS } from "@/lib/agents/role-domain-provisioner";
 
 vi.mock("@/lib/hooks/use-authenticated-user", () => ({
@@ -283,6 +284,43 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
   });
 
   describe("3. Bounded Business Context Attachment (TwinIntentComposer)", () => {
+    const testAccounts: ContextItemOption[] = [
+      {
+        id: "acc_acme_corp",
+        label: "Acme Corporation",
+        secondary: "Enterprise ARR · Technology Anchor",
+        category: "account",
+        tag: "spine.account:acc_acme_corp",
+      },
+      {
+        id: "acc_stripe_global",
+        label: "Stripe Global",
+        secondary: "Strategic ARR · Fintech Anchor",
+        category: "account",
+        tag: "spine.account:acc_stripe_global",
+      },
+    ];
+
+    const testKpis: ContextItemOption[] = [
+      {
+        id: "nrr",
+        label: "Net Revenue Retention (NRR)",
+        secondary: "Customer Success SLA",
+        category: "kpi",
+        tag: "kpi:nrr",
+      },
+    ];
+
+    const testEntities: ContextItemOption[] = [
+      {
+        id: "opp_acme_renewal_2026",
+        label: "Acme Master Renewal",
+        secondary: "Opportunity · Active",
+        category: "entity",
+        tag: "entity:opp_acme_renewal_2026",
+      },
+    ];
+
     it("renders TwinIntentComposer with interactive attachment popover buttons", () => {
       render(<TwinChatView />);
 
@@ -293,8 +331,21 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
       expect(screen.getByTestId("attach-canvas-block-btn")).toBeDefined();
     });
 
-    it("allows attaching an Account anchor reference", async () => {
+    it("renders clean empty state in popovers when context catalogs are empty by default", () => {
       render(<TwinChatView />);
+
+      fireEvent.click(screen.getByTestId("attach-account-btn"));
+      expect(screen.getByText("No accounts found in Spine Context.")).toBeDefined();
+
+      fireEvent.click(screen.getByTestId("attach-kpi-btn"));
+      expect(screen.getByText("No KPIs found matching query.")).toBeDefined();
+
+      fireEvent.click(screen.getByTestId("attach-entity-btn"));
+      expect(screen.getByText("No operational entities bound to context.")).toBeDefined();
+    });
+
+    it("allows attaching an Account anchor reference when bound", async () => {
+      render(<TwinChatView availableAccounts={testAccounts} />);
 
       const attachAccountBtn = screen.getByTestId("attach-account-btn");
       fireEvent.click(attachAccountBtn);
@@ -305,8 +356,8 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
       expect(screen.getByTestId("context-pill-spine.account:acc_acme_corp")).toBeDefined();
     });
 
-    it("allows attaching a KPI reference from first-class catalog", async () => {
-      render(<TwinChatView />);
+    it("allows attaching a KPI reference from catalog when bound", async () => {
+      render(<TwinChatView availableKpis={testKpis} />);
 
       const attachKpiBtn = screen.getByTestId("attach-kpi-btn");
       fireEvent.click(attachKpiBtn);
@@ -318,7 +369,7 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
     });
 
     it("allows attaching a Spine Entity and Coda Canvas Block", async () => {
-      render(<TwinChatView />);
+      render(<TwinChatView availableEntities={testEntities} />);
 
       // Attach entity
       fireEvent.click(screen.getByTestId("attach-entity-btn"));
@@ -332,7 +383,7 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
     });
 
     it("allows removing attached context pills", () => {
-      render(<TwinChatView />);
+      render(<TwinChatView availableAccounts={testAccounts} />);
 
       fireEvent.click(screen.getByTestId("attach-account-btn"));
       fireEvent.click(screen.getByTestId("select-account-acc_stripe_global"));
@@ -343,7 +394,13 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
     });
 
     it("emits structured contextRefs with chat message payload", async () => {
-      render(<TwinChatView />);
+      render(
+        <TwinChatView
+          availableAccounts={testAccounts}
+          availableKpis={testKpis}
+          availableEntities={testEntities}
+        />
+      );
 
       // Attach Account and KPI
       fireEvent.click(screen.getByTestId("attach-account-btn"));
@@ -429,35 +486,25 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
   });
 
   describe("5. Langfuse-Grade Observability & Memory Trace Plane", () => {
-    it("renders the Trace button in assistant message bubbles", () => {
+    it("does not fabricate execution evidence on the welcome message", () => {
       render(<TwinChatView />);
-
-      const traceBtn = screen.getByTestId("toggle-trace-btn");
-      expect(traceBtn).toBeDefined();
-      expect(traceBtn.textContent).toContain("Trace");
+      expect(screen.queryByTestId("toggle-trace-btn")).toBeNull();
+      expect(screen.queryByTestId("trace-inspector")).toBeNull();
     });
 
-    it("expands TwinTraceInspector on Trace button click and collapses on second click", async () => {
+    it.each([409, 202])("shows no successful execution trace for a %s response", async status => {
+      fetchMock.mockImplementation((url: string) => Promise.resolve({
+        ok: status < 400, status,
+        json: () => Promise.resolve(String(url).includes("/api/ai/chat")
+          ? { response: "Connected model not ready", context_state: "activation_required" }
+          : { models: mockModels }),
+      }));
       render(<TwinChatView />);
-
-      // Initially collapsed
+      fireEvent.change(screen.getByTestId("composer-input"), { target: { value: "Review quota" } });
+      fireEvent.click(screen.getByTestId("assign-goal-btn"));
+      await waitFor(() => expect(screen.getByText("Connected model not ready")).toBeDefined());
+      expect(screen.queryByTestId("toggle-trace-btn")).toBeNull();
       expect(screen.queryByTestId("trace-inspector")).toBeNull();
-
-      // Click Trace button to expand
-      const traceBtn = screen.getByTestId("toggle-trace-btn");
-      fireEvent.click(traceBtn);
-
-      await waitFor(() => {
-        expect(screen.getByTestId("trace-inspector")).toBeDefined();
-        expect(screen.getByTestId("trace-waterfall")).toBeDefined();
-      });
-
-      // Click Trace button again to collapse
-      fireEvent.click(traceBtn);
-
-      await waitFor(() => {
-        expect(screen.queryByTestId("trace-inspector")).toBeNull();
-      });
     });
 
     it("displays newly generated trace when assistant responds to user turn", async () => {
@@ -541,17 +588,18 @@ describe("TwinChatView (Open WebUI-Grade Interaction Plane)", () => {
         expect(screen.getByText("Grounded assistant answer with trace")).toBeDefined();
       });
 
-      // Find all trace buttons (one on welcome message, one on new assistant message)
+      // Only the actual response has execution evidence.
       const traceBtns = screen.getAllByTestId("toggle-trace-btn");
-      expect(traceBtns.length).toBeGreaterThanOrEqual(2);
+      expect(traceBtns.length).toBe(1);
 
       // Expand the new assistant message trace
-      fireEvent.click(traceBtns[1]);
+      fireEvent.click(traceBtns[0]);
 
       await waitFor(() => {
         expect(screen.getByTestId("trace-inspector")).toBeDefined();
         expect(screen.getByTestId("trace-id").textContent).toContain("trc_live_chat_12345");
       });
     });
+
   });
 });

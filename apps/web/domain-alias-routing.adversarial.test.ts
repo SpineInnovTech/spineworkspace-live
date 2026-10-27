@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
   ALL_ESTATE_SURFACES,
+  DOMAIN_MAP,
   WORK_ALIASES,
+  WORK_PROJECTIONS,
   canonicalDomainIds,
   domainClassOf,
   estateProjectionIdForLabel,
@@ -451,7 +453,7 @@ describe("Adversarial Challenger: Domain Alias Registration & Routing Suite", ()
                 "cs.spineworkspace.com",
                 `/workspace/work/cs?req=${i}`,
                 {
-                  cookie: `DS=fixture; iw_onboarding=${validCookie}`,
+                  cookie: `iw_session=mock-session; iw_onboarding=${validCookie}`,
                 }
               )
             )
@@ -508,11 +510,11 @@ describe("Adversarial Challenger: Domain Alias Registration & Routing Suite", ()
           expect(res.headers.get("x-spine-domain")).toBe("productengineering");
         } else if (bucket === 1) {
           expect(res.status, `req ${i} should pass 200`).toBe(200);
-          expect(res.headers.get("x-middleware-rewrite")).toContain("/work/domains/");
+          expect(res.headers.get("x-middleware-next")).toBe("1");
           expect(res.headers.get("x-spine-domain")).toBe("account-success");
         } else if (bucket === 2) {
           expect(res.status, `req ${i} should pass QA 200`).toBe(200);
-          expect(res.headers.get("x-middleware-rewrite")).toContain("/work/domains/");
+          expect(res.headers.get("x-middleware-next")).toBe("1");
           expect(res.headers.get("x-spine-domain")).toBe("sales");
         } else if (bucket === 3) {
           expect(res.headers.get("x-middleware-rewrite")).toContain("/404-workspace");

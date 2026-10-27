@@ -3,11 +3,23 @@
  * GET /api/v1/workbench/mcp-pool — frontend-safe; no invoke, no pool API keys.
  */
 
-import type { WorkbenchMcpPoolEvidence } from "@spineworkspace/contracts";
+import type {
+  WorkbenchMcpPoolEvidence,
+  SpineNetworkMcpConfigSummary,
+  DiscoveredEnvironmentSummary,
+} from "@spineworkspace/contracts";
+import { SPINE_NETWORK_RATIFIED_TOOLS } from "@spineworkspace/contracts";
 
 export interface WorkbenchMcpPoolEnv {
   MCP_POOL?: Fetcher;
   MCP_POOL_API_KEY?: string;
+}
+
+export interface WorkbenchMcpPoolScope {
+  tenantId?: string;
+  organizationId?: string;
+  clientId?: string;
+  accountId?: string | null;
 }
 
 function json(body: unknown, status = 200): Response {
@@ -36,7 +48,8 @@ async function fetchPoolJson(
 }
 
 export async function resolveWorkbenchMcpPoolEvidence(
-  env: WorkbenchMcpPoolEnv
+  env: WorkbenchMcpPoolEnv,
+  scope?: WorkbenchMcpPoolScope
 ): Promise<WorkbenchMcpPoolEvidence> {
   const [healthPayload, capabilitiesPayload] = await Promise.all([
     fetchPoolJson(env, "/health"),
@@ -75,18 +88,54 @@ export async function resolveWorkbenchMcpPoolEvidence(
     return { id: manifest.id ?? "unknown", name: manifest.name };
   });
 
+  const tenantId = scope?.tenantId || "default";
+  const organizationId = scope?.organizationId || tenantId;
+  const clientId = scope?.clientId || "workbench-client";
+  const accountId = scope?.accountId ?? null;
+
+  const spineNetworkMcp: SpineNetworkMcpConfigSummary = {
+    key: "spinenetworkMCP",
+    endpoint: "https://mcp.spineworkspace.com",
+    requiredEnv: [
+      "SPINEWORKSPACE_MCP_URL",
+      "SPINEWORKSPACE_TENANT_ID",
+      "SPINEWORKSPACE_ORGANIZATION_ID",
+      "SPINEWORKSPACE_CLIENT_ID",
+    ],
+    optionalEnv: ["SPINEWORKSPACE_ACCOUNT_ID"],
+    tenantId,
+    organizationId,
+    clientId,
+    accountId,
+    ratifiedToolCount: SPINE_NETWORK_RATIFIED_TOOLS.length,
+  };
+
+  const discoveredEnvironments: readonly DiscoveredEnvironmentSummary[] = [
+    { id: "hce-chatgpt", provider: "ChatGPT (Host 1)", status: "connected", category: "AI Host Runtime" },
+    { id: "hce-claude", provider: "Claude Code", status: "discovered", category: "AI Host Runtime" },
+    { id: "hce-cursor", provider: "Cursor IDE", status: "discovered", category: "Developer Environment" },
+    { id: "hce-devin", provider: "Devin", status: "discovered", category: "Autonomous Agent Host" },
+    { id: "con-github", provider: "GitHub", status: "connected", category: "SaaS & VCS" },
+    { id: "con-salesforce", provider: "Salesforce", status: "connected", category: "CRM & Customer Truth" },
+    { id: "con-slack", provider: "Slack", status: "connected", category: "Communications & Alerts" },
+  ];
+
   return {
     version: "workbench-mcp-pool-evidence.v1",
     generatedAt: new Date().toISOString(),
     poolHealthy: Boolean(poolHealthy),
     services,
     capabilities,
+    spineNetworkMcp,
+    ratifiedTools: SPINE_NETWORK_RATIFIED_TOOLS,
+    discoveredEnvironments,
   };
 }
 
 export async function routeWorkbenchMcpPoolRequest(
   request: Request,
-  env: WorkbenchMcpPoolEnv
+  env: WorkbenchMcpPoolEnv,
+  context?: WorkbenchMcpPoolScope
 ): Promise<Response | null> {
   const path = new URL(request.url).pathname;
   if (path !== "/api/v1/workbench/mcp-pool") return null;
@@ -96,8 +145,19 @@ export async function routeWorkbenchMcpPoolRequest(
     return json({ error: "mcp_pool_unavailable" }, 503);
   }
 
+  const scope: WorkbenchMcpPoolScope = {
+    tenantId: request.headers.get("x-tenant-id") || context?.tenantId || undefined,
+    organizationId:
+      request.headers.get("x-organization-id") ||
+      request.headers.get("x-org-id") ||
+      context?.organizationId ||
+      undefined,
+    clientId: request.headers.get("x-client-id") || context?.clientId || undefined,
+    accountId: request.headers.get("x-account-id") || context?.accountId || undefined,
+  };
+
   try {
-    return json(await resolveWorkbenchMcpPoolEvidence(env));
+    return json(await resolveWorkbenchMcpPoolEvidence(env, scope));
   } catch {
     return json({ error: "mcp_pool_read_failed" }, 502);
   }

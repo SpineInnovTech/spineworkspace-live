@@ -100,10 +100,8 @@ describe("verified membership work-profile persistence", () => {
     const saved = raw.prepare("SELECT metadata FROM tenant_users").get() as { metadata: string };
     expect(JSON.parse(saved.metadata)).toMatchObject({ preference: "retain", membership_source: "verified_identity" });
     const tenantRow = raw.prepare("SELECT name FROM tenants WHERE id = ?").get(tenantId) as { name: string };
-    expect(tenantRow.name).toBe("Spine InnovTech");
-    const spineCfg = raw.prepare("SELECT domains, industry FROM tenant_spine_config WHERE tenant_id = ?").get(tenantId) as { domains: string; industry: string };
-    expect(spineCfg.industry).toBe("saas");
-    expect(JSON.parse(spineCfg.domains)).toEqual(expect.arrayContaining(["sales", "personal"]));
+    expect(tenantRow.name).toBe("Example organization");
+    expect(raw.prepare("SELECT * FROM tenant_spine_config WHERE tenant_id = ?").get(tenantId)).toBeUndefined();
   });
   it("does not bind a selected tenant by matching another principal's email", async () => {
     identity.resolve.mockResolvedValue({ userId: randomUUID(), email: "member@example.test", tenantId, roles: ["owner"] });
@@ -136,4 +134,38 @@ describe("verified membership work-profile persistence", () => {
       needs_work_profile: false,
     });
   });
+  describe.each([
+    ["tam", "technical-account-success"], ["content", "content"],
+    ["service", "service"], ["ops", "ops"],
+  ])("distinct %s profile", (role, domain) => {
+    it("requires a membership grant; a selected host cannot create access", async () => {
+      raw.prepare("UPDATE tenant_users SET role = 'member'").run();
+      const response = await update({ work_profile: { role } });
+      expect(response.status).toBe(403);
+      expect(raw.prepare("SELECT metadata FROM tenant_users").get()).toEqual({ metadata: "{}" });
+    });
+    it("persists and reads back the exact granted domain without changing membership role", async () => {
+      raw.prepare("UPDATE tenant_users SET role = 'member', metadata = ?")
+        .run(JSON.stringify({ allowed_domains: [domain, "personal"] }));
+      const response = await update({ work_profile: { role } });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ work_profile: { role, projectionId: domain } });
+      const me = await routeAuthRequest(new Request("https://gateway.test/api/v1/auth/me", { headers: { authorization: "Bearer verified-fixture" } }), env);
+      const body = await me.json() as any;
+      expect(body.work_profile).toMatchObject({ role, projectionId: domain });
+      expect(body.allowed_domains).toContain(domain);
+      expect(raw.prepare("SELECT role FROM tenant_users").get()).toEqual({ role: "member" });
+    });
+  });
+
+  it.each(["owner", "admin"])("preserves %s TAM policy and rejects before writing", async (membershipRole) => {
+    const metadata = JSON.stringify({ allowed_domains: ["technical-account-success"] });
+    raw.prepare("UPDATE tenant_users SET role = ?, metadata = ?").run(membershipRole, metadata);
+    const response = await update({ work_profile: { role: "tam" } });
+    expect(response.status).toBe(403);
+    expect(raw.prepare("SELECT metadata FROM tenant_users").get()).toEqual({ metadata });
+    const me = await routeAuthRequest(new Request("https://gateway.test/api/v1/auth/me", { headers: { authorization: "Bearer verified-fixture" } }), env);
+    expect((await me.json() as any).available_work_roles.map((option: {role:string}) => option.role)).not.toContain("tam");
+  });
+
 });

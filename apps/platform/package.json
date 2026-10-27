@@ -23,8 +23,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "server-only": "^0.0.1",
-    "swr": "^2.3.0",
-    "@spineworkspace/workbench-config": "workspace:*"
+    "swr": "^2.3.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.9",
@@ -33,9 +32,5 @@
     "@types/react-dom": "^18.3.0",
     "tailwindcss": "^4.1.9",
     "typescript": "^5.5.0"
-  },
-  "spineworkspace": {
-    "role": "service-with-ui-compatibility",
-    "frontendOwner": "@spineworkspace/web"
   }
 }

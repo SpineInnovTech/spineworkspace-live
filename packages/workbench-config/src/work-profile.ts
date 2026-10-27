@@ -1,11 +1,14 @@
 /** Work role is a presentation choice within verified membership permissions. */
-import { BUSINESS_DOMAINS, canonicalProductPath, domainViewPath } from "./product-routes";
-
 export const WORK_ROLE_OPTIONS = [
   { role: "founder", label: "Founder / Executive", projectionId: "founderops", homeView: "company-overview" },
   { role: "sales-rep", label: "Sales Representative", projectionId: "sales", homeView: "dashboard" },
   { role: "sales-manager", label: "Sales Manager", projectionId: "sales", homeView: "dashboard" },
   { role: "revops", label: "Revenue Operations", projectionId: "revops", homeView: "dashboard" },
+  // These domain-specific profiles require an existing membership grant.
+  { role: "tam", label: "Technical Account Success", projectionId: "technical-account-success", homeView: "dashboard", requiresDomainGrant: true },
+  { role: "content", label: "Content", projectionId: "content", homeView: "dashboard", requiresDomainGrant: true },
+  { role: "service", label: "Services", projectionId: "service", homeView: "dashboard", requiresDomainGrant: true },
+  { role: "ops", label: "Ops", projectionId: "ops", homeView: "dashboard", requiresDomainGrant: true },
   { role: "cs-manager", label: "Customer Success", projectionId: "account-success", homeView: "dashboard" },
   { role: "support", label: "Customer Support", projectionId: "support", homeView: "dashboard" },
   { role: "marketing", label: "Marketing & Growth", projectionId: "marketing", homeView: "dashboard" },
@@ -15,7 +18,7 @@ export const WORK_ROLE_OPTIONS = [
   { role: "engineering", label: "Engineering / DevOps", projectionId: "productengineering", homeView: "dashboard" },
   { role: "hr", label: "People / HR", projectionId: "humanresources", homeView: "dashboard" },
   { role: "legal", label: "Legal & Compliance", projectionId: "legal", homeView: "dashboard" },
-  { role: "personal", label: "Personal Work", projectionId: "personal", homeView: "dashboard" },
+  { role: "personal", label: "Personal Work", projectionId: "personal", homeView: "notes" },
 ] as const;
 
 export type WorkRole = (typeof WORK_ROLE_OPTIONS)[number]["role"];
@@ -23,14 +26,6 @@ export interface WorkProfile { role: WorkRole; projectionId: string; industry?: 
 
 export function workRoleOption(value: unknown) {
   return typeof value === "string" ? WORK_ROLE_OPTIONS.find((option) => option.role === value) ?? null : null;
-}
-
-/** Pick a presentation default only from Gateway-reported permitted options. */
-export function workRoleForEntryDomain(domain: string, permitted: readonly WorkRole[]): WorkRole | null {
-  const definition = BUSINESS_DOMAINS.find((item) => item.slug === domain || item.id === domain || item.projections.includes(domain));
-  const candidates = WORK_ROLE_OPTIONS.filter((option) => permitted.includes(option.role) &&
-    (option.projectionId === domain || definition?.projections.includes(option.projectionId)));
-  return candidates.find((option) => option.projectionId === domain)?.role ?? candidates[0]?.role ?? null;
 }
 
 export function workProfileFromMetadata(value: unknown): WorkProfile | null {
@@ -81,18 +76,26 @@ export function orgSpineNav(domainIds: readonly string[]): { id: string; label: 
   return ORG_SPINE_DOMAINS.flatMap((domain) => {
     if (!granted.has(domain.id) || used.has(domain.label)) return [];
     used.add(domain.label);
-    return [{ id: domain.id, label: domain.label, href: domainViewPath(domain.id, domain.homeView) }];
+    return [{ id: domain.id, label: domain.label, href: `/workspace/work/${domain.id}/${domain.homeView}` }];
   });
 }
 
 export function workProfileHomePath(profile: WorkProfile): string {
   const option = workRoleOption(profile.role);
-  return option ? option.projectionId === "personal" ? "/personal" : domainViewPath(option.projectionId, option.homeView) : "/work";
+  if (option?.projectionId === "personal") return "/workspace/personal/notes";
+  return option ? `/workspace/work/${option.projectionId}/${option.homeView}` : "/workspace/my-work";
 }
 
 /** Reject paths that a browser would normalize outside the requested workspace route. */
 export function safeWorkspacePath(requested?: string | null): string | null {
-  return canonicalProductPath(requested);
+  if (!requested || requested.includes("\\")) return null;
+  const path = requested.split(/[?#]/, 1)[0];
+  if (path !== "/workspace" && !path.startsWith("/workspace/")) return null;
+  if (/%2f|%5c/i.test(path)) return null;
+  try {
+    const url = new URL(requested, "https://workspace-entry.invalid");
+    return url.origin === "https://workspace-entry.invalid" && url.pathname === path ? requested : null;
+  } catch { return null; }
 }
 
 /** Preserve workspace intent only when it belongs to the chosen work role or shared shell. */
@@ -101,10 +104,9 @@ export function workProfileEntryPath(profile: WorkProfile, requested?: string | 
   requested = safeWorkspacePath(requested);
   if (!requested) return home;
   const path = requested.split(/[?#]/, 1)[0];
-  if (path.startsWith("/work/domains/")) {
+  if (path.startsWith("/workspace/work/")) {
     const domain = path.split("/")[3];
-    const definition = BUSINESS_DOMAINS.find((item) => item.projections.includes(profile.projectionId));
-    return definition?.slug === domain ? requested : home;
+    return domain === profile.projectionId || domain === "personal" ? requested : home;
   }
   return requested;
 }

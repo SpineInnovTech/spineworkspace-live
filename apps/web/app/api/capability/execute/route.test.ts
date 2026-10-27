@@ -395,4 +395,75 @@ describe("Capability Execute BFF", () => {
     expect(json.reconciliation_state).toBe("pending");
     expect(json.receipt_token).toBeUndefined();
   });
+
+  it("FI-02: requires explicit reconciliation evidence before reporting complete (healthy without reconciliation returns 202)", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(planResponse()), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(decisionResponse("allowed")), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            state: "healthy",
+            execution_id: "exe_unverified",
+            complete: true,
+          }),
+          { status: 200 }
+        )
+      );
+    installActorGatewayDouble(fetchMock);
+
+    const response = await POST(
+      new Request("https://app.spineworkspace.com/api/capability/execute", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: await onboardingCookie(),
+        },
+        body: JSON.stringify({ execution_plan_id: "xpl_unverified", governance_decision_id: "gdc_unverified" }),
+      })
+    );
+
+    expect(response.status).toBe(202);
+    const json = (await response.json()) as Record<string, unknown>;
+    expect(json.state).toBe("pending_reconciliation");
+    expect(json.complete).toBe(false);
+    expect(json.reconciled).toBe(false);
+    expect(json.reconciliation_state).toBe("pending");
+  });
+
+  it("FI-02: succeeds with HTTP 200 when readbackVerified === true is present", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(planResponse()), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(decisionResponse("allowed")), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            state: "healthy",
+            execution_id: "exe_readback_verified",
+            complete: true,
+            readbackVerified: true,
+          }),
+          { status: 200 }
+        )
+      );
+    installActorGatewayDouble(fetchMock);
+
+    const response = await POST(
+      new Request("https://app.spineworkspace.com/api/capability/execute", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: await onboardingCookie(),
+        },
+        body: JSON.stringify({ execution_plan_id: "xpl_rb_verified", governance_decision_id: "gdc_rb_verified" }),
+      })
+    );
+
+    expect(response.status).toBe(200);
+    const json = (await response.json()) as Record<string, unknown>;
+    expect(json.complete).toBe(true);
+    expect(json.reconciled).toBe(true);
+  });
 });

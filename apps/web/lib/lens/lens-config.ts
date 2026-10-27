@@ -91,7 +91,7 @@ const OS_NAV_ITEMS: NavItem[] = [
   {
     id: "iq-hub",
     label: "IQ Hub",
-    href: "/personal/brainstorming",
+    href: "/workspace/personal/brainstorming",
     icon: Brain,
     description: "Cognitive Twin + Tasks + Knowledge + Connected Apps",
   },
@@ -160,7 +160,7 @@ const BS_NAV_ITEMS: NavItem[] = [
   {
     id: "iq-hub",
     label: "IQ Hub",
-    href: "/personal/brainstorming",
+    href: "/workspace/personal/brainstorming",
     icon: Brain,
     description: "Cognitive Twin + Tasks + Knowledge",
   },
@@ -236,7 +236,7 @@ const CS_NAV_ITEMS: NavItem[] = [
   {
     id: "iq-hub",
     label: "IQ Hub",
-    href: "/personal/brainstorming",
+    href: "/workspace/personal/brainstorming",
     icon: Brain,
     description: "Cognitive Twin + Tasks + Knowledge",
   },

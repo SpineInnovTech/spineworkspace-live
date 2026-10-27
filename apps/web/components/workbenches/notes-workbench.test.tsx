@@ -8,7 +8,7 @@ import { NotesWorkbench } from "./notes-workbench";
 const destination = {
   id: "notes",
   label: "Notes",
-  href: "/personal/notes",
+  href: "/workspace/personal/notes",
   group: "personal",
 } as never;
 

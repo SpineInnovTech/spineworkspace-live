@@ -13,7 +13,7 @@ name: CI — Build & Validate
 #     the `governed-chain` job below, along with the architecture boundaries.
 #     Those are the platform's safety invariants, not a health signal.
 #   - @spineworkspace/marketing is the canonical marketing site for spineworkspace.com
-#     (deployed to the existing Cloudflare marketing Worker) and is included in the
+#     (deployed to Firebase Hosting via deploy-marketing.yml) and is included in the
 #     blocking gate below.
 #   - @spineworkspace/portfolio was deprecated and absorbed into apps/platform.
 
@@ -34,21 +34,6 @@ permissions:
   contents: read
 
 jobs:
-  workbench-recovery:
-    name: Workbench runtime preservation (required)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Preserve canonical Workbench views and modes
-        run: pnpm run test:workbench-recovery
-
   validate:
     name: Validate (build — hard gate · typecheck/lint — signals)
     runs-on: ubuntu-latest

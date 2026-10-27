@@ -1,7 +1,8 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { canonicalProductPath, relocationFor } from "@spineworkspace/workbench-config";
+import { relocationFor } from "@spineworkspace/workbench-config";
 import { ProjectionRouteRuntime } from "@/components/projections/projection-route-runtime";
+import { HomeIASurface } from "@/components/views/home-ia-surface";
 import {
   getViewCanvasBlocks,
   projectionHomeViewPath,
@@ -12,6 +13,17 @@ import {
   type ProjectionRouteLoaderInput,
   type ProjectionRouteResult,
 } from "@/lib/projection-route-loader";
+
+const TOP_LEVEL_EXECUTION_REDIRECTS: Record<string, string> = {
+  inbox: "/workspace/inbox",
+  tasks: "/workspace/tasks",
+  queue: "/workspace/queue",
+  approvals: "/workspace/approvals",
+  notifications: "/workspace/notifications",
+  "recent-work": "/workspace/recents",
+  recents: "/workspace/recents",
+  favorites: "/workspace/favorites",
+};
 
 interface WorkViewPageProps {
   params: Promise<{ view: string[] }>;
@@ -28,7 +40,15 @@ export async function renderWorkViewPage({
   const segments = route.view;
 
   if (segments.join("/") === "home") {
-    redirect("/home");
+    return <HomeIASurface />;
+  }
+
+  // Shared work areas retain their existing top-level destinations.
+  if (segments.length === 1) {
+    const slug = segments[0];
+    if (TOP_LEVEL_EXECUTION_REDIRECTS[slug]) {
+      redirect(TOP_LEVEL_EXECUTION_REDIRECTS[slug]);
+    }
   }
 
   const incomingHeaders = requestHeaders ?? new Headers(await headers());
@@ -47,7 +67,7 @@ export async function renderWorkViewPage({
   // Intelligence Center) redirect to their new home in the topology.
   const relocated = relocationFor(qualified ? requestedProjection : null, viewPath);
   if (relocated) {
-    redirect(canonicalProductPath(relocated.to.href) ?? relocated.to.href);
+    redirect(relocated.to.href);
   }
 
   const result = await loadRoute({

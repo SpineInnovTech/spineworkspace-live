@@ -12,7 +12,7 @@ import {
   TrendingUp,
   CheckCircle,
   AlertTriangle,
-  Clock,
+  Clock, 
   Heart,
   Compass,
   Loader2} from "lucide-react";

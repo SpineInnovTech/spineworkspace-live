@@ -403,8 +403,40 @@ function renderReady(
   );
 }
 
+vi.mock("@/lib/hooks/use-goals-context", () => ({
+  useGoalsContext: () => ({ status: "idle" }),
+}));
+
 describe("DomainViewShell", () => {
   afterEach(cleanup);
+
+  it("renders scoped goals ribbon when activeContext includes goalsContext", () => {
+    renderReady({
+      context: activeContext({
+        goalsContext: {
+          contract_version: "goals-canvas.v1",
+          operating_profile_ref: {
+            profile_id: "p1",
+            version: 1,
+            primary_category: "product",
+            active_categories: ["product"],
+          },
+          evaluations: [
+            {
+              evaluation_id: "ev1",
+              goal_id: "g1",
+              goal_title: "Shell ribbon goal",
+              result: "on_track",
+              progress: 0.55,
+              evaluated_at: "2026-10-24T00:00:00.000Z",
+            },
+          ],
+        },
+      }),
+    });
+    const ribbon = screen.getByTestId("workbench-scoped-context-ribbon");
+    expect(within(ribbon).getByText("Shell ribbon goal")).toBeTruthy();
+  });
 
   it("shows authorized Founder Business Context before Work without relabeling other records", () => {
     const founderView: ResolvedWorkView = {

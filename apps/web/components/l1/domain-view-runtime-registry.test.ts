@@ -17,7 +17,7 @@ describe("Registered domain views retain their own implementations", () => {
     "does not replace Engineering %s with another view",
     (view) => {
       expect(getRuntimeDomainView("productengineering", view)).toBe(
-        SSOT_DOMAIN_VIEW_LOADERS["product-engineering"][view]
+        runtimeDomainViewMap["product-engineering"][view]
       );
     }
   );
@@ -26,7 +26,34 @@ describe("Registered domain views retain their own implementations", () => {
       SSOT_DOMAIN_VIEW_LOADERS.salesops.accounts
     );
     expect(getRuntimeDomainView("account-success", "at-risk")).toBe(
-      SSOT_DOMAIN_VIEW_LOADERS["account-success"]["at-risk"]
+      runtimeDomainViewMap["account-success"]["at-risk"]
+    );
+  });
+  it("resolves exact Account Success renewals, risk-matrix, and at-risk views directly", () => {
+    expect(getRuntimeDomainView("account-success", "renewals")).toBe(
+      runtimeDomainViewMap["account-success"].renewals
+    );
+    expect(getRuntimeDomainView("account-success", "risk-matrix")).toBe(
+      runtimeDomainViewMap["account-success"]["risk-matrix"]
+    );
+    expect(getRuntimeDomainView("account-success", "at-risk")).toBe(
+      runtimeDomainViewMap["account-success"]["at-risk"]
+    );
+  });
+  it("resolves Product Engineering incidents and incident-queue to IncidentQueueView", () => {
+    expect(getRuntimeDomainView("product-engineering", "incidents")).toBe(
+      runtimeDomainViewMap["product-engineering"].incidents
+    );
+    expect(getRuntimeDomainView("product-engineering", "incident-queue")).toBe(
+      runtimeDomainViewMap["product-engineering"]["incident-queue"]
+    );
+  });
+  it("resolves Product Engineering deployments and code-reviews directly", () => {
+    expect(getRuntimeDomainView("product-engineering", "deployments")).toBe(
+      runtimeDomainViewMap["product-engineering"].deployments
+    );
+    expect(getRuntimeDomainView("product-engineering", "code-reviews")).toBe(
+      runtimeDomainViewMap["product-engineering"]["code-reviews"]
     );
   });
   it.each([
@@ -51,5 +78,33 @@ describe("Registered domain views retain their own implementations", () => {
     );
     expect(getRuntimeDomainView("sales", "invented-dashboard")).toBeUndefined();
     expect(resolveViewComponent("sales", "invented-dashboard")).toBeNull();
+  });
+  it("resolves the actual defining exports with verified function identities", async () => {
+    const csRenewalsMod = await import("./account-success/renewals-view");
+    expect(csRenewalsMod.RenewalsView).toBeDefined();
+    expect(typeof csRenewalsMod.RenewalsView).toBe("function");
+
+    const csRiskMatrixMod = await import("./account-success/risk-matrix-view");
+    expect(csRiskMatrixMod.RiskMatrixView).toBeDefined();
+    expect(typeof csRiskMatrixMod.RiskMatrixView).toBe("function");
+
+    const csAtRiskMod = await import("./account-success/views/at-risk-view");
+    expect(csAtRiskMod.CSAtRiskView).toBeDefined();
+    expect(typeof csAtRiskMod.CSAtRiskView).toBe("function");
+
+    const peIncidentMod = await import("./product-engineering/views/incident-queue-view");
+    expect(peIncidentMod.ProductEngineeringIncidentQueueView).toBeDefined();
+    expect(typeof peIncidentMod.ProductEngineeringIncidentQueueView).toBe("function");
+    expect(peIncidentMod.default).toBe(peIncidentMod.ProductEngineeringIncidentQueueView);
+
+    const peDeploymentsMod = await import("./product-engineering/views/deployments-view");
+    expect(peDeploymentsMod.ProductEngineeringDeploymentsView).toBeDefined();
+    expect(typeof peDeploymentsMod.ProductEngineeringDeploymentsView).toBe("function");
+    expect(peDeploymentsMod.default).toBe(peDeploymentsMod.ProductEngineeringDeploymentsView);
+
+    const peCodeReviewsMod = await import("./product-engineering/views/code-reviews-view");
+    expect(peCodeReviewsMod.ProductEngineeringCodeReviewsView).toBeDefined();
+    expect(typeof peCodeReviewsMod.ProductEngineeringCodeReviewsView).toBe("function");
+    expect(peCodeReviewsMod.default).toBe(peCodeReviewsMod.ProductEngineeringCodeReviewsView);
   });
 });

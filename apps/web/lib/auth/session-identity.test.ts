@@ -8,7 +8,7 @@ import {
 
 describe("resolveSessionIdentity", () => {
   it.each(["/workspace/../admin", "/workspace/%2e%2e/admin", "/workspace/work/sales/%2e%2e/finance/dashboard", "/workspace/%2f..%2fadmin"])("rejects a browser-normalized return path %s", (path) => {
-    expect(workspaceEntryPath(path)).toBe("/work");
+    expect(workspaceEntryPath(path)).toBe("/workspace/my-work");
   });
   it("does not map a spineworkspace.com email onto Customer Zero", () => {
     expect(
@@ -78,10 +78,10 @@ describe("external workspace", () => {
   });
 
   it("sends a finished signup into My Work", () => {
-    expect(workspaceEntryPath(null)).toBe("/work");
-    expect(workspaceEntryPath("/work/domains/sales/dashboard")).toBe(
-      "/work/domains/sales/dashboard"
+    expect(workspaceEntryPath(null)).toBe("/workspace/my-work");
+    expect(workspaceEntryPath("/workspace/work/sales/dashboard")).toBe(
+      "/workspace/work/sales/dashboard"
     );
-    expect(workspaceEntryPath("https://evil.example")).toBe("/work");
+    expect(workspaceEntryPath("https://evil.example")).toBe("/workspace/my-work");
   });
 });

@@ -85,6 +85,7 @@ function coerceActiveContextBundle(
     canonicalSpine: (assembled.canonicalSpine as ActiveContextBundle["canonicalSpine"]) ?? undefined,
     workRoot: (assembled.workRoot as ActiveContextBundle["workRoot"]) ?? null,
     businessContext: (assembled.businessContext as ActiveContextBundle["businessContext"]) ?? null,
+    goalsContext: (assembled.goalsContext as ActiveContextBundle["goalsContext"]) ?? undefined,
     ranking: (assembled.ranking as ActiveContextBundle["ranking"]) ?? undefined,
     knowledge: {
       items: asArray(knowledge.items ?? knowledge.results) as ActiveContextBundle["knowledge"]["items"],

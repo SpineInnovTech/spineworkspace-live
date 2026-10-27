@@ -1,6 +1,5 @@
 import type React from "react";
 import type { Metadata, Viewport } from "next";
-import { WEB_APP_ORIGIN } from "@/lib/runtime-url-bindings";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { DescopeAuthProvider } from "@/components/providers/descope-auth-provider";
@@ -17,14 +16,13 @@ const body = Atkinson_Hyperlegible({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(WEB_APP_ORIGIN),
   title: "SpineWorkspace — The Self-Organizing Workspace | SpineWorkspace",
   description:
     "SpineWorkspace assembles the exact context, data, and governed actions you need based on your role, your domain, and what is happening right now. Not a dashboard. A compiled projection of work.",
-  generator: "SpineWorkspace",
+  generator: "v0.app",
   icons: {
-    icon: "/icon.svg",
-    shortcut: "/icon.svg",
+    icon: "/favicon.jpg",
+    shortcut: "/favicon.jpg",
     apple: "/apple-icon.png",
   },
   openGraph: {

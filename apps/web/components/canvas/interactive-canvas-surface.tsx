@@ -70,12 +70,24 @@ export function InteractiveCanvasSurface({
   onInvalidate,
   scopeKey,
 }: InteractiveCanvasSurfaceProps) {
-  const sourceKey = `${scopeKey ?? domain}:${JSON.stringify(initialNodes)}`;
-  const [nodeState, setNodeState] = useState({ sourceKey, nodes: initialNodes });
-  const nodes = nodeState.sourceKey === sourceKey ? nodeState.nodes : initialNodes;
+  const sourceKey = scopeKey ?? domain;
+  const [nodeState, setNodeState] = useState({ sourceKey, sourceIds: initialNodes.map(node => node.id), nodes: initialNodes });
+  const reconcileNodes = (previous: typeof nodeState): CanvasNode[] => {
+    if (previous.sourceKey !== sourceKey) return initialNodes;
+    const previousSourceIds = new Set(previous.sourceIds);
+    const currentSourceIds = new Set(initialNodes.map(node => node.id));
+    const projected = initialNodes.map(node => {
+      const local = previous.nodes.find(candidate => previousSourceIds.has(candidate.id) && candidate.id === node.id && candidate.entityRef === node.entityRef);
+      // Source content/authority always wins; retain only the local layout.
+      return local ? { ...node, x: local.x, y: local.y } : node;
+    });
+    const drafts = previous.nodes.filter(node => !previousSourceIds.has(node.id) && !currentSourceIds.has(node.id));
+    return [...projected, ...drafts];
+  };
+  const nodes = reconcileNodes(nodeState);
   const setNodes = (value: SetStateAction<CanvasNode[]>) => setNodeState(previous => {
-    const current = previous.sourceKey === sourceKey ? previous.nodes : initialNodes;
-    return { sourceKey, nodes: typeof value === "function" ? value(current) : value };
+    const current = reconcileNodes(previous);
+    return { sourceKey, sourceIds: initialNodes.map(node => node.id), nodes: typeof value === "function" ? value(current) : value };
   });
   const [localSelection, setLocalSelection] = useState<{
     sourceKey: string;
@@ -112,7 +124,8 @@ export function InteractiveCanvasSurface({
   // Stream notifications invalidate the authorized projection. They never replace its
   // entity set or turn a transport acknowledgement into business completion.
   const handleStreamEvent = useCallback((event: CanvasStreamEvent) => {
-    if (["signal", "proposal", "sync", "node_update", "canvas_hydrate"].includes(event.type)) onInvalidate?.();
+    if (event.type === "invalidation" && event.data?.initial === true) return;
+    if (["invalidation", "signal", "proposal", "sync", "node_update", "canvas_hydrate"].includes(event.type)) onInvalidate?.();
   }, [onInvalidate]);
   const { status: streamStatus, isConnected: isStreamConnected } = useCanvasStream(domain, handleStreamEvent);
 

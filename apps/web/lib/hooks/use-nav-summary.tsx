@@ -13,16 +13,6 @@
  */
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { WorkScopeAccess } from "@/lib/projection-route-loader";
-
-const WorkScopeContext = createContext<WorkScopeAccess | null>(null);
-const SetWorkScopeContext = createContext<(scope: WorkScopeAccess | null) => void>(() => undefined);
-export function useWorkbenchScope() { return useContext(WorkScopeContext); }
-export function PublishWorkbenchScope({ scope }: { scope: WorkScopeAccess | null }) {
-  const setScope = useContext(SetWorkScopeContext);
-  useEffect(() => { setScope(scope); return () => setScope(null); }, [setScope, scope]);
-  return null;
-}
 
 export interface WorkbenchNavigationSummary {
   /** Twin proposals awaiting human decision (status "pending"). */
@@ -42,15 +32,12 @@ const SetNavSummaryContext = createContext<(s: WorkbenchNavigationSummary | null
 
 export function WorkbenchNavSummaryProvider({ children }: { children: ReactNode }) {
   const [summary, setSummary] = useState<WorkbenchNavigationSummary | null>(null);
-  const [scope, setScope] = useState<WorkScopeAccess | null>(null);
   return (
-    <WorkScopeContext.Provider value={scope}><SetWorkScopeContext.Provider value={setScope}>
     <NavSummaryContext.Provider value={summary}>
       <SetNavSummaryContext.Provider value={setSummary}>
         {children}
       </SetNavSummaryContext.Provider>
     </NavSummaryContext.Provider>
-    </SetWorkScopeContext.Provider></WorkScopeContext.Provider>
   );
 }
 

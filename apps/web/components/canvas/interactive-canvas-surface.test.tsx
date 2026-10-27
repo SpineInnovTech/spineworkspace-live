@@ -50,6 +50,8 @@ describe("Authorized interactive Canvas", () => {
       stream.listener?.({ type: "node_update", data: { node: { id: "account-one", status: "completed" } }, timestamp: "now" });
     });
     expect(onInvalidate).toHaveBeenCalledTimes(2);
+    act(() => stream.listener?.({ type: "invalidation", data: { initial: false }, timestamp: "now" }));
+    expect(onInvalidate).toHaveBeenCalledTimes(3);
     expect(screen.queryByText("Injected account")).toBeNull();
     expect(screen.getByText("active")).toBeTruthy();
     expect(screen.queryByText("completed")).toBeNull();
@@ -74,6 +76,19 @@ describe("Authorized interactive Canvas", () => {
     view.rerender(<InteractiveCanvasSurface initialNodes={nodes} scopeKey="tenant-two:workspace-two" />);
     expect(screen.queryByRole("heading", { name: "Local follow-up draft" })).toBeNull();
     expect(screen.getByText("1 Nodes")).toBeTruthy();
+  });
+  it("preserves drafts across same-scope refresh while replacing source facts and removing revoked nodes", () => {
+    const initial = [...nodes, { ...nodes[0], id: "revoked", entityRef: "revoked", title: "Revoked account" }];
+    const view = render(<InteractiveCanvasSurface initialNodes={initial} scopeKey="tenant-one:workspace-one" />);
+    fireEvent.click(button("Add Draft Node"));
+    fireEvent.change(screen.getByPlaceholderText("E.g., Production Readiness Milestone"), { target: { value: "Keep local notes" } });
+    fireEvent.click(button("Create Draft Node"));
+    view.rerender(<InteractiveCanvasSurface initialNodes={[{ ...nodes[0], title: "Updated source account", status: "at-risk" }]} scopeKey="tenant-one:workspace-one" />);
+    expect(screen.getByRole("heading", { name: "Keep local notes" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Updated source account" })).toBeTruthy();
+    expect(screen.getByText("at-risk")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Revoked account" })).toBeNull();
+    expect(screen.getByText("2 Nodes")).toBeTruthy();
   });
   it("keeps local draft selection editable without replacing controlled entity context", () => {
     const onSelectEntity = vi.fn();

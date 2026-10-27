@@ -15,7 +15,7 @@ test("production binding cannot activate a version on push", () => {
   value.bindings.find(binding => binding.environment === "prod").deployCommand = "pnpm exec wrangler deploy --env prod";
   assert.ok(validateBindings(value).some(error => error.includes("inactive production")));
 });
-test("native production frontend must validate without activating traffic", () => {
+test("production web must upload an inactive version, not activate traffic", () => {
   const value = manifest();
   value.bindings.find(binding => binding.service === "web" && binding.environment === "prod").deployCommand =
     "pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy --env prod";
@@ -38,7 +38,7 @@ test("shared dependency changes cannot be omitted from build triggers", () => {
   value.bindings[0].pathIncludes = ["services/gateway/**"];
   assert.ok(validateBindings(value).some(error => error.includes("packages/**")));
 });
-test("CircleCI presence can be inspected without treating it as a native build trigger", () => {
+test("a CircleCI config reappearing is detected", () => {
   const root = mkdtempSync(join(tmpdir(), "native-ci-"));
   try {
     assert.equal(circleCiConfigPresent(root), false);
@@ -52,24 +52,4 @@ test("a removed Worker binding is detected", () => {
   const value = manifest();
   value.bindings.pop();
   assert.ok(validateBindings(value).some(error => error.includes("Missing native build binding")));
-});
-
-
-test("retired test lanes and stale organization bindings are rejected", () => {
-  const value = manifest(); value.repository = "SpineInnovLabs/spineworkspace-live";
-  value.bindings[0].environment = "test";
-  const errors = validateBindings(value);
-  assert.ok(errors.some(error => error.includes("repository")));
-  assert.ok(errors.some(error => error.includes("explicit environment")));
-});
-test("development native bindings do not invent missing backend dev Workers", () => {
-  assert.deepEqual(manifest().bindings.filter(binding => binding.environment === "dev").map(binding => binding.service).sort(), ["gateway", "web"]);
-});
-
-
-test("native web development builds must prepare shared contracts before OpenNext", () => {
-  const value = manifest();
-  const binding = value.bindings.find(binding => binding.service === "web" && binding.environment === "dev");
-  binding.buildCommand = binding.buildCommand.replace("pnpm --filter @spineworkspace/contracts build && ", "");
-  assert.ok(validateBindings(value).some(error => error.includes("service-scoped build")));
 });

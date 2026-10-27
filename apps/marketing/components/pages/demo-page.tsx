@@ -1,13 +1,26 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { WorkbenchShowcase } from "@/components/workbench-showcase";
-import { ROUTE_HERO } from "@/lib/route-content";
+import { HomeHeroPreview } from "@/components/home/home-hero-preview";
+import {
+  FeatureBento,
+  SolutionLinks,
+  MarketingClose,
+} from "@/components/marketing/visual-sections";
+
 export function DemoPage() {
-  return <ProductFrame>
-    <PageHero hero={{ ...ROUTE_HERO["/demo"], visualSlug: undefined }} />
-    <section className="ws-home-section" aria-label="Interactive illustrative walkthrough"><p className="ws-example-disclosure">Illustrative example · Fictional account scenario</p><div className="ws-demo-product"><WorkbenchShowcase /></div><p className="ws-demo-caption">Northstar’s account review is approaching. Its integration milestone needs confirmation. Review the evidence before making a new commitment.</p></section>
-    <section className="ws-final-cta ws-page-final-cta"><h2>See what this could look like for your work.</h2><Link className="ws-btn ws-btn-primary" href="/get-started">Bring a workflow<ArrowRight size={16} aria-hidden="true" /></Link></section>
-  </ProductFrame>;
+  return (
+    <ProductFrame>
+      <PageHero
+        badge="Product tour"
+        headline="One workspace. Every team's work."
+        subhead="Explore your work, connected context and next steps in SpineWorkspace."
+        primaryCta={{ label: "Get started", href: "/get-started" }}
+        secondaryCta={{ label: "Find your solution", href: "/solutions" }}
+        art={<HomeHeroPreview />}
+      />
+      <FeatureBento />
+      <SolutionLinks />
+      <MarketingClose />
+    </ProductFrame>
+  );
 }

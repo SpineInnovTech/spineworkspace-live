@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DepartmentProvider, useDepartment } from "./department-provider";
 import { ProjectionDomainDeniedError, type ProjectionProfileClient } from "@/lib/projection-profile-client";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/home" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/workspace" }));
 
 function Probe() {
   const { profileState, profile } = useDepartment();

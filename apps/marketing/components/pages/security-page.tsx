@@ -1,52 +1,128 @@
-import { ProductDetail, type DetailFeature } from "@/components/product-detail";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
-/** Concise founder revision, 24 October 2026. */
-export function SecurityPage() {
-  return <ProductDetail {...{
-  "path": "/security",
-  "sectionTitle": "Access, review and evidence.",
-  "features": [
-    {
-      "title": "Identity and scope",
-      "body": "Membership, roles and source permissions shape every view.",
-      "icon": "people"
-    },
-    {
-      "title": "Approval before action",
-      "body": "Requested operations must satisfy their authorization and policy.",
-      "icon": "control"
-    },
-    {
-      "title": "Evidence for review",
-      "body": "Keep affected records, rationale and uncertainty available.",
-      "icon": "evidence"
-    },
-    {
-      "title": "Separate knowledge boundaries",
-      "body": "Personal context and shared knowledge keep distinct permissions.",
-      "icon": "context"
-    },
-    {
-      "title": "Source controls remain",
-      "body": "Connected hosts and systems retain their own access checks.",
-      "icon": "connection"
-    },
-    {
-      "title": "Outcomes stay reviewable",
-      "body": "Keep the decision, attempted action and observed result connected.",
-      "icon": "continuity"
-    }
-  ] as DetailFeature[],
-  "next": {
-    "heading": "Review deployment, privacy and control requirements.",
-    "label": "Discuss security",
-    "href": "/contact?topic=security"
+import { PageHero } from "@/components/page-hero";
+import { ProductFrame } from "@/components/product-frame";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
+import { MagicCard } from "@/components/ui/magic-card";
+import { ROUTE_HERO } from "@/lib/route-content";
+
+/**
+ * /security — SpineWorkspace Product Website Content Master (Refined,
+ * 22 Oct 2026), section 19 (Security & Governance), including "Reporting a
+ * concern". Copy verbatim. One H1 per page (section 26.H).
+ *
+ * No specific security promises (hosting, residency, retention, model data
+ * handling, certification, service levels) are asserted — those are established
+ * through current documentation and agreements during evaluation.
+ */
+const hero = ROUTE_HERO["/security"];
+
+const CONTROLS = [
+  {
+    title: "Context follows permitted access",
+    body: "A shared business story does not mean every user sees the same information. Workspace membership, role, source permissions and policy must shape the context available to each person and AI counterpart.",
   },
-  "note": {
-    "title": "Reporting a concern",
-    "body": "Send a high-level summary and contact details. Keep credentials and customer records out of the initial message.",
-    "href": "/contact?topic=security-report",
-    "label": "Report a concern"
-  }
-}} />;
+  {
+    title: "Delegation stays within authority",
+    body: "A connection, discovered tool or model capability does not establish permission to act. Requested operations need to satisfy the applicable authority and approval conditions.",
+  },
+  {
+    title: "Review keeps the evidence available",
+    body: "The rationale, affected records, source references and important uncertainty help a reviewer assess the proposed next step.",
+  },
+  {
+    title: "Personal and organizational scopes remain distinct",
+    body: "Personal context, AI working memory and shared business knowledge need explicit boundaries. Movement into shared knowledge should depend on the appropriate authorization and promotion process.",
+  },
+  {
+    title: "External environments retain their controls",
+    body: "Host and source permissions remain relevant when SpineWorkspace participates in a connected environment. SpineWorkspace must also apply its own scope and authority checks.",
+  },
+  {
+    title: "Outcomes stay open to review",
+    body: "The decision, attempted operation and observed result should remain connected. An unresolved result must stay distinguishable from verified completion.",
+  },
+] as const;
+
+export function SecurityPage() {
+  return (
+    <ProductFrame>
+      <PageHero hero={hero} />
+
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="security-controls">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-10 max-w-3xl">
+            <h2 id="security-controls" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Boundaries that shape the work
+            </h2>
+          </div>
+          <div className="ws-card-grid grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {CONTROLS.map((control) => (
+              <MagicCard
+                as="article"
+                className="ws-content-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs"
+                innerClassName="gap-3 p-6 text-left"
+                key={control.title}
+              >
+                <h3 className="m-0 text-lg font-semibold text-[#082B5E]">{control.title}</h3>
+                <p className="m-0 text-sm leading-relaxed text-[#4E607A]">{control.body}</p>
+              </MagicCard>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="ws-home-section ws-home-section-soft relative border-t border-[#D6E8F8] bg-[#F0F8FF] py-16 sm:py-20" aria-labelledby="security-evaluate">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-6 max-w-3xl">
+            <h2 id="security-evaluate" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Evaluate the details that apply to you
+            </h2>
+          </div>
+          <p className="ws-prose max-w-3xl text-base sm:text-lg leading-relaxed text-[#3A506B]">
+            Contact us to review deployment scope, source and model access, supported controls and
+            available evidence.
+          </p>
+          <div className="ws-cta-row mt-8 flex flex-wrap items-center gap-4">
+            <Link className="ws-btn ws-btn-primary inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#006FE8] px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0055B8]" href="/contact?topic=security">
+              Start a security evaluation <ArrowRight size={16} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="security-report">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-6 max-w-3xl">
+            <h2 id="security-report" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Reporting a concern
+            </h2>
+          </div>
+          <p className="ws-prose max-w-3xl text-base sm:text-lg leading-relaxed text-[#3A506B]">
+            For a potential security issue, select <strong>Security report</strong> in the contact
+            form and provide a high-level summary and a way to reach you. Keep credentials, customer
+            records and exploit payloads out of the initial message so appropriate follow-up can be
+            arranged.
+          </p>
+          <div className="ws-cta-row mt-8 flex flex-wrap items-center gap-4">
+            <Link className="ws-btn ws-btn-secondary inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#CBE5FA] bg-white px-6 text-sm font-semibold text-[#082B5E] shadow-2xs transition hover:bg-[#EBF7FF]" href="/contact?topic=security-report">
+              Report a concern <ArrowRight size={16} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <PageFinalCta
+        titleId="security-final"
+        title="Review the boundaries that apply to your deployment."
+        actions={[
+          { href: "/contact?topic=security", label: "Discuss your security requirements" },
+          { href: "/platform/runtime", label: "Explore Runtime", variant: "secondary" },
+        ]}
+      />
+
+      <ClaimNote />
+    </ProductFrame>
+  );
 }

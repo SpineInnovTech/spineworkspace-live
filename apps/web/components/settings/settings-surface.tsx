@@ -5,8 +5,9 @@
 // honest content pane: only real controls are rendered; sections without a
 // backend surface yet state that plainly instead of showing fake panels.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   ArrowLeft,
@@ -34,6 +35,29 @@ interface SettingsItem {
   group: "Personal" | "Organization";
 }
 
+const TAB_ALIASES: Record<string, string> = {
+  profile: "my-profile",
+  "my-profile": "my-profile",
+  preferences: "preferences",
+  notifications: "notifications",
+  security: "security-sessions",
+  "security-sessions": "security-sessions",
+  "ai-memory": "ai-memory",
+  "connected-accounts": "personal-connections",
+  "personal-connections": "personal-connections",
+  "plan-usage": "plan-usage",
+  support: "help-support",
+  "help-support": "help-support",
+  shortcuts: "shortcuts",
+  "org-general": "org-general",
+  "org-connections": "org-connections",
+  membership: "membership",
+};
+
+interface SettingsSurfaceProps {
+  initialTab?: string;
+}
+
 const SETTINGS_ITEMS: SettingsItem[] = [
   { id: "my-profile", label: "My Profile", icon: UserRound, group: "Personal" },
   { id: "preferences", label: "Preferences", icon: SlidersHorizontal, group: "Personal" },
@@ -49,10 +73,33 @@ const SETTINGS_ITEMS: SettingsItem[] = [
   { id: "membership", label: "Membership", icon: Users, group: "Organization" },
 ];
 
-export function SettingsSurface() {
+function resolveTabAlias(key: string | null | undefined): string | null {
+  if (!key) return null;
+  return Object.prototype.hasOwnProperty.call(TAB_ALIASES, key) ? TAB_ALIASES[key] : null;
+}
+
+export function SettingsSurface({ initialTab }: SettingsSurfaceProps = {}) {
   const { user, status, refreshIdentity } = useAuthenticatedUser();
+  const searchParams = useSearchParams();
+  const queryTab = searchParams?.get("tab");
+  const resolvedTab = resolveTabAlias(initialTab) || resolveTabAlias(queryTab) || "preferences";
+
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState("preferences");
+  const [selected, setSelected] = useState(resolvedTab);
+
+  useEffect(() => {
+    const tab = resolveTabAlias(queryTab);
+    if (tab) {
+      setSelected(tab);
+    }
+  }, [queryTab]);
+
+  useEffect(() => {
+    const tab = resolveTabAlias(initialTab);
+    if (tab) {
+      setSelected(tab);
+    }
+  }, [initialTab]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -68,7 +115,7 @@ export function SettingsSurface() {
       <div className="flex w-full shrink-0 flex-col border-b border-border md:w-64 md:border-b-0 md:border-r">
         <div className="flex items-center gap-2 px-4 pt-4">
           <Link
-            href="/home"
+            href="/workspace/home"
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
@@ -176,7 +223,7 @@ export function SettingsSurface() {
               <p className="text-xs text-muted-foreground">
                 Default reasoning engine: <code className="font-mono text-primary">moonshotai/kimi-k3</code> (<code className="font-mono">reasoning_effort: max</code>). Personal continuity memory is isolated from organizational Business Context until explicitly promoted.
               </p>
-              <Link href="/twin?tab=memory-continuity" className="inline-block text-xs font-medium text-primary hover:underline">
+              <Link href="/workspace/twin?tab=memory-continuity" className="inline-block text-xs font-medium text-primary hover:underline">
                 Open My Twin Memory & Continuity →
               </Link>
             </div>
@@ -187,7 +234,7 @@ export function SettingsSurface() {
             <div className="space-y-2 rounded-lg border border-border p-4 text-sm">
               <p className="font-medium text-foreground">Enterprise SpineWorkspace Seat</p>
               <p className="text-xs text-muted-foreground">
-                Includes full access to all authorized L1 domain projections, 8 workbench modes, and Multi-Host Twin (ChatGPT · Claude · Perplexity · Kimi-K3).
+                Includes full access to all authorized domain views, 8 workbench modes, and Multi-Host Twin (ChatGPT · Claude · Perplexity · Kimi-K3).
               </p>
             </div>
           </Section>
@@ -218,7 +265,7 @@ export function SettingsSurface() {
           >
             <p className="text-sm text-muted-foreground">
               Connections are managed from the{" "}
-              <Link href="/platform/connected-ecosystem" className="text-primary underline-offset-4 hover:underline">
+              <Link href="/workspace/ecosystem" className="text-primary underline-offset-4 hover:underline">
                 Connected Ecosystem
               </Link>{" "}
               surface. It shows the sources and capabilities this account is authorized to use.
@@ -276,7 +323,7 @@ export function SettingsSurface() {
                 <dt className="text-muted-foreground">Work role</dt>
                 <dd className="font-medium">{displayValue(user?.workProfile?.role)}</dd>
                 <dd className="mt-1">
-                  <Link href="/onboarding/welcome?next=/profile" className="text-primary underline-offset-4 hover:underline">Change work role</Link>
+                  <Link href="/onboarding/welcome?next=/workspace/settings" className="text-primary underline-offset-4 hover:underline">Change work role</Link>
                 </dd>
               </div>
             </dl>

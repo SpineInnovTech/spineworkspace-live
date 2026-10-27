@@ -1,13 +1,12 @@
 "use client";
-import { parseWorkRoutePathname } from "@/lib/work-route-path";
 
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
-  resolveDomainRoute,
-  canonicalProductPath,
   type ResolvedProjectionProfile,
   type ResolvedWorkView,
+  estateProjectionIdForLabel,
+  resolveOperationalProjection,
 } from "@spineworkspace/workbench-config";
 import {
   ProjectionDomainDeniedError,
@@ -24,6 +23,60 @@ import {
   isServerComposedWorkPath,
   routedProfileMatchesPath,
 } from "@/lib/routed-profile-path";
+
+const CANONICAL_DEPARTMENT_ALIASES: Record<string, string> = {
+  cs: "account-success",
+  "customer-success": "account-success",
+  tas: "technical-account-success",
+  tam: "technical-account-success",
+  "technical-success": "technical-account-success",
+  "technical-account-success": "technical-account-success",
+  revenue: "revops",
+  revops: "revops",
+  engineering: "productengineering",
+  "product-engineering": "productengineering",
+  eng: "productengineering",
+  productengineering: "productengineering",
+  product: "product",
+  service: "service",
+  support: "support",
+  businessops: "operations",
+  bizops: "operations",
+  operations: "operations",
+  ops: "ops",
+  founder: "founderops",
+  "founder-ops": "founderops",
+  founderops: "founderops",
+  hr: "humanresources",
+  humanresources: "humanresources",
+  contracts: "legal",
+  compliance: "legal",
+  counsel: "legal",
+  legal: "legal",
+};
+
+/**
+ * Resolves a URL segment or alias into a canonical department projection ID.
+ */
+export function resolveCanonicalDepartment(
+  domainCandidate: string | null | undefined
+): string | null {
+  if (!domainCandidate) return null;
+  const normalized = domainCandidate.trim().toLowerCase().replaceAll("_", "-");
+  const alias = Object.prototype.hasOwnProperty.call(CANONICAL_DEPARTMENT_ALIASES, normalized)
+    ? CANONICAL_DEPARTMENT_ALIASES[normalized]
+    : null;
+  return alias ?? resolveOperationalProjection(normalized) ?? estateProjectionIdForLabel(normalized) ?? null;
+}
+
+/**
+ * Extracts and canonicalizes the domain from a /workspace/work/{domain}/... pathname.
+ */
+export function extractDomainFromWorkPath(pathname: string): string | null {
+  const match = pathname.match(/^\/workspace\/work\/([^/]+)/);
+  if (!match) return null;
+  return resolveCanonicalDepartment(match[1]);
+}
 
 interface DepartmentSummary {
   slug: string;
@@ -46,6 +99,7 @@ export type ProjectionProfileState = "loading" | "ready" | "denied" | "unavailab
 interface DepartmentContextValue {
   department: DepartmentSummary | null;
   slug: string | null;
+  activeDepartment: string | null;
   workViews: WorkViewDefinition[];
   profile: ResolvedProjectionProfile | null;
   isDepartmentResolved: boolean;
@@ -56,6 +110,7 @@ interface DepartmentContextValue {
 const DepartmentContext = createContext<DepartmentContextValue>({
   department: null,
   slug: null,
+  activeDepartment: null,
   workViews: [],
   profile: null,
   isDepartmentResolved: false,
@@ -89,6 +144,12 @@ export function DepartmentProvider({
     () => null
   );
   const activeProfile = routedProfile ?? profile;
+
+  // Extract canonical domain from URL path (R5.1)
+  const urlDomainMatch = pathname.match(/^\/workspace\/work\/([^/]+)(?:\/(.*))?$/);
+  const rawUrlDomain = urlDomainMatch ? urlDomainMatch[1] : null;
+  const canonicalUrlDomain = rawUrlDomain ? resolveCanonicalDepartment(rawUrlDomain) : null;
+  const effectiveDepartmentSlug = canonicalUrlDomain ?? departmentSlug ?? "personal";
 
   useEffect(() => {
     let current = true;
@@ -137,8 +198,7 @@ export function DepartmentProvider({
       const projId =
         (window as any).__WORKBENCH_PROJECTION__?.workspace?.department ??
         (window as any).__WORKBENCH_PROJECTION__?.workspace?.projectionId ??
-        departmentSlug ??
-        "account-success";
+        effectiveDepartmentSlug;
       const effectiveWork =
         work.length > 0
           ? work
@@ -180,12 +240,20 @@ export function DepartmentProvider({
 
     // A department host asks for that projection. The app host has no
     // department, so a general user starts on the Personal domain views.
-    const routeDomain = pathname.match(/^\/work\/domains\/([^/]+)/)?.[1];
-    const projectionId = (routeDomain ? resolveDomainRoute(routeDomain)?.projectionId : null) ?? departmentSlug ?? "personal";
-    const requestedView = parseWorkRoutePathname(pathname) ?? "";
-    const initialView = (departmentSlug || routeDomain) && /^(?:\/workspace)?\/work\//.test(pathname) && Boolean(requestedView)
-      ? requestedView
-      : "";
+    const projectionId = effectiveDepartmentSlug;
+    let requestedView = "";
+    if (canonicalUrlDomain && urlDomainMatch) {
+      requestedView = urlDomainMatch[2] || "";
+    } else {
+      requestedView = pathname.replace(/^\/+|\/+$/g, "").replace(/^workspace\/work\//, "");
+    }
+    const isExplicitDepartment = Boolean(canonicalUrlDomain || departmentSlug);
+    const initialView =
+      isExplicitDepartment &&
+      pathname.startsWith("/workspace/work/") &&
+      !requestedView.includes("/")
+        ? requestedView
+        : "";
     void profileClient
       .getProfile(initialView, projectionId)
       .then(async (initial) => {
@@ -216,9 +284,10 @@ export function DepartmentProvider({
     return () => {
       current = false;
     };
-  }, [departmentSlug, pathname, profileClient, routedProfile]);
+  }, [canonicalUrlDomain, effectiveDepartmentSlug, pathname, profileClient, routedProfile]);
 
   const value = useMemo<DepartmentContextValue>(() => {
+    const currentSlug = activeProfile?.projectionId ?? effectiveDepartmentSlug ?? null;
     if (
       !activeProfile ||
       activeProfile.status !== "configured" ||
@@ -228,6 +297,7 @@ export function DepartmentProvider({
       return {
         department: null,
         slug: null,
+        activeDepartment: currentSlug,
         workViews: [],
         profile: null,
         isDepartmentResolved: false,
@@ -239,6 +309,7 @@ export function DepartmentProvider({
     return {
       department: { slug: activeProfile.projectionId, name, color: "#64748b" },
       slug: activeProfile.projectionId,
+      activeDepartment: activeProfile.projectionId,
       workViews: activeProfile.navigation.work
         .filter(
           (view) =>
@@ -247,14 +318,14 @@ export function DepartmentProvider({
         )
         .map((view) => ({
           ...view,
-          href: canonicalProductPath(`/workspace/work/${activeProfile.projectionId}/${view.path}`) ?? "/work",
+          href: `/workspace/work/${activeProfile.projectionId}/${view.path}`,
           icon: "Grid",
         })),
       profile: activeProfile,
       isDepartmentResolved: true,
       profileState: "ready",
     };
-  }, [activeProfile, profileState, routedProfile]);
+  }, [activeProfile, effectiveDepartmentSlug, profileState, routedProfile]);
 
   return <DepartmentContext.Provider value={value}>{children}</DepartmentContext.Provider>;
 }

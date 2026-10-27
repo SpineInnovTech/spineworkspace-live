@@ -1,6 +1,4 @@
 import type { WorkbookDomainId } from "./workbook-view-catalog";
-import type { WorkbenchMode } from "@spineworkspace/contracts";
-export type { WorkbenchMode } from "@spineworkspace/contracts";
 
 /** Browser destinations only. Service URLs and authorization remain separate contracts. */
 export const PRODUCT_AREAS = [
@@ -26,6 +24,8 @@ export const WORKBENCH_MODES = [
   { id: "automations", label: "Automations" },
   { id: "twin", label: "Twin" },
 ] as const;
+
+export type WorkbenchMode = (typeof WORKBENCH_MODES)[number]["id"];
 
 export function canonicalWorkbenchMode(value?: string | null): WorkbenchMode | null {
   if (!value) return "workbench";

@@ -163,7 +163,7 @@ describe("UniversalAISDKGenerator", () => {
       attestation_level: "server_verified",
     };
 
-    const generator = new UniversalAISDKGenerator({ route });
+    const generator = new UniversalAISDKGenerator({ route, credential: { apiKey: "connection-key" } });
     const chunks: string[] = [];
 
     for await (const chunk of generator.stream({ prompt: "Hi" })) {
@@ -172,4 +172,22 @@ describe("UniversalAISDKGenerator", () => {
 
     expect(chunks).toEqual(["Hello ", "world"]);
   });
+});
+
+describe("AI SDK transport boundaries", () => {
+  const route: ModelRoute = { route_id: "gateway", model_id: "catalog-model", provider_id: "anthropic", driver_type: "openai-compatible", source_kind: "platform_managed", execution_mode: "platform_gateway", observed_at: new Date().toISOString(), discovered_via: "provider_catalog", attestation_level: "server_verified" };
+  it("uses the explicitly admitted protocol and gateway endpoint", () => {
+    const credential = { apiKey: "scoped", baseUrl: "https://gateway.ai.cloudflare.com/v1/account/gateway/compat" };
+    expect(createAISDKLanguageModel(route, credential).provider).toBe("anthropic.chat");
+    expect(resolveProviderBaseUrl(route, credential)).toBe(credential.baseUrl);
+  });
+  it("rejects gateway routes without an endpoint", () => expect(() => createAISDKLanguageModel(route, { apiKey: "key" })).toThrow(/endpoint/));
+  it("rejects native binding routes at the SDK boundary", () => expect(() => createAISDKLanguageModel({ ...route, execution_transport: "workers_ai_binding" }, { apiKey: "key" })).toThrow(/binding transport/));
+  it("rejects host execution at the SDK boundary", () => expect(() => createAISDKLanguageModel({ ...route, execution_mode: "host_execution" }, { apiKey: "key" })).toThrow(/HANDOFF/));
+  it("does not use SDK environment credentials", () => expect(() => createAISDKLanguageModel(route)).toThrow(/credential/));
+});
+
+it("does not send a Cloudflare HTTP route to OpenAI when its endpoint is missing", () => {
+  const route: ModelRoute = { route_id: "cf-http", model_id: "catalog-cf-model", provider_id: "cloudflare-workers-ai", driver_type: "openai-compatible", source_kind: "platform_managed", execution_mode: "direct_inference", execution_transport: "ai_sdk", observed_at: new Date().toISOString(), discovered_via: "provider_catalog", attestation_level: "server_verified" };
+  expect(() => createAISDKLanguageModel(route, { apiKey: "scoped" })).toThrow(/endpoint/);
 });

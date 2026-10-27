@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 const Descope = dynamic(() => import("@descope/react-sdk").then((m) => m.Descope), {
   ssr: false,
 });
-import { Banner, Button, Panel } from "@spineworkspace/design-system";
+import { Banner, Button, Panel } from "@spineworkspace/one-access-ui";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { CLIENT_APPS, type RedirectState } from "../lib/fixtures";
 

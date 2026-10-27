@@ -1,40 +1,86 @@
 import { expect, test } from "@playwright/test";
 
-test("all thirteen Solutions links lead directly to canonical hosts", async ({ page, request }) => {
-  await page.goto("/?token=should-not-propagate");
-  await page.getByRole("navigation", { name: "Primary", exact: true }).getByRole("button", { name: "Solutions", exact: true }).click();
-  const links = page.getByRole("region", { name: "Solutions navigation" }).getByRole("link");
-  const hosts = ["founderops", "sales", "revops", "cs", "support", "marketing", "finance", "operations", "product", "engineering", "humanresources", "legal", "platform"].map(slug => `https://${slug}.spineworkspace.com`);
-  expect((await links.evaluateAll(nodes => nodes.map(node => node.getAttribute("href")))).sort()).toEqual(hosts.sort());
-  for (const [path, target] of [["/solutions", "/#solutions"], ["/solutions/sales", "https://sales.spineworkspace.com/"], ["/solutions/founders", "https://founderops.spineworkspace.com/"]]) {
-    const response = await request.get(path, { maxRedirects: 0, headers: { host: "spineworkspace.com" } });
-    expect(response.status()).toBe(302);
-    expect(response.headers().location).toContain(target);
+test("corporate referral, apex auth redirects, and solution discovery remain clean on desktop and phone", async ({ page, request }) => {
+  await page.goto("/?next=https://evil.example&token=should-not-propagate");
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const isMobile = width < 1024;
+    if (isMobile) {
+      await page.getByTestId("mobile-nav-toggle").click();
+    }
+    const nav = isMobile
+      ? page.getByRole("navigation", { name: "Mobile navigation" })
+      : page.getByTestId("header-actions");
+    await expect(nav.getByRole("link", { name: "Get started", exact: true })).toHaveAttribute(
+      "href",
+      "/get-started",
+    );
+    await expect(nav.getByRole("link", { name: "Log in", exact: true })).toHaveAttribute("href", /\/login$/);
+    await expect(nav.getByRole("link", { name: /^Sign in$/i })).toHaveCount(0);
+    if (isMobile) {
+      await page.getByTestId("mobile-nav-toggle").click();
+    }
+  }
+
+  const company = page.locator(".ws-footer-base").getByRole("link", { name: "Spine InnovTech", exact: true });
+  const href = new URL((await company.getAttribute("href")) ?? "");
+  expect(href.origin).toBe("https://spineinnovtech.com");
+  expect(href.searchParams.get("utm_source")).toBe("spineworkspace");
+  expect(href.searchParams.has("token")).toBe(false);
+
+  // Apex /login and /signup 302-redirect to /solutions
+  const loginRes = await request.get("/login", { maxRedirects: 0 });
+  expect(loginRes.status()).toBe(302);
+  expect(loginRes.headers()["location"]).toContain("/solutions");
+
+  const signupRes = await request.get("/signup", { maxRedirects: 0 });
+  expect(signupRes.status()).toBe(302);
+  expect(signupRes.headers()["location"]).toContain("/solutions");
+});
+
+test("subdomain Host headers serve DomainDoors with dynamic canonical metadata and scoped auth redirects", async ({ request }) => {
+  for (const domain of [
+    { host: "sales.spineworkspace.com", slug: "sales", label: "Sales" },
+    { host: "marketing.spineworkspace.com", slug: "marketing", label: "Marketing" },
+    { host: "revops.spineworkspace.com", slug: "revops", label: "RevOps" },
+  ]) {
+    const res = await request.get("/", { headers: { host: domain.host } });
+    expect(res.status()).toBe(200);
+    const html = await res.text();
+    expect(html).toMatch(new RegExp(`rel="canonical" href="https://${domain.host.replace(/\./g, "\\.")}/?"`));
+    expect(html).toContain(`entry_domain=${domain.slug}`);
+
+    const loginRedirect = await request.get("/login", {
+      headers: { host: domain.host },
+      maxRedirects: 0,
+    });
+    expect(loginRedirect.status()).toBe(302);
+    expect(loginRedirect.headers()["location"]).toContain(`entry_domain=${domain.slug}`);
   }
 });
 
-test("canonical pages and sitemap use current root and domain destinations", async ({ page, request }) => {
-  for (const path of ["/", "/platform/workbench", "/connections"]) {
+for (const path of ["/", "/platform/workbench", "/connections", "/why", "/pricing"]) {
+  test(`canonical for ${path} stays on the product host`, async ({ page }) => {
     await page.goto(path);
-    expect(new URL(await page.locator('link[rel="canonical"]').getAttribute("href") ?? "").href).toBe(new URL(path, "https://spineworkspace.com").href);
-    await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute("content", /opengraph-image\.png/);
-  }
-  const response = await request.get("/sitemap.xml"), xml = await response.text();
-  expect(response.status()).toBe(200);
-  expect(xml).toContain("https://founderops.spineworkspace.com");
-  expect(xml).toContain("https://cs.spineworkspace.com");
-  expect(xml).not.toContain("/solutions/");
-  expect(xml).not.toContain("/thank-you");
-});
+    const canonical = page.locator('link[rel="canonical"]');
+    await expect(canonical).toHaveCount(1);
+    expect(new URL((await canonical.getAttribute("href")) ?? "").href).toBe(
+      new URL(`https://spineworkspace.com${path}`).href,
+    );
+  });
+}
 
-test("pricing inquiries preserve editable domain context and validate honestly", async ({ page }) => {
-  await page.goto("/contact?topic=pricing&domain=founderops");
-  await expect(page.locator('select[name="topic"]')).toHaveValue("Pricing");
-  const message = page.locator('textarea[name="message"]');
-  await expect(message).toHaveValue(/Pricing for FounderOps/);
-  await message.fill("Please discuss our workspace configuration.");
-  await page.getByRole("button", { name: "Send inquiry", exact: true }).click();
-  await expect(page.locator(".ws-form-error")).toBeVisible();
-  await expect(message).toHaveValue("Please discuss our workspace configuration.");
-  await expect(page).not.toHaveURL(/thank-you/);
+test("sitemap and robots stay on the product host", async ({ request }) => {
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  expect(sitemap.headers()["content-type"]).toContain("xml");
+  const xml = await sitemap.text();
+  expect(xml).toContain("https://spineworkspace.com/platform/workbench");
+  expect(xml).toContain("https://spineworkspace.com/connections");
+  expect(xml).not.toContain("spineinnovtech");
+  expect(xml).not.toContain("app.spineworkspace.com");
+  const robots = await request.get("/robots.txt");
+  expect(await robots.text()).toContain("Sitemap: https://spineworkspace.com/sitemap.xml");
 });

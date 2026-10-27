@@ -104,7 +104,7 @@ export function Hero() {
             className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-8 h-12 transition-transform hover:scale-[1.02] active:scale-[0.98]"
             asChild
           >
-            <Link href="/home">
+            <Link href="/workspace">
               Activate Workspace
               <ArrowRight className="ml-2 w-4 h-4" />
             </Link>
@@ -115,7 +115,7 @@ export function Hero() {
             className="text-muted-foreground hover:text-foreground h-12 gap-2"
             asChild
           >
-            <Link href="/home">
+            <Link href="/workspace">
               <Play className="w-4 h-4" />
               See It in Action
             </Link>

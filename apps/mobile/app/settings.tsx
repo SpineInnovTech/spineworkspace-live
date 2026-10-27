@@ -4,7 +4,6 @@
 import { View, Text, ScrollView, StyleSheet, Pressable, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { openURL } from "expo-linking";
 import { COLORS } from "../lib/theme";
 
 type SettingItem = {
@@ -19,7 +18,6 @@ type SettingItem = {
 type Section = { title: string; items: SettingItem[] };
 
 const SECTIONS: Section[] = [
-  { title: "SpineWorkspace", items: [{ icon: "open-outline", label: "Open Workbench", onPress: () => { void openURL(new URL("/work", process.env.EXPO_PUBLIC_WEB_URL || "https://app.spineworkspace.com").toString()); } }] },
   {
     title: "Account",
     items: [

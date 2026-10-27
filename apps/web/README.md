@@ -1,13 +1,3 @@
-# Canonical product frontend
-
-`apps/web` owns the nine authenticated product areas: `/home`, `/recents`, `/personal`, `/communications`, `/work`, `/twin`, `/platform`, `/admin`, `/profile`. Public, authentication and onboarding routes use separate route groups. Page-specific UI lives in private folders beside its route; shared UI and domain renderers remain in `components`.
-
-Business views use `/work/domains/<domain>/<view>`. Use the typed routes in `@spineworkspace/workbench-config`; do not construct new `/workspace/*` links. Legacy URLs remain compatibility rewrites. Other browser apps are adapters; identity, platform and MCP protocols retain their service ownership.
-
-See `docs/canonical/adr/ADR-2026-10-23-01-product-browser-routing.md` and `docs/evidence/2026-10-23/product-ia-migration.md` for inventories, unavailable integrations and verification.
-
----
-
 # @spineworkspace/web — Primary Workbench Product App
 
 The primary Next.js 16 application for the SpineWorkspace platform. This is the role-specific Workbench that every user lands in after onboarding — a unified, governed surface composed dynamically from the Projection Engine based on the authenticated user's role and connected systems.

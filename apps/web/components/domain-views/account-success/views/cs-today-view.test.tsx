@@ -8,7 +8,7 @@ vi.mock("@/lib/hooks/use-hydrate-projection", () => ({
   useHydrateProjection: () => ({ data: view.data, loading: false }),
 }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/work/domains/customer-success/cs-today",
+  usePathname: () => "/workspace/work/account-success/cs-today",
   useSearchParams: () =>
     new URLSearchParams("scope=team&team=allowed-team&entity=account-1&workId=work-1"),
 }));
@@ -73,7 +73,7 @@ describe("Recovered Customer Success Today", () => {
     const links = screen.getAllByRole("link", { name: "Review in Twin" });
     for (const link of links) {
       const target = new URL(link.getAttribute("href")!, "https://app.invalid");
-      expect(target.pathname).toBe("/work/domains/customer-success/cs-today");
+      expect(target.pathname).toBe("/workspace/work/account-success/cs-today");
       expect(target.searchParams.get("mode")).toBe("twin");
       expect(target.searchParams.get("scope")).toBe("team");
       expect(target.searchParams.get("team")).toBe("allowed-team");

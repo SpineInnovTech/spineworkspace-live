@@ -1,6 +1,5 @@
-import { canonicalProductPath } from "@spineworkspace/workbench-config";
 import { NextRequest } from "next/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { DOMAIN_MAP } from "@spineworkspace/workbench-config";
 
@@ -36,7 +35,7 @@ describe("SpineWorkspace edge topology", () => {
         "x-iw-request-path": "/admin",
       },
     }));
-    expect(response.headers.get("x-middleware-request-x-iw-request-path")).toBe("/profile?section=membership");
+    expect(response.headers.get("x-middleware-request-x-iw-request-path")).toBe("/workspace/settings?section=membership");
   });
   it.each(sharedHosts)(
     "recognizes shared owner %s without a workspace rewrite",
@@ -147,54 +146,154 @@ describe("SpineWorkspace edge topology", () => {
   });
 });
 
-describe("workspace session entry gate", () => {
-  afterEach(() => vi.unstubAllEnvs());
-
-  it.each(["/home", "/work?scope=personal", "/inbox", "/app", "/platform"])(
-    "requires sign-in and preserves the requested path %s", async (path) => {
-      const response = await proxy(new NextRequest(`https://app.spineworkspace.com${path}`, {
+describe("workspace entry onboarding gate", () => {
+  it("rejects unauthenticated access to /workspace with 307 redirect to /login", async () => {
+    const response = await proxy(
+      new NextRequest("https://app.spineworkspace.com/workspace", {
         headers: { host: "app.spineworkspace.com" },
-      }));
+      })
+    );
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(
+      "https://app.spineworkspace.com/login?next=%2Fworkspace"
+    );
+  });
+
+  it.each(["/inbox", "/app", "/platform"])(
+    "rejects unauthenticated access to %s with 307 redirect to /login",
+    async (path) => {
+      const response = await proxy(
+        new NextRequest(`https://app.spineworkspace.com${path}`, {
+          headers: { host: "app.spineworkspace.com" },
+        })
+      );
       expect(response.status).toBe(307);
       expect(response.headers.get("location")).toBe(
-        `https://app.spineworkspace.com/login?next=${encodeURIComponent(canonicalProductPath(path) ?? path)}`
+        `https://app.spineworkspace.com/login?next=${encodeURIComponent(path)}`
       );
     }
   );
 
-  it.each(["iw_session=fixture", "DS=fixture"])(
-    "forwards %s for server verification without requiring a legacy onboarding cookie", async (cookie) => {
-      vi.stubEnv("NODE_ENV", "production");
-      const response = await proxy(new NextRequest("https://app.spineworkspace.com/work", {
-        headers: { host: "app.spineworkspace.com", cookie },
-      }));
-      expect(response.headers.get("x-middleware-next")).toBe("1");
-      expect(response.headers.get("location")).toBeNull();
-    }
-  );
-
-  it("never treats signed wizard progress as a session", async () => {
-    const completed = await encodeOnboardingState({ completed: true, tenantId: "fixture", steps: {}, profile: null });
-    const response = await proxy(new NextRequest("https://app.spineworkspace.com/workspace", {
-      headers: { host: "app.spineworkspace.com", cookie: `iw_onboarding=${completed}` },
-    }));
-    expect(response.headers.get("location")).toBe("https://app.spineworkspace.com/login?next=%2Fwork");
+  it("rejects authenticated access when iw_onboarding cookie signature is forged or invalid", async () => {
+    const response = await proxy(
+      new NextRequest("https://app.spineworkspace.com/workspace/work/cs", {
+        headers: {
+          host: "app.spineworkspace.com",
+          cookie: "iw_session=test-session; iw_onboarding=invalid-payload.fake-sig",
+        },
+      })
+    );
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(
+      "https://app.spineworkspace.com/onboarding?next=%2Fworkspace%2Fwork%2Fcs"
+    );
   });
 
-  it.each(["invalid.fake", ""])("does not let legacy progress %s block a session", async (progress) => {
-    const response = await proxy(new NextRequest("https://app.spineworkspace.com/work", {
-      headers: { host: "app.spineworkspace.com", cookie: `iw_session=fixture; iw_onboarding=${progress}` },
-    }));
+  it("rejects authenticated access when iw_onboarding is partially complete (completed: false)", async () => {
+    const incompleteCookie = await encodeOnboardingState({
+      completed: false,
+      tenantId: "tenant-demo",
+      steps: { identity: { completed: true, skipped: false } },
+      profile: null,
+    });
+    const response = await proxy(
+      new NextRequest("https://app.spineworkspace.com/workspace/work/cs", {
+        headers: {
+          host: "app.spineworkspace.com",
+          cookie: `iw_session=test-session; iw_onboarding=${incompleteCookie}`,
+        },
+      })
+    );
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(
+      "https://app.spineworkspace.com/onboarding?next=%2Fworkspace%2Fwork%2Fcs"
+    );
+  });
+
+  it("unlocks /workspace routes without redirect loops when valid signed iw_onboarding cookie has completed: true", async () => {
+    const completedCookie = await encodeOnboardingState({
+      completed: true,
+      tenantId: "tenant-demo",
+      steps: {
+        identity: { completed: true, skipped: false },
+        organization: { completed: true, skipped: false },
+      },
+      profile: {
+        name: "Test User",
+        email: "test@spineworkspace.com",
+        role: "cs-manager",
+        department: "account-success",
+        industry: "saas",
+      },
+    });
+    const response = await proxy(
+      new NextRequest("https://app.spineworkspace.com/workspace/work/cs", {
+        headers: {
+          host: "app.spineworkspace.com",
+          cookie: `iw_session=test-session; iw_onboarding=${completedCookie}`,
+        },
+      })
+    );
+    expect(response.status).toBe(200);
     expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(response.headers.get("location")).toBeNull();
   });
 
-  it.each([{ "x-workbench-qa": "true" }, { cookie: "iw_qa=true" }])(
-    "retains explicit non-production QA entry", async (headers) => {
-      vi.stubEnv("NODE_ENV", "test");
-      const response = await proxy(new NextRequest("https://app.spineworkspace.com/home", {
-        headers: { host: "app.spineworkspace.com", ...headers },
-      }));
-      expect(response.headers.get("x-middleware-next")).toBe("1");
-    }
-  );
+  it("bypasses onboarding gate when x-workbench-qa header is present", async () => {
+    const response = await proxy(
+      new NextRequest("https://app.spineworkspace.com/workspace/work/cs", {
+        headers: {
+          host: "app.spineworkspace.com",
+          "x-workbench-qa": "true",
+        },
+      })
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("bypasses onboarding gate when iw_qa cookie is present", async () => {
+    const response = await proxy(
+      new NextRequest("https://app.spineworkspace.com/workspace/work/cs", {
+        headers: {
+          host: "app.spineworkspace.com",
+          cookie: "iw_qa=true",
+        },
+      })
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("allows guarded workspace when session exists and strict onboarding is false", async () => {
+    const prevDescope = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
+    const prevStrict = process.env.IW_WORK_ENTRY_STRICT_ONBOARDING;
+    process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID = "P-test";
+    process.env.IW_WORK_ENTRY_STRICT_ONBOARDING = "false";
+
+    const response = await proxy(
+      new NextRequest("https://app.spineworkspace.com/workspace/work/tickets", {
+        headers: {
+          host: "app.spineworkspace.com",
+          cookie: "iw_session=dev-session",
+        },
+      })
+    );
+
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(response.headers.get("location")).toBeNull();
+
+    if (prevDescope === undefined) delete process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
+    else process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID = prevDescope;
+    if (prevStrict === undefined) delete process.env.IW_WORK_ENTRY_STRICT_ONBOARDING;
+    else process.env.IW_WORK_ENTRY_STRICT_ONBOARDING = prevStrict;
+  });
+});
+
+it("lets a verified profile enter while organization setup remains pending",async()=>{
+  const progress=await encodeOnboardingState({tenantId:"org",principalId:"principal",profileReady:true,completed:false,steps:{organization:{completed:false,skipped:false}},profile:{role:"sales-rep"}});
+  const response=await proxy(new NextRequest("https://app.spineworkspace.com/workspace/work/sales/dashboard",{headers:{host:"app.spineworkspace.com",cookie:`iw_session=fixture; iw_onboarding=${progress}`}}));
+  expect(response.headers.get("x-middleware-next")).toBe("1");expect(response.headers.get("location")).toBeNull();
 });

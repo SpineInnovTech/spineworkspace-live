@@ -6,8 +6,6 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://docs.spineworkspace.com"),
-  icons: { icon: "/icon.svg" },
   title: "SpineWorkspace Docs",
   description: "Blog, resources, changelog, architecture",
 };

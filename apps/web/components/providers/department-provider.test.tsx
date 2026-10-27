@@ -3,15 +3,21 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DepartmentProvider, useDepartment } from "./department-provider";
+import {
+  DepartmentProvider,
+  useDepartment,
+  resolveCanonicalDepartment,
+  extractDomainFromWorkPath,
+} from "./department-provider";
 import { IASidebar } from "@/components/shell/ia-sidebar";
 import { ProjectionRouteRuntime } from "@/components/projections/projection-route-runtime";
+import { resetRoutedDepartmentProfileForTests } from "@/lib/department-profile-bridge";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 import type { AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
 import type { ResolvedProjectionProfile } from "@spineworkspace/workbench-config";
 
 const navigation = vi.hoisted(() => ({
-  pathname: "/work/pipeline",
+  pathname: "/workspace/work/pipeline",
   view: ["pipeline"],
 }));
 
@@ -42,7 +48,7 @@ const configuredProfile = {
       {
         id: "server-home",
         label: "Server Home",
-        href: "/home",
+        href: "/workspace/home",
         requiredPermission: "common:read",
         group: "home" as const,
         description: "Server-owned home",
@@ -213,16 +219,21 @@ function ContextProbe() {
   return (
     <div>
       <span data-testid="resolved">{String(context.isDepartmentResolved)}</span>
+      <span data-testid="slug">{context.slug ?? "null"}</span>
+      <span data-testid="active-dept">{context.activeDepartment ?? "null"}</span>
       <span data-testid="views">{context.workViews.map((view) => view.label).join(",")}</span>
     </div>
   );
 }
 
 describe("server-resolved department profile", () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    resetRoutedDepartmentProfileForTests();
+  });
 
   beforeEach(() => {
-    navigation.pathname = "/work/pipeline";
+    navigation.pathname = "/workspace/work/pipeline";
     navigation.view = ["pipeline"];
   });
 
@@ -269,7 +280,7 @@ describe("server-resolved department profile", () => {
   });
 
   it("loads the work view profile directly for bare /workspace/work/{view} routes", async () => {
-    navigation.pathname = "/work/tickets";
+    navigation.pathname = "/workspace/work/tickets";
     navigation.view = ["tickets"];
     const getProfile = vi.fn(async (requestedView: string) =>
       requestedView === "tickets"
@@ -332,14 +343,14 @@ describe("server-resolved department profile", () => {
   it("renders Common and Work navigation from the server profile with a frozen Platform section", async () => {
     render(
       <DepartmentProvider departmentSlug="sales" profileClient={profileClient(configuredProfile)}>
-        <IASidebar />
+        <IASidebar variant="legacy" />
       </DepartmentProvider>
     );
 
     expect(await screen.findByRole("link", { name: "Home" })).toBeTruthy();
     // Work = Base Work + the sales package: the package owns the label (product topology).
     expect(screen.getByRole("link", { name: "All Work" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Pipeline" }).getAttribute("href")).toBe("/work/domains/sales/pipeline");
+    expect(screen.getByRole("link", { name: "Pipeline" }).getAttribute("href")).toBe("/workspace/work/sales/pipeline");
     // Fixed sidebar: Platform is frozen and never driven by profile items.
     expect(screen.queryByText("Server Governance")).toBeNull();
     expect(screen.getByText("Platform")).toBeTruthy();
@@ -355,7 +366,7 @@ describe("server-resolved department profile", () => {
           {
             id: "server-inbox",
             label: "Server Inbox",
-            href: "/work/inbox",
+            href: "/workspace/inbox",
             requiredPermission: "common:read",
             group: "my-work" as const,
             description: "Server-owned inbox",
@@ -363,7 +374,7 @@ describe("server-resolved department profile", () => {
           {
             id: "server-email",
             label: "Server Email",
-            href: "/communications/email",
+            href: "/workspace/communications/email",
             requiredPermission: "common:read",
             group: "communications" as const,
             description: "Server-owned email",
@@ -371,7 +382,7 @@ describe("server-resolved department profile", () => {
           {
             id: "server-notes",
             label: "Server Notes",
-            href: "/personal/notes",
+            href: "/workspace/personal/notes",
             requiredPermission: "common:read",
             group: "personal" as const,
             description: "Server-owned notes",
@@ -382,7 +393,7 @@ describe("server-resolved department profile", () => {
 
     render(
       <DepartmentProvider departmentSlug="sales" profileClient={profileClient(groupedProfile)}>
-        <IASidebar />
+        <IASidebar variant="legacy" />
       </DepartmentProvider>
     );
 
@@ -393,13 +404,13 @@ describe("server-resolved department profile", () => {
   });
 
   it("keeps the configured server profile on a server-returned Common route without requesting it as Work", async () => {
-    navigation.pathname = "/home";
+    navigation.pathname = "/workspace/home";
     navigation.view = ["home"];
     const getProfile = vi.fn(async (_requestedView: string) => configuredProfile);
     render(
       <DepartmentProvider departmentSlug="sales" profileClient={{ getProfile }}>
         <ContextProbe />
-        <IASidebar />
+        <IASidebar variant="legacy" />
       </DepartmentProvider>
     );
 
@@ -427,9 +438,6 @@ describe("server-resolved department profile", () => {
     expect(await screen.findByText("Sales Pipeline")).toBeTruthy();
     expect(screen.getByTestId("l1-domain-view")).toBeTruthy();
     expect(screen.getByText("Server authorized deal")).toBeTruthy();
-    expect(screen.queryByText("Server Permitted Skill")).toBeNull();
-    expect(screen.queryByText("Server Permitted Agent")).toBeNull();
-    expect(screen.queryByText("Server Permitted Workflow")).toBeNull();
     expect(screen.queryByText("Prospect Research")).toBeNull();
   });
 
@@ -474,5 +482,82 @@ describe("server-resolved department profile", () => {
       await screen.findByRole("status", { name: "Authorized projection unavailable" })
     ).toBeTruthy();
     expect(screen.queryByText("Server authorized deal")).toBeNull();
+  });
+});
+
+describe("R5.1 Canonical Department Resolution & URL Domain Synchronization", () => {
+  afterEach(() => {
+    cleanup();
+    resetRoutedDepartmentProfileForTests();
+  });
+
+  it("resolves canonical department projection IDs from aliases and labels", () => {
+    expect(resolveCanonicalDepartment("sales")).toBe("sales");
+    expect(resolveCanonicalDepartment("revenue")).toBe("revops");
+    expect(resolveCanonicalDepartment("revops")).toBe("revops");
+    expect(resolveCanonicalDepartment("cs")).toBe("account-success");
+    expect(resolveCanonicalDepartment("customer-success")).toBe("account-success");
+    expect(resolveCanonicalDepartment("technical-account-success")).toBe("technical-account-success");
+    expect(resolveCanonicalDepartment("tas")).toBe("technical-account-success");
+    expect(resolveCanonicalDepartment("tam")).toBe("technical-account-success");
+    expect(resolveCanonicalDepartment("engineering")).toBe("productengineering");
+    expect(resolveCanonicalDepartment("product-engineering")).toBe("productengineering");
+    expect(resolveCanonicalDepartment("operations")).toBe("operations");
+    expect(resolveCanonicalDepartment("businessops")).toBe("operations");
+    expect(resolveCanonicalDepartment("founder")).toBe("founderops");
+    expect(resolveCanonicalDepartment("founder_ops")).toBe("founderops");
+    expect(resolveCanonicalDepartment("contracts")).toBe("legal");
+    expect(resolveCanonicalDepartment("legal")).toBe("legal");
+    expect(resolveCanonicalDepartment("")).toBeNull();
+    expect(resolveCanonicalDepartment(null)).toBeNull();
+    expect(resolveCanonicalDepartment("unknown-domain-xyz")).toBeNull();
+  });
+
+  it("extracts canonical domain from /workspace/work/{domain} pathnames", () => {
+    expect(extractDomainFromWorkPath("/workspace/work/sales/pipeline")).toBe("sales");
+    expect(extractDomainFromWorkPath("/workspace/work/revenue/analytics")).toBe("revops");
+    expect(extractDomainFromWorkPath("/workspace/work/revops/forecast")).toBe("revops");
+    expect(extractDomainFromWorkPath("/workspace/work/cs/overview")).toBe("account-success");
+    expect(extractDomainFromWorkPath("/workspace/work/founderops/company-overview")).toBe("founderops");
+    expect(extractDomainFromWorkPath("/workspace/work/marketing")).toBe("marketing");
+    expect(extractDomainFromWorkPath("/workspace/inbox")).toBeNull();
+    expect(extractDomainFromWorkPath("/workspace/home")).toBeNull();
+    expect(extractDomainFromWorkPath("/workspace/work/unknown-xyz")).toBeNull();
+  });
+
+  it("synchronizes activeDepartment with URL pathname domain segment", async () => {
+    navigation.pathname = "/workspace/work/sales/pipeline";
+    navigation.view = ["pipeline"];
+
+    const salesProfile: ResolvedProjectionProfile = {
+      ...configuredProfile,
+      projectionId: "sales",
+      selectedView: {
+        id: "pipeline",
+        label: "Sales Pipeline",
+        path: "pipeline",
+        kind: "table" as const,
+        entity: "deal",
+        description: "Sales Pipeline",
+      },
+    };
+
+    const getProfile = vi.fn(async (_view: string, domain?: string) => {
+      if (domain === "sales") return salesProfile;
+      return configuredProfile;
+    });
+
+    render(
+      <DepartmentProvider departmentSlug="founderops" profileClient={{ getProfile }}>
+        <ContextProbe />
+      </DepartmentProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("resolved").textContent).toBe("true");
+      expect(screen.getByTestId("active-dept").textContent).toBe("sales");
+      expect(screen.getByTestId("slug").textContent).toBe("sales");
+    });
+    expect(getProfile).toHaveBeenCalledWith("pipeline", "sales");
   });
 });

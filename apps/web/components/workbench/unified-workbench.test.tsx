@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { UnifiedWorkbench } from "./unified-workbench";
 import { resolveAuthorizedWorkbenchContext, isDomainPermitted } from "./registry/role-domain-resolver";
-import WorkspaceWorkbenchPage from "@/app/(workspace)/work/_reference/workspace-workbench-page";
+import WorkspaceWorkbenchPage from "@/app/workspace/workbench/page";
 import { POST as handleTwinWorkPost } from "@/app/api/twin/work/route";
 
 const mockAuthUserState = {
@@ -293,7 +293,7 @@ describe("UnifiedWorkbench (One Workbench, Multiple Agents, One Twin)", () => {
     render(<UnifiedWorkbench records={[]} />);
 
     expect(
-      screen.getByText(/No records found in this projection \(Rule R11: Zero fabrication\)/i)
+      screen.getByText(/No records found in this view\./i)
     ).toBeTruthy();
     expect(screen.queryByText("$1,250,000")).toBeNull();
   });

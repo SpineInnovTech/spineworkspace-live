@@ -12,6 +12,8 @@ export * from "./business-context.js";
 export * from "./kpi.js";
 export * from "./kpi-requirements.js";
 export * from "./kpi-evaluator.js";
+export * from "./goals-based-architecture.js";
+export * from "./goal-progress.js";
 export * from "./account-context-assembly.js";
 export * from "./entity-link.js";
 export * from "./signal.js";

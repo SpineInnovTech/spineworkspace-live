@@ -34,6 +34,7 @@ import type {
 } from "@spineworkspace/contracts";
 import type { ProjectionRecord } from "@/components/projections/projection-surfaces";
 import type { SelectedEntity } from "@/components/projections/projection-shell";
+import type { GoalsCanvasSlice } from "@spineworkspace/context-contracts";
 import { resolveAuthorizedWorkbenchContext } from "./registry/role-domain-resolver";
 import { RoleWorkbenchSurface } from "./surfaces/role-workbench-surface";
 import { CanvasWorkspaceSurface } from "./surfaces/canvas-workspace-surface";
@@ -53,6 +54,9 @@ export interface UnifiedWorkbenchProps {
   tenantSlug?: string;
   records?: ProjectionRecord[];
   onSelectEntity?: (entity: SelectedEntity) => void;
+  /** Optional context:fetch slice when Unified Workbench is nested under a projection host. */
+  goalsContext?: GoalsCanvasSlice | null;
+  goalsAccountId?: string;
   className?: string;
 }
 
@@ -68,6 +72,8 @@ export function UnifiedWorkbench({
   tenantSlug: tenantSlugProp,
   records,
   onSelectEntity,
+  goalsContext,
+  goalsAccountId,
   className,
 }: UnifiedWorkbenchProps) {
   const { user: authUser, status: authStatus } = useAuthenticatedUser();
@@ -308,6 +314,8 @@ export function UnifiedWorkbench({
         {surface === "workbench" && (
           <RoleWorkbenchSurface
             authorizedContext={authorizedContext}
+            goalsContext={goalsContext}
+            goalsAccountId={goalsAccountId}
             currentDomainId={currentDomainId}
             onChangeDomain={setCurrentDomainId}
             onOpenTwinWithContext={handleOpenTwinWithContext}
@@ -321,6 +329,8 @@ export function UnifiedWorkbench({
         {/* S2: Canvas Workspace Surface */}
         {surface === "canvas" && (
           <CanvasWorkspaceSurface
+            goalsContext={goalsContext}
+            goalsAccountId={goalsAccountId}
             onBackToWorkbench={() => setSurface("workbench")}
             onOpenTwinWithContext={handleOpenTwinWithContext}
             records={records}

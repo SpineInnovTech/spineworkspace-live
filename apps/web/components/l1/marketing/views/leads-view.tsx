@@ -1,6 +1,9 @@
-/** @deprecated Canonical implementation lives in components/domain-views. */
-export {
-  LeadsView,
-  MarketingLeadsView,
-  MarketingLeadsView as default,
-} from "@/components/domain-views/marketing/views/leads-view";
+"use client";
+
+import { ProjectionRecordList } from "@/components/projections/projection-record-list";
+
+export function LeadsView() {
+  return <ProjectionRecordList label="Leads" />;
+}
+
+export default LeadsView;

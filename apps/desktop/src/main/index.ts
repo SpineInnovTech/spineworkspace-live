@@ -31,10 +31,10 @@ function createWindow() {
   // Load the web app (dev: local web; prod: deployed app)
   const appUrl = process.env.MAIN_VITE_APP_URL || "https://app.spineworkspace.com";
   if (process.env.NODE_ENV === "development") {
-    mainWindow.loadURL("http://localhost:3000/home");
+    mainWindow.loadURL("http://localhost:3000");
     mainWindow.webContents.openDevTools();
   } else {
-    mainWindow.loadURL(new URL("/home", appUrl).toString());
+    mainWindow.loadURL(appUrl);
   }
 
   mainWindow.on("closed", () => {

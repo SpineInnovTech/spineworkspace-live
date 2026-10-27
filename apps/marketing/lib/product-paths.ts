@@ -2,15 +2,14 @@
  * Product-site route map and redirect policy.
  *
  * Source of truth: SpineWorkspace Product Website Content Master — Refined,
- * 22 October 2026, section 26.H (route & metadata master). The content master supplies product meaning; the latest founder decision moves
- * the six Solutions routes to thirteen domain entry points. `/platform` is now a real product page served by
+ * 22 October 2026, section 26.H (route & metadata master). The 28 routes in
+ * 26.H are the whole site. `/platform` is now a real product page served by
  * this app (it previously redirected to the corporate site). Earlier routes
  * that are not in the new map (`/product`, `/product/*`, `/connect/*`,
  * `/features`, `/marketplace`, `/developers`, `/use-cases`, `/story`, extra
  * `/solutions/*` slugs) get a permanent 308 to their closest new route.
  * Unknown paths return a real 404 (the app's not-found), never a redirect home.
  */
-import { publicSolutionEntryUrl } from "@spineworkspace/workbench-config";
 import { SITE_LINKS } from "./site-links";
 
 /** Company host resolved through the existing compiled public URL bindings. */
@@ -18,9 +17,11 @@ export const COMPANY_SITE = SITE_LINKS.corporate;
 
 export const DOCS_SITE = SITE_LINKS.documentation;
 
-/** The 22 rendered apex routes; Solutions entries live on their domain hosts. */
+/** The 28 public routes that make up the product site (section 26.H). */
 export const PRODUCT_ROUTES = [
   "/",
+  "/product",
+  "/features",
   "/how-it-works",
   "/platform",
   "/platform/fabric",
@@ -29,6 +30,23 @@ export const PRODUCT_ROUTES = [
   "/platform/runtime",
   "/platform/spine-network",
   "/connections",
+  "/solutions",
+  "/solutions/account-success",
+  "/solutions/technical-account-success",
+  "/solutions/sales",
+  "/solutions/revops",
+  "/solutions/marketing",
+  "/solutions/content",
+  "/solutions/service",
+  "/solutions/support",
+  "/solutions/productengineering",
+  "/solutions/finance",
+  "/solutions/humanresources",
+  "/solutions/legal",
+  "/solutions/founderops",
+  "/solutions/operations",
+  "/solutions/personal",
+  "/solutions/ops",
   "/compare",
   "/demo",
   "/pricing",
@@ -60,7 +78,7 @@ function barePath(pathname: string): string {
   return pathname;
 }
 
-/** True when the apex path is one of the rendered product routes this app serves. */
+/** True when the apex path is one of the product routes this app serves. */
 export function isApexProductPath(pathname: string): boolean {
   return PRODUCT_EXACT.has(barePath(pathname));
 }
@@ -70,7 +88,6 @@ export function isApexProductPath(pathname: string): boolean {
  * 308 (method- and body-preserving). Exact matches first, then prefix rules.
  */
 const RETIRED_EXACT: Record<string, string> = {
-  "/product": "/platform",
   "/product/platform": "/platform",
   "/product/fabric": "/platform/fabric",
   "/product/workbench": "/platform/workbench",
@@ -93,40 +110,25 @@ const RETIRED_EXACT: Record<string, string> = {
   "/marketplace": "/platform/spine-network",
   // Resource routes dropped from the new map.
   "/developers": "/platform/spine-network",
-  "/features": "/platform",
   "/use-cases": "/solutions",
   "/story": "/why",
-  // Historical fallback destinations; domain entry aliases are handled first.
+  // Retired solution slugs → closest canonical destination or overview.
   "/solutions/business-operations": "/solutions/operations",
   "/solutions/revenue": "/solutions/sales",
-  "/solutions/founders": "/solutions",
+  "/solutions/founders": "/solutions/founderops",
   "/solutions/teams": "/solutions",
   "/solutions/procurement": "/solutions/operations",
-  "/solutions/marketing": "/solutions",
-  "/solutions/product-engineering": "/solutions/technical-account-success",
-  "/solutions/service-support": "/solutions/technical-account-success",
-  "/solutions/it-administration": "/solutions/operations",
-  "/solutions/personal-workspace": "/solutions",
+  "/solutions/product-engineering": "/solutions/productengineering",
+  "/solutions/service-support": "/solutions/service",
+  "/solutions/it-administration": "/solutions/ops",
+  "/solutions/personal-workspace": "/solutions/personal",
   "/solutions/knowledge-records": "/solutions",
-  "/solutions/people-legal": "/solutions",
-  // Retired workspace-lens host-label slugs — these were served by the deleted
-  // dynamic /solutions/[hostLabel] handler (WORKSPACE_LENS_DOORS, lib/workspace-lenses.ts).
-  // Redirect each to its closest new destination so old bookmarks/links survive.
-  "/solutions/businessops": "/solutions/operations",
-  "/solutions/ops": "/solutions/operations",
-  "/solutions/founderops": "/solutions/operations",
-  "/solutions/service": "/solutions/technical-account-success",
-  "/solutions/productengineering": "/solutions/technical-account-success",
-  "/solutions/support": "/solutions/technical-account-success",
-  "/solutions/content": "/solutions",
-  "/solutions/personal": "/solutions",
-  "/solutions/humanresources": "/solutions",
-  "/solutions/legal": "/solutions",
+  "/solutions/people-legal": "/solutions/humanresources",
+  // Retired workspace-lens host-label slugs — redirect each to its closest new destination.
 };
 
 const RETIRED_PREFIX: { prefix: string; to: string }[] = [
   { prefix: "/product/", to: "/platform" },
-  { prefix: "/product", to: "/platform" },
   { prefix: "/connect/", to: "/connections" },
 ];
 
@@ -178,12 +180,4 @@ export function companyRedirectFor(pathname: string): string | null {
     return DOCS_SITE;
   }
   return null;
-}
-
-/** Legacy solution pages are entry aliases, not competing product landing pages. */
-export function solutionEntryRedirect(pathname: string, query = ""): string | null {
-  const path = barePath(pathname);
-  if (path === "/solutions") return "/#solutions";
-  if (!path.startsWith("/solutions/")) return null;
-  return publicSolutionEntryUrl(path.slice("/solutions/".length), query);
 }

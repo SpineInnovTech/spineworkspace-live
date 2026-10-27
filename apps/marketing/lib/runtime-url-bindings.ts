@@ -69,3 +69,12 @@ export function subdomainWorkspaceUrl(subdomain: string): string {
   const protocol = binding("SPINE_WORKSPACE_PROTOCOL", "https");
   return `${protocol}://${label}.${WORKSPACE_DOMAIN}`;
 }
+
+/** Preview/test sites keep solution navigation on their own rendered pages. */
+export function solutionWorkspaceUrl(hostLabel: string, apexPath: string): string {
+  const apex = new URL(SPINE_WORKSPACE_APEX);
+  if (apex.hostname === WORKSPACE_DOMAIN) return `${subdomainWorkspaceUrl(hostLabel)}/`;
+  const page = new URL(apexPath, apex);
+  page.searchParams.set("preview", "1");
+  return page.href;
+}

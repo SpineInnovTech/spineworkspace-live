@@ -34,6 +34,7 @@ const nextConfig = {
   },
   env: {
     NEXT_PUBLIC_CONTACT_FORM_ACTION: resolveContactFormAction(),
+    SPINE_INNOVTECH_CANONICAL_LIVE: process.env.SPINE_INNOVTECH_CANONICAL_LIVE ?? "true",
   },
   webpack: (config) => {
     config.resolve.extensionAlias = {

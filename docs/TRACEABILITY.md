@@ -31,22 +31,13 @@
 Do not use "complete," "done," "implemented," or "live" without one of these
 statuses. Historical validation is context, not go-live evidence.
 
-## Authenticated Workbench recovery — 24 October 2026
-
-| Scope | Status | Evidence and remaining boundary |
-| --- | --- | --- |
-| Canonical dashboards, eight modes, scoped editing and exact domain bindings | Proven locally | [Recovery evidence](evidence/2026-10-24/workbench-recovery.md), [164-entry reconciliation](evidence/2026-10-24/workbench-view-reconciliation.json). Actual-build CS/mode journey passes with isolated fictional read models; six Sales catalog entries have no existing renderer. No production identity or business-write certification is implied. |
-| Preventing frontend overrides | Integrated | Blocking preservation gate and manual publisher fence immutable source, artifact, config and expected Worker version. GitHub requires PRs; active ruleset has no required-status-check rule. External check enforcement and guarded workflow dispatch remain publication prerequisites. |
-
-## Current founder testing and environment decision — 23 October 2026
-
-| Scope | Status | Evidence and remaining boundary |
-| --- | --- | --- |
-| Dev/prod Worker estate; retired test frontends | Demonstrated | [Environment evidence](evidence/2026-10-23/dev-prod-environments.md): 54 → 50 Workers; zero test Workers/domains; 22 policy/release and 37 config tests pass. Older test-lane rows below are historical evidence, not active deployment instructions. |
-| Public site and thirteen domain entry points | In progress | Initial thirteen-domain funnel is published with all 35 public destinations verified. The follow-up consolidates public styling/publishers and makes actual dashboard, Canvas, table, pipeline and editable Workbench captures central. [Current evidence](evidence/2026-10-24/workbench-public-showcase.md); [initial publication](evidence/2026-10-24/public-domain-entry.md). Founder sign-in and unsupported mode integration remain separate. |
-| Canonical product IA, sign-in recovery and simpler onboarding | In progress | Base migration committed and pushed. Final domain-entry, connection-only onboarding, contextual Twin and Magic UI/Spine-branding source is locally verified; [current implementation evidence](evidence/2026-10-24/domain-entry-twin-branding.md). The thirteen-domain production frontend is published; Workers Paid accepts the existing CPU limit. Signed-in account review and remaining Workbench mode integration remain open; ChatGPT identity sign-in is explicitly deferred. [Release evidence](evidence/2026-10-23/identity-onboarding-production.md). |
-
 ## TEST lane go-live — tiered gaps (7 October 2026)
+
+### All-domain marketing and entry — 27 October 2026
+
+| Work | Evidence | Boundary | Status |
+| --- | --- | --- | --- |
+| Shared Magic UI, real product imagery, domain-preserving SaaS entry and frontend release recovery | [Implementation and validation](evidence/2026-10-27/all-domain-marketing-and-release.md) | All 13 canonical domains plus existing additional doors; no fixed proving ground. TEST bootstrap, live authenticated outcome and publication remain pending. | Proven locally |
 
 ### Public marketing presentation — 18 October 2026
 

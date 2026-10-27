@@ -18,6 +18,7 @@ import type { CanvasBlockDefinition } from "@/lib/projection-registry/types";
 import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
 import { DomainViewAdapter } from "@/components/domain-views/domain-view-adapter";
 import { CanonicalOperationalView } from "./canonical-operational-view";
+import { EditableDomainView } from "@/components/l1/shared/editable-domain-view";
 import { getDonorRuntimeBinding } from "@/lib/projection-registry/view-bindings";
 import { getProjectionOrNull } from "@/lib/projection-registry/registry";
 
@@ -32,6 +33,7 @@ import { ProposalApprovalCard } from "@/components/context-actions/proposal-appr
 import { assembleContextActionDecision } from "@/components/context-actions/use-context-actions";
 import { ProjectionTwinPane } from "@/components/projections/projection-twin-pane";
 import { KpiStrip, WorkContextRail } from "@/components/projections/work-context-rail";
+import { WorkbenchScopedContextRibbon } from "@/components/workbench/workbench-scoped-context-ribbon";
 import { WorkEntityDetail } from "@/components/projections/work-entity-detail";
 import { FounderContextBrief } from "@/components/projections/founder-context-brief";
 import {
@@ -553,17 +555,35 @@ export function DomainViewShell({
     !hasExactDonorBinding
   ) {
     return (
-      <HonestState name="Founder overview unavailable">
-        This view needs an authorized company overview contract before it can show Business Context and Work. Choose an available Work view from the navigation.
-      </HonestState>
+      <div role="status" aria-label="Founder overview unavailable" className="flex flex-col flex-1 overflow-y-auto">
+        <div className="border-b border-border bg-muted/40 p-4 text-xs text-muted-foreground flex items-center justify-between">
+          <span>This view needs an authorized company overview contract before it can show Business Context and Work. Rendering clean blank workspace with structured context slots.</span>
+        </div>
+        <EditableDomainView
+          domainId={profile.projectionId}
+          domainLabel={profile.projectionId || "founder"}
+          viewId={view.id}
+          viewTitle={view.label || "Company Overview"}
+          viewDescription={view.description || "Operational intent and company overview context"}
+        />
+      </div>
     );
   }
 
   if (!hasExactDonorBinding && view.description === "Not yet accepted") {
     return (
-      <HonestState name="Authorized donor adapter unavailable">
-        This authorized view has no exact reviewed runtime adapter.
-      </HonestState>
+      <div role="status" aria-label="Authorized donor adapter unavailable" className="flex flex-col flex-1 overflow-y-auto">
+        <div className="border-b border-border bg-muted/40 p-4 text-xs text-muted-foreground flex items-center justify-between">
+          <span>This authorized view has no exact reviewed runtime adapter. Rendering clean blank workspace with structured context slots.</span>
+        </div>
+        <EditableDomainView
+          domainId={profile.projectionId}
+          domainLabel={profile.projectionId || "authorized-domain"}
+          viewId={view.id}
+          viewTitle={view.label || "Authorized View"}
+          viewDescription={view.description || "Operational intent and authorized context"}
+        />
+      </div>
     );
   }
   const entitiesByKind =
@@ -1446,7 +1466,8 @@ export function DomainViewShell({
   })();
 
   return (
-    <ProjectionDataProvider payload={payload} projectionId={profile.projectionId}>
+    <ProjectionDataProvider payload={payload} projectionId={profile.projectionId}
+      activeContext={activeContext}>
       <div className="flex min-h-full">
         <div className="min-w-0 flex-1 space-y-4 p-4 sm:p-6 lg:p-8">
           <header className="space-y-3">
@@ -1467,6 +1488,15 @@ export function DomainViewShell({
             />
           </header>
 
+          <WorkbenchScopedContextRibbon
+            goalsContext={activeContext?.goalsContext}
+            domainLabel={view.label}
+            accountId={
+              activeContext?.selection.entityType?.toLowerCase() === "account"
+                ? activeContext.selection.entityId
+                : undefined
+            }
+          />
           {activeContext ? <KpiStrip bundle={activeContext} /> : null}
 
           <div role="tablist" aria-label={`${view.label} modes`} className="flex gap-2 border-b">

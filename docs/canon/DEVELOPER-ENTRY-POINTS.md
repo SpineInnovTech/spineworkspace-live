@@ -102,7 +102,7 @@ Govern is a **hard gate**: no approval token → no execution.
 | --- | --- | --- | --- |
 | Org memory writes | Governed promote path | `services/pipeline` memory-promoter | Direct D1 org_memory from agents |
 | Personal boundary | Personal surfaces + separate stores | apps Personal routes | Silent promotion to Business Context |
-| Agent session handoff | Continuity Bridge / handoff docs | `SpineInnovLabs - Memory/`, `docs/evidence/` | Ad hoc chat logs as SSOT |
+| Agent session handoff | `pnpm continuity:read` / `pnpm continuity:handoff` | [`DEVELOPMENT-AGENT-CONTINUITY.md`](DEVELOPMENT-AGENT-CONTINUITY.md), `docs/continuity/LATEST-HANDOFF.md` | Isolated per-IDE dot-folder memory silos |
 
 Single-function `getBusinessContext()` / `getWork()` **facades are not yet unified** — use gateway projection + context-fetch until G-23 narrows further.
 

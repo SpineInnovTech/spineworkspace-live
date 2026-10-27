@@ -52,6 +52,8 @@ import type {
   CanvasViewMode,
 } from "@spineworkspace/contracts";
 
+import { ALL_WORKBENCH_TEMPLATES, type WorkbenchTemplate } from "./canvas-templates-catalog";
+
 const InteractiveCanvasSurface = dynamic(
   () =>
     import("@/components/canvas/interactive-canvas-surface").then(
@@ -319,52 +321,9 @@ export const UI_COMPONENT_CATALOG: UIComponentItem[] = [
   },
 ];
 
-export interface WorkbenchTemplate {
-  id: string;
-  name: string;
-  description: string;
-  icon: typeof Target;
-  createBlocks: (records: ProjectionRecord[], entityTitle: string) => CanvasBlock[];
-}
+export type { WorkbenchTemplate } from "./canvas-templates-catalog";
+export const WORKBENCH_TEMPLATES: WorkbenchTemplate[] = ALL_WORKBENCH_TEMPLATES;
 
-export const WORKBENCH_TEMPLATES: WorkbenchTemplate[] = [
-  {
-    id: "account_success_360", name: "Account Success 360", icon: Target,
-    description: "Arrange account notes, authorized records and a Twin preparation block.",
-    createBlocks: (_records, title) => [
-      { id: `account-title-${Date.now()}`, type: "heading", content: title, properties: {} },
-      { id: `account-notes-${Date.now()}`, type: "paragraph", content: "Add account context and supporting evidence.", properties: {} },
-      UI_COMPONENT_CATALOG.find(item => item.id === "comp-live-table")!.createBlock(),
-      UI_COMPONENT_CATALOG.find(item => item.id === "comp-twin-copilot")!.createBlock(_records, title),
-    ],
-  },
-  {
-    id: "deal_closing_room", name: "Revenue & Deal Room", icon: TrendingUp,
-    description: "Arrange opportunity notes and authorized records for a deal review.",
-    createBlocks: (_records, title) => [
-      { id: `deal-title-${Date.now()}`, type: "heading", content: `${title} · Deal Closing Room`, properties: {} },
-      { id: `deal-notes-${Date.now()}`, type: "paragraph", content: "Add the current opportunity, commitments and evidence for review.", properties: {} },
-      UI_COMPONENT_CATALOG.find(item => item.id === "comp-live-table")!.createBlock(),
-    ],
-  },
-  {
-    id: "engineering_incident_room", name: "Engineering Incident War Room", icon: Activity,
-    description: "Arrange investigation notes and an unchecked remediation checklist.",
-    createBlocks: (_records, title) => [
-      { id: `incident-title-${Date.now()}`, type: "heading", content: title, properties: {} },
-      { id: `incident-notes-${Date.now()}`, type: "paragraph", content: "Add the observed incident and diagnostic evidence.", properties: {} },
-      { id: `incident-check-${Date.now()}`, type: "checklist", content: "Review the evidence and prepare the next step", properties: { completed: false } },
-    ],
-  },
-  {
-    id: "blank_canvas", name: "Blank Document Slate", icon: FileText,
-    description: "Start a local document and add blocks from the existing library.",
-    createBlocks: (_records, title) => [
-      { id: `document-title-${Date.now()}`, type: "heading", content: title, properties: {} },
-      { id: `document-notes-${Date.now()}`, type: "paragraph", content: "Start typing or open the UI Block Library.", properties: {} },
-    ],
-  },
-];
 
 export function CanvasSurface({
   pageTitle,
@@ -406,6 +365,25 @@ export function CanvasSurface({
   const [isEditLayoutMode, setIsEditLayoutMode] = useState(false);
   const [libraryFilterCategory, setLibraryFilterCategory] = useState<string>("all");
   const [librarySearchQuery, setLibrarySearchQuery] = useState("");
+
+  const [templateFilterCategory, setTemplateFilterCategory] = useState<string>("all");
+  const [templateSearchQuery, setTemplateSearchQuery] = useState("");
+
+  const filteredTemplates = useMemo(() => {
+    return WORKBENCH_TEMPLATES.filter((tmpl) => {
+      const matchesCategory =
+        templateFilterCategory === "all" ||
+        (templateFilterCategory === "shared" && tmpl.category === "shared") ||
+        (templateFilterCategory === "domain" && tmpl.category === "domain") ||
+        tmpl.domain === templateFilterCategory;
+      const matchesSearch =
+        !templateSearchQuery.trim() ||
+        tmpl.name.toLowerCase().includes(templateSearchQuery.toLowerCase()) ||
+        tmpl.description.toLowerCase().includes(templateSearchQuery.toLowerCase()) ||
+        (tmpl.domain && tmpl.domain.toLowerCase().includes(templateSearchQuery.toLowerCase()));
+      return matchesCategory && matchesSearch;
+    });
+  }, [templateFilterCategory, templateSearchQuery]);
 
   const filteredComponents = useMemo(() => {
     return UI_COMPONENT_CATALOG.filter((item) => {
@@ -832,6 +810,9 @@ export function CanvasSurface({
                 <div className="flex items-center gap-2">
                   <LayoutTemplate className="h-4 w-4 text-primary" />
                   <h2 className="text-sm font-semibold">Workbench Template Presets</h2>
+                  <Badge variant="secondary" className="text-[10px] font-mono">
+                    {filteredTemplates.length} Available
+                  </Badge>
                 </div>
                 <Button
                   size="sm"
@@ -842,17 +823,66 @@ export function CanvasSurface({
                   <X className="h-4 w-4" />
                 </Button>
               </div>
-              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {WORKBENCH_TEMPLATES.map((tmpl) => (
+
+              {/* Template search and category tabs */}
+              <div className="mt-3 flex flex-col sm:flex-row gap-2 items-stretch sm:items-center justify-between">
+                <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0">
+                  <Button
+                    size="sm"
+                    variant={templateFilterCategory === "all" ? "default" : "outline"}
+                    onClick={() => setTemplateFilterCategory("all")}
+                    className="h-6 text-xs px-2.5"
+                  >
+                    All ({WORKBENCH_TEMPLATES.length})
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={templateFilterCategory === "shared" ? "default" : "outline"}
+                    onClick={() => setTemplateFilterCategory("shared")}
+                    className="h-6 text-xs px-2.5"
+                  >
+                    Shared ({WORKBENCH_TEMPLATES.filter((t) => t.category === "shared").length})
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={templateFilterCategory === "domain" ? "default" : "outline"}
+                    onClick={() => setTemplateFilterCategory("domain")}
+                    className="h-6 text-xs px-2.5"
+                  >
+                    Domain ({WORKBENCH_TEMPLATES.filter((t) => t.category === "domain").length})
+                  </Button>
+                </div>
+                <div className="relative w-full sm:w-56">
+                  <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-2 top-2" />
+                  <Input
+                    placeholder="Search 77 blueprints..."
+                    value={templateSearchQuery}
+                    onChange={(e) => setTemplateSearchQuery(e.target.value)}
+                    className="h-7 pl-7 text-xs bg-background"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-[460px] overflow-y-auto pr-1">
+                {filteredTemplates.map((tmpl) => (
                   <div
                     key={tmpl.id}
-                    className="p-3 rounded-lg border border-border/80 bg-background hover:border-primary/50 transition-all text-xs"
+                    className="p-3 rounded-lg border border-border/80 bg-background hover:border-primary/50 transition-all text-xs flex flex-col justify-between"
                   >
-                    <div className="flex items-center gap-2 mb-1">
-                      <tmpl.icon className="w-4 h-4 text-primary" />
-                      <span className="font-semibold">{tmpl.name}</span>
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center gap-2">
+                          <tmpl.icon className="w-4 h-4 text-primary shrink-0" />
+                          <span className="font-semibold line-clamp-1">{tmpl.name}</span>
+                        </div>
+                        {tmpl.domain && (
+                          <Badge variant="outline" className="text-[9px] uppercase px-1 py-0 shrink-0">
+                            {tmpl.domain}
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-muted-foreground text-[11px] mb-2 line-clamp-2">{tmpl.description}</p>
                     </div>
-                    <p className="text-muted-foreground text-[11px] mb-2">{tmpl.description}</p>
                     <Button
                       size="sm"
                       variant="outline"
@@ -861,12 +891,17 @@ export function CanvasSurface({
                         setBlocks(newBlocks);
                         setIsTemplatesMenuOpen(false);
                       }}
-                      className="h-6 text-xs w-full"
+                      className="h-6 text-xs w-full mt-1"
                     >
                       Apply Template
                     </Button>
                   </div>
                 ))}
+                {filteredTemplates.length === 0 && (
+                  <div className="col-span-full py-8 text-center text-xs text-muted-foreground">
+                    No canvas blueprints match your search.
+                  </div>
+                )}
               </div>
             </div>
           )}

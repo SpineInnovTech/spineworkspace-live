@@ -149,37 +149,37 @@ export function CockpitView() {
               label="MRR"
               value={currencyMeasurement(mrr)}
               icon={DollarSign}
-              href={withWorkContext("/work/domains/operations/metrics")}
+              href={withWorkContext("/workspace/work/bizops/metrics")}
             />
             <LiveKPI
               label="Pipeline"
               value={currencyMeasurement(pipelineValue)}
               icon={Target}
-              href={withWorkContext("/work/domains/sales/pipeline")}
+              href={withWorkContext("/workspace/work/sales/pipeline")}
             />
             <LiveKPI
               label="Active Clients"
               value={measurement(totalClients)}
               icon={Building2}
-              href={withWorkContext("/work/domains/operations/clients")}
+              href={withWorkContext("/workspace/work/bizops/clients")}
             />
             <LiveKPI
               label="Open Deals"
               value={measurement(activeDeals)}
               icon={BarChart3}
-              href={withWorkContext("/work/domains/sales/deals")}
+              href={withWorkContext("/workspace/work/sales/deals")}
             />
             <LiveKPI
               label="Pending Tasks"
               value={measurement(pendingTasks)}
               icon={CheckSquare}
-              href={withWorkContext("/work/tasks")}
+              href={withWorkContext("/workspace/tasks")}
             />
             <LiveKPI
               label="Active Projects"
               value={measurement(activeProjects)}
               icon={FolderKanban}
-              href={withWorkContext("/work/domains/operations/projects")}
+              href={withWorkContext("/workspace/work/bizops/projects")}
             />
           </div>
 

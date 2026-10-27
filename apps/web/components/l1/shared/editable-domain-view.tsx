@@ -19,9 +19,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import {
   AlertCircle,
   CheckCircle2,
+  ChevronDown,
   Clock,
   FileCheck,
   FileText,
@@ -329,6 +331,46 @@ export function EditableDomainView({
   const [isCreatingNew, setIsCreatingNew] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
+
+  // View Goal metadata storage key (stored in draft metadata)
+  const metaStorageKey = useMemo(() => {
+    return outboxStorageKey ? `${outboxStorageKey}_meta` : null;
+  }, [outboxStorageKey]);
+
+  const [viewGoal, setViewGoal] = useState<string>(
+    viewDescription || `Operational intent and domain objective for ${viewTitle}.`
+  );
+  const [isEditingGoal, setIsEditingGoal] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !metaStorageKey) return;
+    try {
+      const cached = localStorage.getItem(metaStorageKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed?.goal) {
+          setViewGoal(parsed.goal);
+          return;
+        }
+      }
+    } catch {
+      // ignore parse error
+    }
+    setViewGoal(viewDescription || `Operational intent and domain objective for ${viewTitle}.`);
+  }, [metaStorageKey, viewDescription, viewTitle]);
+
+  const persistViewGoal = useCallback(
+    (newGoal: string) => {
+      setViewGoal(newGoal);
+      if (typeof window === "undefined" || !metaStorageKey) return;
+      try {
+        localStorage.setItem(metaStorageKey, JSON.stringify({ goal: newGoal, updatedAt: new Date().toISOString() }));
+      } catch {
+        // ignore write error
+      }
+    },
+    [metaStorageKey]
+  );
 
   // Governed execution & plan review state
   const [preparedPlan, setPreparedPlan] = useState<WorkbenchPlanDetails | null>(null);
@@ -652,6 +694,11 @@ export function EditableDomainView({
     ];
   }, [allRecords, projData, status, kpis, viewTitle]);
 
+  const attentionSignals = Array.isArray(projData?.signals)
+    ? projData.signals.filter((signal: { severity?: string; acknowledged?: boolean }) =>
+        !signal.acknowledged && (signal.severity === "critical" || signal.severity === "high"))
+    : [];
+
   // Live formatted date
   const dateFormatted = useMemo(() => {
     return new Intl.DateTimeFormat("en-GB", {
@@ -727,13 +774,13 @@ export function EditableDomainView({
               <Clock className="w-3.5 h-3.5 text-[#0176D3]" />
               <span>{dateFormatted}</span>
             </div>
-            <button
+            {allRecords.length > 0 && <button
               onClick={() => setIsCreatingNew(true)}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0176D3] text-white hover:bg-[#0162B1] font-medium text-sm px-4 py-2 transition-colors shadow-sm"
             >
               <Plus className="w-4 h-4" />
               <span>New {viewTitle.slice(-1) === "s" ? viewTitle.slice(0, -1) : viewTitle}</span>
-            </button>
+            </button>}
           </div>
         </div>
       </div>
@@ -771,7 +818,7 @@ export function EditableDomainView({
         )}
 
         {/* 2. High-Contrast Segmented KPI Pill Bar */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {allRecords.length > 0 && <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {computedKpis.map((kpi) => (
             <div
               key={kpi.id}
@@ -789,7 +836,7 @@ export function EditableDomainView({
               </div>
             </div>
           ))}
-        </div>
+        </div>}
 
         {/* 3. Hero "Needs Attention / Decision" Card */}
         {selectedRecord ? (
@@ -970,23 +1017,61 @@ export function EditableDomainView({
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-white p-8 text-center text-[#64748B]">
-            <p className="text-base font-semibold text-[#032D60]">No items in {viewTitle}</p>
-            <p className="text-xs text-[#64748B] mt-1">
-              No live records found in this projection context. Create a draft or connect an authorized capability.
-            </p>
-            <button
-              onClick={() => setIsCreatingNew(true)}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#0176D3] text-white text-xs font-semibold px-4 py-2 hover:bg-[#0162B1]"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Create draft {viewTitle}</span>
-            </button>
-          </div>
+          <section className="rounded-xl border border-[#E8E8E9] bg-white px-5 py-10 sm:px-8" data-testid="empty-workspace-3-slots">
+            <div className="mx-auto flex max-w-lg flex-col items-center text-center">
+              <FileText aria-hidden="true" className="mb-4 size-8 text-[#0176D3]" />
+              <h2 className="text-xl font-semibold text-[#032D60]">No items in {viewTitle}</h2>
+              <p className="mt-2 max-w-prose text-sm leading-6 text-[#475569]">
+                Create a local draft to get started. Drafts are saved only in this browser.
+              </p>
+              <button
+                type="button"
+                onClick={() => setIsCreatingNew(true)}
+                className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0176D3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0162B1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3] focus-visible:ring-offset-2"
+              >
+                <Plus aria-hidden="true" className="size-4" />
+                Create draft
+              </button>
+            </div>
+            {attentionSignals.length > 0 && (
+              <div role="status" className="mx-auto mt-6 flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                <span>{attentionSignals.length} {attentionSignals.length === 1 ? "signal needs" : "signals need"} attention</span>
+                <Link href="/workspace/inbox" className="inline-flex min-h-10 items-center rounded-md font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700">Review signals</Link>
+              </div>
+            )}
+            <details className="group mx-auto mt-8 max-w-2xl border-t border-[#E8E8E9] pt-4">
+              <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-md text-sm font-medium text-[#475569] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3] [&::-webkit-details-marker]:hidden">
+                Workspace context
+                <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+              </summary>
+              <div className="mt-4 space-y-5 text-sm">
+                <div data-testid="context-slot-goal">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="font-semibold">Goal</h3>
+                    <button type="button" onClick={() => setIsEditingGoal(!isEditingGoal)} className="min-h-10 rounded-md px-2 font-medium text-[#0176D3] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3]">
+                      {isEditingGoal ? "Done" : "Edit goal"}
+                    </button>
+                  </div>
+                  {isEditingGoal ? (
+                    <textarea aria-label="Local workspace goal" value={viewGoal} onChange={(e) => persistViewGoal(e.target.value)} rows={3} className="w-full rounded-lg border border-[#CBD5E1] bg-white p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3]" />
+                  ) : <p className="break-words leading-6 text-[#475569]">{viewGoal}</p>}
+                  <p className="mt-1 text-xs text-[#64748B]">Saved in this browser.</p>
+                </div>
+                <div data-testid="context-slot-evidence">
+                  <h3 className="font-semibold">Evidence</h3>
+                  <p className="mt-1 leading-6 text-[#475569]">Select a record to review its evidence.</p>
+                </div>
+                <div data-testid="context-slot-control">
+                  <h3 className="font-semibold">Approvals</h3>
+                  <p className="mt-1 leading-6 text-[#475569]">Review and approve a plan before it makes changes.</p>
+                </div>
+              </div>
+            </details>
+          </section>
         )}
 
         {/* 4. UI Bakery Interactive Editable Table */}
-        <div className="rounded-xl border border-[#E8E8E9] bg-white shadow-sm overflow-hidden">
+        {allRecords.length > 0 && <div className="rounded-xl border border-[#E8E8E9] bg-white shadow-sm overflow-hidden">
           {/* Table Toolbar */}
           <div className="p-4 border-b border-[#E8E8E9] flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FAFAFA]">
             <div className="relative w-full sm:w-72">
@@ -1063,9 +1148,23 @@ export function EditableDomainView({
                 {filteredRecords.length === 0 ? (
                   <tr>
                     <td colSpan={columns.length + 1} className="py-8 text-center text-[#64748B]">
-                      {allRecords.length === 0
-                        ? `No items recorded for ${viewTitle}.`
-                        : "No items matching your criteria."}
+                      <div className="flex flex-col items-center justify-center gap-3">
+                        <p className="text-xs text-[#64748B]">
+                          {allRecords.length === 0
+                            ? `No items recorded for ${viewTitle}.`
+                            : "No items matching your criteria."}
+                        </p>
+                        {allRecords.length === 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setIsCreatingNew(true)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0176D3] text-white text-xs font-semibold px-3 py-1.5 hover:bg-[#0162B1] transition-colors shadow-sm"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Add new {viewTitle} record</span>
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ) : (
@@ -1193,7 +1292,7 @@ export function EditableDomainView({
             <span>Showing {filteredRecords.length} of {allRecords.length} items</span>
             <span className="font-mono text-[11px]">Tenant: {tenantId}</span>
           </div>
-        </div>
+        </div>}
       </div>
 
       {/* Review Plan Modal */}

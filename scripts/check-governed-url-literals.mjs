@@ -12,7 +12,7 @@ const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url))
 
 /** No https://*.spineworkspace.com literals — imports env bindings only. */
 const STRICT_RELATIVE_PATHS = [
-  "apps/marketing/lib/site-links.ts",
+  "apps/marketing/lib/workspace-lenses.ts",
   "apps/marketing/middleware.ts",
 ];
 

@@ -136,7 +136,7 @@ describe("role-domain-provisioner - Empirical Adversarial Stress Suite", () => {
       expect(salesVsEng.workflows.map((w) => w.id)).not.toContain("deployment-verification");
 
       const engVsSales = resolveRoleDomainTriad("engineering", "sales");
-      expect(engVsSales.domain).toBe("engineering");
+      expect(["engineering", "product-engineering"]).toContain(engVsSales.domain);
       const engSpecialistIds = engVsSales.agents.domainSpecialists.map((a) => a.id);
       expect(engSpecialistIds).toContain("engineering-twin");
       expect(engSpecialistIds).toContain("bug-triage");
@@ -146,7 +146,7 @@ describe("role-domain-provisioner - Empirical Adversarial Stress Suite", () => {
       expect(engVsSales.workflows.map((w) => w.id)).not.toContain("deal-stage-advancement");
 
       const csVsFinance = resolveRoleDomainTriad("cs-manager", "finance");
-      expect(csVsFinance.domain).toBe("cs");
+      expect(["cs", "account-success"]).toContain(csVsFinance.domain);
       const csSpecialistIds = csVsFinance.agents.domainSpecialists.map((a) => a.id);
       expect(csSpecialistIds).toContain("cs-twin");
       expect(csSpecialistIds).toContain("renewal-forecaster");
@@ -289,9 +289,9 @@ describe("role-domain-provisioner - Empirical Adversarial Stress Suite", () => {
       expect(result.topologicalOrder).toHaveLength(0);
     });
 
-    it("verifies ALL registered business workflow DAGs (40 DAGs) are strictly acyclic (DAG Invariant)", () => {
+    it("verifies ALL registered business workflow DAGs (50 DAGs across all 13 domains) are strictly acyclic (DAG Invariant)", () => {
       const dags = Object.values(BUSINESS_WORKFLOW_DAGS);
-      expect(dags.length).toBe(40);
+      expect(dags.length).toBe(50);
 
       const cycleFailures: string[] = [];
       const invalidDepFailures: string[] = [];

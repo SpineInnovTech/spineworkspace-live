@@ -1,0 +1,380 @@
+import { NextRequest } from "next/server";
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import ts from "typescript";
+
+import { middleware } from "../middleware";
+import {
+  domainDoorContent,
+} from "./domain-door-content";
+import { launchSolutionByHost } from "./launch-solutions";
+import { getLensFromHost } from "./workspace-lenses";
+import { MARKETING_POSITIONING } from "./marketing-positioning";
+import {
+  LENS_HOST_LABELS,
+  lensSignInUrl,
+  lensSignUpUrl,
+  WORKSPACE_LENS_DOORS,
+} from "./workspace-lenses";
+import { LAUNCH_SOLUTIONS } from "./launch-solutions";
+
+function requestFor(hostname: string, pathname = "/", search = "") {
+  return new NextRequest(`https://${hostname}${pathname}${search}`, {
+    headers: { host: hostname },
+  });
+}
+
+describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdomain-Only Auth", () => {
+  /* ==========================================================================
+   * 1. GOVERNED URL LITERALS & SECURITY PROBE
+   * ========================================================================== */
+  describe("1. Governed URL Literals & Source Invariants", () => {
+    it("verifies apps/marketing/middleware.ts contains NO hardcoded spineworkspace.com domain literals", () => {
+      const middlewarePath = path.resolve(__dirname, "../middleware.ts");
+      const content = readFileSync(middlewarePath, "utf8");
+      const lines = content.split("\n");
+
+      const literalRegex = /https?:\/\/[a-z0-9][a-z0-9.-]*\.spineworkspace\.com/gi;
+      const violations: string[] = [];
+
+      lines.forEach((line, index) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith("//") || trimmed.startsWith("*")) return;
+        const matches = line.match(literalRegex);
+        if (matches) {
+          violations.push(`Line ${index + 1}: ${matches.join(", ")}`);
+        }
+      });
+
+      expect(violations, "middleware.ts must not contain spineworkspace.com literals").toEqual([]);
+    });
+
+    it("uses environment-aware apex login and preserves domain-scoped authentication", () => {
+      const headerPath = path.resolve(__dirname, "../components/site-header.tsx");
+      const content = readFileSync(headerPath, "utf8");
+
+      expect(content).toContain('from "@/lib/site-links"');
+      expect(content).toContain('href={`${SITE_LINKS.app}/login`}');
+      expect(content).toContain("href={lensSignIn}");
+      expect(content).toContain("href={lensSignUp}");
+      expect(content).not.toContain('href="https://app.spineworkspace.com/login"');
+      expect(content).not.toContain("SITE_LINKS.signup");
+    });
+
+    it("verifies apps/marketing/components/pages/product-overview-page.tsx has NO #product-auth or SITE_LINKS", () => {
+      const productPagePath = path.resolve(__dirname, "../components/pages/product-overview-page.tsx");
+      const content = readFileSync(productPagePath, "utf8");
+
+      expect(content).not.toContain("product-auth");
+      expect(content).not.toContain("SITE_LINKS");
+      expect(content).toContain("<SolutionLinks />");
+      const solutionLinks = readFileSync(path.resolve(__dirname, "../components/marketing/visual-sections.tsx"), "utf8");
+      expect(solutionLinks).toContain('href="/solutions"');
+      expect(content).toContain('href: "/get-started"');
+    });
+  });
+
+  /* ==========================================================================
+   * 2. APEX SUBDOMAIN-ONLY AUTH & ROUTING STRESS
+   * ========================================================================== */
+  describe("2. Apex Subdomain-Only Auth & Solutions Redirection", () => {
+    const APEX_HOSTS = ["spineworkspace.com", "www.spineworkspace.com"];
+
+    it.each(APEX_HOSTS)("redirects %s /login to /solutions (302) without leaking query params", async (host) => {
+      const req = requestFor(host, "/login", "?return=/workspace&utm_source=google");
+      const res = await middleware(req);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.get("location")).toBe(`https://${host}/solutions`);
+    });
+
+    it.each(APEX_HOSTS)("redirects %s /login/subpath to /solutions (302)", async (host) => {
+      const req = requestFor(host, "/login/oauth/authorize");
+      const res = await middleware(req);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.get("location")).toBe(`https://${host}/solutions`);
+    });
+
+    it.each(APEX_HOSTS)("redirects %s /signup to /solutions (302)", async (host) => {
+      const req = requestFor(host, "/signup", "?plan=enterprise");
+      const res = await middleware(req);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.get("location")).toBe(`https://${host}/solutions`);
+    });
+
+    it.each(APEX_HOSTS)("redirects %s /signup/subpath to /solutions (302)", async (host) => {
+      const req = requestFor(host, "/signup/confirm");
+      const res = await middleware(req);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.get("location")).toBe(`https://${host}/solutions`);
+    });
+
+    it("verifies open-redirect resistance on apex /solutions redirect", async () => {
+      const req = requestFor("spineworkspace.com", "/login", "?dest=https://attacker.com");
+      const res = await middleware(req);
+
+      expect(res.status).toBe(302);
+      const location = res.headers.get("location");
+      expect(location).toBe("https://spineworkspace.com/solutions");
+      expect(location).not.toContain("attacker.com");
+    });
+  });
+
+  /* ==========================================================================
+   * 3. ALL 13 CANONICAL DOMAIN DOORS + COMPATIBILITY ALIASES SUBDOMAIN AUTH
+   * ========================================================================== */
+  describe("3. Subdomain Door Auth Routing across All 13 Domains and Aliases", () => {
+    // 13 canonical domains + 3 lens compatibility aliases
+    const EXPECTED_DOORS = [
+      "account-success",
+      "technical-account-success",
+      "sales",
+      "revops",
+      "marketing",
+      "content",
+      "service",
+      "support",
+      "productengineering",
+      "finance",
+      "humanresources",
+      "legal",
+      "founderops",
+      "businessops",
+      "ops",
+      "personal",
+    ];
+
+    const CANONICAL_DOMAINS = [
+      "account-success",
+      "technical-account-success",
+      "sales",
+      "revops",
+      "marketing",
+      "content",
+      "service",
+      "support",
+      "productengineering",
+      "finance",
+      "humanresources",
+      "legal",
+      "founderops",
+    ];
+
+    it("verifies all 13 canonical domains from workbench-config are represented in lens doors", () => {
+      const configuredLabels = new Set(WORKSPACE_LENS_DOORS.map((d) => d.hostLabel));
+      for (const domain of CANONICAL_DOMAINS) {
+        expect(
+          configuredLabels.has(domain),
+          `Canonical domain '${domain}' must have a lens door in WORKSPACE_LENS_DOORS`
+        ).toBe(true);
+      }
+    });
+
+    it.each(EXPECTED_DOORS)(
+      "serves 200 on subdomain %s.spineworkspace.com root path",
+      async (subdomain) => {
+        const host = `${subdomain}.spineworkspace.com`;
+        const res = await middleware(requestFor(host, "/"));
+        expect(res.status).toBe(200);
+        expect(res.headers.get("location")).toBeNull();
+      }
+    );
+
+    it.each(EXPECTED_DOORS)(
+      "redirects %s.spineworkspace.com /login to domain-scoped lensSignInUrl (302)",
+      async (subdomain) => {
+        const host = `${subdomain}.spineworkspace.com`;
+        const res = await middleware(requestFor(host, "/login"));
+        expect(res.status).toBe(302);
+        const expectedLocation = lensSignInUrl(subdomain);
+        expect(res.headers.get("location")).toBe(expectedLocation);
+        expect(expectedLocation).toContain(`entry_domain=${subdomain}`);
+      }
+    );
+
+    it.each(EXPECTED_DOORS)(
+      "redirects %s.spineworkspace.com /signup to domain-scoped lensSignUpUrl (302)",
+      async (subdomain) => {
+        const host = `${subdomain}.spineworkspace.com`;
+        const res = await middleware(requestFor(host, "/signup"));
+        expect(res.status).toBe(302);
+        const expectedLocation = lensSignUpUrl(subdomain);
+        expect(res.headers.get("location")).toBe(expectedLocation);
+        expect(expectedLocation).toContain(`entry_domain=${subdomain}`);
+      }
+    );
+
+    it.each(EXPECTED_DOORS)(
+      "redirects %s.spineworkspace.com non-root, non-auth paths back to root / (302)",
+      async (subdomain) => {
+        const host = `${subdomain}.spineworkspace.com`;
+        const res = await middleware(requestFor(host, "/pricing"));
+        expect(res.status).toBe(302);
+        expect(res.headers.get("location")).toBe(`https://${host}/`);
+      }
+    );
+  });
+
+  /* ==========================================================================
+   * 4. WORK PROJECTION DOMAINS AND SPOOFING ISOLATION
+   * ========================================================================== */
+  describe("4. Work Domain Isolation & Host Parsing Edge Cases", () => {
+    it("returns 404 for unmounted work projection domains that are not public lens doors", async () => {
+      const res = await middleware(requestFor("business-intelligence.spineworkspace.com", "/"));
+      expect(res.status).toBe(404);
+    });
+
+    it("returns 404 for corporate parent marketing host names", async () => {
+      const corporateHosts = [
+        "spineinnovtech.com",
+        "www.spineinnovtech.com",
+        "spineinnovlabs.com",
+        "www.spineinnovlabs.com",
+        "spineinnovtech.spineworkspace.com",
+        "spineinnovlabs.spineworkspace.com",
+      ];
+      for (const host of corporateHosts) {
+        const res = await middleware(requestFor(host, "/"));
+        expect(res.status, `${host} must 404 on workspace marketing`).toBe(404);
+      }
+    });
+
+    it("properly routes requests when host header contains port (e.g. :443 or :8080)", async () => {
+      const res = await middleware(requestFor("sales.spineworkspace.com:443", "/login"));
+      expect(res.status).toBe(302);
+      expect(res.headers.get("location")).toBe(lensSignInUrl("sales"));
+    });
+
+    it("handles apex /login with port correctly", async () => {
+      const res = await middleware(requestFor("spineworkspace.com:8080", "/login"));
+      expect(res.status).toBe(302);
+      expect(res.headers.get("location")).toBe("https://spineworkspace.com:8080/solutions");
+    });
+  });
+
+  /* ==========================================================================
+   * 5. DYNAMIC METADATA GENERATION STRESS (apps/marketing/app/page.tsx)
+   * ========================================================================== */
+  describe("5. Dynamic Subdomain Metadata Generation Logic", () => {
+    it("verifies generateMetadata export exists and inspects host header in apps/marketing/app/page.tsx", () => {
+      const pagePath = path.resolve(__dirname, "../app/page.tsx");
+      const content = readFileSync(pagePath, "utf8");
+
+      expect(content).toContain("export async function generateMetadata(): Promise<Metadata>");
+      expect(content).toContain('(await headers()).get("host")');
+      expect(content).toContain("alternates: { canonical:");
+      expect(content).toContain("openGraph:");
+    });
+
+    for (const sol of LAUNCH_SOLUTIONS) {
+      it(`resolves correct domain hero metadata for launch solution ${sol.id} (${sol.hostLabel})`, () => {
+        const host = `${sol.hostLabel}.spineworkspace.com`;
+        const lens = getLensFromHost(host);
+        expect(lens).not.toBeNull();
+        const launch = lens ? launchSolutionByHost(lens.hostLabel) : null;
+        expect(launch).not.toBeNull();
+        expect(launch?.id).toBe(sol.id);
+
+        const door = domainDoorContent(launch!.id);
+        expect(door.hero.title).toBeTruthy();
+        expect(door.hero.description).toBeTruthy();
+        const expectedOrigin = `https://${launch!.hostLabel}.spineworkspace.com`;
+        expect(expectedOrigin).toBe(`https://${sol.hostLabel}.spineworkspace.com`);
+      });
+    }
+
+    const PURE_COMPATIBILITY_LENSES = ["ops", "personal"];
+    for (const lensLabel of PURE_COMPATIBILITY_LENSES) {
+      it(`resolves compatibility lens metadata for ${lensLabel}`, () => {
+        const host = `${lensLabel}.spineworkspace.com`;
+        const lens = getLensFromHost(host);
+        expect(lens).not.toBeNull();
+        const launch = lens ? launchSolutionByHost(lens.hostLabel) : null;
+        expect(launch?.id).toBe(lensLabel);
+
+        expect(lens!.title).toBeTruthy();
+        expect(lens!.body).toBeTruthy();
+        const expectedTitle = `${lens!.title} — SpineWorkspace`;
+        expect(expectedTitle).toContain("SpineWorkspace");
+      });
+    }
+
+    it("resolves default brand metadata when host is apex or unmapped", () => {
+      const apexLens = getLensFromHost("spineworkspace.com");
+      expect(apexLens).toBeNull();
+      const wwwLens = getLensFromHost("www.spineworkspace.com");
+      expect(wwwLens).toBeNull();
+
+      expect(MARKETING_POSITIONING.summary).toBeTruthy();
+      expect(MARKETING_POSITIONING.social.title).toBeTruthy();
+    });
+  });
+
+  /* ==========================================================================
+   * 6. CLOUDFLARE WRANGLER ROUTING CONFORMANCE & DISJOINT UNION
+   * ========================================================================== */
+  describe("6. Cloudflare Worker Routes Disjoint Union & Completeness", () => {
+    const CANONICAL_DOMAINS = [
+      "account-success",
+      "technical-account-success",
+      "sales",
+      "revops",
+      "marketing",
+      "content",
+      "service",
+      "support",
+      "productengineering",
+      "finance",
+      "humanresources",
+      "legal",
+      "founderops",
+    ];
+
+    it("proves marketing and web routes are mutually disjoint and have no collisions", () => {
+      const rootDir = path.resolve(__dirname, "../../..");
+      const marketingRaw = readFileSync(path.join(rootDir, "apps/marketing/wrangler.jsonc"), "utf8");
+      const webRaw = readFileSync(path.join(rootDir, "apps/web/wrangler.jsonc"), "utf8");
+
+      const marketingConfig = ts.parseConfigFileTextToJson("marketing", marketingRaw).config;
+      const webConfig = ts.parseConfigFileTextToJson("web", webRaw).config;
+
+      const marketingRoutes: string[] = marketingConfig.env.prod.routes.map((r: any) => r.pattern);
+      const webRoutes: string[] = webConfig.env.prod.routes.map((r: any) => r.pattern);
+
+      // Verify counts
+      expect(marketingRoutes.length).toBe(18);
+      expect(webRoutes.length).toBe(6);
+
+      // Verify marketing contains apex and www
+      expect(marketingRoutes).toContain("spineworkspace.com");
+      expect(marketingRoutes).toContain("www.spineworkspace.com");
+
+      // Verify marketing contains all 13 canonical domain doors
+      for (const d of CANONICAL_DOMAINS) {
+        expect(
+          marketingRoutes,
+          `Marketing routes must contain ${d}.spineworkspace.com`
+        ).toContain(`${d}.spineworkspace.com`);
+      }
+
+      // Verify web contains exactly the 6 application hosts
+      const expectedWebHosts = [
+        "app.spineworkspace.com",
+        "onboarding.spineworkspace.com",
+        "activation.spineworkspace.com",
+        "platform.spineworkspace.com",
+        "marketplace.spineworkspace.com",
+        "connector.spineworkspace.com",
+      ];
+      expect(webRoutes.sort()).toEqual(expectedWebHosts.sort());
+
+      // Intersection must be strictly empty
+      const intersection = marketingRoutes.filter((r) => webRoutes.includes(r));
+      expect(intersection, "Marketing and Web routes must have zero overlap").toEqual([]);
+    });
+  });
+});

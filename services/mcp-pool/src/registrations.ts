@@ -313,7 +313,7 @@ const PRE_WIRED: PreWiredRegistration[] = [
       ],
     },
     plane: "operational",
-    allowedTenants: ["iw-customer-zero"], // Customer Zero only
+    allowedTenants: [],
     allowedUsers: [],
   },
   // ── Continuity Bridge — canonical 20-tool surface ──

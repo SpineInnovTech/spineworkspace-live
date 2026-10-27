@@ -31,19 +31,20 @@ describe("Canon Guard: brand and frame", () => {
     expect(MARKETING_POSITIONING.brand).toBe("SpineWorkspace");
   });
 
-  it("has no Sign in in the header (section 25 holds auth entry for later)", () => {
-    expect(headerSource).not.toContain("Sign in");
+  it("enforces subdomain-only entry and locks apex header actions to Explore Solutions", () => {
+    expect(headerSource).toContain("lensSignInUrl");
+    expect(headerSource).toContain("lensSignUpUrl");
+    expect(headerSource).toContain("/solutions");
     expect(headerSource).not.toContain("OPEN_WORKSPACE");
   });
 
-  it("keeps the founder's 24 Oct header compact while preserving moved destinations", () => {
-    expect(SITE_NAV.map(group => group.label)).toEqual(["Product", "Solutions", "Pricing"]);
-    const productLinks = SITE_NAV.find(group => group.label === "Product")?.children?.map(link => link.href) ?? [];
-    for (const href of ["/how-it-works", "/platform", "/platform/workbench", "/platform/twin"]) expect(productLinks).toContain(href);
-    const footerLinks = FOOTER_GROUPS.flatMap(group => group.links.map(link => link.href));
-    expect(footerLinks).toContain("/insights");
-    expect(footerLinks).toContain("/contact");
-    expect(footerLinks.some(href => href.includes("spineinnovtech"))).toBe(true);
+  it("locks the section-00 header nav labels and destinations", () => {
+    const byLabel = Object.fromEntries(SITE_NAV.map((g) => [g.label, g.href]));
+    expect(byLabel["Home"]).toBe("/");
+    expect(byLabel["Platform"]).toBe("/platform");
+    expect(byLabel["Product"]).toBe("/product");
+    expect(byLabel["Solutions"]).toBe("/solutions");
+    expect(byLabel["Features"]).toBe("/features");
   });
 
   it("locks the footer groups and the exact copyright line", () => {
@@ -58,24 +59,35 @@ describe("Canon Guard: brand and frame", () => {
   });
 });
 
-describe("Canon Guard: homepage (section 01, verbatim)", () => {
-  it("binds the homepage to the canonical hero constants", () => {
-    expect(homeSource).toContain("{HERO.headline} <em>{HERO.accent}</em>");
-    expect(homeSource).toContain("{HERO.lead}");
+describe("Canon Guard: homepage is a scan, not an essay", () => {
+  it("keeps human authority and the next step clear beside the product preview", () => {
+    expect(homeSource).toContain("Humans govern the business.");
+    expect(homeSource).toContain("AI helps the work.");
+    expect(homeSource).toContain("Your Twin prepares the next step. You decide.");
+    expect(homeSource).toContain("art={<HomeHeroPreview />}");
+    expect(homeSource).toContain('href: "/get-started"');
   });
 
-  it("keeps the founder's concise visual homepage sections", () => {
-    for (const phrase of ["From context to action.", "Everything around the work.", "Choose where you work.", "Bring one workflow. See the difference."]) expect(homeSource).toContain(phrase);
+  it("uses visual feature and solution discovery while retaining claim qualifications", () => {
+    expect(homeSource).toContain("<FeatureBento />");
+    expect(homeSource).toContain("<SolutionLinks />");
+    expect(homeSource).toContain("<MarketingClose />");
+    expect(homeSource).toContain("<ClaimNote />");
+    expect(homeSource).not.toContain("THE GAP");
+    expect(homeSource).not.toContain("ONE GOVERNED VIEW");
   });
 
-  it("uses the actual frontend capture gallery", () => {
-    expect(homeSource).toContain("<WorkbenchShowcase priority");
+  it("uses reviewed application captures instead of invented product panels", () => {
+    const previewSource = readFileSync(new URL("../components/home/home-hero-preview.tsx", import.meta.url), "utf8");
+    expect(previewSource).toContain("getFeaturedDemoCaptures()");
+    expect(previewSource).toContain("WorkbenchCaptureGallery");
+    expect(previewSource).not.toContain("Illustrative view");
   });
 });
 
-describe("Canon Guard: public routes after thirteen-domain entry migration", () => {
-  it("keeps twenty-two public pages and separate solution compatibility aliases", () => {
-    expect(PRODUCT_ROUTES).toHaveLength(22);
+describe("Canon Guard: the product route map (section 26.H + /product, /features)", () => {
+  it("has the apex routes the app serves", () => {
+    expect(PRODUCT_ROUTES).toHaveLength(41);
     for (const route of PRODUCT_ROUTES) {
       expect(isApexProductPath(route), `${route} must be a product route`).toBe(true);
     }
@@ -86,8 +98,33 @@ describe("Canon Guard: public routes after thirteen-domain entry migration", () 
     expect(retiredRouteRedirect("/platform")).toBeNull();
   });
 
+  it("serves canonical solution paths as product routes, not retired redirects", () => {
+    for (const slug of [
+      "account-success",
+      "technical-account-success",
+      "sales",
+      "revops",
+      "marketing",
+      "content",
+      "service",
+      "support",
+      "productengineering",
+      "finance",
+      "humanresources",
+      "legal",
+      "founderops",
+      "operations",
+    ]) {
+      const path = `/solutions/${slug}`;
+      expect(isApexProductPath(path), `${path} must be in PRODUCT_ROUTES`).toBe(true);
+      expect(retiredRouteRedirect(path), `${path} must not be retired`).toBeNull();
+    }
+  });
+
   it("308s the retired /product and /connect cascades to new routes", () => {
-    expect(retiredRouteRedirect("/product")).toBe("/platform");
+    expect(isApexProductPath("/product")).toBe(true);
+    expect(retiredRouteRedirect("/product")).toBeNull();
+    expect(isApexProductPath("/features")).toBe(true);
     expect(retiredRouteRedirect("/product/network-mcp")).toBe("/platform/spine-network");
     expect(retiredRouteRedirect("/connect/hosts")).toBe("/connections");
     expect(retiredRouteRedirect("/marketplace")).toBe("/platform/spine-network");
@@ -95,16 +132,19 @@ describe("Canon Guard: public routes after thirteen-domain entry migration", () 
   });
 
   it("308s retired workspace-lens host-label solution paths to current domains", () => {
-    expect(retiredRouteRedirect("/solutions/businessops")).toBe("/solutions/operations");
-    expect(retiredRouteRedirect("/solutions/ops")).toBe("/solutions/operations");
-    expect(retiredRouteRedirect("/solutions/founderops")).toBe("/solutions/operations");
-    expect(retiredRouteRedirect("/solutions/service")).toBe("/solutions/technical-account-success");
-    expect(retiredRouteRedirect("/solutions/productengineering")).toBe("/solutions/technical-account-success");
-    expect(retiredRouteRedirect("/solutions/support")).toBe("/solutions/technical-account-success");
-    expect(retiredRouteRedirect("/solutions/content")).toBe("/solutions");
-    expect(retiredRouteRedirect("/solutions/personal")).toBe("/solutions");
-    expect(retiredRouteRedirect("/solutions/humanresources")).toBe("/solutions");
-    expect(retiredRouteRedirect("/solutions/legal")).toBe("/solutions");
+    expect(retiredRouteRedirect("/solutions/businessops")).toBeNull();
+    expect(retiredRouteRedirect("/solutions/ops")).toBeNull();
+    expect(retiredRouteRedirect("/solutions/product-engineering")).toBe("/solutions/productengineering");
+    expect(retiredRouteRedirect("/solutions/service-support")).toBe("/solutions/service");
+    expect(retiredRouteRedirect("/solutions/personal")).toBeNull();
+    expect(retiredRouteRedirect("/solutions/business-operations")).toBe("/solutions/operations");
+    expect(retiredRouteRedirect("/solutions/revenue")).toBe("/solutions/sales");
+    expect(retiredRouteRedirect("/solutions/founders")).toBe("/solutions/founderops");
+    expect(retiredRouteRedirect("/solutions/procurement")).toBe("/solutions/operations");
+    expect(retiredRouteRedirect("/solutions/it-administration")).toBe("/solutions/ops");
+    expect(retiredRouteRedirect("/solutions/personal-workspace")).toBe("/solutions/personal");
+    expect(retiredRouteRedirect("/solutions/knowledge-records")).toBe("/solutions");
+    expect(retiredRouteRedirect("/solutions/people-legal")).toBe("/solutions/humanresources");
   });
 
   it("every non-home route carries a title, description and a single hero heading", () => {

@@ -165,3 +165,32 @@ $$\text{Capability} \longrightarrow \text{Governance} \longrightarrow \text{Herm
 - Canonical pitch: *"Spine Workspace is a shared workbench where people and their AI twins work from the same business context—across the tools they already use. One workbench for you and your AI twin. Shared business context across your tools, with boundaries intact."*
 - In external communications and pitch applications (e.g. YC W27), lead with a concrete recurring workflow and role (e.g. Customer Success Account Renewal Risk), demonstrating how teams carry work across tools without losing context or acting beyond authority.
 
+### 27. Parameterized `spinenetworkMCP` Contract Invariant — Never a Bare Runner (Rule R27)
+- Every host/client MCP configuration, bridge execution (`scripts/spineworkspace-mcp-bridge.mjs`), proxy (`apps/web/app/api/mcp/route.ts`), OpenAPI spec (`apps/web/app/api/mcp/openapi.json/route.ts`), onboarding host card (`apps/web/components/onboarding/discover-onboarding.tsx`), and `ConnectHostDrawer` (`apps/web/components/platform/connect-host-drawer.tsx`) MUST use the parameterized `"spinenetworkMCP"` contract:
+  - `SPINEWORKSPACE_MCP_URL` = `https://mcp.spineworkspace.com`
+  - `SPINEWORKSPACE_TENANT_ID` = `{tenant_id}` (required)
+  - `SPINEWORKSPACE_ORGANIZATION_ID` = `{org_id}` (required)
+  - `SPINEWORKSPACE_CLIENT_ID` = `{client_id}` (required)
+  - `SPINEWORKSPACE_ACCOUNT_ID` = `{account_id}` (optional)
+- The legacy bare runner URL `https://mcp-gateway.spineworkspace.com/mcp` is strictly forbidden across active runtime and UI surfaces.
+
+### 28. MCP Pool Convergence & Dynamic Tenant Binding Invariant (Rule R28)
+- The MCP Pool (`packages/contracts/src/platform/workbench-mcp-pool-evidence.ts`, `services/gateway/src/workbench-mcp-pool.ts`, `apps/web/components/platform/mcp-pool-panel.tsx`) is NOT a duplicate MCP spawner that recreates or restores third-party MCP servers per user.
+- It projects the parameterized `spinenetworkMCP` endpoint, the **29 ratified semantic tools** (`SPINE_NETWORK_RATIFIED_TOOLS` across `Context & Knowledge Read`, `Work & Operational`, and `Governed Action & Continuity`), and discovered host environments enforcing `Discovery ≠ Eligibility` (`discovered_only` vs `eligible_bound`).
+- `Spine MCP` in `services/mcp-pool/src/registrations.ts` must remain dynamically bound (`allowedTenants: []`), never restricted to `["iw-customer-zero"]` (`ADR-2026-10-08-02`).
+
+### 29. 13-Domain Product Site Doors, Domain-Contextual Pricing & Domain-Driven Onboarding Invariant (Rule R29)
+- Product site navigation (`apps/marketing/lib/site-structure.ts`) is locked to 6 top-level items: `Home`, `Platform`, `Product`, `Solutions` (all 13 canonical domain doors), `Features`, and `Sign in` (never generic top-level `Pricing` or `Sign up`).
+- Pricing is strictly domain-contextual across 4 tiers (`Starter`, `Growth`, `Enterprise`, `Custom`) with integer-cent 20% annual math (`packages/workbench-config/src/domain-pricing-contract.ts`).
+- Onboarding (`apps/web/components/onboarding/discover-onboarding.tsx`, `apps/web/app/onboarding/page.tsx`, `apps/web/lib/auth/marketing-entry.ts`) derives the domain projection from `?solution=<slug>` / `?entry_domain=<slug>` / `?domain=<slug>` across all 13 canonical domains and MUST NOT render a manual role-picker radio grid (`input[type="radio"][name="work-role"]`).
+
+### 30. 13-Domain Workbench Single App Shell & Native Domain Views Invariant (Rule R30)
+- All 13 operational domain projections render inside a single `[data-testid="ia-app-shell"]` (`apps/web/components/shell/app-shell.tsx`) under the fixed sidebar (`Home`, `My Work`, `Work`, `Communications`, `Personal`, `Platform`, `Administration`).
+- Native domain views (`CSAtRiskView`, `ProductEngineeringDeploymentsView`, `ProductEngineeringCodeReviewsView`, `ProductEngineeringIncidentQueueView`) must remain bound in `apps/web/components/l1/domain-view-runtime-resolver.tsx` with zero generic stub fallbacks.
+
+### 31. Cross-Host Development Agent Continuity Plane & Thin Dot-Folder Invariant (Rule R31)
+- No coding agent (`antigravity`, `cursor`, `kiro`, `claude-code`, `codex`, `devin`, `opencode`, `windsurf`) starts or ends as a silo (`docs/canon/DEVELOPMENT-AGENT-CONTINUITY.md`).
+- Session start: run `pnpm continuity:read` (`node scripts/agent-continuity.mjs read`) to read `docs/continuity/LATEST-HANDOFF.md`, `$SPINE_VAULT/iw-spine-memory/LATEST.md`, and `origin/continuity/sessions:LATEST.md`.
+- Session end: run `pnpm continuity:handoff` (`node scripts/agent-continuity.mjs handoff`) to write a secret-redacted, home-path-redacted handoff to `docs/continuity/LATEST-HANDOFF.md` and sync a curated summary card to Supermemory (`containerTag: "spineworkspace"`).
+- All primary coding hosts (`antigravity`, `kiro`, `cursor`, `claude-code`, `codex`, `devin`, `opencode`, `windsurf`) must remain registered as first-class adapters in `config/hosts/host-adapters.json`. Per-IDE dot folders are thin projections of `.agents/` and `config/` — never isolated memory silos.
+

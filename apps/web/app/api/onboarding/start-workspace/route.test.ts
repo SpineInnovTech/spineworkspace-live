@@ -15,24 +15,17 @@ function request(body: unknown) {
 describe("durable role selection before discovery", () => {
   beforeEach(() => { upstream.fetch.mockReset(); vi.stubEnv("IW_GATEWAY_URL", "https://gateway.test.spineworkspace.com"); });
   afterEach(() => vi.unstubAllEnvs());
-  it("derives a permitted presentation default from the selected entry domain without a role form", async () => {
-    upstream.fetch.mockResolvedValueOnce(Response.json(identity))
-      .mockResolvedValueOnce(Response.json({ success: true }))
-      .mockResolvedValueOnce(Response.json({ ...identity, work_profile: { role: "sales-rep" }, allowed_domains: ["sales", "personal"] }));
-    const response = await routes.POST(request({ entryDomain: "sales" }));
-    expect(response.status).toBe(200);
-    expect(JSON.parse(upstream.fetch.mock.calls[1][1].body)).toEqual({ work_profile: { role: "sales-rep" } });
-  });
-  it("cannot turn a domain hint into a role the membership does not permit", async () => {
-    upstream.fetch.mockResolvedValueOnce(Response.json(identity));
-    const response = await routes.POST(request({ entryDomain: "finance" }));
-    expect(response.status).toBe(403);
-    expect(upstream.fetch).toHaveBeenCalledTimes(1);
-  });
   it("loads only role options allowed by verified membership", async () => {
     upstream.fetch.mockResolvedValue(Response.json(identity));
     const response = await routes.GET(new NextRequest("https://app.test/api/onboarding/start-workspace", { headers: { cookie: "DS=verified-session" } }));
     expect(await response.json()).toMatchObject({ availableWorkRoles: ["sales-rep", "personal"], workProfile: null });
+    expect(upstream.fetch.mock.calls[0][0]).toContain("/api/v1/auth/me");
+  });
+  it("prepares automatic entry without waiting for optional organization preferences", async () => {
+    upstream.fetch.mockResolvedValueOnce(Response.json(identity));
+    const response = await routes.GET(new NextRequest("https://app.test/api/onboarding/start-workspace?mode=entry", {headers:{cookie:"DS=verified-session"}}));
+    expect(response.status).toBe(200);
+    expect(upstream.fetch).toHaveBeenCalledTimes(1);
     expect(upstream.fetch.mock.calls[0][0]).toContain("/api/v1/auth/me");
   });
   it("auto-provisions workspace when a verified user has no tenant yet (EUJ-02)", async () => {
@@ -66,7 +59,7 @@ describe("durable role selection before discovery", () => {
       .mockResolvedValueOnce(Response.json({ ...identity, work_profile: { role: "sales-rep", projectionId: "sales" }, allowed_domains: ["sales", "personal"] }));
     const response = await routes.POST(request({ role: "sales-rep" }));
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ tenantId: "dynamic-tenant", next: "/work/domains/sales/dashboard" });
+    expect(await response.json()).toMatchObject({ tenantId: "dynamic-tenant", next: "/workspace/work/sales/dashboard" });
     expect(upstream.fetch.mock.calls[0][0]).toContain("/api/v1/auth/update");
     expect(upstream.fetch.mock.calls[0][1]).toMatchObject({ method: "PATCH", body: JSON.stringify({ work_profile: { role: "sales-rep" } }) });
     expect(new Headers(upstream.fetch.mock.calls[0][1].headers).get("authorization")).toBe("Bearer verified-session");
@@ -86,5 +79,28 @@ describe("durable role selection before discovery", () => {
     const response = await routes.POST(request({ role: "founder" }));
     expect(response.status).toBe(403);
     expect(await response.json()).toMatchObject({ error: "work_role_denied" });
+  });
+  it("accepts canonical entryDomain and routes directly to domain dashboard", async () => {
+    upstream.fetch
+      .mockResolvedValueOnce(Response.json({ success: true, work_profile: { role: "sales-rep", projectionId: "sales" } }))
+      .mockResolvedValueOnce(Response.json({ ...identity, work_profile: { role: "sales-rep", projectionId: "sales" }, allowed_domains: ["sales", "personal"] }));
+    const response = await routes.POST(request({ role: "sales-rep", entryDomain: "sales" }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      tenantId: "dynamic-tenant",
+      next: "/workspace/work/sales/dashboard",
+    });
+  });
+  it("rejects a domain hint that conflicts with the chosen role before writing", async () => {
+    const response = await routes.POST(request({ role: "sales-rep", entryDomain: "cs" }));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: "work_role_domain_mismatch" });
+    expect(upstream.fetch).not.toHaveBeenCalled();
+  });
+  it("rejects invalid entryDomain with 400 entry_domain_invalid", async () => {
+    const response = await routes.POST(request({ role: "sales-rep", entryDomain: "not-a-real-domain" }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: "entry_domain_invalid" });
+    expect(upstream.fetch).not.toHaveBeenCalled();
   });
 });

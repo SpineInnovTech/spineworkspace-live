@@ -1,20 +1,61 @@
-import Link from "next/link";
-import { ArrowRight, CheckCheck, Link2, Sparkles } from "lucide-react";
+import { LogIn, Network, PanelsTopLeft, ShieldCheck } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { WorkbenchShowcase } from "@/components/workbench-showcase";
-import { ROUTE_HERO } from "@/lib/route-content";
+import { HomeHeroPreview } from "@/components/home/home-hero-preview";
+import { MarketingClose } from "@/components/marketing/visual-sections";
+import { BentoCard, BentoGrid } from "@/components/ui/bento-grid";
 
 const STEPS = [
-  { title: "Connect the context", body: "Choose the account or decision. Bring its permitted records and evidence into view.", icon: Link2 },
-  { title: "Prepare with your Twin", body: "Ask what changed. Inspect the sources and refine a proposed next step.", icon: Sparkles },
-  { title: "Review and continue", body: "Apply the required approval. Track the observed result and keep the next checkpoint.", icon: CheckCheck },
+  {
+    title: "Create your workspace",
+    body: "Start from your solution page. Sign in or sign up with your team.",
+    Icon: LogIn,
+  },
+  {
+    title: "Connect your host",
+    body: "Use an authorized connection you already have, or connect your first host.",
+    Icon: Network,
+  },
+  {
+    title: "Start with useful context",
+    body: "Your first records open in the workbench while the rest sync in the background.",
+    Icon: PanelsTopLeft,
+  },
+  {
+    title: "Move work forward",
+    body: "Review your Twin’s next step, authorize the action and follow its result.",
+    Icon: ShieldCheck,
+  },
 ];
 export function HowItWorksPage() {
-  return <ProductFrame>
-    <PageHero hero={{ ...ROUTE_HERO["/how-it-works"], visualSlug: undefined }} />
-    <section className="ws-home-section" aria-label="The three-step workflow"><ol className="ws-simple-flow">{STEPS.map((step, index) => <li key={step.title}><div className="ws-simple-flow-icon"><step.icon size={23} aria-hidden="true" /><span>0{index + 1}</span></div><h2>{step.title}</h2><p>{step.body}</p></li>)}</ol></section>
-    <section className="ws-home-section" aria-labelledby="flow-preview"><div className="ws-section-intro"><h2 id="flow-preview">See each step in the workspace.</h2></div><div className="ws-demo-product"><WorkbenchShowcase /></div></section>
-    <section className="ws-final-cta ws-page-final-cta"><h2>Start with your team’s workflow.</h2><Link className="ws-btn ws-btn-primary" href="/get-started">Get started<ArrowRight size={16} aria-hidden="true" /></Link></section>
-  </ProductFrame>;
+  return (
+    <ProductFrame>
+      <PageHero
+        badge="How it works"
+        headline="From sign-in to your next step."
+        subhead="Your tools, context and team come together in one workspace."
+        primaryCta={{ label: "Get started", href: "/get-started" }}
+        secondaryCta={{ label: "Explore solutions", href: "/solutions" }}
+      />
+      <section className="px-5 pb-16 sm:px-8" aria-label="Getting started">
+        <div className="mx-auto max-w-[1180px]">
+          <BentoGrid className="lg:grid-cols-4">
+            {STEPS.map(({ title, body, Icon }) => (
+              <BentoCard
+                key={title}
+                name={title}
+                description={body}
+                Icon={Icon}
+                className="min-h-48"
+              />
+            ))}
+          </BentoGrid>
+          <div className="mt-10 overflow-hidden rounded-2xl border border-[#dce6f1] shadow-sm">
+            <HomeHeroPreview />
+          </div>
+        </div>
+      </section>
+      <MarketingClose />
+    </ProductFrame>
+  );
 }

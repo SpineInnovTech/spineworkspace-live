@@ -75,19 +75,33 @@ export interface ProjectionCanvasBinding {
   }): Promise<ProjectionCanvasQueryResult>;
 }
 
+async function readCloudflareEnv(): Promise<Record<string, unknown> | null> {
+  const existing = (globalThis as Record<symbol, { env?: Record<string, unknown> }>)[
+    Symbol.for("__cloudflare-context__")
+  ];
+  if (existing?.env) {
+    return existing.env;
+  }
+  if (process.env.NODE_ENV === "development" && !process.env.VITEST) {
+    return null;
+  }
+  try {
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const { env } = await getCloudflareContext({ async: true });
+    return (env as Record<string, unknown> | undefined) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The PROJECTION_CANVAS service binding when the worker has it — the
  * consolidated `op:"canvas"` read path calls this directly (one governed
  * query per view load) instead of going through the Request-shaped fetcher.
  */
 export async function resolveProjectionCanvasBinding(): Promise<ProjectionCanvasBinding | null> {
-  try {
-    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-    const { env } = await getCloudflareContext({ async: true });
-    return (env as { PROJECTION_CANVAS?: ProjectionCanvasBinding }).PROJECTION_CANVAS ?? null;
-  } catch {
-    return null;
-  }
+  const env = await readCloudflareEnv();
+  return (env as { PROJECTION_CANVAS?: ProjectionCanvasBinding } | null)?.PROJECTION_CANVAS ?? null;
 }
 
 function canvasResultResponse(result: ProjectionCanvasQueryResult): Response {
@@ -146,13 +160,8 @@ export function createProjectionCanvasFetcher(
 }
 
 async function readGatewayBindingFromCloudflareContext(): Promise<Fetcher | null> {
-  try {
-    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-    const { env } = await getCloudflareContext({ async: true });
-    return (env as { GATEWAY?: Fetcher }).GATEWAY ?? null;
-  } catch {
-    return null;
-  }
+  const env = await readCloudflareEnv();
+  return (env as { GATEWAY?: Fetcher } | null)?.GATEWAY ?? null;
 }
 
 /** @deprecated No-op; kept for test compatibility. */

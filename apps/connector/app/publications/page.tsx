@@ -1,16 +1,67 @@
-import { redirect } from "next/navigation";
-import { compatibilityDestination } from "@spineworkspace/workbench-config";
-export default async function CompatibilityPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(await searchParams)) {
-    if (Array.isArray(value)) value.forEach((entry) => query.append(key, entry));
-    else if (value !== undefined) query.append(key, value);
-  }
-  const destination = compatibilityDestination("connector", "/publications" + (query.size ? `?${query}` : ""));
-  const origin = process.env.WEB_APP_URL || process.env.NEXT_PUBLIC_WEB_URL || process.env.IW_APP_URL || process.env.NEXT_PUBLIC_IW_APP_URL || process.env.NEXT_PUBLIC_APP_URL;
-  if (destination && origin) {
-    const url = new URL(destination, origin);
-    if (url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname))) redirect(url.toString());
-  }
-  return <main><h1>Product entry unavailable</h1><p>Please try again later.</p></main>;
+"use client";
+
+import { useState } from "react";
+import { Badge, Button, LifecycleBadge, Panel } from "@spineworkspace/design-system";
+import { ConnectorSubpage } from "../../components/subpage";
+import { PUBLICATIONS, type Publication } from "../../lib/fixtures";
+
+const nextAction: Partial<Record<Publication["status"], string>> = {
+  draft: "Submit for review",
+  "in-review": "Approve",
+  approved: "Publish",
+  rejected: "Resubmit",
+};
+
+export default function PublicationsPage() {
+  const [publications, setPublications] = useState<Publication[]>(PUBLICATIONS);
+
+  const advance = (id: string) => {
+    setPublications((prev) =>
+      prev.map((p) => {
+        if (p.id !== id) return p;
+        if (p.status === "rejected") return { ...p, status: "in-review" as const };
+        const order: Publication["status"][] = ["draft", "in-review", "approved", "published"];
+        const idx = order.indexOf(p.status);
+        if (idx >= 0 && idx < order.length - 1) return { ...p, status: order[idx + 1] };
+        return p;
+      })
+    );
+  };
+
+  return (
+    <ConnectorSubpage
+      active="publications"
+      title="Publications"
+      description="Connector publishing workflow: draft → review → approved → published to the marketplace catalog."
+    >
+      <div className="space-y-3">
+        {publications.map((pub) => {
+          const action = nextAction[pub.status];
+          return (
+            <Panel key={pub.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-medium text-foreground">{pub.name}</p>
+                  <LifecycleBadge status={pub.status} />
+                </div>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  v{pub.version} · {pub.type} · {pub.publisher} · updated {pub.updated}
+                </p>
+                <div className="mt-1.5">
+                  <Badge variant="neutral">{pub.scopes} scopes</Badge>
+                </div>
+              </div>
+              {action ? (
+                <Button variant="secondary" onClick={() => advance(pub.id)}>
+                  {action}
+                </Button>
+              ) : (
+                <Badge variant="success">Live in catalog</Badge>
+              )}
+            </Panel>
+          );
+        })}
+      </div>
+    </ConnectorSubpage>
+  );
 }

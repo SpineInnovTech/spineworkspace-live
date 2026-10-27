@@ -54,15 +54,6 @@
   --iw-primary-soft: #EAF4FF;       /* Light blue tint — active pill, highlight boxes */
   --iw-primary-foreground: #FFFFFF; /* Text on primary backgrounds */
 
-  /* Public brand presentation, matched to the founder's ice-blue reference.
-     Opt-in values: authenticated surfaces retain their existing semantic theme. */
-  --iw-brand-navy: #0B1058;
-  --iw-brand-blue: #0866EE;
-  --iw-brand-blue-text: #0756C7;
-  --iw-brand-ice: #F4FAFF;
-  --iw-brand-body: #435477;
-  --iw-brand-border: #DCE6F3;
-
   /* ===== Status badges (exact from design image) ===== */
   /* "Needs review" — amber fill + dark amber text */
   --iw-warning: #F97316;            /* Warning icon, alert accent */

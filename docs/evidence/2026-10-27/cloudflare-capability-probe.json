@@ -1,0 +1,24 @@
+{
+  "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
+  "r2": {
+    "created": true,
+    "name": "spineworkspace-files-staging",
+    "managed_public_access": false,
+    "custom_domains": [],
+    "objects_written": false
+  },
+  "ai_gateway_probe": {
+    "success": false,
+    "model": "openai/gpt-4.1",
+    "gateway": "spineworkspace-ai-gateway",
+    "error": "Error: Cloudflare API error: POST /accounts/3b815e3cd31a7ce892c2c65ea8873387/ai/run returned HTTP 402: 2021: Insufficient balance; add money to your gateway or use BYOK"
+  },
+  "byok_providers_configured": 0,
+  "managed_pipelines": 0,
+  "managed_streams": 0,
+  "managed_sinks": 0,
+  "mcp_portals": 0,
+  "portal_servers": 0,
+  "workers_published": false,
+  "portal_policy_or_dns_changed": false
+}

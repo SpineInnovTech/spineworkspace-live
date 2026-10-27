@@ -7,7 +7,7 @@ import { MyWorkWorkbench } from "./my-work-workbench";
 const destination = {
   id: "my-work",
   label: "My Work",
-  href: "/work",
+  href: "/workspace/my-work",
   group: "my-work",
 } as never;
 

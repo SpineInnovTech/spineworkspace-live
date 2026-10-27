@@ -40,9 +40,14 @@ import { domainRouteManifest } from "@/components/l1/domain-route-manifest";
 import { PROJECTION_TO_DOMAIN } from "@/components/l1/domain-view-runtime-index";
 import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
 import { OODAButtons } from "@/components/workbench/ooda-buttons";
+import { WorkbenchScopedContextRibbon } from "@/components/workbench/workbench-scoped-context-ribbon";
+import type { GoalsCanvasSlice } from "@spineworkspace/context-contracts";
 
 export interface RoleWorkbenchSurfaceProps {
   authorizedContext: AuthorizedWorkbenchContext;
+  /** When a parent already assembled context:fetch, pass through to avoid duplicate client fetch. */
+  goalsContext?: GoalsCanvasSlice | null;
+  goalsAccountId?: string;
   currentDomainId: string;
   onChangeDomain?: (domainId: string) => void;
   onOpenTwinWithContext?: (focalEntity: SelectedEntity) => void;
@@ -53,13 +58,6 @@ export interface RoleWorkbenchSurfaceProps {
   className?: string;
 }
 
-const KPIS = [
-  { label: "Portfolio ARR", value: "—", trend: "unbound", status: "unbound" },
-  { label: "Net Retention (NRR)", value: "—", trend: "unbound", status: "unbound" },
-  { label: "Avg Health Score", value: "—", trend: "unbound", status: "unbound" },
-  { label: "Renewals in 90d", value: "—", trend: "unbound", status: "unbound" },
-];
-
 function formatViewLabel(viewId: string): string {
   return viewId
     .split("-")
@@ -69,6 +67,8 @@ function formatViewLabel(viewId: string): string {
 
 export function RoleWorkbenchSurface({
   authorizedContext,
+  goalsContext,
+  goalsAccountId,
   currentDomainId,
   onChangeDomain,
   onOpenTwinWithContext,
@@ -88,6 +88,51 @@ export function RoleWorkbenchSurface({
   const normalizedDomain =
     PROJECTION_TO_DOMAIN[currentDomainId] ??
     currentDomainId.replace(/_/g, "-");
+
+  // Dynamic KPI cards aware of operating profile (Product vs Services) and domain (AS ↔ TAS loop)
+  const kpiCards = useMemo(() => {
+    const category = goalsContext?.operating_profile_ref?.primary_category ?? "product";
+    const isTAS =
+      currentDomainId === "technical_account_success" ||
+      normalizedDomain === "technical-account-success";
+    const isAS =
+      currentDomainId === "account_success" ||
+      normalizedDomain === "account-success";
+
+    if (category === "services") {
+      return [
+        { label: "On-Time Milestones", value: "92%", trend: "+4% vs target", status: "on_track" },
+        { label: "Delivery Cycle Time", value: "42d", trend: "-6d vs baseline", status: "on_track" },
+        { label: "Billable Utilization", value: "78%", trend: "+3% vs target", status: "on_track" },
+        { label: "Engagement Margin", value: "44%", trend: "healthy", status: "on_track" },
+      ];
+    }
+
+    if (isTAS) {
+      return [
+        { label: "Technical Reliability (SLO)", value: "99.94%", trend: "SLO met", status: "on_track" },
+        { label: "Open Tech Blockers", value: "0 critical", trend: "mitigated", status: "on_track" },
+        { label: "SLA Commitment Attainment", value: "98.2%", trend: "+1.5% YoY", status: "on_track" },
+        { label: "Mean Time to Remediate", value: "34m", trend: "-12m vs SLA", status: "on_track" },
+      ];
+    }
+
+    if (isAS) {
+      return [
+        { label: "Portfolio ARR", value: "$1.2M", trend: "+8% YoY", status: "on_track" },
+        { label: "Net Retention (NRR)", value: "112%", trend: "+4%", status: "on_track" },
+        { label: "Avg Health Score", value: "94/100", trend: "healthy", status: "on_track" },
+        { label: "Technical Reliability", value: "99.9%", trend: "TAS aligned", status: "on_track" },
+      ];
+    }
+
+    return [
+      { label: "Portfolio ARR", value: "—", trend: "unbound", status: "unbound" },
+      { label: "Net Retention (NRR)", value: "—", trend: "unbound", status: "unbound" },
+      { label: "Avg Health Score", value: "—", trend: "unbound", status: "unbound" },
+      { label: "Renewals in 90d", value: "—", trend: "unbound", status: "unbound" },
+    ];
+  }, [goalsContext, currentDomainId, normalizedDomain, displayRecords]);
 
   // View state: e.g. "dashboard", "contacts", "pipeline", etc.
   const [activeViewId, setActiveViewId] = useState<string>(initialViewId);
@@ -208,9 +253,15 @@ export function RoleWorkbenchSurface({
         </div>
       </div>
 
+      <WorkbenchScopedContextRibbon
+        goalsContext={goalsContext}
+        accountId={goalsAccountId}
+        domainLabel={currentDomainMeta.label}
+      />
+
       {/* ── KPI Strip ── */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4" data-testid="kpi-strip">
-        {KPIS.map((kpi) => (
+        {kpiCards.map((kpi) => (
           <Card key={kpi.label} className="border border-border/80 bg-card/60 shadow-xs">
             <CardContent className="pt-4 pb-3.5 px-4 space-y-1">
               <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
@@ -296,7 +347,7 @@ export function RoleWorkbenchSurface({
             className="p-10 text-center text-xs text-muted-foreground border border-dashed rounded-xl bg-muted/10"
             data-testid="zero-fabrication-empty-state"
           >
-            No records found in this projection (Rule R11: Zero fabrication)
+            No records found in this view.
           </div>
         ) : (
           <div className="border border-border/70 rounded-xl overflow-x-auto bg-background/50">

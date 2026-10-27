@@ -1,31 +1,17 @@
 # ────────────────────────────────────────────────────────────────────────
-# Manual Cloudflare frontend Worker release
+# Manual Cloudflare Pages release
 #
 # Production publishing is deliberately impossible from push events. A
 # production release must be dispatched from main, explicitly confirmed,
-# carry validation evidence, and pass the protected production environment.
+# carry test-release evidence, and pass the protected production environment.
 # ────────────────────────────────────────────────────────────────────────
-name: Release Frontend Workers Manually
+name: Release Pages Manually
 
 on:
   workflow_dispatch:
     inputs:
-      operation:
-        description: "Release a validated build or explicitly restore its recorded previous version"
-        required: true
-        default: release
-        type: choice
-        options: [release, rollback]
-      expected_active_version:
-        description: "Production publish/rollback: exact currently active Worker version UUID"
-        required: false
-        type: string
-      rollback_run_id:
-        description: "Rollback only: successful frontend release run containing its retained receipt"
-        required: false
-        type: string
       target:
-        description: "Frontend Worker application"
+        description: "Pages application"
         required: true
         default: web
         type: choice
@@ -35,11 +21,16 @@ on:
       environment:
         description: "Release surface"
         required: true
-        default: dev
+        default: preview
         type: choice
         options:
-          - dev
+          - preview
           - production
+      branch_label:
+        description: "Preview label; ignored for production"
+        required: false
+        default: preview
+        type: string
       dry_run:
         description: "Build and validate only; do not publish"
         required: true
@@ -51,17 +42,16 @@ on:
         default: false
         type: boolean
       test_release_evidence:
-        description: "Required for production: development validation run URL or change record"
+        description: "Required for production: validated preview run URL or change record"
         required: false
         type: string
 
 concurrency:
-  group: frontend-worker-release-${{ inputs.target }}-${{ inputs.environment }}
+  group: pages-release-${{ inputs.target }}-${{ inputs.environment }}
   cancel-in-progress: false
 
 permissions:
   contents: read
-  actions: read
 
 env:
   NODE_VERSION: "22"
@@ -71,13 +61,10 @@ jobs:
     name: ${{ inputs.dry_run == true && 'Preflight' || 'Release' }} ${{ inputs.target }} to ${{ inputs.environment }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: ${{ inputs.environment == 'production' && 'production' || 'dev' }}
+    environment: ${{ inputs.environment == 'production' && 'production' || 'test' }}
     steps:
       - name: Checkout selected release commit
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -91,23 +78,10 @@ jobs:
       - name: Enforce manual deployment policy
         run: node scripts/check-deployment-policy.mjs
 
-      - name: Validate operation
-        env:
-          OPERATION: ${{ inputs.operation }}
-          RELEASE_ENVIRONMENT: ${{ inputs.environment }}
-        run: |
-          if [ "$OPERATION" = rollback ] && [ "$RELEASE_ENVIRONMENT" != production ]; then
-            echo "::error::Receipt-based rollback is a production operation."
-            exit 1
-          fi
-
       - name: Validate production authorization
         if: ${{ inputs.environment == 'production' }}
         env:
           TEST_RELEASE_EVIDENCE: ${{ inputs.test_release_evidence }}
-          EXPECTED_VERSION: ${{ inputs.expected_active_version }}
-          OPERATION: ${{ inputs.operation }}
-          ROLLBACK_RUN_ID: ${{ inputs.rollback_run_id }}
         run: |
           if [ "$GITHUB_REF" != "refs/heads/main" ]; then
             echo "::error::Production releases must be dispatched from main."
@@ -118,71 +92,60 @@ jobs:
             exit 1
           fi
           if [ -z "$TEST_RELEASE_EVIDENCE" ]; then
-            echo "::error::Production releases require development validation evidence."
+            echo "::error::Production releases require validated preview evidence."
             exit 1
           fi
-
-          if [ "${{ inputs.dry_run }}" != true ] && ! [[ "$EXPECTED_VERSION" =~ ^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$ ]]; then
-            echo "::error::Production activation requires the exact expected active Worker version."
-            exit 1
-          fi
-          if [ "$OPERATION" = rollback ] && { [ "${{ inputs.dry_run }}" = true ] || ! [[ "$ROLLBACK_RUN_ID" =~ ^[0-9]+$ ]]; }; then
-            echo "::error::Explicit rollback requires a release receipt run ID and dry_run=false."
-            exit 1
-          fi
-
-      - name: Download recorded rollback receipt
-        if: ${{ inputs.operation == 'rollback' }}
-        uses: actions/download-artifact@v4
-        with:
-          name: frontend-release-${{ inputs.target }}
-          path: /tmp/frontend-rollback
-          run-id: ${{ inputs.rollback_run_id }}
-          github-token: ${{ github.token }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build and publish selected frontend Worker
+      - name: Build web
+        if: ${{ inputs.target == 'web' }}
+        run: pnpm --filter @spineworkspace/web build
         env:
-          COMPONENT: pages # compatibility selector in the shared release runner
-          PAGES_TARGET: ${{ inputs.target }}
-          ENVIRONMENT: ${{ inputs.environment }}
-          DRY_RUN: ${{ inputs.dry_run }}
-          FRONTEND_OPERATION: ${{ inputs.operation }}
-          FRONTEND_RELEASE_SHA: ${{ github.sha }}
-          FRONTEND_EXPECTED_ACTIVE_VERSION: ${{ inputs.expected_active_version }}
-          FRONTEND_RELEASE_RECEIPT: /tmp/frontend-release/receipt.json
-          FRONTEND_ROLLBACK_RECEIPT: /tmp/frontend-rollback/receipt.json
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NEXT_PUBLIC_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
           NEXT_PUBLIC_STREAM_URL: ${{ secrets.VITE_STREAM_URL }}
           NEXT_PUBLIC_POSTHOG_KEY: ${{ secrets.VITE_POSTHOG_KEY }}
           NEXT_PUBLIC_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
           NEXT_PUBLIC_LANDING_URL: ${{ secrets.VITE_LANDING_URL }}
           NEXT_PUBLIC_DESCOPE_PROJECT_ID: ${{ secrets.VITE_DESCOPE_PROJECT_ID }}
-        run: bash scripts/circleci/publish-surface.sh
 
-      - name: Read current production source and expected version after preflight
-        if: ${{ inputs.environment == 'production' && inputs.dry_run == true }}
+      - name: Build marketing
+        if: ${{ inputs.target == 'marketing' }}
+        run: pnpm --filter @spineworkspace/marketing build
+
+      - name: Publish selected Pages application
+        if: ${{ inputs.dry_run != true }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/release/frontend-release.mjs inspect "${{ inputs.target }}"
+        run: |
+          if [ "${{ inputs.environment }}" = "production" ]; then
+            branch="main"
+          else
+            raw="${{ inputs.branch_label }}"
+            branch=$(echo "$raw" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | cut -c1-28)
+            if [ -z "$branch" ] || [ "$branch" = "main" ] || [ "$branch" = "production" ]; then
+              branch="preview-$(echo "$GITHUB_SHA" | cut -c1-7)"
+            fi
+          fi
 
-      - name: Retain frontend source, artifact and rollback receipt
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: frontend-release-${{ inputs.target }}
-          path: /tmp/frontend-release/receipt.json
-          if-no-files-found: ignore
-          retention-days: 90
+          if [ "${{ inputs.target }}" = "web" ]; then
+            project="spineworkspace"
+            output="apps/web/out"
+          else
+            project="spineworkspace-marketing"
+            output="apps/marketing/out"
+          fi
+
+          pnpm exec wrangler pages deploy "$output" \
+            --project-name="$project" \
+            --branch="$branch" \
+            --commit-dirty=true
 
       - name: Release summary
         run: |
-          echo "## Frontend Worker Release" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Pages Release" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Target:** ${{ inputs.target }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Environment:** ${{ inputs.environment }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Mode:** ${{ inputs.dry_run == true && 'dry run' || 'published' }}" >> "$GITHUB_STEP_SUMMARY"

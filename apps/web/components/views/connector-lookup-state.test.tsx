@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PlatformClientError } from "@/lib/platform/client";
-import PlatformDynamicPage from "@/app/(workspace)/platform/_components/platform-section";
+import PlatformDynamicPage from "@/app/platform/[section]/page";
 import { ConnectorMarketplace } from "./connector-marketplace";
 
 const state = vi.hoisted(() => ({

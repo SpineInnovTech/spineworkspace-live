@@ -7,7 +7,7 @@
 import { useState } from "react";
 import {
   DollarSign,
-  TrendingUp,
+  TrendingUp, 
   BarChart3,
   Users,
   Globe,
@@ -17,7 +17,7 @@ import {
   ArrowDownRight} from "lucide-react";
 import {
   AreaChart,
-  Area,
+  Area, 
   XAxis,
   YAxis,
   CartesianGrid,

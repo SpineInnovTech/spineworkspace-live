@@ -281,6 +281,22 @@ describe("SQL Migrations Convergence & Schema Validation", () => {
     });
   });
 
+  describe("Goals-Based Organization (107 migration)", () => {
+    it("constructs organization operating profile contract fields", () => {
+      const profile = {
+        profile_id: "opp_ten_01_v1",
+        tenant_id: "ten_01",
+        version: 1,
+        primary_category: "product" as const,
+        active_categories: ["product" as const],
+        owner_id: "usr_owner",
+        effective_from: "2026-10-24T00:00:00Z",
+      };
+      expect(profile.primary_category).toBe("product");
+      expect(profile.active_categories).toContain("product");
+    });
+  });
+
   describe("Memory, Continuity & Reconciliation (084 migration)", () => {
     it("validates 3 memory scopes and continuity run verification lifecycle", () => {
       const scope: MemoryVisibilityScope = "TENANT_WIDE";

@@ -1,4 +1,4 @@
-/** UI task status on /work/tasks — maps to canonical spine.work_records.status. */
+/** UI task status on /workspace/tasks — maps to canonical spine.work_records.status. */
 export type TaskUiStatus = "todo" | "in_progress" | "review" | "blocked" | "done";
 
 export function mapTaskStatusToSpineStatus(status: TaskUiStatus): string {

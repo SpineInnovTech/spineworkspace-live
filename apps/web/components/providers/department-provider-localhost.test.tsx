@@ -12,8 +12,9 @@ import {
 import type { ResolvedProjectionProfile } from "@spineworkspace/workbench-config";
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/work/tickets",
+  usePathname: () => "/workspace/work/tickets",
   useParams: () => ({ view: ["tickets"] }),
+  useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
 }));
 

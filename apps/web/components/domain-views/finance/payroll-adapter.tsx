@@ -11,7 +11,7 @@ import {
   SignalPill,
   formatEntityCurrency,
   formatShortDate,
-  metadataDate,
+  metadataDate, 
   metadataText,
   signalsForEntity} from "./shared";
 

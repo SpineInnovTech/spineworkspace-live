@@ -1,0 +1,47 @@
+{
+  "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
+  "database": {
+    "name": "spineworkspace-spine-test",
+    "id": "6d70293f-713a-4545-98be-0f45a3b339d4"
+  },
+  "status_kv": {
+    "name": "spineworkspace-connector-status-test",
+    "id": "ef7c584a2a354e94b840a8e1b72b58be"
+  },
+  "idempotency_kv": {
+    "name": "spineworkspace-mcp-idempotency-test",
+    "id": "19913b31b1c04e53bf009e521ed2d30c"
+  },
+  "sync_queue": {
+    "name": "connector-sync-test",
+    "id": "68a6de91534243b1a7fbafa09725efc3"
+  },
+  "changed_configs": [
+    "services/continuity/wrangler.toml",
+    "services/capability/wrangler.toml",
+    "services/mcp-connector/wrangler.toml",
+    "services/workflow/wrangler.toml",
+    "services/govern/wrangler.toml",
+    "services/gateway/wrangler.toml",
+    "services/context-fetch/wrangler.toml",
+    "services/loader/wrangler.toml",
+    "services/one-access/wrangler.toml",
+    "services/tenants/wrangler.toml",
+    "services/knowledge/wrangler.toml",
+    "services/spine/wrangler.toml",
+    "services/webhook-ingress/wrangler.toml",
+    "services/pipeline/wrangler.toml",
+    "services/intelligence/wrangler.toml",
+    "services/normalizer/wrangler.toml",
+    "services/connector/wrangler.toml",
+    "services/context/wrangler.toml",
+    "services/iw-agent-runtime/wrangler.toml",
+    "services/core-engine/wrangler.toml",
+    "services/connector-sync/wrangler.toml"
+  ],
+  "workers_published": false,
+  "schema_applied": true,
+  "scheduler_armed": false,
+  "schema_receipt": "docs/evidence/2026-10-27/test-onboarding-schema-receipt.json",
+  "all_16_application_tables_empty": true
+}

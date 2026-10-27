@@ -28,3 +28,10 @@ describe("host discovery response contract", () => {
     expect((await response.json()).hosts[0]).toMatchObject({ id: "chatgpt", status: "declared" });
   });
 });
+
+it("displays canonical OAuth receipt counts without claiming other host resources were discovered", async()=>{
+ upstream.mockResolvedValue(Response.json({hosts:[{id:"openai-chatgpt",kind:"ai-host",state:"reported",attestation:"oauth_exchange",summary:{mcp_servers:1,capabilities:1}}]}));
+ const response=await GET(request());expect(response.status).toBe(200);
+ const body=await response.json();expect(body.hosts[0]).toMatchObject({id:"openai-chatgpt",mcpServers:1,skills:null,plugins:null,agents:null});
+ expect(body.resources.map((r:{type:string})=>r.type)).toEqual(["mcp_server"]);
+});

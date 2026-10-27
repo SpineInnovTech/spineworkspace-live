@@ -60,7 +60,7 @@ describe("Recovered Customer Success dashboard", () => {
     expect(screen.queryByTestId("projection-record-list")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Log Activity/ }));
     expect(state.push).toHaveBeenCalledWith(
-      "/work/domains/customer-success/engagement-log?scope=team&team=t1&entity=a1&workId=w1"
+      "/workspace/work/account-success/engagement-log?scope=team&team=t1&entity=a1&workId=w1"
     );
   });
   it("does not turn unrelated record counts into business KPI values or invent accounts", () => {

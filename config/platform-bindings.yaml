@@ -5,30 +5,28 @@
 
 version: 1
 
-# Current operating decision: development and production only. Local is a dev
-# execution mode. Dormant test/UAT files remain reference inputs for future use.
-deployment_policy:
-  active_environments: [dev, prod]
-  aliases:
-    local: dev
-    development: dev
-    production: prod
-    external: prod
-    external-users: prod
-    external_users: prod
-  # Offline/reference compilation remains available without advertising or
-  # enabling these old deployment lanes.
-  reference_public_sites:
-    local: dev
-    uat: test
-    staging: test
-
 environment_picker:
+  - spine_env: local
+    label: Local
+    deployment: local
+    public_sites_env: dev
+    note: Mock gateway :8786, web :3000 — set SPINE_LOCAL_DEV=true
   - spine_env: dev
     label: Development
     deployment: local
     public_sites_env: dev
-    note: Local development; no parallel test Worker mesh
+  - spine_env: test
+    label: Test
+    deployment: cloudflare-test
+    public_sites_env: test
+  - spine_env: uat
+    label: UAT
+    deployment: cloudflare-uat
+    public_sites_env: test
+  - spine_env: staging
+    label: Staging
+    deployment: cloudflare-uat
+    public_sites_env: test
   - spine_env: prod
     label: Production
     deployment: cloudflare-prod
@@ -61,8 +59,6 @@ url_rules:
   platform_api_url:
     - else_ref: services.gateway.url
 
-  # Canonical authenticated frontend; legacy UI adapters consume WEB_APP_URL.
-  # auth_url and MCP bindings retain their identity/protocol ownership.
   web_url:
     - if: { env: [local, dev], local_dev_ports: true }
       then_ref: url_literals.local.web

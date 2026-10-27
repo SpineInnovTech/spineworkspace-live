@@ -58,7 +58,7 @@ All CLI subprocess bridges (`child_process`, `execSync`, `wrangler d1 execute`) 
 | View / Mode | Component / Engine | Backing Projection Contract | Degraded / Missing-Provider Behavior |
 | :--- | :--- | :--- | :--- |
 | **Account 360 (`view:account-360`)** | `executeFederatedProjection` + `evaluateWorkbenchProjectionCoverage` | `ACCOUNT_360_COVERAGE_CONTRACT` (`customer`, `work`, `commercial`, `communications`) | Explicitly reports `missingRequiredDomains` (e.g. `commercial` when Stripe/billing is not connected) and never fabricates unavailable domain slices. |
-| **Eight Workbench modes** (`Workbench`, `Table`, `Canvas`, `Documents`, `Graph`, `Analytics`, `Automations`, `Twin`) | `ProjectionRouteRuntime → WorkRegionSlots`; recovered mode bar supplies presentation only | Gateway-authorized projection/profile + selected-context fetch; existing capability-plan invoke/approve/readback | URL hints preserve context but grant no access. Missing analytics, workflows, Work binding or event feed stay explicitly unavailable. Document drafts are local and isolated by tenant/workspace/principal/view/entity/Work/scope. |
+| **Synchronized Workbench Modes** (`Table`, `Canvas`, `Graph`, `Documents`, `Twin`) | `apps/web/components/workbench/blueprint/*` | Shared `activeAccountId` + `workId` continuity state bound to `GET / POST /api/twin/work` | Preserves exact selected account (`16dd7e67-9247-4f30-9342-5cd322f17bb1`) and active `work_id` across mode switches and session recovery. |
 | **My Twin — Approvals & Execution** | `POST /api/capability/prepare` $\rightarrow$ `POST /api/capability/execute` $\rightarrow$ `POST /api/capability/verify-receipt` | Live tenant connection grants (`platform.connector_connections`) + HMAC receipt verification | Rejects unauthorized capabilities (`denied`), blocks unapproved consequential writes (`approval_required`), and displays reconciled external provider links (`commentHtmlUrl`). |
 
 ---
@@ -72,26 +72,3 @@ All CLI subprocess bridges (`child_process`, `execSync`, `wrangler d1 execute`) 
 | **Neon Postgres Business Context Spine** | `ep-floral-mode-awdkcrir` (`us-east-1`) | Active / Verified | Stages 2, 4, 5, 6, 7, 8 (`spine.account`, `spine.work_records`, `spine.decision_records`, `platform.connector_connections`) |
 | **Cloudflare D1 Operational Store** | `integratewise-spine-test` (`a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1`) | Active / Verified | Stages 1, 3, 4, 5, 6, 7, 8 (`tenant_connections`, `spine_entities`, `active_work_context`, `action_runs`, `action_audit`, `execution_reconciliations`) |
 | **External SaaS Provider (GitHub Issues API)** | `https://api.github.com/repos/SpineInnovLabs/spineworkspace-live/issues/65` | Active / Verified | Stage 6 (HTTPS mutation + independent `GET` readback + `409` replay rejection) & Stage 7 (reconciled receipt) |
-
-
-## Workbench recovery integration and retirement authority — 24 October 2026
-
-The founder named in `.github/CODEOWNERS` owns integration across the shell,
-canonical runtime, view bindings, tokens and release guards. Parallel contributors
-use isolated worktrees with bounded file ownership; the integration owner applies
-and verifies their patches together. Compatibility re-exports are intentional.
-An active feature may be retired only with an explicit migration, preserved legacy
-entrypoints and passing replacement checks in `test:workbench-recovery`.
-
-The existing manual **Release Frontend Workers Manually** workflow on `main` is
-the normal production frontend publisher. Other entrypoints validate or delegate.
-It requires an immutable source SHA, affected preservation checks, committed source,
-source ancestry, artifact/config fingerprints, the expected active Worker version,
-a fresh pre-activation comparison and a retained rollback receipt. Dev/prod are the
-active environments; older TEST evidence below records historical executions.
-
-GitHub reports `main` protected. Detailed review/required-check rules returned 403
-through the connected app; CODEOWNERS and workflow source do not prove those rules
-are enforced. Verify repository settings before declaring that external protection
-complete. Preserve the deployed `41595b843` ancestry when reconciling the nine commits
-that were ahead of `main`; do not replace them with an older main build.

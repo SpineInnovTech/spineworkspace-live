@@ -13,7 +13,8 @@
     "@neondatabase/serverless": "^0.10.4",
     "@spineworkspace/adapters": "workspace:*",
     "@spineworkspace/spine-entities": "workspace:*",
-    "hono": "^4.12.4",
+    "@spineworkspace/spine-schema": "workspace:*",
+    "hono": "^4.13.11",
     "zod": "^3.24.0",
     "postgres": "^3.4.5"
   },

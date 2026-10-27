@@ -95,6 +95,7 @@ import {
 } from "./context-invalidation.js";
 import { resolveActiveTenant } from "./resolve-active-tenant.js";
 import type { ContextAssemblyTrace } from "@spineworkspace/context-contracts";
+import { loadGoalsCanvasSlice } from "./goals-context-loader.js";
 
 export { resolveActiveTenant } from "./resolve-active-tenant.js";
 
@@ -1501,6 +1502,7 @@ export function createD1ContextFetchPorts(
         canonicalResult,
         workRootResult,
         rankingSignals,
+        goalsContext,
       ] = await Promise.all([
         loadExternalIdentities(env.DB, plan.tenantId, entityIds),
         loadSourceLinks(env.DB, plan.tenantId, entityIds),
@@ -1510,6 +1512,7 @@ export function createD1ContextFetchPorts(
         loadCanonicalSpine(env, plan),
         loadWorkRoot(env.DB, plan),
         loadSignals(env.DB, plan.tenantId, entityIds, now),
+        loadGoalsCanvasSlice(env, plan),
       ]);
       let memory = loadedMemory.memory;
       const memoryGroundingSources = loadedMemory.sources;
@@ -1828,6 +1831,7 @@ export function createD1ContextFetchPorts(
         ...(canonicalResult.canonicalSpine
           ? { canonicalSpine: canonicalResult.canonicalSpine }
           : {}),
+        goalsContext,
       };
     },
 

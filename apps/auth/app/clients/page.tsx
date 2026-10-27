@@ -1,16 +1,40 @@
-import { redirect } from "next/navigation";
-import { compatibilityDestination } from "@spineworkspace/workbench-config";
-export default async function CompatibilityPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(await searchParams)) {
-    if (Array.isArray(value)) value.forEach((entry) => query.append(key, entry));
-    else if (value !== undefined) query.append(key, value);
-  }
-  const destination = compatibilityDestination("auth", "/clients" + (query.size ? `?${query}` : ""));
-  const origin = process.env.WEB_APP_URL || process.env.NEXT_PUBLIC_WEB_URL || process.env.IW_APP_URL || process.env.NEXT_PUBLIC_IW_APP_URL || process.env.NEXT_PUBLIC_APP_URL;
-  if (destination && origin) {
-    const url = new URL(destination, origin);
-    if (url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname))) redirect(url.toString());
-  }
-  return <main><h1>Product entry unavailable</h1><p>Please try again later.</p></main>;
+import { Badge, Button } from "@spineworkspace/one-access-ui";
+import { SubPage, DataTable } from "../../components/subpage";
+import { CLIENT_APPS } from "../../lib/fixtures";
+
+export default function ClientsPage() {
+  return (
+    <SubPage
+      title="Approved client registry"
+      description="Applications permitted to request scoped access through the central portal."
+    >
+      <DataTable
+        columns={["Application", "Client ID", "Host", "Scopes", "Status", "Grants", ""]}
+        rows={CLIENT_APPS.map((c) => [
+          <span key="n" className="font-medium text-foreground">
+            {c.name}
+          </span>,
+          <code key="id" className="font-mono text-xs text-muted-foreground">
+            {c.clientId}
+          </code>,
+          c.host,
+          <span key="s" className="text-xs text-muted-foreground">
+            {c.scopes.length} scopes
+          </span>,
+          <Badge
+            key="st"
+            variant={
+              c.status === "active" ? "success" : c.status === "pending" ? "info" : "neutral"
+            }
+          >
+            {c.status}
+          </Badge>,
+          c.grants,
+          <Button key="a" variant="ghost" className="h-8 px-2 text-xs">
+            Manage
+          </Button>,
+        ])}
+      />
+    </SubPage>
+  );
 }

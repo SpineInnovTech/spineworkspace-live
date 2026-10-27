@@ -8,7 +8,7 @@ import type {
 import {
   ContinuityRail,
   NOT_AVAILABLE,
-  SignalPill,
+  SignalPill, 
   metadataText,
   signalsForEntity} from "./shared";
 

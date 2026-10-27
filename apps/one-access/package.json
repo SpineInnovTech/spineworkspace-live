@@ -16,8 +16,7 @@
     "@spineworkspace/contracts": "workspace:*",
     "@spineworkspace/spine-schema": "workspace:*",
     "@spineworkspace/kernel": "workspace:*",
-    "@spineworkspace/design-system": "workspace:*",
-    "@spineworkspace/workbench-config": "workspace:*"
+    "@spineworkspace/design-system": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
@@ -26,9 +25,5 @@
     "typescript": "^5.4.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^15.5.24"
-  },
-  "spineworkspace": {
-    "role": "service-with-ui-compatibility",
-    "frontendOwner": "@spineworkspace/web"
   }
 }

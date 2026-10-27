@@ -339,7 +339,7 @@ service = "spineworkspace-hermes-test"
 [[env.test.d1_databases]]
 binding = "D1"
 database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 [[env.test.ai_search_namespaces]]
 binding = "AI_SEARCH"
@@ -460,26 +460,25 @@ bindings = [
   { name = "HANDOFF_TIMEOUT", class_name = "HandoffTimeoutDO" }
 ]
 
-# Free-plan DOs require new_sqlite_classes; migrations are not env-inherited.
 [[env.prod.migrations]]
-tag = "v1-handoff-timeout-do-sqlite"
-new_sqlite_classes = ["HandoffTimeoutDO"]
+tag = "v1-handoff-timeout-do"
+new_classes = ["HandoffTimeoutDO"]
 
 [[env.prod.services]]
 binding = "CONNECTOR"
-service = "connector-prod"
+service = "spineworkspace-connector"
 
 [[env.prod.services]]
 binding = "WORKFLOW"
-service = "workflow-prod"
+service = "spineworkspace-workflow"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
-service = "knowledge-prod"
+service = "spineworkspace-knowledge"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "pipeline-prod"
+service = "spineworkspace-pipeline"
 
 [[env.prod.services]]
 binding = "CAPABILITY_GOVERN"

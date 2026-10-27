@@ -42,20 +42,20 @@ service = "spineworkspace-integration-management-mcp"
 
 [env.test]
 name = "govern-test"
-account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
+account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 vars = { ENVIRONMENT = "test", SERVICE_NAME = "govern" }
 
 [[env.test.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 # Bindings are non-inheritable in Wrangler environments. Match connector-test's
 # EDGE_DB so Governance resolves the same tenant_connections state.
 [[env.test.d1_databases]]
 binding = "CONNECTIONS_DB"
 database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 [[env.test.services]]
 binding = "INTEGRATION_MANAGEMENT"

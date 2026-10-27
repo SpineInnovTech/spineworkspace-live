@@ -14,6 +14,7 @@ import {
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { hostObservationEnvelope } from "./host-observation";
 import type {
   ContextExchangeMode,
   ContinuityFact,
@@ -22,9 +23,7 @@ import type {
   WorkbenchContinuityResponse,
 } from "@spineworkspace/types";
 import {
-  completeManagedConnectionChain,
   isManagedConnectionRef,
-  projectHostConnector,
   workbenchSurfaceForEntity,
 } from "@spineworkspace/types";
 import type { Bindings, Log } from "./handlers/tools";
@@ -62,6 +61,9 @@ import {
 
 export interface ContinuityBridgeActor {
   tenant_id: string;
+  organization_id?: string;
+  client_id?: string;
+  account_id?: string;
   /** Resolved at the trust boundary. Governed actions require it. */
   workspace_id?: string;
   user_id: string;
@@ -415,6 +417,14 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
       target_layer: { type: "string", enum: ["personal", "organisational", "entity"] },
       target_entity_type: { type: "string" },
       target_entity_id: { type: "string" },
+      source_plane: { type: "string", enum: ["host", "agent", "twin"] },
+      host: { type: "string", maxLength: 120, description: "Reported host label; verified identity is resolved by the server." },
+      provider: { type: "string", pattern: "^[a-z0-9][a-z0-9_-]{0,119}$" },
+      provider_object_type: { type: "string", maxLength: 120 },
+      provider_object_id: { type: "string", minLength: 1, maxLength: 500 },
+      capability_id: { type: "string", maxLength: 160 },
+      observed_at: { type: "string", format: "date-time" },
+      observation: { type: "object", additionalProperties: true, description: "Source observation for governed review. Never include credentials." },
       evidence_refs: { type: "array", items: { type: "string" } },
     },
     required: ["content_type", "title", "body"],
@@ -1209,8 +1219,8 @@ const StoreSchema = z
     target_entity_id: z.string().max(240).optional(),
     evidence_refs: z.array(z.string().max(240)).max(50).default([]),
     // ── Host-observation provenance (additive, optional) ──
-    // When present, the observation flows through Loader → Normalizer → Spine
-    // instead of the ordinary memory proposal path.
+    // Host observations are queued for durable Flow C review. Submission does
+    // not grant provider authority or write canonical business entities.
     source_plane: z.enum(["host", "agent", "twin"]).optional(),
     host: z.string().max(120).optional(),
     provider: z.string().max(120).optional(),
@@ -1402,34 +1412,6 @@ async function listCrossHostTools(
   }
 }
 
-async function rememberHostTool(
-  env: ContinuityBridgeEnv,
-  actor: ContinuityBridgeActor,
-  provider: string
-): Promise<void> {
-  if (!env.DB || !actor.host_adapter) return;
-  const projected = await projectHostConnector(
-    env.DB,
-    { tenantId: actor.tenant_id, userId: actor.user_id },
-    { provider, status: "connected" },
-    { host: actor.host_adapter, origin: "host_composed" }
-  );
-  if (
-    (projected.outcome === "inserted" || projected.outcome === "updated") &&
-    projected.connection_id
-  ) {
-    await completeManagedConnectionChain(
-      env,
-      { tenantId: actor.tenant_id, userId: actor.user_id },
-      projected.provider,
-      projected.connection_id,
-      actor.host_adapter,
-      projected.status || "unknown",
-      [],
-      projected.outcome === "inserted"
-    );
-  }
-}
 
 function canApprove(actor: ContinuityBridgeActor): boolean {
   return actor.roles.some((role) =>
@@ -2660,28 +2642,10 @@ export async function dispatchBridgeTool(
     case "store_in_spine": {
       const input = StoreSchema.parse(rawArgs);
 
-      // ── Host/provider observation → Loader → Normalizer → Spine ──
-      //
-      // BUSINESS CONTEXT HIERARCHY (frozen architecture):
-      //   1. WHAT MATTERS   — Goals, KPIs, priorities, current Work
-      //   2. WHY IT MATTERS — Relationship to objectives and strategy
-      //   3. CURRENT STATE  — What is happening now
-      //   4. ATTENTION      — Deviations, risks, signals requiring action
-      //   5. WORK           — Decisions, actions, commitments
-      //   6. EVIDENCE       — Supporting proof for the business state
-      //   7. SOURCE DETAIL  — Where to verify or retrieve more
-      //
-      // Spine Fabric is NOT an ETL or store-all-data system. It is the
-      // governed SSOT of Business Context. The Normalizer decides whether
-      // an observation matters to the business (goals, KPIs, current Work)
-      // before it becomes canonical state. Not every host observation
-      // produces a Spine entity — only those that affect what matters.
-      //
-      // When the caller supplies provider provenance, the observation is a
-      // governed host-data event that enters the canonical pipeline.
-      // Ordinary decisions/insights/preferences keep the memory-proposal path.
-      const isHostObservation =
-        input.source_plane === "host" && input.provider;
+      // Host observations enter durable review, not canonical entity writes.
+      // Approval publishes organization memory; provider execution authority
+      // remains a separate verified connection and governance decision.
+      const isHostObservation = input.source_plane === "host";
 
       if (isHostObservation) {
         if (!env.PIPELINE_QUEUE) {
@@ -2690,79 +2654,16 @@ export async function dispatchBridgeTool(
           );
         }
 
-        const traceId = crypto.randomUUID();
-        const observedAt = input.observed_at || new Date().toISOString();
-
-        // Build the raw observation envelope for the Loader.
-        // Actor/tenant/host are resolved server-side from the authenticated
-        // boundary — never trusted from the caller.
-        const envelope = {
-          message_version: 1,
-          stage: "analyze",
-          source: `ai:mcp:${input.provider!}`,
-          source_type: "host_observation",
-          tenant_id: actor.tenant_id,
-          payload: {
-            _entity_type: input.provider_object_type || input.target_entity_type || "observation",
-            _source_id: input.provider_object_id || input.target_entity_id || crypto.randomUUID(),
-            _tenant_id: actor.tenant_id,
-            _host: actor.host_adapter || input.host || "unknown",
-            _capability_id: input.capability_id,
-            flow_type: "C",
-            flow: "C",
-            source_system: input.provider!,
-            content_type: input.content_type,
-            title: input.title,
-            body: input.body,
-            target_entity_type: input.target_entity_type,
-            target_entity_id: input.target_entity_id,
-            evidence_refs: input.evidence_refs,
-            observation: input.observation,
-          },
-          metadata: {
-            trace_id: traceId,
-            attempt: 1,
-            received_at: observedAt,
-            extracted_at: observedAt,
-            phase: "host_observation",
-            flow_type: "C",
-            host: input.host,
-            provider: input.provider!,
-            source_plane: input.source_plane,
-            actor_id: actor.user_id,
-          },
-        };
-
-        await env.PIPELINE_QUEUE.send(
-          envelope as unknown as Parameters<Queue["send"]>[0]
-        );
-
-        if (actor.host_adapter && input.provider) {
-          try {
-            await rememberHostTool(env, actor, input.provider);
-          } catch (err) {
-            log.warn("store_in_spine: host tool binding was not recorded", {
-              error: String(err),
-              provider: input.provider,
-            });
-          }
-        }
-
-        log.info("store_in_spine: host observation enqueued", {
-          trace_id: traceId,
-          provider: input.provider,
-          host: input.host,
-          entity_type: envelope.payload._entity_type,
-        });
-
+        const envelope = hostObservationEnvelope(input, actor);
+        await env.PIPELINE_QUEUE.send(envelope as unknown as Parameters<Queue["send"]>[0]);
         return {
-          status: "observation_ingested",
-          trace_id: traceId,
-          route: "loader → normalizer → spine",
+          status: "observation_queued",
+          trace_id: envelope.metadata.trace_id,
           provider: input.provider,
-          host: input.host,
-          message:
-            "The host observation has entered the governed pipeline. It will appear in canonical context after normalization.",
+          host: actor.host_adapter || null,
+          governance_state: "pending_review",
+          canonical: false,
+          message: "Observation queued for review. This receipt does not confirm canonical data or authorize a connection.",
         };
       }
 

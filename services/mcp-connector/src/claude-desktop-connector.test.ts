@@ -165,6 +165,7 @@ describe("Claude Desktop Host 2 Governed Context Flow & Execution", () => {
       roles: ["Member"],
       scope: "continuity:read continuity:think continuity:write continuity:approve",
       host_adapter: "claude-desktop",
+    workspace_id: "workspace-fixture",
       ...overrides,
     };
   }
@@ -374,7 +375,7 @@ describe("Claude Desktop Host 2 Governed Context Flow & Execution", () => {
       makeLog()
     )) as any;
 
-    expect(result.status).toBe("observation_ingested");
+    expect(result.status).toBe("observation_queued");
     expect(result.provider).toBe("github");
     expect(result.host).toBe("claude-desktop");
 

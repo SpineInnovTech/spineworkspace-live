@@ -73,11 +73,12 @@ export async function GET(request: NextRequest) {
   }
   const correlationId = request.headers.get("x-correlation-id") || getCorrelationId();
 
-  const [me, ecosystem, hostEstate, entities] = await Promise.all([
+  const [me, ecosystem, hostEstate, entities, orgProfile] = await Promise.all([
     call("/api/v1/auth/me", bearer, correlationId),
     call("/api/v1/workbench/connected-ecosystem", bearer, correlationId),
     call("/api/v1/integrations/host-estate", bearer, correlationId),
     call("/api/v1/pipeline/entities?limit=1", bearer, correlationId),
+    call("/api/v1/spine/organization/profile", bearer, correlationId),
   ]);
 
   const tenantName =
@@ -96,6 +97,8 @@ export async function GET(request: NextRequest) {
   const reportedHosts = hosts.filter((h) => h.state === "reported");
 
   const entityTotal = typeof entities?.total === "number" ? entities.total : 0;
+  const profile = (orgProfile?.profile as Record<string, unknown> | undefined) ?? null;
+  const hasOperatingProfile = Boolean(profile?.profile_id);
 
   const stages: Stage[] = [
     {
@@ -132,6 +135,14 @@ export async function GET(request: NextRequest) {
           : "No Spine entities reported — binding not validated.",
     },
     {
+      id: "operating-profile",
+      label: "Operating Profile",
+      status: hasOperatingProfile ? "complete" : "pending",
+      detail: hasOperatingProfile
+        ? `Organization profile set (${String(profile?.primary_category ?? "unknown")}).`
+        : "No operating profile — goals stay unmeasurable until an owner configures product vs services.",
+    },
+    {
       id: "schema-validation",
       label: "Schema Validation",
       status: entityTotal > 0 ? "in-progress" : "pending",
@@ -156,7 +167,10 @@ export async function GET(request: NextRequest) {
       detail: "Pending — completes when all stages above report complete.",
     },
   ];
-  stages[5].status = stages.slice(0, 5).every((s) => s.status === "complete")
+  const operationalIndex = stages.findIndex((s) => s.id === "operational");
+  stages[operationalIndex].status = stages
+    .slice(0, operationalIndex)
+    .every((s) => s.status === "complete")
     ? "complete"
     : "pending";
 

@@ -1,51 +1,89 @@
-import Link from "next/link";
-import { ArrowRight, FileCheck2, Layers, ShieldCheck } from "lucide-react";
+import { HomeHeroPreview } from "@/components/home/home-hero-preview";
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
-import { WorkbenchShowcase } from "@/components/workbench-showcase";
+import { ClaimNote, PageFinalCta } from "@/components/product-sections";
+import { MagicCard } from "@/components/ui/magic-card";
 import { ROUTE_HERO } from "@/lib/route-content";
+import { lead } from "@/lib/scan-copy";
 
-/** The Workbench itself leads this page; supporting product detail stays brief. */
+/**
+ * /platform/workbench — SpineWorkspace Product Website Content Master
+ * (Refined, 22 Oct 2026), section 05. Copy verbatim. One H1 per page (26.H).
+ */
+const hero = ROUTE_HERO["/platform/workbench"];
+
+const SECTIONS = [
+  {
+    id: "wb-views",
+    title: "Views shaped by responsibility",
+    body: [
+      "An account owner, a technical lead and an approver can work from consistent context through views matched to their responsibilities and permissions.",
+    ],
+  },
+  {
+    id: "wb-canvas",
+    title: "Canvas for the work behind the decision",
+    body: [
+      "Use Canvas to bring notes, connected information, evidence and proposals into a working page. Keep the reasoning with the account or commitment it supports.",
+    ],
+  },
+  {
+    id: "wb-review",
+    title: "Review without losing the story",
+    body: [
+      "Inspect proposals alongside their evidence. See which decisions are pending and which outcomes still need attention.",
+    ],
+  },
+  {
+    id: "wb-twin",
+    title: "Work with your Twin in context",
+    body: [
+      "Ask the Twin about the work you are reviewing. Refine an interpretation or prepare a next step while keeping the supporting business context available.",
+    ],
+  },
+] as const;
+
 export function WorkbenchPage() {
   return (
     <ProductFrame>
-      <PageHero hero={{ ...ROUTE_HERO["/platform/workbench"], visualSlug: undefined }} />
-      <section className="ws-workbench-showcase" aria-labelledby="workbench-views-title">
-        <div className="ws-section-intro">
-          <h2 id="workbench-views-title">One Workbench. Different ways to work.</h2>
-          <p>
-            Explore the dashboard, canvas, records, pipeline and editing views from the actual
-            product.
+      <PageHero hero={hero} art={<HomeHeroPreview />} />
+
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="wb-points">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-10 max-w-3xl">
+            <h2 id="wb-points" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Where the work happens
+            </h2>
+          </div>
+          <div className="ws-card-grid grid gap-6 sm:grid-cols-2">
+            {SECTIONS.map((section) => (
+              <MagicCard
+                as="article"
+                className="ws-content-card h-full rounded-2xl border border-[#CBE5FA] bg-white shadow-xs"
+                innerClassName="gap-3 p-6 text-left"
+                key={section.id}
+              >
+                <h3 id={section.id} className="m-0 text-lg font-semibold text-[#082B5E]">{section.title}</h3>
+                <p className="m-0 text-sm leading-relaxed text-[#4E607A]">{lead(section.body[0] ?? "")}</p>
+              </MagicCard>
+            ))}
+          </div>
+          <p className="ws-home-note mt-8 border-l-2 border-[#006FE8] pl-4 text-sm font-medium text-[#526479]">
+            A view determines what is relevant to you. Authorization determines what you can see and do.
           </p>
         </div>
-        <WorkbenchShowcase priority />
       </section>
-      <section className="ws-home-section" aria-label="Working in SpineWorkspace">
-        <div className="ws-workbench-principles">
-          <div>
-            <Layers size={22} aria-hidden="true" />
-            <h2>Keep the context together.</h2>
-            <p>Move between records, evidence and work without rebuilding the story.</p>
-          </div>
-          <div>
-            <FileCheck2 size={22} aria-hidden="true" />
-            <h2>Prepare before you act.</h2>
-            <p>Draft the next step, review its evidence and keep the decision visible.</p>
-          </div>
-          <div>
-            <ShieldCheck size={22} aria-hidden="true" />
-            <h2>Work within your scope.</h2>
-            <p>Your workspace permissions determine the records and actions available.</p>
-          </div>
-        </div>
-      </section>
-      <section className="ws-final-cta ws-page-final-cta">
-        <h2>Find your domain’s Workbench.</h2>
-        <Link className="ws-btn ws-btn-primary" href="/#solutions">
-          Choose your domain
-          <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </section>
+
+      <PageFinalCta
+        titleId="wb-final"
+        title="Prepare the next step with your Twin."
+        actions={[
+          { href: "/platform/twin", label: "Meet your Twin" },
+          { href: "/demo", label: "Take a product tour", variant: "secondary" },
+        ]}
+      />
+
+      <ClaimNote />
     </ProductFrame>
   );
 }

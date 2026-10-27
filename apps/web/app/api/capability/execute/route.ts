@@ -340,15 +340,27 @@ export async function POST(request: NextRequest) {
     // (Provider ACK != verified outcome). Accepted-but-unreconciled work is
     // reported as pending and is NOT recorded as reconciled.
     const reconciledState = (data?.reconciliation as { state?: string } | undefined)?.state;
-    if (
-      res.ok &&
-      data &&
-      (data.complete === true || data.state === "healthy" || reconciledState === "reconciled")
-    ) {
+    const hasExplicitReconciliation =
+      data?.readbackVerified === true ||
+      data?.reconciled === true ||
+      data?.verificationStatus === "verified" ||
+      reconciledState === "reconciled" ||
+      (data?.reconciliation as { verified?: boolean } | undefined)?.verified === true;
+
+    if (res.ok && data && hasExplicitReconciliation) {
       hermesSuccess = true;
       responseData = data;
-    } else if (res.ok && data && typeof data.execution_id === "string") {
-      hermesPending = data;
+    } else if (
+      res.ok &&
+      data &&
+      (typeof data.execution_id === "string" || data.complete === true || data.state === "healthy")
+    ) {
+      hermesPending = {
+        ...data,
+        state: "pending_reconciliation",
+        complete: false,
+        reconciled: false,
+      };
     } else {
       console.warn(`[capability execute] Hermes returned status ${status}:`, rawText);
     }
@@ -435,7 +447,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         ok: true,
-        state: String(hermesPending.state ?? "submitted"),
+        state: String(hermesPending.state ?? "pending_reconciliation"),
         execution_id: hermesPending.execution_id,
         execution_plan_id: plan.id,
         governance_decision_id: decision.id,

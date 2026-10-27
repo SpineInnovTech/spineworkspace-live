@@ -123,7 +123,7 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       },
     ],
     links: [
-      { label: "Tasks", href: "/work/tasks" },
+      { label: "Tasks", href: "/workspace/tasks" },
       { label: "Projects", href: "/workspace/work/operations/projects" },
       { label: "Data Flow", href: "/platform/observability" },
     ],
@@ -225,7 +225,7 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
     ],
     links: [
       { label: "Projects", href: "/workspace/work/operations/projects" },
-      { label: "Tasks", href: "/work/tasks" },
+      { label: "Tasks", href: "/workspace/tasks" },
     ],
   },
   partnerships: {

@@ -76,6 +76,12 @@ export function AccountSuccessDashboard({
     "engagementType"
   );
   const risks = customerSuccessRows<TechnicalRisk>(data, ["risk", "risks"], "riskId", "riskTitle");
+  const hasCollection = (keys: string[]) => keys.some(key => Array.isArray(data?.[key]));
+  const engagementsKnown = hasCollection(["engagement_log", "engagement_logs", "engagements"]) && engagements.every(item => typeof item.engagementDate === "string" && item.engagementDate.length > 0);
+  const tasksKnown = hasCollection(["task_item", "task_items", "tasks"]) && tasks.every(item => typeof item.dueDate === "string" && Number.isFinite(Date.parse(item.dueDate)));
+  const overdueKnown = hasCollection(["task_item", "task_items", "tasks"]) && tasks.every(item => typeof item.status === "string" && item.status.length > 0);
+  const risksKnown = hasCollection(["risk", "risks"]) && risks.every(item => typeof item.riskLevel === "string" && item.riskLevel.length > 0);
+  const renewalsKnown = hasCollection(["account_master", "account_masters", "accounts"]) && accounts.every(item => Number.isFinite(item.daysToRenewal));
   const href = (view: string) => customerSuccessViewHref(view, search);
 
   if (loading) {
@@ -162,31 +168,31 @@ export function AccountSuccessDashboard({
           <TodayCard
             icon={<Calendar className="w-4 h-4" />}
             label="Engagements"
-            value={`${todayEngagements.length}`}
+            value={engagementsKnown ? `${todayEngagements.length}` : "—"}
             sub={
-              todayEngagements.length > 0 ? todayEngagements[0].engagementType : "No engagements"
+              !engagementsKnown ? "Engagement data unavailable" : todayEngagements.length > 0 ? todayEngagements[0].engagementType : "No engagements"
             }
             color="var(--iw-forest-mid)"
           />
           <TodayCard
             icon={<CheckCircle className="w-4 h-4" />}
             label="Tasks Due"
-            value={`${todayTasks.length}`}
-            sub={`${overdueTasks.length} overdue`}
+            value={tasksKnown ? `${todayTasks.length}` : "—"}
+            sub={overdueKnown ? `${overdueTasks.length} overdue` : "Task data unavailable"}
             color={overdueTasks.length > 0 ? "var(--iw-danger)" : "var(--iw-success)"}
           />
           <TodayCard
             icon={<AlertTriangle className="w-4 h-4" />}
             label="Risk Alerts"
-            value={`${criticalRisks.length}`}
-            sub="Needs attention"
+            value={risksKnown ? `${criticalRisks.length}` : "—"}
+            sub={risksKnown ? "Needs attention" : "Risk data unavailable"}
             color="var(--iw-danger)"
           />
           <TodayCard
             icon={<RefreshCw className="w-4 h-4" />}
             label="Renewals (30d)"
-            value={`${accounts.filter((a) => Number.isFinite(a.daysToRenewal) && a.daysToRenewal >= 0 && a.daysToRenewal <= 30).length}`}
-            sub={"Source-backed renewal amount"}
+            value={renewalsKnown ? `${accounts.filter((a) => a.daysToRenewal >= 0 && a.daysToRenewal <= 30).length}` : "—"}
+            sub={renewalsKnown ? "Renewals in the current scope" : "Renewal data unavailable"}
             color="var(--iw-warning)"
           />
         </div>

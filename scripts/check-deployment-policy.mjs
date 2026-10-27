@@ -5,8 +5,6 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const PUBLISH_PATTERNS = [
-  /\bopennextjs-cloudflare\b[^\n]*\bdeploy\b/i,
-  /\bscripts\/circleci\/publish-(?:surface|target)\.sh\b/i,
   /\bwrangler(?:@\d+(?:\.\d+){0,2})?\b[^\n]*\bdeploy\b/i,
   /\bvercel\b[^\n]*\b(?:deploy|promote|--prod)\b/i,
   /\bnetlify\b[^\n]*\bdeploy\b/i,
