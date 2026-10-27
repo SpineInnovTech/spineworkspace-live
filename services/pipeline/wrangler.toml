@@ -196,6 +196,9 @@ routes = [{ pattern = "pipeline.test.spineworkspace.com", custom_domain = true }
 binding = "HYPERDRIVE"
 id = "833d7d40b45b4c529fd98e43cadbe4fa"
 
+[env.test.triggers]
+crons = ["*/5 * * * *"]
+
 [env.test.vars]
 ENVIRONMENT = "test"
 DB_NAME = "spine-test"

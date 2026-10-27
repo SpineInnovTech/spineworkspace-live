@@ -18,8 +18,14 @@ CONFIRM_PRODUCTION="${CONFIRM_PRODUCTION:-false}"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
 
-if [[ "$ENVIRONMENT" == "prod" ]]; then
-  CONFIRM_PRODUCTION="true"
+case "$ENVIRONMENT" in test|prod) ;; *) echo "Invalid environment: $ENVIRONMENT" >&2; exit 1 ;; esac
+case "$DRY_RUN" in true|false) ;; *) echo "Invalid dry_run: $DRY_RUN" >&2; exit 1 ;; esac
+
+if [[ "$ENVIRONMENT" = prod && "$DRY_RUN" != true ]]; then
+  [[ "${CONFIRM_PRODUCTION:-false}" = true && "${CIRCLE_BRANCH:-}" = main && -n "${TEST_RELEASE_EVIDENCE:-}" ]] || {
+    echo "Live production requires explicit confirmation, main and TEST release evidence." >&2
+    exit 1
+  }
 fi
 
 echo "============================================================"
@@ -29,41 +35,8 @@ echo "Dry Run:           $DRY_RUN"
 echo "============================================================"
 
 case "$TARGET" in
-  web)
-    echo "--> Building & Deploying apps/web ($ENVIRONMENT)..."
-    if [[ "$ENVIRONMENT" == "prod" ]]; then
-      pnpm --filter @spineworkspace/web build:cf:prod
-      if [[ "$DRY_RUN" == "true" ]]; then
-        echo "Dry run: web build passed. Uploading inactive version."
-        pnpm --filter @spineworkspace/web exec opennextjs-cloudflare upload --env prod
-      else
-        pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy --env prod
-      fi
-    else
-      pnpm --filter @spineworkspace/web build:cf:test
-      if [[ "$DRY_RUN" == "true" ]]; then
-        echo "Dry run: web test build passed."
-      else
-        pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy --env test
-      fi
-    fi
-    ;;
-
-  marketing)
-    echo "--> Building & Deploying apps/marketing ($ENVIRONMENT)..."
-    pnpm --filter @spineworkspace/marketing build
-    if [[ "$DRY_RUN" == "true" ]]; then
-      echo "Dry run: marketing build completed."
-    else
-      branch="preview"
-      if [[ "$ENVIRONMENT" == "prod" ]]; then
-        branch="main"
-      fi
-      pnpm exec wrangler pages deploy apps/marketing/out \
-        --project-name="spineworkspace-marketing" \
-        --branch="$branch" \
-        --commit-dirty=true
-    fi
+  web|marketing)
+    bash scripts/circleci/publish-frontend.sh "$TARGET" "$ENVIRONMENT" "$DRY_RUN"
     ;;
 
   gateway)

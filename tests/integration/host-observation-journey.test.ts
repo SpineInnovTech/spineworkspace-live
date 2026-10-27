@@ -1,4 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
+import { compileTestOnboardingSchema } from "../../scripts/release/test-onboarding-schema.mjs";
+import { compileTestDataSchema } from "../../scripts/release/test-data-schema.mjs";
 import { afterEach, expect, it, vi } from "vitest";
 const identity = vi.hoisted(() => ({ host: "chatgpt" as string | undefined }));
 vi.mock("../../services/gateway/src/lib/jwt", () => ({
@@ -30,14 +32,13 @@ afterEach(() => {
 function fixture() {
   const sql = new DatabaseSync(":memory:");
   databases.push(sql);
-  sql.exec(`CREATE TABLE tenant_users(id TEXT, principal_id TEXT, tenant_id TEXT, role TEXT, status TEXT);
-    INSERT INTO tenant_users VALUES('membership-a','actor-a','tenant-a','member','active');
-    CREATE TABLE workspaces(id TEXT,tenant_id TEXT,created_at TEXT);
-    INSERT INTO workspaces VALUES('workspace-a','tenant-a','2026-01-01');
-    CREATE TABLE org_memory(id TEXT PRIMARY KEY,tenant_id TEXT,topic TEXT,category TEXT,content TEXT,source_session_id TEXT,governance_state TEXT,confidence REAL,embedding TEXT,metadata TEXT,created_at TEXT,updated_at TEXT,related_entity_ids TEXT,related_departments TEXT,access_scope TEXT,lineage_ref TEXT,tier TEXT,requested_by TEXT,requested_at TEXT,request_source TEXT,request_reason TEXT,approved_by TEXT,approved_at TEXT,approved_content_hash TEXT);
-    CREATE TABLE memory_promotion_audit(id TEXT PRIMARY KEY,tenant_id TEXT,entity_id TEXT,signals TEXT,score REAL,category TEXT,promoted INTEGER,governance_state TEXT,rationale TEXT,decided_by TEXT,created_at TEXT);
-    CREATE TABLE tenant_spine_config(tenant_id TEXT,governance_defaults TEXT);
-    INSERT INTO tenant_spine_config VALUES('tenant-a','{"autoPromote":true}');`);
+  sql.exec("PRAGMA foreign_keys=ON");
+  sql.exec(compileTestOnboardingSchema().sql);
+  sql.exec(compileTestDataSchema("operational").sql);
+  sql.exec(`INSERT INTO tenants(id,name,slug) VALUES('tenant-a','Synthetic','synthetic');
+    INSERT INTO tenant_users(id,principal_id,tenant_id,email,name,role,status) VALUES('membership-a','actor-a','tenant-a','a@example.test','A','member','active');
+    INSERT INTO workspaces(id,tenant_id,name,created_at) VALUES('workspace-a','tenant-a','Work','2026-01-01');
+    INSERT INTO tenant_spine_config(tenant_id,governance_defaults) VALUES('tenant-a','{"autoPromote":true}');`);
   const statements: string[] = [];
   const db = {
     prepare(query: string) {

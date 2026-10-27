@@ -3,7 +3,7 @@
  * The tenant id comes from the trusted caller, never from the query string.
  */
 
-import { neon } from "@neondatabase/serverless";
+import { createCanonicalSql, type CanonicalDatabaseEnv } from "../canonical/sql-client";
 import { resolveDatabaseUrl } from "../canonical/canonical-writer";
 
 export interface ContinuityRunRow {
@@ -16,16 +16,16 @@ export interface ContinuityRunRow {
 }
 
 export async function readContinuityRuns(
-  env: { DATABASE_URL?: unknown },
+  env: CanonicalDatabaseEnv,
   tenantId: string
 ): Promise<ContinuityRunRow[]> {
   const databaseUrl = await resolveDatabaseUrl(env);
   if (!databaseUrl || !tenantId) return [];
-  const sql = neon(databaseUrl);
+  const sql = await createCanonicalSql(env);
   const rows = await sql`
     SELECT run_id, tenant_id, work_id, capability_id, reconciliation_state, metadata
     FROM spine.continuity_runs
     WHERE tenant_id = ${tenantId}
   `;
-  return rows as ContinuityRunRow[];
+  return rows as unknown as ContinuityRunRow[];
 }

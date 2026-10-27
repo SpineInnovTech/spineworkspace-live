@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-27 — Prepare TEST data delivery and guarded frontend releases
+
+- Apply reviewed additive schemas to the exact operational and canonical TEST D1 databases; preserve identity/OAuth tables and keep customer data empty. Route Pipeline Hyperdrive through PostgreSQL TCP, and drain both promotion outboxes independently with a TEST-only schedule.
+- Add frontend build/preflight, immutable-source checks, rendered entry validation, receipts and exact-version rollback; stop legacy rollback jobs from republishing the current source. Live production stays in its protected executor.
+- Proof: 302 Pipeline/journey tests, 42 schema/release checks, Pipeline TypeScript and TEST Worker dry run, 31 architecture checks, and live D1 schema/FK readback. No Worker publication or migration 107. TEST frontend first-deployment and authenticated host journey remain open. [Evidence](evidence/2026-10-27/test-data-delivery-and-frontend-release.md). Path: SPINE-CTX → SPINE-MEM → SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-10-27 — Clear vault access and provision isolated TEST Hyperdrive
 
 - Verified the updated environment credential through Infisical MCP, created the isolated `cz-test` Hyperdrive with TLS and no query cache, and wired Gateway/Pipeline/Spine to its verified ID. Reconciled six TEST KV namespaces, canonical TEST D1 and stale Gateway service targets.
