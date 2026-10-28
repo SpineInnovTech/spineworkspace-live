@@ -1,3 +1,5 @@
+> **2026-10-28:** The founder selected protected, on-demand CircleCI releases. Follow [the current release policy](./circleci-daily-release-policy.md); retired CircleCI/Workers Builds instructions below are historical.
+
 > **2026-10-18 policy update:** The current repository includes CircleCI configuration.
 > For current scheduled-production policy and activation gates, see
 > [CircleCI daily release policy](./circleci-daily-release-policy.md).

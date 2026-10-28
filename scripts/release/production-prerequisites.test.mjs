@@ -42,12 +42,43 @@ test("CircleCI exposes dev/prod deployment lanes and wires candidate evidence in
   assert.equal(config.parameters.test_release_evidence, undefined);
   assert.equal(config.jobs["production-orchestrator"].environment.RELEASE_CANDIDATE_EVIDENCE,
     "<< pipeline.parameters.release_candidate_evidence >>");
-  for (const workflow of ["daily-production", "emergency-hotfix", "explicit-rollback"]) {
+  for (const workflow of ["on-demand-production", "on-demand-validation", "emergency-hotfix", "explicit-rollback"]) {
     const job = config.workflows[workflow].jobs.find(j => j["production-orchestrator"])["production-orchestrator"];
     assert.equal(job.context, "spine-production");
     assert.equal(job.filters.branches.only, "main");
     assert.match(job["serial-group"], /\/release\/prod$/);
   }
+});
+
+test("ordinary pushes validate every promotion lane; requested releases are separate from schedules and dry runs", () => {
+  const config = parse(readFileSync(join(root, ".circleci/config.yml"), "utf8"));
+  const evaluate = (condition, params, trigger) => {
+    const value = v => typeof v === "string" && v.startsWith("<< pipeline.parameters.")
+      ? params[v.slice("<< pipeline.parameters.".length, -3).trim()]
+      : v === "<< pipeline.trigger.type >>" ? trigger : v;
+    if (condition.and) return condition.and.every(c => evaluate(c, params, trigger));
+    if (condition.not) return !evaluate(condition.not, params, trigger);
+    if (condition.equal) return value(condition.equal[0]) === value(condition.equal[1]);
+    throw new Error("Unknown CircleCI predicate");
+  };
+  assert.deepEqual(config.workflows.ci.jobs, ["gate"]); // no branch exclusions
+  assert.equal(config.workflows["daily-production"], undefined);
+  assert.ok(!config.parameters.release_mode.enum.includes("daily"));
+  for (const trigger of ["webhook", "api", "schedule"]) {
+    const params = {release_mode:"ci", deploy_component:"", dry_run:false};
+    assert.equal(evaluate(config.workflows.ci.when, params, trigger), true);
+    assert.equal(evaluate(config.workflows["on-demand-production"].when, params, trigger), false);
+  }
+  for (const dry_run of [true, false]) {
+    const params = {release_mode:"release", deploy_component:"", dry_run};
+    assert.equal(evaluate(config.workflows["on-demand-production"].when, params, "api"), !dry_run);
+    assert.equal(evaluate(config.workflows["on-demand-validation"].when, params, "api"), dry_run);
+    assert.equal(evaluate(config.workflows["on-demand-production"].when, params, "schedule"), false);
+    assert.equal(evaluate(config.workflows["on-demand-validation"].when, params, "schedule"), false);
+  }
+  const jobs = config.workflows["on-demand-production"].jobs;
+  assert.deepEqual(jobs.find(j => j["approve-production"])["approve-production"].requires, ["validate-production"]);
+  assert.deepEqual(jobs.find(j => j["production-orchestrator"]?.name === "publish-production")["production-orchestrator"].requires, ["approve-production"]);
 });
 
 function productionPreflight(extra) {

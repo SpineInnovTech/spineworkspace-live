@@ -54,14 +54,25 @@ function resolveCanonicalMarketingDomain(rawHint: string | null): string | null 
 
 /** Keep a trusted in-app return path through both Descope flows. */
 export function resolveMarketingAuthEntry(params: URLSearchParams): MarketingAuthEntry {
-  const hint = params.get("solution") ?? params.get("entry_domain") ?? params.get("domain");
-  const canonicalDomain = resolveCanonicalMarketingDomain(hint);
   const requested = pickReturnFromSearchParams(params);
+  const hint = params.get("solution") ?? params.get("entry_domain") ?? params.get("domain")
+    ?? domainFromWorkspaceEntryPath(requested);
+  const canonicalDomain = resolveCanonicalMarketingDomain(hint);
   const defaultView = canonicalDomain ? (ENTRY_DOMAINS[canonicalDomain] ?? "dashboard") : "dashboard";
   const fallback = canonicalDomain === "personal" ? "/workspace/personal/notes" : canonicalDomain
     ? `/workspace/work/${canonicalDomain}/${defaultView}`
     : "/workspace/my-work";
-  return { next: requested ?? fallback, entryDomain: canonicalDomain };
+  let next = requested ?? fallback;
+  if (requested && canonicalDomain && !domainFromWorkspaceEntryPath(requested)) {
+    const destination = new URL(requested, "https://workspace-entry.invalid");
+    if (["/workspace", "/workspace/my-work"].includes(destination.pathname)) {
+      // Session exchange carries only `next`; keep the solution inside it so
+      // new-user onboarding can recover it without trusting client authority.
+      destination.searchParams.set("entry_domain", canonicalDomain);
+      next = destination.pathname + destination.search + destination.hash;
+    }
+  }
+  return { next, entryDomain: canonicalDomain };
 }
 
 export function crossAuthLink(
@@ -80,6 +91,7 @@ export function domainFromWorkspaceEntryPath(requested?: string | null): string 
   const url = new URL(safe, "https://workspace-entry.invalid");
   const segment = url.pathname.startsWith("/workspace/work/") ? url.pathname.split("/")[3]
     : url.pathname.startsWith("/workspace/personal/") ? "personal"
-    : url.pathname === "/workspace/my-work" ? url.searchParams.get("projection") : null;
+    : ["/workspace", "/workspace/my-work"].includes(url.pathname)
+      ? url.searchParams.get("projection") ?? url.searchParams.get("entry_domain") : null;
   return segment ? resolveSolutionEntry(segment)?.operationalProjection ?? null : null;
 }

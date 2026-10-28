@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Release selection is based on the *last successful production release*, not
-// on the preceding day's commit. An unpromoted failed release stays queued.
+// On-demand releases select an explicit reviewed service set. Partial releases
+// never invent or advance a whole-fleet production baseline.
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -181,17 +181,15 @@ export function requireCommitSha(sha) {
   return sha;
 }
 
-function latestProductionTag() {
-  // UTC timestamps in immutable tag names make lexical descending order stable.
-  const tags = git("tag", "--list", "spine-prod-*", "--sort=-refname")
-    .split("\n")
-    .filter(Boolean);
-  if (!tags.length) {
-    throw new Error(
-      "Missing production baseline tag. Bootstrap an approved tag matching LIVE production before enabling the schedule.",
-    );
-  }
-  return tags[0];
+export function explicitReleaseTargets(value) {
+  const targets = typeof value === "string" ? value.split(",").map(s => s.trim()) : [];
+  if (!targets.length || targets.some(s => !SERVICES.includes(s)))
+    throw new Error("release_services must list registered production services");
+  if (new Set(targets).size !== targets.length) throw new Error("Duplicate release target");
+  if (targets.includes("web") !== targets.includes("marketing"))
+    throw new Error("Web and Marketing require a coordinated release");
+  // Backend dependencies first; Web must be ready before Marketing hands it entry.
+  return [...BACKEND_SERVICES, "web", "marketing"].filter(s => targets.includes(s));
 }
 
 function main() {
@@ -199,7 +197,7 @@ function main() {
   const output =
     outputIndex >= 0 ? process.argv[outputIndex + 1] : "release-plan.json";
   if (!output) throw new Error("--output requires a file path");
-  const mode = process.env.RELEASE_MODE || "daily";
+  const mode = process.env.RELEASE_MODE;
   const sha = requireCommitSha(git("rev-parse", "HEAD"));
   const branch = process.env.CIRCLE_BRANCH || git("branch", "--show-current");
   if (branch !== "main")
@@ -211,9 +209,6 @@ function main() {
     throw new Error("CircleCI pipeline SHA differs from checked-out HEAD");
   }
 
-  let baseline = null;
-  let tag = null;
-  let files = [];
   let targets;
   if (mode === "hotfix") {
     const target = process.env.RELEASE_SERVICE || "";
@@ -222,19 +217,8 @@ function main() {
     if (!process.env.RELEASE_REASON?.trim())
       throw new Error("Hotfix requires an incident/change reason");
     targets = [target];
-  } else if (mode === "daily") {
-    tag = latestProductionTag();
-    baseline = requireCommitSha(git("rev-list", "-n", "1", tag));
-    git("merge-base", "--is-ancestor", baseline, sha);
-    files = git(
-      "diff",
-      "--name-only",
-      "--diff-filter=ACDMRTUXB",
-      `${baseline}..${sha}`,
-    )
-      .split("\n")
-      .filter(Boolean);
-    targets = selectTargets(files);
+  } else if (mode === "release") {
+    targets = explicitReleaseTargets(process.env.RELEASE_SERVICES);
   } else {
     throw new Error(`Unsupported release mode: ${mode}`);
   }
@@ -255,10 +239,10 @@ function main() {
     schema: "spineworkspace/release-plan/v1",
     mode,
     sha,
-    baseline,
-    baselineTag: tag,
+    baseline: null,
+    baselineTag: null,
     services: targets,
-    changedFileCount: files.length,
+    changedFileCount: null,
     createdAt: new Date().toISOString(),
   };
   writeFileSync(output, `${JSON.stringify(plan, null, 2)}\n`);

@@ -298,7 +298,7 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
   // Dimension 3: Subdomain-Only Auth & Middleware Redirects
   // ──────────────────────────────────────────────────────────────────────────
   describe("3. Subdomain-Only Auth & Middleware Redirects", () => {
-    it("apex /login 302-redirects to /solutions", async () => {
+    it("apex /login 302-redirects to app login", async () => {
       const cases = [
         "https://spineworkspace.com/login",
         "https://www.spineworkspace.com/login",
@@ -314,11 +314,13 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
 
         expect(res.status, `${urlStr} must 302 redirect`).toBe(302);
         const location = res.headers.get("location");
-        expect(location).toBe(`https://${u.hostname}/solutions`);
+        expect(location).toBe(u.searchParams.get("return") === "/workspace"
+          ? "https://app.spineworkspace.com/login?next=%2Fworkspace"
+          : "https://app.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work");
       }
     });
 
-    it("apex /signup 302-redirects to /solutions", async () => {
+    it("apex /signup 302-redirects to app signup", async () => {
       const cases = [
         "https://spineworkspace.com/signup",
         "https://www.spineworkspace.com/signup",
@@ -333,7 +335,7 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
 
         expect(res.status, `${urlStr} must 302 redirect`).toBe(302);
         const location = res.headers.get("location");
-        expect(location).toBe(`https://${u.hostname}/solutions`);
+        expect(location).toBe("https://app.spineworkspace.com/signup?next=%2Fworkspace%2Fmy-work");
       }
     });
 
@@ -406,7 +408,7 @@ describe("Milestone 3 Empirical Stress Challenge: Subdomain Routing & Subdomain-
       const res = await middleware(req);
       expect(res.status).toBe(302);
       expect(res.headers.get("location")).toBe(
-        "https://app.spineworkspace.com/workspace/work/sales/dashboard?filter=active&sort=desc"
+        "https://app.spineworkspace.com/workspace/work/sales/dashboard?filter=active&sort=desc&entry_domain=sales"
       );
     });
 

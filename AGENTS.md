@@ -57,6 +57,8 @@ Every agent working in this repository (local or cloud: Kiro, Codex, Claude Code
 
 ## E2E-first delivery priority (founder directive — 2026-10-09)
 
+**Founder release timing correction — 2026-10-28:** Production publishing is on demand, not midnight-only. CI validates pushes and promotion branches; publication remains a separate protected action. Marketing owns every solution door across all 13 domains and existing aliases; Web owns workspace entry. See [current release policy](docs/operations/circleci-daily-release-policy.md).
+
 **Founder deployment correction — 2026-10-28:** Development and production are
 the active deployment environments. The separate TEST Worker fleet was removed
 deliberately to avoid duplicate Workers; do not recreate it or treat its absence

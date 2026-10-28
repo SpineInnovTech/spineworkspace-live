@@ -23,6 +23,7 @@ describe("platform session after workspace resolution", () => {
     dependencies.destination.mockReset();
     vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "unit-test-project");
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-session-signing-key-with-no-authority");
     // Fixture at the SDK verification boundary, never a live credential.
     credential = `fixture.${Buffer.from(JSON.stringify({ sub: randomUUID(), exp: Math.floor(Date.now()/1000)+600 })).toString("base64url")}.fixture`;
     dependencies.validate.mockResolvedValue({ token: { jwt: credential } });
@@ -57,6 +58,16 @@ describe("platform session after workspace resolution", () => {
     expect(cookie).toContain("iw_session=");
     expect(cookie).toContain("HttpOnly");
     expect(cookie).toContain("Secure");
+  });
+
+  it("returns a retryable configuration failure without either cookie when signing is unavailable", async () => {
+    vi.stubEnv("IW_ONBOARDING_SECRET", "");
+    dependencies.destination.mockResolvedValue("/workspace/my-work");
+    const response = await POST(request());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({error:"workspace_session_unavailable"});
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(dependencies.destination).not.toHaveBeenCalled();
   });
 
   it("sets verified profile progress without claiming organization completion for returning users", async () => {

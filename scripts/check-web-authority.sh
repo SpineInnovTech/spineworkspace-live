@@ -10,6 +10,13 @@ export NODE_OPTIONS="${NODE_OPTIONS:-} --experimental-sqlite"
 pnpm --filter @spineworkspace/web typecheck
 
 tests=(
+  'lib/auth/marketing-entry.test.ts'
+  'lib/auth/post-auth-destination.test.ts'
+  'lib/onboarding/server-state.test.ts'
+  'app/api/auth/session/route.test.ts'
+  'app/api/onboarding/state/route.test.ts'
+  'components/auth/descope-flow.test.tsx'
+  'proxy.adversarial.test.ts'
   'app/api/ai/chat/route.test.ts'
   'app/api/ai/chat/route.adversarial.test.ts'
   'lib/ai-model-discovery.test.ts'

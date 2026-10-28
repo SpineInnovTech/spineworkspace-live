@@ -57,7 +57,7 @@ function SignupContent() {
             </Link>
           </p>
           <p>
-            <Link href="/" className="text-primary hover:underline">
+            <Link href="https://spineworkspace.com/" className="text-primary hover:underline">
               Back to home
             </Link>
           </p>

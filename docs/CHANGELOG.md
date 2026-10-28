@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-10-28 — Close frontend release and auth review gaps
+
+- Preserve the exact source annotation across the installed OpenNext shell wrapper and keep machine-readable release output free of Wrangler proxy notices.
+- Carry known solution context inside generic login/signup return paths so onboarding retains it across all 13 domains and the declared aliases.
+- Proof: 485 Web authority tests and typecheck, 43 targeted entry tests, and 82 release checks, including actual wrapper argument handling. [Review evidence](evidence/2026-10-28/on-demand-unified-entry.md#pr-694-review-repairs). Fresh CI, promotion and live publication remain pending. Path: SPINE-AUTH → SPINE-UI → SPINE-OPS.
+
+## 2026-10-28 — Make releases on demand and unify frontend entry
+
+- Validate every source lane, replace the midnight-only publisher with protected on-demand releases, and require explicit service targets with coordinated frontend version/route recovery.
+- Preserve all-domain login destinations, remove Web's competing public landing, reject production development signing, and add recoverable mobile/light/dark login states.
+- Proof: 441 Marketing tests, 468 Web authority tests, 92 release checks, both production builds and 40 Marketing browser checks. The missing production signing binding is independently verified with code/routes unchanged. [Evidence and rollout boundaries](evidence/2026-10-28/on-demand-unified-entry.md). CI promotion, native schedule activation, UI publication and live identity/host outcomes remain pending. Path: SPINE-UI → SPINE-AUTH → SPINE-OPS → SPINE-VERIFY.
+
 ## 2026-10-28 — Publish MCP OAuth and repair public PKCE discovery
 
 - Publish the merged, CI-verified MCP artifact through the existing authorized local production path; independently verify its active version, unchanged bindings and HTTPS health with 29 tools.

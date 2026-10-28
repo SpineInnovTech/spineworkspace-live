@@ -78,48 +78,48 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
   /* ==========================================================================
    * 2. APEX SUBDOMAIN-ONLY AUTH & ROUTING STRESS
    * ========================================================================== */
-  describe("2. Apex Subdomain-Only Auth & Solutions Redirection", () => {
+  describe("2. Apex Auth Handoff", () => {
     const APEX_HOSTS = ["spineworkspace.com", "www.spineworkspace.com"];
 
-    it.each(APEX_HOSTS)("redirects %s /login to /solutions (302) without leaking query params", async (host) => {
+    it.each(APEX_HOSTS)("redirects %s /login to the app (302), preserving only a safe return path", async (host) => {
       const req = requestFor(host, "/login", "?return=/workspace&utm_source=google");
       const res = await middleware(req);
 
       expect(res.status).toBe(302);
-      expect(res.headers.get("location")).toBe(`https://${host}/solutions`);
+      expect(res.headers.get("location")).toBe("https://app.spineworkspace.com/login?next=%2Fworkspace");
     });
 
-    it.each(APEX_HOSTS)("redirects %s /login/subpath to /solutions (302)", async (host) => {
+    it.each(APEX_HOSTS)("redirects %s /login/subpath to app login (302)", async (host) => {
       const req = requestFor(host, "/login/oauth/authorize");
       const res = await middleware(req);
 
       expect(res.status).toBe(302);
-      expect(res.headers.get("location")).toBe(`https://${host}/solutions`);
+      expect(res.headers.get("location")).toBe("https://app.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work");
     });
 
-    it.each(APEX_HOSTS)("redirects %s /signup to /solutions (302)", async (host) => {
+    it.each(APEX_HOSTS)("redirects %s /signup to app signup (302)", async (host) => {
       const req = requestFor(host, "/signup", "?plan=enterprise");
       const res = await middleware(req);
 
       expect(res.status).toBe(302);
-      expect(res.headers.get("location")).toBe(`https://${host}/solutions`);
+      expect(res.headers.get("location")).toBe("https://app.spineworkspace.com/signup?next=%2Fworkspace%2Fmy-work");
     });
 
-    it.each(APEX_HOSTS)("redirects %s /signup/subpath to /solutions (302)", async (host) => {
+    it.each(APEX_HOSTS)("redirects %s /signup/subpath to app signup (302)", async (host) => {
       const req = requestFor(host, "/signup/confirm");
       const res = await middleware(req);
 
       expect(res.status).toBe(302);
-      expect(res.headers.get("location")).toBe(`https://${host}/solutions`);
+      expect(res.headers.get("location")).toBe("https://app.spineworkspace.com/signup?next=%2Fworkspace%2Fmy-work");
     });
 
-    it("verifies open-redirect resistance on apex /solutions redirect", async () => {
+    it("verifies open-redirect resistance on apex auth handoff", async () => {
       const req = requestFor("spineworkspace.com", "/login", "?dest=https://attacker.com");
       const res = await middleware(req);
 
       expect(res.status).toBe(302);
       const location = res.headers.get("location");
-      expect(location).toBe("https://spineworkspace.com/solutions");
+      expect(location).toBe("https://app.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work");
       expect(location).not.toContain("attacker.com");
     });
   });
@@ -252,7 +252,7 @@ describe("Milestone 3 Empirical Adversarial Probes — Subdomain Routing & Subdo
     it("handles apex /login with port correctly", async () => {
       const res = await middleware(requestFor("spineworkspace.com:8080", "/login"));
       expect(res.status).toBe(302);
-      expect(res.headers.get("location")).toBe("https://spineworkspace.com:8080/solutions");
+      expect(res.headers.get("location")).toBe("https://app.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work");
     });
   });
 

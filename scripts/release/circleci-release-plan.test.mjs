@@ -7,6 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   SERVICES,
+  explicitReleaseTargets,
   requireCommitSha,
   selectTargets,
   releaseTarget,
@@ -209,13 +210,15 @@ test("actual production planner accepts prod-only configs without provisioning T
   const result = spawnSync(process.execPath,
     [join(root, "scripts/release/circleci-release-plan.mjs"), "--output", join(directory, "plan.json")], {
       cwd: directory, encoding: "utf8", env: { PATH: process.env.PATH,
-        RELEASE_MODE: "hotfix", RELEASE_SERVICE: "signals", RELEASE_REASON: "reviewed candidate",
+        RELEASE_MODE: "release", RELEASE_SERVICES: "signals", RELEASE_REASON: "reviewed candidate",
         CIRCLE_BRANCH: "main", CIRCLE_SHA1: git("rev-parse", "HEAD") },
     });
   assert.equal(result.status, 0, result.stderr);
   const plan = JSON.parse(await readFile(join(directory, "plan.json"), "utf8"));
   assert.deepEqual(plan.services, ["signals"]);
   assert.equal(plan.sha, git("rev-parse", "HEAD"));
+  assert.equal(plan.baseline, null);
+  assert.equal(plan.baselineTag, null);
 });
 
 test("a Worker config accidentally placed inside observability is rejected", () => {
@@ -330,71 +333,12 @@ name = "spineworkspace-signals"
   ]);
 });
 
-test("daily planning rejects a deleted unsupported Worker instead of publishing an empty plan", async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), "release-deleted-worker-"));
-  t.after(() => rm(directory, { recursive: true, force: true }));
-  const git = (...args) => {
-    const result = spawnSync("git", args, { cwd: directory, encoding: "utf8" });
-    assert.equal(result.status, 0, result.stderr);
-    return result.stdout.trim();
-  };
-  git("init", "--quiet", "--initial-branch=main");
-  await mkdir(join(directory, "services/tenants/src"), { recursive: true });
-  await writeFile(
-    join(directory, "services/tenants/src/obsolete.ts"),
-    "export const obsolete = true;\n",
-  );
-  git("add", ".");
-  git(
-    "-c",
-    "user.name=Release Test",
-    "-c",
-    "user.email=release-test@example.invalid",
-    "commit",
-    "--quiet",
-    "-m",
-    "baseline",
-  );
-  git("tag", "spine-prod-20261027T000000Z");
-  await rm(join(directory, "services/tenants/src/obsolete.ts"));
-  git("add", "-u");
-  git(
-    "-c",
-    "user.name=Release Test",
-    "-c",
-    "user.email=release-test@example.invalid",
-    "commit",
-    "--quiet",
-    "-m",
-    "remove standalone source",
-  );
-  const result = spawnSync(
-    process.execPath,
-    [
-      join(root, "scripts/release/circleci-release-plan.mjs"),
-      "--output",
-      join(directory, "plan.json"),
-    ],
-    {
-      cwd: directory,
-      encoding: "utf8",
-      env: {
-        ...process.env,
-        RELEASE_MODE: "daily",
-        CIRCLE_BRANCH: "main",
-        CIRCLE_SHA1: git("rev-parse", "HEAD"),
-      },
-    },
-  );
-  assert.equal(result.status, 1);
-  assert.match(
-    result.stderr,
-    /Unmapped service changes.*services\/tenants\/src\/obsolete.ts/,
-  );
-  await assert.rejects(
-    readFile(join(directory, "plan.json")),
-    (error) => error.code === "ENOENT",
-  );
+test("on-demand targets are bounded, explicit and coordinate frontend ownership", () => {
+  assert.deepEqual(explicitReleaseTargets("marketing,web"), ["web", "marketing"]);
+  assert.deepEqual(explicitReleaseTargets("gateway,spine"), ["spine", "gateway"]);
+  for (const invalid of ["", "unknown", "web", "marketing", "gateway,gateway", "gateway,", "../web"]) {
+    assert.throws(() => explicitReleaseTargets(invalid));
+  }
 });
 
 test("a frontend name cannot disguise an unsupported backend source directory", () => {

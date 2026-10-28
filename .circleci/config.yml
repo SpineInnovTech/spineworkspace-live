@@ -18,7 +18,7 @@
 #   Push-triggered publishing is deliberately impossible — the repo's
 #   deployment policy (scripts/check-deployment-policy.mjs) forbids publishing
 #   workflows on push; this config honors that rule by construction.
-#   Generic live production publishing is rejected. Use release_mode=daily or
+#   Generic live production publishing is rejected. Use release_mode=release or
 #   hotfix on protected main, with reviewed candidate evidence and the release hold;
 #   release_mode=rollback requires the recorded immutable rollback target.
 #
@@ -34,8 +34,12 @@ version: 2.1
 parameters:
   release_mode:
     type: enum
-    enum: [ci, daily, hotfix, rollback]
+    enum: [ci, release, hotfix, rollback]
     default: ci
+  release_services:
+    type: string
+    default: ""
+    description: Explicit comma-separated production targets; web and marketing are released together.
   release_service:
     type: string
     default: ""
@@ -204,7 +208,7 @@ jobs:
             pnpm run check:governed-url-literals
             pnpm run test:infrastructure-config-fabric
             pnpm run check:infrastructure-config-fabric
-            node --test --test-reporter=junit --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/initial-data-bindings.test.mjs scripts/release/test-onboarding-schema.test.mjs scripts/detect-deploy-targets.test.mjs
+            node --test --test-reporter=junit --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/initial-data-bindings.test.mjs scripts/release/test-onboarding-schema.test.mjs scripts/detect-deploy-targets.test.mjs
       - run:
           name: Typecheck (non-blocking signal)
           no_output_timeout: 25m
@@ -217,6 +221,9 @@ jobs:
       - run:
           name: Proof echo effect contract (hard gate)
           command: pnpm --filter @spineworkspace/capability exec vitest run src/catalog-proof-echo.test.ts --reporter=junit --outputFile=/tmp/circleci-test-results/catalog-proof-echo.xml
+      - run:
+          name: All-domain marketing entry (hard gate)
+          command: pnpm --filter @spineworkspace/marketing test
       - run:
           name: Configuration Fabric bootstrap F0/F2 (hard gate)
           command: pnpm run fabric:check
@@ -468,12 +475,17 @@ jobs:
           when: on_fail
 
   production-orchestrator:
-    # Dedicated CircleCI-only build/deploy executor, preserving legacy release
-    # marker workflows while adding the founder's scheduled production policy.
+    # One protected publisher; scheduled production is retired.
+    parameters:
+      validate_only:
+        type: boolean
+        default: false
     executor: node
     environment:
       RELEASE_MODE: << pipeline.parameters.release_mode >>
       RELEASE_SERVICE: << pipeline.parameters.release_service >>
+      RELEASE_SERVICES: << pipeline.parameters.release_services >>
+      RELEASE_VALIDATE_ONLY: << parameters.validate_only >>
       RELEASE_REASON: << pipeline.parameters.release_reason >>
       ROLLBACK_VERSION_ID: << pipeline.parameters.rollback_version_id >>
       RELEASE_CANDIDATE_EVIDENCE: << pipeline.parameters.release_candidate_evidence >>
@@ -498,10 +510,7 @@ workflows:
         - equal: ["", << pipeline.parameters.deploy_component >>]
         - equal: [ci, << pipeline.parameters.release_mode >>]
     jobs:
-      - gate:
-          filters:
-            branches:
-              ignore: [main, staging]
+      - gate
 
   bootstrap-environments:
     when:
@@ -645,17 +654,50 @@ workflows:
           requires:
             - deploy-release
 
-  # Native scheduled trigger in CircleCI Project Settings: 18:30 UTC daily (12:00 AM IST midnight),
-  # main branch, release_mode=daily. Ordinary pushes cannot enter this path.
-  daily-production:
+  # Requested releases run immediately. Disable the old native midnight trigger
+  # in Project Settings; ordinary pushes retain release_mode=ci and cannot publish.
+  on-demand-validation:
     when:
       and:
-        - equal: [daily, << pipeline.parameters.release_mode >>]
-        - equal: [schedule, << pipeline.trigger.type >>]
+        - equal: [release, << pipeline.parameters.release_mode >>]
+        - equal: [true, << pipeline.parameters.dry_run >>]
+        - not:
+            equal: [schedule, << pipeline.trigger.type >>]
     jobs:
       - production-orchestrator:
+          validate_only: true
           context: spine-production
           serial-group: << pipeline.project.slug >>/release/prod
+          filters:
+            branches:
+              only: main
+
+  on-demand-production:
+    when:
+      and:
+        - equal: [release, << pipeline.parameters.release_mode >>]
+        - equal: [false, << pipeline.parameters.dry_run >>]
+        - not:
+            equal: [schedule, << pipeline.trigger.type >>]
+    jobs:
+      - production-orchestrator:
+          name: validate-production
+          validate_only: true
+          context: spine-production
+          serial-group: << pipeline.project.slug >>/release/prod
+          filters:
+            branches:
+              only: main
+      - approve-production:
+          type: approval
+          requires:
+            - validate-production
+      - production-orchestrator:
+          name: publish-production
+          context: spine-production
+          serial-group: << pipeline.project.slug >>/release/prod
+          requires:
+            - approve-production
           filters:
             branches:
               only: main
