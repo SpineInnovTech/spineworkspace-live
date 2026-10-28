@@ -44,6 +44,18 @@ custom_domain = true
 # Deployed worker name matches the live estate + gateway WEBHOOK_INGRESS binding.
 name = "webhook-ingress-test"
 
+[[env.test.services]]
+binding = "MCP"
+service = "mcp-connector-test"
+
+[[env.test.services]]
+binding = "BFF"
+service = "workflow-test"
+
+[[env.test.services]]
+binding = "CONNECTOR"
+service = "connector-test"
+
 [env.test.vars]
 ENVIRONMENT = "test"
 

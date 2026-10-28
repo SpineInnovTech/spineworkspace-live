@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-28 TEST bootstrap configuration
+
+[Configuration evidence](evidence/2026-10-28/test-bootstrap-config-repairs.md): **Proven locally** for the Scheduler export, Provider/Webhook binding declarations and Twin's TEST D1 compatibility. The actual dependency graph, Hub schema, vector isolation, ingress authority and protected bootstrap execution remain **Blocked**. No remote activation occurred.
+
 ## 2026-10-28 host OAuth and action contract
 
 [Host contract evidence](evidence/2026-10-28/host-oauth-and-action-contract.md): **Proven locally** for public PKCE, code binding/single use, confidential refresh authentication, consent scope restriction and actual MCP schema parity. The integrated 319-test suite passes. TEST activation, explicit host write consent, execution/readback and live return/resume remain **Blocked** across the all-domain product journey.

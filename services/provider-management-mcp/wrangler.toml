@@ -4,6 +4,8 @@ main = "src/index.ts"
 compatibility_date = "2026-04-01"
 compatibility_flags = ["nodejs_compat"]
 
+vars = { DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt" }
+
 [observability]
 enabled = true
 [observability.logs]
@@ -22,13 +24,12 @@ head_sampling_rate = 1
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 # secret_name = "DESCOPE_MANAGEMENT_KEY_TEST"
 
-vars = { DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt" }
-
 # Dev environment
 [env.dev]
 vars = { ENVIRONMENT = "development", DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt" }
 
 [env.test]
+name = "spineworkspace-provider-management-mcp-test"
 vars = { ENVIRONMENT = "test", DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt" }
 
 [[env.test.secrets_store_secrets]]

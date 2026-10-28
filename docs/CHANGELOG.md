@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-28 — Repair concrete TEST bootstrap configuration blockers
+
+- Export the existing Scheduler Durable Object; correct Provider TOML/TEST identity and Webhook TEST service bindings; remove Twin's production D1 reference from TEST using the compatible existing operational TEST store.
+- Proof: 14 Task Management tests, types, four actual TEST bundles and SQLite schema-compatibility checks. [Evidence and remaining isolation/topology/schema gaps](evidence/2026-10-28/test-bootstrap-config-repairs.md). No deployment; Hub schema, vector isolation, ingress authority and protected bootstrap remain blocked. Path: SPINE-OPS → SPINE-AUTH → SPINE-MEM.
+
 ## 2026-10-28 — Bind host OAuth and repair the advertised action contract
 
 - Require public-client S256, exact authorization-code binding and durable single-use consumption. Authenticate confidential refresh before mutation, and prevent registry changes from broadening consent.

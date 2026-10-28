@@ -132,8 +132,9 @@ service = "continuity-test"
 
 [[env.test.d1_databases]]
 binding = "D1"
-database_name = "spineworkspace-spine-cache"
-database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
+# Twin tenant eligibility reads the same operational membership store as Gateway.
+database_name = "spineworkspace-spine-test"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 # Vectorize for semantic search over memory/knowledge
 [[env.test.vectorize]]
