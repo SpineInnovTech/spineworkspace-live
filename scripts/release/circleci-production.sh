@@ -208,9 +208,10 @@ trap 'rollback_published $?' EXIT
 
 # Upload both artifacts without touching live versions or custom-domain owners.
 FRONTEND_TAG="${SHA:0:12}-${CIRCLE_WORKFLOW_ID:?CircleCI workflow identity required}"
+FRONTEND_MESSAGE="$(node scripts/release/frontend-version.mjs message "$SHA")"
 for service in "${FRONTENDS[@]}"; do
   pnpm --filter "@spineworkspace/$service" exec opennextjs-cloudflare upload --env prod \
-    --tag "$FRONTEND_TAG" --message "Production candidate $SHA"
+    --tag "$FRONTEND_TAG" --message "$FRONTEND_MESSAGE"
   FRONTEND_VERSION["$service"]="$(node scripts/release/frontend-version.mjs uploaded "$service" "$FRONTEND_TAG" "$SHA")"
 done
 

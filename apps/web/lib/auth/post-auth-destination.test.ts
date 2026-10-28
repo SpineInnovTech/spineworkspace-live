@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolvePostAuthDestination, resolvePostAuthReturnTo, safeReturnTo } from "@/lib/auth/post-auth-destination";
+import { resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
+import { onboardingEntryDomain } from "@/lib/onboarding/entry-context";
+import { WORKSPACE_LENS_DOORS, lensSignInUrl, lensSignUpUrl } from "../../../marketing/lib/workspace-lenses";
 
 const gateway = vi.hoisted(() => ({ fetch: vi.fn() }));
 vi.mock("@/lib/server/gateway-transport", async (original) => ({
@@ -26,6 +29,28 @@ describe("verified identity to workspace entry", () => {
     vi.stubEnv("IW_GATEWAY_URL", "https://gateway.test.spineworkspace.com");
   });
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+  it.each(WORKSPACE_LENS_DOORS)("retains $hostLabel through generic login/signup returns and new-user onboarding", async (solution) => {
+    gateway.fetch.mockImplementation(async () => Response.json({
+      user: { id: "verified-principal" }, tenant_id: "verified-tenant", needs_work_profile: true,
+    }));
+    for (const authUrl of [lensSignInUrl, lensSignUpUrl]) {
+      for (const requested of ["/workspace", "/workspace/my-work?filter=assigned#today"]) {
+        const link = new URL(authUrl(solution.hostLabel, requested));
+        const entry = resolveMarketingAuthEntry(link.searchParams);
+        // This is the only value the login/signup UI passes into session exchange.
+        const destination = new URL(await resolvePostAuthReturnTo("Bearer verified-session", entry.next), "https://app.spineworkspace.com");
+        expect(destination.pathname).toBe("/onboarding/welcome");
+        const next = destination.searchParams.get("next");
+        expect(onboardingEntryDomain({}, new Headers(), next)).toBe(solution.projectionId);
+        const preserved = new URL(next!, "https://app.spineworkspace.com");
+        const original = new URL(requested, "https://app.spineworkspace.com");
+        expect(preserved.pathname).toBe(original.pathname);
+        expect(preserved.searchParams.get("filter")).toBe(original.searchParams.get("filter"));
+        expect(preserved.hash).toBe(original.hash);
+      }
+    }
+  });
 
   it("provisions a new identity and reads its membership back before returning the requested view", async () => {
     const principalId = randomUUID();

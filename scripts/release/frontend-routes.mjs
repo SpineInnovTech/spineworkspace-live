@@ -3,7 +3,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { experimental_readRawConfig } from "wrangler";
 
 const ACCOUNT = "3b815e3cd31a7ce892c2c65ea8873387";
 const OWNERS = new Set(["spineworkspace-web", "spineworkspace-marketing"]);
@@ -144,6 +143,9 @@ async function main() {
   const [action, file, ...targets] = process.argv.slice(2);
   const request = cloudflareClient();
   if (action === "snapshot") {
+    // Loading Wrangler emits proxy diagnostics; keep imports of the API client
+    // silent for callers that return an exact version/message on stdout.
+    const { experimental_readRawConfig } = await import("wrangler");
     const configs = Object.fromEntries(targets.map(target => {
       if (!["web", "marketing"].includes(target)) throw new Error("Unknown frontend target");
       return [target, experimental_readRawConfig({ config: `apps/${target}/wrangler.jsonc` }).rawConfig.env.prod];

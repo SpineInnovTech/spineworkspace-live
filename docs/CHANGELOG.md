@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-28 — Close frontend release and auth review gaps
+
+- Preserve the exact source annotation across the installed OpenNext shell wrapper and keep machine-readable release output free of Wrangler proxy notices.
+- Carry known solution context inside generic login/signup return paths so onboarding retains it across all 13 domains and the declared aliases.
+- Proof: 485 Web authority tests and typecheck, 43 targeted entry tests, and 82 release checks, including actual wrapper argument handling. [Review evidence](evidence/2026-10-28/on-demand-unified-entry.md#pr-694-review-repairs). Fresh CI, promotion and live publication remain pending. Path: SPINE-AUTH → SPINE-UI → SPINE-OPS.
+
 ## 2026-10-28 — Make releases on demand and unify frontend entry
 
 - Validate every source lane, replace the midnight-only publisher with protected on-demand releases, and require explicit service targets with coordinated frontend version/route recovery.

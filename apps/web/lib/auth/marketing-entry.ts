@@ -62,7 +62,17 @@ export function resolveMarketingAuthEntry(params: URLSearchParams): MarketingAut
   const fallback = canonicalDomain === "personal" ? "/workspace/personal/notes" : canonicalDomain
     ? `/workspace/work/${canonicalDomain}/${defaultView}`
     : "/workspace/my-work";
-  return { next: requested ?? fallback, entryDomain: canonicalDomain };
+  let next = requested ?? fallback;
+  if (requested && canonicalDomain && !domainFromWorkspaceEntryPath(requested)) {
+    const destination = new URL(requested, "https://workspace-entry.invalid");
+    if (["/workspace", "/workspace/my-work"].includes(destination.pathname)) {
+      // Session exchange carries only `next`; keep the solution inside it so
+      // new-user onboarding can recover it without trusting client authority.
+      destination.searchParams.set("entry_domain", canonicalDomain);
+      next = destination.pathname + destination.search + destination.hash;
+    }
+  }
+  return { next, entryDomain: canonicalDomain };
 }
 
 export function crossAuthLink(

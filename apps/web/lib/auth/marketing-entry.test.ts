@@ -62,6 +62,11 @@ describe("marketing domain auth entry", () => {
     expect(crossAuthLink("signup", entry)).not.toContain("entry_domain");
   });
 
+  it("preserves an explicit workspace projection instead of replacing it with a source-page hint", () => {
+    for (const next of ["/workspace/my-work?projection=finance", "/workspace/work/legal/dashboard?filter=mine"])
+      expect(resolveMarketingAuthEntry(new URLSearchParams({next, entry_domain:"sales"})).next).toBe(next);
+  });
+
   it.each([
     ["/workspace?entry_domain=sales", "sales"],
     ["/workspace/my-work?entry_domain=finance&filter=assigned", "finance"],
