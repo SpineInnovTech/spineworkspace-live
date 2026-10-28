@@ -4,6 +4,8 @@ set -Eeuo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
+# shellcheck disable=SC1091
+source "$ROOT_DIR/scripts/release/push-release-tag.sh"
 export WRANGLER_SEND_METRICS=false
 
 MODE="${RELEASE_MODE:?RELEASE_MODE required}"
@@ -58,20 +60,34 @@ worker_name() {
 active_version() {
   local service="$1" worker response_file
   worker="$(worker_name "$service")"
-  [[ -n "$worker" ]] || fail "Missing prod Worker mapping for $service"
+  if [[ -z "$worker" ]]; then
+    echo "RELEASE BLOCKED: Missing prod Worker mapping for $service" >&2
+    return 1
+  fi
   response_file="$REPORT_DIR/pre-${service}.json"
+  # Return instead of exiting. Callers before publication abort on the status.
+  # The rollback trap must keep going so one unreadable Worker does not skip
+  # the remaining version restores or the saved route snapshot.
   curl --fail --silent --show-error --retry 3 \
     -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
     "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts/${worker}/deployments?per_page=5" \
-    -o "$response_file"
+    -o "$response_file" || {
+      echo "RELEASE BLOCKED: Could not read the active Worker version for $service" >&2
+      return 1
+    }
   node -e '
     const response=require(process.argv[1]);
-    if (!response.success) process.exit(2);
-    const latest=(response.result?.deployments||[]).sort((a,b)=>b.created_on.localeCompare(a.created_on))[0];
-    const versions=latest?.versions||[];
-    if (versions.length!==1 || versions[0].percentage!==100 || !/^[a-f0-9-]{36}$/.test(versions[0].version_id)) process.exit(2);
-    console.log(versions[0].version_id);
-  ' "$response_file" || fail "No single active 100% Worker version for $service; require manual release review"
+    if (!response.success) process.exitCode = 2;
+    else {
+      const latest=(response.result?.deployments||[]).sort((a,b)=>b.created_on.localeCompare(a.created_on))[0];
+      const versions=latest?.versions||[];
+      if (versions.length!==1 || versions[0].percentage!==100 || !/^[a-f0-9-]{36}$/.test(versions[0].version_id)) process.exitCode = 2;
+      else console.log(versions[0].version_id);
+    }
+  ' "$response_file" || {
+    echo "RELEASE BLOCKED: No single active 100% Worker version for $service; require manual release review" >&2
+    return 1
+  }
 }
 
 if [[ "$MODE" == rollback ]]; then
@@ -121,7 +137,7 @@ if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
 fi
 pnpm run test:deployment-policy
 pnpm run check:deployment-policy
-node --test scripts/release/circleci-release-plan.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs
+node --test scripts/release/circleci-release-plan.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/push-release-tag.test.mjs
 pnpm run check:architecture
 node --test scripts/check-governed-wiring-bindings.test.mjs
 pnpm run check:governed-wiring-bindings
@@ -178,7 +194,7 @@ fi
 # This tag identifies only the receipt's explicit targets, never a fleet baseline.
 TAG="spine-release-$(date -u +%Y%m%dT%H%M%SZ)-${SHA:0:12}"
 git tag "$TAG" "$SHA"
-git push --dry-run origin "refs/tags/$TAG" || fail "Cannot record a successful release tag; deployment cancelled"
+push_release_tag --dry-run origin "refs/tags/$TAG" || fail "Cannot record a successful release tag; deployment cancelled"
 
 declare -a PUBLISHED=()
 declare -A PREVIOUS_VERSION=()
@@ -187,13 +203,14 @@ for service in "${TARGETS[@]}"; do
 done
 declare -A FRONTEND_VERSION=()
 rollback_published() {
-  local exit_code="$1" rollback_failed=0
+  local exit_code="$1" rollback_failed=0 version
   trap - ERR EXIT
   if [[ "$exit_code" -ne 0 && "${#PUBLISHED[@]}" -gt 0 ]]; then
     echo "Production verification failed; rolling back changed Workers in reverse order" >&2
     for ((i=${#PUBLISHED[@]}-1; i>=0; i--)); do
       rollback_service "${PUBLISHED[$i]}" "${PREVIOUS_VERSION[${PUBLISHED[$i]}]}" || rollback_failed=1
-      [[ "$(active_version "${PUBLISHED[$i]}")" == "${PREVIOUS_VERSION[${PUBLISHED[$i]}]}" ]] || rollback_failed=1
+      version="$(active_version "${PUBLISHED[$i]}")" || rollback_failed=1
+      [[ -n "${version:-}" && "$version" == "${PREVIOUS_VERSION[${PUBLISHED[$i]}]}" ]] || rollback_failed=1
     done
     if [[ -f "$REPORT_DIR/frontend-routes.json" ]]; then
       node scripts/release/frontend-routes.mjs restore "$REPORT_DIR/frontend-routes.json" || rollback_failed=1
@@ -314,5 +331,5 @@ fs.writeFileSync(process.argv[11], JSON.stringify(receipt, null, 2) + "\n");
   "$TAG" "$SHA" "$MODE" "${CIRCLE_BUILD_NUM:-local}" "${CIRCLE_WORKFLOW_ID:-local}" "${CIRCLE_PIPELINE_ID:-local}" \
   "$REPORT_DIR/release-receipt.json"
 
-git push origin "refs/tags/$TAG" || fail "Production tag could not be persisted"
+push_release_tag origin "refs/tags/$TAG" || fail "Production tag could not be persisted"
 echo "SUCCESS: immutable production release $TAG"

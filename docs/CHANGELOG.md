@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-28 — Keep production publication from dying on the release tag
+
+- Push the production tag with one GitHub authorization header. CircleCI's checkout header stays in git config; adding a second header makes GitHub reject the tag and cancels publication before any Worker mutation.
+- Keep automatic rollback moving when one Worker version cannot be read, including the saved frontend route snapshot.
+- Proof: release tag and prerequisite tests below. [Evidence](evidence/2026-10-28/golive-circleci-defects.md). Descope stays; `auth.spineworkspace.com` still has to be added to that project's trusted domains. No publication. Path: SPINE-OPS.
+
 ## 2026-10-28 — Unblock the go-live gate and close two acceptance defects
 
 - Refuse a signal that is missing `source_service` or `event_data` before Pipeline or queue writes, and assign an id when the rest of the envelope is complete.
