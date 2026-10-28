@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-28 — Enforce source-owned memory review and atomic decisions
+
+- Unify triage PATCH aliases behind private Gateway authentication, current membership/source ownership and conditional D1 updates. Preserve truthful queue-submission status and close the manual processing bypass.
+- Proof: 80 Knowledge tests, 893 Gateway tests with five existing live skips, and a 280-test runtime gate with eight typechecks; actual TEST bundles pass. [Evidence and remaining schema/outbox/processing gates](evidence/2026-10-28/knowledge-review-authority.md). No live mutation or feature-completion claim. Path: SPINE-AUTH → SPINE-MEM → SPINE-GOV → SPINE-VERIFY.
+
 ## 2026-10-28 — Repair concrete TEST bootstrap configuration blockers
 
 - Export the existing Scheduler Durable Object; correct Provider TOML/TEST identity and Webhook TEST service bindings; remove Twin's production D1 reference from TEST using the compatible existing operational TEST store.

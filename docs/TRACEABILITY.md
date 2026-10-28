@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-28 Knowledge source review
+
+[Review authority evidence](evidence/2026-10-28/knowledge-review-authority.md): **Proven locally** for verified source-owner decisions, atomic conflict handling, Gateway scope forwarding and truthful submission state. Canonical D1 schema acceptance, paired deployment assertions, durable outbox/replay and authorized memory processing remain **Blocked**. Source consent is not organizational publication authority.
+
 ## 2026-10-28 TEST bootstrap configuration
 
 [Configuration evidence](evidence/2026-10-28/test-bootstrap-config-repairs.md): **Proven locally** for the Scheduler export, Provider/Webhook binding declarations and Twin's TEST D1 compatibility. The actual dependency graph, Hub schema, vector isolation, ingress authority and protected bootstrap execution remain **Blocked**. No remote activation occurred.

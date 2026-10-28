@@ -8,6 +8,7 @@
  */
 
 import { Hono } from "hono";
+import { decideTriage, type TriageDecisionBindings } from "./triage-decision";
 import { neonShim as neon } from "./db-shim";
 import { z } from "zod";
 import { cors } from "hono/cors";
@@ -48,6 +49,7 @@ import {
 
 type Bindings = {
   DATABASE_URL: string;
+  GATEWAY_CONNECTOR_AUTH_SECRET?: TriageDecisionBindings["GATEWAY_CONNECTOR_AUTH_SECRET"];
   OPENROUTER_API_KEY?: string; // Preferred: Use OpenRouter for all AI
   OPENAI_API_KEY?: string; // Fallback: Direct OpenAI API
   ENVIRONMENT: string;
@@ -419,107 +421,7 @@ app.post("/knowledge/search/sessions", async (c) => {
 // PATCH /v1/knowledge/triage/:id - Approve/Discard/Defer Triage Item (Flow C §17.2)
 // ============================================================================
 
-app.patch("/v1/knowledge/triage/:id", async (c) => {
-  const correlationId = getCorrelationId(c);
-  const tenantId = c.req.header("x-tenant-id");
-  const userId = (c.req.header("x-user-id") || "").trim();
-
-  if (!tenantId) {
-    return errorResponse(c, correlationId, "TENANT_REQUIRED", "x-tenant-id header required", 403);
-  }
-  if (!userId) {
-    return errorResponse(c, correlationId, "PRINCIPAL_REQUIRED", "x-user-id header required", 401);
-  }
-
-  const triageId = c.req.param("id");
-
-  try {
-    const body = await c.req.json();
-    const { action, reason } = body as { action: "approve" | "discard" | "defer"; reason?: string };
-
-    if (!["approve", "discard", "defer"].includes(action)) {
-      return errorResponse(
-        c,
-        correlationId,
-        "INVALID_ACTION",
-        "Action must be approve, discard, or defer",
-        400
-      );
-    }
-
-    const sql = neon(c.env);
-
-    // Get current triage item
-    const existing = await sql`
-      SELECT id, approval_status, content, metadata
-      FROM triage_results
-      WHERE id = ${triageId}
-      AND metadata->>'tenant_id' = ${tenantId}
-    `;
-
-    if (!existing || existing.length === 0) {
-      return errorResponse(c, correlationId, "NOT_FOUND", "Triage item not found", 404);
-    }
-
-    const triageItem = existing[0];
-
-    // Update approval status
-    const newStatus =
-      action === "approve" ? "approved" : action === "discard" ? "discarded" : "deferred";
-    const updatedMetadata = {
-      ...triageItem.metadata,
-      approval_action: action,
-      approval_reason: reason,
-      approved_by: userId,
-      approved_at: new Date().toISOString(),
-    };
-
-    await sql`
-      UPDATE triage_results
-      SET approval_status = ${newStatus},
-          metadata = ${JSON.stringify(updatedMetadata)},
-          updated_at = ${new Date().toISOString()}
-      WHERE id = ${triageId}
-    `;
-
-    // If approved, trigger memory consolidation immediately (don't wait for cron)
-    if (action === "approve" && c.env.TASKS_QUEUE) {
-      await c.env.TASKS_QUEUE.send({
-        type: "immediate_consolidation",
-        tenant_id: tenantId,
-        triage_id: triageId,
-        priority: "high",
-      });
-    }
-
-    // Log audit trail
-    logWithContext(correlationId, "info", "Triage item updated", {
-      triage_id: triageId,
-      tenant_id: tenantId,
-      user_id: userId,
-      action,
-      new_status: newStatus,
-    });
-
-    return c.json({
-      success: true,
-      data: {
-        id: triageId,
-        approval_status: newStatus,
-        action,
-        approved_by: userId,
-        approved_at: updatedMetadata.approved_at,
-      },
-      correlation_id: correlationId,
-    });
-  } catch (error: any) {
-    logWithContext(correlationId, "error", "Triage update failed", {
-      error: error.message,
-      triage_id: triageId,
-    });
-    return errorResponse(c, correlationId, "UPDATE_ERROR", error.message, 500);
-  }
-});
+app.patch("/v1/knowledge/triage/:id", decideTriage);
 
 // ============================================================================
 // GET /v1/triage/approved - Get approved triage items for Memory Consolidator
@@ -1268,201 +1170,12 @@ app.get("/v1/triage/status", async (c) => {
 });
 
 /**
- * POST /v1/triage/run — Manually trigger a triage consolidation cycle
- * Used for testing or when immediate consolidation is needed after many sessions.
+ * The manual path must obey the same unavailable-processing boundary as the
+ * queue consumer. Source-owner consent is not permission to copy private
+ * conversations into organizational memory or invoke an unadmitted model.
  */
-app.post("/v1/triage/run", async (c) => {
-  const correlationId = getCorrelationId(c);
-  const tenantId = c.req.header("x-tenant-id");
-  if (!tenantId) {
-    return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
-  }
-
-  let body: any;
-  try {
-    body = await c.req.json();
-  } catch {
-    body = {};
-  }
-
-  const type = body.type || "hourly";
-  if (!["hourly", "daily", "weekly"].includes(type)) {
-    return errorResponse(
-      c,
-      correlationId,
-      "VALIDATION_ERROR",
-      "type must be hourly|daily|weekly",
-      400
-    );
-  }
-
-  logWithContext(correlationId, "info", "Manual consolidation triggered", {
-    tenant_id: tenantId,
-    type,
-  });
-
-  // ── Real consolidation: read approved triage items, group, summarize, store ──
-  const sql = neon(c.env);
-
-  // 1. Determine time window based on type
-  const now = new Date();
-  const startTime = new Date(now);
-  if (type === "hourly") startTime.setHours(startTime.getHours() - 1);
-  else if (type === "daily") startTime.setDate(startTime.getDate() - 1);
-  else startTime.setDate(startTime.getDate() - 7);
-
-  // 2. Fetch approved triage items in time window
-  let approvedItems: any[] = [];
-  try {
-    approvedItems = await sql`
-      SELECT id, message_id, content, priority, category, confidence, reasoning, sentiment, metadata, created_at
-      FROM triage_results
-      WHERE approval_status = 'approved'
-        AND metadata->>'tenant_id' = ${tenantId}
-        AND created_at >= ${startTime.toISOString()}
-      ORDER BY created_at DESC
-      LIMIT 200
-    `;
-  } catch (err: any) {
-    logWithContext(correlationId, "warn", "Failed to fetch approved triage items", {
-      error: err.message,
-    });
-  }
-
-  if (approvedItems.length === 0) {
-    return c.json({
-      success: true,
-      data: {
-        status: "no_items",
-        type,
-        tenant_id: tenantId,
-        message: `No approved items found in ${type} window since ${startTime.toISOString()}`,
-        consolidated: 0,
-      },
-      correlation_id: correlationId,
-    });
-  }
-
-  // 3. Group by category for topic-based consolidation
-  const groups: Record<string, any[]> = {};
-  for (const item of approvedItems) {
-    const key = item.category || "general";
-    if (!groups[key]) groups[key] = [];
-    groups[key].push(item);
-  }
-
-  // 4. Generate consolidated memories per group
-  let consolidatedCount = 0;
-  for (const [category, items] of Object.entries(groups)) {
-    if (items.length < 1) continue;
-
-    // Build summary using Workers AI if available, otherwise create a structured fallback
-    let summary = "";
-    let keyInsights: string[] = [];
-    let recurringThemes: string[] = [];
-
-    if (c.env.AI && items.length >= 2) {
-      try {
-        const contentSnippets = items
-          .slice(0, 10)
-          .map((i: any) => i.content?.slice(0, 300) || "")
-          .filter(Boolean)
-          .join("\n---\n");
-
-        const prompt = `You are a knowledge consolidation engine. Summarize these ${items.length} approved AI session memories into a single consolidated memory.
-Category: ${category}
-Time range: ${startTime.toISOString()} to ${now.toISOString()}
-
-Sessions:
-${contentSnippets}
-
-Respond with ONLY a JSON object:
-{"summary":"one paragraph summary","key_insights":["insight1","insight2"],"recurring_themes":["theme1","theme2"],"action_patterns":["action1"]}`;
-
-        const out = await c.env.AI.run("@cf/meta/llama-3.1-8b-instruct", { prompt });
-        const text = (out as any)?.response ?? (typeof out === "string" ? out : "");
-        const match = text.match(/\{[\s\S]*\}/);
-        if (match) {
-          const parsed = JSON.parse(match[0]);
-          summary = parsed.summary || "";
-          keyInsights = Array.isArray(parsed.key_insights) ? parsed.key_insights : [];
-          recurringThemes = Array.isArray(parsed.recurring_themes) ? parsed.recurring_themes : [];
-        }
-      } catch (aiErr: any) {
-        logWithContext(correlationId, "warn", "AI consolidation fallback", {
-          error: aiErr.message,
-        });
-      }
-    }
-
-    // Fallback summary if AI didn't produce one
-    if (!summary) {
-      summary = `Consolidated ${items.length} ${category} sessions from ${type} window. Priorities: ${[...new Set(items.map((i: any) => i.priority))].join(", ")}. Sentiments: ${[...new Set(items.map((i: any) => i.sentiment))].join(", ")}.`;
-      keyInsights = items
-        .filter((i: any) => i.reasoning)
-        .slice(0, 5)
-        .map((i: any) => i.reasoning);
-      recurringThemes = [...new Set(items.map((i: any) => i.category))];
-    }
-
-    // 5. Write consolidated memory to org_memory — the authoritative
-    // organizational-memory plane (ADR-2026-09-16-01). R19: the consolidation
-    // is a new synthesized record — inputs being approved triage items does
-    // not make the output approved. It lands `staging` and promotes through
-    // the governed Pipeline review lane (memory_promotion_audit).
-    const memoryId = crypto.randomUUID();
-    const consolidationType = type === "weekly" ? "pattern" : type === "daily" ? "user" : "topic";
-
-    try {
-      await sql`
-        INSERT INTO org_memory (id, tenant_id, topic, category, content, governance_state, confidence, metadata, created_at, updated_at)
-        VALUES (${memoryId}, ${tenantId}, ${category}, ${consolidationType}, ${summary}, 'staging', ${items.length}, ${JSON.stringify(
-          {
-            consolidation_type: consolidationType,
-            key_insights: keyInsights,
-            recurring_themes: recurringThemes,
-            action_patterns: [],
-            session_count: items.length,
-            time_range_start: startTime.toISOString(),
-            time_range_end: now.toISOString(),
-            source: "knowledge_consolidate_api",
-          }
-        )}, ${now.toISOString()}, ${now.toISOString()})
-      `;
-      consolidatedCount++;
-    } catch (storeErr: any) {
-      logWithContext(correlationId, "warn", "Failed to store consolidated memory", {
-        error: storeErr.message,
-        category,
-      });
-    }
-  }
-
-  logWithContext(correlationId, "info", "Consolidation completed", {
-    tenant_id: tenantId,
-    type,
-    input_items: approvedItems.length,
-    groups: Object.keys(groups).length,
-    consolidated: consolidatedCount,
-  });
-
-  return c.json({
-    success: true,
-    data: {
-      status: "completed",
-      type,
-      tenant_id: tenantId,
-      input_items: approvedItems.length,
-      categories: Object.keys(groups),
-      consolidated_memories: consolidatedCount,
-      time_window: {
-        start: startTime.toISOString(),
-        end: now.toISOString(),
-      },
-    },
-    correlation_id: correlationId,
-  });
-});
+app.post("/v1/triage/run", (c) => errorResponse(c, getCorrelationId(c),
+  "MEMORY_CONSOLIDATION_UNAVAILABLE", "Authorized memory processing is unavailable", 503));
 
 /**
  * POST /v1/triage/session — Triage bot (Cloudflare AI): session/memory triage after MCP capture.
@@ -1671,73 +1384,7 @@ app.get("/v1/triage/results", async (c) => {
  * PATCH /v1/triage/:id — Approve/Discard/Defer triage item (§17.2)
  * Gates promotion to compounding. Only approved items promoted by Memory Consolidator.
  */
-app.patch("/v1/triage/:id", async (c) => {
-  const correlationId = getCorrelationId(c);
-  const tenantId = c.req.header("x-tenant-id");
-  const id = c.req.param("id");
-  if (!tenantId)
-    return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
-  if (!id) return errorResponse(c, correlationId, "MISSING_ID", "Triage id required", 400);
-
-  let body: { action: "approve" | "discard" | "defer" };
-  try {
-    body = await c.req.json();
-  } catch {
-    return errorResponse(c, correlationId, "INVALID_JSON", "Request body must be JSON", 400);
-  }
-  const action = body?.action;
-  if (!action || !["approve", "discard", "defer"].includes(action)) {
-    return errorResponse(
-      c,
-      correlationId,
-      "VALIDATION_ERROR",
-      "action must be approve, discard, or defer",
-      400
-    );
-  }
-
-  const approvalStatus =
-    action === "approve" ? "approved" : action === "discard" ? "discarded" : "deferred";
-  const userId = (c.req.header("x-user-id") || "").trim();
-  if (!userId) {
-    return errorResponse(c, correlationId, "PRINCIPAL_REQUIRED", "x-user-id header required", 401);
-  }
-
-  try {
-    const sql = neon(c.env);
-    const updated = await sql`
-            UPDATE triage_results
-            SET approval_status = ${approvalStatus},
-                approved_by = ${action === "approve" ? userId : null},
-                approved_at = ${action === "approve" ? new Date() : null},
-                updated_at = NOW()
-            WHERE id = ${id} AND metadata->>'tenant_id' = ${tenantId}
-            RETURNING id, approval_status, approved_by, approved_at
-        `;
-    if (!updated.length) {
-      return errorResponse(
-        c,
-        correlationId,
-        "NOT_FOUND",
-        "Triage item not found or tenant mismatch",
-        404
-      );
-    }
-    return c.json({
-      success: true,
-      data: {
-        id: updated[0].id,
-        approval_status: approvalStatus,
-        approved_by: updated[0].approved_by,
-        approved_at: updated[0].approved_at,
-      },
-      correlation_id: correlationId,
-    });
-  } catch (error: any) {
-    logWithContext(correlationId, "error", "Triage update failed", { error: error.message });
-    return errorResponse(c, correlationId, "QUERY_ERROR", error.message, 500);
-  }
-});
+app.patch("/v1/triage/:id", decideTriage);
 
 // ============================================================================
 // Flow B Backend — Processing Status, Feedback, Reprocess
