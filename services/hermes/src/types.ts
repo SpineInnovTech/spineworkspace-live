@@ -29,6 +29,7 @@ export interface ExecutionTask {
   taskId: string;
   actionId: string;
   tenantId: string;
+  workspaceId: string;
   userId: string;
   status: ExecutionStatus;
   backend: ExecutorBackend;

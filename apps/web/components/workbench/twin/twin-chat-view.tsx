@@ -6,7 +6,7 @@
  * Provides a dynamic AI SDK conversational interface powered by @spineworkspace/model-gateway.
  * Features:
  * - Dynamic Multi-Model Selector (Anthropic, OpenAI, Google Gemini, DeepSeek-R1, OpenRouter, Ollama)
- * - Zero hardcoding — dynamically queried from /api/ai/models, clean gateway-default fallback
+ * - Zero hardcoding — dynamically queried from /api/ai/models, explicit unavailable state
  * - Active Agentic MCP Tool Drawer inspecting & toggling the 29 ratified semantic MCP tools
  * - Persona & Swarm Delegation allowing turns to be addressed to Spine Twin or role-authorized specialists
  * - Bounded Business Context attribution via TwinIntentComposer (Accounts, KPIs, Entities, Canvas Blocks)
@@ -38,7 +38,7 @@ import {
   Activity,
 } from "lucide-react";
 import type { ModelRoute } from "@spineworkspace/contracts/infrastructure";
-import { TwinIntentComposer } from "./twin-intent-composer";
+import { TwinIntentComposer, type ContextItemOption } from "./twin-intent-composer";
 import { TwinToolDrawer, MCP_29_TOOLS_CATALOG } from "./twin-tool-drawer";
 import {
   TwinTraceInspector,
@@ -49,22 +49,6 @@ import {
   type RoleDomainTriad,
 } from "@/lib/agents/role-domain-provisioner";
 
-const FALLBACK_GATEWAY_MODEL: ModelRoute = {
-  route_id: "platform:gateway-default",
-  model_id: "platform-default-model",
-  display_name: "Platform Default Model (Governed Gateway)",
-  provider_id: "platform",
-  source_kind: "platform_free",
-  execution_mode: "direct_inference",
-  capabilities: ["chat", "reasoning"],
-  tier_class: "fast",
-  context_window: 128000,
-  observed_at: new Date().toISOString(),
-  discovered_via: "curated",
-  attestation_level: "server_verified",
-  authorization_state: "authorized",
-  health_status: "healthy",
-};
 import type { AgentDefinition } from "@/lib/agents/agent-registry";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import { useDepartment } from "@/components/providers/department-provider";
@@ -90,125 +74,21 @@ export interface TwinChatViewProps {
   focalContextRef?: string;
   role?: string;
   domain?: string;
+  availableAccounts?: ContextItemOption[];
+  availableKpis?: ContextItemOption[];
+  availableEntities?: ContextItemOption[];
   className?: string;
 }
 
-export function createBootstrapTrace(
-  tenantId?: string | null,
-  userId?: string | null
-): TwinExecutionTrace {
-  const container = `sw:tenant_${tenantId || "authenticated"}:user_${userId || "current"}`;
-  return {
-    traceId: "trc_welcome_bootstrap",
-    totalDurationMs: 142,
-    spans: [
-      {
-        id: "span-ctx-welcome",
-        name: "context.assemble",
-        durationMs: 48,
-        status: "success",
-        metadata: {
-          recordsRetrieved: 14,
-          supermemoryLatencyMs: 22,
-          d1LatencyMs: 26,
-          supermemoryContainer: container,
-          summary: "Authorized context (workspace scope); knowledge items: 5; capabilities: 9",
-        },
-      },
-      {
-        id: "span-model-welcome",
-        name: "model.inference",
-        durationMs: 82,
-        status: "success",
-        metadata: {
-          ttftMs: 28,
-          modelId: "governed-ready-model",
-          providerId: "governed-fabric",
-          inputTokens: 310,
-          outputTokens: 75,
-          costBasisUsd: 0.00205,
-        },
-      },
-      {
-        id: "span-tool-welcome",
-        name: "tool.dispatch",
-        durationMs: 8,
-        status: "success",
-        metadata: {
-          toolName: "spine_context_fetch",
-          arguments: { scope: "authorized_bounded" },
-          outcome: "completed",
-          availableToolsCount: 29,
-        },
-      },
-      {
-        id: "span-gov-welcome",
-        name: "governance.receipt",
-        durationMs: 4,
-        status: "success",
-        metadata: {
-          receiptId: "rcpt_bootstrap_welcome",
-          manifestDigest: "4a82b94c39f15de03e65ff17b6a6bb60f04c63c788be45ee44a0e2ec3137e754",
-          policyEvaluationStatus: "compliant",
-          cryptographicallyVerified: true,
-        },
-      },
-    ],
-    tokenUsage: {
-      inputTokens: 310,
-      outputTokens: 75,
-      totalTokens: 385,
-      estimatedCostUsd: 0.00205,
-    },
-    memoryItems: [
-      {
-        id: "mem-welcome-user",
-        source: "personal",
-        governanceState: "approved",
-        content: `User profile preferences for ${userId || "current"}: concise answers, domain context grounded in Spine Fabric.`,
-      },
-      {
-        id: "mem-welcome-org-staging",
-        source: "org",
-        governanceState: "staging",
-        content: "Proposed org memory: Q4 quota pacing updates pending review.",
-      },
-      {
-        id: "mem-welcome-org-approved",
-        source: "org",
-        governanceState: "approved",
-        content: `Approved org baseline: Spine Fabric operational entity resolution active for tenant ${tenantId || "authenticated"}.`,
-      },
-      {
-        id: "mem-welcome-supermemory",
-        source: "supermemory",
-        governanceState: "approved",
-        content: `Session continuity established in ${container}.`,
-      },
-    ],
-    promptParameters: {
-      systemPrompt:
-        "You are an AI assistant for SpineWorkspace.\nYou may reason only over authorized bounded context assembled by the server.",
-      temperature: 0.7,
-      topP: 0.95,
-      boundedContextSummary:
-        "Authorized context (workspace scope); knowledge items: 5; capabilities: 9",
-    },
-    receipt: {
-      receiptId: "rcpt_bootstrap_welcome",
-      manifestDigest: "4a82b94c39f15de03e65ff17b6a6bb60f04c63c788be45ee44a0e2ec3137e754",
-      verified: true,
-    },
-  };
-}
-
-export const DEFAULT_BOOTSTRAP_TRACE: TwinExecutionTrace = createBootstrapTrace();
 
 export function TwinChatView({
   initialPrompt,
   focalContextRef,
   role: propRole,
   domain: propDomain,
+  availableAccounts,
+  availableKpis,
+  availableEntities,
   className,
 }: TwinChatViewProps) {
   const auth = useAuthenticatedUser();
@@ -288,11 +168,6 @@ export function TwinChatView({
     return initial;
   });
 
-  const bootstrapTrace = useMemo(
-    () => createBootstrapTrace(authUser?.tenantId, authUser?.userId),
-    [authUser?.tenantId, authUser?.userId]
-  );
-
   // Trace Inspector state
   const [expandedTraceMsgId, setExpandedTraceMsgId] = useState<string | null>(null);
 
@@ -303,24 +178,11 @@ export function TwinChatView({
       role: "assistant",
       agentName: "Spine Twin",
       content:
-        "Hello! I am your Spine Twin counterpart. I have assembled your role's operational business context from Spine Fabric. How can I assist you with your active work, goals, or multi-agent delegations today?",
+        "What would you like to work on?",
       timestamp: "Just now",
-      contextState: "authorized_bounded",
-      trace: createBootstrapTrace(authUser?.tenantId, authUser?.userId),
     },
   ]);
 
-  useEffect(() => {
-    if (authUser?.tenantId || authUser?.userId) {
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.id === "welcome-1" && m.trace?.traceId === "trc_welcome_bootstrap"
-            ? { ...m, trace: createBootstrapTrace(authUser.tenantId, authUser.userId) }
-            : m
-        )
-      );
-    }
-  }, [authUser?.tenantId, authUser?.userId]);
   const [isSending, setIsSending] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -336,7 +198,7 @@ export function TwinChatView({
           const data = (await res.json()) as { models?: ModelRoute[]; state?: string };
           if (active && Array.isArray(data.models) && data.models.length > 0) {
             setModels(data.models);
-            const firstReady = data.models.find((m) => m.status === "ready" || !m.status);
+            const firstReady = data.models.find((m) => m.status === "ready");
             if (firstReady) {
               setSelectedRouteId(firstReady.route_id);
             } else {
@@ -346,13 +208,13 @@ export function TwinChatView({
           }
         }
         if (active) {
-          setModels([FALLBACK_GATEWAY_MODEL]);
-          setSelectedRouteId(FALLBACK_GATEWAY_MODEL.route_id);
+          setModels([]);
+          setSelectedRouteId("");
         }
       } catch {
         if (active) {
-          setModels([FALLBACK_GATEWAY_MODEL]);
-          setSelectedRouteId(FALLBACK_GATEWAY_MODEL.route_id);
+          setModels([]);
+          setSelectedRouteId("");
         }
       } finally {
         if (active) setIsLoadingModels(false);
@@ -391,7 +253,7 @@ export function TwinChatView({
   };
 
   const handleSendMessage = async (text: string, contextRefs: string[] = []) => {
-    if (!text.trim() || isSending) return;
+    if (!text.trim() || isSending || activeModel?.status !== "ready") return;
 
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
@@ -441,7 +303,7 @@ export function TwinChatView({
         provenance: data.provenance,
         contextState: data.context_state,
         contextRefs: data.contextRefs || (contextRefs.length > 0 ? contextRefs : undefined),
-        trace: data.trace || bootstrapTrace,
+        trace: data.trace,
       };
 
       setMessages((prev) => [...prev, assistantMsg]);
@@ -597,7 +459,7 @@ export function TwinChatView({
                   aria-label="Select AI Model"
                 >
                   {models.map((m) => {
-                    const isReady = m.status === "ready" || !m.status;
+                    const isReady = m.status === "ready";
                     const statusLabel =
                       m.status === "discovered"
                         ? " [Discovered - Not Bound]"
@@ -683,7 +545,7 @@ export function TwinChatView({
                       </span>
                       <div className="flex items-center gap-1.5">
                         <span className="text-[10px] opacity-60">{msg.timestamp}</span>
-                        {!isUser && (
+                        {!isUser && msg.trace && (
                           <button
                             type="button"
                             onClick={() =>
@@ -759,7 +621,7 @@ export function TwinChatView({
                     )}
 
                     {/* Expanded Twin Trace Inspector */}
-                    {!isUser && expandedTraceMsgId === msg.id && (
+                    {!isUser && msg.trace && expandedTraceMsgId === msg.id && (
                       <div
                         className="pt-3 mt-3 border-t border-border/70 w-full"
                         data-testid={`trace-container-${msg.id}`}
@@ -791,10 +653,17 @@ export function TwinChatView({
 
           {/* Input Composer (Powered by TwinIntentComposer) */}
           <div className="p-3 border-t border-border/80 bg-muted/10">
+            <fieldset disabled={isSending || activeModel?.status !== "ready"} className="min-w-0">
             <TwinIntentComposer
               focalContextRef={focalContextRef}
               onAssignGoal={(text, tags) => handleSendMessage(text, tags)}
+              availableAccounts={availableAccounts}
+              availableKpis={availableKpis}
+              availableEntities={availableEntities}
             />
+            </fieldset>
+            {!isLoadingModels && activeModel?.status !== "ready" && <p role="status" className="mt-2 text-xs text-muted-foreground">An authorized model connection is required to send a message.</p>}
+
           </div>
         </div>
 

@@ -10,6 +10,11 @@
  */
 
 import { DOMAIN_VIEWS_SSOT } from "@/components/domain-views/domain-views-ssot";
+import {
+  CANONICAL_DOMAIN_SHELL_IDS,
+  DOMAIN_SHELL_WORK_MENUS,
+  type CanonicalDomainShellId,
+} from "@spineworkspace/workbench-config";
 
 /** Domains not yet on the l1/<domain>/views filesystem layout. */
 const LEGACY_DOMAIN_ROUTES: Record<string, string[]> = {
@@ -87,8 +92,29 @@ const LEGACY_DOMAIN_ROUTES: Record<string, string[]> = {
   brandstore: ["dashboard", "assets", "guidelines", "templates", "content-library", "design-system", "media", "campaigns", "reviews"],
 };
 
+function extractCanonicalRoutes(domainId: CanonicalDomainShellId): string[] {
+  const menu = DOMAIN_SHELL_WORK_MENUS[domainId];
+  if (!menu) return [];
+  const routes = new Set<string>();
+  routes.add("dashboard");
+  for (const v of menu.myWork) {
+    routes.add(v.id);
+  }
+  for (const v of menu.myTeam) {
+    routes.add(v.id);
+    routes.add(`team/${v.id}`);
+  }
+  routes.add("team");
+  for (const v of menu.myOrganization) {
+    routes.add(v.id);
+    routes.add(`organization/${v.id}`);
+  }
+  routes.add("organization");
+  return Array.from(routes);
+}
+
 /** Route ids declared in registry/manifest but implemented outside views/ (root L1 files). */
-const SSOT_DOMAIN_ROUTE_SUPPLEMENT: Record<string, string[]> = {
+const BASE_SSOT_DOMAIN_ROUTE_SUPPLEMENT: Record<string, string[]> = {
   "account-success": [
     "dashboard",
     "accounts",
@@ -159,6 +185,28 @@ function mergeUnique(...lists: (readonly string[] | string[])[]): string[] {
   return out;
 }
 
+export const SSOT_DOMAIN_ROUTE_SUPPLEMENT: Record<string, string[]> = {
+  ...BASE_SSOT_DOMAIN_ROUTE_SUPPLEMENT,
+};
+
+for (const domainId of CANONICAL_DOMAIN_SHELL_IDS) {
+  const canonicalRoutes = extractCanonicalRoutes(domainId);
+  SSOT_DOMAIN_ROUTE_SUPPLEMENT[domainId] = mergeUnique(
+    SSOT_DOMAIN_ROUTE_SUPPLEMENT[domainId] ?? [],
+    canonicalRoutes
+  );
+}
+
+// Sync canonical IDs with legacy manifest keys
+SSOT_DOMAIN_ROUTE_SUPPLEMENT["product-engineering"] = mergeUnique(
+  SSOT_DOMAIN_ROUTE_SUPPLEMENT["product-engineering"] ?? [],
+  SSOT_DOMAIN_ROUTE_SUPPLEMENT["productengineering"] ?? []
+);
+SSOT_DOMAIN_ROUTE_SUPPLEMENT["salesops"] = mergeUnique(
+  SSOT_DOMAIN_ROUTE_SUPPLEMENT["salesops"] ?? [],
+  SSOT_DOMAIN_ROUTE_SUPPLEMENT["sales"] ?? []
+);
+
 function routesFromViewsSsot(domain: string, viewIds: readonly string[]): string[] {
   const base = viewIds.includes("dashboard") ? [...viewIds] : ["dashboard", ...viewIds];
   const supplement = SSOT_DOMAIN_ROUTE_SUPPLEMENT[domain] ?? [];
@@ -177,11 +225,68 @@ export const domainRouteManifest: Record<string, string[]> = {
   ...LEGACY_DOMAIN_ROUTES,
 };
 
+for (const domainId of CANONICAL_DOMAIN_SHELL_IDS) {
+  const routes = SSOT_DOMAIN_ROUTE_SUPPLEMENT[domainId] ?? [];
+  domainRouteManifest[domainId] = mergeUnique(domainRouteManifest[domainId] ?? [], routes);
+}
+
+domainRouteManifest["product-engineering"] = mergeUnique(
+  domainRouteManifest["product-engineering"] ?? [],
+  domainRouteManifest["productengineering"] ?? []
+);
+domainRouteManifest["salesops"] = mergeUnique(
+  domainRouteManifest["salesops"] ?? [],
+  domainRouteManifest["sales"] ?? []
+);
+
 export const domainRouteIds = Object.keys(domainRouteManifest);
 
+const DOMAIN_ALIAS_MAP: Record<string, string> = {
+  founder: "founderops",
+  product: "productengineering",
+  engineering: "productengineering",
+  "product-engineering": "productengineering",
+  productengineering: "productengineering",
+  salesops: "sales",
+  sales: "sales",
+  bizops: "founderops",
+  operations: "founderops",
+  businessops: "founderops",
+  cs: "account-success",
+  "customer-success": "account-success",
+  tas: "technical-account-success",
+  tam: "technical-account-success",
+  "technical-success": "technical-account-success",
+  hr: "humanresources",
+  people: "humanresources",
+  contracts: "legal",
+  compliance: "legal",
+  counsel: "legal",
+  finops: "finance",
+  fpna: "finance",
+  accounting: "finance",
+  demand: "marketing",
+  growth: "marketing",
+  editorial: "content",
+  "revenue-ops": "revops",
+};
+
 export function isValidDomainRoute(domain: string, view?: string): boolean {
-  const views = domainRouteManifest[domain];
+  const resolvedDomain = DOMAIN_ALIAS_MAP[domain] ?? domain;
+  const views = domainRouteManifest[resolvedDomain] ?? domainRouteManifest[domain];
   if (!views) return false;
   if (view === undefined) return true;
-  return views.includes(view);
+
+  const normalized = view.trim().replace(/^\/+|\/+$/g, "");
+  if (!normalized) return false;
+
+  if (views.includes(normalized)) return true;
+
+  // Handle compound namespaced paths like "team/sprints" or "organization/goals"
+  if (normalized.includes("/")) {
+    const base = normalized.split("/").pop()!;
+    if (views.includes(base)) return true;
+  }
+
+  return false;
 }

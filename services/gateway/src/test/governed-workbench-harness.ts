@@ -48,7 +48,7 @@ export const GOVERNED_TEST_RSA_JWK = {
 
 export const hyperdrive = { connectionString: "postgres://hyperdrive.local/db" };
 export const governedTenantId = "tenant-a";
-export const governedActor = { tenantId: governedTenantId, userId: ACTOR, role: "Manager" };
+export const governedActor = { tenantId: governedTenantId, workspaceId: "wsp_tenant-a", userId: ACTOR, role: "Manager" };
 export const governedSalesforceId = "001ABCDEF123456";
 
 export function governedGatewayPublicJwk(): string {
@@ -132,6 +132,7 @@ export function createGovernedWorkbenchDb(
   } = {}
 ) {
   const proposals = new Map<string, GovernedProposalRow>();
+  const actionRuns = new Map<string, Record<string, string>>();
   if (options.seedProposal?.id) {
     proposals.set(String(options.seedProposal.id), governedProposalForTenant(options.seedProposal));
   }
@@ -184,7 +185,16 @@ export function createGovernedWorkbenchDb(
           return { results: [] };
         }),
         first: vi.fn(async () => {
+          if (sql.includes("FROM workspaces")) {
+            const tenant = String(binds[0] ?? "");
+            return defaultMemberships.some((membership) => membership.tenant_id === tenant)
+              ? { id: `wsp_${tenant}` } : null;
+          }
           if (sql.includes("FROM active_work_context")) return context;
+          if (sql.includes("FROM action_runs")) {
+            return [...actionRuns.values()].filter(row => row.tenant_id === binds[2] && (row.id === binds[0] || row.plan_id === binds[1]))
+              .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id))[0] ?? null;
+          }
           if (sql.includes("FROM action_proposals")) {
             const planId = String(binds[0] ?? "");
             const row = proposals.get(planId);
@@ -247,11 +257,18 @@ export function createGovernedWorkbenchDb(
             proposals.set(String(binds[0]), row);
           }
           if (sql.includes("UPDATE action_proposals")) {
-            const planId = String(binds[binds.length - 1]);
-            const existing = proposals.get(planId);
-            if (existing) {
-              existing.status = "approved";
-            }
+            const existing = proposals.get(String(binds[0]));
+            const expected = sql.includes("SET status = 'executed'") ? "approved" : "pending";
+            if (!existing || existing.tenant_id !== binds[1] || existing.status !== expected) return { meta: { changes: 0 } };
+            existing.status = expected === "pending" ? "approved" : "executed";
+          }
+          if (sql.includes("INSERT INTO action_runs")) {
+            actionRuns.set(String(binds[0]), { id: String(binds[0]), tenant_id: String(binds[1]), plan_id: String(binds[2]), actor_id: String(binds[3]), created_at: String(binds[4]), status: "running", result: "{}" });
+          }
+          if (sql.includes("UPDATE action_runs")) {
+            const row = actionRuns.get(String(binds[4]));
+            if (!row) return { meta: { changes: 0 } };
+            row.status = String(binds[0]); row.result = String(binds[2]);
           }
           // EDGE_PROJECTION_WRITE: in-memory harness mock — not runtime SQL execution.
           if (sql.includes("UPDATE spine_entities SET data = ?")) {
@@ -296,6 +313,7 @@ export function writeGovernedE2eJwt(jwt: string): void {
 
 export function buildGovernedChainServices() {
   const chainDb = new ChainDb();
+  chainDb.seedHumanAuthority(governedTenantId, "wsp_tenant-a", [ACTOR]);
   chainDb.seedConnection({
     ...SALESFORCE_CONNECTION,
     tenant_id: governedTenantId,
@@ -396,6 +414,8 @@ export function buildGovernedGatewayEnv(
 
 export type GovernedSalesforceExecution = {
   version: "workbench-capability-plan.v1";
+  tenantId: string;
+  workspaceId: string;
   capabilityId: "salesforce.account.update";
   runtimeManifestVersion: string;
   adapter: "nango";
@@ -427,6 +447,7 @@ export function buildGovernedSalesforceExecution(
   const preparedAt = new Date().toISOString();
   return {
     version: "workbench-capability-plan.v1",
+    tenantId: governedActor.tenantId, workspaceId: governedActor.workspaceId,
     capabilityId: "salesforce.account.update",
     runtimeManifestVersion: bootstrapGovernedManifestVersion(),
     adapter: "nango",

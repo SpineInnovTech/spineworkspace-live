@@ -43,17 +43,17 @@ vars = { ENVIRONMENT = "test" }
 [[env.test.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 # Canonical Neon TEST plane — the same isolated pool gateway-test binds
-# (Hyperdrive integratewise-neon-test → iw-evolutional-memory cz-test branch).
+# (Hyperdrive spineworkspace-neon-test → iw-evolutional-memory cz-test branch).
 # Never the prod pool.
 [[env.test.hyperdrive]]
 binding = "HYPERDRIVE"
-id = "0a275ba61e2647efa1a47fd23dc96a35"
+id = "833d7d40b45b4c529fd98e43cadbe4fa"
 
 [env.prod]
-# Gateway's prod SPINE service binding targets `spineworkspace-spine-prod`
+# Gateway's prod SPINE service binding targets `spineworkspace-spine`
 # (services/gateway/wrangler.toml [[env.prod.services]]). The worker name
 # and the binding must stay identical or prod reads route nowhere.
 name = "spineworkspace-spine"
@@ -66,12 +66,14 @@ vars = { ENVIRONMENT = "production" }
 
 [[env.prod.d1_databases]]
 binding = "DB"
-database_name = "spineworkspace-spine"
-database_id = "08d9f306-0f89-435a-8141-45097e3a0769"
+# Preserve the active production canonical store, also used by Govern. The
+# former 08d9... target does not exist (read-only verification 2026-10-28).
+database_name = "spineworkspace-canonical-spine"
+database_id = "49434cc3-9378-40e5-85ba-f5d6be5d9352"
 
 # Canonical Neon via Hyperdrive (origin ep-polished-meadow / neondb — the live
 # prod plane). Preferable to a per-worker DATABASE_URL secret: credentials stay
 # in the Hyperdrive config, workers bind by reference.
 [[env.prod.hyperdrive]]
 binding = "HYPERDRIVE"
-id = "61b606441e3946b59c8861154a315573"
+id = "41b0649f6f274b589bccc9d2e6690637"

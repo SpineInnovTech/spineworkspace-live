@@ -20,6 +20,7 @@ export * from "./canonical-json";
 export * from "./registry";
 export * from "./execution-plan";
 export * from "./governance";
+export * from "./role-permissions";
 export * from "./approval";
 export * from "./authorization";
 export * from "./reconciliation";

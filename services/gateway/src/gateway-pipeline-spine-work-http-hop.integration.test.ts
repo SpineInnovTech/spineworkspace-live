@@ -5,11 +5,12 @@
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { normalizerFetch, normalizerQueue, spineFetch, sqlCalls } = vi.hoisted(() => ({
+const { normalizerFetch, normalizerQueue, spineFetch, sqlCalls, workRows } = vi.hoisted(() => ({
   normalizerFetch: vi.fn(() => new Response("normalizer ok")),
   normalizerQueue: vi.fn(() => Promise.resolve()),
   spineFetch: vi.fn(() => new Response("spine ok")),
   sqlCalls: [] as string[],
+  workRows: new Map<string, { work_id: string; write_revision: number; write_intent_id: string | null }>(),
 }));
 
 vi.mock("../../pipeline/src/normalizer/index", () => ({
@@ -30,7 +31,19 @@ vi.mock("@neondatabase/serverless", () => ({
     const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
       const sql = strings.join("?").replace(/\s+/g, " ").trim();
       sqlCalls.push(sql);
-      // Post-write readback verification (durable Work recovery): confirm the row.
+      // Model the canonical revision readback; intent allocation and lifecycle
+      // execute against the real migrated SQLite retry ledger below.
+      if (sql.includes("INSERT INTO spine.work_records")) {
+        workRows.set(`${values[2]}:${values[1]}`, {
+          work_id: String(values[1]), write_revision: Number(values.at(-2)),
+          write_intent_id: values.at(-1) as string | null,
+        });
+      }
+      if (/SELECT work_id, write_revision, write_intent_id FROM spine\.work_records/i.test(sql)) {
+        const row = workRows.get(`${values[1]}:${values[0]}`);
+        return Promise.resolve(row ? [row] : []);
+      }
+      // Other canonical record types retain their independent fixture contract.
       if (/SELECT \w+_id FROM spine\.\w+_records/i.test(sql)) {
         return Promise.resolve([{ work_id: String(values[0] ?? "row") }] as unknown[]);
       }
@@ -40,6 +53,7 @@ vi.mock("@neondatabase/serverless", () => ({
   },
 }));
 
+import { createWorkRetryDatabase } from "../../pipeline/src/canonical/work-retry-test-fixtures";
 import gateway from "./index";
 import pipelineWorker from "../../pipeline/src/index";
 import { executionContext } from "../../conformance/src/lib/chain-harness";
@@ -53,14 +67,33 @@ import {
 } from "./test/governed-workbench-harness";
 
 let gatewayJwt = "";
+const retryFixtures: ReturnType<typeof createWorkRetryDatabase>[] = [];
+const pipelineContexts: ReturnType<typeof executionContext>[] = [];
+async function closePipelineFixtures() {
+  await Promise.all(pipelineContexts.splice(0).map(context => context.settled()));
+  for (const fixture of retryFixtures.splice(0)) fixture.database.close();
+}
 let gatewayServer: GovernedGatewayHttpServer | undefined;
 
 function buildPipelineBinding() {
   const pipelineWaitUntil = executionContext();
+  pipelineContexts.push(pipelineWaitUntil);
+  const retry = createWorkRetryDatabase();
+  retryFixtures.push(retry);
   const pipelineEnv = {
     DATABASE_URL: "postgres://mock",
     CACHE_DB: {
-      prepare: () => ({ bind: () => ({ run: async () => ({}) }) }),
+      ...retry.d1,
+      prepare(sql: string) {
+        if (sql.includes("pipeline_work_")) return retry.d1.prepare(sql);
+        // Unrelated cache tables are outside this canonical Work fixture.
+        const statement = {
+          bind(..._values: unknown[]) { return statement; },
+          run: async () => ({}), first: async () => null,
+          all: async () => ({ results: [] }),
+        };
+        return statement;
+      },
     },
     CACHE: { put: async () => undefined },
     CANONICAL_SPINE_DB: undefined,
@@ -103,6 +136,7 @@ describe("Gateway HTTP hop → Pipeline work write (BFF parity)", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     sqlCalls.length = 0;
+    workRows.clear();
     if (gatewayServer) {
       await gatewayServer.close();
     }
@@ -117,6 +151,7 @@ describe("Gateway HTTP hop → Pipeline work write (BFF parity)", () => {
       await gatewayServer.close();
       gatewayServer = undefined;
     }
+    await closePipelineFixtures();
   });
 
   it("HTTP POST /api/v1/pipeline/v1/spine/work with Bearer reaches Pipeline work upsert", async () => {
@@ -144,8 +179,12 @@ describe("Gateway HTTP hop → Pipeline work write (BFF parity)", () => {
     );
 
     expect(response.status).toBe(200);
-    const body = (await response.json()) as { success?: boolean };
+    const body = (await response.json()) as { success?: boolean; work_id?: string };
     expect(body.success).toBe(true);
+    const intent = retryFixtures[0].database.prepare("SELECT * FROM pipeline_work_retry_events WHERE record_id=?").get(body.work_id);
+    expect(intent).toMatchObject({ status: "succeeded", record_type: "work", tenant_id: "tenant-a" });
+    expect(Number(intent.revision)).toBeGreaterThan(0);
+    expect(workRows.get(`tenant-a:${body.work_id}`)).toMatchObject({ write_revision: intent.revision, write_intent_id: intent.id });
     expect(sqlCalls.some((q) => q.includes("spine.work_records"))).toBe(true);
   });
 

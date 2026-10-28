@@ -1,5 +1,2 @@
-"use client";
-
-/** @deprecated Re-exporting from canonical Work surface in @/components/l1/revops/views/dashboard-view. */
-export * from "@/components/l1/revops/views/dashboard-view";
-export { default } from "@/components/l1/revops/views/dashboard-view";
+/** Exact legacy view export delegates to the existing rich domain dashboard. */
+export { RevOpsDashboard as RevopsDashboardView, RevOpsDashboard as default } from "../dashboard";

@@ -12,6 +12,13 @@ describe("MCP Connector - Session Memory Capture", () => {
     MCP_CONNECTOR_API_KEY: MCP_KEY,
     FIRESTORE_PROJECT_ID: "test-project",
     ENVIRONMENT: "test",
+    DB: {
+      prepare: (query: string) => ({ bind: () => ({
+        all: async () => ({ results: query.includes("tenant_users")
+          ? [{ user_id: "user-server", tenant_id: "tenant-server", role: "member" }]
+          : [{ id: "workspace-server" }] }),
+      }) }),
+    },
   };
   const originalFetch = globalThis.fetch;
 
@@ -145,6 +152,7 @@ describe("MCP Connector - Session Memory Capture", () => {
       prepare: vi.fn(() => ({
         bind: vi.fn(() => ({
           run: vi.fn(async () => ({ success: true })),
+          all: vi.fn(async () => ({ results: [{ user_id: "user-server", tenant_id: "tenant-server", role: "member" }] })),
         })),
       })),
     };

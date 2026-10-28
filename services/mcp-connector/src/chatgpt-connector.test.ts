@@ -41,7 +41,7 @@ describe("ChatGPT Spine Network connection", () => {
     AUTH_ORIGIN: "https://auth.spineworkspace.com",
   };
 
-  it("uses the gateway custom connector until the marketplace installation is active", () => {
+  it("uses the canonical MCP resource for custom connectors before marketplace activation", () => {
     expect(chatgptConnectionMode(null)).toBe("custom");
     expect(chatgptConnectionMode("initiated")).toBe("custom");
     const descriptor = chatgptConnectorDescriptor({
@@ -49,8 +49,8 @@ describe("ChatGPT Spine Network connection", () => {
       bindings: prodBindings,
     });
     expect(descriptor.connection).toBe("custom");
-    expect(descriptor.mcp_url).toBe("https://gateway.spineworkspace.com/mcp");
-    expect(descriptor.custom_connector.server_url).toBe("https://gateway.spineworkspace.com/mcp");
+    expect(descriptor.mcp_url).toBe("https://mcp.spineworkspace.com/mcp");
+    expect(descriptor.custom_connector.server_url).toBe("https://mcp.spineworkspace.com/mcp");
     expect(descriptor.authorization_server).toBe("https://auth.spineworkspace.com");
     expect(descriptor.marketplace.status).toBe("unpublished");
     expect(descriptor.marketplace.direct_mcp_url).toBe("https://mcp.spineworkspace.com/mcp");
@@ -63,19 +63,44 @@ describe("ChatGPT Spine Network connection", () => {
     expect(descriptor.connection).toBe("direct");
     expect(descriptor.mcp_url).toBe("https://mcp.spineworkspace.com/mcp");
     expect(descriptor.marketplace.status).toBe("published");
-    expect(descriptor.instructions).toContain("direct MCP URL");
+    expect(descriptor.instructions).toContain("same MCP server URL");
   });
 
   it("never invents hosts: missing config-fabric bindings are reported, not filled", () => {
     const descriptor = chatgptConnectorDescriptor({ marketplaceStatus: null });
     expect(descriptor.mcp_url).toBeNull();
     expect(descriptor.authorization_server).toBeNull();
-    expect(descriptor.unconfigured).toEqual(["GATEWAY_URL", "MCP_GATEWAY_URL", "AUTH_ORIGIN"]);
+    expect(descriptor.unconfigured).toEqual(["MCP_GATEWAY_URL", "AUTH_ORIGIN"]);
     const testEnv = chatgptConnectorDescriptor({
       bindings: { GATEWAY_URL: "https://gateway.test.spineworkspace.com/" },
     });
-    expect(testEnv.custom_connector.server_url).toBe("https://gateway.test.spineworkspace.com/mcp");
+    expect(testEnv.custom_connector.server_url).toBeNull();
     expect(testEnv.unconfigured).toEqual(["MCP_GATEWAY_URL", "AUTH_ORIGIN"]);
+  });
+
+  it("uses existing OAuth deployment bindings without requiring API Gateway configuration", () => {
+    const descriptor = chatgptConnectorDescriptor({ bindings: {
+      OAUTH_RESOURCE: "https://mcp.test.spineworkspace.com",
+      OAUTH_ISSUER: "https://auth.test.spineworkspace.com",
+    } });
+    expect(descriptor.mcp_url).toBe("https://mcp.test.spineworkspace.com/mcp");
+    expect(descriptor.authorization_server).toBe("https://auth.test.spineworkspace.com");
+    expect(descriptor.unconfigured).toBeUndefined();
+  });
+
+  it("does not advertise conflicting or malformed endpoint aliases", () => {
+    const conflicting = chatgptConnectorDescriptor({ bindings: {
+      MCP_GATEWAY_URL: "https://mcp.spineworkspace.com",
+      OAUTH_RESOURCE: "https://mcp.test.spineworkspace.com",
+      AUTH_ORIGIN: "https://auth.spineworkspace.com",
+      OAUTH_ISSUER: "https://auth.test.spineworkspace.com",
+    } });
+    expect(conflicting.mcp_url).toBeNull();
+    expect(conflicting.authorization_server).toBeNull();
+    expect(conflicting.unconfigured).toEqual(["MCP_GATEWAY_URL", "AUTH_ORIGIN"]);
+    for (const value of ["http://mcp.example.com", "https://user:password@mcp.example.com", "https://mcp.example.com?token=1", "https://mcp.example.com/mcp"]) {
+      expect(chatgptConnectorDescriptor({ bindings: { MCP_GATEWAY_URL: value } }).mcp_url).toBeNull();
+    }
   });
 
   it("extracts and preserves host_adapter: 'chatgpt' from direct OAuth tokens in verifyAuth", async () => {
@@ -246,6 +271,7 @@ describe("ChatGPT Host 1 Governed Context Flow & Memory Isolation", () => {
       roles: ["Member"],
       scope: "continuity:read continuity:think continuity:write continuity:approve",
       host_adapter: "chatgpt",
+    workspace_id: "workspace-fixture",
       ...overrides,
     };
   }
@@ -562,7 +588,7 @@ describe("ChatGPT Host 1 Governed Context Flow & Memory Isolation", () => {
       makeLog()
     )) as any;
 
-    expect(result.status).toBe("observation_ingested");
+    expect(result.status).toBe("observation_queued");
     expect(result.provider).toBe("salesforce");
     expect(result.host).toBe("chatgpt");
 

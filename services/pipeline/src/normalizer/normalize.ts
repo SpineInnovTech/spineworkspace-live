@@ -4,7 +4,11 @@
  * for all canonical entity types.
  */
 
-import { neon } from "@neondatabase/serverless";
+import {
+  createCanonicalSql,
+  hasCanonicalDatabase,
+  type CanonicalDatabaseEnv,
+} from "../canonical/sql-client";
 import { schemas, entityTypes } from "./schemas";
 import { runNormalizerAccelerator, type NormalizerContext } from "./normalizer-accelerator";
 import type {
@@ -21,11 +25,11 @@ import { writeToDLQ } from "./dlq";
 // =============================================================================
 
 async function resolveTenantAdaptiveSchemaViaNeon(
-  databaseUrl: string,
+  database: CanonicalDatabaseEnv,
   tenantId: string
 ): Promise<any | null> {
   try {
-    const sql = neon(databaseUrl);
+    const sql = await createCanonicalSql(database);
 
     // Fetch tenant config from Neon (canonical Spine)
     const [tenantConfigResult, registryResult, expectedResult] = await Promise.all([
@@ -451,9 +455,10 @@ export async function normalize(
   const source = (dataToProcess.source_system as string) || "unknown";
 
   // Use Neon serverless driver for canonical schema resolution (Neon = canonical DB)
-  const resolvedSchema = env?.DATABASE_URL
-    ? await resolveTenantAdaptiveSchemaViaNeon(env.DATABASE_URL, tenantId)
-    : null;
+  const resolvedSchema =
+    env && hasCanonicalDatabase(env)
+      ? await resolveTenantAdaptiveSchemaViaNeon(env, tenantId)
+      : null;
 
   const acceleratedData = await runNormalizerAccelerator(dataToProcess, {
     tenant_id: tenantId,

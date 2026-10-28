@@ -234,7 +234,7 @@ export function SettingsSurface({ initialTab }: SettingsSurfaceProps = {}) {
             <div className="space-y-2 rounded-lg border border-border p-4 text-sm">
               <p className="font-medium text-foreground">Enterprise SpineWorkspace Seat</p>
               <p className="text-xs text-muted-foreground">
-                Includes full access to all authorized L1 domain projections, 8 workbench modes, and Multi-Host Twin (ChatGPT · Claude · Perplexity · Kimi-K3).
+                Includes full access to all authorized domain views, 8 workbench modes, and Multi-Host Twin (ChatGPT · Claude · Perplexity · Kimi-K3).
               </p>
             </div>
           </Section>

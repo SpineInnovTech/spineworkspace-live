@@ -59,7 +59,7 @@ function Card({
     >
       <header className="mb-4 flex items-center gap-2">
         <Icon aria-hidden="true" className="size-4 text-[#0176D3]" />
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#032D60] dark:text-foreground">
+        <h2 className="text-sm font-semibold text-[#032D60] dark:text-foreground">
           {title}
         </h2>
         {action && (
@@ -78,7 +78,7 @@ function Card({
 }
 
 function Empty() {
-  return <p className="text-xs text-muted-foreground">No data yet. This view fills from Spine Fabric.</p>;
+  return <p className="text-xs text-slate-600 dark:text-slate-400">Nothing to show yet.</p>;
 }
 
 function formatWhen(iso: string | undefined): string {
@@ -124,6 +124,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
     .sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp))
     .slice(0, 5);
   const topSignals = [...wb.signals]
+    .filter((signal) => !signal.acknowledged)
     .sort((a, b) => {
       const rank = { critical: 0, high: 1, medium: 2, low: 3 } as const;
       return rank[a.severity] - rank[b.severity];
@@ -166,17 +167,17 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
         <div>
           <div className="flex items-center gap-2 text-amber-500">
             <span className="text-lg">☀️</span>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-[#032D60] dark:text-foreground">
+            <h1 className="font-sans tabular-nums text-2xl font-bold tracking-tight text-[#032D60] dark:text-foreground">
               My Work
             </h1>
           </div>
-          <p className="mt-1 text-xs text-[#6B7C93] dark:text-muted-foreground">
+          <p className="mt-1 text-xs text-slate-600 dark:text-muted-foreground">
             Your prioritized work, context, and next steps
           </p>
         </div>
 
         <div className="flex flex-col items-start gap-2 sm:items-end">
-          <p className="text-xs font-medium text-muted-foreground">{today}</p>
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{today}</p>
           <div
             className="inline-flex rounded-lg border border-[#E8E8E9] bg-muted/40 p-0.5 dark:border-border"
             role="tablist"
@@ -196,7 +197,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
                     role="tab"
                     aria-selected="false"
                     aria-disabled="true"
-                    className="cursor-not-allowed rounded-md px-3.5 py-1 text-xs font-medium text-muted-foreground/50"
+                    className="cursor-not-allowed inline-flex min-h-10 items-center rounded-md px-3.5 py-2 text-xs font-medium text-muted-foreground/50"
                   >
                     {tab.label}
                   </span>
@@ -215,10 +216,10 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
                   role="tab"
                   aria-selected={active}
                   className={cn(
-                    "rounded-md px-3.5 py-1 text-xs font-semibold transition-colors",
+                    "inline-flex min-h-10 items-center rounded-md px-3.5 py-2 text-xs font-semibold transition-colors",
                     active
                       ? "bg-[#0176D3] text-white shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
+                      : "text-slate-600 dark:text-slate-400 hover:text-foreground"
                   )}
                 >
                   {tab.label}
@@ -229,8 +230,6 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
         </div>
       </div>
 
-      <HostEstatePanel />
-
       <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
         <Link
           href="/workspace/approvals"
@@ -240,11 +239,11 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
             <User className="size-5" />
           </span>
           <div className="min-w-0">
-            <div className="font-display text-xl font-bold leading-tight text-[#032D60] dark:text-foreground">
+            <div className="font-sans tabular-nums text-xl font-bold leading-tight text-[#032D60] dark:text-foreground">
               {approvalsPending}
             </div>
             <p className="text-xs font-semibold text-foreground">Approvals</p>
-            <p className="truncate text-[11px] text-muted-foreground">Pending proposals</p>
+            <p className="truncate text-xs text-slate-600 dark:text-slate-400">Pending proposals</p>
           </div>
         </Link>
 
@@ -256,11 +255,11 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
             <FileText className="size-5" />
           </span>
           <div className="min-w-0">
-            <div className="font-display text-xl font-bold leading-tight text-[#032D60] dark:text-foreground">
+            <div className="font-sans tabular-nums text-xl font-bold leading-tight text-[#032D60] dark:text-foreground">
               {allWorkItems.length}
             </div>
-            <p className="text-xs font-semibold text-foreground">Active projects</p>
-            <p className="truncate text-[11px] text-muted-foreground">Reported work</p>
+            <p className="text-xs font-semibold text-foreground">Work items</p>
+            <p className="truncate text-xs text-slate-600 dark:text-slate-400">In this workspace</p>
           </div>
         </Link>
 
@@ -272,11 +271,11 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
             <ShieldCheck className="size-5" />
           </span>
           <div className="min-w-0">
-            <div className="font-display text-xl font-bold leading-tight text-[#032D60] dark:text-foreground">
+            <div className="font-sans tabular-nums text-xl font-bold leading-tight text-[#032D60] dark:text-foreground">
               {keyDecisions}
             </div>
             <p className="text-xs font-semibold text-foreground">Key decisions</p>
-            <p className="truncate text-[11px] text-muted-foreground">
+            <p className="truncate text-xs text-slate-600 dark:text-slate-400">
               {decisionCount > 0 ? "Reported decisions" : "Governance states"}
             </p>
           </div>
@@ -290,36 +289,36 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
             <Lightbulb className="size-5" />
           </span>
           <div className="min-w-0">
-            <div className="font-display text-xl font-bold leading-tight text-[#032D60] dark:text-foreground">
+            <div className="font-sans tabular-nums text-xl font-bold leading-tight text-[#032D60] dark:text-foreground">
               {wb.signals.length}
             </div>
             <p className="text-xs font-semibold text-foreground">Signals</p>
-            <p className="truncate text-[11px] text-muted-foreground">Reported signals</p>
+            <p className="truncate text-xs text-slate-600 dark:text-slate-400">Reported signals</p>
           </div>
         </Link>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="Priority Work" icon={ListTodo} action={{ label: "View all →", href: "/workspace/queue" }}>
+        <Card className="lg:col-span-2" title="Priority work" icon={ListTodo} action={{ label: "View all", href: "/workspace/queue" }}>
           {workItems.length === 0 ? (
             <Empty />
           ) : (
             <ul className="space-y-3">
               {workItems.map((item) => (
-                <li key={item.id} className="flex items-center justify-between gap-3 text-xs">
+                <li key={item.id} className="flex items-center justify-between gap-3 text-sm">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
                       <FileText className="size-3.5" />
                     </span>
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-[#032D60] dark:text-foreground">{item.name}</p>
-                      <p className="truncate text-[11px] text-muted-foreground">{item.status ?? item.entity_type}</p>
+                      <p className="truncate text-xs text-slate-600 dark:text-slate-400">{item.status ?? item.entity_type}</p>
                     </div>
                   </div>
                   <span
                     className={cn(
                       "shrink-0 font-medium",
-                      isUrgent(item.status) ? "font-semibold text-red-600" : "text-muted-foreground"
+                      isUrgent(item.status) ? "font-semibold text-red-600" : "text-slate-600 dark:text-slate-400"
                     )}
                   >
                     {formatWhen(item.updated_at)}
@@ -330,91 +329,61 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
           )}
         </Card>
 
+
+
+        <Card title="Needs attention" icon={Sparkles} action={{ label: "View all", href: "/workspace/inbox" }}>
+          {topSignals.length === 0 ? (
+            <Empty />
+          ) : (
+            <ul className="space-y-3 text-sm">
+              {topSignals.map((signal) => (
+                <li key={signal.id} className="flex items-start gap-2.5">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-amber-50 text-amber-600">
+                    <Lightbulb className="size-3.5" />
+                  </span>
+                  <div>
+                    <p className="font-semibold text-foreground">{signal.title}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                      {[signal.severity, formatWhen(signal.created_at)].filter(Boolean).join(" · ")}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
         <Card
-          title="Recent Activity"
+          title="Recent activity"
           icon={Activity}
-          action={{ label: "View all →", href: "/workspace/communications/activity" }}
+          action={{ label: "View all", href: "/workspace/communications/activity" }}
         >
           {timeline.length === 0 ? (
             <Empty />
           ) : (
             <ul className="space-y-3">
               {timeline.map((event) => (
-                <li key={event.id} className="flex items-center justify-between gap-3 text-xs">
+                <li key={event.id} className="flex items-center justify-between gap-3 text-sm">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3] dark:bg-primary/20 dark:text-primary">
                       <Activity className="size-3.5" />
                     </span>
                     <p className="truncate font-medium text-foreground">{event.title}</p>
                   </div>
-                  <span className="shrink-0 text-[11px] text-muted-foreground">{formatWhen(event.timestamp)}</span>
+                  <span className="shrink-0 text-xs text-slate-600 dark:text-slate-400">{formatWhen(event.timestamp)}</span>
                 </li>
               ))}
             </ul>
           )}
         </Card>
 
-        <Card title="Quick Actions" icon={Sparkles}>
-          <div className="space-y-2">
-            <Link
-              href="/workspace/workbench"
-              className="flex items-center gap-2.5 rounded-lg border border-indigo-500/30 bg-indigo-50/60 px-3.5 py-2 text-xs font-semibold text-indigo-700 shadow-2xs transition-colors hover:bg-indigo-100/60 dark:border-indigo-500/30 dark:bg-indigo-950/40 dark:text-indigo-300"
-            >
-              <Sparkles className="size-3.5 text-indigo-600 dark:text-indigo-400" />
-              Open Unified Workbench
-            </Link>
-            <Link
-              href="/workspace/twin"
-              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
-            >
-              <Sparkles className="size-3.5 text-[#0176D3]" />
-              Ask Spine Twin
-            </Link>
-            <Link
-              href="/workspace/queue"
-              className="flex items-center gap-2.5 rounded-lg bg-[#0176D3] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#0B5CAB]"
-            >
-              <Plus className="size-4" />
-              Create new work item
-            </Link>
-            <Link
-              href="/workspace/home"
-              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
-            >
-              <Search className="size-3.5 text-muted-foreground" />
-              Search organization
-            </Link>
-            <Link
-              href="/platform/ecosystem"
-              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
-            >
-              <Compass className="size-3.5 text-muted-foreground" />
-              Browse capabilities
-            </Link>
-            <Link
-              href="/workspace/approvals"
-              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
-            >
-              <CheckCircle2 className="size-3.5 text-emerald-600" />
-              Request approval
-            </Link>
-            <Link
-              href="/platform/ecosystem"
-              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
-            >
-              <Link2 className="size-3.5 text-muted-foreground" />
-              Connect to external tool
-            </Link>
-          </div>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="Key Context" icon={Layers3} action={{ label: "View details →", href: "/workspace/home" }}>
+        <Card title="Key Context" icon={Layers3} action={{ label: "View details", href: "/workspace/home" }}>
           {contextRows.length === 0 ? (
             <Empty />
           ) : (
-            <ul className="space-y-3 text-xs">
+            <ul className="space-y-3 text-sm">
               {contextRows.map((row) => (
                 <li key={row.id} className="flex items-start gap-2.5">
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[#EAF4FF] text-[#0176D3]">
@@ -422,7 +391,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
                   </span>
                   <div>
                     <p className="font-semibold text-foreground">{row.title}</p>
-                    <p className="text-[11px] text-muted-foreground">{row.detail}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">{row.detail}</p>
                   </div>
                 </li>
               ))}
@@ -430,7 +399,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
           )}
         </Card>
 
-        <Card title="Goals Progress" icon={Target} action={{ label: "View all →", href: "/workspace/home" }}>
+        <Card title="Goals Progress" icon={Target} action={{ label: "View all", href: "/workspace/home" }}>
           {goalEntities.length === 0 ? (
             <Empty />
           ) : (
@@ -442,7 +411,7 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
                   <li key={goal.id} className="text-xs">
                     <div className="flex items-center justify-between font-medium">
                       <span className="text-[#032D60] dark:text-foreground">{goal.name}</span>
-                      <span className="font-semibold text-muted-foreground">
+                      <span className="font-semibold text-slate-600 dark:text-slate-400">
                         {pct == null ? goal.status ?? "" : `${pct}%`}
                       </span>
                     </div>
@@ -458,27 +427,68 @@ export function MyWorkCanvas({ result }: { result: Ready }) {
           )}
         </Card>
 
-        <Card title="Spine Insights" icon={Sparkles} action={{ label: "View all →", href: "/workspace/inbox" }}>
-          {topSignals.length === 0 ? (
-            <Empty />
-          ) : (
-            <ul className="space-y-3 text-xs">
-              {topSignals.map((signal) => (
-                <li key={signal.id} className="flex items-start gap-2.5">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-amber-50 text-amber-600">
-                    <Lightbulb className="size-3.5" />
-                  </span>
-                  <div>
-                    <p className="font-semibold text-foreground">{signal.title}</p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {[signal.severity, formatWhen(signal.created_at)].filter(Boolean).join(" · ")}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+
+      </div>
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        <Card title="Quick actions" icon={Sparkles}>
+          <div className="space-y-2">
+            <Link
+              href="/workspace/workbench"
+              className="flex items-center gap-2.5 rounded-lg border border-indigo-500/30 bg-indigo-50/60 px-3.5 py-2 text-xs font-semibold text-indigo-700 shadow-2xs transition-colors hover:bg-indigo-100/60 dark:border-indigo-500/30 dark:bg-indigo-950/40 dark:text-indigo-300"
+            >
+              <Sparkles className="size-3.5 text-indigo-600 dark:text-indigo-400" />
+              Open Workbench
+            </Link>
+            <Link
+              href="/workspace/twin"
+              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
+            >
+              <Sparkles className="size-3.5 text-[#0176D3]" />
+              Ask Spine Twin
+            </Link>
+            <Link
+              href="/workspace/queue"
+              className="flex items-center gap-2.5 rounded-lg bg-[#0176D3] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#0B5CAB]"
+            >
+              <Plus className="size-4" />
+              Open work queue
+            </Link>
+            <details className="group">
+              <summary className="min-h-10 cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-[#0176D3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">More actions</summary>
+              <div className="mt-2 space-y-2">
+            <Link
+              href="/workspace/home"
+              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
+            >
+              <Search className="size-3.5 text-slate-600 dark:text-slate-400" />
+              Search organization
+            </Link>
+            <Link
+              href="/platform/ecosystem"
+              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
+            >
+              <Compass className="size-3.5 text-slate-600 dark:text-slate-400" />
+              Browse capabilities
+            </Link>
+            <Link
+              href="/workspace/approvals"
+              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
+            >
+              <CheckCircle2 className="size-3.5 text-emerald-600" />
+              Review approvals
+            </Link>
+            <Link
+              href="/platform/ecosystem"
+              className="flex items-center gap-2.5 rounded-lg border border-[#E8E8E9] bg-card px-3.5 py-2 text-xs font-medium text-[#032D60] shadow-2xs transition-colors hover:bg-muted/40 dark:border-border dark:text-foreground"
+            >
+              <Link2 className="size-3.5 text-slate-600 dark:text-slate-400" />
+              Connect to external tool
+            </Link>
+              </div>
+            </details>
+          </div>
         </Card>
+        <div className="lg:col-span-2"><HostEstatePanel /></div>
       </div>
     </div>
   );

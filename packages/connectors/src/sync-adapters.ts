@@ -28,6 +28,8 @@ export interface NormalizedEntity {
 export interface SyncResult {
   entities: NormalizedEntity[];
   next_cursor?: string;
+  /** The adapter sampled records and cannot prove complete source coverage. */
+  coverage?: "bounded";
 }
 
 // ── HubSpot ──────────────────────────────────────────────────────────────────
@@ -325,136 +327,81 @@ export async function syncStripe(connector: any, opts: SyncOptions): Promise<Syn
 // ── GitHub ────────────────────────────────────────────────────────────────────
 
 export async function syncGitHub(connector: any, opts: SyncOptions): Promise<SyncResult> {
-  const limit = opts.phase === "creamy" ? 10 : opts.limit || 100;
-  const slice = <T>(v: any): T[] => (Array.isArray(v) ? v : v?.data || []).slice(0, limit);
-
-  // Pull whatever the connector exposes; map ALL of it to canonical Spine entities
-  // via the pure mapper (proven in github-spine-mapping.test.ts). No raw records leak.
-  const want = (t: string) => !opts.entityType || opts.entityType === t;
-
-  // Support bare {accessToken} from loader buildConnectorInstance (Nango path) or full GitHubConnector instance.
-  const token = connector?.accessToken || connector?.config?.accessToken || connector?.token;
-  let gh: any = null;
-  if (token && typeof token === "string") {
-    try {
-      gh = createGitHubConnector({ token });
-    } catch {
-      /* fall through to provided methods */
-    }
+  const supported = ["repository", "task", "pull_request", "activity"];
+  if (opts.entityType && !supported.includes(opts.entityType)) {
+    throw new Error(`Unsupported GitHub entity type: ${opts.entityType}`);
   }
-  const getReposFn =
+  const limit = opts.phase === "creamy" ? 10 : opts.limit || 100;
+  const slice = (value: any): any[] =>
+    (Array.isArray(value) ? value : value?.data || []).slice(0, limit);
+  const want = (type: string) => !opts.entityType || opts.entityType === type;
+  const token = connector?.accessToken || connector?.config?.accessToken || connector?.token;
+  const gh = typeof token === "string" && token ? createGitHubConnector({ token }) : null;
+  const reposFn =
     connector?.getRepos?.bind(connector) ||
     connector?.listRepos?.bind(connector) ||
     (gh ? () => gh.listRepos({ per_page: limit }) : null);
-  const getIssuesFn =
-    connector?.getIssues?.bind(connector) || connector?.listIssues?.bind(connector) || null;
-  const getPRsFn =
-    connector?.getPullRequests?.bind(connector) ||
-    connector?.listPullRequests?.bind(connector) ||
-    null;
-  const getCommitsFn = connector?.getCommits?.bind(connector) || null;
-
-  let repos: any[] = [];
-  if (want("repository") && getReposFn) {
-    try {
-      repos = slice(await getReposFn());
-    } catch (e) {
-      /* ignore per-repo errors in creamy */
+  const issuesFn = connector?.getIssues?.bind(connector) || connector?.listIssues?.bind(connector);
+  const prsFn =
+    connector?.getPullRequests?.bind(connector) || connector?.listPullRequests?.bind(connector);
+  const commitsFn =
+    connector?.getCommits?.bind(connector) || connector?.listCommits?.bind(connector);
+  const needsRepos =
+    want("repository") ||
+    (gh &&
+      ((want("task") && !issuesFn) ||
+        (want("pull_request") && !prsFn) ||
+        (want("activity") && !commitsFn)));
+  if (needsRepos && !reposFn) throw new Error("GitHub repository access unavailable");
+  // A provider failure must fail the extract, not masquerade as an empty account.
+  const repos = needsRepos ? slice(await reposFn()) : [];
+  async function readChildren(
+    type: string,
+    direct: (() => Promise<unknown>) | undefined,
+    read: (owner: string, repo: string) => Promise<any[]>,
+    repoLimit: number
+  ): Promise<any[]> {
+    if (!want(type)) return [];
+    if (direct) return slice(await direct());
+    if (!gh) throw new Error(`GitHub ${type} access unavailable`);
+    const rows: any[] = [];
+    for (const repo of repos.slice(0, repoLimit)) {
+      const full =
+        repo.full_name ||
+        (repo.owner?.login ? `${repo.owner.login}/${repo.name || repo.repo}` : "");
+      const [owner, name] = full.split("/");
+      if (!owner || !name) throw new Error("GitHub repository identity unavailable");
+      rows.push(...(await read(owner, name)));
     }
-  } else if (gh && want("repository")) {
-    try {
-      repos = slice(await gh.listRepos({ per_page: limit }));
-    } catch {
-      /* ignore */
-    }
+    return rows;
   }
-
-  let issues: any[] = [];
-  if (want("task")) {
-    if (getIssuesFn) {
-      try {
-        issues = slice(await getIssuesFn());
-      } catch {
-        /* ignore */
-      }
-    }
-    if (issues.length === 0 && gh) {
-      // Nango/loader path: discover from top repos (creamy is intentionally small)
-      const top = repos.slice(0, 3);
-      for (const r of top) {
-        const full =
-          r.full_name || (r.owner?.login ? `${r.owner.login}/${r.name || r.repo}` : null);
-        if (!full) continue;
-        const [owner, repoName] = full.split("/");
-        if (!owner || !repoName) continue;
-        try {
-          const iss = await gh.listIssues(owner, repoName, { per_page: 5, state: "all" });
-          issues.push(...(Array.isArray(iss) ? iss : []));
-        } catch {
-          /* ignore */
-        }
-      }
-    }
-  }
-
-  let pullRequests: any[] = [];
-  if (want("pull_request")) {
-    if (getPRsFn) {
-      try {
-        pullRequests = slice(await getPRsFn());
-      } catch {
-        /* ignore */
-      }
-    }
-    if (pullRequests.length === 0 && gh) {
-      const top = repos.slice(0, 3);
-      for (const r of top) {
-        const full =
-          r.full_name || (r.owner?.login ? `${r.owner.login}/${r.name || r.repo}` : null);
-        if (!full) continue;
-        const [owner, repoName] = full.split("/");
-        if (!owner || !repoName) continue;
-        try {
-          const prs = await gh.listPullRequests(owner, repoName, { per_page: 5, state: "all" });
-          pullRequests.push(...(Array.isArray(prs) ? prs : []));
-        } catch {
-          /* ignore */
-        }
-      }
-    }
-  }
-
-  let commits: any[] = [];
-  if (want("activity")) {
-    if (getCommitsFn) {
-      try {
-        commits = slice(await getCommitsFn());
-      } catch {
-        /* ignore */
-      }
-    }
-    if (commits.length === 0 && gh) {
-      const top = repos.slice(0, 2);
-      for (const r of top) {
-        const full =
-          r.full_name || (r.owner?.login ? `${r.owner.login}/${r.name || r.repo}` : null);
-        if (!full) continue;
-        const [owner, repoName] = full.split("/");
-        if (!owner || !repoName) continue;
-        try {
-          const cm = await gh.listCommits(owner, repoName, { per_page: 5 });
-          commits.push(...(Array.isArray(cm) ? cm : []));
-        } catch {
-          /* ignore */
-        }
-      }
-    }
-  }
-
-  const contributors: any[] = []; // contributors optional for creamy; map will tolerate
-
-  const entities = mapGitHubBatch({ repos, issues, pullRequests, commits, contributors });
-  return { entities };
+  const issues = await readChildren(
+    "task",
+    issuesFn,
+    (owner, repo) => gh!.listIssues(owner, repo, { per_page: 5, state: "all" }),
+    3
+  );
+  const pullRequests = await readChildren(
+    "pull_request",
+    prsFn,
+    (owner, repo) => gh!.listPullRequests(owner, repo, { per_page: 5, state: "all" }),
+    3
+  );
+  const commits = await readChildren(
+    "activity",
+    commitsFn,
+    (owner, repo) => gh!.listCommits(owner, repo, { per_page: 5 }),
+    2
+  );
+  return {
+    coverage: "bounded",
+    entities: mapGitHubBatch({
+      repos: want("repository") ? repos : [],
+      issues,
+      pullRequests,
+      commits,
+    }),
+  };
 }
 
 // ── Jira ──────────────────────────────────────────────────────────────────────
@@ -3572,12 +3519,11 @@ export async function syncDropbox(connector: any, opts: SyncOptions): Promise<Sy
 /** Calendar events enter the loader as `event`. The normalizer classifies them as ACTIVITY. */
 export async function syncGoogleCalendar(connector: any, opts: SyncOptions): Promise<SyncResult> {
   const limit = opts.phase === "creamy" ? 10 : opts.limit || 50;
-  const listed =
-    (await connector.listEvents?.({
-      maxResults: limit,
-      pageToken: opts.cursor,
-      timeMin: opts.since,
-    })) || { items: [] };
+  const listed = (await connector.listEvents?.({
+    maxResults: limit,
+    pageToken: opts.cursor,
+    timeMin: opts.since,
+  })) || { items: [] };
   const items = (listed.items || listed.events || []).slice(0, limit);
   return {
     entities: items.map((event: any) => ({
@@ -3676,6 +3622,6 @@ export async function universalSync(
   opts: SyncOptions = {}
 ): Promise<SyncResult> {
   const syncFn = SYNC_REGISTRY[provider.toLowerCase()];
-  if (!syncFn) return { entities: [] };
+  if (!syncFn) throw new Error(`Unsupported sync provider: ${provider}`);
   return syncFn(connector, opts);
 }

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useSearchParams } from "next/navigation";
 
 import { ApprovalsWorkbench } from "./approvals-workbench";
@@ -31,6 +31,8 @@ const candidate = {
   request_source: "twin-observation",
   request_reason: "Proposed for organizational memory after signal triage.",
 };
+
+beforeEach(() => { vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams() as any); });
 
 afterEach(() => {
   cleanup();
@@ -65,7 +67,7 @@ describe("ApprovalsWorkbench", () => {
     expect(
       await screen.findByRole("status", { name: "Approvals unavailable" })
     ).toBeTruthy();
-    expect(screen.getByText(/forbidden/)).toBeTruthy();
+    expect(screen.getByText("You do not have access to these approvals.")).toBeTruthy();
   });
 
   it("renders an honest empty state when no candidates are staged", async () => {
@@ -177,6 +179,8 @@ describe("ApprovalsWorkbench", () => {
             },
             decision: {
               id: "gdc_test_dec",
+              executionPlanId: "xpl_test_cap",
+              decision: "approval_required",
               reasons: ["External communication policy requires human sign-off"],
               riskScore: 50,
             },
@@ -191,6 +195,8 @@ describe("ApprovalsWorkbench", () => {
           JSON.stringify({
             ok: true,
             approval_token: "apt_test_mock_token_123",
+            execution_plan_id: "xpl_test_cap",
+            governance_decision_id: "gdc_test_dec",
           }),
           { status: 200 }
         );
@@ -226,5 +232,124 @@ describe("ApprovalsWorkbench", () => {
       );
       expect(card.getByText("Approved")).toBeTruthy();
     });
+  });
+});
+const authorizedPlan = {
+  ok: true, found: true,
+  plan: { id: "plan-real", tenantId: "tenant-1", workspaceId: "workspace-1", actorId: "actor-1", capabilityId: "email.send", normalizedInput: { to: "user@example.com" }, expectedEffects: ["Send the requested message"] },
+  decision: { id: "decision-real", tenantId: "tenant-1", workspaceId: "workspace-1", executionPlanId: "plan-real", decision: "approval_required" },
+};
+function planQuery(plan = "plan-real") { vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams({ plan, decision: "decision-real" }) as any); }
+function planFetch(planResponse: () => Promise<Response>, memoryResponse?: () => Promise<Response>) {
+  const fetchMock = vi.fn(async (input: string, init?: RequestInit) => {
+    if (input.startsWith("/api/memory-promotion/pending")) return memoryResponse ? memoryResponse() : new Response(JSON.stringify({ data: [] }));
+    if (input.startsWith("/api/capability/plan")) return planResponse();
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+
+describe("Requested capability plan authority", () => {
+  it("keeps backend configuration details and unavailable counts out of the customer error state", async () => {
+    planFetch(async () => response({}, 404), async () => response({ error: "PIPELINE_SERVICE_SECRET not configured" }, 503));
+    render(<ApprovalsWorkbench destination={destination} />);
+    const unavailable = await screen.findByRole("status", { name: "Approvals unavailable" });
+    expect(unavailable.textContent).toContain("Pending approvals are unavailable. Refresh to try again.");
+    expect(within(unavailable).getByRole("button", { name: "Retry approvals" })).toBeTruthy();
+    expect(screen.queryByText(/PIPELINE_SERVICE_SECRET/)).toBeNull();
+    expect(screen.queryByText("0")).toBeNull();
+    expect(screen.queryByRole("status", { name: "No pending approvals" })).toBeNull();
+  });
+  it.each([
+    [404, "This approval plan was not found. Check the link or refresh."],
+    [401, "You do not have access to this approval plan."],
+    [403, "You do not have access to this approval plan."],
+    [503, "This approval plan is unavailable. Refresh to try again."],
+  ])("does not manufacture an approval from a URL after HTTP %i", async (status, message) => {
+    planQuery(); const fetchMock = planFetch(async () => response({ error: "unavailable" }, status as number));
+    render(<ApprovalsWorkbench destination={destination} />);
+    expect((await screen.findByRole("status", { name: "Requested approval unavailable" })).textContent).toContain(message);
+    expect(screen.getByRole("button", { name: "Retry plan" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+    expect(screen.queryByText(/Host proposal received|Execute capability plan|90%|95%/)).toBeNull();
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+  });
+  it("distinguishes a network failure from an empty approvals queue", async () => {
+    planQuery(); const fetchMock = planFetch(async () => { throw new Error("offline"); });
+    render(<ApprovalsWorkbench destination={destination} />);
+    expect((await screen.findByRole("status", { name: "Requested approval unavailable" })).textContent).toContain("This approval plan is unavailable.");
+    expect(screen.queryByRole("status", { name: "No pending approvals" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+  });
+  it.each([
+    [null, "could not be verified"],
+    [{ ...authorizedPlan, plan: { ...authorizedPlan.plan, id: "different-plan" } }, "could not be verified"],
+    [{ ...authorizedPlan, decision: null }, "no current approval decision"],
+    [{ ...authorizedPlan, decision: { ...authorizedPlan.decision, executionPlanId: "different-plan" } }, "does not match"],
+    [{ ...authorizedPlan, decision: { ...authorizedPlan.decision, tenantId: "different-tenant" } }, "does not match"],
+    [{ ...authorizedPlan, decision: { ...authorizedPlan.decision, decision: "denied" } }, "not permitted"],
+    [{ ...authorizedPlan, decision: { ...authorizedPlan.decision, expiresAt: "2000-01-01T00:00:00Z" } }, "has expired"],
+  ])("withholds approval for an incomplete or invalid authorized response %#", async (body, message) => {
+    planQuery(); const fetchMock = planFetch(async () => response(body));
+    render(<ApprovalsWorkbench destination={destination} />);
+    expect((await screen.findByRole("status", { name: "Requested approval unavailable" })).textContent).toContain(message as string);
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+  });
+  it("does not interpret a malformed successful response as a pending plan", async () => {
+    planQuery(); planFetch(async () => new Response("not json", { status: 200 }));
+    render(<ApprovalsWorkbench destination={destination} />);
+    expect((await screen.findByRole("status", { name: "Requested approval unavailable" })).textContent).toContain("could not be verified");
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  });
+  it("renders only reported plan details without invented verification, confidence or expiry", async () => {
+    planQuery(); planFetch(async () => response(authorizedPlan));
+    render(<ApprovalsWorkbench destination={destination} />);
+    await screen.findByText("Execute: email.send");
+    expect(screen.queryByText(/Host connection verified|Governance policy evaluated|95%|90%|Just now|Expires:|Low risk|confidence/)).toBeNull();
+    expect((screen.getByRole("button", { name: "Reject" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: "Approve" })).toBeTruthy();
+  });
+  it("keeps the plan source independent from unavailable memory candidates", async () => {
+    planQuery(); planFetch(async () => response(authorizedPlan), async () => { throw new Error("memory offline"); });
+    render(<ApprovalsWorkbench destination={destination} />);
+    expect(await screen.findByText("Execute: email.send")).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Approvals unavailable" })).toBeTruthy();
+    expect(screen.queryByRole("status", { name: "Requested approval unavailable" })).toBeNull();
+  });
+  it("discards a formerly loaded plan when refresh cannot verify it", async () => {
+    planQuery(); let missing = false;
+    planFetch(async () => missing ? response({}, 404) : response(authorizedPlan));
+    render(<ApprovalsWorkbench destination={destination} />);
+    await screen.findByText("Execute: email.send"); missing = true;
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    await screen.findByRole("status", { name: "Requested approval unavailable" });
+    expect(screen.queryByText("Execute: email.send")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  });
+  it("ignores a stale successful lookup after the requested plan changes", async () => {
+    planQuery(); let resolveFirst!: (value: Response) => void;
+    const first = new Promise<Response>((resolve) => { resolveFirst = resolve; });
+    planFetch(async () => first);
+    const { rerender } = render(<ApprovalsWorkbench destination={destination} />);
+    await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2));
+    planQuery("different-plan"); planFetch(async () => response({}, 403));
+    rerender(<ApprovalsWorkbench destination={destination} />);
+    await screen.findByRole("status", { name: "Requested approval unavailable" });
+    await act(async () => { resolveFirst(response(authorizedPlan)); });
+    expect(screen.queryByText("Execute: email.send")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  });
+  it("does not call an empty 200 response an approved decision", async () => {
+    planQuery(); planFetch(async () => response(authorizedPlan));
+    render(<ApprovalsWorkbench destination={destination} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Approve" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Approval was not confirmed");
+    const card = within(screen.getByText("Execute: email.send").closest("div.rounded-xl") as HTMLElement);
+    expect(card.getByText("Pending")).toBeTruthy();
+    expect(card.queryByText("Approved")).toBeNull();
   });
 });

@@ -182,15 +182,15 @@ vars = { ENVIRONMENT = "test" }
 [[env.test.d1_databases]]
 binding = "EDGE_DB"
 database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 [[env.test.kv_namespaces]]
 binding = "MCP_IDEMPOTENCY"
-id = "9327acdfcf59458d83204252fea05bd5"
+id = "19913b31b1c04e53bf009e521ed2d30c"
 
 [[env.test.kv_namespaces]]
 binding = "CONNECTOR_STATUS"
-id = "a39351b73d014883a638b1eccd1faf11"
+id = "ef7c584a2a354e94b840a8e1b72b58be"
 
 [[env.test.queues.producers]]
 queue = "pipeline-process-test"
@@ -219,11 +219,7 @@ service = "connector-sync-test"
 
 [[env.test.services]]
 binding = "LOADER"
-service = "integratewise-loader-staging"
-
-[[env.test.services]]
-binding = "STORE"
-service = "integratewise-store-staging"
+service = "loader-test"
 
 [[env.test.services]]
 binding = "INTEGRATION_MANAGEMENT"

@@ -20,7 +20,7 @@
     "@spineworkspace/lib": "workspace:*",
     "@spineworkspace/model-gateway": "workspace:*",
     "@spineworkspace/types": "workspace:*",
-    "hono": "^4.12.4",
+    "hono": "^4.13.11",
     "supermemory": "^4.25.4",
     "zod": "^3.24.0"
   },

@@ -14,7 +14,7 @@
  * - Web-native UI (@/components/ui/*) without cross-app build collisions
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, X, ShieldAlert, ShieldCheck, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -49,106 +49,41 @@ export interface Proposal {
   state?: string;
 }
 
-export const DEFAULT_PROPOSALS: Proposal[] = [
-  {
-    id: "gov-1041",
-    title: "Draft renewal summary email — Acme Corp",
-    detail:
-      "Prepared from signed quote, billing history and account notes. Twin drafted; no send occurs until approved.",
-    capability: "draft.renewal.email",
-    target: "Gmail · Workspaces",
-    requestedBy: "Twin",
-    requestedAt: "4m ago",
-    pre: { authority: "pass", scope: "pass", policy: "pass" },
-    post: { risk: "medium", evidence: "complete", confidence: 0.86 },
-    state: "AWAIT_HUMAN_APPROVAL",
-  },
-  {
-    id: "gov-1040",
-    title: "Move 8 opportunities to Negotiation",
-    detail:
-      "Stage change based on signed-quote signals from DocuSign. Reversible via projection re-write.",
-    capability: "update.opportunity.stage",
-    target: "Salesforce · Prod",
-    requestedBy: "Twin",
-    requestedAt: "11m ago",
-    pre: { authority: "pass", scope: "pass", policy: "pass" },
-    post: { risk: "low", evidence: "complete", confidence: 0.94 },
-    state: "AWAIT_HUMAN_APPROVAL",
-  },
-  {
-    id: "gov-1039",
-    title: "Page #on-call for incident cluster",
-    detail:
-      "14 correlated gateway errors in 20 minutes. High-risk action requires explicit human authority.",
-    capability: "notify.oncall",
-    target: "Slack · #on-call",
-    requestedBy: "Twin",
-    requestedAt: "18m ago",
-    pre: { authority: "pass", scope: "pass", policy: "pass" },
-    post: { risk: "high", evidence: "partial", confidence: 0.71 },
-    state: "AWAIT_HUMAN_APPROVAL",
-  },
-  {
-    id: "gov-1038",
-    title: "Batch-create 12 Jira issues from triaged intake",
-    detail: "Labels and priorities pre-mapped from this morning's classified signals.",
-    capability: "create.jira.issues",
-    target: "Jira · SPINE",
-    requestedBy: "Twin",
-    requestedAt: "32m ago",
-    pre: { authority: "pass", scope: "pass", policy: "pass" },
-    post: { risk: "low", evidence: "complete", confidence: 0.91 },
-    state: "AWAIT_HUMAN_APPROVAL",
-  },
-  {
-    id: "gov-1037",
-    title: "Execute Redline Contract Revision — Globex Corp",
-    detail:
-      "Automated clause modification on indemnity and liability limits for enterprise contract.",
-    capability: "legal.contract.redline",
-    target: "Ironclad · Legal",
-    requestedBy: "Twin",
-    requestedAt: "45m ago",
-    pre: { authority: "pass", scope: "pass", policy: "pass" },
-    post: { risk: "high", evidence: "complete", confidence: 0.89 },
-    state: "AWAIT_HUMAN_APPROVAL",
-  },
-];
+export const DEFAULT_PROPOSALS: Proposal[] = [];
+
 
 export interface TwinApprovalQueueTabProps {
   initialProposals?: Proposal[];
   autoDismissDelayMs?: number;
-  onApprove?: (id: string) => void;
-  onReject?: (id: string) => void;
+  onApprove?: (id: string) => Promise<{ id: string; decision: Decision }>;
+  onReject?: (id: string) => Promise<{ id: string; decision: Decision }>;
   className?: string;
 }
 
 export function TwinApprovalQueueTab({
-  initialProposals = DEFAULT_PROPOSALS,
+  initialProposals,
   autoDismissDelayMs = 700,
   onApprove,
   onReject,
   className,
 }: TwinApprovalQueueTabProps = {}) {
-  const [items, setItems] = useState<Proposal[]>(initialProposals);
+  const [items, setItems] = useState<Proposal[]>(initialProposals ?? []);
   const [decided, setDecided] = useState<Record<string, Decision>>({});
 
-  const decide = (id: string, decision: Decision) => {
-    setDecided((prev) => ({ ...prev, [id]: decision }));
-    if (decision === "approved") {
-      onApprove?.(id);
-    } else {
-      onReject?.(id);
-    }
-
-    if (autoDismissDelayMs > 0) {
-      setTimeout(() => {
-        setItems((prev) => prev.filter((a) => a.id !== id));
-      }, autoDismissDelayMs);
-    } else if (autoDismissDelayMs === 0) {
-      setItems((prev) => prev.filter((a) => a.id !== id));
-    }
+  const busy = useRef(new Set<string>());
+  const [pending, setPending] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const decide = async (id: string, decision: Decision) => {
+    const submit = decision === "approved" ? onApprove : onReject;
+    if (!submit || busy.current.has(id) || decided[id]) return;
+    busy.current.add(id); setPending((rows) => [...rows, id]); setError(null);
+    try {
+      const result = await submit(id);
+      if (result?.id !== id || result.decision !== decision) throw new Error("decision_unconfirmed");
+      setDecided((previous) => ({ ...previous, [id]: decision }));
+      // Persisted outcomes alone change the queue; timers never imply approval.
+    } catch { setError("Your decision could not be confirmed. Refresh before trying again."); }
+    finally { busy.current.delete(id); setPending((rows) => rows.filter((value) => value !== id)); }
   };
 
   const pendingCount = items.filter((item) => !decided[item.id]).length;
@@ -183,11 +118,12 @@ export function TwinApprovalQueueTab({
             className="text-xs font-mono"
             data-testid="pending-count-badge"
           >
-            {pendingCount} Pending Review
+            {initialProposals === undefined ? "—" : pendingCount} Pending Review
           </Badge>
         </div>
       </header>
 
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {/* Queue Content */}
       {items.length === 0 ? (
         <div
@@ -198,9 +134,9 @@ export function TwinApprovalQueueTab({
             <Check className="h-6 w-6" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Queue is clear</h3>
+            <h3 className="text-sm font-semibold text-foreground">{initialProposals === undefined ? "Approval queue is unavailable" : "Queue is clear"}</h3>
             <p className="mt-1 text-xs text-muted-foreground max-w-sm">
-              Nothing waiting on your decision. Consequential actions proposed by AI agents will appear here for review.
+              {initialProposals === undefined ? "Open the work item to review its current approval status." : "Nothing waiting on your decision."}
             </p>
           </div>
         </div>
@@ -285,7 +221,8 @@ export function TwinApprovalQueueTab({
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => decide(apr.id, "rejected")}
+                          onClick={() => void decide(apr.id, "rejected")}
+                          disabled={!onReject || pending.includes(apr.id)}
                           className="gap-1.5 text-xs text-muted-foreground hover:text-destructive hover:border-destructive/40"
                           data-testid="reject-btn"
                         >
@@ -295,7 +232,8 @@ export function TwinApprovalQueueTab({
                         <Button
                           type="button"
                           size="sm"
-                          onClick={() => decide(apr.id, "approved")}
+                          onClick={() => void decide(apr.id, "approved")}
+                          disabled={!onApprove || pending.includes(apr.id)}
                           className="gap-1.5 text-xs bg-primary text-primary-foreground hover:opacity-90"
                           data-testid="approve-btn"
                         >

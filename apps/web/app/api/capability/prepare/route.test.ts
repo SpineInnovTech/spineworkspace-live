@@ -22,6 +22,7 @@ async function onboardingCookie(role = "Manager") {
 describe("Capability Prepare BFF", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it("returns 401 when no session is present", async () => {
@@ -155,4 +156,20 @@ describe("Capability Prepare BFF", () => {
     expect(headers["x-actor-permissions"]).toBe("work:read,work:write,twin:ask");
     expect(response.status).toBe(409);
   });
+  it.each(["", "   ", "not-a-url", "file:///tmp/govern"])("requires an explicit valid Govern endpoint before sending service credentials: %s", async (endpoint) => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("VITEST", "");
+    vi.stubEnv("GOVERN_SERVICE_SECRET", "test-service-assertion");
+    vi.stubEnv("GOVERN_URL", endpoint);
+    const remote = vi.fn();
+    installActorGatewayDouble(remote);
+    const response = await POST(new Request("https://app.spineworkspace.com/api/capability/prepare", {
+      method: "POST", headers: { "content-type": "application/json", cookie: await onboardingCookie("Owner") },
+      body: JSON.stringify({ capability_id: "crm.account.update", expected_effects: [{ description: "Update account" }] }),
+    }) as any);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ error: "governance_endpoint_unconfigured" });
+    expect(remote).not.toHaveBeenCalled();
+  });
+
 });

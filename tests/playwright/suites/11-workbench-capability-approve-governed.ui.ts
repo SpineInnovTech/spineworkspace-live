@@ -4,35 +4,12 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 
 import { setIwSessionCookie } from "./helpers/session-cookies";
+import { assertVerifiedProgress } from "./helpers/workspace-session";
 
 const governed = process.env.PLAYWRIGHT_GOVERNED === "1";
-
-const ONBOARDING_BODY = {
-  completed: true,
-  tenantId: "tenant-a",
-  steps: {
-    identity: { completed: true, skipped: false },
-    organization: { completed: true, skipped: false },
-    "work-profile": { completed: true, skipped: false },
-    discover: { completed: true, skipped: false },
-    connect: { completed: true, skipped: false },
-    resolve: { completed: true, skipped: false },
-    configure: { completed: true, skipped: false },
-    activate: { completed: true, skipped: false },
-    hydration: { completed: true, skipped: false },
-    "workspace-ready": { completed: true, skipped: false },
-  },
-  profile: {
-    name: "Governed E2E",
-    email: "rep@test.local",
-    role: "Manager",
-    department: "account-success",
-    industry: "saas",
-  },
-};
 
 function loadGovernedSessionJwt(): string {
   const candidates = [
@@ -46,24 +23,25 @@ function loadGovernedSessionJwt(): string {
   return readFileSync(path, "utf8").trim();
 }
 
-async function mintOnboarding(page: Page) {
-  await page.request.post("/api/onboarding/state", { data: ONBOARDING_BODY });
-}
-
 test.describe("Workbench Salesforce governed approve (mock→governed proxy)", () => {
   test.skip(!governed, "Set PLAYWRIGHT_GOVERNED=1 to run governed browser path");
 
-  test("Salesforce skill propose → approve → memory shows reconciled closure", async ({
+  test("fixture Salesforce skill propose → reload → approve → memory displays fixture closure", async ({
     page,
     context,
   }) => {
-    await mintOnboarding(page);
     const sessionJwt = loadGovernedSessionJwt();
     await setIwSessionCookie(context, sessionJwt);
+    await assertVerifiedProgress(page, "account-success", { tenant: "tenant-a", principal: "act_rep" });
 
     await page.goto("/workspace/work/account-success/cs-accounts-hub");
     await expect(page.getByTestId("work-region-slots")).toBeVisible({ timeout: 25_000 });
-    await page.getByRole("button", { name: "Skills" }).click();
+    // Initial server hydration may refresh the route and replace native details.
+    // Interact after that request sequence settles, just as a ready user surface.
+    await page.waitForLoadState("networkidle");
+    const contextTools = page.getByRole("group", { name: "Work context tools", exact: true });
+    await contextTools.locator("summary").click();
+    await expect(contextTools).toHaveAttribute("open", "");
     await expect(page.getByRole("region", { name: "Skills" })).toBeVisible({ timeout: 10_000 });
 
     await page
@@ -71,6 +49,15 @@ test.describe("Workbench Salesforce governed approve (mock→governed proxy)", (
       .filter({ hasText: "Update Salesforce account" })
       .getByRole("button", { name: "Propose execution" })
       .click();
+    const prepareDialog = page.getByRole("dialog", { name: "Prepare action", exact: true });
+    await expect(prepareDialog).toBeVisible();
+    await prepareDialog.getByLabel("Industry", { exact: true }).fill("Renewal");
+    await prepareDialog.getByRole("button", { name: "Review changes", exact: true }).click();
+    const reviewDialog = page.getByRole("dialog", { name: "Review changes", exact: true });
+    await expect(reviewDialog.getByLabel("Proposed values")).toContainText("Industry");
+    await expect(reviewDialog.getByLabel("Proposed values")).toContainText("Renewal");
+    await reviewDialog.getByRole("button", { name: "Propose execution", exact: true }).click();
+    await expect(reviewDialog).not.toBeVisible();
     await expect(page.getByText(/proposed — pending approval/i)).toBeVisible({ timeout: 20_000 });
 
     const approveButton = page.getByRole("button", { name: "Approve" }).first();
@@ -78,10 +65,32 @@ test.describe("Workbench Salesforce governed approve (mock→governed proxy)", (
     const testId = await approveButton.getAttribute("data-testid");
     expect(testId).toMatch(/^approve-plan-wcp_/);
 
-    await approveButton.click();
-    await expect(page.getByText(/executed and reconciled/i)).toBeVisible({ timeout: 20_000 });
+    // A reload must restore this exact signed proposal from the governed D1
+    // ledger; neither a fresh proposal nor browser persistence may substitute.
+    const pendingRead = page.waitForResponse(response =>
+      response.request().method() === "GET" &&
+      new URL(response.url()).pathname === "/api/v1/workbench/capability-plans" &&
+      new URL(response.url()).searchParams.get("capabilityId") === "salesforce.account.update");
+    await page.reload();
+    const pendingResponse = await pendingRead;
+    expect(pendingResponse.status()).toBe(200);
+    expect((await pendingResponse.json()).plans.map((plan: { id: string }) => `approve-plan-${plan.id}`)).toContain(testId);
+    await page.waitForLoadState("networkidle");
+    const restoredTools = page.getByRole("group", { name: "Work context tools", exact: true });
+    await restoredTools.locator("summary").click();
+    await expect(page.getByTestId(testId!)).toBeEnabled();
 
-    await page.getByRole("button", { name: "Memory" }).click();
+    const [approvalResponse] = await Promise.all([
+      page.waitForResponse(response => response.request().method() === "POST" && /\/capability-plans\/[^/]+\/approve$/.test(new URL(response.url()).pathname)),
+      page.getByTestId(testId!).click(),
+    ]);
+    expect(approvalResponse.status()).toBe(200);
+    const approval = await approvalResponse.json();
+    expect(approval.governed?.complete).toBe(true);
+    expect(approval.governed?.reconciliation_state).toBe("reconciled");
+    await expect(page.getByText(/executed and reconciled|reconciled at .*refreshing projection/i)).toBeVisible({ timeout: 20_000 });
+
+    // Memory shares the expanded native context-tools panel with Skills.
     await expect(page.getByRole("region", { name: "Memory" })).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText(/Governed capability reconciled:/i).first()).toBeVisible({
       timeout: 25_000,

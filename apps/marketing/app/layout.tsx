@@ -40,7 +40,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={marketingFontClassName}>
+    <html lang="en" data-scroll-behavior="smooth" className={marketingFontClassName}>
       <body className={`${marketingFontClassName} antialiased`}>{children}</body>
     </html>
   );

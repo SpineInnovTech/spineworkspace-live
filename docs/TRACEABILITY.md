@@ -1,5 +1,88 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-28 Final consolidated candidate
+
+[Final validation and production preflight](evidence/2026-10-28/consolidated-release-readiness.md):
+**Proven locally** for the combined source, required storage/runtime/Web gates,
+90 browser fixture journeys, production artifacts and focused light/dark visual
+repairs. **Demonstrated** for the existing-key Knowledge binding repair with
+unchanged Worker code. Current-candidate CI/promotion, target-specific production
+schema upgrades, application publication and authenticated host/readback/resume
+acceptance remain **Blocked** until their recorded gates complete. The production
+Neon branch is explicitly identified; no default-branch assumption is permitted.
+
+## 2026-10-28 Consolidated repair checkpoint
+
+[Consolidated evidence](evidence/2026-10-28/consolidated-release-readiness.md):
+**Proven locally** for the recorded focused onboarding, navigation, pending-action,
+storage, Knowledge and protocol repairs. Final combined validation and source
+integration remain **In progress**. The founder requested a local checkpoint
+before the remaining work; this does not create a per-fix CI push. Production
+schemas, publication, real identity/host outcomes and return/resume remain
+**Blocked** until their documented acceptance gates are proven. No domain is
+fixed as the proving ground, and the retired TEST Worker fleet is not required.
+
+## 2026-10-28 Promotion review repairs
+
+[Revocation and search evidence](evidence/2026-10-28/promotion-review-blockers.md): **Proven locally** for migration-backed connection revocation, replay/isolation and denied bound sync, plus a single accessible shell-owned search dialog. The required CI gates include these regressions. PR #694 and its dev merge have successful CircleCI gates; the new review repair needs its own CI before promotion PR #693 proceeds. Production publication and real identity/host outcome/resume acceptance remain **Blocked**. No live resources changed in this repair.
+
+## 2026-10-28 On-demand publishing and unified entry
+
+[Entry and release evidence](evidence/2026-10-28/on-demand-unified-entry.md): **Proven locally** for all-domain destination preservation, single public landing ownership, guarded production signing and protected on-demand frontend publication/recovery. **Demonstrated** for the minimal production signing binding with unchanged code/routes. CI promotion, disabling the external saved schedule, actual frontend publication, live Descope/ChatGPT outcomes and return/resume remain **Blocked**; no domain is fixed as the proving ground.
+
+PR #694's initial commit passed CI. Review follow-up repairs the actual upload-wrapper argument boundary and generic-return onboarding continuity across all declared solution doors; the expanded authority gate passes 485 tests. These repairs remain **Proven locally** until the follow-up commit's CI and promotion complete.
+
+## 2026-10-28 Production MCP publication and OAuth discovery
+
+[Publication and discovery evidence](evidence/2026-10-28/production-oauth-discovery.md): **Demonstrated** for the CI-verified MCP production artifact, independent active-version readback and HTTPS health; **Proven locally** for public Gateway PKCE metadata parity. The retired TEST fleet is not a prerequisite. Gateway assertions, frontend handoff, live identity/host outcomes and continuity remain **Blocked**. The older prerequisite entries below describe their original evidence time.
+
+## 2026-10-28 Production deployment correction and prerequisites
+
+[Production prerequisite evidence](evidence/2026-10-28/production-release-prerequisites.md): **Demonstrated** for the applied OAuth schema and two unattached production terminal queues; **Proven locally** for dev/prod release gates and corrected Spine target. The founder retired the separate TEST fleet; its absence is no longer a blocker. Worker publication, remaining production schema/host outcomes and live continuity remain **Blocked**. Strict SSL is preserved.
+
+## 2026-10-28 Knowledge source review
+
+[Review authority evidence](evidence/2026-10-28/knowledge-review-authority.md): **Proven locally** for verified source-owner decisions, atomic conflict handling, Gateway scope forwarding and truthful submission state. Canonical D1 schema acceptance, paired deployment assertions, durable outbox/replay and authorized memory processing remain **Blocked**. Source consent is not organizational publication authority.
+
+## 2026-10-28 TEST bootstrap configuration
+
+[Configuration evidence](evidence/2026-10-28/test-bootstrap-config-repairs.md): **Proven locally** for the Scheduler export, Provider/Webhook binding declarations and Twin's TEST D1 compatibility. The actual dependency graph, Hub schema, vector isolation, ingress authority and protected bootstrap execution remain **Blocked**. No remote activation occurred.
+
+## 2026-10-28 host OAuth and action contract
+
+[Host contract evidence](evidence/2026-10-28/host-oauth-and-action-contract.md): **Proven locally** for public PKCE, code binding/single use, confidential refresh authentication, consent scope restriction and actual MCP schema parity. The integrated 319-test suite passes. TEST activation, explicit host write consent, execution/readback and live return/resume remain **Blocked** across the all-domain product journey.
+
+## 2026-10-28 TEST resources and runtime boundaries
+
+[Runtime and resource evidence](evidence/2026-10-28/test-runtime-boundaries.md): **Proven locally** for storage failure reporting, stream isolation and queue retry boundaries; **Demonstrated** for eight TEST resource creations and the new Signals schema. TEST Worker deployment, actual storage/consolidation, host outcomes and live acceptance remain **Blocked**. Availability failures are explicit; they are not feature completion.
+
+## 2026-10-28 combined production candidate
+
+[Combined validation](evidence/2026-10-28/combined-production-candidate.md): **Proven locally** for the integrated host-entry and dependency source. All 90 fixture browser cases pass across the five nested suites. Production remains **Blocked** on TEST activation, real host outcomes, continuity, residual advisories and live acceptance; historical entries retain their original scope.
+
+PR 686 review adds actual signup/login issuance proof and closes the semantic native-token fallback. The final Gateway patch passes 885 tests and full types; the required runtime gate includes the eleven new issuance/environment tests. Live identity and host outcomes remain **Blocked**.
+
+## 2026-10-27 host entry and TEST access
+
+[Host entry and access evidence](evidence/2026-10-27/host-entry-and-test-access.md): **Proven locally** for OAuth/workspace routing; **Demonstrated** for read-only vault/account access and the single missing-key creation. TEST resources, actual host execution and live customer acceptance remain **Blocked**. PR #685 is merged into dev with a passed CircleCI gate; this is not production promotion.
+
+## 2026-10-27 compatible dependency remediation
+
+[Dependency evidence](evidence/2026-10-27/compatible-dependency-remediation.md): **Proven locally** for the bounded dependency candidate. Affected builds and fixture browser checks pass; remaining high advisories, combined revision validation and live acceptance prevent a release-ready claim.
+
+## 2026-10-27 production readiness follow-up
+
+Evidence: [production readiness blocker repairs](evidence/2026-10-27/production-readiness-blocker-repairs.md). This is the current release decision for the all-domain customer journey; earlier rows retain their historical scope.
+
+| Path | Requirement | Status | Acceptance |
+| --- | --- | --- | --- |
+| SPINE-AUTH → SPINE-GOV | Fresh authority and immutable policy before execution | Proven locally | SQLite revocation, expiry, policy-content and service-boundary tests; live membership/consent acceptance pending |
+| SPINE-EXEC → SPINE-VERIFY | Real host execution and independent canonical outcome | Blocked | Safe claims/pending states implemented; registered ChatGPT consumer, approved field assertions and provider readback missing |
+| SPINE-MEM | Private session ownership and asserted runtime identity | Proven locally | Scoped session/runtime tests; external lifecycle and cross-host resume pending |
+| SPINE-UI → SPINE-PROJ | All-domain entry and truthful first work | In progress | All 13 entry fixtures, Inbox source repair and Sales binding; real initial data, structured proposals and durable resume pending |
+| SPINE-SIG | Authorized signals and durable subscriber retries | Proven locally | 37 tests on exact local migrations, including real context fan-out; live resources, schema and receiver acceptance pending |
+| SPINE-OPS | TEST deployment and protected production promotion | Blocked | Missing TEST fleet/resources, unsupported release lanes and fresh CI/live evidence; no production promotion |
+
 > This repository is evidence-oriented.
 >
 > A Git commit records a claimed improvement.
@@ -32,6 +115,12 @@ Do not use "complete," "done," "implemented," or "live" without one of these
 statuses. Historical validation is context, not go-live evidence.
 
 ## TEST lane go-live — tiered gaps (7 October 2026)
+
+### All-domain marketing and entry — 27 October 2026
+
+| Work | Evidence | Boundary | Status |
+| --- | --- | --- | --- |
+| Shared Magic UI, real product imagery, domain-preserving SaaS entry and frontend release recovery | [Implementation and validation](evidence/2026-10-27/all-domain-marketing-and-release.md) | All 13 canonical domains plus existing additional doors; no fixed proving ground. TEST bootstrap, live authenticated outcome and publication remain pending. | Proven locally |
 
 ### Public marketing presentation — 18 October 2026
 

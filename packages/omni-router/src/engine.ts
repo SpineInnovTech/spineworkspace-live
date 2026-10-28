@@ -317,7 +317,7 @@ export class ExecutionEngine {
   }
 
   private createErrorResult(
-    call: ToolCall,
+    _call: ToolCall,
     error: ToolError,
     startTime: number,
     retryCount = 0,
@@ -338,7 +338,7 @@ export class ExecutionEngine {
   }
 
   private createCachedResult(
-    call: ToolCall,
+    _call: ToolCall,
     cachedResult: ToolResult,
     connector: ConnectorRegistration,
     startTime: number

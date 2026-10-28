@@ -10,22 +10,9 @@
  * 4. Platform & Admin in-shell persistence: verifies navigation shell integrity.
  * 5. BlueprintProfileMenu: UI dropdown trigger verification + direct URL redirect integrity.
  */
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 
-async function unlockWorkspaceSession(page: Page) {
-  await page.context().addCookies([
-    {
-      name: "iw_qa",
-      value: "true",
-      url: "http://localhost:3000",
-    },
-    {
-      name: "iw_session",
-      value: "customer-zero-local",
-      url: "http://localhost:3000",
-    },
-  ]);
-}
+import { unlockWorkspaceSession, installFixtureSession, expectAutomaticEntry, assertVerifiedProgress } from "./helpers/workspace-session";
 
 test.use({
   video: "off",
@@ -37,119 +24,130 @@ test.describe("Adversarial Challenge: Workbench IA, Onboarding & Routing", () =>
   // --------------------------------------------------------------------------
   test.describe("Area 1: Adversarial Onboarding & Role Picker Removal", () => {
     const DOMAIN_CASES = [
-      { param: "entry_domain=account-success", expectedLabel: "Account Success" },
-      { param: "entry_domain=sales", expectedLabel: "Sales" },
-      { param: "entry_domain=founderops", expectedLabel: "Founder Ops" },
-      { param: "entry_domain=legal", expectedLabel: "Legal" },
-      { param: "entry_domain=tam", expectedLabel: "Technical Account Success" }, // alias
-      { param: "entry_domain=cs", expectedLabel: "Account Success" }, // alias
-      { param: "entry_domain=operations", expectedLabel: "Business Operations" }, // alias
+      ["account-success", "account-success"], ["sales", "sales"], ["founderops", "founderops"],
+      ["legal", "legal"], ["tam", "technical-account-success"], ["cs", "account-success"],
+      ["operations", "operations"],
     ];
-
-    for (const { param, expectedLabel } of DOMAIN_CASES) {
-      test(`onboarding with ${param} derives "${expectedLabel}" and has zero role picker inputs`, async ({
-        page,
-      }) => {
-        await page.context().addCookies([
-          { name: "iw_qa", value: "true", url: "http://localhost:3000" },
-        ]);
-
-        await page.goto(`/onboarding?${param}`);
-
-        // 1. Verify Selected Solution pill shows expected label
-        await expect(
-          page.getByText(`Selected Solution Workbench: ${expectedLabel}`)
-        ).toBeVisible({ timeout: 15_000 });
-
-        // 2. Strict DOM assertion: no role picker elements anywhere
-        await expect(page.getByText("Choose your work role")).toHaveCount(0);
-        await expect(page.locator("input[name='work-role']")).toHaveCount(0);
-        await expect(page.locator("input[type='radio'][name='role']")).toHaveCount(0);
-
-        // 3. Verify minimal inputs exist and are functional
-        const orgInput = page.getByLabel("Organization or personal workspace");
-        await expect(orgInput).toBeVisible();
-
-        const industrySelect = page.getByRole("combobox", { name: "Industry" });
-        await expect(industrySelect).toBeVisible();
-
-        const productRadio = page.getByRole("radio", { name: /Product Organization/i });
-        await expect(productRadio).toBeVisible();
+    for (const [entry, domain] of DOMAIN_CASES) {
+      test(`onboarding entry_domain=${entry} preserves the authorized domain without setup fields`, async ({ page }) => {
+        await installFixtureSession(page, "new");
+        await page.goto(`/onboarding?entry_domain=${entry}`);
+        await expectAutomaticEntry(page, domain);
       });
     }
 
-    test("onboarding via nextPath derives domain correctly", async ({ page }) => {
-      await page.context().addCookies([
-        { name: "iw_qa", value: "true", url: "http://localhost:3000" },
-      ]);
-
+    test("onboarding preserves the requested domain and destination", async ({ page }) => {
+      await installFixtureSession(page, "new");
       await page.goto("/onboarding?next=%2Fworkspace%2Fwork%2Fmarketing%2Fdashboard");
-
-      await expect(
-        page.getByText("Selected Solution Workbench: Marketing")
-      ).toBeVisible({ timeout: 15_000 });
-      await expect(page.locator("input[name='work-role']")).toHaveCount(0);
+      await expectAutomaticEntry(page, "marketing");
     });
 
-    test("onboarding minimal form validation: button disabled until inputs are filled", async ({
-      page,
-    }) => {
-      await page.context().addCookies([
-        { name: "iw_qa", value: "true", url: "http://localhost:3000" },
-      ]);
+    test("a denied solution remains denied with an actionable sign-in path", async ({ page }) => {
+      await installFixtureSession(page, "restricted");
+      await page.goto("/onboarding?entry_domain=finance");
+      await expect(page.getByRole("main").getByRole("alert")).toHaveText("This account doesn't have access to this workbench. Sign in with an authorized account.");
+      await expect(page.getByRole("link", { name: "Sign in again" })).toHaveAttribute("href", /entry_domain=finance/);
+      await expect(page).toHaveURL(/onboarding/);
+      await assertVerifiedProgress(page, "sales");
+    });
+  });
 
-      await page.goto("/onboarding?entry_domain=sales");
-      await expect(page.getByText("Selected Solution Workbench: Sales")).toBeVisible({
-        timeout: 15_000,
+  test.describe("Session recovery and accessible entry errors", () => {
+    test("client completion claims cannot bypass the verified profile", async ({ page }) => {
+      await installFixtureSession(page, "new");
+      const claim = await page.request.post("/api/onboarding/state", { data: { completed: true, tenantId: "tenant-demo" } });
+      expect(claim.status()).toBe(409);
+      const progress = await page.request.get("/api/onboarding/state");
+      expect(progress.status()).toBe(200);
+      expect((await progress.json()).state.profileReady).toBe(false);
+    });
+
+    test("returning user repairs expired progress and retains the requested route", async ({ page }) => {
+      await installFixtureSession(page, "new");
+      await page.goto("/onboarding?entry_domain=marketing");
+      await expectAutomaticEntry(page, "marketing");
+      await page.context().clearCookies({ name: "iw_onboarding" });
+      await page.goto("/workspace/work/marketing/dashboard?resume=returning");
+      await expectAutomaticEntry(page, "marketing");
+      await expect(page).toHaveURL(/resume=returning/);
+    });
+
+    test("an interrupted save is retryable without losing the selected domain", async ({ page }) => {
+      await installFixtureSession(page, "new");
+      let rejectFirstSave = true;
+      await page.route("**/api/onboarding/start-workspace", async route => {
+        if (route.request().method() === "POST" && rejectFirstSave) {
+          rejectFirstSave = false;
+          await route.fulfill({ status: 503, json: { error: "fixture_temporary_outage" } });
+        } else await route.continue();
       });
-
-      const submitButton = page.getByRole("button", { name: /Save role and continue/i });
-      const orgInput = page.getByLabel("Organization or personal workspace");
-      await orgInput.fill("");
-      await expect(submitButton).toBeDisabled();
-
-      // Now fill all required fields
-      await orgInput.fill("Empirical Challenger Corp");
-      await page.getByRole("combobox", { name: "Industry" }).selectOption("saas");
-      await expect(submitButton).toBeEnabled();
+      await page.goto("/onboarding?entry_domain=finance");
+      await expect(page.getByRole("main").getByRole("alert")).toHaveText("We couldn't save your workspace. Try again to continue.");
+      await page.getByRole("button", { name: "Try again" }).click();
+      await expectAutomaticEntry(page, "finance");
     });
+
+    test("an expired fixture session cannot mint workspace progress", async ({ page }) => {
+      await installFixtureSession(page, "expired");
+      const progress = await page.request.get("/api/onboarding/state");
+      expect(progress.status()).toBe(401);
+      await page.goto("/onboarding?entry_domain=legal");
+      await expect(page).toHaveURL(url => url.pathname === "/login" && url.searchParams.get("entry_domain") === "legal");
+    });
+
+    for (const state of ["missing", "multi"] as const) {
+      test(`${state} membership never silently selects a tenant`, async ({ page }) => {
+        await installFixtureSession(page, state);
+        const entry = await page.request.get("/api/onboarding/start-workspace?mode=entry");
+        expect(entry.status()).toBe(409);
+        expect((await entry.json()).error).toBe(state === "multi" ? "tenant_selection_required" : "membership_required");
+        await page.goto("/onboarding?entry_domain=sales");
+        await expect(page.getByRole("main").getByRole("alert")).toHaveText("Choose your workspace to continue. Sign in again to select it.");
+        await expect(page).toHaveURL(/onboarding/);
+      });
+    }
+
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      test(`denied entry at ${viewport.width}x${viewport.height} has reachable keyboard actions and no overflow`, async ({ page }, testInfo) => {
+        await page.setViewportSize(viewport);
+        await installFixtureSession(page, "restricted");
+        await page.goto("/onboarding?entry_domain=finance");
+        await expect(page.getByRole("main").getByRole("alert")).toContainText("doesn't have access");
+        const retry = page.getByRole("button", { name: "Try again" });
+        await retry.focus();
+        await expect(retry).toBeFocused();
+        await page.keyboard.press("Tab");
+        await expect(page.getByRole("link", { name: "Sign in again" })).toBeFocused();
+        const dimensions = await page.evaluate(() => ({ width: window.innerWidth, content: document.documentElement.scrollWidth }));
+        expect(dimensions.content).toBeLessThanOrEqual(dimensions.width);
+        await testInfo.attach(`denied-entry-${viewport.width}.png`, { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
+      });
+    }
   });
 
   // --------------------------------------------------------------------------
   // Area 2: 12 Personal Execution Lists Content & Redirection
   // --------------------------------------------------------------------------
-  test.describe("Area 2: Adversarial 12 Personal Execution Lists", () => {
-    const INTERCEPTED_LISTS = [
-      { slug: "goals", expectedHeading: "Goals & Objectives" },
-      { slug: "deliverables", expectedHeading: "Deliverables & Milestones" },
-      { slug: "follow-ups", expectedHeading: "Follow-ups & Actions" },
-      { slug: "sla-commitments", expectedHeading: "SLA Commitments" },
-      { slug: "calendar", expectedHeading: "Work Calendar" },
-      { slug: "objects", expectedHeading: "Operational Objects" },
-    ];
-
-    for (const { slug, expectedHeading } of INTERCEPTED_LISTS) {
-      test(`/workspace/work/${slug} renders deep content with zero missing view errors`, async ({
-        page,
-      }) => {
+  test.describe("Area 2: Retired list routes and canonical Work areas", () => {
+    // Canonical Personal manifest declares dashboard/tasks/notes. These old
+    // static list URLs were retired; no provider evidence ever backed their metrics.
+    for (const slug of ["goals", "deliverables", "follow-ups", "sla-commitments", "objects"]) {
+      test(`/workspace/work/${slug} reports an unregistered view and a recovery action`, async ({ page }) => {
         await unlockWorkspaceSession(page);
         await page.goto(`/workspace/work/${slug}`);
-
-        // Confirm shell is active
-        await expect(page.getByRole("navigation", { name: "Workspace" })).toBeVisible({
-          timeout: 20_000,
-        });
-
-        // Verify specific heading rendered by PersonalExecutionListView
-        await expect(page.getByRole("heading", { name: expectedHeading })).toBeVisible({
-          timeout: 10_000,
-        });
-
-        // Verify no missing view error
-        await expect(page.getByText("The selected server Work view was not found")).toHaveCount(0);
-        await expect(page.getByText("404")).toHaveCount(0);
+        await expect(page.getByRole("navigation", { name: "Workspace", exact: true })).toBeVisible();
+        await expect(page.getByRole("status", { name: "View not found" })).toBeVisible();
+        await expect(page.getByRole("link", { name: "Go to Home" })).toHaveAttribute("href", "/home");
+        await expect(page.getByText("Verified", { exact: true })).toHaveCount(0);
       });
     }
+
+    test("bare calendar resolves the registered Content calendar rather than an invented Personal list", async ({ page }) => {
+      await unlockWorkspaceSession(page);
+      await page.goto("/workspace/work/calendar");
+      await expect(page.getByRole("heading", { name: "Content calendar", exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Work Calendar", exact: true })).toHaveCount(0);
+    });
 
     test("all 6 top-level execution views render in-shell without 404", async ({
       page,

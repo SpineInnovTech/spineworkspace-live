@@ -47,6 +47,25 @@ export function createGatewayBindingFetcher(gateway: Fetcher): GatewayFetcher {
   };
 }
 
+/** Resolve binding-only URLs through the configured HTTP target outside Workers. */
+function createGatewayNetworkFetcher(network: GatewayFetcher): GatewayFetcher {
+  return async (input, init) => {
+    const source = requestUrl(input);
+    // Explicit public/loopback targets belong to the caller; do not replace them.
+    if (source.origin !== GATEWAY_BINDING_ORIGIN) return network(input, init);
+    const origin = configuredGatewayOrigin();
+    if (!origin || origin === GATEWAY_BINDING_ORIGIN) {
+      return Response.json({ error: "gateway_unavailable" }, {
+        status: 503,
+        headers: { "cache-control": "no-store" },
+      });
+    }
+    const target = new URL(`${source.pathname}${source.search}`, origin);
+    const forwarded = input instanceof Request ? new Request(target, input) : target;
+    return network(forwarded, init);
+  };
+}
+
 /* ── SQL-canvas binding ────────────────────────────────────────────────────
  * Read paths (projections + active context) speak query-RPC over the
  * PROJECTION_CANVAS service binding (WorkerEntrypoint), not REST. The gateway
@@ -178,7 +197,7 @@ export async function resolveGatewayFetcher(explicit?: GatewayFetcher): Promise<
     resolveProjectionCanvasBinding(),
     readGatewayBindingFromCloudflareContext(),
   ]);
-  const fallback: GatewayFetcher = gateway ? createGatewayBindingFetcher(gateway) : fetch;
+  const fallback: GatewayFetcher = gateway ? createGatewayBindingFetcher(gateway) : createGatewayNetworkFetcher(fetch);
   if (canvas) return createProjectionCanvasFetcher(canvas, fallback);
   return fallback;
 }

@@ -41,6 +41,7 @@ import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
 import {
   proposeWorkbenchCapability,
   approveWorkbenchCapabilityPlan,
+  cancelWorkbenchCapabilityPlan,
   isGovernedWorkbenchClosureComplete,
   refreshWorkProjectionSurface,
   resolveRegisteredCapability,
@@ -52,6 +53,8 @@ import {
   type WorkbenchPlanDetails,
   type WorkbenchApproveResponse,
 } from "@/lib/workbench/governed-capability-flow";
+
+import { usePendingCapabilityPlans, type PendingCapabilityPlan } from "@/lib/workbench/use-pending-capability-plans";
 
 type WorkbenchReadiness = AuthorizedProjectionPayload["workbench"]["readiness"];
 
@@ -137,11 +140,12 @@ export function CanonicalOperationalView({
   }, [tenantId, workspaceId, userId, view.id, view.entity]);
 
   // Governed execution & plan review state
-  const [preparedPlan, setPreparedPlan] = useState<WorkbenchPlanDetails | null>(null);
+  const [preparedPlan, setPreparedPlan] = useState<WorkbenchPlanDetails | PendingCapabilityPlan | null>(null);
   const [planTargetId, setPlanTargetId] = useState<string | null>(null);
   const [isPreparingPlan, setIsPreparingPlan] = useState(false);
   const [planValidationErrors, setPlanValidationErrors] = useState<string[]>([]);
   const [governanceSubmitting, setGovernanceSubmitting] = useState(false);
+  const [cancellationError, setCancellationError] = useState<string | null>(null);
   const [governanceFeedback, setGovernanceFeedback] = useState<{
     tone: "info" | "success" | "error";
     message: string;
@@ -191,6 +195,24 @@ export function CanonicalOperationalView({
     }
     return entities[0] ?? null;
   }, [entities, selectedId, signals]);
+
+  const pendingCapability = resolveRegisteredCapability(
+    (heroEntity?.metadata as any)?.capability_id || (heroEntity?.metadata as any)?.capabilityRef || (heroEntity as any)?.capabilityId,
+    activatedCapabilities
+  );
+  const pendingActions = usePendingCapabilityPlans(tenantId && workspaceId && userId && heroEntity && pendingCapability ? {
+    tenantId, workspaceId, principalId: userId, capabilityId: pendingCapability, viewId: view.id, entityId: heroEntity.id,
+  } : null, isPreparingPlan || governanceSubmitting, preparedPlan !== null);
+  useEffect(() => {
+    const saved = pendingActions.state === "ready" ? pendingActions.plans[0] : null;
+    setPreparedPlan(saved ?? null);
+    setPlanTargetId(saved?.context?.entityId ?? null);
+    if (pendingCapability && pendingActions.state === "error") {
+      setGovernanceFeedback({ tone: "error", message: "Saved actions could not be checked. Refresh before proposing another action." });
+    } else if (saved) {
+      setGovernanceFeedback(current => current?.tone === "error" ? current : { tone: "info", message: saved.status === "pending_approval" ? "Saved action ready for review." : "This action was submitted. Verification is still pending." });
+    }
+  }, [pendingActions.state, pendingActions.plans, pendingCapability]);
 
   useEffect(() => {
     if (heroEntity) {
@@ -273,8 +295,6 @@ export function CanonicalOperationalView({
   // 1. Prepare Plan: validates inputs and proposes capability to receive server-issued plan
   const handlePreparePlan = async (entity: AuthorizedSpineEntity) => {
     setPlanValidationErrors([]);
-    setPreparedPlan(null);
-
     const rawCapId =
       (entity.metadata as any)?.capability_id ||
       (entity.metadata as any)?.capabilityRef ||
@@ -290,6 +310,13 @@ export function CanonicalOperationalView({
       });
       return;
     }
+
+    if (pendingActions.state !== "ready" || pendingActions.truncated) {
+      setGovernanceFeedback({ tone: "error", message: "Saved actions could not be checked. Refresh before proposing another action." });
+      setReviewModalOpen(true); return;
+    }
+    if (preparedPlan || pendingActions.plans.length) { setReviewModalOpen(true); return; }
+    setPreparedPlan(null);
 
     // Validate inputs strictly against capability requirements — fail closed if required params are missing
     const validation = validateAndConstructCapabilityInput(
@@ -352,7 +379,8 @@ export function CanonicalOperationalView({
 
   // 2. Approve Prepared Plan: executes explicit human approval of the server-issued plan
   const handleApprovePreparedPlan = async () => {
-    if (!preparedPlan || !heroEntity) return;
+    if (!preparedPlan || !heroEntity || pendingActions.state !== "ready" ||
+        preparedPlan.status === "verification_pending" || ("canApprove" in preparedPlan && !preparedPlan.canApprove)) return;
 
     const boundTargetId =
       planTargetId ||
@@ -371,6 +399,7 @@ export function CanonicalOperationalView({
     }
 
     setGovernanceSubmitting(true);
+    setPreparedPlan({ ...preparedPlan, status: "verification_pending", canApprove: false, canCancel: false });
     setGovernanceFeedback({
       tone: "info",
       message: `Submitting plan ${preparedPlan.id} for One Access / Govern authorization...`,
@@ -462,10 +491,11 @@ export function CanonicalOperationalView({
     } catch (err: any) {
       setGovernanceFeedback({
         tone: "error",
-        message: `Governance/Hermes execution plane unreachable (${err?.message || "network error"}). Consequential approval withheld.`,
+        message: "Approval status could not be confirmed. Checking the saved action before allowing another submission.",
       });
     } finally {
       setGovernanceSubmitting(false);
+      pendingActions.refresh();
     }
   };
 
@@ -735,6 +765,7 @@ export function CanonicalOperationalView({
               <button
                 type="button"
                 onClick={() => handlePreparePlan(heroEntity)}
+                disabled={Boolean(pendingCapability) && pendingActions.state === "loading"}
                 className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] hover:bg-[#015ca6] text-white transition-colors shadow-xs"
               >
                 Review plan
@@ -800,7 +831,7 @@ export function CanonicalOperationalView({
               )}
 
               {/* Server-Issued Immutable Plan Details */}
-              {preparedPlan && (
+              {pendingActions.state === "ready" && preparedPlan && (
                 <div className="rounded-lg bg-[#F3F6F9] p-3 border border-[#E8E8E9] space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-[#032D60]">Server Plan ID:</span>
@@ -830,9 +861,12 @@ export function CanonicalOperationalView({
                   {preparedPlan.review && Object.keys(preparedPlan.review).length > 0 && (
                     <div className="pt-2 border-t border-[#E8E8E9]">
                       <p className="font-semibold text-[#032D60] mb-1 text-[11px]">Execution Review Parameters:</p>
-                      <pre className="text-[10px] font-mono text-muted-foreground bg-white p-2 rounded border border-[#E8E8E9] whitespace-pre-wrap overflow-x-auto max-h-32">
-                        {JSON.stringify(preparedPlan.review, null, 2)}
-                      </pre>
+                      <dl aria-label="Proposed changes" className="space-y-2 rounded border border-border bg-background p-3 text-xs">
+                        {Object.entries(preparedPlan.review).map(([name, value]) => <div key={name} className="grid gap-1 sm:grid-cols-[1fr_2fr]">
+                          <dt className="capitalize text-muted-foreground">{name.replace(/([a-z])([A-Z])/g, "$1 $2")}</dt>
+                          <dd className="break-words">{Array.isArray(value) ? value.join(", ") : typeof value === "object" && value !== null ? JSON.stringify(value) : String(value)}</dd>
+                        </div>)}
+                      </dl>
                     </div>
                   )}
                 </div>
@@ -885,13 +919,22 @@ export function CanonicalOperationalView({
                 onClick={() => setReviewModalOpen(false)}
                 className="text-xs font-medium px-3 py-1.5 rounded-md border border-[#E8E8E9] hover:bg-[#F3F6F9] text-muted-foreground"
               >
-                Dismiss
+                Close review
               </button>
+              {cancellationError && <p role="alert" className="text-xs text-destructive">{cancellationError}</p>}
+              {pendingActions.state === "error" && <button type="button" onClick={pendingActions.refresh} className="text-xs font-medium px-3 py-1.5 rounded-md border border-border">Retry saved actions</button>}
+              {preparedPlan && preparedPlan.status !== "verification_pending" && pendingActions.state === "ready" &&
+                (!("canApprove" in preparedPlan) || (preparedPlan.canCancel ?? preparedPlan.canApprove)) && <button type="button" disabled={governanceSubmitting} className="text-xs font-medium px-3 py-1.5 rounded-md border border-border" onClick={async () => {
+                  setGovernanceSubmitting(true); setCancellationError(null);
+                  try { await cancelWorkbenchCapabilityPlan(preparedPlan.id); setPreparedPlan(null); setPlanTargetId(null); setReviewModalOpen(false); }
+                  catch { setCancellationError("Cancellation was not confirmed. The saved action has been refreshed; review its status before continuing."); }
+                  finally { setGovernanceSubmitting(false); pendingActions.refresh(); }
+                }}>Cancel pending action</button>}
               {!preparedPlan ? (
                 <button
                   type="button"
                   disabled={
-                    isPreparingPlan ||
+                    isPreparingPlan || pendingActions.state !== "ready" || pendingActions.truncated ||
                     !resolveRegisteredCapability(
                       (heroEntity.metadata as any)?.capability_id ||
                       (heroEntity.metadata as any)?.capabilityRef ||
@@ -906,11 +949,11 @@ export function CanonicalOperationalView({
               ) : (
                 <button
                   type="button"
-                  disabled={governanceSubmitting}
+                  disabled={governanceSubmitting || pendingActions.state !== "ready" || preparedPlan.status === "verification_pending" || ("canApprove" in preparedPlan && !preparedPlan.canApprove)}
                   onClick={handleApprovePreparedPlan}
                   className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#0176D3] hover:bg-[#0162B1] disabled:opacity-50 text-white transition-colors"
                 >
-                  {governanceSubmitting
+                  {preparedPlan.status === "verification_pending" ? "Verification pending" : governanceSubmitting
                     ? "Approving..."
                     : isCanaryCapability(preparedPlan.capabilityId)
                     ? "Execute Canary Probe"

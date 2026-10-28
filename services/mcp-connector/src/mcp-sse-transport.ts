@@ -16,8 +16,9 @@
  */
 
 import { Server } from "@modelcontextprotocol/sdk/server";
-import type { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
+import { JSONRPCMessageSchema, type JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
+import { JsonAdmissionError, jsonAdmissionError, readBoundedJsonObject } from "./json-admission";
 
 /**
  * Handle GET /sse — establish SSE connection and return endpoint info
@@ -51,24 +52,29 @@ export async function handleSseMessage(request: Request, server: Server): Promis
 
   let body: JSONRPCMessage;
   try {
-    body = (await request.json()) as JSONRPCMessage;
-  } catch {
+    const parsed = JSONRPCMessageSchema.safeParse(await readBoundedJsonObject(request));
+    if (!parsed.success) throw new JsonAdmissionError("invalid_request", "Send a valid JSON-RPC 2.0 message.", 400);
+    body = parsed.data;
+  } catch (error) {
+    const issue = jsonAdmissionError(error);
     return sseResponse({
       jsonrpc: "2.0",
-      error: { code: -32700, message: "Parse error" },
+      error: { code: issue.code === "invalid_json" ? -32700 : -32600, message: issue.message },
       id: null,
-    } as any);
+    }, issue.status);
   }
 
   const requestId = (body as any).id;
-  const isInitialize = (body as any).method === "initialize";
+  const expectsResponse = "method" in body && "id" in body;
+  const isInitialize = expectsResponse && "method" in body && body.method === "initialize";
+  const initializationId = requestId === "__internal_init__" ? "__internal_init_alternate__" : "__internal_init__";
   let responseMsg: JSONRPCMessage | undefined;
 
   const transport: Transport = {
     start: async () => {},
     close: async () => {},
     send: async (msg: JSONRPCMessage) => {
-      if ((msg as any).id === requestId) {
+      if (expectsResponse && (msg as any).id === requestId) {
         responseMsg = msg;
       }
     },
@@ -80,7 +86,7 @@ export async function handleSseMessage(request: Request, server: Server): Promis
   if (!isInitialize && transport.onmessage) {
     transport.onmessage({
       jsonrpc: "2.0",
-      id: "__internal_init__",
+      id: initializationId,
       method: "initialize",
       params: {
         protocolVersion: "2025-03-26",
@@ -95,6 +101,9 @@ export async function handleSseMessage(request: Request, server: Server): Promis
   if (transport.onmessage) {
     transport.onmessage(body);
   }
+
+  // Notifications and responses do not have a response message to poll for.
+  if (!expectsResponse) return new Response(null, { status: 202 });
 
   // Wait for response
   for (let i = 0; i < 200; i++) {
@@ -116,12 +125,17 @@ export async function handleSseMessage(request: Request, server: Server): Promis
 /**
  * Format a JSON-RPC message as an SSE response
  */
-function sseResponse(message: JSONRPCMessage): Response {
+function sseResponse(message: JSONRPCMessage | {
+  jsonrpc: "2.0";
+  error: { code: number; message: string };
+  id: null;
+}, status = 200): Response {
   const encoder = new TextEncoder();
   const data = JSON.stringify(message);
   const body = encoder.encode(`event: message\ndata: ${data}\n\n`);
 
   return new Response(body, {
+    status,
     headers: {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",

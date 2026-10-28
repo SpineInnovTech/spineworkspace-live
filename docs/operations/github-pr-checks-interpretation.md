@@ -1,3 +1,5 @@
+> **2026-10-28:** The founder selected protected, on-demand CircleCI releases. Follow [the current release policy](./circleci-daily-release-policy.md); retired CircleCI/Workers Builds instructions below are historical.
+
 # Interpreting GitHub PR checks (SpineWorkspace)
 
 Trace: SPINE-OPS

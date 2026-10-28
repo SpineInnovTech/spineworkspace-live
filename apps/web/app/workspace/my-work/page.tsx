@@ -30,7 +30,7 @@ export default async function MyWorkPage({
     <ProjectionRouteRuntime
       result={result}
       requestedViewPath={requestedViewPath}
-      readyContent={result.status === "ready" ? <MyWorkCanvas result={result} /> : undefined}
+      readyContent={result.status === "ready" ? <MyWorkCanvas key="my-work-surface" result={result} /> : undefined}
     />
   );
 }

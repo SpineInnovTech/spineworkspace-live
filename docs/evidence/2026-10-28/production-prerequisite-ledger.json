@@ -1,0 +1,67 @@
+{
+  "schema": "spineworkspace/production-prerequisites/v1",
+  "date": "2026-10-28",
+  "accountId": "3b815e3cd31a7ce892c2c65ea8873387",
+  "sourceCommit": "6ea4bea3746e02185ac9aec803c51411fc5f6f8d",
+  "database": {
+    "id": "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a",
+    "name": "spineworkspace-spine-cache",
+    "migration": "services/mcp-connector/migrations/0001_oauth_tables.sql",
+    "sha256": "4bda5635db2001e5bfe99c53835c12c756d0907ee0da111c0d6cec15b3d12df8",
+    "beforeBookmark": "000000af-00000000-00005112-489bca04c5667ad7e21fb56318db0a75",
+    "appliedAt": "2026-10-28T03:19:46.729Z",
+    "statements": 6,
+    "allStatementsSuccessful": true,
+    "independentReadbackAt": "2026-10-28T03:20:15.621Z",
+    "definitionMatch": "all three tables and three indexes match local migration SQLite definitions exactly",
+    "tableCounts": [
+      {
+        "name": "oauth_clients",
+        "rows": 0
+      },
+      {
+        "name": "oauth_refresh_tokens",
+        "rows": 0
+      },
+      {
+        "name": "oauth_revocations",
+        "rows": 0
+      }
+    ],
+    "foreignKeyViolations": 0
+  },
+  "queues": [
+    {
+      "name": "knowledge-ingest-dlq",
+      "id": "fa9d131767be439ab623a5068171d7a0",
+      "created": true,
+      "createStatus": 200,
+      "verified": true,
+      "producers": 0,
+      "consumers": 0,
+      "settings": {
+        "delivery_delay": 0,
+        "message_retention_period": 345600
+      },
+      "createdAt": "2026-10-28T03:23:16.956Z"
+    },
+    {
+      "name": "memory-consolidation-tasks-dlq",
+      "id": "eb417517b7ff463e8f78060a8914d155",
+      "created": true,
+      "createStatus": 200,
+      "verified": true,
+      "producers": 0,
+      "consumers": 0,
+      "settings": {
+        "delivery_delay": 0,
+        "message_retention_period": 345600
+      },
+      "createdAt": "2026-10-28T03:23:16.956Z"
+    }
+  ],
+  "workersCreated": 0,
+  "workersDeployed": 0,
+  "routesChanged": 0,
+  "sslChanged": false
+}

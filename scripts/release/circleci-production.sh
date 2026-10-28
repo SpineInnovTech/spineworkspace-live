@@ -20,7 +20,7 @@ fail() { echo "RELEASE BLOCKED: $*" >&2; exit 1; }
 
 config_for() {
   case "$1" in
-    web) echo apps/web/wrangler.jsonc ;;
+    web|marketing) echo "apps/$1/wrangler.jsonc" ;;
     *) echo "services/$1/wrangler.toml" ;;
   esac
 }
@@ -29,6 +29,8 @@ verify_live() {
   if [[ "$1" == gateway ]]; then
     curl --fail --silent --show-error --retry 5 --retry-delay 3 --max-time 20 \
       https://gateway.spineworkspace.com/health >/dev/null
+  elif [[ "$1" == web || "$1" == marketing ]]; then
+    node scripts/circleci/frontend-smoke.mjs "$1" prod
   fi
 }
 
@@ -45,7 +47,7 @@ rollback_service() {
 
 worker_name() {
   local service="$1"
-  if [[ "$service" == web ]]; then echo spineworkspace-web; return; fi
+  if [[ "$service" == web || "$service" == marketing ]]; then echo "spineworkspace-$service"; return; fi
   awk '
     /^\[env\.prod\][[:space:]]*$/ { in_prod=1; next }
     in_prod && /^\[/ { exit }
@@ -78,18 +80,28 @@ if [[ "$MODE" == rollback ]]; then
   node -e 'const p=require("./package.json");process.stdout.write(p.packageManager)' >/dev/null
   SERVICE="${RELEASE_SERVICE:?Service required for rollback}"
   node --input-type=module -e 'import {SERVICES} from "./scripts/release/circleci-release-plan.mjs"; if (!SERVICES.includes(process.argv[1])) process.exit(2)' "$SERVICE" || fail "Unmapped rollback service"
+  if [[ "$SERVICE" == web || "$SERVICE" == marketing ]]; then
+    [[ -f "${ROLLBACK_ROUTE_SNAPSHOT:-}" ]] || fail "Frontend rollback requires the original frontend-routes.json release artifact in ROLLBACK_ROUTE_SNAPSHOT"
+    node scripts/release/frontend-routes.mjs validate "$ROLLBACK_ROUTE_SNAPSHOT" "$SERVICE"
+  fi
   rollback_service "$SERVICE" "$ROLLBACK_VERSION_ID"
-  verify_live "$SERVICE"
+  [[ "$(active_version "$SERVICE")" == "$ROLLBACK_VERSION_ID" ]] || fail "Rollback version mismatch"
+  if [[ "$SERVICE" == web || "$SERVICE" == marketing ]]; then
+    node scripts/release/frontend-routes.mjs restore "$ROLLBACK_ROUTE_SNAPSHOT"
+  else
+    verify_live "$SERVICE"
+  fi
   echo "Rollback complete: $SERVICE to explicitly selected version $ROLLBACK_VERSION_ID"
   exit 0
 fi
 
-[[ "$MODE" == daily || "$MODE" == hotfix ]] || fail "Unknown release mode: $MODE"
+[[ "$MODE" == release || "$MODE" == hotfix ]] || fail "Unknown release mode: $MODE"
+[[ -n "${RELEASE_CANDIDATE_EVIDENCE:-}" ]] || fail "Production requires the reviewed dev/local and CI candidate evidence reference"
 
-git fetch --tags origin
 RELEASE_MODE="$MODE" node scripts/release/circleci-release-plan.mjs --output "$REPORT_DIR/plan.json"
 mapfile -t TARGETS < <(node -e 'const p=require(process.argv[1]);for(const s of p.services)console.log(s)' "$REPORT_DIR/plan.json")
 SHA="$(git rev-parse HEAD)"
+[[ -z "$(git status --porcelain --untracked-files=all)" ]] || fail "Production requires clean source"
 
 if [[ "${#TARGETS[@]}" -eq 0 ]]; then
   echo "Nothing changed in deployed services since last successful production release."
@@ -97,18 +109,37 @@ if [[ "${#TARGETS[@]}" -eq 0 ]]; then
 fi
 
 echo "CircleCI release $MODE: ${TARGETS[*]} at immutable SHA $SHA"
+FRONTENDS=()
+for service in "${TARGETS[@]}"; do
+  if [[ "$service" == web || "$service" == marketing ]]; then FRONTENDS+=("$service"); fi
+done
+if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
+  node scripts/circleci/frontend-smoke.mjs --preflight prod
+  for frontend in "${FRONTENDS[@]}"; do
+    node scripts/release/frontend-version.mjs preflight "$frontend"
+  done
+fi
 pnpm run test:deployment-policy
 pnpm run check:deployment-policy
+node --test scripts/release/circleci-release-plan.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs
 pnpm run check:architecture
+node --test scripts/check-governed-wiring-bindings.test.mjs
+pnpm run check:governed-wiring-bindings
 pnpm run fabric:check
 pnpm run test:governed-chain
+bash scripts/check-runtime-boundaries.sh
+bash scripts/check-web-authority.sh
+pnpm --filter @spineworkspace/signals typecheck
+pnpm --filter @spineworkspace/signals test
+node scripts/check-evidence.mjs
 
 for service in "${TARGETS[@]}"; do
   echo "BUILD + PREFLIGHT $service"
   case "$service" in
-    web)
-      pnpm --filter @spineworkspace/web build:cf:prod
-      pnpm exec wrangler deploy -c apps/web/wrangler.jsonc --env prod --dry-run
+    web|marketing)
+      if [[ "$service" == marketing ]]; then pnpm --filter @spineworkspace/marketing test; fi
+      pnpm --filter "@spineworkspace/$service" build:cf:prod
+      pnpm exec wrangler deploy -c "apps/$service/wrangler.jsonc" --env prod --dry-run
       ;;
     context-fetch)
       bash scripts/cloudflare-workers-build.sh context-fetch prod build
@@ -120,10 +151,32 @@ for service in "${TARGETS[@]}"; do
       ;;
   esac
 done
+# Fabric compilation intentionally regenerates this bundle with HEAD provenance.
+# All other tracked inputs and untracked source must remain unchanged.
+[[ -z "$(git status --porcelain --untracked-files=all -- . ':!services/gateway/src/generated/effective-config-embedded.ts')" ]] || fail "Build changed release source"
+node --input-type=module - "$SHA" <<'NODE'
+import { EMBEDDED_EFFECTIVE_CONFIG_BY_ENV } from './services/gateway/src/generated/effective-config-embedded.ts';
+for (const lane of ['test', 'prod']) {
+  if (JSON.parse(EMBEDDED_EFFECTIVE_CONFIG_BY_ENV[lane]).provenance.codeSha !== process.argv[2])
+    throw new Error('Generated configuration source SHA mismatch');
+}
+NODE
+sha256sum services/gateway/src/generated/effective-config-embedded.ts > "$REPORT_DIR/generated-config.sha256"
+if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
+  node scripts/release/frontend-routes.mjs snapshot "$REPORT_DIR/frontend-routes.json" "${FRONTENDS[@]}"
+fi
+
+# Validation jobs stop before tags, deployments or route mutations.
+if [[ "${RELEASE_VALIDATE_ONLY:-false}" == true ]]; then
+  for service in "${TARGETS[@]}"; do active_version "$service" >/dev/null; done
+  echo "Production candidate validated at $SHA; no publication performed."
+  exit 0
+fi
 
 # All validation precedes the first production mutation. Prove that CircleCI
 # can publish its immutable success marker *before* modifying live Workers.
-TAG="spine-prod-$(date -u +%Y%m%dT%H%M%SZ)-${SHA:0:12}"
+# This tag identifies only the receipt's explicit targets, never a fleet baseline.
+TAG="spine-release-$(date -u +%Y%m%dT%H%M%SZ)-${SHA:0:12}"
 git tag "$TAG" "$SHA"
 git push --dry-run origin "refs/tags/$TAG" || fail "Cannot record a successful release tag; deployment cancelled"
 
@@ -132,6 +185,7 @@ declare -A PREVIOUS_VERSION=()
 for service in "${TARGETS[@]}"; do
   PREVIOUS_VERSION["$service"]="$(active_version "$service")"
 done
+declare -A FRONTEND_VERSION=()
 rollback_published() {
   local exit_code="$1" rollback_failed=0
   trap - ERR EXIT
@@ -139,7 +193,11 @@ rollback_published() {
     echo "Production verification failed; rolling back changed Workers in reverse order" >&2
     for ((i=${#PUBLISHED[@]}-1; i>=0; i--)); do
       rollback_service "${PUBLISHED[$i]}" "${PREVIOUS_VERSION[${PUBLISHED[$i]}]}" || rollback_failed=1
+      [[ "$(active_version "${PUBLISHED[$i]}")" == "${PREVIOUS_VERSION[${PUBLISHED[$i]}]}" ]] || rollback_failed=1
     done
+    if [[ -f "$REPORT_DIR/frontend-routes.json" ]]; then
+      node scripts/release/frontend-routes.mjs restore "$REPORT_DIR/frontend-routes.json" || rollback_failed=1
+    fi
     if [[ "$rollback_failed" -ne 0 ]]; then
       echo "CRITICAL: One or more automatic rollbacks failed. Manual incident response required." >&2
     fi
@@ -148,14 +206,26 @@ rollback_published() {
 }
 trap 'rollback_published $?' EXIT
 
+# Upload both artifacts without touching live versions or custom-domain owners.
+FRONTEND_TAG="${SHA:0:12}-${CIRCLE_WORKFLOW_ID:?CircleCI workflow identity required}"
+FRONTEND_MESSAGE="$(node scripts/release/frontend-version.mjs message "$SHA")"
+for service in "${FRONTENDS[@]}"; do
+  pnpm --filter "@spineworkspace/$service" exec opennextjs-cloudflare upload --env prod \
+    --tag "$FRONTEND_TAG" --message "$FRONTEND_MESSAGE"
+  FRONTEND_VERSION["$service"]="$(node scripts/release/frontend-version.mjs uploaded "$service" "$FRONTEND_TAG" "$SHA")"
+done
+
 for service in "${TARGETS[@]}"; do
   echo "DEPLOY $service"
+  if [[ "$service" == web || "$service" == marketing ]]; then
+    [[ "$(active_version "$service")" == "${PREVIOUS_VERSION[$service]}" ]] || fail "Concurrent frontend version change"
+  fi
   # Register before attempting publication: Wrangler can mutate a Worker and
   # subsequently return failure, so the rollback must still include it.
   PUBLISHED+=("$service")
   case "$service" in
-    web)
-      pnpm --filter @spineworkspace/web exec opennextjs-cloudflare deploy --env prod
+    web|marketing)
+      pnpm --filter "@spineworkspace/$service" exec wrangler versions deploy "${FRONTEND_VERSION[$service]}@100%" --env prod --yes
       ;;
     context-fetch)
       pnpm exec wrangler deploy -c services/context-fetch/wrangler.toml --env prod --keep-vars
@@ -164,8 +234,13 @@ for service in "${TARGETS[@]}"; do
       pnpm run release:deploy -- --environment prod --service "$service" --confirm-production
       ;;
   esac
-  verify_live "$service"
+  # Solution doors cannot be checked until both compatible frontends own their routes.
+  if [[ "$service" != marketing ]]; then verify_live "$service"; fi
 done
+if [[ -f "$REPORT_DIR/frontend-routes.json" ]]; then
+  node scripts/release/frontend-routes.mjs apply "$REPORT_DIR/frontend-routes.json"
+  for frontend in "${FRONTENDS[@]}"; do verify_live "$frontend"; done
+fi
 
 declare -A DEPLOYED_VERSION=()
 for service in "${TARGETS[@]}"; do
@@ -173,6 +248,13 @@ for service in "${TARGETS[@]}"; do
 done
 
 pnpm run release:verify
+
+version_map_json() {
+  local -n versions="$1"
+  local pairs=() service
+  for service in "${TARGETS[@]}"; do pairs+=("$service" "${versions[$service]}"); done
+  node -e 'const m={}; for(let i=1; i<process.argv.length; i+=2) m[process.argv[i]]=process.argv[i+1]; console.log(JSON.stringify(m))' "${pairs[@]}"
+}
 
 # Generate comprehensive machine-readable release and verification receipt
 node -e '
@@ -192,7 +274,7 @@ const deployments = targets.map((s) => ({
   service: s,
   previousVersionId: prevVersions[s] || null,
   deployedVersionId: depVersions[s] || null,
-  liveSmokeCheck: "PASS",
+  liveSmokeCheck: ["gateway", "web", "marketing"].includes(s) ? "PASS" : "NOT_RUN",
 }));
 
 const rollbackManifest = {};
@@ -206,6 +288,8 @@ const receipt = {
   releaseTag: tag,
   sourceCommitSha: sha,
   mode,
+  candidateEvidenceReference: process.env.RELEASE_CANDIDATE_EVIDENCE || null,
+  frontendRouteSnapshot: targets.some(s => ["web", "marketing"].includes(s)) ? "frontend-routes.json" : null,
   baselineTag: plan.baselineTag || null,
   baselineCommitSha: plan.baseline || null,
   deployedAt: new Date().toISOString(),
@@ -225,8 +309,8 @@ const receipt = {
 fs.writeFileSync(process.argv[11], JSON.stringify(receipt, null, 2) + "\n");
 ' "$REPORT_DIR/plan.json" \
   "${TARGETS[*]}" \
-  "$(node -e 'const m={}; for(let i=2; i<process.argv.length; i+=2) m[process.argv[i]]=process.argv[i+1]; console.log(JSON.stringify(m))' "${!PREVIOUS_VERSION[@]}" "${PREVIOUS_VERSION[@]}")" \
-  "$(node -e 'const m={}; for(let i=2; i<process.argv.length; i+=2) m[process.argv[i]]=process.argv[i+1]; console.log(JSON.stringify(m))' "${!DEPLOYED_VERSION[@]}" "${DEPLOYED_VERSION[@]}")" \
+  "$(version_map_json PREVIOUS_VERSION)" \
+  "$(version_map_json DEPLOYED_VERSION)" \
   "$TAG" "$SHA" "$MODE" "${CIRCLE_BUILD_NUM:-local}" "${CIRCLE_WORKFLOW_ID:-local}" "${CIRCLE_PIPELINE_ID:-local}" \
   "$REPORT_DIR/release-receipt.json"
 

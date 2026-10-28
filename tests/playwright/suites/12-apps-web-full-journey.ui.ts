@@ -1,56 +1,8 @@
-/**
- * Suite 12 — Apps/Web Full E2E Journey (GStack YC-Grade Standards)
- *
- * Verifies the complete end-to-end user and system journey:
- * 1. Security & Middleware: Unauthenticated /workspace redirects to /onboarding (HTTP 307);
- *    forged / incomplete cookies fail closed; valid signed cookie unlocks routes.
- * 2. Role Workbenches SSR: /workspace/work/cs, /workspace/work/sales, and /workspace/work/eng
- *    resolve to authentic domain projections without client console errors.
- * 3. Account 360 Attention DTO: Enriches account view with live ARR, health score, active signals,
- *    and the 4 operational tabs (health, renewals, api_portfolio, platform_health).
- * 4. Interactive Approvals Flow: /workspace/approvals renders 5-part proposal anatomy, risk score,
- *    and clicking Approve calls POST /api/capability/approve, minting single-use HMAC token and
- *    transitioning card state to approved.
- */
-import { test, expect, type Page } from "@playwright/test";
-import { setIwSessionCookie } from "./helpers/session-cookies";
+/** Local fixture-backed UI contracts. No live signup, provider result or token replay proof is claimed. */
+import { test, expect } from "@playwright/test";
+import { unlockWorkspaceSession } from "./helpers/workspace-session";
 
-const COMPLETED_ONBOARDING_BODY = {
-  completed: true,
-  tenantId: "tenant-demo",
-  steps: {
-    identity: { completed: true, skipped: false },
-    organization: { completed: true, skipped: false },
-    "work-profile": { completed: true, skipped: false },
-    discover: { completed: true, skipped: false },
-    connect: { completed: true, skipped: false },
-    resolve: { completed: true, skipped: false },
-    configure: { completed: true, skipped: false },
-    activate: { completed: true, skipped: false },
-    hydration: { completed: true, skipped: false },
-    "workspace-ready": { completed: true, skipped: false },
-  },
-  profile: {
-    name: "Demo Operator",
-    email: "demo@spineworkspace.com",
-    role: "cs-manager",
-    department: "account-success",
-    industry: "saas",
-  },
-};
-
-async function unlockWorkspaceSession(page: Page) {
-  await page.request.post("/api/onboarding/state", { data: COMPLETED_ONBOARDING_BODY });
-  await page.context().addCookies([
-    {
-      name: "iw_session",
-      value: "customer-zero-local",
-      url: "http://localhost:3000",
-    },
-  ]);
-}
-
-test.describe("Apps/Web Complete E2E Journey", () => {
+test.describe("Apps/Web fixture journey contracts", () => {
   // --------------------------------------------------------------------------
   // 1. Security & Middleware Boundaries (Requirement R2)
   // --------------------------------------------------------------------------
@@ -80,14 +32,13 @@ test.describe("Apps/Web Complete E2E Journey", () => {
       expect(location).toContain("/onboarding");
     });
 
-    test("valid HMAC-signed iw_onboarding cookie unlocks workspace without redirect loops", async ({
+    test("server-derived signed progress unlocks workspace without redirect loops", async ({
       page,
     }) => {
       await unlockWorkspaceSession(page);
       await page.goto("/workspace");
       // Should stay in /workspace without redirecting to /onboarding
-      expect(page.url()).toContain("/workspace");
-      expect(page.url()).not.toContain("/onboarding");
+      await expect(page).toHaveURL(url => url.pathname.startsWith("/workspace"));
       await expect(page.getByRole("navigation", { name: "Workspace" })).toBeVisible({
         timeout: 15_000,
       });
@@ -111,7 +62,7 @@ test.describe("Apps/Web Complete E2E Journey", () => {
 
       // Verify breadcrumb or domain view
       await expect(page.getByTestId("l1-domain-view").first()).toBeVisible({ timeout: 25_000 });
-      await expect(page.getByRole("heading", { name: "Accounts Hub" })).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId("l1-domain-view").first().getByRole("heading", { name: "Accounts Hub", exact: true })).toBeVisible({ timeout: 20_000 });
       await expect(page.getByRole("navigation", { name: "Workspace" })).toBeVisible();
 
       // Ensure no blocking console errors
@@ -121,7 +72,7 @@ test.describe("Apps/Web Complete E2E Journey", () => {
       expect(criticalErrors).toHaveLength(0);
     });
 
-    test("/workspace/work/leads/dashboard resolves to Sales Leads projection without console errors", async ({
+    test("/workspace/work/sales/leads resolves to Sales Leads projection without console errors", async ({
       page,
     }) => {
       const consoleErrors: string[] = [];
@@ -130,10 +81,10 @@ test.describe("Apps/Web Complete E2E Journey", () => {
       });
 
       await unlockWorkspaceSession(page);
-      await page.goto("/workspace/work/leads/dashboard");
+      await page.goto("/workspace/work/sales/leads");
 
       await expect(page.getByTestId("l1-domain-view").first()).toBeVisible({ timeout: 25_000 });
-      await expect(page.getByRole("heading", { name: "Leads" })).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId("l1-domain-view").first().getByRole("heading", { name: "Leads", exact: true })).toBeVisible({ timeout: 20_000 });
       await expect(page.getByRole("navigation", { name: "Workspace" })).toBeVisible();
 
       const criticalErrors = consoleErrors.filter(
@@ -192,58 +143,34 @@ test.describe("Apps/Web Complete E2E Journey", () => {
   });
 
   // --------------------------------------------------------------------------
-  // 4. Interactive Human Approval Flow (Requirement R4)
+  // 4. Missing/legacy plan URLs never manufacture approval authority.
+  // Valid governed preparation and approval are covered by suite 11.
   // --------------------------------------------------------------------------
-  test.describe("4. Interactive Human Approval Flow (/workspace/approvals)", () => {
-    test("renders proposal card with diff, risk badge, and Approve action mints single-use HMAC token", async ({
-      page,
-    }) => {
+  test.describe("4. Untrusted legacy approval links", () => {
+    test("missing legacy plan stays unavailable and cannot issue an approval token", async ({ page }) => {
       await unlockWorkspaceSession(page);
-
-      // Navigate to Approvals Workbench with active proposal plan and decision query params
-      await page.goto(
-        "/workspace/approvals?plan=wcp-mock-exec-001&decision=dec-mock-exec-001"
-      );
-
-      // Verify Approvals view is rendered
-      await expect(page.getByRole("heading", { name: "Approvals" })).toBeVisible({
-        timeout: 20_000,
+      const lookup = page.waitForResponse(response =>
+        new URL(response.url()).pathname === "/api/capability/plan" && response.request().method() === "GET");
+      await page.goto("/workspace/approvals?plan=wcp-mock-exec-001&decision=dec-mock-exec-001");
+      const response = await lookup;
+      expect(response.status()).toBe(404);
+      expect((await response.json()).error).toBe("plan_not_found");
+      await expect(page.getByRole("heading", { name: "Approvals", exact: true })).toBeVisible();
+      const unavailable = page.getByRole("status", { name: "Requested approval unavailable", exact: true });
+      await expect(unavailable).toContainText("This approval plan was not found. Check the link or refresh.");
+      await expect(page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
+      await expect(page.getByText("Host connection verified", { exact: true })).toHaveCount(0);
+      const retry = page.waitForResponse(result => new URL(result.url()).pathname === "/api/capability/plan");
+      await unavailable.getByRole("button", { name: "Retry plan", exact: true }).click();
+      expect((await retry).status()).toBe(404);
+      const denied = await page.request.post("/api/capability/approve", {
+        data: { execution_plan_id: "wcp-mock-exec-001", governance_decision_id: "dec-mock-exec-001" },
       });
-
-      // Verify the proposal card displays details
-      await expect(
-        page.getByText(/Execute:|Prepared capability action|Prepared action|wcp-mock-exec-001/i).first()
-      ).toBeVisible({ timeout: 15_000 });
-
-      // Verify 5-part anatomy presence (what / why / evidence)
-      await expect(page.getByText("What is proposed")).toBeVisible({ timeout: 10_000 });
-      await expect(page.getByText("Evidence")).toBeVisible({ timeout: 10_000 });
-      await expect(page.getByText("Twin reasoning")).toBeVisible({ timeout: 10_000 });
-
-      // Locate exact Approve button (exact: true distinguishes from "Approved" filter tab)
-      const approveBtn = page.getByRole("button", { name: "Approve", exact: true }).first();
-      await expect(approveBtn).toBeVisible({ timeout: 10_000 });
-
-      // Intercept and assert response from POST /api/capability/approve
-      const approveResponsePromise = page.waitForResponse(
-        (res) => res.url().includes("/api/capability/approve") && res.request().method() === "POST"
-      );
-
-      // Click Approve
-      await approveBtn.click();
-
-      // Verify POST /api/capability/approve responded with status 200 and minted HMAC token
-      const approveRes = await approveResponsePromise;
-      expect(approveRes.status()).toBe(200);
-      const resBody = await approveRes.json();
-      expect(resBody.claims?.jti).toMatch(/^apt_/);
-      expect(typeof resBody.approval_token).toBe("string");
-      expect(resBody.approval_token.length).toBeGreaterThan(20);
-      expect(resBody.execution_plan_id).toBe("wcp-mock-exec-001");
-      expect(resBody.governance_decision_id).toBe("dec-mock-exec-001");
-
-      // Verify card state transition: Approve button is hidden once approved
-      await expect(approveBtn).toBeHidden({ timeout: 10_000 });
+      expect(denied.status()).toBe(404);
+      const body = await denied.json();
+      expect(body.error).toBe("execution_plan_not_found");
+      expect(body.approval_token).toBeUndefined();
+      expect(body.claims).toBeUndefined();
     });
   });
 });

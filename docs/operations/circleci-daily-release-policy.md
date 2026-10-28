@@ -1,115 +1,56 @@
-# Spine Workspace daily production release policy (CircleCI)
+# On-demand production releases (CircleCI)
 
-Status: **candidate, NOT activated**. Date: 2026-10-18. Owner: Platform Engineering.
+Founder decision, 2026-10-28: replace the midnight-only publisher with an on-demand release. This document supersedes its former daily schedule policy. Source configuration does not establish live activation.
 
-## Decision
+The founder subsequently directed the remaining repairs to be completed as one
+local batch with combined validation, one final integration into `dev`, and one
+push. Individual fixes must not create individual CircleCI runs. Continue the
+existing promotion train only after the integrated candidate is ready.
 
-- CircleCI executes builds, required checks, production releases and rollbacks.
-- GitHub Enterprise remains source control / PR approval; merging to `main` does
-  **not** publish to production. Existing PR required checks are retained until
-  their CircleCI counterparts have passed and branch protection is migrated.
-- Cloudflare Workers are the runtime and deployment target, **not** a separate
-  build engine. Disable all Cloudflare Workers Builds push triggers after a
-  healthy CircleCI release/rollback has been demonstrated.
-- Schedule **daily at the 12:00 AM IST (midnight) window (18:30 UTC)** while stabilizing; move
-  to weekly only after traffic data and change-failure rate support it.
-- Emergency hotfix and exact-version rollback are human-approved CircleCI modes.
-- Zero changed deployable services => no production build or publish.
+## Validation and release
 
-## Required live CircleCI configuration
+- Pushes and PRs run `ci/circleci: gate`, including `dev`, `staging` and `main`. Ordinary pushes cannot publish.
+- Promote reviewed source through feature → dev → staging → main. Staging is a source review lane, not a separate Worker fleet. Production verification uses the existing services; do not recreate TEST Workers.
+- Trigger the existing CircleCI project on protected `main`, with `release_mode=release`, `release_services=web,marketing`, and `release_candidate_evidence` pointing to the exact candidate's review and validation.
+- The default `dry_run=true` runs validation only. Set `dry_run=false` for a release: production validation finishes before the `approve-production` hold, then publication repeats the required checks on the same immutable SHA.
+- Explicit targets must be registered services. Web and Marketing are a pair; foundational backends deploy before consumers, then Web before Marketing. Other bounded backend releases use explicit target lists.
+- All publishers and rollbacks share the production serial group and restricted `spine-production` context. Preserve tenant isolation, governed execution, secret protection and Strict SSL.
 
-1. Verify the connected CircleCI project for
-   `SpineInnovTech/spineworkspace-live` and current credit/organization status.
-   The repo retired CircleCI on October 9 after exhausted-credit reports.
-2. Ensure Project Setup uses `.circleci/config.yml` and GitHub App/OAuth
-   integration matching the existing repository. Do not create a competing
-   project or duplicate webhook.
-3. Create a restricted **`spine-production`** context scoped to this project,
-   protected `main`, and authorized release actors. Reuse approved Cloudflare
-   credentials already managed for this workflow; no secret rotation here.
-   The context requires `CLOUDFLARE_API_TOKEN` and
-   `CLOUDFLARE_ACCOUNT_ID`. A permitted Git release-tag write path is also
-   required to persist successful release markers.
-4. In Project Settings > Triggers, configure **one CircleCI native schedule**:
-   - Pipeline config: `.circleci/config.yml`
-   - Branch: `main`
-   - Cron: `30 18 * * *` **UTC** (nominal 12:00 AM IST midnight)
-   - Parameter: `release_mode=daily`
-   - Actor: scheduling system, if compatible with context restrictions.
-   CircleCI's native scheduler executes within a time window, so it does not
-   guarantee an exact 12:00:00 AM start. Monitor actual start and lag.
-5. Do **not** enable the schedule until an initial production-baseline Git tag
-   is verified against the actual deployed version inventory. Use an immutable
-   `spine-prod-YYYYMMDDTHHMMSSZ-<12-char-SHA>` tag. If no approved tag exists,
-   daily execution fails closed instead of guessing from yesterday's commit.
-6. Restrict pipeline trigger access: ordinary Git push uses
-   `release_mode=ci`, which has no production credentials. Scheduled release
-   requires the CircleCI native schedule trigger (`pipeline.trigger.type: schedule`).
-   Manual `hotfix` or `rollback` requires approval plus the restricted context.
-7. Migrate GitHub branch required checks only after the CircleCI PR check has
-   passed for the same SHA. Keep GitHub PR CI until that migration is verified;
-   then remove duplicate GitHub build execution (retaining lightweight policy
-   and security validation).
-8. Audit all Workers (including Web, One Auth, MCP and marketing) for Cloudflare
-   Git trigger or deploy-hook routes. The historical eight-binding manifest is
-   **not** proof that every live Worker has been disconnected from push builds.
+## Activate the replacement
 
-## Daily release gates and evidence
+1. Confirm the project's config is `.circleci/config.yml`, and resolve the current failed gate from its job logs. Do not weaken assertions to make a release green.
+2. Keep the existing GitHub integration and protected production context. Do not create a competing CircleCI project or rotate working credentials.
+3. Run on-demand validation with the candidate evidence. The production Web must have its vault-backed `IW_ONBOARDING_SECRET` binding; development signing fallback is forbidden.
+4. Inspect CircleCI Project Settings → Triggers (or the project schedules API). Disable only this repository's former midnight production schedule, nominally `30 18 * * *` UTC, `main`, `release_mode=daily`. Leave unrelated maintenance schedules unchanged. Record its identifier and disabled state. The new config rejects scheduled publication.
+5. Complete one approved on-demand release and record its run URL, commit, versions and route inventory. Disable competing Cloudflare Workers Builds push publishers only after ownership and the replacement are verified.
 
-The release planner compares current `main` SHA against the **last successful**
-production tag. Shared package/config/lockfile changes conservatively select
-every registered target. Unknown backend service changes fail closed pending
-inventory updates, never silently skip a new Worker.
+CircleCI API CONNECT requests currently receive HTTP 403 from this execution environment. The vault credential resolves, but this transport failure prevents inspection of job logs, dispatch and schedule settings here. It is not evidence of an expired token or of a disabled live schedule. GitHub commit statuses remain observable.
 
-The CircleCI production job must pass deployment-policy, architecture, Fabric,
-governed-chain, affected-service builds, Wrangler dry-runs, production checks,
-and health verification **before** recording an immutable success tag.
-The job captures each target's pre-release Cloudflare version ID before the
-first mutation and attempts exact-version rollback in reverse order if any
-production step or post-release check fails.
+## Frontend release and recovery
 
-**Observability:** CircleCI run number/URL and SHA, planned services, target
-account, pre-deploy version IDs, failed gate, health checks, rollback results,
-UTC start/finish, and immutable success tags. Production plans and version
-snapshots are kept as CircleCI job artifacts. Alert if no scheduled pipeline
-arrives, if a pipeline fails, or if rollback leaves any service unhealthy.
+Build and dry-run both production artifacts first. Capture active Worker versions and custom-domain ownership before mutation. Upload both versions without changing routes; activate compatible code, then explicitly transfer the declared solution domains to Marketing. RevOps is created only if its DNS is free of conflicting records. Verify every canonical domain and alias after the handoff.
 
-## Emergency modes
+Marketing owns apex/www and solution pages. Web owns workspace/authentication/onboarding surfaces. Gateway retains OAuth. Custom-domain ownership is independent of Worker versions: rollback restores both exact versions and the saved domain snapshot, including removal of newly created routes. Keep route and release receipts as CircleCI artifacts.
 
-- **Hotfix:** manually trigger on protected `main` with
-  `release_mode=hotfix`, `release_service=<registered service>`, and a
-  non-empty `release_reason`. Requires a CircleCI approval job.
-- **Rollback:** manually trigger on protected `main` with
-  `release_mode=rollback`, `release_service=<service>`,
-  `rollback_version_id=<verified Cloudflare version UUID>`, and a reason.
-  Requires a CircleCI approval job; never choose a version implicitly.
-- One production serial group covers daily, hotfix, and rollback jobs to avoid
-  simultaneous mutation of the same Worker fleet.
+A `spine-release-<UTC>-<SHA>` tag identifies the receipt's explicit targets. It never claims an entire fleet baseline or advances an undeployed service. No invented baseline is needed for an explicit release. Hotfix and exact-version rollback remain protected modes.
 
-## Activation/verification record
+## Acceptance
 
-- [ ] CircleCI project/credits confirmed and config validated by CircleCI CLI.
-- [ ] PR CI success on a representative SHA; Github required checks preserved.
-- [ ] Exact baseline tag reconciled with live per-Worker versions.
-- [ ] End-to-end TEST release, Customer Zero signup/onboarding/MCP/Fabric/
-      Workbench tests, cross-tenant denial proof, production dry-run all pass.
-- [ ] Cloudflare build triggers and competing deploy workflows inventoried.
-- [ ] Restricted production context and CircleCI schedule created.
-- [ ] One scheduled release or no-op proven with CircleCI run ID.
-- [ ] Rollback drill on an explicitly selected TEST version succeeds.
-- [ ] Production rollback ownership/on-call and missed-schedule alarm verified.
+Source promotion and live acceptance occur in order: affected local checks and
+the final candidate CI, source promotion, approved production publication with
+exact schema/binding checks and rollback capture, then live entry and real user
+journey verification. `main` is an approved source candidate, not evidence that
+those bits are serving production. This resolves the obsolete requirement for a
+pre-main `live-verification` run under production-only delivery.
 
-The source change alone **does not** activate CircleCI or disable live Cloudflare
-deployments. Do not claim live cutover complete before these checks are green.
+Manual `verification_scope=candidate-fixtures` invokes the explicit nested
+Playwright configuration and existing local full-stack proofs. Manual
+`verification_scope=production-entry-smoke` checks public HTTPS entry only.
+Selecting verification excludes publishing workflows, including when other
+pipeline parameters are supplied. Neither verification scope establishes a real
+authenticated user outcome. The retained GitHub workflow offers the same scopes
+when Actions is available; CircleCI remains the active runner.
 
-## External CI status integration finding (2026-10-18)
+Required local/CI checks cover architecture, Fabric, governed execution, affected builds, authentication, membership and all-domain entry. Capture desktop/mobile screenshots against the approved preview. Keep mocked/seeded proofs distinct from live acceptance.
 
-GitHub commit-status inspection on the release PR surfaced numerous historical
-Vercel status contexts, including integratewise legacy projects and projects
-whose current deployments are blocked or pending. The connected Vercel account
-returned no projects for this exact Git repository, so those statuses may
-belong to other Vercel teams/accounts. **Do not delete another team's projects
-or installed app** to silence checks. Identify ownership and remove this
-repository from their Git integrations with the appropriate admin before
-claiming CircleCI is the exclusive live build path. Keep a read-only snapshot
-of existing required checks first to avoid making PRs unmergeable.
+A frontend release is complete only after live versions, HTTPS, custom-domain owners and public entry match the candidate. Full go-live separately requires real Descope entry, ChatGPT consent, authorized execution, independent readback and return/resume in the user-selected workspace. Health endpoints and local tests do not establish those outcomes.

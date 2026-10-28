@@ -177,6 +177,33 @@ export type {
   WorkbookViewClassification,
 } from "./workbook-view-catalog";
 
+/** Full-Parity v2 domain shell IA (blank-first, 13 domains, Twin packs). */
+export {
+  DOMAIN_SHELL_IA_VERSION,
+  SHARED_SHELL_NAV,
+  SHARED_SHELL_ROUTES,
+  SHARED_BLANK_CANVAS_BLUEPRINTS,
+  WORKBENCH_MODES_V2,
+  MY_TWIN_FACETS_V2,
+  CANONICAL_DOMAIN_SHELL_IDS,
+  DOMAIN_SHELL_WORK_MENUS,
+  DOMAIN_SHELL_SUFFICIENCY_FLOOR,
+  domainShellWorkMenu,
+  domainShellViewCount,
+  domainShellIsSufficient,
+  domainWorkRoute,
+  domainTeamRoute,
+  domainOrganizationRoute,
+  twinFacetRoute,
+} from "./domain-shell-ia";
+export type {
+  DomainShellViewStatus,
+  DomainShellView,
+  DomainShellWorkMenu,
+  DomainShellTwinPack,
+  CanonicalDomainShellId,
+} from "./domain-shell-ia";
+
 /** Work as projection packages: Base + domain package + role/department + connectors + tenant config. */
 export {
   WORK_PACKAGES_VERSION,

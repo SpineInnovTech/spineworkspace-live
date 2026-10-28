@@ -3,7 +3,7 @@
  * Canonical domain view inventory: apps/web/components/domain-views/<domain>/views/*.tsx
  * Merges view ids present only under l1/<domain>/views (not yet shimmed in domain-views).
  */
-import { readdirSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,6 +13,7 @@ const l1Root = join(root, "apps/web/components/l1");
 const outPath = join(domainViewsRoot, "domain-views-ssot.ts");
 const loadersOut = join(domainViewsRoot, "domain-view-ssot-loaders.generated.tsx");
 const legacyOut = join(l1Root, "l1-domain-views-ssot.ts");
+const exportBindings = JSON.parse(readFileSync(join(domainViewsRoot, "view-export-bindings.json"), "utf8"));
 
 const VIEW_ID_FILENAME_EXCEPTIONS = new Set([
   "intelligence-center",
@@ -199,14 +200,6 @@ const loadersHeader = `/**
 import type { ComponentType } from "react";
 import dynamic from "next/dynamic";
 
-function pickViewExport(module: Record<string, unknown>): ComponentType {
-  if (typeof module.default === "function") return module.default as ComponentType;
-  const named = Object.values(module).find(
-    (value) => typeof value === "function" && (value as { name?: string }).name !== "default"
-  );
-  return named as ComponentType;
-}
-
 export const SSOT_DOMAIN_VIEW_LOADERS: Record<string, Record<string, ComponentType>> = {
 `;
 
@@ -215,8 +208,14 @@ for (const [domain, ids] of Object.entries(ssot).sort(([a], [b]) => a.localeComp
   loaderLines.push(`  ${JSON.stringify(domain)}: {`);
   for (const viewId of ids) {
     const importPath = domainViewsImportPath(domain, viewId);
+    const bindingKey = `${domain}/${viewId}`;
+    if (!Object.hasOwn(exportBindings, bindingKey)) throw new Error(`Missing explicit view export binding: ${bindingKey}`);
+    const exportName = exportBindings[bindingKey];
+    // Aggregate source modules are not a selectable view. Explicit runtime
+    // registry entries may still bind their individual named components.
+    if (exportName === null) continue;
     loaderLines.push(
-      `    ${JSON.stringify(viewId)}: dynamic(() => import(${JSON.stringify(importPath)}).then((m) => ({ default: pickViewExport(m) })), { ssr: false }),`
+      `    ${JSON.stringify(viewId)}: dynamic(() => import(${JSON.stringify(importPath)}).then((m) => ({ default: m[${JSON.stringify(exportName)}] })), { ssr: false }),`
     );
   }
   loaderLines.push("  },");

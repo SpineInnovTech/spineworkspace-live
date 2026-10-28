@@ -1,5 +1,5 @@
-"use client";
-
-/** @deprecated Re-exporting from canonical Work surface in @/components/l1/finance/views/dashboard-view. */
-export * from "@/components/l1/finance/views/dashboard-view";
-export { default } from "@/components/l1/finance/views/dashboard-view";
+/** Existing Finance dashboard layout with current authorized data. */
+export {
+  FinanceDashboard as FinanceDashboardView,
+  FinanceDashboard as default,
+} from "../dashboard";

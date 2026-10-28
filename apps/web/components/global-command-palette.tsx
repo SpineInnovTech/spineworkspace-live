@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import {
   CheckCheck,
   FileText,
-  HelpCircle,
   ListChecks,
   Mail,
   MessageSquare,
@@ -20,7 +19,6 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-  CommandShortcut,
 } from "@/components/ui/command";
 import { Badge } from "@/components/ui/badge";
 import { visibleProjectionGroups, resolveViewerFromDepartment } from "@/lib/projections";
@@ -48,7 +46,7 @@ export function GlobalCommandPalette({
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.key === "p" && (e.metaKey || e.ctrlKey) && e.shiftKey) {
+      if (e.key.toLowerCase() === "p" && (e.metaKey || e.ctrlKey) && e.shiftKey) {
         e.preventDefault();
         setOpen(!isOpen);
       }
@@ -76,29 +74,29 @@ export function GlobalCommandPalette({
       <CommandList>
         <CommandEmpty>No results found.</CommandEmpty>
 
-        <CommandGroup heading="Quick Actions">
-          <CommandItem onSelect={() => runCommand(() => onAIOpen?.())}>
-            <Sparkles className="mr-2 h-4 w-4 text-purple-500" />
-            <span>Ask your Twin</span>
-            <Badge variant="secondary" className="ml-auto text-[10px]">
-              AI
-            </Badge>
-          </CommandItem>
+        <CommandGroup heading="Quick access">
+          {onAIOpen ? (
+            <CommandItem onSelect={() => runCommand(onAIOpen)}>
+              <Sparkles className="mr-2 h-4 w-4 text-purple-500" />
+              <span>Ask your Twin</span>
+              <Badge variant="secondary" className="ml-auto text-[10px]">
+                AI
+              </Badge>
+            </CommandItem>
+          ) : null}
           <CommandItem
             onSelect={() => runCommand(() => router.push("/workspace/communications/email"))}
           >
             <Mail className="mr-2 h-4 w-4" />
-            <span>Compose Email</span>
-            <CommandShortcut>Ctrl+N</CommandShortcut>
+            <span>Open email</span>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(() => router.push("/workspace/tasks"))}>
             <ListChecks className="mr-2 h-4 w-4" />
-            <span>Create Task</span>
-            <CommandShortcut>Ctrl+T</CommandShortcut>
+            <span>Open tasks</span>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(() => router.push("/workspace/approvals"))}>
             <CheckCheck className="mr-2 h-4 w-4" />
-            <span>New Approval</span>
+            <span>Open approvals</span>
           </CommandItem>
         </CommandGroup>
 
@@ -125,15 +123,11 @@ export function GlobalCommandPalette({
         ))}
 
         <CommandGroup heading="Help">
-          <CommandItem>
-            <HelpCircle className="mr-2 h-4 w-4" />
-            <span>Help Center</span>
-          </CommandItem>
-          <CommandItem>
+          <CommandItem onSelect={() => runCommand(() => window.location.assign("mailto:connect@spineworkspace.com"))}>
             <MessageSquare className="mr-2 h-4 w-4" />
             <span>Contact Support</span>
           </CommandItem>
-          <CommandItem>
+          <CommandItem onSelect={() => runCommand(() => window.open("https://docs.spineworkspace.com", "_blank", "noopener,noreferrer"))}>
             <FileText className="mr-2 h-4 w-4" />
             <span>Documentation</span>
           </CommandItem>

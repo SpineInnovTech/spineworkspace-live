@@ -41,9 +41,7 @@ export interface Env {
 }
 
 const CONNECTOR_INFO = {
-  status: "ok",
   service: "connector",
-  components: ["loader", "mcp-connector", "store"],
   routes: [
     "/health",
     "/api/v1/connector/*",
@@ -55,6 +53,21 @@ const CONNECTOR_INFO = {
     "/upload/*",
   ],
 };
+
+function connectorInfo(env: Env) {
+  return {
+    ...CONNECTOR_INFO,
+    // Binding presence describes configured capabilities, not downstream health.
+    status: env.LOADER && env.MCP && env.STORE ? "ok" : "degraded",
+    components: [
+      ...(env.LOADER ? ["loader"] : []),
+      ...(env.MCP ? ["mcp-connector"] : []),
+      ...(env.STORE ? ["store"] : []),
+    ],
+    capabilities: { file_storage: env.STORE ? "configured" : "unavailable" },
+    ts: Date.now(),
+  };
+}
 
 function createForwardRequest(url: string, request: Request): Request {
   return new Request(url, {
@@ -70,13 +83,13 @@ export default {
     const pathname = url.pathname;
 
     if (pathname === "/" || pathname === "/health") {
-      return new Response(JSON.stringify({ ...CONNECTOR_INFO, ts: Date.now() }), {
+      return new Response(JSON.stringify(connectorInfo(env)), {
         headers: { "Content-Type": "application/json" },
       });
     }
 
     if (pathname === "/api/v1/connector" && request.method === "GET") {
-      return new Response(JSON.stringify({ ...CONNECTOR_INFO, ts: Date.now() }), {
+      return new Response(JSON.stringify(connectorInfo(env)), {
         headers: { "Content-Type": "application/json" },
       });
     }
@@ -148,10 +161,13 @@ export default {
       pathname.startsWith("/upload/")
     ) {
       if (!env.STORE) {
-        return new Response(JSON.stringify({ error: "STORE not bound" }), {
-          status: 500,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({
+            error: "File storage is unavailable",
+            code: "STORE_UNAVAILABLE",
+          }),
+          { status: 503, headers: { "Content-Type": "application/json" } }
+        );
       }
       return env.STORE.fetch(createForwardRequest(request.url, request));
     }

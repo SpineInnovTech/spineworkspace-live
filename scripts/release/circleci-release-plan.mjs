@@ -1,51 +1,126 @@
 #!/usr/bin/env node
-// Release selection is based on the *last successful production release*, not
-// on the preceding day's commit. An unpromoted failed release stays queued.
+// On-demand releases select an explicit reviewed service set. Partial releases
+// never invent or advance a whole-fleet production baseline.
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { experimental_readRawConfig } from "wrangler";
 
-export const SERVICES = [
-  "pipeline", "connector", "mcp-connector", "connector-sync", "knowledge",
-  "continuity", "intelligence", "iw-agent-runtime", "hermes", "workflow",
-  "mcp-pool", "context-fetch", "gateway", "web",
+export const BACKEND_SERVICES = [
+  "spine",
+  "govern",
+  "signals",
+  "pipeline",
+  "connector",
+  "mcp-connector",
+  "loader",
+  "connector-sync",
+  "knowledge",
+  "continuity",
+  "intelligence",
+  "iw-agent-runtime",
+  "hermes",
+  "workflow",
+  "mcp-pool",
+  "context-fetch",
+  "gateway",
 ];
+export const SERVICES = [...BACKEND_SERVICES, "marketing", "web"];
 
-export const SERVICE_DEPENDENT_MAP = {
-  admin: "gateway",
-  billing: "gateway",
-  tenants: "gateway",
-  normalizer: "pipeline",
-  loader: "connector-sync",
-  context: "context-fetch",
-  "task-management": "workflow",
-  "twin-orchestrator": "intelligence",
-  "twin-local": "intelligence",
-  "schema-ai": "intelligence",
-  "webhook-ingress": "mcp-connector",
-  "provider-management-mcp": "mcp-pool",
-  "integration-management-mcp": "mcp-pool",
-  "ai-provider-mcp": "mcp-pool",
-  "deployment-mcp": "mcp-pool",
-};
-
+// Foundational changes still rebuild consumers, but now include the changed
+// authority itself. Independently deployed Workers cannot map only to consumers.
 export const FOUNDATIONAL_FABRIC_SERVICES = new Set([
-  "spine", "projection", "signals", "one-access", "govern", "capability",
+  "spine",
+  "govern",
+  "signals",
 ]);
 
-export const INTERNAL_SERVICES = new Set([
-  "conformance", "folder-watcher", "huggingface-inference",
-  "marketplace-installation", "session-logs", "store", "telemetry",
-  "workbench", "agent-registry", "core-engine",
-]);
+// This directory contains test/typecheck tooling, not a deployed service.
+export const INTERNAL_SERVICES = new Set(["conformance"]);
 
-const CONSERVATIVE_SHARED_PREFIXES = ["packages/", "config/", "scripts/", ".circleci/"];
+export function releaseTarget(target) {
+  if (BACKEND_SERVICES.includes(target)) {
+    return { type: "backend", config: `services/${target}/wrangler.toml` };
+  }
+  if (target === "web" || target === "marketing") {
+    return { type: "frontend", config: `apps/${target}/wrangler.jsonc` };
+  }
+  throw new Error(`Unsupported release target: ${target}`);
+}
+
+export function readReleaseTargetConfigs(targets, root = process.cwd()) {
+  return Object.fromEntries(
+    targets.map((target) => [
+      target,
+      experimental_readRawConfig({
+        config: resolve(root, releaseTarget(target).config),
+      }).rawConfig,
+    ]),
+  );
+}
+
+export function validateReleaseTargetConfigs(configs, environment) {
+  if (!["test", "prod"].includes(environment))
+    return ["Expected test or prod environment"];
+  const errors = [];
+  const record = (value) =>
+    Boolean(value) && typeof value === "object" && !Array.isArray(value);
+  const text = (value) => typeof value === "string" && value.trim().length > 0;
+  for (const [target, config] of Object.entries(configs)) {
+    if (!SERVICES.includes(target)) {
+      errors.push(`${target}: unsupported release target`);
+      continue;
+    }
+    const lane = config?.env?.[environment];
+    if (!record(lane)) {
+      errors.push(`${target}: missing explicit env.${environment}`);
+      continue;
+    }
+    if (!text(lane.name))
+      errors.push(`${target}: missing explicit env.${environment}.name`);
+    else if (environment === "test" && !lane.name.endsWith("-test"))
+      errors.push(`${target}: TEST Worker must end in -test`);
+    else if (environment === "prod" && lane.name.endsWith("-test"))
+      errors.push(`${target}: production Worker cannot be a TEST Worker`);
+    else if (environment === "prod" && /-(dev|staging)$/.test(lane.name))
+      errors.push(`${target}: production Worker cannot be a development Worker`);
+    if (!text(Object.hasOwn(lane, "main") ? lane.main : config.main))
+      errors.push(`${target}: missing Worker entry point`);
+    const other = config?.env?.[environment === "test" ? "prod" : "test"];
+    if (text(lane.name) && lane.name === other?.name)
+      errors.push(`${target}: TEST and production share a Worker identity`);
+    if (environment === "prod" && text(lane.name) && lane.name === config?.env?.dev?.name)
+      errors.push(`${target}: dev and production share a Worker identity`);
+    if (target === "gateway") {
+      const hyperdrive = lane.hyperdrive?.find(binding => binding.binding === "HYPERDRIVE");
+      if (!/^[0-9a-f]{32}$/.test(hyperdrive?.id ?? "") ||
+          lane.vars?.CANONICAL_REGISTRATION_TARGET !== `hyperdrive:${hyperdrive.id}:platform.tenants:v1`) {
+        errors.push(`gateway: canonical registration target must match env.${environment} Hyperdrive binding and tenant schema`);
+      }
+    }
+  }
+  return errors;
+}
+
+const CONSERVATIVE_SHARED_PREFIXES = [
+  "packages/",
+  "config/",
+  "scripts/",
+  ".circleci/",
+];
 const CONSERVATIVE_SHARED_FILES = new Set([
-  "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json",
-  ".npmrc", ".node-version",
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  ".npmrc",
+  ".node-version",
 ]);
 
 export function selectTargets(changedPaths) {
-  const paths = [...new Set(changedPaths.map((name) => name.trim()).filter(Boolean))];
+  const paths = [
+    ...new Set(changedPaths.map((name) => name.trim()).filter(Boolean)),
+  ];
   const shared = paths.some((name) => {
     if (
       CONSERVATIVE_SHARED_FILES.has(name) ||
@@ -62,16 +137,18 @@ export function selectTargets(changedPaths) {
     if (!match) return false;
     const svc = match[1];
     return (
-      !SERVICES.includes(svc) &&
-      !(svc in SERVICE_DEPENDENT_MAP) &&
+      !BACKEND_SERVICES.includes(svc) &&
       !FOUNDATIONAL_FABRIC_SERVICES.has(svc) &&
-      !INTERNAL_SERVICES.has(svc)
+      (!INTERNAL_SERVICES.has(svc) ||
+        /^services\/[^/]+\/wrangler\.(toml|jsonc?)$/.test(name))
     );
   });
 
   // Unknown changed backend services must not silently disappear from a release.
   if (unmapped.length) {
-    throw new Error(`Unmapped service changes require release-inventory review: ${unmapped.join(", ")}`);
+    throw new Error(
+      `Unmapped service changes require release-inventory review: ${unmapped.join(", ")}`,
+    );
   }
 
   if (shared) return [...SERVICES];
@@ -82,13 +159,15 @@ export function selectTargets(changedPaths) {
       targets.add("web");
       continue;
     }
+    if (name.startsWith("apps/marketing/")) {
+      targets.add("marketing");
+      continue;
+    }
     const match = name.match(/^services\/([^/]+)\//);
     if (match) {
       const svc = match[1];
-      if (SERVICES.includes(svc)) {
+      if (BACKEND_SERVICES.includes(svc)) {
         targets.add(svc);
-      } else if (svc in SERVICE_DEPENDENT_MAP) {
-        targets.add(SERVICE_DEPENDENT_MAP[svc]);
       }
     }
   }
@@ -97,57 +176,80 @@ export function selectTargets(changedPaths) {
 }
 
 function git(...args) {
-  return execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  return execFileSync("git", args, {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  }).trim();
 }
 
 export function requireCommitSha(sha) {
-  if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error("Expected immutable, full commit SHA");
+  if (!/^[0-9a-f]{40}$/.test(sha))
+    throw new Error("Expected immutable, full commit SHA");
   return sha;
 }
 
-function latestProductionTag() {
-  // UTC timestamps in immutable tag names make lexical descending order stable.
-  const tags = git("tag", "--list", "spine-prod-*", "--sort=-refname").split("\n").filter(Boolean);
-  if (!tags.length) {
-    throw new Error("Missing production baseline tag. Bootstrap an approved tag matching LIVE production before enabling the schedule.");
-  }
-  return tags[0];
+export function explicitReleaseTargets(value) {
+  const targets = typeof value === "string" ? value.split(",").map(s => s.trim()) : [];
+  if (!targets.length || targets.some(s => !SERVICES.includes(s)))
+    throw new Error("release_services must list registered production services");
+  if (new Set(targets).size !== targets.length) throw new Error("Duplicate release target");
+  if (targets.includes("web") !== targets.includes("marketing"))
+    throw new Error("Web and Marketing require a coordinated release");
+  // Backend dependencies first; Web must be ready before Marketing hands it entry.
+  return [...BACKEND_SERVICES, "web", "marketing"].filter(s => targets.includes(s));
 }
 
 function main() {
   const outputIndex = process.argv.indexOf("--output");
-  const output = outputIndex >= 0 ? process.argv[outputIndex + 1] : "release-plan.json";
+  const output =
+    outputIndex >= 0 ? process.argv[outputIndex + 1] : "release-plan.json";
   if (!output) throw new Error("--output requires a file path");
-  const mode = process.env.RELEASE_MODE || "daily";
+  const mode = process.env.RELEASE_MODE;
   const sha = requireCommitSha(git("rev-parse", "HEAD"));
   const branch = process.env.CIRCLE_BRANCH || git("branch", "--show-current");
-  if (branch !== "main") throw new Error(`Production release requires main; got ${branch}`);
-  if (process.env.CIRCLE_SHA1 && sha !== requireCommitSha(process.env.CIRCLE_SHA1)) {
+  if (branch !== "main")
+    throw new Error(`Production release requires main; got ${branch}`);
+  if (
+    process.env.CIRCLE_SHA1 &&
+    sha !== requireCommitSha(process.env.CIRCLE_SHA1)
+  ) {
     throw new Error("CircleCI pipeline SHA differs from checked-out HEAD");
   }
 
-  let baseline = null;
-  let tag = null;
-  let files = [];
   let targets;
   if (mode === "hotfix") {
     const target = process.env.RELEASE_SERVICE || "";
-    if (!SERVICES.includes(target)) throw new Error(`Unsupported hotfix service: ${target}`);
-    if (!process.env.RELEASE_REASON?.trim()) throw new Error("Hotfix requires an incident/change reason");
+    if (!SERVICES.includes(target))
+      throw new Error(`Unsupported hotfix service: ${target}`);
+    if (!process.env.RELEASE_REASON?.trim())
+      throw new Error("Hotfix requires an incident/change reason");
     targets = [target];
-  } else if (mode === "daily") {
-    tag = latestProductionTag();
-    baseline = requireCommitSha(git("rev-list", "-n", "1", tag));
-    git("merge-base", "--is-ancestor", baseline, sha);
-    files = git("diff", "--name-only", "--diff-filter=ACMRTUXB", `${baseline}..${sha}`).split("\n").filter(Boolean);
-    targets = selectTargets(files);
+  } else if (mode === "release") {
+    targets = explicitReleaseTargets(process.env.RELEASE_SERVICES);
   } else {
     throw new Error(`Unsupported release mode: ${mode}`);
   }
 
+  // Fail before writing an executable plan if a selected Worker lacks a named
+  // lane. Production scripts consistently use --env prod; root/production
+  // configuration is not a substitute for an explicit prod declaration.
+  const configs = readReleaseTargetConfigs(targets);
+  // Deployment environments are dev and prod. A removed TEST fleet is not a
+  // production prerequisite; validate the environment this plan will mutate.
+  const configErrors = validateReleaseTargetConfigs(configs, "prod");
+  if (configErrors.length)
+    throw new Error(
+      `Release target configuration invalid:\n${configErrors.join("\n")}`,
+    );
+
   const plan = {
-    schema: "spineworkspace/release-plan/v1", mode, sha, baseline, baselineTag: tag,
-    services: targets, changedFileCount: files.length,
+    schema: "spineworkspace/release-plan/v1",
+    mode,
+    sha,
+    baseline: null,
+    baselineTag: null,
+    services: targets,
+    changedFileCount: null,
     createdAt: new Date().toISOString(),
   };
   writeFileSync(output, `${JSON.stringify(plan, null, 2)}\n`);
@@ -155,5 +257,10 @@ function main() {
 }
 
 if (process.argv[1]?.endsWith("circleci-release-plan.mjs")) {
-  try { main(); } catch (error) { console.error(error.message); process.exitCode = 1; }
+  try {
+    main();
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }

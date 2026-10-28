@@ -9,8 +9,10 @@ vi.mock("@descope/nextjs-sdk/server", () => ({
 vi.mock("@/lib/auth/post-auth-destination", async (original) => ({
   ...await original<typeof import("@/lib/auth/post-auth-destination")>(),
   resolvePostAuthReturnTo: dependencies.destination,
+  resolvePostAuthDestination: dependencies.destination,
 }));
 
+import { decodeOnboardingState, encodeOnboardingState } from "@/lib/onboarding/server-state";
 import { WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
 import { DELETE, GET, POST } from "./route";
 
@@ -21,6 +23,7 @@ describe("platform session after workspace resolution", () => {
     dependencies.destination.mockReset();
     vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "unit-test-project");
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-session-signing-key-with-no-authority");
     // Fixture at the SDK verification boundary, never a live credential.
     credential = `fixture.${Buffer.from(JSON.stringify({ sub: randomUUID(), exp: Math.floor(Date.now()/1000)+600 })).toString("base64url")}.fixture`;
     dependencies.validate.mockResolvedValue({ token: { jwt: credential } });
@@ -55,6 +58,52 @@ describe("platform session after workspace resolution", () => {
     expect(cookie).toContain("iw_session=");
     expect(cookie).toContain("HttpOnly");
     expect(cookie).toContain("Secure");
+  });
+
+  it("returns a retryable configuration failure without either cookie when signing is unavailable", async () => {
+    vi.stubEnv("IW_ONBOARDING_SECRET", "");
+    dependencies.destination.mockResolvedValue("/workspace/my-work");
+    const response = await POST(request());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({error:"workspace_session_unavailable"});
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(dependencies.destination).not.toHaveBeenCalled();
+  });
+
+  it("sets verified profile progress without claiming organization completion for returning users", async () => {
+    dependencies.destination.mockResolvedValue({
+      returnTo: "/workspace/work/account-success/dashboard",
+      needsWorkProfile: false,
+      tenantId: "tenant-returning",
+      workProfile: { role: "cs-manager", projectionId: "account-success" },
+    });
+    const response = await POST(request());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      authenticated: true,
+      returnTo: "/workspace/work/account-success/dashboard",
+    });
+    const cookie = response.headers.get("set-cookie") ?? "";
+    expect(cookie).toContain("iw_session=");
+    expect(cookie).toContain("iw_onboarding=");
+    expect(await decodeOnboardingState(response.cookies.get("iw_onboarding")?.value)).toMatchObject({profileReady:true,completed:false,tenantId:"tenant-returning"});
+  });
+
+  it("replaces old progress with incomplete progress when user needs a work profile", async () => {
+    dependencies.destination.mockResolvedValue({
+      returnTo: "/onboarding/welcome?next=%2Fworkspace",
+      needsWorkProfile: true,
+      tenantId: "tenant-new",
+      workProfile: null,
+    });
+    const req = request();
+    req.headers.set("cookie", `iw_onboarding=${await encodeOnboardingState({completed:true,profileReady:true,tenantId:"previous-org",principalId:"previous-principal",steps:{},profile:null})}`);
+    const response = await POST(req);
+    expect(response.status).toBe(200);
+    const cookie = response.headers.get("set-cookie") ?? "";
+    expect(cookie).toContain("iw_session=");
+    expect(cookie).toContain("iw_onboarding=");
+    expect(await decodeOnboardingState(response.cookies.get("iw_onboarding")?.value)).toMatchObject({profileReady:false,completed:false,tenantId:"tenant-new"});
   });
 
   it("rejects a credential that the SDK does not validate", async () => {

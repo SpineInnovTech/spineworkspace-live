@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
 
@@ -6,106 +6,18 @@ test.use({
   video: "off",
 });
 
-async function unlockWorkspaceSession(page: Page, department = "account-success") {
-  await page.context().addCookies([
-    {
-      name: "iw_qa",
-      value: "true",
-      url: BASE_URL,
-    },
-    {
-      name: "iw_session",
-      value: "customer-zero-local",
-      url: BASE_URL,
-    },
-  ]);
-
-  await page.addInitScript((dept: string) => {
-    try {
-      window.localStorage.setItem("iw_onboarding_complete", "true");
-    } catch {
-      // ignore storage errors on blank origin
-    }
-    Object.assign(window, {
-      __WORKBENCH_QA_MODE__: true,
-      __WORKBENCH_PROJECTION__: {
-        workspace: {
-          department: dept,
-          projectionId: dept,
-        },
-      },
-      __WORKBENCH_ENTITIES__: {},
-    });
-  }, department);
-}
+import { unlockWorkspaceSession, installFixtureSession, expectAutomaticEntry } from "./helpers/workspace-session";
 
 test.describe("14 - Unified Domain-to-MCP Journey (Cross-App Solution Handoff, Native Views & spinenetworkMCP)", () => {
   test.describe("1. Cross-App ?solution=<slug> Auth & Onboarding Handoff", () => {
-    test("/onboarding?solution=account-success locks Account Success solution pill, hides manual role picker, and routes to /workspace/work/account-success/dashboard", async ({
-      page,
-    }) => {
-      await unlockWorkspaceSession(page, "account-success");
-
-      const response = await page.goto(
-        `${BASE_URL}/onboarding?solution=account-success`,
-        { waitUntil: "domcontentloaded" },
-      );
-      expect(response?.status()).toBeLessThan(400);
-
-      await expect(
-        page.getByText("Selected Solution Workbench: Account Success"),
-      ).toBeVisible({ timeout: 15000 });
-
-      await expect(page.locator('input[name="work-role"]')).toHaveCount(0);
-
-      await page
-        .getByLabel("Organization or personal workspace")
-        .fill("Acme Cloud");
-      await page.getByLabel("Industry").selectOption("saas");
-
-      await page
-        .getByRole("button", { name: /Save role and continue/i })
-        .click();
-
-      await page.waitForURL(
-        /\/workspace\/work\/account-success\/dashboard/,
-        { timeout: 15000 },
-      );
-      await expect(page.getByTestId("ia-app-shell")).toHaveCount(1);
-    });
-
-    test("/onboarding?solution=product-engineering locks Product Engineering solution pill, hides manual role picker, and routes to /workspace/work/productengineering/dashboard", async ({
-      page,
-    }) => {
-      await unlockWorkspaceSession(page, "product-engineering");
-
-      const response = await page.goto(
-        `${BASE_URL}/onboarding?solution=product-engineering`,
-        { waitUntil: "domcontentloaded" },
-      );
-      expect(response?.status()).toBeLessThan(400);
-
-      await expect(
-        page.getByText("Selected Solution Workbench: Product Engineering"),
-      ).toBeVisible({ timeout: 15000 });
-
-      await expect(page.locator('input[name="work-role"]')).toHaveCount(0);
-
-      await page
-        .getByLabel("Organization or personal workspace")
-        .fill("Acme Engineering");
-      await page.getByLabel("Industry").selectOption("saas");
-
-      await page
-        .getByRole("button", { name: /Save role and continue/i })
-        .click();
-
-      await page.waitForURL(
-        /\/workspace\/work\/productengineering\/dashboard/,
-        { timeout: 15000 },
-      );
-      await expect(page.getByTestId("ia-app-shell")).toHaveCount(1);
-    });
+    for (const [solution, domain] of [["account-success", "account-success"], ["product-engineering", "productengineering"]]) {
+      test(`/onboarding?solution=${solution} preserves the solution through automatic workspace entry`, async ({ page }) => {
+        await installFixtureSession(page, "new");
+        const response = await page.goto(`${BASE_URL}/onboarding?solution=${solution}`);
+        expect(response?.status()).toBeLessThan(400);
+        await expectAutomaticEntry(page, domain);
+      });
+    }
 
     test("/login?solution=product-engineering loads cleanly (200) and preserves entry_domain or solution on cross-auth sign-up link", async ({
       page,
@@ -150,7 +62,7 @@ test.describe("14 - Unified Domain-to-MCP Journey (Cross-App Solution Handoff, N
       test(`${route.path} renders single ia-app-shell with zero 404 or fallback banners`, async ({
         page,
       }) => {
-        await unlockWorkspaceSession(page, route.department);
+        await unlockWorkspaceSession(page);
 
         const response = await page.goto(`${BASE_URL}${route.path}`, {
           waitUntil: "domcontentloaded",
@@ -169,7 +81,7 @@ test.describe("14 - Unified Domain-to-MCP Journey (Cross-App Solution Handoff, N
     test("/workspace/work/account-success/at-risk renders native CSAtRiskView with zero fallback banners", async ({
       page,
     }) => {
-      await unlockWorkspaceSession(page, "account-success");
+      await unlockWorkspaceSession(page);
 
       const response = await page.goto(
         `${BASE_URL}/workspace/work/account-success/at-risk`,
@@ -191,7 +103,7 @@ test.describe("14 - Unified Domain-to-MCP Journey (Cross-App Solution Handoff, N
     test("/workspace/work/productengineering/deployments renders native ProductEngineeringDeploymentsView with zero fallback banners", async ({
       page,
     }) => {
-      await unlockWorkspaceSession(page, "product-engineering");
+      await unlockWorkspaceSession(page);
 
       const response = await page.goto(
         `${BASE_URL}/workspace/work/productengineering/deployments`,
@@ -213,7 +125,7 @@ test.describe("14 - Unified Domain-to-MCP Journey (Cross-App Solution Handoff, N
     test("/workspace/work/productengineering/code-reviews renders native ProductEngineeringCodeReviewsView with zero fallback banners", async ({
       page,
     }) => {
-      await unlockWorkspaceSession(page, "product-engineering");
+      await unlockWorkspaceSession(page);
 
       const response = await page.goto(
         `${BASE_URL}/workspace/work/productengineering/code-reviews`,
@@ -235,7 +147,7 @@ test.describe("14 - Unified Domain-to-MCP Journey (Cross-App Solution Handoff, N
     test("/workspace/work/productengineering/incident-queue renders native ProductEngineeringIncidentQueueView with zero fallback banners", async ({
       page,
     }) => {
-      await unlockWorkspaceSession(page, "product-engineering");
+      await unlockWorkspaceSession(page);
 
       const response = await page.goto(
         `${BASE_URL}/workspace/work/productengineering/incident-queue`,
@@ -260,7 +172,7 @@ test.describe("14 - Unified Domain-to-MCP Journey (Cross-App Solution Handoff, N
       page,
     }) => {
       test.setTimeout(60000);
-      await unlockWorkspaceSession(page, "account-success");
+      await unlockWorkspaceSession(page);
 
       await page.request.get(`${BASE_URL}/api/workbench/mcp-pool`, {
         headers: { "x-workbench-qa": "true" },
@@ -319,6 +231,14 @@ test.describe("14 - Unified Domain-to-MCP Journey (Cross-App Solution Handoff, N
       await expect(page.getByText("approve_action")).toBeVisible();
 
       await expect(page.getByText(/Discovery ≠ Eligibility:/i)).toBeVisible();
+      const discovery = await page.request.get("/api/workbench/mcp-pool");
+      expect(discovery.status()).toBe(200);
+      const discoveryBody = await discovery.json();
+      expect(discoveryBody.discoveredEnvironments).toEqual(expect.arrayContaining([
+        expect.objectContaining({ provider: "ChatGPT (Host 1)", status: "discovered" }),
+        expect.objectContaining({ provider: "Claude Code", status: "discovered" }),
+        expect.objectContaining({ provider: "Cursor IDE", status: "discovered" }),
+      ]));
       await expect(page.getByText("ChatGPT (Host 1)")).toBeVisible();
       await expect(page.getByText("Claude Code")).toBeVisible();
       await expect(page.getByText("Cursor IDE")).toBeVisible();
@@ -332,16 +252,21 @@ test.describe("14 - Unified Domain-to-MCP Journey (Cross-App Solution Handoff, N
       await expect(connectHostBtn).toBeVisible();
       await connectHostBtn.click();
 
-      const drawer = page.getByRole("dialog", {
-        name: /Spine Network Host Activation/i,
-      });
+      const drawer = page.getByRole("dialog", { name: "Connect a host", exact: true });
       await expect(drawer).toBeVisible({ timeout: 10000 });
-      await expect(drawer).toContainText("spinenetworkMCP");
-      await expect(drawer).toContainText("SPINEWORKSPACE_MCP_URL");
-      await expect(drawer).toContainText("SPINEWORKSPACE_TENANT_ID");
-      await expect(drawer).toContainText("SPINEWORKSPACE_ORGANIZATION_ID");
-      await expect(drawer).toContainText("SPINEWORKSPACE_CLIENT_ID");
-      await expect(drawer).toContainText("https://mcp.spineworkspace.com");
+      await expect(drawer.getByRole("button", { name: "ChatGPT", exact: true })).toHaveAttribute("aria-pressed", "true");
+      await expect(drawer.getByRole("link", { name: "Open ChatGPT", exact: true })).toHaveAttribute("href", "https://chatgpt.com");
+      // The nested local config intentionally supplies no public MCP endpoint.
+      // A preview must not silently manufacture a production endpoint or binding.
+      await expect(drawer.getByLabel("Server URL", { exact: true })).toHaveValue("");
+      await expect(drawer.getByRole("button", { name: "Copy server URL", exact: true })).toBeDisabled();
+      await expect(drawer.getByRole("alert")).toHaveText("The connection endpoint is unavailable.");
+      await expect(drawer.getByRole("status")).toHaveText("Connection status is unavailable.");
+      await expect(drawer).not.toContainText("Binding verified");
+      await expect(drawer).not.toContainText("SPINEWORKSPACE_TENANT_ID");
+      await expect(drawer).not.toContainText("SPINEWORKSPACE_CLIENT_ID");
+      await drawer.getByRole("button", { name: "Done", exact: true }).click();
+      await expect(drawer).not.toBeVisible();
     });
   });
 });

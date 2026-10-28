@@ -1,3 +1,6 @@
+"use client";
+import { sourceMeasurement, measurement, currencyMeasurement } from "../dashboard-measurements";
+
 /**
  * RevOps Dashboard — Revenue intelligence: pipeline, forecast, quota, waterfall
  * Data from Spine Sales projection.
@@ -9,8 +12,9 @@ import {
   Activity,
   ArrowUpRight,
   ArrowDownRight,
-  Loader2} from "lucide-react";
-import { 
+  Loader2,
+} from "lucide-react";
+import {
   BarChart,
   Bar,
   XAxis,
@@ -18,9 +22,9 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Cell} from "recharts";
+  Cell,
+} from "recharts";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import { ReadinessBar } from "@/components/domain-views/shared-views/readiness-bar";
 
 export function RevOpsDashboard() {
   const { data: projection, loading } = useHydrateProjection<any>("revops");
@@ -33,32 +37,34 @@ export function RevOpsDashboard() {
     );
   }
 
-  const summary = projection?.summary || {};
   const pipelineByStage = projection?.pipelineByStage || [];
   const leaderboard = projection?.leaderboard || [];
   const deals = projection?.deals || [];
 
-  const quotaAttainment =
-    summary.quotaQ1 > 0 ? Math.round((summary.closedWonQ1 / summary.quotaQ1) * 100) : 0;
-  const forecastAttainment =
-    summary.quotaQ1 > 0
-      ? Math.round(((summary.closedWonQ1 + summary.forecastQ1) / summary.quotaQ1) * 100)
-      : 0;
+  const quotaAttainment = sourceMeasurement(projection, "quotaAttainment", "quota_attainment");
+  const forecastAttainment = sourceMeasurement(
+    projection,
+    "forecastAttainment",
+    "forecast_attainment"
+  );
 
   // Revenue waterfall — from projection or empty
   const waterfall = projection?.waterfall || [];
 
-  const stageColors = ["var(--iw-success)", "var(--iw-primary)", "var(--iw-primary)", "var(--iw-primary)"];
+  const stageColors = [
+    "var(--iw-success)",
+    "var(--iw-primary)",
+    "var(--iw-primary)",
+    "var(--iw-primary)",
+  ];
 
   return (
-    <div className="p-6 space-y-6 overflow-y-auto h-full">
-      <ReadinessBar department="revops" />
-
+    <div className="p-4 sm:p-6 space-y-6 overflow-y-auto h-full">
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KPI
           title="Total Pipeline"
-          value={`$${(summary.pipelineValue / 1000000 || 0).toFixed(2)}M`}
+          value={currencyMeasurement(sourceMeasurement(projection, "pipelineValue"))}
           change={`${pipelineByStage.length} stages`}
           positive
           icon={<DollarSign className="w-4 h-4" />}
@@ -66,24 +72,28 @@ export function RevOpsDashboard() {
         />
         <KPI
           title="Weighted Forecast"
-          value={`$${Math.round((summary.forecastQ1 || 0) / 1000)}K`}
-          change={`${forecastAttainment}% of quota`}
-          positive={forecastAttainment >= 80}
+          value={currencyMeasurement(sourceMeasurement(projection, "forecastQ1"))}
+          change={forecastAttainment === null ? "" : `${forecastAttainment}% of quota`}
+          positive={forecastAttainment !== null && forecastAttainment >= 80}
           icon={<TrendingUp className="w-4 h-4" />}
           color="var(--iw-success)"
         />
         <KPI
           title="Quota Attainment"
-          value={`${quotaAttainment}%`}
-          change={`$${Math.round((summary.closedWonQ1 || 0) / 1000)}K closed`}
-          positive={quotaAttainment >= 50}
+          value={measurement(quotaAttainment, "%")}
+          change={
+            sourceMeasurement(projection, "closedWonQ1") === null
+              ? ""
+              : `${currencyMeasurement(sourceMeasurement(projection, "closedWonQ1"))} closed`
+          }
+          positive={quotaAttainment !== null && quotaAttainment >= 50}
           icon={<Target className="w-4 h-4" />}
           color="var(--iw-gold)"
         />
         <KPI
           title="Win Rate"
-          value={`${summary.winRate || 0}%`}
-          change="+5% vs last Q"
+          value={measurement(sourceMeasurement(projection, "winRate"), "%")}
+          change=""
           positive
           icon={<Activity className="w-4 h-4" />}
           color="var(--iw-warning)"
@@ -92,8 +102,8 @@ export function RevOpsDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Revenue Waterfall */}
-        <div className="lg:col-span-2 bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
-          <h3 className="mb-4">Revenue Waterfall (Q1)</h3>
+        <div className="lg:col-span-2 bg-card border border-border rounded-lg p-4">
+          <h3 className="mb-4">Revenue Waterfall</h3>
           <div className="h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={waterfall}>
@@ -132,25 +142,32 @@ export function RevOpsDashboard() {
         </div>
 
         {/* Pipeline by Stage */}
-        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
+        <div className="bg-card border border-border rounded-lg p-4">
           <h3 className="mb-4">Pipeline by Stage</h3>
           <div className="space-y-3">
             {pipelineByStage.map((stage: any, i: number) => {
-              const totalPipeline = pipelineByStage.reduce((s: number, st: any) => s + st.value, 0);
-              const pct = totalPipeline > 0 ? Math.round((stage.value / totalPipeline) * 100) : 0;
+              const totalPipeline = pipelineByStage.every(
+                (item: any) => typeof item.value === "number" && Number.isFinite(item.value)
+              )
+                ? pipelineByStage.reduce((sum: number, item: any) => sum + item.value, 0)
+                : null;
+              const pct =
+                totalPipeline !== null && totalPipeline > 0 && Number.isFinite(stage.value)
+                  ? Math.round((stage.value / totalPipeline) * 100)
+                  : 0;
               return (
                 <div key={stage.stage}>
                   <div className="flex items-center justify-between text-xs mb-1">
                     <span style={{ fontWeight: 500 }}>{stage.stage}</span>
                     <span className="text-muted-foreground">
-                      ${(stage.value / 1000).toFixed(0)}K ({stage.count})
+                      {currencyMeasurement(stage.value)} ({measurement(stage.count)})
                     </span>
                   </div>
                   <div className="w-full h-3 bg-secondary rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition"
                       style={{
-                        width: `${pct}%`,
+                        width: `${measurement(pct, "%")}`,
                         backgroundColor: stageColors[i] || "var(--muted-foreground)",
                       }}
                     />
@@ -169,12 +186,19 @@ export function RevOpsDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Quota Tracking */}
-        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
-          <h3 className="mb-4">Q1 Quota Tracking</h3>
+        <div className="bg-card border border-border rounded-lg p-4">
+          <h3 className="mb-4">Quota Tracking</h3>
           <div className="space-y-4">
             {leaderboard.map((rep: any, _i: number) => {
-              const repQuota = (summary.quotaQ1 ?? 0) / (leaderboard.length || 1);
-              const pct = Math.round((rep.revenue / repQuota) * 100);
+              const repQuota = typeof rep.quota === "number" ? rep.quota : null;
+              const pct =
+                repQuota !== null &&
+                Number.isFinite(repQuota) &&
+                repQuota > 0 &&
+                typeof rep.revenue === "number" &&
+                Number.isFinite(rep.revenue)
+                  ? Math.round((rep.revenue / repQuota) * 100)
+                  : null;
               return (
                 <div key={rep.name}>
                   <div className="flex items-center justify-between text-xs mb-1">
@@ -188,20 +212,22 @@ export function RevOpsDashboard() {
                       <span style={{ fontWeight: 500 }}>{rep.name}</span>
                     </div>
                     <span className="text-muted-foreground">
-                      ${(rep.revenue / 1000).toFixed(0)}K / ${(repQuota / 1000).toFixed(0)}K
+                      {currencyMeasurement(rep.revenue)} / {currencyMeasurement(repQuota)}
                     </span>
                   </div>
                   <div className="w-full h-2 bg-secondary rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition"
                       style={{
-                        width: `${Math.min(100, pct)}%`,
+                        width: `${Math.min(100, pct ?? 0)}%`,
                         backgroundColor:
-                          pct >= 80
-                            ? "var(--iw-success)"
-                            : pct >= 50
-                              ? "var(--iw-warning)"
-                              : "var(--iw-danger)",
+                          pct === null
+                            ? "var(--muted-foreground)"
+                            : pct >= 80
+                              ? "var(--iw-success)"
+                              : pct >= 50
+                                ? "var(--iw-warning)"
+                                : "var(--iw-danger)",
                       }}
                     />
                   </div>
@@ -212,7 +238,7 @@ export function RevOpsDashboard() {
         </div>
 
         {/* Top Deals */}
-        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
+        <div className="bg-card border border-border rounded-lg p-4">
           <h3 className="mb-3">Top Open Deals</h3>
           <div className="space-y-2">
             {deals
@@ -232,11 +258,11 @@ export function RevOpsDashboard() {
                       {deal.name}
                     </div>
                     <div className="text-[10px] text-muted-foreground">
-                      {deal.accountName} · {deal.stage} · {deal.probability}%
+                      {deal.accountName} · {deal.stage} · {measurement(deal.probability, "%")}
                     </div>
                   </div>
                   <span className="text-sm" style={{ fontWeight: 600 }}>
-                    ${(deal.amount / 1000).toFixed(0)}K
+                    {currencyMeasurement(deal.amount)}
                   </span>
                 </div>
               ))}
@@ -266,12 +292,12 @@ function KPI({
   color: string;
 }) {
   return (
-    <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4 hover:shadow-md transition-shadow">
+    <div className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs text-muted-foreground">{title}</span>
         <div
           className="w-7 h-7 rounded-md flex items-center justify-center"
-          style={{ backgroundColor: `${color}15`, color }}
+          style={{ backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)`, color }}
         >
           {icon}
         </div>

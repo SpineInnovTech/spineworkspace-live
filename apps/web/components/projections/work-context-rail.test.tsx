@@ -141,6 +141,11 @@ describe("WorkContextRail — Truthful Context and Proposal Rendering", () => {
     // Review Modal interaction
     const reviewBtn = screen.getByRole("button", { name: "Review plan" });
     fireEvent.click(reviewBtn);
+    expect(onApprove).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onApprove).not.toHaveBeenCalled();
+    fireEvent.click(reviewBtn);
+    expect(onApprove).not.toHaveBeenCalled();
 
     expect(screen.getByText("Review Proposal: prop-456")).toBeDefined();
     expect(screen.getByText("Capability:")).toBeDefined();
@@ -149,6 +154,7 @@ describe("WorkContextRail — Truthful Context and Proposal Rendering", () => {
     const approveBtn = screen.getByRole("button", { name: "Confirm Approval" });
     fireEvent.click(approveBtn);
 
+    expect(onApprove).toHaveBeenCalledTimes(1);
     expect(onApprove).toHaveBeenCalledWith("prop-456", { kind: "agent", id: "twin-sales" });
   });
 

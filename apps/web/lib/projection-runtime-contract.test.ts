@@ -147,6 +147,46 @@ describe("projection runtime Active Context parser", () => {
     expect(parseActiveContextBundle(activeContextBody())).not.toBeNull();
   });
 
+
+  it.each([undefined, null])("accepts absent business alignment (%s) without fabricating KPIs", (businessContext) => {
+    const body = { ...activeContextBody(), businessContext };
+    const parsed = parseActiveContextBundle(body);
+    expect(parsed).not.toBeNull();
+    expect(parsed?.businessContext).toBe(businessContext);
+  });
+
+  it("preserves zero and unavailable measurements in valid business alignment", () => {
+    const businessContext = {
+      chainComplete: false,
+      source: "projection_engine",
+      kpis: [
+        { dimension: "open_issues", label: "Open issues", currentValue: 0, targetValue: 0 },
+        { dimension: "health_score", label: "Health", unit: "%" },
+      ],
+    };
+    expect(parseActiveContextBundle({ ...activeContextBody(), businessContext })?.businessContext)
+      .toEqual(businessContext);
+    expect(parseActiveContextBundle({ ...activeContextBody(), businessContext: {
+      chainComplete: false, source: "unavailable", kpis: [],
+    } })).not.toBeNull();
+  });
+
+  it.each([
+    ["non-object alignment", []],
+    ["missing KPI collection", { chainComplete: false, source: "projection_engine" }],
+    ["null KPI collection", { chainComplete: false, source: "projection_engine", kpis: null }],
+    ["object KPI collection", { chainComplete: false, source: "projection_engine", kpis: {} }],
+    ["null KPI", { chainComplete: false, source: "projection_engine", kpis: [null] }],
+    ["missing metric key", { chainComplete: false, source: "projection_engine", kpis: [{ label: "Health" }] }],
+    ["non-renderable label", { chainComplete: false, source: "projection_engine", kpis: [{ dimension: "health", label: {} }] }],
+    ["non-finite measurement", { chainComplete: false, source: "projection_engine", kpis: [{ dimension: "health", label: "Health", currentValue: Number.NaN }] }],
+    ["coerced measurement", { chainComplete: false, source: "projection_engine", kpis: [{ dimension: "health", label: "Health", currentValue: "72" }] }],
+    ["invalid completeness", { chainComplete: "false", source: "projection_engine", kpis: [] }],
+    ["unknown authority", { chainComplete: false, source: "browser", kpis: [] }],
+  ])("rejects malformed business alignment: %s", (_label, businessContext) => {
+    expect(parseActiveContextBundle({ ...activeContextBody(), businessContext })).toBeNull();
+  });
+
   type ActiveContextFixture = ReturnType<typeof activeContextBody>;
   type ActiveContextMutation = (body: ActiveContextFixture) => void;
   const malformedMembers: Array<[string, ActiveContextMutation]> = [

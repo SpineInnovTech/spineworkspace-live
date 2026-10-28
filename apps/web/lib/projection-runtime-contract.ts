@@ -283,6 +283,30 @@ const ALLOWED_CONTEXT_SCOPES = new Set([
   "policy",
 ]);
 
+function isBusinessContextAlignment(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return (
+    isOptionalString(value.objectiveId) &&
+    isOptionalString(value.objectiveLabel) &&
+    isOptionalString(value.goalId) &&
+    isOptionalString(value.goalLabel) &&
+    (value.priorityRank === undefined || isNumber(value.priorityRank)) &&
+    isBoolean(value.chainComplete) &&
+    ["projection_engine", "unavailable"].includes(value.source as string) &&
+    Array.isArray(value.kpis) &&
+    value.kpis.every((kpi) =>
+      isRecord(kpi) &&
+      isString(kpi.dimension) &&
+      isString(kpi.label) &&
+      isOptionalString(kpi.unit) &&
+      isOptionalString(kpi.targetDate) &&
+      [kpi.targetValue, kpi.currentValue, kpi.healthScore].every(
+        (measure) => measure === undefined || isNumber(measure)
+      )
+    )
+  );
+}
+
 export function parseActiveContextBundle(value: unknown): ActiveContextBundle | null {
   if (
     !isRecord(value) ||
@@ -299,6 +323,13 @@ export function parseActiveContextBundle(value: unknown): ActiveContextBundle | 
     !isRecord(value.uncertainty) ||
     !isRecord(value.returnState)
   ) {
+    return null;
+  }
+
+  // Business alignment is optional for older assemblers. A present slice must
+  // satisfy its contract before any consumer reads KPI arrays or measurements.
+  if (value.businessContext !== undefined && value.businessContext !== null &&
+      !isBusinessContextAlignment(value.businessContext)) {
     return null;
   }
 

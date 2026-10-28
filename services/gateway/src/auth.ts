@@ -12,12 +12,10 @@
 import { signJWT, verifyJWT } from "./lib/jwt";
 import { internalErrorResponse } from "./lib/safe-error";
 
-// Auth issuer/audience — canonical defaults for the SpineWorkspace deployment;
-// every deployment supplies its own via env (AUTH_ISSUER / AUTH_AUDIENCE).
-const DEFAULT_AUTH_ISSUER = "https://auth.spineworkspace.com";
-const DEFAULT_AUTH_AUDIENCE = "https://app.spineworkspace.com";
-const authIssuer = (env: { AUTH_ISSUER?: string }) => env?.AUTH_ISSUER || DEFAULT_AUTH_ISSUER;
-const authAudience = (env: { AUTH_AUDIENCE?: string }) => env?.AUTH_AUDIENCE || DEFAULT_AUTH_AUDIENCE;
+import { applicationAuthConfig } from "./application-auth-config";
+
+const authIssuer = (env: Env) => applicationAuthConfig(env).issuer;
+const authAudience = (env: Env) => applicationAuthConfig(env).audience;
 import { auditLog, extractClientIp } from "./lib/audit";
 import type { Env } from "./index";
 import { mapDescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
@@ -29,7 +27,6 @@ import { canonicalDomainIds, WORK_ROLE_OPTIONS, workProfileFromMetadata, workPro
 import { roleGrantFor } from "./domain-grants";
 import { ensureVerifiedTenantMembership } from "./tenant-membership-sync";
 import { provisionExternalWorkspace } from "./external-workspace";
-import { ensureCanonicalTenant } from "./canonical-registration";
 
 // A legacy row id can link a principal only while explicit authority is absent.
 const SQL_VERIFIED_PRINCIPAL_MATCH = "(principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))";
@@ -99,14 +96,16 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
     return json({ error: "Invalid JSON" }, 400);
   }
 
-  const { email, password, name, company_name, slug } = body;
+  const { password, company_name, slug } = body ?? {};
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const name = typeof body?.name === "string" ? body.name.trim() : "";
 
-  if (!email || !password || !name) {
+  if (!email || typeof password !== "string" || !password || !name) {
     return json({ error: "email, password, and name are required" }, 400);
   }
 
-  // A new tenant membership. Reuse the existing principal when this email
-  // already belongs to other tenants — signup must not mint a second person.
+  // This endpoint is unauthenticated. An email address is not proof that the
+  // caller owns an existing identity; additional organizations require sign-in.
   const tenantId = crypto.randomUUID();
   const workspaceId = crypto.randomUUID();
   const now = new Date().toISOString();
@@ -125,11 +124,14 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
 
   const existingPrincipal = await tenantsDb
     .prepare(
-      `SELECT COALESCE(principal_id, id) AS principal_id FROM tenant_users WHERE lower(email) = lower(?) LIMIT 1`
+      `SELECT id FROM tenant_users WHERE lower(trim(email)) = ? LIMIT 1`
     )
     .bind(email)
-    .first<{ principal_id?: string }>();
-  const userId = existingPrincipal?.principal_id || crypto.randomUUID();
+    .first<{ id: string }>();
+  if (existingPrincipal) {
+    return json({ error: "account_exists_sign_in_required", message: "Sign in to use your existing account." }, 409);
+  }
+  const userId = crypto.randomUUID();
 
   // Check slug uniqueness
   const slugExists = await tenantsDb
@@ -221,10 +223,11 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
     return json({ error: "Invalid JSON" }, 400);
   }
 
-  const { email, password } = body;
-  const requestedTenantId = typeof body.tenant_id === "string" ? body.tenant_id.trim() : "";
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const password = body?.password;
+  const requestedTenantId = typeof body?.tenant_id === "string" ? body.tenant_id.trim() : "";
 
-  if (!email || !password) {
+  if (!email || typeof password !== "string" || !password) {
     return json({ error: "email and password are required" }, 400);
   }
 
@@ -240,7 +243,7 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
                   t.name as tenant_name, t.slug, t.plan
            FROM tenant_users tu
            JOIN tenants t ON t.id = tu.tenant_id
-           WHERE tu.email = ? AND tu.status = 'active'`
+           WHERE lower(trim(tu.email)) = ? AND tu.status = 'active'`
         )
         .bind(email)
         .all<{
@@ -437,10 +440,16 @@ export function buildMeResponse(input: {
     needs_work_profile: Boolean(input.tenantId && !workProfile),
     allowed_domains: input.tenantId ? roleGrantFor(input.user.role, input.membershipMetadata ?? null).departments : [],
     available_work_roles: WORK_ROLE_OPTIONS.filter((option) => {
+      if ("requiresDomainGrant" in option && option.requiresDomainGrant) {
+        const availableDomains = input.user.role === "member"
+          ? membershipDomains
+          : canonicalDomainIds(roleGrantFor(input.user.role).departments);
+        return Boolean(input.tenantId) && availableDomains.includes(option.projectionId);
+      }
       if (input.user.role === "member") {
         return option.role !== "founder" && (
           membershipDomains.includes(option.projectionId) ||
-          !savedProfile
+          (!savedProfile && !("requiresDomainGrant" in option && option.requiresDomainGrant))
         );
       }
       return membershipDomains.includes(option.projectionId);
@@ -571,8 +580,8 @@ async function meResponseFromDescope(
 
 // ============================================================================
 // UPDATE — PATCH /api/v1/auth/update
-// Persists onboarding metadata (department, domain, onboarding_complete, etc.)
-// to tenant_users.metadata in D1. No Supabase.
+// Persists a strictly validated work profile through active membership.
+// Authority and arbitrary metadata are not browser-editable preferences.
 // ============================================================================
 
 async function handleUpdate(request: Request, env: Env): Promise<Response> {
@@ -588,57 +597,7 @@ async function handleUpdate(request: Request, env: Env): Promise<Response> {
   if (Object.hasOwn(patch, "work_profile")) {
     return updateWorkProfile(token, patch, env);
   }
-  const result = await verifyJWT(
-    token,
-    authIssuer(env),
-    authAudience(env),
-    undefined,
-    env.OAUTH_HS256_SECRET,
-    { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
-  );
-
-  if (!result.valid || !result.payload) {
-    return json({ error: result.error || "Invalid token" }, 401);
-  }
-
-  const { sub: userId, tenant_id } = result.payload;
-
-  const db = getTenantsDb(env);
-  if (!db) return json({ error: "Database not available" }, 503);
-
-  // Merge incoming patch into existing metadata JSON.
-  const existing = await db
-    .prepare(
-      `SELECT metadata, department FROM tenant_users WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH}`
-    )
-    .bind(tenant_id, userId, userId)
-    .first<{ metadata: string | null; department: string | null }>();
-
-  let metadata: Record<string, any> = {};
-  if (existing?.metadata) {
-    try {
-      metadata = JSON.parse(existing.metadata);
-    } catch {
-      /* ignore */
-    }
-  }
-  const merged = { ...metadata, ...patch };
-  const department = typeof patch.department === "string" ? patch.department : existing?.department || null;
-
-  await db
-    .prepare(
-      `UPDATE tenant_users SET metadata = ?, department = ?, updated_at = datetime('now')
-       WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH}`
-    )
-    .bind(JSON.stringify(merged), department, tenant_id, userId, userId)
-    .run();
-
-  // Never echo sensitive fields (password hashes, tokens) back to the client.
-  const safe = { ...merged };
-  delete safe.password_hash;
-  delete safe.passwordHash;
-  delete safe.password;
-  return json({ success: true, metadata: safe });
+  return json({ error: "work_profile_required" }, 400);
 }
 
 /** A work role narrows presentation; it cannot mutate membership or privileges. */
@@ -713,11 +672,13 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
   }
 
   const roleBaseDepartments = canonicalDomainIds(roleGrantFor(membership.role).departments);
-  const permitted = membership.role === "member"
-    ? (option.role === "founder"
-        ? roleBaseDepartments
-        : canonicalDomainIds([...roleBaseDepartments, ...existingAllowed, option.projectionId]))
-    : roleBaseDepartments;
+  const requiresDomainGrant = "requiresDomainGrant" in option && option.requiresDomainGrant;
+  const existingGrants = canonicalDomainIds([...roleBaseDepartments, ...existingAllowed]);
+  const permitted = requiresDomainGrant
+    ? (membership.role === "member" ? existingGrants : roleBaseDepartments)
+    : membership.role === "member"
+      ? (option.role === "founder" ? roleBaseDepartments : canonicalDomainIds([...existingGrants, option.projectionId]))
+      : roleBaseDepartments;
 
   if (!permitted.includes(option.projectionId)) return json({ error: "work_role_not_permitted" }, 403);
   const workProfile = { role: option.role, projectionId: option.projectionId,
@@ -726,12 +687,14 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
   };
   const updatedAllowedDomains = Array.from(new Set([...existingAllowed, option.projectionId, "personal"]));
 
-  await db.prepare(`UPDATE tenant_users SET metadata = json_set(
+  const saved = await db.prepare(`UPDATE tenant_users SET metadata = json_set(
     CASE WHEN json_valid(metadata) THEN CASE WHEN json_type(metadata) = 'object' THEN metadata ELSE '{}' END ELSE '{}' END,
     '$.work_profile', json(?),
     '$.allowed_domains', json(?)), updated_at = datetime('now')
-    WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active' AND role = ?`)
-    .bind(JSON.stringify(workProfile), JSON.stringify(updatedAllowedDomains), membership.tenant_id, principalId, principalId, membership.role).run();
+    WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active' AND role = ? AND metadata IS ?`)
+    .bind(JSON.stringify(workProfile), JSON.stringify(updatedAllowedDomains), membership.tenant_id, principalId, principalId, membership.role, membership.metadata ?? null).run();
+  // A concurrent grant revocation/profile update must not be overwritten by the old snapshot.
+  if (saved.meta.changes !== 1) return json({ error: "work_profile_not_saved" }, 503);
   const confirmed = await db.prepare(`SELECT metadata, role FROM tenant_users
     WHERE ${SQL_VERIFIED_TENANT_PRINCIPAL_MATCH} AND status = 'active'`)
     .bind(membership.tenant_id, principalId, principalId).first<{ metadata?: string; role: string }>();
@@ -740,28 +703,8 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
   }
   const allowedDomains = roleGrantFor(confirmed.role, confirmed.metadata ?? null).departments;
   if (!allowedDomains.includes(option.projectionId)) return json({ error: "work_role_not_permitted" }, 403);
-  try {
-    if (typeof workProfile.organization === "string" && workProfile.organization) {
-      await db.prepare(`UPDATE tenants SET name = ?, updated_at = datetime('now') WHERE id = ?`)
-        .bind(workProfile.organization, membership.tenant_id).run();
-    }
-    await db.prepare(
-      `INSERT INTO tenant_spine_config (tenant_id, domains, industry, schema_version, subscription_tier, created_at, updated_at)
-       VALUES (?, ?, ?, '1', 'free', datetime('now'), datetime('now'))
-       ON CONFLICT(tenant_id) DO UPDATE SET
-         domains = excluded.domains,
-         industry = CASE WHEN excluded.industry != 'unknown' THEN excluded.industry ELSE tenant_spine_config.industry END,
-         updated_at = datetime('now')`
-    ).bind(membership.tenant_id, JSON.stringify(allowedDomains), workProfile.industry || "unknown").run();
-    if (env.HYPERDRIVE) {
-      await ensureCanonicalTenant(env.HYPERDRIVE, {
-        tenantId: membership.tenant_id,
-        name: workProfile.organization || undefined,
-      }).catch(() => null);
-    }
-  } catch {
-    // Non-fatal on lightweight test stores without tenant_spine_config
-  }
+  // A personal work profile never renames the organization or replaces its
+  // shared schema. Organization setup is a separate, owner-authorized operation.
   return json({ success: true, work_profile: workProfile,
     allowed_domains: allowedDomains,
     default_next: workProfileHomePath(workProfile) });
@@ -868,7 +811,7 @@ const OAUTH_PROVIDERS: Record<OAuthProvider, ProviderCfg> = {
   },
 };
 
-const DEFAULT_APP_CALLBACK = `${DEFAULT_AUTH_AUDIENCE}/auth/callback`;
+const defaultAppCallback = (env: Env) => `${authAudience(env)}/auth/callback`;
 
 /**
  * Resolve a binding that may be a Cloudflare Secrets Store secret ({ get(): Promise<string> })
@@ -903,7 +846,7 @@ async function handleOAuthStart(
   if (!clientId) return json({ error: `${provider} sign-in not configured` }, 503);
 
   const url = new URL(request.url);
-  const appRedirect = url.searchParams.get("redirect_uri") || DEFAULT_APP_CALLBACK;
+  const appRedirect = url.searchParams.get("redirect_uri") || defaultAppCallback(env);
   const gatewayCallback = `${url.origin}/api/v1/auth/oauth/${provider}/callback`;
 
   try {
@@ -960,7 +903,7 @@ async function handleOAuthCallback(
     undefined,
     env.OAUTH_HS256_SECRET
   );
-  const appRedirect = (sv.valid && (sv.payload as any)?.app_redirect) || DEFAULT_APP_CALLBACK;
+  const appRedirect = (sv.valid && (sv.payload as any)?.app_redirect) || defaultAppCallback(env);
   if (!sv.valid || (sv.payload as any)?.provider !== provider) {
     return appErrorRedirect(appRedirect, "state_invalid");
   }

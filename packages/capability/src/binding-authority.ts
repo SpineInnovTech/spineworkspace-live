@@ -125,7 +125,7 @@ export function bindingAuthorityIsUsable(
   if (authority.authorizationStatus !== "active" || authority.health !== "healthy") {
     return false;
   }
-  if (authority.expiresAt && Date.parse(authority.expiresAt) <= now.getTime()) {
+  if (authority.expiresAt !== undefined && (!Number.isFinite(Date.parse(authority.expiresAt)) || Date.parse(authority.expiresAt) <= now.getTime())) {
     return false;
   }
   return true;
@@ -150,7 +150,7 @@ export function bindingAuthorityFailureCode(
   if (authority.health !== "healthy") {
     return `host_binding_${authority.health}`;
   }
-  if (authority.expiresAt && Date.parse(authority.expiresAt) <= now.getTime()) {
+  if (authority.expiresAt !== undefined && (!Number.isFinite(Date.parse(authority.expiresAt)) || Date.parse(authority.expiresAt) <= now.getTime())) {
     return "host_authorization_expired";
   }
   return null;

@@ -6,7 +6,7 @@ owner: SpineWorkspace
 product: SpineWorkspace
 version: 0.1.0
 effective_date: 2026-09-04
-last_reviewed: 2026-09-04
+last_reviewed: 2026-10-26
 implementation_status: target-vocabulary
 ---
 
@@ -29,7 +29,7 @@ providing governed connectivity, communication, capability and execution.
 | Term                  | Frozen meaning                                                                                                                                       |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **SpineWorkspace**   | The product and platform (`spineworkspace.com`). Compact form is canonical everywhere; "Spine Workspace" is informal prose only. (ADR-2026-09-28-01) |
-| **Spine InnovLabs**   | Parent company / org name — the entity layer above SpineWorkspace. (Founder direction 2026-09-30; restated 2026-10-08)                                 |
+| **Spine InnovTech Private Limited** | Parent company / organization name (display: **Spine InnovTech**) per accepted [ADR-2026-10-16-01](adr/ADR-2026-10-16-01-spine-innovtech-parent-company-name.md); **Spine InnovLabs** is superseded as a current parent name. |
 | **IntegrateWise**      | Retired brand. Not the product, parent, or a live host (`integratewise.ai` is retired). |
 | **Spine**             | The governed contextual / business operating layer underneath the workspace.                                                                         |
 | **Spine Fabric**      | The context, truth, relationship, signal, and continuity fabric (see Context, memory and state).                                                       |

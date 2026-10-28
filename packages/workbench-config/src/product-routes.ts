@@ -1,16 +1,19 @@
 import type { WorkbookDomainId } from "./workbook-view-catalog";
+import { domainWorkRoute } from "./domain-shell-ia";
+import { ORG_SPINE_DOMAINS } from "./work-profile";
+import { defaultViewForProjection } from "./solution-entry-contract";
 
 /** Browser destinations only. Service URLs and authorization remain separate contracts. */
 export const PRODUCT_AREAS = [
-  { id: "home", label: "Home", href: "/home" },
-  { id: "recents", label: "Recents", href: "/recents" },
-  { id: "personal", label: "Personal", href: "/personal" },
-  { id: "communications", label: "Communications", href: "/communications" },
-  { id: "work", label: "My Work", href: "/work" },
-  { id: "twin", label: "My Twin", href: "/twin" },
+  { id: "home", label: "Home", href: "/workspace/home" },
+  { id: "recents", label: "Recents", href: "/workspace/recents" },
+  { id: "personal", label: "Personal", href: "/workspace/personal" },
+  { id: "communications", label: "Communications", href: "/workspace/communications" },
+  { id: "work", label: "My Work", href: "/workspace/work" },
+  { id: "twin", label: "My Twin", href: "/workspace/twin" },
   { id: "platform", label: "Platform", href: "/platform" },
   { id: "admin", label: "Admin", href: "/admin" },
-  { id: "profile", label: "Profile", href: "/profile" },
+  { id: "profile", label: "Profile", href: "/workspace/profile" },
 ] as const;
 
 /** Workbook primary modes. Rendering and capability availability are resolved by the authorized runtime. */
@@ -43,7 +46,7 @@ export function workbenchModePath(value: string, mode: WorkbenchMode): string | 
   const canonical = canonicalProductPath(value);
   if (!canonical || !WORKBENCH_MODES.some((candidate) => candidate.id === mode)) return null;
   const url = new URL(canonical, "https://product.invalid");
-  if (!/^\/work(?:\/|$)/.test(url.pathname)) return null;
+  if (!/^\/workspace\/(?:work|my-work|inbox|tasks|queue|approvals|notifications|favorites)(?:\/|$)/.test(url.pathname)) return null;
   url.searchParams.set("mode", mode);
   url.searchParams.delete("surface");
   return url.pathname + url.search + url.hash;
@@ -156,6 +159,11 @@ export function resolveDomainRoute(
   return { domainId: definition.id, projectionId: projection || definition.projectionId };
 }
 
+function domainHomeView(projection: string): string {
+  return ORG_SPINE_DOMAINS.find((domain) => domain.id === projection)?.homeView
+    ?? defaultViewForProjection(projection);
+}
+
 /** Pick only a session-reported lens for the domain door; the loader reauthorizes it. */
 export function domainEntryPath(
   domain: string,
@@ -172,8 +180,7 @@ export function domainEntryPath(
         ? definition.projectionId
         : granted[0];
   if (!lens) return null;
-  const path = `/work/domains/${definition.slug}`;
-  return lens === definition.projectionId ? path : `${path}?projection=${encodeURIComponent(lens)}`;
+  return domainViewPath(definition.slug, domainHomeView(lens), lens);
 }
 
 export function domainViewPath(domain: string, view: string, projection?: string | null): string {
@@ -182,13 +189,10 @@ export function domainViewPath(domain: string, view: string, projection?: string
   );
   if (!definition || !/^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9-]*)*$/.test(view))
     throw new Error("Invalid domain view route");
-  const lens = projection ?? (definition.projections.includes(domain) ? domain : null);
-  if (lens && !definition.projections.includes(lens))
+  const lens = projection ?? (definition.projections.includes(domain) ? domain : definition.projectionId);
+  if (!lens || !definition.projections.includes(lens))
     throw new Error("Projection does not belong to domain");
-  const path = `/work/domains/${definition.slug}/${view}`;
-  return lens && lens !== definition.projectionId
-    ? `${path}?projection=${encodeURIComponent(lens)}`
-    : path;
+  return domainWorkRoute(lens, view);
 }
 
 export const LEGACY_PRODUCT_ROUTES: Readonly<Record<string, string>> = {
@@ -258,12 +262,41 @@ function localUrl(value?: string | null): URL | null {
   }
 }
 
+const SHARED_WORK_ROUTES = ["inbox", "tasks", "queue", "approvals", "notifications", "favorites", "accounts", "templates"];
+
+/** Resolve old product-area aliases into paths the current Web app serves. */
+function servedProductPath(path: string): string {
+  for (const shared of SHARED_WORK_ROUTES) {
+    const prefix = `/work/${shared}`;
+    if (path === prefix || path.startsWith(`${prefix}/`)) return `/workspace/${path.slice("/work/".length)}`;
+  }
+  const prefixes = ["home", "recents", "personal", "communications", "work", "twin", "profile"];
+  for (const area of prefixes) {
+    const prefix = `/${area}`;
+    if (path === prefix || path.startsWith(`${prefix}/`)) return `/workspace${path}`;
+  }
+  return path;
+}
+
 /** Normalize entry hints, never authorization. Unknown or unsafe destinations are rejected. */
 export function canonicalProductPath(value?: string | null): string | null {
   const url = localUrl(value);
   if (!url) return null;
   let path = url.pathname.replace(/\/$/, "") || "/";
   let target = LEGACY_PRODUCT_ROUTES[path];
+  // Earlier mode links grouped projections below /work/domains, which the
+  // current Next redirect forwards to an unrecognized "domains" view. Decode
+  // the group/lens once and retain the explicit projection in the served path.
+  const grouped = path.match(/^\/(?:workspace\/)?work\/domains\/([^/]+)(?:\/(.+))?$/);
+  if (grouped) {
+    const resolved = resolveDomainRoute(grouped[1], url.searchParams.get("projection"));
+    if (!resolved?.projectionId) return null;
+    try {
+      target = domainViewPath(grouped[1], grouped[2] ?? domainHomeView(resolved.projectionId), resolved.projectionId);
+    } catch { return null; }
+  } else if (/^\/(?:workspace\/)?work\/domains(?:\/|$)/.test(path)) {
+    return null;
+  }
   const bareProjection = path.match(/^\/(?:workspace\/)?work\/([^/]+)$/);
   if (
     !target &&
@@ -273,7 +306,7 @@ export function canonicalProductPath(value?: string | null): string | null {
     const projection = bareProjection[1];
     target = domainViewPath(
       projection,
-      projection === "founder" || projection === "founderops" ? "company-overview" : "dashboard"
+      domainHomeView(projection)
     );
   }
   const legacyDomain = path.match(/^\/(?:workspace\/)?work\/(?!domains\/)([^/]+)\/(.+)$/);
@@ -291,10 +324,11 @@ export function canonicalProductPath(value?: string | null): string | null {
   }
   if (!target && path.startsWith("/app/")) target = "/home";
   const resolved = new URL(target ?? path, url.origin);
+  resolved.pathname = servedProductPath(resolved.pathname);
   if (
     !PRODUCT_AREAS.some(
       (area) => resolved.pathname === area.href || resolved.pathname.startsWith(`${area.href}/`)
-    )
+    ) && !SHARED_WORK_ROUTES.some((area) => resolved.pathname === `/workspace/${area}` || resolved.pathname.startsWith(`/workspace/${area}/`))
   )
     return null;
   const aliasKeys = new Set(resolved.searchParams.keys());

@@ -7,7 +7,7 @@ import {
   launchSolutionApexRedirect,
 } from "./lib/launch-solutions";
 import { PRODUCT_ROUTES } from "./lib/product-paths";
-import { lensSignInUrl } from "./lib/workspace-lenses";
+import { LENS_HOST_LABELS, lensSignInUrl, lensSignUpUrl } from "./lib/workspace-lenses";
 
 const LAUNCH_APEX_PATHS = new Set<string>(LAUNCH_SOLUTIONS.map((s) => s.apexPath));
 const APEX_SERVED_ROUTES = PRODUCT_ROUTES.filter((path) => !LAUNCH_APEX_PATHS.has(path));
@@ -89,14 +89,46 @@ describe("marketing middleware — refined content-master route estate", () => {
     expect(docs.headers.get("location")).toBe("https://docs.spineworkspace.com/");
   });
 
-  it("redirects apex /login and /signup to the app auth surface", async () => {
+  it("sends generic sign-in directly to the app without requiring a domain choice", async () => {
     const login = await middleware(requestFor("www.spineworkspace.com", "/login?return=/"));
     expect(login.status).toBe(302);
-    expect(login.headers.get("location")).toBe("https://app.spineworkspace.com/login?return=/");
+    expect(login.headers.get("location")).toBe("https://app.spineworkspace.com/login?next=%2Fworkspace%2Fmy-work");
 
     const signup = await middleware(requestFor("spineworkspace.com", "/signup"));
     expect(signup.status).toBe(302);
-    expect(signup.headers.get("location")).toBe("https://app.spineworkspace.com/signup");
+    expect(signup.headers.get("location")).toBe("https://app.spineworkspace.com/signup?next=%2Fworkspace%2Fmy-work");
+  });
+
+  for (const host of LENS_HOST_LABELS) {
+    it(`${host} preserves a workspace destination through both auth doors`, () => {
+      const next = "/workspace/my-work?filter=assigned";
+      for (const action of ["login", "signup"] as const) {
+        const response = middleware(requestFor(`${host}.spineworkspace.com`, `/${action}?${new URLSearchParams({next, entry_domain:"forged"})}`));
+        const target = new URL(response.headers.get("location")!);
+        expect(target.origin).toBe("https://app.spineworkspace.com");
+        expect(target.pathname).toBe(`/${action}`);
+        expect(target.searchParams.get("next")).toBe(next);
+        expect(target.searchParams.get("entry_domain")).toBe(host);
+      }
+    });
+
+    it(`${host} forwards bare and nested workspace links without returning to marketing`, () => {
+      for (const path of ["/workspace", "/workspace/my-work"]) {
+        const response = middleware(requestFor(`${host}.spineworkspace.com`, `${path}?filter=assigned`));
+        const target = new URL(response.headers.get("location")!);
+        expect(target.origin).toBe("https://app.spineworkspace.com");
+        expect(target.pathname).toBe(path);
+        expect(target.searchParams.get("filter")).toBe("assigned");
+        expect(target.searchParams.get("entry_domain")).toBe(host);
+      }
+    });
+  }
+
+  it.each(["https://evil.invalid/workspace", "//evil.invalid/workspace", "/login", "/workspace/../../login", "/workspace\\evil"])("rejects unsafe auth destinations: %s", next => {
+    for (const action of ["login", "signup"]) {
+      const response = middleware(requestFor("sales.spineworkspace.com", `/${action}?${new URLSearchParams({next})}`));
+      expect(response.headers.get("location")).toBe(action === "login" ? lensSignInUrl("sales") : lensSignUpUrl("sales"));
+    }
   });
 
   it("serves lens doors on work subdomains", async () => {

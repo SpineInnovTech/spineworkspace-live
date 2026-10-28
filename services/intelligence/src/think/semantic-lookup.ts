@@ -162,83 +162,18 @@ export async function searchChunks(
 }
 
 export async function searchSessions(
-  db: D1Database,
-  knowledge: Fetcher | undefined,
-  tenantId: string,
-  contextQuery: string,
-  queryEmbedding: number[],
-  options: SemanticLookupOptions = {}
+  _db: D1Database,
+  _knowledge: Fetcher | undefined,
+  _tenantId: string,
+  _contextQuery: string,
+  _queryEmbedding: number[],
+  _options: SemanticLookupOptions = {}
 ): Promise<SessionSearchResult[]> {
-  // Try to use Knowledge service for session vector search
-  if (knowledge) {
-    try {
-      const response = await knowledge.fetch("https://internal/knowledge/search/sessions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-tenant-id": tenantId,
-          "x-correlation-id": options.correlationId || crypto.randomUUID(),
-        },
-        body: JSON.stringify({
-          query: contextQuery,
-          query_embedding: queryEmbedding.length > 0 ? queryEmbedding : undefined,
-          top_k: options.topK || 5,
-          min_score: options.minScore ?? 0.5,
-          entity_type: options.sourceTypes?.[0],
-          entity_id: options.sourceTypes?.[1],
-          approved_only: options.approvedOnly ?? false,
-        }),
-      });
-
-      if (response.ok) {
-        const result = (await response.json()) as any;
-        if (result.success && result.data?.results) {
-          return result.data.results.map((session: any) => ({
-            session_id: session.id || session.session_id,
-            summary: session.summary || session.content,
-            similarity_score: session.similarity_score || 0.7,
-            embedding_type: session.embedding_type || "summary",
-            session_start: session.created_at || session.session_start,
-            tool_names: session.tool_names,
-            entity_type: session.entity_type,
-            entity_id: session.entity_id,
-          }));
-        }
-      } else {
-        console.warn(`Knowledge service error: ${response.status}`);
-      }
-    } catch (error) {
-      console.warn("Knowledge service session search failed, falling back to D1", error);
-    }
-  }
-
-  if (options.approvedOnly) {
-    return [];
-  }
-
-  // Fallback: D1 query
-  try {
-    const results = await db
-      .prepare(
-        `
-            SELECT id as session_id, summary, created_at as session_start
-            FROM ai_sessions
-            WHERE tenant_id = ?
-            LIMIT ?
-        `
-      )
-      .bind(tenantId, options.topK || 3)
-      .all();
-
-    return (results.results || []).map((r: any) => ({
-      ...r,
-      similarity_score: 0.5,
-      embedding_type: "summary",
-    }));
-  } catch (dbError) {
-    console.error("D1 fallback session query failed:", dbError);
-    return [];
-  }
+  // This legacy entry point receives only a tenant, not an authenticated owner
+  // and workspace. It cannot authorize private session recall. In particular,
+  // a Knowledge denial/outage must never fall back to tenant-wide ai_sessions.
+  // Owner-scoped recall remains available through governed Continuity.
+  return [];
 }
 
 export async function performEntitySemanticLookup(

@@ -5,7 +5,7 @@
  * and AI sessions using local D1 SQLite and Cloudflare Vectorize/AI Search.
  */
 
-import { formatForPgVector } from "../embedding";
+import type { KnowledgeAuthority } from "../knowledge-authority";
 
 // ============================================================================
 // Types
@@ -70,477 +70,264 @@ export interface SearchResponse {
   processingTimeMs: number;
 }
 
-// ============================================================================
-// Search Service Class
-// ============================================================================
-
+/** Source records in D1 grant access. Search indexes supply candidate IDs only. */
 export class SearchService {
-  private env: any;
-  private embedder: any;
+  private readonly schemas = new Map<string, Set<string>>();
+  constructor(private env: any, private embedder: any) {}
 
-  constructor(env: any, embedder: any) {
-    this.env = env;
-    this.embedder = embedder;
+  private authority(tenantId: string, authority?: KnowledgeAuthority): KnowledgeAuthority {
+    if (!authority || authority.tenantId !== tenantId || !authority.userId || !authority.workspaceId) {
+      throw new Error("Verified Knowledge authority is required");
+    }
+    if (!this.env.DB) throw new Error("D1 database binding not configured");
+    return authority;
   }
 
-  /**
-   * Semantic search across document chunks
-   */
-  async search(
-    tenantId: string,
-    query: string,
-    options: SearchOptions = {}
-  ): Promise<SearchResponse> {
-    const startTime = Date.now();
-    const searchType = options.type || "hybrid";
-    const topK = options.topK || 10;
-    const minScore = options.minScore || 0.5;
-
-    let results: SearchResult[];
-
-    switch (searchType) {
-      case "vector":
-        results = await this.vectorSearch(tenantId, query, topK, minScore, options);
-        break;
-      case "keyword":
-        results = await this.keywordSearch(tenantId, query, topK, options);
-        break;
-      case "hybrid":
-      default:
-        results = await this.hybridSearch(tenantId, query, topK, minScore, options);
-        break;
-    }
-
-    // Filter by source types if requested
-    if (options.sourceTypes && options.sourceTypes.length > 0) {
-      const sources = new Set(options.sourceTypes.map((s) => s.toLowerCase()));
-      results = results.filter((r) => sources.has(r.sourceType.toLowerCase()));
-    }
-
-    // Filter by entity if requested
-    if (options.entityType) {
-      results = results.filter(
-        (r) => r.entityType?.toLowerCase() === options.entityType?.toLowerCase()
-      );
-    }
-    if (options.entityId) {
-      results = results.filter((r) => r.entityId === options.entityId);
-    }
-
-    return {
-      results,
-      query,
-      searchType,
-      totalResults: results.length,
-      processingTimeMs: Date.now() - startTime,
-    };
+  private limit(value: number | undefined, fallback = 10): number {
+    return Number.isFinite(value) ? Math.max(1, Math.min(100, Math.floor(value!))) : fallback;
   }
 
-  /**
-   * Pure vector similarity search using Cloudflare Vectorize & local D1
-   */
-  private async vectorSearch(
-    tenantId: string,
-    query: string,
-    topK: number,
-    minScore: number,
-    options: SearchOptions
-  ): Promise<SearchResult[]> {
-    if (!this.env.DB) {
-      throw new Error("D1 database binding not configured");
-    }
-
-    // 1. Get query embedding
-    const embeddingResult = await this.embedder.embed(query);
-    const embedding = embeddingResult.embedding;
-
-    // 2. Query Cloudflare Vectorize
-    let matches: any[] = [];
-    if (this.env.VECTORIZE_INDEX) {
-      try {
-        const vecRes = await this.env.VECTORIZE_INDEX.query(embedding, {
-          topK: topK * 2, // Query a bit extra to filter by tenant in memory if needed
-          returnMetadata: true,
-        });
-        matches = vecRes.matches || [];
-      } catch (err: any) {
-        console.error("Vectorize query failed:", err.message);
-      }
-    }
-
-    // 3. Fallback: if Vectorize fails or returns nothing, return empty
-    if (matches.length === 0) {
-      return [];
-    }
-
-    // 4. Filter matches by tenantId
-    const tenantMatches = matches.filter(
-      (m) => !m.metadata || !m.metadata.tenant_id || m.metadata.tenant_id === tenantId
-    );
-
-    const chunkIds = tenantMatches.map((m) => m.id);
-    if (chunkIds.length === 0) return [];
-
-    // 5. Fetch chunk details from D1
-    const placeholders = chunkIds.map((_, i) => `?${i + 1}`).join(", ");
-    const { results } = await this.env.DB.prepare(
-      `SELECT * FROM document_chunks WHERE id IN (${placeholders}) AND tenant_id = ?`
-    )
-      .bind(...chunkIds, tenantId)
-      .all();
-
-    const chunkMap = new Map<string, any>();
-    for (const row of results || []) {
-      chunkMap.set(row.id, row);
-    }
-
-    // 6. Map and sort by similarity score
-    const searchResults: SearchResult[] = [];
-    for (const match of tenantMatches) {
-      const row = chunkMap.get(match.id);
-      if (!row) continue;
-
-      const similarityScore = match.score || 0;
-      if (similarityScore < minScore) continue;
-
-      searchResults.push({
-        chunkId: row.id,
-        content: row.content,
-        similarityScore,
-        keywordScore: 0,
-        combinedScore: similarityScore,
-        sourceType: row.source_type,
-        sourceName: row.source_name || undefined,
-        entityType: row.entity_type || undefined,
-        entityId: row.entity_id || undefined,
-        fileId: row.file_id || undefined,
-        sessionId: row.session_id || undefined,
-        role: "context_item",
-        metadata: options.includeMetadata
-          ? {
-              chunkIndex: row.chunk_index,
-              chunkType: row.chunk_type,
-              tokenCount: row.token_count || undefined,
-            }
-          : undefined,
-      });
-    }
-
-    return searchResults.slice(0, topK);
+  // Only these known tables are inspected; no request input becomes SQL syntax.
+  private async columns(table: "document_chunks" | "files" | "ai_sessions" | "ai_conversations"): Promise<Set<string>> {
+    const cached = this.schemas.get(table);
+    if (cached) return cached;
+    const rows = await this.env.DB.prepare(`PRAGMA table_info(${table})`).all();
+    const columns = new Set<string>((rows.results || []).map((row: any) => row.name));
+    this.schemas.set(table, columns);
+    return columns;
   }
 
-  /**
-   * Full-text keyword search using SQLite LIKE split
-   */
-  private async keywordSearch(
-    tenantId: string,
-    query: string,
-    topK: number,
-    options: SearchOptions
-  ): Promise<SearchResult[]> {
-    if (!this.env.DB) {
-      throw new Error("D1 database binding not configured");
+  private json(alias: string, key: string): string {
+    return `CASE WHEN json_valid(${alias}.metadata) THEN json_extract(${alias}.metadata, '$.${key}') END`;
+  }
+
+  private async chunks(a: KnowledgeAuthority, options: SearchOptions, ids?: string[], words?: string[], limit = 100): Promise<any[]> {
+    if (ids?.length === 0) return [];
+    // D1 limits bind variables. Index candidates are rehydrated in bounded batches.
+    if (ids && ids.length > 60) {
+      const rows: any[] = [];
+      for (let i = 0; i < ids.length; i += 60) rows.push(...await this.chunks(a, options, ids.slice(i, i + 60), words, limit));
+      return rows;
     }
-
-    const words = query
-      .split(/\s+/)
-      .map((w) => w.replace(/[^a-zA-Z0-9]/g, ""))
-      .filter((w) => w.length > 2);
-
-    if (words.length === 0) {
-      // Fallback if query is too short: return recent chunks
-      const { results } = await this.env.DB.prepare(
-        "SELECT * FROM document_chunks WHERE tenant_id = ? ORDER BY created_at DESC LIMIT ?"
-      )
-        .bind(tenantId, topK)
-        .all();
-      return (results || []).map((row: any) =>
-        this.mapRowToSearchResult(row, 0, 1, 1, options.includeMetadata)
-      );
+    const cols = await this.columns("document_chunks");
+    const content = cols.has("content") ? (cols.has("chunk_content") ? "COALESCE(c.content,c.chunk_content)" : "c.content") : cols.has("chunk_content") ? "c.chunk_content" : undefined;
+    if (!content) throw new Error("Knowledge chunk schema is unavailable");
+    const meta = (key: string) => cols.has("metadata") ? this.json("c", key) : "NULL";
+    const file = cols.has("file_id") ? "c.file_id" : "NULL";
+    const session = cols.has("session_id") ? `COALESCE(c.session_id,${meta("session_id")})` : meta("session_id");
+    const inferredSource = `COALESCE(${meta("source_type")},CASE WHEN ${file} IS NOT NULL THEN 'file' END)`;
+    const source = cols.has("source_type") ? `COALESCE(c.source_type,${inferredSource})` : inferredSource;
+    const grants: string[] = [];
+    const params: unknown[] = [a.tenantId];
+    const files = await this.columns("files");
+    if (files.has("metadata")) {
+      grants.push(`(${source}='file' AND EXISTS (SELECT 1 FROM files f WHERE f.id=${file} AND f.tenant_id=c.tenant_id
+        AND ${this.json("f", "user_id") }=? AND ${this.json("f", "workspace_id") }=?
+        ${files.has("status") ? "AND f.status IN ('ready','completed','processed','active')" : ""}))`);
+      params.push(a.userId, a.workspaceId);
     }
+    const sessions = await this.columns("ai_sessions");
+    if (sessions.has("user_id") && sessions.has("metadata") && sessions.has("status")) {
+      grants.push(`(${source}='session' AND EXISTS (SELECT 1 FROM ai_sessions s WHERE s.id=${session} AND s.tenant_id=c.tenant_id
+        AND s.user_id=? AND ${this.json("s", "workspace_id") }=? AND s.status IN ('active','archived')
+        AND (${this.json("s", "expires_at")} IS NULL OR julianday(${this.json("s", "expires_at")})>julianday('now'))))`);
+      params.push(a.userId, a.workspaceId);
+    }
+    const conversations = await this.columns("ai_conversations");
+    if (conversations.has("workspace_id") && conversations.has("user_id")) {
+      grants.push(`(${source}='conversation' AND EXISTS (SELECT 1 FROM ai_conversations s
+        WHERE s.id=COALESCE(${meta("conversation_id")},${session}) AND s.tenant_id=c.tenant_id
+        AND s.user_id=? AND s.workspace_id=? AND s.status IN ('active','archived')
+        AND (s.expires_at IS NULL OR julianday(s.expires_at)>julianday('now'))))`);
+      params.push(a.userId, a.workspaceId);
+    }
+    if (!grants.length) return [];
+    let where = `c.tenant_id=? AND (${grants.join(" OR ")})`;
+    if (ids) { where += ` AND c.id IN (${ids.map(() => "?").join(",")})`; params.push(...ids); }
+    if (words?.length) { where += ` AND (${words.map(() => `${content} LIKE ?`).join(" OR ")})`; params.push(...words.map(w => `%${w}%`)); }
+    if (options.sourceTypes?.length) {
+      const requested = new Set(options.sourceTypes.map(value => value.toLowerCase()));
+      const supported = ["file", "session", "conversation"].filter(value => requested.has(value));
+      if (!supported.length) return [];
+      where += ` AND lower(${source}) IN (${supported.map(() => "?").join(",")})`;
+      params.push(...supported);
+    }
+    const entityType = cols.has("entity_type") ? "c.entity_type" : meta("entity_type");
+    const entityId = cols.has("entity_id") ? "c.entity_id" : meta("entity_id");
+    if (options.entityType) { where += ` AND lower(${entityType})=?`; params.push(options.entityType.toLowerCase()); }
+    if (options.entityId) { where += ` AND ${entityId}=?`; params.push(options.entityId); }
+    params.push(limit);
+    const rows = await this.env.DB.prepare(`SELECT c.*,${content} AS content,${source} AS source_type,
+      ${session} AS session_id,${entityType} AS entity_type,${entityId} AS entity_id
+      FROM document_chunks c WHERE ${where} ORDER BY c.created_at DESC,c.id LIMIT ?`).bind(...params).all();
+    return rows.results || [];
+  }
 
-    let sqlQuery = "SELECT * FROM document_chunks WHERE tenant_id = ?";
-    const params: any[] = [tenantId];
+  private mapChunk(row: any, similarityScore: number, keywordScore: number, options: SearchOptions): SearchResult {
+    return { chunkId: row.id, content: row.content, similarityScore, keywordScore,
+      combinedScore: similarityScore || keywordScore, sourceType: row.source_type,
+      sourceName: row.source_name || undefined, entityType: row.entity_type || undefined,
+      entityId: row.entity_id || undefined, fileId: row.file_id || undefined, sessionId: row.session_id || undefined,
+      role: "context_item", metadata: options.includeMetadata ? { chunkIndex: row.chunk_index,
+        chunkType: row.chunk_type || "text", tokenCount: row.token_count || row.chunk_tokens || undefined } : undefined };
+  }
 
-    const likeClauses = words.map((w) => {
-      params.push(`%${w}%`);
-      return "content LIKE ?";
+  private candidates(matches: any[], tenantId: string): any[] {
+    const seen = new Set<string>();
+    return (Array.isArray(matches) ? matches : []).slice(0, 200).filter(match => {
+      if (!match || typeof match.id !== "string" || match.id.length > 500 || seen.has(match.id)) return false;
+      if (match.metadata?.tenant_id && match.metadata.tenant_id !== tenantId) return false;
+      seen.add(match.id); return true;
     });
-
-    sqlQuery += ` AND (${likeClauses.join(" OR ")})`;
-    sqlQuery += ` LIMIT ?`;
-    params.push(topK * 2); // Get a few extra for client-side scoring
-
-    const { results } = await this.env.DB.prepare(sqlQuery)
-      .bind(...params)
-      .all();
-
-    // Score based on word match count
-    const scoredResults = (results || []).map((row: any) => {
-      const contentLower = row.content.toLowerCase();
-      let matchCount = 0;
-      for (const word of words) {
-        if (contentLower.includes(word.toLowerCase())) {
-          matchCount++;
-        }
-      }
-      const keywordScore = matchCount / words.length;
-      return this.mapRowToSearchResult(row, 0, keywordScore, keywordScore, options.includeMetadata);
-    });
-
-    return scoredResults
-      .sort((a: SearchResult, b: SearchResult) => b.keywordScore - a.keywordScore)
-      .slice(0, topK);
   }
 
-  /**
-   * Hybrid search combining vector and keyword
-   */
-  private async hybridSearch(
-    tenantId: string,
-    query: string,
-    topK: number,
-    minScore: number,
-    options: SearchOptions
-  ): Promise<SearchResult[]> {
-    // 1. Run vector and keyword searches in parallel
-    const [vectorRes, keywordRes] = await Promise.all([
-      this.vectorSearch(tenantId, query, topK * 2, minScore, options),
-      this.keywordSearch(tenantId, query, topK * 2, options),
-    ]);
-
-    // 2. Combine results (Reciprocal Rank Fusion)
-    const combinedMap = new Map<string, SearchResult>();
-
-    // Add vector matches
-    for (let i = 0; i < vectorRes.length; i++) {
-      const r = vectorRes[i];
-      combinedMap.set(r.chunkId, {
-        ...r,
-        // Combined score = 0.7 * semantic + 0.3 * keyword
-        combinedScore: r.similarityScore * 0.7,
-      });
-    }
-
-    // Merge keyword matches
-    for (let i = 0; i < keywordRes.length; i++) {
-      const r = keywordRes[i];
-      const existing = combinedMap.get(r.chunkId);
-      if (existing) {
-        existing.keywordScore = r.keywordScore;
-        existing.combinedScore += r.keywordScore * 0.3;
-      } else {
-        combinedMap.set(r.chunkId, {
-          ...r,
-          combinedScore: r.keywordScore * 0.3,
-        });
-      }
-    }
-
-    // 3. Sort by combined score and return topK
-    return Array.from(combinedMap.values())
-      .sort((a, b) => b.combinedScore - a.combinedScore)
-      .slice(0, topK);
-  }
-
-  /**
-   * Search across AI sessions
-   */
-  async searchSessions(
-    tenantId: string,
-    query: string,
-    options: SearchOptions = {}
-  ): Promise<SessionSearchResult[]> {
-    if (!this.env.DB) {
-      throw new Error("D1 database binding not configured");
-    }
-
-    const topK = options.topK || 10;
-    const minScore = options.minScore || 0.5;
-
-    // Handle approved only queries (from org_memory)
-    if (options.approvedOnly) {
-      const normalizedEntityType = (options.entityType || "").toLowerCase();
-      const accountScopedTypes = new Set(["account", "organization", "company", "customer"]);
-      const userScopedTypes = new Set(["user", "owner", "member"]);
-      const accountId = accountScopedTypes.has(normalizedEntityType)
-        ? options.entityId || null
-        : null;
-      const userId = userScopedTypes.has(normalizedEntityType) ? options.entityId || null : null;
-
-      let sqlQuery = `
-        SELECT
-          id AS session_id,
-          content AS session_summary,
-          created_at AS session_start,
-          topic,
-          source_session_id
-        FROM org_memory
-        WHERE tenant_id = ?
-          AND governance_state = 'approved'
-      `;
-      const params: any[] = [tenantId];
-
-      if (accountId) {
-        sqlQuery += " AND json_extract(metadata, '$.account_id') = ?";
-        params.push(accountId);
-      }
-      if (userId) {
-        sqlQuery += " AND json_extract(metadata, '$.user_id') = ?";
-        params.push(userId);
-      }
-
-      if (query && query.trim().length > 0) {
-        sqlQuery += " AND (content LIKE ? OR topic LIKE ?)";
-        params.push(`%${query}%`, `%${query}%`);
-      }
-
-      sqlQuery += " ORDER BY created_at DESC LIMIT ?";
-      params.push(topK);
-
-      const { results } = await this.env.DB.prepare(sqlQuery)
-        .bind(...params)
-        .all();
-
-      return (results || []).map((r: any) => ({
-        sessionId: r.source_session_id || r.session_id,
-        summary: r.session_summary,
-        similarityScore: 0.95,
-        embeddingType: "approved_memory",
-        sessionStart: r.session_start ? new Date(r.session_start) : undefined,
-        toolNames: r.topic ? [r.topic] : [],
-        entityType: accountId ? "account" : userId ? "user" : undefined,
-        entityId: accountId || userId || undefined,
-        governanceState: "approved",
-        role: "approved_memory",
-      }));
-    }
-
-    // Default search session flow
-    // 1. Query Cloudflare AI Search if available
-    if (this.env.AI_SEARCH) {
-      try {
-        const instance = this.env.AI_SEARCH.get("spineworkspace-knowledge");
-        const searchRes = await instance.search(query, {
-          limit: topK,
-          filter: { tenant_id: tenantId },
-        });
-
-        if (searchRes.results && searchRes.results.length > 0) {
-          return searchRes.results.map((r: any) => ({
-            sessionId: r.metadata?.session_id || r.id.replace("session-", ""),
-            summary: r.content,
-            similarityScore: r.score || 0.9,
-            embeddingType: r.metadata?.embedding_type || "summary",
-            sessionStart: r.metadata?.timestamp ? new Date(r.metadata.timestamp) : undefined,
-            toolNames: [],
-            entityType: r.metadata?.entity_id ? "entity" : undefined,
-            entityId: r.metadata?.entity_id || undefined,
-            governanceState: r.metadata?.governance_state || undefined,
-            role: "context_item",
-          }));
-        }
-      } catch (err: any) {
-        console.error("AI Search query failed, falling back to SQLite keyword:", err.message);
-      }
-    }
-
-    // 2. SQLite keyword search fallback on conversational_memory
-    let sqlQuery = `
-      SELECT
-        id, session_id, content, created_at, role, model
-      FROM conversational_memory
-      WHERE tenant_id = ?
-        AND role = 'assistant'
-    `;
-    const params: any[] = [tenantId];
-
-    if (query && query.trim().length > 0) {
-      sqlQuery += " AND content LIKE ?";
-      params.push(`%${query}%`);
-    }
-
-    sqlQuery += " ORDER BY created_at DESC LIMIT ?";
-    params.push(topK);
-
-    const { results } = await this.env.DB.prepare(sqlQuery)
-      .bind(...params)
-      .all();
-
-    return (results || []).map((r: any) => ({
-      sessionId: r.session_id,
-      summary: r.content,
-      similarityScore: 0.7,
-      embeddingType: "chat_turn",
-      sessionStart: r.created_at ? new Date(r.created_at) : undefined,
-      toolNames: r.model ? [r.model] : [],
-      role: "context_item",
-    }));
-  }
-
-  /**
-   * Find similar chunks to a given chunk
-   */
-  async findSimilar(tenantId: string, chunkId: string, topK: number = 5): Promise<SearchResult[]> {
-    if (!this.env.DB || !this.env.VECTORIZE_INDEX) {
-      return [];
-    }
-
+  private async vector(a: KnowledgeAuthority, query: string, options: SearchOptions): Promise<SearchResult[]> {
+    if (!this.env.VECTORIZE_INDEX) return [];
+    const embedding = await this.embedder.embed(query);
+    let matches: any[];
     try {
-      // 1. Fetch chunk metadata/vector ID from local D1
-      const sourceChunk = await this.env.DB.prepare(
-        "SELECT * FROM document_chunks WHERE id = ? AND tenant_id = ?"
-      )
-        .bind(chunkId, tenantId)
-        .first();
-
-      if (!sourceChunk) return [];
-
-      // 2. Fetch the vector directly from Cloudflare Vectorize (Supabase bypass)
-      const getRes = await this.env.VECTORIZE_INDEX.getByIds([chunkId]);
-      if (!getRes || getRes.length === 0) return [];
-      const vector = getRes[0].values;
-
-      // 3. Query Vectorize
-      const vecRes = await this.env.VECTORIZE_INDEX.query(vector, {
-        topK: topK + 1,
-        returnMetadata: true,
+      const response = await this.env.VECTORIZE_INDEX.query(embedding.embedding, {
+        topK: Math.min(100, this.limit(options.topK) * 2), returnMetadata: true, filter: { tenant_id: a.tenantId },
       });
-
-      const matches = (vecRes.matches || []).filter((m: any) => m.id !== chunkId);
-
-      const chunkIds = matches.map((m: any) => m.id);
-      if (chunkIds.length === 0) return [];
-
-      const placeholders = chunkIds.map((_: any, i: number) => `?${i + 1}`).join(", ");
-      const { results } = await this.env.DB.prepare(
-        `SELECT * FROM document_chunks WHERE id IN (${placeholders}) AND tenant_id = ?`
-      )
-        .bind(...chunkIds, tenantId)
-        .all();
-
-      const chunkMap = new Map<string, any>();
-      for (const row of results || []) {
-        chunkMap.set(row.id, row);
-      }
-
-      return matches
-        .map((m: any) => {
-          const row = chunkMap.get(m.id);
-          if (!row) return null;
-          return this.mapRowToSearchResult(row, m.score || 0, 0, m.score || 0, true);
-        })
-        .filter((r: any): r is SearchResult => r !== null)
-        .slice(0, topK);
-    } catch (err: any) {
-      console.error("Find similar failed:", err.message);
-      return [];
-    }
+      matches = this.candidates(response.matches || [], a.tenantId);
+    } catch { return []; }
+    const rows = await this.chunks(a, options, matches.map(m => m.id));
+    const byId = new Map(rows.map(row => [row.id, row]));
+    return matches.filter(m => byId.has(m.id) && Number.isFinite(m.score) && m.score >= (options.minScore ?? 0.5))
+      .map(m => this.mapChunk(byId.get(m.id), m.score, 0, options)).slice(0, this.limit(options.topK));
   }
 
-  /**
-   * Log search for analytics directly in Cloudflare D1
-   */
+  private async keyword(a: KnowledgeAuthority, query: string, options: SearchOptions): Promise<SearchResult[]> {
+    const words = [...new Set(query.split(/\s+/).map(w => w.replace(/[^a-zA-Z0-9]/g, "")).filter(w => w.length > 2))].slice(0, 20);
+    const rows = await this.chunks(a, options, undefined, words, Math.min(200, this.limit(options.topK) * 2));
+    return rows.map(row => this.mapChunk(row, 0, words.length
+      ? words.filter(word => row.content.toLowerCase().includes(word.toLowerCase())).length / words.length : 1, options))
+      .sort((a, b) => b.keywordScore - a.keywordScore).slice(0, this.limit(options.topK));
+  }
+
+  async search(tenantId: string, query: string, options: SearchOptions = {}, authority?: KnowledgeAuthority): Promise<SearchResponse> {
+    const a = this.authority(tenantId, authority);
+    const start = Date.now(); const searchType = options.type || "hybrid";
+    let results: SearchResult[];
+    if (searchType === "keyword") results = await this.keyword(a, query, options);
+    else if (searchType === "vector") results = await this.vector(a, query, options);
+    else {
+      const [vector, keyword] = await Promise.all([this.vector(a, query, options), this.keyword(a, query, options)]);
+      const combined = new Map(vector.map(row => [row.chunkId, { ...row, combinedScore: row.similarityScore * 0.7 }]));
+      for (const row of keyword) {
+        const previous = combined.get(row.chunkId);
+        combined.set(row.chunkId, previous ? { ...previous, keywordScore: row.keywordScore,
+          combinedScore: previous.combinedScore + row.keywordScore * 0.3 } : { ...row, combinedScore: row.keywordScore * 0.3 });
+      }
+      results = [...combined.values()].sort((a, b) => b.combinedScore - a.combinedScore).slice(0, this.limit(options.topK));
+    }
+    return { results, query, searchType, totalResults: results.length, processingTimeMs: Date.now() - start };
+  }
+
+  private async ownedSessions(a: KnowledgeAuthority, query: string | undefined, ids: string[] | undefined, limit: number): Promise<SessionSearchResult[]> {
+    if (ids?.length === 0) return [];
+    if (ids && ids.length > 60) {
+      const rows: SessionSearchResult[] = [];
+      for (let i = 0; i < ids.length; i += 60) rows.push(...await this.ownedSessions(a, query, ids.slice(i, i + 60), limit));
+      return rows;
+    }
+    const results: SessionSearchResult[] = [];
+    const conv = await this.columns("ai_conversations");
+    if (conv.has("workspace_id")) {
+      const params: unknown[] = [a.tenantId, a.userId, a.workspaceId];
+      let where = "c.tenant_id=? AND c.user_id=? AND c.workspace_id=? AND c.status IN ('active','archived') AND (c.expires_at IS NULL OR julianday(c.expires_at)>julianday('now'))";
+      if (ids) { where += ` AND c.id IN (${ids.map(() => "?").join(",")})`; params.push(...ids); }
+      const text = "COALESCE(NULLIF(c.summary,''),(SELECT m.content FROM ai_messages m WHERE m.conversation_id=c.id AND m.tenant_id=c.tenant_id AND m.role='assistant' ORDER BY m.created_at DESC,m.id LIMIT 1))";
+      if (query) { where += ` AND ${text} LIKE ?`; params.push(`%${query}%`); }
+      params.push(limit);
+      const rows = await this.env.DB.prepare(`SELECT c.id,c.created_at,c.context_type,c.context_id,${text} AS summary FROM ai_conversations c
+        WHERE ${where} ORDER BY c.created_at DESC,c.id LIMIT ?`).bind(...params).all();
+      for (const row of rows.results || []) if (row.summary) results.push({ sessionId: row.id, summary: row.summary,
+        similarityScore: 0.7, embeddingType: "summary", sessionStart: new Date(row.created_at),
+        entityType: row.context_type || undefined, entityId: row.context_id || undefined, role: "context_item" });
+    }
+    const sessions = await this.columns("ai_sessions");
+    if (sessions.has("metadata") && sessions.has("user_id")) {
+      const params: unknown[] = [a.tenantId, a.userId, a.workspaceId];
+      let where = `s.tenant_id=? AND s.user_id=? AND ${this.json("s", "workspace_id") }=? AND s.status IN ('active','archived')
+        AND (${this.json("s", "expires_at")} IS NULL OR julianday(${this.json("s", "expires_at")})>julianday('now'))`;
+      if (ids) { where += ` AND s.id IN (${ids.map(() => "?").join(",")})`; params.push(...ids); }
+      if (query) { where += ` AND ${this.json("s", "summary")} LIKE ?`; params.push(`%${query}%`); }
+      params.push(limit);
+      const rows = await this.env.DB.prepare(`SELECT s.id,s.created_at,${this.json("s", "summary")} AS summary FROM ai_sessions s
+        WHERE ${where} ORDER BY s.created_at DESC,s.id LIMIT ?`).bind(...params).all();
+      for (const row of rows.results || []) if (row.summary) results.push({ sessionId: row.id, summary: row.summary,
+        similarityScore: 0.7, embeddingType: "summary", sessionStart: new Date(row.created_at), role: "context_item" });
+    }
+    return results;
+  }
+
+  async searchSessions(tenantId: string, query: string, options: SearchOptions = {}, authority?: KnowledgeAuthority): Promise<SessionSearchResult[]> {
+    const a = this.authority(tenantId, authority); const topK = this.limit(options.topK);
+    if (options.approvedOnly) {
+      const params: unknown[] = [a.tenantId];
+      const key = ["account", "organization", "company", "customer"].includes((options.entityType || "").toLowerCase()) ? "account_id" :
+        ["user", "owner", "member"].includes((options.entityType || "").toLowerCase()) ? "user_id" : undefined;
+      // An unsupported entity filter must not broaden a contextual request to
+      // all approved organizational memory.
+      if (options.entityId && !key) return [];
+      let where = "tenant_id=? AND governance_state='approved' AND access_scope='org'";
+      if (query.trim()) { where += " AND (content LIKE ? OR topic LIKE ?)"; params.push(`%${query}%`, `%${query}%`); }
+      if (options.entityId) {
+        if (key) { where += ` AND CASE WHEN json_valid(metadata) THEN json_extract(metadata,'$.${key}') END=?`; params.push(options.entityId); }
+      }
+      params.push(topK);
+      const rows = await this.env.DB.prepare(`SELECT * FROM org_memory WHERE ${where} ORDER BY created_at DESC,id LIMIT ?`).bind(...params).all();
+      const result: SessionSearchResult[] = [];
+      for (const row of rows.results || []) {
+        if (row.approved_content_hash) {
+          const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(row.content));
+          if ([...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("") !== row.approved_content_hash) continue;
+        }
+        result.push({ sessionId: row.source_session_id || row.id, summary: row.content, similarityScore: 0.95,
+          embeddingType: "approved_memory", sessionStart: new Date(row.created_at), toolNames: row.topic ? [row.topic] : [],
+          entityType: key && options.entityId ? (key === "account_id" ? "account" : "user") : undefined,
+          entityId: key ? options.entityId : undefined, governanceState: "approved", role: "approved_memory" });
+      }
+      return result;
+    }
+    if (this.env.AI_SEARCH) {
+      let candidates: any[] = [];
+      try {
+        const response = await this.env.AI_SEARCH.get("spineworkspace-knowledge").search(query, {
+          limit: topK, filter: { tenant_id: a.tenantId, user_id: a.userId, workspace_id: a.workspaceId },
+        });
+        candidates = this.candidates((Array.isArray(response.results) ? response.results : []).slice(0, 200).filter(Boolean).map((row: any) => ({ ...row,
+          id: row.metadata?.session_id || (typeof row.id === "string" ? row.id.replace(/^session-/, "") : null) })), a.tenantId);
+      } catch { /* Continue with scoped D1 keyword search. */ }
+      const rows = await this.ownedSessions(a, undefined, candidates.map(row => row.id), topK);
+      const byId = new Map(rows.filter(row => (!options.entityType || row.entityType === options.entityType) &&
+        (!options.entityId || row.entityId === options.entityId)).map(row => [row.sessionId, row]));
+      const rehydrated = candidates.filter(row => byId.has(row.id) && Number.isFinite(row.score) && row.score >= (options.minScore ?? 0.5))
+        .map(row => ({ ...byId.get(row.id)!, similarityScore: row.score }));
+      if (rehydrated.length) return rehydrated.slice(0, topK);
+    }
+    return (await this.ownedSessions(a, query.trim() || undefined, undefined, topK))
+      .filter(row => (!options.entityType || row.entityType === options.entityType) && (!options.entityId || row.entityId === options.entityId))
+      .sort((a, b) => (b.sessionStart?.getTime() || 0) - (a.sessionStart?.getTime() || 0)).slice(0, topK);
+  }
+
+  async findSimilar(tenantId: string, chunkId: string, topK = 5, authority?: KnowledgeAuthority): Promise<SearchResult[]> {
+    const a = this.authority(tenantId, authority);
+    const source = await this.chunks(a, {}, [chunkId]);
+    if (!source.length || !this.env.VECTORIZE_INDEX) return [];
+    const vectors = await this.env.VECTORIZE_INDEX.getByIds([chunkId]);
+    if (!vectors?.length) return [];
+    const response = await this.env.VECTORIZE_INDEX.query(vectors[0].values, {
+      topK: Math.min(100, this.limit(topK, 5) + 1), returnMetadata: true, filter: { tenant_id: a.tenantId },
+    });
+    const matches = this.candidates(response.matches || [], a.tenantId).filter(row => row.id !== chunkId);
+    const rows = await this.chunks(a, {}, matches.map(row => row.id));
+    const byId = new Map(rows.map(row => [row.id, row]));
+    return matches.filter(row => byId.has(row.id)).map(row => this.mapChunk(byId.get(row.id), row.score || 0, 0, { includeMetadata: true }))
+      .slice(0, this.limit(topK, 5));
+  }
+
   async logSearch(
     tenantId: string,
     query: string,
@@ -573,44 +360,6 @@ export class SearchService {
     }
   }
 
-  /**
-   * Map database row to SearchResult
-   */
-  private mapRowToSearchResult(
-    row: any,
-    similarityScore: number,
-    keywordScore: number,
-    combinedScore: number,
-    includeMetadata?: boolean
-  ): SearchResult {
-    return {
-      chunkId: row.id,
-      content: row.content,
-      similarityScore,
-      keywordScore,
-      combinedScore,
-      sourceType: row.source_type,
-      sourceName: row.source_name || undefined,
-      entityType: row.entity_type || undefined,
-      entityId: row.entity_id || undefined,
-      fileId: row.file_id || undefined,
-      sessionId: row.session_id || undefined,
-      role: "context_item",
-      metadata: includeMetadata
-        ? {
-            chunkIndex: row.chunk_index,
-            chunkType: row.chunk_type,
-            tokenCount: row.token_count || undefined,
-          }
-        : undefined,
-    };
-  }
 }
 
-// ============================================================================
-// Factory Function
-// ============================================================================
-
-export function createSearchService(env: any, embedder: any): SearchService {
-  return new SearchService(env, embedder);
-}
+export function createSearchService(env: any, embedder: any): SearchService { return new SearchService(env, embedder); }

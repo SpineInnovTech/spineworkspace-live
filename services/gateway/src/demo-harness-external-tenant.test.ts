@@ -53,6 +53,18 @@ function d1(raw: SqliteDatabase) {
     },
   });
   return {
+    async batch(statements: Array<{ run(): Promise<unknown> }>) {
+      raw.exec("BEGIN");
+      try {
+        const results = [];
+        for (const item of statements) results.push(await item.run());
+        raw.exec("COMMIT");
+        return results;
+      } catch (error) {
+        raw.exec("ROLLBACK");
+        throw error;
+      }
+    },
     prepare(sql: string) {
       return {
         ...statement(sql, []),
@@ -63,6 +75,9 @@ function d1(raw: SqliteDatabase) {
 }
 
 const SECRET = "x".repeat(48);
+// SHA-256 of the exact authenticated fixture principal "demo-uat-acme".
+const EXPECTED_TENANT = "tenant-cd8232c439351a61b91f214c06cce4c83cfdc12aa086ff7a52ad489996ad82c9";
+const EXPECTED_WORKSPACE = `ws-${EXPECTED_TENANT}`;
 
 async function demoToken(sub: string, email: string): Promise<string> {
   return signJWT(
@@ -112,8 +127,8 @@ describe.skipIf(!DatabaseSync)("verified identity onboarding: non-Customer-Zero 
     const onboard = await gateway.fetch(call("/api/v1/onboarding/workspace", token, "POST"), env(raw), ctx);
     expect(onboard.status).toBe(201);
     expect(await onboard.json()).toEqual({
-      tenant_id: "tenant-demo-uat-acme",
-      workspace_id: "ws-tenant-demo-uat-acme",
+      tenant_id: EXPECTED_TENANT,
+      workspace_id: EXPECTED_WORKSPACE,
       created: true,
       role: "owner",
       // This fixture has no tenant_view_registry: Base Workbench provisioning
@@ -129,14 +144,14 @@ describe.skipIf(!DatabaseSync)("verified identity onboarding: non-Customer-Zero 
     expect(await actor.json()).toEqual({
       actor_id: "demo-uat-acme",
       actor_type: "human",
-      tenant_id: "tenant-demo-uat-acme",
-      workspace_id: "ws-tenant-demo-uat-acme",
+      tenant_id: EXPECTED_TENANT,
+      workspace_id: EXPECTED_WORKSPACE,
       roles: ["owner"],
     });
 
     const again = await gateway.fetch(call("/api/v1/onboarding/workspace", token, "POST"), env(raw), ctx);
     expect(again.status).toBe(200);
-    expect(await again.json()).toMatchObject({ tenant_id: "tenant-demo-uat-acme", created: false });
+    expect(await again.json()).toMatchObject({ tenant_id: EXPECTED_TENANT, created: false });
 
     expect(
       raw.prepare("SELECT COUNT(*) AS n FROM tenant_users WHERE tenant_id = 'iw-customer-zero'").get()

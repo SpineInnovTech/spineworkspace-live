@@ -27,11 +27,11 @@ import {
   GOVERNED_TEST_RSA_JWK,
   buildGovernedChainServices,
   buildGovernedGatewayEnv,
-  createGovernedWorkbenchDb,
   mintGovernedGatewayJwt,
   startGovernedGatewayHttpServer,
   writeGovernedE2eJwt,
 } from "./test/governed-workbench-harness";
+import { createGovernedPlaywrightLedger } from "./test/governed-playwright-ledger";
 
 const hang = process.env.GOVERNED_PLAYWRIGHT_HANG === "1";
 
@@ -41,7 +41,7 @@ describe.skipIf(!hang)("Governed Playwright gateway hang server", () => {
     const jwt = await mintGovernedGatewayJwt();
     writeGovernedE2eJwt(jwt);
 
-    const { db } = createGovernedWorkbenchDb();
+    const { db } = createGovernedPlaywrightLedger();
     const { govern, hermes } = buildGovernedChainServices();
     const env = buildGovernedGatewayEnv(db, govern, hermes, {
       delete: vi.fn(async () => {}),

@@ -10,8 +10,9 @@
  */
 
 import { Server } from "@modelcontextprotocol/sdk/server";
-import type { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
+import { JSONRPCMessageSchema, type JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
+import { JsonAdmissionError, jsonAdmissionError, readBoundedJsonObject } from "./json-admission";
 
 const DEFAULT_INIT_REQUEST: JSONRPCMessage = {
   jsonrpc: "2.0",
@@ -34,16 +35,21 @@ export async function handleMcpRequest(request: Request, server: Server): Promis
 
   let body: JSONRPCMessage;
   try {
-    body = (await request.json()) as JSONRPCMessage;
-  } catch {
+    const parsed = JSONRPCMessageSchema.safeParse(await readBoundedJsonObject(request));
+    if (!parsed.success) throw new JsonAdmissionError("invalid_request", "Send a valid JSON-RPC 2.0 message.", 400);
+    body = parsed.data;
+  } catch (error) {
+    const issue = jsonAdmissionError(error);
     return new Response(
-      JSON.stringify({ jsonrpc: "2.0", error: { code: -32700, message: "Parse error" }, id: null }),
-      { status: 400, headers: { "Content-Type": "application/json" } }
+      JSON.stringify({ jsonrpc: "2.0", error: { code: issue.code === "invalid_json" ? -32700 : -32600, message: issue.message }, id: null }),
+      { status: issue.status, headers: { "Content-Type": "application/json" } }
     );
   }
 
   const requestId = (body as any).id;
-  const isInitialize = (body as any).method === "initialize";
+  const expectsResponse = "method" in body && "id" in body;
+  const isInitialize = expectsResponse && "method" in body && body.method === "initialize";
+  const initializationId = requestId === "__internal_init__" ? "__internal_init_alternate__" : "__internal_init__";
 
   let responseMsg: JSONRPCMessage | undefined;
 
@@ -52,7 +58,7 @@ export async function handleMcpRequest(request: Request, server: Server): Promis
     close: async () => {},
     send: async (msg: JSONRPCMessage) => {
       // Capture only the response matching our request ID (ignore internal init response)
-      if ((msg as any).id === requestId) {
+      if (expectsResponse && (msg as any).id === requestId) {
         responseMsg = msg;
       }
     },
@@ -63,7 +69,7 @@ export async function handleMcpRequest(request: Request, server: Server): Promis
   // Pre-initialize if the incoming request is not initialize itself
   if (!isInitialize) {
     if (transport.onmessage) {
-      transport.onmessage(DEFAULT_INIT_REQUEST);
+      transport.onmessage({ ...DEFAULT_INIT_REQUEST, id: initializationId } as JSONRPCMessage);
     }
     // Small delay to let the server process initialization
     await new Promise((r) => setTimeout(r, 20));
@@ -73,6 +79,9 @@ export async function handleMcpRequest(request: Request, server: Server): Promis
   if (transport.onmessage) {
     transport.onmessage(body);
   }
+
+  // Notifications and responses do not have a response message to poll for.
+  if (!expectsResponse) return new Response(null, { status: 202 });
 
   // Poll for response — bounded but generous enough for tool dispatch that
   // performs real egress (vault reads, service calls) on cold starts.

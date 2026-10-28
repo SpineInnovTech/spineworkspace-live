@@ -6,7 +6,7 @@
  */
 
 import dynamic from "next/dynamic";
-import { useLayoutEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   canonicalWorkbenchMode,
@@ -50,15 +50,19 @@ import type { CanvasBlockDefinition } from "@/lib/projection-registry/registry";
 import { ApiError } from "@/lib/api-client";
 import {
   approveWorkbenchCapabilityPlan,
-  invokeInputForCapability,
+  cancelWorkbenchCapabilityPlan,
   isGovernedWorkbenchClosureComplete,
   proposeWorkbenchCapability,
   refreshWorkProjectionSurface,
   type WorkbenchApproveResponse,
+  type WorkbenchPlanDetails,
 } from "@/lib/workbench/governed-capability-flow";
 import { cn } from "@/lib/utils";
+import { CapabilityInputReview } from "./capability-input-review";
+import { usePendingCapabilityPlans, type PendingCapabilityPlan } from "@/lib/workbench/use-pending-capability-plans";
 
 function projectionPayloadMatches(
+  expected: ResolvedProjectionProfile,
   view: ResolvedWorkView,
   payload: AuthorizedProjectionPayload
 ): boolean {
@@ -67,11 +71,17 @@ function projectionPayloadMatches(
   if (!profile?.dimensions || !payload.workbench || !payload.metadata) return false;
   return (
     profile.status === "configured" &&
+    expected.status === "configured" &&
+    profile.projectionId === expected.projectionId &&
+    profile.dimensions.tenantId === expected.dimensions.tenantId &&
+    profile.dimensions.workspaceId === expected.dimensions.workspaceId &&
+    profile.dimensions.principalId === expected.dimensions.principalId &&
+    profile.dimensions.policySnapshotId === expected.dimensions.policySnapshotId &&
     Boolean(profile.projectionId) &&
     profile.projectionId === payload.workbench.projection_id &&
     profile.dimensions.tenantId === payload.workbench.tenant_id &&
     profile.dimensions.workspaceId === payload.workbench.workspace_id &&
-    payload.metadata.source_tenants.includes(payload.workbench.tenant_id) &&
+    (payload.metadata.source_tenants.length > 0 && payload.metadata.source_tenants.every((tenant) => tenant === payload.workbench.tenant_id)) &&
     Boolean(selected) &&
     selected?.id === view.id &&
     selected?.path === view.path &&
@@ -90,10 +100,14 @@ function capabilityIdForBinding(binding: ResolvedBindingDescriptor): string | nu
 
 function BindingRow({
   binding,
-  projectionId,
+  expectedViewId,
+  expectedEntityId,
+  authority,
 }: {
+  authority: { tenantId: string; workspaceId: string; principalId: string };
   binding: ResolvedBindingDescriptor;
-  projectionId?: string;
+  expectedViewId?: string;
+  expectedEntityId?: string;
 }) {
   const router = useRouter();
   const capabilityId = capabilityIdForBinding(binding);
@@ -101,41 +115,58 @@ function BindingRow({
     "idle" | "submitting" | "proposed" | "approving" | "acknowledged" | "reconciled" | "error"
   >("idle");
   const [liveMessage, setLiveMessage] = useState("");
+  const [cancellationError, setCancellationError] = useState<string | null>(null);
+  const [approvalFeedback, setApprovalFeedback] = useState<string | null>(null);
   const [planId, setPlanId] = useState<string | null>(null);
   const [closure, setClosure] = useState<WorkbenchApproveResponse | null>(null);
 
-  async function proposeExecution() {
-    if (!capabilityId || phase === "submitting") return;
-    setPhase("submitting");
-    setLiveMessage(`Proposing ${binding.label}…`);
-    setPlanId(null);
-    setClosure(null);
-    try {
-      const invokeInput = invokeInputForCapability(capabilityId, {
-        source: "work-region-slot",
-        bindingId: binding.id,
-        ...(projectionId ? { projectionId } : {}),
-      });
-      const result = await proposeWorkbenchCapability(capabilityId, invokeInput);
-      const pending = result.status === "pending_approval";
-      const nextPlanId = result.plan?.id?.trim() || null;
-      setPlanId(nextPlanId);
-      setPhase("proposed");
-      setLiveMessage(
-        pending
-          ? `${binding.label} proposed — pending approval`
-          : `${binding.label} submitted for governance`
-      );
-    } catch (error) {
-      setPhase("error");
-      setLiveMessage(
-        error instanceof ApiError ? error.message : `Could not propose ${binding.label}`
-      );
+  const [inputOpen, setInputOpen] = useState(false);
+  const [preparedPlan, setPreparedPlan] = useState<WorkbenchPlanDetails | PendingCapabilityPlan | null>(null);
+  const resumed = usePendingCapabilityPlans(capabilityId && expectedViewId ? {
+    ...authority, capabilityId, viewId: expectedViewId, entityId: expectedEntityId,
+  } : null, inputOpen || phase === "approving", preparedPlan !== null);
+  useEffect(() => {
+    if (resumed.state !== "ready") {
+      setInputOpen(false);
+      setPreparedPlan(null);
+      setPlanId(null);
+      setPhase("idle");
+      setLiveMessage(resumed.state === "error" ? "Saved actions could not be checked. Retry before proposing an action." : "Checking saved actions…");
+      return;
     }
+    const plan = resumed.plans[0];
+    setPreparedPlan(plan ?? null);
+    setPlanId(plan?.id ?? null);
+    setClosure(null);
+    setPhase(plan ? (plan.status === "pending_approval" ? "proposed" : "acknowledged") : "idle");
+    setLiveMessage(plan ? (plan.status === "pending_approval" ? "Saved action ready for review." : "This action was submitted. Verification is still pending.") : resumed.truncated ? "More saved actions need review. Refresh or contact your workspace administrator before proposing another action." : "");
+  }, [resumed.state, resumed.plans, resumed.truncated]);
+  function acceptPreparedPlan(plan: WorkbenchPlanDetails) {
+    setInputOpen(false);
+    setPreparedPlan(plan);
+    setPlanId(plan.id);
+    setClosure(null);
+    setPhase("proposed");
+    setLiveMessage(`${binding.label} proposed — pending approval`);
+  }
+
+  async function cancelExecution() {
+    if (!planId || phase !== "proposed") return;
+    setCancellationError(null);
+    setPhase("approving");
+    setLiveMessage("Cancelling pending action…");
+    try {
+      await cancelWorkbenchCapabilityPlan(planId);
+      setPreparedPlan(null); setPlanId(null); setPhase("idle");
+      setLiveMessage("Pending action cancelled.");
+    } catch {
+      setPhase("error"); setCancellationError("Cancellation was not confirmed. The saved action has been refreshed; review its status before continuing.");
+    } finally { resumed.refresh(); }
   }
 
   async function approveExecution() {
     if (!planId || phase === "approving") return;
+    setApprovalFeedback(null);
     setPhase("approving");
     setLiveMessage(`Approving ${binding.label}…`);
     try {
@@ -143,19 +174,19 @@ function BindingRow({
       setClosure(result);
       if (result.acknowledged === true && !isGovernedWorkbenchClosureComplete(result)) {
         setPhase("acknowledged");
-        setLiveMessage(
+        setApprovalFeedback(
           `${binding.label} acknowledged — verification pending (not marked complete)`
         );
         return;
       }
       if (!isGovernedWorkbenchClosureComplete(result)) {
         setPhase("error");
-        setLiveMessage(`${binding.label} approval did not reach reconciled closure`);
+        setApprovalFeedback(`${binding.label} approval did not reach reconciled closure`);
         return;
       }
       setPhase("reconciled");
       const verifiedAt = result.verification?.verified_at ?? result.verification?.verifiedAt;
-      setLiveMessage(
+      setApprovalFeedback(
         verifiedAt
           ? `${binding.label} reconciled at ${verifiedAt} — refreshing projection`
           : `${binding.label} executed and reconciled — refreshing projection`
@@ -163,9 +194,14 @@ function BindingRow({
       refreshWorkProjectionSurface(router);
     } catch (error) {
       setPhase("error");
-      setLiveMessage(
+      setApprovalFeedback(
         error instanceof ApiError ? error.message : `Could not approve ${binding.label}`
       );
+    } finally {
+      // A missing response never permits replay. Re-read the durable decision
+      // before showing approval or a new proposal again.
+      setPhase("acknowledged");
+      resumed.refresh();
     }
   }
 
@@ -187,6 +223,20 @@ function BindingRow({
             {liveMessage}
           </p>
         ) : null}
+        {approvalFeedback && <p role="status" className="mt-2 text-xs text-muted-foreground">{approvalFeedback}</p>}
+        {cancellationError && <p role="alert" className="mt-2 text-xs text-destructive">{cancellationError}</p>}
+        {resumed.state === "ready" && preparedPlan && <dl aria-label="Proposed changes" className="mt-2 space-y-1 text-xs">
+          {Object.entries(preparedPlan.review).map(([name, value]) => <div key={name} className="flex gap-2"><dt className="capitalize text-muted-foreground">{name.replace(/([a-z])([A-Z])/g, "$1 $2")}</dt><dd className="break-words">{Array.isArray(value) ? value.join(", ") : String(value)}</dd></div>)}
+        </dl>}
+        {resumed.state === "ready" && resumed.plans.length > 1 && <label className="mt-2 block text-xs">Saved action
+          <select className="ml-2 rounded border border-border bg-background p-2" value={planId ?? ""} onChange={(event) => {
+            const plan = resumed.plans.find((candidate) => candidate.id === event.target.value);
+            if (!plan) return;
+            setPreparedPlan(plan); setPlanId(plan.id); setClosure(null);
+            setPhase(plan.status === "pending_approval" ? "proposed" : "acknowledged");
+            setLiveMessage(plan.status === "pending_approval" ? "Saved action ready for review." : "This action was submitted. Verification is still pending.");
+          }}>{resumed.plans.map((plan, index) => <option key={plan.id} value={plan.id}>Action {index + 1} · {plan.status === "pending_approval" ? "Awaiting approval" : "Verification pending"}</option>)}</select>
+        </label>}
         {closure?.verification?.state ? (
           <p className="mt-1 font-mono text-[10px] text-muted-foreground">
             verification:{closure.verification.state}
@@ -207,8 +257,10 @@ function BindingRow({
           <>
             <button
               type="button"
-              onClick={() => void proposeExecution()}
+              onClick={() => setInputOpen(true)}
               disabled={
+                resumed.state !== "ready" || resumed.truncated || resumed.plans.length > 0 ||
+                planId !== null ||
                 phase === "submitting" ||
                 phase === "proposed" ||
                 phase === "approving" ||
@@ -216,13 +268,22 @@ function BindingRow({
               }
               className="min-h-9 rounded-md border border-border bg-background px-3 text-xs font-medium normal-case tracking-normal text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
             >
-              {phase === "submitting"
+              {phase === "acknowledged"
+                ? "Verification pending"
+                : phase === "error" && planId
+                  ? "Review pending action"
+                  : phase === "submitting"
                 ? "Proposing…"
                 : phase === "proposed" || phase === "approving" || phase === "reconciled"
                   ? "Proposed"
                   : "Propose execution"}
             </button>
-            {planId && phase === "proposed" ? (
+            {resumed.state === "ready" && planId && phase === "proposed" &&
+              (!preparedPlan || !("canApprove" in preparedPlan) || (preparedPlan.canCancel ?? preparedPlan.canApprove)) &&
+              <button type="button" className="min-h-9 rounded-md border border-border px-3 text-xs normal-case" onClick={() => void cancelExecution()}>Cancel pending action</button>}
+            {resumed.state === "error" && <button type="button" className="min-h-9 rounded-md border border-border px-3 text-xs normal-case" onClick={resumed.refresh}>Retry saved actions</button>}
+            {resumed.state === "ready" && planId && phase === "proposed" &&
+             (!preparedPlan || !("canApprove" in preparedPlan) || preparedPlan.canApprove) ? (
               <button
                 type="button"
                 data-testid={`approve-plan-${planId}`}
@@ -235,6 +296,9 @@ function BindingRow({
           </>
         ) : null}
       </div>
+      {inputOpen && capabilityId && <CapabilityInputReview capabilityId={capabilityId} label={binding.label}
+        expectedViewId={expectedViewId} expectedEntityId={expectedEntityId}
+        onClose={() => setInputOpen(false)} onPrepared={acceptPreparedPlan} />}
     </li>
   );
 }
@@ -242,22 +306,27 @@ function BindingRow({
 function BindingSlot({
   title,
   bindings,
-  projectionId,
+  scopeKey,
+  expectedViewId,
+  expectedEntityId,
+  authority,
 }: {
+  authority: { tenantId: string; workspaceId: string; principalId: string };
   title: string;
   bindings: readonly ResolvedBindingDescriptor[];
-  projectionId?: string;
+  scopeKey: string;
+  expectedViewId: string;
+  expectedEntityId?: string;
 }) {
   return (
     <section aria-label={title} className="space-y-4 px-6 py-8 sm:px-8">
       <h2 className="text-lg font-semibold tracking-tight text-pretty">{title}</h2>
       <p className="max-w-2xl text-sm text-muted-foreground text-pretty">
-        Declared on this projection and filtered by the resolved authority profile. Propose routes
-        through governed capability invoke — never direct Hermes.
+        Review the details before proposing an action. Approval is required before it runs.
       </p>
       <ul className="divide-y divide-border border-y border-border">
         {bindings.map((binding) => (
-          <BindingRow key={binding.id} binding={binding} projectionId={projectionId} />
+          <BindingRow key={`${scopeKey}:${binding.id}:${capabilityIdForBinding(binding)}:${expectedViewId}:${expectedEntityId ?? ""}`} binding={binding} authority={authority} expectedViewId={expectedViewId} expectedEntityId={expectedEntityId} />
         ))}
       </ul>
     </section>
@@ -539,6 +608,7 @@ export function WorkRegionSlots({
   authorityKey,
   workbenchContent,
   readyResult,
+  showModeBar = true,
 }: {
   profile: ResolvedProjectionProfile;
   view: ResolvedWorkView;
@@ -549,10 +619,15 @@ export function WorkRegionSlots({
   authorityKey: string;
   workbenchContent?: ReactNode;
   readyResult?: Extract<ProjectionRouteResult, { status: "ready" }>;
+  showModeBar?: boolean;
 }) {
+  const validProjection = projectionPayloadMatches(profile, view, authorizedPayload) &&
+    (!readyResult || (readyResult.authorityKey === authorityKey &&
+      projectionPayloadMatches(profile, view, readyResult.payload) &&
+      projectionPayloadMatches(readyResult.profile, readyResult.view, authorizedPayload)));
   useLayoutEffect(() => {
-    publishRoutedDepartmentProfile(profile);
-  }, [profile]);
+    if (validProjection) publishRoutedDepartmentProfile(profile);
+  }, [profile, validProjection]);
   const router = useRouter(),
     pathname = usePathname(),
     query = useSearchParams();
@@ -603,7 +678,9 @@ export function WorkRegionSlots({
   const L1View =
     getRuntimeDomainView(profile.projectionId ?? "", view.id) ??
     getRuntimeDomainView(profile.projectionId ?? "", view.path);
-  const hasMetrics = Boolean(activeContext?.businessContext.kpis.length);
+  // A valid Active Context may omit business alignment while other context is available.
+  const businessKpis = activeContext?.businessContext?.kpis ?? [];
+  const hasMetrics = businessKpis.length > 0;
   const unavailable: Partial<Record<WorkbenchMode, string>> = {
     ...(!L1View && !workbenchContent
       ? { workbench: "This view has no registered Workbench renderer." }
@@ -651,13 +728,13 @@ export function WorkRegionSlots({
     }
   }
   const documentBlocks: CanvasBlock[] = [
-    ...(activeContext?.businessContext.kpis.length
+    ...(businessKpis.length
       ? [
           {
             id: "context-metrics",
             type: "kpi_strip" as const,
             properties: {
-              kpis: activeContext.businessContext.kpis.map((kpi) => ({
+              kpis: businessKpis.map((kpi) => ({
                 metricKey: kpi.dimension,
                 label: kpi.label,
                 value: kpi.currentValue ?? "—",
@@ -718,15 +795,7 @@ export function WorkRegionSlots({
         "Submitted for server review. Approval, execution and reconciliation remain pending.",
     };
   }
-  function openLibrary() {
-    const destination = workbenchModePath(path, "documents");
-    if (!destination) return;
-    const url = new URL(destination, window.location.origin);
-    url.searchParams.set("library", "blocks");
-    setPendingMode("documents");
-    router.replace(url.pathname + url.search, { scroll: false });
-  }
-  if (!projectionPayloadMatches(view, authorizedPayload))
+  if (!validProjection)
     return (
       <section role="status" aria-label="Authorized projection unavailable" className="p-8">
         <h2 className="text-xl font-semibold">Authorized projection unavailable</h2>
@@ -745,14 +814,16 @@ export function WorkRegionSlots({
       payload={authorizedPayload}
       projectionId={profile.projectionId}
       isGatewayConfigured
+      activeContext={activeContext}
     >
       <div data-testid="work-region-slots" className="flex h-full min-h-0 min-w-0 flex-col">
-        <BlueprintModeBar
-          activeMode={mode}
-          onModeChange={changeMode}
-          unavailable={unavailable}
-          onOpenLibrary={openLibrary}
-        />
+        {showModeBar && (
+          <BlueprintModeBar
+            activeMode={mode}
+            onModeChange={changeMode}
+            unavailable={unavailable}
+          />
+        )}
         {query.get("workId") &&
         query.get("workId") !==
           (activeContext?.workRoot?.workId ?? profile.dimensions.activeWorkId) ? (
@@ -862,7 +933,10 @@ export function WorkRegionSlots({
                 <BindingSlot
                   title="Automations"
                   bindings={profile.workflows}
-                  projectionId={profile.projectionId ?? undefined}
+                  scopeKey={authorityKey}
+                  authority={{ tenantId: profile.dimensions.tenantId ?? "", workspaceId: profile.dimensions.workspaceId ?? "", principalId: profile.dimensions.principalId ?? "" }}
+                  expectedViewId={view.id}
+                  expectedEntityId={focal?.id}
                 />
               ) : null}
               {mode === "twin" && readyResult ? (
@@ -886,14 +960,20 @@ export function WorkRegionSlots({
             <BindingSlot
               title="Skills"
               bindings={profile.skills}
-              projectionId={profile.projectionId ?? undefined}
+              scopeKey={authorityKey}
+                  authority={{ tenantId: profile.dimensions.tenantId ?? "", workspaceId: profile.dimensions.workspaceId ?? "", principalId: profile.dimensions.principalId ?? "" }}
+                  expectedViewId={view.id}
+                  expectedEntityId={focal?.id}
             />
           ) : null}
           {profile.agents.length ? (
             <BindingSlot
               title="Agents"
               bindings={profile.agents}
-              projectionId={profile.projectionId ?? undefined}
+              scopeKey={authorityKey}
+                  authority={{ tenantId: profile.dimensions.tenantId ?? "", workspaceId: profile.dimensions.workspaceId ?? "", principalId: profile.dimensions.principalId ?? "" }}
+                  expectedViewId={view.id}
+                  expectedEntityId={focal?.id}
             />
           ) : null}
           {profile.interactionPolicy.controls.length ? <TwinOodaSlot profile={profile} /> : null}

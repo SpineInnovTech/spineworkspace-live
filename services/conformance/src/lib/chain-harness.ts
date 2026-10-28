@@ -32,6 +32,7 @@ export const SALESFORCE_CONNECTION = {
   provider: "salesforce",
   granted_scopes: JSON.stringify(["api", "refresh_token"]),
   status: "healthy",
+  authorization_status: "active",
   owner_actor_id: null,
   last_checked_at: null,
 };
@@ -45,6 +46,7 @@ export const SPINE_PROOF_CONNECTION = {
   provider: "spine",
   granted_scopes: JSON.stringify([]),
   status: "healthy",
+  authorization_status: "active",
   owner_actor_id: null,
   last_checked_at: null,
 };
@@ -57,6 +59,9 @@ export const SPINE_PROOF_CONNECTION = {
 // as one store because the queries never overlap.
 
 interface ChainTables {
+  tenant_users: Record<string, unknown>[];
+  workspaces: Record<string, unknown>[];
+  tenant_integrations: Record<string, unknown>[];
   tenant_connections: Record<string, unknown>[];
   governance_policy_snapshots: Record<string, unknown>[];
   execution_plans: Record<string, unknown>[];
@@ -68,6 +73,9 @@ interface ChainTables {
 
 export class ChainDb implements D1Like {
   readonly tables: ChainTables = {
+    tenant_users: [],
+    workspaces: [],
+    tenant_integrations: [],
     tenant_connections: [],
     governance_policy_snapshots: [],
     execution_plans: [],
@@ -76,6 +84,17 @@ export class ChainDb implements D1Like {
     execution_idempotency: [],
     execution_reconciliations: [],
   };
+
+  /** Explicit human membership fixture, separate from connection registration. */
+  seedHumanAuthority(tenantId: string, workspaceId: string, actorIds: string[]): void {
+    this.tables.workspaces.push({ id: workspaceId, tenant_id: tenantId, created_at: "2026-01-01T00:00:00Z" });
+    for (const actorId of new Set(actorIds)) {
+      this.tables.tenant_users.push({
+        id: `membership:${tenantId}:${actorId}`, principal_id: actorId,
+        tenant_id: tenantId, role: "Manager", status: "active",
+      });
+    }
+  }
 
   seedConnection(row: Record<string, unknown>): void {
     this.tables.tenant_connections.push(row);
@@ -185,6 +204,22 @@ class ChainStatement implements D1StatementLike {
   private async select(): Promise<Record<string, unknown>[]> {
     const sql = normalize(this.query);
 
+    if (sql.includes("from tenant_users")) {
+      const [tenantId, principalId, legacyId] = this.bindings;
+      return this.tables.tenant_users.filter(row => row.tenant_id === tenantId && row.status === "active" &&
+        (row.principal_id === principalId || ((!row.principal_id) && row.id === legacyId)));
+    }
+    if (sql.includes("from workspaces")) {
+      return this.tables.workspaces.filter(row => row.tenant_id === this.bindings[0])
+        .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).slice(0, 1);
+    }
+    if (sql.includes("from tenant_integrations")) {
+      return this.tables.tenant_integrations.filter(row => row.tenant_id === this.bindings[0]);
+    }
+    if (sql.startsWith("select authorization_status from tenant_connections")) {
+      const [tenantId, workspaceId, id] = this.bindings;
+      return this.tables.tenant_connections.filter(row => row.tenant_id === tenantId && row.workspace_id === workspaceId && row.id === id);
+    }
     if (sql.includes("from tenant_connections")) {
       // Connector re-verification looks a connection up by (id, tenant).
       // Governance resolution lists connections by (tenant, workspace) with
@@ -285,6 +320,10 @@ export class ProviderTransport {
     const [, connectionId, kind, key] = match;
     const decodedKey = decodeURIComponent(key);
 
+    if (request.headers.get("x-service-secret") !== SERVICE_SECRET ||
+        !request.headers.get("x-tenant-id") || !request.headers.get("x-workspace-id")) {
+      return Response.json({ error: "fixture_transport_authority_missing" }, { status: 403 });
+    }
     if (this.mode === "unreachable") throw new Error("provider transport unreachable");
 
     if (kind === "operations" && request.method === "POST") {
@@ -325,6 +364,7 @@ export class ProviderTransport {
           });
         }
         return Response.json({
+          acknowledged: true,
           id: anchor,
           provider_reference: anchor,
           proofAnchor: anchor,
@@ -343,13 +383,24 @@ export class ProviderTransport {
             : {}),
         });
       }
-      return Response.json({ id: accountId, provider_reference: accountId });
+      return Response.json({ acknowledged: true, id: accountId, provider_reference: accountId });
     }
 
     if (kind === "records" && request.method === "GET") {
       const record = this.records.get(decodedKey);
       if (!record) return Response.json({ error: "not_found" }, { status: 404 });
-      return Response.json(record);
+      // The fixture reads its independently held provider state, never echoes
+      // approved assertions. An ACK-only write leaves the seeded record unchanged.
+      const toolId = request.headers.get("x-tool-capability-id");
+      const provider = toolId === "spine.proof.echo@1" ? "spine" :
+        toolId === "salesforce.account.update@3" || toolId === "salesforce.account.read@3" ? "salesforce" : null;
+      if (!provider) return Response.json({ error: "unsupported_fixture_tool" }, { status: 409 });
+      return Response.json({ record, observation: {
+        source: "provider_read_back", provider,
+        tenant_id: request.headers.get("x-tenant-id"), workspace_id: request.headers.get("x-workspace-id"),
+        connection_id: decodeURIComponent(connectionId), target_id: decodedKey,
+        observed_at: new Date().toISOString(),
+      } });
     }
 
     return Response.json({ error: "method_not_allowed" }, { status: 405 });
@@ -416,7 +467,7 @@ export function actorHeaders(overrides: Record<string, string> = {}): Record<str
     "x-service-secret": SERVICE_SECRET,
     "x-actor-id": ACTOR,
     "x-actor-type": "human",
-    "x-actor-roles": "Member",
+    "x-actor-roles": "Manager",
     "x-actor-permissions": "capability.execute",
     "x-tenant-id": TENANT,
     "x-workspace-id": WORKSPACE,

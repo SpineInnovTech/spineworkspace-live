@@ -1,17 +1,6 @@
-import type { Metadata } from "next";
-import { SpineSelfOrganizingLanding } from "@/components/spine-self-organizing-landing";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "SpineWorkspace — The Self-Organizing Workspace | SpineWorkspace",
-  description:
-    "SpineWorkspace assembles the exact context, data, and governed actions you need based on your role, your domain, and what is happening right now. Not a dashboard. A compiled projection of work.",
-  openGraph: {
-    title: "SpineWorkspace — The Self-Organizing Workspace",
-    description:
-      "One spine. Every operation. Governed. SpineWorkspace assembles the exact context, data, and governed actions you need based on your role, your domain, and what is happening right now.",
-  },
-};
-
+/** Marketing owns the public site; the app root enters the guarded workspace. */
 export default function Home() {
-  return <SpineSelfOrganizingLanding />;
+  redirect("/workspace/my-work");
 }

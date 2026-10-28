@@ -9,12 +9,9 @@ workers_dev = false
 # Environments
 [env.external-users]
 name = "spineworkspace-external-users"
-routes = [
-  { pattern = "app.spineworkspace.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" },
-  { pattern = "api.spineworkspace.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" },
-  { pattern = "mcp.spineworkspace.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" },
-  { pattern = "*.spineworkspace.com/*", zone_id = "${CLOUDFLARE_ZONE_ID_EXTERNAL_USERS}" }
-]
+# No public routes. Each spineworkspace.com host already has one owner:
+# marketing (apex, www, solution doors), web (app, onboarding, activation,
+# platform, marketplace, connector), gateway (gateway, auth), mcp-connector (mcp).
 
 # KV Namespace (External Users - Multi-region)
 [[kv_namespaces]]

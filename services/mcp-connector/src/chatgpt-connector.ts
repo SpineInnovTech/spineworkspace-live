@@ -1,14 +1,14 @@
 /**
- * ChatGPT reaches Spine through the gateway custom connector. That host is
- * not behind Cloudflare Access. The marketplace listing later uses the MCP
- * host directly. Neither mode lists ChatGPT's private tools.
+ * ChatGPT custom connectors and marketplace installations use the same
+ * canonical MCP resource. Installation state never changes the public endpoint.
+ * Neither mode lists ChatGPT's private tools.
  *
  * Hosts are never hardcoded here. They come from the config fabric
  * (config/platform-bindings.yaml url_rules → deployment_env_map):
- *   gateway_url → GATEWAY_URL      (custom connector server)
- *   mcp_url     → MCP_GATEWAY_URL  (direct marketplace server)
+ *   mcp_url     → MCP_GATEWAY_URL  (canonical MCP resource)
  *   auth_url    → AUTH_ORIGIN      (OAuth authorization server)
- * A missing binding is reported in `unconfigured`, never silently filled.
+ * Existing OAuth resource/issuer vars are authoritative fallbacks when the
+ * config-fabric aliases are absent. Missing or conflicting bindings stay unavailable.
  */
 
 export type ChatgptConnectionMode = "custom" | "direct";
@@ -18,6 +18,8 @@ export interface ChatgptConnectorUrlBindings {
   GATEWAY_URL?: string;
   MCP_GATEWAY_URL?: string;
   AUTH_ORIGIN?: string;
+  OAUTH_RESOURCE?: string;
+  OAUTH_ISSUER?: string;
 }
 
 export function chatgptConnectionMode(marketplaceStatus?: string | null): ChatgptConnectionMode {
@@ -25,8 +27,20 @@ export function chatgptConnectionMode(marketplaceStatus?: string | null): Chatgp
 }
 
 function origin(value: string | undefined): string | null {
-  const v = (value ?? "").trim().replace(/\/$/, "");
-  return v.length > 0 ? v : null;
+  if (!value?.trim()) return null;
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || url.pathname !== "/") return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+function boundOrigin(alias: string | undefined, authority: string | undefined): string | null {
+  const selected = origin(alias ?? authority);
+  if (authority !== undefined && selected !== origin(authority)) return null;
+  return selected;
 }
 
 export function chatgptConnectorDescriptor(
@@ -36,16 +50,12 @@ export function chatgptConnectorDescriptor(
   } = {}
 ) {
   const connection = chatgptConnectionMode(input.marketplaceStatus);
-  const gateway = origin(input.bindings?.GATEWAY_URL);
-  const mcp = origin(input.bindings?.MCP_GATEWAY_URL);
-  const auth = origin(input.bindings?.AUTH_ORIGIN);
+  const mcp = boundOrigin(input.bindings?.MCP_GATEWAY_URL, input.bindings?.OAUTH_RESOURCE);
+  const auth = boundOrigin(input.bindings?.AUTH_ORIGIN, input.bindings?.OAUTH_ISSUER);
 
-  const customMcpUrl = gateway ? `${gateway}/mcp` : null;
-  const directMcpUrl = mcp ? `${mcp}/mcp` : null;
-  const mcpUrl = connection === "direct" ? directMcpUrl : customMcpUrl;
+  const mcpUrl = mcp ? `${mcp}/mcp` : null;
 
   const unconfigured = [
-    ...(gateway ? [] : ["GATEWAY_URL"]),
     ...(mcp ? [] : ["MCP_GATEWAY_URL"]),
     ...(auth ? [] : ["AUTH_ORIGIN"]),
   ];
@@ -61,17 +71,17 @@ export function chatgptConnectorDescriptor(
       channel: "chatgpt",
       status: connection === "direct" ? "published" : "unpublished",
       direct_when: "active",
-      direct_mcp_url: directMcpUrl,
+      direct_mcp_url: mcpUrl,
     },
     custom_connector: {
       name: "Spine Network",
-      server_url: customMcpUrl,
+      server_url: mcpUrl,
       authentication: "oauth",
     },
     ...(unconfigured.length > 0 ? { unconfigured } : {}),
     instructions:
       connection === "custom"
-        ? "Add the gateway server URL as a ChatGPT custom connector. Do not use the direct MCP host; Cloudflare Access blocks it. After the marketplace listing is published and the installation is active, use the direct MCP URL instead."
-        : "The ChatGPT marketplace installation is active. Use the direct MCP URL. Do not add another custom connector.",
+        ? "Add the server URL as a ChatGPT custom connector and sign in to SpineWorkspace."
+        : "The ChatGPT marketplace installation is active. Use the same MCP server URL.",
   };
 }

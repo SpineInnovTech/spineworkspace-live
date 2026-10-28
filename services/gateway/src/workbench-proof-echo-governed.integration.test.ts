@@ -104,6 +104,7 @@ describe("spine.proof.echo governed approve", () => {
   it("records proof echo through Govern → Hermes without Nango", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: TENANT, workspaceId: WORKSPACE,
       capabilityId: "spine.proof.echo",
       runtimeManifestVersion: manifestVersion(),
       adapter: "nango" as const,
@@ -136,6 +137,7 @@ describe("spine.proof.echo governed approve", () => {
     );
 
     const chainDb = new ChainDb();
+  chainDb.seedHumanAuthority(TENANT, WORKSPACE, [ACTOR]);
     chainDb.seedConnection({
       ...SPINE_PROOF_CONNECTION,
       tenant_id: TENANT,

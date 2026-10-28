@@ -52,7 +52,9 @@ export type AuthorityFailureCode =
   | "decision_expired"
   | "approval_token_required"
   | "approval_token_rejected"
-  | "duplicate_execution";
+  | "duplicate_execution"
+  | "execution_authority_revoked"
+  | "execution_authority_unavailable";
 
 export class AuthorityError extends Error {
   constructor(
@@ -109,6 +111,8 @@ export interface VerifyAuthorityInput {
   readonly approvalSecret: string;
   readonly executionId?: string;
   readonly now?: Date;
+  /** Trusted fresh authority check after token validation, before dispatch claim. */
+  readonly preDispatch?: (authority: VerifiedAuthority) => Promise<void>;
 }
 
 /**
@@ -195,6 +199,9 @@ export async function verifyAuthorizedCommand(
   }
 
   // ── Governance decision validity ─────────────────────────────────────────
+  if (!["allowed", "approval_required", "bounded_delegation", "denied", "blocked"].includes(decision.decision)) {
+    throw new AuthorityError("decision_blocked", "Governance decision has an invalid outcome");
+  }
   if (decision.decision === "denied") {
     throw new AuthorityError("decision_denied", "Governance denied this action", {
       reasonCodes: decision.reasonCodes,
@@ -225,8 +232,9 @@ export async function verifyAuthorizedCommand(
         decision,
         planHash: plan.planHash,
         connectionId: command.connectionId,
+        beforeConsume: input.preDispatch ? (claims) => input.preDispatch!({ plan, decision, approval: claims, executionId }) : undefined,
         replayStore: input.replayStore,
-        now,
+        now: input.now,
       });
     } catch (error) {
       if (error instanceof ApprovalError) {
@@ -238,6 +246,11 @@ export async function verifyAuthorizedCommand(
       }
       throw error;
     }
+  }
+
+  if (!approval) await input.preDispatch?.({ plan, decision, approval, executionId });
+  if (isDecisionExpired(decision, input.now ?? new Date())) {
+    throw new AuthorityError("decision_expired", "Governance decision expired during authority verification");
   }
 
   // ── Replay / idempotency ─────────────────────────────────────────────────

@@ -2,8 +2,10 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   SUPERMEMORY_CONTAINER_TAG,
+  SUPERMEMORY_NAMESPACE,
   buildSupermemorySummaryCard,
   formatHandoffMarkdown,
+  pushHandoffToSupermemory,
   scanRedactionViolations,
 } from "./agent-continuity.mjs";
 
@@ -43,9 +45,56 @@ describe("Development Agent Continuity CLI & Redaction Guardrails", () => {
       gates: "31/31 pass",
       openItems: "Next agent continues from LATEST-HANDOFF.md",
     });
-    assert.equal(card.containerTag, SUPERMEMORY_CONTAINER_TAG);
-    assert.equal(card.customId, "dev-handoff-2026-10-25-kiro-3f90b45ea2b2");
+    assert.equal(card.namespace, SUPERMEMORY_NAMESPACE);
+    assert.equal(SUPERMEMORY_CONTAINER_TAG, SUPERMEMORY_NAMESPACE);
+    assert.equal(card.id, "dev-handoff-2026-10-25-kiro-3f90b45ea2b2");
+    assert.equal(card.taskType, "memory");
+    assert.equal(card.dreaming, "instant");
     assert.equal(card.metadata.curated, true);
     assert.equal(card.metadata.host, "kiro");
+  });
+
+  it("pushHandoffToSupermemory skips without API key", async () => {
+    const doc = buildSupermemorySummaryCard({
+      host: "cursor",
+      timestamp: "2026-10-26T00:00:00Z",
+      branch: "dev",
+      headSha: "abc123",
+      goal: "g",
+      decisions: "d",
+      gates: "ok",
+      openItems: "none",
+    });
+    const result = await pushHandoffToSupermemory(doc, undefined);
+    assert.equal(result.skipped, true);
+  });
+
+  it("pushHandoffToSupermemory posts v5 document ingest", async () => {
+    const doc = buildSupermemorySummaryCard({
+      host: "cursor",
+      timestamp: "2026-10-26T00:00:00Z",
+      branch: "dev",
+      headSha: "abc123def456",
+      goal: "g",
+      decisions: "d",
+      gates: "ok",
+      openItems: "none",
+    });
+    let capturedUrl = "";
+    let capturedBody = null;
+    const mockFetch = async (url, init) => {
+      capturedUrl = url;
+      capturedBody = JSON.parse(init.body);
+      return {
+        ok: true,
+        json: async () => ({ id: doc.id, status: "queued" }),
+      };
+    };
+    const result = await pushHandoffToSupermemory(doc, "test-key", mockFetch);
+    assert.equal(result.ok, true);
+    assert.ok(capturedUrl.includes("/ns/spineworkspace/document"));
+    assert.equal(capturedBody.id, doc.id);
+    assert.equal(capturedBody.taskType, "memory");
+    assert.equal(capturedBody.dreaming, "instant");
   });
 });

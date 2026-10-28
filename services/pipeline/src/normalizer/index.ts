@@ -1,3 +1,4 @@
+import { createCanonicalSql, hasCanonicalDatabase } from "../canonical/sql-client";
 /**
  * Normalizer Service - 8-Stage Pipeline (KT Note §7)
  *
@@ -34,6 +35,8 @@
  * - SIGNAL_QUEUE: Real-time signal broadcast (optional)
  */
 
+import { stageHostObservation } from "../host-observation-staging";
+import { isAiOrigin } from "../memory-promoter";
 import {
   resolveTenantAdaptiveSchema,
   getAllowedFieldSetForEntity,
@@ -63,6 +66,7 @@ import {
   type ValidationError,
 } from "@spineworkspace/types";
 export interface Env {
+  HYPERDRIVE?: { connectionString?: string };
   PIPELINE_QUEUE: Queue;
   KNOWLEDGE_QUEUE: Queue;
   ACCELERATOR_QUEUE: Queue;
@@ -147,6 +151,11 @@ export interface PipelineMessage {
     synced_at?: string;
     /** Record identity for dedup (from PipelineQueueMessage) */
     identity?: RecordIdentity;
+    flow_type?: string;
+    actor_id?: string;
+    workspace_id?: string;
+    host?: string | null;
+    provider?: string;
   };
 }
 
@@ -392,6 +401,25 @@ export default {
       const startTime = Date.now();
 
       try {
+        // A host/AI observation is not a provider extract. Enforce Flow C before
+        // any stage can write operational or canonical business entities.
+        const executionOutcome =
+          payload.source_type === "execution_outcome" || (payload.stage as string) === "normalize";
+        const flowC = isAiOrigin({
+          tenant_id: payload.tenant_id,
+          entity_id: String(payload.payload._source_id || payload.payload.source_id || ""),
+          entity_type: String(payload.payload._entity_type || ""),
+          source: payload.source,
+          data: {
+            ...payload.payload,
+            flow_type: payload.payload.flow_type ?? payload.metadata.flow_type,
+          },
+        });
+        if (payload.source_type === "host_observation" || (!executionOutcome && flowC)) {
+          await stageHostObservation(env.D1 || env.CACHE_DB, payload);
+          msg.ack();
+          continue;
+        }
         // Dedicated execution-outcome path: Hermes promotion envelopes are
         // reconciled outcomes, not provider entities — they must never enter
         // generic entity classification (analyze/classify) or the entity
@@ -526,7 +554,7 @@ export async function persistHostPush(msg: PipelineMessage, env: Env): Promise<v
   }
 
   const name = String(msg.payload.title || msg.payload.name || sourceId);
-  const neonSql = (await import("@neondatabase/serverless")).neon(databaseUrl);
+  const neonSql = await createCanonicalSql(env);
   const writer = new CanonicalSpineWriter(neonSql, env.CANONICAL_SPINE_DB);
   const written = await writer.write(
     {
@@ -569,7 +597,11 @@ export async function persistHostPush(msg: PipelineMessage, env: Env): Promise<v
       name,
       msg.source,
       sourceId,
-      JSON.stringify({ title: name, body: msg.payload.body ?? null, host: msg.payload.host ?? null }),
+      JSON.stringify({
+        title: name,
+        body: msg.payload.body ?? null,
+        host: msg.payload.host ?? null,
+      }),
       JSON.stringify({
         trace_id: msg.metadata.trace_id,
         source_type: sourceType,
@@ -621,7 +653,7 @@ export async function handleExecutionOutcome(msg: PipelineMessage, env: Env): Pr
     return;
   }
 
-  if (!env.DATABASE_URL) {
+  if (!hasCanonicalDatabase(env)) {
     await writeQuarantine(
       env,
       msg,
@@ -633,9 +665,7 @@ export async function handleExecutionOutcome(msg: PipelineMessage, env: Env): Pr
   }
 
   try {
-    const neonSql = (await import("@neondatabase/serverless")).neon(
-      (await resolveDatabaseUrl(env)) as string
-    );
+    const neonSql = await createCanonicalSql(env);
     const { ContinuityRunCanonicalWriter } = await import("../canonical/work-continuity-writer");
     const writer = new ContinuityRunCanonicalWriter(neonSql as never, env.D1);
     const now = new Date().toISOString();
@@ -1461,11 +1491,9 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   // Write to canonical spine_entities/relationships/timeline tables.
   // Neon PostgreSQL is the single source of truth (canonical SSOT).
   // D1 is the best-effort edge cache for fast reads — written but never fatal.
-  if (env.DATABASE_URL) {
+  if (hasCanonicalDatabase(env)) {
     try {
-      const neonSql = (await import("@neondatabase/serverless")).neon(
-        (await resolveDatabaseUrl(env)) as string
-      );
+      const neonSql = await createCanonicalSql(env);
 
       const canonicalResult = await writeSectorizedCanonical(
         {

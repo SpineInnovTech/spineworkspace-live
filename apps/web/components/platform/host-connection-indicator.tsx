@@ -156,8 +156,8 @@ export function HostConnectionIndicator() {
             className={cn(
               "rounded-full px-1.5 py-0.2 text-[10px] font-bold uppercase tracking-wider",
               isProven
-                ? "bg-[#04844B]/15 text-[#04844B]"
-                : "bg-[#0176D3]/15 text-[#0176D3]"
+                ? "bg-[#04844B]/15 text-[#035B34]"
+                : "bg-[#0176D3]/15 text-[#005A9E]"
             )}
           >
             {isProven ? "Proof Reconciled" : activeHost ? "Host reported" : "Not connected"}

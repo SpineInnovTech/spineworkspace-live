@@ -30,7 +30,7 @@ import {
   resolveRuntimeBindings,
 } from "./runtime-wiring";
 
-const actor = { tenantId: "tenant-a", userId: "user-a", role: "member" };
+const actor = { tenantId: "tenant-a", workspaceId: "wsp_tenant-a", userId: "user-a", role: "member" };
 
 interface SpineEntityRow {
   id: string;
@@ -343,6 +343,7 @@ describe("Workbench Capability Fabric", () => {
   it("refuses a capability that is not on the governed chain instead of calling Nango", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "slack.message.send",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -399,6 +400,7 @@ describe("Workbench Capability Fabric", () => {
   it("records the execution outcome on the shared substrate without marking it verified", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "slack.message.send",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -454,6 +456,7 @@ describe("Workbench Capability Fabric", () => {
   it("records a failure outcome when provider execution fails", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "slack.message.send",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -511,6 +514,7 @@ describe("Workbench Capability Fabric", () => {
   it("does not execute a signed plan when its configured connection is no longer active", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "slack.message.send",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -571,6 +575,7 @@ describe("Workbench Capability Fabric", () => {
   it("fails closed when a stored plan has been modified", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "slack.message.send",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -620,6 +625,7 @@ describe("Workbench Capability Fabric", () => {
   it("does not let an unrelated member approve another human's plan", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "slack.message.send",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -672,6 +678,7 @@ describe("Workbench Capability Fabric", () => {
   it("never returns terminal reconciled success from provider acknowledgement alone", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "slack.message.send",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -736,6 +743,7 @@ describe("Workbench Capability Fabric", () => {
     const observedAt = new Date(Date.now() + 5_000).toISOString();
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "salesforce.account.update",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -825,6 +833,7 @@ describe("Workbench Capability Fabric", () => {
     const preparedAt = new Date().toISOString();
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "salesforce.account.update",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -965,7 +974,54 @@ describe("Workbench Capability Fabric", () => {
     const body = (await response?.json()) as any;
     expect(body.ok).toBe(true);
     expect(body.receipt.id).toBe("audit_exe_test_01");
-    expect(body.receipt.reconciled).toBe(true);
+    expect(body.receipt.reconciled).toBe(false);
+  });
+
+  it.each(["authorized", "running", "success", "reconciled"])("never infers reconciliation from run status %s without closure", async status => {
+    const { db } = createDb({ actionRun: { id: "run-1", tenant_id: actor.tenantId, status, result: "{}" } });
+    const response = await routeWorkbenchCapabilityRequest(new Request("https://app.spineworkspace.com/api/v1/workbench/action-audit/run-1"), { DB: db as any }, actor);
+    expect(await response?.json()).toMatchObject({ receipt: { status, reconciled: false } });
+  });
+
+  const verifiedClosure = {
+    status: "reconciled", reconciled: true, evidence_entity: "evidence-1",
+    verification: { state: "reconciled", reconciliation_id: "reconciliation-1", expected: 1, matched: 1, verified_at: "2026-10-27T12:00:00Z" },
+  };
+  it.each(["authorized", "running", "failed"])("does not attach a verified closure to a noncompleted run (%s)", async status => {
+    const { db } = createDb({ actionRun: { id: "run-1", tenant_id: actor.tenantId, status, result: JSON.stringify({ closure: verifiedClosure }) } });
+    const response = await routeWorkbenchCapabilityRequest(new Request("https://app.spineworkspace.com/api/v1/workbench/action-audit/run-1"), { DB: db as any }, actor);
+    expect(await response?.json()).toMatchObject({ receipt: { status, reconciled: false } });
+  });
+  it("reads a durable closure through the tenant-bound audit plan and deterministically selects its latest run", async () => {
+    const { db, calls } = createDb({
+      actionAudit: { id: "audit-1", tenant_id: actor.tenantId, action: "workbench_capability.executed", entity_id: "plan-1" },
+      actionRun: { id: "run-1", tenant_id: actor.tenantId, plan_id: "plan-1", status: "success", result: JSON.stringify({ closure: verifiedClosure }) },
+    });
+    const response = await routeWorkbenchCapabilityRequest(new Request("https://app.spineworkspace.com/api/v1/workbench/action-audit/audit-1"), { DB: db as any }, actor);
+    expect(await response?.json()).toMatchObject({ receipt: { reconciled: true } });
+    const lookup = calls.find(call => call.sql.includes("FROM action_runs"));
+    expect(lookup?.binds).toEqual(["audit-1", "plan-1", actor.tenantId]);
+    expect(lookup?.sql).toContain("ORDER BY created_at DESC, id DESC");
+  });
+  it.each([
+    { ...verifiedClosure, reconciled: false },
+    { ...verifiedClosure, evidence_entity: null },
+    { ...verifiedClosure, verification: { ...verifiedClosure.verification, verified_at: "invalid" } },
+    { ...verifiedClosure, verification: { ...verifiedClosure.verification, matched: 0 } },
+    { ...verifiedClosure, verification: { ...verifiedClosure.verification, expected: 0, matched: 0 } },
+    { ...verifiedClosure, verification: { ...verifiedClosure.verification, state: "unverifiable" } },
+    { ...verifiedClosure, verification: { ...verifiedClosure.verification, reconciliation_id: "" } },
+    null,
+  ])("keeps incomplete persisted evidence unverified (%j)", async closure => {
+    const { db } = createDb({ actionRun: { id: "run-1", tenant_id: actor.tenantId, status: "success", result: JSON.stringify({ closure }) } });
+    const response = await routeWorkbenchCapabilityRequest(new Request("https://app.spineworkspace.com/api/v1/workbench/action-audit/run-1"), { DB: db as any }, actor);
+    expect(await response?.json()).toMatchObject({ receipt: { reconciled: false } });
+  });
+  it("does not reinterpret another kind of audit entity as a Workbench plan", async () => {
+    const { db, calls } = createDb({ actionAudit: { id: "audit-1", action: "other.executed", entity_id: "foreign-plan" } });
+    const response = await routeWorkbenchCapabilityRequest(new Request("https://app.spineworkspace.com/api/v1/workbench/action-audit/audit-1"), { DB: db as any }, actor);
+    expect(await response?.json()).toMatchObject({ receipt: { reconciled: false } });
+    expect(calls.find(call => call.sql.includes("FROM action_runs"))?.binds).toEqual(["audit-1", "audit-1", actor.tenantId]);
   });
 
   it("returns 404 when action_audit record does not exist in tenant ledger", async () => {

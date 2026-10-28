@@ -93,6 +93,9 @@ function isHistoricalEpisodicMetadata(metadata: unknown): boolean {
 export async function searchSupermemoryHistorical(
   options: SupermemoryRecallOptions
 ): Promise<SupermemoryRecallResult> {
+  if (!options.tenantId.trim() || !options.userId?.trim()) {
+    return { hits: [], skipped: true, reason: "Historical recall requires a participant" };
+  }
   const fetchImpl = options.fetchImpl ?? fetch;
   const containerTag = options.containerTag ?? DEFAULT_CONTAINER_TAG;
   const limit = options.limit ?? 4;
@@ -109,7 +112,11 @@ export async function searchSupermemoryHistorical(
       chunkThreshold: 0.6,
       containerTags: buildSupermemoryContainerTags(containerTag, options.tenantId, options.userId),
       filters: {
-        AND: [{ key: "authority", value: SUPERMEMORY_HISTORICAL_AUTHORITY, negate: false }],
+        AND: [
+          { key: "authority", value: SUPERMEMORY_HISTORICAL_AUTHORITY, negate: false },
+          { key: "tenantId", value: options.tenantId, negate: false },
+          { key: "userId", value: options.userId, negate: false },
+        ],
       },
     }),
   });
@@ -133,9 +140,11 @@ export async function searchSupermemoryHistorical(
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
     const record = entry as Record<string, unknown>;
     const metadata = record.metadata ?? record.documentMetadata ?? record.docMetadata;
-    if (metadata !== undefined && !isHistoricalEpisodicMetadata(metadata)) {
-      continue;
-    }
+    // Tags may have provider-specific OR semantics and sanitization collisions.
+    // Exact metadata is the identity fence both in the query and in its result.
+    if (!isHistoricalEpisodicMetadata(metadata)) continue;
+    const scope = metadata as Record<string, unknown>;
+    if (scope.tenantId !== options.tenantId || scope.userId !== options.userId) continue;
     const text = extractHitText(record);
     if (!text) continue;
     hits.push({

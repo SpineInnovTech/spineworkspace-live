@@ -48,6 +48,17 @@ describe("canvasNodesFromPayload", () => {
     expect(nodes[0]?.x).toBeLessThan(nodes[1]?.x ?? Infinity);
   });
 
+  it("uses canonical relationship fields and excludes edges outside the readable slice", () => {
+    const nodes = canvasNodesFromPayload({ workbench: {
+      entities: { account: [{ id: "a", name: "Account" }, { id: "b", name: "Renewal" }] },
+      relationships: [
+        { source_entity_id: "a", target_entity_id: "b", source_id: "wrong", target_id: "wrong" },
+        { source_entity_id: "a", target_entity_id: "outside" },
+      ],
+    } } as any);
+    expect(nodes[0]?.connections).toEqual(["b"]);
+  });
+
   it("prefers entityHint bucket when present", () => {
     const nodes = canvasNodesFromPayload(
       {

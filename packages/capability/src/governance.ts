@@ -44,6 +44,8 @@ export interface GovernanceDecision {
   readonly workspaceId: string;
   readonly actorId: string;
   readonly policySnapshotId: string;
+  /** Canonical policy contents; legacy decisions without it must be prepared again. */
+  readonly policySnapshotHash?: string;
   readonly evidenceRequirements: readonly string[];
   readonly executionPlanId: string;
   readonly planHash: string;
@@ -218,6 +220,7 @@ export async function evaluate(input: GovernanceInput): Promise<GovernanceDecisi
           ? delegation.sort()
           : allowed.sort();
 
+  const policyHash = await hashPolicySnapshot(policy);
   const issuedAt = now.toISOString();
   const expiresAt =
     decision === "blocked" || decision === "denied"
@@ -229,6 +232,7 @@ export async function evaluate(input: GovernanceInput): Promise<GovernanceDecisi
     `gdc_${await contentHash({
       planHash: plan.planHash,
       policySnapshotId: policy.id,
+      policySnapshotHash: policyHash,
       actorId: actor.actorId,
       decision,
       reasonCodes,
@@ -246,6 +250,7 @@ export async function evaluate(input: GovernanceInput): Promise<GovernanceDecisi
     workspaceId: plan.workspaceId,
     actorId: plan.actorId,
     policySnapshotId: policy.id,
+    policySnapshotHash: policyHash,
     evidenceRequirements: Object.freeze([...policy.evidenceRequirements]),
     executionPlanId: plan.id,
     planHash: plan.planHash,
@@ -256,7 +261,13 @@ export async function evaluate(input: GovernanceInput): Promise<GovernanceDecisi
 
 export function isDecisionExpired(decision: GovernanceDecision, now: Date = new Date()): boolean {
   if (!decision.expiresAt) return true;
-  return new Date(decision.expiresAt).getTime() <= now.getTime();
+  const expiry = new Date(decision.expiresAt).getTime();
+  return !Number.isFinite(expiry) || !Number.isFinite(now.getTime()) || expiry <= now.getTime();
+}
+
+/** Identity/version labels alone do not make mutable policy contents immutable. */
+export function hashPolicySnapshot(policy: PolicySnapshot): Promise<string> {
+  return contentHash(policy);
 }
 
 export function canApprove(actor: ActorContext, policy: PolicySnapshot): boolean {
@@ -273,5 +284,17 @@ export function policySnapshot(
     ...merged,
     id: overrides.id ?? `pol_${tenantId}_v${merged.version}`,
     tenantId,
+  });
+}
+
+/** One local BFF policy contract, shared by preparation and approval hashing. */
+export const LOCAL_GOVERNANCE_APPROVER_ROLES: readonly string[] = Object.freeze([
+  "owner", "admin", "approver", "manager", "role:founder", "role:bizops", "role:owner", "role:admin",
+]);
+
+export function localGovernancePolicySnapshot(tenantId: string): PolicySnapshot {
+  return policySnapshot(tenantId, {
+    id: `pol_${tenantId}_live`,
+    approverRoles: LOCAL_GOVERNANCE_APPROVER_ROLES,
   });
 }

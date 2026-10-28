@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { estateProjectionLabels } from "@spineworkspace/workbench-config";
+import { estateProjectionLabels, safeWorkspacePath } from "@spineworkspace/workbench-config";
+import { appAuthUrl } from "./lib/site-links";
 
 import { launchSolutionApexRedirect } from "./lib/launch-solutions";
 import { companyRedirectFor, isApexProductPath, retiredRouteRedirect } from "./lib/product-paths";
@@ -20,6 +21,9 @@ const WORK_PROJECTION_HOST_LABELS = new Set(estateProjectionLabels());
 export function middleware(request: NextRequest) {
   const url = request.nextUrl.clone();
   const hostname = request.headers.get("host") || url.hostname;
+  const requestedNext = safeWorkspacePath(
+    url.searchParams.get("next") ?? url.searchParams.get("returnTo") ?? url.searchParams.get("return"),
+  );
 
   if (
     url.pathname.startsWith("/_next") ||
@@ -34,29 +38,35 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const parts = hostname.split(".");
+  const bareHost = hostname.split(":")[0]?.toLowerCase() ?? "";
+  const isLoopback =
+    bareHost === "localhost" ||
+    bareHost === "127.0.0.1" ||
+    bareHost === "::1" ||
+    bareHost === "[::1]";
+  const parts = isLoopback ? [] : bareHost.split(".");
   const subdomain = parts.length >= 3 ? parts[0] : "";
 
-  const isApex = !subdomain || subdomain === "www";
+  const isApex = isLoopback || !subdomain || subdomain === "www";
 
   // Parent marketing is a separate deploy — not this app.
   if (
     subdomain === "spineinnovlabs" ||
     subdomain === "spineinnovtech" ||
-    hostname === "spineinnovtech.com" ||
-    hostname === "www.spineinnovtech.com" ||
-    hostname === "spineinnovlabs.com" ||
-    hostname === "www.spineinnovlabs.com"
+    bareHost === "spineinnovtech.com" ||
+    bareHost === "www.spineinnovtech.com" ||
+    bareHost === "spineinnovlabs.com" ||
+    bareHost === "www.spineinnovlabs.com"
   ) {
     return new NextResponse(null, { status: 404 });
   }
 
   if (isApex) {
     if (url.pathname === "/login" || url.pathname.startsWith("/login/")) {
-      return NextResponse.redirect(new URL(url.pathname + url.search, SPINE_WORKSPACE_APP), 302);
+      return NextResponse.redirect(appAuthUrl("login", { next: requestedNext ?? undefined }), 302);
     }
     if (url.pathname === "/signup" || url.pathname.startsWith("/signup/")) {
-      return NextResponse.redirect(new URL(url.pathname + url.search, SPINE_WORKSPACE_APP), 302);
+      return NextResponse.redirect(appAuthUrl("signup", { next: requestedNext ?? undefined }), 302);
     }
     if (url.pathname === "/auth" || url.pathname.startsWith("/auth/")) {
       const dest = url.pathname.replace(/^\/auth/, "") || "/login";
@@ -77,7 +87,7 @@ export function middleware(request: NextRequest) {
     }
     // Launch solution detail pages live on subdomain DomainDoors (Content Master).
     // Bypass redirect when previewing locally or via ?preview=1.
-    const isLocalOrPreview = url.searchParams.get("preview") === "1";
+    const isLocalOrPreview = isLoopback || url.searchParams.get("preview") === "1";
     if (!isLocalOrPreview) {
       const launchDoor = launchSolutionApexRedirect(url.pathname);
       if (launchDoor) {
@@ -95,13 +105,15 @@ export function middleware(request: NextRequest) {
 
   if (LENS_HOST_LABELS.has(subdomain)) {
     if (url.pathname === "/login" || url.pathname.startsWith("/login/")) {
-      return NextResponse.redirect(lensSignInUrl(subdomain), 302);
+      return NextResponse.redirect(lensSignInUrl(subdomain, requestedNext), 302);
     }
     if (url.pathname === "/signup" || url.pathname.startsWith("/signup/")) {
-      return NextResponse.redirect(lensSignUpUrl(subdomain), 302);
+      return NextResponse.redirect(lensSignUpUrl(subdomain, requestedNext), 302);
     }
-    if (url.pathname.startsWith("/workspace/")) {
-      return NextResponse.redirect(new URL(url.pathname + url.search, SPINE_WORKSPACE_APP), 302);
+    if (url.pathname === "/workspace" || url.pathname.startsWith("/workspace/")) {
+      const destination = new URL(url.pathname + url.search, SPINE_WORKSPACE_APP);
+      destination.searchParams.set("entry_domain", subdomain);
+      return NextResponse.redirect(destination, 302);
     }
     if (url.pathname !== "/") {
       return NextResponse.redirect(new URL("/", url), 302);

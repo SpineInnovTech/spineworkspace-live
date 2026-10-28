@@ -3,6 +3,9 @@
  * Missing fields stay blank. Nothing here invents a sender, account, or Twin draft.
  */
 
+import type { PreparedIntent } from "./capability/intent";
+import { parseInboxAction } from "./inbox-action";
+
 const INBOX_SOURCES = ["email", "slack", "signal", "approval", "handoff"] as const;
 const INBOX_URGENCIES = ["urgent", "high", "normal", "low"] as const;
 const ENTITY_TYPES = ["account", "deal", "contact"] as const;
@@ -17,10 +20,13 @@ export interface InboxListRow {
   sender?: unknown;
   subject?: unknown;
   preview?: unknown;
+  fullContent?: unknown;
+  starred?: unknown;
   timestamp?: unknown;
   urgency?: unknown;
   read?: unknown;
   linkedEntities?: unknown;
+  governance_prepare?: unknown;
 }
 
 export interface MappedInboxItem {
@@ -35,12 +41,13 @@ export interface MappedInboxItem {
   preview: string;
   timestamp: string;
   read: boolean;
-  starred: false;
+  starred: boolean;
   urgency: InboxUrgency;
   tags: string[];
   linkedEntities: { id: string; name: string; type: string }[];
   extractedActions: { text: string; done: boolean }[];
   fullContent: string;
+  governancePrepare: PreparedIntent | null;
   twinContext: {
     summary: string;
     draftReply: string;
@@ -81,7 +88,7 @@ export function mapInboxListItem(
   listStatus: InboxListStatus
 ): MappedInboxItem | null {
   if (typeof item.id !== "string" || item.id.length === 0) return null;
-  if (typeof item.subject !== "string" || item.subject.length === 0) return null;
+  if (typeof item.subject !== "string") return null;
   if (!isSource(item.source)) return null;
 
   const sender = typeof item.sender === "string" ? item.sender : "";
@@ -117,12 +124,13 @@ export function mapInboxListItem(
     preview,
     timestamp: typeof item.timestamp === "string" ? item.timestamp : "",
     read,
-    starred: false,
+    starred: item.starred === true,
     urgency: isUrgency(item.urgency) ? item.urgency : "normal",
     tags: [],
     linkedEntities: links,
     extractedActions: [],
-    fullContent: preview,
+    fullContent: typeof item.fullContent === "string" ? item.fullContent : preview,
+    governancePrepare: parseInboxAction(item.governance_prepare),
     twinContext,
   };
 }

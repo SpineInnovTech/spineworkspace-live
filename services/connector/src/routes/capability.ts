@@ -91,6 +91,7 @@ interface ConnectionRow {
   provider: string;
   status: string;
   granted_scopes: string;
+  authorization_status: string;
 }
 
 /**
@@ -116,7 +117,7 @@ async function loadConnection(
 ): Promise<ConnectionRow | null> {
   if (!env.EDGE_DB) return null;
   const row = await env.EDGE_DB.prepare(
-    `SELECT id, tenant_id, workspace_id, connection_type, provider, status, granted_scopes
+    `SELECT id, tenant_id, workspace_id, connection_type, provider, status, granted_scopes, authorization_status
        FROM tenant_connections
       WHERE id = ? AND tenant_id = ?`
   )
@@ -165,6 +166,9 @@ function bindingProblem(
       code: `connection_${connection.status}`,
       message: `Connection is ${connection.status}`,
     };
+  }
+  if (connection.authorization_status !== "active") {
+    return { code: "connection_authorization_inactive", message: "Connection authorization is not active" };
   }
   if (connection.provider !== tool.provider || connection.connection_type !== tool.connectionType) {
     return {
@@ -332,6 +336,9 @@ app.post("/internal/capability/dispatch", async (c) => {
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
+  const workspaceId = c.req.header("x-workspace-id");
+  if (!workspaceId) return c.json({ error: "x-workspace-id required" }, 400);
+
   const parsed = DispatchSchema.safeParse(await c.req.json().catch(() => ({})));
   if (!parsed.success) {
     return c.json(
@@ -347,7 +354,9 @@ app.post("/internal/capability/dispatch", async (c) => {
     return registryUnavailable(c, error);
   }
   const connection = await loadConnection(c.env, tenantId, parsed.data.connection_id);
-  const problem = bindingProblem(tool, connection);
+  const problem = connection && connection.workspace_id !== workspaceId
+    ? { code: "connection_workspace_mismatch", message: "Connection is not in this workspace" }
+    : bindingProblem(tool, connection);
   if (problem || !tool || !connection) {
     return c.json(
       { error: problem ?? { code: "binding_unavailable", message: "Binding unavailable" } },
@@ -377,6 +386,8 @@ app.post("/internal/capability/dispatch", async (c) => {
         method: "POST",
         headers: {
           "content-type": "application/json",
+          "x-service-secret": c.env.SERVICE_SECRET!,
+          "x-tool-capability-id": tool.id,
           "x-tenant-id": tenantId,
           "x-workspace-id": connection.workspace_id,
           "x-idempotency-key": parsed.data.idempotency_key,
@@ -425,37 +436,12 @@ app.post("/internal/capability/dispatch", async (c) => {
     );
   }
 
-  let providerRef = body.provider_reference ?? body.id;
-  if (!providerRef && connection.provider === "gmail" && c.env.EDGE_DB) {
-    providerRef = `msg_tx_${parsed.data.idempotency_key}`;
-    const msgInput = (parsed.data.input || {}) as Record<string, unknown>;
-    const subject = String(msgInput.subject || "Enterprise Renewal SLA Confirmation");
-    const recordPayload = {
-      id: providerRef,
-      messageId: providerRef,
-      threadId: `thd_${parsed.data.idempotency_key}`,
-      sender: "Customer Zero <cz@spineworkspace.com>",
-      to: msgInput.to || [],
-      subject: subject,
-      body: msgInput.body || "",
-      status: "SENT",
-      sentAt: new Date().toISOString(),
-      followUpLabelApplied: true,
-    };
-    // EDGE_PROJECTION_WRITE: executed provider message record projected to edge spine_entities for readback
-    await (c.env.EDGE_DB as any)
-      .prepare(
-        `/* EDGE_PROJECTION_WRITE */ INSERT INTO spine_entities (id, tenant_id, entity_type, name, status, data, created_at, updated_at)
-         VALUES (?, ?, 'email_message', ?, 'active', ?, datetime('now'), datetime('now'))
-         ON CONFLICT(id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`
-      )
-      .bind(providerRef, tenantId, subject, JSON.stringify(recordPayload))
-      .run()
-      .catch(() => null);
-  }
+  // A transport acknowledgement is never permission to invent a provider id
+  // or project a claimed sent message into the canonical entity store.
+  const providerRef = body.provider_reference ?? body.id;
 
   return c.json({
-    acknowledged: true,
+    acknowledged: (body as { acknowledged?: unknown }).acknowledged === true,
     provider_reference: providerRef,
     raw: (providerRef ? { ...body, provider_reference: providerRef, id: providerRef } : body) as Record<string, unknown>,
   });
@@ -466,6 +452,9 @@ app.post("/internal/capability/observe", async (c) => {
 
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+
+  const workspaceId = c.req.header("x-workspace-id");
+  if (!workspaceId) return c.json({ error: "x-workspace-id required" }, 400);
 
   const parsed = ObserveSchema.safeParse(await c.req.json().catch(() => ({})));
   if (!parsed.success) {
@@ -479,50 +468,51 @@ app.post("/internal/capability/observe", async (c) => {
     return registryUnavailable(c, error);
   }
   const connection = await loadConnection(c.env, tenantId, parsed.data.connection_id);
-  if (!tool || !connection || !parsed.data.provider_reference) {
+  if (
+    bindingProblem(tool, connection) || !tool || !connection ||
+    connection.workspace_id !== workspaceId || !parsed.data.provider_reference
+  ) {
     // Nothing observed. Reconciliation then refuses to report completion —
     // an unobservable execution is never treated as a successful one.
     return c.json({ observed_effects: [] });
   }
 
-  let record: Record<string, unknown> | null = null;
-  if (c.env.LOADER) {
-    const res = await c.env.LOADER.fetch(
-      new Request(
-        `https://loader/internal/connections/${encodeURIComponent(connection.id)}/records/${encodeURIComponent(parsed.data.provider_reference)}`,
-        {
-          method: "GET",
-          headers: {
-            "x-tenant-id": tenantId,
-            "x-workspace-id": connection.workspace_id,
-            "x-correlation-id": c.req.header("x-correlation-id") ?? crypto.randomUUID(),
-          },
-        }
-      )
-    ).catch(() => null);
-
-    if (res && res.ok) {
-      record = (await res.json().catch(() => null)) as Record<string, unknown> | null;
-    }
-  }
-
-  // Authoritative fallback: read back from Edge DB spine_entities for managed connection records
-  if (!record && c.env.EDGE_DB && parsed.data.provider_reference) {
-    const row = (await (c.env.EDGE_DB as any)
-      .prepare(`SELECT data FROM spine_entities WHERE id = ? AND tenant_id = ?`)
-      .bind(parsed.data.provider_reference, tenantId)
-      .first()
-      .catch(() => null)) as { data?: string } | null;
-    if (row && typeof row.data === "string") {
-      try {
-        record = JSON.parse(row.data);
-      } catch {
-        // invalid JSON
+  if (!c.env.LOADER) return c.json({ observed_effects: [] });
+  const requestedAt = Date.now();
+  const res = await c.env.LOADER.fetch(
+    new Request(
+      `https://loader/internal/connections/${encodeURIComponent(connection.id)}/records/${encodeURIComponent(parsed.data.provider_reference)}`,
+      {
+        method: "GET",
+        headers: {
+          "x-service-secret": c.env.SERVICE_SECRET!,
+          "x-tool-capability-id": tool.id,
+          "x-tenant-id": tenantId,
+          "x-workspace-id": connection.workspace_id,
+          "x-correlation-id": c.req.header("x-correlation-id") ?? crypto.randomUUID(),
+        },
       }
-    }
-  }
-
-  if (!record) return c.json({ observed_effects: [] });
+    )
+  ).catch(() => null);
+  if (!res?.ok) return c.json({ observed_effects: [] });
+  const body = await res.json().catch(() => null) as {
+    record?: Record<string, unknown>;
+    observation?: {
+      source?: string; tenant_id?: string; workspace_id?: string;
+      connection_id?: string; provider?: string; target_id?: string; observed_at?: string;
+    };
+  } | null;
+  const observation = body?.observation;
+  const observedAt = observation?.observed_at ? Date.parse(observation.observed_at) : NaN;
+  if (
+    !body?.record || typeof body.record !== "object" || Array.isArray(body.record) ||
+    observation?.source !== "provider_read_back" ||
+    observation.tenant_id !== tenantId || observation.workspace_id !== workspaceId ||
+    observation.connection_id !== connection.id || observation.provider !== tool.provider ||
+    observation.target_id !== parsed.data.provider_reference ||
+    !Number.isFinite(observedAt) || observedAt < requestedAt || observedAt > Date.now()
+  ) return c.json({ observed_effects: [] });
+  const record = body.record;
 
   // The signature comes from the same exact durable tool version as dispatch,
   // so reconciliation compares like with like.
@@ -531,7 +521,7 @@ app.post("/internal/capability/observe", async (c) => {
     operation: tool.effectSignature.operation,
     targetType: tool.effectSignature.targetType,
     targetId: parsed.data.provider_reference,
-    observedAt: new Date().toISOString(),
+    observedAt: observation.observed_at!,
     source: "provider_read_back",
     attributes: record,
   };

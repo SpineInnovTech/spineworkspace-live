@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { WorkspaceInitialData } from "@/components/onboarding/workspace-initial-data";
 import { IAAppShell } from "@/components/shell/ia-app-shell";
 import { DepartmentProvider } from "@/components/providers/department-provider";
 import { PROJECTION_HINT_HEADER, WORKSPACE_PATH_HEADER } from "@/lib/entry-context";
@@ -35,7 +36,7 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
 
   return (
     <DepartmentProvider departmentSlug={departmentSlug}>
-      <IAAppShell>{children}</IAAppShell>
+      <IAAppShell><WorkspaceInitialData scope={`${user.tenantId}:${user.userId}:${departmentSlug}`} />{children}</IAAppShell>
     </DepartmentProvider>
   );
 }

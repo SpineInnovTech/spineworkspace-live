@@ -185,7 +185,7 @@ describe("Tier 1 & Tier 2: 8 Synchronized Workspace Modes & Continuous Switching
     const currentPath = "/work/domains/sales/pipeline?account_id=acc_123&work_id=work_456&entityId=ent_789";
     const graphPath = workbenchModePath(currentPath, "graph");
     expect(graphPath).not.toBeNull();
-    expect(graphPath).toContain("/work/domains/sales/pipeline");
+    expect(graphPath).toContain("/workspace/work/sales/pipeline");
     expect(graphPath).toContain("mode=graph");
     expect(graphPath).toContain("account_id=acc_123");
     expect(graphPath).toContain("work_id=work_456");

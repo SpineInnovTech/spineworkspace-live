@@ -1,3 +1,4 @@
+import { continuityHeaders } from "./continuity-auth.ts";
 /**
  * Scoped Supermemory historical recall for Twin (C13).
  *
@@ -169,6 +170,7 @@ export function formatHistoricalRecallBlock(hits: SupermemoryHistoricalHit[]): s
 
 type RecallEnv = SupermemoryRecallEnv & {
   CONTINUITY?: { fetch: typeof fetch };
+  GATEWAY_CONNECTOR_AUTH_SECRET?: string;
 };
 
 async function recallViaContinuityBinding(
@@ -177,7 +179,9 @@ async function recallViaContinuityBinding(
   query: string,
   userId?: string
 ): Promise<SupermemoryRecallResult | null> {
-  if (!env.CONTINUITY) return null;
+  if (!env.CONTINUITY || !userId) return null;
+  const headers = continuityHeaders(env, tenantId, userId);
+  if (!headers) return null;
   const qs = new URLSearchParams({ q: query });
   if (userId) qs.set("user_id", userId);
   try {
@@ -185,10 +189,7 @@ async function recallViaContinuityBinding(
       `http://internal/v1/continuity/historical-recall?${qs.toString()}`,
       {
         method: "GET",
-        headers: {
-          "x-tenant-id": tenantId,
-          ...(userId ? { "x-user-id": userId } : {}),
-        },
+        headers,
       }
     );
     if (!res.ok) return null;
@@ -213,34 +214,9 @@ export async function recallHistoricalContext(
     return viaContinuity;
   }
 
-  const apiKey = env.SUPERMEMORY_API_KEY;
-  if (!apiKey) {
-    return {
-      hits: [],
-      skipped: true,
-      reason: "historical recall unavailable (no CONTINUITY binding or SUPERMEMORY_API_KEY)",
-    };
-  }
-
-  try {
-    return await searchSupermemoryHistorical({
-      apiKey,
-      containerTag: env.SUPERMEMORY_CONTAINER_TAG,
-      tenantId,
-      userId,
-      query,
-    });
-  } catch (err) {
-    console.warn("[twin] Supermemory historical recall failed", {
-      tenantId,
-      error: err instanceof Error ? err.message : String(err),
-    });
-    return {
-      hits: [],
-      skipped: true,
-      reason: err instanceof Error ? err.message : String(err),
-    };
-  }
+  // A rejected/unavailable authority must never fall through to a provider
+  // key, which would bypass Continuity's participant scope checks.
+  return { hits: [], skipped: true, reason: "authorized historical recall unavailable" };
 }
 
 export type RetrieveContextOptions = {

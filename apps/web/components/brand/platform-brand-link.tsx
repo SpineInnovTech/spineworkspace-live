@@ -8,7 +8,7 @@ type PlatformBrandLinkProps = {
   href?: string;
 };
 
-/** Product surfaces: InnovLabs-aligned mark + SpineWorkspace wordmark. */
+/** Product surfaces: approved Spine InnovTech mark + SpineWorkspace wordmark. */
 export function PlatformBrandLink({
   className,
   wordmarkClassName,

@@ -44,7 +44,6 @@ import {
   update,
   select,
   selectOne,
-  deleteRows,
   generateId,
   nowIso,
   type DbConfig,
@@ -52,9 +51,9 @@ import {
 import {
   assembleContinuity,
   parseGroundingContextInput,
-  type ContinuityScope,
 } from "./continuity-assembler";
 import type { CurrentBusinessContext } from "@spineworkspace/spine-schema";
+import { resolveMemoryReadAuthority } from "./memory-read-authority";
 
 // ============================================================================
 // Environment
@@ -77,7 +76,7 @@ interface Env {
    * trustworthy ONLY when this secret is presented alongside `cf-worker` —
    * a public caller can forge both headers. Unset in an environment means the
    * service accepts ONLY binding traffic (cf-worker present, assertion
-   * checked against the secret when configured).
+   * checked against the configured secret).
    */
   GATEWAY_CONNECTOR_AUTH_SECRET?: string;
   /** Optional Supermemory mirror for G50 stale org_memory grounding (ADR-2026-09-30-01). */
@@ -157,6 +156,20 @@ app.use("/v1/continuity/*", async (c, next) => {
   await next();
 });
 
+// Session containers are participant continuity, never tenant-wide shared memory.
+// Explicit sharing needs a governed grant contract; an org role is not that grant.
+app.use("/v1/continuity/*", async (c, next) => {
+  const path = c.req.path;
+  if (path === "/v1/continuity/events" || path === "/v1/continuity/search" ||
+      path === "/v1/continuity/sessions" || path.startsWith("/v1/continuity/sessions/")) {
+    const authority = resolveMemoryReadAuthority(c.get("actor"), {
+      userId: c.req.query("user_id"), scopes: "personal",
+    });
+    if (!authority.ok) return c.json({ error: authority.error }, authority.status);
+  }
+  await next();
+});
+
 app.use("*", async (c, next) => {
   const requestId = c.req.header("x-request-id") || crypto.randomUUID();
   c.res.headers.set("x-correlation-id", requestId);
@@ -211,6 +224,10 @@ app.post("/v1/continuity/events", async (c) => {
     return c.json({ error: "Invalid event", details: parsed.error.flatten() }, 400);
   }
 
+  const actor = c.get("actor")!;
+  if (parsed.data.user_id !== actor.userId) {
+    return c.json({ error: "MEMORY_PRINCIPAL_MISMATCH" }, 403);
+  }
   const config = getConfig(c.env);
   const db = sb(c.env);
   const req = parsed.data as WriteEventRequest;
@@ -223,11 +240,21 @@ app.post("/v1/continuity/events", async (c) => {
   let isNewSession = false;
 
   if (req.session_id) {
-    const { data } = await selectOne<SessionContainer>(db, "memory.session_containers", {
+    const { data, error } = await selectOne<SessionContainer>(db, "memory.session_containers", {
       id: req.session_id,
       tenant_id: tenantId,
     });
+    if (error) return c.json({ error: "Session lookup failed" }, 503);
+    if (data && data.user_id !== actor.userId) return c.json({ error: "Session not found" }, 404);
+    if (data?.status === "closed") return c.json({ error: "Session is closed" }, 409);
     session = data;
+  }
+  if (req.parent_event_id) {
+    const { data: parent, error } = await selectOne<SessionEvent>(db, "memory.session_events", {
+      id: req.parent_event_id, tenant_id: tenantId, user_id: actor.userId, session_id: sessionId,
+    });
+    if (error) return c.json({ error: "Event lookup failed" }, 503);
+    if (!parent) return c.json({ error: "Parent event not found" }, 404);
   }
 
   if (!session) {
@@ -258,7 +285,7 @@ app.post("/v1/continuity/events", async (c) => {
     const { error } = await update(
       db,
       "memory.session_containers",
-      { id: session.id },
+      { id: session.id, tenant_id: tenantId, user_id: actor.userId },
       {
         last_event_at: timestamp,
         event_count: session.event_count + 1,
@@ -309,7 +336,7 @@ app.post("/v1/continuity/events", async (c) => {
     await update(
       db,
       "memory.session_containers",
-      { id: session.id },
+      { id: session.id, tenant_id: tenantId, user_id: actor.userId },
       {
         status: "closed",
         triage_status: "pending",
@@ -347,7 +374,7 @@ app.get("/v1/continuity/sessions", async (c) => {
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
 
   const db = sb(c.env);
-  const userId = c.req.query("user_id");
+  const userId = c.get("actor")!.userId!;
   const accountId = c.req.query("account_id");
   const status = c.req.query("status");
   const since = c.req.query("since");
@@ -402,30 +429,35 @@ app.get("/v1/continuity/sessions/:id", async (c) => {
   const { data: session, error: sessionError } = await selectOne<SessionContainer>(
     db,
     "memory.session_containers",
-    { id: sessionId, tenant_id: tenantId }
+    { id: sessionId, tenant_id: tenantId, user_id: c.get("actor")!.userId }
   );
 
-  if (sessionError || !session) return c.json({ error: "Session not found" }, 404);
+  if (sessionError) return c.json({ error: "Session lookup failed" }, 503);
+  if (!session) return c.json({ error: "Session not found" }, 404);
 
   // 2. Get events ordered by created_at
-  const { data: events } = await select<SessionEvent>(db, "memory.session_events", {
+  const { data: events, error: eventsError } = await select<SessionEvent>(db, "memory.session_events", {
     session_id: `eq.${sessionId}`,
     tenant_id: `eq.${tenantId}`,
+    user_id: `eq.${c.get("actor")!.userId}`,
     order: "created_at.desc",
     limit: "500",
   });
 
   // 3. Get latest checkpoint
-  const { data: checkpoints } = await select<ContinuityCheckpoint>(
+  const { data: checkpoints, error: checkpointsError } = await select<ContinuityCheckpoint>(
     db,
     "memory.continuity_checkpoints",
     {
       session_id: `eq.${sessionId}`,
       tenant_id: `eq.${tenantId}`,
+      user_id: `eq.${c.get("actor")!.userId}`,
       order: "checkpoint_at.desc",
       limit: "1",
     }
   );
+
+  if (eventsError || checkpointsError) return c.json({ error: "Session context unavailable" }, 503);
 
   const result: SessionEventsResult = {
     session,
@@ -451,20 +483,21 @@ app.post("/v1/continuity/sessions/:id/resume", async (c) => {
   const { data: session, error: sessionError } = await selectOne<SessionContainer>(
     db,
     "memory.session_containers",
-    { id: sessionId, tenant_id: tenantId }
+    { id: sessionId, tenant_id: tenantId, user_id: c.get("actor")!.userId }
   );
 
-  if (sessionError || !session) return c.json({ error: "Session not found" }, 404);
+  if (sessionError) return c.json({ error: "Session lookup failed" }, 503);
+  if (!session) return c.json({ error: "Session not found" }, 404);
 
   if (session.status === "closed") {
     return c.json({ error: "Session is closed, create a new one" }, 409);
   }
 
   // Update status to active
-  await update(
+  const { error: resumeError } = await update(
     db,
     "memory.session_containers",
-    { id: sessionId },
+    { id: sessionId, tenant_id: tenantId, user_id: c.get("actor")!.userId },
     {
       status: "active",
       last_event_at: nowIso(),
@@ -472,13 +505,17 @@ app.post("/v1/continuity/sessions/:id/resume", async (c) => {
     }
   );
 
+  if (resumeError) return c.json({ error: "Session resume failed" }, 503);
+  session.status = "active";
+
   // Get latest checkpoint
-  const { data: checkpoints } = await select<ContinuityCheckpoint>(
+  const { data: checkpoints, error: checkpointsError } = await select<ContinuityCheckpoint>(
     db,
     "memory.continuity_checkpoints",
     {
       session_id: `eq.${sessionId}`,
       tenant_id: `eq.${tenantId}`,
+      user_id: `eq.${c.get("actor")!.userId}`,
       order: "checkpoint_at.desc",
       limit: "1",
     }
@@ -487,12 +524,15 @@ app.post("/v1/continuity/sessions/:id/resume", async (c) => {
   const checkpoint = checkpoints?.[0];
 
   // Get recent events
-  const { data: events } = await select<SessionEvent>(db, "memory.session_events", {
+  const { data: events, error: eventsError } = await select<SessionEvent>(db, "memory.session_events", {
     session_id: `eq.${sessionId}`,
     tenant_id: `eq.${tenantId}`,
+    user_id: `eq.${c.get("actor")!.userId}`,
     order: "created_at.desc",
     limit: "100",
   });
+
+  if (eventsError || checkpointsError) return c.json({ error: "Session context unavailable" }, 503);
 
   return c.json({
     success: true,
@@ -531,15 +571,16 @@ app.post("/v1/continuity/sessions/:id/close", async (c) => {
   const { data: session, error: sessionError } = await selectOne<SessionContainer>(
     db,
     "memory.session_containers",
-    { id: sessionId, tenant_id: tenantId }
+    { id: sessionId, tenant_id: tenantId, user_id: c.get("actor")!.userId }
   );
 
-  if (sessionError || !session) return c.json({ error: "Session not found" }, 404);
+  if (sessionError) return c.json({ error: "Session lookup failed" }, 503);
+  if (!session) return c.json({ error: "Session not found" }, 404);
 
-  await update(
+  const { error: closeError } = await update(
     db,
     "memory.session_containers",
-    { id: sessionId },
+    { id: sessionId, tenant_id: tenantId, user_id: c.get("actor")!.userId },
     {
       status: "closed",
       triage_status: "pending",
@@ -547,6 +588,8 @@ app.post("/v1/continuity/sessions/:id/close", async (c) => {
       updated_at: nowIso(),
     }
   );
+
+  if (closeError) return c.json({ error: "Session close failed" }, 503);
 
   if (c.env.TASKS_QUEUE) {
     c.executionCtx.waitUntil(
@@ -592,15 +635,22 @@ app.post("/v1/continuity/sessions/:id/triage", async (c) => {
     return c.json({ error: "Invalid triage decision", details: parsed.error.flatten() }, 400);
   }
 
+  if (parsed.data.approved_by && parsed.data.approved_by !== c.get("actor")!.userId) {
+    return c.json({ error: "MEMORY_PRINCIPAL_MISMATCH" }, 403);
+  }
+  if (parsed.data.outcome === "promote_to_knowledge" || parsed.data.outcome === "update_doctrine") {
+    return c.json({ error: "GOVERNED_PROMOTION_REQUIRED" }, 403);
+  }
   const db = sb(c.env);
 
   const { data: session, error: sessionError } = await selectOne<SessionContainer>(
     db,
     "memory.session_containers",
-    { id: sessionId, tenant_id: tenantId }
+    { id: sessionId, tenant_id: tenantId, user_id: c.get("actor")!.userId }
   );
 
-  if (sessionError || !session) return c.json({ error: "Session not found" }, 404);
+  if (sessionError) return c.json({ error: "Session lookup failed" }, 503);
+  if (!session) return c.json({ error: "Session not found" }, 404);
 
   const decision: TriageDecision = {
     session_id: sessionId,
@@ -611,21 +661,18 @@ app.post("/v1/continuity/sessions/:id/triage", async (c) => {
   };
 
   // Update session with triage outcome
-  await update(
+  const { error: triageError } = await update(
     db,
     "memory.session_containers",
-    { id: sessionId },
+    { id: sessionId, tenant_id: tenantId, user_id: c.get("actor")!.userId },
     {
-      triage_status: parsed.data.outcome === "promote_to_knowledge" ? "approved" : "rejected",
+      triage_status: "rejected",
       triage_outcome: parsed.data.outcome,
       updated_at: nowIso(),
     }
   );
 
-  // If promoting, send to Knowledge service
-  if (parsed.data.outcome === "promote_to_knowledge" && c.env.KNOWLEDGE) {
-    c.executionCtx.waitUntil(promoteSessionToKnowledge(c.env, tenantId, sessionId, decision));
-  }
+  if (triageError) return c.json({ error: "Session triage failed" }, 503);
 
   return c.json({ success: true, data: decision });
 });
@@ -635,15 +682,13 @@ app.post("/v1/continuity/sessions/:id/triage", async (c) => {
 // ============================================================================
 
 app.get("/v1/continuity/assemble", async (c) => {
-  const tenantId = c.req.header("x-tenant-id");
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
-
-  const userId = c.req.query("user_id") || c.req.header("x-user-id") || undefined;
-  const role = c.req.query("role") || undefined;
-  const scopesParam = c.req.query("scopes");
-  const scopes = scopesParam
-    ? (scopesParam.split(",").map((s) => s.trim()) as ContinuityScope[])
-    : undefined;
+  const authority = resolveMemoryReadAuthority(c.get("actor"), {
+    userId: c.req.query("user_id"),
+    role: c.req.query("role"),
+    scopes: c.req.query("scopes"),
+  });
+  if (!authority.ok) return c.json({ error: authority.error }, authority.status);
+  const { tenantId, userId, scopes } = authority;
   const limit = c.req.query("limit") ? parseInt(c.req.query("limit") as string, 10) : undefined;
   const entityId = c.req.query("entity_id") || undefined;
   const accountId = c.req.query("account_id") || undefined;
@@ -665,8 +710,8 @@ app.get("/v1/continuity/assemble", async (c) => {
     {
       tenantId,
       userId,
-      role,
       scopes,
+      allowTenantRoleFallback: false,
       limit,
       entityId,
       accountId,
@@ -678,13 +723,17 @@ app.get("/v1/continuity/assemble", async (c) => {
 });
 
 app.get("/v1/continuity/historical-recall", async (c) => {
-  const tenantId = c.req.header("x-tenant-id");
-  if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
+  const authority = resolveMemoryReadAuthority(c.get("actor"), {
+    userId: c.req.query("user_id"),
+    role: c.req.query("role"),
+    scopes: c.req.query("scopes"),
+  }, "historical");
+  if (!authority.ok) return c.json({ error: authority.error }, authority.status);
+  const { tenantId, userId } = authority;
 
   const query = c.req.query("q")?.trim();
   if (!query) return c.json({ error: "q query parameter required" }, 400);
 
-  const userId = c.req.query("user_id") || c.req.header("x-user-id") || undefined;
   const limit = c.req.query("limit") ? parseInt(c.req.query("limit") as string, 10) : undefined;
 
   const { recallHistoricalContext } = await import("./supermemory-recall.js");
@@ -769,7 +818,11 @@ app.get("/v1/continuity/entity-read", async (c) => {
     }
 
     if (op === "recency") {
-      const userId = c.req.query("user_id");
+      const authority = resolveMemoryReadAuthority(c.get("actor"), {
+        userId: c.req.query("user_id"), scopes: "personal",
+      });
+      if (!authority.ok) return c.json({ error: authority.error }, authority.status);
+      const userId = authority.userId;
       const since = c.req.query("since") ?? "";
       const [currentCtx, checkpoint, changesRes, mattersRes] = await Promise.all([
         userId
@@ -826,30 +879,30 @@ app.post("/v1/continuity/search", async (c) => {
     limit?: number;
   };
 
-  if (!q) return c.json({ error: "Query 'q' required" }, 400);
-
-  const db = sb(c.env);
-
-  // PostgREST text search on content JSONB
-  const params: Record<string, string | undefined> = {
-    tenant_id: `eq.${tenantId}`,
-    content: `cs."${q}"`,
-    order: "created_at.desc",
-    limit: String(Math.min(limit, 100)),
-    select: "id,event_type,session_id,created_at,source,user_id,content",
-  };
-
-  if (type) params.event_type = `eq.${type}`;
-  if (user_id) params.user_id = `eq.${user_id}`;
-
-  const { data, error } = await select<SessionEvent>(db, "memory.session_events", params);
-
-  if (error) return c.json({ error: "Search failed", message: error }, 500);
-
-  return c.json({
-    success: true,
-    data: { query: q, results: data || [], count: data?.length || 0 },
-  });
+  if (typeof q !== "string" || !q.trim()) return c.json({ error: "Query 'q' required" }, 400);
+  const actor = c.get("actor")!;
+  if (user_id !== undefined && user_id !== actor.userId) {
+    return c.json({ error: "MEMORY_PRINCIPAL_MISMATCH" }, 403);
+  }
+  const boundedLimit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 100) : 20;
+  try {
+    // instr treats %, _ and SQL punctuation as literal text. The join also
+    // excludes legacy events incorrectly attributed to another owner's session.
+    const result = await c.env.DB.prepare(`
+      SELECT e.id, e.event_type, e.session_id, e.created_at, e.source, e.user_id, e.content
+      FROM session_events e JOIN session_containers s
+        ON s.id = e.session_id AND s.tenant_id = e.tenant_id AND s.user_id = e.user_id
+      WHERE e.tenant_id = ? AND e.user_id = ? AND instr(lower(e.content), lower(?)) > 0
+        AND (? IS NULL OR e.event_type = ?)
+      ORDER BY e.created_at DESC LIMIT ?
+    `).bind(tenantId, actor.userId, q, type ?? null, type ?? null, boundedLimit).all<SessionEvent>();
+    const results = (result.results ?? []).map((row) => ({
+      ...row, content: typeof row.content === "string" ? JSON.parse(row.content) : row.content,
+    }));
+    return c.json({ success: true, data: { query: q, results, count: results.length } });
+  } catch {
+    return c.json({ error: "Session search unavailable" }, 503);
+  }
 });
 
 // ============================================================================
@@ -863,29 +916,28 @@ app.delete("/v1/continuity/sessions/:id", async (c) => {
   const sessionId = c.req.param("id");
   const db = sb(c.env);
 
-  // Delete events
-  const { error: eventsError } = await deleteRows(db, "memory.session_events", {
-    session_id: sessionId,
-    tenant_id: tenantId,
+  const userId = c.get("actor")!.userId!;
+  const { data: session, error } = await selectOne<SessionContainer>(db, "memory.session_containers", {
+    id: sessionId, tenant_id: tenantId, user_id: userId,
   });
+  if (error) return c.json({ error: "Session lookup failed" }, 503);
+  if (!session) return c.json({ error: "Session not found" }, 404);
 
-  // Delete checkpoints
-  await deleteRows(db, "memory.continuity_checkpoints", {
-    session_id: sessionId,
-    tenant_id: tenantId,
-  });
-
-  // Delete container
-  const { error: containerError } = await deleteRows(db, "memory.session_containers", {
-    id: sessionId,
-    tenant_id: tenantId,
-  });
-
-  if (eventsError || containerError) {
-    return c.json({ error: "Purge failed", message: eventsError || containerError }, 500);
+  try {
+    // D1 batch is transactional. Keep the owned container until dependents
+    // are deleted; failures must not leave a partial purge reported as success.
+    await c.env.DB.batch([
+      ...["session_events", "continuity_checkpoints"].map((table) =>
+        c.env.DB.prepare(`DELETE FROM ${table} WHERE tenant_id = ? AND session_id = ?
+          AND EXISTS (SELECT 1 FROM session_containers WHERE id = ? AND tenant_id = ? AND user_id = ?)`)
+          .bind(tenantId, sessionId, sessionId, tenantId, userId)),
+      c.env.DB.prepare("DELETE FROM session_containers WHERE id = ? AND tenant_id = ? AND user_id = ?")
+        .bind(sessionId, tenantId, userId),
+    ]);
+  } catch {
+    return c.json({ error: "Session purge failed" }, 503);
   }
-
-  return c.json({ success: true, data: { session_id: sessionId } });
+  return c.json({ success: true, data: { session_id: sessionId, deleted_scope: "local_session" } });
 });
 
 // ============================================================================
@@ -990,15 +1042,14 @@ async function handleTTLCleanup(env: Env): Promise<void> {
   let totalDeleted = 0;
 
   for (const session of expiredSessions) {
-    // Delete events for this session
-    await deleteRows(db, "memory.session_events", { session_id: session.id });
-
-    // Delete checkpoints
-    await deleteRows(db, "memory.continuity_checkpoints", { session_id: session.id });
-
-    // Delete container
-    await deleteRows(db, "memory.session_containers", { id: session.id });
-
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM session_events WHERE session_id = ? AND tenant_id = ? AND EXISTS (SELECT 1 FROM session_containers WHERE id = ? AND tenant_id = ? AND user_id = ? AND status = 'closed' AND last_event_at < ?)")
+        .bind(session.id, session.tenant_id, session.id, session.tenant_id, session.user_id, cutoffIso),
+      env.DB.prepare("DELETE FROM continuity_checkpoints WHERE session_id = ? AND tenant_id = ? AND EXISTS (SELECT 1 FROM session_containers WHERE id = ? AND tenant_id = ? AND user_id = ? AND status = 'closed' AND last_event_at < ?)")
+        .bind(session.id, session.tenant_id, session.id, session.tenant_id, session.user_id, cutoffIso),
+      env.DB.prepare("DELETE FROM session_containers WHERE id = ? AND tenant_id = ? AND user_id = ? AND status = 'closed' AND last_event_at < ?")
+        .bind(session.id, session.tenant_id, session.user_id, cutoffIso),
+    ]);
     totalDeleted++;
     console.log(`[Continuity Cleanup] Purged session ${session.id}`);
   }
@@ -1055,74 +1106,6 @@ async function createCheckpoint(
 
   await insert(db, "memory.continuity_checkpoints", checkpoint);
   return checkpointId;
-}
-
-async function promoteSessionToKnowledge(
-  env: Env,
-  tenantId: string,
-  sessionId: string,
-  decision: TriageDecision
-): Promise<void> {
-  const db = sb(env);
-
-  try {
-    const { data: session } = await selectOne<SessionContainer>(db, "memory.session_containers", {
-      id: sessionId,
-      tenant_id: tenantId,
-    });
-
-    const { data: events } = await select<SessionEvent>(db, "memory.session_events", {
-      session_id: `eq.${sessionId}`,
-      tenant_id: `eq.${tenantId}`,
-      order: "created_at.asc",
-      limit: "10000",
-    });
-
-    const payload = {
-      source: "continuity",
-      session_id: sessionId,
-      tenant_id: tenantId,
-      summary: session?.summary || `Session ${sessionId}`,
-      events: (events || []).map((e) => ({
-        type: e.event_type,
-        timestamp: e.created_at,
-        source: e.source,
-        content: typeof e.content === "string" ? e.content : JSON.stringify(e.content),
-      })),
-      metadata: {
-        event_count: events?.length || 0,
-        triage_outcome: decision.outcome,
-        approved_by: decision.approved_by,
-        reason: decision.reason,
-        promoted_entities: decision.promoted_entities,
-      },
-    };
-
-    await env.KNOWLEDGE.fetch(
-      new Request("http://internal/knowledge/ingest", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
-        body: JSON.stringify(payload),
-      })
-    );
-
-    // Mark session as promoted
-    if (session) {
-      await update(
-        db,
-        "memory.session_containers",
-        { id: session.id },
-        {
-          triage_status: "approved",
-          updated_at: nowIso(),
-        }
-      );
-    }
-
-    console.log(`[Continuity] Promoted session ${sessionId} to knowledge`);
-  } catch (err) {
-    console.error(`[Continuity] Promotion failed for ${sessionId}:`, err);
-  }
 }
 
 // ============================================================================
@@ -1193,48 +1176,12 @@ async function handleTriageRequest(
       return;
     }
 
-    // Auto-triage logic (placeholder — replace with AI analysis)
-    const shouldPromote = events.length > 50; // Simple rule for now
-
-    if (shouldPromote) {
-      // Promote to knowledge
-      const decision: TriageDecision = {
-        session_id: sessionId,
-        outcome: "promote_to_knowledge",
-        reason: "Auto-promoted: high-value session with significant event count",
-        approved_by: "triage-bot",
-      };
-
-      await promoteSessionToKnowledge(env, tenantId, sessionId, decision);
-
-      // Update session status
-      await update(
-        db,
-        "memory.session_containers",
-        { id: sessionId },
-        {
-          triage_status: "approved",
-          triage_outcome: "promote_to_knowledge",
-          updated_at: nowIso(),
-        }
-      );
-
-      console.log(`[Continuity Triage] Session ${sessionId} promoted to knowledge`);
-    } else {
-      // Retain as ephemeral
-      await update(
-        db,
-        "memory.session_containers",
-        { id: sessionId },
-        {
-          triage_status: "approved",
-          triage_outcome: "retain_ephemeral",
-          updated_at: nowIso(),
-        }
-      );
-
-      console.log(`[Continuity Triage] Session ${sessionId} retained as ephemeral`);
-    }
+    // Event volume is not governance approval. Triage may request review,
+    // but private session content must not become shared Knowledge here.
+    const { error } = await update(db, "memory.session_containers", {
+      id: sessionId, tenant_id: tenantId,
+    }, { triage_status: "in_review", updated_at: nowIso() });
+    if (error) throw new Error("Session triage update failed");
   } catch (err: any) {
     console.error(`[Continuity Triage] Failed for session ${sessionId}:`, err.message);
     throw err; // Retry on failure

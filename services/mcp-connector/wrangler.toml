@@ -213,7 +213,7 @@ routes = [{ pattern = "mcp.test.spineworkspace.com", custom_domain = true }]
 
 [[env.test.kv_namespaces]]
 binding = "MCP_IDEMPOTENCY"
-id = "9327acdfcf59458d83204252fea05bd5"
+id = "19913b31b1c04e53bf009e521ed2d30c"
 
 [[env.test.queues.producers]]
 queue = "knowledge-ingest-test"
@@ -226,7 +226,7 @@ binding = "PIPELINE_QUEUE"
 [[env.test.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 [[env.test.services]]
 binding = "KNOWLEDGE"
@@ -365,6 +365,9 @@ binding = "AGENT_RUNTIME"
 service = "spineworkspace-agent-runtime"
 
 [env.prod.vars]
+INFISICAL_PROJECT_ID = "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031"
+INFISICAL_ENV = "prod"
+INFISICAL_SECRET_PATH = "/"
 ENVIRONMENT = "prod"
 CF_ACCESS_TEAM_DOMAIN = "spineworkspace.cloudflareaccess.com"
 OAUTH_ISSUER = "https://auth.spineworkspace.com"

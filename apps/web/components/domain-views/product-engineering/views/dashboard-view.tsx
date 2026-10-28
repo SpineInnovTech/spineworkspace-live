@@ -1,5 +1,5 @@
-"use client";
-
-/** @deprecated Re-exporting from canonical Work surface in @/components/l1/product-engineering/views/dashboard-view. */
-export * from "@/components/l1/product-engineering/views/dashboard-view";
-export { default } from "@/components/l1/product-engineering/views/dashboard-view";
+/** Exact legacy view export delegates to the existing rich domain dashboard. */
+export {
+  ProductDashboard as ProductEngineeringDashboardView,
+  ProductDashboard as default,
+} from "../dashboard";

@@ -90,7 +90,7 @@ export const DOMAIN_DOOR_CONTENT: Record<LaunchSolutionId, DomainDoorContent> = 
     finalEyebrow: "INITIAL WORKFLOW FOCUS · ACCOUNT SUCCESS",
     finalHeading: "Start an Account Success evaluation.",
     evaluateCta: "Start an Account Success evaluation",
-    secondaryCtaLabel: "Walk through an account example",
+    secondaryCtaLabel: "Take a product tour",
     secondaryCtaHref: "/demo",
   },
   "technical-account-success": {
@@ -535,6 +535,34 @@ export const DOMAIN_DOOR_CONTENT: Record<LaunchSolutionId, DomainDoorContent> = 
     evaluateCta: "Start a Founder & Operations evaluation",
     secondaryCtaLabel: "Discuss your Founder workflow",
     secondaryCtaHref: "/contact?topic=founderops",
+  },
+  personal: {
+    id: "personal", apexPath: "/solutions/personal", hero: ROUTE_HERO["/solutions/personal"],
+    introHeading: "Your context, organized for you",
+    introParagraphs: ["Keep private work separate from organizational records. Sharing follows your workspace permissions."],
+    previewEyebrow: "PERSONAL WORKBENCH", previewHeading: "Notes, knowledge and ideas in one place.",
+    workflowHeading: "Your Personal workflow",
+    workflow: [
+      { title: "Capture a thought", body: "Save a note with the context you will need later." },
+      { title: "Develop an idea", body: "Use your knowledge and brainstorming space to prepare the next step." },
+      { title: "Continue the work", body: "Return to your activity and decide what to keep private or share." },
+    ],
+    finalEyebrow: "PERSONAL", finalHeading: "Start from your own work.",
+    evaluateCta: "Discuss your Personal workflow", secondaryCtaLabel: "Explore all solutions", secondaryCtaHref: "/solutions",
+  },
+  ops: {
+    id: "ops", apexPath: "/solutions/ops", hero: ROUTE_HERO["/solutions/ops"],
+    introHeading: "From incident to accountable follow-through",
+    introParagraphs: ["Review the incident queue, acknowledge ownership and keep the mitigation trail attached."],
+    previewEyebrow: "OPS WORKBENCH", previewHeading: "An incident command view for your operations team.",
+    workflowHeading: "Your Ops workflow",
+    workflow: [
+      { title: "Triage the incident", body: "Review severity, affected service and current state." },
+      { title: "Establish ownership", body: "Acknowledge the incident and keep the responsible team visible." },
+      { title: "Track mitigation", body: "Record the mitigation trail and review the evidence before closing." },
+    ],
+    finalEyebrow: "OPS", finalHeading: "Bring one incident workflow.",
+    evaluateCta: "Discuss your Ops workflow", secondaryCtaLabel: "Explore all solutions", secondaryCtaHref: "/solutions",
   },
   operations: {
     id: "operations",

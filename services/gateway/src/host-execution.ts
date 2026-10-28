@@ -36,6 +36,7 @@ import {
 import { safeParseJson } from "@spineworkspace/types";
 import { createCanonicalSpineWriter, type HyperdriveLike } from "./spine-postgres";
 import { verifyOutcome, type OutcomeVerification } from "@spineworkspace/capability";
+import { claimHostExecution, ownedHostClaim, hostClaimOwner } from "./host-execution-claim";
 
 export interface HostExecutionActor {
   tenantId: string;
@@ -65,10 +66,15 @@ const ALLOWED: Record<HandoffState, HandoffState[]> = {
   APPROVED: ["EXECUTING", "CANCELLED"],
   EXECUTING: ["AWAITING_OUTCOME", "COMPLETED", "FAILED", "CANCELLED"],
   AWAITING_OUTCOME: ["COMPLETED", "FAILED", "CANCELLED"],
-  COMPLETED: [],
+  // Only a replay whose fresh verification no longer closes the outcome may reopen it.
+  COMPLETED: ["AWAITING_OUTCOME"],
   FAILED: [],
   CANCELLED: [],
 };
+
+function isVerifiedOutcome(verification: OutcomeVerification): boolean {
+  return verification.state === "reconciled" || verification.state === "promoted";
+}
 
 /** Read-class capabilities carry no provider-side mutation: auto-approvable. */
 const READ_CAPABILITY = /(?:^|[._])(read|get|list|inspect|discover|query|search|describe)(?:[._]|$)/i;
@@ -192,30 +198,32 @@ async function resolveHostExecutionRoutes(
 async function transition(
   db: D1Database,
   packageId: string,
+  tenantId: string,
   to: HandoffState,
   actor: string,
   reason: string
 ): Promise<{ ok: boolean; from?: string; error?: string }> {
   const pkg = await db
-    .prepare("SELECT state FROM handoff_packages WHERE package_id = ?")
-    .bind(packageId)
+    .prepare("SELECT state FROM handoff_packages WHERE package_id = ? AND tenant_id = ?")
+    .bind(packageId, tenantId)
     .first<{ state: string }>();
   if (!pkg) return { ok: false, error: "package_not_found" };
   const from = pkg.state as HandoffState;
-  if (!ALLOWED[from]?.includes(to)) {
+  if (!ALLOWED[from]?.includes(to) && !(from === "AWAITING_OUTCOME" && to === "AWAITING_OUTCOME")) {
     return { ok: false, from, error: `invalid_transition:${from}->${to}` };
   }
   const now = new Date().toISOString();
-  await db.batch([
+  const results = await db.batch([
     db
-      .prepare("UPDATE handoff_packages SET state = ?, updated_at = ? WHERE package_id = ?")
-      .bind(to, now, packageId),
+      .prepare("UPDATE handoff_packages SET state = ?, updated_at = ? WHERE package_id = ? AND tenant_id = ? AND state = ?")
+      .bind(to, now, packageId, tenantId, from),
     db
       .prepare(
-        "INSERT INTO handoff_state_log (id, package_id, from_state, to_state, actor, reason, occurred_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO handoff_state_log (id, package_id, from_state, to_state, actor, reason, occurred_at) SELECT ?, ?, ?, ?, ?, ?, ? WHERE changes() = 1"
       )
       .bind(crypto.randomUUID(), packageId, from, to, actor, reason, now),
   ]);
+  if (results[0]?.meta?.changes !== 1) return { ok: false, from, error: "handoff_transition_conflict" };
   return { ok: true, from };
 }
 
@@ -446,31 +454,9 @@ async function handleClaim(
 ): Promise<Response> {
   const db = env.DB;
   if (!db) return json({ error: "host_execution_unavailable" }, 503);
-  const owned = await db
-    .prepare("SELECT package_id, adapter_target FROM handoff_packages WHERE package_id = ? AND tenant_id = ?")
-    .bind(packageId, actor.tenantId)
-    .first<{ package_id: string; adapter_target?: string }>();
-  if (!owned) return json({ error: "handoff_not_found" }, 404);
-  // F4: host-class actors may claim only packages designated for their minted
-  // adapter identity; human/operators (owner/admin/member) act in support.
-  const expectedHost = String(owned.adapter_target || "").replace(/^host:/, "");
-  const isHostActor = Boolean(actor.hostAdapter) || actor.role === "host";
-  const claimingHost = actor.hostAdapter || actor.userId.replace(/^host:/, "");
-  if (expectedHost && isHostActor && expectedHost !== claimingHost) {
-    return json({
-      error: "host_executor_mismatch",
-      detail: `Package is assigned to host:${expectedHost} but claimed by host:${claimingHost}.`,
-    }, 403);
-  }
-  const t = await transition(
-    db,
-    packageId,
-    "EXECUTING",
-    `host:${actor.userId}`,
-    "host claimed package for execution"
-  );
-  if (!t.ok) return json({ error: t.error, from_state: t.from }, 409);
-  return json({ package_id: packageId, state: "EXECUTING", from_state: t.from });
+  const claimed = await claimHostExecution(db, actor, packageId);
+  if (!claimed.ok) return json({ error: claimed.error }, claimed.status);
+  return json({ package_id: packageId, state: "EXECUTING", from_state: "APPROVED", claimed_at: claimed.claimedAt });
 }
 
 async function handleApprove(
@@ -506,7 +492,7 @@ async function handleApprove(
   const reason =
     String(body?.reason || "").trim() ||
     `human ${decision} write-class execution`;
-  const t = await transition(db, packageId, to, `principal:${actor.userId}`, reason);
+  const t = await transition(db, packageId, actor.tenantId, to, `principal:${actor.userId}`, reason);
   if (!t.ok) return json({ error: t.error, from_state: t.from }, 409);
   try {
     await db
@@ -569,26 +555,19 @@ async function handleOutcome(
   }
 
   const pkg = await db
-    .prepare("SELECT package_id, tenant_id, state, adapter_target, payload_json, created_at FROM handoff_packages WHERE package_id = ?")
-    .bind(handoffId)
+    .prepare("SELECT package_id, tenant_id, state, adapter_target, payload_json, created_at FROM handoff_packages WHERE package_id = ? AND tenant_id = ?")
+    .bind(handoffId, actor.tenantId)
     .first<{ package_id: string; tenant_id: string; state: string; adapter_target?: string; payload_json?: string; created_at?: string }>();
   if (!pkg || pkg.tenant_id !== actor.tenantId) {
     return json({ error: "handoff_not_found" }, 404);
   }
 
-  // The reporting actor must be the designated host executor — a host cannot
-  // write outcomes for work targeted at another adapter. Human/operators may
-  // report on behalf of a host (support/ops reconciliation), so the binding is
-  // enforced only for host-class actors.
-  const expectedReporter = String(pkg.adapter_target || "").replace(/^host:/, "");
-  const isHostActor = Boolean(actor.hostAdapter) || actor.role === "host";
-  const reportingHost = actor.hostAdapter || actor.userId.replace(/^host:/, "");
-  if (expectedReporter && isHostActor && expectedReporter !== reportingHost) {
-    return json({
-      error: "host_executor_mismatch",
-      detail: `Outcome for package targeting host:${expectedReporter} cannot be reported by host:${reportingHost}.`,
-    }, 403);
-  }
+  // The durable, atomically admitted claimant owns outcomes and retries.
+  // A different principal on the same host, an operator or a revoked host
+  // cannot overwrite the package's evidence or trigger canonical promotion.
+  const claim = await ownedHostClaim(db, actor, pkg);
+  if (!claim) return json({ error: "host_claim_owner_required" }, 403);
+  const outcomeSource = hostClaimOwner(actor);
 
   const existing = await db
     .prepare(
@@ -627,16 +606,29 @@ async function handleOutcome(
         evidence: replayBody.evidence,
         reconciliation: replayBody.reconciliation,
       },
-      pkg.created_at || now2,
+      claim.occurred_at,
       now2
     );
-    if (replayVerification.verifiedAt) {
-      await db
-        .prepare("UPDATE outcome_events SET verified_at = ? WHERE id = ?")
-        .bind(replayVerification.verifiedAt, existing.id)
-        .run()
-        .catch(() => undefined);
-    }
+    await db
+      .prepare("UPDATE outcome_events SET verified_at = ?, evidence_json = ? WHERE id = ?")
+      .bind(
+        replayVerification.verifiedAt ?? null,
+        JSON.stringify({
+          evidence: Array.isArray(replayBody.evidence) ? replayBody.evidence.slice(0, 50) : [],
+          reconciliation: replayBody.reconciliation || null,
+          verification: {
+            state: replayVerification.state,
+            reconciliation_id: replayVerification.reconciliationId,
+            expected: replayVerification.expectedCount,
+            matched: replayVerification.matchedCount,
+            observation_sources: replayVerification.observationSources,
+            mismatches: replayVerification.mismatchReasons.slice(0, 20),
+          },
+        }),
+        existing.id
+      )
+      .run()
+      .catch(() => undefined);
     const retryEvidenceId = await reconcileIntoSpine(
       env,
       db,
@@ -649,17 +641,26 @@ async function handleOutcome(
       now2,
       replayVerification
     );
+    let replayState = pkg.state;
+    const replayClosed = Boolean(retryEvidenceId) && isVerifiedOutcome(replayVerification) && existing.status !== "failure";
+    const nextState = replayClosed ? "COMPLETED" : existing.status === "failure" ? "FAILED" : "AWAITING_OUTCOME";
+    if (replayState !== nextState) {
+      const closed = await transition(db, handoffId, actor.tenantId, nextState, outcomeSource,
+        replayClosed ? "independent outcome verified and canonical evidence committed" : "outcome awaits independent verification and canonical evidence");
+      if (!closed.ok) return json({ error: closed.error, reconciled: false, package_state: replayState }, 409);
+      replayState = nextState;
+    }
     return json({
-      package_state: pkg.state,
+      package_state: replayState,
       duplicate: true,
       evidence_entity: retryEvidenceId,
-      reconciled: Boolean(retryEvidenceId),
+      reconciled: replayClosed && replayState === "COMPLETED",
       verification: { state: replayVerification.state },
     });
   }
 
-  const target: HandoffState = status === "failure" ? "FAILED" : "COMPLETED";
-  const t = await transition(db, handoffId, target, source, `outcome_${status}`);
+  let target: HandoffState = status === "failure" ? "FAILED" : "AWAITING_OUTCOME";
+  const t = await transition(db, handoffId, actor.tenantId, target, outcomeSource, `outcome_${status}`);
   if (!t.ok) return json({ error: t.error, from_state: t.from }, 409);
 
   const now = new Date().toISOString();
@@ -678,7 +679,7 @@ async function handleOutcome(
         evidence: Array.isArray(body?.evidence) ? body.evidence.slice(0, 50) : [],
         reconciliation: body?.reconciliation || null,
       }),
-      source,
+      outcomeSource,
       idempotencyKey,
       occurredAt || now,
       now,
@@ -694,7 +695,7 @@ async function handleOutcome(
     actor.tenantId,
     pkg,
     { status, evidence: body?.evidence, reconciliation: body?.reconciliation },
-    pkg.created_at || now,
+    claim.occurred_at,
     now
   );
   await db
@@ -720,8 +721,8 @@ async function handleOutcome(
 
   // Spine reconciliation — the return loop projects execution into the entity
   // store: an execution_evidence entity plus a reconciled update on the Work
-  // the package was bound to. Handoff COMPLETED ≠ work resolved; the finding
-  // determines what the Work means next.
+  // the package was bound to. Completion follows this durable verification
+  // boundary; a host success report alone stays AWAITING_OUTCOME.
   const evidenceEntityId = await reconcileIntoSpine(
     env,
     db,
@@ -735,6 +736,14 @@ async function handleOutcome(
     verification
   );
 
+  const closed = Boolean(evidenceEntityId) && isVerifiedOutcome(verification) && status !== "failure";
+  if (closed) {
+    const completion = await transition(db, handoffId, actor.tenantId, "COMPLETED", outcomeSource,
+      "independent outcome verified and canonical evidence committed");
+    if (!completion.ok) return json({ error: completion.error, reconciled: false, package_state: target }, 409);
+    target = "COMPLETED";
+  }
+
   // Org-memory staging proposal — the return loop writes a governed memory
   // candidate, never an approved fact.
   try {
@@ -746,7 +755,7 @@ async function handleOutcome(
       .bind(
         `mp_${handoffId}`,
         actor.tenantId,
-        JSON.stringify({ handoff_id: handoffId, status, source }),
+        JSON.stringify({ handoff_id: handoffId, status, source: outcomeSource }),
         JSON.stringify({ source: "host_execution", occurred_at: occurredAt || now }),
         now,
         now
@@ -759,10 +768,9 @@ async function handleOutcome(
   return json({
     package_state: target,
     evidence_entity: evidenceEntityId,
-    // Explicit reconciliation signal — a terminal package with reconciled:false
-    // means canonical Work state did not land; retry the same idempotency key
-    // to heal it (the replay path re-runs reconciliation).
-    reconciled: Boolean(evidenceEntityId),
+    // Persisting a host claim is not verified business completion. Both an
+    // independently verified outcome and canonical evidence must have landed.
+    reconciled: closed && target === "COMPLETED",
     verification: {
       state: verification.state,
       expected: verification.expectedCount,

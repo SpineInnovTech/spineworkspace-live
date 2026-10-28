@@ -534,7 +534,7 @@ export async function projectHostObject(
   db: D1DatabaseLike,
   actor: HostProjectionActor,
   entry: HostReportObject,
-  opts: { host: string; origin: string; now?: string }
+  opts: { host: string; origin: string; now?: string; report?: ValidatedHostEstateReport }
 ): Promise<HostObjectResult> {
   const now = opts.now ?? new Date().toISOString();
   const objectType = String(entry?.object_type || "")
@@ -553,9 +553,11 @@ export async function projectHostObject(
     return { object_key: objectKey, outcome: "rejected", reason: "credentials_not_accepted" };
   }
   const name = typeof entry?.name === "string" ? entry.name.slice(0, 200) : objectKey.split(":").pop();
-  const status = typeof entry?.status === "string" ? entry.status.slice(0, 40) : "present";
+  const status = typeof entry?.status === "string" ? entry.status.trim().toLowerCase().slice(0, 40) : "present";
   const metadata =
     entry?.metadata && typeof entry.metadata === "object" ? (entry.metadata as Record<string, unknown>) : {};
+
+  const binding = { host: opts.host, origin: opts.origin, seen_at: now };
 
   await db
     .prepare(
@@ -580,6 +582,43 @@ export async function projectHostObject(
     .bind(actor.tenantId, objectKey)
     .first<{ id: string; bindings: string; metadata: string }>();
 
+  if (objectType === "model_profile" && opts.report) {
+    const hasModel = typeof metadata.model_id === "string" && !!metadata.model_id.trim() && metadata.model_id.length <= 500;
+    const patch = { host: opts.host, origin: opts.origin, seen_at: now, model_observation: {
+      ...(hasModel ? { model_id: metadata.model_id } : {}),
+      ...(typeof metadata.is_active_model === "boolean" ? { is_active_model: metadata.is_active_model } : {}),
+      ...(typeof metadata.enumeration_complete === "boolean" ? { enumeration_complete: metadata.enumeration_complete } : {}),
+      status, report_id: opts.report.reportId, reported_at: opts.report.reportedAt,
+      received_at: now, reported_by: actor.userId, report_attestation: opts.report.attestation,
+    } };
+    const result = await db.prepare(`INSERT INTO tenant_fabric_objects
+      (id,tenant_id,object_type,object_key,name,status,bindings,metadata,first_seen_at,last_seen_at)
+      SELECT ?,?,?,?,?,?,json_array(json(?)),?,?,?
+      WHERE ? = 1 OR EXISTS (SELECT 1 FROM tenant_fabric_objects f,json_each(f.bindings) b
+        WHERE f.tenant_id=? AND f.object_key=? AND json_extract(b.value,'$.host')=?
+        AND json_type(b.value,'$.model_observation.model_id')='text'
+        AND length(trim(json_extract(b.value,'$.model_observation.model_id'))) > 0)
+      ON CONFLICT(tenant_id,object_key) DO UPDATE SET
+      bindings = CASE WHEN EXISTS (SELECT 1 FROM json_each(tenant_fabric_objects.bindings) b
+        WHERE json_extract(b.value,'$.host')=json_extract(excluded.bindings,'$[0].host'))
+      THEN json_set(tenant_fabric_objects.bindings,
+        '$[' || (SELECT b.key FROM json_each(tenant_fabric_objects.bindings) b
+          WHERE json_extract(b.value,'$.host')=json_extract(excluded.bindings,'$[0].host') LIMIT 1) || ']',
+        json_patch((SELECT b.value FROM json_each(tenant_fabric_objects.bindings) b
+          WHERE json_extract(b.value,'$.host')=json_extract(excluded.bindings,'$[0].host') LIMIT 1),
+          json_extract(excluded.bindings,'$[0]')))
+      ELSE json_insert(tenant_fabric_objects.bindings,'$[#]',json_extract(excluded.bindings,'$[0]')) END,
+      metadata=json_patch(tenant_fabric_objects.metadata,excluded.metadata), status=excluded.status,last_seen_at=excluded.last_seen_at
+      WHERE NOT EXISTS (SELECT 1 FROM json_each(tenant_fabric_objects.bindings) b
+        WHERE json_extract(b.value,'$.host')=json_extract(excluded.bindings,'$[0].host')
+        AND json_extract(b.value,'$.model_observation.reported_at') > json_extract(excluded.bindings,'$[0].model_observation.reported_at'))`)
+      .bind(crypto.randomUUID(), actor.tenantId, objectType, objectKey, name, status, JSON.stringify(patch),
+        JSON.stringify(metadata), now, now, hasModel ? 1 : 0, actor.tenantId, objectKey, opts.host).run();
+    const changes = (result as { meta?: { changes?: number } }).meta?.changes;
+    return { object_key: objectKey, outcome: changes === 0 ? "rejected" : existing ? "updated" : "inserted",
+      ...(changes === 0 ? { reason: "missing_or_older_model_observation" } : {}) };
+  }
+
   if (!existing) {
     await db
       .prepare(
@@ -594,7 +633,7 @@ export async function projectHostObject(
         objectKey,
         name,
         status,
-        JSON.stringify([{ host: opts.host, origin: opts.origin, seen_at: now }]),
+        JSON.stringify([binding]),
         JSON.stringify(metadata),
         now,
         now
@@ -617,10 +656,9 @@ export async function projectHostObject(
   }
   const prior = bindings.find((b) => b?.host === opts.host);
   if (prior) {
-    prior.seen_at = now;
-    prior.origin = opts.origin;
+    Object.assign(prior, binding);
   } else {
-    bindings.push({ host: opts.host, origin: opts.origin, seen_at: now });
+    bindings.push(binding);
   }
   const mergedMeta = { ...safeParseJson(existing.metadata), ...metadata };
   await db
@@ -641,7 +679,7 @@ export async function projectHostObject(
  *   confirmed connection → tenant_connections (managed, capability-fabric)
  *   → tenant_spine_config.connected_connectors (consent envelope)
  *   → connectors (sync-plane row)
- *   → connector-sync hydration trigger → Loader → normalizer → Spine
+ *   → host execution/push (when available) → normalizer → Spine
  *
  * `connected_connectors` is added because the host/managed layer has already
  * recorded authorization upstream — the report IS the consent evidence.
@@ -655,7 +693,7 @@ export async function completeManagedConnectionChain(
   host: string,
   status: string,
   scopes: string[],
-  triggerHydration: boolean
+  _triggerHydration: boolean
 ): Promise<void> {
   const db = env.DB;
   if (!db) return;
@@ -839,22 +877,9 @@ export async function completeManagedConnectionChain(
     // Non-fatal on stores without spine_entities / spine_entity_links
   }
 
-  // 5. Hydration trigger — only for newly projected connections, mirroring
-  //    auth.created → creamy. connector-sync resolves entity types from
-  //    tenant_spine_config itself and rejects unsupported providers honestly.
-  if (triggerHydration && env.CONNECTOR_SYNC && status === "active") {
-    try {
-      await env.CONNECTOR_SYNC.fetch(
-        new Request(`http://connector-sync/api/sync/${encodeURIComponent(actor.tenantId)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-tenant-id": actor.tenantId },
-          body: JSON.stringify({ provider, phase: "creamy" }),
-        })
-      );
-    } catch (err) {
-      console.warn(`[host-projection] hydration trigger failed for ${provider}:`, err);
-    }
-  }
+  // Host-owned references cannot execute through the OAuth Loader. Their data
+  // arrives through a governed host consumer/push path; never start an OAuth job.
+
 }
 
 // ─── Audit ──────────────────────────────────────────────────────────────────

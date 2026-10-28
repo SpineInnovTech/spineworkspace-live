@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@spineworkspace/types": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.27.1",
-    "hono": "^4.12.4",
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "hono": "^4.13.11",
     "zod": "^3.24.0"
   },
   "devDependencies": {

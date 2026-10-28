@@ -45,8 +45,9 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
    * 1. Privilege Escalation Defense: Member Cannot Modify Operating Profile
    * -------------------------------------------------------------------------- */
   it("prevents non-owner member from modifying operatingProfile (privilege escalation defense)", async () => {
-    // 1. Auth update for work profile succeeds
+    // Verified non-owner cannot write organization preferences.
     upstream.fetch
+      .mockResolvedValueOnce(Response.json(memberIdentity))
       .mockResolvedValueOnce(Response.json({ success: true, work_profile: { role: "sales-rep", projectionId: "sales" } }))
       // 2. Auth me readback verifies member identity
       .mockResolvedValueOnce(Response.json({
@@ -75,15 +76,16 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
    * -------------------------------------------------------------------------- */
   it("allows verified owner/admin to configure organization operatingProfile", async () => {
     upstream.fetch
-      // 1. Auth update for work profile
+      .mockResolvedValueOnce(Response.json(ownerIdentity))
+      .mockResolvedValueOnce(Response.json({ success: true }))
+      .mockResolvedValueOnce(Response.json({ profile: { primary_category: "services" } }))
+      // Personal profile commits only after organization preference readback.
       .mockResolvedValueOnce(Response.json({ success: true, work_profile: { role: "founder", projectionId: "founderops" } }))
       // 2. Auth me readback verifies owner identity
       .mockResolvedValueOnce(Response.json({
         ...ownerIdentity,
         work_profile: { role: "founder", projectionId: "founderops" },
-      }))
-      // 3. Organization profile update succeeds
-      .mockResolvedValueOnce(Response.json({ success: true }));
+      }));
 
     const response = await routes.POST(createRequest({
       role: "founder",
@@ -97,9 +99,40 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
     const callsToProfile = upstream.fetch.mock.calls.filter((c) =>
       typeof c[0] === "string" && c[0].includes("/api/v1/spine/organization/profile")
     );
-    expect(callsToProfile.length).toBe(1);
+    expect(callsToProfile.length).toBe(2);
     const sentProfilePayload = JSON.parse(callsToProfile[0][1].body);
     expect(sentProfilePayload.primary_category).toBe("services");
+    expect(upstream.fetch.mock.calls.map((c) => new URL(c[0]).pathname)).toEqual([
+      "/api/v1/auth/me", "/api/v1/spine/organization/profile", "/api/v1/spine/organization/profile",
+      "/api/v1/auth/update", "/api/v1/auth/me",
+    ]);
+  });
+
+  it.each(["write-failed", "read-failed", "read-mismatch"])("does not acknowledge an unverified organization profile: %s", async (failure) => {
+    upstream.fetch
+      .mockResolvedValueOnce(Response.json(ownerIdentity))
+      .mockResolvedValueOnce(Response.json({}, { status: failure === "write-failed" ? 503 : 200 }));
+    if (failure !== "write-failed") {
+      upstream.fetch.mockResolvedValueOnce(Response.json(
+        { profile: { primary_category: "product" } },
+        { status: failure === "read-failed" ? 503 : 200 },
+      ));
+    }
+
+    const response = await routes.POST(createRequest({
+      role: "founder",
+      entryDomain: "founderops",
+      operatingProfile: { offeringCategory: "services" },
+    }));
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({
+      error: "organization_profile_not_saved",
+      workProfile: null,
+    });
+    expect(response.cookies.get("iw_onboarding")).toBeUndefined();
+    expect(upstream.fetch).toHaveBeenCalledTimes(failure === "write-failed" ? 2 : 3);
+    expect(upstream.fetch.mock.calls.some((c) => c[0].includes("/auth/update"))).toBe(false);
   });
 
   /* --------------------------------------------------------------------------
@@ -166,12 +199,12 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
    * -------------------------------------------------------------------------- */
   const ALL_13_CANONICAL = [
     { slug: "account-success", role: "cs-manager", domain: "account-success" },
-    { slug: "technical-account-success", role: "cs-manager", domain: "technical-account-success" },
+    { slug: "technical-account-success", role: "tam", domain: "technical-account-success" },
     { slug: "sales", role: "sales-rep", domain: "sales" },
     { slug: "revops", role: "revops", domain: "revops" },
     { slug: "marketing", role: "marketing", domain: "marketing" },
-    { slug: "content", role: "marketing", domain: "content" },
-    { slug: "service", role: "operations", domain: "service" },
+    { slug: "content", role: "content", domain: "content" },
+    { slug: "service", role: "service", domain: "service" },
     { slug: "support", role: "support", domain: "support" },
     { slug: "productengineering", role: "engineering", domain: "productengineering" },
     { slug: "finance", role: "finance", domain: "finance" },
@@ -254,7 +287,7 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
   describe("5. Required Domain Aliases Resolution", () => {
     const verifiedAliases = [
       { alias: "cs", expectedTarget: "account-success", role: "cs-manager", domain: "account-success" },
-      { alias: "ops", expectedTarget: "ops", role: "founder", domain: "founderops" },
+      { alias: "ops", expectedTarget: "ops", role: "ops", domain: "ops" },
       { alias: "businessops", expectedTarget: "operations", role: "operations", domain: "operations" },
       { alias: "engineering", expectedTarget: "productengineering", role: "engineering", domain: "productengineering" },
       { alias: "hr", expectedTarget: "humanresources", role: "hr", domain: "humanresources" },
@@ -284,16 +317,16 @@ describe("Empirical Challenger: API Route Adversarial & Privilege Escalation Har
 
     it("resolves alias 'tam' to canonical '/workspace/work/technical-account-success/dashboard'", async () => {
       upstream.fetch
-        .mockResolvedValueOnce(Response.json({ success: true, work_profile: { role: "cs-manager", projectionId: "technical-account-success" } }))
+        .mockResolvedValueOnce(Response.json({ success: true, work_profile: { role: "tam", projectionId: "technical-account-success" } }))
         .mockResolvedValueOnce(Response.json({
           user: { id: "user-1", role: "member" },
           tenant_id: "tenant-1",
-          work_profile: { role: "cs-manager", projectionId: "technical-account-success" },
+          work_profile: { role: "tam", projectionId: "technical-account-success" },
           allowed_domains: ["technical-account-success", "account-success", "personal"],
         }));
 
       const response = await routes.POST(createRequest({
-        role: "cs-manager",
+        role: "tam",
         entryDomain: "tam",
       }));
 

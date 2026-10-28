@@ -7,7 +7,7 @@ describe("product routes", () => {
     const original = "/workspace/work/technical-account-success/accounts?scope=team&team=authorized&entity=account-1&workId=work-1&filter=a&filter=b#evidence";
     for (const mode of WORKBENCH_MODES) {
       const destination = workbenchModePath(original, mode.id)!;
-      expect(destination).toContain("/work/domains/customer-success/accounts?projection=technical-account-success");
+      expect(destination).toContain("/workspace/work/technical-account-success/accounts?");
       const url = new URL(destination, "https://product.invalid");
       expect(url.searchParams.get("mode")).toBe(mode.id);
       expect(url.searchParams.get("scope")).toBe("team");
@@ -25,19 +25,19 @@ describe("product routes", () => {
     expect(workbenchModePath("/admin", "canvas")).toBeNull();
   });
   it("has nine stable product areas and thirteen business domains", () => {
-    expect(PRODUCT_AREAS.map((area) => area.href)).toEqual(["/home", "/recents", "/personal", "/communications", "/work", "/twin", "/platform", "/admin", "/profile"]);
+    expect(PRODUCT_AREAS.map((area) => area.href)).toEqual(["/workspace/home", "/workspace/recents", "/workspace/personal", "/workspace/communications", "/workspace/work", "/workspace/twin", "/platform", "/admin", "/workspace/profile"]);
     expect(BUSINESS_DOMAINS).toHaveLength(13);
-    expect(domainViewPath("customer_success", "accounts")).toBe("/work/domains/customer-success/accounts");
+    expect(domainViewPath("customer_success", "accounts")).toBe("/workspace/work/account-success/accounts");
   });
   it("normalizes legacy paths without losing scope, entity or mode", () => {
-    expect(canonicalProductPath("/workspace/my-work?scope=team&team=42&mode=canvas#detail")).toBe("/work?scope=team&team=42&mode=canvas#detail");
-    expect(canonicalProductPath("/workspace/work/technical-account-success/accounts?entity=123")).toBe("/work/domains/customer-success/accounts?projection=technical-account-success&entity=123");
-    expect(canonicalProductPath("/workspace/communications/email?thread=1")).toBe("/communications/email?thread=1");
-    expect(canonicalProductPath("/workspace/workbench")).toBe("/work");
-    expect(canonicalProductPath("/workspace/canvas?entity=42&workId=work-1")).toBe("/work?mode=canvas&entity=42&workId=work-1");
-    expect(canonicalProductPath("/workspace/database?scope=team&team=authorized")).toBe("/work?mode=table&scope=team&team=authorized");
-    expect(canonicalProductPath("/workspace/my-work?filter=a&filter=b&entity=42")).toBe("/work?filter=a&filter=b&entity=42");
-    expect(canonicalProductPath("/work?filter=a&filter=b")).toBe("/work?filter=a&filter=b");
+    expect(canonicalProductPath("/workspace/my-work?scope=team&team=42&mode=canvas#detail")).toBe("/workspace/work?scope=team&team=42&mode=canvas#detail");
+    expect(canonicalProductPath("/workspace/work/technical-account-success/accounts?entity=123")).toBe("/workspace/work/technical-account-success/accounts?entity=123");
+    expect(canonicalProductPath("/workspace/communications/email?thread=1")).toBe("/workspace/communications/email?thread=1");
+    expect(canonicalProductPath("/workspace/workbench")).toBe("/workspace/work");
+    expect(canonicalProductPath("/workspace/canvas?entity=42&workId=work-1")).toBe("/workspace/work?mode=canvas&entity=42&workId=work-1");
+    expect(canonicalProductPath("/workspace/database?scope=team&team=authorized")).toBe("/workspace/work?mode=table&scope=team&team=authorized");
+    expect(canonicalProductPath("/workspace/my-work?filter=a&filter=b&entity=42")).toBe("/workspace/work?filter=a&filter=b&entity=42");
+    expect(canonicalProductPath("/work?filter=a&filter=b")).toBe("/workspace/work?filter=a&filter=b");
   });
   it("is idempotent and rejects unsafe destinations", () => {
     const destination = canonicalProductPath("/workspace/work/sales/deals?q=one");
@@ -53,9 +53,10 @@ describe("product routes", () => {
     expect(resolveDomainRoute("unknown")).toBeNull();
   });
   it("opens a domain through an accessible lens and retains the current specialist", () => {
-    expect(domainEntryPath("customer-success", ["technical-account-success"])).toBe("/work/domains/customer-success?projection=technical-account-success");
-    expect(domainEntryPath("customer-success", ["account-success", "technical-account-success"], "technical-account-success")).toBe("/work/domains/customer-success?projection=technical-account-success");
-    expect(domainEntryPath("sales", ["sales", "technical-account-success"], "technical-account-success")).toBe("/work/domains/sales");
+    expect(domainEntryPath("customer-success", ["technical-account-success"])).toBe("/workspace/work/technical-account-success/dashboard");
+    expect(domainEntryPath("customer-success", ["account-success", "technical-account-success"], "technical-account-success")).toBe("/workspace/work/technical-account-success/dashboard");
+    expect(domainEntryPath("sales", ["sales", "technical-account-success"], "technical-account-success")).toBe("/workspace/work/sales/dashboard");
+    expect(domainEntryPath("executive", ["founderops"])).toBe("/workspace/work/founderops/company-overview");
     expect(domainEntryPath("sales", ["technical-account-success"])).toBeNull();
   });
   it("maps compatibility UI hosts while excluding protocol paths", () => {

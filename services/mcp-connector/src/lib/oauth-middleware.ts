@@ -24,6 +24,7 @@ export type OAuthMiddlewareBindings = {
   CF_ACCESS_AUD?: string;
   OAUTH_ISSUER?: string;
   GATEWAY_CONNECTOR_AUTH_SECRET?: string;
+  DB?: D1Database;
 };
 
 export function isOAuthRequired(env: OAuthMiddlewareBindings): boolean {
@@ -70,6 +71,7 @@ export async function oauthResourceMiddleware(
       GATEWAY_CONNECTOR_AUTH_SECRET: c.env.GATEWAY_CONNECTOR_AUTH_SECRET,
       OAUTH_HS256_SECRET: (c.env as any).OAUTH_HS256_SECRET,
       DESCOPE_PROJECT_ID: (c.env as any).DESCOPE_PROJECT_ID,
+      DB: c.env.DB,
     },
     c.req.header("x-tenant-id") || null,
     c.req.header("x-user-id") || null,

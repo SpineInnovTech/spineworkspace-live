@@ -8,7 +8,7 @@
   "auth": {
     "type": "user_http",
     "authorization_type": "bearer",
-    "oauth_discovery": "https://mcp.spineworkspace.com/.well-known/oauth-authorization-server"
+    "oauth_discovery": "https://auth.spineworkspace.com/.well-known/oauth-authorization-server"
   },
   "api": {
     "type": "openapi",

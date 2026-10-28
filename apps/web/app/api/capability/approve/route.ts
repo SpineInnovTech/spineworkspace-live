@@ -24,9 +24,9 @@ import {
 } from "@/lib/capability/actor";
 import {
   issueApprovalToken,
-  DEFAULT_POLICY_SNAPSHOT,
+  localGovernancePolicySnapshot,
+  LOCAL_GOVERNANCE_APPROVER_ROLES,
   normalizeGovernanceRole,
-  type PolicySnapshot,
   ApprovalError,
 } from "@spineworkspace/capability";
 import {
@@ -40,8 +40,14 @@ import {
 
 export const runtime = "nodejs";
 
-function governUrl(): string {
-  return process.env.GOVERN_URL || "https://govern-test.connect-a1b.workers.dev";
+function governUrl(): string | null {
+  const configured = process.env.GOVERN_URL?.trim();
+  if (!configured) return null;
+  try {
+    const endpoint = new URL(configured);
+    if (!["http:", "https:"].includes(endpoint.protocol) || endpoint.username || endpoint.password) return null;
+    return configured.replace(/\/+$/, "");
+  } catch { return null; }
 }
 
 function getSigningSecret(): string | null {
@@ -57,16 +63,6 @@ function getSigningSecret(): string | null {
   return null;
 }
 
-const AUTHORIZED_APPROVER_ROLES = [
-  "owner",
-  "admin",
-  "approver",
-  "manager",
-  "role:founder",
-  "role:bizops",
-  "role:owner",
-  "role:admin",
-];
 
 export async function POST(request: NextRequest) {
   const actor = await resolveCapabilityActor(request);
@@ -107,7 +103,7 @@ export async function POST(request: NextRequest) {
   // 1. Role Authority Verification (Rule GOV-02)
   const normalizedActorRoles = actor.roles.map((r) => r.toLowerCase().trim());
   const isAuthorized =
-    normalizedActorRoles.some((r) => AUTHORIZED_APPROVER_ROLES.includes(r)) ||
+    normalizedActorRoles.some((r) => LOCAL_GOVERNANCE_APPROVER_ROLES.includes(r)) ||
     actor.permissions.includes("*") ||
     actor.permissions.includes("approval:issue") ||
     actor.permissions.includes("capability:approve");
@@ -135,8 +131,10 @@ export async function POST(request: NextRequest) {
   const isRemoteGovernConfigured = Boolean(governSecret && governSecret.trim().length > 0);
 
   if (isRemoteGovernConfigured) {
+    const endpoint = governUrl();
+    if (!endpoint) return NextResponse.json({ error: "governance_endpoint_unconfigured" }, { status: 503 });
     try {
-      const res = await fetch(`${governUrl()}/v1/approvals`, {
+      const res = await fetch(`${endpoint}/v1/approvals`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -234,6 +232,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (!plan.workspaceId || plan.workspaceId !== actor.workspaceId) {
+    return NextResponse.json(
+      { error: "mismatched_plan_decision_authority", message: "Execution plan belongs to a different workspace" },
+      { status: 403 }
+    );
+  }
+
   const extDecision = decision as unknown as Record<string, unknown>;
   const decisionPlanId = String(
     extDecision.executionPlanId ||
@@ -270,12 +275,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const policySnapshot: PolicySnapshot = {
-    id: `pol_${actor.tenantId}_live`,
-    tenantId: actor.tenantId,
-    ...DEFAULT_POLICY_SNAPSHOT,
-    approverRoles: AUTHORIZED_APPROVER_ROLES,
-  };
+  const policySnapshot = localGovernancePolicySnapshot(actor.tenantId);
 
   try {
     const actorRoles = Array.from(
@@ -290,7 +290,7 @@ export async function POST(request: NextRequest) {
       id: decision.id,
       decision: decision.decision,
       tenantId: actor.tenantId,
-      workspaceId: plan.workspaceId || actor.workspaceId,
+      workspaceId: actor.workspaceId,
       actorId: String(extDecision.actorId || actor.actorId),
       capabilityId: String(extDecision.capabilityId || plan.capabilityId),
       toolCapabilityId: String(extDecision.toolCapabilityId || plan.toolCapabilityId),
@@ -299,6 +299,8 @@ export async function POST(request: NextRequest) {
       reasonCodes: extDecision.reasonCodes || decision.reasons || ["requires_human_approval"],
       expiresAt: (extDecision.expiresAt as string) || new Date(Date.now() + 3600_000).toISOString(),
       policySnapshotId: String(extDecision.policySnapshotId || `pol_${actor.tenantId}_live`),
+      // Preserve the persisted policy authority; never fabricate a hash for a legacy decision.
+      policySnapshotHash: extDecision.policySnapshotHash,
       issuedAt: (extDecision.issuedAt as string) || nowIso,
     };
 
@@ -308,7 +310,7 @@ export async function POST(request: NextRequest) {
         actorId: actor.actorId,
         actorType: "human",
         tenantId: actor.tenantId,
-        workspaceId: plan.workspaceId || actor.workspaceId,
+        workspaceId: actor.workspaceId,
         roles: actorRoles,
         permissions: actor.permissions,
       },

@@ -87,10 +87,10 @@ export class ReplayEngine {
   /**
    * Get replay batch status
    */
-  async getStatus(batchId: string): Promise<ReplayBatch | null> {
+  async getStatus(batchId: string, tenantId: string): Promise<ReplayBatch | null> {
     const result = await this.db
-      .prepare("SELECT * FROM replay_batches WHERE id = ?")
-      .bind(batchId)
+      .prepare("SELECT * FROM replay_batches WHERE id = ? AND tenant_id = ?")
+      .bind(batchId, tenantId)
       .first();
 
     if (!result) return null;
@@ -118,14 +118,14 @@ export class ReplayEngine {
   /**
    * Execute replay batch — fetch signals and re-queue them
    */
-  async executeReplay(batchId: string): Promise<void> {
-    const batch = await this.getStatus(batchId);
+  async executeReplay(batchId: string, tenantId: string): Promise<void> {
+    const batch = await this.getStatus(batchId, tenantId);
     if (!batch) throw new Error(`Replay batch ${batchId} not found`);
 
     // Mark as in-progress
     await this.db
-      .prepare("UPDATE replay_batches SET status = ? WHERE id = ?")
-      .bind("in-progress", batchId)
+      .prepare("UPDATE replay_batches SET status = ? WHERE id = ? AND tenant_id = ?")
+      .bind("in-progress", batchId, tenantId)
       .run();
 
     try {
@@ -141,8 +141,8 @@ export class ReplayEngine {
 
         // Mark as replayed
         await this.db
-          .prepare("UPDATE signals SET replayed_from_id = ? WHERE id = ?")
-          .bind(signal.id, replayedSignal.id)
+          .prepare("UPDATE signals SET replayed_from_id = ? WHERE id = ? AND tenant_id = ?")
+          .bind(signal.id, replayedSignal.id, tenantId)
           .run();
 
         await this.queue.send(replayedSignal);
@@ -150,8 +150,8 @@ export class ReplayEngine {
 
         // Update progress
         await this.db
-          .prepare("UPDATE replay_batches SET progress_count = progress_count + 1 WHERE id = ?")
-          .bind(batchId)
+          .prepare("UPDATE replay_batches SET progress_count = progress_count + 1 WHERE id = ? AND tenant_id = ?")
+          .bind(batchId, tenantId)
           .run();
       }
 
@@ -161,16 +161,16 @@ export class ReplayEngine {
           `
           UPDATE replay_batches
           SET status = ?, completed_at = ?, replayed_signal_ids = ?
-          WHERE id = ?
+          WHERE id = ? AND tenant_id = ?
         `
         )
-        .bind("completed", Date.now(), JSON.stringify(replayedIds), batchId)
+        .bind("completed", Date.now(), JSON.stringify(replayedIds), batchId, tenantId)
         .run();
     } catch (err) {
       console.error("[signals] Replay error:", err);
       await this.db
-        .prepare("UPDATE replay_batches SET status = ?, error_message = ? WHERE id = ?")
-        .bind("failed", String(err), batchId)
+        .prepare("UPDATE replay_batches SET status = ?, error_message = ? WHERE id = ? AND tenant_id = ?")
+        .bind("failed", String(err), batchId, tenantId)
         .run();
       throw err;
     }

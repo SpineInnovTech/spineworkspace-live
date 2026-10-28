@@ -28,7 +28,7 @@ describe("supermemory-recall", () => {
             {
               chunk: "Episodic handoff",
               similarity: 0.8,
-              metadata: { authority: SUPERMEMORY_HISTORICAL_AUTHORITY },
+              metadata: { authority: SUPERMEMORY_HISTORICAL_AUTHORITY, tenantId: "tenant-1", userId: "user-1" },
             },
           ],
         }),
@@ -52,5 +52,30 @@ describe("supermemory-recall", () => {
     const result = await recallHistoricalContext({}, "tenant-1", "renewal");
     expect(result.skipped).toBe(true);
     expect(result.hits).toHaveLength(0);
+  });
+});
+
+describe("historical provider identity boundary", () => {
+  it("requires exact participant metadata even if the provider returns unrelated hits", async () => {
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => Response.json({ results: [
+      {chunk:"mine",metadata:{authority:SUPERMEMORY_HISTORICAL_AUTHORITY,tenantId:"tenant/1",userId:"u1"}},
+      {chunk:"sanitized collision",metadata:{authority:SUPERMEMORY_HISTORICAL_AUTHORITY,tenantId:"tenant_1",userId:"u1"}},
+      {chunk:"other user",metadata:{authority:SUPERMEMORY_HISTORICAL_AUTHORITY,tenantId:"tenant/1",userId:"u2"}},
+      {chunk:"unknown owner",metadata:{authority:SUPERMEMORY_HISTORICAL_AUTHORITY}},
+      {chunk:"no metadata"},
+    ] }));
+    const result = await searchSupermemoryHistorical({resolveApiKey:()=>"fixture",tenantId:"tenant/1",userId:"u1",query:"context",fetchImpl});
+    expect(result.hits.map(x=>x.text)).toEqual(["mine"]);
+    const init = fetchImpl.mock.calls[0]?.[1] as RequestInit | undefined;
+    // Test transport is deliberately permissive; inspect the outbound contract too.
+    expect(JSON.parse(String(init?.body)).filters.AND).toEqual([
+      {key:"authority",value:SUPERMEMORY_HISTORICAL_AUTHORITY,negate:false},
+      {key:"tenantId",value:"tenant/1",negate:false}, {key:"userId",value:"u1",negate:false},
+    ]);
+  });
+  it("does not issue broad tenant-only provider searches", async () => {
+    const fetchImpl=vi.fn();
+    const result=await searchSupermemoryHistorical({resolveApiKey:()=>"fixture",tenantId:"t1",query:"context",fetchImpl});
+    expect(result.skipped).toBe(true);expect(fetchImpl).not.toHaveBeenCalled();
   });
 });

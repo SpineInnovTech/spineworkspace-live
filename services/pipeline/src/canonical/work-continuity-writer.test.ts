@@ -22,7 +22,9 @@ function makeNeonSql() {
   const handler = (strings: TemplateStringsArray, ..._values: unknown[]) => {
     const q = strings.join("?");
     // Readback queries must see the row so the write is confirmed.
-    return Promise.resolve(q.includes("SELECT") ? [{ ok: 1 }] : ([] as any[]));
+    return Promise.resolve(
+      q.includes("SELECT") ? [{ ok: 1, write_revision: 0, write_intent_id: null }] : ([] as any[])
+    );
   };
   return handler as any;
 }
@@ -212,7 +214,7 @@ describe("ContinuityRunCanonicalWriter", () => {
   });
 
   it("returns false when the run_id does not exist (fail-closed)", async () => {
-    const writer = new ContinuityRunCanonicalWriter(makeNeonSql());
+    const writer = new ContinuityRunCanonicalWriter(async () => []);
     const advanced = await writer.appendStage(
       "tenant-abc",
       "run-missing",
@@ -227,7 +229,7 @@ describe("ContinuityRunCanonicalWriter", () => {
     const queries: string[] = [];
     const hitSql = ((strings: TemplateStringsArray) => {
       queries.push(strings.join("?").replace(/\s+/g, " ").trim());
-      return Promise.resolve([{ run_id: "run-001" }]);
+      return Promise.resolve([{ run_id: "run-001", write_revision: 0, write_intent_id: null }]);
     }) as any;
     const writer = new ContinuityRunCanonicalWriter(hitSql);
     const advanced = await writer.appendStage(
@@ -262,7 +264,7 @@ describe("ContinuityRunCanonicalWriter", () => {
     const queries: string[] = [];
     const hitSql = ((strings: TemplateStringsArray) => {
       queries.push(strings.join("?").replace(/\s+/g, " ").trim());
-      return Promise.resolve([{ run_id: "run-001" }]);
+      return Promise.resolve([{ run_id: "run-001", write_revision: 0, write_intent_id: null }]);
     }) as any;
     const writer = new ContinuityRunCanonicalWriter(hitSql);
     await writer.appendStage("tenant-abc", "run-001", "execution", "hermes", "started", undefined, {
@@ -278,7 +280,9 @@ describe("WorkCanonicalWriter upsert continuity fields (G51)", () => {
     const sql = ((strings: TemplateStringsArray) => {
       const q = strings.join("?").replace(/\s+/g, " ").trim();
       queries.push(q);
-      return Promise.resolve(q.includes("SELECT") ? [{ ok: 1 }] : []);
+      return Promise.resolve(
+        q.includes("SELECT") ? [{ ok: 1, write_revision: 0, write_intent_id: null }] : []
+      );
     }) as any;
     const writer = new WorkCanonicalWriter(sql);
     await writer.write(
