@@ -15,6 +15,16 @@ pnpm --filter @spineworkspace/connector typecheck
 pnpm --filter @spineworkspace/mcp-connector typecheck
 pnpm --filter @spineworkspace/knowledge typecheck
 pnpm --filter @spineworkspace/knowledge test
+loader_tests=(
+  src/connection-webhook.integration.test.ts
+  src/bound-sync.test.ts
+  src/creamy-readiness.test.ts
+  src/host-ingestion.test.ts
+)
+for file in "${loader_tests[@]}"; do
+  [[ -f "services/loader/$file" ]] || { echo "Missing required Loader boundary suite: $file" >&2; exit 1; }
+done
+pnpm --filter ./services/loader exec vitest run "${loader_tests[@]}"
 pnpm --filter @spineworkspace/continuity exec vitest run \
   src/memory-authority.integration.test.ts src/session-authority.integration.test.ts \
   src/supermemory-recall.test.ts

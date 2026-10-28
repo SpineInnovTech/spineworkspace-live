@@ -10,7 +10,7 @@
 // Twin remains available through the provider for contextual projection
 // surfaces; it is intentionally not rendered as a global destination.
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { IASidebar } from "./ia-sidebar";
 import { AccountMenu } from "./account-menu";
@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, Search, ChevronRight, ChevronDown, PanelLeftClose, PanelLeftOpen, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TeleportSwitcher } from "./teleport-switcher";
+import { OpenTeleportContext } from "./teleport-context";
 import { openAIWorkbench } from "@/lib/twin-handoff";
 import { COMMON_NAV_ITEMS, WORKBENCH_SHELL } from "@spineworkspace/workbench-config";
 import { HostConnectionIndicator } from "@/components/platform/host-connection-indicator";
@@ -138,6 +139,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
   const [isCollapsed, setIsCollapsed] = useState(collapsedByDefault);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isTeleportOpen, setIsTeleportOpen] = useState(false);
+  const openTeleport = useCallback(() => setIsTeleportOpen(true), []);
   const { department, profile } = useDepartment();
   const pathname = usePathname();
   const router = useRouter();
@@ -173,6 +175,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
   return (
     <AuthenticatedUserProvider>
     <WorkbenchNavSummaryProvider>
+    <OpenTeleportContext.Provider value={openTeleport}>
     <TwinProvider
       twinState={twinState}
       placement={placement}
@@ -276,7 +279,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
               <button
                 type="button"
                 aria-label="Find a work view"
-                onClick={() => setIsTeleportOpen(true)}
+                onClick={openTeleport}
                 className="flex min-h-10 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm text-muted-foreground hover:border-primary/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:w-72"
                 title="Find a work view (⌘K)"
               >
@@ -322,6 +325,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
       />
     </div>
     </TwinProvider>
+    </OpenTeleportContext.Provider>
     </WorkbenchNavSummaryProvider>
     </AuthenticatedUserProvider>
   );

@@ -50,9 +50,9 @@ describe("option-1 workspace shell", () => {
     expect(toggle.className).toContain("size-9");
   });
 
-  it("renders the window chrome top bar with illustrative interface indicator", () => {
+  it("uses product branding without presenting the workspace as illustrative", () => {
     render(<IAAppShell><h1>Current work</h1></IAAppShell>);
-    expect(screen.getByText("SPINE WORKSPACE · SHARED WORKBENCH")).toBeTruthy();
-    expect(screen.getByText("ILLUSTRATIVE INTERFACE · NO LIVE DATA")).toBeTruthy();
+    expect(screen.getByText("SpineWorkspace")).toBeTruthy();
+    expect(screen.queryByText(/ILLUSTRATIVE INTERFACE|NO LIVE DATA/)).toBeNull();
   });
 });

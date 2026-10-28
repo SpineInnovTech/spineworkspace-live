@@ -4,14 +4,14 @@
 // Takes ProjectionRouteResult (view + authorized payload) → passes to DomainViewShell.
 // Part of the User path: Workbench resolves role-specific View → context:fetch → bundle → render.
 
-import { useEffect, useLayoutEffect, useState, type ComponentType, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ComponentType, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { WorkRegionSlots } from "@/components/projections/work-region-slots";
 import { KpiStrip, WorkContextRail } from "@/components/projections/work-context-rail";
 import { WorkbenchScopedContextRibbon } from "@/components/workbench/workbench-scoped-context-ribbon";
 import { BlueprintModeBar } from "@/components/workbench/blueprint/blueprint-mode-bar";
-import { TeleportSwitcher } from "@/components/shell/teleport-switcher";
+import { useOpenTeleport } from "@/components/shell/teleport-context";
 import { approveWorkbenchCapabilityPlan } from "@/lib/workbench/governed-capability-flow";
 import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-registry";
 import { canonicalWorkbenchMode, workbenchModePath, type WorkbenchMode } from "@spineworkspace/workbench-config";
@@ -134,18 +134,7 @@ export function ProjectionRouteRuntime({
 
   const hasCustomCanvas = readyContent != null && currentMode === "workbench";
 
-  const [isTeleportOpen, setIsTeleportOpen] = useState(false);
-
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setIsTeleportOpen((prev) => !prev);
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  const openTeleport = useOpenTeleport();
 
   function handleModeChange(nextMode: WorkbenchMode) {
     const path = pathname + (queryText ? `?${queryText}` : "");
@@ -258,7 +247,8 @@ export function ProjectionRouteRuntime({
             <button
               type="button"
               aria-label="Find a work view"
-              onClick={() => setIsTeleportOpen(true)}
+              onClick={openTeleport}
+              disabled={!openTeleport}
               className="flex w-full min-h-10 items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white px-4 py-2 text-sm text-slate-500 shadow-xs hover:border-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 dark:border-border dark:bg-card"
               title="Find a work view (⌘K)"
             >
@@ -317,12 +307,6 @@ export function ProjectionRouteRuntime({
         />}
       </div>
 
-      {/* Teleport HUD Modal */}
-      <TeleportSwitcher
-        isOpen={isTeleportOpen}
-        onClose={() => setIsTeleportOpen(false)}
-        currentDomain={domainSlug}
-      />
     </>
   );
 }

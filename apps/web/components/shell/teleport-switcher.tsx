@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
   Compass, 
   TrendingUp, 
@@ -337,24 +338,7 @@ export function TeleportSwitcher({ currentDomain, isOpen, onClose }: TeleportSwi
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
-
-  // Global shortcut listener: Cmd+K / Ctrl+K / T
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        if (isOpen) onClose();
-        else {
-          // Open handled externally if passed
-        }
-      }
-      if (e.key === "Escape" && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
   const filteredDomains = useMemo(() => {
     return TELEPORT_DOMAINS.filter((domain) => {
@@ -395,23 +379,35 @@ export function TeleportSwitcher({ currentDomain, isOpen, onClose }: TeleportSwi
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/60 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="w-full max-w-3xl rounded-2xl border border-border bg-card shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        className="top-20 translate-y-0 gap-0 rounded-2xl border border-border bg-card p-0 shadow-2xl overflow-hidden flex flex-col max-h-[80vh] sm:max-w-3xl"
+        showCloseButton={false}
+        aria-describedby={undefined}
+        onOpenAutoFocus={() => {
+          returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus();
+        }}
+      >
+        <DialogTitle className="sr-only">Find a work view</DialogTitle>
         {/* Search Bar */}
         <div className="flex items-center gap-3 border-b border-border px-4 py-3.5 bg-muted/20">
           <Compass className="size-5 text-primary animate-spin-slow" />
           <input
             type="text"
-            autoFocus
+            aria-label="Search work views"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Teleport to any domain workbench, Twin, or view... (e.g. 'sales', 'dora', 'runway', 'soc2')"
             className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
           <div className="flex items-center gap-1.5">
-            <kbd className="rounded bg-muted px-2 py-0.5 font-mono text-[10px] text-muted-foreground border">
+            <button type="button" onClick={onClose} aria-label="Close work view search" className="rounded bg-muted px-2 py-0.5 font-mono text-[10px] text-muted-foreground border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               ESC to exit
-            </kbd>
+            </button>
           </div>
         </div>
 
@@ -526,7 +522,7 @@ export function TeleportSwitcher({ currentDomain, isOpen, onClose }: TeleportSwi
           </div>
           <span className="font-mono">14 Domains Activated</span>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

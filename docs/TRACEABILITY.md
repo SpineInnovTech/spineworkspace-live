@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-28 Promotion review repairs
+
+[Revocation and search evidence](evidence/2026-10-28/promotion-review-blockers.md): **Proven locally** for migration-backed connection revocation, replay/isolation and denied bound sync, plus a single accessible shell-owned search dialog. The required CI gates include these regressions. PR #694 and its dev merge have successful CircleCI gates; the new review repair needs its own CI before promotion PR #693 proceeds. Production publication and real identity/host outcome/resume acceptance remain **Blocked**. No live resources changed in this repair.
+
 ## 2026-10-28 On-demand publishing and unified entry
 
 [Entry and release evidence](evidence/2026-10-28/on-demand-unified-entry.md): **Proven locally** for all-domain destination preservation, single public landing ownership, guarded production signing and protected on-demand frontend publication/recovery. **Demonstrated** for the minimal production signing binding with unchanged code/routes. CI promotion, disabling the external saved schedule, actual frontend publication, live Descope/ChatGPT outcomes and return/resume remain **Blocked**; no domain is fixed as the proving ground.

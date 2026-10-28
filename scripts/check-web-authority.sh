@@ -38,6 +38,8 @@ tests=(
   'components/workbenches/inbox-workbench.test.tsx'
   'components/workbenches/approvals-workbench.test.tsx'
   'components/projections/work-region-slots.test.tsx'
+  'components/projections/m2-challenger-mode-bar-and-jump.test.tsx'
+  'components/shell/ia-app-shell.test.tsx'
   'components/projections/capability-input-review.test.tsx'
   'components/core/auth/auth-provider.test.tsx'
   'components/l1/sales/leads-view.test.tsx'
