@@ -174,6 +174,50 @@ test("legacy production table or root name cannot substitute for env.prod", () =
   ]);
 });
 
+test("production config is valid without a retired TEST lane", () => {
+  const config = fixtureConfig();
+  delete config.env.test;
+  config.env.dev = { name: "spineworkspace-signals-dev" };
+  assert.deepEqual(validateReleaseTargetConfigs({ signals: config }, "prod"), []);
+  config.env.dev.name = config.env.prod.name;
+  assert.ok(validateReleaseTargetConfigs({ signals: config }, "prod").includes(
+    "signals: dev and production share a Worker identity"));
+});
+
+test("a development Worker cannot be selected as production", () => {
+  for (const suffix of ["dev", "staging"]) {
+    const config = fixtureConfig(`spineworkspace-signals-${suffix}`);
+    assert.ok(validateReleaseTargetConfigs({ signals: config }, "prod").includes(
+      "signals: production Worker cannot be a development Worker"));
+  }
+});
+
+test("actual production planner accepts prod-only configs without provisioning TEST", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "release-prod-only-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const git = (...args) => {
+    const result = spawnSync("git", args, { cwd: directory, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr); return result.stdout.trim();
+  };
+  git("init", "--quiet", "--initial-branch=main");
+  await mkdir(join(directory, "services/signals"), { recursive: true });
+  await writeFile(join(directory, "services/signals/wrangler.toml"),
+    'main = "src/index.ts"\n[env.prod]\nname = "spineworkspace-signals"\n');
+  git("add", ".");
+  git("-c", "user.name=Release Test", "-c", "user.email=release-test@example.invalid",
+    "commit", "--quiet", "-m", "candidate");
+  const result = spawnSync(process.execPath,
+    [join(root, "scripts/release/circleci-release-plan.mjs"), "--output", join(directory, "plan.json")], {
+      cwd: directory, encoding: "utf8", env: { PATH: process.env.PATH,
+        RELEASE_MODE: "hotfix", RELEASE_SERVICE: "signals", RELEASE_REASON: "reviewed candidate",
+        CIRCLE_BRANCH: "main", CIRCLE_SHA1: git("rev-parse", "HEAD") },
+    });
+  assert.equal(result.status, 0, result.stderr);
+  const plan = JSON.parse(await readFile(join(directory, "plan.json"), "utf8"));
+  assert.deepEqual(plan.services, ["signals"]);
+  assert.equal(plan.sha, git("rev-parse", "HEAD"));
+});
+
 test("a Worker config accidentally placed inside observability is rejected", () => {
   const config = fixtureConfig();
   config.observability = { traces: { main: config.main } };

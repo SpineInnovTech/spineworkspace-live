@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-28 — Continue production without a duplicate TEST fleet
+
+- Honor the founder's dev/prod deployment direction, replace TEST-release evidence with candidate evidence, retain protected publishing/rollback and preserve Spine's verified canonical production database binding.
+- Apply the existing OAuth schema to the verified production operational database and create the two missing, unattached Knowledge terminal queues. Independent readback verifies every new object; no Worker, route or SSL setting changed.
+- Proof and remaining live gates: [production release prerequisites](evidence/2026-10-28/production-release-prerequisites.md). Path: SPINE-AUTH → SPINE-MEM → SPINE-OPS → SPINE-VERIFY.
+
 ## 2026-10-28 — Enforce source-owned memory review and atomic decisions
 
 - Unify triage PATCH aliases behind private Gateway authentication, current membership/source ownership and conditional D1 updates. Preserve truthful queue-submission status and close the manual processing bypass.

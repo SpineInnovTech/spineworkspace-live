@@ -2,6 +2,25 @@
 
 Status: **candidate, NOT activated**. Date: 2026-10-18. Owner: Platform Engineering.
 
+## Deployment correction — 2026-10-28
+
+The founder selected dev and prod as the active environments and authorized
+continuing against the existing production services. A separate TEST Worker
+fleet is deliberately retired and must not be recreated as a prerequisite.
+Use local/dev validation and required CI on the exact candidate, then verify
+production schemas/bindings, capture rollback versions, publish a bounded change
+through the protected production lane and verify the live journey. Strict SSL
+and authorization boundaries remain required. Git promotion branches are source
+review lanes; a staging branch does not require a separate Cloudflare fleet.
+
+Supply `release_candidate_evidence` to CircleCI (`RELEASE_CANDIDATE_EVIDENCE`
+inside the executor). The old `test_release_evidence` input is retired. This is
+a review reference, not a claim that a remote journey passed. Actual required
+checks still run in the production job; missing evidence blocks before network
+or deployment commands. The production planner validates explicit prod config
+without requiring env.test. Legacy local test configurations may remain for
+negative isolation tests. CircleCI accepts only dev/prod deployment requests.
+
 ## Decision
 
 - CircleCI executes builds, required checks, production releases and rollbacks.
@@ -91,12 +110,14 @@ arrives, if a pipeline fails, or if rollback leaves any service unhealthy.
 - [ ] CircleCI project/credits confirmed and config validated by CircleCI CLI.
 - [ ] PR CI success on a representative SHA; Github required checks preserved.
 - [ ] Exact baseline tag reconciled with live per-Worker versions.
-- [ ] End-to-end TEST release, Customer Zero signup/onboarding/MCP/Fabric/
-      Workbench tests, cross-tenant denial proof, production dry-run all pass.
+- [ ] Exact-candidate local/dev signup/onboarding/MCP/Fabric/Workbench tests,
+      cross-tenant denial proof, CI and production dry-runs pass. Record fixture
+      boundaries; complete real production acceptance after the bounded rollout.
 - [ ] Cloudflare build triggers and competing deploy workflows inventoried.
 - [ ] Restricted production context and CircleCI schedule created.
 - [ ] One scheduled release or no-op proven with CircleCI run ID.
-- [ ] Rollback drill on an explicitly selected TEST version succeeds.
+- [ ] Exact production rollback versions and frontend route snapshots are
+      recorded; rollback recovery checks pass locally before publication.
 - [ ] Production rollback ownership/on-call and missed-schedule alarm verified.
 
 The source change alone **does not** activate CircleCI or disable live Cloudflare

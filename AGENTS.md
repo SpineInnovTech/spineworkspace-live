@@ -57,6 +57,17 @@ Every agent working in this repository (local or cloud: Kiro, Codex, Claude Code
 
 ## E2E-first delivery priority (founder directive — 2026-10-09)
 
+**Founder deployment correction — 2026-10-28:** Development and production are
+the active deployment environments. The separate TEST Worker fleet was removed
+deliberately to avoid duplicate Workers; do not recreate it or treat its absence
+as a release blocker. Continue through the existing production services after
+local/dev and CI validation, exact production schema/binding checks and recorded
+rollback preparation. Verify the live journey after each bounded rollout. Retain
+Strict SSL, tenant isolation, governed execution and protected publishing. Local
+test fixtures and historical TEST configuration are not deployment requirements.
+Customer Zero is a tenant/profile, not a required separate Worker fleet. This
+direction supersedes older instructions requiring a remote TEST release first.
+
 **Founder scope correction — 2026-10-27:** Complete the product end to end across
 all 13 canonical domain solutions using the existing shared codebases. No domain,
 including Account Success, is fixed as the first/final proving ground or YC demo.
