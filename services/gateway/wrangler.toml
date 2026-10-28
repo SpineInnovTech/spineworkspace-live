@@ -1,11 +1,12 @@
-# Default `wrangler deploy` (no --env) targets DEV only — not production.
+# Historical root name matches production. Do not deploy without an explicit env.
+# Remote dev publication requires a separately configured env.dev target.
 name = "spineworkspace-gateway"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2026-07-14"
 compatibility_flags = ["nodejs_compat", "enable_ctx_exports"]
 
-# No custom-domain route at top level (dev): workers.dev default only.
+# No custom-domain route at top level; this is not an isolated dev identity.
 # gateway.spineworkspace.com is owned exclusively by [env.prod].
 
 # ─── D1 Database (auth reads tenant/user records) ───
@@ -95,9 +96,9 @@ head_sampling_rate = 0.1
 
 
 # ═══════════════════════════════════════════════
-# DEV (default — `wrangler deploy` or `wrangler deploy --env dev`)
+# DEV (explicit `wrangler deploy --env dev` only)
 # Worker: spineworkspace-gateway-dev
-# Prod is only reachable via `wrangler deploy --env prod`.
+# The historical root also names production; never use bare wrangler deploy.
 # ═══════════════════════════════════════════════
 
 [env.dev]

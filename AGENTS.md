@@ -67,6 +67,9 @@ Strict SSL, tenant isolation, governed execution and protected publishing. Local
 test fixtures and historical TEST configuration are not deployment requirements.
 Customer Zero is a tenant/profile, not a required separate Worker fleet. This
 direction supersedes older instructions requiring a remote TEST release first.
+The founder subsequently directed this release effort to production only:
+validate changes locally, then update and verify existing production Workers.
+Do not create another remote fleet or spend the release effort building out dev.
 
 **Founder scope correction — 2026-10-27:** Complete the product end to end across
 all 13 canonical domain solutions using the existing shared codebases. No domain,

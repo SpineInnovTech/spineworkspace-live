@@ -15,6 +15,10 @@ No TEST Worker or replacement fleet was created. AGENTS.md records this directio
 so later sessions do not reopen the obsolete bootstrap requirement. Historical
 TEST resources, configuration, fixtures and previous evidence are preserved.
 
+The founder subsequently clarified **production only for this release effort**.
+No remote development fleet is being created or expanded. Local validation
+continues before bounded updates to the existing production Workers.
+
 CircleCI deployment inputs and environment registration now use dev/prod. The
 production planner validates explicit prod config without requiring env.test;
 it still rejects production names that resolve to dev/staging/TEST identities.
@@ -118,3 +122,33 @@ an automatic whole-database restore over concurrent writes. Keep the two new
 unattached queues until their publication/replay contract is ready. Do not
 reintroduce the nonexistent Spine database reference. No production Worker,
 route, SSL setting, provider operation or credential was changed in this repair.
+
+## Follow-up publication boundary
+
+Inspection found that `deploy:gateway:dev`, `deploy:intelligence:dev` and
+`deploy:pipeline:dev` invoked bare Wrangler against root names identical to their
+production Worker names. CircleCI's legacy dev dispatcher also dropped its
+dry-run flag. These entrypoints now require an explicit distinct `env.dev`,
+reject production route/storage/service/queue crossover and forward the actual
+dry-run flag. Gateway already has a separate named declaration; the other two
+are rejected before execution. This prevents accidental production mutation;
+it does not create, configure or certify any development Worker. Unmapped
+frontend dev publication fails before build or network operations.
+
+The focused real-shell/function boundary suite passes 72 tests with zero skips.
+An initial new test incorrectly assumed Gateway lacked an explicit `env.dev`;
+it was corrected to verify its existing declaration is selected with `--env dev`
+and `--dry-run`. Every external command is stubbed. No remote deploy was run.
+
+The existing `CIRCLECI_PAT` was resolved in memory through the official Infisical
+MCP server. The CircleCI API returned plaintext 403 responses; a separate
+unauthenticated curl check failed at HTTPS CONNECT with 403. This environment
+cannot establish CircleCI API access. That is not evidence of an expired token
+or a site/SSL defect. GitHub can still observe the running CircleCI status.
+No credential was exposed, rotated or copied to repository files.
+
+Fresh Cloudflare metadata readback found no Workers Builds triggers on Gateway,
+MCP Connector, Web or Marketing. This checks only those four customer-path
+Workers, not the entire account. MCP Connector remains on production version
+`137308f9-26ae-4b26-a6f3-cfac8717221d`, deployed on October 25; the newer OAuth
+implementation has not yet been published.

@@ -8,6 +8,7 @@ fail() { echo "ERROR: $*" >&2; exit 1; }
 : "${SERVICE:=core}"
 : "${PAGES_TARGET:=web}"
 : "${DRY_RUN:=true}"
+case "$DRY_RUN" in true|false) ;; *) fail "invalid DRY_RUN: $DRY_RUN" ;; esac
 
 if [[ "$ENVIRONMENT" = prod && "$DRY_RUN" != true ]]; then
   # The generic publisher does not run the protected production gates or
@@ -19,7 +20,7 @@ fi
 case "$COMPONENT" in
   services)
     if [ "$ENVIRONMENT" = "dev" ]; then
-      pnpm run "deploy:${SERVICE}:dev"
+      node scripts/circleci/publish-dev.mjs "$SERVICE" "$DRY_RUN"
     else
       args=(--environment "$ENVIRONMENT" --service "$SERVICE")
       if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
@@ -30,7 +31,7 @@ case "$COMPONENT" in
 
   gateway)
     if [ "$ENVIRONMENT" = "dev" ]; then
-      pnpm run deploy:gateway:dev
+      node scripts/circleci/publish-dev.mjs gateway "$DRY_RUN"
     else
       guard_out="$(node scripts/gateway/deployment-guard.mjs --environment "$ENVIRONMENT")" || fail "gateway deployment guard failed"
       printf '%s\n' "$guard_out"
@@ -63,6 +64,7 @@ case "$COMPONENT" in
     ;;
 
   pages)
+    [ "$ENVIRONMENT" != dev ] || fail "Frontend remote dev has no explicit isolated Worker mapping; use local development or the protected production lane"
     # Compatibility parameter name; the applications now publish Workers.
     if [ "$PAGES_TARGET" = auth ]; then
       [ "$DRY_RUN" = true ] || fail "auth has no supported standalone publish target"
