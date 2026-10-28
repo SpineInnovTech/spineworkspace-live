@@ -70,6 +70,28 @@ describe("Canonical MCP discovery and deployment isolation", () => {
     expect(forbiddenIssuer.status).toBe(404);
   });
 
+  it.each([false, true])("advertises S256 consistently with the real OAuth handler (TEST=%s)", async (test) => {
+    const env = deployment(test);
+    const privateMetadata = await connector.request(`${env.OAUTH_ISSUER}/.well-known/oauth-authorization-server`, {}, env);
+    expect(privateMetadata.status).toBe(200);
+    const canonical = await privateMetadata.json() as any;
+    expect(canonical.code_challenge_methods_supported).toEqual(["S256"]);
+
+    // Host clients discover the Gateway, not the private implementation. Both
+    // discovery aliases must advertise the PKCE method the token flow enforces.
+    for (const path of ["/.well-known/oauth-authorization-server", "/.well-known/openid-configuration"]) {
+      const response = await gateway.fetch(new Request(`${env.OAUTH_ISSUER}${path}`), env, context);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({
+        issuer: canonical.issuer,
+        code_challenge_methods_supported: canonical.code_challenge_methods_supported,
+        grant_types_supported: canonical.grant_types_supported,
+        token_endpoint_auth_methods_supported: canonical.token_endpoint_auth_methods_supported,
+        scopes_supported: canonical.scopes_supported,
+      });
+    }
+  });
+
   const forgedForwardingHeaders: Record<string, string>[] = [
     { "x-forwarded-by": "spineworkspace-gateway" },
     { "cf-worker": "spineworkspace-gateway" },

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-28 — Publish MCP OAuth and repair public PKCE discovery
+
+- Publish the merged, CI-verified MCP artifact through the existing authorized local production path; independently verify its active version, unchanged bindings and HTTPS health with 29 tools.
+- Add missing S256 metadata to Gateway discovery so host clients can discover the PKCE flow already enforced by MCP. The real-handler parity and trust-boundary suite passes 57 tests; Gateway publication and actual ChatGPT consent/outcomes remain pending.
+- [Publication, validation and recovery evidence](evidence/2026-10-28/production-oauth-discovery.md). Path: SPINE-AUTH → SPINE-OPS → SPINE-VERIFY.
+
 ## 2026-10-28 — Continue production without a duplicate TEST fleet
 
 - Honor the founder's dev/prod deployment direction, replace TEST-release evidence with candidate evidence, retain protected publishing/rollback and preserve Spine's verified canonical production database binding.
