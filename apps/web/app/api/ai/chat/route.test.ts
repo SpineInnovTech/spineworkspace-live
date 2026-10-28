@@ -32,6 +32,26 @@ describe("chat admitted host boundary (real resolver)", () => {
     expect(body).toMatchObject({ context_state: "host_handoff_required", targetHost: "connected-host" });
     expect(body.trace).toBeUndefined(); expect(body.provenance).toBeUndefined();
   });
+  it("carries the verified workspace through discovery and route admission", async () => {
+    context.mockResolvedValue({ status: "available", bundle: { tenantId: "t", principal: { principalId: "u", workspaceId: "workspace-verified" } } });
+    discover.mockResolvedValue({ routes: [{ ...route, workspace_id: "workspace-verified" }] });
+    const response = await POST(request({ routeId: route.route_id }));
+    expect(discover).toHaveBeenCalledWith({ tenantId: "t", workspaceId: "workspace-verified", bearerToken: "Bearer test" });
+    expect(response.status).toBe(202);
+    expect(await response.json()).toMatchObject({ context_state: "host_handoff_required", targetHost: "connected-host" });
+  });
+  it("does not admit a route from another workspace", async () => {
+    context.mockResolvedValue({ status: "available", bundle: { tenantId: "t", principal: { principalId: "u", workspaceId: "workspace-verified" } } });
+    discover.mockResolvedValue({ routes: [{ ...route, workspace_id: "workspace-other" }] });
+    expect((await POST(request({ routeId: route.route_id }))).status).toBe(409);
+  });
+  it.each(["workspaceId", "workspace_id"])("does not accept a caller %s override", async key => {
+    const response = await POST(request({ [key]: "workspace-other" }));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: "UNTRUSTED_IDENTITY_REJECTED", field: key });
+    expect(context).not.toHaveBeenCalled();
+    expect(discover).not.toHaveBeenCalled();
+  });
   it.each([
     { authorization_state: "revoked" }, { status: "discovered" }, { tenant_id: "other" }, { actor_id: "other" },
   ])("explicit selection cannot bypass admission %j", async patch => {

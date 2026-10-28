@@ -344,6 +344,8 @@ routes = [
 [env.test.vars]
 OAUTH_ISSUER = "https://auth.test.spineworkspace.com"
 OAUTH_RESOURCE = "https://mcp.test.spineworkspace.com"
+AUTH_ISSUER = "https://auth.test.spineworkspace.com"
+AUTH_AUDIENCE = "https://app.test.spineworkspace.com"
 ENVIRONMENT = "test"
 TENANT_HEADER = "x-tenant-id"
 AI_GATEWAY_ID = "iw-cognition"

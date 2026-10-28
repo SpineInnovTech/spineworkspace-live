@@ -12,12 +12,10 @@
 import { signJWT, verifyJWT } from "./lib/jwt";
 import { internalErrorResponse } from "./lib/safe-error";
 
-// Auth issuer/audience — canonical defaults for the SpineWorkspace deployment;
-// every deployment supplies its own via env (AUTH_ISSUER / AUTH_AUDIENCE).
-const DEFAULT_AUTH_ISSUER = "https://auth.spineworkspace.com";
-const DEFAULT_AUTH_AUDIENCE = "https://app.spineworkspace.com";
-const authIssuer = (env: { AUTH_ISSUER?: string }) => env?.AUTH_ISSUER || DEFAULT_AUTH_ISSUER;
-const authAudience = (env: { AUTH_AUDIENCE?: string }) => env?.AUTH_AUDIENCE || DEFAULT_AUTH_AUDIENCE;
+import { applicationAuthConfig } from "./application-auth-config";
+
+const authIssuer = (env: Env) => applicationAuthConfig(env).issuer;
+const authAudience = (env: Env) => applicationAuthConfig(env).audience;
 import { auditLog, extractClientIp } from "./lib/audit";
 import type { Env } from "./index";
 import { mapDescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
@@ -813,7 +811,7 @@ const OAUTH_PROVIDERS: Record<OAuthProvider, ProviderCfg> = {
   },
 };
 
-const DEFAULT_APP_CALLBACK = `${DEFAULT_AUTH_AUDIENCE}/auth/callback`;
+const defaultAppCallback = (env: Env) => `${authAudience(env)}/auth/callback`;
 
 /**
  * Resolve a binding that may be a Cloudflare Secrets Store secret ({ get(): Promise<string> })
@@ -848,7 +846,7 @@ async function handleOAuthStart(
   if (!clientId) return json({ error: `${provider} sign-in not configured` }, 503);
 
   const url = new URL(request.url);
-  const appRedirect = url.searchParams.get("redirect_uri") || DEFAULT_APP_CALLBACK;
+  const appRedirect = url.searchParams.get("redirect_uri") || defaultAppCallback(env);
   const gatewayCallback = `${url.origin}/api/v1/auth/oauth/${provider}/callback`;
 
   try {
@@ -905,7 +903,7 @@ async function handleOAuthCallback(
     undefined,
     env.OAUTH_HS256_SECRET
   );
-  const appRedirect = (sv.valid && (sv.payload as any)?.app_redirect) || DEFAULT_APP_CALLBACK;
+  const appRedirect = (sv.valid && (sv.payload as any)?.app_redirect) || defaultAppCallback(env);
   if (!sv.valid || (sv.payload as any)?.provider !== provider) {
     return appErrorRedirect(appRedirect, "state_invalid");
   }

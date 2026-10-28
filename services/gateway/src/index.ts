@@ -45,7 +45,7 @@ import {
   listPrincipalMemberships,
   provisionExternalWorkspace,
 } from "./external-workspace";
-import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
+import { signJWT, verifyJWT, descopeIssuerProjectId, PUBLIC_JWK } from "./lib/jwt";
 import { internalErrorResponse } from "./lib/safe-error";
 import {
   routeWorkspaceSpineRequest,
@@ -61,6 +61,7 @@ import {
 } from "./projections";
 import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
+import { applicationAuthConfig } from "./application-auth-config";
 import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
 import { handleCapabilityStatusRequest } from "./capability-status";
 import type { VerifiedPrincipal } from "./descope-auth";
@@ -321,6 +322,68 @@ function isSpineWorkspaceSurfaceHost(hostname: string, surface: "auth" | "mcp"):
     hostname.startsWith(`${surface}.spineworkspace.`) ||
     hostname.startsWith(`${surface}.test.spineworkspace.`)
   );
+}
+
+/** Keep OAuth discovery, token audiences and the advertised MCP endpoint in one deployment. */
+function resolveMcpOAuthSurface(hostname: string, env: Env): { issuer: string; resource: string; serverUrl: string } | null {
+  const knownHost = /^(?:(?:auth|mcp|gateway|api|app)\.)?((?:test\.)?spineworkspace\.(?:com|local))$/.exec(hostname);
+  const issuer = env.OAUTH_ISSUER ?? (knownHost ? `https://auth.${knownHost[1]}` : undefined);
+  const resource = env.OAUTH_RESOURCE ?? (knownHost ? `https://mcp.${knownHost[1]}` : undefined);
+  if (!issuer || !resource) return null;
+  try {
+    const issuerUrl = new URL(issuer);
+    const resourceUrl = new URL(resource);
+    for (const url of [issuerUrl, resourceUrl]) {
+      if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || url.pathname !== "/") return null;
+    }
+    if (knownHost && (issuerUrl.origin !== `https://auth.${knownHost[1]}` || resourceUrl.origin !== `https://mcp.${knownHost[1]}`)) return null;
+    return { issuer: issuerUrl.origin, resource: resourceUrl.origin, serverUrl: `${resourceUrl.origin}/mcp` };
+  } catch {
+    return null;
+  }
+}
+
+/** MCP native tokens are bound to this deployment, even when a signing key is shared. */
+async function verifyMcpSurfaceJWT(
+  token: string,
+  surface: { issuer: string; resource: string },
+  env: Env,
+): ReturnType<typeof verifyJWT> {
+  const descopeProjectId = resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID;
+  const verified = await verifyJWT(token, surface.issuer, surface.resource,
+    oauthVerifyKey(env), env.OAUTH_HS256_SECRET, { descopeProjectId });
+  if (!verified.valid || !verified.payload) return verified;
+  const payload = verified.payload;
+  const audiences: unknown[] = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  const native = payload.iss === surface.issuer && audiences.includes(surface.resource);
+  // verifyJWT's configured Descope RS256 path verifies against that project's
+  // JWKS. A native HS256 token must never impersonate that provider path.
+  let descope = false;
+  if (descopeProjectId && typeof payload.iss === "string" &&
+      descopeIssuerProjectId(payload.iss) === descopeProjectId) {
+    try {
+      const header = token.split(".")[0].replace(/-/g, "+").replace(/_/g, "/");
+      descope = JSON.parse(atob(header.padEnd(Math.ceil(header.length / 4) * 4, "="))).alg === "RS256";
+    } catch { /* invalid encoding remains denied */ }
+  }
+  if ((!native && !descope) || typeof payload.exp !== "number" ||
+      !Number.isFinite(payload.exp) || payload.exp <= Math.floor(Date.now() / 1000)) {
+    return { valid: false, error: "Token is not valid for this MCP resource" };
+  }
+  return verified;
+}
+
+/** Application continuity APIs accept the deployment's app session audience too. */
+function applicationBridgeOAuthSurface(mcp: { issuer: string; resource: string }, env: Env): { issuer: string; resource: string } | null {
+  // Match the existing AUTH_ISSUER/AUTH_AUDIENCE contract. Derive defaults only
+  // for canonical Spine hosts so TEST never inherits a production app audience.
+  if (!env.AUTH_AUDIENCE && !/^https:\/\/mcp\.(?:test\.)?spineworkspace\.(?:com|local)$/.test(mcp.resource)) return null;
+  const app = applicationAuthConfig({ ...env, OAUTH_ISSUER: mcp.issuer, OAUTH_RESOURCE: mcp.resource });
+  return { issuer: app.issuer, resource: app.audience };
+}
+
+function mcpOAuthUnavailable(): Response {
+  return Response.json({ error: "oauth_configuration_unavailable" }, { status: 503 });
 }
 
 // Route table: path prefix → binding name or internal handlers
@@ -1548,6 +1611,7 @@ const handler = {
     let requestOrigin = request.headers.get("Origin") || "";
     // Only reflect an explicitly allowlisted origin. Never pair credentials with a wildcard or fallback origin.
     let corsOrigin = resolveCorsOrigin(request, allowedOrigins);
+    const mcpOAuth = resolveMcpOAuthSurface(hostname, env);
 
     const isAuthPath =
       path === "/.well-known/oauth-authorization-server" ||
@@ -1574,14 +1638,14 @@ const handler = {
         path === "/.well-known/oauth-authorization-server" ||
         path === "/.well-known/openid-configuration"
       ) {
-        const issuerHost = isSpineWorkspaceSurfaceHost(hostname, "auth") ? hostname : "auth.spineworkspace.com";
+        if (!mcpOAuth) return mcpOAuthUnavailable();
         const metadata = {
-          issuer: `https://${issuerHost}`,
-          authorization_endpoint: `https://${issuerHost}/oauth/authorize`,
-          token_endpoint: `https://${issuerHost}/oauth/token`,
-          registration_endpoint: `https://${issuerHost}/oauth/register`,
-          revocation_endpoint: `https://${issuerHost}/oauth/revoke`,
-          jwks_uri: `https://${issuerHost}/.well-known/jwks.json`,
+          issuer: `${mcpOAuth.issuer}`,
+          authorization_endpoint: `${mcpOAuth.issuer}/oauth/authorize`,
+          token_endpoint: `${mcpOAuth.issuer}/oauth/token`,
+          registration_endpoint: `${mcpOAuth.issuer}/oauth/register`,
+          revocation_endpoint: `${mcpOAuth.issuer}/oauth/revoke`,
+          jwks_uri: `${mcpOAuth.issuer}/.well-known/jwks.json`,
           scopes_supported: [
             "mcp:tools",
             "mcp:resources",
@@ -1624,9 +1688,14 @@ const handler = {
       // service binding. mcp.spineworkspace.com remains a protected resource and
       // never becomes a second public authorization server.
       if (path.startsWith("/oauth/")) {
-        const proxyHeaders = new Headers(request.headers);
+        const proxyHeaders = stripClientTrustHeaders(new Headers(request.headers));
         proxyHeaders.set("x-forwarded-host", hostname);
         proxyHeaders.set("x-forwarded-by", "spineworkspace-gateway");
+        const gatewayAssertion = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
+        if (gatewayAssertion) {
+          proxyHeaders.set("cf-worker", "spineworkspace-gateway");
+          proxyHeaders.set("x-iw-gateway-auth", gatewayAssertion);
+        }
 
         const proxyRequest = new Request(request.url, {
           method: request.method,
@@ -1648,11 +1717,12 @@ const handler = {
 
     // 2. Protected Resource Server (mcp.spineworkspace.com / mcp.spineworkspace.local)
     if (isSpineWorkspaceSurfaceHost(hostname, "mcp")) {
+      if (!mcpOAuth) return mcpOAuthUnavailable();
       // Serve protected resource metadata
       if (path === "/.well-known/oauth-protected-resource") {
         const metadata = {
-          resource: `https://${hostname}`,
-          authorization_servers: [`https://${hostname.replace("mcp.", "auth.")}`],
+          resource: mcpOAuth.resource,
+          authorization_servers: [mcpOAuth.issuer],
           scopes_supported: [
             "mcp:tools",
             "mcp:resources",
@@ -1707,17 +1777,7 @@ const handler = {
         }
 
         const token = authHeader.replace("Bearer ", "");
-        const expectedIssuer = `https://${hostname.replace("mcp.", "auth.")}`;
-        const expectedAudience = `https://${hostname}`;
-
-        const result = await verifyJWT(
-          token,
-          expectedIssuer,
-          expectedAudience,
-          oauthVerifyKey(env),
-          env.OAUTH_HS256_SECRET,
-          { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
-        );
+        const result = await verifyMcpSurfaceJWT(token, mcpOAuth, env);
         if (!result.valid || !result.payload) {
           return new Response(JSON.stringify({ error: "invalid_token", message: result.error }), {
             status: 401,
@@ -1776,66 +1836,41 @@ const handler = {
       "/app",
       "/oauth/",
     ];
-    // ChatGPT custom connector. mcp.spineworkspace.com is behind Cloudflare
-    // Access, so discovery and the MCP call use this gateway. OAuth stays on
-    // auth.spineworkspace.com. A marketplace install later uses the MCP host.
+    // Legacy Gateway discovery points hosts to the one canonical MCP resource.
     if (request.method === "GET" && path === "/.well-known/oauth-protected-resource") {
-      const serverHost = hostname || "gateway.spineworkspace.com";
-      const resourceUrl = serverHost === "gateway.spineworkspace.com"
-        ? "https://gateway.spineworkspace.com/mcp"
-        : `https://${serverHost}/mcp`;
-      const authServers = serverHost === "gateway.spineworkspace.com"
-        ? ["https://auth.spineworkspace.com"]
-        : [`https://${serverHost}`, "https://auth.spineworkspace.com"];
+      if (!mcpOAuth) return mcpOAuthUnavailable();
       return applyCorsHeaders(
-        new Response(
-          JSON.stringify({
-            resource: resourceUrl,
-            authorization_servers: authServers,
-            scopes_supported: [
-              "continuity:read",
-              "continuity:think",
-              "continuity:write",
-              "continuity:approve",
-            ],
-          }),
-          { headers: { "Content-Type": "application/json" } }
-        ),
+        Response.json({
+          resource: mcpOAuth.resource,
+          authorization_servers: [mcpOAuth.issuer],
+          scopes_supported: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
+        }),
         request,
         allowedOrigins
       );
     }
     if (request.method === "GET" && path === "/connectors/chatgpt") {
-      const serverHost = hostname || "gateway.spineworkspace.com";
-      const serverUrl = serverHost === "gateway.spineworkspace.com"
-        ? "https://gateway.spineworkspace.com/mcp"
-        : `https://${serverHost}/mcp`;
-      const authServer = serverHost === "gateway.spineworkspace.com"
-        ? "https://auth.spineworkspace.com"
-        : `https://${serverHost}`;
+      if (!mcpOAuth) return mcpOAuthUnavailable();
       return applyCorsHeaders(
-        new Response(
-          JSON.stringify({
-            host: "chatgpt",
+        Response.json({
+          host: "chatgpt",
+          name: "Spine Network",
+          connection: "custom",
+          mcp_url: mcpOAuth.serverUrl,
+          auth: "oauth2",
+          authorization_server: mcpOAuth.issuer,
+          marketplace: {
+            channel: "chatgpt",
+            status: "unpublished",
+            direct_when: "active",
+            direct_mcp_url: mcpOAuth.serverUrl,
+          },
+          custom_connector: {
             name: "Spine Network",
-            connection: "custom",
-            mcp_url: serverUrl,
-            auth: "oauth2",
-            authorization_server: authServer,
-            marketplace: {
-              channel: "chatgpt",
-              status: "unpublished",
-              direct_when: "active",
-              direct_mcp_url: "https://mcp.spineworkspace.com/mcp",
-            },
-            custom_connector: {
-              name: "Spine Network",
-              server_url: serverUrl,
-              authentication: "oauth",
-            },
-          }),
-          { headers: { "Content-Type": "application/json" } }
-        ),
+            server_url: mcpOAuth.serverUrl,
+            authentication: "oauth",
+          },
+        }),
         request,
         allowedOrigins
       );
@@ -2290,6 +2325,7 @@ const handler = {
       (url.pathname.startsWith("/api/v1/spine-network/")
         && !(request.method === "POST" && url.pathname.startsWith("/api/v1/spine-network/tools/")))
     ) {
+      if (!mcpOAuth) return mcpOAuthUnavailable();
       const mcpAuthHeader = request.headers.get("Authorization");
       if (!mcpAuthHeader || !mcpAuthHeader.startsWith("Bearer ")) {
         return new Response(
@@ -2303,20 +2339,19 @@ const handler = {
               "Content-Type": "application/json",
               "Access-Control-Allow-Origin": corsOrigin,
               "WWW-Authenticate":
-                `Bearer resource_metadata="https://${hostname || "gateway.spineworkspace.com"}/.well-known/oauth-protected-resource"`,
+                `Bearer resource_metadata="${mcpOAuth.resource}/.well-known/oauth-protected-resource"`,
             },
           }
         );
       }
 
-      const result = await verifyJWT(
-        mcpAuthHeader.slice(7),
-        "https://auth.spineworkspace.com",
-        "https://mcp.spineworkspace.com",
-        oauthVerifyKey(env),
-        env.OAUTH_HS256_SECRET,
-        { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
-      );
+      let result = await verifyMcpSurfaceJWT(mcpAuthHeader.slice(7), mcpOAuth, env);
+      if (!result.valid && url.pathname.startsWith("/api/v1/spine-network/")) {
+        // This application API preserves signed app-session entry. Public MCP
+        // transports above never receive this additional audience candidate.
+        const applicationOAuth = applicationBridgeOAuthSurface(mcpOAuth, env);
+        if (applicationOAuth) result = await verifyMcpSurfaceJWT(mcpAuthHeader.slice(7), applicationOAuth, env);
+      }
       if (!result.valid || !result.payload?.tenant_id || !result.payload.sub) {
         return new Response(
           JSON.stringify({
@@ -2485,21 +2520,25 @@ const handler = {
       profile = await fetchProfileByEmail(email, env);
     } else if (authHeader && authHeader.startsWith("Bearer ")) {
       const bearerToken = authHeader.replace("Bearer ", "");
+      const applicationAuth = applicationAuthConfig(env);
 
       // The npm semantic facade accepts our consent-bound MCP credentials as
       // well as application sessions. Verify native signatures first and pin
       // issuer/audience exactly; unverified claims never choose authority.
       const semanticToolRequest = request.method === "POST" && url.pathname.startsWith("/api/v1/spine-network/tools/");
-      const nativeVerification = semanticToolRequest && bearerToken.split(".").length === 3
-        ? await verifyJWT(bearerToken, env.OAUTH_ISSUER || "https://auth.spineworkspace.com",
-            env.OAUTH_RESOURCE || "https://mcp.spineworkspace.com", oauthVerifyKey(env), env.OAUTH_HS256_SECRET)
+      let nativeVerification = semanticToolRequest && bearerToken.split(".").length === 3
+        ? await verifyMcpSurfaceJWT(bearerToken,
+            { issuer: applicationAuth.issuer, resource: applicationAuth.audience }, env)
         : null;
+      if (semanticToolRequest && bearerToken.split(".").length === 3 && !nativeVerification?.valid && mcpOAuth) {
+        nativeVerification = await verifyMcpSurfaceJWT(bearerToken, mcpOAuth, env);
+      }
       const nativeClaims = nativeVerification?.valid ? nativeVerification.payload : undefined;
-      const nativeMcp = nativeClaims?.iss === (env.OAUTH_ISSUER || "https://auth.spineworkspace.com")
-        && nativeClaims?.aud === (env.OAUTH_RESOURCE || "https://mcp.spineworkspace.com");
-      const nativeApp = nativeClaims?.scope === "full"
-        && nativeClaims.iss === (env.AUTH_ISSUER || "https://auth.spineworkspace.com")
-        && nativeClaims.aud === (env.AUTH_AUDIENCE || "https://app.spineworkspace.com");
+      const nativeAudiences = Array.isArray(nativeClaims?.aud) ? nativeClaims.aud : [nativeClaims?.aud];
+      const nativeMcp = Boolean(mcpOAuth && nativeClaims?.iss === mcpOAuth.issuer
+        && nativeAudiences.includes(mcpOAuth.resource));
+      const nativeApp = nativeClaims?.iss === applicationAuth.issuer
+        && nativeAudiences.includes(applicationAuth.audience);
       const nativeSemantic = nativeMcp || nativeApp;
 
       // 1. Descope real auth — Flow D identity authority.
@@ -2605,10 +2644,15 @@ const handler = {
 
       // 2. Verified native semantic token or legacy app session.
       else {
+        // Native tool credentials must match an exact deployment surface.
+        // Do not let the permissive legacy verifier admit a foreign resource.
+        if (semanticToolRequest && !nativeSemantic) {
+          return Response.json({ error: "invalid_token" }, { status: 401 });
+        }
         const result = nativeSemantic ? nativeVerification! : await verifyJWT(
           bearerToken,
-          "https://auth.spineworkspace.com",
-          "https://app.spineworkspace.com",
+          applicationAuth.issuer,
+          applicationAuth.audience,
           oauthVerifyKey(env),
           env.OAUTH_HS256_SECRET,
           { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
@@ -2631,8 +2675,8 @@ const handler = {
         // Native application sessions use "full" as a session marker, not an
         // OAuth capability grant. Delegated tokens retain their exact scopes.
         const nativeSession = payload.scope === "full"
-          && payload.iss === (env.AUTH_ISSUER || "https://auth.spineworkspace.com")
-          && payload.aud === (env.AUTH_AUDIENCE || "https://app.spineworkspace.com");
+          && payload.iss === applicationAuth.issuer
+          && payload.aud === applicationAuth.audience;
         verifiedToolScope = nativeSession ? undefined : (typeof payload.scope === "string" ? payload.scope : "");
         user = { id: payload.sub || "", email: (payload as any).email || "" };
 

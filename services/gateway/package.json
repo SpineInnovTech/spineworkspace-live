@@ -30,7 +30,7 @@
     "@spineworkspace/workbench-config": "workspace:*",
     "@neondatabase/serverless": "^0.10.4",
     "hono": "^4.13.11",
-    "nanoid": "^5.0.0",
+    "nanoid": "^5.1.16",
     "pg": "^8.23.0",
     "zod": "^3.24.0"
   },

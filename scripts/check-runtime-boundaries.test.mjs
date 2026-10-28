@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const gate = fileURLToPath(new URL("./check-runtime-boundaries.sh", import.meta.url));
-for (const service of ["govern", "hermes", "connector"]) {
+for (const service of ["govern", "hermes", "connector", "mcp-connector"]) {
   test(`${service} typecheck failure stops the actual runtime boundary gate`, () => {
     const directory = mkdtempSync(join(tmpdir(), "spine-runtime-types-"));
     try {
