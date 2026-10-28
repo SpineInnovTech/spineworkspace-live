@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-28 TEST resources and runtime boundaries
+
+[Runtime and resource evidence](evidence/2026-10-28/test-runtime-boundaries.md): **Proven locally** for storage failure reporting, stream isolation and queue retry boundaries; **Demonstrated** for eight TEST resource creations and the new Signals schema. TEST Worker deployment, actual storage/consolidation, host outcomes and live acceptance remain **Blocked**. Availability failures are explicit; they are not feature completion.
+
 ## 2026-10-28 combined production candidate
 
 [Combined validation](evidence/2026-10-28/combined-production-candidate.md): **Proven locally** for the integrated host-entry and dependency source. All 90 fixture browser cases pass across the five nested suites. Production remains **Blocked** on TEST activation, real host outcomes, continuity, residual advisories and live acceptance; historical entries retain their original scope.

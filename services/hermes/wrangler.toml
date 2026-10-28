@@ -138,7 +138,7 @@ service = "workflow-test"
 
 [[env.test.kv_namespaces]]
 binding = "EXECUTION_META"
-id = "86bba61e74da40f3973c395b39f8e0f0"
+id = "8292fabee32f419c86ddbc303ad91010"
 
 [[env.test.kv_namespaces]]
 binding = "RATE_LIMIT"

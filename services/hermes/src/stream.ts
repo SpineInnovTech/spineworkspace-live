@@ -15,21 +15,43 @@ export interface StreamEnv {
   EXECUTION_META?: KVNamespace;
 }
 
+/** Scope comes from an owned Govern execution plan, never a public header alone. */
+export interface ExecutionStreamScope {
+  tenantId: string;
+  workspaceId: string;
+  executionId: string;
+}
+
+function scopeKey(scope: ExecutionStreamScope): string {
+  const values = [scope.tenantId, scope.workspaceId, scope.executionId];
+  if (
+    values.some((value) => typeof value !== "string" || !value.trim() || value !== value.trim())
+  ) {
+    throw new Error("Execution stream scope is required");
+  }
+  return values.map(encodeURIComponent).join(":");
+}
+
+function streamRequest(scope: ExecutionStreamScope, broadcast = false): string {
+  return `http://internal/stream/${encodeURIComponent(scope.executionId)}${broadcast ? "/broadcast" : ""}`;
+}
+
+function scopeHeaders(scope: ExecutionStreamScope): Record<string, string> {
+  return { "x-tenant-id": scope.tenantId, "x-workspace-id": scope.workspaceId };
+}
+
 // ─── SSE Response Builder ───────────────────────────────────────────────────
 
-export async function createSSEResponse(taskId: string, env: StreamEnv): Promise<Response> {
-  const id = env.STREAM_HUB.idFromName(`stream:${taskId}`);
-  const stub = env.STREAM_HUB.get(id);
-
-  const url = new URL(`http://internal/stream/${taskId}`);
-  const request = new Request(url.toString(), {
-    method: "GET",
-    headers: {
-      Accept: "text/event-stream",
-    },
-  });
-
-  return stub.fetch(request);
+export async function createSSEResponse(
+  scope: ExecutionStreamScope,
+  env: StreamEnv
+): Promise<Response> {
+  const id = env.STREAM_HUB.idFromName(`stream:${scopeKey(scope)}`);
+  return env.STREAM_HUB.get(id).fetch(
+    new Request(streamRequest(scope), {
+      headers: { Accept: "text/event-stream", ...scopeHeaders(scope) },
+    })
+  );
 }
 
 // ─── StreamHub Durable Object ───────────────────────────────────────────────
@@ -48,51 +70,57 @@ export class StreamHubDO {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const parts = url.pathname.split("/").filter(Boolean);
-    const taskId = parts[1];
-
-    if (!taskId) {
-      return new Response(JSON.stringify({ error: "taskId required" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
+    let scope: ExecutionStreamScope;
+    try {
+      scope = {
+        tenantId: request.headers.get("x-tenant-id") ?? "",
+        workspaceId: request.headers.get("x-workspace-id") ?? "",
+        executionId: decodeURIComponent(parts[1] ?? ""),
+      };
+      // This private DO only accepts its own immutable tenant/workspace/task
+      // scope, including if an internal caller accidentally selects a wrong DO.
+      const expectedId = this.env.STREAM_HUB.idFromName(`stream:${scopeKey(scope)}`);
+      if (expectedId.toString() !== this.state.id.toString()) {
+        return Response.json({ error: "stream_scope_mismatch" }, { status: 403 });
+      }
+    } catch {
+      return Response.json({ error: "execution_stream_scope_required" }, { status: 400 });
     }
+    if (parts[0] !== "stream") return new Response("Not found", { status: 404 });
 
-    // Client request: open SSE stream
-    if (request.method === "GET") {
-      return this.handleSubscribe(taskId);
+    if (request.method === "GET" && parts.length === 3 && parts[2] === "count") {
+      return Response.json({ taskId: scope.executionId, subscribers: this.subscribers.size });
     }
-
-    // Internal request: broadcast event
-    if (request.method === "POST" && url.pathname.endsWith("/broadcast")) {
-      const event = (await request.json()) as StreamEvent;
-      await this.broadcast(taskId, event);
-      return new Response(JSON.stringify({ ok: true }), {
-        headers: { "Content-Type": "application/json" },
-      });
+    if (request.method === "GET" && parts.length === 2) {
+      return this.handleSubscribe(scope);
     }
-
-    // Internal request: get subscriber count
-    if (request.method === "GET" && url.pathname.endsWith("/count")) {
-      return new Response(JSON.stringify({ taskId, subscribers: this.subscribers.size }), {
-        headers: { "Content-Type": "application/json" },
-      });
+    if (request.method === "POST" && parts.length === 3 && parts[2] === "broadcast") {
+      const event = (await request.json().catch(() => null)) as StreamEvent | null;
+      if (
+        !event ||
+        event.taskId !== scope.executionId ||
+        !["status", "log", "outcome", "error", "heartbeat"].includes(event.event)
+      ) {
+        return Response.json({ error: "invalid_stream_event" }, { status: 400 });
+      }
+      await this.broadcast(scope, event);
+      return Response.json({ ok: true });
     }
 
     return new Response("Not found", { status: 404 });
   }
 
-  private async handleSubscribe(taskId: string): Promise<Response> {
-    const { readable, writable } = new TransformStream<string, string>({
+  private async handleSubscribe(scope: ExecutionStreamScope): Promise<Response> {
+    const taskId = scope.executionId;
+    const encoder = new TextEncoder();
+    const { readable, writable } = new TransformStream<string, Uint8Array>({
       transform(chunk, controller) {
-        controller.enqueue(chunk);
+        controller.enqueue(encoder.encode(chunk));
       },
     });
 
     const writer = writable.getWriter();
     const subscriberId = crypto.randomUUID();
-
-    // Send initial headers
-    await writer.write(":ok\n\n");
 
     const subscriber: StreamSubscriber = {
       id: subscriberId,
@@ -107,16 +135,22 @@ export class StreamHubDO {
       this.heartbeatInterval = setInterval(() => this.sendHeartbeats(), 30000);
     }
 
-    // Send initial status if available
-    const initialStatus = await this.getCachedStatus(taskId);
-    if (initialStatus) {
-      await this.sendToSubscriber(subscriber, {
-        event: "status",
-        taskId,
-        timestamp: new Date().toISOString(),
-        data: initialStatus,
-      });
-    }
+    // Return the readable before writing: awaiting backpressure here deadlocks
+    // connection setup because the client cannot read a response not yet returned.
+    this.state.waitUntil(
+      (async () => {
+        await this.sendRaw(subscriber, ":ok\n\n");
+        const initialStatus = await this.getCachedStatus(scope);
+        if (initialStatus) {
+          await this.sendToSubscriber(subscriber, {
+            event: "status",
+            taskId,
+            timestamp: new Date().toISOString(),
+            data: initialStatus,
+          });
+        }
+      })()
+    );
 
     // Clean up on disconnect
     this.state.waitUntil(
@@ -135,7 +169,7 @@ export class StreamHubDO {
       })()
     );
 
-    return new Response(readable as unknown as ReadableStream<Uint8Array>, {
+    return new Response(readable, {
       headers: {
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache",
@@ -145,7 +179,7 @@ export class StreamHubDO {
     });
   }
 
-  private async broadcast(taskId: string, event: StreamEvent): Promise<void> {
+  private async broadcast(scope: ExecutionStreamScope, event: StreamEvent): Promise<void> {
     const message = formatSSE(event);
     const promises: Promise<void>[] = [];
 
@@ -157,7 +191,7 @@ export class StreamHubDO {
 
     // Cache latest status in KV for new subscribers
     if (event.event === "status" || event.event === "outcome") {
-      await this.cacheStatus(taskId, event.data);
+      await this.cacheStatus(scope, event.data);
     }
   }
 
@@ -189,19 +223,19 @@ export class StreamHubDO {
     }
   }
 
-  private async getCachedStatus(taskId: string): Promise<unknown | null> {
+  private async getCachedStatus(scope: ExecutionStreamScope): Promise<unknown | null> {
     if (!this.env.EXECUTION_META) return null;
     try {
-      const raw = await this.env.EXECUTION_META.get(`stream-status:${taskId}`);
+      const raw = await this.env.EXECUTION_META.get(`stream-status:${scopeKey(scope)}`);
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
     }
   }
 
-  private async cacheStatus(taskId: string, data: unknown): Promise<void> {
+  private async cacheStatus(scope: ExecutionStreamScope, data: unknown): Promise<void> {
     if (!this.env.EXECUTION_META) return;
-    await this.env.EXECUTION_META.put(`stream-status:${taskId}`, JSON.stringify(data), {
+    await this.env.EXECUTION_META.put(`stream-status:${scopeKey(scope)}`, JSON.stringify(data), {
       expirationTtl: 3600,
     });
   }
@@ -210,20 +244,21 @@ export class StreamHubDO {
 // ─── External Broadcast Helper ──────────────────────────────────────────────
 
 export async function broadcastEvent(
-  taskId: string,
+  scope: ExecutionStreamScope,
   event: StreamEvent,
   env: StreamEnv
 ): Promise<void> {
-  const id = env.STREAM_HUB.idFromName(`stream:${taskId}`);
-  const stub = env.STREAM_HUB.get(id);
-
-  await stub.fetch(
-    new Request(`http://internal/stream/${taskId}/broadcast`, {
+  const key = scopeKey(scope);
+  if (event.taskId !== scope.executionId) throw new Error("Stream event execution scope mismatch");
+  const id = env.STREAM_HUB.idFromName(`stream:${key}`);
+  const response = await env.STREAM_HUB.get(id).fetch(
+    new Request(streamRequest(scope, true), {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...scopeHeaders(scope) },
       body: JSON.stringify(event),
     })
   );
+  if (!response.ok) throw new Error("Execution stream rejected the event");
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -247,7 +282,7 @@ function formatSSE(event: StreamEvent): string {
  */
 export async function emitStatus(task: ExecutionTask, env: StreamEnv): Promise<void> {
   await broadcastEvent(
-    task.taskId,
+    { tenantId: task.tenantId, workspaceId: task.workspaceId, executionId: task.taskId },
     {
       event: "status",
       taskId: task.taskId,
@@ -266,7 +301,7 @@ export async function emitStatus(task: ExecutionTask, env: StreamEnv): Promise<v
 
 export async function emitOutcome(task: ExecutionTask, env: StreamEnv): Promise<void> {
   await broadcastEvent(
-    task.taskId,
+    { tenantId: task.tenantId, workspaceId: task.workspaceId, executionId: task.taskId },
     {
       event: "outcome",
       taskId: task.taskId,
@@ -285,16 +320,16 @@ export async function emitOutcome(task: ExecutionTask, env: StreamEnv): Promise<
 }
 
 export async function emitLog(
-  taskId: string,
+  scope: ExecutionStreamScope,
   message: string,
   level: "info" | "warn" | "error",
   env: StreamEnv
 ): Promise<void> {
   await broadcastEvent(
-    taskId,
+    scope,
     {
       event: "log",
-      taskId,
+      taskId: scope.executionId,
       timestamp: new Date().toISOString(),
       data: { level, message },
     },

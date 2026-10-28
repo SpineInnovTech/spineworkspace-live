@@ -63,7 +63,7 @@ ENVIRONMENT = "test"
 [[env.test.d1_databases]]
 binding = "SIGNALS_DB"
 database_name = "spineworkspace-signals-test"
-database_id = "c5126c74-9318-405b-9dd7-bc75b039b137"
+database_id = "1037028d-2b63-46c2-a13b-ce01c0eb1865"
 
 [[env.test.queues.producers]]
 queue = "signals-test"

@@ -141,10 +141,6 @@ bindings = [
 ]
 
 [[env.test.kv_namespaces]]
-binding = "CONNECTION_META"
-id = "86bba61e74da40f3973c395b39f8e0f0"
-
-[[env.test.kv_namespaces]]
 binding = "RATE_LIMIT"
 id = "bf51e71dc0b845b9979fd66635a5ed0e"
 

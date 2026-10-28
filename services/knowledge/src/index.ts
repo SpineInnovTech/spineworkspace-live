@@ -27,6 +27,12 @@ import {
 import { SearchService, createSearchService, type SearchType } from "./search";
 import { ingestDocumentToSupermemory, searchKnowledgeDocuments } from "./supermemory";
 import iqHubApp from "./iq-hub";
+import {
+  handleMemoryConsolidationQueue,
+  isMemoryConsolidationQueue,
+  isMemoryConsolidationTask,
+  retryMemoryConsolidation,
+} from "./memory-consolidation-queue";
 
 // Spine Fabric Integration
 import {
@@ -2084,13 +2090,15 @@ app.post("/v1/store/upload", async (c) => {
   const tenant_id = c.req.header("x-tenant-id");
   if (!tenant_id) return c.json({ error: "x-tenant-id header required" }, 400);
 
-  // SPEC: Use /v1/store/upload as single entry point
-  const file_id = crypto.randomUUID();
-  return c.json({
-    success: true,
-    file_id,
-    instructions: "Send result to /v1/knowledge/ingest to complete pipeline",
-  });
+  // This compatibility route has no storage writer. Do not acknowledge an
+  // upload or issue a file ID until bytes and tenant-owned metadata persist.
+  return errorResponse(
+    c,
+    getCorrelationId(c),
+    "STORE_UNAVAILABLE",
+    "File storage is unavailable. Your file was not uploaded.",
+    503
+  );
 });
 
 // ============================================================================
@@ -2100,9 +2108,20 @@ app.post("/v1/store/upload", async (c) => {
 // ============================================================================
 export const queue = {
   async queue(batch: MessageBatch<any>, env: KnowledgeBindings): Promise<void> {
+    if (isMemoryConsolidationQueue(batch.queue)) {
+      await handleMemoryConsolidationQueue(batch);
+      return;
+    }
+
     const correlationId = crypto.randomUUID();
 
     for (const message of batch.messages) {
+      // A misrouted consolidation must not become a document or session write.
+      if (isMemoryConsolidationTask(message.body)) {
+        retryMemoryConsolidation(message, batch.queue);
+        continue;
+      }
+
       let {
         tenant_id,
         entity_type,

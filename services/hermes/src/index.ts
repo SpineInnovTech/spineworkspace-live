@@ -41,7 +41,6 @@ import {
 import { governExecutionPreflight } from "./execution-preflight";
 import { ConnectorCapabilityAdapter } from "./connector-adapter";
 import { MCPPoolCapabilityAdapter } from "./mcp-pool-adapter";
-import { orchestrate, deployWorkflow, setWorkflowActive } from "./orchestrator";
 import { createSSEResponse, StreamHubDO } from "./stream";
 import { ExecutionEngineDO } from "./execution-engine";
 import {
@@ -49,7 +48,6 @@ import {
   processPromotionQueueMessage,
   type PromotionQueueMessage,
 } from "./promotion";
-import type { OrchestrationRequest } from "./types";
 
 export { StreamHubDO, ExecutionEngineDO };
 
@@ -366,10 +364,7 @@ app.post("/execute", async (c) => {
     }
     if (error instanceof GovernUnavailableError) {
       console.error(
-        formatTraceLog(
-          traceCtx,
-          `Hermes governance unavailable message=${error.message}`
-        )
+        formatTraceLog(traceCtx, `Hermes governance unavailable message=${error.message}`)
       );
       c.header(
         "traceparent",
@@ -459,7 +454,7 @@ function runtimeStateFor(result: GovernedExecutionResult): "healthy" | "partial"
 async function cacheExecution(result: GovernedExecutionResult, env: Env): Promise<void> {
   if (!env.EXECUTION_META) return;
   await env.EXECUTION_META.put(
-    `execution:${result.plan.tenantId}:${result.executionId}`,
+    `execution:${encodeURIComponent(result.plan.tenantId)}:${encodeURIComponent(result.executionId)}`,
     JSON.stringify({
       execution_id: result.executionId,
       execution_plan_id: result.plan.id,
@@ -486,7 +481,9 @@ app.get("/executions/:executionId", async (c) => {
     return c.json({ state: "degraded", reason: "execution_cache_unavailable" }, 503);
   }
 
-  const raw = await c.env.EXECUTION_META.get(`execution:${tenantId}:${c.req.param("executionId")}`);
+  const raw = await c.env.EXECUTION_META.get(
+    `execution:${encodeURIComponent(tenantId)}:${encodeURIComponent(c.req.param("executionId"))}`
+  );
   if (!raw) return c.json({ error: "execution_not_found" }, 404);
 
   const cached = JSON.parse(raw) as { cached_at: string };
@@ -509,9 +506,53 @@ app.get("/stream/:executionId", async (c) => {
   if (!isTrustedService(c.req.raw.headers, c.env)) {
     return c.json({ error: "forbidden", code: "SERVICE_AUTH_REQUIRED" }, 403);
   }
+  // Identity headers are accepted only after the private service assertion.
+  // Gateway replaces client-authored headers with current membership context.
+  const tenantId = c.req.header("x-tenant-id")?.trim();
+  const workspaceId = c.req.header("x-workspace-id")?.trim();
+  const actorId = c.req.header("x-user-id")?.trim();
   const executionId = c.req.param("executionId");
-  if (!executionId) return c.json({ error: "executionId required" }, 400);
-  return createSSEResponse(executionId, c.env);
+  if (!tenantId || !workspaceId || !actorId) {
+    return c.json({ error: "verified_execution_scope_required" }, 400);
+  }
+  if (!c.env.EXECUTION_META || !c.env.GOVERN || !c.env.STREAM_HUB) {
+    return c.json({ error: "execution_stream_authority_unavailable" }, 503);
+  }
+
+  try {
+    // The cache is only a lookup pointer. Govern's persisted plan owns scope.
+    // A caller knowing an execution ID cannot select another owner's stream.
+    const raw = await c.env.EXECUTION_META.get(
+      `execution:${encodeURIComponent(tenantId)}:${encodeURIComponent(executionId)}`
+    );
+    if (!raw) return c.json({ error: "execution_not_found" }, 404);
+    const cached = JSON.parse(raw) as {
+      execution_id?: unknown;
+      execution_plan_id?: unknown;
+    } | null;
+    if (
+      !cached ||
+      cached.execution_id !== executionId ||
+      typeof cached.execution_plan_id !== "string" ||
+      !cached.execution_plan_id
+    ) {
+      return c.json({ error: "execution_stream_authority_unavailable" }, 503);
+    }
+    const authority = new GovernAuthorityStore(c.env.GOVERN, c.env.SERVICE_SECRET!.trim());
+    const plan = await authority.getExecutionPlan(tenantId, cached.execution_plan_id);
+    if (
+      !plan ||
+      plan.id !== cached.execution_plan_id ||
+      plan.tenantId !== tenantId ||
+      plan.workspaceId !== workspaceId ||
+      plan.actorId !== actorId
+    ) {
+      return c.json({ error: "execution_not_found" }, 404);
+    }
+    return await createSSEResponse({ tenantId, workspaceId, executionId }, c.env);
+  } catch {
+    return c.json({ error: "execution_stream_authority_unavailable" }, 503);
+  }
 });
 
 // ============================================================================
@@ -542,76 +583,42 @@ app.post("/orchestrate", async (c) => {
   if (!isTrustedService(c.req.raw.headers, c.env)) {
     return c.json({ error: "forbidden", code: "SERVICE_AUTH_REQUIRED" }, 403);
   }
-  const requestId = c.get("requestId");
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
-
   const parsed = OrchestrateSchema.safeParse(await c.req.json().catch(() => ({})));
   if (!parsed.success) {
     return c.json({ error: "Invalid orchestration payload", details: parsed.error.flatten() }, 400);
   }
-
-  const request: OrchestrationRequest = {
-    workflowId: parsed.data.workflow_id,
-    workflowName: parsed.data.workflow_name,
-    nodes: parsed.data.nodes,
-    edges: parsed.data.edges,
-    trigger: parsed.data.trigger,
-    credentials: parsed.data.credentials,
-  };
-
-  const result = await orchestrate(request, c.env);
-
-  return c.json({
-    // Dispatch accepted — the orchestration dispatched its nodes. Business
-    // completion is claimed only after verification/reconciliation (GATE-11).
-    success: result.status === "submitted",
-    data: {
-      execution_id: result.executionId,
-      status: result.status,
-      started_at: result.startedAt,
-      finished_at: result.finishedAt,
-      output: result.output,
-      error: result.error,
-    },
-    correlation_id: requestId,
-  });
+  return c.json(workflowAuthorityUnavailable(), 503);
 });
 
 // ============================================================================
-// Workflow management (n8n bridge)
+// Workflow management — unavailable until governed ownership is implemented
 // ============================================================================
+
+// No canonical workflow owner or scheduled activation authority exists here.
+// Tenantless KV flags must never be treated as deployment or activation proof.
+function workflowAuthorityUnavailable() {
+  return {
+    error: "workflow_authority_unavailable",
+    code: "WORKFLOW_AUTHORITY_UNAVAILABLE",
+    message:
+      "Workflow ownership and activation authority are not configured. Use governed execution for authorized actions.",
+  };
+}
 
 app.post("/workflows", async (c) => {
   if (!isTrustedService(c.req.raw.headers, c.env)) {
     return c.json({ error: "forbidden", code: "SERVICE_AUTH_REQUIRED" }, 403);
   }
-  const body = await c.req.json().catch(() => ({}));
-  const { workflow } = body as {
-    workflow?: {
-      id: string;
-      name: string;
-      active: boolean;
-      nodes: unknown[];
-      connections: unknown;
-    };
-  };
-  if (!workflow) return c.json({ error: "workflow required" }, 400);
-
-  const result = await deployWorkflow(workflow as never, c.env);
-  return c.json({ success: true, data: result });
+  return c.json(workflowAuthorityUnavailable(), 503);
 });
 
 app.patch("/workflows/:id/active", async (c) => {
   if (!isTrustedService(c.req.raw.headers, c.env)) {
     return c.json({ error: "forbidden", code: "SERVICE_AUTH_REQUIRED" }, 403);
   }
-  const workflowId = c.req.param("id");
-  const body = (await c.req.json().catch(() => ({}))) as { active?: boolean };
-  if (body.active === undefined) return c.json({ error: "active boolean required" }, 400);
-
-  const ok = await setWorkflowActive(workflowId, body.active, c.env);
-  return c.json({ success: ok, data: { workflowId, active: body.active } });
+  return c.json(workflowAuthorityUnavailable(), 503);
 });
 
 app.notFound((c) =>
