@@ -163,6 +163,7 @@ describe("Capability Approve BFF", () => {
   });
 
   it("returns 503 when designated approval signing authority is missing in production", async () => {
+    vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-onboarding-signing-key-with-no-authority");
     const origNodeEnv = process.env.NODE_ENV;
     try {
       process.env.NODE_ENV = "production";

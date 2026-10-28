@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-28 On-demand publishing and unified entry
+
+[Entry and release evidence](evidence/2026-10-28/on-demand-unified-entry.md): **Proven locally** for all-domain destination preservation, single public landing ownership, guarded production signing and protected on-demand frontend publication/recovery. **Demonstrated** for the minimal production signing binding with unchanged code/routes. CI promotion, disabling the external saved schedule, actual frontend publication, live Descope/ChatGPT outcomes and return/resume remain **Blocked**; no domain is fixed as the proving ground.
+
 ## 2026-10-28 Production MCP publication and OAuth discovery
 
 [Publication and discovery evidence](evidence/2026-10-28/production-oauth-discovery.md): **Demonstrated** for the CI-verified MCP production artifact, independent active-version readback and HTTPS health; **Proven locally** for public Gateway PKCE metadata parity. The retired TEST fleet is not a prerequisite. Gateway assertions, frontend handoff, live identity/host outcomes and continuity remain **Blocked**. The older prerequisite entries below describe their original evidence time.

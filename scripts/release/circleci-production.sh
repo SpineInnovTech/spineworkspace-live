@@ -95,10 +95,9 @@ if [[ "$MODE" == rollback ]]; then
   exit 0
 fi
 
-[[ "$MODE" == daily || "$MODE" == hotfix ]] || fail "Unknown release mode: $MODE"
+[[ "$MODE" == release || "$MODE" == hotfix ]] || fail "Unknown release mode: $MODE"
 [[ -n "${RELEASE_CANDIDATE_EVIDENCE:-}" ]] || fail "Production requires the reviewed dev/local and CI candidate evidence reference"
 
-git fetch --tags origin
 RELEASE_MODE="$MODE" node scripts/release/circleci-release-plan.mjs --output "$REPORT_DIR/plan.json"
 mapfile -t TARGETS < <(node -e 'const p=require(process.argv[1]);for(const s of p.services)console.log(s)' "$REPORT_DIR/plan.json")
 SHA="$(git rev-parse HEAD)"
@@ -116,10 +115,13 @@ for service in "${TARGETS[@]}"; do
 done
 if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
   node scripts/circleci/frontend-smoke.mjs --preflight prod
+  for frontend in "${FRONTENDS[@]}"; do
+    node scripts/release/frontend-version.mjs preflight "$frontend"
+  done
 fi
 pnpm run test:deployment-policy
 pnpm run check:deployment-policy
-node --test scripts/release/circleci-release-plan.test.mjs scripts/release/production-prerequisites.test.mjs
+node --test scripts/release/circleci-release-plan.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs
 pnpm run check:architecture
 node --test scripts/check-governed-wiring-bindings.test.mjs
 pnpm run check:governed-wiring-bindings
@@ -135,6 +137,7 @@ for service in "${TARGETS[@]}"; do
   echo "BUILD + PREFLIGHT $service"
   case "$service" in
     web|marketing)
+      if [[ "$service" == marketing ]]; then pnpm --filter @spineworkspace/marketing test; fi
       pnpm --filter "@spineworkspace/$service" build:cf:prod
       pnpm exec wrangler deploy -c "apps/$service/wrangler.jsonc" --env prod --dry-run
       ;;
@@ -163,9 +166,17 @@ if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
   node scripts/release/frontend-routes.mjs snapshot "$REPORT_DIR/frontend-routes.json" "${FRONTENDS[@]}"
 fi
 
+# Validation jobs stop before tags, deployments or route mutations.
+if [[ "${RELEASE_VALIDATE_ONLY:-false}" == true ]]; then
+  for service in "${TARGETS[@]}"; do active_version "$service" >/dev/null; done
+  echo "Production candidate validated at $SHA; no publication performed."
+  exit 0
+fi
+
 # All validation precedes the first production mutation. Prove that CircleCI
 # can publish its immutable success marker *before* modifying live Workers.
-TAG="spine-prod-$(date -u +%Y%m%dT%H%M%SZ)-${SHA:0:12}"
+# This tag identifies only the receipt's explicit targets, never a fleet baseline.
+TAG="spine-release-$(date -u +%Y%m%dT%H%M%SZ)-${SHA:0:12}"
 git tag "$TAG" "$SHA"
 git push --dry-run origin "refs/tags/$TAG" || fail "Cannot record a successful release tag; deployment cancelled"
 
@@ -174,6 +185,7 @@ declare -A PREVIOUS_VERSION=()
 for service in "${TARGETS[@]}"; do
   PREVIOUS_VERSION["$service"]="$(active_version "$service")"
 done
+declare -A FRONTEND_VERSION=()
 rollback_published() {
   local exit_code="$1" rollback_failed=0
   trap - ERR EXIT
@@ -194,14 +206,25 @@ rollback_published() {
 }
 trap 'rollback_published $?' EXIT
 
+# Upload both artifacts without touching live versions or custom-domain owners.
+FRONTEND_TAG="${SHA:0:12}-${CIRCLE_WORKFLOW_ID:?CircleCI workflow identity required}"
+for service in "${FRONTENDS[@]}"; do
+  pnpm --filter "@spineworkspace/$service" exec opennextjs-cloudflare upload --env prod \
+    --tag "$FRONTEND_TAG" --message "Production candidate $SHA"
+  FRONTEND_VERSION["$service"]="$(node scripts/release/frontend-version.mjs uploaded "$service" "$FRONTEND_TAG" "$SHA")"
+done
+
 for service in "${TARGETS[@]}"; do
   echo "DEPLOY $service"
+  if [[ "$service" == web || "$service" == marketing ]]; then
+    [[ "$(active_version "$service")" == "${PREVIOUS_VERSION[$service]}" ]] || fail "Concurrent frontend version change"
+  fi
   # Register before attempting publication: Wrangler can mutate a Worker and
   # subsequently return failure, so the rollback must still include it.
   PUBLISHED+=("$service")
   case "$service" in
     web|marketing)
-      pnpm --filter "@spineworkspace/$service" exec opennextjs-cloudflare deploy --env prod
+      pnpm --filter "@spineworkspace/$service" exec wrangler versions deploy "${FRONTEND_VERSION[$service]}@100%" --env prod --yes
       ;;
     context-fetch)
       pnpm exec wrangler deploy -c services/context-fetch/wrangler.toml --env prod --keep-vars
@@ -210,10 +233,12 @@ for service in "${TARGETS[@]}"; do
       pnpm run release:deploy -- --environment prod --service "$service" --confirm-production
       ;;
   esac
-  verify_live "$service"
+  # Solution doors cannot be checked until both compatible frontends own their routes.
+  if [[ "$service" != marketing ]]; then verify_live "$service"; fi
 done
 if [[ -f "$REPORT_DIR/frontend-routes.json" ]]; then
-  node scripts/release/frontend-routes.mjs verify "$REPORT_DIR/frontend-routes.json"
+  node scripts/release/frontend-routes.mjs apply "$REPORT_DIR/frontend-routes.json"
+  for frontend in "${FRONTENDS[@]}"; do verify_live "$frontend"; done
 fi
 
 declare -A DEPLOYED_VERSION=()

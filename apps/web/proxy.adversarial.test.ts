@@ -427,6 +427,9 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
    * 4. Session Gate & Production Defense-in-Depth
    * ======================================================================== */
   describe("4. Production session gate enforcement", () => {
+    beforeEach(() => {
+      process.env.IW_ONBOARDING_SECRET = "fixture-production-signing-key-with-no-authority";
+    });
     it("redirects completed onboarding to /login in production when no session credential exists", async () => {
       process.env.NODE_ENV = "production";
 

@@ -103,6 +103,20 @@ export async function verifyRoutes(snapshot, request, restored = false) {
       throw new Error(`Route flags mismatch: ${route.hostname}`);
   }
 }
+/** Code is activated on both existing Workers before the first domain moves. */
+export async function applyRoutes(snapshot, request) {
+  validateSnapshot(snapshot);
+  // Refuse concurrent ownership/flag changes before the first route mutation.
+  await verifyRoutes(snapshot, request, true);
+  for (const route of snapshot.routes) {
+    if (route.before?.service === route.after && route.before.enabled && !route.before.previews_enabled) continue;
+    await request("PUT", domainsPath, {
+      hostname: route.hostname, service: route.after, environment: "production",
+      zone_id: snapshot.zone, enabled: true, previews_enabled: false,
+    });
+  }
+  await verifyRoutes(snapshot, request);
+}
 export async function restoreRoutes(snapshot, request) {
   validateSnapshot(snapshot);
   const current = await request("GET", `${domainsPath}?zone_name=spineworkspace.com`);
@@ -135,11 +149,12 @@ async function main() {
       return [target, experimental_readRawConfig({ config: `apps/${target}/wrangler.jsonc` }).rawConfig.env.prod];
     }));
     await writeFile(file, JSON.stringify(await snapshotRoutes(configs, targets, request), null, 2) + "\n");
-  } else if (["verify", "restore", "validate"].includes(action)) {
+  } else if (["apply", "verify", "restore", "validate"].includes(action)) {
     const snapshot = validateSnapshot(JSON.parse(await readFile(file, "utf8")), targets[0]);
-    if (action === "restore") await restoreRoutes(snapshot, request);
+    if (action === "apply") await applyRoutes(snapshot, request);
+    else if (action === "restore") await restoreRoutes(snapshot, request);
     else if (action === "verify") await verifyRoutes(snapshot, request);
-  } else throw new Error("Expected snapshot|verify|restore|validate and receipt path");
+  } else throw new Error("Expected snapshot|apply|verify|restore|validate and receipt path");
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)
   main().catch(error => { console.error(error.message); process.exitCode = 1; });

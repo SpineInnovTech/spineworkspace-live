@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DescopeSignIn } from "./descope-flow";
 const mocks = vi.hoisted(() => ({
@@ -8,15 +8,18 @@ const mocks = vi.hoisted(() => ({
   me: vi.fn(),
   myTenants: vi.fn(),
   selectTenant: vi.fn(),
+  authenticated: true,
+  providerProps: {} as { onReady?: () => void; onError?: () => void },
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => mocks }));
-vi.mock("@descope/nextjs-sdk", () => ({ Descope: () => <div>Sign in</div> }));
+vi.mock("@descope/nextjs-sdk", () => ({ Descope: (props: typeof mocks.providerProps) => { mocks.providerProps=props; return <div>Sign in</div>; } }));
 vi.mock("@descope/nextjs-sdk/client", () => ({
   useDescope: () => mocks,
-  useSession: () => ({ isAuthenticated: true, sessionToken: "test-credential" }),
+  useSession: () => ({ isAuthenticated: mocks.authenticated, sessionToken: mocks.authenticated ? "test-credential" : undefined }),
   getSessionToken: () => "test-credential",
 }));
 beforeEach(() => {
+  mocks.authenticated = true;
   mocks.me.mockResolvedValue({
     ok: true,
     data: { userTenants: [{ tenantId: "org-a" }, { tenantId: "org-b" }] },
@@ -35,6 +38,24 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.resetAllMocks();
+  vi.useRealTimers();
+});
+
+it("shows provider loading, actionable failure, and a retry that retains the entry destination", async () => {
+  mocks.authenticated = false;
+  vi.useFakeTimers();
+  const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
+  render(<DescopeSignIn next="/workspace/work/finance/dashboard" />);
+  expect(screen.getByRole("status").textContent).toContain("Loading sign-in");
+  await act(async () => { vi.advanceTimersByTime(15_000); });
+  expect(screen.getByRole("alert").textContent).toContain("Sign-in couldn't load");
+  fireEvent.click(screen.getByRole("button", {name:"Reload sign-in"}));
+  expect(screen.getByRole("status").textContent).toContain("Loading sign-in");
+  act(() => mocks.providerProps.onReady?.());
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(fetcher).not.toHaveBeenCalled();
+  expect(mocks.replace).not.toHaveBeenCalled();
 });
 it("exchanges only a newly selected organization JWT and preserves the solution destination", async () => {
   const fetcher = vi

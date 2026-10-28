@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 import { Descope } from "@descope/nextjs-sdk";
 import { useDescope, useSession, getSessionToken } from "@descope/nextjs-sdk/client";
 import { AlertCircle, Loader2 } from "lucide-react";
@@ -22,6 +23,10 @@ interface DescopeSignInProps {
 export function DescopeSignIn({ next, flowId = "sign-up-or-in" }: DescopeSignInProps) {
   const router = useRouter();
   const sdk = useDescope();
+  const { resolvedTheme } = useTheme();
+  const [providerReady, setProviderReady] = useState(false);
+  const [providerUnavailable, setProviderUnavailable] = useState(false);
+  const [providerAttempt, setProviderAttempt] = useState(0);
   const [organizations, setOrganizations] = useState<Array<{ id: string; name: string }> | null>(
     null
   );
@@ -32,6 +37,12 @@ export function DescopeSignIn({ next, flowId = "sign-up-or-in" }: DescopeSignInP
   const attempted = useRef<string | null>(null);
   const inFlight = useRef(false);
   const [retryable, setRetryable] = useState(false);
+
+  useEffect(() => {
+    if (providerReady || isAuthenticated) return;
+    const timeout = setTimeout(() => setProviderUnavailable(true), 15_000);
+    return () => clearTimeout(timeout);
+  }, [providerReady, isAuthenticated, providerAttempt]);
 
   const completeSession = useCallback(
     async (token: string) => {
@@ -72,7 +83,7 @@ export function DescopeSignIn({ next, flowId = "sign-up-or-in" }: DescopeSignInP
           setError(
             res.status === 401 || res.status === 403
               ? "This identity cannot access the requested workspace. Please sign in with an authorized account."
-              : "The workspace session could not be established. Please try again later."
+              : "We couldn't open your workspace. Retry to continue without signing in again."
           );
           setCompleting(false);
           return;
@@ -178,8 +189,28 @@ export function DescopeSignIn({ next, flowId = "sign-up-or-in" }: DescopeSignInP
           ))}
         </div>
       ) : (
+        <>
+        {!providerReady && !isAuthenticated && (
+          providerUnavailable ? (
+            <div role="alert" className="space-y-3 rounded-lg border p-4 text-sm">
+              <p>Sign-in couldn't load. Check your connection and try again.</p>
+              <button type="button" className="font-medium text-primary underline" onClick={() => {
+                setProviderUnavailable(false);
+                setError(null);
+                setProviderAttempt(attempt => attempt + 1);
+              }}>Reload sign-in</button>
+            </div>
+          ) : (
+            <div role="status" className="flex min-h-32 items-center justify-center gap-2 text-sm text-muted-foreground">
+              <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> Loading sign-in…
+            </div>
+          )
+        )}
         <Descope
+          key={providerAttempt}
           flowId={flowId}
+          theme={resolvedTheme === "dark" ? "dark" : "light"}
+          onReady={() => { setProviderReady(true); setProviderUnavailable(false); }}
           onSuccess={(e) => {
             const detail = (e as CustomEvent<{ sessionJwt?: string }>).detail;
             const token = detail?.sessionJwt || getSessionToken() || "";
@@ -189,8 +220,12 @@ export function DescopeSignIn({ next, flowId = "sign-up-or-in" }: DescopeSignInP
             }
             void completeSession(token);
           }}
-          onError={() => setError("Sign-in was interrupted. Please try again.")}
+          onError={() => {
+            if (!providerReady) setProviderUnavailable(true);
+            else setError("Sign-in was interrupted. Please try again.");
+          }}
         />
+        </>
       )}
     </div>
   );

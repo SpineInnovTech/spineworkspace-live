@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-28 — Make releases on demand and unify frontend entry
+
+- Validate every source lane, replace the midnight-only publisher with protected on-demand releases, and require explicit service targets with coordinated frontend version/route recovery.
+- Preserve all-domain login destinations, remove Web's competing public landing, reject production development signing, and add recoverable mobile/light/dark login states.
+- Proof: 441 Marketing tests, 468 Web authority tests, 92 release checks, both production builds and 40 Marketing browser checks. The missing production signing binding is independently verified with code/routes unchanged. [Evidence and rollout boundaries](evidence/2026-10-28/on-demand-unified-entry.md). CI promotion, native schedule activation, UI publication and live identity/host outcomes remain pending. Path: SPINE-UI → SPINE-AUTH → SPINE-OPS → SPINE-VERIFY.
+
 ## 2026-10-28 — Publish MCP OAuth and repair public PKCE discovery
 
 - Publish the merged, CI-verified MCP artifact through the existing authorized local production path; independently verify its active version, unchanged bindings and HTTPS health with 29 tools.

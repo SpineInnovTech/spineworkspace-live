@@ -18,7 +18,7 @@ import { verifiedOnboardingProgress } from "@/lib/onboarding/verified-progress";
 import { NextRequest, NextResponse } from "next/server";
 import { createSdk } from "@descope/nextjs-sdk/server";
 import { PLATFORM_SESSION_COOKIE, readCookieValue } from "@/lib/session";
-import { ONBOARDING_COOKIE, encodeOnboardingState, onboardingCookieOptions } from "@/lib/onboarding/server-state";
+import { ONBOARDING_COOKIE, OnboardingConfigurationError, assertOnboardingConfigured, encodeOnboardingState, onboardingCookieOptions } from "@/lib/onboarding/server-state";
 import { resolvePostAuthDestination, WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
 
 export const dynamic = "force-dynamic";
@@ -102,16 +102,34 @@ export async function POST(request: NextRequest) {
   const bearer = credential.startsWith("Bearer ") ? credential : `Bearer ${credential}`;
   let rawDest: unknown;
   try {
+    // Fail before the provisioner can create an organization we cannot enter.
+    assertOnboardingConfigured();
     rawDest = await resolvePostAuthDestination(bearer, body.returnTo);
   } catch (error) {
     const status = error instanceof WorkspaceEntryError ? error.status : 503;
-    const code = error instanceof WorkspaceEntryError ? error.code : "workspace_unavailable";
+    const code = error instanceof WorkspaceEntryError ? error.code
+      : error instanceof OnboardingConfigurationError ? "workspace_session_unavailable" : "workspace_unavailable";
+    console.error("Workspace entry failed", { code, status });
     return NextResponse.json({ error: code }, { status });
   }
 
   const destResult = typeof rawDest === "string"
     ? { returnTo: rawDest, needsWorkProfile: false, tenantId: null, workProfile: null }
     : (rawDest as { returnTo: string; needsWorkProfile: boolean; tenantId: string | null; workProfile: { role?: string; projectionId?: string; [key: string]: unknown } | null });
+
+  let onboardingCookieValue: string;
+  try {
+    onboardingCookieValue = await encodeOnboardingState(verifiedOnboardingProgress({
+      userId: validated.userId,
+      tenantId: destResult.tenantId,
+      workProfile: destResult.needsWorkProfile ? null : workProfileFromMetadata({work_profile:destResult.workProfile}),
+    }));
+  } catch (error) {
+    const code = error instanceof OnboardingConfigurationError
+      ? "workspace_session_unavailable" : "workspace_unavailable";
+    console.error("Workspace session exchange failed", { code });
+    return NextResponse.json({ error: code }, { status: 503 });
+  }
 
   const response = NextResponse.json({
     authenticated: true,
@@ -128,11 +146,6 @@ export async function POST(request: NextRequest) {
 
   // Replace progress on every sign-in, including a new identity on a browser
   // that still carries another organization's old completion cookie.
-  const onboardingCookieValue = await encodeOnboardingState(verifiedOnboardingProgress({
-    userId: validated.userId,
-    tenantId: destResult.tenantId,
-    workProfile: destResult.needsWorkProfile ? null : workProfileFromMetadata({work_profile:destResult.workProfile}),
-  }));
   response.cookies.set(ONBOARDING_COOKIE, onboardingCookieValue, onboardingCookieOptions(maxAge));
 
   return response;

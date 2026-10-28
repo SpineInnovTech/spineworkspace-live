@@ -20,11 +20,7 @@ export function AuthHeroShell({
 }) {
   return (
     <main
-      className="min-h-screen"
-      style={{
-        background:
-          "var(--iw-bg-hero, linear-gradient(160deg,#EAF4FF 0%,#F7FBFF 55%,#FFFFFF 100%))",
-      }}
+      className="min-h-screen bg-gradient-to-br from-[#EAF4FF] via-[#F7FBFF] to-white dark:from-[#101722] dark:via-[#0d1420] dark:to-[#0b1019]"
     >
       {/* soft ice-blue glow — CSS-only decoration, no imagery */}
       <div
@@ -37,8 +33,8 @@ export function AuthHeroShell({
       />
       <div className="mx-auto flex min-h-screen max-w-6xl flex-col lg:flex-row">
         {/* Left — product brand block, not marketing */}
-        <div className="flex flex-1 flex-col justify-center gap-3 px-5 pt-8 pb-4 sm:px-8 lg:gap-5 lg:px-12 lg:py-10">
-          <PlatformBrandLink />
+        <div className="flex flex-col gap-3 px-5 pt-8 pb-4 sm:px-8 lg:flex-1 lg:justify-center lg:gap-5 lg:px-12 lg:py-10">
+          <PlatformBrandLink href="https://spineworkspace.com/" />
           <p className="hidden text-xs font-semibold uppercase tracking-[0.15em] text-primary lg:block">
             SpineWorkspace by Spine InnovTech
           </p>

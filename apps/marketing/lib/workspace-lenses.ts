@@ -1,4 +1,4 @@
-import { estateProjectionIdForLabel, resolveSolutionEntry } from "@spineworkspace/workbench-config";
+import { estateProjectionIdForLabel, resolveSolutionEntry, safeWorkspacePath } from "@spineworkspace/workbench-config";
 import { appAuthUrl } from "./site-links";
 export { appAuthUrl, oneAccessAuthUrl } from "./site-links";
 
@@ -219,16 +219,16 @@ export function lensAuthReturnUrl(hostLabel: string): string {
   return `${SPINE_WORKSPACE_APP}${lensPostAuthNextPath(hostLabel)}`;
 }
 
-export function lensSignInUrl(hostLabel: string): string {
+export function lensSignInUrl(hostLabel: string, requestedNext?: string | null): string {
   return appAuthUrl("login", {
-    next: lensPostAuthNextPath(hostLabel),
+    next: safeWorkspacePath(requestedNext) ?? lensPostAuthNextPath(hostLabel),
     entryDomain: LENS_HOST_LABELS.has(hostLabel) ? hostLabel : null,
   });
 }
 
-export function lensSignUpUrl(hostLabel: string): string {
+export function lensSignUpUrl(hostLabel: string, requestedNext?: string | null): string {
   return appAuthUrl("signup", {
-    next: lensPostAuthNextPath(hostLabel),
+    next: safeWorkspacePath(requestedNext) ?? lensPostAuthNextPath(hostLabel),
     entryDomain: LENS_HOST_LABELS.has(hostLabel) ? hostLabel : null,
   });
 }

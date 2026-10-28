@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { routePlan, snapshotRoutes, restoreRoutes, verifyRoutes, validateSnapshot } from "./frontend-routes.mjs";
+import { routePlan, snapshotRoutes, applyRoutes, restoreRoutes, verifyRoutes, validateSnapshot } from "./frontend-routes.mjs";
 
 const web = "spineworkspace-web", marketing = "spineworkspace-marketing";
 const domain = (hostname, service) => ({ hostname, service, id: hostname, zone_id: "zone", environment: "production", enabled: true, previews_enabled: false });
@@ -42,6 +42,21 @@ test("blocks foreign owners, undeclared removals and reverse transfers", () => {
 test("blocks DNS collisions before any remote mutation", async () => {
   const api = fakeApi(before, [{ type: "CNAME", content: "other.example" }]);
   await assert.rejects(snapshotRoutes(configs, ["marketing"], api.request), /Existing DNS/);
+  assert.equal(api.writes.length, 0);
+});
+test("moves only solution routes after code activation and can restore the complete pair", async () => {
+  const api = fakeApi();
+  const snapshot = await snapshotRoutes(configs, ["web", "marketing"], api.request);
+  await applyRoutes(snapshot, api.request);
+  assert.deepEqual(api.writes.map(w => w.body.hostname).sort(), ["revops.spineworkspace.com", "sales.spineworkspace.com"]);
+  await verifyRoutes(snapshot, api.request);
+  await restoreRoutes(snapshot, api.request);
+  await verifyRoutes(snapshot, api.request, true);
+});
+test("route activation refuses drift before its first write", async () => {
+  const snapshot = await snapshotRoutes(configs, ["web", "marketing"], fakeApi().request);
+  const api = fakeApi([...before, domain("revops.spineworkspace.com", "foreign")]);
+  await assert.rejects(applyRoutes(snapshot, api.request), /ownership mismatch/);
   assert.equal(api.writes.length, 0);
 });
 test("restores reassigned routes, removes newly created routes and preserves unrelated routes", async () => {

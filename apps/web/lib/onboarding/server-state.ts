@@ -32,8 +32,22 @@ export interface OnboardingServerState {
   updatedAt: string;
 }
 
+export class OnboardingConfigurationError extends Error {
+  constructor() {
+    super("Onboarding signing is not configured");
+    this.name = "OnboardingConfigurationError";
+  }
+}
+
 function secret(): string {
-  return process.env.IW_ONBOARDING_SECRET || "dev-onboarding-secret-do-not-use-in-prod";
+  const configured = process.env.IW_ONBOARDING_SECRET;
+  if (configured && configured !== "dev-onboarding-secret-do-not-use-in-prod") return configured;
+  if (process.env.NODE_ENV === "production") throw new OnboardingConfigurationError();
+  return "dev-onboarding-secret-do-not-use-in-prod";
+}
+
+export function assertOnboardingConfigured(): void {
+  secret();
 }
 
 function toBase64Url(bytes: Uint8Array): string {
