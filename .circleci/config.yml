@@ -147,6 +147,7 @@ commands:
             - pnpm-v1-
       - run:
           name: Install dependencies (frozen)
+          no_output_timeout: 20m
           command: pnpm install --frozen-lockfile
       - save_cache:
           key: pnpm-v1-{{ checksum "pnpm-lock.yaml" }}
