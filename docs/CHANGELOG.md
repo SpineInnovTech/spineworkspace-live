@@ -1,9 +1,19 @@
 # Changelog
 
+## 2026-10-28 — Validate the combined production candidate
+
+- Integrate canonical host/workspace authority with compatible production dependency repairs. Combined checks pass: 1,058 governed, 874 Gateway, 390 Web, 181 runtime and 90 browser cases, plus types and explicit Worker bundles.
+- [Combined evidence and remaining gates](evidence/2026-10-28/combined-production-candidate.md). TEST activation, actual ChatGPT execution/readback, remaining advisories and fresh live acceptance still block production. Path: SPINE-AUTH → SPINE-CAP → SPINE-SEC → SPINE-OPS.
+
 ## 2026-10-27 — Align host entry, workspace routing and TEST access
 
 - Keep host metadata on canonical MCP/auth origins, isolate native TEST tokens, preserve verified application continuity, and reject forged private OAuth forwarding. Carry verified workspace identity into model routing.
 - Add a read-only TEST deployment preflight and record recovered vault-backed access plus creation of one missing context assertion. [Proof, remaining deployment blockers and rollback](evidence/2026-10-27/host-entry-and-test-access.md). No Worker publication or migration. Path: SPINE-AUTH → SPINE-MEM → SPINE-CAP → SPINE-OPS.
+
+## 2026-10-27 — Update affected production dependencies
+
+- Update compatible Next, Sharp, Fast URI and NanoID resolutions with the pinned package manager; preserve existing major-version families elsewhere.
+- Proof: affected types/tests, three frontend builds, five Worker bundles, 90 Web and 40 Marketing browser cases; production audit critical findings 15 → 0, high 49 → 33. [Evidence and limits](evidence/2026-10-27/compatible-dependency-remediation.md). Live release and remaining advisories stay open. Path: SPINE-OPS → SPINE-SEC → SPINE-UI.
 
 ## 2026-10-27 — Repair execution authority, private continuity and release gates
 

@@ -1,8 +1,16 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-28 combined production candidate
+
+[Combined validation](evidence/2026-10-28/combined-production-candidate.md): **Proven locally** for the integrated host-entry and dependency source. All 90 fixture browser cases pass across the five nested suites. Production remains **Blocked** on TEST activation, real host outcomes, continuity, residual advisories and live acceptance; historical entries retain their original scope.
+
 ## 2026-10-27 host entry and TEST access
 
 [Host entry and access evidence](evidence/2026-10-27/host-entry-and-test-access.md): **Proven locally** for OAuth/workspace routing; **Demonstrated** for read-only vault/account access and the single missing-key creation. TEST resources, actual host execution and live customer acceptance remain **Blocked**. PR #685 is merged into dev with a passed CircleCI gate; this is not production promotion.
+
+## 2026-10-27 compatible dependency remediation
+
+[Dependency evidence](evidence/2026-10-27/compatible-dependency-remediation.md): **Proven locally** for the bounded dependency candidate. Affected builds and fixture browser checks pass; remaining high advisories, combined revision validation and live acceptance prevent a release-ready claim.
 
 ## 2026-10-27 production readiness follow-up
 
