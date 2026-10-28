@@ -9,6 +9,13 @@ import { readReleaseTargetConfigs } from "./circleci-release-plan.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 
+test("MCP production explicitly preserves its verified live vault coordinates", () => {
+  const vars = readReleaseTargetConfigs(["mcp-connector"], root)["mcp-connector"].env.prod.vars;
+  assert.equal(vars.INFISICAL_PROJECT_ID, "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031");
+  assert.equal(vars.INFISICAL_ENV, "prod");
+  assert.equal(vars.INFISICAL_SECRET_PATH, "/");
+});
+
 test("Spine production preserves the verified canonical database used by Govern", () => {
   const configs = readReleaseTargetConfigs(["spine", "govern"], root);
   const database = configs.spine.env.prod.d1_databases.find(b => b.binding === "DB");

@@ -152,3 +152,11 @@ MCP Connector, Web or Marketing. This checks only those four customer-path
 Workers, not the entire account. MCP Connector remains on production version
 `137308f9-26ae-4b26-a6f3-cfac8717221d`, deployed on October 25; the newer OAuth
 implementation has not yet been published.
+
+The MCP production dry-run exposed three missing non-inherited Infisical
+coordinate variables, which would stop the strict publisher on warnings.
+Independent live settings readback confirmed the existing project ID,
+environment `prod` and path `/`; these same non-secret coordinates are now
+explicit in `env.prod.vars`. No credential or vault scope changed. The actual
+production release dry-run now passes without warnings; the focused boundary
+suite is 73 passed after adding the configuration regression check.

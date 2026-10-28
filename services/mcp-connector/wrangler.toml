@@ -365,6 +365,9 @@ binding = "AGENT_RUNTIME"
 service = "spineworkspace-agent-runtime"
 
 [env.prod.vars]
+INFISICAL_PROJECT_ID = "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031"
+INFISICAL_ENV = "prod"
+INFISICAL_SECRET_PATH = "/"
 ENVIRONMENT = "prod"
 CF_ACCESS_TEAM_DOMAIN = "spineworkspace.cloudflareaccess.com"
 OAUTH_ISSUER = "https://auth.spineworkspace.com"
