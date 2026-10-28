@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-28 — Prepare isolated TEST storage and reject unsupported outcomes
+
+- Provision eight isolated TEST resources and apply the two reviewed Signals migrations only to the new empty TEST database. Reconcile source bindings and remove obsolete Store/unused Workflow dependencies.
+- Reject unpersisted upload success and unowned workflow activation; enforce owned, scoped Hermes streams; route unavailable memory processing into bounded retries with dedicated terminal queues. Require Knowledge types/tests in the runtime gate.
+- Proof: 71 Hermes, 47 Connector, 34 Knowledge and 226 runtime tests; eight runtime typechecks; explicit bundles, configuration and independent schema/resource readback. [Evidence, remaining functional blockers and rollback](evidence/2026-10-28/test-runtime-boundaries.md). No Worker deployment or production promotion. Path: SPINE-OPS → SPINE-EXEC → SPINE-MEM → SPINE-VERIFY.
+
 ## 2026-10-28 — Validate the combined production candidate
 
 - Reconcile TEST signup/login issuance with strict app/MCP verification and reject foreign native semantic credentials before legacy fallback. Eleven actual-handler regressions join the runtime gate; Gateway patch validation passes 885 tests and types, with five existing live skips.

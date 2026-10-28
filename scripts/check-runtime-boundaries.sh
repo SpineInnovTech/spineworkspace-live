@@ -13,6 +13,8 @@ pnpm --filter @spineworkspace/govern typecheck
 pnpm --filter @spineworkspace/hermes typecheck
 pnpm --filter @spineworkspace/connector typecheck
 pnpm --filter @spineworkspace/mcp-connector typecheck
+pnpm --filter @spineworkspace/knowledge typecheck
+pnpm --filter @spineworkspace/knowledge test
 pnpm --filter @spineworkspace/continuity exec vitest run \
   src/memory-authority.integration.test.ts src/session-authority.integration.test.ts \
   src/supermemory-recall.test.ts

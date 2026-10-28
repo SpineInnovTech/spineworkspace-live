@@ -14,6 +14,7 @@
 
 import { Hono } from "hono";
 import { DurableObject } from "cloudflare:workers";
+import { handleMemoryConsolidationQueue } from "./memory-consolidation-queue";
 
 // =============================================================================
 // TYPES
@@ -291,31 +292,11 @@ async function handleScheduled(event: ScheduledEvent, env: Env): Promise<void> {
 // QUEUE HANDLER
 // =============================================================================
 
-async function handleQueue(batch: MessageBatch<ConsolidationTask>, env: Env): Promise<void> {
-  for (const message of batch.messages) {
-    const task = message.body;
-
-    console.log(`[Memory Consolidator] Processing ${task.type} task for tenant ${task.tenant_id}`);
-
-    try {
-      switch (task.type) {
-        case "hourly":
-          await processHourlyConsolidation(env, task);
-          break;
-        case "daily":
-          await processDailyConsolidation(env, task);
-          break;
-        case "weekly":
-          await processWeeklyConsolidation(env, task);
-          break;
-      }
-
-      message.ack();
-    } catch (error) {
-      console.error(`[Memory Consolidator] Error processing task:`, error);
-      message.retry();
-    }
-  }
+// Keep the legacy worker export behind the same boundary as the deployed entry.
+// These processors must not be activated until source authority, idempotency,
+// failure propagation and immediate consolidation are implemented and verified.
+async function handleQueue(batch: MessageBatch<unknown>, _env: Env): Promise<void> {
+  await handleMemoryConsolidationQueue(batch);
 }
 
 // =============================================================================
