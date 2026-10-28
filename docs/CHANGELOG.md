@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-28 — Repair revocation persistence and duplicate workspace search
+
+- Persist connection revocation using the checked-in D1 status constraint so revoked connections cannot continue through bound-sync admission. Exercise both signed event types against the actual migrations, including replay and tenant/provider isolation.
+- Give the persistent workspace shell sole ownership of search; both controls open one accessible dialog with consistent shortcuts and focus return.
+- Proof: 25 Loader tests, 65 focused Web tests, Web typecheck and 520 authority tests, eight runtime typechecks and 307 tests, 17 CI gate checks and strict architecture checks. [Repair evidence](evidence/2026-10-28/promotion-review-blockers.md). New-revision CI, promotion, deployment and live acceptance remain pending. Path: SPINE-AUTH → SPINE-CAP → SPINE-UI → SPINE-OPS.
+
 ## 2026-10-28 — Close frontend release and auth review gaps
 
 - Preserve the exact source annotation across the installed OpenNext shell wrapper and keep machine-readable release output free of Wrangler proxy notices.

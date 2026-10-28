@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -38,6 +38,41 @@ exit 0
         calls.slice(0, -1).every((call) => call.endsWith(" typecheck")),
         "unexpected tests ran before the failure boundary"
       );
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+}
+
+for (const failure of ["tests", "missing-suite"]) {
+  test(`Loader ${failure} failure stops the actual runtime boundary gate`, () => {
+    const directory = mkdtempSync(join(tmpdir(), "spine-loader-gate-"));
+    try {
+      const log = join(directory, "calls.log");
+      writeFileSync(join(directory, "pnpm"), `#!/bin/sh
+printf '%s\\n' "$*" >> "$GATE_TEST_LOG"
+case "$*" in '--filter ./services/loader exec vitest run '*) exit 23 ;; esac
+exit 0
+`, { mode: 0o700 });
+      writeFileSync(join(directory, "node"), "#!/bin/sh\nexit 97\n", { mode: 0o700 });
+      let script = gate;
+      if (failure === "missing-suite") {
+        mkdirSync(join(directory, "scripts"));
+        script = join(directory, "scripts/check-runtime-boundaries.sh");
+        copyFileSync(gate, script);
+      }
+      const result = spawnSync("/bin/bash", [script], {
+        env: { PATH: directory + ":/usr/bin:/bin", GATE_TEST_LOG: log },
+        encoding: "utf8",
+      });
+      assert.equal(result.status, failure === "tests" ? 23 : 1, result.stderr);
+      const calls = readFileSync(log, "utf8").trim().split("\n");
+      if (failure === "tests") {
+        assert.match(calls.at(-1), /^--filter \.\/services\/loader exec vitest run /);
+      } else {
+        assert.match(result.stderr, /Missing required Loader boundary suite:/);
+        assert.equal(calls.at(-1), "--filter @spineworkspace/knowledge test");
+      }
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }

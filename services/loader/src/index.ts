@@ -480,7 +480,7 @@ app.post("/nango/webhook", async (c) => {
       try {
         const db = (c.env as any).EDGE_DB as any;
         const now = new Date().toISOString();
-        await db.prepare(`UPDATE tenant_connections SET authorization_status = 'revoked', status = 'disconnected', updated_at = ?
+        await db.prepare(`UPDATE tenant_connections SET authorization_status = 'revoked', status = 'revoked', updated_at = ?
           WHERE tenant_id = ? AND id = ?`).bind(now, tenantId, `nango:${providerConfigKey}:${tenantId}`).run();
         await db
           .prepare(
