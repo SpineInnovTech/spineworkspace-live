@@ -35,6 +35,8 @@ import { TaskStore } from "./store";
 import { getHandler, listCapabilities } from "./handlers";
 import type { HandlerContext } from "./types";
 
+export { SchedulerDO } from "./scheduler-do";
+
 // ─── Bindings ────────────────────────────────────────────────────────────────
 
 export interface Bindings {
