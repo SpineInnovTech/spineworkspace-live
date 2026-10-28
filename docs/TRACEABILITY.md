@@ -4,6 +4,8 @@
 
 [Combined validation](evidence/2026-10-28/combined-production-candidate.md): **Proven locally** for the integrated host-entry and dependency source. All 90 fixture browser cases pass across the five nested suites. Production remains **Blocked** on TEST activation, real host outcomes, continuity, residual advisories and live acceptance; historical entries retain their original scope.
 
+PR 686 review adds actual signup/login issuance proof and closes the semantic native-token fallback. The final Gateway patch passes 885 tests and full types; the required runtime gate includes the eleven new issuance/environment tests. Live identity and host outcomes remain **Blocked**.
+
 ## 2026-10-27 host entry and TEST access
 
 [Host entry and access evidence](evidence/2026-10-27/host-entry-and-test-access.md): **Proven locally** for OAuth/workspace routing; **Demonstrated** for read-only vault/account access and the single missing-key creation. TEST resources, actual host execution and live customer acceptance remain **Blocked**. PR #685 is merged into dev with a passed CircleCI gate; this is not production promotion.

@@ -28,6 +28,16 @@ These browser results use authentication/provider/persistence fixtures. Developm
 
 The completed Web build retains existing warnings about the removed Next `eslint` option, experimental OpenNext Node middleware and generated dependency comparisons with negative zero. It does not run Web types internally; the separate full Web typecheck above passed. None of these build outputs was published.
 
+## PR 686 review: actual TEST session issuance
+
+Review found that the new strict bridge expected TEST application claims, while the actual signup/login handlers still defaulted to production claims. TEST lacked explicit `AUTH_ISSUER` and `AUTH_AUDIENCE`. A shared application-auth configuration now drives minting, session classification and application verification; TEST declares its exact issuer/audience, and social callback defaults follow that same application origin. Production configuration is unchanged.
+
+The related semantic-tools path also retained production MCP defaults and a permissive legacy verification fallback. Native semantic credentials now pass the existing strict signature/issuer/audience/expiry verifier against the resolved current app or MCP surface before classification. Unmatched native credentials cannot enter through the legacy fallback. Configured Descope verification and opaque access keys remain separate, and delegated scopes are preserved.
+
+Eleven new tests use the actual Gateway signup/login handlers with real local SQLite, then pass their issued tokens through the continuity bridge and semantic tool entry. They cover explicit TEST configuration, OAuth-derived and environment-only defaults, unchanged production, opposite-deployment rejection, public MCP audience rejection, social callback/state consistency, same-key production MCP denial and configured opaque-key verification. Original issuance fails five of the first eight tests; the unsupplemented semantic path fails both new cross-environment negatives. Three older semantic fixtures were corrected to carry TEST claims when running in TEST.
+
+The final Gateway patch passed 885 tests, with five existing live tests skipped, plus its full typecheck. Logs are `gateway-semantic-native-tests.log` and `gateway-app-auth-environment-validation.json` under the external evidence directory; the parent also ran the earlier issuance-only version with 882 passing tests and types. The actual-issuance suite is now part of the required runtime gate. This proof is local native-session behavior, not live Descope signup or host acceptance. Original candidate CI passed before this review fix; the new revision requires its own CI result.
+
 ## Release decision and ordered remaining gates
 
 The compatible production audit reduced critical resolution findings from 15 to 0 and high findings from 49 to 33. Remaining dependency advisories and peer compatibility constraints require remediation or evidence-based disposition. This is not reconciliation of GitHub's default-branch alert count.

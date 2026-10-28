@@ -470,7 +470,7 @@ describe.skipIf(!DatabaseSync)("semantic host facade authority", () => {
       const provisioned = await gateway.fetch(call("/api/v1/onboarding/workspace", await token("facade-user", "facade@example.test"), "POST"), e, ctx);
       const { tenant_id: tenantId } = await provisioned.json() as { tenant_id: string };
       raw.prepare("UPDATE tenant_users SET role = ? WHERE principal_id = ?").run(role, "facade-user");
-      const bearer = await signJWT({ iss: "https://auth.spineworkspace.com", aud: "https://app.spineworkspace.com", sub: "facade-user", tenant_id: tenantId, role: "owner", scope, exp: Math.floor(Date.now()/1000)+600 }, undefined, SECRET);
+      const bearer = await signJWT({ iss: "https://auth.test.spineworkspace.com", aud: "https://app.test.spineworkspace.com", sub: "facade-user", tenant_id: tenantId, role: "owner", scope, exp: Math.floor(Date.now()/1000)+600 }, undefined, SECRET);
       const forwarded = vi.fn(async (_url: string, init: RequestInit) => Response.json({ headers: Object.fromEntries(new Headers(init.headers)) }));
       e.MCP_CONNECTOR = { fetch: forwarded }; e.GATEWAY_CONNECTOR_AUTH_SECRET = "test-gateway-secret";
       const response = await gateway.fetch(call("/api/v1/spine-network/tools/store_in_spine", bearer, "POST", { arguments: {} }, { "x-workspace-id": "forged", "x-user-role": "host", "x-oauth-scope": "internal continuity:approve", "x-host-adapter": "devin" }), e, ctx);
@@ -497,7 +497,7 @@ describe.skipIf(!DatabaseSync)("semantic host facade authority", () => {
       const forwarded = vi.fn(async (url: string, init: RequestInit) => Response.json({ url, headers: Object.fromEntries(new Headers(init.headers)), body: JSON.parse(String(init.body)) }));
       e.MCP_CONNECTOR = { fetch: forwarded };
       for (const scope of ["continuity:read", ""]) {
-        const bearer = await signJWT({ iss: "https://auth.spineworkspace.com", aud: "https://mcp.spineworkspace.com", sub: "oauth-user", tenant_id: tenantId, role: "owner", scope, exp: Math.floor(Date.now()/1000)+600 }, undefined, SECRET);
+        const bearer = await signJWT({ iss: "https://auth.test.spineworkspace.com", aud: "https://mcp.test.spineworkspace.com", sub: "oauth-user", tenant_id: tenantId, role: "owner", scope, exp: Math.floor(Date.now()/1000)+600 }, undefined, SECRET);
         const response = await gateway.fetch(call("/api/v1/spine-network/tools/store_in_spine", bearer, "POST", { arguments: {title: "Observation"} }), e, ctx);
         expect(response.status).toBe(200);
         const body = await response.json() as {url:string; headers: Record<string,string>; body:unknown};
@@ -505,7 +505,7 @@ describe.skipIf(!DatabaseSync)("semantic host facade authority", () => {
         expect(body.headers["x-oauth-scope"]).toBe(scope);
         expect(body.body).toEqual({arguments:{title:"Observation"}});
       }
-      const foreign = await signJWT({ iss: "https://auth.spineworkspace.com", aud: "https://mcp.spineworkspace.com", sub: "oauth-user", tenant_id: "former-tenant", role: "owner", scope: "continuity:write", exp: Math.floor(Date.now()/1000)+600 }, undefined, SECRET);
+      const foreign = await signJWT({ iss: "https://auth.test.spineworkspace.com", aud: "https://mcp.test.spineworkspace.com", sub: "oauth-user", tenant_id: "former-tenant", role: "owner", scope: "continuity:write", exp: Math.floor(Date.now()/1000)+600 }, undefined, SECRET);
       expect((await gateway.fetch(call("/api/v1/spine-network/tools/store_in_spine", foreign, "POST"), e, ctx)).status).toBe(403);
       expect(forwarded).toHaveBeenCalledTimes(2);
     } finally { raw.close(); }

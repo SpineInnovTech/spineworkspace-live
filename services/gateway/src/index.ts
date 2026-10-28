@@ -61,6 +61,7 @@ import {
 } from "./projections";
 import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
+import { applicationAuthConfig } from "./application-auth-config";
 import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
 import { handleCapabilityStatusRequest } from "./capability-status";
 import type { VerifiedPrincipal } from "./descope-auth";
@@ -376,9 +377,9 @@ async function verifyMcpSurfaceJWT(
 function applicationBridgeOAuthSurface(mcp: { issuer: string; resource: string }, env: Env): { issuer: string; resource: string } | null {
   // Match the existing AUTH_ISSUER/AUTH_AUDIENCE contract. Derive defaults only
   // for canonical Spine hosts so TEST never inherits a production app audience.
-  const resource = env.AUTH_AUDIENCE || (/^https:\/\/mcp\.(?:test\.)?spineworkspace\.(?:com|local)$/.test(mcp.resource)
-    ? mcp.resource.replace("://mcp.", "://app.") : undefined);
-  return resource ? { issuer: env.AUTH_ISSUER || mcp.issuer, resource } : null;
+  if (!env.AUTH_AUDIENCE && !/^https:\/\/mcp\.(?:test\.)?spineworkspace\.(?:com|local)$/.test(mcp.resource)) return null;
+  const app = applicationAuthConfig({ ...env, OAUTH_ISSUER: mcp.issuer, OAUTH_RESOURCE: mcp.resource });
+  return { issuer: app.issuer, resource: app.audience };
 }
 
 function mcpOAuthUnavailable(): Response {
@@ -2519,21 +2520,25 @@ const handler = {
       profile = await fetchProfileByEmail(email, env);
     } else if (authHeader && authHeader.startsWith("Bearer ")) {
       const bearerToken = authHeader.replace("Bearer ", "");
+      const applicationAuth = applicationAuthConfig(env);
 
       // The npm semantic facade accepts our consent-bound MCP credentials as
       // well as application sessions. Verify native signatures first and pin
       // issuer/audience exactly; unverified claims never choose authority.
       const semanticToolRequest = request.method === "POST" && url.pathname.startsWith("/api/v1/spine-network/tools/");
-      const nativeVerification = semanticToolRequest && bearerToken.split(".").length === 3
-        ? await verifyJWT(bearerToken, env.OAUTH_ISSUER || "https://auth.spineworkspace.com",
-            env.OAUTH_RESOURCE || "https://mcp.spineworkspace.com", oauthVerifyKey(env), env.OAUTH_HS256_SECRET)
+      let nativeVerification = semanticToolRequest && bearerToken.split(".").length === 3
+        ? await verifyMcpSurfaceJWT(bearerToken,
+            { issuer: applicationAuth.issuer, resource: applicationAuth.audience }, env)
         : null;
+      if (semanticToolRequest && bearerToken.split(".").length === 3 && !nativeVerification?.valid && mcpOAuth) {
+        nativeVerification = await verifyMcpSurfaceJWT(bearerToken, mcpOAuth, env);
+      }
       const nativeClaims = nativeVerification?.valid ? nativeVerification.payload : undefined;
-      const nativeMcp = nativeClaims?.iss === (env.OAUTH_ISSUER || "https://auth.spineworkspace.com")
-        && nativeClaims?.aud === (env.OAUTH_RESOURCE || "https://mcp.spineworkspace.com");
-      const nativeApp = nativeClaims?.scope === "full"
-        && nativeClaims.iss === (env.AUTH_ISSUER || "https://auth.spineworkspace.com")
-        && nativeClaims.aud === (env.AUTH_AUDIENCE || "https://app.spineworkspace.com");
+      const nativeAudiences = Array.isArray(nativeClaims?.aud) ? nativeClaims.aud : [nativeClaims?.aud];
+      const nativeMcp = Boolean(mcpOAuth && nativeClaims?.iss === mcpOAuth.issuer
+        && nativeAudiences.includes(mcpOAuth.resource));
+      const nativeApp = nativeClaims?.iss === applicationAuth.issuer
+        && nativeAudiences.includes(applicationAuth.audience);
       const nativeSemantic = nativeMcp || nativeApp;
 
       // 1. Descope real auth — Flow D identity authority.
@@ -2639,10 +2644,15 @@ const handler = {
 
       // 2. Verified native semantic token or legacy app session.
       else {
+        // Native tool credentials must match an exact deployment surface.
+        // Do not let the permissive legacy verifier admit a foreign resource.
+        if (semanticToolRequest && !nativeSemantic) {
+          return Response.json({ error: "invalid_token" }, { status: 401 });
+        }
         const result = nativeSemantic ? nativeVerification! : await verifyJWT(
           bearerToken,
-          "https://auth.spineworkspace.com",
-          "https://app.spineworkspace.com",
+          applicationAuth.issuer,
+          applicationAuth.audience,
           oauthVerifyKey(env),
           env.OAUTH_HS256_SECRET,
           { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
@@ -2665,8 +2675,8 @@ const handler = {
         // Native application sessions use "full" as a session marker, not an
         // OAuth capability grant. Delegated tokens retain their exact scopes.
         const nativeSession = payload.scope === "full"
-          && payload.iss === (env.AUTH_ISSUER || "https://auth.spineworkspace.com")
-          && payload.aud === (env.AUTH_AUDIENCE || "https://app.spineworkspace.com");
+          && payload.iss === applicationAuth.issuer
+          && payload.aud === applicationAuth.audience;
         verifiedToolScope = nativeSession ? undefined : (typeof payload.scope === "string" ? payload.scope : "");
         user = { id: payload.sub || "", email: (payload as any).email || "" };
 

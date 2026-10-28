@@ -2,6 +2,7 @@
 
 ## 2026-10-28 — Validate the combined production candidate
 
+- Reconcile TEST signup/login issuance with strict app/MCP verification and reject foreign native semantic credentials before legacy fallback. Eleven actual-handler regressions join the runtime gate; Gateway patch validation passes 885 tests and types, with five existing live skips.
 - Integrate canonical host/workspace authority with compatible production dependency repairs. Combined checks pass: 1,058 governed, 874 Gateway, 390 Web, 181 runtime and 90 browser cases, plus types and explicit Worker bundles.
 - [Combined evidence and remaining gates](evidence/2026-10-28/combined-production-candidate.md). TEST activation, actual ChatGPT execution/readback, remaining advisories and fresh live acceptance still block production. Path: SPINE-AUTH → SPINE-CAP → SPINE-SEC → SPINE-OPS.
 
