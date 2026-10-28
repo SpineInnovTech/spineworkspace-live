@@ -282,6 +282,31 @@ describe("Signals routed service and tenant authority with real SQLite schema", 
       expect(env.PIPELINE.fetch).not.toHaveBeenCalled();
       expect(env.SIGNAL_QUEUE.send).not.toHaveBeenCalled();
     });
+  it("rejects an incomplete envelope before pipeline or queue writes", async () => {
+    const incomplete = { ...event("tenant-a"), source_service: "", id: "" };
+    delete (incomplete as { event_data?: unknown }).event_data;
+    expect((await call("/signals", { body: incomplete })).status).toBe(400);
+    expect(env.PIPELINE.fetch).not.toHaveBeenCalled();
+    expect(env.SIGNAL_QUEUE.send).not.toHaveBeenCalled();
+  });
+  it("assigns an id before accepting a complete envelope", async () => {
+    const body = { ...event("tenant-a") } as Partial<SignalMessage>;
+    delete body.id;
+    const response = await call("/signals", { body });
+    expect(response.status).toBe(201);
+    const payload = (await response.json()) as { id: string };
+    expect(payload.id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+    );
+    expect(env.SIGNAL_QUEUE.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: payload.id,
+        source_service: "pipeline",
+        event_name: "updated",
+        event_data: {},
+      })
+    );
+  });
   it("canonical emit forwards the verified tenant/service assertion and queues only after success", async () => {
     expect((await call("/signals", { body: event("tenant-a", "new-event") })).status).toBe(201);
     const request = vi.mocked(env.PIPELINE.fetch).mock.calls[0][0] as Request;

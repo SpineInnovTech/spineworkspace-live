@@ -109,7 +109,8 @@ function createMockDb(workspace?: { id: string; tenantId: string }) {
         }),
         first: vi.fn(async () => {
           if (sql.includes("FROM workspaces")) {
-            return workspace?.tenantId === boundArgs[0] ? { id: workspace.id } : null;
+            if (!workspace || workspace.tenantId !== boundArgs[0]) return null;
+            return { id: workspace.id };
           }
           if (sql.includes("FROM tenant_users")) {
             if (currentMockProfile) {

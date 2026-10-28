@@ -720,16 +720,44 @@ router.post("/signals/evaluate", async (request, env) => {
   }
 });
 
+function completeSignalEnvelope(
+  input: Partial<SignalMessage>
+): { ok: true; signal: SignalMessage } | { ok: false; error: string } {
+  const eventData = input.event_data;
+  if (
+    !input.signal_type ||
+    !input.tenant_id ||
+    !input.event_name ||
+    !input.source_service ||
+    !eventData ||
+    typeof eventData !== "object" ||
+    Array.isArray(eventData)
+  ) {
+    return { ok: false, error: "Missing required signal fields" };
+  }
+  return {
+    ok: true,
+    signal: {
+      ...input,
+      id: input.id && input.id.length > 0 ? input.id : crypto.randomUUID(),
+      signal_type: input.signal_type,
+      tenant_id: input.tenant_id,
+      source_service: input.source_service,
+      event_name: input.event_name,
+      event_data: eventData,
+      timestamp: input.timestamp || Date.now(),
+    },
+  };
+}
+
 // POST /signals — Emit a new signal
 // MANDATORY: All canonical signal writes go through Pipeline (Spine Fabric contract)
 router.post("/signals", async (request, env) => {
   try {
-    const signal = (await request.json()) as SignalMessage;
-
-    // Validate signal
-    if (!signal.signal_type || !signal.tenant_id || !signal.event_name) {
-      return new Response("Missing required signal fields", { status: 400 });
-    }
+    const incoming = (await request.json()) as Partial<SignalMessage>;
+    const accepted = completeSignalEnvelope(incoming);
+    if (!accepted.ok) return new Response(accepted.error, { status: 400 });
+    const signal = accepted.signal;
 
     // ── FIRST-CLASS CANONICAL SIGNAL PATH (G-19) ──
     // When the caller flags this as a canonical business Signal (or supplies a

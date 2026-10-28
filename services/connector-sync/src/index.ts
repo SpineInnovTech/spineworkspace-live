@@ -1060,6 +1060,24 @@ export class SyncSchedulerDO {
           } else await this.deliver(key, saved);
         } catch { return Response.json({ state: "pending", jobId: saved.job.job_id }, { status: 202 }); }
       }
+      if (saved.delivery === "sent") {
+        const status = await getStatus(this.env.CONNECTOR_STATUS, saved.job.tenant_id, saved.job.provider as ProviderType);
+        const completed = Boolean(await this.env.CONNECTOR_STATUS.get(completedJobKey(saved.job)))
+          || status?.lastCompletedJobId === saved.job.job_id;
+        if (completed) {
+          saved.delivery = "done";
+          await this.state.storage.put(`initial:${key}`, saved);
+        } else if (!status) {
+          // KV status expires after 30 days while the admission remains. Rebuild it.
+          saved.delivery = "pending";
+          await this.state.storage.put(`initial-pending:${key}`, true);
+          try {
+            await this.deliver(key, saved);
+          } catch {
+            return Response.json({ state: "pending", jobId: saved.job.job_id }, { status: 202 });
+          }
+        }
+      }
       return Response.json({ state: saved.delivery, jobId: saved.job.job_id, phase: "creamy" }, { status: saved.delivery === "blocked" ? 409 : 200 });
     });
   }

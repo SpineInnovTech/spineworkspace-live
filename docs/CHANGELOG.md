@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-28 — Unblock the go-live gate and close two acceptance defects
+
+- Refuse a signal that is missing `source_service` or `event_data` before Pipeline or queue writes, and assign an id when the rest of the envelope is complete.
+- Rebuild a connector-sync admission after its KV status expires, keeping the same job id.
+- Stop the external-users worker from claiming `app`, `api`, `mcp`, or `*.spineworkspace.com`. Give the frozen install step 20 minutes, and narrow the gateway workspace mock so typecheck can see a defined workspace.
+- Proof: signals authority 39/39; connector-sync admission 5/5; CircleCI config validates. Gateway's full typecheck was not rerun as a clean package gate in this worktree. [Gate and defect evidence](evidence/2026-10-28/golive-gate-and-acceptance-defects.md). No publication, cutover, or live identity/provider journey. Path: SPINE-SIG → SPINE-CAP → SPINE-OPS.
+
 ## 2026-10-28 — Validate the consolidated source candidate
 
 - Complete migration-backed browser proposal reload, correct stale forwarding fixtures, and repair measured light/dark contrast plus mobile table keyboard access across the shared Workbench.
