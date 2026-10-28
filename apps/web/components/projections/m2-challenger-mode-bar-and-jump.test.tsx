@@ -313,7 +313,7 @@ describe("Milestone 2 Challenger 2: Empirical Stress Test of Top 8-Mode Bar, Fin
         expect(activeTab.getAttribute("aria-selected")).toBe("true");
         expect(activeTab.getAttribute("tabIndex")).toBe("0");
         expect(activeTab.className).toContain("bg-[#EBF7FF]");
-        expect(activeTab.className).toContain("text-[#006FE8]");
+        expect(activeTab.className).toContain("text-[#005A9E]");
 
         // All other 7 tabs must be aria-selected="false" and tabIndex="-1"
         for (const otherMode of canonical8Modes) {
@@ -587,7 +587,7 @@ describe("Milestone 2 Challenger 2: Empirical Stress Test of Top 8-Mode Bar, Fin
         expect(badge.className).toContain("rounded-full");
         expect(badge.className).toContain("border-[#CBE5FA]");
         expect(badge.className).toContain("bg-[#EBF7FF]");
-        expect(badge.className).toContain("text-[#006FE8]");
+        expect(badge.className).toContain("text-[#005A9E]");
 
         unmount();
       });

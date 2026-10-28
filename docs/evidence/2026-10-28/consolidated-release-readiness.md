@@ -1,7 +1,7 @@
 # Consolidated release repair and validation
 
 Date: 2026-10-28. Base: dev `48ab1fe42ed873ce9177c65c3d2f16a315cfa36c`.
-Status: **In progress** at the founder-requested local checkpoint while final combined validation runs. This is a source
+Status: **Proven locally** for the consolidated source candidate after final combined validation. This is a source
 repair batch, not evidence of production publication or authenticated acceptance.
 
 The founder requested one local batch, combined review and validation, followed
@@ -67,21 +67,25 @@ production telemetry or deployed acceptance receipts.
 | Governed chain | 1,250 passed; 201 optional Pipeline cases skipped by the existing broad harness. The separate required storage proof executed its database cases. |
 | Marketing | 441 tests and production build passed |
 | Configuration Fabric and static policies | Passed: Fabric validation/compile/equivalence and 20 tests, strict architecture, governed binding declarations, deployment/hosting/URL/configuration checks |
-| Web authority | Initial typecheck passed; 648 tests passed and three stale search-test expectations failed. Focused corrected search suite: 29 passed. Final combined rerun pending. |
-| Full-stack and browser | In-process proofs passed after two stale SQL fixtures were repaired to use migrated retry storage. Browser run: 87 passed / 3 failed due to missing saved-action history in the test gateway; fixture repair and complete rerun pending. |
-| Runtime, Knowledge, bundles and final visual inspection | Pending final combined checkpoint |
+| Web authority | Final typecheck and 653 tests across 45 suites passed. |
+| Full-stack and browser | In-process proofs passed. Final serial browser run: 90 passed, zero skips/failures/flakes. The governed case reloads the same persisted signed proposal before approval. Identity, provider and canonical services remain fixtures; proposal storage executes actual migrated SQLite SQL. |
+| Runtime boundaries | Eleven service typechecks and 625 tests passed, including the required 80-test database proof. |
+| Gateway full suite | 958 passed; five explicit live/long-running harness cases skipped. No live acceptance is claimed by the skips. |
+| Knowledge | Full 135-test suite, Gateway forwarding and fresh/upgrade schema checks passed. |
+| Domain configuration and Signals | All 200 Workbench configuration tests; Signals typecheck and 37 tests passed. |
+| Production artifacts | Both final OpenNext production builds passed; all six affected backend production config checks and Wrangler dry runs passed without warnings. The six backend bundles match 607 repository source entries. Frontend builds retain existing third-party/deprecation notices. |
+| Visual follow-up | Desktop 1440×900 and mobile 390×844 captures of Workbench/search in light and dark themes: zero axe WCAG A/AA violations, failed resources or document overflow. Focused component suite: 67 passed. |
 
-Checkpoint additions: the complete Knowledge suite passes 134 tests; the final
-Gateway/type/schema follow-up remains pending. Five actual production dry-run
-bundles (Gateway, Pipeline, Spine, MCP Connector and Intelligence) pass without
-warnings; compiled source hashes match the checked files. Focused browser suites
-11 and 12 initially passed all nine cases after the missing test-gateway route
-repair. A stronger reload assertion then exposed that the governed fixture still
-returned an empty action-proposal list; that assertion is failing at this
-checkpoint and requires a migrated SQLite ledger fixture before approval can
-be proven across reload. The complete browser rerun is still in progress. Freshly prepared local plans now
-start authority polling in both Workbench views; 63 focused tests pass, including
-timer, permission-loss, pause/resume and cleanup regressions.
+The founder-requested checkpoint is `c1f0937bc`. Its remaining reload assertion
+exposed an incomplete browser ledger adapter; the final fixture now uses the
+migrated action ledger and passes the stronger assertion. Fresh local plans
+start authority polling in both Workbench views, including permission-loss,
+pause/resume and cleanup checks. Final visual review repaired low-contrast
+metadata and badges, mixed light/dark canvas/header backgrounds, and keyboard
+access to the horizontally scrolling Sales table. Shared tokens retain readable
+contrast in both themes. The complete visual release gate still reports missing
+full-matrix/current-source vision, baseline, human and live evidence; the four
+focused states are not claimed as that complete gate.
 
 These are independently scoped checks; overlapping tests are not added into a
 single misleading total. Fixtures retain their authority, persistence and
@@ -107,6 +111,33 @@ Before publication, capture exact existing Worker versions, routes and binding
 metadata, validate these schema preconditions, and publish only the reviewed
 source through the existing production lane. Preserve Strict SSL. The retired
 TEST Worker fleet is not a release prerequisite.
+
+### Fresh production preflight
+
+Read-only Cloudflare metadata confirms the existing Gateway, Pipeline and
+Knowledge share the intended operational D1, and the affected canonical readers
+and writers use the same production Hyperdrive. The Hyperdrive origin matches
+Neon compute `ep-polished-meadow-awdoz02w`, project `long-lake-80169625`, branch
+`br-empty-dream-aw2o2h90`, database `neondb`. This is the deployed target; the
+Neon project's default branch is a different branch and must not be selected by
+omitting the explicit branch/compute arguments.
+
+The actual operational schema is partially upgraded: action runs already have
+`plan_id` and `actor_id`, but lack `updated_at`. Private Knowledge base tables,
+triage/feedback tables and Work retry tables are absent. Neither the fresh-store
+compiler nor migrations 027/028 can be blindly applied to that mixed shape.
+Prepare a target-specific additive upgrade with backup and exact schema checks.
+The canonical metadata read confirms goals/metric/observation tables and Work
+revision columns/triggers are absent, so 107→108 and 110 remain real prerequisites.
+No production SQL writes were performed by this preflight.
+
+The missing Knowledge private-hop binding was repaired through official
+Infisical MCP access to the existing production secret; no key was rotated or
+printed. The binding-only version is `7c4fad34-54b7-4191-8b04-355b5a324587`, replacing
+`4a0d61cf-b3a2-47ec-aeff-d711e464361f`. Independent Cloudflare readback confirms the
+binding and 100% active version. Both Worker module hashes and all other bindings
+are unchanged; no application code, route, SSL setting or schema was published.
+The prior module digests and version remain in the local rollback artifact.
 
 ## Outstanding acceptance
 

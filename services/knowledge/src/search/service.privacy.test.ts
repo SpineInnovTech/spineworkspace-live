@@ -150,5 +150,7 @@ describe("Knowledge search source scope (actual D1 SQLite)",()=>{
     const rows=await service.searchSessions("tenant-a","needle",{approvedOnly:true},actor);
     expect(rows.map(row=>row.sessionId)).toEqual(["approved"]);expect(rows[0].role).toBe("approved_memory");
     expect(search).not.toHaveBeenCalled();
+    expect(await service.searchSessions("tenant-a","needle",{approvedOnly:true,entityType:"deal",entityId:"deal-a"},actor)).toEqual([]);
+    expect(await service.searchSessions("tenant-a","needle",{approvedOnly:true,entityId:"unknown"},actor)).toEqual([]);
   });
 });

@@ -78,13 +78,22 @@ describe("private source lifecycle and source consent (actual D1 SQL, fixture mo
 
   it("deletes source-derived memories atomically with foreign keys enabled",async()=>{
     const id=await create();
+    expect((await request(`/iq/conversations/${id}/messages`,"POST",{role:"user",content:"Record this private source"})).status).toBe(201);
+    expect((await request(`/iq/conversations/${id}/messages`,"POST",{role:"assistant",content:"The private source needs review"})).status).toBe(201);
+    expect((await request(`/iq/conversations/${id}/extract-memories`,"POST",{})).status).toBe(200);
+    expect(db.prepare("SELECT COUNT(*) n FROM triage_results WHERE message_id=?").get(id)?.n).toBe(1);
+    db.prepare("INSERT INTO triage_results(id,message_id,platform,content,metadata) VALUES('foreign-triage','foreign-source','ai_conversation','Other private source',?)")
+      .run(JSON.stringify({tenant_id:"tenant-a",user_id:"user-b",workspace_id:"workspace-a"}));
     const memory=await (await request("/iq/memories","POST",{conversation_id:id,memory_type:"fact",content:"Source-derived private note"})).json() as any;
     expect(db.prepare("PRAGMA foreign_keys").get()?.foreign_keys).toBe(1);
     expect((await request(`/iq/conversations/${id}`,"DELETE",undefined,{"x-user-id":"user-b"})).status).toBe(404);
+    expect(db.prepare("SELECT COUNT(*) n FROM triage_results WHERE message_id=?").get(id)?.n).toBe(1);
     expect((await request(`/iq/memories/${memory.data.id}`)).status).toBe(200);
     expect((await request(`/iq/conversations/${id}`,"DELETE")).status).toBe(200);
     expect((await request(`/iq/memories/${memory.data.id}`)).status).toBe(404);
     expect(db.prepare("SELECT id FROM ai_memories WHERE id=?").get(memory.data.id)).toBeUndefined();
+    expect(db.prepare("SELECT COUNT(*) n FROM triage_results WHERE message_id=?").get(id)?.n).toBe(0);
+    expect(db.prepare("SELECT content FROM triage_results WHERE id='foreign-triage'").get()?.content).toBe("Other private source");
     expect((await (await request("/iq/memories")).json() as any).data).toEqual([]);
   });
 

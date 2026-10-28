@@ -112,7 +112,7 @@ function RibbonCard({
 }) {
   return (
     <div className="snap-start rounded-xl border border-[#E8E8E9] bg-card px-4 py-3 shadow-xs dark:border-border">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7C93] dark:text-muted-foreground">
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
         {kicker}
       </p>
       <div className="mt-1.5 flex items-start gap-2">

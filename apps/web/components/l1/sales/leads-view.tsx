@@ -16,7 +16,7 @@ export function SalesLeadsView() {
       ) : leads.length === 0 ? (
         <p role="status">No leads in this scope.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
+        <div role="region" aria-label="Sales leads table" tabIndex={0} className="overflow-x-auto rounded-lg border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <table className="w-full text-left text-sm" aria-label="Authorized leads">
             <thead className="border-b bg-muted/40">
               <tr>

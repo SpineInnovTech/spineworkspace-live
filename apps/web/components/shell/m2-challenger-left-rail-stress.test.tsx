@@ -412,7 +412,7 @@ describe("Milestone M2 Empirical Challenger: Left-Rail Navigation Stress Suite",
       const myWorkHeader = screen.getByRole("link", { name: "My Work" });
       expect(myWorkHeader.getAttribute("href")).toBe("/workspace/work");
 
-      const myWorkCard = myWorkHeader.closest(".bg-\\[\\#1a56c4\\]");
+      const myWorkCard = myWorkHeader.closest(".bg-\\[\\#174ba9\\]");
       expect(myWorkCard, "My Work blue card container must exist").toBeTruthy();
 
       // Within My Work card, verify legitimate elements
@@ -485,7 +485,7 @@ describe("Milestone M2 Empirical Challenger: Left-Rail Navigation Stress Suite",
         { label: "Personal", href: "/workspace/personal" },
         { label: "Communications", href: "/workspace/communications" },
         { label: "My Work", href: "/workspace/work" },
-        { label: "My Twin", href: "/workspace/twin" },
+        { label: "My Twin", href: "/workspace/twin?projection=account-success" },
         { label: "Platform", href: "/platform" },
         { label: "Admin", href: "/admin" },
       ];

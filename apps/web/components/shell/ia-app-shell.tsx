@@ -182,7 +182,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
       controls={controls}
       onOpen={handleTwinOpen}
     >
-      <div data-testid="ia-app-shell" className="flex h-dvh flex-col overflow-hidden bg-[#F4F8FA]">
+      <div data-testid="ia-app-shell" className="flex h-dvh flex-col overflow-hidden bg-[#F4F8FA] dark:bg-background">
         {/* Window Chrome Top Bar */}
         <div className="flex h-8 shrink-0 items-center justify-between border-b border-[#1e293b]/50 bg-[#071422] px-4 text-xs select-none">
           <div className="flex items-center gap-3">
@@ -237,7 +237,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
         {/* Shared work canvas */}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           {/* Top Bar */}
-          <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[#d5dbe3] bg-white px-4 md:px-6">
+          <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[#d5dbe3] bg-white px-4 md:px-6 dark:border-border dark:bg-card">
             <Button
               variant="ghost"
               size="icon"
@@ -311,7 +311,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
 
           {/* Content Area */}
           <div className="flex-1 flex flex-col overflow-hidden">
-            <main id="workspace-content" tabIndex={-1} className="min-w-0 flex-1 overflow-auto bg-[#F4F8FA] outline-none">{children}</main>
+            <main id="workspace-content" tabIndex={-1} className="min-w-0 flex-1 overflow-auto bg-[#F4F8FA] outline-none dark:bg-background">{children}</main>
             <WorkbenchStatusBar />
           </div>
         </div>

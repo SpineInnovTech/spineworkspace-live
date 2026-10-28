@@ -33,7 +33,7 @@
   /* ===== Text ===== */
   --iw-text-primary: #032D60;       /* Deep navy — headings, primary content (rgb(3 45 96)) */
   --iw-text-secondary: #425466;     /* Navy-gray body text, descriptions */
-  --iw-text-muted: #6B7C93;         /* Metadata, timestamps, labels */
+  --iw-text-muted: #53657C;         /* Metadata, timestamps, labels */
   --iw-text-inverse: #FFFFFF;       /* Text on dark/colored backgrounds */
   --iw-navy: #032D60;               /* Brand navy — rgb(3 45 96) */
   --iw-spine: #1BA784;              /* Brand Spine emerald — rgb(27 167 132) */
@@ -188,13 +188,13 @@
 
   --iw-text-primary: #E6E8EC;
   --iw-text-secondary: #9AA3B2;
-  --iw-text-muted: #6E7686;
+  --iw-text-muted: #9AA3B2;
   --iw-text-inverse: #0F1115;
 
   --iw-primary: #3B82F6;
   --iw-primary-hover: #60A5FA;
   --iw-primary-soft: rgba(59, 130, 246, 0.12);
-  --iw-primary-foreground: #FFFFFF;
+  --iw-primary-foreground: #0F1115;
 
   --iw-warning: #FB923C;
   --iw-warning-fill: rgba(251, 146, 60, 0.15);

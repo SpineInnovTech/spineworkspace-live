@@ -492,7 +492,7 @@ export function TeleportSwitcher({ currentDomain, isOpen, onClose }: TeleportSwi
                           {domain.name}
                         </span>
                         {isCurrent && (
-                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-[#005A9E] dark:text-blue-300">
                             Current
                           </span>
                         )}

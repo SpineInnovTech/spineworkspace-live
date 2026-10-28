@@ -1062,7 +1062,7 @@ function BlueprintSidebarContent({
             <BriefcaseBusiness className="size-[18px]" />
           </Link>
         ) : (
-          <div className="my-2 rounded-2xl bg-[#1a56c4] p-2 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_16px_28px_-18px_rgba(0,0,0,0.7)]">
+          <div className="my-2 rounded-2xl bg-[#174ba9] p-2 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_16px_28px_-18px_rgba(0,0,0,0.7)]">
             {/* Header: Briefcase + My Work + Chevron */}
             <div className="flex items-center justify-between px-1 py-1">
               <Link

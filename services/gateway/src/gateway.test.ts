@@ -98,7 +98,7 @@ beforeAll(async () => {
 let currentMockUser: { id: string; email?: string } | null = null;
 let currentMockProfile: { tenant_id?: string; role?: string } | null = null;
 
-function createMockDb() {
+function createMockDb(workspace?: { id: string; tenantId: string }) {
   return {
     prepare: vi.fn((sql: string) => {
       let boundArgs: any[] = [];
@@ -109,7 +109,7 @@ function createMockDb() {
         }),
         first: vi.fn(async () => {
           if (sql.includes("FROM workspaces")) {
-            return null;
+            return workspace?.tenantId === boundArgs[0] ? { id: workspace.id } : null;
           }
           if (sql.includes("FROM tenant_users")) {
             if (currentMockProfile) {
@@ -1187,9 +1187,12 @@ describe("Gateway", () => {
     it("derives Workbench capability context from the verified JWT before resolving tool actions", async () => {
       const db = {
         prepare: (sql: string) => ({
-          bind: (..._args: unknown[]) => ({
+          bind: (...args: unknown[]) => ({
             first: async () => {
               if (sql.includes("FROM tenant_users")) return { tenant_id: "t1", role: "member" };
+              if (sql.includes("FROM workspaces")) {
+                return args[0] === "t1" ? { id: "workspace-t1" } : null;
+              }
               if (sql.includes("FROM active_work_context")) {
                 return {
                   context_id: "work:sales",
@@ -1490,8 +1493,30 @@ describe("Gateway", () => {
       testRoute("/api/v1/pipeline/status", "PIPELINE"));
     it("routes /api/v1/intelligence/* to INTELLIGENCE", () =>
       testRoute("/api/v1/intelligence/signals", "INTELLIGENCE"));
-    it("routes /api/v1/knowledge/* to KNOWLEDGE", () =>
-      testRoute("/api/v1/knowledge/search", "KNOWLEDGE"));
+    it("routes /api/v1/knowledge/* to KNOWLEDGE with verified workspace authority", async () => {
+      mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
+      const env = createMockEnv({
+        DB: createMockDb({ id: "workspace-t1", tenantId: "t1" }),
+        GATEWAY_CONNECTOR_AUTH_SECRET: "fixture-knowledge-assertion",
+      });
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/knowledge/search", {
+        headers: { Authorization: `Bearer ${validToken}` },
+      });
+
+      const res = await gateway.fetch(req, env, createMockCtx());
+
+      expect(res.status).toBe(200);
+      expect(env.KNOWLEDGE.fetch).toHaveBeenCalledOnce();
+      const forwarded = env.KNOWLEDGE.fetch.mock.calls[0][0] as Request;
+      expect(new URL(forwarded.url).pathname).toBe("/knowledge/search");
+      expect(Object.fromEntries(forwarded.headers)).toMatchObject({
+        "x-tenant-id": "t1",
+        "x-user-id": "user-1",
+        "x-workspace-id": "workspace-t1",
+        "cf-worker": "spineworkspace-gateway",
+        "x-iw-gateway-auth": "fixture-knowledge-assertion",
+      });
+    });
     it("routes /api/v1/workspace/* to BFF", () => testRoute("/api/v1/workspace/state", "BFF"));
     it("routes /stream/* to BFF", () => testRoute("/stream/events", "BFF"));
 

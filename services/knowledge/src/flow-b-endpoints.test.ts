@@ -46,6 +46,23 @@ describe("Flow B endpoints with verified source authority (actual D1)", () => {
     expect(fixture.db.prepare("SELECT COUNT(*) n FROM extraction_feedback").get()?.n).toBe(0);
   });
 
+  it("excludes contradictory foreign-tenant versions and embeddings from owned files", async () => {
+    fixture.db.prepare("INSERT INTO file_versions(id,tenant_id,file_id,status,created_at) VALUES('foreign-version','tenant-b','file-a','failed','2099-01-01')").run();
+    fixture.db.prepare("INSERT INTO file_embeddings(id,tenant_id,file_id,version_id,metadata) VALUES('foreign-embedding','tenant-b','file-a','version-a',?)")
+      .run(JSON.stringify({topics:["Foreign topic"]}));
+    const response=await request("/v1/knowledge/processing-status/file-a");
+    expect(response.status,await response.clone().text()).toBe(200);
+    expect(await response.json()).toMatchObject({data:{version_id:"version-a",status:"completed",chunk_count:0}});
+    const documents=await request("/v1/knowledge/documents");
+    expect(documents.status,await documents.clone().text()).toBe(200);
+    expect(await documents.json()).toMatchObject({data:[{id:"file-a",status:"completed",chunk_count:0}]});
+    expect((await request("/v1/knowledge/extraction-feedback","POST",{file_id:"file-a",version_id:"foreign-version",rating:4})).status).toBe(404);
+    expect(fixture.db.prepare("SELECT COUNT(*) n FROM extraction_feedback").get()?.n).toBe(0);
+    fixture.db.prepare("DELETE FROM file_versions WHERE id='version-a'").run();
+    expect((await request("/v1/knowledge/processing-status/file-a")).status).toBe(404);
+    expect((await request("/v1/knowledge/reprocess/file-a","POST")).status).toBe(404);
+  });
+
   it.each([
     { documentId: "file-a", extractionId: "version-a", corrections: [{ field: "name", original: "Jon", corrected: "John" }], approved: true },
     { file_id: "file-a", version_id: "version-a", rating: 4, feedback_text: "Good extraction" },

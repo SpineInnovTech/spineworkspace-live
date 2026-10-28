@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-28 — Validate the consolidated source candidate
+
+- Complete migration-backed browser proposal reload, correct stale forwarding fixtures, and repair measured light/dark contrast plus mobile table keyboard access across the shared Workbench.
+- Final proof: 653 Web authority tests/types, 625 runtime tests and 11 service typechecks, 958 Gateway tests (five explicit skips), 90 serial browser cases, 243 release/evidence checks, both production frontend artifacts and six backend dry-run bundles. Four focused visual states have zero axe violations, overflow or failed resources.
+- Fresh production preflight identifies the exact deployed Neon branch and the mixed D1 schema. Restore the missing Knowledge assertion binding using the existing vault key; independent readback verifies a binding-only version with unchanged code and other bindings. [Final evidence and rollout requirements](evidence/2026-10-28/consolidated-release-readiness.md). Candidate CI/promotion, production SQL upgrades, code publication and authenticated live acceptance remain pending. Path: SPINE-UI → SPINE-AUTH → SPINE-WORK → SPINE-MEM → SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-10-28 — Checkpoint consolidated release repairs
 
 - Repair durable onboarding registration, authorized all-domain navigation, pending-action resume/cancellation, canonical replay fencing and goal provenance; close the traced private Knowledge/readback boundaries and bound MCP request admission.

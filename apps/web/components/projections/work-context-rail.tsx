@@ -94,13 +94,13 @@ export function WorkContextRail({
         <div className="flex items-center justify-between">
           <h2
             id="business-context-heading"
-            className="text-xs font-semibold uppercase tracking-wider text-[#6B7C93] dark:text-muted-foreground"
+            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
           >
             Business Context
           </h2>
           <a
             href="/workspace/home"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#0176D3] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#0176D3] hover:underline dark:text-blue-300"
           >
             View goal →
           </a>
@@ -112,7 +112,7 @@ export function WorkContextRail({
               <Target className="size-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-medium text-[#6B7C93] dark:text-muted-foreground">Related goal</p>
+              <p className="text-[11px] font-medium text-muted-foreground">Related goal</p>
               <h3 className="text-sm font-semibold text-[#032D60] dark:text-foreground">{goalTitle}</h3>
               <p className="mt-1 text-xs leading-relaxed text-[#425466] dark:text-muted-foreground">
                 {goalDescription}
@@ -126,7 +126,7 @@ export function WorkContextRail({
       <section aria-labelledby="key-details-heading" className="space-y-2.5">
         <h2
           id="key-details-heading"
-          className="text-xs font-semibold uppercase tracking-wider text-[#6B7C93] dark:text-muted-foreground"
+          className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
         >
           Key details
         </h2>
@@ -167,14 +167,14 @@ export function WorkContextRail({
         <div className="flex items-center justify-between">
           <h2
             id="evidence-heading"
-            className="text-xs font-semibold uppercase tracking-wider text-[#6B7C93] dark:text-muted-foreground"
+            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
           >
             Evidence
           </h2>
           <button
             type="button"
             onClick={() => setEvidenceModalOpen(true)}
-            className="text-xs font-medium text-[#0176D3] hover:underline"
+            className="text-xs font-medium text-[#0176D3] hover:underline dark:text-blue-300"
           >
             View all →
           </button>
@@ -268,7 +268,7 @@ export function WorkContextRail({
 
       {/* ── Section 5: Verified Outcome ───────────────────────── */}
       <section aria-label="Verified outcome" className="mt-auto border-t border-[#E8E8E9] pt-4 dark:border-border">
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#6B7C93] dark:text-muted-foreground">
+        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           <Clock aria-hidden="true" className="size-3.5" />
           Verified outcome
         </p>

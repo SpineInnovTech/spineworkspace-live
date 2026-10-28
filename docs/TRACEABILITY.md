@@ -1,5 +1,16 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-28 Final consolidated candidate
+
+[Final validation and production preflight](evidence/2026-10-28/consolidated-release-readiness.md):
+**Proven locally** for the combined source, required storage/runtime/Web gates,
+90 browser fixture journeys, production artifacts and focused light/dark visual
+repairs. **Demonstrated** for the existing-key Knowledge binding repair with
+unchanged Worker code. Current-candidate CI/promotion, target-specific production
+schema upgrades, application publication and authenticated host/readback/resume
+acceptance remain **Blocked** until their recorded gates complete. The production
+Neon branch is explicitly identified; no default-branch assumption is permitted.
+
 ## 2026-10-28 Consolidated repair checkpoint
 
 [Consolidated evidence](evidence/2026-10-28/consolidated-release-readiness.md):
