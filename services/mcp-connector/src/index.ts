@@ -357,14 +357,20 @@ app.post("/oauth/register", async (c) => {
       scope?: string;
     };
 
+    const authMethod = body.token_endpoint_auth_method || "client_secret_post";
+    if (!["none", "client_secret_post", "client_secret_basic"].includes(authMethod)) {
+      return c.json({ error: "invalid_client_metadata", error_description: "Unsupported token_endpoint_auth_method" }, 400);
+    }
     const clientId = `dyn_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
-    const clientSecret = crypto.randomUUID();
+    const clientSecret = authMethod === "none" ? "" : crypto.randomUUID();
 
     // Hash the secret for storage (same as existing clients)
     const encoder = new TextEncoder();
     const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(clientSecret));
     const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const clientSecretHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+    // Empty hash is the persisted public-client marker; never issue a secret
+    // for `none`. Existing nonempty hashes remain confidential.
+    const clientSecretHash = clientSecret ? hashArray.map((b) => b.toString(16).padStart(2, "0")).join("") : "";
 
     // Public registration never trusts caller-chosen authority: scopes are a
     // fixed read set and grant_types are pinned to authorization_code —
@@ -395,12 +401,12 @@ app.post("/oauth/register", async (c) => {
     return c.json(
       {
         client_id: clientId,
-        client_secret: clientSecret,
+        ...(clientSecret ? { client_secret: clientSecret } : {}),
         client_name: body.client_name || "dynamic-mcp-client",
         redirect_uris: body.redirect_uris || [],
         grant_types: ["authorization_code"],
         response_types: body.response_types || ["code"],
-        token_endpoint_auth_method: body.token_endpoint_auth_method || "client_secret_post",
+        token_endpoint_auth_method: authMethod,
         scope: scopes.join(" "),
         client_id_issued_at: Math.floor(Date.now() / 1000),
       },

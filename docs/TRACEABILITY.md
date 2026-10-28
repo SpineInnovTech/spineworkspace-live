@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-28 host OAuth and action contract
+
+[Host contract evidence](evidence/2026-10-28/host-oauth-and-action-contract.md): **Proven locally** for public PKCE, code binding/single use, confidential refresh authentication, consent scope restriction and actual MCP schema parity. The integrated 319-test suite passes. TEST activation, explicit host write consent, execution/readback and live return/resume remain **Blocked** across the all-domain product journey.
+
 ## 2026-10-28 TEST resources and runtime boundaries
 
 [Runtime and resource evidence](evidence/2026-10-28/test-runtime-boundaries.md): **Proven locally** for storage failure reporting, stream isolation and queue retry boundaries; **Demonstrated** for eight TEST resource creations and the new Signals schema. TEST Worker deployment, actual storage/consolidation, host outcomes and live acceptance remain **Blocked**. Availability failures are explicit; they are not feature completion.

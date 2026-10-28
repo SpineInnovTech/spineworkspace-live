@@ -439,7 +439,7 @@ describe("Consent chain E2E — session-bound authorization", () => {
 
   const clientRow = {
     client_id: "test-consent-client",
-    client_secret_hash: "unused",
+    client_secret_hash: "429b7cac2caa3fdee9c39acb2102dbbb474170cf233d6407a8acb0cd89ad3278",
     client_name: "Consent E2E Client",
     redirect_uris: JSON.stringify(["https://client.example.com/callback"]),
     allowed_scopes: JSON.stringify(["mcp:tools", "mcp:resources"]),
@@ -457,7 +457,7 @@ describe("Consent chain E2E — session-bound authorization", () => {
         ),
         run: vi.fn(async () => {
           if (sql.includes("INSERT INTO host_estate_reports")) persistedReceipts.push(binds);
-          return {};
+          return { success: true, meta: { changes: 1 } };
         }),
       })),
     })),
@@ -632,7 +632,7 @@ describe("Consent chain E2E — session-bound authorization", () => {
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `grant_type=authorization_code&code=${code}&redirect_uri=https://client.example.com/callback`,
+        body: `grant_type=authorization_code&client_id=test-consent-client&client_secret=fixture-confidential-client-secret&code=${code}&redirect_uri=https://client.example.com/callback`,
       },
       env
     );
@@ -663,7 +663,7 @@ describe("Consent chain E2E — session-bound authorization", () => {
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `grant_type=authorization_code&code=${code}&redirect_uri=https://client.example.com/callback`,
+        body: `grant_type=authorization_code&client_id=test-consent-client&client_secret=fixture-confidential-client-secret&code=${code}&redirect_uri=https://client.example.com/callback`,
       },
       env
     );
@@ -703,7 +703,7 @@ describe("G-18 browser-bound consent flow", () => {
 
   const clientRow = {
     client_id: "test-consent-client",
-    client_secret_hash: "unused",
+    client_secret_hash: "429b7cac2caa3fdee9c39acb2102dbbb474170cf233d6407a8acb0cd89ad3278",
     client_name: "G18 Client",
     redirect_uris: JSON.stringify(["https://client.example.com/callback"]),
     allowed_scopes: JSON.stringify(["mcp:tools", "mcp:resources"]),
@@ -717,7 +717,7 @@ describe("G-18 browser-bound consent flow", () => {
         first: vi.fn(async () =>
           sql.includes("oauth_clients") && binds[0] === clientRow.client_id ? clientRow : null
         ),
-        run: vi.fn(async () => ({})),
+        run: vi.fn(async () => ({ success: true, meta: { changes: 1 } })),
       })),
     })),
   } as any;
@@ -951,7 +951,7 @@ describe("G-18 browser-bound consent flow", () => {
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `grant_type=authorization_code&code=${code}&redirect_uri=https://client.example.com/callback`,
+        body: `grant_type=authorization_code&client_id=test-consent-client&client_secret=fixture-confidential-client-secret&code=${code}&redirect_uri=https://client.example.com/callback`,
       },
       env()
     );

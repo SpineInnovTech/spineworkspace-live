@@ -12,7 +12,7 @@ function fixture() {
   sql.exec("PRAGMA foreign_keys=ON");
   sql.exec(compileTestOnboardingSchema().sql);
   sql.exec(`INSERT INTO tenants(id,name,slug) VALUES('tenant-a','Synthetic','synthetic');
-    INSERT INTO oauth_clients(client_id,client_secret_hash,client_name,redirect_uris,allowed_scopes,tenant_id,grant_types,is_active) VALUES('test-client','','Test','[]','["continuity:read","continuity:write"]','tenant-a','["authorization_code"]',1);
+    INSERT INTO oauth_clients(client_id,client_secret_hash,client_name,redirect_uris,allowed_scopes,tenant_id,grant_types,is_active) VALUES('test-client','','Test','["https://client.example.test/callback"]','["continuity:read","continuity:write"]','tenant-a','["authorization_code"]',1);
     INSERT INTO tenant_users(id,principal_id,tenant_id,email,name,role,status) VALUES('membership-a','user-a','tenant-a','a@example.test','A','member','active');
     INSERT INTO workspaces(id,tenant_id,name,created_at) VALUES('workspace-a','tenant-a','Work','2026-01-01');`);
   const db = {
@@ -66,10 +66,18 @@ function fixture() {
       env as never
     );
   const issue = async () => {
+    const verifier = "fixture-refresh-journey-verifier-".repeat(2);
+    const challenge = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))).toString("base64url");
     codes.set(
       "oauth_code:test-code",
       JSON.stringify({
         client_id: "test-client",
+        redirect_uri: "https://client.example.test/callback",
+        issuer: env.OAUTH_ISSUER,
+        resource: env.OAUTH_RESOURCE,
+        code_challenge: challenge,
+        code_challenge_method: "S256",
+        expires_at: Date.now() + 600_000,
         tenant_id: "tenant-a",
         user_sub: "user-a",
         scope: "continuity:read continuity:write",
@@ -79,6 +87,8 @@ function fixture() {
       grant_type: "authorization_code",
       client_id: "test-client",
       code: "test-code",
+      redirect_uri: "https://client.example.test/callback",
+      code_verifier: verifier,
     });
     expect(response.status).toBe(200);
     return (await response.json()) as { access_token: string; refresh_token: string };
