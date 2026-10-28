@@ -14,6 +14,7 @@ pnpm --filter @spineworkspace/hermes typecheck
 pnpm --filter @spineworkspace/connector typecheck
 pnpm --filter @spineworkspace/mcp-connector typecheck
 pnpm --filter @spineworkspace/knowledge typecheck
+pnpm --filter @spineworkspace/cloudflare-adapters build
 pnpm --filter @spineworkspace/intelligence typecheck
 pnpm --filter @spineworkspace/pipeline typecheck
 pnpm --filter @spineworkspace/spine typecheck

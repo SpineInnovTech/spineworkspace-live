@@ -73,6 +73,18 @@ active_version() {
     console.log(versions[0].version_id);
   ' "$response_file" || fail "No single active 100% Worker version for $service; require manual release review"
 }
+push_release_tag() {
+  if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+    local auth_b64
+    auth_b64="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\r\n')"
+    git -c "http.https://github.com/.extraheader=" \
+      -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth_b64}" \
+      -c "credential.helper=" \
+      push "$@"
+  else
+    git push "$@"
+  fi
+}
 
 if [[ "$MODE" == rollback ]]; then
   [[ -n "${RELEASE_REASON:-}" ]] || fail "Rollback requires incident/change reason"
@@ -178,7 +190,7 @@ fi
 # This tag identifies only the receipt's explicit targets, never a fleet baseline.
 TAG="spine-release-$(date -u +%Y%m%dT%H%M%SZ)-${SHA:0:12}"
 git tag "$TAG" "$SHA"
-git push --dry-run origin "refs/tags/$TAG" || fail "Cannot record a successful release tag; deployment cancelled"
+push_release_tag --dry-run origin "refs/tags/$TAG" || fail "Cannot record a successful release tag; deployment cancelled"
 
 declare -a PUBLISHED=()
 declare -A PREVIOUS_VERSION=()
@@ -314,5 +326,5 @@ fs.writeFileSync(process.argv[11], JSON.stringify(receipt, null, 2) + "\n");
   "$TAG" "$SHA" "$MODE" "${CIRCLE_BUILD_NUM:-local}" "${CIRCLE_WORKFLOW_ID:-local}" "${CIRCLE_PIPELINE_ID:-local}" \
   "$REPORT_DIR/release-receipt.json"
 
-git push origin "refs/tags/$TAG" || fail "Production tag could not be persisted"
+push_release_tag origin "refs/tags/$TAG" || fail "Production tag could not be persisted"
 echo "SUCCESS: immutable production release $TAG"
