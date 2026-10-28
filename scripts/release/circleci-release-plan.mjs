@@ -82,11 +82,15 @@ export function validateReleaseTargetConfigs(configs, environment) {
       errors.push(`${target}: TEST Worker must end in -test`);
     else if (environment === "prod" && lane.name.endsWith("-test"))
       errors.push(`${target}: production Worker cannot be a TEST Worker`);
+    else if (environment === "prod" && /-(dev|staging)$/.test(lane.name))
+      errors.push(`${target}: production Worker cannot be a development Worker`);
     if (!text(Object.hasOwn(lane, "main") ? lane.main : config.main))
       errors.push(`${target}: missing Worker entry point`);
     const other = config?.env?.[environment === "test" ? "prod" : "test"];
     if (text(lane.name) && lane.name === other?.name)
       errors.push(`${target}: TEST and production share a Worker identity`);
+    if (environment === "prod" && text(lane.name) && lane.name === config?.env?.dev?.name)
+      errors.push(`${target}: dev and production share a Worker identity`);
   }
   return errors;
 }
@@ -239,9 +243,9 @@ function main() {
   // lane. Production scripts consistently use --env prod; root/production
   // configuration is not a substitute for an explicit prod declaration.
   const configs = readReleaseTargetConfigs(targets);
-  const configErrors = ["test", "prod"].flatMap((lane) =>
-    validateReleaseTargetConfigs(configs, lane),
-  );
+  // Deployment environments are dev and prod. A removed TEST fleet is not a
+  // production prerequisite; validate the environment this plan will mutate.
+  const configErrors = validateReleaseTargetConfigs(configs, "prod");
   if (configErrors.length)
     throw new Error(
       `Release target configuration invalid:\n${configErrors.join("\n")}`,

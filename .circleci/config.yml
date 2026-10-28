@@ -1,5 +1,5 @@
 # ────────────────────────────────────────────────────────────────────────────
-# CircleCI — test gate + manual release pipelines (dev / test / prod)
+# CircleCI — automated tests + manual release pipelines (dev / prod)
 #
 # Why CircleCI: GitHub Actions is unusable for this org's private repos
 # (Actions billing lock since 2026-07-22 — every run dies as startup_failure
@@ -12,14 +12,14 @@
 #                 separately tracked debt; a green CI gate does not certify
 #                 production or waive affected-package and live acceptance.
 #
-# Pipeline 2 — `deploy-*` (MANUAL ONLY, parameterized): dev/TEST and dry runs.
+# Pipeline 2 — `deploy-*` (MANUAL ONLY, parameterized): dev and dry runs.
 #   Mirrors deploy-workers/deploy-gateway/deploy-services/deploy-cloudflare.yml.
 #   Triggered from the CircleCI UI ("Trigger Pipeline") or API with parameters.
 #   Push-triggered publishing is deliberately impossible — the repo's
 #   deployment policy (scripts/check-deployment-policy.mjs) forbids publishing
 #   workflows on push; this config honors that rule by construction.
 #   Generic live production publishing is rejected. Use release_mode=daily or
-#   hotfix on protected main, with reviewed TEST evidence and the release hold;
+#   hotfix on protected main, with reviewed candidate evidence and the release hold;
 #   release_mode=rollback requires the recorded immutable rollback target.
 #
 # Secrets (Project Settings → Environment Variables; source of truth Infisical
@@ -42,6 +42,10 @@ parameters:
   release_reason:
     type: string
     default: ""
+  release_candidate_evidence:
+    type: string
+    default: ""
+    description: Reviewed dev/local and CI evidence for the production candidate; no separate TEST fleet is required.
   rollback_version_id:
     type: string
     default: ""
@@ -51,17 +55,17 @@ parameters:
     default: ""
     description: >-
       Empty = normal test-gate pipeline. bootstrap = one-shot release plans for
-      dev/test/prod (Smart Deployments environment registration). services = core Worker release via
+      dev/prod (Smart Deployments environment registration). services = core Worker release via
       release:deploy (excludes gateway — use component=gateway), gateway =
       Gateway promotion (contract-guarded), pages = OpenNext frontend Worker build+publish.
   deploy_environment:
     type: enum
-    enum: ["", "dev", "test", "prod"]
+    enum: ["", "dev", "prod"]
     default: ""
     description: >-
       dev = remote top-level (dev-profile) deploys, supported for
       gateway/intelligence/pipeline only (core profile dev is local-only per
-      deploy-platform.sh). test = customer-zero. prod = external (guarded).
+      deploy-platform.sh). prod = external (guarded). TEST deployment is retired.
   deploy_service:
     type: string
     default: "core"
@@ -82,10 +86,6 @@ parameters:
     type: boolean
     default: false
     description: Required true for any prod release (mirrors GH confirm_production).
-  test_release_evidence:
-    type: string
-    default: ""
-    description: Required non-empty for prod — validated preview run URL or change record.
 
 executors:
   node:
@@ -153,14 +153,14 @@ commands:
             ENVIRONMENT: << parameters.environment >>
             SERVICE: << parameters.service >>
             CONFIRM_PRODUCTION: << parameters.confirm_production >>
-            TEST_RELEASE_EVIDENCE: << parameters.evidence >>
+            RELEASE_CANDIDATE_EVIDENCE: << parameters.evidence >>
           command: |
             fail() { echo "ERROR: $*" >&2; exit 1; }
 
 
             [ -n "$COMPONENT" ]  || fail "deploy_component required (services|gateway|pages)"
-            [ -n "$ENVIRONMENT" ] || fail "deploy_environment required (dev|test|prod)"
-            case "$ENVIRONMENT" in dev|test|prod) ;; *) fail "invalid deploy_environment: $ENVIRONMENT" ;; esac
+            [ -n "$ENVIRONMENT" ] || fail "deploy_environment required (dev|prod)"
+            case "$ENVIRONMENT" in dev|prod) ;; *) fail "invalid deploy_environment: $ENVIRONMENT" ;; esac
             case "$COMPONENT" in services|gateway|pages) ;; *) fail "invalid deploy_component: $COMPONENT" ;; esac
 
             # Never publish on push — deployment-policy equivalent (policy script
@@ -169,7 +169,7 @@ commands:
             if [ "$ENVIRONMENT" = "prod" ]; then
               [ "$CIRCLE_BRANCH" = "main" ] || fail "production releases must run from main (got: ${CIRCLE_BRANCH:-<none>})"
               [ "$CONFIRM_PRODUCTION" = "true" ] || fail "confirm_production=true required for production"
-              [ -n "$TEST_RELEASE_EVIDENCE" ] || fail "test_release_evidence required for production"
+              [ -n "$RELEASE_CANDIDATE_EVIDENCE" ] || fail "release_candidate_evidence required for production"
             fi
 
             if [ "$COMPONENT" = "services" ]; then
@@ -204,7 +204,7 @@ jobs:
             pnpm run check:governed-url-literals
             pnpm run test:infrastructure-config-fabric
             pnpm run check:infrastructure-config-fabric
-            node --test --test-reporter=junit --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs scripts/release/initial-data-bindings.test.mjs scripts/release/test-onboarding-schema.test.mjs scripts/detect-deploy-targets.test.mjs
+            node --test --test-reporter=junit --test-reporter-destination=/tmp/circleci-test-results/release-plan.xml scripts/release/circleci-release-plan.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/initial-data-bindings.test.mjs scripts/release/test-onboarding-schema.test.mjs scripts/detect-deploy-targets.test.mjs
       - run:
           name: Typecheck (non-blocking signal)
           no_output_timeout: 25m
@@ -267,7 +267,7 @@ jobs:
       - run:
           name: Evidence integrity (hard gate)
           command: |
-            node --test scripts/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/check-web-authority.test.mjs
+            node --test scripts/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/check-web-authority.test.mjs
             node scripts/check-evidence.mjs
       - run:
           name: Collect CI gate evidence
@@ -312,7 +312,7 @@ jobs:
       PAGES_TARGET: << parameters.pages_target >>
       DRY_RUN: << parameters.dry_run >>
       CONFIRM_PRODUCTION: << parameters.confirm_production >>
-      TEST_RELEASE_EVIDENCE: << parameters.evidence >>
+      RELEASE_CANDIDATE_EVIDENCE: << parameters.evidence >>
     steps:
       - checkout
       - release_guards:
@@ -337,7 +337,7 @@ jobs:
           name: Gateway contract tests + deployment-hash guard
           command: |
             if [ "$COMPONENT" != "gateway" ] || [ "$ENVIRONMENT" = "dev" ]; then
-              echo "Not a guarded Gateway test/prod release — skipping."
+              echo "Not a guarded Gateway production release — skipping."
               exit 0
             fi
             node --test scripts/gateway/deployment-guard.test.mjs
@@ -352,7 +352,7 @@ jobs:
           command: |
             set -euo pipefail
             # Registers Smart Deploy environments and components (plan only; no publish).
-            for env in dev test prod; do
+            for env in dev prod; do
               for component in services gateway pages; do
                 echo "Planning bootstrap-${component}-${env} @ ${env}…"
                 circleci run release plan "bootstrap-${component}-${env}" \
@@ -404,7 +404,7 @@ jobs:
       PAGES_TARGET: << parameters.pages_target >>
       DRY_RUN: << parameters.dry_run >>
       CONFIRM_PRODUCTION: << parameters.confirm_production >>
-      TEST_RELEASE_EVIDENCE: << parameters.evidence >>
+      RELEASE_CANDIDATE_EVIDENCE: << parameters.evidence >>
     steps:
       - checkout
       - release_guards:
@@ -476,7 +476,7 @@ jobs:
       RELEASE_SERVICE: << pipeline.parameters.release_service >>
       RELEASE_REASON: << pipeline.parameters.release_reason >>
       ROLLBACK_VERSION_ID: << pipeline.parameters.rollback_version_id >>
-      TEST_RELEASE_EVIDENCE: << pipeline.parameters.test_release_evidence >>
+      RELEASE_CANDIDATE_EVIDENCE: << pipeline.parameters.release_candidate_evidence >>
     steps:
       - checkout
       - setup_pnpm
@@ -509,7 +509,7 @@ workflows:
     jobs:
       - bootstrap-deploy-environments
 
-  deploy-dev-test-dry:
+  deploy-dev-dry:
     when:
       and:
         - not:
@@ -527,7 +527,7 @@ workflows:
           pages_target: << pipeline.parameters.deploy_pages_target >>
           dry_run: << pipeline.parameters.dry_run >>
           confirm_production: << pipeline.parameters.confirm_production >>
-          evidence: << pipeline.parameters.test_release_evidence >>
+          evidence: << pipeline.parameters.release_candidate_evidence >>
       - deploy-release:
           serial-group: << pipeline.project.slug >>/release/<< pipeline.parameters.deploy_environment >>
           requires:
@@ -538,9 +538,9 @@ workflows:
           pages_target: << pipeline.parameters.deploy_pages_target >>
           dry_run: << pipeline.parameters.dry_run >>
           confirm_production: << pipeline.parameters.confirm_production >>
-          evidence: << pipeline.parameters.test_release_evidence >>
+          evidence: << pipeline.parameters.release_candidate_evidence >>
 
-  deploy-dev-test-live:
+  deploy-dev-live:
     when:
       and:
         - not:
@@ -558,7 +558,7 @@ workflows:
           pages_target: << pipeline.parameters.deploy_pages_target >>
           dry_run: << pipeline.parameters.dry_run >>
           confirm_production: << pipeline.parameters.confirm_production >>
-          evidence: << pipeline.parameters.test_release_evidence >>
+          evidence: << pipeline.parameters.release_candidate_evidence >>
       - deploy-release:
           serial-group: << pipeline.project.slug >>/release/<< pipeline.parameters.deploy_environment >>
           requires:
@@ -569,7 +569,7 @@ workflows:
           pages_target: << pipeline.parameters.deploy_pages_target >>
           dry_run: << pipeline.parameters.dry_run >>
           confirm_production: << pipeline.parameters.confirm_production >>
-          evidence: << pipeline.parameters.test_release_evidence >>
+          evidence: << pipeline.parameters.release_candidate_evidence >>
       - release-smart-validation:
           requires:
             - deploy-release
@@ -591,7 +591,7 @@ workflows:
           pages_target: << pipeline.parameters.deploy_pages_target >>
           dry_run: << pipeline.parameters.dry_run >>
           confirm_production: << pipeline.parameters.confirm_production >>
-          evidence: << pipeline.parameters.test_release_evidence >>
+          evidence: << pipeline.parameters.release_candidate_evidence >>
       - prod-hold:
           type: approval
           requires:
@@ -606,7 +606,7 @@ workflows:
           pages_target: << pipeline.parameters.deploy_pages_target >>
           dry_run: << pipeline.parameters.dry_run >>
           confirm_production: << pipeline.parameters.confirm_production >>
-          evidence: << pipeline.parameters.test_release_evidence >>
+          evidence: << pipeline.parameters.release_candidate_evidence >>
 
   deploy-prod-live:
     when:
@@ -625,7 +625,7 @@ workflows:
           pages_target: << pipeline.parameters.deploy_pages_target >>
           dry_run: << pipeline.parameters.dry_run >>
           confirm_production: << pipeline.parameters.confirm_production >>
-          evidence: << pipeline.parameters.test_release_evidence >>
+          evidence: << pipeline.parameters.release_candidate_evidence >>
       - prod-hold:
           type: approval
           requires:
@@ -640,7 +640,7 @@ workflows:
           pages_target: << pipeline.parameters.deploy_pages_target >>
           dry_run: << pipeline.parameters.dry_run >>
           confirm_production: << pipeline.parameters.confirm_production >>
-          evidence: << pipeline.parameters.test_release_evidence >>
+          evidence: << pipeline.parameters.release_candidate_evidence >>
       - release-smart-validation:
           requires:
             - deploy-release

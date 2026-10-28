@@ -116,3 +116,19 @@ for (const subject of cases) {
     });
   }
 }
+
+for (const subject of cases.filter(s => s.script === "publish-surface.sh")) {
+  for (const dryRun of ["true", "false"]) {
+    test(`legacy dev surface ${subject.target} preserves dry-run=${dryRun} or refuses an unmapped frontend`, () => {
+      const result = runPublisher(subject, "dev", dryRun);
+      if (subject.component === "pages") {
+        assert.notEqual(result.status, 0);
+        assert.match(result.stderr, /no explicit isolated Worker mapping/);
+        assert.deepEqual(result.calls, []);
+      } else {
+        assert.equal(result.status, 0, result.stderr);
+        assert.deepEqual(result.calls, [`node scripts/circleci/publish-dev.mjs ${subject.target} ${dryRun}`]);
+      }
+    });
+  }
+}

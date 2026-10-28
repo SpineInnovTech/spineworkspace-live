@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-28 Production deployment correction and prerequisites
+
+[Production prerequisite evidence](evidence/2026-10-28/production-release-prerequisites.md): **Demonstrated** for the applied OAuth schema and two unattached production terminal queues; **Proven locally** for dev/prod release gates and corrected Spine target. The founder retired the separate TEST fleet; its absence is no longer a blocker. Worker publication, remaining production schema/host outcomes and live continuity remain **Blocked**. Strict SSL is preserved.
+
 ## 2026-10-28 Knowledge source review
 
 [Review authority evidence](evidence/2026-10-28/knowledge-review-authority.md): **Proven locally** for verified source-owner decisions, atomic conflict handling, Gateway scope forwarding and truthful submission state. Canonical D1 schema acceptance, paired deployment assertions, durable outbox/replay and authorized memory processing remain **Blocked**. Source consent is not organizational publication authority.

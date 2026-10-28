@@ -96,6 +96,7 @@ if [[ "$MODE" == rollback ]]; then
 fi
 
 [[ "$MODE" == daily || "$MODE" == hotfix ]] || fail "Unknown release mode: $MODE"
+[[ -n "${RELEASE_CANDIDATE_EVIDENCE:-}" ]] || fail "Production requires the reviewed dev/local and CI candidate evidence reference"
 
 git fetch --tags origin
 RELEASE_MODE="$MODE" node scripts/release/circleci-release-plan.mjs --output "$REPORT_DIR/plan.json"
@@ -114,11 +115,11 @@ for service in "${TARGETS[@]}"; do
   if [[ "$service" == web || "$service" == marketing ]]; then FRONTENDS+=("$service"); fi
 done
 if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
-  [[ -n "${TEST_RELEASE_EVIDENCE:-}" ]] || fail "Frontend production requires the reviewed TEST release evidence reference"
   node scripts/circleci/frontend-smoke.mjs --preflight prod
 fi
 pnpm run test:deployment-policy
 pnpm run check:deployment-policy
+node --test scripts/release/circleci-release-plan.test.mjs scripts/release/production-prerequisites.test.mjs
 pnpm run check:architecture
 node --test scripts/check-governed-wiring-bindings.test.mjs
 pnpm run check:governed-wiring-bindings
@@ -261,7 +262,7 @@ const receipt = {
   releaseTag: tag,
   sourceCommitSha: sha,
   mode,
-  testEvidenceReference: process.env.TEST_RELEASE_EVIDENCE || null,
+  candidateEvidenceReference: process.env.RELEASE_CANDIDATE_EVIDENCE || null,
   frontendRouteSnapshot: targets.some(s => ["web", "marketing"].includes(s)) ? "frontend-routes.json" : null,
   baselineTag: plan.baselineTag || null,
   baselineCommitSha: plan.baseline || null,

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-28 — Continue production without a duplicate TEST fleet
+
+- Honor the founder's dev/prod deployment direction, replace TEST-release evidence with candidate evidence, retain protected publishing/rollback and preserve Spine's verified canonical production database binding.
+- Apply the existing OAuth schema to the verified production operational database and create the two missing, unattached Knowledge terminal queues. Independent readback verifies every new object; no Worker, route or SSL setting changed.
+- Follow the founder's production-only release focus. Close legacy dev commands that could overwrite production or discard dry-run; 72 boundary checks verify explicit target selection/refusal without creating another fleet.
+- Preserve MCP's independently verified production vault coordinates explicitly, removing its publication warning without changing credentials or scope; the final boundary suite passes 73 cases and the actual production release dry-run is warning-free.
+- Finish warning-free dry-run bundles for all 17 backend production targets; preserve the other verified live variables, remove an unused Pipeline binding and correct shared package export order. Final proof: 74 boundary checks, 65 planner/initial-data checks and 200 Workbench tests. Capture rollback versions and absence of build triggers for all 19 registered release Workers; full live acceptance remains blocked.
+- Proof and remaining live gates: [production release prerequisites](evidence/2026-10-28/production-release-prerequisites.md). Path: SPINE-AUTH → SPINE-MEM → SPINE-OPS → SPINE-VERIFY.
+
 ## 2026-10-28 — Enforce source-owned memory review and atomic decisions
 
 - Unify triage PATCH aliases behind private Gateway authentication, current membership/source ownership and conditional D1 updates. Preserve truthful queue-submission status and close the manual processing bypass.

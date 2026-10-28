@@ -131,9 +131,8 @@ database_id = "49434cc3-9378-40e5-85ba-f5d6be5d9352"
 binding = "CACHE"
 id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
 
-[[kv_namespaces]]
-binding = "KV_CACHE"
-id = "16c5d1dcbfc2460882d8b8f72ee8abc9"
+# Normalizer adapts SCHEMA_CACHE to the schema accessor's KV_CACHE property.
+# A second top-level binding is unused and is absent from the live Worker.
 
 [[kv_namespaces]]
 binding = "SIGNAL_CACHE"
