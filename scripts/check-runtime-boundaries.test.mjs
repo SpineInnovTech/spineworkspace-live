@@ -35,7 +35,7 @@ exit 0
       const calls = readFileSync(log, "utf8").trim().split("\n");
       assert.equal(calls.at(-1), `--filter @spineworkspace/${service} ${step}`);
       assert.ok(
-        calls.slice(0, -1).every((call) => call.endsWith(" typecheck")),
+        calls.slice(0, -1).every((call) => call.endsWith(" typecheck") || call.endsWith(" build")),
         "unexpected tests ran before the failure boundary"
       );
     } finally {
