@@ -205,7 +205,11 @@ const TOOL_DEFINITIONS: Tool[] = [
     description: "Prepare a proposed action for governance; it does not perform the action.",
     inputSchema: {
       type: "object",
-      properties: { capability_id: { type: "string" }, intent: { type: "string" } },
+      properties: {
+        capability_id: { type: "string", minLength: 1 },
+        intent: { type: "string", minLength: 1, maxLength: 4000 },
+        input: { type: "object", additionalProperties: true },
+      },
       required: ["capability_id", "intent"],
       additionalProperties: false,
     },

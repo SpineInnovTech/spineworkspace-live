@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-28 — Bind host OAuth and repair the advertised action contract
+
+- Require public-client S256, exact authorization-code binding and durable single-use consumption. Authenticate confidential refresh before mutation, and prevent registry changes from broadening consent.
+- Advertise existing structured action input and actual handler output in the canonical/packaged MCP schemas. Preserve the 29-tool catalog and read-only dynamic grants.
+- Proof: 319 MCP tests, both affected typechecks, package build, explicit TEST/production bundles and boundary checks. [Evidence, reconnect compatibility and remaining release gates](evidence/2026-10-28/host-oauth-and-action-contract.md). No deployment or live host action. Path: SPINE-AUTH → SPINE-CAP → SPINE-GOV → SPINE-VERIFY.
+
 ## 2026-10-28 — Prepare isolated TEST storage and reject unsupported outcomes
 
 - Provision eight isolated TEST resources and apply the two reviewed Signals migrations only to the new empty TEST database. Reconcile source bindings and remove obsolete Store/unused Workflow dependencies.

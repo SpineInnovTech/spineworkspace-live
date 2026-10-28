@@ -347,7 +347,11 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "prepare_action",
     description: "Prepare a proposed action for governance; it does not perform the action.",
-    properties: { capability_id: { type: "string" }, intent: { type: "string" } },
+    properties: {
+      capability_id: { type: "string", minLength: 1 },
+      intent: { type: "string", minLength: 1, maxLength: 4000 },
+      input: { type: "object", additionalProperties: true },
+    },
     required: ["capability_id", "intent"],
     annotations: GOVERNED_WRITE,
     outputSchema: {
@@ -356,6 +360,11 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
         status: { type: "string" },
         capability_id: { type: "string" },
         intent: { type: "string" },
+        reconnection_required: { type: "boolean" },
+        execution_plan_ref: { type: "string" },
+        governance_decision_ref: { type: "string" },
+        reason_codes: { type: "array", items: { type: "string" } },
+        provenance: { type: "object", additionalProperties: true },
         message: { type: "string" },
       },
       additionalProperties: false,
