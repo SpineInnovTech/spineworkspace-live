@@ -24,6 +24,7 @@ node --test services/iw-agent-runtime/src/ecosystem/continuity-grounding.test.ts
   services/iw-agent-runtime/src/ecosystem/supermemory-recall.test.ts
 pnpm --filter @spineworkspace/gateway exec vitest run \
   src/host-execution.test.ts src/host-execution-claim.test.ts src/agent-runtime-forwarding.test.ts \
+  src/knowledge-triage-forwarding.test.ts \
   src/mcp-endpoint-metadata.test.ts \
   src/auth-app-environment.test.ts \
   src/workbench-governed-execution.test.ts src/workbench-proof-echo-governed.integration.test.ts \

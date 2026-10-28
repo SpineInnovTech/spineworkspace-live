@@ -1482,7 +1482,21 @@ async function routeConnectorRequest(request: Request, env: Env): Promise<Respon
   return resilientFetch("spineworkspace-connector", env.CONNECTOR, request, getTenantId(request));
 }
 
-function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
+async function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
+  // Called only after Gateway authentication and membership resolution.
+  const internalHeaders = new Headers(request.headers);
+  internalHeaders.delete("cf-worker");
+  internalHeaders.delete("x-iw-gateway-auth");
+  const gatewayAssertion = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
+  if (!gatewayAssertion && request.method === "PATCH" &&
+    /^\/api\/v1\/knowledge\/triage\/[^/]+$/.test(new URL(request.url).pathname)) {
+    return Response.json({ error: "Triage authority is unavailable", code: "AUTHORITY_UNAVAILABLE" }, { status: 503 });
+  }
+  if (gatewayAssertion) {
+    internalHeaders.set("cf-worker", "spineworkspace-gateway");
+    internalHeaders.set("x-iw-gateway-auth", gatewayAssertion);
+  }
+  request = createForwardRequest(request.url, request, internalHeaders);
   const url = new URL(request.url);
   let rewrittenPath = url.pathname;
 
@@ -3096,7 +3110,8 @@ const handler = {
     }
     // Workspace scope is server-resolved (same rule as /workbench/actor). A
     // caller-supplied x-workspace-id is only a signal that scope is needed.
-    if (request.headers.has("x-workspace-id") || profileTeamId || profileOrgId) {
+    if (request.headers.has("x-workspace-id") || profileTeamId || profileOrgId ||
+      (request.method === "PATCH" && /^\/api\/v1\/knowledge\/triage\/[^/]+$/.test(url.pathname))) {
       const workspaceId = await resolveWorkspaceScope();
       if (!workspaceId) return workspaceUnresolvedResponse();
       enrichedHeaders.set("x-workspace-id", workspaceId);
