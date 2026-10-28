@@ -1,5 +1,9 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-28 Production MCP publication and OAuth discovery
+
+[Publication and discovery evidence](evidence/2026-10-28/production-oauth-discovery.md): **Demonstrated** for the CI-verified MCP production artifact, independent active-version readback and HTTPS health; **Proven locally** for public Gateway PKCE metadata parity. The retired TEST fleet is not a prerequisite. Gateway assertions, frontend handoff, live identity/host outcomes and continuity remain **Blocked**. The older prerequisite entries below describe their original evidence time.
+
 ## 2026-10-28 Production deployment correction and prerequisites
 
 [Production prerequisite evidence](evidence/2026-10-28/production-release-prerequisites.md): **Demonstrated** for the applied OAuth schema and two unattached production terminal queues; **Proven locally** for dev/prod release gates and corrected Spine target. The founder retired the separate TEST fleet; its absence is no longer a blocker. Worker publication, remaining production schema/host outcomes and live continuity remain **Blocked**. Strict SSL is preserved.
