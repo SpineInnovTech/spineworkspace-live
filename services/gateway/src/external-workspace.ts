@@ -94,11 +94,13 @@ export async function findTenantPrimaryWorkspaceId(
   }
 }
 
-async function ensurePrimaryWorkspace(
+export async function ensurePrimaryWorkspace(
   db: WorkspaceDb,
   tenantId: string,
   now: string
 ): Promise<string> {
+  const existing = await findTenantPrimaryWorkspaceId(db, tenantId);
+  if (existing) return existing;
   const workspaceId = externalPrimaryWorkspaceId(tenantId);
   await db
     .prepare(

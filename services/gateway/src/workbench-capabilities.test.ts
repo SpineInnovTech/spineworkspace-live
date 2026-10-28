@@ -30,7 +30,7 @@ import {
   resolveRuntimeBindings,
 } from "./runtime-wiring";
 
-const actor = { tenantId: "tenant-a", userId: "user-a", role: "member" };
+const actor = { tenantId: "tenant-a", workspaceId: "wsp_tenant-a", userId: "user-a", role: "member" };
 
 interface SpineEntityRow {
   id: string;
@@ -343,6 +343,7 @@ describe("Workbench Capability Fabric", () => {
   it("refuses a capability that is not on the governed chain instead of calling Nango", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "slack.message.send",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -399,6 +400,7 @@ describe("Workbench Capability Fabric", () => {
   it("records the execution outcome on the shared substrate without marking it verified", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "slack.message.send",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -454,6 +456,7 @@ describe("Workbench Capability Fabric", () => {
   it("records a failure outcome when provider execution fails", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "slack.message.send",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -511,6 +514,7 @@ describe("Workbench Capability Fabric", () => {
   it("does not execute a signed plan when its configured connection is no longer active", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "slack.message.send",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -571,6 +575,7 @@ describe("Workbench Capability Fabric", () => {
   it("fails closed when a stored plan has been modified", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "slack.message.send",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -620,6 +625,7 @@ describe("Workbench Capability Fabric", () => {
   it("does not let an unrelated member approve another human's plan", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "slack.message.send",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -672,6 +678,7 @@ describe("Workbench Capability Fabric", () => {
   it("never returns terminal reconciled success from provider acknowledgement alone", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "slack.message.send",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -736,6 +743,7 @@ describe("Workbench Capability Fabric", () => {
     const observedAt = new Date(Date.now() + 5_000).toISOString();
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "salesforce.account.update",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,
@@ -825,6 +833,7 @@ describe("Workbench Capability Fabric", () => {
     const preparedAt = new Date().toISOString();
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: actor.tenantId, workspaceId: actor.workspaceId,
       capabilityId: "salesforce.account.update",
       runtimeManifestVersion: bootstrapManifestVersion(),
       adapter: "nango" as const,

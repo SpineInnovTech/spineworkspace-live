@@ -5,9 +5,26 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parse } from "yaml";
-import { readReleaseTargetConfigs } from "./circleci-release-plan.mjs";
+import { readReleaseTargetConfigs, validateReleaseTargetConfigs } from "./circleci-release-plan.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
+
+for (const environment of ["test", "prod"]) {
+  test(`Gateway ${environment} canonical target follows its explicit binding and rejects drift`, () => {
+    const configs = readReleaseTargetConfigs(["gateway"], root);
+    assert.deepEqual(validateReleaseTargetConfigs(configs, environment), []);
+    const lane = configs.gateway.env[environment];
+    const expected = lane.vars.CANONICAL_REGISTRATION_TARGET;
+    const binding = lane.hyperdrive.find(item => item.binding === "HYPERDRIVE");
+    for (const target of [undefined, "hyperdrive:00000000000000000000000000000000:platform.tenants:v1", expected.replace(/v1$/, "v0")]) {
+      lane.vars.CANONICAL_REGISTRATION_TARGET = target;
+      assert.match(validateReleaseTargetConfigs(configs, environment).join("\n"), /canonical registration target/);
+    }
+    lane.vars.CANONICAL_REGISTRATION_TARGET = expected;
+    binding.id = "11111111111111111111111111111111";
+    assert.match(validateReleaseTargetConfigs(configs, environment).join("\n"), /canonical registration target/);
+  });
+}
 
 test("MCP production explicitly preserves its verified live vault coordinates", () => {
   const vars = readReleaseTargetConfigs(["mcp-connector"], root)["mcp-connector"].env.prod.vars;
@@ -65,12 +82,12 @@ test("ordinary pushes validate every promotion lane; requested releases are sepa
   assert.equal(config.workflows["daily-production"], undefined);
   assert.ok(!config.parameters.release_mode.enum.includes("daily"));
   for (const trigger of ["webhook", "api", "schedule"]) {
-    const params = {release_mode:"ci", deploy_component:"", dry_run:false};
+    const params = {verification_scope:"", release_mode:"ci", deploy_component:"", dry_run:false};
     assert.equal(evaluate(config.workflows.ci.when, params, trigger), true);
     assert.equal(evaluate(config.workflows["on-demand-production"].when, params, trigger), false);
   }
   for (const dry_run of [true, false]) {
-    const params = {release_mode:"release", deploy_component:"", dry_run};
+    const params = {verification_scope:"", release_mode:"release", deploy_component:"", dry_run};
     assert.equal(evaluate(config.workflows["on-demand-production"].when, params, "api"), !dry_run);
     assert.equal(evaluate(config.workflows["on-demand-validation"].when, params, "api"), dry_run);
     assert.equal(evaluate(config.workflows["on-demand-production"].when, params, "schedule"), false);

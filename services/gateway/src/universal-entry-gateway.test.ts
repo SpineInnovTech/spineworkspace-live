@@ -9,6 +9,11 @@ import gateway from "./index";
 import { ALL_DEPARTMENTS, allowedDomainsForRole } from "./domain-grants";
 
 const identity = vi.hoisted(() => ({ resolve: vi.fn() }));
+const canonical = vi.hoisted(() => ({ register: vi.fn() }));
+vi.mock("./spine-postgres", async (importOriginal) => ({
+  ...await importOriginal<typeof import("./spine-postgres")>(),
+  createCanonicalTenantRegistrar: () => canonical.register,
+}));
 vi.mock("./identity-principal", () => ({ resolveIdentityPrincipal: identity.resolve }));
 
 /**
@@ -134,6 +139,94 @@ function call(path: string, bearer: string, method = "GET", body?: unknown, head
 }
 
 describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)", () => {
+  it("recovers one missing workspace for an existing verified member under concurrent onboarding", async () => {
+    const raw = sqliteDb();
+    const configured = env(raw);
+    const bearer = await token("recovering-member", "recovering-member@example.test");
+    const first = await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), configured, ctx);
+    const { tenant_id: tenantId } = await first.json() as { tenant_id: string };
+    raw.prepare("DELETE FROM workspaces WHERE tenant_id = ?").run(tenantId);
+    const responses = await Promise.all([1, 2].map(() => gateway.fetch(
+      call("/api/v1/onboarding/workspace", bearer, "POST", { tenant_id: "unrelated-tenant", role: "owner" }), configured, ctx)));
+    for (const response of responses) {
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ tenant_id: tenantId, workspace_id: `ws-${tenantId}`, created: false });
+    }
+    expect(raw.prepare("SELECT COUNT(*) AS count FROM workspaces").get()).toEqual({ count: 1 });
+    expect(raw.prepare("SELECT COUNT(*) AS count FROM tenant_users").get()).toEqual({ count: 1 });
+    raw.close();
+  });
+
+  it("reports unavailable storage instead of successful onboarding with a missing workspace", async () => {
+    const raw = sqliteDb();
+    const configured = env(raw);
+    const bearer = await token("unavailable-workspace", "unavailable-workspace@example.test");
+    await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), configured, ctx);
+    raw.exec("DROP TABLE workspaces");
+    const response = await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), configured, ctx);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "workspace_provisioning_failed", retryable: true });
+    raw.close();
+  });
+
+  it("makes a verified D1 workspace usable before canonical registration settles", async () => {
+    const raw = sqliteDb();
+    let complete!: (value: { tenantId: string; created: boolean }) => void;
+    canonical.register.mockReset().mockImplementation(() => new Promise((resolve) => { complete = resolve; }));
+    const tasks: Promise<unknown>[] = [];
+    const context = { ...ctx, waitUntil: (task: Promise<unknown>) => { tasks.push(task); } };
+    const configured = { ...env(raw), HYPERDRIVE: { connectionString: "fixture-only" },
+      CANONICAL_REGISTRATION_TARGET: "hyperdrive:11111111111111111111111111111111:platform.tenants:v1" };
+    const principal = "pending-canonical-owner";
+    const bearer = await token(principal, `${principal}@example.test`);
+    const response = await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), configured, context);
+    expect(response.status).toBe(201);
+    const body = await response.json() as { tenant_id: string; workspace_id: string };
+    expect(body).toMatchObject({ created: true, canonical_tenant: "pending", base_workbench_provisioned: true });
+    expect(raw.prepare("SELECT tenant_id, principal_id, status FROM tenant_users").get()).toEqual({
+      tenant_id: body.tenant_id, principal_id: principal, status: "active",
+    });
+    expect(raw.prepare("SELECT id, tenant_id FROM workspaces").get()).toEqual({ id: body.workspace_id, tenant_id: body.tenant_id });
+    expect(canonical.register).toHaveBeenCalledOnce();
+    complete({ tenantId: body.tenant_id, created: true });
+    await Promise.all(tasks);
+    expect(raw.prepare("SELECT json_extract(metadata, '$.canonical_tenant_registration.state') AS state FROM tenants").get())
+      .toEqual({ state: "completed" });
+    raw.close();
+  });
+
+  it("resumes a failed durable registration from the real initial-data return path", async () => {
+    const raw = sqliteDb();
+    raw.exec(`CREATE TABLE tenant_connections (id TEXT, tenant_id TEXT, provider TEXT, connector_id TEXT,
+      connection_type TEXT, status TEXT, authorization_status TEXT, granted_scopes TEXT,
+      created_at TEXT, updated_at TEXT, workspace_id TEXT)`);
+    const principal = "returning-canonical-owner";
+    const bearer = await token(principal, `${principal}@example.test`);
+    const tenantId = await externalWorkspaceTenantId(principal);
+    canonical.register.mockReset().mockRejectedValueOnce(new Error("fixture-canonical-offline"))
+      .mockResolvedValue({ tenantId, created: true });
+    const tasks: Promise<unknown>[] = [];
+    const context = { ...ctx, waitUntil: (task: Promise<unknown>) => { tasks.push(task); } };
+    const configured = { ...env(raw), HYPERDRIVE: { connectionString: "fixture-only" },
+      CANONICAL_REGISTRATION_TARGET: "hyperdrive:11111111111111111111111111111111:platform.tenants:v1" };
+    expect((await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), configured, context)).status).toBe(201);
+    await Promise.all(tasks);
+    expect(raw.prepare("SELECT json_extract(metadata, '$.canonical_tenant_registration.state') AS state FROM tenants").get())
+      .toEqual({ state: "failed" });
+    const duringBackoff = await gateway.fetch(call("/api/v1/workspace/initial-data", bearer), configured, context);
+    expect(duringBackoff.status).toBe(200);
+    expect(await duringBackoff.json()).toEqual({ providers: [] });
+    expect(canonical.register).toHaveBeenCalledOnce();
+    raw.prepare("UPDATE tenants SET metadata = json_set(metadata, '$.canonical_tenant_registration.retryAfter', 0)").run();
+    const returning = await gateway.fetch(call("/api/v1/workspace/initial-data", bearer), configured, context);
+    expect(returning.status).toBe(200);
+    await Promise.all(tasks);
+    expect(canonical.register).toHaveBeenCalledTimes(2);
+    expect(raw.prepare("SELECT json_extract(metadata, '$.canonical_tenant_registration.state') AS state FROM tenants").get())
+      .toEqual({ state: "completed" });
+    raw.close();
+  });
+
   it("keeps a saved work profile across selected-tenant session refresh and auth/me", async () => {
     const raw = sqliteDb();
     const e = env(raw);

@@ -7,6 +7,7 @@
  */
 
 import type { Context } from "hono";
+import { jsonAdmissionError, readBoundedJsonObject, boundedValidationDetails } from "../json-admission";
 import { z } from "zod";
 import { getTraceId } from "../lib/logging";
 import { buildOrSyncDoc } from "../../../../packages/coda-pack/template";
@@ -2965,8 +2966,9 @@ export async function invokeHandler(c: Context) {
   // Parse request body
   let body: unknown;
   try {
-    body = await c.req.json();
-  } catch {
+    body = await readBoundedJsonObject(c.req.raw);
+  } catch (error) {
+    const issue = jsonAdmissionError(error);
     return c.json(
       {
         request_id: requestId,
@@ -2974,14 +2976,14 @@ export async function invokeHandler(c: Context) {
         tool: { name: "unknown" },
         error: {
           code: "VALIDATION_ERROR" as ErrorCode,
-          message: "Invalid JSON payload",
+          message: issue.message,
         },
         meta: {
           server_time: new Date().toISOString(),
           trace_id: traceId,
         },
       },
-      400
+      issue.status
     );
   }
 
@@ -2996,7 +2998,7 @@ export async function invokeHandler(c: Context) {
         error: {
           code: "VALIDATION_ERROR" as ErrorCode,
           message: "Invalid request envelope",
-          details: parsedRequest.error.flatten(),
+          details: boundedValidationDetails(parsedRequest.error),
         },
         meta: {
           server_time: new Date().toISOString(),
@@ -3431,7 +3433,7 @@ export async function invokeHandler(c: Context) {
           error: {
             code: "VALIDATION_ERROR" as ErrorCode,
             message: "Invalid tool arguments",
-            details: error.flatten(),
+            details: boundedValidationDetails(error),
           },
           meta: {
             server_time: new Date().toISOString(),

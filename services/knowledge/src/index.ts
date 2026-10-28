@@ -9,10 +9,12 @@
 
 import { Hono } from "hono";
 import { decideTriage, type TriageDecisionBindings } from "./triage-decision";
+import { listPrivateTriage } from "./triage-view";
+import { requireKnowledgeAuthority, type KnowledgeAuthorityVariables } from "./knowledge-authority";
 import { neonShim as neon } from "./db-shim";
 import { z } from "zod";
 import { cors } from "hono/cors";
-import { enforceTenantLimits } from "@spineworkspace/connector-utils";
+import { enforceTenantLimits, jsonAdmissionError, readBoundedJsonObject, boundedValidationDetails } from "@spineworkspace/connector-utils";
 
 // Import knowledge modules
 import { chunkDocument, chunkSession } from "./chunking";
@@ -71,9 +73,10 @@ type KnowledgeBindings = Bindings & {
 // App Setup
 // ============================================================================
 
-const app = new Hono<{ Bindings: Bindings }>();
+const app = new Hono<{ Bindings: Bindings; Variables: KnowledgeAuthorityVariables }>();
 
 app.use("*", cors());
+app.use("*", requireKnowledgeAuthority);
 
 // ============================================================================
 // Best Practice: Correlation ID + Structured Error Envelope (Guardrail #4)
@@ -256,38 +259,7 @@ const SessionEmbedSchema = z.object({
 // For Inbox UI: list items awaiting Approve/Discard/Defer.
 // ============================================================================
 
-app.get("/v1/knowledge/inbox", async (c) => {
-  const correlationId = getCorrelationId(c);
-  const tenantId = c.req.header("x-tenant-id");
-  if (!tenantId) {
-    return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
-  }
-
-  const limit = Math.min(Number(c.req.query("limit")) || 50, 100);
-  const offset = Number(c.req.query("offset")) || 0;
-
-  try {
-    const sql = neon(c.env);
-    const rows = await sql`
-            SELECT id, message_id, platform, content, priority, category, confidence, reasoning, sentiment, metadata, created_at
-            FROM triage_results
-            WHERE metadata->>'tenant_id' = ${tenantId}
-            AND approval_status IN ('pending', 'deferred')
-            ORDER BY created_at DESC
-            LIMIT ${limit}
-            OFFSET ${offset}
-        `;
-
-    return c.json({
-      success: true,
-      data: { items: rows, limit, offset },
-      correlation_id: correlationId,
-    });
-  } catch (error: any) {
-    logWithContext(correlationId, "error", "Knowledge inbox failed", { error: error.message });
-    return errorResponse(c, correlationId, "QUERY_ERROR", error.message, 500);
-  }
-});
+app.get("/v1/knowledge/inbox", listPrivateTriage);
 
 // ============================================================================
 // POST /knowledge/search - Semantic Search (§17.3: compounding space)
@@ -303,7 +275,12 @@ app.post("/knowledge/search", async (c) => {
       return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
     }
 
-    const body = await c.req.json();
+    let body: Record<string, unknown>;
+    try { body = await readBoundedJsonObject(c.req.raw); }
+    catch (error) {
+      const issue = jsonAdmissionError(error);
+      return errorResponse(c, correlationId, issue.code.toUpperCase(), issue.message, issue.status);
+    }
     const parsed = SearchSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -313,7 +290,7 @@ app.post("/knowledge/search", async (c) => {
         "VALIDATION_ERROR",
         "Invalid search parameters",
         400,
-        parsed.error.flatten()
+        boundedValidationDetails(parsed.error)
       );
     }
 
@@ -333,21 +310,16 @@ app.post("/knowledge/search", async (c) => {
       entityId: parsed.data.entity_id,
       sourceTypes: parsed.data.source_types,
       includeMetadata: parsed.data.include_metadata,
-    });
+    }, c.get("knowledgeAuthority"));
 
     logWithContext(correlationId, "info", "Search completed", {
       result_count: result.totalResults,
       duration_ms: result.processingTimeMs,
     });
 
-    // Additive Supermemory document hits (searchMode documents) — empty array
-    // when unconfigured; existing consumers are unaffected.
-    const supermemoryDocuments = await searchKnowledgeDocuments(
-      c.env.SUPERMEMORY_API_KEY,
-      tenantId,
-      parsed.data.query,
-      parsed.data.top_k
-    );
+    // Remote tenant-tagged hits have no current source/publication proof.
+    // SearchService returns only candidates rechecked against scoped D1 sources.
+    const supermemoryDocuments: never[] = [];
 
     return c.json({
       success: true,
@@ -373,7 +345,12 @@ app.post("/knowledge/search/sessions", async (c) => {
       return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
     }
 
-    const body = await c.req.json();
+    let body: Record<string, unknown>;
+    try { body = await readBoundedJsonObject(c.req.raw); }
+    catch (error) {
+      const issue = jsonAdmissionError(error);
+      return errorResponse(c, correlationId, issue.code.toUpperCase(), issue.message, issue.status);
+    }
     const parsed = SearchSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -383,7 +360,7 @@ app.post("/knowledge/search/sessions", async (c) => {
         "VALIDATION_ERROR",
         "Invalid search parameters",
         400,
-        parsed.error.flatten()
+        boundedValidationDetails(parsed.error)
       );
     }
 
@@ -400,7 +377,7 @@ app.post("/knowledge/search/sessions", async (c) => {
       entityType: parsed.data.entity_type,
       entityId: parsed.data.entity_id,
       approvedOnly: parsed.data.approved_only,
-    });
+    }, c.get("knowledgeAuthority"));
 
     return c.json({
       success: true,
@@ -427,66 +404,7 @@ app.patch("/v1/knowledge/triage/:id", decideTriage);
 // GET /v1/triage/approved - Get approved triage items for Memory Consolidator
 // ============================================================================
 
-app.get("/v1/triage/approved", async (c) => {
-  const correlationId = getCorrelationId(c);
-  const tenantId = c.req.header("x-tenant-id");
-
-  if (!tenantId) {
-    return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
-  }
-
-  const startTime = c.req.query("start_time") || "";
-  const endTime = c.req.query("end_time") || "";
-  const limit = Math.min(parseInt(c.req.query("limit") || "100", 10), 500);
-
-  try {
-    const sql = neon(c.env);
-
-    let query = sql`
-      SELECT id, message_id, platform, content, priority, category, confidence, 
-             reasoning, sentiment, metadata, created_at
-      FROM triage_results
-      WHERE metadata->>'tenant_id' = ${tenantId}
-      AND approval_status = 'approved'
-    `;
-
-    if (startTime) {
-      query = sql`${query} AND created_at >= ${startTime}`;
-    }
-    if (endTime) {
-      query = sql`${query} AND created_at <= ${endTime}`;
-    }
-
-    query = sql`${query} ORDER BY created_at DESC LIMIT ${limit}`;
-
-    const rows = await query;
-
-    const items = rows.map((row: any) => ({
-      id: row.id,
-      message_id: row.message_id,
-      platform: row.platform,
-      content: row.content,
-      priority: row.priority,
-      category: row.category,
-      confidence: row.confidence,
-      reasoning: row.reasoning,
-      sentiment: row.sentiment,
-      metadata: row.metadata,
-      created_at: row.created_at,
-    }));
-
-    return c.json({
-      success: true,
-      data: { items },
-      correlation_id: correlationId,
-    });
-  } catch (error: any) {
-    logWithContext(correlationId, "error", "Failed to fetch approved triage items", {
-      error: error.message,
-    });
-    return errorResponse(c, correlationId, "QUERY_ERROR", error.message, 500);
-  }
-});
+app.get("/v1/triage/approved", listPrivateTriage);
 
 // ============================================================================
 // POST /knowledge/ingest - Ingest and Embed Document
@@ -510,84 +428,10 @@ app.post("/knowledge/ingest", async (c) => {
       );
     }
 
-    let {
-      tenant_id,
-      content,
-      source_type,
-      source_name,
-      entity_type,
-      entity_id,
-      file_id,
-      file_type,
-    } = parsed.data;
-
-    // Context ingestion tenant scoping: only link to entities allowed for tenant (HARDENING_AND_WIRING.md §7)
-    // DECISION 22: D1-based tenant entity type lookup (replaces Supabase REST)
-    if (entity_type && entity_id && (c.env as any).DB) {
-      try {
-        const row = await ((c.env as any).DB as D1Database)
-          .prepare(`SELECT entity_types FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`)
-          .bind(tenant_id)
-          .first<{ entity_types: string }>();
-        if (row?.entity_types) {
-          const allowedTypes = new Set<string>(JSON.parse(row.entity_types));
-          if (!allowedTypes.has(entity_type)) {
-            entity_type = undefined;
-            entity_id = undefined;
-          }
-        }
-      } catch {
-        /* best-effort scoping */
-      }
+    if (parsed.data.tenant_id !== c.get("knowledgeAuthority").tenantId) {
+      return errorResponse(c, correlationId, "TENANT_MISMATCH", "Tenant does not match the verified request", 403);
     }
-
-    logWithContext(correlationId, "info", "Ingest request", {
-      source_type,
-      content_length: content.length,
-      file_type,
-    });
-
-    // Check tenant limits
-    const limitCheck = await enforceTenantLimits(c.env.DATABASE_URL, tenant_id, "docs_ingested");
-    if (!limitCheck.allowed) {
-      return errorResponse(
-        c,
-        correlationId,
-        "LIMIT_EXCEEDED",
-        limitCheck.reason || "Document limit exceeded",
-        429
-      );
-    }
-
-    // Process and store document
-    const embedder = getEmbedder(c.env);
-
-    const result = await processAndStoreDocument(c.env.DATABASE_URL, content, {
-      tenantId: tenant_id,
-      sourceType: source_type,
-      sourceName: source_name,
-      entityType: entity_type,
-      entityId: entity_id,
-      fileId: file_id,
-      fileType: file_type,
-      embedder,
-    });
-
-    logWithContext(correlationId, "info", "Ingest completed", {
-      chunks: result.totalChunks,
-      tokens: result.totalTokens,
-    });
-
-    return c.json({
-      success: true,
-      data: {
-        chunk_ids: result.chunkIds,
-        embedding_ids: result.embeddingIds,
-        total_chunks: result.totalChunks,
-        total_tokens: result.totalTokens,
-      },
-      correlation_id: correlationId,
-    });
+    return errorResponse(c, correlationId, "SOURCE_SCOPE_UNAVAILABLE", "This ingestion path cannot yet preserve private source ownership", 503);
   } catch (error: any) {
     logWithContext(correlationId, "error", "Ingest failed", { error: error.message });
     return errorResponse(c, correlationId, "INGEST_ERROR", error.message, 500);
@@ -602,7 +446,12 @@ app.post("/knowledge/embed/session", async (c) => {
   const correlationId = getCorrelationId(c);
 
   try {
-    const body = await c.req.json();
+    let body: Record<string, unknown>;
+    try { body = await readBoundedJsonObject(c.req.raw); }
+    catch (error) {
+      const issue = jsonAdmissionError(error);
+      return errorResponse(c, correlationId, issue.code.toUpperCase(), issue.message, issue.status);
+    }
     const parsed = SessionEmbedSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -612,92 +461,14 @@ app.post("/knowledge/embed/session", async (c) => {
         "VALIDATION_ERROR",
         "Invalid session parameters",
         400,
-        parsed.error.flatten()
+        boundedValidationDetails(parsed.error)
       );
     }
 
-    let { session_id, tenant_id, summary, tool_calls, memories, entity_type, entity_id } =
-      parsed.data;
-
-    // Context ingestion tenant scoping: only link to entities allowed for tenant (HARDENING_AND_WIRING.md §7)
-    // DECISION 22: D1-based tenant entity type lookup (replaces Supabase REST)
-    if (entity_type && entity_id && (c.env as any).DB) {
-      try {
-        const row = await ((c.env as any).DB as D1Database)
-          .prepare(`SELECT entity_types FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`)
-          .bind(tenant_id)
-          .first<{ entity_types: string }>();
-        if (row?.entity_types) {
-          const allowedTypes = new Set<string>(JSON.parse(row.entity_types));
-          if (!allowedTypes.has(entity_type)) {
-            entity_type = undefined;
-            entity_id = undefined;
-          }
-        }
-      } catch {
-        /* best-effort scoping */
-      }
+    if (parsed.data.tenant_id !== c.get("knowledgeAuthority").tenantId) {
+      return errorResponse(c, correlationId, "TENANT_MISMATCH", "Tenant does not match the verified request", 403);
     }
-
-    logWithContext(correlationId, "info", "Session embed request", {
-      session_id,
-      summary_length: summary.length,
-    });
-
-    const embedder = getEmbedder(c.env);
-
-    // Chunk the session
-    const chunkResult = await chunkSession(summary, tool_calls, memories);
-
-    // Store chunks
-    const chunkIds = await storeChunks(c.env.DATABASE_URL, chunkResult.chunks, {
-      tenantId: tenant_id,
-      sourceType: "session",
-      sourceName: `Session ${session_id}`,
-      entityType: entity_type,
-      entityId: entity_id,
-      sessionId: session_id,
-    });
-
-    // Generate embeddings
-    const texts = chunkResult.chunks.map((chunk) => chunk.content);
-    const embeddingResult = await embedder.embedBatch(texts);
-
-    // Store chunk embeddings
-    const embeddingsToStore = embeddingResult.embeddings.map((e, i) => ({
-      chunkId: chunkIds[i],
-      embedding: e.embedding,
-      model: embeddingResult.model,
-    }));
-
-    await storeEmbeddings(c.env.DATABASE_URL, tenant_id, embeddingsToStore);
-
-    // Store session-level embedding (summary)
-    const summaryEmbedding = await embedder.embed(summary);
-    await storeSessionEmbedding(
-      c.env.DATABASE_URL,
-      tenant_id,
-      session_id,
-      "summary",
-      summary,
-      summaryEmbedding.embedding,
-      embeddingResult.model
-    );
-
-    logWithContext(correlationId, "info", "Session embedded", {
-      chunks: chunkResult.chunks.length,
-      tokens: chunkResult.totalTokens,
-    });
-
-    return c.json({
-      success: true,
-      data: {
-        session_id,
-        chunks_created: chunkResult.chunks.length,
-        total_tokens: chunkResult.totalTokens,
-      },
-      correlation_id: correlationId,
-    });
+    return errorResponse(c, correlationId, "SOURCE_SCOPE_UNAVAILABLE", "This ingestion path cannot yet preserve private source ownership", 503);
   } catch (error: any) {
     logWithContext(correlationId, "error", "Session embed failed", { error: error.message });
     return errorResponse(c, correlationId, "EMBED_ERROR", error.message, 500);
@@ -762,7 +533,7 @@ app.get("/knowledge/similar/:chunk_id", async (c) => {
     const topK = parseInt(c.req.query("top_k") || "5");
 
     const searchService = getSearchService(c.env);
-    const results = await searchService.findSimilar(tenantId, chunkId, topK);
+    const results = await searchService.findSimilar(tenantId, chunkId, topK, c.get("knowledgeAuthority"));
 
     return c.json({
       success: true,
@@ -791,11 +562,15 @@ app.get("/v1/knowledge/topics", async (c) => {
   try {
     const topics = await sql`
             SELECT DISTINCT
-                unnest(metadata->'topics') as topic_name
+                topic.value as topic_name
             FROM file_embeddings fe
-            JOIN file_versions fv ON fv.id = fe.version_id
-            JOIN files f ON f.id = fv.file_id
+            JOIN file_versions fv ON fv.id = fe.version_id AND fv.tenant_id = fe.tenant_id
+            JOIN files f ON f.id = fv.file_id AND f.tenant_id = fv.tenant_id AND f.id = fe.file_id
+            JOIN json_each(CASE WHEN json_valid(fe.metadata) THEN fe.metadata ELSE '{}' END, '$.topics') topic
             WHERE f.tenant_id = ${tenantId}
+              AND topic.type = 'text'
+              AND json_extract(f.metadata,'$.user_id') = ${c.get("knowledgeAuthority").userId}
+              AND json_extract(f.metadata,'$.workspace_id') = ${c.get("knowledgeAuthority").workspaceId}
             LIMIT 50
         `.catch(() => []);
 
@@ -805,7 +580,8 @@ app.get("/v1/knowledge/topics", async (c) => {
             SELECT topic as name, COUNT(*) as document_count
             FROM org_memory
             WHERE tenant_id = ${tenantId} AND topic IS NOT NULL
-              AND json_extract(metadata, '$.consolidation_type') IS NOT NULL
+              AND governance_state = 'approved' AND access_scope = 'org'
+                AND json_extract(metadata, '$.consolidation_type') IS NOT NULL
             GROUP BY topic
             ORDER BY document_count DESC
             LIMIT 20
@@ -861,6 +637,7 @@ app.get("/v1/knowledge/memories", async (c) => {
                        confidence
                 FROM org_memory
                 WHERE tenant_id = ${tenantId}
+                AND governance_state = 'approved' AND access_scope = 'org'
                 AND json_extract(metadata, '$.consolidation_type') IS NOT NULL
                 AND (content ILIKE ${"%" + q + "%"} OR topic ILIKE ${"%" + q + "%"})
                 ORDER BY created_at DESC
@@ -874,6 +651,7 @@ app.get("/v1/knowledge/memories", async (c) => {
                        confidence
                 FROM org_memory
                 WHERE tenant_id = ${tenantId}
+                AND governance_state = 'approved' AND access_scope = 'org'
                 AND json_extract(metadata, '$.consolidation_type') IS NOT NULL
                 ORDER BY created_at DESC
                 LIMIT 50
@@ -922,6 +700,8 @@ app.get("/v1/context/:entityId", async (c) => {
       SELECT id, content_type as type, title, summary, source, created_at, relevance_score as relevance
       FROM knowledge_extractions
       WHERE tenant_id = ${tenantId}
+        AND json_extract(metadata,'$.user_id') = ${c.get("knowledgeAuthority").userId}
+        AND json_extract(metadata,'$.workspace_id') = ${c.get("knowledgeAuthority").workspaceId}
         AND (entity_id = ${entityId} OR metadata->>'entity_id' = ${entityId})
       ORDER BY created_at DESC
       LIMIT ${limit}
@@ -956,7 +736,7 @@ app.get("/v1/memories", async (c) => {
   if (!tenantId)
     return errorResponse(c, correlationId, "MISSING_TENANT", "tenant_id required", 400);
 
-  const entityId = c.req.query("entity_id");
+  const entityId = c.req.query("entity_id") ?? null;
   const limit = parseInt(c.req.query("limit") || "15");
   const sql = neon(c.env);
 
@@ -966,8 +746,8 @@ app.get("/v1/memories", async (c) => {
              confidence as confidence_raw, created_at, topic as source
       FROM org_memory
       WHERE tenant_id = ${tenantId}
-        AND governance_state = 'approved'
-        AND (entity_id = ${entityId} OR json_extract(metadata, '$.entity_id') = ${entityId} OR json_extract(metadata, '$.account_id') = ${entityId} OR ${!entityId})
+        AND governance_state = 'approved' AND access_scope = 'org'
+        AND (json_extract(metadata, '$.entity_id') = ${entityId} OR json_extract(metadata, '$.account_id') = ${entityId} OR ${entityId ? 0 : 1})
       ORDER BY created_at DESC
       LIMIT ${limit}
     `;
@@ -1014,7 +794,7 @@ app.post("/v1/knowledge/topics", async (c) => {
     // become published truth.
     await sql`
             INSERT INTO org_memory (id, tenant_id, category, content, topic, confidence, governance_state, metadata, created_at, updated_at)
-            VALUES (${id}, ${tenantId}, 'topic', ${body.name || body.summary || ""}, ${body.name || ""}, 0, 'staging', ${'{"consolidation_type":"topic","source":"knowledge_topics_api"}'}, ${now}, ${now})
+            VALUES (${id}, ${tenantId}, 'topic', ${body.name || body.summary || ""}, ${body.name || ""}, 0, 'staging', ${JSON.stringify({consolidation_type:"topic",source:"knowledge_topics_api",user_id:c.get("knowledgeAuthority").userId,workspace_id:c.get("knowledgeAuthority").workspaceId})}, ${now}, ${now})
         `;
     return c.json({
       success: true,
@@ -1042,11 +822,12 @@ app.put("/v1/knowledge/topics/:id", async (c) => {
   }
 
   try {
-    await sql`
-            UPDATE org_memory
-            SET content = ${body.name || body.summary || ""}, topic = ${body.name || ""}, updated_at = ${new Date().toISOString()}
-            WHERE id = ${topicId} AND tenant_id = ${tenantId}
-        `;
+    const changed=await c.env.DB!.prepare(`UPDATE org_memory SET content=?,topic=?,updated_at=?
+      WHERE id=? AND tenant_id=? AND category='topic' AND governance_state='staging'
+      AND json_extract(metadata,'$.user_id')=? AND json_extract(metadata,'$.workspace_id')=? RETURNING id`)
+      .bind(body.name||body.summary||"",body.name||"",new Date().toISOString(),topicId,tenantId,
+        c.get("knowledgeAuthority").userId,c.get("knowledgeAuthority").workspaceId).all();
+    if(!changed.results.length)return errorResponse(c,correlationId,"NOT_FOUND","Topic not found",404);
     return c.json({
       success: true,
       data: { id: topicId, name: body.name },
@@ -1067,7 +848,11 @@ app.delete("/v1/knowledge/topics/:id", async (c) => {
   const sql = neon(c.env);
 
   try {
-    await sql`DELETE FROM org_memory WHERE id = ${topicId} AND tenant_id = ${tenantId}`;
+    const changed=await c.env.DB!.prepare(`DELETE FROM org_memory WHERE id=? AND tenant_id=?
+      AND category='topic' AND governance_state='staging'
+      AND json_extract(metadata,'$.user_id')=? AND json_extract(metadata,'$.workspace_id')=? RETURNING id`)
+      .bind(topicId,tenantId,c.get("knowledgeAuthority").userId,c.get("knowledgeAuthority").workspaceId).all();
+    if(!changed.results.length)return errorResponse(c,correlationId,"NOT_FOUND","Topic not found",404);
     return c.json({ success: true, correlation_id: correlationId });
   } catch (error: any) {
     return errorResponse(c, correlationId, "DELETE_ERROR", error.message, 500);
@@ -1090,10 +875,12 @@ app.get("/v1/knowledge/documents", async (c) => {
     const docs = await sql`
             SELECT f.id, f.name as title, f.entity_type, f.entity_id, f.metadata,
                    fv.status, fv.created_at,
-                   (SELECT COUNT(*) FROM file_embeddings fe WHERE fe.version_id = fv.id) as chunk_count
+                   (SELECT COUNT(*) FROM file_embeddings fe WHERE fe.version_id = fv.id AND fe.tenant_id = fv.tenant_id AND fe.file_id = f.id) as chunk_count
             FROM files f
-            LEFT JOIN file_versions fv ON fv.file_id = f.id
+            LEFT JOIN file_versions fv ON fv.file_id = f.id AND fv.tenant_id = f.tenant_id
             WHERE f.tenant_id = ${tenantId}
+              AND json_extract(f.metadata,'$.user_id') = ${c.get("knowledgeAuthority").userId}
+              AND json_extract(f.metadata,'$.workspace_id') = ${c.get("knowledgeAuthority").workspaceId}
             ORDER BY f.created_at DESC
             LIMIT 100
         `.catch(() => []);
@@ -1136,13 +923,17 @@ app.get("/v1/triage/status", async (c) => {
   try {
     // Count sessions and consolidated memories for this tenant
     const [sessionCount, memoryCount, recentPromoted] = await Promise.all([
-      sql`SELECT COUNT(*) as cnt FROM ai_sessions WHERE tenant_id = ${tenantId}`.catch(() => [
+      sql`SELECT COUNT(*) as cnt FROM ai_sessions WHERE tenant_id = ${tenantId}
+        AND user_id=${c.get("knowledgeAuthority").userId}
+        AND json_extract(metadata,'$.workspace_id')=${c.get("knowledgeAuthority").workspaceId}`.catch(() => [
         { cnt: 0 },
       ]),
-      sql`SELECT COUNT(*) as cnt FROM org_memory WHERE tenant_id = ${tenantId} AND json_extract(metadata, '$.consolidation_type') IS NOT NULL`.catch(
+      sql`SELECT COUNT(*) as cnt FROM org_memory WHERE tenant_id = ${tenantId} AND governance_state = 'approved' AND access_scope = 'org'
+                AND json_extract(metadata, '$.consolidation_type') IS NOT NULL`.catch(
         () => [{ cnt: 0 }]
       ),
-      sql`SELECT COUNT(*) as cnt FROM org_memory WHERE tenant_id = ${tenantId} AND json_extract(metadata, '$.consolidation_type') IS NOT NULL AND created_at > NOW() - INTERVAL '24 hours'`.catch(
+      sql`SELECT COUNT(*) as cnt FROM org_memory WHERE tenant_id = ${tenantId} AND governance_state = 'approved' AND access_scope = 'org'
+                AND json_extract(metadata, '$.consolidation_type') IS NOT NULL AND created_at > NOW() - INTERVAL '24 hours'`.catch(
         () => [{ cnt: 0 }]
       ),
     ]);
@@ -1211,87 +1002,15 @@ app.post("/v1/triage/session", async (c) => {
     );
   }
 
-  let priority: "low" | "medium" | "high" | "urgent" = "medium";
-  let category: string = "general";
-  let sentiment: "positive" | "neutral" | "negative" = "neutral";
-  let reasoning: string = "";
+  const authority=c.get("knowledgeAuthority");
+  const source=await c.env.DB!.prepare(`SELECT id FROM ai_conversations WHERE id=? AND tenant_id=? AND user_id=? AND workspace_id=?
+    AND status IN ('active','archived') AND (expires_at IS NULL OR julianday(expires_at)>julianday('now'))`)
+    .bind(sessionId,authority.tenantId,authority.userId,authority.workspaceId).first();
+  if(!source)return errorResponse(c,correlationId,"NOT_FOUND","Owned conversation not found",404);
+  const {triageConversation}=await import("./triage-bot");
+  const result=await triageConversation(sessionId,authority.tenantId,authority.userId,{...c.env,DB:c.env.DB!},authority.workspaceId);
+  return c.json({success:true,data:{session_id:sessionId,extracted:result.extracted,memory_ids:result.triageIds},correlation_id:correlationId});
 
-  if (c.env.AI) {
-    try {
-      const memoriesSnippet = (body.memories ?? [])
-        .slice(0, 5)
-        .map((m: any) => m.text || m.content || "")
-        .filter(Boolean)
-        .join(" ");
-      const prompt = `You are a triage bot. Classify this AI session for memory consolidation.
-Session summary: ${summary.slice(0, 1500)}
-${memoriesSnippet ? `Memories excerpt: ${memoriesSnippet.slice(0, 500)}` : ""}
-Respond with ONLY a JSON object (no markdown), exactly: {"priority":"low|medium|high|urgent","category":"question|bug_report|feature_request|support|feedback|urgent|general|spam","sentiment":"positive|neutral|negative","reasoning":"one short sentence"}`;
-      const out = await c.env.AI.run("@cf/meta/llama-3.1-8b-instruct", { prompt });
-      const text = (out as any)?.response ?? (typeof out === "string" ? out : "");
-      const match = text.match(/\{[\s\S]*\}/);
-      if (match) {
-        const parsed = JSON.parse(match[0]) as any;
-        if (["low", "medium", "high", "urgent"].includes(parsed.priority))
-          priority = parsed.priority;
-        if (parsed.category) category = String(parsed.category);
-        if (["positive", "neutral", "negative"].includes(parsed.sentiment))
-          sentiment = parsed.sentiment;
-        if (parsed.reasoning) reasoning = String(parsed.reasoning).slice(0, 500);
-      }
-    } catch (aiErr: any) {
-      logWithContext(correlationId, "warn", "Triage AI fallback to defaults", {
-        error: aiErr.message,
-      });
-    }
-  }
-
-  // ── Flow C Config: All triage items are pending candidates ──
-  // Canonical doctrine: "Triage classifies. Governance decides. The Pipeline promotes."
-  // Triage NEVER auto-approves organizational memory. All items are pending for HITL review.
-  // Confidence-based routing is for classification only, not for authority grants.
-  const triageConfidence = 0.85; // confidence assigned by triage bot
-  let approvalStatus: "pending" | "discarded" = "pending";
-
-  if (triageConfidence < 0.5 || category === "spam") {
-    // Low-confidence or spam: auto-discard (not promotion — rejection is terminal)
-    approvalStatus = "discarded";
-  }
-  // else: stays "pending" for HITL review in Triage Inbox
-
-  logWithContext(correlationId, "info", "Flow C routing decision", {
-    tenant_id: tenantId,
-    session_id: sessionId,
-    confidence: triageConfidence,
-    priority,
-    category,
-    approval_status: approvalStatus,
-  });
-
-  try {
-    const sql = neon(c.env);
-    await sql`
-            INSERT INTO triage_results (message_id, platform, content, priority, category, confidence, reasoning, sentiment, metadata, approval_status, created_at, updated_at)
-            VALUES (${sessionId}, 'spineworkspace_session', ${summary.slice(0, 10000)}, ${priority}, ${category}, ${triageConfidence}, ${reasoning}, ${sentiment}, ${JSON.stringify({ tenant_id: tenantId, source: "mcp_capture" })}, ${approvalStatus}, NOW(), NOW())
-        `.catch(() => null);
-  } catch (err: any) {
-    logWithContext(correlationId, "warn", "Triage session insert failed (non-blocking)", {
-      error: err.message,
-    });
-  }
-
-  return c.json({
-    success: true,
-    data: {
-      session_id: sessionId,
-      priority,
-      category,
-      sentiment,
-      reasoning: reasoning.slice(0, 200),
-      approval_status: approvalStatus,
-    },
-    correlation_id: correlationId,
-  });
 });
 
 /**
@@ -1299,86 +1018,13 @@ Respond with ONLY a JSON object (no markdown), exactly: {"priority":"low|medium|
  * Only items with approval_status='approved'. Used by Consolidator to promote to compounding.
  * Query params: tenant_id (or x-tenant-id), start_time, end_time, limit.
  */
-app.get("/v1/triage/approved", async (c) => {
-  const correlationId = getCorrelationId(c);
-  const tenantId = c.req.header("x-tenant-id") || c.req.query("tenant_id");
-  if (!tenantId) {
-    return errorResponse(
-      c,
-      correlationId,
-      "MISSING_TENANT",
-      "x-tenant-id or tenant_id required",
-      400
-    );
-  }
-
-  const startTime = c.req.query("start_time") || "";
-  const endTime = c.req.query("end_time") || "";
-  const limit = Math.min(Number(c.req.query("limit")) || 500, 500);
-
-  try {
-    const sql = neon(c.env);
-    const rows = await sql`
-            SELECT id, message_id, platform, content, priority, category, metadata, created_at
-            FROM triage_results
-            WHERE metadata->>'tenant_id' = ${tenantId} AND approval_status = 'approved'
-            ${startTime ? sql`AND created_at >= ${startTime}` : sql``}
-            ${endTime ? sql`AND created_at <= ${endTime}` : sql``}
-            ORDER BY approved_at DESC NULLS LAST, created_at DESC
-            LIMIT ${limit}
-        `;
-    return c.json({
-      success: true,
-      data: { items: rows },
-      correlation_id: correlationId,
-    });
-  } catch (error: any) {
-    logWithContext(correlationId, "error", "Triage approved list failed", { error: error.message });
-    return errorResponse(c, correlationId, "QUERY_ERROR", error.message, 500);
-  }
-});
+// Approved source-consent reader is registered once above.
 
 /**
  * GET /v1/triage/results — List triage results for the tenant (for UI and HITL).
  * Filters by metadata->>'tenant_id'. Optional: platform, priority, limit, offset.
  */
-app.get("/v1/triage/results", async (c) => {
-  const correlationId = getCorrelationId(c);
-  const tenantId = c.req.header("x-tenant-id");
-  if (!tenantId) {
-    return errorResponse(c, correlationId, "MISSING_TENANT", "x-tenant-id header required", 400);
-  }
-
-  const platform = c.req.query("platform");
-  const priority = c.req.query("priority");
-  const limit = Math.min(Number(c.req.query("limit")) || 50, 100);
-  const offset = Number(c.req.query("offset")) || 0;
-
-  const sql = neon(c.env);
-
-  try {
-    // triage_results: tenant_id is in metadata JSONB
-    const rows = await sql`
-            SELECT id, message_id, platform, content, priority, category, confidence, reasoning, sentiment, metadata, created_at, updated_at
-            FROM triage_results
-            WHERE metadata->>'tenant_id' = ${tenantId}
-            ${platform ? sql`AND platform = ${platform}` : sql``}
-            ${priority ? sql`AND priority = ${priority}` : sql``}
-            ORDER BY created_at DESC
-            LIMIT ${limit}
-            OFFSET ${offset}
-        `;
-
-    return c.json({
-      success: true,
-      data: { results: rows, limit, offset },
-      correlation_id: correlationId,
-    });
-  } catch (error: any) {
-    logWithContext(correlationId, "error", "Triage results list failed", { error: error.message });
-    return errorResponse(c, correlationId, "QUERY_ERROR", error.message, 500);
-  }
-});
+app.get("/v1/triage/results", listPrivateTriage);
 
 /**
  * PATCH /v1/triage/:id — Approve/Discard/Defer triage item (§17.2)
@@ -1407,10 +1053,12 @@ app.get("/v1/knowledge/processing-status/:id", async (c) => {
     const rows = await sql`
             SELECT fv.id as version_id, fv.status, fv.created_at,
                    f.name, f.entity_type, f.entity_id,
-                   (SELECT COUNT(*) FROM file_embeddings fe WHERE fe.version_id = fv.id) as chunk_count
+                   (SELECT COUNT(*) FROM file_embeddings fe WHERE fe.version_id = fv.id AND fe.tenant_id = fv.tenant_id AND fe.file_id = f.id) as chunk_count
             FROM file_versions fv
-            JOIN files f ON f.id = fv.file_id
+            JOIN files f ON f.id = fv.file_id AND f.tenant_id = fv.tenant_id
             WHERE f.id = ${fileId} AND f.tenant_id = ${tenantId}
+              AND json_extract(f.metadata,'$.user_id') = ${c.get("knowledgeAuthority").userId}
+              AND json_extract(f.metadata,'$.workspace_id') = ${c.get("knowledgeAuthority").workspaceId}
             ORDER BY fv.created_at DESC
             LIMIT 1
         `;
@@ -1481,6 +1129,11 @@ app.post("/v1/knowledge/extraction-feedback", async (c) => {
   const sql = neon(c.env);
 
   try {
+    const owned=await c.env.DB!.prepare(`SELECT f.id FROM files f WHERE f.id=? AND f.tenant_id=?
+      AND json_extract(f.metadata,'$.user_id')=? AND json_extract(f.metadata,'$.workspace_id')=?
+      AND (? IS NULL OR EXISTS(SELECT 1 FROM file_versions v WHERE v.id=? AND v.file_id=f.id AND v.tenant_id=f.tenant_id))`)
+      .bind(fileId,tenantId,c.get("knowledgeAuthority").userId,c.get("knowledgeAuthority").workspaceId,extractionId??null,extractionId??null).first();
+    if(!owned)return errorResponse(c,correlationId,"NOT_FOUND","File not found",404);
     const feedbackId = generateUUID();
     await sql`
             INSERT INTO extraction_feedback (id, tenant_id, file_id, version_id, rating, feedback_text, corrections, created_at)
@@ -1525,8 +1178,10 @@ app.post("/v1/knowledge/reprocess/:id", async (c) => {
             SELECT f.id, f.name, f.entity_type, f.entity_id, f.metadata,
                    fv.id as version_id
             FROM files f
-            JOIN file_versions fv ON fv.file_id = f.id
+            JOIN file_versions fv ON fv.file_id = f.id AND fv.tenant_id = f.tenant_id
             WHERE f.id = ${fileId} AND f.tenant_id = ${tenantId}
+              AND json_extract(f.metadata,'$.user_id') = ${c.get("knowledgeAuthority").userId}
+              AND json_extract(f.metadata,'$.workspace_id') = ${c.get("knowledgeAuthority").workspaceId}
             ORDER BY fv.created_at DESC
             LIMIT 1
         `;
@@ -1535,35 +1190,7 @@ app.post("/v1/knowledge/reprocess/:id", async (c) => {
       return errorResponse(c, correlationId, "NOT_FOUND", "File not found", 404);
     }
 
-    const file = rows[0];
-
-    // Create a new version with 'processing' status
-    const newVersionRows = await sql`
-            INSERT INTO file_versions (file_id, status)
-            VALUES (${fileId}, 'reprocessing')
-            RETURNING id
-        `;
-
-    // Clear old embeddings for the previous version
-    await sql`
-            DELETE FROM file_embeddings WHERE version_id = ${file.version_id}
-        `;
-
-    logWithContext(correlationId, "info", "Reprocess initiated", {
-      file_id: fileId,
-      new_version_id: newVersionRows[0]?.id,
-    });
-
-    return c.json({
-      success: true,
-      data: {
-        file_id: fileId,
-        new_version_id: newVersionRows[0]?.id,
-        status: "reprocessing",
-        message: "Document queued for re-extraction",
-      },
-      correlation_id: correlationId,
-    });
+    return errorResponse(c,correlationId,"REPROCESS_UNAVAILABLE","Document reprocessing is not connected",503);
   } catch (error: any) {
     logWithContext(correlationId, "error", "Reprocess failed", { error: error.message });
     return errorResponse(c, correlationId, "REPROCESS_ERROR", error.message, 500);
@@ -1594,140 +1221,10 @@ app.post("/v1/knowledge/ingest", async (c) => {
     const result = LegacyIngestSchema.safeParse(body);
     if (!result.success) return c.json({ error: result.error.flatten() }, 400);
 
-    const { tenant_id, file_id, entity_type, entity_id, doc_type, name, content } = result.data;
-
-    logWithContext(correlationId, "info", "Spine Fabric ingest request", { file_id, doc_type });
-
-    // 1. Enforce Guardrails
-    const limitCheck = await enforceTenantLimits(c.env.DATABASE_URL, tenant_id, "docs_ingested");
-    if (!limitCheck.allowed) {
-      return c.json({ error: limitCheck.reason, correlation_id: correlationId }, 429);
+    if (result.data.tenant_id !== c.get("knowledgeAuthority").tenantId) {
+      return errorResponse(c, correlationId, "TENANT_MISMATCH", "Tenant does not match the verified request", 403);
     }
-
-    // 2. Write document to Spine Fabric (canonical schema)
-    const document = await writeKnowledgeDocument(sql, {
-      tenant_id,
-      name,
-      content,
-      doc_type,
-      entity_type,
-      entity_id,
-    });
-
-    logWithContext(correlationId, "info", "Document written to Spine Fabric", {
-      canonical_id: document.canonical_id,
-    });
-
-    // 3. Chunk document
-    const chunks = content.split("\n\n").filter(Boolean);
-
-    // Check embedding limits before loop
-    const chunkLimitCheck = await enforceTenantLimits(
-      c.env.DATABASE_URL,
-      tenant_id,
-      "chunks_embedded",
-      chunks.length
-    );
-    if (!chunkLimitCheck.allowed) {
-      await sql`UPDATE knowledge.documents SET status = 'limit_exceeded' WHERE canonical_id = ${document.canonical_id}`;
-      return c.json({ error: chunkLimitCheck.reason }, 429);
-    }
-
-    // 4. Write chunks to Spine Fabric (canonical schema)
-    const spineChunks = await writeKnowledgeChunks(sql, {
-      tenant_id,
-      document_id: document.canonical_id,
-      chunks,
-    });
-
-    logWithContext(correlationId, "info", "Chunks written to Spine Fabric", {
-      chunk_count: spineChunks.length,
-    });
-
-    // 5. Generate embeddings
-    const embeddings: Array<{ index: number; embedding: number[]; content: string }> = [];
-
-    for (let i = 0; i < chunks.length; i++) {
-      let embedding: number[];
-      const openRouterKey = (c.env as any).OPENROUTER_API_KEY;
-      const openaiKey = (c.env as any).OPENAI_API_KEY;
-
-      if (openaiKey) {
-        try {
-          const res = await fetch("https://api.openai.com/v1/embeddings", {
-            method: "POST",
-            headers: { Authorization: `Bearer ${openaiKey}`, "Content-Type": "application/json" },
-            body: JSON.stringify({
-              model: "text-embedding-3-small",
-              input: chunks[i].slice(0, 8000),
-            }),
-          });
-          const data = (await res.json()) as any;
-          embedding = data.data?.[0]?.embedding || Array(1536).fill(0);
-        } catch {
-          embedding = Array(1536).fill(0);
-        }
-      } else if (openRouterKey) {
-        try {
-          const res = await fetch("https://openrouter.ai/api/v1/embeddings", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${openRouterKey}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              model: "openai/text-embedding-3-small",
-              input: chunks[i].slice(0, 8000),
-            }),
-          });
-          const data = (await res.json()) as any;
-          embedding = data.data?.[0]?.embedding || Array(1536).fill(0);
-        } catch {
-          embedding = Array(1536).fill(0);
-        }
-      } else {
-        embedding = Array(1536).fill(0);
-      }
-
-      embeddings.push({ index: i, embedding, content: chunks[i] });
-    }
-
-    // 6. Write embeddings to Spine Fabric (canonical schema)
-    const spineEmbeddings = await writeKnowledgeEmbeddings(sql, {
-      tenant_id,
-      resource_kind: "document",
-      resource_id: document.canonical_id,
-      embeddings,
-      model_key: "text-embedding-3-small",
-    });
-
-    logWithContext(correlationId, "info", "Embeddings written to Spine Fabric", {
-      embedding_count: spineEmbeddings.length,
-    });
-
-    // 7. Dual-write to Supermemory (taskType superrag) — best-effort; the
-    // pgvector plane above remains the system of record for this ingest.
-    const supermemoryWrite = ingestDocumentToSupermemory(c.env.SUPERMEMORY_API_KEY, {
-      tenant_id,
-      canonical_id: document.canonical_id,
-      name,
-      content,
-      doc_type,
-      entity_type,
-      entity_id,
-    });
-    try {
-      c.executionCtx?.waitUntil(supermemoryWrite);
-    } catch {
-      await supermemoryWrite;
-    }
-
-    return c.json({
-      success: true,
-      canonical_id: document.canonical_id,
-      chunks_embedded: spineChunks.length,
-      embeddings_created: spineEmbeddings.length,
-    });
+    return errorResponse(c, correlationId, "SOURCE_SCOPE_UNAVAILABLE", "This ingestion path cannot yet preserve private source ownership", 503);
   } catch (err: any) {
     return c.json({ error: err.message }, 500);
   }

@@ -2,6 +2,11 @@
 
 Founder decision, 2026-10-28: replace the midnight-only publisher with an on-demand release. This document supersedes its former daily schedule policy. Source configuration does not establish live activation.
 
+The founder subsequently directed the remaining repairs to be completed as one
+local batch with combined validation, one final integration into `dev`, and one
+push. Individual fixes must not create individual CircleCI runs. Continue the
+existing promotion train only after the integrated candidate is ready.
+
 ## Validation and release
 
 - Pushes and PRs run `ci/circleci: gate`, including `dev`, `staging` and `main`. Ordinary pushes cannot publish.
@@ -30,6 +35,21 @@ Marketing owns apex/www and solution pages. Web owns workspace/authentication/on
 A `spine-release-<UTC>-<SHA>` tag identifies the receipt's explicit targets. It never claims an entire fleet baseline or advances an undeployed service. No invented baseline is needed for an explicit release. Hotfix and exact-version rollback remain protected modes.
 
 ## Acceptance
+
+Source promotion and live acceptance occur in order: affected local checks and
+the final candidate CI, source promotion, approved production publication with
+exact schema/binding checks and rollback capture, then live entry and real user
+journey verification. `main` is an approved source candidate, not evidence that
+those bits are serving production. This resolves the obsolete requirement for a
+pre-main `live-verification` run under production-only delivery.
+
+Manual `verification_scope=candidate-fixtures` invokes the explicit nested
+Playwright configuration and existing local full-stack proofs. Manual
+`verification_scope=production-entry-smoke` checks public HTTPS entry only.
+Selecting verification excludes publishing workflows, including when other
+pipeline parameters are supplied. Neither verification scope establishes a real
+authenticated user outcome. The retained GitHub workflow offers the same scopes
+when Actions is available; CircleCI remains the active runner.
 
 Required local/CI checks cover architecture, Fabric, governed execution, affected builds, authentication, membership and all-domain entry. Capture desktop/mobile screenshots against the approved preview. Keep mocked/seeded proofs distinct from live acceptance.
 

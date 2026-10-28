@@ -1,71 +1,109 @@
 /**
- * Work Canonical Retry Outbox — durable retry intent for canonical
- * Work/Decision/Commitment/ContinuityRun writes.
- *
- * The Work-family canonical writers used to return `{ success: false }` on a
- * failed Neon write and drop the record: nothing persisted the intent, so a
- * worker restart (or a transient Neon failure) silently lost the canonical
- * write. Mirrors the G-39 promotion outbox semantics:
- *
- * Lifecycle:
- *   pending    — written BEFORE the Neon attempt; replayable by the
- *                scheduled drain or the next write request.
- *   succeeded  — canonical write confirmed by post-write readback.
- *   exhausted  — replay attempts exceeded the cap: the loss is audited,
- *                never silent.
- *
- * The intent id is deterministic (`record_type:record_id`) and insert is
- * `ON CONFLICT (id) DO NOTHING`, so retry persistence is itself idempotent —
- * a replayed failure cannot queue a duplicate live intent.
+ * Immutable, revisioned Work intents. A new request gets a new durable D1
+ * revision; retry keeps its original identity and payload. Neon compares this
+ * revision atomically, so an older in-flight retry cannot undo newer work.
+ * The sequence and canonical records must retain the same database lineage.
  */
-
 export type WorkRetryRecordType = "work" | "decision" | "commitment" | "continuity_run";
-
+export type WorkRetryOperation = "write" | "append_stage";
+export interface WorkRetryIntent {
+  id: string;
+  tenant_id: string;
+  record_type: WorkRetryRecordType;
+  record_id: string;
+  revision: number;
+  operation: WorkRetryOperation;
+}
 const DRAIN_LIMIT = 50;
 export const WORK_RETRY_MAX_ATTEMPTS = 8;
 
-/** Deterministic intent id — dedup key for the same record. */
-export function workRetryEventId(recordType: WorkRetryRecordType, recordId: string): string {
-  return `${recordType}:${recordId}`;
+export function assertWorkRetryIntent(
+  intent: WorkRetryIntent,
+  recordType: WorkRetryRecordType,
+  recordId: string,
+  tenantId: string,
+  operation: WorkRetryOperation = "write"
+): void {
+  if (
+    !intent.id ||
+    !tenantId ||
+    intent.tenant_id !== tenantId ||
+    intent.record_type !== recordType ||
+    intent.record_id !== recordId ||
+    intent.operation !== operation ||
+    !Number.isSafeInteger(intent.revision) ||
+    intent.revision <= 0
+  ) {
+    throw new Error("work_retry_ownership_conflict");
+  }
 }
 
-/**
- * Persist the retry intent. Returns the intent id, or null when a live
- * intent already exists for this record (dedup — caller still proceeds).
- */
 export async function persistWorkRetryIntent(
   db: D1Database,
   recordType: WorkRetryRecordType,
   recordId: string,
   tenantId: string,
-  payload: unknown
-): Promise<string> {
-  const id = workRetryEventId(recordType, recordId);
-  await db
+  payload: unknown,
+  operation: WorkRetryOperation = "write"
+): Promise<WorkRetryIntent> {
+  if (!tenantId || !recordId) throw new Error("work_retry_ownership_conflict");
+  const id = crypto.randomUUID();
+  // D1 batch is transactional: an intent and its allocated revision commit
+  // together. Reading by the immutable UUID avoids concurrent last-id races.
+  await db.batch([
+    db.prepare("INSERT INTO pipeline_work_write_revisions(intent_id) VALUES (?)").bind(id),
+    db
+      .prepare(
+        `INSERT INTO pipeline_work_retry_events
+      (id, tenant_id, record_type, record_id, payload, status, attempts, created_at, revision, operation)
+      SELECT ?, ?, ?, ?, ?, 'pending', 0, ?, revision, ?
+      FROM pipeline_work_write_revisions WHERE intent_id = ?`
+      )
+      .bind(
+        id,
+        tenantId,
+        recordType,
+        recordId,
+        JSON.stringify(payload),
+        new Date().toISOString(),
+        operation,
+        id
+      ),
+  ]);
+  const intent = await db
     .prepare(
-      `INSERT INTO pipeline_work_retry_events
-         (id, tenant_id, record_type, record_id, payload, status, attempts, created_at)
-       VALUES (?, ?, ?, ?, ?, 'pending', 0, ?)
-       ON CONFLICT (id) DO NOTHING`
+      `SELECT id, tenant_id, record_type, record_id, revision, operation
+    FROM pipeline_work_retry_events WHERE id = ?`
     )
-    .bind(id, tenantId, recordType, recordId, JSON.stringify(payload), new Date().toISOString())
-    .run();
-  return id;
+    .bind(id)
+    .first<WorkRetryIntent>();
+  if (!intent) throw new Error("work_retry_intent_not_persisted");
+  assertWorkRetryIntent(intent, recordType, recordId, tenantId, operation);
+  return intent;
 }
 
-/** Confirm the intent — the canonical write was verified by readback. */
 export async function markWorkRetrySucceeded(db: D1Database, id: string): Promise<void> {
   await db
     .prepare(
       `UPDATE pipeline_work_retry_events
-       SET status = 'succeeded', succeeded_at = ?, updated_at = ?
-       WHERE id = ? AND status = 'pending'`
+    SET status = 'succeeded', succeeded_at = ?, updated_at = ?
+    WHERE id = ? AND status IN ('pending', 'exhausted')`
     )
     .bind(new Date().toISOString(), new Date().toISOString(), id)
     .run();
 }
 
-/** Record a failed attempt — row stays pending for the next drain. */
+export async function markWorkRetrySuperseded(db: D1Database, id: string): Promise<void> {
+  await db
+    .prepare(
+      `UPDATE pipeline_work_retry_events
+    SET status = 'superseded', last_error = 'newer_canonical_revision', updated_at = ?
+    WHERE id = ? AND status IN ('pending', 'exhausted')`
+    )
+    .bind(new Date().toISOString(), id)
+    .run();
+}
+
 export async function bumpWorkRetryAttempt(
   db: D1Database,
   id: string,
@@ -74,49 +112,82 @@ export async function bumpWorkRetryAttempt(
   await db
     .prepare(
       `UPDATE pipeline_work_retry_events
-       SET attempts = attempts + 1, last_error = ?, updated_at = ?
-       WHERE id = ? AND status = 'pending'`
+    SET attempts = attempts + 1, last_error = ?, updated_at = ?
+    WHERE id = ? AND status = 'pending'`
     )
     .bind(error, new Date().toISOString(), id)
-    .run()
-    .catch(() => {});
+    .run();
 }
 
 export interface WorkRetryDrainResult {
   replayed: number;
   failed: number;
   exhausted: number;
+  superseded: number;
+  quarantined: number;
 }
 
-/**
- * Replay every `pending` intent through `replay` (typically the canonical
- * writers), then exhaust rows that have hit the attempt cap. A row whose
- * replay fails stays `pending` with attempts+1 for the next drain.
- */
 export async function drainWorkRetryOutbox(
   db: D1Database,
   replay: (
     recordType: WorkRetryRecordType,
-    payload: unknown
-  ) => Promise<{ success: boolean; error?: string }>,
+    payload: unknown,
+    intent: WorkRetryIntent
+  ) => Promise<{ success: boolean; superseded?: boolean; error?: string }>,
   opts: { tenantId?: string; limit?: number } = {}
 ): Promise<WorkRetryDrainResult> {
   const limit = opts.limit ?? DRAIN_LIMIT;
-  const result: WorkRetryDrainResult = { replayed: 0, failed: 0, exhausted: 0 };
-
+  const result: WorkRetryDrainResult = {
+    replayed: 0,
+    failed: 0,
+    exhausted: 0,
+    superseded: 0,
+    quarantined: 0,
+  };
+  // During rolling publication an old worker can still enqueue revision-zero
+  // rows after migration109 ran. Preserve and quarantine these as well.
+  const quarantine = await db
+    .prepare(
+      `UPDATE pipeline_work_retry_events
+    SET status = 'requires_review', last_error = 'legacy_unfenced_intent', updated_at = ?
+    WHERE status = 'pending' AND revision = 0 ${opts.tenantId ? "AND tenant_id = ?" : ""}`
+    )
+    .bind(new Date().toISOString(), ...(opts.tenantId ? [opts.tenantId] : []))
+    .run();
+  result.quarantined = (quarantine.meta?.changes as number) ?? 0;
   const rows = await db
     .prepare(
-      `SELECT id, record_type, payload FROM pipeline_work_retry_events
-       WHERE status = 'pending' ${opts.tenantId ? "AND tenant_id = ?" : ""}
-       ORDER BY created_at LIMIT ?`
+      `SELECT id, tenant_id, record_type, record_id, revision, operation, payload
+    FROM pipeline_work_retry_events
+    WHERE status = 'pending' AND revision > 0 AND attempts < ? ${opts.tenantId ? "AND tenant_id = ?" : ""}
+    ORDER BY revision LIMIT ?`
     )
-    .bind(...(opts.tenantId ? [opts.tenantId, limit] : [limit]))
-    .all<{ id: string; record_type: WorkRetryRecordType; payload: string }>();
+    .bind(WORK_RETRY_MAX_ATTEMPTS, ...(opts.tenantId ? [opts.tenantId, limit] : [limit]))
+    .all<WorkRetryIntent & { payload: string }>();
 
   for (const row of rows.results || []) {
     try {
-      const outcome = await replay(row.record_type, JSON.parse(row.payload));
-      if (outcome.success) {
+      const payload = JSON.parse(row.payload);
+      const idKey = row.record_type === "continuity_run" ? "run_id" : `${row.record_type}_id`;
+      if (
+        !["work", "decision", "commitment", "continuity_run"].includes(row.record_type) ||
+        !["write", "append_stage"].includes(row.operation) ||
+        (row.operation === "append_stage" && row.record_type !== "continuity_run")
+      ) {
+        throw new Error("work_retry_invalid_operation");
+      }
+      assertWorkRetryIntent(
+        row,
+        row.record_type,
+        payload?.[idKey],
+        payload?.tenant_id,
+        row.operation
+      );
+      const outcome = await replay(row.record_type, payload, row);
+      if (outcome.superseded) {
+        await markWorkRetrySuperseded(db, row.id);
+        result.superseded++;
+      } else if (outcome.success) {
         await markWorkRetrySucceeded(db, row.id);
         result.replayed++;
       } else {
@@ -132,12 +203,15 @@ export async function drainWorkRetryOutbox(
   const exhausted = await db
     .prepare(
       `UPDATE pipeline_work_retry_events
-       SET status = 'exhausted', updated_at = ?
-       WHERE status = 'pending' AND attempts >= ?`
+    SET status = 'exhausted', updated_at = ?
+    WHERE status = 'pending' AND attempts >= ? ${opts.tenantId ? "AND tenant_id = ?" : ""}`
     )
-    .bind(new Date().toISOString(), WORK_RETRY_MAX_ATTEMPTS)
+    .bind(
+      new Date().toISOString(),
+      WORK_RETRY_MAX_ATTEMPTS,
+      ...(opts.tenantId ? [opts.tenantId] : [])
+    )
     .run();
   result.exhausted = (exhausted.meta?.changes as number) ?? 0;
-
   return result;
 }

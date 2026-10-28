@@ -2,7 +2,7 @@
 
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, within } from "@testing-library/react";
-import { TeleportSwitcher, TELEPORT_DOMAINS, type TeleportDomain } from "./teleport-switcher";
+import { TeleportSwitcher, TELEPORT_DOMAINS } from "./teleport-switcher";
 import ProfilePage from "@/app/workspace/profile/page";
 import { SettingsSurface } from "@/components/settings/settings-surface";
 import { loadProjectionRoute } from "@/lib/projection-route-loader";
@@ -28,6 +28,7 @@ const mockAuthState = vi.hoisted(() => ({
     tenantName: "Example Organization",
     membershipRole: "member",
     workProfile: { role: "sales", projectionId: "sales" },
+    accessibleDomains: [] as string[],
   },
   status: "authenticated",
 }));
@@ -39,12 +40,14 @@ vi.mock("@/lib/hooks/use-authenticated-user", () => ({
 vi.mock("@/components/providers/department-provider", () => ({
   useDepartment: () => ({
     department: { name: "Sales" },
-    profile: { projectionId: "sales" },
+    profile: { status: "configured", projectionId: "sales" },
+    workViews: [{ id: "leads", label: "Inbound Leads", path: "leads", href: "/workspace/work/sales/leads" }],
   }),
 }));
 
 beforeEach(() => {
   mockPush.mockClear();
+  mockAuthState.user.accessibleDomains = TELEPORT_DOMAINS.map((domain) => domain.id);
   mockSearchParams = new URLSearchParams();
   vi.stubGlobal(
     "matchMedia",
@@ -60,27 +63,6 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-
-// Helper for testing TeleportSwitcher routing logic in isolation
-function computeTargetPath(domainId: string, viewPath?: string): string {
-  const cleanPath = viewPath?.trim().replace(/^\/+|\/+$/g, "");
-  return cleanPath
-    ? cleanPath.startsWith(domainId)
-      ? `/workspace/work/${cleanPath}`
-      : `/workspace/work/${domainId}/${cleanPath}`
-    : `/workspace/work/${domainId}/dashboard`;
-}
-
-// Fixed version that checks for exact match or domainId + "/" prefix
-function computeTargetPathFixed(domainId: string, viewPath?: string): string {
-  const cleanPath = viewPath?.trim().replace(/^\/+|\/+$/g, "");
-  const hasDomainPrefix = cleanPath === domainId || cleanPath?.startsWith(`${domainId}/`);
-  return cleanPath
-    ? hasDomainPrefix
-      ? `/workspace/work/${cleanPath}`
-      : `/workspace/work/${domainId}/${cleanPath}`
-    : `/workspace/work/${domainId}/dashboard`;
-}
 
 describe("Milestone M1 Challenger Stress Suite", () => {
   describe("1. TeleportSwitcher Domain Parity & Structure", () => {
@@ -122,67 +104,16 @@ describe("Milestone M1 Challenger Stress Suite", () => {
       }
     });
 
-    it("identifies UI count mismatch in TeleportSwitcher ('14 Domains Activated' vs 18 domains)", () => {
+    it("reports catalog results without claiming domains are activated", () => {
       render(<TeleportSwitcher isOpen={true} onClose={vi.fn()} />);
-      // Empirical observation: UI text says "All 14 Domains" and "14 Domains Activated", but 18 exist
-      const countBadge = screen.getByText(/Domains Activated/i);
-      expect(countBadge.textContent).toBe("14 Domains Activated");
-      expect(TELEPORT_DOMAINS.length).toBe(18);
+      expect(screen.getByRole("status").textContent).toBe(`${TELEPORT_DOMAINS.length} results`);
+      expect(screen.queryByText(/Domains Activated/i)).toBeNull();
     });
   });
 
   describe("2. TeleportSwitcher Navigation Handler Path Probing", () => {
-    it("routes to default dashboard when viewPath is undefined or empty", () => {
-      const salesDomain = TELEPORT_DOMAINS.find((d) => d.id === "sales")!;
-      expect(computeTargetPath(salesDomain.id, undefined)).toBe("/workspace/work/sales/dashboard");
-      expect(computeTargetPath(salesDomain.id, "")).toBe("/workspace/work/sales/dashboard");
-      expect(computeTargetPath(salesDomain.id, "   ")).toBe("/workspace/work/sales/dashboard");
-    });
-
-    it("handles leading and trailing slashes correctly", () => {
-      const csDomain = TELEPORT_DOMAINS.find((d) => d.id === "account-success")!;
-      expect(computeTargetPath(csDomain.id, "/whitespace")).toBe("/workspace/work/account-success/whitespace");
-      expect(computeTargetPath(csDomain.id, "whitespace/")).toBe("/workspace/work/account-success/whitespace");
-      expect(computeTargetPath(csDomain.id, "//whitespace///")).toBe("/workspace/work/account-success/whitespace");
-    });
-
-    it("handles compound paths like team/* and organization/*", () => {
-      const peDomain = TELEPORT_DOMAINS.find((d) => d.id === "productengineering")!;
-      expect(computeTargetPath(peDomain.id, "team/sprints")).toBe("/workspace/work/productengineering/team/sprints");
-      expect(computeTargetPath(peDomain.id, "/team/sprints/")).toBe("/workspace/work/productengineering/team/sprints");
-      expect(computeTargetPath(peDomain.id, "organization/goals")).toBe("/workspace/work/productengineering/organization/goals");
-    });
-
-    it("avoids duplicating domain id when path already starts with domainId/", () => {
-      const salesDomain = TELEPORT_DOMAINS.find((d) => d.id === "sales")!;
-      expect(computeTargetPath(salesDomain.id, "sales/pipeline")).toBe("/workspace/work/sales/pipeline");
-      expect(computeTargetPath(salesDomain.id, "/sales/pipeline/")).toBe("/workspace/work/sales/pipeline");
-    });
-
-    it("EXPOSES FLAW: cleanPath.startsWith(domain.id) causes false prefix match when view name starts with domain prefix without slash", () => {
-      // In TeleportSwitcher:
-      // cleanPath.startsWith(domain.id) is used instead of cleanPath === domain.id || cleanPath.startsWith(`${domain.id}/`)
-      // If domain is "ops" and view is "ops-monitoring" or "operations" or "optimizations":
-      const opsDomain = TELEPORT_DOMAINS.find((d) => d.id === "ops")!;
-      const flawedOpsPath = computeTargetPath(opsDomain.id, "ops-monitoring");
-      // Current implementation incorrectly produces: "/workspace/work/ops-monitoring"
-      // Expected correct path should be: "/workspace/work/ops/ops-monitoring"
-      expect(flawedOpsPath).toBe("/workspace/work/ops-monitoring"); // Records current flawed behavior
-      expect(computeTargetPathFixed(opsDomain.id, "ops-monitoring")).toBe("/workspace/work/ops/ops-monitoring");
-
-      // Same flaw for "service" domain with view "services" or "service-catalog"
-      const serviceDomain = TELEPORT_DOMAINS.find((d) => d.id === "service")!;
-      const flawedServicePath = computeTargetPath(serviceDomain.id, "services");
-      expect(flawedServicePath).toBe("/workspace/work/services"); // Records current flawed behavior
-      expect(computeTargetPathFixed(serviceDomain.id, "services")).toBe("/workspace/work/service/services");
-
-      // Same flaw for "sales" domain with view "salesforce" or "sales-enablement"
-      const salesDomain = TELEPORT_DOMAINS.find((d) => d.id === "sales")!;
-      const flawedSalesPath = computeTargetPath(salesDomain.id, "sales-enablement");
-      expect(flawedSalesPath).toBe("/workspace/work/sales-enablement"); // Records current flawed behavior
-      expect(computeTargetPathFixed(salesDomain.id, "sales-enablement")).toBe("/workspace/work/sales/sales-enablement");
-    });
-
+    // Route validation and canonical home paths are exercised against the real
+    // helper in teleport-navigation.test.ts, rather than copied implementations.
     it("executes handleTeleport in component under localhost environment", () => {
       // Mock window.location.hostname
       delete (window as any).location;

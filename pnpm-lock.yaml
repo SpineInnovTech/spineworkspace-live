@@ -10,9 +10,9 @@ overrides:
   cookie@<0.7.0: '>=0.7.0'
   electron@<35.7.5: '>=35.7.5'
   glob@>=10.2.0 <10.5.0: '>=10.5.0'
-  undici@<6.23.0: '>=6.23.0'
-  undici@>=6.0.0 <6.24.0: '>=6.24.0'
-  undici@<6.24.0: '>=6.24.0'
+  undici@<6.23.0: 7.30.1
+  undici@>=6.0.0 <6.24.0: 7.30.1
+  undici@<6.24.0: 7.30.1
   tar@<7.5.7: '>=7.5.7'
   tar@<=7.5.2: '>=7.5.3'
   tar@<7.5.8: '>=7.5.8'
@@ -30,9 +30,9 @@ overrides:
   lodash: ^4.18.0
   node-forge: ^1.4.0
   '@xmldom/xmldom': ^0.8.15
-  undici@>=6.24.0: ^7.29.1
-  undici@7.24.4: 7.29.1
-  undici@7.29.0: 7.29.1
+  undici@>=6.24.0: 7.30.1
+  undici@7.24.4: 7.30.1
+  undici@7.29.0: 7.30.1
   postcss@<8.5.23: 8.5.28
   qs@<6.16.0: 6.16.0
   body-parser@<1.20.6: 1.20.6
@@ -86,6 +86,11 @@ overrides:
   proxy-addr@2.0.7: 2.0.8
   nanoid@>=5.0.0 <5.1.16: 5.1.16
   next@>=16.0.0 <16.4.1: 16.4.1
+  follow-redirects@>=1.16.0 <1.16.1: 1.16.1
+  '@neon/config@1.7.2>zod': 4.6.6
+  knip@6.35.1>zod: 4.6.6
+  openai@7.18.0>zod: 4.6.6
+  openai@7.18.0>undici: 7.30.1
 
 importers:
 
@@ -1886,7 +1891,7 @@ importers:
         version: 11.0.0
       openai:
         specifier: ^7.17.0
-        version: 7.18.0(@aws-sdk/credential-provider-node@3.972.83)(@smithy/hash-node@4.3.6)(@smithy/signature-v4@5.7.3)(undici@7.30.0)(ws@8.21.1)(zod@4.6.5)
+        version: 7.18.0(@aws-sdk/credential-provider-node@3.972.83)(@smithy/hash-node@4.3.6)(@smithy/signature-v4@5.7.3)(undici@7.30.1)(ws@8.21.1)(zod@4.6.6)
       uuid:
         specifier: ^13.0.0
         version: 13.0.0
@@ -12592,8 +12597,8 @@ packages:
     resolution: {integrity: sha512-JjHRBxQX5b5pAn0nwr/U29U+uodOQzIyAKRAFEaXpB2BUkNyW76IRRD0eCEKvZGj23sJ+zDyPuwGGRGNwWW5vQ==}
     engines: {node: '>=0.4.0'}
 
-  follow-redirects@1.16.0:
-    resolution: {integrity: sha512-y5rN/uOsadFT/JfYwhxRS5R7Qce+g3zG97+JrtFZlC9klX/W5hD7iiLzScI4nZqUS7DNUdhPgw4xI8W2LuXlUw==}
+  follow-redirects@1.16.1:
+    resolution: {integrity: sha512-FNvFGzoMLWmE6Yj9spb/zjd7yiNCHiAW9/Tg9CXrQ8wuu32HtlJOwWO11OJafl5FfY3DxTdQ0vj42zU1kvv5jg==}
     engines: {node: '>=4.0'}
     peerDependencies:
       debug: '*'
@@ -14954,9 +14959,9 @@ packages:
       '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
       '@smithy/hash-node': '>=4.3.0 <5'
       '@smithy/signature-v4': '>=5.4.0 <6'
-      undici: '>=6.24.0'
+      undici: 7.30.1
       ws: 8.21.1
-      zod: ^3.25 || ^4.0
+      zod: 4.6.6
     peerDependenciesMeta:
       '@aws-sdk/credential-provider-node':
         optional: true
@@ -17131,12 +17136,8 @@ packages:
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
-  undici@7.29.1:
-    resolution: {integrity: sha512-RYONW2MeafgYlkVOKYKkA/Ag7BmXqgIWCa8t1m0JcxrQg9pI9lEqRhAOruOBCbAohOa/gkCF+iPi9hrgvTzu6Q==}
-    engines: {node: '>=20.18.1'}
-
-  undici@7.30.0:
-    resolution: {integrity: sha512-dkrQXeHSaoamnItlYbmzG0wFYrM0ZwDxCIg0A7aKjTyyhh9svRzCNFEzV+Vm05/yehjCzjDZ31KXfGEjYSztDQ==}
+  undici@7.30.1:
+    resolution: {integrity: sha512-03KrMbjIFDWQR5RNPrSw3bd1r12JpyFQl9/yxjUbJtqkjmllqC5lFjZh6ujeuJCKr8EOQvRW872Oy/az+nLYxg==}
     engines: {node: '>=20.18.1'}
 
   unenv@2.0.0-rc.24:
@@ -17891,8 +17892,8 @@ packages:
   zod@4.3.6:
     resolution: {integrity: sha512-rftlrkhHZOcjDwkGlnUtZZkvaPHCsDATp4pGpuOOMDaTdDDXF91wuVDJoWoPsKX/3YPQ5fHuF3STjcYyKr+Qhg==}
 
-  zod@4.6.5:
-    resolution: {integrity: sha512-v5l/aFXZQeai4awLbOpSoHecE9UiMrnfx75tEXLjNonXVARxQ5mOeipTjROUchszUNCqnE+hqAMujRsRHsut2Q==}
+  zod@4.6.6:
+    resolution: {integrity: sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA==}
 
   zwitch@2.0.4:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
@@ -17976,7 +17977,7 @@ snapshots:
       '@standard-schema/spec': 1.1.0
       '@workflow/serde': 4.1.0
       eventsource-parser: 3.1.1
-      undici: 7.29.1
+      undici: 7.30.1
       zod: 3.25.76
 
   '@ai-sdk/provider-utils@5.0.23(zod@3.25.76)':
@@ -17985,7 +17986,7 @@ snapshots:
       '@standard-schema/spec': 1.1.0
       '@workflow/serde': 4.1.0
       eventsource-parser: 3.1.0
-      undici: 7.29.1
+      undici: 7.30.1
       zod: 3.25.76
 
   '@ai-sdk/provider-utils@5.0.36(zod@3.25.76)':
@@ -17994,7 +17995,7 @@ snapshots:
       '@standard-schema/spec': 1.1.0
       '@workflow/serde': 4.1.0
       eventsource-parser: 3.1.1
-      undici: 7.29.1
+      undici: 7.30.1
       zod: 3.25.76
 
   '@ai-sdk/provider@1.1.3':
@@ -20830,7 +20831,7 @@ snapshots:
       open: 8.4.2
       picomatch: 4.0.7
       systeminformation: 5.33.1
-      undici: 7.29.1
+      undici: 7.30.1
       which: 4.0.0
       yocto-spinner: 1.2.2
 
@@ -20853,7 +20854,7 @@ snapshots:
       semver: 7.8.5
       sumchecker: 3.0.1
     optionalDependencies:
-      undici: 7.29.1
+      undici: 7.30.1
     transitivePeerDependencies:
       - supports-color
 
@@ -21315,7 +21316,7 @@ snapshots:
       temp-dir: 2.0.0
       tempy: 0.7.1
       terminal-link: 2.1.1
-      undici: 7.29.1
+      undici: 7.30.1
       unique-string: 2.0.0
       wrap-ansi: 7.0.0
       ws: 8.21.1
@@ -21511,7 +21512,7 @@ snapshots:
       abort-controller: 3.0.0
       debug: 4.4.3
       source-map-support: 0.5.21
-      undici: 7.29.1
+      undici: 7.30.1
     transitivePeerDependencies:
       - supports-color
 
@@ -21992,7 +21993,7 @@ snapshots:
     dependencies:
       '@neon/sdk': 6.0.0
       jiti: 2.7.0
-      zod: 4.6.5
+      zod: 4.6.6
 
   '@neon/sdk@6.0.0': {}
 
@@ -27207,7 +27208,7 @@ snapshots:
 
   axios@1.20.0:
     dependencies:
-      follow-redirects: 1.16.0
+      follow-redirects: 1.16.1
       form-data: 4.0.6
       https-proxy-agent: 5.0.1
       proxy-from-env: 2.1.0
@@ -30055,7 +30056,7 @@ snapshots:
 
   flow-parser@0.304.0: {}
 
-  follow-redirects@1.16.0: {}
+  follow-redirects@1.16.1: {}
 
   fontfaceobserver@2.3.0: {}
 
@@ -31205,7 +31206,7 @@ snapshots:
       tinyglobby: 0.2.17
       unbash: 4.0.11
       yaml: 2.9.0
-      zod: 4.6.5
+      zod: 4.6.6
 
   labeled-stream-splicer@2.0.2:
     dependencies:
@@ -32210,7 +32211,7 @@ snapshots:
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       sharp: 0.35.5(@types/node@22.19.15)
-      undici: 7.29.1
+      undici: 7.30.1
       workerd: 1.20260317.1
       ws: 8.21.1
       youch: 4.1.0-beta.10
@@ -32223,7 +32224,7 @@ snapshots:
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       sharp: 0.35.5(@types/node@25.9.2)
-      undici: 7.29.1
+      undici: 7.30.1
       workerd: 1.20260317.1
       ws: 8.21.1
       youch: 4.1.0-beta.10
@@ -32236,7 +32237,7 @@ snapshots:
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       sharp: 0.35.5(@types/node@26.6.5)
-      undici: 7.29.1
+      undici: 7.30.1
       workerd: 1.20260317.1
       ws: 8.21.1
       youch: 4.1.0-beta.10
@@ -32249,7 +32250,7 @@ snapshots:
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       sharp: 0.35.5(@types/node@22.19.15)
-      undici: 7.29.1
+      undici: 7.30.1
       workerd: 1.20260917.1
       ws: 8.21.1
       youch: 4.1.0-beta.10
@@ -32262,7 +32263,7 @@ snapshots:
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       sharp: 0.35.5(@types/node@24.12.0)
-      undici: 7.29.1
+      undici: 7.30.1
       workerd: 1.20260917.1
       ws: 8.21.1
       youch: 4.1.0-beta.10
@@ -32275,7 +32276,7 @@ snapshots:
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       sharp: 0.35.5(@types/node@25.9.2)
-      undici: 7.29.1
+      undici: 7.30.1
       workerd: 1.20260917.1
       ws: 8.21.1
       youch: 4.1.0-beta.10
@@ -32288,7 +32289,7 @@ snapshots:
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       sharp: 0.35.5(@types/node@26.6.5)
-      undici: 7.29.1
+      undici: 7.30.1
       workerd: 1.20260917.1
       ws: 8.21.1
       youch: 4.1.0-beta.10
@@ -32915,14 +32916,14 @@ snapshots:
       is-docker: 2.2.1
       is-wsl: 2.2.0
 
-  openai@7.18.0(@aws-sdk/credential-provider-node@3.972.83)(@smithy/hash-node@4.3.6)(@smithy/signature-v4@5.7.3)(undici@7.30.0)(ws@8.21.1)(zod@4.6.5):
+  openai@7.18.0(@aws-sdk/credential-provider-node@3.972.83)(@smithy/hash-node@4.3.6)(@smithy/signature-v4@5.7.3)(undici@7.30.1)(ws@8.21.1)(zod@4.6.6):
     optionalDependencies:
       '@aws-sdk/credential-provider-node': 3.972.83
       '@smithy/hash-node': 4.3.6
       '@smithy/signature-v4': 5.7.3
-      undici: 7.30.0
+      undici: 7.30.1
       ws: 8.21.1
-      zod: 4.6.5
+      zod: 4.6.6
 
   optionator@0.9.4:
     dependencies:
@@ -34521,7 +34522,7 @@ snapshots:
       tailwind-merge: 3.6.0
       ts-morph: 26.0.0
       tsconfig-paths: 4.2.0
-      undici: 7.29.1
+      undici: 7.30.1
       validate-npm-package-name: 7.0.2
       zod: 3.25.76
       zod-to-json-schema: 3.25.1(zod@3.25.76)
@@ -35817,10 +35818,7 @@ snapshots:
   undici-types@8.9.0:
     optional: true
 
-  undici@7.29.1: {}
-
-  undici@7.30.0:
-    optional: true
+  undici@7.30.1: {}
 
   unenv@2.0.0-rc.24:
     dependencies:
@@ -37324,6 +37322,6 @@ snapshots:
 
   zod@4.3.6: {}
 
-  zod@4.6.5: {}
+  zod@4.6.6: {}
 
   zwitch@2.0.4: {}

@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig, devices } from "@playwright/test";
 
 /**
@@ -18,7 +19,10 @@ export default defineConfig({
   retries: 0,
   // The release gate (release-gate.mjs) reads last-run.json to verify which
   // checks actually passed rather than treating them as pending.
-  reporter: [["list"], ["json", { outputFile: "./reports/last-run.json" }]],
+  reporter: [
+    ["list"],
+    ["json", { outputFile: fileURLToPath(new URL("./reports/last-run.json", import.meta.url)) }],
+  ],
   expect: {
     // Visual regression threshold (pixel diff). Tightened for release gates.
     toHaveScreenshot: { maxDiffPixelRatio: 0.01 },

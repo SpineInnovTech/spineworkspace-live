@@ -36,7 +36,14 @@ function fixture(existing: unknown = null) {
   return fetcher;
 }
 describe("automatic workbench entry", () => {
-  it.each([["tam", "technical-account-success"], ["content", "content"], ["service", "service"], ["ops", "ops"]])("automatically enters authorized %s without another role or domain question", async (role, domain) => {
+  it.each([
+    ["cs-manager", "account-success"], ["tam", "technical-account-success"],
+    ["sales-rep", "sales"], ["revops", "revops"], ["marketing", "marketing"],
+    ["content", "content"], ["service", "service"], ["support", "support"],
+    ["engineering", "productengineering"], ["finance", "finance"],
+    ["hr", "humanresources"], ["legal", "legal"], ["founder", "founderops"],
+    ["ops", "ops"], ["operations", "operations"], ["product", "product"],
+  ])("automatically enters authorized %s without another role or domain question", async (role, domain) => {
     const fetcher = vi.fn(async (url: string, init?: RequestInit) => url.endsWith("/state") ? ready(domain) : init?.method === "POST" ? Response.json({ workProfile: { role, projectionId: domain } }) : Response.json({ availableWorkRoles: [role], workProfile: null }));
     vi.stubGlobal("fetch", fetcher);
     render(<DiscoverOnboarding entryDomain={domain} />);

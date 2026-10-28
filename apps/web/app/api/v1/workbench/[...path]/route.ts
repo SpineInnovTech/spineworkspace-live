@@ -54,10 +54,10 @@ async function forwardToGateway(request: NextRequest, context: RouteContext) {
   }
 
   if (gatewayRes.status === 401 || gatewayRes.status === 403) {
-    return NextResponse.json({ error: "projection_not_authorized" }, { status: gatewayRes.status });
+    return NextResponse.json({ error: "projection_not_authorized" }, { status: gatewayRes.status, headers: { "Cache-Control": "private, no-store" } });
   }
 
-  return NextResponse.json(payload, { status: gatewayRes.status });
+  return NextResponse.json(payload, { status: gatewayRes.status, headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function GET(request: NextRequest, context: RouteContext) {

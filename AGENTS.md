@@ -57,6 +57,26 @@ Every agent working in this repository (local or cloud: Kiro, Codex, Claude Code
 
 ## E2E-first delivery priority (founder directive — 2026-10-09)
 
+**Founder batch delivery correction — 2026-10-28:** Finish the remaining release
+repairs as one local batch, review the combined changes and run combined
+validation before the final integration into `dev` and a single push. Do not
+push each small fix or create a CircleCI run for each subtask. For this current
+release repair, this consolidated local integration supersedes per-subtask
+feature-PR pushes. Preserve the existing `dev → staging → main` promotion train,
+source history, release evidence and publication approval boundary.
+
+**Production-only verification sequence — 2026-10-28:** A source candidate must
+pass affected local checks and its final CI gate before promotion. Under the
+founder's production-only direction, `main` identifies the reviewed source
+candidate; merging it does not establish a live release. Publication remains a
+separate approved action with exact production schema/binding checks and captured
+rollback versions/routes. Verify the published entry surfaces and the real
+Descope/host/action/readback/return journey after the bounded rollout. Fixture
+tests and public health checks do not replace authenticated live acceptance.
+This sequence supersedes the older pre-main `live-verification` workflow gate;
+that workflow contained obsolete/no-op checks and is not historical proof of
+production readiness.
+
 **Founder release timing correction — 2026-10-28:** Production publishing is on demand, not midnight-only. CI validates pushes and promotion branches; publication remains a separate protected action. Marketing owns every solution door across all 13 domains and existing aliases; Web owns workspace entry. See [current release policy](docs/operations/circleci-daily-release-policy.md).
 
 **Founder deployment correction — 2026-10-28:** Development and production are
@@ -453,7 +473,7 @@ archive/* ← EXCEPTIONAL: only for valuable, unmerged historical work requiring
 2. **Merge feature PRs exclusively into `dev`, then promote up one lane at a time:** `feature → dev`, `dev → staging`, `staging → main`. Never `feature → main`, `feature → staging`, or `dev → main`. Run `scripts/branch-guard.sh check-pr <base>` before `gh pr create`. Close/resolve every open PR and local feature branch before starting new work — no parallel integration fixes while a promotion train (`dev → staging → main`) is incomplete.
 3. **Delete feature branches automatically after successful merge into `dev`:** GitHub repository setting `delete_branch_on_merge: true` is enabled on `SpineInnovLabs/spineworkspace-live`. Also delete local feature branches immediately after merge.
 4. **Preserve `dev`, `staging`, and `main` permanently:** Never delete or force-push the three long-lived lanes.
-   - **Testing gates:** `feature → dev` requires affected local suites green; `dev → staging` requires CI green (when available) + affected suites; `staging → main` requires `live-verification` green for journey-relevant changes.
+   - **Testing gates:** `feature → dev` requires affected local suites green; `dev → staging` and `staging → main` require the final candidate's CI and affected local/fixture checks. For the current consolidated repair use the batch delivery correction above. Production publication and real authenticated live acceptance are separate gates in the production-only verification sequence above; never call a source promotion production-ready.
    - Commits on a feature branch follow the commit convention below; merge commits into `staging` and `main` must reference the evidence (test run, PR number).
 5. **Archive only exceptional unfinished work requiring preservation:** Never archive completed/merged branches. Never delete a branch containing unique, unmerged work merely because it is old — establish whether its changes are incorporated or intentionally superseded first.
 

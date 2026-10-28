@@ -25,6 +25,15 @@ const mockLocation = vi.hoisted(() => ({
   pathname: "/work",
   searchParams: new URLSearchParams(),
 }));
+const mockAuth = vi.hoisted(() => ({
+  user: null as { accessibleDomains: string[] } | null,
+  status: "unavailable",
+}));
+const mockDepartment = vi.hoisted(() => ({
+  department: null,
+  profile: null as ResolvedProjectionProfile | null,
+  workViews: [] as Array<{ id: string; label: string; path: string; href: string }>,
+}));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => mockRouter,
@@ -56,14 +65,14 @@ vi.mock("@/components/projections/twin-projection-surface", () => ({
 }));
 
 vi.mock("@/components/providers/department-provider", () => ({
-  useDepartment: () => ({ department: null, profile: null }),
+  useDepartment: () => mockDepartment,
 }));
 vi.mock("@/components/shell/ia-sidebar", () => ({ IASidebar: () => null }));
 vi.mock("@/components/shell/account-menu", () => ({ AccountMenu: () => null }));
 vi.mock("@/components/platform/host-connection-indicator", () => ({ HostConnectionIndicator: () => null }));
 vi.mock("@/lib/hooks/use-authenticated-user", () => ({
   AuthenticatedUserProvider: ({ children }: { children: ReactNode }) => children,
-  useAuthenticatedUser: () => ({ user: null, status: "unavailable" }),
+  useAuthenticatedUser: () => mockAuth,
 }));
 
 // --- Test Fixtures ---
@@ -204,6 +213,10 @@ describe("Milestone 2 Challenger 2: Empirical Stress Test of Top 8-Mode Bar, Fin
     mockRouter.push.mockClear();
     mockLocation.pathname = "/work";
     mockLocation.searchParams = new URLSearchParams();
+    mockAuth.user = null;
+    mockAuth.status = "unavailable";
+    mockDepartment.profile = null;
+    mockDepartment.workViews = [];
   });
 
   afterEach(() => {
@@ -448,7 +461,7 @@ describe("Milestone 2 Challenger 2: Empirical Stress Test of Top 8-Mode Bar, Fin
       render(<IAAppShell><ProjectionRouteRuntime result={readyResult} /></IAAppShell>);
 
       // Initially, TeleportSwitcher modal is NOT open
-      expect(screen.queryByPlaceholderText(/teleport to any domain/i)).toBeNull();
+      expect(screen.queryByRole("textbox", { name: "Search work views" })).toBeNull();
 
       const triggers = screen.getAllByRole("button", { name: "Find a work view" });
       expect(triggers).toHaveLength(2);
@@ -469,53 +482,62 @@ describe("Milestone 2 Challenger 2: Empirical Stress Test of Top 8-Mode Bar, Fin
       const jumpBtn = within(screen.getByRole("main")).getByRole("button", { name: "Find a work view" });
       fireEvent.click(jumpBtn);
 
-      expect(screen.getByPlaceholderText(/teleport to any domain/i)).toBeTruthy();
+      expect(screen.getByRole("textbox", { name: "Search work views" })).toBeTruthy();
 
       // Press Escape
       fireEvent.keyDown(document, { key: "Escape" });
 
       // Modal should be closed
-      expect(screen.queryByPlaceholderText(/teleport to any domain/i)).toBeNull();
+      expect(screen.queryByRole("textbox", { name: "Search work views" })).toBeNull();
     });
 
     it("verifies ⌘K / Ctrl+K keyboard shortcut toggles TeleportSwitcher", () => {
       const readyResult = createReadyResult("account-success", "Account 360");
       render(<IAAppShell><ProjectionRouteRuntime result={readyResult} /></IAAppShell>);
 
-      expect(screen.queryByPlaceholderText(/teleport to any domain/i)).toBeNull();
+      expect(screen.queryByRole("textbox", { name: "Search work views" })).toBeNull();
 
       // Press Cmd+K to open
       fireEvent.keyDown(window, { key: "k", metaKey: true });
-      expect(screen.getByPlaceholderText(/teleport to any domain/i)).toBeTruthy();
+      expect(screen.getByRole("textbox", { name: "Search work views" })).toBeTruthy();
       expect(screen.getAllByRole("dialog", { name: "Find a work view" })).toHaveLength(1);
 
       // Press Cmd+K to close
       fireEvent.keyDown(window, { key: "k", metaKey: true });
-      expect(screen.queryByPlaceholderText(/teleport to any domain/i)).toBeNull();
+      expect(screen.queryByRole("textbox", { name: "Search work views" })).toBeNull();
 
       // Press Ctrl+K to open
       fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-      expect(screen.getByPlaceholderText(/teleport to any domain/i)).toBeTruthy();
+      expect(screen.getByRole("textbox", { name: "Search work views" })).toBeTruthy();
       expect(screen.getAllByRole("dialog", { name: "Find a work view" })).toHaveLength(1);
       fireEvent.keyDown(document, { key: "Escape" });
-      expect(screen.queryByPlaceholderText(/teleport to any domain/i)).toBeNull();
+      expect(screen.queryByRole("textbox", { name: "Search work views" })).toBeNull();
     });
 
     it("keeps keyboard focus inside search and navigates the chosen view once", async () => {
       const user = userEvent.setup();
+      mockAuth.status = "authenticated";
+      mockAuth.user = { accessibleDomains: ["sales"] };
+      mockDepartment.profile = createMockProfile("sales");
+      mockDepartment.workViews = [
+        { id: "leads", label: "Leads", path: "leads", href: "/workspace/work/sales/leads" },
+        { id: "forecast", label: "Forecast", path: "forecast", href: "/workspace/work/sales/forecast" },
+      ];
       render(<IAAppShell><ProjectionRouteRuntime result={createReadyResult("sales", "Deal Pipeline")} /></IAAppShell>);
       await user.click(within(screen.getByRole("main")).getByRole("button", { name: "Find a work view" }));
       const searchInput = screen.getByRole("textbox", { name: "Search work views" });
-      await user.type(searchInput, "dora");
-      const lastView = screen.getByRole("button", { name: "→ Sprint Planning" });
+      await user.type(searchInput, "sales");
+      expect(screen.queryByRole("button", { name: "Open Product Engineering" })).toBeNull();
+      const dialog = screen.getByRole("dialog", { name: "Find a work view" });
+      const lastView = within(dialog).getAllByRole("button").at(-1)!;
       lastView.focus();
       await user.tab();
       expect(document.activeElement).toBe(searchInput);
       await user.tab({ shift: true });
       expect(document.activeElement).toBe(lastView);
-      await user.click(screen.getByRole("button", { name: "→ DORA Metrics" }));
+      await user.click(screen.getByRole("button", { name: "→ Leads" }));
       expect(mockRouter.push).toHaveBeenCalledTimes(1);
-      expect(mockRouter.push).toHaveBeenCalledWith("/workspace/work/productengineering/dora");
+      expect(mockRouter.push).toHaveBeenCalledWith("/workspace/work/sales/leads");
       expect(screen.queryByRole("dialog")).toBeNull();
     });
   });

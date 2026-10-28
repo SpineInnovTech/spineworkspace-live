@@ -32,6 +32,11 @@
 version: 2.1
 
 parameters:
+  verification_scope:
+    type: enum
+    enum: ["", "candidate-fixtures", "production-entry-smoke"]
+    default: ""
+    description: Manual read-only verification; a nonempty scope disables release and deployment workflows.
   release_mode:
     type: enum
     enum: [ci, release, hotfix, rollback]
@@ -92,6 +97,19 @@ parameters:
     description: Required true for any prod release (mirrors GH confirm_production).
 
 executors:
+  node-storage:
+    docker:
+      - image: cimg/node:22.19
+      # Disposable CI-only PostgreSQL; no deployed TEST Worker or customer DB.
+      - image: postgres@sha256:029660641a0cfc575b14f336ba448fb8a75fd595d42e1fa316b9fb4378742297
+        environment:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: postgres
+    environment:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      TURBO_TELEMETRY_DISABLED: "1"
+      SPINE_LOCAL_STORAGE_TEST_OWNED: "true"
+      SPINE_STORAGE_TEST_PORT: "5432"
   node:
     docker:
       - image: cimg/node:22.19
@@ -189,7 +207,7 @@ commands:
 
 jobs:
   gate:
-    executor: node
+    executor: node-storage
     resource_class: large
     environment:
       TURBO_CONCURRENCY: "1"
@@ -274,7 +292,7 @@ jobs:
       - run:
           name: Evidence integrity (hard gate)
           command: |
-            node --test scripts/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/check-web-authority.test.mjs
+            node --test scripts/check-evidence.test.mjs scripts/circleci/required-gates.test.mjs scripts/check-runtime-boundaries.test.mjs scripts/circleci/publish-production-boundary.test.mjs scripts/circleci/publish-dev.test.mjs scripts/check-web-authority.test.mjs scripts/verification/run-verification.test.mjs scripts/verification/check-storage.test.mjs tests/visual/release-gate.test.mjs
             node scripts/check-evidence.mjs
       - run:
           name: Collect CI gate evidence
@@ -287,6 +305,26 @@ jobs:
           destination: ci-gate-evidence
       - store_test_results:
           path: /tmp/circleci-test-results
+
+  verification:
+    executor: node-browsers
+    resource_class: large
+    environment:
+      VERIFICATION_SCOPE: << pipeline.parameters.verification_scope >>
+      VERIFICATION_OUTPUT_DIR: /tmp/spine-verification
+    steps:
+      - checkout
+      - setup_pnpm
+      - run:
+          name: Install Chromium for verification
+          command: pnpm exec playwright install chromium
+      - run:
+          name: Run explicit verification scope (no publication)
+          no_output_timeout: 20m
+          command: node scripts/verification/run-verification.mjs "$VERIFICATION_SCOPE"
+      - store_artifacts:
+          path: /tmp/spine-verification
+          destination: verification-evidence
 
   release-validate:
     parameters:
@@ -480,7 +518,7 @@ jobs:
       validate_only:
         type: boolean
         default: false
-    executor: node
+    executor: node-storage
     environment:
       RELEASE_MODE: << pipeline.parameters.release_mode >>
       RELEASE_SERVICE: << pipeline.parameters.release_service >>
@@ -507,20 +545,31 @@ workflows:
   ci:
     when:
       and:
+        - equal: ["", << pipeline.parameters.verification_scope >>]
         - equal: ["", << pipeline.parameters.deploy_component >>]
         - equal: [ci, << pipeline.parameters.release_mode >>]
     jobs:
       - gate
 
+  requested-verification:
+    when:
+      not:
+        equal: ["", << pipeline.parameters.verification_scope >>]
+    jobs:
+      - verification
+
   bootstrap-environments:
     when:
-      equal: ["bootstrap", << pipeline.parameters.deploy_component >>]
+      and:
+        - equal: ["", << pipeline.parameters.verification_scope >>]
+        - equal: ["bootstrap", << pipeline.parameters.deploy_component >>]
     jobs:
       - bootstrap-deploy-environments
 
   deploy-dev-dry:
     when:
       and:
+        - equal: ["", << pipeline.parameters.verification_scope >>]
         - not:
             equal: ["", << pipeline.parameters.deploy_component >>]
         - not:
@@ -552,6 +601,7 @@ workflows:
   deploy-dev-live:
     when:
       and:
+        - equal: ["", << pipeline.parameters.verification_scope >>]
         - not:
             equal: ["", << pipeline.parameters.deploy_component >>]
         - not:
@@ -586,6 +636,7 @@ workflows:
   deploy-prod-dry:
     when:
       and:
+        - equal: ["", << pipeline.parameters.verification_scope >>]
         - not:
             equal: ["", << pipeline.parameters.deploy_component >>]
         - not:
@@ -620,6 +671,7 @@ workflows:
   deploy-prod-live:
     when:
       and:
+        - equal: ["", << pipeline.parameters.verification_scope >>]
         - not:
             equal: ["", << pipeline.parameters.deploy_component >>]
         - not:
@@ -659,6 +711,7 @@ workflows:
   on-demand-validation:
     when:
       and:
+        - equal: ["", << pipeline.parameters.verification_scope >>]
         - equal: [release, << pipeline.parameters.release_mode >>]
         - equal: [true, << pipeline.parameters.dry_run >>]
         - not:
@@ -675,6 +728,7 @@ workflows:
   on-demand-production:
     when:
       and:
+        - equal: ["", << pipeline.parameters.verification_scope >>]
         - equal: [release, << pipeline.parameters.release_mode >>]
         - equal: [false, << pipeline.parameters.dry_run >>]
         - not:
@@ -704,7 +758,9 @@ workflows:
 
   emergency-hotfix:
     when:
-      equal: [hotfix, << pipeline.parameters.release_mode >>]
+      and:
+        - equal: ["", << pipeline.parameters.verification_scope >>]
+        - equal: [hotfix, << pipeline.parameters.release_mode >>]
     jobs:
       - approve-emergency:
           type: approval
@@ -723,7 +779,9 @@ workflows:
 
   explicit-rollback:
     when:
-      equal: [rollback, << pipeline.parameters.release_mode >>]
+      and:
+        - equal: ["", << pipeline.parameters.verification_scope >>]
+        - equal: [rollback, << pipeline.parameters.release_mode >>]
     jobs:
       - approve-rollback:
           type: approval

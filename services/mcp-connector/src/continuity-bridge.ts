@@ -2150,7 +2150,8 @@ export async function dispatchBridgeTool(
       return semanticSearch(
         { tenant_id: actor.tenant_id, q: input.query, limit: input.limit, approved_only: true },
         env,
-        log
+        log,
+        actor
       );
     }
     case "ask_twin": {
@@ -2870,7 +2871,7 @@ export async function dispatchBridgeTool(
     case "iw_kb_search": {
       const q = String(rawArgs.query ?? "");
       const limit = Math.min(Number(rawArgs.limit) || 10, 50);
-      return semanticSearch({ tenant_id: actor.tenant_id, q, limit, approved_only: true }, env, log);
+      return semanticSearch({ tenant_id: actor.tenant_id, q, limit, approved_only: true }, env, log, actor);
     }
     case "iw_kb_list_recent": {
       const limit = Math.min(Number(rawArgs.limit) || 10, 50);
@@ -2991,7 +2992,7 @@ export async function dispatchBridgeTool(
     case "iw_semantic_search": {
       const q = String(rawArgs.query ?? "");
       const limit = Math.min(Number(rawArgs.limit) || 10, 50);
-      return semanticSearch({ tenant_id: actor.tenant_id, q, limit, approved_only: true }, env, log);
+      return semanticSearch({ tenant_id: actor.tenant_id, q, limit, approved_only: true }, env, log, actor);
     }
     case "iw_twin_chat":
     case "ai_chat":

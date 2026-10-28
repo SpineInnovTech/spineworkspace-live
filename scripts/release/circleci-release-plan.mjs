@@ -91,6 +91,13 @@ export function validateReleaseTargetConfigs(configs, environment) {
       errors.push(`${target}: TEST and production share a Worker identity`);
     if (environment === "prod" && text(lane.name) && lane.name === config?.env?.dev?.name)
       errors.push(`${target}: dev and production share a Worker identity`);
+    if (target === "gateway") {
+      const hyperdrive = lane.hyperdrive?.find(binding => binding.binding === "HYPERDRIVE");
+      if (!/^[0-9a-f]{32}$/.test(hyperdrive?.id ?? "") ||
+          lane.vars?.CANONICAL_REGISTRATION_TARGET !== `hyperdrive:${hyperdrive.id}:platform.tenants:v1`) {
+        errors.push(`gateway: canonical registration target must match env.${environment} Hyperdrive binding and tenant schema`);
+      }
+    }
   }
   return errors;
 }

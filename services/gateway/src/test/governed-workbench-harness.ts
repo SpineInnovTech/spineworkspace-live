@@ -48,7 +48,7 @@ export const GOVERNED_TEST_RSA_JWK = {
 
 export const hyperdrive = { connectionString: "postgres://hyperdrive.local/db" };
 export const governedTenantId = "tenant-a";
-export const governedActor = { tenantId: governedTenantId, userId: ACTOR, role: "Manager" };
+export const governedActor = { tenantId: governedTenantId, workspaceId: "wsp_tenant-a", userId: ACTOR, role: "Manager" };
 export const governedSalesforceId = "001ABCDEF123456";
 
 export function governedGatewayPublicJwk(): string {
@@ -185,6 +185,11 @@ export function createGovernedWorkbenchDb(
           return { results: [] };
         }),
         first: vi.fn(async () => {
+          if (sql.includes("FROM workspaces")) {
+            const tenant = String(binds[0] ?? "");
+            return defaultMemberships.some((membership) => membership.tenant_id === tenant)
+              ? { id: `wsp_${tenant}` } : null;
+          }
           if (sql.includes("FROM active_work_context")) return context;
           if (sql.includes("FROM action_runs")) {
             return [...actionRuns.values()].filter(row => row.tenant_id === binds[2] && (row.id === binds[0] || row.plan_id === binds[1]))
@@ -409,6 +414,8 @@ export function buildGovernedGatewayEnv(
 
 export type GovernedSalesforceExecution = {
   version: "workbench-capability-plan.v1";
+  tenantId: string;
+  workspaceId: string;
   capabilityId: "salesforce.account.update";
   runtimeManifestVersion: string;
   adapter: "nango";
@@ -440,6 +447,7 @@ export function buildGovernedSalesforceExecution(
   const preparedAt = new Date().toISOString();
   return {
     version: "workbench-capability-plan.v1",
+    tenantId: governedActor.tenantId, workspaceId: governedActor.workspaceId,
     capabilityId: "salesforce.account.update",
     runtimeManifestVersion: bootstrapGovernedManifestVersion(),
     adapter: "nango",

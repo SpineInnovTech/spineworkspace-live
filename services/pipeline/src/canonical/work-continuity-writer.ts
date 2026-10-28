@@ -128,7 +128,11 @@ export interface CanonicalContinuityRun {
 }
 
 import {
+  assertWorkRetryIntent,
   bumpWorkRetryAttempt,
+  markWorkRetrySuperseded,
+  type WorkRetryIntent,
+  type WorkRetryRecordType,
   markWorkRetrySucceeded,
   persistWorkRetryIntent,
 } from "./work-retry-outbox";
@@ -141,12 +145,59 @@ export interface WorkWriteResult {
   /** True when a failed write left a durable retry intent (d1 configured). */
   retry_persisted?: boolean;
   error?: string;
+  /** A newer canonical revision won; this payload was not confirmed. */
+  superseded?: boolean;
 }
 
 type NeonSqlFunction = (
   strings: TemplateStringsArray,
   ...values: unknown[]
 ) => PromiseLike<Record<string, unknown>[]>;
+
+async function resolveIntent(
+  d1: D1Database | undefined,
+  type: WorkRetryRecordType,
+  id: string,
+  tenant: string,
+  payload: unknown,
+  replay?: WorkRetryIntent,
+  operation: "write" | "append_stage" = "write"
+): Promise<WorkRetryIntent | null> {
+  if (replay) {
+    assertWorkRetryIntent(replay, type, id, tenant, operation);
+    return replay;
+  }
+  return d1 ? persistWorkRetryIntent(d1, type, id, tenant, payload, operation) : null;
+}
+
+async function confirmWrite(
+  rows: Record<string, unknown>[],
+  intent: WorkRetryIntent | null,
+  d1: D1Database | undefined,
+  type: WorkRetryRecordType,
+  id: string
+): Promise<WorkWriteResult> {
+  const row = rows[0];
+  if (!row) throw new Error(`canonical readback failed: ${type} ${id} absent after write`);
+  const revision = Number(row.write_revision);
+  const expected = intent?.revision ?? 0;
+  if (Number.isSafeInteger(revision) && revision > expected) {
+    if (d1 && intent) await markWorkRetrySuperseded(d1, intent.id);
+    return {
+      success: false,
+      record_type: type,
+      record_id: id,
+      neon_written: false,
+      superseded: true,
+      error: "canonical_write_superseded",
+    };
+  }
+  if (revision !== expected || (row.write_intent_id ?? null) !== (intent?.id ?? null)) {
+    throw new Error(`canonical readback failed: ${type} ${id} revision not confirmed`);
+  }
+  if (d1 && intent) await markWorkRetrySucceeded(d1, intent.id);
+  return { success: true, record_type: type, record_id: id, neon_written: true };
+}
 
 // ─── Work Canonical Writer ──────────────────────────────────────────────────
 
@@ -156,14 +207,12 @@ export class WorkCanonicalWriter {
     private readonly d1?: D1Database
   ) {}
 
-  async write(work: CanonicalWorkRecord): Promise<WorkWriteResult> {
+  async write(work: CanonicalWorkRecord, replay?: WorkRetryIntent): Promise<WorkWriteResult> {
     const now = new Date().toISOString();
     const id = crypto.randomUUID();
     // Durable retry intent — persisted BEFORE the Neon attempt so a crash
     // mid-write still leaves the record recoverable (see work-retry-outbox).
-    const retryId = this.d1
-      ? await persistWorkRetryIntent(this.d1, "work", work.work_id, work.tenant_id, work)
-      : null;
+    const intent = await resolveIntent(this.d1, "work", work.work_id, work.tenant_id, work, replay);
 
     try {
       await this.neonSql`
@@ -181,7 +230,7 @@ export class WorkCanonicalWriter {
           proposal_refs, execution_plan_refs, outcome_refs,
           verification_state, reconciliation_state,
           next_action, due_at, last_context_at,
-          created_at, updated_at, metadata
+          created_at, updated_at, metadata, write_revision, write_intent_id
         ) VALUES (
           ${id}, ${work.work_id}, ${work.tenant_id}, ${work.workspace_id ?? null},
           ${work.work_type}, ${work.title}, ${work.objective},
@@ -207,7 +256,7 @@ export class WorkCanonicalWriter {
           ${work.verification_state ?? "unverified"},
           ${work.reconciliation_state ?? "not_required"},
           ${work.next_action ?? null}, ${work.due_at ?? null}, ${work.last_context_at ?? null},
-          ${now}, ${now}, ${JSON.stringify(work.metadata ?? {})}
+          ${now}, ${now}, ${JSON.stringify(work.metadata ?? {})}, ${intent?.revision ?? 0}, ${intent?.id ?? null}
         )
         ON CONFLICT (work_id) DO UPDATE SET
           workspace_id = EXCLUDED.workspace_id,
@@ -229,27 +278,27 @@ export class WorkCanonicalWriter {
           next_action = EXCLUDED.next_action,
           evidence_refs = EXCLUDED.evidence_refs,
           metadata = EXCLUDED.metadata,
-          updated_at = EXCLUDED.updated_at
+          updated_at = EXCLUDED.updated_at,
+          write_revision = EXCLUDED.write_revision,
+          write_intent_id = EXCLUDED.write_intent_id
+        WHERE spine.work_records.tenant_id = EXCLUDED.tenant_id
+          AND (spine.work_records.write_revision < EXCLUDED.write_revision
+            OR (spine.work_records.write_revision = 0 AND EXCLUDED.write_revision = 0))
       `;
 
       const readback = await this.neonSql`
-        SELECT work_id FROM spine.work_records
+        SELECT work_id, write_revision, write_intent_id FROM spine.work_records
         WHERE work_id = ${work.work_id} AND tenant_id = ${work.tenant_id} LIMIT 1
       `;
-      if (readback.length === 0) {
-        throw new Error(`canonical readback failed: work ${work.work_id} absent after write`);
-      }
-      if (this.d1 && retryId) await markWorkRetrySucceeded(this.d1, retryId);
-
-      return { success: true, record_type: "work", record_id: work.work_id, neon_written: true };
+      return await confirmWrite(readback, intent, this.d1, "work", work.work_id);
     } catch (err: any) {
-      if (this.d1 && retryId) await bumpWorkRetryAttempt(this.d1, retryId, err.message);
+      if (this.d1 && intent) await bumpWorkRetryAttempt(this.d1, intent.id, err.message);
       return {
         success: false,
         record_type: "work",
         record_id: work.work_id,
         neon_written: false,
-        retry_persisted: Boolean(this.d1 && retryId),
+        retry_persisted: Boolean(this.d1 && intent),
         error: err.message,
       };
     }
@@ -264,18 +313,20 @@ export class DecisionCanonicalWriter {
     private readonly d1?: D1Database
   ) {}
 
-  async write(decision: CanonicalDecisionRecord): Promise<WorkWriteResult> {
+  async write(
+    decision: CanonicalDecisionRecord,
+    replay?: WorkRetryIntent
+  ): Promise<WorkWriteResult> {
     const now = new Date().toISOString();
     const id = crypto.randomUUID();
-    const retryId = this.d1
-      ? await persistWorkRetryIntent(
-          this.d1,
-          "decision",
-          decision.decision_id,
-          decision.tenant_id,
-          decision
-        )
-      : null;
+    const intent = await resolveIntent(
+      this.d1,
+      "decision",
+      decision.decision_id,
+      decision.tenant_id,
+      decision,
+      replay
+    );
 
     try {
       await this.neonSql`
@@ -285,7 +336,7 @@ export class DecisionCanonicalWriter {
           decided_by, authority_basis, decided_at, effective_at,
           affected_entity_ids, evidence_refs, work_id,
           supersedes_decision_id, status,
-          created_at, updated_at, metadata
+          created_at, updated_at, metadata, write_revision, write_intent_id
         ) VALUES (
           ${id}, ${decision.decision_id}, ${decision.tenant_id},
           ${decision.title}, ${decision.question}, ${decision.decision}, ${decision.rationale},
@@ -297,38 +348,31 @@ export class DecisionCanonicalWriter {
           ${decision.work_id ?? null},
           ${decision.supersedes_decision_id ?? null},
           ${decision.status ?? "active"},
-          ${now}, ${now}, ${JSON.stringify(decision.metadata ?? {})}
+          ${now}, ${now}, ${JSON.stringify(decision.metadata ?? {})}, ${intent?.revision ?? 0}, ${intent?.id ?? null}
         )
         ON CONFLICT (decision_id) DO UPDATE SET
           status = EXCLUDED.status,
-          updated_at = EXCLUDED.updated_at
+          updated_at = EXCLUDED.updated_at,
+          write_revision = EXCLUDED.write_revision,
+          write_intent_id = EXCLUDED.write_intent_id
+        WHERE spine.decision_records.tenant_id = EXCLUDED.tenant_id
+          AND (spine.decision_records.write_revision < EXCLUDED.write_revision
+            OR (spine.decision_records.write_revision = 0 AND EXCLUDED.write_revision = 0))
       `;
 
       const readback = await this.neonSql`
-        SELECT decision_id FROM spine.decision_records
+        SELECT decision_id, write_revision, write_intent_id FROM spine.decision_records
         WHERE decision_id = ${decision.decision_id} AND tenant_id = ${decision.tenant_id} LIMIT 1
       `;
-      if (readback.length === 0) {
-        throw new Error(
-          `canonical readback failed: decision ${decision.decision_id} absent after write`
-        );
-      }
-      if (this.d1 && retryId) await markWorkRetrySucceeded(this.d1, retryId);
-
-      return {
-        success: true,
-        record_type: "decision",
-        record_id: decision.decision_id,
-        neon_written: true,
-      };
+      return await confirmWrite(readback, intent, this.d1, "decision", decision.decision_id);
     } catch (err: any) {
-      if (this.d1 && retryId) await bumpWorkRetryAttempt(this.d1, retryId, err.message);
+      if (this.d1 && intent) await bumpWorkRetryAttempt(this.d1, intent.id, err.message);
       return {
         success: false,
         record_type: "decision",
         record_id: decision.decision_id,
         neon_written: false,
-        retry_persisted: Boolean(this.d1 && retryId),
+        retry_persisted: Boolean(this.d1 && intent),
         error: err.message,
       };
     }
@@ -343,18 +387,20 @@ export class CommitmentCanonicalWriter {
     private readonly d1?: D1Database
   ) {}
 
-  async write(commitment: CanonicalCommitmentRecord): Promise<WorkWriteResult> {
+  async write(
+    commitment: CanonicalCommitmentRecord,
+    replay?: WorkRetryIntent
+  ): Promise<WorkWriteResult> {
     const now = new Date().toISOString();
     const id = crypto.randomUUID();
-    const retryId = this.d1
-      ? await persistWorkRetryIntent(
-          this.d1,
-          "commitment",
-          commitment.commitment_id,
-          commitment.tenant_id,
-          commitment
-        )
-      : null;
+    const intent = await resolveIntent(
+      this.d1,
+      "commitment",
+      commitment.commitment_id,
+      commitment.tenant_id,
+      commitment,
+      replay
+    );
 
     try {
       await this.neonSql`
@@ -363,7 +409,7 @@ export class CommitmentCanonicalWriter {
           statement, committed_by, committed_to, due_at, status,
           related_entity_ids, source_interaction_id, evidence_refs, owner_id,
           verification_state,
-          created_at, updated_at, metadata
+          created_at, updated_at, metadata, write_revision, write_intent_id
         ) VALUES (
           ${id}, ${commitment.commitment_id}, ${commitment.tenant_id},
           ${commitment.statement}, ${commitment.committed_by}, ${commitment.committed_to},
@@ -372,39 +418,32 @@ export class CommitmentCanonicalWriter {
           ${commitment.source_interaction_id ?? null},
           ${JSON.stringify(commitment.evidence_refs ?? [])},
           ${commitment.owner_id}, ${"unverified"},
-          ${now}, ${now}, ${JSON.stringify(commitment.metadata ?? {})}
+          ${now}, ${now}, ${JSON.stringify(commitment.metadata ?? {})}, ${intent?.revision ?? 0}, ${intent?.id ?? null}
         )
         ON CONFLICT (commitment_id) DO UPDATE SET
           status = EXCLUDED.status,
           fulfillment_at = CASE WHEN EXCLUDED.status = 'fulfilled' THEN now() ELSE NULL END,
-          updated_at = EXCLUDED.updated_at
+          updated_at = EXCLUDED.updated_at,
+          write_revision = EXCLUDED.write_revision,
+          write_intent_id = EXCLUDED.write_intent_id
+        WHERE spine.commitment_records.tenant_id = EXCLUDED.tenant_id
+          AND (spine.commitment_records.write_revision < EXCLUDED.write_revision
+            OR (spine.commitment_records.write_revision = 0 AND EXCLUDED.write_revision = 0))
       `;
 
       const readback = await this.neonSql`
-        SELECT commitment_id FROM spine.commitment_records
+        SELECT commitment_id, write_revision, write_intent_id FROM spine.commitment_records
         WHERE commitment_id = ${commitment.commitment_id} AND tenant_id = ${commitment.tenant_id} LIMIT 1
       `;
-      if (readback.length === 0) {
-        throw new Error(
-          `canonical readback failed: commitment ${commitment.commitment_id} absent after write`
-        );
-      }
-      if (this.d1 && retryId) await markWorkRetrySucceeded(this.d1, retryId);
-
-      return {
-        success: true,
-        record_type: "commitment",
-        record_id: commitment.commitment_id,
-        neon_written: true,
-      };
+      return await confirmWrite(readback, intent, this.d1, "commitment", commitment.commitment_id);
     } catch (err: any) {
-      if (this.d1 && retryId) await bumpWorkRetryAttempt(this.d1, retryId, err.message);
+      if (this.d1 && intent) await bumpWorkRetryAttempt(this.d1, intent.id, err.message);
       return {
         success: false,
         record_type: "commitment",
         record_id: commitment.commitment_id,
         neon_written: false,
-        retry_persisted: Boolean(this.d1 && retryId),
+        retry_persisted: Boolean(this.d1 && intent),
         error: err.message,
       };
     }
@@ -419,12 +458,17 @@ export class ContinuityRunCanonicalWriter {
     private readonly d1?: D1Database
   ) {}
 
-  async write(run: CanonicalContinuityRun): Promise<WorkWriteResult> {
+  async write(run: CanonicalContinuityRun, replay?: WorkRetryIntent): Promise<WorkWriteResult> {
     const now = new Date().toISOString();
     const id = crypto.randomUUID();
-    const retryId = this.d1
-      ? await persistWorkRetryIntent(this.d1, "continuity_run", run.run_id, run.tenant_id, run)
-      : null;
+    const intent = await resolveIntent(
+      this.d1,
+      "continuity_run",
+      run.run_id,
+      run.tenant_id,
+      run,
+      replay
+    );
 
     try {
       await this.neonSql`
@@ -442,7 +486,7 @@ export class ContinuityRunCanonicalWriter {
           reconciliation_id, reconciliation_state, reconciled_at,
           canonical_refresh_at, projection_invalidated_at,
           stage_history,
-          started_at, created_at, updated_at, metadata
+          started_at, created_at, updated_at, metadata, write_revision, write_intent_id
         ) VALUES (
           ${id}, ${run.run_id}, ${run.tenant_id}, ${run.work_id},
           ${run.current_stage ?? "intent"}, ${run.status ?? "in_progress"},
@@ -459,7 +503,7 @@ export class ContinuityRunCanonicalWriter {
           ${run.reconciliation_id ?? null}, ${run.reconciliation_state ?? "not_required"}, ${run.reconciled_at ?? null},
           ${run.canonical_refresh_at ?? null}, ${run.projection_invalidated_at ?? null},
           ${JSON.stringify(run.stage_history ?? [])},
-          ${now}, ${now}, ${now}, ${JSON.stringify(run.metadata ?? {})}
+          ${now}, ${now}, ${now}, ${JSON.stringify(run.metadata ?? {})}, ${intent?.revision ?? 0}, ${intent?.id ?? null}
         )
         ON CONFLICT (run_id) DO UPDATE SET
           current_stage = EXCLUDED.current_stage,
@@ -473,42 +517,33 @@ export class ContinuityRunCanonicalWriter {
           reconciliation_state = EXCLUDED.reconciliation_state,
           canonical_refresh_at = EXCLUDED.canonical_refresh_at,
           stage_history = EXCLUDED.stage_history,
-          updated_at = EXCLUDED.updated_at
+          updated_at = EXCLUDED.updated_at,
+          write_revision = EXCLUDED.write_revision,
+          write_intent_id = EXCLUDED.write_intent_id
+        WHERE spine.continuity_runs.tenant_id = EXCLUDED.tenant_id
+          AND (spine.continuity_runs.write_revision < EXCLUDED.write_revision
+            OR (spine.continuity_runs.write_revision = 0 AND EXCLUDED.write_revision = 0))
       `;
 
       const readback = await this.neonSql`
-        SELECT run_id FROM spine.continuity_runs
+        SELECT run_id, write_revision, write_intent_id FROM spine.continuity_runs
         WHERE run_id = ${run.run_id} AND tenant_id = ${run.tenant_id} LIMIT 1
       `;
-      if (readback.length === 0) {
-        throw new Error(`canonical readback failed: run ${run.run_id} absent after write`);
-      }
-      if (this.d1 && retryId) await markWorkRetrySucceeded(this.d1, retryId);
-
-      return {
-        success: true,
-        record_type: "continuity_run",
-        record_id: run.run_id,
-        neon_written: true,
-      };
+      return await confirmWrite(readback, intent, this.d1, "continuity_run", run.run_id);
     } catch (err: any) {
-      if (this.d1 && retryId) await bumpWorkRetryAttempt(this.d1, retryId, err.message);
+      if (this.d1 && intent) await bumpWorkRetryAttempt(this.d1, intent.id, err.message);
       return {
         success: false,
         record_type: "continuity_run",
         record_id: run.run_id,
         neon_written: false,
-        retry_persisted: Boolean(this.d1 && retryId),
+        retry_persisted: Boolean(this.d1 && intent),
         error: err.message,
       };
     }
   }
 
-  /**
-   * Append a stage transition to the continuity run's stage_history.
-   * Returns false when no run matches runId — advancing a non-existent run
-   * must fail closed, never report a silent success.
-   */
+  /** Append a transition once, sharing the same fence as full run snapshots. */
   async appendStage(
     tenantId: string,
     runId: string,
@@ -519,45 +554,82 @@ export class ContinuityRunCanonicalWriter {
     scope?: { workId?: string }
   ): Promise<boolean> {
     if (!tenantId) return false;
-    const now = new Date().toISOString();
-    const workId = scope?.workId;
-
-    const rows = workId
-      ? await this.neonSql`
-          UPDATE spine.continuity_runs
-          SET current_stage = ${stage},
-              stage_history = stage_history || ${JSON.stringify([
-                {
-                  stage,
-                  entered_at: now,
-                  actor,
-                  outcome,
-                  metadata,
-                },
-              ])}::jsonb,
-              updated_at = ${now}
-          WHERE run_id = ${runId}
-            AND tenant_id = ${tenantId}
-            AND work_id = ${workId}
-          RETURNING run_id
-        `
-      : await this.neonSql`
-          UPDATE spine.continuity_runs
-          SET current_stage = ${stage},
-              stage_history = stage_history || ${JSON.stringify([
-                {
-                  stage,
-                  entered_at: now,
-                  actor,
-                  outcome,
-                  metadata,
-                },
-              ])}::jsonb,
-              updated_at = ${now}
-          WHERE run_id = ${runId}
-            AND tenant_id = ${tenantId}
-          RETURNING run_id
-        `;
-    return rows.length > 0;
+    const result = await this.writeStage({
+      tenant_id: tenantId,
+      run_id: runId,
+      stage,
+      actor,
+      outcome,
+      metadata,
+      work_id: scope?.workId,
+      entered_at: new Date().toISOString(),
+    });
+    return result.success;
   }
+
+  /** Internal retry seam: replay carries the original immutable timestamp/revision. */
+  async writeStage(
+    transition: CanonicalStageTransition,
+    replay?: WorkRetryIntent
+  ): Promise<WorkWriteResult> {
+    const intent = await resolveIntent(
+      this.d1,
+      "continuity_run",
+      transition.run_id,
+      transition.tenant_id,
+      transition,
+      replay,
+      "append_stage"
+    );
+    const revision = intent?.revision ?? 0;
+    const entry = JSON.stringify([
+      {
+        stage: transition.stage,
+        entered_at: transition.entered_at,
+        actor: transition.actor,
+        outcome: transition.outcome,
+        metadata: transition.metadata,
+      },
+    ]);
+    try {
+      await this.neonSql`
+        UPDATE spine.continuity_runs
+        SET current_stage = ${transition.stage},
+            stage_history = COALESCE(stage_history, '[]'::jsonb) || ${entry}::jsonb,
+            updated_at = ${transition.entered_at},
+            write_revision = ${revision}, write_intent_id = ${intent?.id ?? null}
+        WHERE run_id = ${transition.run_id} AND tenant_id = ${transition.tenant_id}
+          AND (${transition.work_id ?? null}::text IS NULL OR work_id = ${transition.work_id ?? null})
+          AND (write_revision < ${revision} OR (write_revision = 0 AND ${revision} = 0))
+      `;
+      const readback = await this.neonSql`
+        SELECT run_id, write_revision, write_intent_id FROM spine.continuity_runs
+        WHERE run_id = ${transition.run_id} AND tenant_id = ${transition.tenant_id}
+          AND (${transition.work_id ?? null}::text IS NULL OR work_id = ${transition.work_id ?? null})
+        LIMIT 1
+      `;
+      return await confirmWrite(readback, intent, this.d1, "continuity_run", transition.run_id);
+    } catch (err: any) {
+      if (this.d1 && intent) await bumpWorkRetryAttempt(this.d1, intent.id, err.message);
+      return {
+        success: false,
+        record_type: "continuity_run",
+        record_id: transition.run_id,
+        neon_written: false,
+        retry_persisted: Boolean(this.d1 && intent),
+        error: err.message,
+      };
+    }
+  }
+}
+
+export interface CanonicalStageTransition {
+  tenant_id: string;
+  run_id: string;
+  work_id?: string;
+  stage: string;
+  actor: string;
+  entered_at: string;
+  outcome?: string;
+  metadata?: Record<string, unknown>;
 }

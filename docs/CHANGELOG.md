@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-28 — Checkpoint consolidated release repairs
+
+- Repair durable onboarding registration, authorized all-domain navigation, pending-action resume/cancellation, canonical replay fencing and goal provenance; close the traced private Knowledge/readback boundaries and bound MCP request admission.
+- Replace false-green verification paths with explicit fixture/smoke evidence and required local storage proof. Preserve production-only rollout, managed network policy and one final dev push.
+- Proof at the founder-requested local checkpoint: 80 required storage tests, 243 release/evidence tests, 1,250 governed tests (201 optional Pipeline skips), 441 Marketing tests/build, 134 Knowledge tests and five production dry-run bundles. Final combined runtime/Web/browser acceptance is still in progress. [Checkpoint evidence and migration requirements](evidence/2026-10-28/consolidated-release-readiness.md). No publication or live schema change. Path: SPINE-AUTH → SPINE-WORK → SPINE-GOV → SPINE-MEM → SPINE-VERIFY → SPINE-OPS.
+
 ## 2026-10-28 — Repair revocation persistence and duplicate workspace search
 
 - Persist connection revocation using the checked-in D1 status constraint so revoked connections cannot continue through bound-sync admission. Exercise both signed event types against the actual migrations, including replay and tenant/provider isolation.

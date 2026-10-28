@@ -105,6 +105,7 @@ head_sampling_rate = 0.1
 name = "spineworkspace-gateway-dev"
 
 [vars]
+CANONICAL_REGISTRATION_TARGET = "hyperdrive:41b0649f6f274b589bccc9d2e6690637:platform.tenants:v1"
 OAUTH_ISSUER = "https://auth.spineworkspace.com"
 OAUTH_RESOURCE = "https://mcp.spineworkspace.com"
 ENVIRONMENT = "dev"
@@ -343,6 +344,7 @@ routes = [
 ]
 
 [env.test.vars]
+CANONICAL_REGISTRATION_TARGET = "hyperdrive:833d7d40b45b4c529fd98e43cadbe4fa:platform.tenants:v1"
 OAUTH_ISSUER = "https://auth.test.spineworkspace.com"
 OAUTH_RESOURCE = "https://mcp.test.spineworkspace.com"
 AUTH_ISSUER = "https://auth.test.spineworkspace.com"
@@ -590,6 +592,10 @@ routes = [
 ]
 
 [env.prod.vars]
+# Nonsecret registration target identity. Keep in sync with the Hyperdrive
+# binding and bump the tenant schema revision if its registration contract changes.
+# A fresh binding/runtime still revalidates a completed registration.
+CANONICAL_REGISTRATION_TARGET = "hyperdrive:41b0649f6f274b589bccc9d2e6690637:platform.tenants:v1"
 OAUTH_ISSUER = "https://auth.spineworkspace.com"
 OAUTH_RESOURCE = "https://mcp.spineworkspace.com"
 ENVIRONMENT = "prod"

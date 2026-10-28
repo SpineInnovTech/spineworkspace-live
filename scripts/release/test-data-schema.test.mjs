@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { execFileSync } from "node:child_process";
@@ -7,9 +8,15 @@ import { compileTestOnboardingSchema } from "./test-onboarding-schema.mjs";
 import { compileTestDataSchema } from "./test-data-schema.mjs";
 
 test("data schema compilation works from the Pipeline test runner directory", () => {
-  const result = execFileSync(process.execPath, ["--input-type=module", "-e",
-    `import { compileTestDataSchema } from ${JSON.stringify(new URL("./test-data-schema.mjs", import.meta.url).href)}; console.log(compileTestDataSchema('canonical').sha256);`],
-    { cwd: fileURLToPath(new URL("../../services/pipeline/", import.meta.url)), encoding: "utf8" });
+  const result = execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `import { compileTestDataSchema } from ${JSON.stringify(new URL("./test-data-schema.mjs", import.meta.url).href)}; console.log(compileTestDataSchema('canonical').sha256);`,
+    ],
+    { cwd: fileURLToPath(new URL("../../services/pipeline/", import.meta.url)), encoding: "utf8" }
+  );
   assert.equal(result.trim(), compileTestDataSchema("canonical").sha256);
 });
 
@@ -84,4 +91,67 @@ test("canonical bootstrap creates resolution, history, graph and outbox without 
   } finally {
     db.close();
   }
+});
+
+test("fresh operational Work schema matches additive migrations and preserves monotonic intent identity", () => {
+  const fresh = new DatabaseSync(":memory:");
+  const upgraded = new DatabaseSync(":memory:");
+  try {
+    fresh.exec(compileTestDataSchema("operational").sql);
+    upgraded.exec(
+      readFileSync(
+        new URL("../../sql-migrations/103_work_canonical_retry_outbox.sql", import.meta.url),
+        "utf8"
+      )
+    );
+    upgraded.exec(
+      readFileSync(
+        new URL("../../sql-migrations/109_work_retry_revisions.sql", import.meta.url),
+        "utf8"
+      )
+    );
+    const columns = (database, table) =>
+      database
+        .prepare(`PRAGMA table_info(${table})`)
+        .all()
+        .map(({ name, type, notnull, dflt_value, pk }) => ({ name, type, notnull, dflt_value, pk }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    for (const table of ["pipeline_work_write_revisions", "pipeline_work_retry_events"]) {
+      assert.deepEqual(columns(fresh, table), columns(upgraded, table));
+    }
+    fresh.exec("INSERT INTO pipeline_work_write_revisions(intent_id) VALUES('first'),('second')");
+    assert.deepEqual(
+      fresh
+        .prepare("SELECT revision FROM pipeline_work_write_revisions ORDER BY revision")
+        .all()
+        .map((row) => row.revision),
+      [1, 2]
+    );
+    fresh.exec(`INSERT INTO pipeline_work_retry_events(id,tenant_id,record_type,record_id,payload,created_at,revision)
+      VALUES('first','tenant-a','work','work-a','{}','now',1)`);
+    assert.throws(
+      () =>
+        fresh.exec(`INSERT INTO pipeline_work_retry_events(id,tenant_id,record_type,record_id,payload,created_at,revision)
+      VALUES('other','tenant-a','work','work-a','{}','now',1)`),
+      /UNIQUE/
+    );
+  } finally {
+    fresh.close();
+    upgraded.close();
+  }
+});
+
+
+test("fresh private Knowledge source schema matches migration028 without inferred ownership",()=>{
+  const fresh=new DatabaseSync(":memory:"); const upgraded=new DatabaseSync(":memory:");
+  try {
+    fresh.exec(compileTestDataSchema("operational").sql);
+    upgraded.exec(readFileSync(new URL("../../sql-migrations/d1/0001_unified_schema.sql",import.meta.url),"utf8"));
+    upgraded.exec("INSERT INTO ai_conversations(id,tenant_id,user_id,title) VALUES('legacy','tenant-a','actor-a','Legacy')");
+    upgraded.exec(readFileSync(new URL("../../sql-migrations/d1/028_knowledge_private_scopes.sql",import.meta.url),"utf8"));
+    const columns=(db,table)=>db.prepare(`PRAGMA table_info(${table})`).all().map(({name,type,notnull,dflt_value,pk})=>({name,type,notnull,dflt_value,pk})).sort((a,b)=>a.name.localeCompare(b.name));
+    for(const table of ["ai_conversations","ai_messages","ai_memories","triage_results","files","file_versions","file_embeddings","document_chunks","extraction_feedback"]){assert.deepEqual(columns(fresh,table),columns(upgraded,table));}
+    assert.equal(upgraded.prepare("SELECT workspace_id FROM ai_conversations WHERE id='legacy'").get().workspace_id,null);
+    assert.equal(fresh.prepare("SELECT count(*) n FROM ai_conversations").get().n,0);
+  } finally {fresh.close();upgraded.close();}
 });

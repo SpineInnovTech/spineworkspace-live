@@ -43,7 +43,73 @@ function creates(root, path, tables) {
   );
 }
 
-export function compileTestDataSchema(kind, root = fileURLToPath(new URL("../../", import.meta.url))) {
+// Fresh-only CREATE form of the separately reviewed additive migration. Existing
+// baseline ledgers must use migration027 after schema inventory, not this bootstrap.
+function freshActionLedger(root) {
+  const source = "sql-migrations/d1/027_workbench_action_ledger.sql";
+  const additions = [
+    ...read(root, source).matchAll(/^ALTER TABLE action_runs ADD COLUMN ([a-z_]+ TEXT);$/gm),
+  ].map((match) => match[1]);
+  if (additions.length !== 3)
+    throw new Error("Review changed action ledger migration before compiling the fresh schema");
+  return creates(root, source, [
+    "situations",
+    "action_proposals",
+    "action_runs",
+    "action_audit",
+  ]).replace(
+    "CREATE TABLE IF NOT EXISTS action_runs (",
+    `CREATE TABLE IF NOT EXISTS action_runs (\n  ${additions.join(",\n  ")},`
+  );
+}
+
+// Fresh schemas fold the additive columns into CREATE. Existing databases use
+// migration109; replaying bootstrap CREATEs is not a substitute for migration.
+function freshWorkRetry(root) {
+  const source = "sql-migrations/109_work_retry_revisions.sql";
+  const migration = read(root, source);
+  const additions = [
+    ...migration.matchAll(/^ALTER TABLE pipeline_work_retry_events ADD COLUMN ([^;]+);$/gm),
+  ].map((match) => match[1]);
+  const revisionIndex = migration.match(
+    /CREATE UNIQUE INDEX IF NOT EXISTS idx_work_retry_revision[^;]+;/
+  )?.[0];
+  if (additions.length !== 2 || !revisionIndex)
+    throw new Error("Review changed Work retry migration before compiling the fresh schema");
+  return [
+    creates(root, source, ["pipeline_work_write_revisions"]),
+    creates(root, "sql-migrations/103_work_canonical_retry_outbox.sql", [
+      "pipeline_work_retry_events",
+    ]).replace(
+      "CREATE TABLE IF NOT EXISTS pipeline_work_retry_events (",
+      `CREATE TABLE IF NOT EXISTS pipeline_work_retry_events (\n  ${additions.join(",\n  ")},`
+    ),
+    revisionIndex,
+  ].join("\n");
+}
+
+// Fresh source tables incorporate reviewed migration028 without inferring legacy
+// ownership. Existing tables require target-shape review and the additive migration.
+function freshPrivateKnowledge(root) {
+  const source = "sql-migrations/d1/028_knowledge_private_scopes.sql";
+  const migration = read(root, source);
+  let schema = creates(root, "sql-migrations/d1/0001_unified_schema.sql", [
+    "ai_conversations", "ai_messages", "ai_memories", "ai_sessions", "ai_session_memories",
+    "files", "file_versions", "file_embeddings", "document_chunks",
+  ]);
+  const additions = [...migration.matchAll(/^ALTER TABLE (ai_conversations|ai_memories) ADD COLUMN ([^;]+);$/gm)];
+  if (additions.length !== 4) throw new Error("Review changed Knowledge private scope migration before compiling the fresh schema");
+  for (const [, table, column] of additions) {
+    schema = schema.replace(`CREATE TABLE IF NOT EXISTS ${table} (`, `CREATE TABLE IF NOT EXISTS ${table} (\n  ${column},`);
+  }
+  const indexes=[...migration.matchAll(/CREATE INDEX IF NOT EXISTS idx_ai_(?:conversations_private_scope|memories_private_scope)[^;]+;/g)].map(m=>m[0]);
+  return schema + "\n" + creates(root, source, ["triage_results", "extraction_feedback"]) + "\n" + indexes.join("\n");
+}
+
+export function compileTestDataSchema(
+  kind,
+  root = fileURLToPath(new URL("../../", import.meta.url))
+) {
   const outbox = creates(root, OUTBOX_SOURCE, ["pipeline_outbox_events"]);
   let sql;
   if (kind === "canonical") {
@@ -59,14 +125,14 @@ export function compileTestDataSchema(kind, root = fileURLToPath(new URL("../../
     }
     sql = [
       read(root, "sql-migrations/d1/026_org_memory_current.sql"),
+      freshActionLedger(root),
+      freshPrivateKnowledge(root),
       creates(root, "services/pipeline/migrations/0004_memory_promotion_audit.sql", [
         "memory_promotion_audit",
       ]),
       outbox,
       domains,
-      creates(root, "sql-migrations/103_work_canonical_retry_outbox.sql", [
-        "pipeline_work_retry_events",
-      ]),
+      freshWorkRetry(root),
       creates(root, "sql-migrations/008_d1_edge_cache.sql", ["entity360_cache"]),
       creates(root, "services/pipeline/migrations/0010_canonical_spine.sql", [
         "pipeline_quarantine",

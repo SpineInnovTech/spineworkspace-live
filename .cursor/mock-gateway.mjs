@@ -992,6 +992,42 @@ const server = createServer(async (req, res) => {
 
   // Capability schemas/target are resolved by the actual governed harness.
   // Never invent an activated capability when that harness is unavailable.
+  if (url.pathname === "/api/v1/workbench/capability-plans" && req.method === "GET") {
+    if (!identity?.tenant_id || !identity.workspace_id) {
+      json(res, 401, { error: "authentication_required" });
+      return;
+    }
+    const capabilityId = url.searchParams.get("capabilityId");
+    const viewId = url.searchParams.get("viewId");
+    if (!capabilityId || !viewId || [...url.searchParams.keys()].some((key) =>
+      !["capabilityId", "viewId", "entityId", "cursor"].includes(key) || url.searchParams.getAll(key).length !== 1)) {
+      json(res, 400, { error: "invalid_request" });
+      return;
+    }
+    // Only the actual governed fixture identity can read its signed D1 ledger.
+    // Synthetic browser sessions never acquire authority by using this endpoint.
+    if (identity.tenant_id === "tenant-a" && capabilityId === GOVERNED_SALESFORCE_CAPABILITY) {
+      if (await governedGatewayReachable()) {
+        await forwardWorkbenchToGovernedGateway(req, res, url.pathname, url.search, "");
+      } else {
+        json(res, 503, { error: "capability_authority_unavailable" });
+      }
+      return;
+    }
+    // Descriptor-only browser fixtures have no persisted execution authority.
+    // Do not erase a previously staged legacy mock plan by claiming empty history.
+    if ([...CAPABILITY_PLANS.values()].some((plan) => plan.capabilityId === capabilityId)) {
+      json(res, 409, { error: "fixture_plan_history_unavailable" });
+      return;
+    }
+    json(res, 200, {
+      scope: { tenantId: identity.tenant_id, workspaceId: identity.workspace_id, principalId: identity.user.id },
+      activeContext: { viewId, ...(url.searchParams.has("entityId") ? { entityId: url.searchParams.get("entityId") } : {}) },
+      plans: [], truncated: false, nextCursor: null, fixture: true,
+    });
+    return;
+  }
+
   if (url.pathname === "/api/v1/workbench/capabilities/resolve" && req.method === "POST") {
     if (!identity?.tenant_id) { json(res, 401, { error: "authentication_required" }); return; }
     let body = "";

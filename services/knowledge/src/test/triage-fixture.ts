@@ -1,17 +1,18 @@
 import { DatabaseSync } from "node:sqlite";
+import { createHash } from "node:crypto";
 import { vi } from "vitest";
 
 // Minimal local contract fixture: no claim that a deployed D1 has this table.
 export const TRIAGE_FIXTURE_SCHEMA = `
 CREATE TABLE tenant_users(id TEXT PRIMARY KEY, principal_id TEXT, tenant_id TEXT, status TEXT, role TEXT);
 CREATE TABLE workspaces(id TEXT PRIMARY KEY, tenant_id TEXT);
-CREATE TABLE ai_conversations(id TEXT PRIMARY KEY, tenant_id TEXT, user_id TEXT, status TEXT, expires_at TEXT);
+CREATE TABLE ai_conversations(id TEXT PRIMARY KEY, tenant_id TEXT, user_id TEXT, status TEXT, expires_at TEXT, workspace_id TEXT, metadata TEXT);
 CREATE TABLE triage_results(id TEXT PRIMARY KEY, platform TEXT, message_id TEXT,
- approval_status TEXT, content TEXT, metadata TEXT, approved_by TEXT, approved_at TEXT, updated_at TEXT);
+ approval_status TEXT, content TEXT, metadata TEXT, approved_by TEXT, approved_at TEXT, updated_at TEXT, created_at TEXT DEFAULT '2026-01-01');
 INSERT INTO tenant_users VALUES ('membership-a','user-a','tenant-a','active','member');
 INSERT INTO workspaces VALUES ('workspace-a','tenant-a');
-INSERT INTO ai_conversations VALUES ('conversation-a','tenant-a','user-a','archived','2099-01-01T00:00:00Z');
-INSERT INTO triage_results VALUES ('triage-a','ai_conversation','conversation-a','pending','synthetic source',
+INSERT INTO ai_conversations VALUES ('conversation-a','tenant-a','user-a','archived','2099-01-01T00:00:00Z','workspace-a','{}');
+INSERT INTO triage_results(id,platform,message_id,approval_status,content,metadata,approved_by,approved_at,updated_at) VALUES ('triage-a','ai_conversation','conversation-a','pending','synthetic source',
  '{"tenant_id":"tenant-a","user_id":"user-a","conversation_id":"conversation-a","workspace_id":"workspace-a"}',NULL,NULL,'2026-01-01T00:00:00Z');
 `;
 
@@ -41,12 +42,17 @@ export function sqliteFixture() {
   return {
     db, send, DB,
     beforeUpdate: (hook: () => void) => { beforeUpdate = hook; },
-    env: { DB, TASKS_QUEUE: { send }, DATABASE_URL: "", ENVIRONMENT: "test", GATEWAY_CONNECTOR_AUTH_SECRET: "fixture-private-assertion" },
+    env: { DB: DB as unknown as D1Database, TASKS_QUEUE: { send }, DATABASE_URL: "", ENVIRONMENT: "test", GATEWAY_CONNECTOR_AUTH_SECRET: "fixture-private-assertion" },
     row: () => db.prepare("SELECT * FROM triage_results WHERE id='triage-a'").get() as Record<string, unknown>,
   };
 }
 
-export function decisionRequest(path = "/v1/knowledge/triage/triage-a", body: unknown = { action: "approve" }, headers: Record<string, string> = {}) {
+export function fixtureReviewRevision(row?: Record<string,unknown>): string {
+  const initial = row ?? {id:"triage-a",platform:"ai_conversation",message_id:"conversation-a",approval_status:"pending",content:"synthetic source",metadata:'{"tenant_id":"tenant-a","user_id":"user-a","conversation_id":"conversation-a","workspace_id":"workspace-a"}',updated_at:"2026-01-01T00:00:00Z"};
+  return "triage-v1:" + createHash("sha256").update(JSON.stringify([initial.id,initial.platform,initial.message_id,initial.approval_status,initial.content,initial.metadata,initial.updated_at])).digest("hex");
+}
+
+export function decisionRequest(path = "/v1/knowledge/triage/triage-a", body: unknown = { action: "approve", expected_revision: fixtureReviewRevision() }, headers: Record<string, string> = {}) {
   return new Request("https://knowledge.internal" + path, { method: "PATCH", headers: {
     "content-type": "application/json", "x-tenant-id": "tenant-a", "x-user-id": "user-a", "x-workspace-id": "workspace-a",
     "cf-worker": "spineworkspace-gateway", "x-iw-gateway-auth": "fixture-private-assertion", ...headers,

@@ -1,5 +1,16 @@
 # Traceability Map — SpineWorkspace
 
+## 2026-10-28 Consolidated repair checkpoint
+
+[Consolidated evidence](evidence/2026-10-28/consolidated-release-readiness.md):
+**Proven locally** for the recorded focused onboarding, navigation, pending-action,
+storage, Knowledge and protocol repairs. Final combined validation and source
+integration remain **In progress**. The founder requested a local checkpoint
+before the remaining work; this does not create a per-fix CI push. Production
+schemas, publication, real identity/host outcomes and return/resume remain
+**Blocked** until their documented acceptance gates are proven. No domain is
+fixed as the proving ground, and the retired TEST Worker fleet is not required.
+
 ## 2026-10-28 Promotion review repairs
 
 [Revocation and search evidence](evidence/2026-10-28/promotion-review-blockers.md): **Proven locally** for migration-backed connection revocation, replay/isolation and denied bound sync, plus a single accessible shell-owned search dialog. The required CI gates include these regressions. PR #694 and its dev merge have successful CircleCI gates; the new review repair needs its own CI before promotion PR #693 proceeds. Production publication and real identity/host outcome/resume acceptance remain **Blocked**. No live resources changed in this repair.

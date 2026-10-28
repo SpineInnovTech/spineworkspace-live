@@ -14,6 +14,9 @@ pnpm --filter @spineworkspace/hermes typecheck
 pnpm --filter @spineworkspace/connector typecheck
 pnpm --filter @spineworkspace/mcp-connector typecheck
 pnpm --filter @spineworkspace/knowledge typecheck
+pnpm --filter @spineworkspace/intelligence typecheck
+pnpm --filter @spineworkspace/pipeline typecheck
+pnpm --filter @spineworkspace/spine typecheck
 pnpm --filter @spineworkspace/knowledge test
 loader_tests=(
   src/connection-webhook.integration.test.ts
@@ -33,9 +36,15 @@ pnpm --filter @spineworkspace/agent-runtime exec vitest run \
 node --test services/iw-agent-runtime/src/ecosystem/continuity-grounding.test.ts \
   services/iw-agent-runtime/src/ecosystem/supermemory-recall.test.ts
 pnpm --filter @spineworkspace/gateway exec vitest run \
+  src/canonical-registration-intent.test.ts src/canonical-registration.test.ts \
+  src/external-workspace.test.ts src/initial-data.test.ts src/universal-entry-gateway.test.ts \
+  src/workbench-pending-plans.integration.test.ts \
   src/host-execution.test.ts src/host-execution-claim.test.ts src/agent-runtime-forwarding.test.ts \
   src/knowledge-triage-forwarding.test.ts \
   src/mcp-endpoint-metadata.test.ts \
   src/auth-app-environment.test.ts \
   src/workbench-governed-execution.test.ts src/workbench-proof-echo-governed.integration.test.ts \
   src/workbench-capability-runtime-discovery.integration.test.ts src/workbench-capabilities.test.ts
+pnpm --filter @spineworkspace/mcp-connector exec vitest run src/json-admission.test.ts src/knowledge-authority-forwarding.test.ts
+pnpm --filter @spineworkspace/intelligence exec vitest run src/think/private-recall-boundary.test.ts
+node scripts/verification/check-storage.mjs

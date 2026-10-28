@@ -117,6 +117,7 @@ describe("Workbench approve enters Govern → Hermes → Connector", () => {
   it("updates the provider through the governed chain and does not call Nango", async () => {
     const execution = {
       version: "workbench-capability-plan.v1" as const,
+      tenantId: TENANT, workspaceId: WORKSPACE,
       capabilityId: "salesforce.account.update",
       runtimeManifestVersion: manifestVersion(),
       adapter: "nango" as const,

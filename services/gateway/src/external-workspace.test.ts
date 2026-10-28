@@ -126,6 +126,17 @@ describe.skipIf(!DatabaseSync)("provisionExternalWorkspace", () => {
     expect(raw.prepare("SELECT COUNT(*) AS n FROM workspaces").get()).toEqual({ n: 1 });
   });
 
+  it("preserves an existing primary workspace without creating a replacement", async () => {
+    const { raw, db } = sqliteDb();
+    raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, created_at, updated_at)
+      VALUES ('existing-member', 'existing-tenant', 'existing-member', 'member@example.test', 'Member', 'member', 'active', 'x', 'x');
+      INSERT INTO workspaces (id, tenant_id, name, created_at, updated_at)
+      VALUES ('original-workspace', 'existing-tenant', 'Original', 'x', 'x')`);
+    expect(await provisionExternalWorkspace(db, { userId: "existing-member", email: "member@example.test" }))
+      .toMatchObject({ tenantId: "existing-tenant", workspaceId: "original-workspace", role: "member", created: false });
+    expect(raw.prepare("SELECT COUNT(*) AS count FROM workspaces").get()).toEqual({ count: 1 });
+  });
+
   it("backfills a workspace for a tenant provisioned before the workspaces write existed", async () => {
     const { raw, db } = sqliteDb();
     raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, created_at, updated_at)

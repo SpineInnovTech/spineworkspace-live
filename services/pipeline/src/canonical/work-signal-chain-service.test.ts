@@ -23,7 +23,11 @@ function makeCapturingNeonSql() {
     const q = strings.join("?");
     queries.push({ sql: q, values });
     // Canonical writers read back the row after INSERT to confirm it landed.
-    return Promise.resolve(q.includes("SELECT") ? [{ ok: 1 }] : ([] as Record<string, unknown>[]));
+    return Promise.resolve(
+      q.includes("SELECT")
+        ? [{ ok: 1, write_revision: 0, write_intent_id: null }]
+        : ([] as Record<string, unknown>[])
+    );
   };
   return { sql: handler as any, queries };
 }

@@ -26,7 +26,7 @@ function loadGovernedSessionJwt(): string {
 test.describe("Workbench Salesforce governed approve (mock→governed proxy)", () => {
   test.skip(!governed, "Set PLAYWRIGHT_GOVERNED=1 to run governed browser path");
 
-  test("fixture Salesforce skill propose → approve → memory displays fixture closure", async ({
+  test("fixture Salesforce skill propose → reload → approve → memory displays fixture closure", async ({
     page,
     context,
   }) => {
@@ -65,9 +65,24 @@ test.describe("Workbench Salesforce governed approve (mock→governed proxy)", (
     const testId = await approveButton.getAttribute("data-testid");
     expect(testId).toMatch(/^approve-plan-wcp_/);
 
+    // A reload must restore this exact signed proposal from the governed D1
+    // ledger; neither a fresh proposal nor browser persistence may substitute.
+    const pendingRead = page.waitForResponse(response =>
+      response.request().method() === "GET" &&
+      new URL(response.url()).pathname === "/api/v1/workbench/capability-plans" &&
+      new URL(response.url()).searchParams.get("capabilityId") === "salesforce.account.update");
+    await page.reload();
+    const pendingResponse = await pendingRead;
+    expect(pendingResponse.status()).toBe(200);
+    expect((await pendingResponse.json()).plans.map((plan: { id: string }) => `approve-plan-${plan.id}`)).toContain(testId);
+    await page.waitForLoadState("networkidle");
+    const restoredTools = page.getByRole("group", { name: "Work context tools", exact: true });
+    await restoredTools.locator("summary").click();
+    await expect(page.getByTestId(testId!)).toBeEnabled();
+
     const [approvalResponse] = await Promise.all([
       page.waitForResponse(response => response.request().method() === "POST" && /\/capability-plans\/[^/]+\/approve$/.test(new URL(response.url()).pathname)),
-      approveButton.click(),
+      page.getByTestId(testId!).click(),
     ]);
     expect(approvalResponse.status()).toBe(200);
     const approval = await approvalResponse.json();

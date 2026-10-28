@@ -42,6 +42,7 @@ import { proxyContinuityRunRead } from "./continuity-run-proxy";
 import { SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import {
   findTenantPrimaryWorkspaceId,
+  ensurePrimaryWorkspace,
   listPrincipalMemberships,
   provisionExternalWorkspace,
 } from "./external-workspace";
@@ -133,7 +134,8 @@ import {
   resolveRequestAuthority,
   type AuthorityOk,
 } from "./request-authority";
-import { ensureCanonicalTenant, persistManualWorkCanonical } from "./canonical-registration";
+import { persistManualWorkCanonical } from "./canonical-registration";
+import { scheduleCanonicalTenantRegistration } from "./canonical-registration-intent";
 import { handleContinuityStatus } from "./continuity-status";
 import {
   injectTraceContextToHeaders,
@@ -290,6 +292,7 @@ export interface Env {
   CLERK_SECRET_KEY?: string | { get(): Promise<string> };
   /** Hyperdrive pool to the Neon Business Context Spine (TCP Postgres). */
   HYPERDRIVE?: Hyperdrive;
+  CANONICAL_REGISTRATION_TARGET?: string;
   /**
    * Comma-separated tenant ids of the internal company (IW). Only these may
    * ever be served internal-only domains (brandstore, orgmemory, docs, admin…).
@@ -1488,9 +1491,8 @@ async function routeKnowledgeRequest(request: Request, env: Env): Promise<Respon
   internalHeaders.delete("cf-worker");
   internalHeaders.delete("x-iw-gateway-auth");
   const gatewayAssertion = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
-  if (!gatewayAssertion && request.method === "PATCH" &&
-    /^\/api\/v1\/knowledge\/triage\/[^/]+$/.test(new URL(request.url).pathname)) {
-    return Response.json({ error: "Triage authority is unavailable", code: "AUTHORITY_UNAVAILABLE" }, { status: 503 });
+  if (!gatewayAssertion) {
+    return Response.json({ error: "Knowledge authority is unavailable", code: "AUTHORITY_UNAVAILABLE" }, { status: 503 });
   }
   if (gatewayAssertion) {
     internalHeaders.set("cf-worker", "spineworkspace-gateway");
@@ -1501,7 +1503,11 @@ async function routeKnowledgeRequest(request: Request, env: Env): Promise<Respon
   let rewrittenPath = url.pathname;
 
   // Gateway /api/v1/knowledge/* compatibility for knowledge worker path contracts.
-  if (rewrittenPath === "/api/v1/knowledge/search") {
+  if (/^\/api\/v1\/knowledge\/conversations(?:\/|$)/.test(rewrittenPath)) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/knowledge/conversations", "/iq/conversations");
+  } else if (/^\/api\/v1\/knowledge\/private-memories(?:\/|$)/.test(rewrittenPath)) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/knowledge/private-memories", "/iq/memories");
+  } else if (rewrittenPath === "/api/v1/knowledge/search") {
     rewrittenPath = "/knowledge/search";
   } else if (rewrittenPath === "/api/v1/knowledge/sessions") {
     rewrittenPath = "/knowledge/search/sessions";
@@ -2840,16 +2846,27 @@ const handler = {
         });
       }
       if (profileTenantId) {
-        const existingWorkspaceId = env.DB
-          ? await findTenantPrimaryWorkspaceId(env.DB, profileTenantId).catch(() => null)
-          : null;
-        if (env.DB && existingWorkspaceId) {
+        if (!env.DB) {
+          return Response.json({ error: "workspace_store_unavailable", retryable: true }, {
+            status: 503,
+            headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": corsOrigin },
+          });
+        }
+        let existingWorkspaceId: string;
+        try {
+          existingWorkspaceId = await ensurePrimaryWorkspace(env.DB, profileTenantId, new Date().toISOString());
           await ensureBaseWorkbench(env.DB, profileTenantId, existingWorkspaceId);
+        } catch {
+          return Response.json({ error: "workspace_provisioning_failed", retryable: true }, {
+            status: 503,
+            headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": corsOrigin },
+          });
         }
         // Backfill: tenants onboarded before canonical registration existed.
-        const canonicalTenant = await ensureCanonicalTenant(env.HYPERDRIVE, {
-          tenantId: profileTenantId,
-        });
+        const canonicalTenant = await scheduleCanonicalTenantRegistration(
+          env.DB, env.HYPERDRIVE, profileTenantId, env.CANONICAL_REGISTRATION_TARGET,
+          typeof ctx?.waitUntil === "function" ? (work) => ctx.waitUntil(work) : undefined
+        );
         return new Response(
           JSON.stringify({
             tenant_id: profileTenantId,
@@ -2900,9 +2917,10 @@ const handler = {
         workspace.tenantId,
         workspace.workspaceId
       );
-      const canonicalTenant = await ensureCanonicalTenant(env.HYPERDRIVE, {
-        tenantId: workspace.tenantId,
-      });
+      const canonicalTenant = await scheduleCanonicalTenantRegistration(
+        env.DB, env.HYPERDRIVE, workspace.tenantId, env.CANONICAL_REGISTRATION_TARGET,
+        typeof ctx?.waitUntil === "function" ? (work) => ctx.waitUntil(work) : undefined
+      );
       return new Response(
         JSON.stringify({
           tenant_id: workspace.tenantId,
@@ -2989,13 +3007,10 @@ const handler = {
         if (!entryMembership) return entryError("membership_required", 403);
       }
       if (entryTenantId && resolvedHostAdapter == null) {
-        // Idempotent backfill of the canonical tenant (memoised per isolate);
-        // never delays or fails the entry decision.
-        const canonicalBackfill = ensureCanonicalTenant(env.HYPERDRIVE, {
-          tenantId: entryTenantId,
-        }).then(() => undefined);
-        if (typeof ctx?.waitUntil === "function") ctx.waitUntil(canonicalBackfill);
-        else await canonicalBackfill;
+        await scheduleCanonicalTenantRegistration(
+          env.DB, env.HYPERDRIVE, entryTenantId, env.CANONICAL_REGISTRATION_TARGET,
+          typeof ctx?.waitUntil === "function" ? (work) => ctx.waitUntil(work) : undefined
+        );
       }
       const entry = await buildEntryDecision(
         env.DB,
@@ -3112,7 +3127,7 @@ const handler = {
     // Workspace scope is server-resolved (same rule as /workbench/actor). A
     // caller-supplied x-workspace-id is only a signal that scope is needed.
     if (request.headers.has("x-workspace-id") || profileTeamId || profileOrgId ||
-      (request.method === "PATCH" && /^\/api\/v1\/knowledge\/triage\/[^/]+$/.test(url.pathname))) {
+      (ROUTES.find(([prefix]) => url.pathname.startsWith(prefix))?.[1] === "KNOWLEDGE")) {
       const workspaceId = await resolveWorkspaceScope();
       if (!workspaceId) return workspaceUnresolvedResponse();
       enrichedHeaders.set("x-workspace-id", workspaceId);
@@ -3254,6 +3269,12 @@ const handler = {
     if (url.pathname === "/api/v1/workspace/initial-data") {
       const workspaceId = await resolveWorkspaceScope();
       if (!workspaceId) return workspaceUnresolvedResponse();
+      // Return visits resume a durable pending registration without delaying
+      // authorized edge data on a PostgreSQL connection.
+      if (!resolvedHostAdapter) await scheduleCanonicalTenantRegistration(
+        env.DB, env.HYPERDRIVE, tenantId, env.CANONICAL_REGISTRATION_TARGET,
+        typeof ctx?.waitUntil === "function" ? (work) => ctx.waitUntil(work) : undefined
+      );
       const response = await routeInitialData(enrichedRequest, env, { tenantId, workspaceId, userId: user.id });
       const corsResponse = new Response(response.body, response);
       corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
@@ -3388,11 +3409,13 @@ const handler = {
       url.pathname.startsWith("/api/v1/workbench/action-audit") ||
       url.pathname === "/api/v1/workbench/diagnostics/governed-live-proof"
     ) {
+      const capabilityWorkspaceId = await resolveWorkspaceScope();
+      if (!capabilityWorkspaceId) return workspaceUnresolvedResponse();
       const capabilityResponse = await routeWorkbenchCapabilityRequest(enrichedRequest, env, {
         tenantId,
         userId: user.id,
         role: profile?.role || "member",
-        workspaceId: profileTeamId || profileOrgId || undefined,
+        workspaceId: capabilityWorkspaceId,
       });
       if (capabilityResponse) {
         const corsCapability = new Response(capabilityResponse.body, capabilityResponse);

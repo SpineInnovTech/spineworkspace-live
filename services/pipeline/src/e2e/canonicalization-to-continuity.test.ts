@@ -45,7 +45,7 @@ function makeNeonSql() {
       "SPINE.CONTINUITY_RUNS",
     ];
     if (query.startsWith("SELECT") && READBACK_TABLES.some((t) => query.includes(t)))
-      return Promise.resolve([{ ok: 1 }] as any[]);
+      return Promise.resolve([{ ok: 1, write_revision: 0, write_intent_id: null }] as any[]);
     if (query.startsWith("SELECT")) return Promise.resolve([] as any[]);
     return Promise.resolve([] as any[]);
   };
@@ -276,7 +276,11 @@ describe("E2E: Canonicalization-to-Continuity", () => {
       const q = strings.join("?").replace(/\s+/g, " ").trim();
       queries.push(q);
       // Post-write readback must see the row for the write to confirm.
-      return Promise.resolve(q.startsWith("SELECT") ? [{ ok: 1 }] : ([] as any[]));
+      return Promise.resolve(
+        q.startsWith("SELECT")
+          ? [{ ok: 1, write_revision: 0, write_intent_id: null }]
+          : ([] as any[])
+      );
     }) as any;
 
     // KPI breach → Signal (link created as 'signal_created').

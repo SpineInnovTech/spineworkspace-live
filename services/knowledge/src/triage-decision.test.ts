@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "./index";
-import { decisionRequest, sqliteFixture } from "./test/triage-fixture";
+import { decisionRequest, sqliteFixture, fixtureReviewRevision } from "./test/triage-fixture";
+vi.mock("cloudflare:workers", () => ({ DurableObject: class {} }));
 
 const fixtures: ReturnType<typeof sqliteFixture>[] = [];
 function fixture() { const f = sqliteFixture(); fixtures.push(f); return f; }
 async function call(f: ReturnType<typeof fixture>, action = "approve", path = "/v1/knowledge/triage/triage-a") {
-  return worker.fetch(decisionRequest(path, { action }), f.env as any);
+  return worker.fetch(decisionRequest(path, { action, expected_revision: fixtureReviewRevision(f.row()) }), f.env as any);
 }
 beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn(() => { throw new Error("External requests are forbidden"); }));
@@ -21,12 +22,12 @@ describe("Triage source-consent authority and atomic decisions (real SQLite)", (
     const run = vi.fn();
     const response = await worker.fetch(new Request("https://knowledge.internal/v1/triage/run", {
       method: "POST", headers: { "content-type": "application/json", "x-tenant-id": "tenant-a",
-        "x-user-id": "user-a", "cf-worker": "spineworkspace-gateway", "x-iw-gateway-auth": "fixture-private-assertion" },
+        "x-user-id": "user-a", "x-workspace-id": "workspace-a", "cf-worker": "spineworkspace-gateway", "x-iw-gateway-auth": "fixture-private-assertion" },
       body: JSON.stringify({ type: "hourly" }),
     }), { ...f.env, AI: { run } } as any);
     expect(response.status).toBe(503);
     expect(await response.json()).toMatchObject({ success: false, error: { code: "MEMORY_CONSOLIDATION_UNAVAILABLE" } });
-    expect(prepare).not.toHaveBeenCalled();
+    expect(prepare.mock.calls.every(([query]) => !/org_memory|triage_results/i.test(query))).toBe(true);
     expect(run).not.toHaveBeenCalled();
     expect(f.send).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
@@ -39,9 +40,9 @@ describe("Triage source-consent authority and atomic decisions (real SQLite)", (
     expect(data).toMatchObject({ id: "triage-a", approval_status: "approved", approved_by: "user-a", approval_scope: "source_consent",
       consolidation: { submission: "submitted", durable: false, completed: false } });
     expect(f.row()).toMatchObject({ approval_status: "approved", approved_by: "user-a", approved_at: expect.any(String) });
-    expect(JSON.parse(f.row().metadata as string)).toMatchObject({ reviewed_by: "user-a", review_workspace_id: "workspace-a", review_revision: data.review_revision });
+    expect(JSON.parse(f.row().metadata as string)).toMatchObject({ reviewed_by: "user-a", review_workspace_id: "workspace-a", decision_revision: data.decision_revision });
     expect(f.send).toHaveBeenCalledExactlyOnceWith({ type: "immediate_consolidation", tenant_id: "tenant-a", workspace_id: "workspace-a",
-      user_id: "user-a", triage_id: "triage-a", priority: "high", approval_scope: "source_consent", approval_revision: data.review_revision });
+      user_id: "user-a", triage_id: "triage-a", priority: "high", approval_scope: "source_consent", approval_revision: data.decision_revision });
     expect(fetch).not.toHaveBeenCalled();
   });
 

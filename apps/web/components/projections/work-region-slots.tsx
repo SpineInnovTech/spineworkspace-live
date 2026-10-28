@@ -6,7 +6,7 @@
  */
 
 import dynamic from "next/dynamic";
-import { useLayoutEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   canonicalWorkbenchMode,
@@ -50,6 +50,7 @@ import type { CanvasBlockDefinition } from "@/lib/projection-registry/registry";
 import { ApiError } from "@/lib/api-client";
 import {
   approveWorkbenchCapabilityPlan,
+  cancelWorkbenchCapabilityPlan,
   isGovernedWorkbenchClosureComplete,
   proposeWorkbenchCapability,
   refreshWorkProjectionSurface,
@@ -58,6 +59,7 @@ import {
 } from "@/lib/workbench/governed-capability-flow";
 import { cn } from "@/lib/utils";
 import { CapabilityInputReview } from "./capability-input-review";
+import { usePendingCapabilityPlans, type PendingCapabilityPlan } from "@/lib/workbench/use-pending-capability-plans";
 
 function projectionPayloadMatches(
   expected: ResolvedProjectionProfile,
@@ -100,7 +102,9 @@ function BindingRow({
   binding,
   expectedViewId,
   expectedEntityId,
+  authority,
 }: {
+  authority: { tenantId: string; workspaceId: string; principalId: string };
   binding: ResolvedBindingDescriptor;
   expectedViewId?: string;
   expectedEntityId?: string;
@@ -111,11 +115,32 @@ function BindingRow({
     "idle" | "submitting" | "proposed" | "approving" | "acknowledged" | "reconciled" | "error"
   >("idle");
   const [liveMessage, setLiveMessage] = useState("");
+  const [cancellationError, setCancellationError] = useState<string | null>(null);
+  const [approvalFeedback, setApprovalFeedback] = useState<string | null>(null);
   const [planId, setPlanId] = useState<string | null>(null);
   const [closure, setClosure] = useState<WorkbenchApproveResponse | null>(null);
 
   const [inputOpen, setInputOpen] = useState(false);
-  const [preparedPlan, setPreparedPlan] = useState<WorkbenchPlanDetails | null>(null);
+  const [preparedPlan, setPreparedPlan] = useState<WorkbenchPlanDetails | PendingCapabilityPlan | null>(null);
+  const resumed = usePendingCapabilityPlans(capabilityId && expectedViewId ? {
+    ...authority, capabilityId, viewId: expectedViewId, entityId: expectedEntityId,
+  } : null, inputOpen || phase === "approving", preparedPlan !== null);
+  useEffect(() => {
+    if (resumed.state !== "ready") {
+      setInputOpen(false);
+      setPreparedPlan(null);
+      setPlanId(null);
+      setPhase("idle");
+      setLiveMessage(resumed.state === "error" ? "Saved actions could not be checked. Retry before proposing an action." : "Checking saved actions…");
+      return;
+    }
+    const plan = resumed.plans[0];
+    setPreparedPlan(plan ?? null);
+    setPlanId(plan?.id ?? null);
+    setClosure(null);
+    setPhase(plan ? (plan.status === "pending_approval" ? "proposed" : "acknowledged") : "idle");
+    setLiveMessage(plan ? (plan.status === "pending_approval" ? "Saved action ready for review." : "This action was submitted. Verification is still pending.") : resumed.truncated ? "More saved actions need review. Refresh or contact your workspace administrator before proposing another action." : "");
+  }, [resumed.state, resumed.plans, resumed.truncated]);
   function acceptPreparedPlan(plan: WorkbenchPlanDetails) {
     setInputOpen(false);
     setPreparedPlan(plan);
@@ -125,8 +150,23 @@ function BindingRow({
     setLiveMessage(`${binding.label} proposed — pending approval`);
   }
 
+  async function cancelExecution() {
+    if (!planId || phase !== "proposed") return;
+    setCancellationError(null);
+    setPhase("approving");
+    setLiveMessage("Cancelling pending action…");
+    try {
+      await cancelWorkbenchCapabilityPlan(planId);
+      setPreparedPlan(null); setPlanId(null); setPhase("idle");
+      setLiveMessage("Pending action cancelled.");
+    } catch {
+      setPhase("error"); setCancellationError("Cancellation was not confirmed. The saved action has been refreshed; review its status before continuing.");
+    } finally { resumed.refresh(); }
+  }
+
   async function approveExecution() {
     if (!planId || phase === "approving") return;
+    setApprovalFeedback(null);
     setPhase("approving");
     setLiveMessage(`Approving ${binding.label}…`);
     try {
@@ -134,19 +174,19 @@ function BindingRow({
       setClosure(result);
       if (result.acknowledged === true && !isGovernedWorkbenchClosureComplete(result)) {
         setPhase("acknowledged");
-        setLiveMessage(
+        setApprovalFeedback(
           `${binding.label} acknowledged — verification pending (not marked complete)`
         );
         return;
       }
       if (!isGovernedWorkbenchClosureComplete(result)) {
         setPhase("error");
-        setLiveMessage(`${binding.label} approval did not reach reconciled closure`);
+        setApprovalFeedback(`${binding.label} approval did not reach reconciled closure`);
         return;
       }
       setPhase("reconciled");
       const verifiedAt = result.verification?.verified_at ?? result.verification?.verifiedAt;
-      setLiveMessage(
+      setApprovalFeedback(
         verifiedAt
           ? `${binding.label} reconciled at ${verifiedAt} — refreshing projection`
           : `${binding.label} executed and reconciled — refreshing projection`
@@ -154,9 +194,14 @@ function BindingRow({
       refreshWorkProjectionSurface(router);
     } catch (error) {
       setPhase("error");
-      setLiveMessage(
+      setApprovalFeedback(
         error instanceof ApiError ? error.message : `Could not approve ${binding.label}`
       );
+    } finally {
+      // A missing response never permits replay. Re-read the durable decision
+      // before showing approval or a new proposal again.
+      setPhase("acknowledged");
+      resumed.refresh();
     }
   }
 
@@ -178,9 +223,20 @@ function BindingRow({
             {liveMessage}
           </p>
         ) : null}
-        {preparedPlan && <dl aria-label="Proposed changes" className="mt-2 space-y-1 text-xs">
+        {approvalFeedback && <p role="status" className="mt-2 text-xs text-muted-foreground">{approvalFeedback}</p>}
+        {cancellationError && <p role="alert" className="mt-2 text-xs text-destructive">{cancellationError}</p>}
+        {resumed.state === "ready" && preparedPlan && <dl aria-label="Proposed changes" className="mt-2 space-y-1 text-xs">
           {Object.entries(preparedPlan.review).map(([name, value]) => <div key={name} className="flex gap-2"><dt className="capitalize text-muted-foreground">{name.replace(/([a-z])([A-Z])/g, "$1 $2")}</dt><dd className="break-words">{Array.isArray(value) ? value.join(", ") : String(value)}</dd></div>)}
         </dl>}
+        {resumed.state === "ready" && resumed.plans.length > 1 && <label className="mt-2 block text-xs">Saved action
+          <select className="ml-2 rounded border border-border bg-background p-2" value={planId ?? ""} onChange={(event) => {
+            const plan = resumed.plans.find((candidate) => candidate.id === event.target.value);
+            if (!plan) return;
+            setPreparedPlan(plan); setPlanId(plan.id); setClosure(null);
+            setPhase(plan.status === "pending_approval" ? "proposed" : "acknowledged");
+            setLiveMessage(plan.status === "pending_approval" ? "Saved action ready for review." : "This action was submitted. Verification is still pending.");
+          }}>{resumed.plans.map((plan, index) => <option key={plan.id} value={plan.id}>Action {index + 1} · {plan.status === "pending_approval" ? "Awaiting approval" : "Verification pending"}</option>)}</select>
+        </label>}
         {closure?.verification?.state ? (
           <p className="mt-1 font-mono text-[10px] text-muted-foreground">
             verification:{closure.verification.state}
@@ -203,6 +259,7 @@ function BindingRow({
               type="button"
               onClick={() => setInputOpen(true)}
               disabled={
+                resumed.state !== "ready" || resumed.truncated || resumed.plans.length > 0 ||
                 planId !== null ||
                 phase === "submitting" ||
                 phase === "proposed" ||
@@ -221,7 +278,12 @@ function BindingRow({
                   ? "Proposed"
                   : "Propose execution"}
             </button>
-            {planId && phase === "proposed" ? (
+            {resumed.state === "ready" && planId && phase === "proposed" &&
+              (!preparedPlan || !("canApprove" in preparedPlan) || (preparedPlan.canCancel ?? preparedPlan.canApprove)) &&
+              <button type="button" className="min-h-9 rounded-md border border-border px-3 text-xs normal-case" onClick={() => void cancelExecution()}>Cancel pending action</button>}
+            {resumed.state === "error" && <button type="button" className="min-h-9 rounded-md border border-border px-3 text-xs normal-case" onClick={resumed.refresh}>Retry saved actions</button>}
+            {resumed.state === "ready" && planId && phase === "proposed" &&
+             (!preparedPlan || !("canApprove" in preparedPlan) || preparedPlan.canApprove) ? (
               <button
                 type="button"
                 data-testid={`approve-plan-${planId}`}
@@ -247,7 +309,9 @@ function BindingSlot({
   scopeKey,
   expectedViewId,
   expectedEntityId,
+  authority,
 }: {
+  authority: { tenantId: string; workspaceId: string; principalId: string };
   title: string;
   bindings: readonly ResolvedBindingDescriptor[];
   scopeKey: string;
@@ -262,7 +326,7 @@ function BindingSlot({
       </p>
       <ul className="divide-y divide-border border-y border-border">
         {bindings.map((binding) => (
-          <BindingRow key={`${scopeKey}:${binding.id}:${capabilityIdForBinding(binding)}:${expectedViewId}:${expectedEntityId ?? ""}`} binding={binding} expectedViewId={expectedViewId} expectedEntityId={expectedEntityId} />
+          <BindingRow key={`${scopeKey}:${binding.id}:${capabilityIdForBinding(binding)}:${expectedViewId}:${expectedEntityId ?? ""}`} binding={binding} authority={authority} expectedViewId={expectedViewId} expectedEntityId={expectedEntityId} />
         ))}
       </ul>
     </section>
@@ -870,6 +934,7 @@ export function WorkRegionSlots({
                   title="Automations"
                   bindings={profile.workflows}
                   scopeKey={authorityKey}
+                  authority={{ tenantId: profile.dimensions.tenantId ?? "", workspaceId: profile.dimensions.workspaceId ?? "", principalId: profile.dimensions.principalId ?? "" }}
                   expectedViewId={view.id}
                   expectedEntityId={focal?.id}
                 />
@@ -896,6 +961,7 @@ export function WorkRegionSlots({
               title="Skills"
               bindings={profile.skills}
               scopeKey={authorityKey}
+                  authority={{ tenantId: profile.dimensions.tenantId ?? "", workspaceId: profile.dimensions.workspaceId ?? "", principalId: profile.dimensions.principalId ?? "" }}
                   expectedViewId={view.id}
                   expectedEntityId={focal?.id}
             />
@@ -905,6 +971,7 @@ export function WorkRegionSlots({
               title="Agents"
               bindings={profile.agents}
               scopeKey={authorityKey}
+                  authority={{ tenantId: profile.dimensions.tenantId ?? "", workspaceId: profile.dimensions.workspaceId ?? "", principalId: profile.dimensions.principalId ?? "" }}
                   expectedViewId={view.id}
                   expectedEntityId={focal?.id}
             />

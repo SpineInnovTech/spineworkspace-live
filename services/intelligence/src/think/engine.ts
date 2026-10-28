@@ -107,25 +107,11 @@ export class SignalEngine {
       sessionId,
     });
 
-    // Layer 5: Conversational Memory (Recent Session Context)
-    const memoryResult = await this.db
-      .prepare(
-        `SELECT role, content FROM conversational_memory WHERE session_id = ? ORDER BY created_at ASC LIMIT 10`
-      )
-      .bind(sessionId)
-      .all();
-
-    // Layer 6: Evolutionary Memory (Personal/Behavioral Patterns)
-    let evolutionaryMemory: any[] = [];
-    try {
-      const personalMemoryResult = await this.db
-        .prepare(`SELECT category, content FROM personal_memory WHERE tenant_id = ? LIMIT 5`)
-        .bind(tenantId)
-        .all();
-      evolutionaryMemory = personalMemoryResult.results || [];
-    } catch (e) {
-      // Ignore if personal_memory table isn't fully synced to D1 edge yet
-    }
+    // This legacy delegation carries a tenant/session label but no verified
+    // owner or workspace. It cannot read private conversations or personal
+    // memory; scoped context belongs to the governed Continuity path.
+    const memoryResult = { results: [] as unknown[] };
+    const evolutionaryMemory: unknown[] = [];
 
     // Layer 2: Knowledge (Org Memory / Canonical Artifacts references)
     let knowledgeRefs: any[] = [];
@@ -156,6 +142,7 @@ export class SignalEngine {
       ],
       layer_5_memory: memoryResult.results || [],
       layer_6_evolutionary_memory: evolutionaryMemory,
+      private_memory_status: "unavailable_without_verified_owner",
     };
 
     // 2. Delegate to Intelligence (Agent Garden)

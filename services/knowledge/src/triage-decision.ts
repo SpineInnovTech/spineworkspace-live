@@ -1,5 +1,6 @@
 import type { Context } from "hono";
 import { z } from "zod";
+import { triageReviewRevision } from "./triage-view";
 
 export interface TriageDecisionBindings {
   DB?: D1Database;
@@ -10,7 +11,7 @@ export interface TriageDecisionBindings {
 const decisionSchema = z.object({
   action: z.enum(["approve", "discard", "defer"]),
   reason: z.string().max(2000).optional(),
-  expected_revision: z.string().min(1).max(200).optional(),
+  expected_revision: z.string().min(1).max(200),
 }).strict();
 
 // Operation roles may review their own source. This is not permission to
@@ -27,7 +28,7 @@ const membershipPredicate = `EXISTS (
 )`;
 const workspacePredicate = `EXISTS (SELECT 1 FROM workspaces WHERE tenant_id = ? AND id = ?)`;
 const sourcePredicate = `EXISTS (
-  SELECT 1 FROM ai_conversations WHERE id = ? AND tenant_id = ? AND user_id = ?
+  SELECT 1 FROM ai_conversations WHERE id = ? AND tenant_id = ? AND user_id = ? AND workspace_id = ?
     AND status IN ('active', 'archived')
     AND (expires_at IS NULL OR julianday(expires_at) > julianday('now'))
 )`;
@@ -107,13 +108,13 @@ export async function decideTriage(c: Context<{ Bindings: TriageDecisionBindings
       return deny("SOURCE_SCOPE_UNAVAILABLE", "Source ownership cannot be resolved", 409);
     }
     if (metadata.user_id !== userId || (metadata.tenant_id !== undefined && metadata.tenant_id !== tenantId) ||
-      (metadata.workspace_id !== undefined && metadata.workspace_id !== workspaceId)) {
+      (metadata.workspace_id !== workspaceId)) {
       return deny("FORBIDDEN", "This source is outside the current review scope", 403);
     }
     const source = await db.prepare(`SELECT 1 AS allowed WHERE ${sourcePredicate}`)
-      .bind(conversationId, tenantId, userId).first();
+      .bind(conversationId, tenantId, userId, workspaceId).first();
     if (!source) return deny("SOURCE_UNAVAILABLE", "Source ownership or retention is no longer valid", 409);
-    if (expected_revision !== undefined && metadata.review_revision !== expected_revision) {
+    if (await triageReviewRevision(row) !== expected_revision) {
       return deny("REVIEW_CONFLICT", "The triage item changed; refresh before reviewing", 409);
     }
     const allowed = row.approval_status === "pending" || row.approval_status === "deferred" ||
@@ -129,7 +130,7 @@ export async function decideTriage(c: Context<{ Bindings: TriageDecisionBindings
     const nextMetadata = JSON.stringify({ ...metadata,
       approval_action: action, approval_reason: reason ?? null,
       approved_by: approvedBy, approved_at: approvedAt,
-      approval_scope: "source_consent", review_revision: revision,
+      approval_scope: "source_consent", decision_revision: revision,
       reviewed_by: userId, reviewed_at: now, review_workspace_id: workspaceId,
     });
     // One atomic conditional mutation also rechecks authority/source liveness.
@@ -144,7 +145,7 @@ export async function decideTriage(c: Context<{ Bindings: TriageDecisionBindings
       RETURNING id, approval_status, approved_by, approved_at`)
       .bind(status, approvedBy, approvedAt, nextMetadata, now, id, tenantId,
         row.approval_status, row.content, row.metadata, row.updated_at,
-        tenantId, userId, tenantId, workspaceId, conversationId, tenantId, userId)
+        tenantId, userId, tenantId, workspaceId, conversationId, tenantId, userId, workspaceId)
       .all();
     if (!changed.success || changed.results.length !== 1) {
       return deny("REVIEW_CONFLICT", "The item or its authority changed; refresh before reviewing", 409);
@@ -165,7 +166,7 @@ export async function decideTriage(c: Context<{ Bindings: TriageDecisionBindings
     }
     // Approval storage and queue submission are different outcomes. There is
     // no transactional outbox yet, and no consolidation success is claimed.
-    return c.json({ success: true, data: { ...changed.results[0], action, review_revision: revision,
+    return c.json({ success: true, data: { ...changed.results[0], action, decision_revision: revision, review_revision: await triageReviewRevision({...row,approval_status:status,metadata:nextMetadata,updated_at:now}),
       approval_scope: "source_consent", consolidation: { submission, durable: false, completed: false } },
       correlation_id: correlationId });
   } catch {

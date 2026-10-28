@@ -6,6 +6,7 @@
  */
 
 import { Hono } from "hono";
+import { jsonAdmissionError, readBoundedJsonObject, boundedValidationDetails } from "./json-admission";
 import { cors } from "hono/cors";
 import { z } from "zod";
 import { resolveAccessMembership } from "./lib/access-membership";
@@ -593,10 +594,15 @@ app.post("/v1/continuity-bridge/active-context", async (c) => {
   if (!actor) return c.json({ error: "unauthorized" }, 401);
   if (!c.env.DB) return c.json({ error: "continuity_storage_unavailable" }, 503);
 
-  const body = (await c.req.json().catch(() => null)) as { event?: unknown } | null;
+  let body: Record<string, unknown>;
+  try { body = await readBoundedJsonObject(c.req.raw); }
+  catch (error) {
+    const issue = jsonAdmissionError(error);
+    return c.json({ error: issue.code, message: issue.message }, issue.status);
+  }
   const parsed = ActiveContextEventSchema.safeParse(body?.event);
   if (!parsed.success) {
-    return c.json({ error: "invalid_active_context", details: parsed.error.flatten() }, 400);
+    return c.json({ error: "invalid_active_context", details: boundedValidationDetails(parsed.error) }, 400);
   }
 
   const activeContext = await upsertActiveContext(
@@ -628,10 +634,15 @@ app.post("/v1/continuity-bridge/resolve", async (c) => {
   const actor = await authenticateContinuityActor(c);
   if (!actor) return c.json({ error: "unauthorized" }, 401);
 
-  const body = (await c.req.json().catch(() => null)) as { event?: unknown } | null;
+  let body: Record<string, unknown>;
+  try { body = await readBoundedJsonObject(c.req.raw); }
+  catch (error) {
+    const issue = jsonAdmissionError(error);
+    return c.json({ error: issue.code, message: issue.message }, issue.status);
+  }
   const parsed = ActiveContextEventSchema.safeParse(body?.event);
   if (!parsed.success) {
-    return c.json({ error: "invalid_active_context", details: parsed.error.flatten() }, 400);
+    return c.json({ error: "invalid_active_context", details: boundedValidationDetails(parsed.error) }, 400);
   }
 
   const response = await resolveWorkbenchContinuity(c.env as any, actor, parsed.data);
@@ -707,10 +718,15 @@ app.post("/v1/continuity-bridge/actions", async (c) => {
   const actor = await authenticateContinuityActor(c);
   if (!actor) return c.json({ error: "unauthorized" }, 401);
 
-  const body = await c.req.json().catch(() => null);
+  let body: Record<string, unknown>;
+  try { body = await readBoundedJsonObject(c.req.raw); }
+  catch (error) {
+    const issue = jsonAdmissionError(error);
+    return c.json({ error: issue.code, message: issue.message }, issue.status);
+  }
   const parsed = WorkbenchCanonicalControlSchema.safeParse(body);
   if (!parsed.success) {
-    return c.json({ error: "invalid_canonical_control", details: parsed.error.flatten() }, 400);
+    return c.json({ error: "invalid_canonical_control", details: boundedValidationDetails(parsed.error) }, 400);
   }
 
   try {
@@ -808,11 +824,19 @@ app.post("/v1/continuity-bridge/tools/:toolName", async (c) => {
     return c.json({ error: "insufficient_scope" }, 403);
   }
 
-  const body = await c.req.json().catch(() => ({ arguments: {} }));
+  let body: Record<string, unknown>;
+  try { body = await readBoundedJsonObject(c.req.raw); }
+  catch (error) {
+    const issue = jsonAdmissionError(error);
+    return c.json({ error: issue.code, message: issue.message }, issue.status);
+  }
   const args = body.arguments ?? body;
+  if (!args || typeof args !== "object" || Array.isArray(args)) {
+    return c.json({ error: "invalid_request", message: "Tool arguments must be a JSON object." }, 400);
+  }
 
   try {
-    const result = await dispatchBridgeTool(toolName, args, c.env as any, actor, c.get("log"));
+    const result = await dispatchBridgeTool(toolName, args as Record<string, unknown>, c.env as any, actor, c.get("log"));
     return c.json(result, 200);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Tool dispatch error";
@@ -880,19 +904,27 @@ app.post("/v1/mcp/save_session_memory", async (c) => {
 
   let body: any;
   try {
-    body = await c.req.json();
-  } catch {
-    return c.json({ status: "error", error: "invalid_json" }, 400);
+    body = await readBoundedJsonObject(c.req.raw);
+  } catch (error) {
+    const issue = jsonAdmissionError(error);
+    return c.json({ status: "error", error: issue.code, message: issue.message }, issue.status);
   }
 
+  // Zod 3 array.max still validates each element; enforce the existing cap first.
+  if (Array.isArray(body.memories) && body.memories.length > 50) {
+    return c.json({ status: "error", error: "validation_failed", details: {
+      formErrors: [], fieldErrors: { memories: ["Send at most 50 memories per request."] },
+      issueCount: 1, truncated: false,
+    } }, 400);
+  }
   const result = SaveSessionMemorySchema.safeParse(body);
   if (!result.success) {
-    log.warn("Validation failed for session memory capture", { details: result.error.flatten() });
+    log.warn("Validation failed for session memory capture", { issue_count: result.error.issues.length });
     return c.json(
       {
         status: "error",
         error: "validation_failed",
-        details: result.error.flatten(),
+        details: boundedValidationDetails(result.error),
       },
       400
     );
@@ -1099,19 +1131,20 @@ app.post("/v1/mcp/capture_session", async (c) => {
 
   let body: any;
   try {
-    body = await c.req.json();
-  } catch {
-    return c.json({ status: "error", error: "invalid_json", correlation_id: correlationId }, 400);
+    body = await readBoundedJsonObject(c.req.raw);
+  } catch (error) {
+    const issue = jsonAdmissionError(error);
+    return c.json({ status: "error", error: issue.code, message: issue.message, correlation_id: correlationId }, issue.status);
   }
 
   const result = EnhancedSessionSchema.safeParse(body);
   if (!result.success) {
-    log.warn("Validation failed for enhanced session capture", { details: result.error.flatten() });
+    log.warn("Validation failed for enhanced session capture", { issue_count: result.error.issues.length });
     return c.json(
       {
         status: "error",
         error: "validation_failed",
-        details: result.error.flatten(),
+        details: boundedValidationDetails(result.error),
         correlation_id: correlationId,
       },
       400

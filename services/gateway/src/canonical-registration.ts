@@ -21,15 +21,27 @@ import {
 export type CanonicalTenantState = "registered" | "created" | "unbound" | "failed";
 
 export interface CanonicalRegistrationDeps {
-  registrar?: (registration: CanonicalTenantRegistration) => Promise<CanonicalTenantRegistrationResult>;
+  registrar?: (
+    registration: CanonicalTenantRegistration
+  ) => Promise<CanonicalTenantRegistrationResult>;
   writer?: (write: CanonicalEntityWrite) => Promise<CanonicalWriteResult>;
+  targetRef?: string;
 }
 
-/** Per-isolate memo: a registered tenant is not re-registered on every entry. */
-const registeredTenants = new Set<string>();
+/** Binding-scoped, short-lived memo. A new binding/runtime must revalidate. */
+let registeredTenants = new WeakMap<object, Map<string, number>>();
+const REGISTRATION_MEMO_MS = 5 * 60_000;
+export function hasFreshCanonicalTenant(
+  binding: object,
+  tenantId: string,
+  targetRef = ""
+): boolean {
+  const registeredAt = registeredTenants.get(binding)?.get(JSON.stringify([tenantId, targetRef]));
+  return registeredAt !== undefined && Date.now() - registeredAt < REGISTRATION_MEMO_MS;
+}
 
 export function __resetCanonicalTenantMemoForTests(): void {
-  registeredTenants.clear();
+  registeredTenants = new WeakMap();
 }
 
 export async function ensureCanonicalTenant(
@@ -39,12 +51,18 @@ export async function ensureCanonicalTenant(
 ): Promise<CanonicalTenantState> {
   const tenantId = registration.tenantId?.trim();
   if (!tenantId) return "failed";
-  if (registeredTenants.has(tenantId)) return "registered";
-  const registrar = deps.registrar ?? (hyperdrive ? createCanonicalTenantRegistrar(hyperdrive) : undefined);
+  const binding = hyperdrive ?? deps.registrar;
+  if (binding && hasFreshCanonicalTenant(binding, tenantId, deps.targetRef)) return "registered";
+  const registrar =
+    deps.registrar ?? (hyperdrive ? createCanonicalTenantRegistrar(hyperdrive) : undefined);
   if (!registrar) return "unbound";
   try {
     const result = await registrar({ ...registration, tenantId });
-    registeredTenants.add(tenantId);
+    if (binding) {
+      const tenants = registeredTenants.get(binding) ?? new Map<string, number>();
+      tenants.set(JSON.stringify([tenantId, deps.targetRef ?? ""]), Date.now());
+      registeredTenants.set(binding, tenants);
+    }
     return result.created ? "created" : "registered";
   } catch (err) {
     console.error(
@@ -93,7 +111,12 @@ export function manualWorkCanonicalWrite(work: ManualWorkCanonicalInput): Canoni
     name: work.title,
     status: work.status,
     payload,
-    canonicalFields: { title: work.title, status: work.status, owner_id: work.ownerId, workspace_id: work.workspaceId },
+    canonicalFields: {
+      title: work.title,
+      status: work.status,
+      owner_id: work.ownerId,
+      workspace_id: work.workspaceId,
+    },
     sourceConnector: "manual",
     sourceRecordId: work.workId,
     evidenceRefs: [],
@@ -124,7 +147,15 @@ export async function persistManualWorkCanonical(
     return { state: "written", version: result.version, deduplicated: result.deduplicated, tenant };
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
-    console.error(JSON.stringify({ level: "error", code: "canonical_work_write_failed", tenantId: work.tenantId, workId: work.workId, detail: reason }));
+    console.error(
+      JSON.stringify({
+        level: "error",
+        code: "canonical_work_write_failed",
+        tenantId: work.tenantId,
+        workId: work.workId,
+        detail: reason,
+      })
+    );
     return { state: "pending", reason, tenant };
   }
 }

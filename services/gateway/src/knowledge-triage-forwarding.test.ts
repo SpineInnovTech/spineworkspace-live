@@ -61,6 +61,23 @@ describe("Gateway triage decision forwarding", () => {
     expect(await request.json()).toEqual({ action: "approve", expected_revision: "seen-revision" });
     expect(fetch).not.toHaveBeenCalled();
   });
+  it.each([
+    ["GET", "/api/v1/knowledge/conversations", "/iq/conversations"],
+    ["POST", "/api/v1/knowledge/conversations", "/iq/conversations"],
+    ["GET", "/api/v1/knowledge/private-memories", "/iq/memories"],
+  ])("forwards private %s %s with resolved workspace and verified service headers", async (method,path,expected) => {
+    const response=await gateway.fetch(new Request(`https://gateway.test.spineworkspace.com${path}`,{
+      method,headers:{authorization:"Bearer fixture-identity","content-type":"application/json","cf-worker":"forged","x-iw-gateway-auth":"forged"},
+      ...(method==="POST"?{body:JSON.stringify({title:"Private"})}:{}),
+    }),env,ctx);
+    expect(response.status).toBe(200);
+    const request=target.mock.calls[0][0];
+    expect(new URL(request.url).pathname).toBe(expected);
+    expect(request.headers.get("x-workspace-id")).toBe("workspace-review");
+    expect(request.headers.get("x-user-id")).toBe("user-review");
+    expect(request.headers.get("cf-worker")).toBe("spineworkspace-gateway");
+    expect(request.headers.get("x-iw-gateway-auth")).toBe("fixture-review-assertion");
+  });
   it("does not forward when current membership is revoked", async () => {
     db.exec("UPDATE tenant_users SET status='revoked'");
     expect((await patch()).status).toBe(403);

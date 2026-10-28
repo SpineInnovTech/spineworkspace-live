@@ -84,8 +84,8 @@ describe("option-1 navigation", () => {
   it("lets users quiet a navigation group without losing its destinations", () => {
     render(<IASidebar variant="legacy" />);
     expect(screen.getByText("SpineWorkspace")).toBeTruthy();
-    expect(screen.getByText("by Spine InnovLabs")).toBeTruthy();
-    expect(screen.queryByText(/InnovTech/)).toBeNull();
+    expect(screen.getByText("by Spine InnovTech")).toBeTruthy();
+    expect(screen.queryByText(/InnovLabs/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Collapse My Work" }));
     expect(screen.queryByRole("link", { name: "Inbox" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Expand My Work" }));

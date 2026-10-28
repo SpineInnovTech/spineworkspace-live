@@ -1645,7 +1645,7 @@ export function IASidebar({
         {!compact && (
           <div>
             <p className="font-display text-[15px] font-semibold tracking-tight text-white">SpineWorkspace</p>
-            <p className="text-[11px] text-white/60">by Spine InnovLabs</p>
+            <p className="text-[11px] text-white/60">by Spine InnovTech</p>
           </div>
         )}
       </div>

@@ -55,6 +55,7 @@ export default defineConfig({
   retries: 0, // RC1 = zero flaky tolerance
   use: {
     baseURL: process.env.BASE_URL || "http://localhost:3000",
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH },
     extraHTTPHeaders: {
       "Content-Type": "application/json",
     },

@@ -191,54 +191,9 @@ async function fetchContextData(
 // PLANE C: AI MEMORY (Brainstorm Sessions & Insights)
 // ============================================================================
 
-async function fetchAiMemoryData(
-  db: D1Database,
-  tenant_id: string,
-  entity_type: string,
-  entity_id: string
-): Promise<{ sessions: any[]; insights: any[] }> {
-  const [sessionsResult, insightsResult] = await Promise.all([
-    db
-      .prepare(
-        `
-            SELECT bs.id, bs.title, bs.session_type, bs.status, bs.created_at, bs.summary
-            FROM brainstorm_sessions bs
-            JOIN session_links sl ON bs.id = sl.session_id
-            WHERE bs.tenant_id = ?
-            AND sl.entity_type = ?
-            AND sl.entity_id = ?
-            ORDER BY bs.created_at DESC
-            LIMIT 10
-        `
-      )
-      .bind(tenant_id, entity_type, entity_id)
-      .all()
-      .catch(() => ({ results: [] })),
-
-    db
-      .prepare(
-        `
-            SELECT bi.id, bi.session_id, bi.insight_type, bi.content, bi.confidence, bi.created_at
-            FROM brainstorm_insights bi
-            JOIN brainstorm_sessions bs ON bi.session_id = bs.id
-            JOIN session_links sl ON bs.id = sl.session_id
-            WHERE bs.tenant_id = ?
-            AND sl.entity_type = ?
-            AND sl.entity_id = ?
-            ORDER BY bi.created_at DESC
-            LIMIT 20
-        `
-      )
-      .bind(tenant_id, entity_type, entity_id)
-      .all()
-      .catch(() => ({ results: [] })),
-  ]);
-
-  return {
-    sessions: sessionsResult.results || [],
-    insights: insightsResult.results || [],
-  };
-}
+// Private brainstorm history is not a tenant-level source. This legacy
+// aggregation has no verified owner/workspace; governed Continuity supplies
+// scoped private history to callers that possess that authority.
 
 export interface PlaneStatus {
   A: "available" | "empty" | "error";
@@ -433,9 +388,7 @@ export async function fuseSources(
   ] = [
     fetchSpineData(db, tenant_id, entity_type, entity_id, lookbackHours),
     fetchContextData(db, tenant_id, entity_type, entity_id),
-    approvedOnlyKnowledgeUI
-      ? Promise.resolve({ sessions: [], insights: [] })
-      : fetchAiMemoryData(db, tenant_id, entity_type, entity_id),
+    Promise.resolve({ sessions: [], insights: [] }),
     options.enableSemanticSearch && aiApiKey
       ? performEntitySemanticLookup(
           db,

@@ -479,13 +479,29 @@ export const SemanticSearchSchema = z.object({
   approved_only: z.boolean().optional().default(true),
 });
 
+/** Supplied only by the authenticated server dispatch boundary, never tool arguments. */
+export interface VerifiedKnowledgeActor {
+  tenant_id: string;
+  user_id: string;
+  workspace_id?: string;
+}
+
 export async function semanticSearch(
   // z.input: internal callers pass raw objects without schema parsing, so
   // the approved-only default is enforced here, not just in the schema.
   input: z.input<typeof SemanticSearchSchema>,
   env: Bindings,
-  log: Log
+  log: Log,
+  actor?: VerifiedKnowledgeActor
 ): Promise<unknown> {
+  if (!actor?.user_id || !actor.workspace_id || actor.tenant_id !== input.tenant_id) {
+    throw new Error("Verified Knowledge actor and workspace are required");
+  }
+  const rawSecret = env.GATEWAY_CONNECTOR_AUTH_SECRET as unknown;
+  const assertion = typeof rawSecret === "string" ? rawSecret :
+    rawSecret && typeof (rawSecret as { get?: unknown }).get === "function"
+      ? await (rawSecret as { get(): Promise<string> }).get() : "";
+  if (!assertion) throw new Error("Knowledge service authority is unavailable");
   // Route to knowledge service for semantic search (POST /knowledge/search)
   if (!env.KNOWLEDGE) {
     throw new Error("Knowledge service binding not available");
@@ -496,7 +512,11 @@ export async function semanticSearch(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-tenant-id": input.tenant_id,
+      "x-tenant-id": actor.tenant_id,
+      "x-user-id": actor.user_id,
+      "x-workspace-id": actor.workspace_id,
+      "cf-worker": "spineworkspace-mcp-connector",
+      "x-iw-gateway-auth": assertion,
     },
     body: JSON.stringify({
       query: input.q,

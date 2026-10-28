@@ -545,6 +545,16 @@ export async function proposeWorkbenchCapability(
   );
 }
 
+export async function cancelWorkbenchCapabilityPlan(planId: string): Promise<void> {
+  const response = await apiFetch<{ status?: string; planId?: string }>(
+    `/api/v1/workbench/capability-plans/${encodeURIComponent(planId)}/cancel`,
+    { method: "POST", headers: workbenchTraceHeaders(), body: { confirmation: "cancel" } }
+  );
+  if (response.status !== "cancelled" || response.planId !== planId) {
+    throw new Error("Cancellation could not be confirmed. Refresh the saved action.");
+  }
+}
+
 export async function approveWorkbenchCapabilityPlan(
   planId: string
 ): Promise<WorkbenchApproveResponse> {

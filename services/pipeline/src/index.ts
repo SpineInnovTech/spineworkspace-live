@@ -3424,10 +3424,16 @@ export default {
           commitment: new CommitmentCanonicalWriter(neonSql as never),
           continuity_run: new ContinuityRunCanonicalWriter(neonSql as never),
         };
-        const wr = await drainWorkRetryOutbox(env.CACHE_DB, (type, payload) =>
-          (writers[type].write as (p: unknown) => Promise<WorkWriteResult>)(payload)
-        );
-        if (wr.replayed || wr.failed || wr.exhausted) {
+        const wr = await drainWorkRetryOutbox(env.CACHE_DB, (type, payload, intent) => {
+          if (intent.operation === "append_stage") {
+            return writers.continuity_run.writeStage(
+              payload as import("./canonical/work-continuity-writer").CanonicalStageTransition,
+              intent
+            );
+          }
+          return (writers[type].write as (p: unknown, i: typeof intent) => Promise<WorkWriteResult>)(payload, intent);
+        });
+        if (wr.replayed || wr.failed || wr.exhausted || wr.superseded || wr.quarantined) {
           console.log(
             JSON.stringify({ event: "work_retry_drain", ...wr, ts: new Date().toISOString() })
           );

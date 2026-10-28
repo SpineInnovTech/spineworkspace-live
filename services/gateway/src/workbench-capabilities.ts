@@ -107,6 +107,9 @@ interface ProviderRequest {
 
 interface CapabilityPlanExecution {
   version: "workbench-capability-plan.v1";
+  /** Signed scope. Legacy plans without it must be prepared again before review or approval. */
+  tenantId?: string;
+  workspaceId?: string;
   capabilityId: string;
   /** Immutable configuration + activated-route snapshot used to prepare this plan. */
   runtimeManifestVersion: string;
@@ -846,6 +849,7 @@ async function requireCanonicalResolution(
     actor: {
       actorId: actor.userId,
       tenantId: actor.tenantId,
+      workspaceId: actor.workspaceId,
       roles: [actor.role],
     },
     capabilityId,
@@ -1755,6 +1759,8 @@ async function preparePlan(
     const preparedAt = new Date().toISOString();
     const execution: CapabilityPlanExecution = {
       version: "workbench-capability-plan.v1",
+      tenantId: actor.tenantId,
+      workspaceId: actor.workspaceId,
       capabilityId: definition.id,
       runtimeManifestVersion: manifest.manifestVersion,
       adapter: route.adapter,
@@ -1839,6 +1845,159 @@ function parseStoredPlan(value: unknown): StoredCapabilityPlan | null {
   }
 }
 
+/** Read persisted proposals without issuing approval, retrying execution, or refreshing authority. */
+async function pendingPlans(
+  request: Request,
+  env: WorkbenchCapabilityEnv,
+  actor: WorkbenchCapabilityActor
+): Promise<Response> {
+  if (!env.DB) return json({ error: "capability_service_unavailable" }, 503);
+  if (!actor.workspaceId) return json({ error: "workspace_scope_required" }, 409);
+  try {
+    const query = new URL(request.url).searchParams;
+    if ([...query.keys()].some((key) => !["capabilityId", "viewId", "entityId", "cursor"].includes(key) || query.getAll(key).length !== 1)) {
+      throw new CapabilityError(400, "invalid_request", "Use the current capability and work context.");
+    }
+    let cursor: { createdAt: string; id: string } | null = null;
+    if (query.has("cursor")) {
+      try {
+        const encoded = query.get("cursor")!;
+        if (encoded.length > 1024) throw new Error("invalid cursor");
+        cursor = z.object({ createdAt: z.string().max(100), id: z.string().min(1).max(256) }).strict().parse(JSON.parse(atob(encoded)));
+      } catch { throw new CapabilityError(400, "invalid_cursor", "Refresh the saved action list."); }
+    }
+    const capabilityId = query.get("capabilityId")?.trim();
+    if (!capabilityId || !query.get("viewId")) {
+      throw new CapabilityError(400, "invalid_request", "Capability and view are required.");
+    }
+    const definition = getCapability(capabilityId);
+    if (!definition) throw new CapabilityError(404, "capability_not_found", "That Workbench capability is not available.");
+    const [activeContext, manifest] = await Promise.all([getActiveContext(env.DB, actor), getActivatedRuntimeManifest(env.DB, actor.tenantId)]);
+    const route = routeForDefinition(manifest, definition);
+    let executionReady = false;
+    try {
+      // Projection/authorization vetoes still deny history. Connection and route
+      // readiness only control execution; they cannot erase owned action status.
+      await requireCanonicalResolution(env.DB, actor, capabilityId, manifest, route ?? undefined);
+      executionReady = Boolean(route);
+    } catch (error) {
+      if (!(error instanceof CapabilityError) || error.status !== 409 ||
+          !["capability_not_activated", "capability_unavailable", "capability_not_executable", "activated_route_changed"].includes(error.code)) throw error;
+    }
+    if (definition.isContextCompatible && !(await definition.isContextCompatible(env.DB, actor, activeContext))) {
+      throw new CapabilityError(409, "capability_not_available_in_context", "This capability is not available for the active work context.");
+    }
+    if (query.get("viewId") !== activeContext.viewId ||
+        (query.has("entityId") && query.get("entityId") !== activeContext.entityId)) {
+      throw new CapabilityError(409, "active_context_changed", "Open the current work context before resuming this action.");
+    }
+    const { secret } = await resolvePlanSigningSecret(env, capabilityId);
+    if (!secret) throw new CapabilityError(503, "capability_service_unavailable", "Action authority is unavailable.");
+    const rows = await env.DB.prepare(
+      `SELECT id, status, parameters, created_at FROM action_proposals
+        WHERE tenant_id = ? AND action_type = ? AND status IN ('pending', 'approved', 'executed')
+          AND json_valid(parameters)
+          AND json_extract(parameters, '$.execution.tenantId') = ?
+          AND json_extract(parameters, '$.execution.workspaceId') = ?
+          AND json_extract(parameters, '$.execution.preparedBy') = ?
+          AND json_extract(parameters, '$.execution.activeContext.viewId') = ?
+          AND json_extract(parameters, '$.execution.activeContext.route') = ?
+          AND coalesce(json_extract(parameters, '$.execution.activeContext.entityId'), '') = ?
+          AND coalesce(json_extract(parameters, '$.execution.activeContext.workId'), '') = ?
+          AND (status <> 'pending'
+            OR EXISTS (SELECT 1 FROM action_runs r WHERE r.tenant_id = action_proposals.tenant_id AND (r.plan_id = action_proposals.id OR r.action_proposal_id = action_proposals.id))
+            OR julianday(json_extract(parameters, '$.execution.expiresAt')) > julianday('now'))
+          AND (? IS NULL OR coalesce(created_at, '') < ? OR (coalesce(created_at, '') = ? AND id < ?))
+        ORDER BY created_at DESC, id DESC LIMIT 51`
+    ).bind(actor.tenantId, `workbench.capability.${capabilityId}`, actor.tenantId, actor.workspaceId,
+      actor.userId, activeContext.viewId, activeContext.route, activeContext.entityId ?? "", activeContext.workId ?? "",
+      cursor?.createdAt ?? null, cursor?.createdAt ?? null, cursor?.createdAt ?? null, cursor?.id ?? null)
+      .all<{ id: string; status: string; parameters: string; created_at: string | null }>();
+    const plans = [];
+    for (const row of rows.results ?? []) {
+      const stored = parseStoredPlan(row.parameters);
+      if (!stored || !timingSafeEqual(stored.signature, await planSignature(secret, stored.execution))) {
+        throw new CapabilityError(409, "plan_integrity_failed", "A saved action could not be verified. Refresh its review before continuing.");
+      }
+      const execution = stored.execution;
+      if (execution.capabilityId !== capabilityId || execution.tenantId !== actor.tenantId ||
+          execution.workspaceId !== actor.workspaceId || execution.preparedBy !== actor.userId) {
+        throw new CapabilityError(403, "plan_access_denied", "This saved action is not available in the current workspace.");
+      }
+      // A lagging proposal status must not make an already-started action
+      // approvable or hide it on expiry. The tenant ledger is authoritative.
+      const run = await env.DB.prepare("SELECT id FROM action_runs WHERE tenant_id = ? AND (plan_id = ? OR action_proposal_id = ?) LIMIT 1")
+        .bind(actor.tenantId, row.id, row.id).first<{ id: string }>();
+      const isUnsubmitted = row.status === "pending" && !run;
+      if (isUnsubmitted) {
+        const expiry = Date.parse(execution.expiresAt);
+        if (!Number.isFinite(expiry) || expiry <= Date.now()) continue;
+      } else {
+        // Reuse the existing canonical receipt predicate. A provider acknowledgement
+        // or an expired proposal cannot erase an uncertain submitted action.
+        const receipt = await getActionAuditRecord(env, actor, row.id);
+        if (receipt.status !== 404 && !receipt.ok) {
+          throw new CapabilityError(503, "action_status_unavailable", "Saved action status is unavailable.");
+        }
+        if (receipt.ok && ((await receipt.json()) as { receipt?: { reconciled?: boolean } }).receipt?.reconciled === true) continue;
+      }
+      plans.push({ ...publicPlan(row.id, execution),
+        status: isUnsubmitted ? "pending_approval" : "verification_pending",
+        canApprove: isUnsubmitted && canApprove(actor.role) && executionReady &&
+          execution.runtimeManifestVersion === manifest.manifestVersion && isActivatedRuntimeRoute(manifest, {
+            capabilityId, adapter: execution.adapter, provider: execution.provider,
+            providerConfigKey: execution.providerConfigKey, connectionId: execution.connectionId,
+          }),
+        canCancel: isUnsubmitted && canApprove(actor.role),
+      });
+    }
+    return new Response(JSON.stringify({
+      scope: { tenantId: actor.tenantId, workspaceId: actor.workspaceId, principalId: actor.userId },
+      activeContext: publicContext(activeContext), plans, truncated: (rows.results?.length ?? 0) === 51,
+      nextCursor: rows.results?.length === 51 ? btoa(JSON.stringify({ createdAt: rows.results[50].created_at ?? "", id: rows.results[50].id })) : null,
+    }), { headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store" } });
+  } catch (error) {
+    const response = capabilityErrorResponse(error);
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
+}
+
+/** Explicit abandonment of an unsubmitted, owned proposal; never an execution rollback. */
+async function cancelPlan(request: Request, env: WorkbenchCapabilityEnv, actor: WorkbenchCapabilityActor, planId: string): Promise<Response> {
+  if (!env.DB) return json({ error: "capability_service_unavailable" }, 503);
+  if (!actor.workspaceId || !canApprove(actor.role)) return json({ error: "forbidden" }, 403);
+  try {
+    if (!z.object({ confirmation: z.literal("cancel") }).strict().safeParse(await request.json().catch(() => null)).success) {
+      throw new CapabilityError(400, "cancellation_confirmation_required", "Confirm cancellation of this pending action.");
+    }
+    const row = await env.DB.prepare("SELECT id, status, parameters FROM action_proposals WHERE id = ? AND tenant_id = ? LIMIT 1")
+      .bind(planId, actor.tenantId).first<{ id: string; status: string; parameters: string }>();
+    if (!row) throw new CapabilityError(404, "plan_not_found", "That pending action was not found.");
+    const stored = parseStoredPlan(row.parameters);
+    if (!stored || stored.execution.tenantId !== actor.tenantId || stored.execution.workspaceId !== actor.workspaceId || stored.execution.preparedBy !== actor.userId) {
+      throw new CapabilityError(403, "plan_access_denied", "Only the preparer can cancel this pending action in its workspace.");
+    }
+    const { secret } = await resolvePlanSigningSecret(env, stored.execution.capabilityId);
+    if (!secret) throw new CapabilityError(503, "capability_service_unavailable", "Action authority is unavailable.");
+    if (!timingSafeEqual(stored.signature, await planSignature(secret, stored.execution))) {
+      throw new CapabilityError(409, "plan_integrity_failed", "The saved action could not be verified.");
+    }
+    // Atomic with the approval transition. Any execution evidence (including a
+    // failed/uncertain attempt or legacy link) rules out abandonment. Missing or
+    // unreadable ledger schema fails this statement without changing the plan.
+    const result = await env.DB.prepare(`UPDATE action_proposals SET status = 'cancelled'
+      WHERE id = ? AND tenant_id = ? AND status = 'pending'
+        AND NOT EXISTS (SELECT 1 FROM action_runs WHERE tenant_id = ? AND (plan_id = ? OR action_proposal_id = ?))`)
+      .bind(planId, actor.tenantId, actor.tenantId, planId, planId).run();
+    if (result.meta?.changes !== 1) {
+      throw new CapabilityError(409, "plan_not_pending", "Submitted actions cannot be cancelled from this review.");
+    }
+    await appendAudit(env.DB, actor, "workbench_capability.plan_cancelled", planId, { capabilityId: stored.execution.capabilityId });
+    return json({ status: "cancelled", planId });
+  } catch (error) { return capabilityErrorResponse(error); }
+}
+
 async function approvePlan(
   request: Request,
   env: WorkbenchCapabilityEnv,
@@ -1891,6 +2050,9 @@ async function approvePlan(
       throw new CapabilityError(409, "invalid_plan", "That capability plan cannot be executed.");
     }
     const execution = storedPlan.execution;
+    if (!actor.workspaceId || execution.tenantId !== actor.tenantId || execution.workspaceId !== actor.workspaceId) {
+      throw new CapabilityError(403, "plan_access_denied", "The plan belongs to another workspace.");
+    }
     const definition = getCapability(execution.capabilityId);
     if (!definition || row.action_type !== `workbench.capability.${execution.capabilityId}`) {
       throw new CapabilityError(
@@ -1926,7 +2088,7 @@ async function approvePlan(
         "The capability plan integrity check failed."
       );
     }
-    if (Date.parse(execution.expiresAt) <= Date.now()) {
+    if (!Number.isFinite(Date.parse(execution.expiresAt)) || Date.parse(execution.expiresAt) <= Date.now()) {
       throw new CapabilityError(
         409,
         "plan_expired",
@@ -1985,9 +2147,10 @@ async function approvePlan(
     const approval = await env.DB.prepare(
       `UPDATE action_proposals
             SET status = 'approved'
-          WHERE id = ? AND tenant_id = ? AND status = 'pending'`
+          WHERE id = ? AND tenant_id = ? AND status = 'pending'
+            AND NOT EXISTS (SELECT 1 FROM action_runs WHERE tenant_id = ? AND (plan_id = ? OR action_proposal_id = ?))`
     )
-      .bind(planId, actor.tenantId)
+      .bind(planId, actor.tenantId, actor.tenantId, planId, planId)
       .run();
     if ((approval.meta?.changes || 0) !== 1) {
       throw new CapabilityError(
@@ -2418,6 +2581,10 @@ export async function routeWorkbenchCapabilityRequest(
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     return resolveCapabilities(env, actor);
   }
+  if (path === "/api/v1/workbench/capability-plans") {
+    if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+    return pendingPlans(request, env, actor);
+  }
 
   const actionAuditMatch = path.match(/^\/api\/v1\/workbench\/action-audit\/([^/]+)$/);
   if (actionAuditMatch) {
@@ -2429,6 +2596,12 @@ export async function routeWorkbenchCapabilityRequest(
   if (invokeMatch) {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     return preparePlan(request, env, actor, decodeURIComponent(invokeMatch[1]));
+  }
+
+  const cancelMatch = path.match(/^\/api\/v1\/workbench\/capability-plans\/([^/]+)\/cancel$/);
+  if (cancelMatch) {
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    return cancelPlan(request, env, actor, decodeURIComponent(cancelMatch[1]));
   }
 
   const approveMatch = path.match(/^\/api\/v1\/workbench\/capability-plans\/([^/]+)\/approve$/);

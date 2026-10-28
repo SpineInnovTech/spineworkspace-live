@@ -711,7 +711,7 @@ describe("server projection route loader", () => {
     expect(contextRequestBody).toMatchObject({
       selection: { entityId: selectedEntityId, entityType: "ticket" },
       returnState: {
-        route: "/work/domains/support/tickets",
+        route: "/workspace/work/support/tickets",
         projectionId: "support",
         selectionId: selectedEntityId,
         ownerId: selectedEntityId,
