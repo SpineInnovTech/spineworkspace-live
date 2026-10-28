@@ -196,13 +196,18 @@ async function degradedContext(
   }
 
   if (env.SIGNALS) {
+    // Signals uses the same configured service credential as MCP tool dispatch.
+    const signalHeaders = new Headers(internalHeaders);
+    if (env.GATEWAY_CONNECTOR_AUTH_SECRET) {
+      signalHeaders.set("x-service-secret", env.GATEWAY_CONNECTOR_AUTH_SECRET);
+    }
     calls.push(
       env.SIGNALS.fetch(
         new Request(
           `https://signals.internal/signals/list?tenant_id=${encodeURIComponent(
             principal.tenantId
           )}&limit=20`,
-          { headers: internalHeaders }
+          { headers: signalHeaders }
         )
       )
         .then(async (r) => {

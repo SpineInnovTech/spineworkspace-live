@@ -33,6 +33,9 @@ const hostBinding: ConnectionBinding = {
 };
 
 describe("execution binding authority", () => {
+  it.each(["", "invalid-date"])("refuses malformed host expiration %s", expiresAt => {
+    expect(bindingAuthorityIsUsable(bindingAuthorityFromHostBinding({ ...hostBinding, expiresAt }))).toBe(false);
+  });
   it("projects operational connections without changing their lifecycle vocabulary", () => {
     const authority = bindingAuthorityFromConnection(connection);
     expect(authority).toEqual({

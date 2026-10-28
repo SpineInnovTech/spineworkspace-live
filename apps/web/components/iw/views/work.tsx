@@ -158,7 +158,7 @@ function _RoleBanner({ dept }: { dept: DepartmentDef }) {
                 </Badge>
               ) : null}
               <Badge variant="secondary" className="capitalize">
-                {bridge.coverage} L1 bridge
+                {bridge.coverage} view coverage
               </Badge>
             </div>
           </div>
@@ -270,9 +270,9 @@ function _L1CoverageCard({ dept }: { dept: DepartmentDef }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>L1 layer mapping</CardTitle>
+        <CardTitle>Workspace views</CardTitle>
         <CardDescription>
-          This projection workbench is bridged to the reusable L1 view catalog.
+          Available views for this workspace.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -285,7 +285,7 @@ function _L1CoverageCard({ dept }: { dept: DepartmentDef }) {
           </div>
           <div className="rounded-lg border p-3">
             <span className="text-xs uppercase tracking-wider text-muted-foreground">
-              L1 Views
+              Views
             </span>
             <p className="mt-1 text-sm font-medium">{l1ViewCount}</p>
           </div>
@@ -667,7 +667,7 @@ function _ProjectionContractCard({
             <span className="text-xs uppercase tracking-wider text-muted-foreground">
               Execution route
             </span>
-            <p className="mt-1 text-sm font-medium">{bridge.coverage} via L1 bridge</p>
+            <p className="mt-1 text-sm font-medium">{bridge.coverage} through workspace views</p>
           </div>
           <div className="rounded-lg border p-3">
             <span className="text-xs uppercase tracking-wider text-muted-foreground">

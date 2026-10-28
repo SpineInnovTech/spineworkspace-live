@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
   Compass, 
   TrendingUp, 
@@ -19,8 +20,11 @@ import {
   Cpu,
   Crown,  
   ArrowRight,
-  Sparkles} from "lucide-react";
+  X} from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
+import { useDepartment } from "@/components/providers/department-provider";
+import { resolveProjectionLabel, workspaceViewHref } from "./teleport-navigation";
 
 export interface TeleportDomain {
   id: string;
@@ -335,29 +339,34 @@ interface TeleportSwitcherProps {
 
 export function TeleportSwitcher({ currentDomain, isOpen, onClose }: TeleportSwitcherProps) {
   const router = useRouter();
+  const { user, status, refreshIdentity } = useAuthenticatedUser();
+  const { profile, workViews } = useDepartment();
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
-  // Global shortcut listener: Cmd+K / Ctrl+K / T
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        if (isOpen) onClose();
-        else {
-          // Open handled externally if passed
-        }
-      }
-      if (e.key === "Escape" && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  const availableDomains = useMemo(() => {
+    if (status !== "authenticated") return [];
+    const granted = new Set((user?.accessibleDomains ?? []).map(resolveProjectionLabel).filter(Boolean));
+    return TELEPORT_DOMAINS.flatMap((domain) => {
+      const projection = resolveProjectionLabel(domain.id);
+      if (!projection || !granted.has(projection)) return [];
+      const href = workspaceViewHref(projection);
+      if (!href) return [];
+      const isResolved = profile?.status === "configured"
+        && resolveProjectionLabel(profile.projectionId ?? "") === projection;
+      const views = isResolved ? workViews.flatMap((view) => {
+        const menuItem = profile?.workMenu?.items.find((item) => item.viewId === view.id || item.href === view.href);
+        if (profile?.workMenu && menuItem?.status !== "available") return [];
+        const viewHref = workspaceViewHref(projection, view.path, menuItem?.href ?? view.href);
+        return viewHref ? [{ id: view.id, label: view.label, href: viewHref }] : [];
+      }) : [];
+      return [{ ...domain, projection, href, views }];
+    });
+  }, [status, user?.accessibleDomains, profile, workViews]);
 
   const filteredDomains = useMemo(() => {
-    return TELEPORT_DOMAINS.filter((domain) => {
+    return availableDomains.filter((domain) => {
       const matchesSearch =
         domain.name.toLowerCase().includes(search.toLowerCase()) ||
         domain.subdomain.toLowerCase().includes(search.toLowerCase()) ||
@@ -369,51 +378,54 @@ export function TeleportSwitcher({ currentDomain, isOpen, onClose }: TeleportSwi
 
       return matchesSearch && matchesCategory;
     });
-  }, [search, activeCategory]);
+  }, [availableDomains, search, activeCategory]);
 
   if (!isOpen) return null;
 
-  const handleTeleport = (domain: TeleportDomain, viewPath?: string) => {
+  const handleTeleport = (href: string) => {
     onClose();
-    const targetPath = viewPath ? `/workspace/work/${viewPath}` : "/workspace";
-
-    // If local dev environment, route locally or cross-host
-    const isLocalhost =
-      typeof window !== "undefined" && window.location.hostname.includes("localhost");
-    if (isLocalhost) {
-      router.push(targetPath);
-    } else {
-      // In production, teleport across actual subdomain
-      const protocol = window.location.protocol;
-      window.location.href = `${protocol}//${domain.host}${targetPath}`;
-    }
+    // Stay in the authenticated Web shell. Solution hosts own marketing and
+    // entry; the selected workspace route performs its own server authorization.
+    router.push(href);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/60 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="w-full max-w-3xl rounded-2xl border border-border bg-card shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        className="top-4 translate-y-0 gap-0 rounded-2xl border border-border bg-card p-0 shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-2rem)] sm:top-20 sm:max-h-[calc(100dvh-6rem)] sm:max-w-3xl"
+        showCloseButton={false}
+        aria-describedby={undefined}
+        onOpenAutoFocus={() => {
+          returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus();
+        }}
+      >
+        <DialogTitle className="sr-only">Find a work view</DialogTitle>
         {/* Search Bar */}
         <div className="flex items-center gap-3 border-b border-border px-4 py-3.5 bg-muted/20">
-          <Compass className="size-5 text-primary animate-spin-slow" />
+          <Compass className="size-5 shrink-0 text-primary" aria-hidden="true" />
           <input
             type="text"
-            autoFocus
+            aria-label="Search work views"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Teleport to any domain workbench, Twin, or view... (e.g. 'sales', 'dora', 'runway', 'soc2')"
-            className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+            placeholder="Search workspaces and views"
+            className="min-w-0 flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
           <div className="flex items-center gap-1.5">
-            <kbd className="rounded bg-muted px-2 py-0.5 font-mono text-[10px] text-muted-foreground border">
-              ESC to exit
-            </kbd>
+            <button type="button" onClick={onClose} aria-label="Close work view search" className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <X className="size-4" aria-hidden="true" />
+            </button>
           </div>
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center gap-1.5 px-4 py-2 border-b border-border/60 bg-muted/10 overflow-x-auto">
+        <div role="group" aria-label="Filter work views" className="flex shrink-0 items-center gap-1.5 px-4 py-2 border-b border-border/60 bg-muted/10 overflow-x-auto">
           {[
-            { id: "all", label: "All 14 Domains" },
+            { id: "all", label: "All views" },
             { id: "executive", label: "Executive" },
             { id: "revenue", label: "Revenue & GTM" },
             { id: "operations", label: "Operations" },
@@ -423,8 +435,9 @@ export function TeleportSwitcher({ currentDomain, isOpen, onClose }: TeleportSwi
             <button
               key={cat.id}
               type="button"
+              aria-pressed={activeCategory === cat.id}
               onClick={() => setActiveCategory(cat.id)}
-              className={`rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`min-h-9 shrink-0 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 activeCategory === cat.id
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -436,15 +449,24 @@ export function TeleportSwitcher({ currentDomain, isOpen, onClose }: TeleportSwi
         </div>
 
         {/* Domain Grid List */}
-        <div className="flex-1 overflow-y-auto p-4 divide-y divide-border/40 space-y-3">
-          {filteredDomains.length === 0 ? (
+        <div className="min-h-0 flex-1 overflow-y-auto p-3 divide-y divide-border/40 space-y-2 sm:p-4">
+          {status !== "authenticated" ? (
             <div className="py-12 text-center text-muted-foreground text-sm">
-              No matching domain workbenches found for "{search}".
+              {status === "loading" ? "Loading your workspaces…" : status === "unauthenticated" ? "Sign in to find your workspaces." : (
+                <>
+                  <p>Workspace navigation is temporarily unavailable.</p>
+                  <button type="button" onClick={() => void refreshIdentity()} className="mt-3 rounded-md border px-3 py-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Try again</button>
+                </>
+              )}
+            </div>
+          ) : filteredDomains.length === 0 ? (
+            <div className="py-12 text-center text-muted-foreground text-sm">
+              {availableDomains.length === 0 ? "No workspaces are available for this account." : `No matching workspaces or views found for "${search}".`}
             </div>
           ) : (
             filteredDomains.map((domain) => {
               const Icon = domain.icon;
-              const isCurrent = currentDomain === domain.subdomain || currentDomain === domain.id;
+              const isCurrent = resolveProjectionLabel(currentDomain ?? "") === domain.projection;
               return (
                 <div
                   key={domain.id}
@@ -452,56 +474,44 @@ export function TeleportSwitcher({ currentDomain, isOpen, onClose }: TeleportSwi
                     isCurrent ? "border border-primary/40 bg-primary/5" : ""
                   }`}
                 >
-                  <div className="flex items-start justify-between">
-                    <div
-                      className="flex items-center gap-3 cursor-pointer flex-1"
-                      onClick={() => handleTeleport(domain)}
+                  <button
+                    type="button"
+                    aria-label={`Open ${domain.name}`}
+                    onClick={() => handleTeleport(domain.href)}
+                    className="flex w-full items-start gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  >
+                    <span
+                      className="flex size-9 shrink-0 items-center justify-center rounded-lg"
+                      style={{ backgroundColor: `color-mix(in srgb, ${domain.color} 12%, transparent)`, color: domain.color }}
                     >
-                      <div
-                        className="flex size-9 items-center justify-center rounded-lg"
-                        style={{ backgroundColor: `${domain.color}20`, color: domain.color }}
-                      >
-                        <Icon className="size-4.5" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
-                            {domain.name}
-                          </h4>
-                          <span className="font-mono text-[10px] text-muted-foreground">
-                            {domain.host}
+                      <Icon className="size-4.5" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                          {domain.name}
+                        </span>
+                        {isCurrent && (
+                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-[#005A9E] dark:text-blue-300">
+                            Current
                           </span>
-                          {isCurrent && (
-                            <span className="rounded bg-primary/20 px-1.5 py-0.2 text-[9px] font-bold text-primary uppercase">
-                              Current
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          {domain.description} ·{" "}
-                          <span className="text-foreground font-medium">{domain.primaryTwin}</span>
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleTeleport(domain)}
-                      className="flex items-center gap-1 rounded-lg bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground opacity-0 group-hover:opacity-100 transition-opacity hover:bg-primary hover:text-primary-foreground"
-                    >
-                      Teleport
-                      <ArrowRight className="size-3" />
-                    </button>
-                  </div>
+                        )}
+                      </span>
+                      <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                        {domain.description}
+                      </span>
+                    </span>
+                    <ArrowRight className="mt-2 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  </button>
 
                   {/* Sub-view shortcuts */}
-                  <div className="mt-2.5 flex flex-wrap gap-1.5 pl-12">
+                  <div className="mt-2.5 flex flex-wrap gap-1.5 sm:pl-12">
                     {domain.views.map((v) => (
                       <button
                         key={v.id}
                         type="button"
-                        onClick={() => handleTeleport(domain, v.path)}
-                        className="rounded-md border border-border bg-background/80 px-2 py-0.5 text-[11px] text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+                        onClick={() => handleTeleport(v.href)}
+                        className="min-h-8 rounded-md border border-border bg-background/80 px-2 py-1 text-xs text-muted-foreground hover:border-primary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         → {v.label}
                       </button>
@@ -514,14 +524,11 @@ export function TeleportSwitcher({ currentDomain, isOpen, onClose }: TeleportSwi
         </div>
 
         {/* Footer Hint */}
-        <div className="flex items-center justify-between border-t border-border px-4 py-2.5 bg-muted/20 text-[11px] text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <Sparkles className="size-3 text-primary" />
-            <span>Continuity and Active Context are preserved across domain teleports.</span>
-          </div>
-          <span className="font-mono">14 Domains Activated</span>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-4 py-2.5 bg-muted/20 text-xs text-muted-foreground">
+          <span>Choose a workspace or view.</span>
+          <span role="status" className="shrink-0 tabular-nums">{filteredDomains.length} {filteredDomains.length === 1 ? "result" : "results"}</span>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

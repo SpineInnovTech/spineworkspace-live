@@ -110,6 +110,8 @@ export interface Env {
 
   // Optional JWT Secret for validating inbound tenant connections
   JWT_SECRET?: string;
+  /** Private Gateway service assertion; never a public browser token. */
+  GATEWAY_CONNECTOR_AUTH_SECRET?: string;
 
   /** Optional Supermemory historical recall (C13 — non-authoritative episodic plane). Set via wrangler secret / .dev.vars — never a plain var. */
   SUPERMEMORY_API_KEY?: string;

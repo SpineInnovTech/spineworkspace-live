@@ -6,6 +6,7 @@ import { assembleContinuity } from "./continuity.ts";
 test("assembleContinuity forwards grounding_context to continuity service", async () => {
   const requests: string[] = [];
   const env = {
+    GATEWAY_CONNECTOR_AUTH_SECRET: "local-only-test-assertion",
     CONTINUITY: {
       fetch: async (url: string) => {
         requests.push(url);

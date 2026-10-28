@@ -111,7 +111,7 @@ service = "spineworkspace-spine-test"
 
 [[env.test.services]]
 binding = "CONTINUITY"
-service = "continuity"
+service = "continuity-test"
 
 [env.prod]
 name = "spineworkspace-mcp-pool"

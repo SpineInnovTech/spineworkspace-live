@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import React from "react";
+import { CANONICAL_DOMAIN_SHELL_IDS } from "@spineworkspace/workbench-config";
 import { EditableDomainView, CLIENT_EDITABLE_STATUSES } from "./editable-domain-view";
 
 let mockHydrationState = {
@@ -40,10 +41,13 @@ vi.mock("@/lib/hooks/use-authenticated-user", () => ({
   useAuthenticatedUser: () => mockAuthUserState,
 }));
 
+const navigation = vi.hoisted(() => ({ search: "" }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/workspace/work/account-success/cs-accounts",
+  useSearchParams: () => new URLSearchParams(navigation.search),
   useRouter: () => ({
     push: vi.fn(),
-    replace: vi.fn(),
+    replace: (href: string) => { navigation.search = href.split("?")[1] ?? ""; },
     refresh: vi.fn(),
     prefetch: vi.fn(),
     back: vi.fn(),
@@ -67,6 +71,7 @@ Object.defineProperty(window, "localStorage", { value: localStorageMock, configu
 
 describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
   beforeEach(() => {
+    navigation.search = "";
     localStorageMock.clear();
     mockHydrationState = {
       data: null,
@@ -192,7 +197,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
     );
 
     // Click "New Invoice" to open modal
-    fireEvent.click(screen.getByText(/New Invoice/i));
+    fireEvent.click(screen.getByRole("button", { name: "Create draft" }));
 
     // Fill in draft details
     fireEvent.change(screen.getByPlaceholderText(/Enter title\.\.\./i), {
@@ -228,7 +233,8 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
 
     // Verify Tenant A's draft is NOT visible in Tenant B's workspace!
     expect(screen.queryByText("Tenant A Confidential Draft Invoice")).toBeNull();
-    expect(screen.getByText(/Tenant: tenant-corp-b/i)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Create draft" })).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 
   it("does not persist or read drafts to anonymous storage slots when unauthenticated", () => {
@@ -588,7 +594,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Reconciled and verified via Hermes execution plane\. Plan: plan-gov-999/i)).toBeTruthy();
-      expect(screen.getByText("Receipt: REC-GOV-987654")).toBeTruthy();
+      expect(screen.getByText(/Receipt: REC-GOV-987654/)).toBeTruthy();
     });
 
     // Verify step 2 approved plan-gov-999, NOT record ID INV-ATTN-2
@@ -597,9 +603,9 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
       expect.anything()
     );
 
-    // Authentic business capability updates record status to Approved (locked badge)
-    expect(screen.getAllByText("Approved").length).toBeGreaterThan(1);
-    expect(screen.queryByLabelText("Operational status selector")).toBeNull();
+    // A receipt is feedback, never a local overlay on source-owned business status.
+    expect((screen.getByLabelText("Operational status selector") as HTMLSelectElement).value).toBe("Needs your review");
+    expect(JSON.stringify(store)).not.toContain("REC-GOV-987654");
   });
 
   it("does not mark record Approved when execution is only acknowledged but not reconciled", async () => {
@@ -960,7 +966,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
       return { ok: false, status: 404, text: async () => "{}", json: async () => ({}) } as Response;
     });
 
-    render(
+    const view = render(
       <EditableDomainView
         domainId="finance"
         domainLabel="Finance"
@@ -978,6 +984,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
 
     // User switches selection to Invoice B in the background table
     fireEvent.click(screen.getByText("Invoice B"));
+    view.rerender(<EditableDomainView domainId="finance" domainLabel="Finance" viewId="invoices" viewTitle="Invoices" viewDescription="Invoice testing" />);
 
     // Attempting to approve plan-target-a now against Invoice B fails closed
     fireEvent.click(screen.getByRole("button", { name: "Approve & Execute Plan" }));
@@ -1068,4 +1075,98 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
     expect(screen.queryByText(/correlated across 3 source events/i)).toBeNull();
     expect(screen.queryByText(/Hermes execution plane/i)).toBeNull();
   });
+
+  // ---------------------------------------------------------------------------
+  // 5. Blank-First Workspace & Structured Context Slots (Milestone M3)
+  // ---------------------------------------------------------------------------
+  it("keeps unresolved urgent signals visible even without records", () => {
+    mockHydrationState.data = { signals: [
+      { id: "open", severity: "high", acknowledged: false },
+      { id: "done", severity: "critical", acknowledged: true },
+    ] };
+    render(<EditableDomainView domainId="finance" domainLabel="Finance" viewId="invoices" viewTitle="Invoices" />);
+    expect(screen.getByRole("status").textContent).toContain("1 signal needs attention");
+    expect(screen.getByRole("link", { name: "Review signals" }).getAttribute("href")).toBe("/workspace/inbox");
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it.each(CANONICAL_DOMAIN_SHELL_IDS)("keeps %s empty workspace focused on one local draft action", (domainId) => {
+    mockHydrationState = {
+      data: null, loading: false, error: null,
+      status: { state: "empty", message: "Ready", isPreview: false },
+    };
+    render(<EditableDomainView domainId={domainId} domainLabel={domainId} viewId="at-risk" viewTitle="At-Risk Accounts" viewDescription="Triage accounts at risk of churn" />);
+    expect(screen.getByText("No items in At-Risk Accounts")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Create draft" })).toBeTruthy();
+    const context = screen.getByText("Workspace context").closest("details");
+    expect(context?.open).toBe(false);
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Attach Evidence/i })).toBeNull();
+    expect(screen.queryByText("Enforced")).toBeNull();
+    expect(screen.queryByText("0 pending proposals")).toBeNull();
+    fireEvent.click(screen.getByText("Workspace context"));
+    expect(screen.getByTestId("context-slot-goal")).toBeTruthy();
+    expect(screen.getByTestId("context-slot-evidence")).toBeTruthy();
+    expect(screen.getByTestId("context-slot-control")).toBeTruthy();
+  });
+  it("scopes drafts to the authorized selected route rather than a donor's hardcoded view", () => {
+    mockHydrationState.data = {
+      projectionId: "revops", activeViewId: "territories", selectedRecords: [],
+      workbench: { tenant_id: "tenant-projection", workspace_id: "ws-projection", profile: { dimensions: { principalId: "verified-principal" } } },
+      signals: [],
+    };
+    const props = { domainId: "sales", domainLabel: "Revenue Operations", viewId: "overview", viewTitle: "Territories", viewDescription: "Territory work" };
+    const { rerender } = render(<EditableDomainView {...props} />);
+    fireEvent.click(screen.getByText("Create draft"));
+    fireEvent.change(screen.getByPlaceholderText(/Enter title\.\.\./i), { target: { value: "Scoped territory draft" } });
+    fireEvent.click(screen.getByText("Save Local Draft"));
+    expect(localStorage.getItem("iw_draft_v1_tenant-projection_ws-projection_verified-principal_revops_territories")).toContain("Scoped territory draft");
+    expect(localStorage.getItem("iw_draft_v1_tenant-corp-a_ws-corp-a_usr-1_sales_overview")).toBeNull();
+    mockHydrationState.data = { ...mockHydrationState.data, activeViewId: "quota" };
+    rerender(<EditableDomainView {...props} />);
+    expect(screen.queryByText("Scoped territory draft")).toBeNull();
+  });
+
+  it("does not render unrelated entities when the selected view has an empty collection", () => {
+    mockHydrationState.data = { activeViewId: "invoices", selectedRecords: [], contacts: [{ id: "contact-1", name: "Unrelated contact" }], signals: [] };
+    render(<EditableDomainView domainId="finance" domainLabel="Finance" viewId="overview" viewTitle="Invoices" viewDescription="Invoice work" />);
+    expect(screen.queryByText("Unrelated contact")).toBeNull();
+    expect(screen.getByText(/No items in Invoices/i)).toBeTruthy();
+  });
+
+  it("shows the URL-selected live record and preserves mode, scope and Work context when selecting another", () => {
+    navigation.search = "entityId=inv-b&mode=workbench&scope=team&team=team-a&work=work-1";
+    mockHydrationState.data = { selectedRecords: [
+      { id: "inv-a", name: "Invoice A", entity_type: "invoice" },
+      { id: "inv-b", name: "Invoice B", entity_type: "invoice" },
+    ], signals: [] };
+    const props = { domainId: "finance", domainLabel: "Finance", viewId: "invoices", viewTitle: "Invoices", viewDescription: "Invoices" };
+    const { rerender } = render(<EditableDomainView {...props} />);
+    expect(screen.getByRole("heading", { name: "Invoice B" })).toBeTruthy();
+    fireEvent.click(screen.getByText("Invoice A"));
+    expect(navigation.search).toBe("mode=workbench&scope=team&team=team-a&work=work-1&entity=inv-a");
+    // The navigation mock synchronously delivers the new URL; the selected row remains authorized.
+    expect(screen.getByRole("heading", { name: "Invoice A" })).toBeTruthy();
+    navigation.search = "entity=inv-a&mode=table";
+    rerender(<EditableDomainView {...props} />);
+    expect(screen.getByRole("heading", { name: "Invoice A" })).toBeTruthy();
+  });
+
+  it("never substitutes the first row for a missing canonical selected entity", () => {
+    navigation.search = "entity=not-in-slice";
+    mockHydrationState.data = { selectedRecords: [{ id: "inv-a", name: "Invoice A" }], signals: [] };
+    render(<EditableDomainView domainId="finance" domainLabel="Finance" viewId="invoices" viewTitle="Invoices" viewDescription="Invoices" />);
+    expect(screen.queryByRole("heading", { name: "Invoice A" })).toBeNull();
+  });
+
+  it("ignores legacy persisted reconciled rows instead of overriding fresh server state", () => {
+    store["iw_draft_v1_tenant-corp-a_ws-corp-a_usr-1_finance_invoices"] = JSON.stringify([
+      { id: "inv-a", title: "Old approved overlay", status: "Approved", isDraft: false },
+    ]);
+    mockHydrationState.data = { selectedRecords: [{ id: "inv-a", name: "Current server invoice", status: "Blocked" }], signals: [] };
+    render(<EditableDomainView domainId="finance" domainLabel="Finance" viewId="invoices" viewTitle="Invoices" viewDescription="Invoices" />);
+    expect(screen.queryByText("Old approved overlay")).toBeNull();
+    expect((screen.getByLabelText("Operational status selector") as HTMLSelectElement).value).toBe("Blocked");
+  });
+
 });

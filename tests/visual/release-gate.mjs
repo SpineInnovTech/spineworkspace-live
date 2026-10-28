@@ -27,6 +27,13 @@
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { resolve, join } from "node:path";
+import { pathToFileURL } from "node:url";
+import {
+  checkPlaywrightReport,
+  checkVisionManifest,
+  sourceCommit,
+  summarizeRelease,
+} from "./release-evidence.mjs";
 import { execSync } from "node:child_process";
 
 const ROOT = resolve(import.meta.dirname, "..", "..");
@@ -73,54 +80,22 @@ const ACTION_LIFECYCLE_STATES = [
  * verify that every spec whose file matches `filePattern` passed in every
  * project. Returns { ok, matched, projects }.
  */
-const EXPECTED_PROJECTS = ["desktop", "laptop", "tablet", "mobile"];
-
-function checkLastRun(filePattern, titlePattern) {
-  const reportPath = join(REPORT_DIR, "last-run.json");
-  if (!existsSync(reportPath)) {
-    return { ok: false, matched: 0, projects: [], detail: "no last-run.json — run the visual suite" };
-  }
-  let report;
+function checkLastRun(filePattern, titlePattern, options = {}) {
   try {
-    report = JSON.parse(readFileSync(reportPath, "utf-8"));
+    return checkPlaywrightReport(
+      JSON.parse(readFileSync(join(REPORT_DIR, "last-run.json"), "utf8")),
+      filePattern,
+      titlePattern,
+      options
+    );
   } catch {
-    return { ok: false, matched: 0, projects: [], detail: "last-run.json is malformed" };
+    return {
+      ok: false,
+      matched: 0,
+      projects: [],
+      detail: "capture report is missing or malformed",
+    };
   }
-  const matched = [];
-  const walk = (suites, file) => {
-    for (const s of suites ?? []) {
-      for (const spec of s.specs ?? []) {
-        matched.push({ ...spec, file: spec.file ?? s.file ?? file });
-      }
-      walk(s.suites, s.file ?? file);
-    }
-  };
-  walk(report.suites);
-  const hits = matched.filter(
-    (spec) =>
-      filePattern.test(spec.file ?? "") &&
-      (!titlePattern || titlePattern.test(spec.title ?? ""))
-  );
-  if (hits.length === 0) {
-    return { ok: false, matched: 0, projects: [], detail: `no specs matching ${filePattern}` };
-  }
-  const projects = new Set();
-  let allOk = true;
-  for (const spec of hits) {
-    for (const t of spec.tests ?? []) {
-      if (t.projectName) projects.add(t.projectName);
-      if (!spec.ok || (t.results ?? []).some((r) => r.status !== "passed" && r.status !== "skipped")) {
-        allOk = false;
-      }
-    }
-  }
-  const coverageOk = EXPECTED_PROJECTS.every((p) => projects.has(p));
-  return {
-    ok: allOk && coverageOk,
-    matched: hits.length,
-    projects: [...projects],
-    detail: `${hits.length} spec(s), projects: ${[...projects].join(",") || "none"}`,
-  };
 }
 
 function run(cmd, opts = {}) {
@@ -128,7 +103,7 @@ function run(cmd, opts = {}) {
     return { ok: true, output: execSync(cmd, { cwd: ROOT, encoding: "utf-8", ...opts }) };
   } catch (err) {
     return { ok: false, output: err instanceof Error ? err.message : String(err) };
-  };
+  }
 }
 
 function checkScreenshots() {
@@ -137,16 +112,15 @@ function checkScreenshots() {
   return { ok: files.length > 0, count: files.length };
 }
 
-function checkVisionReviews() {
-  const manifestPath = join(REVIEW_DIR, "manifest.json");
-  if (!existsSync(manifestPath)) return { ok: false, blocking: -1, avg: -1 };
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf-8"));
-  return {
-    ok: manifest.reviewsWithBlockingIssues === 0,
-    blocking: manifest.reviewsWithBlockingIssues,
-    avg: manifest.averageScore,
-    total: manifest.totalReviews,
-  };
+function checkVisionReviews(options = {}) {
+  return checkVisionManifest({
+    reviewDir: REVIEW_DIR,
+    screenshotDir: SCREENSHOT_DIR,
+    captureReportPath: join(REPORT_DIR, "last-run.json"),
+    promptPath: join(VISUAL_DIR, "prompts", "workbench-vision-review.md"),
+    commit: sourceCommit(ROOT),
+    ...options,
+  });
 }
 
 function recordHumanWalkthrough() {
@@ -165,6 +139,7 @@ function recordHumanWalkthrough() {
 function main() {
   mkdirSync(REPORT_DIR, { recursive: true });
   const steps = [];
+  const evidenceOptions = checkOnly ? {} : { notBefore: Date.now() };
 
   // Step 1: Projection contract tests
   console.log("Step 1: Projection contract tests...");
@@ -196,26 +171,40 @@ function main() {
   console.log("Step 3: Visual contract suite (screenshot capture)...");
   if (checkOnly) {
     const sc = checkScreenshots();
+    const capture = checkLastRun(/visual-contract\.ui\.ts$/, undefined, evidenceOptions);
     steps.push({
       name: "Fixture matrix renders",
-      status: sc.ok ? "pass" : "fail",
-      detail: sc.ok ? `${sc.count} screenshots present` : "no screenshots found",
+      status: sc.ok && capture.ok ? "pass" : "fail",
+      detail:
+        sc.ok && capture.ok
+          ? `${sc.count} screenshots from an executed capture run`
+          : capture.detail,
     });
   } else {
     const r = run("npx playwright test --config=tests/visual/playwright.config.ts");
     const sc = checkScreenshots();
+    const capture = checkLastRun(/visual-contract\.ui\.ts$/, undefined, evidenceOptions);
     steps.push({
       name: "Fixture matrix renders",
-      status: r.ok && sc.ok ? "pass" : "fail",
+      status: r.ok && sc.ok && capture.ok ? "pass" : "fail",
       detail: r.ok
-        ? `${sc.count} screenshots captured`
+        ? capture.ok
+          ? `${sc.count} screenshots captured`
+          : capture.detail
         : r.output.slice(0, 200),
     });
   }
 
+  steps.push({
+    name: "Visual regression approval",
+    status: "pending",
+    detail:
+      "Screenshot capture is not baseline approval; approval evidence is not connected to this gate.",
+  });
+
   // Step 4: Accessibility checks
   console.log("Step 4: Accessibility checks...");
-  const a11y = checkLastRun(/accessibility\.ui\.ts$/);
+  const a11y = checkLastRun(/accessibility\.ui\.ts$/, undefined, evidenceOptions);
   steps.push({
     name: "Accessibility checks",
     status: a11y.ok ? "pass" : "pending",
@@ -241,19 +230,17 @@ function main() {
   if (skipVision) {
     steps.push({ name: "Vision review", status: "skip", detail: "--skip-vision" });
   } else if (checkOnly) {
-    const vr = checkVisionReviews();
+    const vr = checkVisionReviews(evidenceOptions);
     steps.push({
       name: "Vision review",
       status: vr.ok ? "pass" : "fail",
-      detail: vr.ok
-        ? `${vr.total} reviews, avg ${vr.avg}, 0 blocking`
-        : `${vr.blocking} blocking issues (avg ${vr.avg})`,
+      detail: vr.ok ? `${vr.total} reviews, avg ${vr.avg}, 0 blocking` : vr.detail,
     });
   } else {
     const r = run(
-      `npx tsx ${join(VISUAL_DIR, "runners", "vision-reviewer.ts")} --screenshots ${SCREENSHOT_DIR} --out ${REVIEW_DIR}`,
+      `npx tsx ${join(VISUAL_DIR, "runners", "vision-reviewer.ts")} --screenshots ${SCREENSHOT_DIR} --out ${REVIEW_DIR}`
     );
-    const vr = checkVisionReviews();
+    const vr = checkVisionReviews(evidenceOptions);
     steps.push({
       name: "Vision review",
       // The runner must succeed AND produce non-blocking reviews — a crashed
@@ -263,7 +250,7 @@ function main() {
         ? `vision runner failed: ${r.output.slice(0, 160)}`
         : vr.ok
           ? `${vr.total} reviews, avg ${vr.avg}, 0 blocking`
-          : `${vr.blocking} blocking issues (avg ${vr.avg})`,
+          : vr.detail,
     });
   }
 
@@ -271,14 +258,15 @@ function main() {
   console.log("Step 7: Action-state distinction...");
   const actionState = checkLastRun(
     /visual-contract\.ui\.ts$/,
-    /action lifecycle states render distinctly/
+    /action lifecycle states render distinctly/,
+    evidenceOptions
   );
   steps.push({
     name: "Action-state distinction",
-    status: actionState.ok ? "pass" : "pending",
+    status: "pending",
     detail: actionState.ok
-      ? `DOM invariant passed across ${actionState.projects.length} breakpoints — ` +
-        `all six states (${ACTION_LIFECYCLE_STATES.join(", ")}) rendered distinctly`
+      ? `Available awaiting-approval assertion passed across ${actionState.projects.length} breakpoints; ` +
+        `complete six-state coverage remains unverified (${ACTION_LIFECYCLE_STATES.join(", ")}).`
       : `Not verified — ${actionState.detail}. The screen must distinguish all six ` +
         `lifecycle states: ${ACTION_LIFECYCLE_STATES.join(", ")}.`,
   });
@@ -303,7 +291,7 @@ function main() {
 
   // Step 9: Spine-to-screen causality
   console.log("Step 9: Spine-to-screen causality...");
-  const causality = checkLastRun(/causality\/.*\.ui\.ts$/);
+  const causality = checkLastRun(/causality\/.*\.ui\.ts$/, undefined, evidenceOptions);
   steps.push({
     name: "Spine-to-screen causality",
     status: causality.ok ? "pass" : "pending",
@@ -315,10 +303,12 @@ function main() {
         `see tests/visual/causality/.`,
   });
 
-  const overall = steps.some((s) => s.status === "fail") ? "fail" : "pass";
+  const overall = summarizeRelease(steps, { checkOnly, skipVision });
   const report = {
     generatedAt: new Date().toISOString(),
     overall,
+    ready: overall === "pass",
+    mode: checkOnly ? "check-only" : skipVision ? "skip-vision" : "full",
     steps,
     humanWalkthrough: hw,
   };
@@ -328,12 +318,13 @@ function main() {
 
   console.log(`\n=== Release Gate: ${overall.toUpperCase()} ===`);
   for (const s of steps) {
-    const icon = s.status === "pass" ? "✓" : s.status === "fail" ? "✗" : s.status === "skip" ? "—" : "○";
+    const icon =
+      s.status === "pass" ? "✓" : s.status === "fail" ? "✗" : s.status === "skip" ? "—" : "○";
     console.log(`  ${icon} ${s.name}: ${s.status} — ${s.detail}`);
   }
   console.log(`\nReport: ${reportPath}`);
 
-  if (overall === "fail") process.exit(1);
+  process.exitCode = overall === "pass" ? 0 : overall === "fail" ? 1 : 2;
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();

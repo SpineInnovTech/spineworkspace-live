@@ -14,7 +14,7 @@
   "dependencies": {
     "@spineworkspace/connectors": "workspace:*",
     "@spineworkspace/types": "workspace:*",
-    "hono": "^4.12.4",
+    "hono": "^4.13.11",
     "zod": "^4.3.6"
   },
   "devDependencies": {

@@ -1,105 +1,120 @@
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-
-import { FeatureGlyph } from "@/components/marketing-visuals";
-import { PageHero } from "@/components/page-hero";
+import {
+  ArrowRight,
+  Layers,
+  LayoutDashboard,
+  Network,
+  ShieldCheck,
+  Sparkles,
+  Workflow,
+} from "lucide-react";
 import { ProductFrame } from "@/components/product-frame";
-import { ClaimNote, PageFinalCta } from "@/components/product-sections";
-import { ROUTE_HERO } from "@/lib/route-content";
+import { PageHero } from "@/components/page-hero";
+import { ContextVisual } from "@/components/marketing/context-visual";
+import { MarketingClose, SectionIntro } from "@/components/marketing/visual-sections";
+import { BentoGrid, BentoCard } from "@/components/ui/bento-grid";
+import { ClaimNote } from "@/components/product-sections";
 
-/**
- * /platform — SpineWorkspace Product Website Content Master (Refined,
- * 22 Oct 2026), section 03. Copy verbatim. One H1 per page (section 26.H).
- */
-const hero = ROUTE_HERO["/platform"];
-
-const COMPONENTS = [
+const LAYERS = [
   {
     name: "Fabric",
-    title: "Assemble the context.",
-    body: "Relate authorized records, evidence, goals, decisions and outcomes. Preserve the sources and relationships behind the business story.",
-    cta: { label: "Explore Fabric", href: "/platform/fabric" },
+    description: "Connect permitted records into shared business context.",
+    href: "/platform/fabric",
+    Icon: Layers,
   },
   {
     name: "Workbench",
-    title: "Give people a place to work.",
-    body: "Bring the context into role-aware views and Canvas, where people investigate, manage commitments and review proposed next steps.",
-    cta: { label: "Explore Workbench", href: "/platform/workbench" },
+    description: "Bring the right evidence and next steps into view.",
+    href: "/platform/workbench",
+    Icon: LayoutDashboard,
   },
   {
     name: "Twin",
-    title: "Prepare the next step.",
-    body: "Investigate permitted context and prepare summaries, drafts and proposals within the authority delegated for the work.",
-    cta: { label: "Explore Twin", href: "/platform/twin" },
+    description: "Prepare summaries and proposals for people to review.",
+    href: "/platform/twin",
+    Icon: Sparkles,
   },
   {
     name: "Human review",
-    title: "Keep the decision with the responsible person.",
-    body: "People inspect the evidence, decide what should happen and provide the approvals required by policy. That authority governs what the system may do next.",
-    cta: null,
+    description: "Keep consequential decisions with the responsible person.",
+    href: "/security",
+    Icon: ShieldCheck,
   },
   {
     name: "Runtime",
-    title: "Govern execution and verify the result.",
-    body: "Evaluate the requested operation, enforce its authority and track what happened. Reconcile observable results with the source system and preserve unresolved outcomes.",
-    cta: { label: "Explore Runtime", href: "/platform/runtime" },
+    description: "Enforce authority and verify what actually happened.",
+    href: "/platform/runtime",
+    Icon: Workflow,
   },
   {
     name: "Spine Network",
-    title: "Continue across compatible environments.",
-    body: "Spine Network MCP provides a governed interface to context and capabilities. Continuity Bridge carries permitted work references, decisions and checkpoints between the Workbench and compatible environments.",
-    cta: { label: "Explore Spine Network", href: "/platform/spine-network" },
+    description: "Carry permitted context between compatible environments.",
+    href: "/platform/spine-network",
+    Icon: Network,
   },
-] as const;
+];
 
 export function PlatformOverviewPage() {
   return (
     <ProductFrame>
-      <PageHero hero={hero} />
-
-      <section className="ws-home-section" aria-labelledby="platform-components">
-        <div className="ws-section-intro">
-          <h2 id="platform-components">The components that carry the work.</h2>
-        </div>
-        <div className="ws-card-grid">
-          {COMPONENTS.map((component) => (
-            <article className="ws-content-card" key={component.name}>
-              <FeatureGlyph label={component.name} />
-              <p className="ws-card-label">{component.name}</p>
-              <h3>{component.title}</h3>
-              <p>{component.body}</p>
-              {component.cta ? (
-                <Link className="ws-story-link" href={component.cta.href}>
-                  {component.cta.label} <ArrowRight size={15} />
-                </Link>
-              ) : null}
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="ws-home-section ws-home-section-soft" aria-labelledby="platform-access">
-        <div className="ws-section-intro">
-          <h2 id="platform-access">Consistent context, appropriate access</h2>
-        </div>
-        <p className="ws-prose">
-          People and AI can share an understanding of the business while their views and capabilities
-          remain limited by role and permission.
-        </p>
-        <Link className="ws-story-link" href="/security">
-          Read about security and governance <ArrowRight size={15} />
-        </Link>
-      </section>
-
-      <PageFinalCta
-        titleId="platform-final"
-        title="Follow the context from understanding to the next step."
-        actions={[
-          { href: "/how-it-works", label: "See how it works" },
-          { href: "/contact?topic=architecture", label: "Discuss your environment", variant: "secondary" },
-        ]}
+      <PageHero
+        badge="The platform"
+        headline="One connected foundation."
+        subhead="Context, people and AI working together—with clear authority at every step."
+        primaryCta={{ label: "Explore the platform", href: "#platform-components" }}
+        secondaryCta={{ label: "See how it works", href: "/how-it-works" }}
+        art={
+          <div className="grid items-center gap-4 p-6 sm:p-10 md:grid-cols-[1fr_1.4fr]">
+            <div className="text-left">
+              <span className="text-xs font-medium text-[#006fe8]">
+                From your tools to the next step
+              </span>
+              <h2 className="mt-3 text-2xl font-semibold tracking-tight text-[#21374f]">
+                Context connects the work.
+              </h2>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {["Source records", "Shared context", "Human review"].map((x) => (
+                  <span
+                    key={x}
+                    className="rounded-full border border-[#e1e8f1] px-3 py-1.5 text-xs text-[#5e6e83]"
+                  >
+                    {x}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-5 text-[11px] text-[#63748a]">Architecture illustration</p>
+            </div>
+            <ContextVisual />
+          </div>
+        }
       />
-
+      <section id="platform-components" className="scroll-mt-24 px-5 py-16 sm:px-8 sm:py-24">
+        <div className="mx-auto max-w-[1180px]">
+          <SectionIntro eyebrow="A place for every part" title="Designed to work together." />
+          <BentoGrid>
+            {LAYERS.map(({ name, description, href, Icon }) => (
+              <BentoCard
+                key={name}
+                name={name}
+                description={description}
+                href={href}
+                cta={`Explore ${name}`}
+                Icon={Icon}
+                className="!border-[#e0e8f1] !shadow-none"
+              />
+            ))}
+          </BentoGrid>
+          <Link
+            href="/security"
+            className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm text-[#006fe8]"
+          >
+            <ShieldCheck size={16} />
+            Explore security and access
+            <ArrowRight size={14} />
+          </Link>
+        </div>
+      </section>
+      <MarketingClose title="Start with the work. Build on one foundation." />
       <ClaimNote />
     </ProductFrame>
   );

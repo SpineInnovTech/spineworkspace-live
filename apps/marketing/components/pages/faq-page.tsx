@@ -1,16 +1,18 @@
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
-
 import { PageHero } from "@/components/page-hero";
 import { ProductFrame } from "@/components/product-frame";
 import { ClaimNote, PageFinalCta } from "@/components/product-sections";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { ROUTE_HERO } from "@/lib/route-content";
-import { lead } from "@/lib/scan-copy";
 
 /**
  * /faq — SpineWorkspace Product Website Content Master (Refined, 22 Oct 2026),
  * section 20 (Frequently Asked Questions). Copy verbatim. One H1 per page
- * (section 26.H); questions render as h2 inside accessible <details> items.
+ * (section 26.H); questions render as accessible Accordion items.
  */
 const hero = ROUTE_HERO["/faq"];
 
@@ -97,19 +99,19 @@ const QA: { q: string; a: string[] }[] = [
   {
     q: "Which workflows should we start with?",
     a: [
-      "Account Success and Technical Account Success are the initial focus. Choose one account review or technical commitment and establish its context, authority and expected outcome.",
+      "Choose the domain where you work. All 13 domain solutions share the same workspace, with views and actions shaped by your permissions.",
     ],
   },
   {
-    q: "Can another department evaluate SpineWorkspace?",
+    q: "Can different departments use SpineWorkspace?",
     a: [
-      "Contact us about the specific workflow. Sales, Finance and Operations pages invite that discussion; supported scope must be assessed for the use case.",
+      "Yes. Each solution has its own entry page and workbench views. Your organization and access stay consistent as you move between authorized domains.",
     ],
   },
   {
     q: "How do we get started, and what does it cost?",
     a: [
-      "Submit your workflow through Get started. We will discuss the supported scope, evaluation arrangement and commercial terms before you proceed.",
+      "Choose your domain, create an account and connect your existing host. Visit Pricing for plans, or contact us about your organization’s requirements.",
     ],
   },
 ];
@@ -119,20 +121,32 @@ export function FaqPage() {
     <ProductFrame>
       <PageHero hero={hero} />
 
-      <section className="ws-home-section" aria-labelledby="faq-list">
-        <div className="ws-section-intro">
-          <h2 id="faq-list" className="ws-faq-group-title">
-            Answers about how SpineWorkspace works
-          </h2>
-        </div>
-        <div className="ws-faq">
-          <div className="ws-faq-group">
-            {QA.map((item, index) => (
-              <details className="ws-faq-item" key={item.q} open={index === 0}>
-                <summary>{item.q}</summary>
-                <p>{lead(item.a[0] ?? "")}</p>
-              </details>
-            ))}
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="faq-list">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-10 max-w-3xl">
+            <h2 id="faq-list" className="ws-faq-group-title text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Answers about how SpineWorkspace works
+            </h2>
+          </div>
+          <div className="ws-faq mx-auto max-w-4xl">
+            <Accordion type="single" collapsible defaultValue="item-0" className="w-full space-y-4">
+              {QA.map((item, index) => (
+                <AccordionItem
+                  key={item.q}
+                  value={`item-${index}`}
+                  className="ws-faq-item rounded-2xl border border-[#CBE5FA] bg-white px-6 shadow-xs overflow-hidden"
+                >
+                  <AccordionTrigger className="text-left text-base sm:text-lg font-semibold text-[#032D60] hover:no-underline hover:text-[#006FE8] py-5">
+                    {item.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm sm:text-base leading-relaxed text-[#4E607A] pb-6 space-y-3">
+                    {item.a.map((paragraph, pIdx) => (
+                      <p key={pIdx}>{paragraph}</p>
+                    ))}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </div>
         </div>
       </section>

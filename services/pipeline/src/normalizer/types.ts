@@ -317,6 +317,7 @@ export interface Env {
   FORTRESS_DATABASE_URL?: string;
   FORTRESS_DATABASE_AUTH_TOKEN?: string;
   DATABASE_URL?: string;
+  HYPERDRIVE?: { connectionString?: string };
   DB: D1Database;
   FILES: R2Bucket;
 }

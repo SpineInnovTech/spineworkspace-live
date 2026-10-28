@@ -28,41 +28,51 @@ export function WhyPage() {
     <ProductFrame>
       <PageHero hero={hero} />
 
-      <section className="ws-home-section" aria-labelledby="why-experience">
-        <div className="ws-section-intro">
-          <h2 id="why-experience">The experience behind the idea</h2>
-        </div>
-        {FOUNDER_STORY.map((paragraph) => (
-          <p key={paragraph.slice(0, 48)} className="ws-prose">
-            {paragraph}
+      <section className="ws-home-section relative border-t border-[#D6E8F8] bg-white py-16 sm:py-20" aria-labelledby="why-experience">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-8 max-w-3xl">
+            <h2 id="why-experience" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              The experience behind the idea
+            </h2>
+          </div>
+          <div className="max-w-3xl space-y-6">
+            {FOUNDER_STORY.map((paragraph) => (
+              <p key={paragraph.slice(0, 48)} className="ws-prose text-base sm:text-lg leading-relaxed text-[#3A506B]">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+          <div className="ws-cta-row mt-10 flex flex-wrap items-center gap-4">
+            <Link className="ws-btn ws-btn-primary inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#006FE8] px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0055B8]" href="/how-it-works">
+              See how the workspace works <ArrowRight size={16} />
+            </Link>
+            <a className="ws-btn ws-btn-secondary inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#CBE5FA] bg-white px-6 text-sm font-semibold text-[#082B5E] shadow-2xs transition hover:bg-[#EBF7FF]" href={`${corporate}/company`}>
+              Read the full founder story
+            </a>
+          </div>
+          <p className="ws-home-note mt-8 border-l-2 border-[#006FE8] pl-4 text-sm font-medium text-[#526479]">
+            The $8 million renewal account narrative describes the founder&apos;s experience at
+            Salesforce and while building early tooling. It is not a SpineWorkspace customer result.
           </p>
-        ))}
-        <div className="ws-cta-row">
-          <Link className="ws-btn ws-btn-primary" href="/how-it-works">
-            See how the workspace works <ArrowRight size={16} />
-          </Link>
-          <a className="ws-btn ws-btn-secondary" href={`${corporate}/company`}>
-            Read the full founder story
-          </a>
         </div>
-        <p className="ws-home-note">
-          The $8 million renewal account narrative describes the founder&apos;s experience at
-          Salesforce and while building early tooling. It is not a SpineWorkspace customer result.
-        </p>
       </section>
 
-      <section className="ws-home-section ws-home-section-soft" aria-labelledby="why-company">
-        <div className="ws-section-intro">
-          <h2 id="why-company">Built by Spine InnovTech</h2>
-        </div>
-        <p className="ws-prose">
-          Spine InnovTech develops the foundation behind SpineWorkspace. Visit the corporate site for
-          the company story and the engineering philosophy that guides the work.
-        </p>
-        <div className="ws-cta-row">
-          <a className="ws-btn ws-btn-secondary" href={corporate}>
-            Meet Spine InnovTech <ArrowRight size={16} />
-          </a>
+      <section className="ws-home-section ws-home-section-soft relative border-t border-[#D6E8F8] bg-[#F0F8FF] py-16 sm:py-20" aria-labelledby="why-company">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="ws-section-intro mb-6 max-w-3xl">
+            <h2 id="why-company" className="text-2xl sm:text-3xl font-bold tracking-tight text-[#032D60]">
+              Built by Spine InnovTech
+            </h2>
+          </div>
+          <p className="ws-prose max-w-3xl text-base sm:text-lg leading-relaxed text-[#3A506B]">
+            Spine InnovTech develops the foundation behind SpineWorkspace. Visit the corporate site for
+            the company story and the engineering philosophy that guides the work.
+          </p>
+          <div className="ws-cta-row mt-8 flex flex-wrap items-center gap-4">
+            <a className="ws-btn ws-btn-secondary inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#CBE5FA] bg-white px-6 text-sm font-semibold text-[#082B5E] shadow-2xs transition hover:bg-[#EBF7FF]" href={corporate}>
+              Meet Spine InnovTech <ArrowRight size={16} />
+            </a>
+          </div>
         </div>
       </section>
 

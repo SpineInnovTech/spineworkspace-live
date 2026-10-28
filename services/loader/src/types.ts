@@ -1,8 +1,8 @@
 /**
  * Loader Service Types
  *
- * The Loader runs embedded inside the Connector worker (v3.6 consolidated architecture).
- * At runtime, `env` is the Connector worker's Env, which provides all bindings below.
+ * Loader is an internal Worker reached through the Connector service binding.
+ * Named release environments declare its own queue, database and status bindings.
  */
 
 import type { PipelineQueueMessage } from "@spineworkspace/types";
@@ -39,6 +39,8 @@ export interface Env {
 
   /** D1 edge DB for cursors and dedup */
   EDGE_DB?: D1Database;
+  /** Authenticated internal capability transport boundary. */
+  SERVICE_SECRET?: string;
   /** Connector binding for provider dispatch */
   CONNECTOR?: Fetcher;
 

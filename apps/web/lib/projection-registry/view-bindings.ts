@@ -685,9 +685,9 @@ export type SalesDispositionRecord = AccountSuccessDispositionRecord ;
 export const SALES_VIEW_DISPOSITIONS: readonly SalesDispositionRecord[] = [
   {
     viewId: "leads",
-    disposition: "defer",
+    disposition: "preserve",
     rationale:
-      "No donor source exists for a lead surface in components/l1/salesops at a21b905 — the donor inventory covers pipeline, deals, contacts, activities, sequences, analytics, sales-hub, clients, client-detail, and dashboard only. Deferred until a canonical lead contract or donor evidence exists; the view fails closed rather than rendering a fabricated lead list.",
+      "Preserve the native SalesLeadsView binding in components/l1/sales/leads-view.tsx and domain-view-runtime-registry.tsx. The canonical sales.leads manifest declares table/lead; the view renders only the currently authorized lead projection, distinguishes absent data from authorized empty results, and rejects mismatched entity kinds. This native implementation does not claim donor provenance and exposes no ungoverned mutation path; regression evidence lives in leads-view.test.tsx and domain-view-runtime-registry.test.ts.",
   },
   {
     viewId: "forecast",

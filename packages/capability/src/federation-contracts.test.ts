@@ -57,12 +57,21 @@ function fixedPlanInput() {
 describe("planHash regression (additive federation fields must not touch the immutable plan)", () => {
   it("produces a stable, pinned planHash for a fixed input", async () => {
     const plan = await createExecutionPlan(fixedPlanInput());
+    // Actor identity class is deliberately bound by S5 (2026-10-27).
     // Pinned expected hash: if this changes, the additive fields altered the
     // immutable plan body and broke the approval binding. The continuity
     // anchors (workId/entityId) are part of the hashed body — they bind the
     // approved plan to the work item and entity that motivated it.
-    expect(plan.planHash).toBe("fbf7ed0f531f928f62ad0f049be029ab6361bb44ac05923d32f4290b5ed3a12f");
+    expect(plan.planHash).toBe("3f68b4dbd6d2d28ce55814ad7db0d402fa75363fe29d49193ebd221cf3c2c735");
     expect(await verifyPlanIntegrity(plan)).toBe(true);
+  });
+
+  it("binds identity class so a delegated actor cannot become a human after approval", async () => {
+    const plan = await createExecutionPlan(fixedPlanInput());
+    expect(plan.actorType).toBe("human");
+    expect(await verifyPlanIntegrity({ ...plan, actorType: "agent" })).toBe(false);
+    const delegated = await createExecutionPlan({ ...fixedPlanInput(), actor: { ...humanActor, actorType: "agent" } });
+    expect(delegated.planHash).not.toBe(plan.planHash);
   });
 
   it("is deterministic across two builds of the same fixed input", async () => {
@@ -80,7 +89,7 @@ describe("planHash regression (additive federation fields must not touch the imm
     const plan = await createExecutionPlan({ ...fixedPlanInput(), resolved: federatedResolved });
     expect((plan as unknown as Record<string, unknown>).transport).toBeUndefined();
     // Same input except the descriptive transport → identical planHash.
-    expect(plan.planHash).toBe("fbf7ed0f531f928f62ad0f049be029ab6361bb44ac05923d32f4290b5ed3a12f");
+    expect(plan.planHash).toBe("3f68b4dbd6d2d28ce55814ad7db0d402fa75363fe29d49193ebd221cf3c2c735");
   });
 });
 

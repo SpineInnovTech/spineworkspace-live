@@ -81,13 +81,14 @@ export interface ExecuteGovernedInput extends Omit<VerifyAuthorityInput, "comman
    * The preflight must read current binding/delegation state from One Access.
    * Not a client-supplied flag and not an LLM decision.
    *
-   * Transitional optional port: Hermes wiring is a separate release gate.
-   * Without it the existing Hermes path is NOT S5-closed.
+   * Hermes always supplies the service-bound fresh check. Package-level
+   * isolated fixtures may omit it; omission never certifies live authority.
    */
   readonly s5Preflight?: (input: {
     readonly command: AuthorizedExecutionCommand;
     readonly plan: ExecutionPlan;
     readonly decision: GovernanceDecision;
+    readonly approvedBy?: string;
   }) => Promise<void>;
 }
 
@@ -100,12 +101,12 @@ export interface ExecuteGovernedInput extends Omit<VerifyAuthorityInput, "comman
 export async function executeGoverned(
   input: ExecuteGovernedInput
 ): Promise<GovernedExecutionResult> {
-  const verified = await verifyAuthorizedCommand(input);
+  const verified = await verifyAuthorizedCommand({
+    ...input,
+    preDispatch: input.s5Preflight ? ({ plan, decision, approval }) =>
+      input.s5Preflight!({ command: input.command, plan, decision, approvedBy: approval?.approvedBy }) : undefined,
+  });
   const { plan, decision, approval, executionId } = verified;
-
-  // S5 pre-dispatch rejection sits AFTER immutable plan + approval validation
-  // and BEFORE the first provider/MCP invocation.
-  await input.s5Preflight?.({ command: input.command, plan, decision });
 
   const adapter = input.adapters.get(plan.toolCapabilityId);
   if (!adapter) {

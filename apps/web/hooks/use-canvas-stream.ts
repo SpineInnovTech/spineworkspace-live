@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import type {} from "@/components/canvas/interactive-canvas-surface";
 
 export interface CanvasStreamEvent {
-  type: "init" | "ping" | "signal" | "sync" | "proposal" | "node_update" | "canvas_hydrate";
+  type: "init" | "ping" | "signal" | "sync" | "proposal" | "node_update" | "canvas_hydrate" | "invalidation";
   data: any;
   timestamp: string;
 }
@@ -24,6 +24,8 @@ export function useCanvasStream(domain?: string, onEvent?: (event: CanvasStreamE
       return;
     }
 
+    setStatus("connecting");
+    setLastPing(null);
     const url = `/api/canvas/stream?domain=${encodeURIComponent(domain || "general")}`;
     const es = new EventSource(url);
     eventSourceRef.current = es;
@@ -93,6 +95,16 @@ export function useCanvasStream(domain?: string, onEvent?: (event: CanvasStreamE
       } catch { /* noop */ }
     });
 
+
+    // The Gateway owns invalidation and node events; never synthesize data updates.
+    for (const type of ["invalidation", "node_update"] as const) {
+      es.addEventListener(type, (e) => {
+        try {
+          const payload = JSON.parse((e as MessageEvent).data);
+          onEventRef.current?.({ type, data: payload, timestamp: new Date().toISOString() });
+        } catch { /* Ignore malformed events without replacing authorized records. */ }
+      });
+    }
 
     return () => {
       es.close();

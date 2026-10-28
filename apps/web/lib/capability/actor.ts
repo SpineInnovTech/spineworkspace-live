@@ -6,7 +6,7 @@
  */
 
 import type { NextRequest } from "next/server";
-import { normalizeGovernanceRole } from "@spineworkspace/capability";
+import { normalizeGovernanceRole, capabilityPermissionsForRole } from "@spineworkspace/capability";
 
 import { bearerFromRequestHeaders } from "@/lib/session";
 
@@ -17,44 +17,6 @@ export interface CapabilityActor {
   workspaceId: string;
   roles: string[];
   permissions: string[];
-}
-
-function rolePermissions(role: string): string[] {
-  const normalized = role.toLowerCase().trim();
-  switch (normalized) {
-    case "owner":
-    case "admin":
-    case "role:founder":
-    case "role:bizops":
-      return [
-        "work:read",
-        "work:write",
-        "spine:store:propose",
-        "twin:ask",
-        "twin:assign",
-        "proposal:approve",
-        "platform:governance:read",
-        "capability.execute",
-        "domain:*",
-      ];
-    case "manager":
-    case "approver":
-      return [
-        "work:read",
-        "work:write",
-        "capability.execute",
-        "proposal:approve",
-        "platform:governance:read",
-        "twin:ask",
-      ];
-    case "member":
-    default:
-      return [
-        "work:read",
-        "work:write",
-        "twin:ask",
-      ];
-  }
 }
 
 /**
@@ -146,7 +108,7 @@ export async function resolveCapabilityActor(
       domainEntitlements.push(`domain:${actor.department.toLowerCase().trim()}`);
     }
 
-    const computedRolePerms = actor.roles.flatMap(rolePermissions);
+    const computedRolePerms = actor.roles.flatMap(capabilityPermissionsForRole);
     const mergedPermissions = [
       ...new Set([...gatewayPerms, ...domainEntitlements, ...computedRolePerms]),
     ];

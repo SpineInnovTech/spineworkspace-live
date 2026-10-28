@@ -7,6 +7,13 @@ process.env.GOVERN_SERVICE_SECRET = "svc-secret-test";
 process.env.GOVERN_URL = "https://govern.test";
 
 import { POST } from "./route";
+import { DEFAULT_POLICY_SNAPSHOT, hashPolicySnapshot } from "@spineworkspace/capability";
+
+const localPolicy = {
+  ...DEFAULT_POLICY_SNAPSHOT,
+  id: "pol_tenant_test_live", tenantId: "tenant_test",
+  approverRoles: ["owner", "admin", "approver", "manager", "role:founder", "role:bizops", "role:owner", "role:admin"],
+};
 
 async function onboardingCookie(role = "Owner") {
   const value = await encodeOnboardingState({
@@ -21,6 +28,7 @@ async function onboardingCookie(role = "Owner") {
 describe("Capability Approve BFF", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it("returns 401 when no session is present", async () => {
@@ -155,6 +163,7 @@ describe("Capability Approve BFF", () => {
   });
 
   it("returns 503 when designated approval signing authority is missing in production", async () => {
+    vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-onboarding-signing-key-with-no-authority");
     const origNodeEnv = process.env.NODE_ENV;
     try {
       process.env.NODE_ENV = "production";
@@ -190,7 +199,7 @@ describe("Capability Approve BFF", () => {
     await saveExecutionPlan({
       id: "xpl_fallback_secret",
       tenantId: "tenant_test",
-      workspaceId: "ws_tenant_test",
+      workspaceId: "tenant_test",
       actorId: "actor_1",
       capabilityId: "crm.task.create",
       toolCapabilityId: "github.issue.create@1",
@@ -204,6 +213,7 @@ describe("Capability Approve BFF", () => {
         id: "gdc_fallback_secret",
         decision: "approval_required",
         executionPlanId: "xpl_fallback_secret",
+        policySnapshotHash: await hashPolicySnapshot(localPolicy),
       } as any,
       "tenant_test"
     );
@@ -230,6 +240,43 @@ describe("Capability Approve BFF", () => {
     expect((json.claims as Record<string, unknown>).jti).toMatch(/^apt_/);
   });
 
+  it("rejects a legacy decision without persisted policy authority instead of inventing a hash", async () => {
+    delete process.env.GOVERN_SERVICE_SECRET;
+    process.env.APPROVAL_SIGNING_SECRET = "test-approval-secret-key-12345";
+    const { saveExecutionPlan, saveGovernanceDecision } = await import("@/lib/capability/authority-store");
+    await saveExecutionPlan({ id: "xpl_legacy_policy", tenantId: "tenant_test", workspaceId: "tenant_test",
+      actorId: "actor_1", capabilityId: "crm.task.create", toolCapabilityId: "github.issue.create@1",
+      connectionId: "conn_1", idempotencyKey: "idem_legacy_policy", normalizedInput: {} });
+    await saveGovernanceDecision({ id: "gdc_legacy_policy", decision: "approval_required",
+      executionPlanId: "xpl_legacy_policy" } as any, "tenant_test");
+    installActorGatewayDouble(vi.fn());
+    const response = await POST(new Request("https://app.spineworkspace.com/api/capability/approve", {
+      method: "POST", headers: { "content-type": "application/json", cookie: await onboardingCookie("Owner") },
+      body: JSON.stringify({ execution_plan_id: "xpl_legacy_policy", governance_decision_id: "gdc_legacy_policy" }),
+    }));
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: "policy_changed" });
+  });
+
+  it("does not borrow authority from another workspace in the same tenant", async () => {
+    delete process.env.GOVERN_SERVICE_SECRET;
+    process.env.APPROVAL_SIGNING_SECRET = "test-approval-secret-key-12345";
+    const { saveExecutionPlan, saveGovernanceDecision } = await import("@/lib/capability/authority-store");
+    await saveExecutionPlan({ id: "xpl_foreign_workspace", tenantId: "tenant_test", workspaceId: "workspace-other",
+      actorId: "actor_1", capabilityId: "crm.task.create", toolCapabilityId: "github.issue.create@1",
+      connectionId: "conn_1", idempotencyKey: "idem_foreign_workspace", normalizedInput: {} });
+    await saveGovernanceDecision({ id: "gdc_foreign_workspace", decision: "approval_required",
+      executionPlanId: "xpl_foreign_workspace", policySnapshotHash: await hashPolicySnapshot(localPolicy),
+    } as any, "tenant_test");
+    installActorGatewayDouble(vi.fn());
+    const response = await POST(new Request("https://app.spineworkspace.com/api/capability/approve", {
+      method: "POST", headers: { "content-type": "application/json", cookie: await onboardingCookie("Owner") },
+      body: JSON.stringify({ execution_plan_id: "xpl_foreign_workspace", governance_decision_id: "gdc_foreign_workspace" }),
+    }));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: "mismatched_plan_decision_authority" });
+  });
+
   it("returns 400 when plan and decision authority are mismatched", async () => {
     delete process.env.GOVERN_SERVICE_SECRET;
     process.env.APPROVAL_SIGNING_SECRET = "test-approval-secret-key-12345";
@@ -239,7 +286,7 @@ describe("Capability Approve BFF", () => {
     await saveExecutionPlan({
       id: "xpl_mismatch_1",
       tenantId: "tenant_test",
-      workspaceId: "ws_tenant_test",
+      workspaceId: "tenant_test",
       actorId: "actor_1",
       capabilityId: "crm.task.create",
       toolCapabilityId: "github.issue.create@1",
@@ -286,7 +333,7 @@ describe("Capability Approve BFF", () => {
     await saveExecutionPlan({
       id: "xpl_valid_local",
       tenantId: "tenant_test",
-      workspaceId: "ws_tenant_test",
+      workspaceId: "tenant_test",
       actorId: "actor_1",
       capabilityId: "crm.task.create",
       toolCapabilityId: "github.issue.create@1",
@@ -300,6 +347,7 @@ describe("Capability Approve BFF", () => {
         id: "gdc_valid_local",
         decision: "approval_required",
         executionPlanId: "xpl_valid_local",
+        policySnapshotHash: await hashPolicySnapshot(localPolicy),
       } as any,
       "tenant_test"
     );
@@ -335,7 +383,7 @@ describe("Capability Approve BFF", () => {
     await saveExecutionPlan({
       id: "xpl_replay_guard",
       tenantId: "tenant_test",
-      workspaceId: "ws_tenant_test",
+      workspaceId: "tenant_test",
       actorId: "actor_1",
       capabilityId: "crm.task.create",
       toolCapabilityId: "github.issue.create@1",
@@ -349,6 +397,7 @@ describe("Capability Approve BFF", () => {
         id: "gdc_replay_guard",
         decision: "approval_required",
         executionPlanId: "xpl_replay_guard",
+        policySnapshotHash: await hashPolicySnapshot(localPolicy),
       } as any,
       "tenant_test"
     );
@@ -392,4 +441,20 @@ describe("Capability Approve BFF", () => {
     expect(json2.error).toBe("decision_already_approved");
     expect(json2.message).toContain("already been approved");
   });
+  it.each(["", "   ", "not-a-url", "file:///tmp/govern"])("requires an explicit valid Govern endpoint before sending service credentials: %s", async (endpoint) => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("VITEST", "");
+    vi.stubEnv("GOVERN_SERVICE_SECRET", "test-service-assertion");
+    vi.stubEnv("GOVERN_URL", endpoint);
+    const remote = vi.fn();
+    installActorGatewayDouble(remote);
+    const response = await POST(new Request("https://app.spineworkspace.com/api/capability/approve", {
+      method: "POST", headers: { "content-type": "application/json", cookie: await onboardingCookie("Owner") },
+      body: JSON.stringify({ execution_plan_id: "xpl_target", governance_decision_id: "gdc_target" }),
+    }) as any);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ error: "governance_endpoint_unconfigured" });
+    expect(remote).not.toHaveBeenCalled();
+  });
+
 });

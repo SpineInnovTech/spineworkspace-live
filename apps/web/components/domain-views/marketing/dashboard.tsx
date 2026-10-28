@@ -1,3 +1,6 @@
+"use client";
+import { sourceMeasurement, measurement, currencyMeasurement } from "../dashboard-measurements";
+
 /**
  * Marketing Dashboard — MQLs, SQLs, campaign ROI, pipeline generated
  * Data from Spine Marketing projection.
@@ -9,7 +12,8 @@ import {
   BarChart3,
   Loader2,
   ArrowUpRight,
-  ArrowDownRight} from "lucide-react";
+  ArrowDownRight,
+} from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -19,9 +23,9 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer} from "recharts";
+  ResponsiveContainer,
+} from "recharts";
 import { useHydrateProjection } from "@/lib/hooks/use-hydrate-projection";
-import { ReadinessBar } from "@/components/domain-views/shared-views/readiness-bar";
 
 export function MarketingDashboard() {
   const { data: projection, loading } = useHydrateProjection<any>("marketing");
@@ -34,14 +38,13 @@ export function MarketingDashboard() {
     );
   }
 
-  const summary = projection?.summary || {};
   const campaigns = projection?.campaigns || [];
   const _leads = projection?.leads || [];
 
-  const mqls = summary.mqls ?? 0;
-  const sqlConversionRate = summary.sqlConversionRate ?? 0;
-  const campaignRoi = summary.campaignRoi ?? 0;
-  const pipelineGenerated = summary.pipelineGenerated ?? 0;
+  const mqls = sourceMeasurement(projection, "mqls");
+  const sqlConversionRate = sourceMeasurement(projection, "sqlConversionRate");
+  const campaignRoi = sourceMeasurement(projection, "campaignRoi");
+  const pipelineGenerated = sourceMeasurement(projection, "pipelineGenerated");
 
   // Monthly trend — from projection or empty
   const monthlyTrend = projection?.monthlyTrend || [];
@@ -51,37 +54,44 @@ export function MarketingDashboard() {
     projection?.campaignPerformance ||
     campaigns.slice(0, 4).map((c: any) => ({
       name: c.name || "Campaign",
-      leads: c.leads || 0,
-      roi: c.roi || 0,
+      leads: typeof c.leads === "number" ? c.leads : null,
+      roi: typeof c.roi === "number" ? c.roi : null,
     }));
 
-  return (
-    <div className="p-6 space-y-6 overflow-y-auto h-full">
-      <ReadinessBar department="marketing" />
+  const highestSuppliedRoi = Math.max(
+    0,
+    ...campaignPerformance
+      .map((campaign: any) => campaign.roi)
+      .filter(
+        (value: unknown): value is number => typeof value === "number" && Number.isFinite(value)
+      )
+  );
 
+  return (
+    <div className="p-4 sm:p-6 space-y-6 overflow-y-auto h-full">
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KPI
           title="MQLs (Month)"
-          value={String(mqls)}
+          value={measurement(mqls)}
           icon={<Target className="w-4 h-4" />}
           color="var(--iw-pink)"
         />
         <KPI
           title="MQL → SQL Rate"
-          value={`${sqlConversionRate}%`}
+          value={measurement(sqlConversionRate, "%")}
           icon={<Users className="w-4 h-4" />}
           color="var(--iw-forest-mid)"
         />
         <KPI
           title="Campaign ROI"
-          value={`${campaignRoi}%`}
+          value={measurement(campaignRoi, "%")}
           icon={<BarChart3 className="w-4 h-4" />}
           color="var(--iw-success)"
         />
         <KPI
           title="Pipeline Generated"
-          value={`$${(pipelineGenerated / 1000000).toFixed(2)}M`}
+          value={currencyMeasurement(pipelineGenerated)}
           icon={<TrendingUp className="w-4 h-4" />}
           color="var(--iw-warning)"
         />
@@ -89,7 +99,7 @@ export function MarketingDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* MQL & SQL Trend */}
-        <div className="lg:col-span-2 bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
+        <div className="lg:col-span-2 bg-card border border-border rounded-lg p-4">
           <h3 className="mb-4">Lead Generation Trend</h3>
           <div className="h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -127,19 +137,21 @@ export function MarketingDashboard() {
         </div>
 
         {/* Top Campaigns by ROI */}
-        <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
+        <div className="bg-card border border-border rounded-lg p-4">
           <h3 className="mb-4">Top Campaigns</h3>
           <div className="space-y-3">
             {campaignPerformance.map((camp: any, i: number) => (
               <div key={i}>
                 <div className="flex items-center justify-between text-xs mb-1">
                   <span style={{ fontWeight: 500 }}>{camp.name}</span>
-                  <span className="text-muted-foreground">{camp.roi}% ROI</span>
+                  <span className="text-muted-foreground">{measurement(camp.roi, "%")} ROI</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-secondary relative">
                   <div
                     className="h-full rounded-full bg-[var(--iw-pink)]"
-                    style={{ width: `${Math.min((camp.roi / 400) * 100, 100)}%` }}
+                    style={{
+                      width: `${typeof camp.roi === "number" && Number.isFinite(camp.roi) && highestSuppliedRoi > 0 ? Math.max(0, Math.min((camp.roi / highestSuppliedRoi) * 100, 100)) : 0}%`,
+                    }}
                   />
                 </div>
               </div>
@@ -149,7 +161,7 @@ export function MarketingDashboard() {
       </div>
 
       {/* Campaign Performance */}
-      <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
+      <div className="bg-card border border-border rounded-lg p-4">
         <h3 className="mb-4">Campaign Performance</h3>
         <div className="h-[220px]">
           <ResponsiveContainer width="100%" height="100%">
@@ -207,7 +219,7 @@ function KPI({
   color: string;
 }) {
   return (
-    <div className="bg-white border-[#E8E8E9] border border-border rounded-lg p-4">
+    <div className="bg-card border border-border rounded-lg p-4">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs text-muted-foreground mb-1">{title}</p>

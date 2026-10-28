@@ -1,0 +1,100 @@
+{
+  "account_id": "3b815e3cd31a7ce892c2c65ea8873387",
+  "scope": "New TEST resources only; no Workers, routes, consumers, schedules or production changes",
+  "resources": [
+    {
+      "kind": "d1",
+      "name": "spineworkspace-signals-test",
+      "id": "1037028d-2b63-46c2-a13b-ce01c0eb1865",
+      "created_at": "2026-10-28T01:07:44.379Z",
+      "created_by_this_run": true,
+      "run_id": "test-substrate-20261028-0107",
+      "readback_verified": true,
+      "preflight_inventory_sha256": "6bf5446333406d19de707ce467cac935a2f30f8eed6478d4d87c5cdbbd1558fe"
+    },
+    {
+      "kind": "kv",
+      "name": "spineworkspace-hermes-execution-meta-test",
+      "id": "8292fabee32f419c86ddbc303ad91010",
+      "created_at": "2026-10-28T01:09:11.129Z",
+      "created_by_this_run": true,
+      "run_id": "test-substrate-20261028-0107-continuation",
+      "readback_verified": true,
+      "preflight_inventory_sha256": "c3dbc4ee8851b30f9a430b8bccb256b4132974d66162b562f000eec8effa7614"
+    },
+    {
+      "kind": "kv",
+      "name": "spineworkspace-knowledge-state-test",
+      "id": "fce4ea12b2b548c5b32711364e2c5825",
+      "created_at": "2026-10-28T01:09:13.370Z",
+      "created_by_this_run": true,
+      "run_id": "test-substrate-20261028-0107-continuation",
+      "readback_verified": true,
+      "preflight_inventory_sha256": "4b96c4bf89a6ed0bf04a3ce91c4139f74e82ec760013dda1843d6dd0168cb1fc"
+    },
+    {
+      "kind": "queues",
+      "name": "continuity-triage-test",
+      "id": "56daef5971b34387899f61ea3004a058",
+      "created_at": "2026-10-28T01:09:16.075496Z",
+      "created_by_this_run": true,
+      "run_id": "test-substrate-20261028-0107-continuation",
+      "readback_verified": true,
+      "preflight_inventory_sha256": "86ef87069ed6c25195b77bf79b2bdf15228e40b044ac35d8a2e86371b88a49de"
+    },
+    {
+      "kind": "queues",
+      "name": "memory-consolidation-tasks-test",
+      "id": "ef08b51e20bf449898a60f80761f018b",
+      "created_at": "2026-10-28T01:09:20.280921Z",
+      "created_by_this_run": true,
+      "run_id": "test-substrate-20261028-0107-continuation",
+      "readback_verified": true,
+      "preflight_inventory_sha256": "6053606db8280a96e22416a18e1a3f2be1a8fc90fdd9fce70802db84dfe5e4fa"
+    },
+    {
+      "kind": "queues",
+      "name": "spineworkspace-signals-dlq-test",
+      "id": "6356156c69cc466bb20ab89317820b53",
+      "created_at": "2026-10-28T01:09:24.547951Z",
+      "created_by_this_run": true,
+      "run_id": "test-substrate-20261028-0107-continuation",
+      "readback_verified": true,
+      "preflight_inventory_sha256": "bb8f1898b3b49e3413b0d50c7ca32bb73d5d595af34cae0a39ea32b8d9be09e9"
+    },
+    {
+      "name": "memory-consolidation-tasks-dlq-test",
+      "id": "7229d62c6be44ee5bff17eb17b0efe85",
+      "created_at": "2026-10-28T01:18:15.134487Z",
+      "created_by_this_run": true,
+      "run_id": "test-terminal-queues-20261028-0118",
+      "readback_verified": true,
+      "preflight_inventory_sha256": "a8b389b9987bca4a7571a87bc1e575c81022e06846de309ca589cacaa294a2e4"
+    },
+    {
+      "name": "knowledge-ingest-dlq-test",
+      "id": "e0f19646594f4270b591fbad06f06d65",
+      "created_at": "2026-10-28T01:18:19.441604Z",
+      "created_by_this_run": true,
+      "run_id": "test-terminal-queues-20261028-0118",
+      "readback_verified": true,
+      "preflight_inventory_sha256": "9e3adb5c4682254ec0a3f8ab9160a9729a5c46ab2db65217d4f14625464aadcd"
+    }
+  ],
+  "signals_migrations": {
+    "database_id": "1037028d-2b63-46c2-a13b-ce01c0eb1865",
+    "ledger": [
+      "0001_init_signals.sql",
+      "0002_signal_delivery_receipts.sql"
+    ],
+    "five_business_tables_empty": true,
+    "readback_queries_changed_db": false
+  },
+  "source_revision_at_provision": "1bba23b6f14ac96946fecd56f7e7129c1601c009",
+  "creation_evidence": [
+    "test-resource-creation-2026-10-28.json",
+    "test-resource-creation-continuation-2026-10-28.json",
+    "test-terminal-queue-creation-2026-10-28.json"
+  ],
+  "rollback": "Preserve existing resources and migrated Signals TEST database. Any cleanup requires per-ID ownership, binding and emptiness verification; no automatic deletion."
+}

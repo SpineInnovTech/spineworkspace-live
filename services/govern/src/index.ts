@@ -47,6 +47,7 @@ import {
   type PolicySnapshot,
   type ReconciliationResult,
 } from "@spineworkspace/capability";
+import { assertFreshExecutionAuthority, ExecutionPreflightDenied } from "./execution-preflight";
 import { IntegrationManagementRegistryClient } from "./integration-management-client";
 
 export interface Env {
@@ -644,6 +645,28 @@ app.get("/v1/capability/plans/:planId", async (c) => {
   }
 
   return c.json({ found: true, plan });
+});
+
+// This internal check consumes persisted authority, never a caller-authored plan.
+app.post("/v1/authority/execution-preflight", async (c) => {
+  if (!(await isTrustedService(c.req.raw.headers, c.env))) return c.json({ error: "forbidden" }, 403);
+  const tenantId = c.req.header("x-tenant-id");
+  const parsed = z.object({ execution_plan_id: z.string().min(1), governance_decision_id: z.string().min(1), approved_by: z.string().min(1).optional() }).strict().safeParse(await c.req.json().catch(() => null));
+  if (!tenantId || !parsed.success) return c.json({ error: "invalid_preflight_request" }, 400);
+  if (!c.env.DB || !c.env.CONNECTIONS_DB) return c.json({ error: "execution_authority_unavailable" }, 503);
+  try {
+    const store = new D1AuthorityStore(c.env.DB);
+    const plan = await store.getExecutionPlan(tenantId, parsed.data.execution_plan_id);
+    const decision = await store.getGovernanceDecision(tenantId, parsed.data.governance_decision_id);
+    if (!plan || !decision) return c.json({ error: "execution_authority_missing" }, 403);
+    const fabric = fabricFor(c.env.DB, c.env.CONNECTIONS_DB, c.env, await secretString(c.env.SERVICE_SECRET));
+    if (!fabric) return c.json({ error: "capability_registry_unavailable" }, 503);
+    await assertFreshExecutionAuthority({ db: c.env.DB, connectionsDb: c.env.CONNECTIONS_DB, fabric, plan, decision, approvedBy: parsed.data.approved_by });
+    return c.json({ allowed: true, plan_hash: plan.planHash, decision_id: decision.id });
+  } catch (error) {
+    if (error instanceof ExecutionPreflightDenied) return c.json({ error: error.message }, 403);
+    return c.json({ error: "execution_authority_unavailable" }, 503);
+  }
 });
 
 // ── Authority records (trusted service binding only) ────────────────────────

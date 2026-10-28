@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import app from "./index";
 import {
   forbiddenCredentialField,
   hostIngestionSignatureMatches,
@@ -25,4 +26,11 @@ describe("host-to-loader ingestion", () => {
     expect(await hostIngestionSignatureMatches("test-secret", canonical, signature)).toBe(true);
     expect(await hostIngestionSignatureMatches("other-secret", canonical, signature)).toBe(false);
   });
+});
+
+it("retires the legacy HTTP ingestion path without sending to Pipeline", async () => {
+  const send = vi.fn();
+  const response = await app.fetch(new Request("https://loader.test/api/v1/host-ingestion", { method: "POST", body: JSON.stringify({ provider: "gmail" }), headers: { "content-type": "application/json" } }), { PIPELINE_QUEUE: { send } } as never);
+  expect(response.status).toBe(410);
+  expect(send).not.toHaveBeenCalled();
 });

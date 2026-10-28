@@ -14,11 +14,13 @@ import { provisionExternalWorkspace } from "../../../gateway/src/external-worksp
 import { MCP_OAUTH_SCOPES } from "./oauth-constants";
 import {
   getClient,
+  hashClientSecret,
   verifyClientSecret,
   isRedirectUriAllowed,
   resolveScopes,
   validateUserTenantAccess,
 } from "./oauth-clients";
+import { resolveAccessMembership } from "./access-membership";
 import { issueRefreshToken, consumeRefreshToken } from "./oauth-refresh";
 
 type OAuthStore = {
@@ -192,6 +194,7 @@ export function authorizationServerMetadata(url: URL, env: OAuthAuthServerEnv) {
     jwks_uri: `${issuer}/.well-known/jwks.json`,
     scopes_supported: [...MCP_OAUTH_SCOPES],
     response_types_supported: ["code"],
+    code_challenge_methods_supported: ["S256"],
     grant_types_supported: ["authorization_code", "client_credentials", "refresh_token"],
     token_endpoint_auth_methods_supported: ["client_secret_post", "client_secret_basic", "none"],
     spineworkspace_availability: publicOAuthEnabled(env) ? "enabled" : "private_alpha",
@@ -363,6 +366,9 @@ interface OAuthTxn {
   scope: string;
   client_state: string | null;
   consent_nonce: string;
+  // MCP client → this authorization server; separate from the Descope verifier.
+  code_challenge?: string;
+  code_challenge_method?: "S256";
   oidc_state?: string;
   oidc_nonce?: string;
   pkce_verifier?: string;
@@ -421,6 +427,48 @@ async function getBrowserSession(env: OAuthAuthServerEnv, request: Request): Pro
   } catch { return null; }
 }
 
+// Authorization-code grants can only retain scopes present in both the original
+// request/consent and the current registry. Empty or disjoint grants fail closed.
+function intersectAuthorizationScopes(requested: string, allowed: string[]): string {
+  const allowlist = new Set(allowed);
+  return [...new Set(requested.split(/\s+/).filter(scope => scope && allowlist.has(scope)))].join(" ");
+}
+
+// Public clients cannot keep a secret. Confidential clients may omit PKCE for
+// compatibility, but any supplied challenge must be S256 and must round-trip.
+function validClientPkce(client: { client_secret_hash: string }, challenge: unknown, method: unknown): boolean {
+  if (!challenge && !method) return Boolean(client.client_secret_hash);
+  return typeof challenge === "string" && /^[A-Za-z0-9_-]{43}$/.test(challenge) && method === "S256";
+}
+
+interface AuthorizationCodeRecord {
+  client_id: string;
+  redirect_uri: string;
+  issuer: string;
+  resource: string;
+  tenant_id: string;
+  user_sub?: string;
+  scope: string;
+  code_challenge?: string;
+  code_challenge_method?: "S256";
+  expires_at: number;
+}
+
+// KV get/delete is not a single-use primitive. The existing D1 revocation
+// ledger's primary key supplies the durable compare-and-set before token mint.
+// Namespacing separates these tombstones from refresh-token hashes. Expiry is
+// checked on the code itself; the tombstone grants no authority and is retained.
+async function consumeAuthorizationCode(db: D1Database, code: string, record: AuthorizationCodeRecord): Promise<boolean> {
+  const tokenHash = `authorization-code:v1:${record.issuer}:${await hashClientSecret(code)}`;
+  const consumed = await db.prepare(
+    "INSERT OR IGNORE INTO oauth_revocations (token_hash, client_id, reason) VALUES (?, ?, ?)"
+  ).bind(tokenHash, record.client_id, JSON.stringify({
+    reason: "authorization_code_consumed", expires_at: record.expires_at,
+  })).run();
+  if (!consumed.success || typeof consumed.meta?.changes !== "number") throw new Error("Authorization code claim failed");
+  return consumed.meta.changes === 1;
+}
+
 // ── OIDC login handlers ──────────────────────────────────────────────────────
 
 export async function handleOAuthAuthorize(request: Request, env: OAuthAuthServerEnv): Promise<Response> {
@@ -438,17 +486,26 @@ export async function handleOAuthAuthorize(request: Request, env: OAuthAuthServe
     // Fresh authorize request — validate the client early.
     const client_id = url.searchParams.get("client_id") || "";
     const redirect_uri = url.searchParams.get("redirect_uri") || "";
-    const scope = url.searchParams.get("scope") || "mcp:tools mcp:resources";
+    const scope = url.searchParams.get("scope") ?? "mcp:tools mcp:resources";
     if (!env.DB) return new Response("OAuth client registry is unavailable", { status: 503 });
     const client = await getClient(env.DB, client_id);
     if (!client) return new Response("Unknown client_id", { status: 400 });
+    const authorizedScope = intersectAuthorizationScopes(scope, client.allowed_scopes);
+    if (!authorizedScope) return jsonError(400, "invalid_scope", "No requested scope is currently permitted");
     if (!isRedirectUriAllowed(client, redirect_uri)) return new Response("redirect_uri is not allowed", { status: 400 });
+    const code_challenge = url.searchParams.get("code_challenge") || undefined;
+    const code_challenge_method = url.searchParams.get("code_challenge_method") || undefined;
+    if (!validClientPkce(client, code_challenge, code_challenge_method)) {
+      return jsonError(400, "invalid_request", "A valid S256 code_challenge is required for public clients");
+    }
     txn = {
       txn_id: randId("txn"),
       client_id,
       redirect_uri,
-      scope: resolveScopes(client, scope),
+      scope: authorizedScope,
       client_state: url.searchParams.get("state"),
+      code_challenge,
+      code_challenge_method: code_challenge ? "S256" : undefined,
       consent_nonce: randId("cn"),
       created_at: Math.floor(Date.now() / 1000),
     };
@@ -670,10 +727,17 @@ export async function handleAuthorizeConfirm(
     }
   }
 
-  // Everything verified — the transaction is single-use and consumed exactly
-  // once, on the path that mints.
+  // Revalidate the original client challenge after the sign-in/consent round trip.
+  // Legacy public transactions without it must restart authorization.
+  if (!validClientPkce(client, txn.code_challenge, txn.code_challenge_method)) {
+    return jsonError(400, "invalid_request", "Restart authorization with an S256 code_challenge");
+  }
+
+  const resolvedScope = intersectAuthorizationScopes(scope, client.allowed_scopes);
+  if (!resolvedScope) return jsonError(400, "invalid_scope", "The consented scopes are no longer permitted");
+  // Code redemption uses its own durable single-use ledger. Remove the browser
+  // transaction before issuing this code; never substitute newly granted scopes.
   await txns!.del(txn.txn_id);
-  const resolvedScope = resolveScopes(client, scope);
 
   const code = `code_${crypto.randomUUID().replace(/-/g, "")}`;
   const store = oauthStore(env);
@@ -682,6 +746,11 @@ export async function handleAuthorizeConfirm(
       `oauth_code:${code}`,
       JSON.stringify({
         client_id: clientId,
+        redirect_uri,
+        issuer: issuerForRequest(new URL(request.url), env),
+        resource: resourceForRequest(new URL(request.url), env),
+        code_challenge: txn.code_challenge,
+        code_challenge_method: txn.code_challenge_method,
         tenant_id,
         scope: resolvedScope,
         user_sub: userSub,
@@ -727,11 +796,16 @@ export async function handleTokenExchange(
   const authHeader = request.headers.get("Authorization") || "";
   let clientSecret = body.client_secret || "";
   if (authHeader.startsWith("Basic ")) {
-    const decoded = atob(authHeader.slice(6));
-    const colonIdx = decoded.indexOf(":");
-    if (colonIdx > 0) {
-      clientId = decodeURIComponent(decoded.slice(0, colonIdx));
+    try {
+      const decoded = atob(authHeader.slice(6));
+      const colonIdx = decoded.indexOf(":");
+      if (colonIdx <= 0 || body.client_secret) return jsonError(401, "invalid_client", "Invalid client authentication");
+      const basicClientId = decodeURIComponent(decoded.slice(0, colonIdx));
+      if (clientId && clientId !== basicClientId) return jsonError(401, "invalid_client", "Conflicting client identity");
+      clientId = basicClientId;
       clientSecret = decodeURIComponent(decoded.slice(colonIdx + 1));
+    } catch {
+      return jsonError(401, "invalid_client", "Invalid client authentication");
     }
   }
 
@@ -747,7 +821,8 @@ export async function handleTokenExchange(
         }
       }
       // Verify grant type is allowed
-      if (!client.grant_types.includes(grant_type || "")) {
+      if (!client.grant_types.includes(grant_type || "")
+        && !(grant_type === "refresh_token" && client.grant_types.includes("authorization_code"))) {
         return jsonError(400, "unauthorized_client", "Grant type not allowed for this client");
       }
     }
@@ -759,18 +834,59 @@ export async function handleTokenExchange(
       return jsonError(400, "invalid_request", "Missing code");
     }
 
-    const store = oauthStore(env);
-    const cachedRaw = store ? await store.get(`oauth_code:${code}`) : null;
-    if (!cachedRaw) {
-      return jsonError(400, "invalid_grant", "Invalid or expired authorization code");
+    if (!clientId) return jsonError(401, "invalid_client", "client_id is required");
+    if (!env.DB) return jsonError(503, "temporarily_unavailable", "OAuth client registry is unavailable");
+    const client = await getClient(env.DB, clientId);
+    if (!client || !client.grant_types.includes("authorization_code")) {
+      return jsonError(401, "invalid_client", "Client is not authorized for this grant");
+    }
+    if (client.client_secret_hash) {
+      if (!clientSecret || !(await verifyClientSecret(client, clientSecret))) {
+        return jsonError(401, "invalid_client", "Client authentication failed");
+      }
+    } else if (clientSecret || authHeader.startsWith("Basic ")) {
+      return jsonError(401, "invalid_client", "Public clients must use PKCE without a client secret");
     }
 
-    const cached = JSON.parse(cachedRaw);
+    const store = oauthStore(env);
+    const cachedRaw = store ? await store.get(`oauth_code:${code}`) : null;
+    let cached: AuthorizationCodeRecord | null = null;
+    try { cached = cachedRaw ? JSON.parse(cachedRaw) : null; } catch { /* Reject invalid stored codes. */ }
+    if (!cached || typeof cached !== "object" ||
+        cached.client_id !== clientId || !body.redirect_uri || cached.redirect_uri !== body.redirect_uri ||
+        !isRedirectUriAllowed(client, body.redirect_uri) || cached.issuer !== issuer || cached.resource !== audience ||
+        typeof cached.expires_at !== "number" || !Number.isFinite(cached.expires_at) || cached.expires_at <= Date.now() ||
+        typeof cached.tenant_id !== "string" || !cached.tenant_id || typeof cached.scope !== "string" ||
+        typeof cached.user_sub !== "string" || !cached.user_sub ||
+        (client.tenant_id && client.tenant_id !== cached.tenant_id) ||
+        !validClientPkce(client, cached.code_challenge, cached.code_challenge_method)) {
+      return jsonError(400, "invalid_grant", "Invalid or expired authorization code");
+    }
+    if (cached.code_challenge) {
+      const verifier = body.code_verifier || "";
+      if (!/^[A-Za-z0-9._~-]{43,128}$/.test(verifier)) {
+        return jsonError(400, "invalid_grant", "Invalid code verifier");
+      }
+      const challenge = b64urlEncode(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+      if (!(await timingSafeEq(challenge, cached.code_challenge))) {
+        return jsonError(400, "invalid_grant", "Invalid code verifier");
+      }
+    }
+    const currentScope = intersectAuthorizationScopes(cached.scope, client.allowed_scopes);
+    if (!currentScope) return jsonError(400, "invalid_grant", "The consented scopes are no longer permitted");
+    try {
+      if (!(await consumeAuthorizationCode(env.DB, code, cached))) {
+        return jsonError(400, "invalid_grant", "Authorization code has already been used");
+      }
+    } catch {
+      return jsonError(503, "temporarily_unavailable", "Authorization code store is unavailable");
+    }
+    // A consumed code remains unusable if later token issuance fails. KV cleanup
+    // is best effort because the durable D1 tombstone, not KV deletion, gates mint.
+    await store!.delete(`oauth_code:${code}`).catch(() => undefined);
     tenant_id = cached.tenant_id;
-    scope = cached.scope;
-    clientId = cached.client_id || clientId;
+    scope = currentScope;
     userSub = cached.user_sub;
-    if (store) await store.delete(`oauth_code:${code}`);
   } else if (grant_type === "client_credentials") {
     // Machine credentials are only valid for an explicitly provisioned
     // confidential client. Tenant and granted scopes are server-owned; a
@@ -806,7 +922,23 @@ export async function handleTokenExchange(
       return jsonError(500, "server_error", "Refresh tokens require D1 database");
     }
 
-    const record = await consumeRefreshToken(env.DB, refreshToken);
+    // Authenticate the current client before consuming the one-use refresh
+    // credential. A refresh token proves possession, not confidential-client
+    // identity; public clients still need an explicit matching client_id.
+    if (!clientId) return jsonError(401, "invalid_client", "client_id is required");
+    const requestingClient = await getClient(env.DB, clientId);
+    if (!requestingClient) {
+      return jsonError(400, "invalid_grant", "Client is no longer active");
+    }
+    if (requestingClient.client_secret_hash) {
+      if (!clientSecret || !(await verifyClientSecret(requestingClient, clientSecret))) {
+        return jsonError(401, "invalid_client", "Client authentication failed");
+      }
+    } else if (clientSecret || authHeader.startsWith("Basic ")) {
+      return jsonError(401, "invalid_client", "Public clients must identify without a client secret");
+    }
+
+    const record = await consumeRefreshToken(env.DB, refreshToken, clientId);
     if (!record) {
       return jsonError(400, "invalid_grant", "Invalid, expired, or revoked refresh token");
     }
@@ -816,8 +948,22 @@ export async function handleTokenExchange(
       return jsonError(400, "invalid_grant", "Refresh token does not belong to this client");
     }
 
+    // Refresh preserves the consenting person, never substitutes the client.
+    // Older records without identity require a new consent flow.
+    if (!record.user_id) return jsonError(400, "invalid_grant", "Sign in again to renew consent");
+    const refreshClient = await getClient(env.DB, record.client_id);
+    const membership = await resolveAccessMembership(env.DB, {
+      subject: record.user_id, requestedTenant: record.tenant_id,
+    });
+    if (!refreshClient || !membership || !(refreshClient.grant_types.includes("refresh_token") || refreshClient.grant_types.includes("authorization_code"))) {
+      return jsonError(400, "invalid_grant", "Client or workspace membership is no longer active");
+    }
+    if (refreshClient.tenant_id && refreshClient.tenant_id !== record.tenant_id) {
+      return jsonError(400, "invalid_grant", "Client workspace binding changed");
+    }
     tenant_id = record.tenant_id;
-    scope = record.scopes;
+    userSub = membership.user_id;
+    scope = record.scopes.split(/\s+/).filter(s => refreshClient.allowed_scopes.includes(s)).join(" ");
     clientId = record.client_id;
   } else {
     return jsonError(400, "unsupported_grant_type", "Grant type not supported");
@@ -846,6 +992,7 @@ export async function handleTokenExchange(
     refresh_token = await issueRefreshToken(env.DB, {
       client_id: clientId || "mcp-client",
       tenant_id,
+      user_id: userSub,
       scopes: scope,
     });
   }
@@ -871,10 +1018,10 @@ export async function handleTokenExchange(
       const nowIso = new Date().toISOString();
       const summary = {
         mcp_servers: 1,
-        capabilities: scope ? scope.split(/\s+/).filter(Boolean).length : 4,
-        connected_via: "oauth_exchange",
+        capabilities: scope ? scope.split(/\s+/).filter(Boolean).length : 0,
       };
       const evidence = {
+        connected_via: "oauth_exchange",
         client_id: clientId,
         grant_type,
         scopes: scope ? scope.split(/\s+/).filter(Boolean) : [],

@@ -29,6 +29,7 @@ vi.mock("./spine-postgres", () => ({
 
 import {
   GOVERNED_TEST_RSA_JWK,
+  createGatewayTestCtx,
   mintGovernedGatewayJwt,
   type GovernedGatewayHttpServer,
 } from "./test/governed-workbench-harness";
@@ -81,6 +82,15 @@ describe("Workbench governed path proof (codebase)", () => {
     const ctx = await setupGovernedPathProof("wcp-path-gateway", { nangoProxy: proxy });
     const result = await approveViaGatewayHttp(ctx, `Bearer ${gatewayJwt}`);
     await assertWorkbenchGovernedPathProof(ctx, result, { success: true });
+    const receipt = await gateway.fetch(new Request(`https://app.spineworkspace.com/api/v1/workbench/action-audit/${ctx.planId}`, { headers: { Authorization: `Bearer ${gatewayJwt}` } }), ctx.gatewayEnv as never, createGatewayTestCtx());
+    expect(await receipt.json()).toMatchObject({ receipt: { status: "success", reconciled: true } });
+    const foreignJwt = await mintGovernedGatewayJwt({ tenantId: "tenant-b" });
+    const foreignReceipt = await gateway.fetch(new Request(`https://app.spineworkspace.com/api/v1/workbench/action-audit/${ctx.planId}`, { headers: { Authorization: `Bearer ${foreignJwt}` } }), ctx.gatewayEnv as never, createGatewayTestCtx());
+    expect(foreignReceipt.status).toBe(404);
+    const duplicate = await approveViaGatewayHttp(ctx, `Bearer ${gatewayJwt}`);
+    expect(duplicate.response.status).toBe(409);
+    expect(ctx.provider.dispatches).toHaveLength(1);
+
   });
 
   it("success: in-process gateway route (service bindings, no browser)", async () => {
@@ -108,6 +118,18 @@ describe("Workbench governed path proof (codebase)", () => {
     );
     const body = (await response.json()) as Parameters<typeof assertWorkbenchGovernedPathProof>[1]["body"];
     await assertWorkbenchGovernedPathProof(ctx, { response, body }, { success: true });
+  });
+
+  it("keeps matched provider observation pending when canonical reconciliation is unavailable, including receipt readback", async () => {
+    const ctx = await setupGovernedPathProof("wcp-path-missing-canonical", { nangoProxy: proxy });
+    ctx.gatewayEnv.HYPERDRIVE = undefined as never;
+    const result = await approveViaGatewayHttp(ctx, `Bearer ${gatewayJwt}`);
+    expect(result.response.status).toBe(200);
+    expect(result.body).toMatchObject({ acknowledged: true, status: "verification_pending", reconciled: false, verification: { state: "reconciled" } });
+    const receipt = await gateway.fetch(new Request(`https://app.spineworkspace.com/api/v1/workbench/action-audit/${ctx.planId}`, { headers: { Authorization: `Bearer ${gatewayJwt}` } }), ctx.gatewayEnv as never, createGatewayTestCtx());
+    expect(await receipt.json()).toMatchObject({ receipt: { reconciled: false } });
+    expect((await approveViaGatewayHttp(ctx, `Bearer ${gatewayJwt}`)).response.status).toBe(409);
+    expect(ctx.provider.dispatches).toHaveLength(1);
   });
 
   it("degraded: wrong-tenant JWT denies before Govern/Hermes (plan_not_found)", async () => {

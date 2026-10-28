@@ -369,6 +369,27 @@ describe("authorized URL entity selection", () => {
 });
 
 describe("default profile entity context authority", () => {
+  it.each(["rest", "rpc"] as const)("withholds malformed KPI context on %s while preserving the authorized Work view", async (transport) => {
+    const actor = authority("malformed-business-context");
+    const profile = configuredProfile(actor, "ticket-a");
+    const payload = composedPayload(actor, profile);
+    const context = {
+      ...contextBundle(actor, "ticket-a"),
+      businessContext: { chainComplete: false, source: "projection_engine", kpis: { length: 1 } },
+    };
+    const result = await loadProjectionRoute({
+      viewPath: "tickets", requestHeaders: new Headers(), gatewayOrigin: "https://gateway.spineworkspace.com",
+      canvas: transport === "rpc" ? { query: async () => ({ status: 200, body: { profile, payload, activeContext: context, activeContextState: "available" } }) } : null,
+      fetcher: async (input) => String(input).includes("/profile") ? Response.json({ profile })
+        : String(input).includes("/compose/") ? Response.json(payload) : Response.json(context),
+    });
+    expect(result.status).toBe("ready");
+    if (result.status !== "ready") throw new Error("Expected the authorized Work view to remain available");
+    expect(result.payload).toEqual(payload);
+    expect(result.activeContext).toBeNull();
+    expect(result.activeContextState).toBe("malformed");
+  });
+
   it.each(["rest", "rpc"] as const)("accepts a matching default context on %s without changing the composition identity", async (transport) => {
     const actor = authority("default-context");
     const profile = configuredProfile(actor, "ticket-a");
@@ -690,7 +711,7 @@ describe("server projection route loader", () => {
     expect(contextRequestBody).toMatchObject({
       selection: { entityId: selectedEntityId, entityType: "ticket" },
       returnState: {
-        route: "/work/domains/support/tickets",
+        route: "/workspace/work/support/tickets",
         projectionId: "support",
         selectionId: selectedEntityId,
         ownerId: selectedEntityId,

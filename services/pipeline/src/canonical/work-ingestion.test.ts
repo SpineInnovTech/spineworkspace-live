@@ -24,7 +24,9 @@ function makeNeonSql() {
   const handler = (strings: TemplateStringsArray, ..._values: unknown[]) => {
     const q = strings.join("?").replace(/\s+/g, " ").trim();
     queries.push(q);
-    return Promise.resolve(q.includes("SELECT") ? [{ ok: 1 }] : ([] as any[]));
+    return Promise.resolve(
+      q.includes("SELECT") ? [{ ok: 1, write_revision: 0, write_intent_id: null }] : ([] as any[])
+    );
   };
   (handler as any).queries = queries;
   return handler as any;
@@ -164,7 +166,8 @@ describe("ingestWork", () => {
       const q = strings.join("?");
       // Work insert + post-write readback succeed; chain calls throw.
       if (q.includes("kpi_signal_links")) return Promise.reject(new Error("chain write failed"));
-      if (q.includes("SELECT")) return Promise.resolve([{ ok: 1 }] as any[]);
+      if (q.includes("SELECT"))
+        return Promise.resolve([{ ok: 1, write_revision: 0, write_intent_id: null }] as any[]);
       return Promise.resolve([] as any[]);
     }) as any;
 

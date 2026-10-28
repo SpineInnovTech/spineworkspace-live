@@ -6,6 +6,9 @@ account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 main = "src/index.ts"
 compatibility_date = "2024-12-10"
 compatibility_flags = ["nodejs_compat"]
+# Sync accepts only trusted internal service calls.
+workers_dev = false
+preview_urls = false
 
 # ─── D1 Database (schema-driven entity resolution + sync checkpoints) ───
 # Mirrors the gateway binding EXACTLY — connector-sync must READ/WRITE the same
@@ -47,15 +50,18 @@ new_sqlite_classes = ["SyncSchedulerDO"]
 
 [vars]
 ENVIRONMENT = "dev"
-FULL_SYNC_DELAY_HOURS = "36"
+FULL_SYNC_DELAY_HOURS = "0"
 
 [env.test]
 name = "connector-sync-test"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
+workers_dev = false
+preview_urls = false
+
 [env.test.vars]
 ENVIRONMENT = "test"
-FULL_SYNC_DELAY_HOURS = "36"
+FULL_SYNC_DELAY_HOURS = "0"
 
 [[env.test.services]]
 binding = "CONNECTOR"
@@ -64,15 +70,18 @@ service = "connector-test"
 [[env.test.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 [env.prod]
 name = "spineworkspace-connector-sync"
 account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 
+workers_dev = false
+preview_urls = false
+
 [env.prod.vars]
 ENVIRONMENT = "prod"
-FULL_SYNC_DELAY_HOURS = "36"
+FULL_SYNC_DELAY_HOURS = "0"
 
 [[env.prod.services]]
 binding = "CONNECTOR"
@@ -116,3 +125,25 @@ head_sampling_rate = 1
 enabled = true
 head_sampling_rate = 1
 
+[[env.test.kv_namespaces]]
+binding = "CONNECTOR_STATUS"
+id = "ef7c584a2a354e94b840a8e1b72b58be"
+
+# Named environments do not inherit queue producers/consumers or DO bindings.
+[[env.test.queues.producers]]
+queue = "connector-sync-test"
+binding = "SYNC_QUEUE"
+
+[[env.test.queues.consumers]]
+queue = "connector-sync-test"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[env.test.durable_objects.bindings]]
+name = "SYNC_SCHEDULER"
+class_name = "SyncSchedulerDO"
+# The existing top-level v1 SQLite migration is inherited by TEST.
+
+[[env.prod.queues.producers]]
+queue = "connector-sync"
+binding = "SYNC_QUEUE"

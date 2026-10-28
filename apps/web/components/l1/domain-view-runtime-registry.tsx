@@ -7,6 +7,7 @@ import {
   DOMAIN_ID_ALIASES,
   PROJECTION_TO_DOMAIN,
   VIEW_ALIASES,
+  hasRuntimeDomainView,
 } from "@/components/l1/domain-view-runtime-index";
 
 const load = (loader: () => Promise<{ [key: string]: any }>, name: string) =>
@@ -393,6 +394,7 @@ export const runtimeDomainViewMap: Record<string, Record<string, ComponentType>>
     health: load(() => import("./revops/revops-views"), "MetricsView"),
   },
   sales: {
+    leads: load(() => import("./sales/leads-view"), "SalesLeadsView"),
     dashboard: load(() => import("./salesops/dashboard"), "SalesOpsDashboard"),
     "sales-today": load(() => import("./salesops/dashboard"), "SalesOpsDashboard"),
     pipeline: load(() => import("./salesops/views/pipeline-view"), "PipelineView"),
@@ -407,6 +409,7 @@ export const runtimeDomainViewMap: Record<string, Record<string, ComponentType>>
     "business-context": load(() => import("./sales/business-context"), "BusinessContextView"),
   },
   salesops: {
+    leads: load(() => import("./sales/leads-view"), "SalesLeadsView"),
     dashboard: load(() => import("./salesops/dashboard"), "SalesOpsDashboard"),
     pipeline: load(() => import("./salesops/views/pipeline-view"), "PipelineView"),
     deals: load(() => import("@/components/domain-views/salesops/views/deals-view"), "DealsView"),
@@ -776,6 +779,16 @@ export function getRuntimeDomainView(domainId: string, viewId: string): Componen
       const compatibility =
         runtimeDomainViewMap[domain]?.[alias] ?? SSOT_DOMAIN_VIEW_LOADERS[domain]?.[alias];
       if (compatibility) return compatibility;
+    }
+  }
+
+  // If the view is an authorized runtime domain view (e.g. Blank-First canvas / work view)
+  // but lacks a dedicated component, provide the domain's dashboard or workbench fallback
+  if (hasRuntimeDomainView(domainId, viewId)) {
+    for (const domain of domains) {
+      const fallback =
+        runtimeDomainViewMap[domain]?.["dashboard"] ?? SSOT_DOMAIN_VIEW_LOADERS[domain]?.["dashboard"];
+      if (fallback) return fallback;
     }
   }
 

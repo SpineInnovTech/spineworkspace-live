@@ -603,6 +603,7 @@ export function TwinWorkSurface({
     <div
       className={cn("flex flex-col space-y-6 p-6 max-w-7xl mx-auto w-full", className)}
       data-testid="twin-work-surface"
+      data-surface-code="S3"
     >
       {/* ── Surface Header ── */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/80 pb-4">
@@ -624,9 +625,6 @@ export function TwinWorkSurface({
               <h2 className="text-xl font-bold tracking-tight text-foreground">
                 Spine Twin AI Counterpart
               </h2>
-              <Badge variant="secondary" className="text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-                S3 Spine Twin Surface
-              </Badge>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
               Governed multi-agent orchestration, context synthesis, and verifiable Hermes execution.

@@ -9,7 +9,7 @@
  */
 
 import { resolveSolutionEntry } from "@spineworkspace/workbench-config";
-import { subdomainWorkspaceUrl } from "./runtime-url-bindings";
+import { subdomainWorkspaceUrl, solutionWorkspaceUrl } from "./runtime-url-bindings";
 import type { SolutionDomain } from "./solution-domain-views";
 
 export type LaunchSolutionId =
@@ -26,7 +26,9 @@ export type LaunchSolutionId =
   | "humanresources"
   | "legal"
   | "founderops"
-  | "operations";
+  | "operations"
+  | "personal"
+  | "ops";
 
 export type LaunchSolution = {
   id: LaunchSolutionId;
@@ -40,8 +42,6 @@ export type LaunchSolution = {
   previewDomain: SolutionDomain;
   /** `/get-started?workflow=` value. */
   workflowParam: string;
-  /** Initial focus callout in Content Master. */
-  initialFocus: boolean;
   /** Optional historical or alternative aliases. */
   aliases?: readonly string[];
 };
@@ -57,7 +57,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/account-success",
     previewDomain: "account-success",
     workflowParam: "account-success",
-    initialFocus: true,
     aliases: ["cs", "accounts", "success"],
   },
   {
@@ -67,7 +66,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/technical-account-success",
     previewDomain: "technical-account-success",
     workflowParam: "technical-account-success",
-    initialFocus: true,
     aliases: ["tam", "technical-success"],
   },
   {
@@ -77,7 +75,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/sales",
     previewDomain: "sales",
     workflowParam: "sales",
-    initialFocus: false,
     aliases: ["revenue"],
   },
   {
@@ -87,7 +84,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/revops",
     previewDomain: "revops",
     workflowParam: "revops",
-    initialFocus: false,
     aliases: ["revenue-ops"],
   },
   {
@@ -97,7 +93,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/marketing",
     previewDomain: "marketing",
     workflowParam: "marketing",
-    initialFocus: false,
     aliases: ["demand", "growth"],
   },
   {
@@ -107,7 +102,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/content",
     previewDomain: "content",
     workflowParam: "content",
-    initialFocus: false,
     aliases: ["editorial"],
   },
   {
@@ -117,7 +111,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/service",
     previewDomain: "service",
     workflowParam: "service",
-    initialFocus: false,
     aliases: ["services", "delivery", "ps"],
   },
   {
@@ -127,7 +120,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/support",
     previewDomain: "support",
     workflowParam: "support",
-    initialFocus: false,
     aliases: ["customer-support", "helpdesk"],
   },
   {
@@ -137,7 +129,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/productengineering",
     previewDomain: "productengineering",
     workflowParam: "productengineering",
-    initialFocus: false,
     aliases: ["engineering", "product", "eng", "product-engineering"],
   },
   {
@@ -147,7 +138,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/finance",
     previewDomain: "finance",
     workflowParam: "finance",
-    initialFocus: false,
     aliases: ["finops", "fpna"],
   },
   {
@@ -157,7 +147,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/humanresources",
     previewDomain: "humanresources",
     workflowParam: "humanresources",
-    initialFocus: false,
     aliases: ["hr", "people", "talent"],
   },
   {
@@ -167,7 +156,6 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/legal",
     previewDomain: "legal",
     workflowParam: "legal",
-    initialFocus: false,
     aliases: ["contracts", "compliance", "counsel"],
   },
   {
@@ -177,26 +165,26 @@ export const CANONICAL_LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
     apexPath: "/solutions/founderops",
     previewDomain: "founderops",
     workflowParam: "founderops",
-    initialFocus: false,
     aliases: ["founder", "founder-ops", "executive"],
   },
 ] as const;
 
-/** Operations compatibility entry mapping to businessops host */
+/** Business Operations has its own public door and authorized projection. */
 const OPERATIONS_ENTRY: LaunchSolution = {
   id: "operations",
   hostLabel: "businessops",
-  navLabel: "Operations",
+  navLabel: "Business Operations",
   apexPath: "/solutions/operations",
   previewDomain: "operations",
   workflowParam: "operations",
-  initialFocus: false,
   aliases: ["businessops", "bizops", "business-operations"],
 };
 
 export const LAUNCH_SOLUTIONS: readonly LaunchSolution[] = [
   ...CANONICAL_LAUNCH_SOLUTIONS,
   OPERATIONS_ENTRY,
+  { id: "personal", hostLabel: "personal", navLabel: "Personal", apexPath: "/solutions/personal", previewDomain: "personal", workflowParam: "personal" },
+  { id: "ops", hostLabel: "ops", navLabel: "Ops", apexPath: "/solutions/ops", previewDomain: "ops", workflowParam: "ops" },
 ] as const;
 
 const BY_HOST = new Map<string, LaunchSolution>();
@@ -214,7 +202,7 @@ for (const s of LAUNCH_SOLUTIONS) {
 BY_HOST.set("businessops", OPERATIONS_ENTRY);
 
 export function launchSolutionByHost(hostLabel: string): LaunchSolution | null {
-  return BY_HOST.get(hostLabel) ?? null;
+  return BY_HOST.get(hostLabel.toLowerCase()) ?? null;
 }
 
 export function launchSolutionByApexPath(pathname: string): LaunchSolution | null {
@@ -246,11 +234,16 @@ export function launchSolutionOrigin(solution: LaunchSolution): string {
   return subdomainWorkspaceUrl(solution.hostLabel);
 }
 
-/** Nav child hrefs — all 13 canonical domain doors on subdomains. */
+/** Environment-aware entry; TEST and previews do not escape to production. */
+export function launchSolutionHref(solution: LaunchSolution): string {
+  return solutionWorkspaceUrl(solution.hostLabel, solution.apexPath);
+}
+
+/** All public solution doors, including the founder hostname inventory. */
 export function launchSolutionNavChildren(): { label: string; href: string }[] {
-  return CANONICAL_LAUNCH_SOLUTIONS.map((s) => ({
+  return LAUNCH_SOLUTIONS.map((s) => ({
     label: s.navLabel,
-    href: `${launchSolutionOrigin(s)}/`,
+    href: launchSolutionHref(s),
   }));
 }
 
@@ -261,5 +254,5 @@ export function launchSolutionNavChildren(): { label: string; href: string }[] {
 export function launchSolutionApexRedirect(pathname: string): string | null {
   const match = launchSolutionByApexPath(pathname);
   if (!match) return null;
-  return `${launchSolutionOrigin(match)}/`;
+  return launchSolutionHref(match);
 }

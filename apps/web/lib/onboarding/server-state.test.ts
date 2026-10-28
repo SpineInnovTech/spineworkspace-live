@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   decodeOnboardingState,
@@ -7,6 +7,7 @@ import {
 } from "./server-state";
 
 describe("onboarding server state", () => {
+  afterEach(() => vi.unstubAllEnvs());
   const base = {
     tenantId: "tenant_abc123",
     steps: { identity: { completed: true, skipped: false } },
@@ -58,5 +59,21 @@ describe("onboarding server state", () => {
     expect(options.httpOnly).toBe(true);
     expect(options.sameSite).toBe("lax");
     expect(options.path).toBe("/");
+  });
+
+  it.each(["", "dev-onboarding-secret-do-not-use-in-prod"])("rejects absent or development signing configuration in production", async value => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("IW_ONBOARDING_SECRET", value);
+    await expect(encodeOnboardingState(base)).rejects.toThrow("Onboarding signing is not configured");
+  });
+
+  it("rejects old fallback cookies and signs refreshed verified progress with the configured key", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("IW_ONBOARDING_SECRET", "");
+    const previous = await encodeOnboardingState(base);
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-production-signing-key-with-no-authority");
+    expect(await decodeOnboardingState(previous)).toBeNull();
+    expect(await decodeOnboardingState(await encodeOnboardingState(base))).toMatchObject({tenantId:base.tenantId});
   });
 });

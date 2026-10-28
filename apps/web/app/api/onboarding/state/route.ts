@@ -1,86 +1,63 @@
 import { NextRequest, NextResponse } from "next/server";
-
+import { bearerFromRequestHeaders } from "@/lib/session";
+import { readWorkspaceIdentity } from "@/lib/server/workspace-identity";
+import { verifiedOnboardingProgress } from "@/lib/onboarding/verified-progress";
 import {
   ONBOARDING_COOKIE,
-  decodeOnboardingState,
   encodeOnboardingState,
   onboardingCookieOptions,
-  syncOnboardingToTenantsService,
-  type OnboardingServerState,
 } from "@/lib/onboarding/server-state";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+const json = (body: unknown, status = 200) =>
+  NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
 
-function gatewayOrigin(): string {
-  return (
-    process.env.IW_GATEWAY_URL ||
-    process.env.GATEWAY_URL ||
-    process.env.NEXT_PUBLIC_IW_API_URL ||
-    "http://localhost:8786"
+/** Refresh progress from verified identity; browser fields never confer setup readiness. */
+async function refresh(request: NextRequest, body?: Record<string, unknown>) {
+  if (!bearerFromRequestHeaders(request.headers))
+    return json({ error: "authentication_required" }, 401);
+  const identity = await readWorkspaceIdentity(request.headers);
+  if (!identity.user) return json({ error: "membership_unavailable" }, identity.status);
+  const user = identity.user;
+  if (user.needsTenantSelection) return json({ error: "tenant_selection_required" }, 409);
+  if (body?.tenantId !== undefined && body.tenantId !== null && body.tenantId !== user.tenantId)
+    return json({ error: "tenant_mismatch" }, 403);
+  if (body?.completed !== undefined && typeof body.completed !== "boolean")
+    return json({ error: "invalid_progress" }, 400);
+  if (body?.completed === true)
+    return json({ error: "onboarding_completion_requires_verification" }, 409);
+  const progress = verifiedOnboardingProgress(user);
+  const state = { ...progress, v: 1, updatedAt: new Date().toISOString() };
+  // There is no authorized durable completion write here. Its owner is the
+  // separately committed organization setup API; a draft is not its receipt.
+  const response = json({ state, durableSync: false });
+  response.cookies.set(
+    ONBOARDING_COOKIE,
+    await encodeOnboardingState(state),
+    onboardingCookieOptions()
   );
-}
-
-/** GET — current onboarding state from the signed cookie (null when absent). */
-export async function GET(request: NextRequest) {
-  const state = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
-  return NextResponse.json({ state });
-}
-
-interface OnboardingPostBody {
-  tenantId?: string;
-  steps?: Record<string, { completed: boolean; skipped: boolean }>;
-  profile?: Record<string, unknown>;
-  completed?: boolean;
-}
-
-/**
- * POST — advance onboarding state. Body:
- * { tenantId?, steps?, profile?, completed? }
- * Emits the signed httpOnly cookie; syncs to the tenants service when a
- * tenantId exists (best-effort, never fabricated as success).
- */
-export async function POST(request: NextRequest) {
-  const body: OnboardingPostBody = await request.json().catch(() => ({}) as OnboardingPostBody);
-  const existing = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
-
-  const state: OnboardingServerState = {
-    v: 1,
-    tenantId: typeof body.tenantId === "string" ? body.tenantId : (existing?.tenantId ?? null),
-    steps:
-      typeof body.steps === "object" && body.steps !== null ? body.steps : (existing?.steps ?? {}),
-    profile:
-      typeof body.profile === "object" && body.profile !== null
-        ? { ...(existing?.profile ?? {}), ...body.profile }
-        : (existing?.profile ?? null),
-    completed:
-      typeof body.completed === "boolean" ? body.completed : (existing?.completed ?? false),
-    updatedAt: new Date().toISOString(),
-  };
-
-  const cookieValue = await encodeOnboardingState(state);
-
-  let durable = false;
-  if (state.tenantId) {
-    durable = await syncOnboardingToTenantsService(gatewayOrigin(), state.tenantId, state);
-  }
-
-  if (process.env.NODE_ENV !== "production") {
-    try {
-      const { resetMockPlanDecisionsForTesting } = await import("@/lib/capability/authority-store");
-      resetMockPlanDecisionsForTesting();
-    } catch {
-      /* ignore */
-    }
-  }
-
-  const response = NextResponse.json({ state, durableSync: durable });
-  response.cookies.set(ONBOARDING_COOKIE, cookieValue, onboardingCookieOptions());
   return response;
 }
 
-/** DELETE — clear onboarding state (sign-out / reset). */
+export async function GET(request: NextRequest) {
+  return refresh(request);
+}
+export async function POST(request: NextRequest) {
+  if (!bearerFromRequestHeaders(request.headers))
+    return json({ error: "authentication_required" }, 401);
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "invalid_progress" }, 400);
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body))
+    return json({ error: "invalid_progress" }, 400);
+  return refresh(request, body as Record<string, unknown>);
+}
 export async function DELETE() {
-  const response = NextResponse.json({ cleared: true });
+  const response = json({ cleared: true });
   response.cookies.set(ONBOARDING_COOKIE, "", { ...onboardingCookieOptions(0), maxAge: 0 });
   return response;
 }

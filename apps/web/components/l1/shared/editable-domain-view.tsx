@@ -18,32 +18,28 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import {
   AlertCircle,
-  ArrowRight,
-  Check,
   CheckCircle2,
   ChevronDown,
   Clock,
-  ExternalLink,
   FileCheck,
   FileText,
-  Filter,
   Lock,
-  MoreHorizontal,
   Pencil,
   Plus,
   RefreshCw,
   Search,
   ShieldAlert,
-  Sparkles,
   Tag,
   Trash2,
   User,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { resolveOperationalKpi } from "./operational-kpi-values";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import {
@@ -89,6 +85,9 @@ export interface OperationalRecord {
 
 export interface OperationalKPI {
   id: string;
+  /** Stable metric binding; never inferred from the tile position. */
+  metricId?: string;
+  summaryKey?: string;
   label: string;
   value: string;
   subtext?: string;
@@ -135,14 +134,14 @@ export function isAuthoritativeStatus(status: string): boolean {
 }
 
 export function EditableDomainView({
-  domainId,
+  domainId: requestedDomainId,
   domainLabel,
-  viewId,
+  viewId: requestedViewId,
   viewTitle,
   viewDescription,
   kpis,
-  initialRecords = [],
-  heroRecord: initialHero,
+  initialRecords: _initialRecords = [],
+  heroRecord: _initialHero,
   columns = [
     { key: "id", label: "ID", align: "left" },
     { key: "title", label: "Name / Title", align: "left" },
@@ -152,14 +151,18 @@ export function EditableDomainView({
   ],
 }: EditableDomainViewProps) {
   const router = useRouter();
+  const pathname = usePathname();
+  const query = useSearchParams();
 
   // 1. Projection Hydration Hook
-  const { data: projData, loading, status } = useHydrateProjection<any>(domainId);
+  const { data: projData, loading, status } = useHydrateProjection<any>(requestedDomainId);
+  const domainId = typeof projData?.projectionId === "string" ? projData.projectionId : requestedDomainId;
+  const viewId = typeof projData?.activeViewId === "string" ? projData.activeViewId : requestedViewId;
 
   // 2. Authentication and Tenant Context
   const { user: authUser } = useAuthenticatedUser();
-  const userId = authUser?.userId || (authUser as any)?.id || (authUser as any)?.sub || null;
-  const tenantId = authUser?.tenantId || (projData as any)?.workbench?.tenant_id || null;
+  const userId = projData?.workbench?.profile?.dimensions?.principalId || authUser?.userId || (authUser as any)?.id || (authUser as any)?.sub || null;
+  const tenantId = projData?.workbench?.tenant_id || authUser?.tenantId || null;
   const workspaceId =
     (projData as any)?.workbench?.workspace_id ||
     (projData as any)?.workbench?.workspaceId ||
@@ -177,7 +180,11 @@ export function EditableDomainView({
   }, [tenantId, workspaceId, userId, domainId, viewId]);
 
   // 4. Local User Drafts State
-  const [drafts, setDrafts] = useState<OperationalRecord[]>([]);
+  const [outbox, setOutbox] = useState<{ key: string | null; records: OperationalRecord[] }>({ key: null, records: [] });
+  const drafts = outbox.key === outboxStorageKey ? outbox.records : [];
+  const setDrafts = useCallback((records: OperationalRecord[]) => {
+    setOutbox({ key: outboxStorageKey, records });
+  }, [outboxStorageKey]);
 
   // Load drafts on mount / storage key change
   useEffect(() => {
@@ -190,7 +197,7 @@ export function EditableDomainView({
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed)) {
-          setDrafts(parsed);
+          setDrafts(parsed.filter(record => record?.isDraft === true));
           return;
         }
       }
@@ -198,18 +205,19 @@ export function EditableDomainView({
       // ignore storage parse error
     }
     setDrafts([]);
-  }, [outboxStorageKey]);
+  }, [outboxStorageKey, setDrafts]);
 
   // Save drafts to principal-scoped localStorage
   const persistDrafts = useCallback((nextDrafts: OperationalRecord[]) => {
-    setDrafts(nextDrafts);
+    const localDrafts = nextDrafts.filter(record => record.isDraft === true);
+    setDrafts(localDrafts);
     if (typeof window === "undefined" || !outboxStorageKey) return;
     try {
-      localStorage.setItem(outboxStorageKey, JSON.stringify(nextDrafts));
+      localStorage.setItem(outboxStorageKey, JSON.stringify(localDrafts));
     } catch {
       // ignore storage write error
     }
-  }, [outboxStorageKey]);
+  }, [outboxStorageKey, setDrafts]);
 
   // 5. Live Entities from Authorized Projection Data (Zero synthetic fixture data)
   const liveEntities = useMemo<OperationalRecord[]>(() => {
@@ -218,7 +226,9 @@ export function EditableDomainView({
     const viewKey = viewId.toLowerCase().replace(/[^a-z0-9]/g, "_");
     let rawList: any[] = [];
 
-    if (Array.isArray(projData[viewKey]) && projData[viewKey].length > 0) {
+    if (Array.isArray(projData.selectedRecords)) {
+      rawList = projData.selectedRecords;
+    } else if (Array.isArray(projData[viewKey]) && projData[viewKey].length > 0) {
       rawList = projData[viewKey];
     } else if (Array.isArray(projData[`${viewKey}s`]) && projData[`${viewKey}s`].length > 0) {
       rawList = projData[`${viewKey}s`];
@@ -230,7 +240,7 @@ export function EditableDomainView({
       // Scan for any array of entity objects in projection data
       for (const [k, v] of Object.entries(projData)) {
         if (
-          !["signals", "capabilities", "timeline", "relationships", "actions", "memory", "governance", "summary"].includes(k) &&
+          !["signals", "capabilities", "timeline", "relationships", "actions", "memory", "governance", "summary", "metrics", "kpis"].includes(k) &&
           Array.isArray(v) &&
           v.length > 0 &&
           typeof v[0] === "object" &&
@@ -273,7 +283,7 @@ export function EditableDomainView({
           ent.entity_type ||
           domainLabel
         ),
-        amount: ent.metadata?.amount ? String(ent.metadata.amount) : (ent.amount ? String(ent.amount) : undefined),
+        amount: ent.metadata?.amount != null ? String(ent.metadata.amount) : (ent.amount != null ? String(ent.amount) : undefined),
         priority: (ent.metadata?.priority || ent.priority || "medium") as any,
         summary: String(ent.metadata?.description || ent.summary || ent.description || ""),
         evidenceCount: entSignals.length > 0 ? entSignals.length : (ent.provenance ? 1 : 0),
@@ -294,13 +304,25 @@ export function EditableDomainView({
   }, [drafts, liveEntities]);
 
   // Selected item state
-  const [selectedId, setSelectedId] = useState<string>("");
-
-  useEffect(() => {
-    if (allRecords.length > 0 && (!selectedId || !allRecords.some((r) => r.id === selectedId))) {
-      setSelectedId(allRecords[0].id);
-    }
-  }, [allRecords, selectedId]);
+  const requestedEntityId = query?.get("entityId") ?? query?.get("entity") ?? projData?.workbench?.profile?.dimensions?.activeEntityId;
+  const selectionKey = `${outboxStorageKey}:${requestedEntityId ?? ""}`;
+  const [localSelection, setLocalSelection] = useState({ key: selectionKey, id: "" });
+  const localSelectedId = localSelection.key === selectionKey ? localSelection.id : "";
+  const setLocalSelectedId = useCallback((id: string) => setLocalSelection({ key: selectionKey, id }), [selectionKey]);
+  const selectedId = drafts.some(record => record.id === localSelectedId)
+    ? localSelectedId
+    : requestedEntityId
+      ? (liveEntities.some(record => record.id === requestedEntityId) ? requestedEntityId : "")
+      : (allRecords.some(record => record.id === localSelectedId) ? localSelectedId : allRecords[0]?.id ?? "");
+  const selectRecord = useCallback((record: OperationalRecord) => {
+    if (record.isDraft) { setLocalSelectedId(record.id); return; }
+    if (!liveEntities.some(entity => entity.id === record.id)) return;
+    setLocalSelectedId("");
+    const params = new URLSearchParams(query?.toString());
+    params.delete("entityId");
+    params.set("entity", record.id);
+    router.replace(`${pathname}?${params}`, { scroll: false });
+  }, [liveEntities, pathname, query, router]);
 
   // UI state
   const [search, setSearch] = useState("");
@@ -309,6 +331,46 @@ export function EditableDomainView({
   const [isCreatingNew, setIsCreatingNew] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
+
+  // View Goal metadata storage key (stored in draft metadata)
+  const metaStorageKey = useMemo(() => {
+    return outboxStorageKey ? `${outboxStorageKey}_meta` : null;
+  }, [outboxStorageKey]);
+
+  const [viewGoal, setViewGoal] = useState<string>(
+    viewDescription || `Operational intent and domain objective for ${viewTitle}.`
+  );
+  const [isEditingGoal, setIsEditingGoal] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !metaStorageKey) return;
+    try {
+      const cached = localStorage.getItem(metaStorageKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed?.goal) {
+          setViewGoal(parsed.goal);
+          return;
+        }
+      }
+    } catch {
+      // ignore parse error
+    }
+    setViewGoal(viewDescription || `Operational intent and domain objective for ${viewTitle}.`);
+  }, [metaStorageKey, viewDescription, viewTitle]);
+
+  const persistViewGoal = useCallback(
+    (newGoal: string) => {
+      setViewGoal(newGoal);
+      if (typeof window === "undefined" || !metaStorageKey) return;
+      try {
+        localStorage.setItem(metaStorageKey, JSON.stringify({ goal: newGoal, updatedAt: new Date().toISOString() }));
+      } catch {
+        // ignore write error
+      }
+    },
+    [metaStorageKey]
+  );
 
   // Governed execution & plan review state
   const [preparedPlan, setPreparedPlan] = useState<WorkbenchPlanDetails | null>(null);
@@ -382,11 +444,11 @@ export function EditableDomainView({
     };
 
     persistDrafts([newRecord, ...drafts]);
-    setSelectedId(draftId);
+    setLocalSelectedId(draftId);
     setIsCreatingNew(false);
     setNewTitle("");
     setNewAmount("");
-  }, [newTitle, newOwner, newDate, newCategory, newAmount, viewTitle, drafts, persistDrafts]);
+  }, [newTitle, newOwner, newDate, newCategory, newAmount, viewTitle, drafts, persistDrafts, setLocalSelectedId]);
 
   // 1. Prepare Plan: validates inputs against server capability schema and requests server-issued immutable plan
   const handlePreparePlan = useCallback(async (record: OperationalRecord) => {
@@ -483,7 +545,7 @@ export function EditableDomainView({
     const currentTarget =
       targetRecord ||
       allRecords.find((r) => r.id === selectedId) ||
-      allRecords[0];
+      (requestedEntityId ? undefined : allRecords[0]);
 
     if (!currentTarget || (boundTargetId && currentTarget.id !== boundTargetId)) {
       setGovernanceFeedback({
@@ -552,12 +614,7 @@ export function EditableDomainView({
 
       if (!shouldMutateStatus) {
         // Record execution proof receipt without falsifying business entity status
-        const updated: OperationalRecord = {
-          ...target,
-          governanceReceipt: reconciliationId,
-          isDraft: false,
-        };
-        persistDrafts([updated, ...drafts.filter((d) => d.id !== target.id)]);
+        persistDrafts(drafts.filter((d) => d.id !== target.id));
 
         setGovernanceFeedback({
           tone: "success",
@@ -572,14 +629,9 @@ export function EditableDomainView({
         return;
       }
 
-      // Authentic business capability: update record status to Approved
-      const updated: OperationalRecord = {
-        ...target,
-        status: "Approved",
-        governanceReceipt: reconciliationId,
-        isDraft: false,
-      };
-      persistDrafts([updated, ...drafts.filter((d) => d.id !== target.id)]);
+      // The refreshed projection owns business status. A receipt must never
+      // become a permanent local overlay over later server changes.
+      persistDrafts(drafts.filter((d) => d.id !== target.id));
 
       setGovernanceFeedback({
         tone: "success",
@@ -599,17 +651,12 @@ export function EditableDomainView({
     } finally {
       setGovernanceSubmitting(false);
     }
-  }, [preparedPlan, allRecords, domainId, viewId, drafts, persistDrafts, router]);
-
-  // Backward-compatible trigger: prepares plan and opens review modal
-  const handleApproveAndExecute = useCallback(async (record: OperationalRecord) => {
-    await handlePreparePlan(record);
-  }, [handlePreparePlan]);
+  }, [preparedPlan, planTargetId, allRecords, selectedId, requestedEntityId, domainId, viewId, drafts, persistDrafts, router]);
 
   // Selected hero item
   const selectedRecord = useMemo<OperationalRecord | null>(() => {
     if (allRecords.length === 0) return null;
-    return allRecords.find((r) => r.id === selectedId) ?? allRecords[0] ?? null;
+    return allRecords.find((r) => r.id === selectedId) ?? null;
   }, [allRecords, selectedId]);
 
   // Filtered table records
@@ -636,35 +683,7 @@ export function EditableDomainView({
       : 0;
 
     if (kpis && kpis.length > 0) {
-      return kpis.map((kpi, idx) => {
-        let val = "—";
-        let sub = "Awaiting projection";
-
-        if (totalCount > 0 || status?.state === "live") {
-          if (idx === 0) {
-            val = `${totalCount}`;
-            sub = "Spine context tracked";
-          } else if (idx === 1) {
-            val = `${reviewCount} pending`;
-            sub = "Action required";
-          } else if (idx === 2) {
-            val = criticalSignals > 0 ? `${criticalSignals} critical` : "0 critical";
-            sub = "Attention signals";
-          } else {
-            val = projData?.summary?.readinessScore != null
-              ? `${projData.summary.readinessScore}%`
-              : (status?.state === "live" ? "Live" : "—");
-            sub = "Fabric readiness";
-          }
-        }
-
-        return {
-          ...kpi,
-          value: val,
-          subtext: sub,
-          trendValue: undefined, // no invented trends
-        };
-      });
+      return kpis.map((kpi) => resolveOperationalKpi(kpi, projData));
     }
 
     return [
@@ -674,6 +693,11 @@ export function EditableDomainView({
       { id: "kpi-4", label: "Readiness State", value: projData?.summary?.readinessScore != null ? `${projData.summary.readinessScore}%` : (status?.state === "live" ? "Live" : "—"), subtext: "Fabric state" },
     ];
   }, [allRecords, projData, status, kpis, viewTitle]);
+
+  const attentionSignals = Array.isArray(projData?.signals)
+    ? projData.signals.filter((signal: { severity?: string; acknowledged?: boolean }) =>
+        !signal.acknowledged && (signal.severity === "critical" || signal.severity === "high"))
+    : [];
 
   // Live formatted date
   const dateFormatted = useMemo(() => {
@@ -750,13 +774,13 @@ export function EditableDomainView({
               <Clock className="w-3.5 h-3.5 text-[#0176D3]" />
               <span>{dateFormatted}</span>
             </div>
-            <button
+            {allRecords.length > 0 && <button
               onClick={() => setIsCreatingNew(true)}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0176D3] text-white hover:bg-[#0162B1] font-medium text-sm px-4 py-2 transition-colors shadow-sm"
             >
               <Plus className="w-4 h-4" />
               <span>New {viewTitle.slice(-1) === "s" ? viewTitle.slice(0, -1) : viewTitle}</span>
-            </button>
+            </button>}
           </div>
         </div>
       </div>
@@ -794,7 +818,7 @@ export function EditableDomainView({
         )}
 
         {/* 2. High-Contrast Segmented KPI Pill Bar */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {allRecords.length > 0 && <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {computedKpis.map((kpi) => (
             <div
               key={kpi.id}
@@ -812,7 +836,7 @@ export function EditableDomainView({
               </div>
             </div>
           ))}
-        </div>
+        </div>}
 
         {/* 3. Hero "Needs Attention / Decision" Card */}
         {selectedRecord ? (
@@ -993,23 +1017,61 @@ export function EditableDomainView({
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-white p-8 text-center text-[#64748B]">
-            <p className="text-base font-semibold text-[#032D60]">No items in {viewTitle}</p>
-            <p className="text-xs text-[#64748B] mt-1">
-              No live records found in this projection context. Create a draft or connect an authorized capability.
-            </p>
-            <button
-              onClick={() => setIsCreatingNew(true)}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#0176D3] text-white text-xs font-semibold px-4 py-2 hover:bg-[#0162B1]"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Create draft {viewTitle}</span>
-            </button>
-          </div>
+          <section className="rounded-xl border border-[#E8E8E9] bg-white px-5 py-10 sm:px-8" data-testid="empty-workspace-3-slots">
+            <div className="mx-auto flex max-w-lg flex-col items-center text-center">
+              <FileText aria-hidden="true" className="mb-4 size-8 text-[#0176D3]" />
+              <h2 className="text-xl font-semibold text-[#032D60]">No items in {viewTitle}</h2>
+              <p className="mt-2 max-w-prose text-sm leading-6 text-[#475569]">
+                Create a local draft to get started. Drafts are saved only in this browser.
+              </p>
+              <button
+                type="button"
+                onClick={() => setIsCreatingNew(true)}
+                className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0176D3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0162B1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3] focus-visible:ring-offset-2"
+              >
+                <Plus aria-hidden="true" className="size-4" />
+                Create draft
+              </button>
+            </div>
+            {attentionSignals.length > 0 && (
+              <div role="status" className="mx-auto mt-6 flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                <span>{attentionSignals.length} {attentionSignals.length === 1 ? "signal needs" : "signals need"} attention</span>
+                <Link href="/workspace/inbox" className="inline-flex min-h-10 items-center rounded-md font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700">Review signals</Link>
+              </div>
+            )}
+            <details className="group mx-auto mt-8 max-w-2xl border-t border-[#E8E8E9] pt-4">
+              <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-md text-sm font-medium text-[#475569] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3] [&::-webkit-details-marker]:hidden">
+                Workspace context
+                <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+              </summary>
+              <div className="mt-4 space-y-5 text-sm">
+                <div data-testid="context-slot-goal">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="font-semibold">Goal</h3>
+                    <button type="button" onClick={() => setIsEditingGoal(!isEditingGoal)} className="min-h-10 rounded-md px-2 font-medium text-[#0176D3] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3]">
+                      {isEditingGoal ? "Done" : "Edit goal"}
+                    </button>
+                  </div>
+                  {isEditingGoal ? (
+                    <textarea aria-label="Local workspace goal" value={viewGoal} onChange={(e) => persistViewGoal(e.target.value)} rows={3} className="w-full rounded-lg border border-[#CBD5E1] bg-white p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3]" />
+                  ) : <p className="break-words leading-6 text-[#475569]">{viewGoal}</p>}
+                  <p className="mt-1 text-xs text-[#64748B]">Saved in this browser.</p>
+                </div>
+                <div data-testid="context-slot-evidence">
+                  <h3 className="font-semibold">Evidence</h3>
+                  <p className="mt-1 leading-6 text-[#475569]">Select a record to review its evidence.</p>
+                </div>
+                <div data-testid="context-slot-control">
+                  <h3 className="font-semibold">Approvals</h3>
+                  <p className="mt-1 leading-6 text-[#475569]">Review and approve a plan before it makes changes.</p>
+                </div>
+              </div>
+            </details>
+          </section>
         )}
 
         {/* 4. UI Bakery Interactive Editable Table */}
-        <div className="rounded-xl border border-[#E8E8E9] bg-white shadow-sm overflow-hidden">
+        {allRecords.length > 0 && <div className="rounded-xl border border-[#E8E8E9] bg-white shadow-sm overflow-hidden">
           {/* Table Toolbar */}
           <div className="p-4 border-b border-[#E8E8E9] flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FAFAFA]">
             <div className="relative w-full sm:w-72">
@@ -1086,16 +1148,30 @@ export function EditableDomainView({
                 {filteredRecords.length === 0 ? (
                   <tr>
                     <td colSpan={columns.length + 1} className="py-8 text-center text-[#64748B]">
-                      {allRecords.length === 0
-                        ? `No items recorded for ${viewTitle}.`
-                        : "No items matching your criteria."}
+                      <div className="flex flex-col items-center justify-center gap-3">
+                        <p className="text-xs text-[#64748B]">
+                          {allRecords.length === 0
+                            ? `No items recorded for ${viewTitle}.`
+                            : "No items matching your criteria."}
+                        </p>
+                        {allRecords.length === 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setIsCreatingNew(true)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0176D3] text-white text-xs font-semibold px-3 py-1.5 hover:bg-[#0162B1] transition-colors shadow-sm"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Add new {viewTitle} record</span>
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ) : (
                   filteredRecords.map((row) => (
                     <tr
                       key={row.id}
-                      onClick={() => setSelectedId(row.id)}
+                      onClick={() => selectRecord(row)}
                       className={cn(
                         "hover:bg-[#F8FAFC] transition-colors cursor-pointer",
                         selectedId === row.id ? "bg-[#EAF4FF]/40 font-medium" : ""
@@ -1216,7 +1292,7 @@ export function EditableDomainView({
             <span>Showing {filteredRecords.length} of {allRecords.length} items</span>
             <span className="font-mono text-[11px]">Tenant: {tenantId}</span>
           </div>
-        </div>
+        </div>}
       </div>
 
       {/* Review Plan Modal */}

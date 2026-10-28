@@ -1,11 +1,23 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 import { POST } from "./route";
+
+const authority = vi.hoisted(() => ({ resolveActor: vi.fn(), readInbox: vi.fn() }));
+vi.mock("@/lib/capability/actor", () => ({ resolveCapabilityActor: authority.resolveActor }));
+vi.mock("@/lib/capability/authority-store", () => ({ fetchAuthoritativeInboxItems: authority.readInbox }));
 
 describe("Session-BFF Tool Proxy (/api/workbench/tool/[tool])", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.clearAllMocks();
+    vi.stubEnv("OAUTH_HS256_SECRET", undefined);
+    authority.resolveActor.mockResolvedValue({
+      actorId: "actor_1", actorType: "human", tenantId: "customer-zero",
+      workspaceId: "workspace_1", roles: ["member"], permissions: ["work:read"],
+    });
+    authority.readInbox.mockResolvedValue([]);
   });
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
   it("rejects tools not in the allowlist with 403", async () => {
     const req = new NextRequest("http://localhost:3000/api/workbench/tool/dangerous.tool", {
@@ -146,4 +158,68 @@ describe("Session-BFF Tool Proxy (/api/workbench/tool/[tool])", () => {
     const res = await POST(req, { params: Promise.resolve({ tool: "memory.read" }) });
     expect(res.status).toBe(403);
   });
+  it("fails closed if actor resolution throws, before any MCP or privileged read", async () => {
+    authority.resolveActor.mockRejectedValueOnce(new Error("identity unavailable"));
+    const network = vi.fn();
+    vi.stubGlobal("fetch", network);
+    const req = new NextRequest("http://localhost:3000/api/workbench/tool/inbox.list", {
+      method: "POST", headers: { Authorization: "Bearer invalid", "x-tenant-id": "other-tenant" },
+      body: JSON.stringify({}),
+    });
+    const res = await POST(req, { params: Promise.resolve({ tool: "inbox.list" }) });
+    expect(res.status).toBe(503);
+    expect(network).not.toHaveBeenCalled();
+    expect(authority.readInbox).not.toHaveBeenCalled();
+  });
+
+  it("preserves only a valid explicit action descriptor from authorized signals", async () => {
+    const intent = {
+      capability_id: "crm.account.update", input: { accountId: "account_1", fields: { Escalated: false } },
+      idempotency_key: "proposal-actual-work-1:v1",
+      expected_effects: [{ description: "Account fields updated" }], work_id: "actual_work_1",
+    };
+    const signals = [
+      { id: "sig_action", title: "Review update", governance_prepare: intent },
+      { id: "sig_invalid", title: "Read only", governance_prepare: { ...intent, expected_effects: [] } },
+      { id: "sig_prose", title: "Text suggestion", proposedAction: "Update account" },
+    ];
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+      jsonrpc: "2.0", id: 1, result: { content: [{ type: "text", text: JSON.stringify({ signals }) }] },
+    })));
+    const req = new NextRequest("http://localhost:3000/api/workbench/tool/inbox.list", {
+      method: "POST", headers: { authorization: "Bearer test-session" }, body: JSON.stringify({}),
+    });
+    const res = await POST(req, { params: Promise.resolve({ tool: "inbox.list" }) });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.items[0].governance_prepare).toEqual(intent);
+    expect(body.items[1].governance_prepare).toBeNull();
+    expect(body.items[2].governance_prepare).toBeNull();
+  });
+
+  it("keeps available signals and reports a failed email read instead of an empty healthy inbox", async () => {
+    authority.readInbox.mockRejectedValue(new Error("column missing"));
+    const network = vi.fn().mockResolvedValue(Response.json({ result: { content: [{ text: JSON.stringify({ signals: [{ id: "signal-real", title: "A real signal" }] }) }] } }));
+    vi.stubGlobal("fetch", network);
+    const response = await POST(new NextRequest("http://localhost/api/workbench/tool/inbox.list", { method: "POST", headers: { Authorization: "Bearer test-token" }, body: "{}" }), { params: Promise.resolve({ tool: "inbox.list" }) });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ items: [{ id: "signal-real", timestamp: "" }], unavailableSources: ["email"] });
+    expect(network).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns an actionable unavailable response when both sources fail", async () => {
+    authority.readInbox.mockRejectedValue(new Error("database down"));
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network down")));
+    const response = await POST(new NextRequest("http://localhost/api/workbench/tool/inbox.list", { method: "POST", headers: { Authorization: "Bearer test-token" }, body: "{}" }), { params: Promise.resolve({ tool: "inbox.list" }) });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "inbox_unavailable", unavailableSources: ["signals", "email"] });
+  });
+
+  it("does not turn missing signal read state into unread mail", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ result: { content: [{ text: JSON.stringify({ signals: [{ id: "unknown", title: "Unknown read status" }, { id: "read", title: "Read", read: true }, { id: "unread", title: "Unread", read: false }] }) }] } })));
+    const response = await POST(new NextRequest("http://localhost/api/workbench/tool/inbox.list", { method: "POST", headers: { Authorization: "Bearer test-token" }, body: JSON.stringify({ status: "unread" }) }), { params: Promise.resolve({ tool: "inbox.list" }) });
+    expect((await response.json()).items.map((item: { id: string }) => item.id)).toEqual(["unread"]);
+    expect(authority.readInbox).toHaveBeenCalledWith("customer-zero", "unread");
+  });
+
 });

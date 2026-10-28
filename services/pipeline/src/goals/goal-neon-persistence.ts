@@ -18,6 +18,10 @@ export interface MetricObservationInsert {
   calculated_at: string;
   kpi_record_id?: string | null;
   trace_id?: string | null;
+  source_versions?: Record<string, string>;
+  evidence_refs?: string[];
+  period_start?: string | null;
+  period_end?: string | null;
 }
 
 export interface NeonSqlClient {
@@ -60,7 +64,8 @@ export async function persistMetricObservation(
   await sql`
     INSERT INTO spine.metric_observations (
       observation_id, tenant_id, metric_id, definition_version, binding_version,
-      goal_id, account_id, value, unit, quality_status, calculated_at, kpi_record_id, trace_id
+      goal_id, account_id, value, unit, quality_status, calculated_at, kpi_record_id, trace_id,
+      source_versions, evidence_refs, period_start, period_end
     ) VALUES (
       ${row.observation_id},
       ${row.tenant_id},
@@ -74,7 +79,10 @@ export async function persistMetricObservation(
       ${row.quality_status},
       ${row.calculated_at},
       ${row.kpi_record_id ?? null},
-      ${row.trace_id ?? null}
+      ${row.trace_id ?? null},
+      ${JSON.stringify(row.source_versions ?? {})}::jsonb,
+      ${JSON.stringify(row.evidence_refs ?? [])}::jsonb,
+      ${row.period_start ?? null}, ${row.period_end ?? null}
     )
     ON CONFLICT (observation_id) DO NOTHING
   `;

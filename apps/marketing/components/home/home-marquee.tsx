@@ -1,7 +1,5 @@
 import Link from "next/link";
 
-import { Marquee } from "@/components/ui/marquee";
-
 const SURFACES = [
   { name: "Fabric", href: "/platform/fabric" },
   { name: "Workbench", href: "/platform/workbench" },
@@ -12,20 +10,24 @@ const SURFACES = [
 
 export function HomeMarquee() {
   return (
-    <section className="ws-logo-cloud ws-logo-cloud-magic" aria-label="Parts of the workspace">
-      <p>One workspace</p>
-      <div className="ws-marquee-magic">
-        <Marquee pauseOnHover className="[--gap:2.75rem]" repeat={3}>
+    <section
+      className="border-y border-[#D6E8F8] bg-white py-4"
+      aria-label="Parts of the workspace"
+    >
+      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 sm:px-8 lg:px-12">
+        <p className="text-sm font-semibold text-[#4E607A]">One workspace</p>
+        <ul className="flex flex-wrap items-center gap-x-6 gap-y-1">
           {SURFACES.map((surface) => (
-            <Link
-              key={surface.name}
-              href={surface.href}
-              className="ws-marquee-link whitespace-nowrap text-sm font-medium text-[var(--ws-text-soft)] transition-colors hover:text-[var(--ws-text)]"
-            >
-              {surface.name}
-            </Link>
+            <li key={surface.name}>
+              <Link
+                href={surface.href}
+                className="inline-flex min-h-11 items-center rounded text-sm font-medium text-[#4E607A] hover:text-[#0055B8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0055B8]"
+              >
+                {surface.name}
+              </Link>
+            </li>
           ))}
-        </Marquee>
+        </ul>
       </div>
     </section>
   );

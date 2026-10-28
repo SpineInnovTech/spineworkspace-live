@@ -16,6 +16,7 @@ import type { ExecutionPlan } from "./execution-plan";
 import type { GovernanceDecision } from "./governance";
 import type { ReconciliationResult } from "./reconciliation";
 import type { Connection, ConnectionStatus } from "./contracts";
+import { RISK_CLASSES, REVERSIBILITIES } from "./contracts";
 import type { ConnectionLookup } from "./registry";
 import type { ResolutionBoundary, ResolutionBoundaryLookup } from "./resolver";
 import type {
@@ -506,8 +507,8 @@ export function createConnectionSourceClassifier(
 }
 
 /**
- * Per-tenant policy snapshots. Falls back to the platform default snapshot when
- * a tenant has not customised policy — the default is stricter, never laxer.
+ * Per-tenant policy snapshots. Only absence selects the platform default.
+ * Corrupt/custom-policy state is unavailable, never permission to weaken it.
  */
 export class D1PolicySource implements PolicySource {
   constructor(private readonly db: D1Like) {}
@@ -523,13 +524,38 @@ export class D1PolicySource implements PolicySource {
       .bind(tenantId)
       .first<{ snapshot_json: string }>();
 
-    if (!row?.snapshot_json) return policySnapshot(tenantId);
-
+    if (!row) return policySnapshot(tenantId);
+    let parsed: unknown;
     try {
-      const parsed = JSON.parse(row.snapshot_json) as Partial<PolicySnapshot>;
-      return policySnapshot(tenantId, parsed);
+      if (typeof row.snapshot_json !== "string" || !row.snapshot_json.trim()) throw new Error();
+      parsed = JSON.parse(row.snapshot_json);
     } catch {
-      return policySnapshot(tenantId);
+      throw new Error("Invalid persisted governance policy");
     }
+    if (!validPersistedPolicy(parsed, tenantId)) {
+      throw new Error("Invalid persisted governance policy");
+    }
+    return deepFreeze(policySnapshot(tenantId, parsed));
   }
+}
+
+
+/** Stored snapshots are complete authority records, not permissive overrides. */
+function validPersistedPolicy(value: unknown, tenantId: string): value is PolicySnapshot {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const policy = value as Record<string, unknown>;
+  const required = ["id", "tenantId", "version", "approvalRiskThreshold", "approvalReversibilities",
+    "blockedCapabilityIds", "requiredPermissions", "approverRoles", "decisionTtlSeconds", "evidenceRequirements"];
+  const allowed = new Set([...required, "delegatedCapabilityIds", "blockedRiskThreshold"]);
+  if (required.some((key) => !Object.hasOwn(policy, key)) || Object.keys(policy).some((key) => !allowed.has(key))) return false;
+  const text = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
+  const strings = (v: unknown): v is string[] => Array.isArray(v) && v.every(text);
+  if (!text(policy.id) || !text(policy.version) || policy.tenantId !== tenantId) return false;
+  if (!RISK_CLASSES.includes(policy.approvalRiskThreshold as never)) return false;
+  if (policy.blockedRiskThreshold !== undefined && !RISK_CLASSES.includes(policy.blockedRiskThreshold as never)) return false;
+  if (!Array.isArray(policy.approvalReversibilities) ||
+      !policy.approvalReversibilities.every((item) => REVERSIBILITIES.includes(item))) return false;
+  if (!["blockedCapabilityIds", "requiredPermissions", "approverRoles", "evidenceRequirements"].every((key) => strings(policy[key]))) return false;
+  if (policy.delegatedCapabilityIds !== undefined && !strings(policy.delegatedCapabilityIds)) return false;
+  return typeof policy.decisionTtlSeconds === "number" && Number.isSafeInteger(policy.decisionTtlSeconds) && policy.decisionTtlSeconds > 0;
 }

@@ -5,7 +5,27 @@ raw logs — daily session notes live in `.devin/memory/YYYY-MM-DD.md`. The
 canonical 9-month context anchor is `docs/canonical/memory-baseline/`; this
 file tracks _current working state_ beneath it.
 
-Last updated: 2026-09-18
+Last updated: 2026-10-27
+
+## Founder delivery scope — 2026-10-27 (standing instruction)
+
+- Complete the end-to-end product across all 13 canonical domain solutions using
+  the existing codebases and shared design system. Preserve additional existing
+  domain doors and aliases. Do not restrict development to Account Success.
+- No domain is designated as the first or final proving ground. The founder may
+  select any of the 13 for validation or demonstration. Shared changes require
+  all-domain regression checks; never privilege Account Success or defer others.
+- Marketing spans every domain with the same Magic UI quality. Solution subdomains
+  carry their context through signup/login; never silently default generic users
+  to Account Success or ask again for context already supplied by the subdomain.
+- YC demonstrations remain the founder's choice: Founder Ops, Sales Ops or another
+  domain. Do not hardcode a presentation domain or treat it as product scope.
+- Use standard SaaS product/onboarding language. The founder authorized publishing
+  the completed marketing/onboarding changes after validation. Do not present normal
+  customer workspaces as examples. Keep real-capture provenance in evidence and do
+  not claim sample records are live customer outcomes.
+- Continue the [marketing plan](../../docs/plans/2026-10-27-marketing-magic-ui-plan.md)
+  and [phased platform plan](../../docs/plans/2026-10-27-cloudflare-platform-integration-plan.md).
 
 ## Product frame (one line)
 

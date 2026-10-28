@@ -42,11 +42,11 @@ describe("Marketing Positioning — refined content master", () => {
     );
   });
 
-  it("points Get started at the focused evaluation flow (section 26.D)", () => {
+  it("points Get started at standard workspace entry", () => {
     expect(MARKETING_POSITIONING.primaryCta.href).toBe("/get-started");
     expect(MARKETING_POSITIONING.primaryCta.label).toBe("Get started");
     expect(MARKETING_POSITIONING.secondaryContact.href).toBe("/contact");
-    expect(MARKETING_POSITIONING.secondaryContact.label).toBe("Contact for evaluation");
+    expect(MARKETING_POSITIONING.secondaryContact.label).toBe("Contact us");
   });
 
   it("carries the footer brand statement and shared closing CTA", () => {

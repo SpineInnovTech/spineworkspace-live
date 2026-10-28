@@ -57,6 +57,7 @@ class FakeD1 {
             status,
             owner_actor_id,
             last_checked_at: null,
+            authorization_status: "active",
           };
           if (existing >= 0) self.connections[existing] = row;
           else self.connections.push(row);
@@ -148,6 +149,7 @@ const trusted = {
   "content-type": "application/json",
   "x-service-secret": SERVICE_SECRET,
   "x-tenant-id": TENANT,
+  "x-workspace-id": WORKSPACE,
 };
 
 const gmailRegistration = {
@@ -235,7 +237,9 @@ describe("connection registration", () => {
     // still report success.
     await post("/internal/capability/connections", gmailRegistration);
 
-    const missingColumnDb = new MissingAuthorizationColumnD1(db.connections);
+    const missingColumnDb = new MissingAuthorizationColumnD1(
+      db.connections.map(({ authorization_status: _absent, ...row }) => row)
+    );
     const { res, body } = await post(
       "/internal/capability/connections/revoke",
       { provider: "gmail" },

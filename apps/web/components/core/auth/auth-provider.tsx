@@ -1,18 +1,15 @@
 "use client";
 
-import { useAuth as useWorkbenchAuth } from "@/lib/auth-context";
+import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 
-export { AuthProvider } from "@/lib/auth-context";
+export { AuthenticatedUserProvider as AuthProvider } from "@/lib/hooks/use-authenticated-user";
 
-/**
- * PR #3 imported the monorepo auth adapter from this path. The standalone
- * Workbench already owns a local auth context, so expose it through the old
- * seam and retain the onboarding update method expected by those screens.
- */
+/** Legacy view adapter over the same verified identity used by the shell. */
 export function useAuth() {
-  const auth = useWorkbenchAuth();
+  const { user, status } = useAuthenticatedUser();
   return {
-    ...auth,
-    updateUser: async (_patch: Record<string, unknown>) => auth.user,
+    user: status === "authenticated" && user?.userId ? { ...user, id: user.userId } : null,
+    isLoading: status === "loading",
+    status,
   };
 }

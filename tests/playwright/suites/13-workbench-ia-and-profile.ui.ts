@@ -3,27 +3,14 @@
  *
  * Requirements:
  * 1. Onboarding without role picker: auto-derives domain and renders Selected Solution pill.
- * 2. 12 Personal Execution Lists: all resolve in-shell with zero view-not-found errors.
+ * 2. Canonical Personal renders authorized content; retired routes offer honest recovery.
  * 3. 13 Domain Views: all canonical domains resolve through DepartmentProvider and IAAppShell.
  * 4. Platform & Admin in-shell layouts: persistent Sidebar IA v3 across /platform/* and /admin/*.
  * 5. BlueprintProfileMenu 9 canonical destinations: resolve with zero 404s.
  */
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 
-async function unlockWorkspaceSession(page: Page) {
-  await page.context().addCookies([
-    {
-      name: "iw_qa",
-      value: "true",
-      url: "http://localhost:3000",
-    },
-    {
-      name: "iw_session",
-      value: "customer-zero-local",
-      url: "http://localhost:3000",
-    },
-  ]);
-}
+import { unlockWorkspaceSession, installFixtureSession, expectAutomaticEntry, assertVerifiedProgress } from "./helpers/workspace-session";
 
 test.use({
   video: "off",
@@ -34,58 +21,34 @@ test.describe("Workbench IA v3, Onboarding & Domain Routing E2E", () => {
   // 1. Domain-Driven Onboarding Without Role Selection Picker (R4)
   // --------------------------------------------------------------------------
   test.describe("1. Domain-Driven Onboarding Without Role Picker", () => {
-    test("onboarding auto-derives domain and removes manual role selection grid", async ({ page }) => {
-      // Set QA cookie so session can load available roles from start-workspace
-      await page.context().addCookies([
-        {
-          name: "iw_qa",
-          value: "true",
-          url: "http://localhost:3000",
-        },
-      ]);
-
-      await page.goto("/onboarding?entry_domain=sales", { waitUntil: "domcontentloaded" });
-
-      // Verify selected solution pill is visible
-      await expect(page.getByText("Selected Solution Workbench: Sales")).toBeVisible({ timeout: 15_000 });
-
-      // Verify the manual role picker radio grid is absent
-      await expect(page.getByText("Choose your work role")).toHaveCount(0);
-      await expect(page.locator("input[name='work-role']")).toHaveCount(0);
-
-      // Verify minimal onboarding inputs exist
-      await expect(page.getByText("Organization or personal workspace")).toBeVisible();
-      await expect(page.getByRole("combobox", { name: "Industry" })).toBeVisible();
-      await expect(page.getByText("Organization operating model")).toBeVisible();
+    test("onboarding automatically saves the selected domain without a role or industry form", async ({ page }) => {
+      await installFixtureSession(page, "new");
+      await page.goto("/onboarding?entry_domain=sales");
+      await expectAutomaticEntry(page, "sales");
     });
   });
 
   // --------------------------------------------------------------------------
-  // 2. 12 Personal Execution Lists in Work (R5.3)
+  // 2. Canonical Personal and retired list routes in Work (R5.3)
   // --------------------------------------------------------------------------
-  test.describe("2. 12 Personal Execution Lists", () => {
-    const INTERCEPTED_SLUGS = [
-      "goals",
-      "deliverables",
-      "follow-ups",
-      "sla-commitments",
-      "calendar",
-      "objects",
-    ];
-
-    for (const slug of INTERCEPTED_SLUGS) {
-      test(`/workspace/work/${slug} renders personal execution list with zero missing view errors`, async ({
-        page,
-      }) => {
+  test.describe("2. Canonical Personal and retired list routes", () => {
+    for (const slug of ["goals", "deliverables", "follow-ups", "sla-commitments", "objects"]) {
+      test(`retired bare ${slug} route cannot restore fabricated list content`, async ({ page }) => {
         await unlockWorkspaceSession(page);
-        await page.goto(`/workspace/work/${slug}`, { waitUntil: "domcontentloaded" });
-
-        // Must not show error banner
-        await expect(page.getByText("The selected server Work view was not found")).toHaveCount(0);
-        // IAAppShell must be mounted
-        await expect(page.getByRole("navigation", { name: "Workspace" })).toBeVisible({ timeout: 20_000 });
+        await page.goto(`/workspace/work/${slug}`);
+        await expect(page.getByRole("status", { name: "View not found" })).toBeVisible();
+        await expect(page.getByRole("link", { name: "Go to Home" })).toBeVisible();
       });
     }
+
+    test("canonical Personal dashboard retains an authorized projection", async ({ page }) => {
+      await unlockWorkspaceSession(page);
+      await page.goto("/workspace/work/personal/dashboard");
+      await expect(page.getByTestId("work-region-slots")).toBeVisible();
+      await expect(page.getByRole("navigation", { name: "Workspace", exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Workbench unavailable", exact: true })).toHaveCount(0);
+      await expect(page.getByRole("status", { name: "View not found" })).toHaveCount(0);
+    });
 
     const TOP_LEVEL_SLUGS = [
       { path: "/workspace/inbox", name: "Inbox" },
@@ -128,8 +91,9 @@ test.describe("Workbench IA v3, Onboarding & Domain Routing E2E", () => {
 
     for (const domain of CANONICAL_DOMAINS) {
       test(`/workspace/work/${domain}/dashboard resolves through DepartmentProvider`, async ({ page }) => {
-        await unlockWorkspaceSession(page);
-        await page.goto(`/workspace/work/${domain}/dashboard`, { waitUntil: "domcontentloaded" });
+        await installFixtureSession(page, "new");
+        await page.goto(`/onboarding?entry_domain=${domain}`, { waitUntil: "domcontentloaded" });
+        await expectAutomaticEntry(page, domain);
 
         // Assert shell stays mounted and active (single IAAppShell instance)
         await expect(page.getByRole("navigation", { name: "Workspace" })).toBeVisible({ timeout: 25_000 });

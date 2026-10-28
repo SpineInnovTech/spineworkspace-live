@@ -37,3 +37,11 @@ cc_marker_target_version() {
     printf '%s' "${CIRCLE_SHA1:?CIRCLE_SHA1 required}"
   fi
 }
+
+cc_marker_component() {
+  if [ "${COMPONENT:?}" = pages ]; then
+    printf '%s' "${PAGES_TARGET:?PAGES_TARGET required}"
+  else
+    printf '%s' "$COMPONENT"
+  fi
+}

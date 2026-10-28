@@ -1,5 +1,5 @@
-import { estateProjectionIdForLabel } from "@spineworkspace/workbench-config";
-import { appAuthUrl, oneAccessAuthUrl } from "./site-links";
+import { estateProjectionIdForLabel, resolveSolutionEntry, safeWorkspacePath } from "@spineworkspace/workbench-config";
+import { appAuthUrl } from "./site-links";
 export { appAuthUrl, oneAccessAuthUrl } from "./site-links";
 
 import {
@@ -158,11 +158,10 @@ const LENS_ROWS: Omit<WorkspaceLens, "projectionId">[] = [
   },
   {
     hostLabel: "ops",
-    title: "Operations",
-    workLine: "The queue, the owner, and the blocked step.",
-    body:
-      "Same workspace as Business Operations, narrower daily queue.",
-    example: { label: "Blocked work with a named owner.", sources: "Work" },
+    title: "Ops",
+    workLine: "The incident, its owner, and the next mitigation step.",
+    body: "Review incident severity, acknowledgements and mitigation history in your Ops workbench.",
+    example: { label: "An incident awaiting acknowledgement.", sources: "Incidents" },
   },
 ];
 
@@ -201,6 +200,7 @@ export function lensOrigin(hostLabel: string): string {
 
 /** Post-auth path (relative) after auth — hints only; One Access is authoritative. */
 const LENS_DEDICATED_WORK_ENTRY: Readonly<Partial<Record<string, string>>> = {
+  personal: "/workspace/personal/notes",
   "account-success": "/workspace/work/account-success/dashboard",
   "technical-account-success": "/workspace/work/technical-account-success/dashboard",
   founderops: "/workspace/work/founderops/company-overview",
@@ -209,10 +209,9 @@ const LENS_DEDICATED_WORK_ENTRY: Readonly<Partial<Record<string, string>>> = {
 export function lensPostAuthNextPath(hostLabel: string): string {
   const dedicated = LENS_DEDICATED_WORK_ENTRY[hostLabel];
   if (dedicated) return dedicated;
-  const lens = byHostLabel.get(hostLabel);
-  const projection = lens?.projectionId ?? hostLabel;
-  const params = new URLSearchParams({ projection });
-  return `/workspace/my-work?${params.toString()}`;
+  const entry = resolveSolutionEntry(hostLabel);
+  if (!entry) return "/workspace/my-work";
+  return `/workspace/work/${entry.operationalProjection}/${entry.defaultView}`;
 }
 
 /** Post-auth entry: same tenant, lens selected in the app shell (host is non-authoritative hint). */
@@ -220,16 +219,16 @@ export function lensAuthReturnUrl(hostLabel: string): string {
   return `${SPINE_WORKSPACE_APP}${lensPostAuthNextPath(hostLabel)}`;
 }
 
-export function lensSignInUrl(hostLabel: string): string {
+export function lensSignInUrl(hostLabel: string, requestedNext?: string | null): string {
   return appAuthUrl("login", {
-    next: lensPostAuthNextPath(hostLabel),
+    next: safeWorkspacePath(requestedNext) ?? lensPostAuthNextPath(hostLabel),
     entryDomain: LENS_HOST_LABELS.has(hostLabel) ? hostLabel : null,
   });
 }
 
-export function lensSignUpUrl(hostLabel: string): string {
+export function lensSignUpUrl(hostLabel: string, requestedNext?: string | null): string {
   return appAuthUrl("signup", {
-    next: lensPostAuthNextPath(hostLabel),
+    next: safeWorkspacePath(requestedNext) ?? lensPostAuthNextPath(hostLabel),
     entryDomain: LENS_HOST_LABELS.has(hostLabel) ? hostLabel : null,
   });
 }

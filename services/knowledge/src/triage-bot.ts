@@ -4,7 +4,6 @@
  * suggestions are untrusted and NEVER auto-promoted or auto-approved.
  */
 
-import { neon } from "@neondatabase/serverless";
 import { completeStructuredText } from "./intelligence-adapter";
 
 interface TriageBotEnv {
@@ -70,14 +69,18 @@ export async function triageConversation(
   conversationId: string,
   tenantId: string,
   userId: string,
-  env: TriageBotEnv
+  env: TriageBotEnv,
+  workspaceId: string,
 ): Promise<TriageResult> {
+  if (!workspaceId) throw new Error("source_scope_unresolved");
   const { results: messages } = await env.DB.prepare(
-    `SELECT id, role, content, created_at FROM ai_messages
-     WHERE conversation_id = ? ORDER BY created_at ASC`
-  )
-    .bind(conversationId)
-    .all<ConversationMessage>();
+    `SELECT m.id, m.role, m.content, m.created_at FROM ai_messages m
+     JOIN ai_conversations c ON c.id=m.conversation_id AND c.tenant_id=m.tenant_id
+     WHERE c.id=? AND c.tenant_id=? AND c.user_id=? AND c.workspace_id=?
+       AND c.status IN ('active','archived')
+       AND (c.expires_at IS NULL OR julianday(c.expires_at)>julianday('now'))
+     ORDER BY m.created_at,m.id LIMIT 200`
+  ).bind(conversationId,tenantId,userId,workspaceId).all<ConversationMessage>();
 
   if (!messages || messages.length < 2) {
     return { extracted: 0, triageIds: [], slackNotified: false };
@@ -99,140 +102,34 @@ export async function triageConversation(
   }
 
   // Write to triage_results
-  const sql = neon(env.DATABASE_URL);
   const triageIds: string[] = [];
 
   for (const extraction of extractions) {
     const triageId = crypto.randomUUID();
     try {
-      await sql`
-        INSERT INTO triage_results (
-          id, message_id, platform, content, priority, category,
-          confidence, reasoning, sentiment, approval_status, metadata, created_at
-        ) VALUES (
-          ${triageId}, ${conversationId}, ${"ai_conversation"},
-          ${extraction.content}, ${extraction.priority}, ${extraction.category},
-          ${extraction.confidence}, ${extraction.reasoning}, ${extraction.sentiment},
-          ${"pending"},
-          ${JSON.stringify({
-            tenant_id: tenantId,
-            user_id: userId,
-            conversation_id: conversationId,
-            memory_type: extraction.memory_type,
-            message_count: messages.length,
-            extracted_at: new Date().toISOString(),
-          })},
-          ${new Date().toISOString()}
-        )
-      `;
+      const now = new Date().toISOString();
+      const changed = await env.DB.prepare(`INSERT INTO triage_results
+        (id,message_id,platform,content,priority,category,confidence,reasoning,sentiment,approval_status,metadata,created_at,updated_at)
+        SELECT ?,?,'ai_conversation',?,?,?,?,?,?,'pending',?,?,?
+        WHERE EXISTS (SELECT 1 FROM ai_conversations WHERE id=? AND tenant_id=? AND user_id=? AND workspace_id=?
+          AND status IN ('active','archived') AND (expires_at IS NULL OR julianday(expires_at)>julianday('now')))
+        RETURNING id`)
+        .bind(triageId,conversationId,extraction.content,extraction.priority,extraction.category,
+          extraction.confidence,extraction.reasoning,extraction.sentiment,
+          JSON.stringify({tenant_id:tenantId,user_id:userId,workspace_id:workspaceId,conversation_id:conversationId,
+            memory_type:extraction.memory_type,message_count:messages.length,extracted_at:now}),now,now,
+          conversationId,tenantId,userId,workspaceId).all();
+      if (!changed.results.length) continue;
       triageIds.push(triageId);
     } catch (err) {
       console.error("[TriageBot] Failed to write triage result:", err);
     }
   }
 
-  // Notify via Slack if configured
-  let slackNotified = false;
-  if (env.SLACK_BOT_TOKEN && env.SLACK_TRIAGE_CHANNEL && triageIds.length > 0) {
-    try {
-      await notifySlackTriage(env, tenantId, triageIds, extractions);
-      slackNotified = true;
-    } catch (err) {
-      console.warn("[TriageBot] Slack notification failed (non-blocking):", err);
-    }
-  }
-
-  return { extracted: triageIds.length, triageIds, slackNotified };
+  // Extracted source content stays private. Source review does not authorize
+  // syndication to a shared Slack channel or publication to organization memory.
+  return { extracted: triageIds.length, triageIds, slackNotified: false };
 }
-
-// ── Slack Triage Notification ────────────────────────────────────────────────
-
-const PRIORITY_EMOJI: Record<string, string> = {
-  high: "🔴",
-  medium: "🟡",
-  low: "🔵",
-};
-
-const TYPE_EMOJI: Record<string, string> = {
-  insight: "💡",
-  fact: "📌",
-  decision: "⚖️",
-  action_item: "✅",
-  preference: "⭐",
-  relationship: "🔗",
-};
-
-async function notifySlackTriage(
-  env: TriageBotEnv,
-  tenantId: string,
-  triageIds: string[],
-  extractions: TriageExtraction[]
-): Promise<void> {
-  if (!env.SLACK_BOT_TOKEN || !env.SLACK_TRIAGE_CHANNEL) return;
-
-  const blocks: any[] = [
-    {
-      type: "header",
-      text: {
-        type: "plain_text",
-        text: `🧠 Triage Bot — ${extractions.length} items for review`,
-      },
-    },
-    {
-      type: "context",
-      elements: [
-        {
-          type: "mrkdwn",
-          text: `React to approve/discard: ✅ = Approve  ❌ = Discard  ⏰ = Defer`,
-        },
-      ],
-    },
-    { type: "divider" },
-  ];
-
-  for (let i = 0; i < Math.min(extractions.length, 10); i++) {
-    const ext = extractions[i];
-    const typeEmoji = TYPE_EMOJI[ext.memory_type] || "📝";
-    const priorityEmoji = PRIORITY_EMOJI[ext.priority] || "🔵";
-
-    blocks.push({
-      type: "section",
-      text: {
-        type: "mrkdwn",
-        text: `${typeEmoji} *${ext.memory_type}* ${priorityEmoji} _${ext.priority}_ (${Math.round(ext.confidence * 100)}%)\n${ext.content}\n_${ext.reasoning}_`,
-      },
-    });
-
-    if (i < extractions.length - 1) {
-      blocks.push({ type: "divider" });
-    }
-  }
-
-  blocks.push({
-    type: "context",
-    elements: [
-      {
-        type: "mrkdwn",
-        text: `Tenant: \`${tenantId.slice(0, 8)}...\` | IDs: ${triageIds.map((id) => `\`${id.slice(0, 8)}\``).join(", ")}`,
-      },
-    ],
-  });
-
-  await fetch("https://slack.com/api/chat.postMessage", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${env.SLACK_BOT_TOKEN}`,
-    },
-    body: JSON.stringify({
-      channel: env.SLACK_TRIAGE_CHANNEL,
-      text: `🧠 Triage Bot: ${extractions.length} items for review`,
-      blocks,
-    }),
-  });
-}
-
-// ── Parse AI Response ────────────────────────────────────────────────────────
 
 function parseExtractions(raw: string): TriageExtraction[] {
   if (!raw || raw.trim().length === 0) return [];

@@ -81,7 +81,8 @@ export async function issueRefreshToken(
  */
 export async function consumeRefreshToken(
   db: D1Database,
-  token: string
+  token: string,
+  expectedClientId?: string
 ): Promise<RefreshTokenRecord | null> {
   const tokenHash = await hashToken(token);
   const now = Math.floor(Date.now() / 1000);
@@ -93,13 +94,15 @@ export async function consumeRefreshToken(
     .bind(tokenHash, now)
     .first();
 
-  if (!row) return null;
+  if (!row || (expectedClientId && row.client_id !== expectedClientId)) return null;
 
-  // Revoke old token (rotation)
-  await db
-    .prepare("UPDATE oauth_refresh_tokens SET revoked = 1 WHERE token_hash = ?")
-    .bind(tokenHash)
+  // Compare-and-set: concurrent refreshes may read the same record, but only
+  // one can consume it and mint the next credential.
+  const consumed = await db
+    .prepare("UPDATE oauth_refresh_tokens SET revoked = 1 WHERE token_hash = ? AND revoked = 0 AND expires_at > ?")
+    .bind(tokenHash, now)
     .run();
+  if (consumed.meta.changes !== 1) return null;
 
   // Log revocation for audit
   await db

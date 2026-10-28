@@ -47,182 +47,12 @@ export interface ContextItemOption {
 
 // ─── CANONICAL ATTACHMENT CATALOGS ──────────────────────────────────────────────
 
-export const CANONICAL_ACCOUNTS: ContextItemOption[] = [
-  {
-    id: "acc_acme_corp",
-    label: "Acme Corporation",
-    secondary: "Enterprise ARR $1.2M · Technology Anchor",
-    category: "account",
-    tag: "spine.account:acc_acme_corp",
-  },
-  {
-    id: "acc_horizon_health",
-    label: "Horizon Health",
-    secondary: "Enterprise ARR $850k · Healthcare Domain",
-    category: "account",
-    tag: "spine.account:acc_horizon_health",
-  },
-  {
-    id: "acc_stripe_global",
-    label: "Stripe Global",
-    secondary: "Strategic ARR $2.4M · Fintech Anchor",
-    category: "account",
-    tag: "spine.account:acc_stripe_global",
-  },
-  {
-    id: "acc_cyberdyne",
-    label: "Cyberdyne Systems",
-    secondary: "Growth ARR $420k · Robotics Domain",
-    category: "account",
-    tag: "spine.account:acc_cyberdyne",
-  },
-  {
-    id: "acc_stark_industries",
-    label: "Stark Industries",
-    secondary: "Enterprise ARR $3.1M · Manufacturing Anchor",
-    category: "account",
-    tag: "spine.account:acc_stark_industries",
-  },
-  {
-    id: "acc_wayne_enterprises",
-    label: "Wayne Enterprises",
-    secondary: "Strategic ARR $1.8M · Defense / Tech",
-    category: "account",
-    tag: "spine.account:acc_wayne_enterprises",
-  },
-];
+export const CANONICAL_ACCOUNTS: ContextItemOption[] = [];
 
-export const CANONICAL_KPIS: ContextItemOption[] = [
-  {
-    id: "arr",
-    label: "Annual Recurring Revenue (ARR)",
-    secondary: "Executive / Finance · $10.4M current",
-    category: "kpi",
-    tag: "kpi:arr",
-  },
-  {
-    id: "nrr",
-    label: "Net Revenue Retention (NRR)",
-    secondary: "Executive / Customer Success · 118% target",
-    category: "kpi",
-    tag: "kpi:nrr",
-  },
-  {
-    id: "mrr",
-    label: "Monthly Recurring Revenue (MRR)",
-    secondary: "Executive / Finance · $866k current",
-    category: "kpi",
-    tag: "kpi:mrr",
-  },
-  {
-    id: "win_rate",
-    label: "Opportunity Win Rate",
-    secondary: "Sales Domain · 34.2% trailing 90d",
-    category: "kpi",
-    tag: "kpi:win_rate",
-  },
-  {
-    id: "pipeline_velocity",
-    label: "Sales Pipeline Velocity",
-    secondary: "Sales / RevOps · $42k/day",
-    category: "kpi",
-    tag: "kpi:pipeline_velocity",
-  },
-  {
-    id: "gross_retention",
-    label: "Gross Revenue Retention (GRR)",
-    secondary: "Customer Success · 94.8% SLA",
-    category: "kpi",
-    tag: "kpi:gross_retention",
-  },
-  {
-    id: "account_health_score",
-    label: "Account Health Index",
-    secondary: "Customer Success · 84.1 average",
-    category: "kpi",
-    tag: "kpi:account_health_score",
-  },
-  {
-    id: "csat",
-    label: "Customer Satisfaction (CSAT)",
-    secondary: "Support Domain · 4.7 / 5.0",
-    category: "kpi",
-    tag: "kpi:csat",
-  },
-  {
-    id: "mttr",
-    label: "Mean Time to Resolution (MTTR)",
-    secondary: "Engineering / Support · 2.4 hours",
-    category: "kpi",
-    tag: "kpi:mttr",
-  },
-  {
-    id: "deployment_frequency",
-    label: "Deployment Frequency",
-    secondary: "Engineering Domain · 8.2 deploys/day",
-    category: "kpi",
-    tag: "kpi:deployment_frequency",
-  },
-  {
-    id: "burn_multiple",
-    label: "Burn Multiple",
-    secondary: "Finance / Executive · 1.1x capital efficiency",
-    category: "kpi",
-    tag: "kpi:burn_multiple",
-  },
-  {
-    id: "forecast_accuracy",
-    label: "Sales Forecast Accuracy",
-    secondary: "RevOps Domain · 92% confidence",
-    category: "kpi",
-    tag: "kpi:forecast_accuracy",
-  },
-];
+export const CANONICAL_KPIS: ContextItemOption[] = [];
 
-export const CANONICAL_SPINE_ENTITIES: ContextItemOption[] = [
-  {
-    id: "opp_enterprise_expansion_q4",
-    label: "Horizon Enterprise Expansion",
-    secondary: "Opportunity · $120k · Stage 4 Proposal",
-    category: "entity",
-    tag: "entity:opp_enterprise_expansion_q4",
-  },
-  {
-    id: "opp_acme_renewal_2026",
-    label: "Acme 3-Year Master Renewal",
-    secondary: "Opportunity · $360k · Stage 5 Negotiation",
-    category: "entity",
-    tag: "entity:opp_acme_renewal_2026",
-  },
-  {
-    id: "ticket_sev1_latency_spike",
-    label: "SEV-1: APAC Ingress Latency Spike",
-    secondary: "Support Ticket · Priority P0 · Open Incident",
-    category: "entity",
-    tag: "entity:ticket_sev1_latency_spike",
-  },
-  {
-    id: "ticket_onboarding_escalation",
-    label: "Cyberdyne SSO Provisioning Delay",
-    secondary: "Support Ticket · Priority P1 · In Progress",
-    category: "entity",
-    tag: "entity:ticket_onboarding_escalation",
-  },
-  {
-    id: "contract_master_msa_acme",
-    label: "Acme Executed Master Service Agreement",
-    secondary: "Legal Contract · R2 Stored · Active",
-    category: "entity",
-    tag: "entity:contract_master_msa_acme",
-  },
-  {
-    id: "contract_sla_stark",
-    label: "Stark Enterprise SLA Addendum",
-    secondary: "Legal Contract · R2 Stored · 99.99% Commitment",
-    category: "entity",
-    tag: "entity:contract_sla_stark",
-  },
-];
+export const CANONICAL_SPINE_ENTITIES: ContextItemOption[] = [];
+
 
 export const CANONICAL_CANVAS_BLOCKS: ContextItemOption[] = [
   {
@@ -279,12 +109,18 @@ export const CANONICAL_CANVAS_BLOCKS: ContextItemOption[] = [
 export interface TwinIntentComposerProps {
   onAssignGoal?: (intent: string, tags: string[]) => void;
   focalContextRef?: string;
+  availableAccounts?: ContextItemOption[];
+  availableKpis?: ContextItemOption[];
+  availableEntities?: ContextItemOption[];
   className?: string;
 }
 
 export function TwinIntentComposer({
   onAssignGoal,
   focalContextRef,
+  availableAccounts = CANONICAL_ACCOUNTS,
+  availableKpis = CANONICAL_KPIS,
+  availableEntities = CANONICAL_SPINE_ENTITIES,
   className,
 }: TwinIntentComposerProps) {
   const [input, setInput] = useState("");
@@ -303,28 +139,29 @@ export function TwinIntentComposer({
   const [isCustomOpen, setIsCustomOpen] = useState(false);
 
   const filteredAccounts = useMemo(() => {
-    if (!accountSearch.trim()) return CANONICAL_ACCOUNTS;
+    if (!accountSearch.trim()) return availableAccounts;
     const q = accountSearch.toLowerCase();
-    return CANONICAL_ACCOUNTS.filter(
+    return availableAccounts.filter(
       (a) => a.label.toLowerCase().includes(q) || a.secondary.toLowerCase().includes(q)
     );
-  }, [accountSearch]);
+  }, [accountSearch, availableAccounts]);
 
   const filteredKpis = useMemo(() => {
-    if (!kpiSearch.trim()) return CANONICAL_KPIS;
+    if (!kpiSearch.trim()) return availableKpis;
     const q = kpiSearch.toLowerCase();
-    return CANONICAL_KPIS.filter(
+    return availableKpis.filter(
       (k) => k.label.toLowerCase().includes(q) || k.secondary.toLowerCase().includes(q)
     );
-  }, [kpiSearch]);
+  }, [kpiSearch, availableKpis]);
 
   const filteredEntities = useMemo(() => {
-    if (!entitySearch.trim()) return CANONICAL_SPINE_ENTITIES;
+    if (!entitySearch.trim()) return availableEntities;
     const q = entitySearch.toLowerCase();
-    return CANONICAL_SPINE_ENTITIES.filter(
+    return availableEntities.filter(
       (e) => e.label.toLowerCase().includes(q) || e.secondary.toLowerCase().includes(q)
     );
-  }, [entitySearch]);
+  }, [entitySearch, availableEntities]);
+
 
   const filteredCanvasBlocks = useMemo(() => {
     if (!canvasSearch.trim()) return CANONICAL_CANVAS_BLOCKS;
@@ -425,6 +262,11 @@ export function TwinIntentComposer({
                     </button>
                   );
                 })}
+                {filteredAccounts.length === 0 && (
+                  <div className="py-4 text-center text-xs text-muted-foreground">
+                    No accounts found in Spine Context.
+                  </div>
+                )}
               </div>
             </PopoverContent>
           </Popover>
@@ -487,6 +329,11 @@ export function TwinIntentComposer({
                     </button>
                   );
                 })}
+                {filteredKpis.length === 0 && (
+                  <div className="py-4 text-center text-xs text-muted-foreground">
+                    No KPIs found matching query.
+                  </div>
+                )}
               </div>
             </PopoverContent>
           </Popover>
@@ -549,6 +396,11 @@ export function TwinIntentComposer({
                     </button>
                   );
                 })}
+                {filteredEntities.length === 0 && (
+                  <div className="py-4 text-center text-xs text-muted-foreground">
+                    No operational entities bound to context.
+                  </div>
+                )}
               </div>
             </PopoverContent>
           </Popover>

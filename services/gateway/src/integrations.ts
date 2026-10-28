@@ -17,6 +17,7 @@
  */
 
 import type { Env } from "./index";
+import { readHostModelInventory } from "./host-model-inventory";
 import { createNangoClient, nangoConnectionId, NangoError } from "./lib/nango-client";
 import {
   auditLog,
@@ -459,7 +460,7 @@ export async function handleHostReport(
         db,
         { tenantId: auth.tenantId, userId: auth.userId },
         obj,
-        { host, origin }
+        { host, origin, ...(validatedReport ? { report: validatedReport } : {}) }
       )
     );
   }
@@ -569,18 +570,29 @@ async function handleGetHostEstate(env: Env, auth: AuthContext): Promise<Respons
     if (row.host && !latestByHost.has(row.host)) latestByHost.set(row.host, row);
   }
 
+  const modelInventory = await readHostModelInventory(db, auth.tenantId);
   const reported = (host: string, kind: string) => {
     const r = latestByHost.get(host)!;
+    const summary = safeParseJson(r.summary_json);
+    // Older OAuth receipts placed connection metadata among numeric counts.
+    // Normalize that exact legacy field without weakening count validation or
+    // rewriting stored evidence. Attestation remains explicit in the response.
+    if (r.attestation === "oauth_exchange" && summary.connected_via === "oauth_exchange") {
+      delete summary.connected_via;
+    }
     return {
       id: host,
       kind,
+      models: modelInventory.models[host] || [],
+      models_state: modelInventory.state,
+      host_family: (hostAdaptersConfig.adapters as Array<{ id: string; host_family?: string }>).find(adapter => adapter.id === host)?.host_family,
       state: "reported" as const,
       report_id: r.report_id,
       schema_version: r.schema_version,
       reported_at: r.reported_at,
       received_at: r.received_at,
       attestation: r.attestation,
-      summary: safeParseJson(r.summary_json),
+      summary,
     };
   };
 

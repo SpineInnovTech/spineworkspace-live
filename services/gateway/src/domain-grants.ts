@@ -8,7 +8,7 @@
  * Unchanged semantics from the inline map in index.ts (pre-topology-C):
  * owner/admin get every listed department; member gets account-success +
  * personal. NOTE: owner/admin = "all listed domains" regardless of tenant
- * config, and the list omits technical-account-success and brandstore.
+ * config, and the list includes all supported solution domains, excluding brandstore.
  */
 
 import {
@@ -24,7 +24,7 @@ import {
 export const PROJECTION_HINT_HEADER = "x-iw-projection-hint";
 
 export const ALL_DEPARTMENTS: readonly string[] = [
-  "account-success", "sales", "founder", "founderops", "operations",
+  "account-success", "technical-account-success", "sales", "founder", "founderops", "operations",
   "businessops", "bizops", "ops", "finance", "revops", "marketing",
   "content", "campaigns", "engineering", "productengineering", "product",
   "support", "service", "legal", "humanresources", "personal",

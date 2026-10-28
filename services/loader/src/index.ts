@@ -13,6 +13,7 @@
  *   not an ETL tool.
  */
 
+import { resolveBoundSync, SyncBindingDenied } from "./bound-sync";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Env as LoaderEnv, TenantSpineConfig } from "./types";
@@ -21,20 +22,11 @@ import { getValidAccessToken, TokenExpiredError } from "./lib/token-refresh";
 import { getConnectionToken, verifyNangoWebhook, toNangoIntegrationId } from "./lib/nango";
 import {
   universalSync,
-  createGitHubConnector,
   createProviderConnector,
   hasProviderAdapter,
   ConnectorBindingError,
   type SyncOptions,
 } from "@spineworkspace/connectors";
-import { stampSpineReadAnchors } from "@spineworkspace/capability";
-import {
-  hostIngestionSignatureMatches,
-  hostPushEntityType,
-  ingestionCanonical,
-  parseHostPush,
-  stableSourceUuid,
-} from "./host-ingestion";
 
 /**
  * Hand a loader record to the normalizer. The queue is the only ingest.
@@ -99,18 +91,21 @@ function spineProofRecordKey(tenantId: string, anchor: string): string {
 // Types
 // ───────────────────────────────────────────────────────────────────────
 
-interface CreamyJob {
+export interface CreamyJob {
   jobId: string;
   tenantId: string;
   connector: string;
   entityTypes: string[];
-  status: "pending" | "running" | "completed" | "failed";
+  status: "pending" | "running" | "extracted" | "completed" | "failed";
   progress: {
     total: number;
     processed: number;
     percentage: number;
   };
   extractedCount: number;
+  hasMore?: boolean;
+  coverage?: "bounded";
+  extractedAt?: string;
   createdAt: string;
   completedAt?: string;
   error?: string;
@@ -149,46 +144,48 @@ async function getJob(env: LoaderEnv, jobId: string): Promise<CreamyJob | null> 
 }
 
 async function saveJob(env: LoaderEnv, job: CreamyJob): Promise<void> {
-  if (!env.CONNECTOR_STATUS) return;
+  if (!env.CONNECTOR_STATUS) throw new Error("job_storage_unavailable");
   await env.CONNECTOR_STATUS.put(`${JOB_KV_PREFIX}${job.jobId}`, JSON.stringify(job), {
     expirationTtl: JOB_TTL_SECONDS,
   });
 }
 
-/**
- * Write/merge the connector-sync status marker (`sync:{tenant}:{provider}`) so the
- * connector-sync Full/Delta scheduler sees that creamy started for this connector.
- * `last_creamy_at` anchors the 24–48h Full-hydration timer; the first creamy wins
- * (we never reset it on re-trigger). Shared status key with connector-sync.
- */
-async function writeCreamyStatusMarker(
-  env: LoaderEnv,
-  tenantId: string,
-  connector: string
-): Promise<void> {
-  if (!env.CONNECTOR_STATUS) return;
-  try {
-    const key = `sync:${tenantId}:${connector}`;
-    const now = new Date().toISOString();
-    const raw = await env.CONNECTOR_STATUS.get(key);
-    const existing = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
-    const merged = {
-      ...existing,
-      provider: connector,
-      status: "healthy",
-      last_creamy_at: (existing.last_creamy_at as string) || now,
-      lastSyncStarted: now,
-    };
-    // 30-day TTL — must persist between scheduler runs.
-    await env.CONNECTOR_STATUS.put(key, JSON.stringify(merged), {
-      expirationTtl: 30 * 24 * 60 * 60,
-    });
-  } catch (err) {
-    console.warn(
-      "[Loader] Failed to write creamy status marker (non-fatal):",
-      err instanceof Error ? err.message : err
-    );
-  }
+/** Persist extraction observations separately from materialized workspace readiness. */
+async function writeCreamyStatusMarker(env: LoaderEnv, job: CreamyJob): Promise<void> {
+  if (!env.CONNECTOR_STATUS) throw new Error("job_storage_unavailable");
+  const key = `sync:${job.tenantId}:${job.connector}`;
+  const raw = await env.CONNECTOR_STATUS.get(key);
+  const existing = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+  // A background/full job owns its own health and watermark. Initial loading
+  // may update only its observation while that separate phase is running.
+  const ownsStatus = !existing.phase || existing.phase === "creamy";
+  const merged = {
+    ...existing,
+    provider: job.connector,
+    ...(ownsStatus
+      ? {
+          phase: "creamy",
+          status:
+            job.status === "failed" ? "error" : job.status === "extracted" ? "healthy" : "syncing",
+          lastSyncStarted: job.createdAt,
+          error: job.error,
+        }
+      : {}),
+    ...(job.status === "extracted"
+      ? { last_creamy_at: existing.last_creamy_at || job.extractedAt }
+      : {}),
+    initial_load: {
+      jobId: job.jobId,
+      status: job.status,
+      extractedCount: job.extractedCount,
+      hasMore: job.hasMore,
+      coverage: job.coverage,
+      startedAt: job.createdAt,
+      extractedAt: job.extractedAt,
+      error: job.error,
+    },
+  };
+  await env.CONNECTOR_STATUS.put(key, JSON.stringify(merged), { expirationTtl: 30 * 24 * 60 * 60 });
 }
 
 // ───────────────────────────────────────────────────────────────────────
@@ -290,14 +287,24 @@ async function getSchemaEntityTypes(
 
 const app = new Hono<{ Bindings: LoaderEnv }>();
 
+app.use("/internal/connections/*", async (c, next) => {
+  if (!c.env.SERVICE_SECRET || c.req.header("x-service-secret") !== c.env.SERVICE_SECRET) {
+    return c.json({ error: "forbidden" }, 403);
+  }
+  if (!c.req.header("x-tenant-id") || !c.req.header("x-workspace-id")) {
+    return c.json({ error: "tenant_and_workspace_required" }, 400);
+  }
+  return next();
+});
+
 // ─── Nango Webhook ───────────────────────────────────────────────────────────
 //
 // Nango calls this URL after every OAuth event:
 //   auth.created  → user connected a tool → write D1 status (tenant_spine_config + connectors)
-//                   + resolve schema from D1 + inline trigger of processCreamyLayer (full 8-stage path to D1 Spine)
-//   auth.revoked / deleted → mark in Supabase (compat) + future D1 mirror
+//                   + register the explicit legacy connection for verified workspace admission
+//   auth.revoked / deleted → revoke its D1 execution binding
 //
-// The inline creamy path + D1 schema read closes the connect→hydrate loop on the Cloudflare plane.
+// Workspace entry owns initial extraction; this webhook never launches a parallel run.
 
 // Legacy Nango webhook route (maintained for backward compatibility with existing webhook configurations;
 // new host-connected integrations execute via host_adapter and owner_executes)
@@ -306,7 +313,8 @@ app.post("/nango/webhook", async (c) => {
   const signature = c.req.header("x-nango-signature") || "";
   const webhookSecret = (c.env as any).NANGO_WEBHOOK_SECRET as string | undefined;
 
-  // Verify signature if secret is configured
+  if (!webhookSecret || !c.env.EDGE_DB) return c.json({ error: "webhook_verification_unavailable" }, 503);
+  // A webhook may register execution authority only after signature verification.
   if (webhookSecret) {
     const valid = await verifyNangoWebhook(webhookSecret, rawBody, signature);
     if (!valid) {
@@ -365,14 +373,17 @@ app.post("/nango/webhook", async (c) => {
           }
         }
 
-        // Write to tenant_connections table
+        const workspaces = await db.prepare("SELECT id FROM workspaces WHERE tenant_id = ? LIMIT 2")
+          .bind(tenantId).all<{ id: string }>();
+        if (workspaces.results.length !== 1) return c.json({ error: "connection_workspace_ambiguous" }, 409);
+        // Stable, explicit Nango tenant/provider mapping; never a random capability ID.
         await db
           .prepare(
             `
           INSERT INTO tenant_connections
             (id, tenant_id, workspace_id, connector_id, connection_type, provider,
-             granted_scopes, status, owner_actor_id, last_checked_at, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             granted_scopes, status, authorization_status, owner_actor_id, last_checked_at, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?)
           ON CONFLICT(id) DO UPDATE SET
             workspace_id = excluded.workspace_id,
             connector_id = excluded.connector_id,
@@ -380,21 +391,22 @@ app.post("/nango/webhook", async (c) => {
             provider = excluded.provider,
             granted_scopes = excluded.granted_scopes,
             status = excluded.status,
+            authorization_status = 'active',
             owner_actor_id = excluded.owner_actor_id,
             last_checked_at = excluded.last_checked_at,
             updated_at = excluded.updated_at
         `
           )
           .bind(
-            crypto.randomUUID(), // id
+            `nango:${providerConfigKey}:${tenantId}`, // explicit credential mapping
             tenantId, // tenant_id
-            tenantId, // workspace_id (derived from tenant)
+            workspaces.results[0].id, // verified single workspace
             providerConfigKey, // connector_id
             "oauth2", // connection_type
             providerConfigKey, // provider
             JSON.stringify(grantedScopes), // granted_scopes
             "healthy", // status
-            undefined, // owner_actor_id
+            null, // owner_actor_id
             now, // last_checked_at
             now, // created_at
             now // updated_at
@@ -405,7 +417,8 @@ app.post("/nango/webhook", async (c) => {
           `[Loader:Nango] Connection registered in tenant_connections for ${providerConfigKey}`
         );
       } catch (connErr) {
-        console.warn(`[Loader:Nango] Connection registration non-fatal:`, connErr);
+        console.warn(`[Loader:Nango] Connection registration failed:`, connErr);
+        return c.json({ error: "connection_registration_unavailable" }, 503);
       }
     }
     {
@@ -456,64 +469,10 @@ app.post("/nango/webhook", async (c) => {
         }
       }
 
-      // Trigger Creamy sync immediately — don't wait for cron.
-      // 1) Legacy via CONNECTOR_SYNC (if bound)
-      if (c.env.CONNECTOR_SYNC && schemaEntityTypes.length > 0) {
-        c.executionCtx?.waitUntil?.(
-          c.env.CONNECTOR_SYNC.fetch(
-            new Request(`http://connector-sync/api/sync/${tenantId}`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-tenant-id": tenantId,
-              },
-              body: JSON.stringify({
-                provider: providerConfigKey,
-                phase: "creamy",
-                entities: schemaEntityTypes,
-              }),
-            })
-          ).catch((err: Error) =>
-            console.error(
-              `[Loader:Nango] Failed to trigger creamy via CONNECTOR_SYNC: ${err.message}`
-            )
-          )
-        );
-      }
+      // Verified workspace entry owns initial admission and deduplication.
+      // A webhook registers the connection; it must not race that coordinator
+      // with an unbound queue job or a second inline extraction.
 
-      // 2) INLINE direct trigger using the exact same creamy handler (re-uses Nango token resolve + processCreamyLayer + PIPELINE_QUEUE enqueue).
-      // This ensures the 8-stage normalizer runs and data lands in the live D1 domain partitions (build_data etc.)
-      // even if CONNECTOR_SYNC path has timing/empty-schema issues.
-      if (schemaEntityTypes.length > 0) {
-        c.executionCtx?.waitUntil?.(
-          (async () => {
-            try {
-              const creamyReq = new Request("http://internal/creamy", {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "x-tenant-id": tenantId,
-                },
-                body: JSON.stringify({
-                  connector: providerConfigKey,
-                  entityTypes: schemaEntityTypes,
-                  options: { limit: 100 },
-                }),
-              });
-              const creamyResp = await app.fetch(creamyReq, c.env as any, c.executionCtx);
-              const data: any = await creamyResp.json().catch(() => ({}));
-              console.log(
-                `[Loader:Nango] Inline creamy for ${providerConfigKey} → job ${data?.jobId || "started"}`
-              );
-            } catch (inlineErr) {
-              console.error(
-                `[Loader:Nango] Inline creamy trigger failed for ${providerConfigKey}:`,
-                inlineErr
-              );
-            }
-          })()
-        );
-      }
     }
   } else if (eventType === "auth.revoked" || eventType === "auth.deleted") {
     // Cloudflare-only (DECISION 22): disconnect handled on D1 only.
@@ -521,6 +480,8 @@ app.post("/nango/webhook", async (c) => {
       try {
         const db = (c.env as any).EDGE_DB as any;
         const now = new Date().toISOString();
+        await db.prepare(`UPDATE tenant_connections SET authorization_status = 'revoked', status = 'revoked', updated_at = ?
+          WHERE tenant_id = ? AND id = ?`).bind(now, tenantId, `nango:${providerConfigKey}:${tenantId}`).run();
         await db
           .prepare(
             `UPDATE connectors SET status = 'disconnected', updated_at = ? WHERE tenant_id = ? AND provider = ?`
@@ -545,7 +506,7 @@ app.post("/nango/webhook", async (c) => {
               .run();
           } catch {}
         }
-      } catch {}
+      } catch { return c.json({ error: "connection_revocation_unavailable" }, 503); }
     }
 
     console.log(
@@ -569,6 +530,8 @@ app.post("/internal/creamy", async (c) => {
   if (!tenantId) {
     return c.json({ error: "Missing tenant ID" }, 400);
   }
+
+  if (!c.env.CONNECTOR_STATUS) return c.json({ error: "job_storage_unavailable" }, 503);
 
   try {
     const body = await c.req.json();
@@ -621,11 +584,7 @@ app.post("/internal/creamy", async (c) => {
     // Persist job in KV (survives worker eviction)
     await saveJob(c.env, job);
 
-    // Mark the connector-sync status so the Full/Delta scheduler (connector-sync cron)
-    // sees that creamy started for this connector and schedules Full hydration ~24–48h
-    // later, then Delta. Creamy is triggered via the loader on onboarding; the scheduler
-    // reads this marker (single status key shared with connector-sync).
-    await writeCreamyStatusMarker(c.env, tenantId, data.connector);
+    await writeCreamyStatusMarker(c.env, job);
 
     // Update onboarding state with job ID (best-effort — never block creamy on it).
     // NOTE: legacy external-DB write; tracked for migration to D1. The authoritative
@@ -649,12 +608,14 @@ app.post("/internal/creamy", async (c) => {
     const creamyTask = processCreamyLayer(c.env, job, {
       ...data,
       entityTypes: effectiveEntityTypes,
-    }).catch((err) => {
-      console.error(`[Loader] Creamy job ${jobId} failed:`, err);
-      job.status = "failed";
-      job.error = err instanceof Error ? err.message : String(err);
-      saveJob(c.env, job).catch(() => {});
-    });
+    })
+      .catch(async (err) => {
+        console.error(`[Loader] Creamy job ${jobId} failed:`, err);
+        job.status = "failed";
+        job.error = err instanceof Error ? err.message : String(err);
+        await saveJob(c.env, job);
+      })
+      .then(() => writeCreamyStatusMarker(c.env, job));
     c.executionCtx?.waitUntil?.(creamyTask);
 
     return c.json({
@@ -697,17 +658,12 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
     return c.json({ error: "Connection store unavailable" }, 503);
   }
   const db = c.env.EDGE_DB as any;
-  // F-V19 repair: the original query bound connectionId for BOTH id and
-  // tenant_id, so a real row could never match. Resolve by id, then enforce
-  // tenant isolation against the caller's x-tenant-id header when present.
-  const callerTenant = c.req.header("x-tenant-id");
-  const connectionRow = (await (
-    callerTenant
-      ? db
-          .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
-          .bind(connectionId, callerTenant)
-      : db.prepare(`SELECT * FROM tenant_connections WHERE id = ?`).bind(connectionId)
-  ).first()) as {
+  const callerTenant = c.req.header("x-tenant-id")!;
+  const callerWorkspace = c.req.header("x-workspace-id")!;
+  const connectionRow = (await db
+    .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ? AND workspace_id = ? AND authorization_status = 'active'`)
+    .bind(connectionId, callerTenant, callerWorkspace)
+    .first()) as {
     id: string;
     tenant_id: string;
     workspace_id: string;
@@ -733,7 +689,8 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
   const body = await c.req.json().catch(() => ({}));
   const input = (body as { input?: Record<string, unknown> }).input || {};
 
-  if (connectionRow.provider === "spine" && operation === "proof.echo") {
+  if (connectionRow.provider === "spine" && connectionRow.connection_type === "spine_proof" &&
+      operation === "proof.echo" && c.req.header("x-tool-capability-id") === "spine.proof.echo@1") {
     const anchor = String(input.proofAnchor ?? "").trim();
     const message = String(input.message ?? "").trim();
     if (!anchor || !message) {
@@ -748,10 +705,7 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
       tenant_id: connectionRow.tenant_id,
       connection_id: connectionId,
     };
-    spineProofEchoRecords.set(
-      spineProofRecordKey(connectionRow.tenant_id, anchor),
-      record
-    );
+    spineProofEchoRecords.set(spineProofRecordKey(connectionRow.tenant_id, anchor), record);
     return c.json({
       correlationId,
       acknowledged: true,
@@ -763,116 +717,18 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
     });
   }
 
-  // Look up the tool capability from the canonical registry
-  // We need the tool capability id based on provider + connection_type
-  const toolCapabilityId = `${connectionRow.provider}-${connectionRow.connection_type}`;
-
-  // Check if there's a bindable tool capability
-  const { NeonCapabilityRegistryStore } =
-    await import("../../integration-management-mcp/src/capability-registry-store");
-  const { neon } = await import("@neondatabase/serverless");
-  const durableRegistry = new NeonCapabilityRegistryStore(neon(c.env.DATABASE_URL) as any);
-  const tools = await durableRegistry.listTools();
-  const bindableTool = tools.find(
-    (tool) =>
-      tool.provider === connectionRow.provider &&
-      tool.connectionType === connectionRow.connection_type
-  );
-
-  if (!bindableTool) {
-    return c.json(
-      {
-        error: "no_bindable_tool_capability",
-        message: `No registered tool capability binds provider "${connectionRow.provider}" over connection type "${connectionRow.connection_type}"`,
-      },
-      409
-    );
-  }
-
-  // Dispatch to connector for real provider execution
-  // The connector has provider-specific bindings (Nango, GitHub, etc.)
-  if (!c.env.CONNECTOR) {
-    return c.json(
-      {
-        error: {
-          code: "connector_unavailable",
-          message: "No connector binding configured; provider dispatch unavailable",
-          retryable: true,
-        },
-      },
-      503
-    );
-  }
-
-  // Build idempotency key for idempotent dispatch
-  const idempotencyKey = body.idempotency_key || crypto.randomUUID();
-
-  // Call connector's dispatch route
-  const connectorReq = new Request("https://connector/internal/capability/dispatch", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-tenant-id": connectionRow.tenant_id,
-      "x-workspace-id": connectionRow.workspace_id,
-      "x-correlation-id": correlationId,
-      "x-idempotency-key": idempotencyKey,
-    },
-    body: JSON.stringify({
-      tool_capability_id: toolCapabilityId,
-      connection_id: connectionId,
-      idempotency_key: idempotencyKey,
-      input: input,
-      execution_plan_id: body.execution_plan_id || crypto.randomUUID(),
-    }),
-  });
-
-  const connectorRes = await c.env.CONNECTOR.fetch(connectorReq).catch(() => null);
-
-  if (!connectorRes) {
-    return c.json(
-      {
-        error: {
-          code: "connector_dispatch_failed",
-          message: "Connector dispatch failed (no response)",
-          retryable: true,
-        },
-      },
-      502
-    );
-  }
-
-  if (!connectorRes.ok) {
-    const errorBody = (await connectorRes.json().catch(() => ({}))) as {
-      error?: { code?: string; message?: string };
-    };
-    return c.json(
-      {
-        error: errorBody.error || {
-          code: "connector_rejected",
-          message: `Connector returned ${connectorRes.status}`,
-        },
-      },
-      connectorRes.status >= 500 ? 502 : 409
-    );
-  }
-
-  const connectorBody = (await connectorRes.json().catch(() => ({}))) as {
-    acknowledged?: boolean;
-    provider_reference?: unknown;
-    id?: unknown;
-    raw?: unknown;
-  };
-
-  // Return the real provider response (not stub)
+  // Loader extracts provider data. It has no authorized provider write
+  // adapter for this operation. Calling Connector's dispatch again would
+  // recurse, and constructing a provider/type id would change the approved
+  // versioned tool. Host-owned operations remain on their admitted host/MCP
+  // route; there is no automatic fallback to native credentials here.
   return c.json({
-    correlationId,
-    acknowledged: connectorBody.acknowledged ?? true,
-    toolCapabilityId,
-    operation,
-    input,
-    provider_reference: connectorBody.provider_reference ?? connectorBody.id,
-    raw: connectorBody.raw,
-  });
+    error: {
+      code: "provider_operation_not_bound",
+      message: "The selected connection has no authorized operation transport",
+      retryable: false,
+    },
+  }, 409);
 });
 
 /**
@@ -894,56 +750,32 @@ app.get("/internal/connections/:connectionId/records/:recordRef", async (c) => {
     return c.json({ error: "Connection store unavailable" }, 503);
   }
 
-  const db = c.env.EDGE_DB as any;
-  const callerTenant = c.req.header("x-tenant-id");
-  const connectionRow = (await (
-    callerTenant
-      ? db
-          .prepare(`SELECT provider, tenant_id FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
-          .bind(connectionId, callerTenant)
-      : db.prepare(`SELECT provider, tenant_id FROM tenant_connections WHERE id = ?`).bind(connectionId)
-  ).first()) as { provider?: string; tenant_id?: string } | null;
+  const callerTenant = c.req.header("x-tenant-id")!;
+  const callerWorkspace = c.req.header("x-workspace-id")!;
+  const connectionRow = await c.env.EDGE_DB
+    .prepare(`SELECT provider, connection_type FROM tenant_connections WHERE id = ? AND tenant_id = ? AND workspace_id = ? AND authorization_status = 'active' AND status = 'healthy'`)
+    .bind(connectionId, callerTenant, callerWorkspace)
+    .first<{ provider: string; connection_type: string }>();
+  if (!connectionRow) return c.json({ error: "Connection not found" }, 404);
 
-  if (connectionRow?.provider === "spine") {
-    const tenantId = connectionRow.tenant_id ?? callerTenant ?? "";
-    const stored = spineProofEchoRecords.get(spineProofRecordKey(tenantId, recordRef));
-    if (!stored) {
+  if (connectionRow.provider === "spine" && connectionRow.connection_type === "spine_proof" &&
+      c.req.header("x-tool-capability-id") === "spine.proof.echo@1") {
+    const stored = spineProofEchoRecords.get(spineProofRecordKey(callerTenant, recordRef));
+    if (!stored || stored.connection_id !== connectionId) {
       return c.json({ error: "Record not found" }, 404);
     }
-    return c.json(stored);
+    return c.json({
+      record: stored,
+      observation: {
+        source: "provider_read_back", tenant_id: callerTenant, workspace_id: callerWorkspace,
+        connection_id: connectionId, provider: connectionRow.provider,
+        target_id: recordRef, observed_at: new Date().toISOString(),
+      },
+    });
   }
-
-  // Try to fetch records from the appropriate domain partition
-  // The record reference format is typically: <provider>/<entity_type>/<id>
-  const recordParts = recordRef.split("/");
-  const entityType = recordParts[1] || "unknown";
-  const recordId = recordParts[2] || recordRef;
-
-  // Query the domain-specific table for this record
-  // Using a generic approach - query the build_data or entity tables
-  try {
-    const row = await db
-      .prepare(`SELECT * FROM build_data WHERE tenant_id = ? AND entity_type = ? AND record_id = ?`)
-      .bind(connectionId, entityType, recordId)
-      .first();
-
-    if (!row) {
-      // Try alternative table name
-      const altRow = await db
-        .prepare(`SELECT * FROM entities WHERE tenant_id = ? AND entity_type = ? AND id = ?`)
-        .bind(connectionId, entityType, recordId)
-        .first();
-
-      if (!altRow) {
-        return c.json({ error: "Record not found" }, 404);
-      }
-      return c.json({ record: altRow, correlationId });
-    }
-    return c.json({ record: row, correlationId });
-  } catch (err) {
-    console.error(`[Loader] Failed to fetch record ${recordRef}:`, err);
-    return c.json({ error: "Record fetch failed" }, 500);
-  }
+  // Neither build_data nor spine_entities is an independent provider read.
+  // An absent authorized readback adapter leaves reconciliation pending.
+  return c.json({ error: "provider_readback_not_bound", correlationId }, 409);
 });
 
 /**
@@ -963,17 +795,12 @@ app.get("/internal/connections/:connectionId", async (c) => {
   }
 
   const db = c.env.EDGE_DB as any;
-  // F-V19 repair: the original query bound connectionId for BOTH id and
-  // tenant_id, so a real row could never match. Resolve by id, then enforce
-  // tenant isolation against the caller's x-tenant-id header when present.
-  const callerTenant = c.req.header("x-tenant-id");
-  const connectionRow = (await (
-    callerTenant
-      ? db
-          .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
-          .bind(connectionId, callerTenant)
-      : db.prepare(`SELECT * FROM tenant_connections WHERE id = ?`).bind(connectionId)
-  ).first()) as {
+  const callerTenant = c.req.header("x-tenant-id")!;
+  const callerWorkspace = c.req.header("x-workspace-id")!;
+  const connectionRow = (await db
+    .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ? AND workspace_id = ? AND authorization_status = 'active'`)
+    .bind(connectionId, callerTenant, callerWorkspace)
+    .first()) as {
     id: string;
     tenant_id: string;
     workspace_id: string;
@@ -1007,9 +834,13 @@ app.get("/internal/creamy/:jobId", async (c) => {
   const jobId = c.req.param("jobId");
   const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
 
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) return c.json({ error: "Missing tenant ID" }, 400);
+  if (!c.env.CONNECTOR_STATUS) return c.json({ error: "job_storage_unavailable" }, 503);
+
   const job = await getJob(c.env, jobId);
 
-  if (!job) {
+  if (!job || job.tenantId !== tenantId) {
     return c.json({ error: "Job not found" }, 404);
   }
 
@@ -1018,6 +849,11 @@ app.get("/internal/creamy/:jobId", async (c) => {
     status: job.status,
     progress: job.progress,
     extractedCount: job.extractedCount,
+    hasMore: job.hasMore,
+    coverage: job.coverage,
+    extractedAt: job.extractedAt,
+    phase: "creamy",
+    materialization: "unverified",
     entityTypes: job.entityTypes,
     createdAt: job.createdAt,
     completedAt: job.completedAt,
@@ -1091,117 +927,13 @@ app.post("/internal/background-sync", async (c) => {
 /**
  * POST /api/v1/host-ingestion
  *
- * The connected host pushes a record it already read. The signature covers
- * the tenant and source id. A provider token in the body is rejected.
- * The tenant must already have a connection binding. The queue is the ingest.
+ * Retired legacy HMAC ingress. Host observations use the authenticated MCP
+ * surface and governed Flow C review; a shared signature is not provider proof.
  */
-app.post("/api/v1/host-ingestion", async (c) => {
-  try {
-    const hmacBinding = (c.env as { HOST_INGESTION_HMAC?: string | { get(): Promise<string> } })
-      .HOST_INGESTION_HMAC;
-    const secret =
-      typeof hmacBinding === "string"
-        ? hmacBinding
-        : hmacBinding && typeof hmacBinding.get === "function"
-          ? await hmacBinding.get()
-          : "";
-    if (!secret) return c.json({ error: "host_ingestion_not_configured" }, 503);
-
-    const tenantId = c.req.header("x-tenant-id")?.trim() || "";
-    const timestamp = c.req.header("x-ingestion-timestamp")?.trim() || "";
-    const signature = c.req.header("x-ingestion-signature")?.trim() || "";
-    if (!tenantId || !timestamp || !signature) return c.json({ error: "unauthorized" }, 401);
-    const age = Math.abs(Date.now() - Number(timestamp));
-    if (!Number.isFinite(age) || age > 5 * 60 * 1000) {
-      return c.json({ error: "signature_expired" }, 401);
-    }
-
-    const raw = (await c.req.json().catch(() => null)) as Record<string, unknown> | null;
-    if (!raw || typeof raw !== "object") return c.json({ error: "invalid_body" }, 400);
-    const parsed = parseHostPush(raw);
-    if (typeof parsed === "string") return c.json({ error: parsed }, 400);
-
-    const canonical = ingestionCanonical({
-      timestamp,
-      tenantId,
-      provider: parsed.provider,
-      sourceId: parsed.provider_object_id,
-    });
-    if (!(await hostIngestionSignatureMatches(secret, canonical, signature))) {
-      return c.json({ error: "unauthorized" }, 401);
-    }
-
-    const rawUrl = c.env.DATABASE_URL || c.env.FORTRESS_DATABASE_URL;
-    const databaseUrl =
-      typeof rawUrl === "string"
-        ? rawUrl
-        : rawUrl && typeof (rawUrl as { get?: () => Promise<string> }).get === "function"
-          ? await (rawUrl as { get(): Promise<string> }).get()
-          : "";
-    if (!databaseUrl) return c.json({ error: "binding_store_unavailable" }, 503);
-    const { neon } = await import("@neondatabase/serverless");
-    const sql = neon(databaseUrl);
-    const binding = await sql`
-      SELECT authorization_status FROM spine.connection_binding
-      WHERE tenant_id = ${tenantId} AND provider = ${parsed.provider}
-      LIMIT 1
-    `;
-    const status = String(binding[0]?.authorization_status || "");
-    if (!["connected", "authorized", "active"].includes(status)) {
-      return c.json({ error: "tenant_binding_denied" }, 403);
-    }
-
-    const idempotencyKey = `host-push:${tenantId}:${parsed.provider}:${parsed.provider_object_id}`;
-    const kv = (c.env as { MCP_IDEMPOTENCY?: KVNamespace }).MCP_IDEMPOTENCY;
-    if (kv) {
-      const prior = await kv.get(idempotencyKey);
-      if (prior) return c.json({ status: "idempotent_replay", trace_id: prior }, 200);
-    }
-
-    const sourceUuid = await stableSourceUuid(
-      tenantId,
-      parsed.provider,
-      parsed.provider_object_id
-    );
-    const traceId = crypto.randomUUID();
-    const now = new Date().toISOString();
-    await enqueuePipelineMessage(c.env, {
-      message_version: 1,
-      stage: "analyze",
-      source: parsed.provider,
-      source_type: "host_push",
-      tenant_id: tenantId,
-      payload: {
-        _entity_type: hostPushEntityType(parsed.provider),
-        _source_id: parsed.provider_object_id,
-        _tenant_id: tenantId,
-        id: sourceUuid,
-        source_id: parsed.provider_object_id,
-        title: parsed.title,
-        name: parsed.title,
-        body: parsed.body,
-        host: parsed.host,
-        credential_plane: "host",
-      },
-      metadata: {
-        trace_id: traceId,
-        attempt: 0,
-        received_at: now,
-        extracted_at: parsed.observed_at,
-        phase: "delta",
-      },
-    });
-    if (kv) await kv.put(idempotencyKey, traceId, { expirationTtl: 60 * 60 * 24 * 7 });
-    return c.json(
-      { status: "queued", trace_id: traceId, route: "loader → normalizer → spine" },
-      202
-    );
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error("[host-ingestion]", message);
-    return c.json({ error: "host_ingestion_failed" }, 500);
-  }
-});
+app.post("/api/v1/host-ingestion", (c) => c.json({
+  error: "host_ingestion_surface_retired", tool: "store_in_spine",
+  message: "Use authenticated Spine Network observation delivery and governed review.",
+}, 410));
 
 app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
   const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
@@ -1216,13 +948,24 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
   try {
     const body = (await c.req.json().catch(() => ({}))) as {
       phase?: string;
+      connection_id?: string;
+      workspace_id?: string;
       since?: string;
       cursor?: string;
       limit?: number;
     };
 
-    // Resolve connection: token (Nango → legacy) + metadata row.
     let accessToken: string | null = null;
+    let metadata: Record<string, unknown> = {};
+    if (body.connection_id) {
+      try {
+        const bound = await resolveBoundSync(c.env, { tenantId, provider,
+          connectionId: body.connection_id, workspaceId: body.workspace_id || "" });
+        accessToken = bound.accessToken; metadata = bound.metadata;
+      } catch (error) { return c.json({ error: "sync_binding_unavailable" }, error instanceof SyncBindingDenied ? 403 : 503); }
+    } else {
+    // Resolve connection: token (Nango → legacy) + metadata row.
+
     const nangoKey = c.env.NANGO_SECRET_KEY;
     if (nangoKey) {
       try {
@@ -1251,7 +994,8 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
       }
     }
 
-    const metadata = await getConnectionMetadata(c.env, tenantId, provider);
+    metadata = await getConnectionMetadata(c.env, tenantId, provider);
+    }
     let connectorInstance: Record<string, any>;
     try {
       connectorInstance = buildConnectorInstance(provider, accessToken, metadata);
@@ -1291,7 +1035,8 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
           })),
         });
       } catch (ingestErr) {
-        const message = ingestErr instanceof Error ? ingestErr.message : "pipeline_queue_unavailable";
+        const message =
+          ingestErr instanceof Error ? ingestErr.message : "pipeline_queue_unavailable";
         console.error(`[Loader] queue ingest failed for ${provider}:`, ingestErr);
         return c.json({ error: message, correlation_id: correlationId }, 503);
       }
@@ -1301,6 +1046,7 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
       synced: queued,
       queued,
       next_cursor: syncResult.next_cursor,
+      coverage: syncResult.coverage,
       correlation_id: correlationId,
     });
   } catch (error) {
@@ -1323,7 +1069,7 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
  * Process Creamy layer — Phase 1 schema-driven extraction.
  * Only extracts entity types the schema defines. No placeholders.
  */
-async function processCreamyLayer(
+export async function processCreamyLayer(
   env: LoaderEnv,
   job: CreamyJob,
   request: z.infer<typeof CreamyRequestSchema>
@@ -1408,12 +1154,19 @@ async function processCreamyLayer(
   const syncOpts: SyncOptions = {
     phase: "creamy",
     limit,
+    since: request.options?.since,
   };
 
   let extracted: Array<Record<string, any>> = [];
 
   try {
     const syncResult = await universalSync(connector, connectorInstance, syncOpts);
+    job.coverage = syncResult.coverage;
+    job.hasMore = syncResult.next_cursor
+      ? true
+      : syncResult.coverage === "bounded"
+        ? undefined
+        : false;
 
     if (syncResult.entities.length > 0) {
       // The adapter decides what this tool emits. A department schema list
@@ -1437,31 +1190,18 @@ async function processCreamyLayer(
         `[Loader] No data returned from ${connector} for tenant ${job.tenantId}. ` +
           `This is normal for new or empty accounts.`
       );
-      // A completed pass over an empty surface is still materialized truth —
-      // stamp the anchor so cache resolution can serve "empty, fresh, complete".
-      const db = env.EDGE_DB;
-      if (db) {
-        await stampSpineReadAnchors(db, {
-          tenantId: job.tenantId,
-          workspaceId: "",
-          entityTypes,
-          complete: !syncResult.next_cursor,
-          producer: "loader:creamy",
-        }).catch((err: unknown) => {
-          console.warn(`[Loader] spine_read_cache anchor (non-fatal):`, err);
-        });
-      }
     }
   } catch (syncErr) {
-    // Sync adapter error — log it, don't generate fake records.
-    // The job will be marked as completed with 0 records.
     console.error(`[Loader] Sync adapter error for ${connector}:`, syncErr);
+    job.status = "failed";
     job.error = syncErr instanceof Error ? syncErr.message : String(syncErr);
+    await saveJob(env, job);
+    return;
   }
 
   // Update progress
   job.progress.processed = extracted.length;
-  job.progress.percentage = 100;
+  job.extractedCount = extracted.length;
   await saveJob(env, job);
 
   // Hand extracted rows to the normalizer. Spine Fabric is written there.
@@ -1485,27 +1225,13 @@ async function processCreamyLayer(
     }
   }
 
-  // Mark job complete
-  job.status = "completed";
-  job.extractedCount = extracted.length;
-  job.completedAt = new Date().toISOString();
+  // Queue acknowledgement is extraction completion, not a Spine commit.
+  // Only Pipeline's successful materialization may stamp read-cache anchors.
+  job.status = "extracted";
+  job.progress.percentage = 100;
+  job.extractedAt = new Date().toISOString();
   await saveJob(env, job);
-
-  // E2E-G07: Stamp spine_read_cache anchor on successful materialization pass
-  const edgeDb = env.EDGE_DB;
-  if (edgeDb && entityTypes.length > 0) {
-    await stampSpineReadAnchors(edgeDb, {
-      tenantId: job.tenantId,
-      workspaceId: "",
-      entityTypes,
-      complete: true,
-      producer: "loader:creamy",
-    }).catch((err: unknown) => {
-      console.warn(`[Loader] spine_read_cache anchor on job completion (non-fatal):`, err);
-    });
-  }
-
-  console.log(`[Loader] Creamy layer complete for job ${job.jobId}: ${extracted.length} records`);
+  console.log(`[Loader] Initial extraction queued for ${job.jobId}: ${extracted.length} records`);
 }
 
 // ───────────────────────────────────────────────────────────────────────
@@ -1827,80 +1553,9 @@ function buildConnectorInstance(
     // Other provider methods are handled via optional chaining in sync adapters
   };
 
-  if (provider === "github" && accessToken) {
-    // Return a thin wrapper + the real GitHubConnector for syncGitHub to use directly.
-    // This enables real creamy + delta fetches for GitHub (Nango token path).
-    try {
-      const gh = createGitHubConnector({ token: accessToken });
-      return {
-        ...base,
-        // High-level names expected by sync adapters (and direct)
-        listRepos: (p?: any) => gh.listRepos(p),
-        getRepos: (p?: any) => gh.listRepos(p),
-        listIssues: (owner?: string, repo?: string, p?: any) => {
-          if (owner && repo) return gh.listIssues(owner, repo, p);
-          // Fallback for no-arg callers: sample top repos
-          return (async () => {
-            const rs = await gh.listRepos({ per_page: 5 });
-            const out: any[] = [];
-            for (const r of (rs || []).slice(0, 3)) {
-              const full = r.full_name;
-              if (!full) continue;
-              const [o, n] = full.split("/");
-              if (o && n) {
-                try {
-                  out.push(...(await gh.listIssues(o, n, { per_page: 5, state: "all" })));
-                } catch {}
-              }
-            }
-            return out;
-          })();
-        },
-        getIssues: (o?: string, r?: string, p?: any) => (base as any).listIssues(o, r, p),
-        listPullRequests: (owner?: string, repo?: string, p?: any) => {
-          if (owner && repo) return gh.listPullRequests(owner, repo, p);
-          return (async () => {
-            const rs = await gh.listRepos({ per_page: 5 });
-            const out: any[] = [];
-            for (const r of (rs || []).slice(0, 3)) {
-              const full = r.full_name;
-              if (!full) continue;
-              const [o, n] = full.split("/");
-              if (o && n) {
-                try {
-                  out.push(...(await gh.listPullRequests(o, n, { per_page: 5, state: "all" })));
-                } catch {}
-              }
-            }
-            return out;
-          })();
-        },
-        getPullRequests: (o?: string, r?: string, p?: any) =>
-          (base as any).listPullRequests(o, r, p),
-        listCommits: (owner?: string, repo?: string, p?: any) => {
-          if (owner && repo) return gh.listCommits(owner, repo, p);
-          return (async () => {
-            const rs = await gh.listRepos({ per_page: 3 });
-            const out: any[] = [];
-            for (const r of (rs || []).slice(0, 2)) {
-              const full = r.full_name;
-              if (!full) continue;
-              const [o, n] = full.split("/");
-              if (o && n) {
-                try {
-                  out.push(...(await gh.listCommits(o, n, { per_page: 5 })));
-                } catch {}
-              }
-            }
-            return out;
-          })();
-        },
-        getCommits: () => (base as any).listCommits(),
-      };
-    } catch (e) {
-      // fallthrough to base token; syncGitHub will also try to construct
-    }
-  }
+  // syncGitHub constructs the real client from this token. Do not supply
+  // no-argument aliases that silently swallow provider errors or call missing methods.
+  if (provider === "github" && accessToken) return base;
 
   // Google Sheets methods (existing)
   base.listSpreadsheets = accessToken

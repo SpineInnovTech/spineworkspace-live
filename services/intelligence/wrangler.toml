@@ -339,7 +339,7 @@ service = "spineworkspace-hermes-test"
 [[env.test.d1_databases]]
 binding = "D1"
 database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 [[env.test.ai_search_namespaces]]
 binding = "AI_SEARCH"
@@ -366,6 +366,7 @@ route = { pattern = "intelligence.spineworkspace.com", custom_domain = true }
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
+VECTORIZE_INDEX = "spineworkspace-embeddings"
 AI_GATEWAY_ID = "spineworkspace-ai-gateway"
 AI_GATEWAY_ACCOUNT_ID = "3b815e3cd31a7ce892c2c65ea8873387"
 LOG_LEVEL = "warn"

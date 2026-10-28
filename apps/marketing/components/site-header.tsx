@@ -1,25 +1,24 @@
 "use client";
 
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useScroll, useSpring } from "framer-motion";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";
-import { marketingCtaClassName } from "@/components/marketing-cta";
 import {
   A11Y_LABELS,
-  CONTACT_FOR_EVALUATION,
-  GET_STARTED,
   type NavGroup,
   SITE_NAV,
   SOLUTIONS_MENU_SUPPORTING,
 } from "@/lib/site-structure";
-import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { SITE_LINKS } from "@/lib/site-links";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 import { lensSignInUrl, lensSignUpUrl } from "@/lib/workspace-lenses";
 import { launchSolutionByHost } from "@/lib/launch-solutions";
 import { cn } from "@/lib/utils";
+import { apexMarketingUrl } from "@/lib/marketing-apex-url";
 
 function isGroupCurrent(pathname: string, group: NavGroup): boolean {
   if (group.href && group.href.startsWith("http")) return false;
@@ -45,49 +44,33 @@ function isGroupCurrent(pathname: string, group: NavGroup): boolean {
   return false;
 }
 
-function megaPanelClass(group: NavGroup): string {
-  const childCount = group.children?.length ?? 0;
-  if (group.label === "Platform" || childCount > 4) {
-    return "ws-mega-panel ws-mega-panel-wide";
-  }
-  return "ws-mega-panel ws-mega-panel-compact";
-}
-
-function megaGridClass(group: NavGroup): string {
-  const childCount = group.children?.length ?? 0;
-  if (group.label === "Platform" || childCount > 4) {
-    return "ws-mega-grid ws-mega-grid-wide";
-  }
-  return "ws-mega-grid";
-}
-
-function Brand() {
-  return (
-    <Link className="ws-logo" href="/" aria-label={`${MARKETING_POSITIONING.brand} home`}>
-      <BrandMark />
-      <span translate="no">{MARKETING_POSITIONING.brand}</span>
-    </Link>
-  );
-}
-
 export type SiteHeaderProps = {
-  variant?: "default" | "lens";
+  variant?: "default" | "lens" | "apex";
   lensHostLabel?: string;
 };
 
 export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderProps = {}) {
   const pathname = usePathname() ?? "/";
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const detailsRef = useRef<HTMLDetailsElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
+  const menuTriggers = useRef(new Map<string, HTMLButtonElement>());
+  const mobileTrigger = useRef<HTMLButtonElement | null>(null);
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   const isLens = variant === "lens";
   const lensSolution = lensHostLabel ? launchSolutionByHost(lensHostLabel) : null;
   const domainLabel = lensSolution?.navLabel ?? "Domain";
-  const lensSignIn = lensHostLabel ? lensSignInUrl(lensHostLabel) : SITE_LINKS.login;
-  const lensSignUp = lensHostLabel ? lensSignUpUrl(lensHostLabel) : SITE_LINKS.signup;
+  const lensSignIn = lensHostLabel ? lensSignInUrl(lensHostLabel) : "/solutions";
+  const lensSignUp = lensHostLabel ? lensSignUpUrl(lensHostLabel) : "/solutions";
 
   const clearTimers = useCallback(() => {
     if (openTimerRef.current) clearTimeout(openTimerRef.current);
@@ -108,7 +91,7 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
   }, [clearTimers]);
 
   const closeMobile = useCallback(() => {
-    if (detailsRef.current) detailsRef.current.open = false;
+    setMobileOpen(false);
   }, []);
 
   useEffect(() => {
@@ -119,6 +102,11 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        clearTimers();
+        if (headerRef.current?.contains(document.activeElement)) {
+          if (mobileOpen) mobileTrigger.current?.focus();
+          else if (openMenu) menuTriggers.current.get(openMenu)?.focus();
+        }
         setOpenMenu(null);
         closeMobile();
       }
@@ -135,187 +123,326 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
       window.removeEventListener("mousedown", onPointerDown);
       clearTimers();
     };
-  }, [clearTimers, closeMobile]);
+  }, [clearTimers, closeMobile, openMenu, mobileOpen]);
 
   return (
-    <header ref={headerRef} className="ws-bar" onMouseLeave={handleLeave}>
-      <div className="ws-bar-inner">
-        <div className="ws-bar-logo">
-          <Brand />
-        </div>
+    <>
+      <motion.div
+        style={{ scaleX }}
+        className="fixed top-0 left-0 right-0 h-0.5 bg-[#006FE8] origin-left z-[60]"
+      />
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-50 w-full border-b border-[#D6E8F8] bg-white/90 backdrop-blur-md transition-colors"
+        onMouseLeave={handleLeave}
+      >
+        <div className="mx-auto grid h-16 md:h-20 max-w-[1280px] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:gap-3 lg:px-8">
+          <Link
+            href={isLens ? apexMarketingUrl("/") : "/"}
+            className="inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#006FE8]"
+            aria-label={`${MARKETING_POSITIONING.brand} home`}
+          >
+            <BrandMark />
+            <span className="text-[18px] sm:text-[20px] font-bold tracking-tight text-[#082B5E]" translate="no">
+              Spine<span className="text-[#0055B8]">Workspace</span>
+            </span>
+          </Link>
 
-        {isLens ? (
-          <nav className="ws-bar-nav" aria-label="Domain in-page navigation">
-            <a className="ws-nav-link" href="#why-domain">
-              Why {domainLabel}
-            </a>
-            <a className="ws-nav-link" href="#features">
-              Features
-            </a>
-            <a className="ws-nav-link" href="#workbench">
-              Workbench
-            </a>
-            <a className="ws-nav-link" href="#pricing">
-              Pricing
-            </a>
-          </nav>
-        ) : (
-          <nav className="ws-bar-nav" aria-label="Primary">
-            {SITE_NAV.map((group) => {
-              const active = isGroupCurrent(pathname, group);
-              const hasChildren = Boolean(group.children && group.children.length > 0);
-              const isOpen = openMenu === group.label;
-              const external = Boolean(group.href && group.href.startsWith("http"));
-
-              if (!hasChildren && group.href) {
-                return external ? (
-                  <a key={group.label} className="ws-nav-link" href={group.href}>
-                    {group.label}
-                  </a>
-                ) : (
-                  <Link
-                    key={group.label}
-                    className="ws-nav-link"
-                    href={group.href}
-                    aria-current={active ? "page" : undefined}
-                  >
-                    {group.label}
-                  </Link>
-                );
-              }
-
-              return (
-                <div
-                  key={group.label}
-                  className="ws-nav-item"
-                  onMouseEnter={() => handleEnter(group.label)}
-                  onMouseLeave={handleLeave}
-                >
-                  <button
-                    type="button"
-                    className="ws-nav-link ws-nav-trigger"
-                    aria-expanded={isOpen}
-                    aria-haspopup="true"
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => setOpenMenu((prev) => (prev === group.label ? null : group.label))}
-                  >
-                    <span>{group.label}</span>
-                    <ChevronDown
-                      size={14}
-                      aria-hidden="true"
-                      className={isOpen ? "ws-nav-chevron is-open" : "ws-nav-chevron"}
-                    />
-                  </button>
-                  {isOpen && group.children ? (
-                    <div
-                      className={megaPanelClass(group)}
-                      role="region"
-                      aria-label={`${group.label} navigation`}
-                      onMouseEnter={clearTimers}
-                    >
-                      <div className="ws-mega-panel-head">
-                        <span>{group.label}</span>
-                        {group.href && !group.href.startsWith("http") ? (
-                          <Link href={group.href} onClick={() => setOpenMenu(null)}>
-                            Overview <ArrowRight size={13} aria-hidden="true" />
-                          </Link>
-                        ) : null}
-                      </div>
-                      <div className={megaGridClass(group)}>
-                        {group.children.map((child) => (
-                          <Link
-                            key={child.href}
-                            href={child.href}
-                            className="ws-mega-link"
-                            aria-current={pathname === child.href ? "page" : undefined}
-                            onClick={() => setOpenMenu(null)}
-                          >
-                            <span>{child.label}</span>
-                            <ArrowRight size={13} aria-hidden="true" />
-                          </Link>
-                        ))}
-                      </div>
-                      {group.label === "Solutions" ? (
-                        <p className="ws-mega-note">{SOLUTIONS_MENU_SUPPORTING}</p>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </div>
-              );
-            })}
-          </nav>
-        )}
-
-        <div className="ws-bar-actions">
           {isLens ? (
-            <>
-              <a className="ws-bar-signin" href={lensSignIn}>
-                Sign in
+            <nav className="hidden lg:flex items-center justify-center gap-6 whitespace-nowrap" aria-label="Domain in-page navigation">
+              <a
+                className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#0055B8]"
+                href="#why-domain"
+              >
+                Overview
               </a>
-              <a className={cn(marketingCtaClassName("primary"), "ws-bar-cta")} href={lensSignUp}>
-                Start {domainLabel} Workspace
-                <ArrowRight size={15} aria-hidden="true" />
+              <a
+                className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#0055B8]"
+                href="#features"
+              >
+                Features
               </a>
-            </>
+              <a
+                className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#0055B8]"
+                href="#workbench"
+              >
+                Workbench
+              </a>
+              <a
+                className="text-[14px] font-medium text-[#4E607A] transition hover:text-[#0055B8]"
+                href="#pricing"
+              >
+                Pricing
+              </a>
+            </nav>
           ) : (
-            <>
-              <a className="ws-bar-signin" href={SITE_LINKS.login}>
-                Sign in
-              </a>
-              <Link className="ws-bar-contact" href={CONTACT_FOR_EVALUATION.href}>
-                {CONTACT_FOR_EVALUATION.label}
-              </Link>
-              <Link className={cn(marketingCtaClassName("primary"), "ws-bar-cta")} href="/solutions">
-                Explore Solutions
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </>
+            <nav className="relative hidden lg:flex items-center justify-center gap-0 xl:gap-1 whitespace-nowrap" aria-label="Primary">
+              {SITE_NAV.map((group) => {
+                const active = isGroupCurrent(pathname, group);
+                const hasChildren = Boolean(group.children && group.children.length > 0);
+                const isOpen = openMenu === group.label;
+                const external = Boolean(group.href && group.href.startsWith("http"));
+                const isWideMenu = group.label === "Platform" || Boolean(group.children && group.children.length > 6);
+
+                if (!hasChildren && group.href) {
+                  return external ? (
+                    <a
+                      key={group.label}
+                      className={cn(
+                        "inline-flex h-10 items-center rounded-lg px-3 text-[14px] font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#0055B8]",
+                        active ? "bg-[#EBF7FF] font-semibold text-[#0055B8]" : "text-[#4E607A]",
+                      )}
+                      href={group.href}
+                    >
+                      {group.label}
+                    </a>
+                  ) : (
+                    <Link
+                      key={group.label}
+                      className={cn(
+                        "inline-flex h-10 items-center rounded-lg px-3 text-[14px] font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#0055B8]",
+                        active ? "bg-[#EBF7FF] font-semibold text-[#0055B8]" : "text-[#4E607A]",
+                      )}
+                      href={group.href}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      {group.label}
+                    </Link>
+                  );
+                }
+
+                return (
+                  <div
+                    key={group.label}
+                    className={cn(!isWideMenu && "relative")}
+                    onMouseEnter={() => handleEnter(group.label)}
+                    onMouseLeave={handleLeave}
+                  >
+                    <button
+                      ref={(element) => {
+                        if (element) menuTriggers.current.set(group.label, element);
+                        else menuTriggers.current.delete(group.label);
+                      }}
+                      type="button"
+                      className={cn(
+                        "inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[14px] font-medium transition-colors hover:bg-[#EBF7FF] hover:text-[#0055B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006FE8]",
+                        isOpen || active
+                          ? "bg-[#EBF7FF] font-semibold text-[#082B5E]"
+                          : "text-[#4E607A]",
+                      )}
+                      aria-expanded={isOpen}
+                      aria-haspopup="true"
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => {
+                        clearTimers();
+                        setOpenMenu((prev) => (prev === group.label ? null : group.label));
+                      }}
+                    >
+                      <span>{group.label}</span>
+                      <ChevronDown
+                        size={14}
+                        aria-hidden="true"
+                        className={cn("transition-transform duration-200", isOpen && "rotate-180")}
+                      />
+                    </button>
+
+                    {isOpen && group.children ? (
+                      <div
+                        className={cn(
+                          "ws-mega-panel absolute top-full z-50 pt-2 whitespace-normal",
+                          isWideMenu
+                            ? "left-1/2 w-[min(680px,calc(100vw-32px))] -translate-x-1/2"
+                            : "left-0 w-[min(360px,calc(100vw-32px))]",
+                        )}
+                        role="region"
+                        aria-label={`${group.label} navigation`}
+                        data-testid="mega-panel"
+                        onMouseEnter={clearTimers}
+                      >
+                        <div className="overflow-hidden rounded-2xl border border-[#CBE5FA] bg-white/98 p-4 shadow-[0_20px_50px_rgba(8,43,94,0.12)] backdrop-blur-md">
+                          <div className="mb-3 flex items-center justify-between border-b border-[#D6E8F8] pb-2.5">
+                            <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#0055B8]">
+                              {group.label}
+                            </span>
+                            {group.href && !group.href.startsWith("http") ? (
+                              <Link
+                                href={group.href}
+                                className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#4E607A] hover:text-[#0055B8]"
+                                onClick={() => setOpenMenu(null)}
+                              >
+                                Overview <ArrowRight size={12} aria-hidden="true" />
+                              </Link>
+                            ) : null}
+                          </div>
+                          <div
+                            className={cn(
+                              "grid gap-1.5",
+                              group.children.length > 6 ? "grid-cols-2" : "grid-cols-1",
+                            )}
+                          >
+                            {group.children.map((child) => (
+                              <Link
+                                key={child.href}
+                                href={child.href}
+                                className={cn(
+                                  "flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium text-[#082B5E] transition-colors hover:bg-[#EBF7FF] hover:text-[#0055B8]",
+                                  pathname === child.href && "bg-[#F0F8FF] text-[#0055B8] font-semibold",
+                                )}
+                                aria-current={pathname === child.href ? "page" : undefined}
+                                onClick={() => setOpenMenu(null)}
+                              >
+                                <span>{child.label}</span>
+                                <ArrowRight size={12} className="text-[#8CBAE8]" aria-hidden="true" />
+                              </Link>
+                            ))}
+                          </div>
+                          {group.label === "Solutions" ? (
+                            <p className="mt-3 border-t border-[#D6E8F8] pt-2.5 text-[11px] text-[#6B7C93] leading-relaxed">
+                              {SOLUTIONS_MENU_SUPPORTING}
+                            </p>
+                          ) : null}
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </nav>
           )}
 
-          <details ref={detailsRef} className="ws-menu">
-            <summary className="ws-menu-button">
-              <span>{A11Y_LABELS.openNav}</span>
-              <span className="ws-menu-close">{A11Y_LABELS.closeNav}</span>
-            </summary>
-            <nav className="ws-menu-panel" aria-label="Mobile navigation">
-              {isLens ? (
-                <div className="ws-menu-section">
-                  <p className="ws-menu-section-label">{domainLabel} Solutions</p>
-                  <a className="ws-menu-overview" href="#why-domain" onClick={closeMobile}>
-                    Why {domainLabel}
+          <div className="ws-bar-actions hidden lg:flex items-center justify-self-end gap-2 whitespace-nowrap" data-testid="header-actions">
+            {isLens ? (
+              <>
+                <a
+                  className="ws-bar-signin text-[14px] font-semibold text-[#082B5E] transition hover:text-[#0055B8] px-3 py-2 rounded-lg"
+                  href={lensSignIn}
+                >
+                  Sign in
+                </a>
+                <a
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-4 py-2 text-[14px] font-semibold text-white shadow-[0_4px_14px_rgba(0,111,232,0.25)] hover:from-[#0062CC] hover:to-[#00489E] transition-all"
+                  href={lensSignUp}
+                >
+                  Get started
+                  <ArrowRight size={14} aria-hidden="true" />
+                </a>
+              </>
+            ) : (
+              <>
+                <Link
+                  className="text-[14px] font-semibold text-[#082B5E] transition hover:text-[#0055B8] px-3 py-2 rounded-lg"
+                  href={`${SITE_LINKS.app}/login`}
+                >
+                  Log in
+                </Link>
+                <Link
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] px-4 py-2 text-[14px] font-semibold text-white shadow-[0_4px_14px_rgba(0,111,232,0.25)] hover:from-[#0062CC] hover:to-[#00489E] transition-all"
+                  href="/get-started"
+                >
+                  Get started
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              </>
+            )}
+          </div>
+
+          <div className="lg:hidden flex items-center">
+            <button
+              type="button"
+              className="ws-menu-trigger inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#D6E8F8] text-[#082B5E] hover:bg-[#EBF7FF]"
+              aria-label={mobileOpen ? A11Y_LABELS.closeNav : A11Y_LABELS.openNav}
+              aria-expanded={mobileOpen}
+              ref={mobileTrigger}
+              data-testid="mobile-nav-toggle"
+              onClick={() => setMobileOpen((prev) => !prev)}
+            >
+              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Navigation Drawer */}
+        {mobileOpen && (
+          <nav
+            aria-label="Mobile navigation"
+            data-testid="mobile-nav"
+            className="lg:hidden max-h-[calc(100dvh-4rem)] md:max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-[#D6E8F8] bg-white px-4 py-6 shadow-xl"
+          >
+            {isLens ? (
+              <div className="space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#0055B8]">
+                  {domainLabel} Solutions
+                </p>
+                <a
+                  className="block text-[15px] font-medium text-[#082B5E] py-1.5"
+                  href="#why-domain"
+                  onClick={closeMobile}
+                >
+                  Why {domainLabel}
+                </a>
+                <a
+                  className="block text-[15px] font-medium text-[#082B5E] py-1.5"
+                  href="#features"
+                  onClick={closeMobile}
+                >
+                  Features
+                </a>
+                <a
+                  className="block text-[15px] font-medium text-[#082B5E] py-1.5"
+                  href="#workbench"
+                  onClick={closeMobile}
+                >
+                  Workbench
+                </a>
+                <a
+                  className="block text-[15px] font-medium text-[#082B5E] py-1.5"
+                  href="#pricing"
+                  onClick={closeMobile}
+                >
+                  Pricing
+                </a>
+                <div className="pt-4 border-t border-[#D6E8F8] space-y-3">
+                  <a
+                    className="block w-full text-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] py-2.5 text-[14px] font-semibold text-white"
+                    href={lensSignUp}
+                    onClick={closeMobile}
+                  >
+                    Start {domainLabel} Workspace
                   </a>
-                  <a className="ws-menu-overview" href="#features" onClick={closeMobile}>
-                    Features
-                  </a>
-                  <a className="ws-menu-overview" href="#workbench" onClick={closeMobile}>
-                    Workbench
-                  </a>
-                  <a className="ws-menu-overview" href="#pricing" onClick={closeMobile}>
-                    Pricing
+                  <a
+                    className="ws-bar-signin block w-full text-center rounded-xl border border-[#D6E8F8] py-2.5 text-[14px] font-semibold text-[#082B5E]"
+                    href={lensSignIn}
+                    onClick={closeMobile}
+                  >
+                    Sign in
                   </a>
                 </div>
-              ) : (
-                SITE_NAV.map((group) => {
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {SITE_NAV.map((group) => {
                   const external = Boolean(group.href && group.href.startsWith("http"));
-                  const hasChildren = Boolean(group.children?.length);
-                  if (!hasChildren && !group.href) return null;
-
                   return (
-                    <div key={group.label} className="ws-menu-section">
-                      <p className="ws-menu-section-label">{group.label}</p>
+                    <div key={group.label} className="space-y-1.5">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#0055B8]">
+                        {group.label}
+                      </p>
                       {group.href ? (
                         external ? (
-                          <a className="ws-menu-overview" href={group.href}>
+                          <a
+                            className="block text-[14px] font-medium text-[#082B5E] py-1"
+                            href={group.href}
+                            onClick={closeMobile}
+                          >
                             {group.label}
                           </a>
                         ) : (
                           <Link
-                            className="ws-menu-overview"
+                            className="block text-[14px] font-medium text-[#082B5E] py-1"
                             href={group.href}
-                            aria-current={pathname === group.href ? "page" : undefined}
                             onClick={closeMobile}
                           >
-                            {group.label === "Product" ? "Home" : `All ${group.label}`}
+                            {group.children?.length ? `${group.label} overview` : group.label}
                           </Link>
                         )
                       ) : null}
@@ -323,7 +450,7 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                         <Link
                           key={child.href}
                           href={child.href}
-                          aria-current={pathname === child.href ? "page" : undefined}
+                          className="block text-[13px] text-[#4E607A] pl-3 py-1 hover:text-[#0055B8]"
                           onClick={closeMobile}
                         >
                           {child.label}
@@ -331,38 +458,28 @@ export function SiteHeader({ variant = "default", lensHostLabel }: SiteHeaderPro
                       ))}
                     </div>
                   );
-                })
-              )}
-              <div className="ws-menu-cta-row">
-                {isLens ? (
-                  <>
-                    <a className={marketingCtaClassName("primary")} href={lensSignUp} onClick={closeMobile}>
-                      Start {domainLabel} Workspace
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </a>
-                    <a className={marketingCtaClassName("secondary")} href={lensSignIn} onClick={closeMobile}>
-                      Sign in
-                    </a>
-                  </>
-                ) : (
-                  <>
-                    <Link className={marketingCtaClassName("primary")} href="/solutions" onClick={closeMobile}>
-                      Explore Solutions
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </Link>
-                    <a className={marketingCtaClassName("secondary")} href={SITE_LINKS.login} onClick={closeMobile}>
-                      Sign in
-                    </a>
-                    <Link className="ws-menu-contact" href={CONTACT_FOR_EVALUATION.href} onClick={closeMobile}>
-                      {CONTACT_FOR_EVALUATION.label}
-                    </Link>
-                  </>
-                )}
+                })}
+                <div className="pt-4 border-t border-[#D6E8F8] space-y-2.5">
+                  <Link
+                    className="block w-full text-center rounded-xl bg-gradient-to-b from-[#006FE8] to-[#0055B8] py-2.5 text-[14px] font-semibold text-white"
+                    href="/get-started"
+                    onClick={closeMobile}
+                  >
+                    Get started
+                  </Link>
+                  <Link
+                    className="block w-full text-center rounded-xl border border-[#D6E8F8] py-2.5 text-[14px] font-semibold text-[#082B5E]"
+                    href={`${SITE_LINKS.app}/login`}
+                    onClick={closeMobile}
+                  >
+                    Log in
+                  </Link>
+                </div>
               </div>
-            </nav>
-          </details>
-        </div>
-      </div>
-    </header>
+            )}
+          </nav>
+        )}
+      </header>
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { externalWorkspaceTenantId } from "./external-workspace";
 const DatabaseSync = process.getBuiltinModule("node:sqlite")?.DatabaseSync as
   | (typeof import("node:sqlite"))["DatabaseSync"]
   | undefined;
@@ -8,6 +9,11 @@ import gateway from "./index";
 import { ALL_DEPARTMENTS, allowedDomainsForRole } from "./domain-grants";
 
 const identity = vi.hoisted(() => ({ resolve: vi.fn() }));
+const canonical = vi.hoisted(() => ({ register: vi.fn() }));
+vi.mock("./spine-postgres", async (importOriginal) => ({
+  ...await importOriginal<typeof import("./spine-postgres")>(),
+  createCanonicalTenantRegistrar: () => canonical.register,
+}));
 vi.mock("./identity-principal", () => ({ resolveIdentityPrincipal: identity.resolve }));
 
 /**
@@ -70,7 +76,11 @@ function sqliteDb(): SqliteDatabase {
 function d1(raw: SqliteDatabase) {
   const statement = (sql: string, params: Param[]) => ({
     async first<T>() {
-      return (raw.prepare(sql).get(...params) as T | undefined) ?? null;
+      // node:sqlite treats D1 numbered placeholders as named parameters.
+      const row = /\?\d+/.test(sql)
+        ? raw.prepare(sql).get(Object.fromEntries(params.map((value, index) => [String(index + 1), value])))
+        : raw.prepare(sql).get(...params);
+      return (row as T | undefined) ?? null;
     },
     async all<T>() {
       return { results: raw.prepare(sql).all(...params) as T[] };
@@ -81,6 +91,11 @@ function d1(raw: SqliteDatabase) {
     },
   });
   return {
+    async batch(statements: Array<{run(): Promise<unknown>}>) {
+      raw.exec("BEGIN");
+      try { const results=[]; for (const stmt of statements) results.push(await stmt.run()); raw.exec("COMMIT"); return results; }
+      catch (error) { raw.exec("ROLLBACK"); throw error; }
+    },
     prepare(sql: string) {
       return { ...statement(sql, []), bind: (...args: unknown[]) => statement(sql, args as Param[]) };
     },
@@ -124,6 +139,94 @@ function call(path: string, bearer: string, method = "GET", body?: unknown, head
 }
 
 describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)", () => {
+  it("recovers one missing workspace for an existing verified member under concurrent onboarding", async () => {
+    const raw = sqliteDb();
+    const configured = env(raw);
+    const bearer = await token("recovering-member", "recovering-member@example.test");
+    const first = await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), configured, ctx);
+    const { tenant_id: tenantId } = await first.json() as { tenant_id: string };
+    raw.prepare("DELETE FROM workspaces WHERE tenant_id = ?").run(tenantId);
+    const responses = await Promise.all([1, 2].map(() => gateway.fetch(
+      call("/api/v1/onboarding/workspace", bearer, "POST", { tenant_id: "unrelated-tenant", role: "owner" }), configured, ctx)));
+    for (const response of responses) {
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ tenant_id: tenantId, workspace_id: `ws-${tenantId}`, created: false });
+    }
+    expect(raw.prepare("SELECT COUNT(*) AS count FROM workspaces").get()).toEqual({ count: 1 });
+    expect(raw.prepare("SELECT COUNT(*) AS count FROM tenant_users").get()).toEqual({ count: 1 });
+    raw.close();
+  });
+
+  it("reports unavailable storage instead of successful onboarding with a missing workspace", async () => {
+    const raw = sqliteDb();
+    const configured = env(raw);
+    const bearer = await token("unavailable-workspace", "unavailable-workspace@example.test");
+    await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), configured, ctx);
+    raw.exec("DROP TABLE workspaces");
+    const response = await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), configured, ctx);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "workspace_provisioning_failed", retryable: true });
+    raw.close();
+  });
+
+  it("makes a verified D1 workspace usable before canonical registration settles", async () => {
+    const raw = sqliteDb();
+    let complete!: (value: { tenantId: string; created: boolean }) => void;
+    canonical.register.mockReset().mockImplementation(() => new Promise((resolve) => { complete = resolve; }));
+    const tasks: Promise<unknown>[] = [];
+    const context = { ...ctx, waitUntil: (task: Promise<unknown>) => { tasks.push(task); } };
+    const configured = { ...env(raw), HYPERDRIVE: { connectionString: "fixture-only" },
+      CANONICAL_REGISTRATION_TARGET: "hyperdrive:11111111111111111111111111111111:platform.tenants:v1" };
+    const principal = "pending-canonical-owner";
+    const bearer = await token(principal, `${principal}@example.test`);
+    const response = await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), configured, context);
+    expect(response.status).toBe(201);
+    const body = await response.json() as { tenant_id: string; workspace_id: string };
+    expect(body).toMatchObject({ created: true, canonical_tenant: "pending", base_workbench_provisioned: true });
+    expect(raw.prepare("SELECT tenant_id, principal_id, status FROM tenant_users").get()).toEqual({
+      tenant_id: body.tenant_id, principal_id: principal, status: "active",
+    });
+    expect(raw.prepare("SELECT id, tenant_id FROM workspaces").get()).toEqual({ id: body.workspace_id, tenant_id: body.tenant_id });
+    expect(canonical.register).toHaveBeenCalledOnce();
+    complete({ tenantId: body.tenant_id, created: true });
+    await Promise.all(tasks);
+    expect(raw.prepare("SELECT json_extract(metadata, '$.canonical_tenant_registration.state') AS state FROM tenants").get())
+      .toEqual({ state: "completed" });
+    raw.close();
+  });
+
+  it("resumes a failed durable registration from the real initial-data return path", async () => {
+    const raw = sqliteDb();
+    raw.exec(`CREATE TABLE tenant_connections (id TEXT, tenant_id TEXT, provider TEXT, connector_id TEXT,
+      connection_type TEXT, status TEXT, authorization_status TEXT, granted_scopes TEXT,
+      created_at TEXT, updated_at TEXT, workspace_id TEXT)`);
+    const principal = "returning-canonical-owner";
+    const bearer = await token(principal, `${principal}@example.test`);
+    const tenantId = await externalWorkspaceTenantId(principal);
+    canonical.register.mockReset().mockRejectedValueOnce(new Error("fixture-canonical-offline"))
+      .mockResolvedValue({ tenantId, created: true });
+    const tasks: Promise<unknown>[] = [];
+    const context = { ...ctx, waitUntil: (task: Promise<unknown>) => { tasks.push(task); } };
+    const configured = { ...env(raw), HYPERDRIVE: { connectionString: "fixture-only" },
+      CANONICAL_REGISTRATION_TARGET: "hyperdrive:11111111111111111111111111111111:platform.tenants:v1" };
+    expect((await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), configured, context)).status).toBe(201);
+    await Promise.all(tasks);
+    expect(raw.prepare("SELECT json_extract(metadata, '$.canonical_tenant_registration.state') AS state FROM tenants").get())
+      .toEqual({ state: "failed" });
+    const duringBackoff = await gateway.fetch(call("/api/v1/workspace/initial-data", bearer), configured, context);
+    expect(duringBackoff.status).toBe(200);
+    expect(await duringBackoff.json()).toEqual({ providers: [] });
+    expect(canonical.register).toHaveBeenCalledOnce();
+    raw.prepare("UPDATE tenants SET metadata = json_set(metadata, '$.canonical_tenant_registration.retryAfter', 0)").run();
+    const returning = await gateway.fetch(call("/api/v1/workspace/initial-data", bearer), configured, context);
+    expect(returning.status).toBe(200);
+    await Promise.all(tasks);
+    expect(canonical.register).toHaveBeenCalledTimes(2);
+    expect(raw.prepare("SELECT json_extract(metadata, '$.canonical_tenant_registration.state') AS state FROM tenants").get())
+      .toEqual({ state: "completed" });
+    raw.close();
+  });
+
   it("keeps a saved work profile across selected-tenant session refresh and auth/me", async () => {
     const raw = sqliteDb();
     const e = env(raw);
@@ -165,7 +268,7 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     const bearer = await token(principalId, email);
     await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
     raw.prepare("UPDATE tenant_users SET status = ? WHERE principal_id = ?").run(status, principalId);
-    const tenantId = `tenant-${principalId}`;
+    const tenantId = await externalWorkspaceTenantId(principalId);
     identity.resolve.mockResolvedValue({
       userId: principalId, email, roles: ["owner"], tenantId,
       membershipTenantIds: [tenantId], needsTenantSelection: false,
@@ -185,7 +288,7 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     const email = "shared-address@example.test";
     const bearer = await token("original-owner", email);
     await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
-    const tenantId = "tenant-original-owner";
+    const tenantId = await externalWorkspaceTenantId("original-owner");
     identity.resolve.mockResolvedValue({
       userId: "different-principal", email, roles: ["member"], tenantId,
       membershipTenantIds: [tenantId], needsTenantSelection: false,
@@ -243,7 +346,7 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     const raw = sqliteDb();
     const e = { ...env(raw), OAUTH_HS256_SECRET: SECRET };
     const principalId = "revoked-owner";
-    const tenantId = `tenant-${principalId}`;
+    const tenantId = await externalWorkspaceTenantId(principalId);
     const bearer = await token(principalId, "revoked-owner@example.test");
     await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
     raw.prepare("UPDATE tenant_users SET status = 'revoked', metadata = ? WHERE principal_id = ?")
@@ -304,8 +407,8 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     const onboard = await gateway.fetch(call("/api/v1/onboarding/workspace", bearer, "POST"), e, ctx);
     expect(onboard.status).toBe(201);
     expect(await onboard.json()).toMatchObject({
-      tenant_id: "tenant-fresh-user-1",
-      workspace_id: "ws-tenant-fresh-user-1",
+      tenant_id: await externalWorkspaceTenantId("fresh-user-1"),
+      workspace_id: `ws-${await externalWorkspaceTenantId("fresh-user-1")}`,
       created: true,
       base_workbench_provisioned: true,
       workbench_state: "new_workspace",
@@ -314,8 +417,8 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     const entry1 = (await (await gateway.fetch(call("/api/v1/entry", bearer), e, ctx)).json()) as any;
     expect(entry1).toMatchObject({
       decision: "resume",
-      active_tenant: "tenant-fresh-user-1",
-      active_workspace: "ws-tenant-fresh-user-1",
+      active_tenant: await externalWorkspaceTenantId("fresh-user-1"),
+      active_workspace: `ws-${await externalWorkspaceTenantId("fresh-user-1")}`,
       role: "owner",
       workbench_state: "new_workspace",
       connections_count: 0,
@@ -425,4 +528,104 @@ describe.skipIf(!DatabaseSync)("universal entry through the Gateway (fresh user)
     expect(await proxyResponse.json()).toEqual({ workspace: provisioned.workspace_id, access: "admin" });
   });
 
+  it("does not reuse an organization solely because an unselected principal shares its email",async()=>{
+    const raw=sqliteDb(), e=env(raw);
+    await gateway.fetch(call("/api/v1/onboarding/workspace",await token("original","same@example.test"),"POST"),e,ctx);
+    identity.resolve.mockResolvedValue({userId:"different",email:"same@example.test",roles:["member"],tenantId:null,needsTenantSelection:false});
+    const response=await gateway.fetch(call("/api/v1/entry","verified-fixture"),{...e,DESCOPE_PROJECT_ID:"fixture-project"},ctx);
+    expect(await response.json()).toMatchObject({decision:"onboard",active_tenant:null});
+    raw.close();
+  });
+  it("preserves selection required for several D1 memberships without a selected identity tenant",async()=>{
+    const raw=sqliteDb(),e=env(raw);
+    for(const p of ["first","second"]) await gateway.fetch(call("/api/v1/onboarding/workspace",await token(p,`${p}@example.test`),"POST"),e,ctx);
+    raw.prepare("UPDATE tenant_users SET principal_id = 'same'").run();
+    identity.resolve.mockResolvedValue({userId:"same",email:"same@example.test",roles:["member"],tenantId:null,needsTenantSelection:false});
+    const response=await gateway.fetch(call("/api/v1/onboarding/workspace","verified-fixture","POST"),{...e,DESCOPE_PROJECT_ID:"fixture-project"},ctx);
+    expect(response.status).toBe(409);
+    expect(raw.prepare("SELECT COUNT(*) AS n FROM tenants").get()).toEqual({n:2});
+    raw.close();
+  });
+
+});
+
+
+describe.skipIf(!DatabaseSync)("semantic host facade authority", () => {
+  it.each([
+    ["full", "member", "continuity:read continuity:write"],
+    ["full", "viewer", "continuity:read"],
+    ["continuity:read", "owner", "continuity:read"],
+    ["", "owner", ""],
+  ])("maps session %s with membership %s to %s", async (scope, role, expected) => {
+    const raw = sqliteDb();
+    try {
+      const e = env(raw);
+      const provisioned = await gateway.fetch(call("/api/v1/onboarding/workspace", await token("facade-user", "facade@example.test"), "POST"), e, ctx);
+      const { tenant_id: tenantId } = await provisioned.json() as { tenant_id: string };
+      raw.prepare("UPDATE tenant_users SET role = ? WHERE principal_id = ?").run(role, "facade-user");
+      const bearer = await signJWT({ iss: "https://auth.test.spineworkspace.com", aud: "https://app.test.spineworkspace.com", sub: "facade-user", tenant_id: tenantId, role: "owner", scope, exp: Math.floor(Date.now()/1000)+600 }, undefined, SECRET);
+      const forwarded = vi.fn(async (_url: string, init: RequestInit) => Response.json({ headers: Object.fromEntries(new Headers(init.headers)) }));
+      e.MCP_CONNECTOR = { fetch: forwarded }; e.GATEWAY_CONNECTOR_AUTH_SECRET = "test-gateway-secret";
+      const response = await gateway.fetch(call("/api/v1/spine-network/tools/store_in_spine", bearer, "POST", { arguments: {} }, { "x-workspace-id": "forged", "x-user-role": "host", "x-oauth-scope": "internal continuity:approve", "x-host-adapter": "devin" }), e, ctx);
+      expect(response.status).toBe(200);
+      const body = await response.json() as { headers: Record<string,string> };
+      expect(body.headers["x-oauth-scope"]).toBe(expected);
+      expect(body.headers["x-user-role"]).toBe(role);
+      expect(body.headers["x-user-id"]).toBe("facade-user");
+      expect(body.headers["x-workspace-id"]).toBe((raw.prepare("SELECT id FROM workspaces WHERE tenant_id = ?").get(tenantId) as {id:string}).id);
+      expect(body.headers["x-host-adapter"]).toBeUndefined();
+      delete e.GATEWAY_CONNECTOR_AUTH_SECRET;
+      expect((await gateway.fetch(call("/api/v1/spine-network/tools/store_in_spine", bearer, "POST"), e, ctx)).status).toBe(503);
+      expect(forwarded).toHaveBeenCalledOnce();
+    } finally { raw.close(); }
+  });
+  it("accepts scoped native MCP tokens with Descope configured and keeps the consent tenant", async () => {
+    const raw = sqliteDb();
+    try {
+      const e = env(raw);
+      const provisioned = await gateway.fetch(call("/api/v1/onboarding/workspace", await token("oauth-user", "oauth@example.test"), "POST"), e, ctx);
+      const { tenant_id: tenantId } = await provisioned.json() as { tenant_id: string };
+      e.DESCOPE_PROJECT_ID = "fixture-project"; e.GATEWAY_CONNECTOR_AUTH_SECRET = "fixture-channel";
+      identity.resolve.mockResolvedValue(null);
+      const forwarded = vi.fn(async (url: string, init: RequestInit) => Response.json({ url, headers: Object.fromEntries(new Headers(init.headers)), body: JSON.parse(String(init.body)) }));
+      e.MCP_CONNECTOR = { fetch: forwarded };
+      for (const scope of ["continuity:read", ""]) {
+        const bearer = await signJWT({ iss: "https://auth.test.spineworkspace.com", aud: "https://mcp.test.spineworkspace.com", sub: "oauth-user", tenant_id: tenantId, role: "owner", scope, exp: Math.floor(Date.now()/1000)+600 }, undefined, SECRET);
+        const response = await gateway.fetch(call("/api/v1/spine-network/tools/store_in_spine", bearer, "POST", { arguments: {title: "Observation"} }), e, ctx);
+        expect(response.status).toBe(200);
+        const body = await response.json() as {url:string; headers: Record<string,string>; body:unknown};
+        expect(body.url).toBe("https://mcp.internal/v1/continuity-bridge/tools/store_in_spine");
+        expect(body.headers["x-oauth-scope"]).toBe(scope);
+        expect(body.body).toEqual({arguments:{title:"Observation"}});
+      }
+      const foreign = await signJWT({ iss: "https://auth.test.spineworkspace.com", aud: "https://mcp.test.spineworkspace.com", sub: "oauth-user", tenant_id: "former-tenant", role: "owner", scope: "continuity:write", exp: Math.floor(Date.now()/1000)+600 }, undefined, SECRET);
+      expect((await gateway.fetch(call("/api/v1/spine-network/tools/store_in_spine", foreign, "POST"), e, ctx)).status).toBe(403);
+      expect(forwarded).toHaveBeenCalledTimes(2);
+    } finally { raw.close(); }
+  });
+  it("preserves internal scope only for an authenticated bound host", async () => {
+    const raw = sqliteDb();
+    try {
+      const e = env(raw);
+      const provisioned = await gateway.fetch(call("/api/v1/onboarding/workspace", await token("host-user", "host@example.test"), "POST"), e, ctx);
+      const { tenant_id: tenantId } = await provisioned.json() as { tenant_id: string };
+      identity.resolve.mockResolvedValue({ userId: "host-user", roles: ["host"], hostAdapter: "devin", tenantId, membershipTenantIds: [tenantId] });
+      e.DESCOPE_PROJECT_ID = "test-project"; e.GATEWAY_CONNECTOR_AUTH_SECRET = "test-gateway-secret";
+      e.MCP_CONNECTOR = { fetch: async (_url: string, init: RequestInit) => Response.json({ headers: Object.fromEntries(new Headers(init.headers)) }) };
+      const response = await gateway.fetch(call("/api/v1/handoff/tools/call", "host-key", "POST", { name: "fetch_secret_refs", arguments: {} }), e, ctx);
+      expect(response.status).toBe(200);
+      const body = await response.json() as { headers: Record<string,string> };
+      expect(body.headers["x-oauth-scope"].split(" ")).toContain("internal");
+      expect(body.headers["x-host-adapter"]).toBe("devin");
+      expect(body.headers["x-user-role"]).toBe("host");
+    } finally { raw.close(); }
+  });
+  it("retires legacy host ingestion without forwarding to Loader", async () => {
+    const raw = sqliteDb();
+    try {
+      const e = env(raw); e.LOADER = { fetch: vi.fn() };
+      const response = await gateway.fetch(call("/api/v1/host-ingestion", "legacy", "POST"), e, ctx);
+      expect(response.status).toBe(410); expect(e.LOADER.fetch).not.toHaveBeenCalled();
+    } finally { raw.close(); }
+  });
 });

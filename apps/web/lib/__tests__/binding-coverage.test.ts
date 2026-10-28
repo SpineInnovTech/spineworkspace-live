@@ -13,6 +13,23 @@
 
 import { describe, it, expect } from "vitest";
 import { domainRouteManifest } from "@/components/l1/domain-route-manifest";
+import { DOMAIN_SHELL_WORK_MENUS } from "@spineworkspace/workbench-config";
+
+// Canonical 13-domain shell views rendered through the blank-first Shared Workbench (EditableDomainView)
+const CANONICAL_SHELL_VIEWS = new Set<string>();
+for (const menu of Object.values(DOMAIN_SHELL_WORK_MENUS)) {
+  for (const v of menu.myWork) CANONICAL_SHELL_VIEWS.add(v.id);
+  for (const v of menu.myTeam) {
+    CANONICAL_SHELL_VIEWS.add(v.id);
+    CANONICAL_SHELL_VIEWS.add(`team/${v.id}`);
+  }
+  CANONICAL_SHELL_VIEWS.add("team");
+  for (const v of menu.myOrganization) {
+    CANONICAL_SHELL_VIEWS.add(v.id);
+    CANONICAL_SHELL_VIEWS.add(`organization/${v.id}`);
+  }
+  CANONICAL_SHELL_VIEWS.add("organization");
+}
 
 // Presentation-only views: these render static/informational content
 // and do not require operational bindings
@@ -132,7 +149,7 @@ describe("Binding Coverage Gate", () => {
 
     for (const [domain, views] of Object.entries(domainRouteManifest)) {
       for (const viewId of views) {
-        const isBound = BOUND_VIEW_IDS.has(viewId);
+        const isBound = BOUND_VIEW_IDS.has(viewId) || CANONICAL_SHELL_VIEWS.has(viewId);
         const isPresentationOnly = PRESENTATION_ONLY_VIEWS.has(viewId);
 
         if (!isBound && !isPresentationOnly) {
@@ -158,7 +175,7 @@ describe("Binding Coverage Gate", () => {
     const total = Object.values(domainRouteManifest).flat().length;
     // This number should be tracked — if it changes unexpectedly, investigate
     expect(total).toBeGreaterThan(100); // Sanity check
-    expect(total).toBeLessThan(600);    // Upper bound
+    expect(total).toBeLessThan(1000);   // Upper bound updated for full 13-domain parity (738 total)
   });
 
   it("No domain has zero views", () => {

@@ -14,6 +14,15 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
+vi.mock("@/lib/hooks/use-authenticated-user", () => ({
+  useAuthenticatedUser: () => ({ user: { tenantId: "tenant-1", workspaceId: "workspace-1", userId: "user-a" } }),
+}));
+vi.mock("@/lib/workbench/governed-capability-flow", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/workbench/governed-capability-flow")>();
+  const capabilities: never[] = [];
+  return { ...actual, useActivatedCapabilities: () => ({ capabilities, loading: false, error: null, refetch: vi.fn() }) };
+});
+
 import { CanonicalOperationalView } from "./canonical-operational-view";
 import type {
   AuthorizedSignal,
@@ -91,7 +100,24 @@ const tableView: ResolvedWorkView = {
   description: "Renewal pipeline",
 };
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+const pending = (plans: any[] = [], entityId = "ent-1") => ({
+  scope: { tenantId: "tenant-1", workspaceId: "workspace-1", principalId: "user-a" },
+  activeContext: { viewId: "renewals", entityId }, plans, truncated: false,
+});
+const savedPlan = (extra: Record<string, unknown> = {}) => ({
+  id: "saved-plan", capabilityId: "crm.account.update", provider: "salesforce", risk: "medium",
+  status: "pending_approval", canApprove: true, canCancel: true,
+  context: { viewId: "renewals", entityId: "ent-1" }, review: { description: "Saved business change" },
+  expiresAt: new Date(Date.now() + 60000).toISOString(), ...extra,
+});
+const mountAction = () => render(<CanonicalOperationalView view={tableView}
+  entities={[entity({ metadata: { capability_id: "crm.account.update" } })]} signals={[]}
+  provenance={provenance()} now={now} selectedId="ent-1" onSelect={() => {}} />);
+const readyReview = async () => {
+  await waitFor(() => expect(screen.getByRole("button", { name: "Review plan" }).hasAttribute("disabled")).toBe(false));
+  fireEvent.click(screen.getByRole("button", { name: "Review plan" }));
+};
 
 describe("CanonicalOperationalView", () => {
   it("renders the real readiness score and state — never a fabricated 100%", () => {
@@ -296,6 +322,7 @@ describe("CanonicalOperationalView", () => {
   it("proposes capability, approves server-issued plan ID, and verifies reconciled closure upon Approve & Execute", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
       const u = String(url);
+      if (u.includes("/capability-plans?")) return Response.json(pending());
       if (u.includes("/invoke")) {
         return {
           ok: true,
@@ -359,7 +386,7 @@ describe("CanonicalOperationalView", () => {
     );
 
     // Click "Review plan" to prepare plan and open review modal
-    fireEvent.click(screen.getByText("Review plan"));
+    await readyReview();
 
     // Modal opens with server-issued plan and Approve & Execute Plan button
     await waitFor(() => {
@@ -385,6 +412,7 @@ describe("CanonicalOperationalView", () => {
   it("proves canary execution probe via spine.proof.echo without mutating entity status", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
       const u = String(url);
+      if (u.includes("/capability-plans?")) return Response.json(pending());
       if (u.includes("/invoke")) {
         return {
           ok: true,
@@ -447,7 +475,7 @@ describe("CanonicalOperationalView", () => {
       />
     );
 
-    fireEvent.click(screen.getByText("Review plan"));
+    await readyReview();
 
     await waitFor(() => {
       expect(screen.getByText(/Canary Connectivity Verification/i)).toBeTruthy();
@@ -492,4 +520,62 @@ describe("CanonicalOperationalView", () => {
     // No invoke dispatch occurred
     expect(fetchMock).not.toHaveBeenCalled();
   });
+  it("restores the persisted review on reload without preparing or approving an action", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(pending([savedPlan()])));
+    const first = mountAction(); await readyReview();
+    await screen.findByText("Saved business change");
+    first.unmount(); mountAction(); await readyReview();
+    await screen.findByText("Saved business change");
+    expect(fetchMock.mock.calls).toHaveLength(2);
+    expect(fetchMock.mock.calls.every(([url, init]) => String(url).includes("/capability-plans?") && init?.method === "GET")).toBe(true);
+  });
+  it.each(["acknowledged", "lost_response"])("re-reads authority after %s instead of offering approval again", async (outcome) => {
+    let submitted = false;
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      if (String(url).includes("/approve")) {
+        submitted = true;
+        if (outcome === "lost_response") throw new Error("response lost after submit");
+        return Response.json({ acknowledged: true, status: "accepted", reconciled: false });
+      }
+      return Response.json(pending([savedPlan(submitted ? { status: "verification_pending", canApprove: false, canCancel: false } : {})]));
+    });
+    mountAction(); await readyReview();
+    fireEvent.click(await screen.findByRole("button", { name: "Approve & Execute Plan" }));
+    await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("/capability-plans?")).length).toBe(2));
+    const verification = await screen.findByRole("button", { name: "Verification pending" });
+    expect(verification.hasAttribute("disabled")).toBe(true);
+    expect(screen.queryByRole("button", { name: "Approve & Execute Plan" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancel pending action" })).toBeNull();
+    if (outcome === "lost_response") expect(screen.getAllByText(/Approval status could not be confirmed/).length).toBeGreaterThan(0);
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("/approve"))).toHaveLength(1);
+  });
+  it("keeps review open with its error when cancellation is not confirmed, and closes only on confirmed cancellation", async () => {
+    let cancelled = false, rejectCancel = true;
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      if (String(url).includes("/cancel")) {
+        if (rejectCancel) return Response.json({ message: "Cannot cancel" }, { status: 409 });
+        cancelled = true; return Response.json({ status: "cancelled", planId: "saved-plan" });
+      }
+      return Response.json(pending(cancelled ? [] : [savedPlan({ canApprove: false, canCancel: true })]));
+    });
+    mountAction(); await readyReview();
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel pending action" }));
+    await screen.findByRole("alert");
+    await screen.findByText("Saved business change");
+    expect(screen.getByRole("button", { name: "Approve & Execute Plan" }).hasAttribute("disabled")).toBe(true);
+    rejectCancel = false;
+    fireEvent.click(screen.getByRole("button", { name: "Cancel pending action" }));
+    await waitFor(() => expect(screen.queryByText("Saved business change")).toBeNull());
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("/approve") || String(url).includes("/invoke"))).toHaveLength(0);
+  });
+  it("removes saved review data after permission loss on return", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(pending([savedPlan()])));
+    mountAction(); await readyReview(); await screen.findByText("Saved business change");
+    fetchMock.mockImplementation(async () => Response.json({ error: "forbidden" }, { status: 403 }));
+    window.dispatchEvent(new Event("focus"));
+    await waitFor(() => expect(screen.queryByText("Saved business change")).toBeNull());
+    expect(await screen.findByRole("button", { name: "Retry saved actions" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Approve & Execute Plan" })).toBeNull();
+  });
+
 });

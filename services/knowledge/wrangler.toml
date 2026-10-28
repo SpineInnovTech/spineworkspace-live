@@ -38,12 +38,18 @@ database_id = "782ba037-7c68-4ac8-ad0a-9e7f2ceab63a"
 queue = "knowledge-ingest"
 max_batch_size = 10
 max_batch_timeout = 30
+max_retries = 3
+# Includes misrouted consolidation tasks; retain for reviewed operator replay.
+dead_letter_queue = "knowledge-ingest-dlq"
 
 # Memory Consolidator triage queue
 [[queues.consumers]]
 queue = "memory-consolidation-tasks"
 max_batch_size = 5
 max_batch_timeout = 60
+max_retries = 3
+# Dedicated terminal queue; provision before deployment. No automatic replay.
+dead_letter_queue = "memory-consolidation-tasks-dlq"
 
 [[queues.producers]]
 queue = "memory-consolidation-tasks"
@@ -100,21 +106,27 @@ account_id = "3b815e3cd31a7ce892c2c65ea8873387"
 [[env.test.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 [[env.test.kv_namespaces]]
 binding = "STATE"
-id = "e8662483a04f40d7b9361bff6a2cb726"
+id = "fce4ea12b2b548c5b32711364e2c5825"
 
 [[env.test.queues.consumers]]
 queue = "knowledge-ingest-test"
 max_batch_size = 10
 max_batch_timeout = 30
+max_retries = 3
+# Includes misrouted consolidation tasks; retain for reviewed operator replay.
+dead_letter_queue = "knowledge-ingest-dlq-test"
 
 [[env.test.queues.consumers]]
 queue = "memory-consolidation-tasks-test"
 max_batch_size = 5
 max_batch_timeout = 60
+max_retries = 3
+# Dedicated terminal queue; provision before deployment. No automatic replay.
+dead_letter_queue = "memory-consolidation-tasks-dlq-test"
 
 [[env.test.queues.producers]]
 queue = "memory-consolidation-tasks-test"
@@ -176,11 +188,17 @@ id = "7d886aa18c16450d91231d8fd54365c4"
 queue = "knowledge-ingest"
 max_batch_size = 10
 max_batch_timeout = 30
+max_retries = 3
+# Includes misrouted consolidation tasks; retain for reviewed operator replay.
+dead_letter_queue = "knowledge-ingest-dlq"
 
 [[env.prod.queues.consumers]]
 queue = "memory-consolidation-tasks"
 max_batch_size = 5
 max_batch_timeout = 60
+max_retries = 3
+# Dedicated terminal queue; provision before deployment. No automatic replay.
+dead_letter_queue = "memory-consolidation-tasks-dlq"
 
 [[env.prod.queues.producers]]
 queue = "memory-consolidation-tasks"

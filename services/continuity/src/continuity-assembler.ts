@@ -23,6 +23,8 @@ export interface ContinuityQuery {
   tenantId: string;
   userId?: string;
   role?: string; // department/role used to filter role-scoped memory
+  /** HTTP reads cannot infer authorization from the tenant-wide department. */
+  allowTenantRoleFallback?: boolean;
   scopes?: ContinuityScope[];
   limit?: number;
   entityId?: string;
@@ -403,7 +405,7 @@ export async function assembleContinuity(
 
   const role =
     (q.role ? q.role.toUpperCase() : undefined) ||
-    (typeof twinContext?.department === "string"
+    (q.allowTenantRoleFallback !== false && typeof twinContext?.department === "string"
       ? (twinContext.department as string).toUpperCase()
       : null);
 

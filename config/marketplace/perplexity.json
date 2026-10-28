@@ -9,7 +9,7 @@
     "transport": "streamable-http",
     "authentication": {
       "type": "oauth",
-      "authorization_server": "https://mcp.spineworkspace.com/.well-known/oauth-authorization-server"
+      "authorization_server": "https://auth.spineworkspace.com/.well-known/oauth-authorization-server"
     }
   },
   "surface": "Spine Network MCP — single tool surface: spine.query, spine.search, entity.get, connectors.status, inbox.list, twin.ask (governed business verbs) + get_my_continuity, get_active_context, store_in_spine proposals (governed continuity)",

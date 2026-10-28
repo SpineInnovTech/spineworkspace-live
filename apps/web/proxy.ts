@@ -105,27 +105,14 @@ export async function proxy(request: NextRequest) {
         request.headers.get("cookie")?.includes("iw_qa=true"));
 
     if (!isQaMode) {
-      // Onboarding gate: fail-closed redirect (HTTP 307) to /onboarding when unauthenticated
-      // or when the signed iw_onboarding cookie is missing, invalid, or incomplete.
-      const strictOnboarding = process.env.IW_WORK_ENTRY_STRICT_ONBOARDING !== "false";
-      if (strictOnboarding) {
-        const onboardingCookie = request.cookies.get(ONBOARDING_COOKIE)?.value;
-        const onboardingState = await decodeOnboardingState(onboardingCookie);
-        if (!onboardingState || !onboardingState.completed) {
-          const url = request.nextUrl.clone();
-          url.pathname = "/onboarding";
-          url.search = `?next=${encodeURIComponent(pathname + search)}`;
-          return tag(NextResponse.redirect(url));
-        }
-      }
-
-      // Session gate: when the identity authority is configured, guarded
-      // surfaces require a session credential (iw_session platform cookie or
-      // the Descope DS cookie). Authorization headers on document requests are
-      // not expected but accepted. Development preview may omit Descope, but
-      // production never bypasses the session gate if configuration is absent.
+      // 1. Session gate: evaluate FIRST.
+      // When the identity authority is configured (production, test, or Descope project set),
+      // guarded surfaces require a session credential (iw_session platform cookie or the Descope DS cookie).
+      // Unauthenticated requests fail closed with a redirect (HTTP 307) to /login?next=... (never /onboarding).
       const identityConfigured =
-        process.env.NODE_ENV === "production" || Boolean(process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID);
+        process.env.NODE_ENV === "production" ||
+        process.env.NODE_ENV === "test" ||
+        Boolean(process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID);
       const hasSession = Boolean(
         request.cookies.get("iw_session")?.value ||
           request.cookies.get("DS")?.value ||
@@ -136,6 +123,22 @@ export async function proxy(request: NextRequest) {
         url.pathname = "/login";
         url.search = `?next=${encodeURIComponent(pathname + search)}`;
         return tag(NextResponse.redirect(url));
+      }
+
+      // 2. Onboarding gate: evaluate SECOND (only for authenticated principals).
+      // A verified profile can enter an empty workspace while organization setup
+      // remains pending. Legacy completed cookies remain compatible; neither
+      // cookie field grants membership or certifies current schema readiness.
+      const strictOnboarding = process.env.IW_WORK_ENTRY_STRICT_ONBOARDING !== "false";
+      if (strictOnboarding) {
+        const onboardingCookie = request.cookies.get(ONBOARDING_COOKIE)?.value;
+        const onboardingState = await decodeOnboardingState(onboardingCookie);
+        if (!onboardingState || (!onboardingState.profileReady && !onboardingState.completed)) {
+          const url = request.nextUrl.clone();
+          url.pathname = "/onboarding";
+          url.search = `?next=${encodeURIComponent(pathname + search)}`;
+          return tag(NextResponse.redirect(url));
+        }
       }
     }
   }

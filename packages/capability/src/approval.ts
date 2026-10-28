@@ -9,7 +9,7 @@
 
 import type { ActorContext } from "./contracts";
 import type { GovernanceDecision, PolicySnapshot } from "./governance";
-import { canApprove, isDecisionExpired } from "./governance";
+import { canApprove, isDecisionExpired, hashPolicySnapshot } from "./governance";
 import { canonicalize, timingSafeEqual, toHex } from "./canonical-json";
 
 export interface ApprovalTokenClaims {
@@ -39,6 +39,7 @@ export interface ApprovalToken {
 export type ApprovalFailureCode =
   | "decision_not_approval_required"
   | "decision_expired"
+  | "policy_changed"
   | "approver_not_authorized"
   | "malformed_token"
   | "bad_signature"
@@ -167,6 +168,11 @@ export async function issueApprovalToken(input: IssueApprovalInput): Promise<App
   if (input.approver.workspaceId !== input.decision.workspaceId) {
     throw new ApprovalError("workspace_mismatch", "Approver belongs to a different workspace");
   }
+  if (input.policy.tenantId !== input.decision.tenantId ||
+      input.policy.id !== input.decision.policySnapshotId ||
+      input.decision.policySnapshotHash !== await hashPolicySnapshot(input.policy)) {
+    throw new ApprovalError("policy_changed", "Policy changed or legacy decision must be prepared again");
+  }
   if (!canApprove(input.approver, input.policy)) {
     throw new ApprovalError(
       "approver_not_authorized",
@@ -202,6 +208,8 @@ export async function issueApprovalToken(input: IssueApprovalInput): Promise<App
 }
 
 export interface VerifyApprovalInput {
+  /** Trusted runtime check after signature/claims validation, before consuming the token. */
+  readonly beforeConsume?: (claims: ApprovalTokenClaims) => Promise<void>;
   readonly token: string;
   readonly secret: string;
   readonly decision: GovernanceDecision;
@@ -233,7 +241,8 @@ export async function verifyApprovalToken(
 
   const claims = decodeClaims(encoded);
 
-  if (new Date(claims.expiresAt).getTime() <= now.getTime()) {
+  const expiresAt = new Date(claims.expiresAt).getTime();
+  if (!Number.isFinite(expiresAt) || !Number.isFinite(now.getTime()) || expiresAt <= now.getTime()) {
     throw new ApprovalError("token_expired", "Approval token has expired");
   }
   if (claims.governanceDecisionId !== input.decision.id) {
@@ -262,6 +271,12 @@ export async function verifyApprovalToken(
   }
   if (claims.connectionId !== input.connectionId) {
     throw new ApprovalError("connection_mismatch", "Approval token connection mismatch");
+  }
+
+  await input.beforeConsume?.(claims);
+  // Fresh service checks may take time; a token may expire while they run.
+  if (expiresAt <= (input.now ?? new Date()).getTime()) {
+    throw new ApprovalError("token_expired", "Approval token expired during authority verification");
   }
 
   const consumed = await input.replayStore.consume(

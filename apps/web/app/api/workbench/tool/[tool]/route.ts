@@ -11,6 +11,7 @@ import { bearerFromRequestHeaders } from "@/lib/session";
 import { getCorrelationId } from "@/lib/trace";
 import { resolveCapabilityActor } from "@/lib/capability/actor";
 import { fetchAuthoritativeInboxItems } from "@/lib/capability/authority-store";
+import { parseInboxAction } from "@/lib/inbox-action";
 
 export const dynamic = "force-dynamic";
 
@@ -63,6 +64,26 @@ export async function POST(
     return NextResponse.json({ error: "authentication_required" }, { status: 401 });
   }
 
+  // A bearer being present is not authorization. Resolve tenant and workspace
+  // before any MCP call or privileged local Inbox read, with or without a bridge secret.
+  let actor: Awaited<ReturnType<typeof resolveCapabilityActor>>;
+  try {
+    actor = await resolveCapabilityActor(request);
+  } catch {
+    return NextResponse.json({ error: "identity_unavailable" }, { status: 503 });
+  }
+  if (!actor) {
+    return NextResponse.json({ error: "authentication_required" }, { status: 401 });
+  }
+  const requestedTenant = request.headers.get("x-tenant-id");
+  const requestedWorkspace = request.headers.get("x-workspace-id");
+  if ((requestedTenant && requestedTenant !== actor.tenantId) ||
+      (requestedWorkspace && requestedWorkspace !== actor.workspaceId)) {
+    return NextResponse.json({ error: "scope_access_denied" }, { status: 403 });
+  }
+  const tenantId = actor.tenantId;
+  const workspaceId = actor.workspaceId;
+
   let payload: Record<string, unknown> = {};
   try {
     const raw = await request.json();
@@ -73,20 +94,28 @@ export async function POST(
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
 
+  const inboxStatus = payload.status === "unread" || payload.status === "read" ? payload.status : "all";
+  const inboxResponse = async (signalItems: Record<string, unknown>[], signalsAvailable: boolean) => {
+    const unavailableSources: Array<"email" | "signals"> = signalsAvailable ? [] : ["signals"];
+    let emailItems: Record<string, unknown>[] = [];
+    try { emailItems = await fetchAuthoritativeInboxItems(tenantId, inboxStatus); }
+    catch { unavailableSources.push("email"); }
+    if (unavailableSources.length === 2) {
+      return NextResponse.json({ error: "inbox_unavailable", unavailableSources }, { status: 503 });
+    }
+    const visibleSignals = signalItems.filter((item) => inboxStatus === "all" ||
+      (inboxStatus === "unread" ? item.read === false : item.read === true));
+    const items = [...emailItems, ...visibleSignals];
+    return NextResponse.json({ items, total: items.length, ...(unavailableSources.length ? { unavailableSources } : {}) });
+  };
+
   const correlationId = request.headers.get("x-correlation-id") || getCorrelationId();
   const mcpPoolUrl = getMcpPoolUrl();
 
   let outgoingBearer = bearer;
   const mcpSecret = process.env.OAUTH_HS256_SECRET;
   if (mcpSecret) {
-    try {
-      const actor = await resolveCapabilityActor(request);
-      if (actor) {
-        outgoingBearer = `Bearer ${mintMcpBridgeToken(actor, mcpSecret)}`;
-      }
-    } catch {
-      // Proceed with incoming bearer if actor resolution fails
-    }
+    outgoingBearer = `Bearer ${mintMcpBridgeToken(actor, mcpSecret)}`;
   }
 
   const headers: Record<string, string> = {
@@ -94,10 +123,8 @@ export async function POST(
     "Content-Type": "application/json",
     "x-correlation-id": correlationId,
   };
-  const tenantId = request.headers.get("x-tenant-id");
-  if (tenantId) headers["x-tenant-id"] = tenantId;
-  const workspaceId = request.headers.get("x-workspace-id");
-  if (workspaceId) headers["x-workspace-id"] = workspaceId;
+  headers["x-tenant-id"] = tenantId;
+  headers["x-workspace-id"] = workspaceId;
 
   // 1. Attempt MCP JSON-RPC 2.0 tools/call against the MCP server root
   const toolRpcMap: Record<string, { rpcName: string; rpcArgs: Record<string, unknown> }> = {
@@ -143,10 +170,6 @@ export async function POST(
       });
 
       if (rpcResponse.status === 401 || rpcResponse.status === 403) {
-        if (tool === "inbox.list") {
-          const emailItems = tenantId ? await fetchAuthoritativeInboxItems(tenantId) : [];
-          return NextResponse.json({ items: emailItems, total: emailItems.length }, { status: 200 });
-        }
         const errorData = await rpcResponse.json().catch(() => ({ error: "unauthorized" }));
         return NextResponse.json(errorData, { status: rpcResponse.status });
       }
@@ -154,9 +177,15 @@ export async function POST(
       if (rpcResponse.ok) {
         const rpcData = (await rpcResponse.json()) as {
           jsonrpc?: string;
-          result?: { content?: Array<{ type?: string; text?: string }> };
+          result?: { isError?: boolean; content?: Array<{ type?: string; text?: string }> };
           error?: { code?: number; message?: string };
         };
+
+        // MCP tool denials can be carried in an HTTP 200 envelope. They must
+        // not turn into a privileged Inbox read or a second transport attempt.
+        if (rpcData.result?.isError || (rpcData.error && rpcData.error.code !== -32601)) {
+          return NextResponse.json({ error: "tool_call_failed" }, { status: 502 });
+        }
 
         if (rpcData.result?.content?.[0]?.text) {
           let parsed: any;
@@ -172,13 +201,17 @@ export async function POST(
               : Array.isArray(parsed)
               ? parsed
               : [];
-            const signalItems = rawSignals.map((s: any) => ({
-              id: String(s.id || s.signal_id || `sig_${Math.random().toString(36).slice(2, 9)}`),
+            const signalItems = rawSignals.filter((s: any) => s && typeof s === "object" &&
+              (typeof s.id === "string" && s.id.trim() || typeof s.signal_id === "string" && s.signal_id.trim()))
+              .map((s: any) => ({
+              governance_prepare: parseInboxAction(s.governance_prepare),
+              id: String(s.id || s.signal_id),
               source: s.source_type === "email" ? "email" : "signal",
               sender: String(s.source || s.department || "System Signal"),
               subject: String(s.title || s.name || s.signal_type || "Business Signal"),
               preview: String(s.summary || s.description || s.message || ""),
-              timestamp: String(s.created_at || s.timestamp || new Date().toISOString()),
+              timestamp: String(s.created_at || s.timestamp || ""),
+              ...(typeof s.read === "boolean" ? { read: s.read } : {}),
               urgency:
                 s.severity === "critical" || s.severity === "urgent"
                   ? "urgent"
@@ -196,10 +229,7 @@ export async function POST(
                 : [],
             }));
 
-            // Include authoritative ingested emails/inbox items from Spine
-            const emailItems = tenantId ? await fetchAuthoritativeInboxItems(tenantId) : [];
-            const items = [...emailItems, ...signalItems];
-            return NextResponse.json({ items, total: items.length }, { status: 200 });
+            return inboxResponse(signalItems, true);
           }
 
           if (tool === "memory.read") {
@@ -270,16 +300,15 @@ export async function POST(
       body: JSON.stringify(payload),
       cache: "no-store",
     });
-    if ((response.status === 401 || response.status === 403) && tool === "inbox.list") {
-      const emailItems = tenantId ? await fetchAuthoritativeInboxItems(tenantId) : [];
-      return NextResponse.json({ items: emailItems, total: emailItems.length }, { status: 200 });
+    if (response.status === 401 || response.status === 403) {
+      const errorData = await response.json().catch(() => ({ error: "unauthorized" }));
+      return NextResponse.json(errorData, { status: response.status });
     }
     const data = await response.json();
     return NextResponse.json(data, { status: response.status });
   } catch (error) {
     if (tool === "inbox.list") {
-      const emailItems = tenantId ? await fetchAuthoritativeInboxItems(tenantId) : [];
-      return NextResponse.json({ items: emailItems, total: emailItems.length }, { status: 200 });
+      return inboxResponse([], false);
     }
     console.error("[Workbench Tool BFF] Error:", error);
     return NextResponse.json({ error: "tool_call_unavailable" }, { status: 502 });

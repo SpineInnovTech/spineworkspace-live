@@ -15,18 +15,14 @@ import {
   Calendar,
   Clock,
   ExternalLink,
-  FileCheck,
   FileText,
-  ShieldCheck,
   Sparkles,
   Target,
   User,
   X,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import type {
   AuthorizedProjectionPayload,
-  AuthorizedProposal,
 } from "@/components/projections/domain-view-shell";
 import type { ContextActionOwner } from "@/components/context-actions/context-action-slot";
 
@@ -98,13 +94,13 @@ export function WorkContextRail({
         <div className="flex items-center justify-between">
           <h2
             id="business-context-heading"
-            className="text-xs font-semibold uppercase tracking-wider text-[#6B7C93] dark:text-muted-foreground"
+            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
           >
             Business Context
           </h2>
           <a
             href="/workspace/home"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#0176D3] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#0176D3] hover:underline dark:text-blue-300"
           >
             View goal →
           </a>
@@ -116,7 +112,7 @@ export function WorkContextRail({
               <Target className="size-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-medium text-[#6B7C93] dark:text-muted-foreground">Related goal</p>
+              <p className="text-[11px] font-medium text-muted-foreground">Related goal</p>
               <h3 className="text-sm font-semibold text-[#032D60] dark:text-foreground">{goalTitle}</h3>
               <p className="mt-1 text-xs leading-relaxed text-[#425466] dark:text-muted-foreground">
                 {goalDescription}
@@ -130,7 +126,7 @@ export function WorkContextRail({
       <section aria-labelledby="key-details-heading" className="space-y-2.5">
         <h2
           id="key-details-heading"
-          className="text-xs font-semibold uppercase tracking-wider text-[#6B7C93] dark:text-muted-foreground"
+          className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
         >
           Key details
         </h2>
@@ -171,14 +167,14 @@ export function WorkContextRail({
         <div className="flex items-center justify-between">
           <h2
             id="evidence-heading"
-            className="text-xs font-semibold uppercase tracking-wider text-[#6B7C93] dark:text-muted-foreground"
+            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
           >
             Evidence
           </h2>
           <button
             type="button"
             onClick={() => setEvidenceModalOpen(true)}
-            className="text-xs font-medium text-[#0176D3] hover:underline"
+            className="text-xs font-medium text-[#0176D3] hover:underline dark:text-blue-300"
           >
             View all →
           </button>
@@ -240,15 +236,7 @@ export function WorkContextRail({
           <div className="mt-4 flex flex-col gap-2">
             <button
               type="button"
-              onClick={() => {
-                if (pendingProposal && onApproveProposal) {
-                  onApproveProposal(pendingProposal.id, {
-                    kind: pendingProposal.owner.kind,
-                    id: pendingProposal.owner.id,
-                  } as ContextActionOwner);
-                }
-                setReviewModalOpen(true);
-              }}
+              onClick={() => setReviewModalOpen(true)}
               className="inline-flex min-h-9 w-full items-center justify-center rounded-lg bg-[#0176D3] px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5CAB]"
             >
               Review plan
@@ -280,7 +268,7 @@ export function WorkContextRail({
 
       {/* ── Section 5: Verified Outcome ───────────────────────── */}
       <section aria-label="Verified outcome" className="mt-auto border-t border-[#E8E8E9] pt-4 dark:border-border">
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#6B7C93] dark:text-muted-foreground">
+        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           <Clock aria-hidden="true" className="size-3.5" />
           Verified outcome
         </p>

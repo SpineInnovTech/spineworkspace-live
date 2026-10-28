@@ -73,7 +73,7 @@ service = "pipeline-test"
 [[env.test.d1_databases]]
 binding = "DB"
 database_name = "spineworkspace-spine-test"
-database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+database_id = "6d70293f-713a-4545-98be-0f45a3b339d4"
 
 [[env.test.queues.producers]]
 binding = "TASKS_QUEUE"
@@ -90,6 +90,12 @@ max_batch_timeout = 30
 # ═══════════════════════════════════════════════
 [env.prod]
 name = "spineworkspace-continuity"
+
+[env.prod.vars]
+ENVIRONMENT = "production"
+DEFAULT_TTL_DAYS = "7"
+MAX_EVENTS_PER_SESSION = "1000"
+CHECKPOINT_INTERVAL = "50"
 
 # Cron + consumer stay on legacy integratewise-continuity during the
 # migration window: account is at the 5-cron cap and two consumers on

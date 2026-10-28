@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, afterEach } from "vitest";
+import { describe, expect, it, vi, afterEach, beforeEach } from "vitest";
 import { installActorGatewayDouble } from "@/lib/capability/test-actor-gateway";
 import { encodeOnboardingState } from "@/lib/onboarding/server-state";
 import {
@@ -18,8 +18,10 @@ async function onboardingCookie(role = "Owner") {
 }
 
 describe("Capability Plan BFF Route", () => {
+  beforeEach(() => { vi.stubEnv("GOVERN_SERVICE_SECRET", ""); vi.stubEnv("GOVERN_URL", "https://govern.test"); });
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it("returns 401 when no session is present", async () => {
@@ -63,7 +65,7 @@ describe("Capability Plan BFF Route", () => {
     await saveExecutionPlan({
       id: planId,
       tenantId: "tenant_test",
-      workspaceId: "ws_default",
+      workspaceId: "tenant_test",
       actorId: "actor_mcp",
       capabilityId: "communication:email:send",
       toolCapabilityId: "gmail.send_message",
@@ -77,9 +79,11 @@ describe("Capability Plan BFF Route", () => {
       {
         id: decisionId,
         decision: "approval_required",
+        workspaceId: "tenant_test",
+        executionPlanId: planId,
         reasons: ["External communication requires human authorization"],
         riskScore: 60,
-      },
+      } as any,
       "tenant_test"
     );
 
@@ -99,4 +103,66 @@ describe("Capability Plan BFF Route", () => {
     expect(body.decision.id).toBe(decisionId);
     expect(body.decision.decision).toBe("approval_required");
   });
+  const preparedPlan = (workspaceId: string | undefined = "tenant_test", id = "xpl_scope") => ({
+    id, tenantId: "tenant_test", workspaceId: workspaceId as string, actorId: "actor_mcp",
+    capabilityId: "crm.account.update", toolCapabilityId: "salesforce.account.update@1", connectionId: "conn_scope",
+    idempotencyKey: "idem_scope", normalizedInput: { industry: "Renewal" },
+  });
+  const read = async (query: string) => GET(new Request(`https://app.spineworkspace.com/api/capability/plan?${query}`, {
+    headers: { cookie: await onboardingCookie("Owner") },
+  }) as any);
+
+  it.each([401, 403, 404])("preserves remote %s even when a scoped cached plan exists", async (status) => {
+    await saveExecutionPlan(preparedPlan());
+    vi.stubEnv("GOVERN_SERVICE_SECRET", "test-govern-secret");
+    installActorGatewayDouble(vi.fn(async () => Response.json({ error: "denied" }, { status })));
+    const response = await read("id=xpl_scope");
+    expect(response.status).toBe(status);
+    expect(await response.json()).not.toHaveProperty("plan");
+  });
+
+  it.each(["workspace-other", ""])("denies local plan with unowned or missing workspace %s", async (workspace) => {
+    installActorGatewayDouble(vi.fn());
+    await saveExecutionPlan(preparedPlan(workspace));
+    const response = await read("id=xpl_scope");
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: "plan_access_denied" });
+  });
+
+  it("checks remote plan scope instead of trusting an OK status", async () => {
+    vi.stubEnv("GOVERN_SERVICE_SECRET", "test-govern-secret");
+    installActorGatewayDouble(vi.fn(async () => Response.json({ found: true, plan: preparedPlan("workspace-other") })));
+    const response = await read("id=xpl_scope");
+    expect(response.status).toBe(403);
+    expect(await response.json()).not.toHaveProperty("plan");
+  });
+
+  it.each([
+    { workspaceId: "workspace-other", executionPlanId: "xpl_scope" },
+    { workspaceId: "tenant_test", executionPlanId: "xpl_different" },
+    { workspaceId: undefined, executionPlanId: "xpl_scope" },
+  ])("refuses a mismatched decision authority %j", async (authority) => {
+    installActorGatewayDouble(vi.fn());
+    await saveExecutionPlan(preparedPlan());
+    await saveGovernanceDecision({ id: "gdc_scope", decision: "approval_required", ...authority } as any, "tenant_test");
+    const response = await read("id=xpl_scope&decision=gdc_scope");
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: "plan_decision_authority_mismatch" });
+  });
+
+  it.each(["", "   ", "not-a-url", "file:///tmp/govern"])("requires an explicit valid Govern endpoint before sending service credentials: %s", async (endpoint) => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("VITEST", "");
+    vi.stubEnv("GOVERN_SERVICE_SECRET", "test-service-assertion");
+    vi.stubEnv("GOVERN_URL", endpoint);
+    const remote = vi.fn();
+    installActorGatewayDouble(remote);
+    const response = await GET(new Request("https://app.spineworkspace.com/api/capability/plan?id=xpl_target", {
+      headers: { cookie: await onboardingCookie("Owner") },
+    }) as any);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ error: "governance_endpoint_unconfigured" });
+    expect(remote).not.toHaveBeenCalled();
+  });
+
 });

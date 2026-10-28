@@ -211,7 +211,7 @@ export function mountGoalsNeonRoutes(app: Hono) {
 
       await ensureDefaultObjective(sql, tenantId, actorId, nextVersion);
       await bootstrapDefaultGoalMeasurement(
-        sql,
+        async (strings, ...values) => Array.from(await sql(strings, ...(values as never[]))),
         tenantId,
         actorId,
         nextVersion,
@@ -288,14 +288,14 @@ export function mountGoalsNeonRoutes(app: Hono) {
         ? ((await sql`
             SELECT g.*, o.title AS objective_title
             FROM spine.organization_goals g
-            JOIN spine.organization_objectives o ON o.objective_id = g.objective_id
+            JOIN spine.organization_objectives o ON o.objective_id = g.objective_id AND o.tenant_id = g.tenant_id
             WHERE g.tenant_id = ${tenantId} AND g.account_id = ${accountId}
             ORDER BY g.updated_at DESC
           `) as Record<string, unknown>[])
         : ((await sql`
             SELECT g.*, o.title AS objective_title
             FROM spine.organization_goals g
-            JOIN spine.organization_objectives o ON o.objective_id = g.objective_id
+            JOIN spine.organization_objectives o ON o.objective_id = g.objective_id AND o.tenant_id = g.tenant_id
             WHERE g.tenant_id = ${tenantId}
             ORDER BY g.updated_at DESC
             LIMIT 100
@@ -324,16 +324,26 @@ export function mountGoalsNeonRoutes(app: Hono) {
         ? sql`
             SELECT e.*, g.title AS goal_title, g.account_id
             FROM spine.goal_evaluations e
-            JOIN spine.organization_goals g ON g.goal_id = e.goal_id
+            JOIN spine.organization_goals g ON g.goal_id = e.goal_id AND g.tenant_id = e.tenant_id AND g.version = e.goal_version
+            JOIN spine.goal_metric_targets t ON t.target_id = e.target_id AND t.tenant_id = e.tenant_id
+              AND t.goal_id = e.goal_id AND t.goal_version = e.goal_version AND t.effective_version = e.target_version
+            LEFT JOIN spine.metric_observations o ON o.observation_id = e.observation_id AND o.tenant_id = e.tenant_id
+              AND o.goal_id = e.goal_id AND o.metric_id = t.metric_id AND o.definition_version = t.definition_version
             WHERE e.tenant_id = ${tenantId} AND g.account_id = ${accountId}
-            ORDER BY e.evaluated_at DESC LIMIT 50
+              AND (e.observation_id IS NULL OR o.observation_id IS NOT NULL)
+            ORDER BY COALESCE(o.calculated_at, e.evaluated_at) DESC, e.evaluated_at DESC, e.evaluation_id DESC LIMIT 50
           `
         : sql`
             SELECT e.*, g.title AS goal_title, g.account_id
             FROM spine.goal_evaluations e
-            JOIN spine.organization_goals g ON g.goal_id = e.goal_id
+            JOIN spine.organization_goals g ON g.goal_id = e.goal_id AND g.tenant_id = e.tenant_id AND g.version = e.goal_version
+            JOIN spine.goal_metric_targets t ON t.target_id = e.target_id AND t.tenant_id = e.tenant_id
+              AND t.goal_id = e.goal_id AND t.goal_version = e.goal_version AND t.effective_version = e.target_version
+            LEFT JOIN spine.metric_observations o ON o.observation_id = e.observation_id AND o.tenant_id = e.tenant_id
+              AND o.goal_id = e.goal_id AND o.metric_id = t.metric_id AND o.definition_version = t.definition_version
             WHERE e.tenant_id = ${tenantId}
-            ORDER BY e.evaluated_at DESC LIMIT 50
+              AND (e.observation_id IS NULL OR o.observation_id IS NOT NULL)
+            ORDER BY COALESCE(o.calculated_at, e.evaluated_at) DESC, e.evaluated_at DESC, e.evaluation_id DESC LIMIT 50
           `;
 
       const evaluations = (await evalSql) as Record<string, unknown>[];

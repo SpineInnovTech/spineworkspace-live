@@ -8,7 +8,9 @@
  * closes the review gap where ingestWork had no caller in index.ts.
  */
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { createWorkRetryDatabase } from "./canonical/work-retry-test-fixtures";
 
 // ── Mocks: stub the sub-services the consolidator imports ───────────────────
 const { normalizerFetch, normalizerQueue, spineFetch } = vi.hoisted(() => ({
@@ -32,11 +34,19 @@ vi.mock("./spine/index", () => ({
 
 // ── Mock the Neon client: capture every SQL statement ───────────────────────
 const sqlCalls: string[] = [];
+let workFence = { write_revision: 0, write_intent_id: null as string | null };
+const retryFixtures: ReturnType<typeof createWorkRetryDatabase>[] = [];
 vi.mock("@neondatabase/serverless", () => ({
   neon: () => {
     const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
       const sql = strings.join("?").replace(/\s+/g, " ").trim();
       sqlCalls.push(sql);
+      if (sql.includes("INSERT INTO spine.work_records")) {
+        workFence = {
+          write_revision: Number(values.at(-2)),
+          write_intent_id: values.at(-1) as string | null,
+        };
+      }
       // Lookup signal_id from kpi_signal_links by work_id
       if (/SELECT signal_id FROM spine\.kpi_signal_links/i.test(sql)) {
         const workId = values[1];
@@ -50,8 +60,8 @@ vi.mock("@neondatabase/serverless", () => ({
         return Promise.resolve([{ entity_id: "acct-test", entity_type: "account" }] as any[]);
       }
       // Readback verification (durable Work recovery): confirm the row exists.
-      if (/SELECT \w+_id FROM spine\.\w+_records/i.test(sql)) {
-        return Promise.resolve([{ work_id: String(values[0] ?? "row") }] as any[]);
+      if (/SELECT \w+_id, write_revision, write_intent_id FROM spine\.\w+_records/i.test(sql)) {
+        return Promise.resolve([{ work_id: String(values[0] ?? "row"), ...workFence }] as any[]);
       }
       return Promise.resolve([] as any[]);
     };
@@ -67,10 +77,26 @@ import pipeline from "./index";
 const ctx: ExecutionContext = { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as any;
 
 function makeEnv(overrides: Record<string, unknown> = {}) {
+  const retry = createWorkRetryDatabase();
+  retryFixtures.push(retry);
   return {
     DATABASE_URL: "postgres://mock",
+    // Exercise Work intent SQL on actual migrations; unrelated cache tables
+    // retain this handler suite's original non-persistent fixture behavior.
     CACHE_DB: {
-      prepare: () => ({ bind: () => ({ run: async () => ({}) }) }),
+      ...retry.d1,
+      prepare(sql: string) {
+        if (sql.includes("pipeline_work_")) return retry.d1.prepare(sql);
+        const stub = {
+          bind(..._values: unknown[]) {
+            return stub;
+          },
+          run: async () => ({}),
+          first: async () => null,
+          all: async () => ({ results: [] }),
+        };
+        return stub;
+      },
     },
     CACHE: { put: async () => undefined },
     CANONICAL_SPINE_DB: undefined,
@@ -79,6 +105,9 @@ function makeEnv(overrides: Record<string, unknown> = {}) {
 }
 
 describe("Pipeline handler: Work promotion (G-20)", () => {
+  afterEach(() => {
+    for (const fixture of retryFixtures.splice(0)) fixture.database.close();
+  });
   beforeEach(() => {
     vi.clearAllMocks();
     sqlCalls.length = 0;
@@ -273,19 +302,24 @@ describe("Pipeline handler: Work verification & closed-loop reconciliation (FEAT
 
     // SQL verification: kpi_signal_links updated to 'verified'
     expect(
-      sqlCalls.some(
-        (q) => q.includes("kpi_signal_links") && q.includes("chain_state = 'verified'")
-      )
+      sqlCalls.some((q) => q.includes("kpi_signal_links") && q.includes("chain_state = 'verified'"))
     ).toBe(true);
 
-    // Queue verification: reconciliation_completed notification emitted
-    expect(queueSend).toHaveBeenCalledTimes(1);
+    // Reconciliation refreshes both KPIs and goals for the verified account.
+    expect(queueSend).toHaveBeenCalledTimes(2);
     expect(queueSend).toHaveBeenCalledWith(
       expect.objectContaining({
         event_type: "kpi_evaluation_requested",
         tenantId: "tenant-1",
         trigger: "reconciliation_completed",
         correlationId: "reconcile:sig-renewal-risk-001",
+      })
+    );
+    expect(queueSend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event_type: "goal_remeasurement_requested",
+        tenantId: "tenant-1",
+        reason: "reconciliation",
       })
     );
   });
@@ -319,9 +353,7 @@ describe("Pipeline handler: Work verification & closed-loop reconciliation (FEAT
     expect(body.source_signal_id).toBe("sig-gw-normalized-001");
     expect(body.chain_state).toBe("verified");
     expect(
-      sqlCalls.some(
-        (q) => q.includes("kpi_signal_links") && q.includes("chain_state = 'verified'")
-      )
+      sqlCalls.some((q) => q.includes("kpi_signal_links") && q.includes("chain_state = 'verified'"))
     ).toBe(true);
   });
 
@@ -358,9 +390,9 @@ describe("Pipeline handler: Work verification & closed-loop reconciliation (FEAT
     expect(body.chain_state).toBe("verified");
 
     // SQL query to kpi_signal_links was made
-    expect(
-      sqlCalls.some((q) => q.includes("SELECT signal_id FROM spine.kpi_signal_links"))
-    ).toBe(true);
+    expect(sqlCalls.some((q) => q.includes("SELECT signal_id FROM spine.kpi_signal_links"))).toBe(
+      true
+    );
 
     // Queue was notified with resolved signal_id
     expect(queueSend).toHaveBeenCalledWith(

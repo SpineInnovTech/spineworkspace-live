@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   resolved: true,
   profileState: undefined as undefined | "loading" | "ready" | "denied" | "unavailable",
   membershipRole: "owner",
+  domain: "founder",
   accessibleDomains: [] as string[],
 }));
 vi.mock("next/navigation", () => ({
@@ -32,11 +33,11 @@ vi.mock("@/lib/hooks/use-authenticated-user", async (importOriginal) => ({
 }));
 vi.mock("@/components/providers/department-provider", () => ({
   useDepartment: () => ({
-    department: { slug: "founder", name: "Founder", color: "#0176d3" },
+    department: { slug: state.domain, name: "Founder", color: "#0176d3" },
     isDepartmentResolved: state.resolved,
     profileState: state.profileState,
     profile: state.resolved ? {
-      projectionId: "founder",
+      projectionId: state.domain,
       navigation: {
         common: [
           { id: "home", label: "Home", href: "/workspace/home", group: "home" },
@@ -53,6 +54,8 @@ vi.mock("@/components/providers/department-provider", () => ({
 
 afterEach(() => {
   cleanup();
+  state.domain = "founder";
+  state.pathname = "/workspace/work/founder/dashboard";
   state.resolved = true;
   state.profileState = undefined;
   state.membershipRole = "owner";
@@ -81,8 +84,8 @@ describe("option-1 navigation", () => {
   it("lets users quiet a navigation group without losing its destinations", () => {
     render(<IASidebar variant="legacy" />);
     expect(screen.getByText("SpineWorkspace")).toBeTruthy();
-    expect(screen.getByText("by Spine InnovLabs")).toBeTruthy();
-    expect(screen.queryByText(/InnovTech/)).toBeNull();
+    expect(screen.getByText("by Spine InnovTech")).toBeTruthy();
+    expect(screen.queryByText(/InnovLabs/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Collapse My Work" }));
     expect(screen.queryByRole("link", { name: "Inbox" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Expand My Work" }));
@@ -206,5 +209,19 @@ describe("Canonical Sidebar IA v3 default", () => {
 
     expect(screen.getByRole("link", { name: "Sales" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Founder" })).toBeTruthy();
+  });
+});
+
+describe("explicit workbench menu selection", () => {
+  it.each(["operations", "ops", "personal"])("keeps %s native navigation without borrowing Founder Ops", (domain) => {
+    state.domain = domain;
+    state.pathname = `/workspace/work/${domain}/dashboard`;
+    state.accessibleDomains = ["founderops", domain];
+    render(<IASidebar />);
+    const targets = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+    expect(targets).not.toContain("/workspace/work/founderops/command-center");
+    expect(targets).not.toContain("/workspace/work/founderops/team/initiatives");
+    expect(targets).toContain(`/workspace/work/${domain}/dashboard`);
+    expect(screen.getByRole("link", { name: "My Twin" }).getAttribute("href")).toBe(`/workspace/twin?projection=${domain}`);
   });
 });

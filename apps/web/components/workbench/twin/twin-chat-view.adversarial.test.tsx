@@ -4,7 +4,7 @@ import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TwinChatView } from "./twin-chat-view";
 import { TwinToolDrawer, MCP_29_TOOLS_CATALOG } from "./twin-tool-drawer";
-import { TwinIntentComposer } from "./twin-intent-composer";
+import { TwinIntentComposer, type ContextItemOption } from "./twin-intent-composer";
 import { CANONICAL_29_MCP_TOOLS } from "@/lib/agents/role-domain-provisioner";
 
 vi.mock("@/lib/hooks/use-authenticated-user", () => ({
@@ -44,6 +44,7 @@ const sampleFrontierModel = {
   discovered_via: "dynamic_discovery",
   attestation_level: "server_verified",
   authorization_state: "authorized",
+    status: "ready",
   health_status: "healthy",
 };
 
@@ -60,6 +61,7 @@ const sampleFastModel = {
   discovered_via: "dynamic_discovery",
   attestation_level: "server_verified",
   authorization_state: "authorized",
+    status: "ready",
   health_status: "healthy",
 };
 
@@ -76,6 +78,7 @@ const sampleFreeModel = {
   discovered_via: "provider_catalog",
   attestation_level: "server_verified",
   authorization_state: "authorized",
+    status: "ready",
   health_status: "healthy",
 };
 
@@ -127,7 +130,7 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
   });
 
   describe("STRESS 1: Multi-Model Selector Robustness & Fallback Matrix", () => {
-    it("handles HTTP 500 error from /api/ai/models by falling back to platform:gateway-default", async () => {
+    it("keeps HTTP 500 discovery non-executable", async () => {
       fetchMock.mockImplementation((url: string) => {
         if (String(url).includes("/api/ai/models")) {
           return Promise.resolve({
@@ -142,10 +145,9 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
       render(<TwinChatView />);
 
       await waitFor(() => {
-        const selector = screen.getByTestId("twin-model-selector") as HTMLSelectElement;
-        expect(selector).toBeDefined();
-        expect(selector.value).toBe("platform:gateway-default");
-        expect(selector.options[0].textContent).toContain("PLATFORM · platform-default-model");
+        expect(screen.queryByTestId("twin-model-selector")).toBeNull();
+        expect(screen.getByTestId("activation-required-link")).toBeTruthy();
+        expect(screen.getByRole("status").textContent).toContain("authorized model connection");
       });
     });
 
@@ -163,8 +165,9 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
       render(<TwinChatView />);
 
       await waitFor(() => {
-        const selector = screen.getByTestId("twin-model-selector") as HTMLSelectElement;
-        expect(selector.value).toBe("platform:gateway-default");
+        expect(screen.queryByTestId("twin-model-selector")).toBeNull();
+        expect(screen.getByTestId("activation-required-link")).toBeTruthy();
+        expect(screen.getByRole("status").textContent).toContain("authorized model connection");
       });
     });
 
@@ -182,8 +185,9 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
       render(<TwinChatView />);
 
       await waitFor(() => {
-        const selector = screen.getByTestId("twin-model-selector") as HTMLSelectElement;
-        expect(selector.value).toBe("platform:gateway-default");
+        expect(screen.queryByTestId("twin-model-selector")).toBeNull();
+        expect(screen.getByTestId("activation-required-link")).toBeTruthy();
+        expect(screen.getByRole("status").textContent).toContain("authorized model connection");
       });
     });
 
@@ -318,8 +322,27 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
   });
 
   describe("STRESS 3: Context Pill Composer Multi-Attachment & Deletion Stress", () => {
+    const testAccounts: ContextItemOption[] = [
+      { id: "acc_acme_corp", label: "Acme Corporation", secondary: "Enterprise ARR $2.4M · B2B SaaS", category: "account", tag: "spine.account:acc_acme_corp" },
+      { id: "acc_horizon_health", label: "Horizon Health", secondary: "Growth ARR $850k · Healthcare", category: "account", tag: "spine.account:acc_horizon_health" },
+    ];
+    const testKpis: ContextItemOption[] = [
+      { id: "arr", label: "Annual Recurring Revenue (ARR)", secondary: "Executive / Finance · $10.4M current", category: "kpi", tag: "kpi:arr" },
+      { id: "win_rate", label: "Opportunity Win Rate", secondary: "Sales Domain · 34.2% trailing 90d", category: "kpi", tag: "kpi:win_rate" },
+    ];
+    const testEntities: ContextItemOption[] = [
+      { id: "opp_enterprise_expansion_q4", label: "Horizon Enterprise Expansion", secondary: "Opportunity · $120k · Stage 4 Proposal", category: "entity", tag: "entity:opp_enterprise_expansion_q4" },
+      { id: "ticket_sev1_latency_spike", label: "SEV-1: APAC Ingress Latency Spike", secondary: "Support Ticket · Priority P0 · Open Incident", category: "entity", tag: "entity:ticket_sev1_latency_spike" },
+    ];
+
     it("attaches multiple Accounts, KPIs, Entities, Canvas Blocks, and Custom Refs simultaneously", () => {
-      render(<TwinChatView />);
+      render(
+        <TwinChatView
+          availableAccounts={testAccounts}
+          availableKpis={testKpis}
+          availableEntities={testEntities}
+        />
+      );
 
       // 1. Attach 2 Accounts
       fireEvent.click(screen.getByTestId("attach-account-btn"));
@@ -360,7 +383,13 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
     });
 
     it("selectively deletes individual pills while preserving the rest", () => {
-      render(<TwinChatView />);
+      render(
+        <TwinChatView
+          availableAccounts={testAccounts}
+          availableKpis={testKpis}
+          availableEntities={testEntities}
+        />
+      );
 
       // Attach 3 items
       fireEvent.click(screen.getByTestId("attach-account-btn"));
@@ -396,7 +425,13 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
     });
 
     it("verifies toggling already-attached item removes it", () => {
-      render(<TwinChatView />);
+      render(
+        <TwinChatView
+          availableAccounts={testAccounts}
+          availableKpis={testKpis}
+          availableEntities={testEntities}
+        />
+      );
 
       fireEvent.click(screen.getByTestId("attach-account-btn"));
       const acmeBtn = screen.getByTestId("select-account-acc_acme_corp");
@@ -434,6 +469,7 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
       // Send a message
       const composerInput = screen.getByTestId("composer-input");
       fireEvent.change(composerInput, { target: { value: "Review Acme deal stage velocity" } });
+      await screen.findByTestId("twin-model-selector");
       fireEvent.click(screen.getByTestId("assign-goal-btn"));
 
       await waitFor(() => {
@@ -501,13 +537,14 @@ describe("Adversarial Stress Harness: Open WebUI Interaction Surface", () => {
         if (String(url).includes("/api/ai/chat")) {
           return Promise.reject(new Error("503 Gateway Down"));
         }
-        return Promise.resolve({ ok: true, json: () => Promise.resolve({ models: [] }) });
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ models: [sampleFrontierModel] }) });
       });
 
       render(<TwinChatView />);
 
       const composerInput = screen.getByTestId("composer-input");
       fireEvent.change(composerInput, { target: { value: "Hello" } });
+      await screen.findByTestId("twin-model-selector");
       fireEvent.click(screen.getByTestId("assign-goal-btn"));
 
       await waitFor(() => {

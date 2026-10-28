@@ -2,7 +2,7 @@
  * Invoke + approve through HTTP listener (Playwright proxy target surface).
  */
 
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import gateway from "./index";
 
 const { proxy, createNangoClientMock, canonicalWrites } = vi.hoisted(() => ({
@@ -29,16 +29,17 @@ import {
   GOVERNED_TEST_RSA_JWK,
   buildGovernedChainServices,
   buildGovernedGatewayEnv,
-  createGovernedWorkbenchDb,
   governedActor,
   governedSalesforceId,
   mintGovernedGatewayJwt,
   startGovernedGatewayHttpServer,
   type GovernedGatewayHttpServer,
 } from "./test/governed-workbench-harness";
+import { createGovernedPlaywrightLedger } from "./test/governed-playwright-ledger";
 
 let gatewayJwt = "";
 let gatewayServer: GovernedGatewayHttpServer;
+let closeLedger: (() => void) | undefined;
 let providerTransport: ReturnType<typeof buildGovernedChainServices>["provider"];
 let cacheDeletes: string[] = [];
 let promotionQueue: ReturnType<typeof buildGovernedChainServices>["promotionQueue"];
@@ -57,11 +58,8 @@ describe("Governed Playwright gateway (invoke → approve HTTP)", () => {
     proxy.mockResolvedValue({ id: "nango-should-not-run" });
     createNangoClientMock.mockReturnValue({ proxy });
 
-    if (gatewayServer) {
-      await gatewayServer.close();
-    }
-
-    const { db } = createGovernedWorkbenchDb();
+    const { db, close } = createGovernedPlaywrightLedger();
+    closeLedger = close;
     const chain = buildGovernedChainServices();
     providerTransport = chain.provider;
     promotionQueue = chain.promotionQueue;
@@ -77,6 +75,11 @@ describe("Governed Playwright gateway (invoke → approve HTTP)", () => {
     gatewayServer = await startGovernedGatewayHttpServer(gatewayEnv, gateway.fetch.bind(gateway), {
       health: true,
     });
+  });
+
+  afterEach(async () => {
+    await gatewayServer?.close();
+    closeLedger?.();
   });
 
   it("invokes Salesforce capability and approves through Govern → Hermes (JWT)", async () => {
@@ -106,6 +109,18 @@ describe("Governed Playwright gateway (invoke → approve HTTP)", () => {
     expect(invokeBody.status).toBe("pending_approval");
     const planId = invokeBody.plan?.id;
     expect(planId).toMatch(/^wcp_/);
+
+    const savedResponse = await fetch(
+      `${gatewayServer.baseUrl}/api/v1/workbench/capability-plans?capabilityId=salesforce.account.update&viewId=cs-accounts-hub&entityId=spine-acme`,
+      { headers: { Authorization: `Bearer ${gatewayJwt}` } }
+    );
+    expect(savedResponse.status).toBe(200);
+    expect(await savedResponse.json()).toMatchObject({
+      scope: { tenantId: "tenant-a", workspaceId: "wsp_tenant-a", principalId: "act_rep" },
+      plans: [{ id: planId, status: "pending_approval", canApprove: true, review: { industry: "Renewal" } }],
+      truncated: false,
+    });
+    expect(providerTransport.dispatches).toHaveLength(0);
 
     const approveResponse = await fetch(
       `${gatewayServer.baseUrl}/api/v1/workbench/capability-plans/${encodeURIComponent(planId!)}/approve`,

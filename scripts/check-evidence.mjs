@@ -14,6 +14,7 @@
 
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { traceabilityStatusProblems } from "./lib/evidence-contract.mjs";
 
 const ROOT = process.cwd();
 const problems = [];
@@ -62,34 +63,9 @@ for (const file of scanFiles) {
 }
 
 // ── 2. Traceability status vocabulary ──────────────────────────────────────
-const ALLOWED_STATUSES = new Set([
-  "Proven",
-  "Proven locally",
-  "Integrated",
-  "Demonstrated",
-  "Release-ready",
-  "In progress",
-  "Pending",
-  "Blocked",
-  "Historical",
-  "Superseded",
-]);
-
 const tracePath = join(ROOT, "docs/TRACEABILITY.md");
 if (existsSync(tracePath)) {
-  const trace = readFileSync(tracePath, "utf8");
-  // Status is the last cell of each requirement-table row.
-  for (const line of trace.split("\n")) {
-    if (!line.startsWith("|") || line.includes("---")) continue;
-    const cells = line.split("|").map((c) => c.trim()).filter(Boolean);
-    if (cells.length < 2) continue;
-    const last = cells[cells.length - 1];
-    if (ALLOWED_STATUSES.has(last) || last === "Status" || last === "Meaning") continue;
-    // Only flag rows that look like requirement rows (≥4 cells).
-    if (cells.length >= 4) {
-      problems.push(`TRACEABILITY.md: disallowed status "${last}" in row: ${cells[0]?.slice(0, 50)}`);
-    }
-  }
+  problems.push(...traceabilityStatusProblems(readFileSync(tracePath, "utf8")));
 }
 
 // ── 3. Evidence links in changelog/traceability exist ──────────────────────

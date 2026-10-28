@@ -19,6 +19,8 @@
  * The release gate reads the manifest to check for unresolved blocking issues.
  */
 
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
 import { join, basename, resolve, extname } from "node:path";
 
@@ -31,6 +33,7 @@ interface CliArgs {
   promptPath: string;
   outDir: string;
   dryRun: boolean;
+  captureReportPath: string;
 }
 
 function parseArgs(argv: string[]): CliArgs {
@@ -39,6 +42,7 @@ function parseArgs(argv: string[]): CliArgs {
     promptPath: "tests/visual/prompts/workbench-vision-review.md",
     outDir: "tests/visual/reviews",
     dryRun: false,
+    captureReportPath: "tests/visual/reports/last-run.json",
   };
   for (let i = 0; i < argv.length; i++) {
     switch (argv[i]) {
@@ -51,6 +55,9 @@ function parseArgs(argv: string[]): CliArgs {
       case "--out":
         args.outDir = argv[++i];
         break;
+      case "--capture-report":
+        args.captureReportPath = argv[++i];
+        break;
       case "--dry-run":
         args.dryRun = true;
         break;
@@ -59,9 +66,20 @@ function parseArgs(argv: string[]): CliArgs {
   return args;
 }
 
-function loadImageAsBase64(filePath: string): string {
-  const buf = readFileSync(filePath);
-  return buf.toString("base64");
+const sha256 = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
+function currentSourceCommit(): string | null {
+  try {
+    if (
+      execFileSync("git", ["status", "--porcelain", "--untracked-files=normal"], {
+        encoding: "utf8",
+        timeout: 5000,
+      }).trim()
+    )
+      return null;
+    return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8", timeout: 5000 }).trim();
+  } catch {
+    return null;
+  }
 }
 
 function imageMimeType(ext: string): string {
@@ -91,12 +109,18 @@ interface VisionReviewResult {
 
 interface ReviewManifestEntry {
   screenshot: string;
+  screenshotSha256: string;
   review: VisionReviewResult;
   hasBlockingIssues: boolean;
   error?: string;
 }
 
 interface ReviewManifest {
+  schemaVersion: 1;
+  dryRun: boolean;
+  sourceCommit: string | null;
+  captureReportSha256: string | null;
+  promptSha256: string;
   model: string;
   generatedAt: string;
   totalReviews: number;
@@ -108,7 +132,8 @@ interface ReviewManifest {
 async function reviewScreenshot(
   screenshotPath: string,
   promptText: string,
-  dryRun: boolean
+  dryRun: boolean,
+  image: Buffer
 ): Promise<VisionReviewResult> {
   const screenName = basename(screenshotPath, extname(screenshotPath));
 
@@ -132,7 +157,7 @@ async function reviewScreenshot(
     };
   }
 
-  const base64 = loadImageAsBase64(screenshotPath);
+  const base64 = image.toString("base64");
   const mimeType = imageMimeType(extname(screenshotPath));
 
   const body = {
@@ -189,6 +214,12 @@ async function main() {
   }
 
   const promptText = readFileSync(promptPath, "utf-8");
+  const dryRun = args.dryRun || !API_KEY;
+  const sourceCommit = currentSourceCommit();
+  const captureReportPath = resolve(args.captureReportPath);
+  const captureReportSha256 = existsSync(captureReportPath)
+    ? sha256(readFileSync(captureReportPath))
+    : null;
   mkdirSync(outDir, { recursive: true });
 
   const screenshots = readdirSync(screenshotsDir)
@@ -213,18 +244,26 @@ async function main() {
   for (const screenshot of screenshots) {
     const screenshotPath = join(screenshotsDir, screenshot);
     const screenName = basename(screenshot, extname(screenshot));
+    const image = readFileSync(screenshotPath);
+    const screenshotSha256 = sha256(image);
     console.log(`  Reviewing: ${screenshot}`);
 
     try {
-      const review = await reviewScreenshot(screenshotPath, promptText, args.dryRun);
+      const review = await reviewScreenshot(screenshotPath, promptText, dryRun, image);
       const reviewPath = join(outDir, `${screenName}.json`);
       writeFileSync(reviewPath, JSON.stringify(review, null, 2));
 
-      const hasBlocking = Array.isArray(review.blockingIssues) && review.blockingIssues.length > 0;
+      const hasBlocking =
+        !Array.isArray(review.blockingIssues) ||
+        review.blockingIssues.length > 0 ||
+        !Number.isFinite(review.overallScore) ||
+        review.overallScore < 70 ||
+        review.overallScore > 100;
       if (review.overallScore >= 0) totalScore += review.overallScore;
 
       entries.push({
         screenshot,
+        screenshotSha256,
         review,
         hasBlockingIssues: hasBlocking,
       });
@@ -235,6 +274,7 @@ async function main() {
       console.error(`    ERROR: ${message}`);
       entries.push({
         screenshot,
+        screenshotSha256,
         review: {
           screen: screenName,
           overallScore: -1,
@@ -253,6 +293,11 @@ async function main() {
 
   const validScores = entries.filter((e) => e.review.overallScore >= 0);
   const manifest: ReviewManifest = {
+    schemaVersion: 1,
+    dryRun,
+    sourceCommit,
+    captureReportSha256,
+    promptSha256: sha256(promptText),
     model: MODEL,
     generatedAt: new Date().toISOString(),
     totalReviews: entries.length,
@@ -269,7 +314,7 @@ async function main() {
   }
 
   // Exit non-zero if any blocking issues (release gate failure).
-  if (manifest.reviewsWithBlockingIssues > 0) {
+  if (dryRun || !sourceCommit || !captureReportSha256 || manifest.reviewsWithBlockingIssues > 0) {
     process.exit(2);
   }
 }

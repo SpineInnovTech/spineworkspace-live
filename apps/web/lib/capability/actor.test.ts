@@ -5,6 +5,19 @@ import { resolveCapabilityActor } from "./actor";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Capability actor authority", () => {
+  it("derives the canonical Owner governance grant from the authenticated Gateway role", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+      actor_id: "verified-owner", actor_type: "human", tenant_id: "verified-tenant",
+      workspace_id: "verified-workspace", roles: ["Owner"],
+    })));
+    const actor = await resolveCapabilityActor(new Request("https://app.spineworkspace.com", {
+      headers: { authorization: "Bearer verified-owner-session" },
+    }));
+    expect(actor?.permissions).toEqual(expect.arrayContaining([
+      "platform:governance:read", "capability.execute", "proposal:approve", "twin:assign", "domain:*",
+    ]));
+  });
+
   it("does not grant authority from a signed browser-authored onboarding profile", async () => {
     const cookie = await encodeOnboardingState({ tenantId: "other-tenant", steps: {},
       profile: { email: "attacker@example.com", role: "Admin" }, completed: true });

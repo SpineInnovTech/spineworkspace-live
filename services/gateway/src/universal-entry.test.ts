@@ -412,7 +412,7 @@ describe.skipIf(!DatabaseSync)("entry domain fields (product topology: a domain 
     const entry = await buildEntryDecision(undefined, {
       ...base,
       activeTenantId: "tenant-x",
-      role: "owner",
+      role: "member",
       requestedDomain: resolveRequestedDomain({ param: "technical-account-success" }),
     });
     expect(entry.requested_domain).toBe("technical-account-success");

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { routeAgentRequest, getAgentByName } from "agents";
+import { getAgentByName } from "agents";
 import type { Env } from "./types";
 import { TwinAgent } from "./twin-agent";
 import { DiscoveryAgent } from "./agents/discovery-agent";
@@ -56,82 +56,30 @@ app.use("*", async (c, next) => {
     return await next();
   }
 
-  // 1. Enforce presence of x-tenant-id header
-  const tenantId = c.req.header("x-tenant-id");
-  if (!tenantId) {
-    return c.json({ error: "Unauthorized: Missing x-tenant-id header" }, 400);
+  // The Gateway resolves current membership and overwrites actor headers.
+  // Public JWTs/headers and direct Agents SDK instance names are not authority.
+  const secret = c.env.GATEWAY_CONNECTOR_AUTH_SECRET;
+  if (!secret) return c.json({ error: "Runtime authentication unavailable" }, 503);
+  if (!c.req.header("cf-worker") || c.req.header("x-iw-gateway-auth") !== secret) {
+    return c.json({ error: "Gateway authentication required" }, 401);
   }
-
+  const tenantId = c.req.header("x-tenant-id")?.trim();
+  const userId = c.req.header("x-user-id")?.trim();
+  if (!tenantId || !userId) return c.json({ error: "Verified actor required" }, 403);
   c.set("tenantId", tenantId);
-
-  // 2. Validate token or signature (JWT / HMAC / X-IW-Agent-Key)
-  const authHeader = c.req.header("Authorization");
-  const agentKey = c.req.header("X-IW-Agent-Key");
-
-  // SECURITY: JWT_SECRET is REQUIRED. No fallback auth path.
-  if (!c.env.JWT_SECRET) {
-    console.error("[Runtime Auth] CRITICAL: JWT_SECRET is not configured. Rejecting request.");
-    return c.json({ error: "Server misconfiguration: authentication unavailable" }, 503);
+  c.set("userId", userId);
+  const twinRoute = /^\/v1\/twin\/([^/]+)(?:\/|$)/.exec(path);
+  if (twinRoute) {
+    let requestedUser: string;
+    try { requestedUser = decodeURIComponent(twinRoute[1]!); }
+    catch { return c.json({ error: "Invalid Twin route" }, 400); }
+    if (requestedUser !== userId) return c.json({ error: "Twin actor mismatch" }, 403);
   }
-
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return c.json({ error: "Unauthorized: Missing or invalid Authorization header" }, 401);
-  }
-  const token = authHeader.split(" ")[1];
-  const isValid = await verifySignature(token, c.env.JWT_SECRET);
-  if (!isValid) {
-    return c.json({ error: "Unauthorized: Signature validation failed" }, 401);
-  }
-
-  // Decode and verify tenant_id claim in JWT matches path/header tenantId
-  try {
-    const parts = token.split(".");
-    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
-    const jwtTenant = payload.tenantId || payload.tenant_id;
-    if (jwtTenant && jwtTenant !== tenantId) {
-      return c.json({ error: "Unauthorized: Tenant ID mismatch in JWT" }, 403);
-    }
-  } catch {
-    return c.json({ error: "Unauthorized: Invalid JWT payload structure" }, 401);
-  }
-
+  // Generic SDK/RPC can call initialization and address arbitrary namespaces.
+  // Until a verified RPC grant contract exists, use the scoped REST surface.
+  if (path.startsWith("/agents/")) return c.json({ error: "Direct agent routing unavailable" }, 403);
   await next();
 });
-
-// Helper: HMAC SHA-256 signature verification for JWT/Simple tokens
-async function verifySignature(token: string, secret: string): Promise<boolean> {
-  try {
-    const parts = token.split(".");
-    if (parts.length !== 3) return false; // Not a JWT
-
-    const [headerB64, payloadB64, signatureB64] = parts;
-    const encoder = new TextEncoder();
-    const data = encoder.encode(`${headerB64}.${payloadB64}`);
-    const keyData = encoder.encode(secret);
-
-    const cryptoKey = await crypto.subtle.importKey(
-      "raw",
-      keyData,
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["verify"]
-    );
-
-    const signature = byteDecode(signatureB64.replace(/-/g, "+").replace(/_/g, "/"));
-    return await crypto.subtle.verify("HMAC", cryptoKey, signature as any, data);
-  } catch {
-    return false;
-  }
-}
-
-function byteDecode(b64: string): Uint8Array {
-  const binary = atob(b64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes;
-}
 
 // ============================================================================
 // HEALTH CHECK (Startup Connectivity Verification)
@@ -493,138 +441,19 @@ app.get("/v1/execution-packages", async (c) => {
   return c.json({ packages: rows.results || [] });
 });
 
-// Pickup / complete a handoff package (used by CZ L5/L6)
-app.post("/v1/execution-packages/:id/complete", async (c) => {
-  const tenantId = c.get("tenantId") || c.req.header("x-tenant-id");
-  const id = c.req.param("id");
-  if (!tenantId || !id) return c.json({ error: "Missing tenant or id" }, 400);
-  if (!c.env.D1) return c.json({ success: false });
+// Legacy handoff artifacts have no immutable linkage to a verified governed
+// execution receipt. A caller assertion must not create an outcome or memory.
+app.post("/v1/execution-packages/:id/complete", (c) => c.json({
+  success: false,
+  error: "governed_completion_receipt_required",
+  message: "Complete the approved capability action and verify its outcome before recording completion.",
+}, 409));
 
-  const now = new Date().toISOString();
-  try {
-    await c.env.D1.prepare(
-      `UPDATE execution_packages SET status = 'completed', completed_at = ?, updated_at = ? WHERE id = ? AND tenant_id = ?`
-    )
-      .bind(now, now, id, tenantId)
-      .run();
+// Do not forward unrecognized paths into generic callable RPC methods.
+app.all("/v1/twin/:userId/*", (c) => c.json({ error: "Unknown Twin operation" }, 404));
 
-    // Memory writeback with structured logging + retry + DLQ (Phase 4 hardening)
-    const memoryId = `outcome:${id}:${Date.now()}`;
-    const memoryContent = JSON.stringify({
-      type: "handoff_completed",
-      packageId: id,
-      completedAt: now,
-    });
-    const userId = c.get("userId") || "cz";
-
-    let memoryWriteSuccess = false;
-    let lastError: string | null = null;
-    const maxRetries = 3;
-    const backoffBase = 200; // ms
-
-    for (let attempt = 0; attempt < maxRetries; attempt++) {
-      try {
-        await c.env.D1.prepare(
-          `INSERT INTO conversational_memory (id, tenant_id, user_id, role, content, created_at)
-           VALUES (?, ?, ?, 'system', ?, ?)`
-        )
-          .bind(memoryId, tenantId, userId, memoryContent, now)
-          .run();
-        memoryWriteSuccess = true;
-
-        // Structured log: success
-        console.log(
-          JSON.stringify({
-            event: "memory_writeback",
-            status: "success",
-            handoff_id: id,
-            memory_id: memoryId,
-            tenant_id: tenantId,
-            attempt: attempt + 1,
-            timestamp: now,
-          })
-        );
-        break;
-      } catch (err: any) {
-        lastError = err.message || String(err);
-
-        // Structured log: retry
-        console.warn(
-          JSON.stringify({
-            event: "memory_writeback",
-            status: "retry",
-            handoff_id: id,
-            memory_id: memoryId,
-            tenant_id: tenantId,
-            attempt: attempt + 1,
-            error: lastError,
-            next_backoff_ms: backoffBase * Math.pow(2, attempt),
-            timestamp: new Date().toISOString(),
-          })
-        );
-
-        if (attempt < maxRetries - 1) {
-          await new Promise((r) => setTimeout(r, backoffBase * Math.pow(2, attempt)));
-        }
-      }
-    }
-
-    // DLQ: if all retries exhausted, push to dead letter for later replay
-    if (!memoryWriteSuccess) {
-      console.error(
-        JSON.stringify({
-          event: "memory_writeback",
-          status: "dlq",
-          handoff_id: id,
-          memory_id: memoryId,
-          tenant_id: tenantId,
-          error: lastError,
-          retries_exhausted: maxRetries,
-          timestamp: new Date().toISOString(),
-        })
-      );
-
-      // Write to DLQ table (best-effort)
-      try {
-        await c.env.D1.prepare(
-          `INSERT OR IGNORE INTO memory_writeback_dlq (id, tenant_id, handoff_id, payload, error, created_at)
-           VALUES (?, ?, ?, ?, ?, ?)`
-        )
-          .bind(memoryId, tenantId, id, memoryContent, lastError, new Date().toISOString())
-          .run();
-      } catch {
-        // DLQ write failed — already logged above
-      }
-
-      // Return 200 for the handoff completion (it succeeded) but flag memory failure
-      return c.json({ success: true, id, status: "completed", memory_write: "failed_dlq" });
-    }
-
-    return c.json({ success: true, id, status: "completed" });
-  } catch (e: any) {
-    return c.json({ success: false, error: e.message }, 500);
-  }
-});
-
-app.all("/v1/twin/:userId/*", async (c) => {
-  const tenantId = c.get("tenantId");
-  const userId = c.req.param("userId");
-
-  // Route deterministically using a composite key of tenant + user via the Agents SDK
-  const twin = await getTwin(c.env, tenantId, userId);
-
-  return await twin.fetch(c.req.raw);
-});
-
-// Default handler routes /agents/* through the Agents SDK router so clients can
-// connect via WebSocket/RPC to TwinAgent instances as first-class agents, while
-// the existing REST surface remains available through the Hono app.
 export default {
-  async fetch(req: Request, env: Env) {
-    const pathname = new URL(req.url).pathname;
-    if (pathname.startsWith("/agents/")) {
-      return (await routeAgentRequest(req, env)) ?? app.fetch(req, env);
-    }
+  fetch(req: Request, env: Env) {
     return app.fetch(req, env);
   },
 };

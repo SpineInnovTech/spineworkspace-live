@@ -9,6 +9,7 @@
 import type { CurrentBusinessContext } from "@spineworkspace/spine-schema";
 
 import type { Env } from "../types";
+import { continuityHeaders } from "./continuity-auth.ts";
 
 export type ContinuityScope = "org" | "team" | "role" | "personal";
 
@@ -48,9 +49,11 @@ export async function assembleContinuity(
   }
 ): Promise<ContinuityBundle | null> {
   if (!env.CONTINUITY) return null;
+  const headers = continuityHeaders(env, tenantId, opts?.userId);
+  if (!headers) return null;
   const qs = new URLSearchParams();
   if (opts?.userId) qs.set("user_id", opts.userId);
-  if (opts?.role) qs.set("role", opts.role);
+  // Department hints are not verified grants to role/team memory.
   if (opts?.limit) qs.set("limit", String(opts.limit));
   if (opts?.entityId) qs.set("entity_id", opts.entityId);
   if (opts?.accountId) qs.set("account_id", opts.accountId);
@@ -63,10 +66,7 @@ export async function assembleContinuity(
       `http://internal/v1/continuity/assemble?${qs.toString()}`,
       {
         method: "GET",
-        headers: {
-          "x-tenant-id": tenantId,
-          ...(opts?.userId ? { "x-user-id": opts.userId } : {}),
-        },
+        headers,
       }
     );
     if (!res.ok) return null;

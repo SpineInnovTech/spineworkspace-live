@@ -1,6 +1,9 @@
 "use client";
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import type { ActiveContextBundle } from "@spineworkspace/context-contracts";
+import { projectionEntityPlural, projectionViewModel } from "./projection-view-model";
+export { projectionEntityPlural } from "./projection-view-model";
 import type { AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
 import {
   deriveProjectionStatus,
@@ -10,12 +13,14 @@ import {
 interface ProjectionDataContextValue {
   payload: AuthorizedProjectionPayload | null;
   projectionId: string | null;
+  activeContext: ActiveContextBundle | null;
   status: ProjectionStatus;
 }
 
 const ProjectionDataContext = createContext<ProjectionDataContextValue>({
   payload: null,
   projectionId: null,
+  activeContext: null,
   status: {
     state: "unavailable",
     message: "No projection context provider",
@@ -23,28 +28,17 @@ const ProjectionDataContext = createContext<ProjectionDataContextValue>({
   },
 });
 
-const IRREGULAR_ENTITY_PLURALS: Readonly<Record<string, string>> = {
-  activity: "activities",
-  category: "categories",
-  company: "companies",
-  opportunity: "opportunities",
-  policy: "policies",
-};
-
-export function projectionEntityPlural(entityType: string): string {
-  const key = entityType.toLowerCase().replace(/[^a-z0-9]/g, "_");
-  return IRREGULAR_ENTITY_PLURALS[key] ?? (key.endsWith("s") ? key : `${key}s`);
-}
-
 export function ProjectionDataProvider({
   payload,
   projectionId,
   isGatewayConfigured = false,
+  activeContext = null,
   children,
 }: {
   payload: AuthorizedProjectionPayload | null;
   projectionId: string | null;
   isGatewayConfigured?: boolean;
+  activeContext?: ActiveContextBundle | null;
   children: ReactNode;
 }) {
   const status = useMemo<ProjectionStatus>(() => {
@@ -62,7 +56,7 @@ export function ProjectionDataProvider({
   }, [payload, isGatewayConfigured]);
 
   return (
-    <ProjectionDataContext.Provider value={{ payload, projectionId, status }}>
+    <ProjectionDataContext.Provider value={{ payload, projectionId, activeContext, status }}>
       {children}
     </ProjectionDataContext.Provider>
   );
@@ -79,9 +73,10 @@ export function useProjectionStatus(): ProjectionStatus {
 export function useHydrateProjection<T = Record<string, unknown>>(
   _projectionId?: string
 ): { data: T | null; loading: boolean; error: null; status: ProjectionStatus } {
-  const { payload, status } = useContext(ProjectionDataContext);
+  const { payload, activeContext, status } = useContext(ProjectionDataContext);
   if (!payload) {
     if (
+      process.env.NODE_ENV !== "production" &&
       typeof window !== "undefined" &&
       (window as any).__WORKBENCH_QA_MODE__ &&
       (window as any).__WORKBENCH_ENTITIES__
@@ -98,61 +93,28 @@ export function useHydrateProjection<T = Record<string, unknown>>(
         ...flat,
         summary: {
           totalEntities: Object.values(entities).flat().length,
-          activeSignals: 3,
-          readinessState: "ready",
-          readinessScore: 92,
-          pendingProposals: 2,
-          capabilities: 4,
+          activeSignals: 0,
+          readinessState: "unavailable",
+          pendingProposals: 0,
+          capabilities: 0,
         },
         signals: [],
         capabilities: [],
         timeline: [],
         relationships: [],
-        readiness: { overall_state: "ready", overall_score: 92 },
+        readiness: { overall_state: "off" },
         governance: {},
         actions: [],
         knowledge: {},
         twinContext: { recent_proposals: [] },
         provenance: {},
       } as T;
-      return { data, loading: false, error: null, status: { state: "live", isPreview: false } };
+      return { data, loading: false, error: null, status: { state: "live", isPreview: true } };
     }
     return { data: null, loading: status.state === "loading", error: null, status };
   }
 
-  const entities = payload.workbench.entities;
-  const flat: Record<string, unknown> = {};
-  for (const [entityType, records] of Object.entries(entities)) {
-    const key = entityType.toLowerCase().replace(/[^a-z0-9]/g, "_");
-    flat[key] = records;
-    const plural = projectionEntityPlural(entityType);
-    if (!(plural in flat)) flat[plural] = records;
-  }
-
-  const data = {
-    ...flat,
-    workbench: payload.workbench,
-    workspace_id: payload.workbench.workspace_id,
-    tenant_id: payload.workbench.tenant_id,
-    summary: {
-      totalEntities: Object.values(entities).flat().length,
-      activeSignals: payload.workbench.signals.length,
-      readinessState: payload.workbench.readiness.overall_state,
-      readinessScore: payload.workbench.readiness.overall_score,
-      pendingProposals: payload.workbench.twinContext.recent_proposals.length,
-      capabilities: payload.workbench.capabilities.length,
-    },
-    signals: payload.workbench.signals,
-    capabilities: payload.workbench.capabilities,
-    timeline: payload.workbench.timeline,
-    relationships: payload.workbench.relationships,
-    readiness: payload.workbench.readiness,
-    governance: payload.workbench.governance,
-    actions: payload.workbench.actions,
-    knowledge: payload.workbench.knowledge,
-    twinContext: payload.workbench.twinContext,
-    provenance: payload.workbench.provenance,
-  } as T;
+  const data = projectionViewModel(payload, activeContext) as T;
 
   return { data, loading: false, error: null, status };
 }
@@ -170,6 +132,7 @@ export function useHydrateDomainTable<T = unknown[]>(
   const { payload, status } = useContext(ProjectionDataContext);
   if (!payload) {
     if (
+      process.env.NODE_ENV !== "production" &&
       typeof window !== "undefined" &&
       (window as any).__WORKBENCH_QA_MODE__ &&
       (window as any).__WORKBENCH_ENTITIES__?.[entityType]

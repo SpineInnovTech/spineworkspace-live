@@ -129,7 +129,7 @@ function setupReviewDb(): any {
     CREATE TABLE org_memory (
       id TEXT PRIMARY KEY, tenant_id TEXT, topic TEXT, category TEXT, content TEXT,
       governance_state TEXT, confidence REAL, metadata TEXT,
-      lineage_ref TEXT, approved_by TEXT, approved_at TEXT, approved_content_hash TEXT,
+      lineage_ref TEXT, related_entity_ids TEXT, approved_by TEXT, approved_at TEXT, approved_content_hash TEXT,
       created_at TEXT, updated_at TEXT,
       requested_by TEXT, requested_at TEXT, request_source TEXT, request_reason TEXT
     );

@@ -24,6 +24,7 @@ import { executeTwinActViaGovernedChain } from "./twin-governed-act";
 describe("twin governed act (in-process)", () => {
   it("executes salesforce.account.update via CAPABILITY_GOVERN + HERMES", async () => {
     const db = new ChainDb();
+  db.seedHumanAuthority(TENANT, "wsp_acme", [ACTOR]);
     db.seedConnection({ ...SALESFORCE_CONNECTION, workspace_id: "wsp_acme" });
 
     const provider = new ProviderTransport();

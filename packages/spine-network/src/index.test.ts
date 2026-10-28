@@ -96,6 +96,23 @@ describe("IW-Spine-Network public entry contract", () => {
     }
   });
 
+  it("advertises and forwards host observation fields without changing their payload", async () => {
+    const observation = { content_type: "context", title: "Renewal", body: "Observed in host CRM", source_plane: "host", host: "chatgpt", provider: "hubspot", provider_object_type: "account", provider_object_id: "crm-42", observed_at: "2026-10-27T00:00:00.000Z", observation: { arr: 48000 } };
+    const requests: Request[] = [];
+    vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
+      requests.push(new Request(input, init)); return Response.json({ status: "observation_queued" });
+    });
+    const { client, server } = await connectClient();
+    try {
+      const tools = (await client.listTools()).tools;
+      const schema = tools.find(t => t.name === "store_in_spine")?.inputSchema;
+      for (const field of ["source_plane", "provider", "provider_object_id", "observed_at", "observation"]) expect(schema?.properties?.[field]).toBeDefined();
+      const result = await client.callTool({ name: "store_in_spine", arguments: observation });
+      expect(result.isError).not.toBe(true);
+      expect(await requests[0].json()).toEqual({ arguments: observation });
+    } finally { await client.close(); await server.close(); }
+  });
+
   it("routes every public tool through the authenticated Gateway semantic endpoint", async () => {
     const requests: Request[] = [];
     vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {

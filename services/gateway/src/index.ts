@@ -42,10 +42,11 @@ import { proxyContinuityRunRead } from "./continuity-run-proxy";
 import { SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import {
   findTenantPrimaryWorkspaceId,
+  ensurePrimaryWorkspace,
   listPrincipalMemberships,
   provisionExternalWorkspace,
 } from "./external-workspace";
-import { signJWT, verifyJWT, PUBLIC_JWK } from "./lib/jwt";
+import { signJWT, verifyJWT, descopeIssuerProjectId, PUBLIC_JWK } from "./lib/jwt";
 import { internalErrorResponse } from "./lib/safe-error";
 import {
   routeWorkspaceSpineRequest,
@@ -61,6 +62,7 @@ import {
 } from "./projections";
 import { handleTwinHandoff } from "./twin-handoff";
 import { routeAuthRequest } from "./auth";
+import { applicationAuthConfig } from "./application-auth-config";
 import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
 import { handleCapabilityStatusRequest } from "./capability-status";
 import type { VerifiedPrincipal } from "./descope-auth";
@@ -76,6 +78,7 @@ import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
 import { routeWorkbenchMcpPoolRequest } from "./workbench-mcp-pool";
 import { routeTemplateInstanceRequest } from "./template-instances";
 import { gatewayResolutionBoundary } from "./canonical-resolution";
+import { routeInitialData } from "./initial-data";
 import { routeHostExecutionRequest } from "./host-execution";
 import { routeTwinProposalRequest } from "./twin-proposal";
 import { getPluginManifest } from "./ai-plugin-marketplace";
@@ -131,7 +134,8 @@ import {
   resolveRequestAuthority,
   type AuthorityOk,
 } from "./request-authority";
-import { ensureCanonicalTenant, persistManualWorkCanonical } from "./canonical-registration";
+import { persistManualWorkCanonical } from "./canonical-registration";
+import { scheduleCanonicalTenantRegistration } from "./canonical-registration-intent";
 import { handleContinuityStatus } from "./continuity-status";
 import {
   injectTraceContextToHeaders,
@@ -212,6 +216,9 @@ export interface Env {
   AUTH_ISSUER?: string;
   /** Deployment's token audience — defaults to https://app.spineworkspace.com. */
   AUTH_AUDIENCE?: string;
+  /** Native MCP OAuth authority, distinct from the app session audience. */
+  OAUTH_ISSUER?: string;
+  OAUTH_RESOURCE?: string;
   /** Deployment's Customer Zero email domain — defaults to spineworkspace.com. */
   CUSTOMER_ZERO_DOMAIN?: string;
   HUBSPOT_WEBHOOK_SECRET?: string;
@@ -285,6 +292,7 @@ export interface Env {
   CLERK_SECRET_KEY?: string | { get(): Promise<string> };
   /** Hyperdrive pool to the Neon Business Context Spine (TCP Postgres). */
   HYPERDRIVE?: Hyperdrive;
+  CANONICAL_REGISTRATION_TARGET?: string;
   /**
    * Comma-separated tenant ids of the internal company (IW). Only these may
    * ever be served internal-only domains (brandstore, orgmemory, docs, admin…).
@@ -317,6 +325,68 @@ function isSpineWorkspaceSurfaceHost(hostname: string, surface: "auth" | "mcp"):
     hostname.startsWith(`${surface}.spineworkspace.`) ||
     hostname.startsWith(`${surface}.test.spineworkspace.`)
   );
+}
+
+/** Keep OAuth discovery, token audiences and the advertised MCP endpoint in one deployment. */
+function resolveMcpOAuthSurface(hostname: string, env: Env): { issuer: string; resource: string; serverUrl: string } | null {
+  const knownHost = /^(?:(?:auth|mcp|gateway|api|app)\.)?((?:test\.)?spineworkspace\.(?:com|local))$/.exec(hostname);
+  const issuer = env.OAUTH_ISSUER ?? (knownHost ? `https://auth.${knownHost[1]}` : undefined);
+  const resource = env.OAUTH_RESOURCE ?? (knownHost ? `https://mcp.${knownHost[1]}` : undefined);
+  if (!issuer || !resource) return null;
+  try {
+    const issuerUrl = new URL(issuer);
+    const resourceUrl = new URL(resource);
+    for (const url of [issuerUrl, resourceUrl]) {
+      if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || url.pathname !== "/") return null;
+    }
+    if (knownHost && (issuerUrl.origin !== `https://auth.${knownHost[1]}` || resourceUrl.origin !== `https://mcp.${knownHost[1]}`)) return null;
+    return { issuer: issuerUrl.origin, resource: resourceUrl.origin, serverUrl: `${resourceUrl.origin}/mcp` };
+  } catch {
+    return null;
+  }
+}
+
+/** MCP native tokens are bound to this deployment, even when a signing key is shared. */
+async function verifyMcpSurfaceJWT(
+  token: string,
+  surface: { issuer: string; resource: string },
+  env: Env,
+): ReturnType<typeof verifyJWT> {
+  const descopeProjectId = resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID;
+  const verified = await verifyJWT(token, surface.issuer, surface.resource,
+    oauthVerifyKey(env), env.OAUTH_HS256_SECRET, { descopeProjectId });
+  if (!verified.valid || !verified.payload) return verified;
+  const payload = verified.payload;
+  const audiences: unknown[] = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  const native = payload.iss === surface.issuer && audiences.includes(surface.resource);
+  // verifyJWT's configured Descope RS256 path verifies against that project's
+  // JWKS. A native HS256 token must never impersonate that provider path.
+  let descope = false;
+  if (descopeProjectId && typeof payload.iss === "string" &&
+      descopeIssuerProjectId(payload.iss) === descopeProjectId) {
+    try {
+      const header = token.split(".")[0].replace(/-/g, "+").replace(/_/g, "/");
+      descope = JSON.parse(atob(header.padEnd(Math.ceil(header.length / 4) * 4, "="))).alg === "RS256";
+    } catch { /* invalid encoding remains denied */ }
+  }
+  if ((!native && !descope) || typeof payload.exp !== "number" ||
+      !Number.isFinite(payload.exp) || payload.exp <= Math.floor(Date.now() / 1000)) {
+    return { valid: false, error: "Token is not valid for this MCP resource" };
+  }
+  return verified;
+}
+
+/** Application continuity APIs accept the deployment's app session audience too. */
+function applicationBridgeOAuthSurface(mcp: { issuer: string; resource: string }, env: Env): { issuer: string; resource: string } | null {
+  // Match the existing AUTH_ISSUER/AUTH_AUDIENCE contract. Derive defaults only
+  // for canonical Spine hosts so TEST never inherits a production app audience.
+  if (!env.AUTH_AUDIENCE && !/^https:\/\/mcp\.(?:test\.)?spineworkspace\.(?:com|local)$/.test(mcp.resource)) return null;
+  const app = applicationAuthConfig({ ...env, OAUTH_ISSUER: mcp.issuer, OAUTH_RESOURCE: mcp.resource });
+  return { issuer: app.issuer, resource: app.audience };
+}
+
+function mcpOAuthUnavailable(): Response {
+  return Response.json({ error: "oauth_configuration_unavailable" }, { status: 503 });
 }
 
 // Route table: path prefix → binding name or internal handlers
@@ -830,7 +900,7 @@ function routeWebhookIngressRequest(request: Request, env: Env): Promise<Respons
   return resilientFetch("spineworkspace-webhook-ingress", env.WEBHOOK_INGRESS, request);
 }
 
-function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response> {
+async function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   let rewrittenPath = url.pathname;
 
@@ -875,7 +945,16 @@ function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response>
 
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = rewrittenPath;
-  const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request);
+  const internalHeaders = new Headers(request.headers);
+  internalHeaders.delete("cf-worker");
+  internalHeaders.delete("x-iw-gateway-auth");
+  const gatewayAssertion = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
+  if (!gatewayAssertion) {
+    return Response.json({ error: "Agent runtime authentication unavailable" }, { status: 503 });
+  }
+  internalHeaders.set("cf-worker", "spineworkspace-gateway");
+  internalHeaders.set("x-iw-gateway-auth", gatewayAssertion);
+  const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request, internalHeaders);
 
   if (env.ENVIRONMENT === "dev") {
     // In local dev, service bindings can fail to connect automatically.
@@ -1406,12 +1485,29 @@ async function routeConnectorRequest(request: Request, env: Env): Promise<Respon
   return resilientFetch("spineworkspace-connector", env.CONNECTOR, request, getTenantId(request));
 }
 
-function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
+async function routeKnowledgeRequest(request: Request, env: Env): Promise<Response> {
+  // Called only after Gateway authentication and membership resolution.
+  const internalHeaders = new Headers(request.headers);
+  internalHeaders.delete("cf-worker");
+  internalHeaders.delete("x-iw-gateway-auth");
+  const gatewayAssertion = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
+  if (!gatewayAssertion) {
+    return Response.json({ error: "Knowledge authority is unavailable", code: "AUTHORITY_UNAVAILABLE" }, { status: 503 });
+  }
+  if (gatewayAssertion) {
+    internalHeaders.set("cf-worker", "spineworkspace-gateway");
+    internalHeaders.set("x-iw-gateway-auth", gatewayAssertion);
+  }
+  request = createForwardRequest(request.url, request, internalHeaders);
   const url = new URL(request.url);
   let rewrittenPath = url.pathname;
 
   // Gateway /api/v1/knowledge/* compatibility for knowledge worker path contracts.
-  if (rewrittenPath === "/api/v1/knowledge/search") {
+  if (/^\/api\/v1\/knowledge\/conversations(?:\/|$)/.test(rewrittenPath)) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/knowledge/conversations", "/iq/conversations");
+  } else if (/^\/api\/v1\/knowledge\/private-memories(?:\/|$)/.test(rewrittenPath)) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/knowledge/private-memories", "/iq/memories");
+  } else if (rewrittenPath === "/api/v1/knowledge/search") {
     rewrittenPath = "/knowledge/search";
   } else if (rewrittenPath === "/api/v1/knowledge/sessions") {
     rewrittenPath = "/knowledge/search/sessions";
@@ -1483,22 +1579,9 @@ const handler = {
     const path = url.pathname;
     const hostname = url.hostname;
 
-    if (request.method === "POST" && path === "/api/v1/host-ingestion") {
-      if (!env.LOADER) {
-        return new Response(JSON.stringify({ error: "loader_unavailable" }), {
-          status: 503,
-          headers: { "Content-Type": "application/json" },
-        });
-      }
-      const headers = new Headers(request.headers);
-      headers.set("x-forwarded-by", "spineworkspace-gateway");
-      return env.LOADER.fetch(
-        new Request("https://loader.internal/api/v1/host-ingestion", {
-          method: "POST",
-          headers,
-          body: request.body,
-        })
-      );
+    if (path === "/api/v1/host-ingestion") {
+      return Response.json({ error: "host_ingestion_surface_retired", tool: "store_in_spine",
+        message: "Submit host observations through the authenticated Spine Network MCP tool." }, { status: 410 });
     }
 
     // ── Public Connector Catalog (no auth required) ──────────────────────
@@ -1548,6 +1631,7 @@ const handler = {
     let requestOrigin = request.headers.get("Origin") || "";
     // Only reflect an explicitly allowlisted origin. Never pair credentials with a wildcard or fallback origin.
     let corsOrigin = resolveCorsOrigin(request, allowedOrigins);
+    const mcpOAuth = resolveMcpOAuthSurface(hostname, env);
 
     const isAuthPath =
       path === "/.well-known/oauth-authorization-server" ||
@@ -1574,14 +1658,14 @@ const handler = {
         path === "/.well-known/oauth-authorization-server" ||
         path === "/.well-known/openid-configuration"
       ) {
-        const issuerHost = isSpineWorkspaceSurfaceHost(hostname, "auth") ? hostname : "auth.spineworkspace.com";
+        if (!mcpOAuth) return mcpOAuthUnavailable();
         const metadata = {
-          issuer: `https://${issuerHost}`,
-          authorization_endpoint: `https://${issuerHost}/oauth/authorize`,
-          token_endpoint: `https://${issuerHost}/oauth/token`,
-          registration_endpoint: `https://${issuerHost}/oauth/register`,
-          revocation_endpoint: `https://${issuerHost}/oauth/revoke`,
-          jwks_uri: `https://${issuerHost}/.well-known/jwks.json`,
+          issuer: `${mcpOAuth.issuer}`,
+          authorization_endpoint: `${mcpOAuth.issuer}/oauth/authorize`,
+          token_endpoint: `${mcpOAuth.issuer}/oauth/token`,
+          registration_endpoint: `${mcpOAuth.issuer}/oauth/register`,
+          revocation_endpoint: `${mcpOAuth.issuer}/oauth/revoke`,
+          jwks_uri: `${mcpOAuth.issuer}/.well-known/jwks.json`,
           scopes_supported: [
             "mcp:tools",
             "mcp:resources",
@@ -1596,6 +1680,7 @@ const handler = {
             "context:share",
           ],
           response_types_supported: ["code"],
+          code_challenge_methods_supported: ["S256"],
           grant_types_supported: ["authorization_code", "client_credentials", "refresh_token"],
           token_endpoint_auth_methods_supported: [
             "client_secret_post",
@@ -1624,9 +1709,14 @@ const handler = {
       // service binding. mcp.spineworkspace.com remains a protected resource and
       // never becomes a second public authorization server.
       if (path.startsWith("/oauth/")) {
-        const proxyHeaders = new Headers(request.headers);
+        const proxyHeaders = stripClientTrustHeaders(new Headers(request.headers));
         proxyHeaders.set("x-forwarded-host", hostname);
         proxyHeaders.set("x-forwarded-by", "spineworkspace-gateway");
+        const gatewayAssertion = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
+        if (gatewayAssertion) {
+          proxyHeaders.set("cf-worker", "spineworkspace-gateway");
+          proxyHeaders.set("x-iw-gateway-auth", gatewayAssertion);
+        }
 
         const proxyRequest = new Request(request.url, {
           method: request.method,
@@ -1648,11 +1738,12 @@ const handler = {
 
     // 2. Protected Resource Server (mcp.spineworkspace.com / mcp.spineworkspace.local)
     if (isSpineWorkspaceSurfaceHost(hostname, "mcp")) {
+      if (!mcpOAuth) return mcpOAuthUnavailable();
       // Serve protected resource metadata
       if (path === "/.well-known/oauth-protected-resource") {
         const metadata = {
-          resource: `https://${hostname}`,
-          authorization_servers: [`https://${hostname.replace("mcp.", "auth.")}`],
+          resource: mcpOAuth.resource,
+          authorization_servers: [mcpOAuth.issuer],
           scopes_supported: [
             "mcp:tools",
             "mcp:resources",
@@ -1707,17 +1798,7 @@ const handler = {
         }
 
         const token = authHeader.replace("Bearer ", "");
-        const expectedIssuer = `https://${hostname.replace("mcp.", "auth.")}`;
-        const expectedAudience = `https://${hostname}`;
-
-        const result = await verifyJWT(
-          token,
-          expectedIssuer,
-          expectedAudience,
-          oauthVerifyKey(env),
-          env.OAUTH_HS256_SECRET,
-          { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
-        );
+        const result = await verifyMcpSurfaceJWT(token, mcpOAuth, env);
         if (!result.valid || !result.payload) {
           return new Response(JSON.stringify({ error: "invalid_token", message: result.error }), {
             status: 401,
@@ -1776,66 +1857,41 @@ const handler = {
       "/app",
       "/oauth/",
     ];
-    // ChatGPT custom connector. mcp.spineworkspace.com is behind Cloudflare
-    // Access, so discovery and the MCP call use this gateway. OAuth stays on
-    // auth.spineworkspace.com. A marketplace install later uses the MCP host.
+    // Legacy Gateway discovery points hosts to the one canonical MCP resource.
     if (request.method === "GET" && path === "/.well-known/oauth-protected-resource") {
-      const serverHost = hostname || "gateway.spineworkspace.com";
-      const resourceUrl = serverHost === "gateway.spineworkspace.com"
-        ? "https://gateway.spineworkspace.com/mcp"
-        : `https://${serverHost}/mcp`;
-      const authServers = serverHost === "gateway.spineworkspace.com"
-        ? ["https://auth.spineworkspace.com"]
-        : [`https://${serverHost}`, "https://auth.spineworkspace.com"];
+      if (!mcpOAuth) return mcpOAuthUnavailable();
       return applyCorsHeaders(
-        new Response(
-          JSON.stringify({
-            resource: resourceUrl,
-            authorization_servers: authServers,
-            scopes_supported: [
-              "continuity:read",
-              "continuity:think",
-              "continuity:write",
-              "continuity:approve",
-            ],
-          }),
-          { headers: { "Content-Type": "application/json" } }
-        ),
+        Response.json({
+          resource: mcpOAuth.resource,
+          authorization_servers: [mcpOAuth.issuer],
+          scopes_supported: ["continuity:read", "continuity:think", "continuity:write", "continuity:approve"],
+        }),
         request,
         allowedOrigins
       );
     }
     if (request.method === "GET" && path === "/connectors/chatgpt") {
-      const serverHost = hostname || "gateway.spineworkspace.com";
-      const serverUrl = serverHost === "gateway.spineworkspace.com"
-        ? "https://gateway.spineworkspace.com/mcp"
-        : `https://${serverHost}/mcp`;
-      const authServer = serverHost === "gateway.spineworkspace.com"
-        ? "https://auth.spineworkspace.com"
-        : `https://${serverHost}`;
+      if (!mcpOAuth) return mcpOAuthUnavailable();
       return applyCorsHeaders(
-        new Response(
-          JSON.stringify({
-            host: "chatgpt",
+        Response.json({
+          host: "chatgpt",
+          name: "Spine Network",
+          connection: "custom",
+          mcp_url: mcpOAuth.serverUrl,
+          auth: "oauth2",
+          authorization_server: mcpOAuth.issuer,
+          marketplace: {
+            channel: "chatgpt",
+            status: "unpublished",
+            direct_when: "active",
+            direct_mcp_url: mcpOAuth.serverUrl,
+          },
+          custom_connector: {
             name: "Spine Network",
-            connection: "custom",
-            mcp_url: serverUrl,
-            auth: "oauth2",
-            authorization_server: authServer,
-            marketplace: {
-              channel: "chatgpt",
-              status: "unpublished",
-              direct_when: "active",
-              direct_mcp_url: "https://mcp.spineworkspace.com/mcp",
-            },
-            custom_connector: {
-              name: "Spine Network",
-              server_url: serverUrl,
-              authentication: "oauth",
-            },
-          }),
-          { headers: { "Content-Type": "application/json" } }
-        ),
+            server_url: mcpOAuth.serverUrl,
+            authentication: "oauth",
+          },
+        }),
         request,
         allowedOrigins
       );
@@ -2285,8 +2341,12 @@ const handler = {
       url.pathname.startsWith("/config/") ||
       url.pathname.startsWith("/v1/mcp/") ||
       url.pathname.startsWith("/v1/spine-network/") ||
-      url.pathname.startsWith("/api/v1/spine-network/")
+      // App/npm tool calls need verified membership and workspace resolution
+      // below. The transport routes keep their OAuth resource-server gate.
+      (url.pathname.startsWith("/api/v1/spine-network/")
+        && !(request.method === "POST" && url.pathname.startsWith("/api/v1/spine-network/tools/")))
     ) {
+      if (!mcpOAuth) return mcpOAuthUnavailable();
       const mcpAuthHeader = request.headers.get("Authorization");
       if (!mcpAuthHeader || !mcpAuthHeader.startsWith("Bearer ")) {
         return new Response(
@@ -2300,20 +2360,19 @@ const handler = {
               "Content-Type": "application/json",
               "Access-Control-Allow-Origin": corsOrigin,
               "WWW-Authenticate":
-                `Bearer resource_metadata="https://${hostname || "gateway.spineworkspace.com"}/.well-known/oauth-protected-resource"`,
+                `Bearer resource_metadata="${mcpOAuth.resource}/.well-known/oauth-protected-resource"`,
             },
           }
         );
       }
 
-      const result = await verifyJWT(
-        mcpAuthHeader.slice(7),
-        "https://auth.spineworkspace.com",
-        "https://mcp.spineworkspace.com",
-        oauthVerifyKey(env),
-        env.OAUTH_HS256_SECRET,
-        { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
-      );
+      let result = await verifyMcpSurfaceJWT(mcpAuthHeader.slice(7), mcpOAuth, env);
+      if (!result.valid && url.pathname.startsWith("/api/v1/spine-network/")) {
+        // This application API preserves signed app-session entry. Public MCP
+        // transports above never receive this additional audience candidate.
+        const applicationOAuth = applicationBridgeOAuthSurface(mcpOAuth, env);
+        if (applicationOAuth) result = await verifyMcpSurfaceJWT(mcpAuthHeader.slice(7), applicationOAuth, env);
+      }
       if (!result.valid || !result.payload?.tenant_id || !result.payload.sub) {
         return new Response(
           JSON.stringify({
@@ -2453,10 +2512,11 @@ const handler = {
       team_id: string | null;
       role: string;
       needsTenantSelection?: boolean;
-    } = { tenant_id: null, org_id: null, team_id: null, role: "member" };
+    } | null = { tenant_id: null, org_id: null, team_id: null, role: "member" };
     // Set inside the Descope branch when a host access key resolves — carries
     // the minted adapter identity for the trusted forwarding channel.
     let resolvedHostAdapter: string | undefined;
+    let verifiedToolScope: string | undefined;
 
     const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
     const headerTenantId = request.headers.get("x-tenant-id");
@@ -2481,10 +2541,30 @@ const handler = {
       profile = await fetchProfileByEmail(email, env);
     } else if (authHeader && authHeader.startsWith("Bearer ")) {
       const bearerToken = authHeader.replace("Bearer ", "");
+      const applicationAuth = applicationAuthConfig(env);
+
+      // The npm semantic facade accepts our consent-bound MCP credentials as
+      // well as application sessions. Verify native signatures first and pin
+      // issuer/audience exactly; unverified claims never choose authority.
+      const semanticToolRequest = request.method === "POST" && url.pathname.startsWith("/api/v1/spine-network/tools/");
+      let nativeVerification = semanticToolRequest && bearerToken.split(".").length === 3
+        ? await verifyMcpSurfaceJWT(bearerToken,
+            { issuer: applicationAuth.issuer, resource: applicationAuth.audience }, env)
+        : null;
+      if (semanticToolRequest && bearerToken.split(".").length === 3 && !nativeVerification?.valid && mcpOAuth) {
+        nativeVerification = await verifyMcpSurfaceJWT(bearerToken, mcpOAuth, env);
+      }
+      const nativeClaims = nativeVerification?.valid ? nativeVerification.payload : undefined;
+      const nativeAudiences = Array.isArray(nativeClaims?.aud) ? nativeClaims.aud : [nativeClaims?.aud];
+      const nativeMcp = Boolean(mcpOAuth && nativeClaims?.iss === mcpOAuth.issuer
+        && nativeAudiences.includes(mcpOAuth.resource));
+      const nativeApp = nativeClaims?.iss === applicationAuth.issuer
+        && nativeAudiences.includes(applicationAuth.audience);
+      const nativeSemantic = nativeMcp || nativeApp;
 
       // 1. Descope real auth — Flow D identity authority.
       // Validates Descope session tokens (RS256/ES384) or host access keys.
-      if (env.AUTH_PROVIDER_PROJECT_ID || env.DESCOPE_PROJECT_ID) {
+      if ((env.AUTH_PROVIDER_PROJECT_ID || env.DESCOPE_PROJECT_ID) && !nativeSemantic) {
         const descopePrincipal = await resolveIdentityPrincipal(bearerToken, env);
         if (!descopePrincipal) {
           return new Response(JSON.stringify({ error: "Invalid identity session token" }), {
@@ -2530,11 +2610,9 @@ const handler = {
               }
             );
           }
-          const storeProfile = await fetchProfileByEmail(
-            user.email,
-            env,
-            descopePrincipal.tenantId
-          );
+          const principalMemberships = env.DB ? await listPrincipalMemberships(env.DB, user.id) : [];
+          const selectedMembership = principalMemberships.find((membership) => membership.tenantId === descopePrincipal.tenantId);
+          const storeProfile = selectedMembership ? { role: selectedMembership.role, team_id: null } : null;
           const workspaceId = env.DB
             ? await findTenantPrimaryWorkspaceId(env.DB, descopePrincipal.tenantId).catch(
                 () => null
@@ -2549,9 +2627,12 @@ const handler = {
               : storeProfile?.role || descopePrincipal.roles?.[0] || "member",
           };
         } else {
-          profile = await fetchProfileByEmail(user.email, env);
-          const needsSelection = Boolean(profile?.needsTenantSelection);
-          if ((!profile || !profile.tenant_id) && !needsSelection && env.DB) {
+          profile = null;
+          const needsSelection = Boolean(descopePrincipal.needsTenantSelection);
+          if (needsSelection) {
+            profile = { tenant_id: null, org_id: null, team_id: null, role: "member", needsTenantSelection: true };
+          }
+          if (!needsSelection && env.DB) {
             const memberships = await listPrincipalMemberships(env.DB, user.id);
             if (memberships.length > 1) {
               profile = {
@@ -2576,18 +2657,23 @@ const handler = {
               org_id: null,
               team_id: null,
               role: descopePrincipal.roles?.[0] || "member",
-              needsTenantSelection: needsSelection,
+              needsTenantSelection: Boolean(profile?.needsTenantSelection || needsSelection),
             };
           }
         }
       }
 
-      // 2. Legacy gateway JWT fallback (existing users / local dev)
+      // 2. Verified native semantic token or legacy app session.
       else {
-        const result = await verifyJWT(
+        // Native tool credentials must match an exact deployment surface.
+        // Do not let the permissive legacy verifier admit a foreign resource.
+        if (semanticToolRequest && !nativeSemantic) {
+          return Response.json({ error: "invalid_token" }, { status: 401 });
+        }
+        const result = nativeSemantic ? nativeVerification! : await verifyJWT(
           bearerToken,
-          "https://auth.spineworkspace.com",
-          "https://app.spineworkspace.com",
+          applicationAuth.issuer,
+          applicationAuth.audience,
           oauthVerifyKey(env),
           env.OAUTH_HS256_SECRET,
           { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
@@ -2607,6 +2693,12 @@ const handler = {
         }
 
         const payload = result.payload;
+        // Native application sessions use "full" as a session marker, not an
+        // OAuth capability grant. Delegated tokens retain their exact scopes.
+        const nativeSession = payload.scope === "full"
+          && payload.iss === applicationAuth.issuer
+          && payload.aud === applicationAuth.audience;
+        verifiedToolScope = nativeSession ? undefined : (typeof payload.scope === "string" ? payload.scope : "");
         user = { id: payload.sub || "", email: (payload as any).email || "" };
 
         // SECURITY (tenant isolation): a verified legacy-JWT signature proves the
@@ -2646,6 +2738,11 @@ const handler = {
             .bind(user.id, user.id)
             .all<{ id: string; tenant_id: string; role: string }>();
           const rows = memberships.results ?? [];
+          // A delegated MCP grant is pinned to its consenting tenant. Losing
+          // that membership cannot rebind it to another remaining workspace.
+          if (nativeMcp && (!payload.tenant_id || !rows.some(row => row.tenant_id === payload.tenant_id))) {
+            return Response.json({ error: "delegated_membership_inactive" }, { status: 403 });
+          }
           if (rows.length === 0) {
             // Authenticated but no active membership: do NOT fall back to the
             // token's tenant_id/role. No verified tenant is granted here. New
@@ -2749,16 +2846,27 @@ const handler = {
         });
       }
       if (profileTenantId) {
-        const existingWorkspaceId = env.DB
-          ? await findTenantPrimaryWorkspaceId(env.DB, profileTenantId).catch(() => null)
-          : null;
-        if (env.DB && existingWorkspaceId) {
+        if (!env.DB) {
+          return Response.json({ error: "workspace_store_unavailable", retryable: true }, {
+            status: 503,
+            headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": corsOrigin },
+          });
+        }
+        let existingWorkspaceId: string;
+        try {
+          existingWorkspaceId = await ensurePrimaryWorkspace(env.DB, profileTenantId, new Date().toISOString());
           await ensureBaseWorkbench(env.DB, profileTenantId, existingWorkspaceId);
+        } catch {
+          return Response.json({ error: "workspace_provisioning_failed", retryable: true }, {
+            status: 503,
+            headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": corsOrigin },
+          });
         }
         // Backfill: tenants onboarded before canonical registration existed.
-        const canonicalTenant = await ensureCanonicalTenant(env.HYPERDRIVE, {
-          tenantId: profileTenantId,
-        });
+        const canonicalTenant = await scheduleCanonicalTenantRegistration(
+          env.DB, env.HYPERDRIVE, profileTenantId, env.CANONICAL_REGISTRATION_TARGET,
+          typeof ctx?.waitUntil === "function" ? (work) => ctx.waitUntil(work) : undefined
+        );
         return new Response(
           JSON.stringify({
             tenant_id: profileTenantId,
@@ -2809,9 +2917,10 @@ const handler = {
         workspace.tenantId,
         workspace.workspaceId
       );
-      const canonicalTenant = await ensureCanonicalTenant(env.HYPERDRIVE, {
-        tenantId: workspace.tenantId,
-      });
+      const canonicalTenant = await scheduleCanonicalTenantRegistration(
+        env.DB, env.HYPERDRIVE, workspace.tenantId, env.CANONICAL_REGISTRATION_TARGET,
+        typeof ctx?.waitUntil === "function" ? (work) => ctx.waitUntil(work) : undefined
+      );
       return new Response(
         JSON.stringify({
           tenant_id: workspace.tenantId,
@@ -2898,13 +3007,10 @@ const handler = {
         if (!entryMembership) return entryError("membership_required", 403);
       }
       if (entryTenantId && resolvedHostAdapter == null) {
-        // Idempotent backfill of the canonical tenant (memoised per isolate);
-        // never delays or fails the entry decision.
-        const canonicalBackfill = ensureCanonicalTenant(env.HYPERDRIVE, {
-          tenantId: entryTenantId,
-        }).then(() => undefined);
-        if (typeof ctx?.waitUntil === "function") ctx.waitUntil(canonicalBackfill);
-        else await canonicalBackfill;
+        await scheduleCanonicalTenantRegistration(
+          env.DB, env.HYPERDRIVE, entryTenantId, env.CANONICAL_REGISTRATION_TARGET,
+          typeof ctx?.waitUntil === "function" ? (work) => ctx.waitUntil(work) : undefined
+        );
       }
       const entry = await buildEntryDecision(
         env.DB,
@@ -3020,7 +3126,8 @@ const handler = {
     }
     // Workspace scope is server-resolved (same rule as /workbench/actor). A
     // caller-supplied x-workspace-id is only a signal that scope is needed.
-    if (request.headers.has("x-workspace-id") || profileTeamId || profileOrgId) {
+    if (request.headers.has("x-workspace-id") || profileTeamId || profileOrgId ||
+      (ROUTES.find(([prefix]) => url.pathname.startsWith(prefix))?.[1] === "KNOWLEDGE")) {
       const workspaceId = await resolveWorkspaceScope();
       if (!workspaceId) return workspaceUnresolvedResponse();
       enrichedHeaders.set("x-workspace-id", workspaceId);
@@ -3159,6 +3266,23 @@ const handler = {
       return corsTraces;
     }
 
+    if (url.pathname === "/api/v1/workspace/initial-data") {
+      const workspaceId = await resolveWorkspaceScope();
+      if (!workspaceId) return workspaceUnresolvedResponse();
+      // Return visits resume a durable pending registration without delaying
+      // authorized edge data on a PostgreSQL connection.
+      if (!resolvedHostAdapter) await scheduleCanonicalTenantRegistration(
+        env.DB, env.HYPERDRIVE, tenantId, env.CANONICAL_REGISTRATION_TARGET,
+        typeof ctx?.waitUntil === "function" ? (work) => ctx.waitUntil(work) : undefined
+      );
+      const response = await routeInitialData(enrichedRequest, env, { tenantId, workspaceId, userId: user.id });
+      const corsResponse = new Response(response.body, response);
+      corsResponse.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsResponse.headers.set("Access-Control-Allow-Credentials", "true");
+      corsResponse.headers.set("Vary", "Origin");
+      return corsResponse;
+    }
+
     // ─── Integration routes (Nango-backed, D1-direct) ────────────────────
     if (url.pathname.startsWith("/api/v1/integrations")) {
       buildSessionContext({
@@ -3285,11 +3409,13 @@ const handler = {
       url.pathname.startsWith("/api/v1/workbench/action-audit") ||
       url.pathname === "/api/v1/workbench/diagnostics/governed-live-proof"
     ) {
+      const capabilityWorkspaceId = await resolveWorkspaceScope();
+      if (!capabilityWorkspaceId) return workspaceUnresolvedResponse();
       const capabilityResponse = await routeWorkbenchCapabilityRequest(enrichedRequest, env, {
         tenantId,
         userId: user.id,
         role: profile?.role || "member",
-        workspaceId: profileTeamId || profileOrgId || undefined,
+        workspaceId: capabilityWorkspaceId,
       });
       if (capabilityResponse) {
         const corsCapability = new Response(capabilityResponse.body, capabilityResponse);
@@ -3437,7 +3563,18 @@ const handler = {
       // Forward to the MCP connector's root JSON-RPC endpoint over the
       // trusted service-binding channel. Headers are rebuilt explicitly —
       // never inherited from the incoming request stream.
+      const toolWorkspaceId = await resolveWorkspaceScope();
+      if (!toolWorkspaceId) return workspaceUnresolvedResponse();
+      const toolRole = (profile?.role || "member").toLowerCase();
+      // Session membership grants observation submission, never action execution.
+      // A scoped credential retains its exact scope; caller headers grant nothing.
+      const sessionToolScope = toolRole === "host" && resolvedHostAdapter
+        ? "continuity:read continuity:write internal"
+        : ["owner", "admin", "member", "manager"].includes(toolRole)
+          ? "continuity:read continuity:write" : "continuity:read";
       const toolHeaders = new Headers();
+      toolHeaders.set("x-workspace-id", toolWorkspaceId);
+      toolHeaders.set("x-oauth-scope", verifiedToolScope ?? sessionToolScope);
       toolHeaders.set("content-type", "application/json");
       toolHeaders.set("accept", "application/json");
       toolHeaders.set("x-tenant-id", tenantId);
@@ -3450,20 +3587,22 @@ const handler = {
       }
       {
         const gwAuth = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
-        if (gwAuth) {
-          toolHeaders.set("cf-worker", "spineworkspace-gateway");
-          toolHeaders.set("x-iw-gateway-auth", gwAuth);
-        }
+        if (!gwAuth) return Response.json({ error: "connector_auth_unavailable" }, { status: 503 });
+        toolHeaders.set("cf-worker", "spineworkspace-gateway");
+        toolHeaders.set("x-iw-gateway-auth", gwAuth);
       }
-      const toolResponse = await env.MCP_CONNECTOR.fetch("https://mcp.internal/", {
+      // The npm semantic facade expects a tool result/HTTP error, while the
+      // internal host endpoint speaks JSON-RPC. Preserve each transport shape.
+      const toolUrl = isSpineNetworkTool
+        ? `https://mcp.internal/v1/continuity-bridge/tools/${encodeURIComponent(toolName)}`
+        : "https://mcp.internal/";
+      const toolResponse = await env.MCP_CONNECTOR.fetch(toolUrl, {
         method: "POST",
         headers: toolHeaders,
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: `host-tools-${crypto.randomUUID()}`,
-          method: "tools/call",
-          params: { name: toolName, arguments: toolBody?.arguments ?? {} },
-        }),
+        body: JSON.stringify(isSpineNetworkTool
+          ? { arguments: toolBody?.arguments ?? {} }
+          : { jsonrpc: "2.0", id: `host-tools-${crypto.randomUUID()}`, method: "tools/call",
+              params: { name: toolName, arguments: toolBody?.arguments ?? {} } }),
       } as RequestInit);
       const corsTool = new Response(toolResponse.body, toolResponse);
       corsTool.headers.set("Access-Control-Allow-Origin", corsOrigin);

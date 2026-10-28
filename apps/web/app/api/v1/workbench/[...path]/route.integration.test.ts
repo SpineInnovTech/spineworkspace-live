@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { POST } from "./route";
+import { GET, POST } from "./route";
 
 const GATEWAY = "http://127.0.0.1:8786";
 
@@ -55,6 +55,17 @@ describe("POST /api/v1/workbench/[...path] (gateway forward)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("forwards a read-only pending-action query with session authority and no browser caching", async () => {
+    workbenchFetchMock.mockResolvedValueOnce(Response.json({ plans: [], truncated: false }));
+    const res = await GET(new NextRequest("http://localhost:3000/api/v1/workbench/capability-plans?capabilityId=salesforce.account.update&viewId=accounts", {
+      headers: { cookie: "iw_session=local-authorized", "x-user-id": "forged-user", "x-workspace-id": "forged-workspace" },
+    }), { params: Promise.resolve({ path: ["capability-plans"] }) });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    expect(workbenchFetchMock).toHaveBeenCalledWith(`${GATEWAY}/api/v1/workbench/capability-plans?capabilityId=salesforce.account.update&viewId=accounts`, expect.objectContaining({
+      method: "GET", body: undefined, headers: { "Content-Type": "application/json", Authorization: "Bearer local-authorized" },
+    }));
+  });
   it("forwards invoke to gateway and returns pending plan", async () => {
     const req = new NextRequest("http://localhost:3000/api/v1/workbench/capabilities/twin.health-analysis/invoke", {
       method: "POST",

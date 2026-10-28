@@ -8,11 +8,19 @@ fail() { echo "ERROR: $*" >&2; exit 1; }
 : "${SERVICE:=core}"
 : "${PAGES_TARGET:=web}"
 : "${DRY_RUN:=true}"
+case "$DRY_RUN" in true|false) ;; *) fail "invalid DRY_RUN: $DRY_RUN" ;; esac
+
+if [[ "$ENVIRONMENT" = prod && "$DRY_RUN" != true ]]; then
+  # The generic publisher does not run the protected production gates or
+  # capture the fleet rollback receipt. Confirmation flags cannot replace them.
+  echo "Live production must use scripts/release/circleci-production.sh (daily/hotfix); generic publishing cannot bypass its gates and rollback evidence." >&2
+  exit 1
+fi
 
 case "$COMPONENT" in
   services)
     if [ "$ENVIRONMENT" = "dev" ]; then
-      pnpm run "deploy:${SERVICE}:dev"
+      node scripts/circleci/publish-dev.mjs "$SERVICE" "$DRY_RUN"
     else
       args=(--environment "$ENVIRONMENT" --service "$SERVICE")
       if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
@@ -23,7 +31,7 @@ case "$COMPONENT" in
 
   gateway)
     if [ "$ENVIRONMENT" = "dev" ]; then
-      pnpm run deploy:gateway:dev
+      node scripts/circleci/publish-dev.mjs gateway "$DRY_RUN"
     else
       guard_out="$(node scripts/gateway/deployment-guard.mjs --environment "$ENVIRONMENT")" || fail "gateway deployment guard failed"
       printf '%s\n' "$guard_out"
@@ -56,47 +64,15 @@ case "$COMPONENT" in
     ;;
 
   pages)
-    if [ "$PAGES_TARGET" = "web" ]; then
-      export NEXT_PUBLIC_API_BASE_URL="${VITE_API_BASE_URL:-}"
-      export NEXT_PUBLIC_STREAM_URL="${VITE_STREAM_URL:-}"
-      export NEXT_PUBLIC_POSTHOG_KEY="${VITE_POSTHOG_KEY:-}"
-      export NEXT_PUBLIC_SENTRY_DSN="${VITE_SENTRY_DSN:-}"
-      export NEXT_PUBLIC_LANDING_URL="${VITE_LANDING_URL:-}"
-      export NEXT_PUBLIC_DESCOPE_PROJECT_ID="${VITE_DESCOPE_PROJECT_ID:-}"
-      pnpm --filter @spineworkspace/web build
-      project="spineworkspace"
-      output="apps/web/out"
-    elif [ "$PAGES_TARGET" = "marketing" ]; then
-      pnpm --filter @spineworkspace/marketing build
-      project="spineworkspace-marketing"
-      output="apps/marketing/out"
-    elif [ "$PAGES_TARGET" = "auth" ]; then
+    [ "$ENVIRONMENT" != dev ] || fail "Frontend remote dev has no explicit isolated Worker mapping; use local development or the protected production lane"
+    # Compatibility parameter name; the applications now publish Workers.
+    if [ "$PAGES_TARGET" = auth ]; then
+      [ "$DRY_RUN" = true ] || fail "auth has no supported standalone publish target"
       pnpm --filter @spineworkspace/one-access-auth build
-      if [ "$DRY_RUN" != "true" ]; then
-        fail "PAGES_TARGET=auth build OK but Pages publish is not wired (needs static/OpenNext output); use dry-run until ops adds deploy target"
-      fi
-      echo "dry run — built auth (one-access), not publishing."
-      rm -f /tmp/cc_release_planned
-      exit 0
     else
-      fail "invalid PAGES_TARGET: $PAGES_TARGET (web|marketing|auth)"
+      bash scripts/circleci/publish-frontend.sh "$PAGES_TARGET" "$ENVIRONMENT" "$DRY_RUN"
     fi
-
-    if [ "$DRY_RUN" = "true" ]; then
-      echo "dry run — built $PAGES_TARGET, not publishing."
-      rm -f /tmp/cc_release_planned
-      exit 0
-    fi
-
-    if [ "$ENVIRONMENT" = "prod" ]; then
-      branch="main"
-    else
-      branch="$ENVIRONMENT"
-    fi
-    pnpm exec wrangler pages deploy "$output" \
-      --project-name="$project" \
-      --branch="$branch" \
-      --commit-dirty=true
+    if [ "$DRY_RUN" = true ]; then rm -f /tmp/cc_release_planned; fi
     ;;
 
   *)

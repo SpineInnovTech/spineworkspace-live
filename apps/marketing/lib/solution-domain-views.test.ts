@@ -32,6 +32,8 @@ const ALL_DOMAINS: SolutionDomain[] = [
   "humanresources",
   "legal",
   "founderops",
+  "personal",
+  "ops",
 ];
 
 function expectedCatalogLabels(projection: string): string[] {
@@ -120,7 +122,7 @@ describe("solution domain bento grid", () => {
 
   it("shows 6 tiles for every solution team", () => {
     for (const domain of ALL_DOMAINS) {
-      expect(solutionDomainBento(domain).tiles.length).toBe(6);
+      expect(solutionDomainBento(domain).tiles.length).toBe(domain === "personal" ? 4 : domain === "ops" ? 1 : 6);
     }
   });
 

@@ -24,6 +24,7 @@ on:
           - connector
           - mcp-connector
           - connector-sync
+          - loader
           - knowledge
           - continuity
           - intelligence

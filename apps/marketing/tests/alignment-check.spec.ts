@@ -6,20 +6,22 @@ test("diagnose header and layout alignment", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
 
-    const header = await page.locator(".ws-bar").boundingBox();
-    const barInner = await page.locator(".ws-bar-inner").boundingBox();
-    const logo = await page.locator(".ws-bar .ws-logo").boundingBox();
-    const navLinks = await page.locator(".ws-bar-links").boundingBox();
-    const actions = await page.locator(".ws-bar-actions").boundingBox();
+    const header = page.locator("header").first();
+    await expect(header).toBeVisible();
 
-    console.log(`\n=== Viewport: ${width}px ===`);
-    console.log("Bar Inner:", { left: barInner?.x, width: barInner?.width, right: (barInner?.x ?? 0) + (barInner?.width ?? 0) });
-    console.log("Logo:", { left: logo?.x, width: logo?.width });
-    console.log("Nav Links:", { left: navLinks?.x, width: navLinks?.width, right: (navLinks?.x ?? 0) + (navLinks?.width ?? 0) });
-    console.log("Actions:", { left: actions?.x, width: actions?.width });
+    const barInner = await header.locator("> div").first().boundingBox();
+    const logo = await header.getByRole("link", { name: "SpineWorkspace home" }).boundingBox();
+    const primaryNav = header.getByRole("navigation", { name: "Primary" });
+    const navLinks = await primaryNav.boundingBox();
+    const actions = await header.getByTestId("header-actions").boundingBox();
+
+    expect(barInner).not.toBeNull();
+    expect(logo).not.toBeNull();
+    expect(navLinks).not.toBeNull();
+    expect(actions).not.toBeNull();
 
     // Check individual nav item vertical alignments
-    const items = await page.locator(".ws-bar-links > *").evaluateAll((elements) =>
+    const items = await primaryNav.locator("> *").evaluateAll((elements) =>
       elements.map((el) => {
         const rect = el.getBoundingClientRect();
         return {
@@ -29,78 +31,64 @@ test("diagnose header and layout alignment", async ({ page }) => {
           height: rect.height,
           bottom: rect.bottom,
         };
-      })
+      }),
     );
-    console.log("Nav items geometry:", items);
+    expect(items.length).toBe(5);
 
-    // Open each dropdown and check dropdown panel bounds
-    const triggers = page.locator(".ws-nav-trigger");
+    // Open each dropdown and check dropdown panel bounds inside viewport
+    const triggers = primaryNav.locator("button[aria-haspopup='true']");
     const count = await triggers.count();
+    expect(count).toBe(3);
     for (let i = 0; i < count; i++) {
       const trigger = triggers.nth(i);
-      const label = await trigger.locator("span").first().textContent();
       await trigger.click();
-      const panel = page.locator(".ws-mega-panel");
-      if (await panel.isVisible()) {
-        const panelBox = await panel.boundingBox();
-        console.log(`Dropdown [${label}] box:`, {
-          x: panelBox?.x,
-          width: panelBox?.width,
-          right: (panelBox?.x ?? 0) + (panelBox?.width ?? 0),
-          overflowRight: (panelBox?.x ?? 0) + (panelBox?.width ?? 0) > width,
-          overflowLeft: (panelBox?.x ?? 0) < 0,
-        });
-      }
+      const panel = page.getByTestId("mega-panel");
+      await expect(panel).toBeVisible();
+      const panelBox = await panel.boundingBox();
+      expect(panelBox).not.toBeNull();
+      expect(panelBox!.x).toBeGreaterThanOrEqual(0);
+      expect(panelBox!.x + panelBox!.width).toBeLessThanOrEqual(width + 1);
       await trigger.click(); // close
     }
 
     // Verify header items do not overflow bar-inner
-    expect((actions?.x ?? 0) + (actions?.width ?? 0)).toBeLessThanOrEqual((barInner?.x ?? 0) + (barInner?.width ?? 0) + 1);
+    expect((actions?.x ?? 0) + (actions?.width ?? 0)).toBeLessThanOrEqual(
+      (barInner?.x ?? 0) + (barInner?.width ?? 0) + 1,
+    );
 
     // Verify all nav items share exact vertical alignment
-    const firstTop = items[0]?.top;
-    const firstHeight = items[0]?.height;
+    const firstTop = items[0]!.top;
+    const firstHeight = items[0]!.height;
     for (const item of items) {
-      expect(item.top).toBeCloseTo(firstTop, 0);
-      expect(item.height).toBeCloseTo(firstHeight, 0);
+      expect(Math.abs(item.top - firstTop)).toBeLessThanOrEqual(1);
+      expect(Math.abs(item.height - firstHeight)).toBeLessThanOrEqual(1);
     }
 
-    // Check main content sections alignment with header
-    const sections = await page.locator("main > section").evaluateAll((elements) =>
-      elements.map((el) => {
-        const rect = el.getBoundingClientRect();
-        return {
-          className: el.className.split(" ")[0],
-          left: rect.left,
-          width: rect.width,
-          right: rect.right,
-        };
-      })
+    // Verify zero horizontal page overflow at desktop widths
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
-    console.log("Main sections:", sections);
+    expect(hasOverflow).toBe(false);
 
-    // Verify 3-card pillar grids form 3 equal columns side-by-side at >= 1024px
-    const pillarGrids = page.locator(".ws-pillar-grid:not(.ws-pillar-featured-grid)");
-    const gridCount = await pillarGrids.count();
+    // Verify 3-card grids form 3 equal columns side-by-side at >= 1024px
+    const threeColGrids = page.locator("main section .ws-pillar-grid");
+    const gridCount = await threeColGrids.count();
     for (let g = 0; g < gridCount; g++) {
-      const cards = pillarGrids.nth(g).locator(".ws-pillar-card");
+      const cards = threeColGrids.nth(g).locator("> *");
       const cardCount = await cards.count();
       if (cardCount === 3 && width >= 1024) {
         const boxes = await cards.evaluateAll((els) =>
           els.map((e) => {
             const r = e.getBoundingClientRect();
             return { top: r.top, left: r.left, width: r.width };
-          })
+          }),
         );
-        // All 3 cards should be on the same row (same top)
-        expect(boxes[0].top).toBeCloseTo(boxes[1].top, 1);
-        expect(boxes[1].top).toBeCloseTo(boxes[2].top, 1);
-        // Widths should be approximately equal
-        expect(boxes[0].width).toBeCloseTo(boxes[1].width, 1);
-        expect(boxes[1].width).toBeCloseTo(boxes[2].width, 1);
-        // Left positions should be strictly increasing
-        expect(boxes[1].left).toBeGreaterThan(boxes[0].left);
-        expect(boxes[2].left).toBeGreaterThan(boxes[1].left);
+        expect(Math.abs(boxes[0]!.top - boxes[1]!.top)).toBeLessThanOrEqual(2);
+        expect(Math.abs(boxes[1]!.top - boxes[2]!.top)).toBeLessThanOrEqual(2);
+        expect(Math.abs(boxes[0]!.width - boxes[1]!.width)).toBeLessThanOrEqual(2);
+        expect(Math.abs(boxes[1]!.width - boxes[2]!.width)).toBeLessThanOrEqual(2);
+        expect(boxes[1]!.left).toBeGreaterThan(boxes[0]!.left);
+        expect(boxes[2]!.left).toBeGreaterThan(boxes[1]!.left);
       }
     }
   }

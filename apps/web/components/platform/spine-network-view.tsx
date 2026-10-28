@@ -168,7 +168,7 @@ export function SpineNetworkView() {
       setWorkflowResult(res);
       setActiveTab("runtime_verification");
       setSimulationLog(
-        "Successfully verified Milestone S6 Multi-Path Account Success workflow across 4 paths with ChatGPT → Claude continuation!"
+        "Successfully verified Multi-Path Account Success workflow across 4 paths with ChatGPT → Claude continuation!"
       );
     } finally {
       setIsRunningWorkflow(false);
@@ -220,12 +220,12 @@ export function SpineNetworkView() {
               {isRunningWorkflow ? (
                 <>
                   <RefreshCw className="mr-1.5 size-3.5 animate-spin" />
-                  Verifying S6…
+                  Verifying runtime…
                 </>
               ) : (
                 <>
                   <Play className="mr-1.5 size-3.5" />
-                  Run S6 Runtime Verification
+                  Run Runtime Verification
                 </>
               )}
             </Button>
@@ -376,7 +376,7 @@ export function SpineNetworkView() {
               : "border-transparent text-[#5C6F84] hover:text-[#032D60]"
           )}
         >
-          S6 Runtime Verification
+          Runtime Verification
         </Button>
       </div>
 
@@ -678,7 +678,7 @@ export function SpineNetworkView() {
                 <div>
                   <div className="flex items-center gap-2">
                     <CardTitle className="text-sm font-bold text-[#032D60]">
-                      Milestone S6: Multi-Path Runtime Verification & Durable Orchestration
+                      Multi-Path Runtime Verification & Durable Orchestration
                     </CardTitle>
                     <Badge variant="outline" className="border-[#04844B] bg-[#E6F4EA] text-[#04844B] text-[10px] font-semibold">
                       {workflowResult ? "Verified Live Run" : "Ready for Execution"}
@@ -702,7 +702,7 @@ export function SpineNetworkView() {
                   ) : (
                     <>
                       <Play className="mr-1.5 size-3.5" />
-                      Run Live S6 Workflow
+                      Run Live Workflow
                     </>
                   )}
                 </Button>

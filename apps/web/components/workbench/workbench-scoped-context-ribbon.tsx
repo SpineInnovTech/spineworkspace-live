@@ -66,11 +66,12 @@ export function WorkbenchScopedContextRibbon({
   return (
     <section
       className={cn(
-        "grid gap-3 sm:grid-cols-3",
+        "grid auto-cols-[85%] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-3 sm:overflow-visible sm:pb-0",
         className
       )}
       data-testid="workbench-scoped-context-ribbon"
       aria-label="Workbench goal context"
+      tabIndex={0}
     >
       <RibbonCard
         icon={Target}
@@ -110,8 +111,8 @@ function RibbonCard({
   detail: string;
 }) {
   return (
-    <div className="rounded-xl border border-[#E8E8E9] bg-card px-4 py-3 shadow-xs dark:border-border">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7C93] dark:text-muted-foreground">
+    <div className="snap-start rounded-xl border border-[#E8E8E9] bg-card px-4 py-3 shadow-xs dark:border-border">
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
         {kicker}
       </p>
       <div className="mt-1.5 flex items-start gap-2">

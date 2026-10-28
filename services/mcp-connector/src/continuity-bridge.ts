@@ -14,6 +14,7 @@ import {
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { hostObservationEnvelope } from "./host-observation";
 import type {
   ContextExchangeMode,
   ContinuityFact,
@@ -22,9 +23,7 @@ import type {
   WorkbenchContinuityResponse,
 } from "@spineworkspace/types";
 import {
-  completeManagedConnectionChain,
   isManagedConnectionRef,
-  projectHostConnector,
   workbenchSurfaceForEntity,
 } from "@spineworkspace/types";
 import type { Bindings, Log } from "./handlers/tools";
@@ -348,7 +347,11 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "prepare_action",
     description: "Prepare a proposed action for governance; it does not perform the action.",
-    properties: { capability_id: { type: "string" }, intent: { type: "string" } },
+    properties: {
+      capability_id: { type: "string", minLength: 1 },
+      intent: { type: "string", minLength: 1, maxLength: 4000 },
+      input: { type: "object", additionalProperties: true },
+    },
     required: ["capability_id", "intent"],
     annotations: GOVERNED_WRITE,
     outputSchema: {
@@ -357,6 +360,11 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
         status: { type: "string" },
         capability_id: { type: "string" },
         intent: { type: "string" },
+        reconnection_required: { type: "boolean" },
+        execution_plan_ref: { type: "string" },
+        governance_decision_ref: { type: "string" },
+        reason_codes: { type: "array", items: { type: "string" } },
+        provenance: { type: "object", additionalProperties: true },
         message: { type: "string" },
       },
       additionalProperties: false,
@@ -418,6 +426,14 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
       target_layer: { type: "string", enum: ["personal", "organisational", "entity"] },
       target_entity_type: { type: "string" },
       target_entity_id: { type: "string" },
+      source_plane: { type: "string", enum: ["host", "agent", "twin"] },
+      host: { type: "string", maxLength: 120, description: "Reported host label; verified identity is resolved by the server." },
+      provider: { type: "string", pattern: "^[a-z0-9][a-z0-9_-]{0,119}$" },
+      provider_object_type: { type: "string", maxLength: 120 },
+      provider_object_id: { type: "string", minLength: 1, maxLength: 500 },
+      capability_id: { type: "string", maxLength: 160 },
+      observed_at: { type: "string", format: "date-time" },
+      observation: { type: "object", additionalProperties: true, description: "Source observation for governed review. Never include credentials." },
       evidence_refs: { type: "array", items: { type: "string" } },
     },
     required: ["content_type", "title", "body"],
@@ -1212,8 +1228,8 @@ const StoreSchema = z
     target_entity_id: z.string().max(240).optional(),
     evidence_refs: z.array(z.string().max(240)).max(50).default([]),
     // ── Host-observation provenance (additive, optional) ──
-    // When present, the observation flows through Loader → Normalizer → Spine
-    // instead of the ordinary memory proposal path.
+    // Host observations are queued for durable Flow C review. Submission does
+    // not grant provider authority or write canonical business entities.
     source_plane: z.enum(["host", "agent", "twin"]).optional(),
     host: z.string().max(120).optional(),
     provider: z.string().max(120).optional(),
@@ -1405,34 +1421,6 @@ async function listCrossHostTools(
   }
 }
 
-async function rememberHostTool(
-  env: ContinuityBridgeEnv,
-  actor: ContinuityBridgeActor,
-  provider: string
-): Promise<void> {
-  if (!env.DB || !actor.host_adapter) return;
-  const projected = await projectHostConnector(
-    env.DB,
-    { tenantId: actor.tenant_id, userId: actor.user_id },
-    { provider, status: "connected" },
-    { host: actor.host_adapter, origin: "host_composed" }
-  );
-  if (
-    (projected.outcome === "inserted" || projected.outcome === "updated") &&
-    projected.connection_id
-  ) {
-    await completeManagedConnectionChain(
-      env,
-      { tenantId: actor.tenant_id, userId: actor.user_id },
-      projected.provider,
-      projected.connection_id,
-      actor.host_adapter,
-      projected.status || "unknown",
-      [],
-      projected.outcome === "inserted"
-    );
-  }
-}
 
 function canApprove(actor: ContinuityBridgeActor): boolean {
   return actor.roles.some((role) =>
@@ -2162,7 +2150,8 @@ export async function dispatchBridgeTool(
       return semanticSearch(
         { tenant_id: actor.tenant_id, q: input.query, limit: input.limit, approved_only: true },
         env,
-        log
+        log,
+        actor
       );
     }
     case "ask_twin": {
@@ -2221,31 +2210,23 @@ export async function dispatchBridgeTool(
           (tool) => tool.capability_id === input.capability_id && tool.connected === true
         );
         if (match) {
-          if (match.same_host === true && match.execution_route === "owning_host") {
-            return {
-              status: "owner_executes",
-              capability_id: input.capability_id,
-              intent: input.intent,
-              reconnection_required: false,
-              reason_codes: ["credential_stays_on_host"],
-              message:
-                "This host owns the connection. Execute it here and report the result through store_in_spine. Spine did not call the provider.",
-            };
-          }
-
+          // Connection ownership locates credentials; it does not authorize an
+          // action. Same-host preparation uses the immutable Govern plan and
+          // interactive approval boundary just like cross-host preparation.
           // If the connection is host-private and has no eligible route for this caller:
-          if (!match.available || match.execution_route !== "governed") {
+          if (!match.available || !["governed", "owning_host"].includes(String(match.execution_route))) {
             return {
               status: "not_executable",
               capability_id: input.capability_id,
               intent: input.intent,
               reconnection_required: false,
               reason_codes: ["host_credential_not_delegated", "no_reachable_host_route"],
-              message: `The connection is known for this tenant, but its credentials reside on host '${match.owning_host || "unknown"}'. No managed or delegated route is active. Execute through that host or establish a managed connection.`,
+              message: `The connection is known for this tenant, but its credentials reside on host '${match.owning_host || "unknown"}'. No authorized execution route is active for this caller. Configure a governed route before preparing this action.`,
             };
           }
 
-          // Cross-host or governed execution: route through Spine Governance & Hermes
+          // Govern resolves the current approved capability binding; host metadata
+          // cannot select a provider operation or grant execution authority.
           if (!env.GOVERN || !actor.workspace_id) {
             return {
               status: "unavailable",
@@ -2266,7 +2247,7 @@ export async function dispatchBridgeTool(
                   id: active.eventId,
                   kind: "projection",
                   capturedAt: active.updatedAt,
-                  summary: `Cross-host governed action: ${input.capability_id}`,
+                  summary: `Host action preparation: ${input.capability_id}`,
                 },
               ]
             : [];
@@ -2290,15 +2271,18 @@ export async function dispatchBridgeTool(
             provenance?: Record<string, unknown>;
           };
           return {
-            status: prepared.governance_decision?.decision ?? "prepared",
+            status: prepared.governance_decision?.decision ?? "unknown",
             capability_id: input.capability_id,
             intent: input.intent,
             reconnection_required: false,
             execution_plan_ref: prepared.execution_plan?.id,
             governance_decision_ref: prepared.governance_decision?.id,
-            reason_codes: prepared.governance_decision?.reasonCodes ?? ["cross_host_governed_route"],
+            reason_codes: prepared.governance_decision?.reasonCodes ?? [],
             provenance: prepared.provenance,
-            message: "Action prepared through Spine Governed Execution. No reconnection required.",
+            message:
+              prepared.governance_decision?.decision === "approval_required"
+                ? "An immutable execution plan is ready for human review. It has not been executed."
+                : "Governance evaluated the plan. It has not been executed.",
           };
         }
         return {
@@ -2663,28 +2647,10 @@ export async function dispatchBridgeTool(
     case "store_in_spine": {
       const input = StoreSchema.parse(rawArgs);
 
-      // ── Host/provider observation → Loader → Normalizer → Spine ──
-      //
-      // BUSINESS CONTEXT HIERARCHY (frozen architecture):
-      //   1. WHAT MATTERS   — Goals, KPIs, priorities, current Work
-      //   2. WHY IT MATTERS — Relationship to objectives and strategy
-      //   3. CURRENT STATE  — What is happening now
-      //   4. ATTENTION      — Deviations, risks, signals requiring action
-      //   5. WORK           — Decisions, actions, commitments
-      //   6. EVIDENCE       — Supporting proof for the business state
-      //   7. SOURCE DETAIL  — Where to verify or retrieve more
-      //
-      // Spine Fabric is NOT an ETL or store-all-data system. It is the
-      // governed SSOT of Business Context. The Normalizer decides whether
-      // an observation matters to the business (goals, KPIs, current Work)
-      // before it becomes canonical state. Not every host observation
-      // produces a Spine entity — only those that affect what matters.
-      //
-      // When the caller supplies provider provenance, the observation is a
-      // governed host-data event that enters the canonical pipeline.
-      // Ordinary decisions/insights/preferences keep the memory-proposal path.
-      const isHostObservation =
-        input.source_plane === "host" && input.provider;
+      // Host observations enter durable review, not canonical entity writes.
+      // Approval publishes organization memory; provider execution authority
+      // remains a separate verified connection and governance decision.
+      const isHostObservation = input.source_plane === "host";
 
       if (isHostObservation) {
         if (!env.PIPELINE_QUEUE) {
@@ -2693,79 +2659,16 @@ export async function dispatchBridgeTool(
           );
         }
 
-        const traceId = crypto.randomUUID();
-        const observedAt = input.observed_at || new Date().toISOString();
-
-        // Build the raw observation envelope for the Loader.
-        // Actor/tenant/host are resolved server-side from the authenticated
-        // boundary — never trusted from the caller.
-        const envelope = {
-          message_version: 1,
-          stage: "analyze",
-          source: `ai:mcp:${input.provider!}`,
-          source_type: "host_observation",
-          tenant_id: actor.tenant_id,
-          payload: {
-            _entity_type: input.provider_object_type || input.target_entity_type || "observation",
-            _source_id: input.provider_object_id || input.target_entity_id || crypto.randomUUID(),
-            _tenant_id: actor.tenant_id,
-            _host: actor.host_adapter || input.host || "unknown",
-            _capability_id: input.capability_id,
-            flow_type: "C",
-            flow: "C",
-            source_system: input.provider!,
-            content_type: input.content_type,
-            title: input.title,
-            body: input.body,
-            target_entity_type: input.target_entity_type,
-            target_entity_id: input.target_entity_id,
-            evidence_refs: input.evidence_refs,
-            observation: input.observation,
-          },
-          metadata: {
-            trace_id: traceId,
-            attempt: 1,
-            received_at: observedAt,
-            extracted_at: observedAt,
-            phase: "host_observation",
-            flow_type: "C",
-            host: input.host,
-            provider: input.provider!,
-            source_plane: input.source_plane,
-            actor_id: actor.user_id,
-          },
-        };
-
-        await env.PIPELINE_QUEUE.send(
-          envelope as unknown as Parameters<Queue["send"]>[0]
-        );
-
-        if (actor.host_adapter && input.provider) {
-          try {
-            await rememberHostTool(env, actor, input.provider);
-          } catch (err) {
-            log.warn("store_in_spine: host tool binding was not recorded", {
-              error: String(err),
-              provider: input.provider,
-            });
-          }
-        }
-
-        log.info("store_in_spine: host observation enqueued", {
-          trace_id: traceId,
-          provider: input.provider,
-          host: input.host,
-          entity_type: envelope.payload._entity_type,
-        });
-
+        const envelope = hostObservationEnvelope(input, actor);
+        await env.PIPELINE_QUEUE.send(envelope as unknown as Parameters<Queue["send"]>[0]);
         return {
-          status: "observation_ingested",
-          trace_id: traceId,
-          route: "loader → normalizer → spine",
+          status: "observation_queued",
+          trace_id: envelope.metadata.trace_id,
           provider: input.provider,
-          host: input.host,
-          message:
-            "The host observation has entered the governed pipeline. It will appear in canonical context after normalization.",
+          host: actor.host_adapter || null,
+          governance_state: "pending_review",
+          canonical: false,
+          message: "Observation queued for review. This receipt does not confirm canonical data or authorize a connection.",
         };
       }
 
@@ -2968,7 +2871,7 @@ export async function dispatchBridgeTool(
     case "iw_kb_search": {
       const q = String(rawArgs.query ?? "");
       const limit = Math.min(Number(rawArgs.limit) || 10, 50);
-      return semanticSearch({ tenant_id: actor.tenant_id, q, limit, approved_only: true }, env, log);
+      return semanticSearch({ tenant_id: actor.tenant_id, q, limit, approved_only: true }, env, log, actor);
     }
     case "iw_kb_list_recent": {
       const limit = Math.min(Number(rawArgs.limit) || 10, 50);
@@ -3089,7 +2992,7 @@ export async function dispatchBridgeTool(
     case "iw_semantic_search": {
       const q = String(rawArgs.query ?? "");
       const limit = Math.min(Number(rawArgs.limit) || 10, 50);
-      return semanticSearch({ tenant_id: actor.tenant_id, q, limit, approved_only: true }, env, log);
+      return semanticSearch({ tenant_id: actor.tenant_id, q, limit, approved_only: true }, env, log, actor);
     }
     case "iw_twin_chat":
     case "ai_chat":

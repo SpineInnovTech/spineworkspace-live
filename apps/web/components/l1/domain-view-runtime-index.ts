@@ -3,16 +3,30 @@
  * Full components live in domain-view-runtime-registry.tsx.
  */
 
+import {
+  CANONICAL_DOMAIN_SHELL_IDS,
+  DOMAIN_SHELL_WORK_MENUS,
+  type CanonicalDomainShellId,
+} from "@spineworkspace/workbench-config";
+
 /** Projection ID → internal domain ID (mirrors registry). */
 export const PROJECTION_TO_DOMAIN: Record<string, string> = {
   sales: "salesops",
+  salesops: "sales",
   cs: "account-success",
+  "customer-success": "account-success",
   "account-success": "account-success",
+  "technical-account-success": "technical-account-success",
+  tas: "technical-account-success",
+  tam: "technical-account-success",
+  "technical-success": "technical-account-success",
   operations: "bizops",
   businessops: "bizops",
+  bizops: "bizops",
   productengineering: "product-engineering",
   product: "product-engineering",
   engineering: "product-engineering",
+  "product-engineering": "product-engineering",
   support: "service",
   service: "service",
   founder: "founderops",
@@ -21,19 +35,54 @@ export const PROJECTION_TO_DOMAIN: Record<string, string> = {
   campaigns: "campaigns",
   "knowledge-management": "knowledge-management",
   humanresources: "humanresources",
+  hr: "humanresources",
+  people: "humanresources",
   legal: "legal",
+  contracts: "legal",
+  compliance: "legal",
+  counsel: "legal",
   ops: "ops",
   content: "content",
+  editorial: "content",
   marketing: "marketing",
+  demand: "marketing",
+  growth: "marketing",
+  finance: "finance",
+  finops: "finance",
+  fpna: "finance",
+  accounting: "finance",
   orgmemory: "book-of-records",
   brandstore: "brandstore",
   personal: "personal",
   revops: "revops",
+  "revenue-ops": "revops",
 };
 
 export const DOMAIN_ID_ALIASES: Record<string, string> = {
   founder: "founderops",
   product: "product-engineering",
+  engineering: "product-engineering",
+  productengineering: "product-engineering",
+  salesops: "sales",
+  operations: "bizops",
+  businessops: "bizops",
+  cs: "account-success",
+  "customer-success": "account-success",
+  tas: "technical-account-success",
+  tam: "technical-account-success",
+  "technical-success": "technical-account-success",
+  hr: "humanresources",
+  people: "humanresources",
+  contracts: "legal",
+  compliance: "legal",
+  counsel: "legal",
+  finops: "finance",
+  fpna: "finance",
+  accounting: "finance",
+  demand: "marketing",
+  growth: "marketing",
+  editorial: "content",
+  "revenue-ops": "revops",
 };
 
 export const VIEW_ALIASES: Record<string, Record<string, string>> = {
@@ -53,7 +102,6 @@ export const VIEW_ALIASES: Record<string, Record<string, string>> = {
   salesops: {
     "sales-today": "dashboard",
     accounts: "clients",
-    leads: "contacts",
     forecast: "analytics",
     opportunities: "pipeline",
   },
@@ -161,7 +209,85 @@ export const VIEW_ALIASES: Record<string, Record<string, string>> = {
   },
 };
 
-const L1_VIEW_KEYS: Record<string, ReadonlySet<string>> = buildKeySets({
+function extractCanonicalViews(domainId: CanonicalDomainShellId): string[] {
+  const menu = DOMAIN_SHELL_WORK_MENUS[domainId];
+  if (!menu) return [];
+  const views = new Set<string>();
+  for (const v of menu.myWork) {
+    views.add(v.id);
+  }
+  for (const v of menu.myTeam) {
+    views.add(v.id);
+    views.add(`team/${v.id}`);
+  }
+  views.add("team");
+  for (const v of menu.myOrganization) {
+    views.add(v.id);
+    views.add(`organization/${v.id}`);
+  }
+  views.add("organization");
+  return Array.from(views);
+}
+
+function buildKeySetsWithCanonical(source: Record<string, string[]>): Record<string, ReadonlySet<string>> {
+  const merged: Record<string, Set<string>> = {};
+
+  for (const [domain, keys] of Object.entries(source)) {
+    merged[domain] = new Set(keys);
+  }
+
+  for (const domainId of CANONICAL_DOMAIN_SHELL_IDS) {
+    const canonicalViews = extractCanonicalViews(domainId);
+    if (!merged[domainId]) {
+      merged[domainId] = new Set();
+    }
+    for (const v of canonicalViews) {
+      merged[domainId].add(v);
+    }
+
+    const menu = DOMAIN_SHELL_WORK_MENUS[domainId];
+    if (menu) {
+      for (const alias of menu.aliases) {
+        if (!merged[alias]) {
+          merged[alias] = new Set();
+        }
+        for (const v of canonicalViews) {
+          merged[alias].add(v);
+        }
+      }
+    }
+  }
+
+  const aliasSync: Record<string, string[]> = {
+    "product-engineering": ["productengineering"],
+    productengineering: ["product-engineering"],
+    salesops: ["sales"],
+    sales: ["salesops"],
+    service: ["support"],
+    support: ["service"],
+    founderops: ["founder"],
+    founder: ["founderops"],
+  };
+
+  for (const [target, sources] of Object.entries(aliasSync)) {
+    if (!merged[target]) {
+      merged[target] = new Set();
+    }
+    for (const src of sources) {
+      if (merged[src]) {
+        for (const v of merged[src]) {
+          merged[target].add(v);
+        }
+      }
+    }
+  }
+
+  return Object.fromEntries(
+    Object.entries(merged).map(([domain, set]) => [domain, set as ReadonlySet<string>])
+  );
+}
+
+export const L1_VIEW_KEYS: Record<string, ReadonlySet<string>> = buildKeySetsWithCanonical({
   "account-success": [
     "dashboard",
     "contacts",
@@ -319,6 +445,7 @@ const L1_VIEW_KEYS: Record<string, ReadonlySet<string>> = buildKeySets({
     "health",
   ],
   salesops: [
+    "leads",
     "dashboard",
     "pipeline",
     "deals",
@@ -416,7 +543,7 @@ const L1_VIEW_KEYS: Record<string, ReadonlySet<string>> = buildKeySets({
   ],
 });
 
-const SSOT_VIEW_KEYS: Record<string, ReadonlySet<string>> = buildKeySets({
+export const SSOT_VIEW_KEYS: Record<string, ReadonlySet<string>> = buildKeySetsWithCanonical({
   "account-success": [
     "account-360",
     "account-health",
@@ -607,8 +734,23 @@ function buildKeySets(source: Record<string, string[]>): Record<string, Readonly
 function viewKeyCandidates(viewId: string): string[] {
   const trimmed = viewId.trim().replace(/^\/+|\/+$/g, "");
   if (!trimmed) return [];
-  const base = trimmed.includes("/") ? trimmed.split("/").pop()! : trimmed;
-  return base === trimmed ? [trimmed] : [trimmed, base];
+  const candidates = new Set<string>();
+  candidates.add(trimmed);
+  if (trimmed.includes("workspace/work/")) {
+    const stripped = trimmed.replace(/^.*workspace\/work\/[^/]+\//, "");
+    if (stripped) {
+      candidates.add(stripped);
+      if (stripped.includes("/")) {
+        const last = stripped.split("/").pop()!;
+        candidates.add(last);
+      }
+    }
+  }
+  if (trimmed.includes("/")) {
+    const base = trimmed.split("/").pop()!;
+    candidates.add(base);
+  }
+  return Array.from(candidates);
 }
 
 function domainHasView(domain: string, view: string): boolean {

@@ -4,7 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "wrangler dev --inspector-port=0",
-    "deploy": "wrangler deploy"
+    "deploy": "pnpm run deploy:test",
+    "deploy:test": "pnpm --dir ../.. run release:deploy -- --environment test --service loader",
+    "deploy:prod": "pnpm --dir ../.. run release:deploy -- --environment prod --service loader --confirm-production",
+    "deploy:staging": "pnpm run deploy:test",
+    "deploy:production": "pnpm run deploy:prod"
   },
   "dependencies": {
     "@spineworkspace/connectors": "workspace:*",
@@ -14,7 +18,7 @@
     "@opentelemetry/api": "^1.8.0",
     "@opentelemetry/exporter-prometheus": "^0.52.1",
     "@opentelemetry/sdk-metrics": "^2.5.0",
-    "hono": "^4.12.4",
+    "hono": "^4.13.11",
     "zod": "^3.24.0",
     "@spineworkspace/lib": "workspace:*"
   },

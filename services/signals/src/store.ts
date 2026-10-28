@@ -38,13 +38,17 @@ export class SignalStore {
   async emit(signal: SignalMessage): Promise<StoredSignal> {
     const id = signal.id || this.generateId();
     const now = Date.now();
+    const payload = JSON.stringify([signal.id, signal.tenant_id, signal.signal_type, signal.source_service,
+      signal.source_id ?? null, signal.event_name, signal.event_data, signal.user_id ?? null,
+      signal.request_id ?? null, signal.correlation_id ?? null, signal.canonical ?? false,
+      signal.canonical_signal ?? null]);
 
     const stmt = this.db.prepare(`
       INSERT INTO signals (
         id, signal_type, tenant_id, source_service, source_id,
         event_name, event_data, user_id, request_id, correlation_id,
-        created_at, status, version
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        created_at, status, version, delivery_payload_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING
     `);
 
     await stmt
@@ -61,24 +65,26 @@ export class SignalStore {
         signal.correlation_id || null,
         now,
         "pending",
-        1
+        1,
+        payload
       )
       .run();
 
-    return {
-      ...signal,
-      id,
-      created_at: now,
-      status: "pending",
-      version: 1,
-    };
+    const binding = await this.db.prepare("SELECT delivery_payload_json FROM signals WHERE id = ? AND tenant_id = ?")
+      .bind(id, signal.tenant_id).first<{ delivery_payload_json: string | null }>();
+    if (binding?.delivery_payload_json !== payload) throw new Error("Signal identity conflicts with persisted event");
+    const stored = await this.get(id, signal.tenant_id);
+    if (!stored || stored.signal_type !== signal.signal_type || stored.event_name !== signal.event_name
+      || stored.source_service !== signal.source_service || JSON.stringify(stored.event_data) !== JSON.stringify(signal.event_data))
+      throw new Error("Signal identity conflicts with persisted event");
+    return stored;
   }
 
   /**
    * Get signal by ID
    */
-  async get(id: string): Promise<StoredSignal | null> {
-    const result = await this.db.prepare("SELECT * FROM signals WHERE id = ?").bind(id).first();
+  async get(id: string, tenantId: string): Promise<StoredSignal | null> {
+    const result = await this.db.prepare("SELECT * FROM signals WHERE id = ? AND tenant_id = ?").bind(id, tenantId).first();
 
     if (!result) return null;
 
@@ -130,10 +136,10 @@ export class SignalStore {
   /**
    * Mark signal as processed
    */
-  async markProcessed(id: string): Promise<void> {
+  async markProcessed(id: string, tenantId: string): Promise<void> {
     await this.db
-      .prepare("UPDATE signals SET status = ?, processed_at = ? WHERE id = ?")
-      .bind("processed", Date.now(), id)
+      .prepare("UPDATE signals SET status = ?, processed_at = ? WHERE id = ? AND tenant_id = ?")
+      .bind("processed", Date.now(), id, tenantId)
       .run();
   }
 
@@ -224,6 +230,7 @@ export class SignalStore {
    */
   async updateSubscriptionStats(
     subscriptionId: string,
+    tenantId: string,
     processed: boolean,
     error?: string
   ): Promise<void> {
@@ -233,13 +240,13 @@ export class SignalStore {
     const stmt = this.db.prepare(`
       UPDATE signal_subscriptions
       SET ${column} = ${column} + 1${errorCol}, updated_at = ?
-      WHERE id = ?
+      WHERE id = ? AND tenant_id = ?
     `);
 
     if (error) {
-      await stmt.bind(error, Date.now(), subscriptionId).run();
+      await stmt.bind(error, Date.now(), subscriptionId, tenantId).run();
     } else {
-      await stmt.bind(Date.now(), subscriptionId).run();
+      await stmt.bind(Date.now(), subscriptionId, tenantId).run();
     }
   }
 

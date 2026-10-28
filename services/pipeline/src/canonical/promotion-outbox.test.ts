@@ -6,14 +6,17 @@
  *
  * Run: NODE_OPTIONS=--experimental-sqlite npx vitest run src/canonical/promotion-outbox.test.ts
  */
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   buildOutboxEventStatement,
   drainPromotionOutbox,
+  drainBoundPromotionOutboxes,
   markOutboxReady,
   recordOutboxEvent,
 } from "./promotion-outbox";
-import { writeToEntityCache } from "../index";
+import pipeline, { writeToEntityCache } from "../index";
+import { CanonicalSpineWriter } from "./canonical-writer";
+import { compileTestDataSchema } from "../../../../scripts/release/test-data-schema.mjs";
 import type { SpineWriteEvent } from "../memory-promoter";
 
 let DatabaseSync: any = null;
@@ -23,6 +26,8 @@ try {
   DatabaseSync = null;
 }
 const maybeDescribe = DatabaseSync ? describe : describe.skip;
+const databases: any[] = [];
+afterEach(() => databases.splice(0).forEach((db) => db.close()));
 
 // Minimal D1Database adapter backed by a real in-memory SQLite database.
 function makeD1(db: any): D1Database {
@@ -73,21 +78,9 @@ function makeD1(db: any): D1Database {
 
 function setupDb(): any {
   const db = new DatabaseSync(":memory:");
-  db.exec(`
-    CREATE TABLE pipeline_outbox_events (
-      id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, event_type TEXT NOT NULL,
-      payload TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
-      attempts INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL,
-      ready_at TEXT, sent_at TEXT, last_error TEXT
-    );
-    CREATE TABLE cross_data (
-      id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, type TEXT, name TEXT,
-      status TEXT, data TEXT, source_tool TEXT, source_id TEXT,
-      created_at TEXT, updated_at TEXT,
-      priority TEXT, source_surface TEXT, routed_to TEXT, severity TEXT,
-      domain TEXT, primary_surface TEXT, confidence REAL, category TEXT
-    );
-  `);
+  databases.push(db);
+  db.exec("PRAGMA foreign_keys=ON");
+  db.exec(compileTestDataSchema("operational").sql);
   return db;
 }
 
@@ -213,6 +206,108 @@ maybeDescribe("promotion outbox (G-39)", () => {
       .get(id);
     expect(row.status).toBe("orphaned");
     expect(row.last_error).toBe("canonical_write_unconfirmed");
+  });
+
+  it("tenant-scoped drainage cannot orphan or send another tenant's events", async () => {
+    const d1 = makeD1(db);
+    const stale = await recordOutboxEvent(d1, { ...ev, tenant_id: "t2" });
+    const ready = await recordOutboxEvent(d1, { ...ev, tenant_id: "t2", entity_id: "ready" });
+    await markOutboxReady(d1, ready);
+    db.prepare("UPDATE pipeline_outbox_events SET created_at = ? WHERE id = ?").run(
+      new Date(0).toISOString(),
+      stale
+    );
+    const { queue, sent } = makeQueue();
+    expect(
+      await drainBoundPromotionOutboxes({ CACHE_DB: d1, MEMORY_PROMOTE: queue }, { tenantId: "t1" })
+    ).toMatchObject({ sent: 0, orphaned: 0 });
+    expect(
+      db.prepare("SELECT status FROM pipeline_outbox_events WHERE id = ?").get(stale).status
+    ).toBe("pending");
+    expect(sent).toHaveLength(0);
+    expect(
+      await drainBoundPromotionOutboxes({ CACHE_DB: d1, MEMORY_PROMOTE: queue })
+    ).toMatchObject({ sent: 1, orphaned: 1 });
+  });
+
+  it("a failed delivery is attempted once when both bindings alias the same database", async () => {
+    const d1 = makeD1(db);
+    const id = await recordOutboxEvent(d1, ev);
+    await markOutboxReady(d1, id);
+    expect(
+      await drainBoundPromotionOutboxes({
+        CACHE_DB: d1,
+        CANONICAL_SPINE_DB: d1,
+        MEMORY_PROMOTE: makeQueue(true).queue,
+      })
+    ).toMatchObject({ failed: 1 });
+    expect(
+      db.prepare("SELECT attempts FROM pipeline_outbox_events WHERE id=?").get(id).attempts
+    ).toBe(1);
+  });
+
+  it("canonical writer persists a sendable event in the separate canonical schema", async () => {
+    const canonical = new DatabaseSync(":memory:");
+    databases.push(canonical);
+    canonical.exec(compileTestDataSchema("canonical").sql);
+    const canonicalD1 = makeD1(canonical);
+    const neon = Object.assign(async () => [], {
+      transaction: async (queries: Promise<unknown>[]) => Promise.all(queries),
+    });
+    const writer = new CanonicalSpineWriter(neon as never, canonicalD1 as never);
+    const written = await writer.write(
+      {
+        id: "account-source",
+        tenant_id: "t1",
+        type: "account",
+        source_tool: "hubspot",
+        source_id: "crm-1",
+        data: { name: "Synthetic Account", arr: 10 },
+      },
+      { create_relationships: false }
+    );
+    expect(written).toMatchObject({ success: true, d1_written: true });
+    expect(canonical.prepare("SELECT name FROM spine_entities").get().name).toBe(
+      "Synthetic Account"
+    );
+    const { queue, sent } = makeQueue();
+    // A broken operational store cannot prevent canonical recovery.
+    db.exec("DROP TABLE pipeline_outbox_events");
+    expect(
+      await drainBoundPromotionOutboxes({
+        CACHE_DB: makeD1(db),
+        CANONICAL_SPINE_DB: canonicalD1,
+        MEMORY_PROMOTE: queue,
+      })
+    ).toMatchObject({ sent: 1, database_failures: ["cache"] });
+    expect(sent).toHaveLength(1);
+    expect(canonical.prepare("SELECT status FROM pipeline_outbox_events").get().status).toBe(
+      "sent"
+    );
+  });
+
+  it("scheduled recovery drains a canonical-only binding", async () => {
+    const d1 = makeD1(db);
+    const id = await recordOutboxEvent(d1, ev);
+    await markOutboxReady(d1, id);
+    const { queue, sent } = makeQueue();
+    await pipeline.scheduled(
+      {} as ScheduledEvent,
+      { CANONICAL_SPINE_DB: d1, MEMORY_PROMOTE: queue } as never
+    );
+    expect(sent).toHaveLength(1);
+  });
+
+  it("actual account cache writes fit the provisioned domain schema", async () => {
+    await writeToEntityCache(makeD1(db), kvStub, {
+      ...entityRec,
+      id: "account-a",
+      type: "account",
+      data: { name: "Synthetic Account", arr: 1000 },
+    } as never);
+    expect(
+      db.prepare("SELECT tenant_id, name FROM grow_data WHERE id='account-a'").get()
+    ).toMatchObject({ tenant_id: "t1", name: "Synthetic Account" });
   });
 });
 

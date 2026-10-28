@@ -41,6 +41,18 @@ function sqliteDb(): { raw: SqliteDatabase; db: WorkspaceDb } {
   const raw = new DatabaseSync(":memory:");
   raw.exec(LIVE_TEST_D1_DDL);
   const db: WorkspaceDb = {
+    async batch(statements) {
+      raw.exec("BEGIN");
+      try {
+        const results = [];
+        for (const statement of statements) results.push(await statement.run());
+        raw.exec("COMMIT");
+        return results;
+      } catch (error) {
+        raw.exec("ROLLBACK");
+        throw error;
+      }
+    },
     prepare(sql: string) {
       return {
         bind(...args: unknown[]) {
@@ -67,29 +79,38 @@ function sqliteDb(): { raw: SqliteDatabase; db: WorkspaceDb } {
 describe.skipIf(!DatabaseSync)("provisionExternalWorkspace", () => {
   it("creates tenant, owner membership, spine config and a primary workspace (live test D1 shape)", async () => {
     const { raw, db } = sqliteDb();
+    const tenantId = await externalWorkspaceTenantId("user-ada");
     const created = await provisionExternalWorkspace(db, {
       userId: "user-ada",
       email: "ada@example.com",
     });
     expect(created).toEqual({
-      tenantId: "tenant-user-ada",
-      workspaceId: externalPrimaryWorkspaceId("tenant-user-ada"),
+      tenantId: tenantId,
+      workspaceId: externalPrimaryWorkspaceId(tenantId),
       created: true,
       role: "owner",
     });
     expect(created.tenantId).not.toBe(CUSTOMER_ZERO_TENANT_ID);
     expect(
-      raw.prepare("SELECT tenant_id, role, name, principal_id FROM tenant_users WHERE principal_id = ?").get("user-ada")
+      raw
+        .prepare(
+          "SELECT tenant_id, role, name, principal_id FROM tenant_users WHERE principal_id = ?"
+        )
+        .get("user-ada")
     ).toEqual({
-      tenant_id: "tenant-user-ada",
+      tenant_id: tenantId,
       role: "owner",
       name: "ada",
       principal_id: "user-ada",
     });
-    expect(raw.prepare("SELECT COUNT(*) AS n FROM workspaces WHERE tenant_id = ?").get("tenant-user-ada")).toEqual({ n: 1 });
-    expect(raw.prepare("SELECT COUNT(*) AS n FROM tenant_spine_config WHERE tenant_id = ?").get("tenant-user-ada")).toEqual({ n: 1 });
-    expect(raw.prepare("SELECT tenant_id FROM tenants WHERE id = ?").get("tenant-user-ada")).toEqual({
-      tenant_id: "tenant-user-ada",
+    expect(
+      raw.prepare("SELECT COUNT(*) AS n FROM workspaces WHERE tenant_id = ?").get(tenantId)
+    ).toEqual({ n: 1 });
+    expect(
+      raw.prepare("SELECT COUNT(*) AS n FROM tenant_spine_config WHERE tenant_id = ?").get(tenantId)
+    ).toEqual({ n: 1 });
+    expect(raw.prepare("SELECT tenant_id FROM tenants WHERE id = ?").get(tenantId)).toEqual({
+      tenant_id: tenantId,
     });
 
     const again = await provisionExternalWorkspace(db, {
@@ -97,42 +118,67 @@ describe.skipIf(!DatabaseSync)("provisionExternalWorkspace", () => {
       email: "ada@example.com",
     });
     expect(again).toEqual({
-      tenantId: "tenant-user-ada",
-      workspaceId: "ws-tenant-user-ada",
+      tenantId: tenantId,
+      workspaceId: externalPrimaryWorkspaceId(tenantId),
       created: false,
       role: "owner",
     });
     expect(raw.prepare("SELECT COUNT(*) AS n FROM workspaces").get()).toEqual({ n: 1 });
   });
 
+  it("preserves an existing primary workspace without creating a replacement", async () => {
+    const { raw, db } = sqliteDb();
+    raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, created_at, updated_at)
+      VALUES ('existing-member', 'existing-tenant', 'existing-member', 'member@example.test', 'Member', 'member', 'active', 'x', 'x');
+      INSERT INTO workspaces (id, tenant_id, name, created_at, updated_at)
+      VALUES ('original-workspace', 'existing-tenant', 'Original', 'x', 'x')`);
+    expect(await provisionExternalWorkspace(db, { userId: "existing-member", email: "member@example.test" }))
+      .toMatchObject({ tenantId: "existing-tenant", workspaceId: "original-workspace", role: "member", created: false });
+    expect(raw.prepare("SELECT COUNT(*) AS count FROM workspaces").get()).toEqual({ count: 1 });
+  });
+
   it("backfills a workspace for a tenant provisioned before the workspaces write existed", async () => {
     const { raw, db } = sqliteDb();
     raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, created_at, updated_at)
       VALUES ('user-old', 'tenant-user-old', 'user-old', 'old@example.com', 'old', 'owner', 'active', 'x', 'x')`);
-    const result = await provisionExternalWorkspace(db, { userId: "user-old", email: "old@example.com" });
-    expect(result).toMatchObject({ tenantId: "tenant-user-old", workspaceId: "ws-tenant-user-old", created: false });
+    const result = await provisionExternalWorkspace(db, {
+      userId: "user-old",
+      email: "old@example.com",
+    });
+    expect(result).toMatchObject({
+      tenantId: "tenant-user-old",
+      workspaceId: "ws-tenant-user-old",
+      created: false,
+    });
   });
 
   it("allows the same email on a different tenant", async () => {
     const { raw, db } = sqliteDb();
     raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, created_at, updated_at)
       VALUES ('someone-else', 'tenant-other', 'someone-else', 'taken@example.com', 'x', 'owner', 'active', 'x', 'x')`);
-    const created = await provisionExternalWorkspace(db, { userId: "user-new", email: "taken@example.com" });
-    expect(created.tenantId).toBe(externalWorkspaceTenantId("user-new"));
-    expect(raw.prepare("SELECT COUNT(*) AS n FROM tenant_users WHERE email = ?").get("taken@example.com")).toEqual({
+    const created = await provisionExternalWorkspace(db, {
+      userId: "user-new",
+      email: "taken@example.com",
+    });
+    expect(created.tenantId).toBe(await externalWorkspaceTenantId("user-new"));
+    expect(
+      raw.prepare("SELECT COUNT(*) AS n FROM tenant_users WHERE email = ?").get("taken@example.com")
+    ).toEqual({
       n: 2,
     });
   });
 
   it("fails loudly when that email is already a member of the tenant being created", async () => {
     const { raw, db } = sqliteDb();
-    const tenantId = externalWorkspaceTenantId("user-new");
-    raw.exec(`INSERT INTO tenants (id, name, slug, created_at, updated_at) VALUES ('${tenantId}', 'x', '${tenantId}', 'x', 'x')`);
+    const tenantId = await externalWorkspaceTenantId("user-new");
+    raw.exec(
+      `INSERT INTO tenants (id, name, slug, created_at, updated_at) VALUES ('${tenantId}', 'x', '${tenantId}', 'x', 'x')`
+    );
     raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, created_at, updated_at)
       VALUES ('someone-else', '${tenantId}', 'someone-else', 'taken@example.com', 'x', 'owner', 'active', 'x', 'x')`);
     await expect(
       provisionExternalWorkspace(db, { userId: "user-new", email: "taken@example.com" })
-    ).rejects.toThrow("onboarding_membership_not_created");
+    ).rejects.toThrow("onboarding_tenant_conflict");
   });
 
   it("refuses to mint a tenant when the principal already belongs to several", async () => {
@@ -140,9 +186,9 @@ describe.skipIf(!DatabaseSync)("provisionExternalWorkspace", () => {
     raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, created_at, updated_at) VALUES
       ('mem-a', 'tenant-a', 'user-p', 'p@example.com', 'p', 'owner', 'active', 'x', 'x'),
       ('mem-b', 'tenant-b', 'user-p', 'p@example.com', 'p', 'member', 'active', 'x', 'x')`);
-    await expect(provisionExternalWorkspace(db, { userId: "user-p", email: "p@example.com" })).rejects.toThrow(
-      "onboarding_membership_ambiguous"
-    );
+    await expect(
+      provisionExternalWorkspace(db, { userId: "user-p", email: "p@example.com" })
+    ).rejects.toThrow("onboarding_membership_ambiguous");
   });
 
   it("returns no grant for a missing principal or a revoked membership", async () => {
@@ -151,13 +197,67 @@ describe.skipIf(!DatabaseSync)("provisionExternalWorkspace", () => {
     raw.exec(`INSERT INTO tenant_users (id, tenant_id, principal_id, email, name, role, status, created_at, updated_at) VALUES
       ('mem-revoked', 'tenant-a', 'user-p', 'p@example.com', 'p', 'owner', 'revoked', 'x', 'x'),
       ('mem-live', 'tenant-b', 'user-p', 'p@example.com', 'p', 'member', 'active', 'x', 'x')`);
-    expect(await listPrincipalMemberships(db, "user-p")).toEqual([{ tenantId: "tenant-b", role: "member" }]);
+    expect(await listPrincipalMemberships(db, "user-p")).toEqual([
+      { tenantId: "tenant-b", role: "member" },
+    ]);
   });
 
   it("resolves the primary workspace for any tenant, including Customer Zero", async () => {
     const { raw, db } = sqliteDb();
     raw.exec(`INSERT INTO workspaces (id, tenant_id, name, created_at, updated_at)
       VALUES ('ws-should-be-read', '${CUSTOMER_ZERO_TENANT_ID}', 'x', 'x', 'x')`);
-    expect(await findTenantPrimaryWorkspaceId(db, CUSTOMER_ZERO_TENANT_ID)).toBe("ws-should-be-read");
+    expect(await findTenantPrimaryWorkspaceId(db, CUSTOMER_ZERO_TENANT_ID)).toBe(
+      "ws-should-be-read"
+    );
+  });
+  it("distinguishes principal IDs that previously collided after normalization", async () => {
+    const ids = await Promise.all(
+      ["User:A", "user-a", "x".repeat(100) + "a", "x".repeat(100) + "b"].map(
+        externalWorkspaceTenantId
+      )
+    );
+    expect(new Set(ids).size).toBe(4);
+  });
+  it("rolls back all new-organization writes when workspace creation fails", async () => {
+    const { raw, db } = sqliteDb();
+    raw.exec(
+      "CREATE TRIGGER reject_workspace BEFORE INSERT ON workspaces BEGIN SELECT RAISE(ABORT, 'storage unavailable'); END"
+    );
+    await expect(
+      provisionExternalWorkspace(db, { userId: "p", email: "p@example.test" })
+    ).rejects.toThrow("storage unavailable");
+    for (const table of ["tenants", "tenant_users", "tenant_spine_config", "workspaces"]) {
+      expect(raw.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()).toEqual({ n: 0 });
+    }
+  });
+  it("reuses an existing organization without upgrading its member", async () => {
+    const { raw, db } = sqliteDb();
+    raw.exec(`INSERT INTO tenant_users (id,tenant_id,principal_id,email,name,role,status,created_at,updated_at)
+      VALUES ('m','existing','p','p@example.test','P','member','active','x','x')`);
+    expect(
+      await provisionExternalWorkspace(db, { userId: "p", email: "p@example.test" })
+    ).toMatchObject({ tenantId: "existing", role: "member", created: false });
+    expect(raw.prepare("SELECT COUNT(*) AS n FROM tenants").get()).toEqual({ n: 0 });
+  });
+  it("does not bind another explicit principal through a legacy row ID", async () => {
+    const { raw, db } = sqliteDb();
+    raw.exec(`INSERT INTO tenant_users (id,tenant_id,principal_id,email,name,role,status,created_at,updated_at)
+      VALUES ('p','foreign','different','p@example.test','P','owner','active','x','x')`);
+    expect(await listPrincipalMemberships(db, "p")).toEqual([]);
+  });
+  it("rolls back provisioning when the deterministic workspace ID belongs to another tenant", async () => {
+    const { raw, db } = sqliteDb();
+    const tenantId = await externalWorkspaceTenantId("new-principal");
+    raw
+      .prepare(
+        "INSERT INTO workspaces (id,tenant_id,name,created_at,updated_at) VALUES (?, 'foreign','Existing','x','x')"
+      )
+      .run(externalPrimaryWorkspaceId(tenantId));
+    await expect(
+      provisionExternalWorkspace(db, { userId: "new-principal", email: "new@example.test" })
+    ).rejects.toThrow();
+    for (const table of ["tenants", "tenant_users", "tenant_spine_config"])
+      expect(raw.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()).toEqual({ n: 0 });
+    expect(raw.prepare("SELECT tenant_id FROM workspaces").get()).toEqual({ tenant_id: "foreign" });
   });
 });
