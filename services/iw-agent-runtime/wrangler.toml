@@ -203,6 +203,7 @@ name = "spineworkspace-agent-runtime"
 
 [env.prod.vars]
 ENVIRONMENT = "production"
+LOG_LEVEL = "debug"
 DEFAULT_CHAT_MODEL = "openrouter/free"
 # JWT_SECRET / SUPERMEMORY_API_KEY: wrangler secret put (prod). Twin prefers CONTINUITY
 # binding for historical recall; direct SUPERMEMORY_API_KEY is local-dev fallback only.

@@ -16,6 +16,18 @@ test("MCP production explicitly preserves its verified live vault coordinates", 
   assert.equal(vars.INFISICAL_SECRET_PATH, "/");
 });
 
+test("production runtime variables preserve independently read live values", () => {
+  const configs = readReleaseTargetConfigs(["continuity", "intelligence", "iw-agent-runtime", "pipeline"], root);
+  assert.deepEqual(configs.continuity.env.prod.vars, {
+    ENVIRONMENT: "production", DEFAULT_TTL_DAYS: "7", MAX_EVENTS_PER_SESSION: "1000", CHECKPOINT_INTERVAL: "50",
+  });
+  assert.equal(configs.intelligence.env.prod.vars.VECTORIZE_INDEX, "spineworkspace-embeddings");
+  assert.equal(configs["iw-agent-runtime"].env.prod.vars.LOG_LEVEL, "debug");
+  assert.ok(!configs.pipeline.kv_namespaces.some(b => b.binding === "KV_CACHE"));
+  assert.equal(configs.pipeline.env.prod.kv_namespaces.find(b => b.binding === "SCHEMA_CACHE").id,
+    "16c5d1dcbfc2460882d8b8f72ee8abc9");
+});
+
 test("Spine production preserves the verified canonical database used by Govern", () => {
   const configs = readReleaseTargetConfigs(["spine", "govern"], root);
   const database = configs.spine.env.prod.d1_databases.find(b => b.binding === "DB");

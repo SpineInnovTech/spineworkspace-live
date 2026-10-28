@@ -366,6 +366,7 @@ route = { pattern = "intelligence.spineworkspace.com", custom_domain = true }
 
 [env.prod.vars]
 ENVIRONMENT = "prod"
+VECTORIZE_INDEX = "spineworkspace-embeddings"
 AI_GATEWAY_ID = "spineworkspace-ai-gateway"
 AI_GATEWAY_ACCOUNT_ID = "3b815e3cd31a7ce892c2c65ea8873387"
 LOG_LEVEL = "warn"

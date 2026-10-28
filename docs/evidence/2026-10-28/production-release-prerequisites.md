@@ -160,3 +160,46 @@ environment `prod` and path `/`; these same non-secret coordinates are now
 explicit in `env.prod.vars`. No credential or vault scope changed. The actual
 production release dry-run now passes without warnings; the focused boundary
 suite is 73 passed after adding the configuration regression check.
+
+## Complete backend publication preflight
+
+All 17 registered backend Workers now pass actual `--env prod --dry-run`
+bundles with **zero Wrangler warnings**. The final pass also repairs:
+
+- Gateway's shared Workbench package export order (`types` first, `default`
+  last; every condition still resolves to the same source file).
+- Continuity's omitted production variables, Intelligence's Vectorize index
+  variable, and Agent Runtime's log-level variable. All match independent live
+  readback; no retention value, index or model selection was changed.
+- Pipeline's unused top-level `KV_CACHE` declaration. Its normalizer already
+  adapts `SCHEMA_CACHE` to the accessor's property, and the live Worker has no
+  `KV_CACHE` binding. Production `SCHEMA_CACHE` is unchanged.
+
+Final focused proof: 74 publisher/prerequisite boundary cases, 65 release-plan
+and initial-data cases, and all 200 Workbench configuration tests passed, with
+zero skips. Bundle receipts/logs are in `production-backend-bundles/`; the
+validation does not certify missing schemas, credentials or live consumers.
+
+At 04:00 UTC, all 19 registered release Workers (17 backend plus two frontend)
+had one active 100% version, and none had a Workers Builds trigger. Exact
+rollback IDs are in `production-rollback-inventory-2026-10-28.json` under the
+artifact directory. This is not a claim about unregistered Workers or an
+inferred source-to-deployment SHA match.
+
+Fresh Cloudflare Browser Rendering requests over HTTPS reached Gateway/MCP
+health and OAuth discovery without relaxing TLS. All 12 reachable canonical
+solution doors and the three aliases still render the older generic Web page
+with relative `/login` links; RevOps failed with a browser network-close error,
+so no product HTTP status was obtained for it. All 16 door results are recorded
+in `production-domain-public-readback.json`. Desktop and mobile login snapshots
+show the old sign-in shell but no accessible identity controls; this remains
+unverified rather than an asserted authentication success. A regex initially
+matched Next.js's embedded 404 fallback; stripping scripts confirmed that the
+reachable solution documents themselves are not 404 pages.
+
+Current production settings also lack private assertion bindings on Gateway,
+Govern and Knowledge. Required key names exist in the vault, but no credential
+was changed: publish the verified authorization code with matched service
+assertions before claiming the private service path works. Missing conversation,
+triage and memory tables remain separate schema work. Production publication
+and full user acceptance are still **Blocked**.
