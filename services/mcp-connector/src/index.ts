@@ -140,6 +140,7 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
       GATEWAY_CONNECTOR_AUTH_SECRET: c.env.GATEWAY_CONNECTOR_AUTH_SECRET,
       OAUTH_HS256_SECRET: (c.env as any).OAUTH_HS256_SECRET,
       DESCOPE_PROJECT_ID: c.env.DESCOPE_PROJECT_ID,
+      NEON_AUTH_BASE_URL: c.env.NEON_AUTH_BASE_URL,
       DB: c.env.DB,
     },
     c.req.header("x-tenant-id") || null,
@@ -303,6 +304,12 @@ app.get("/oauth/authorize", async (c) => {
 });
 
 app.get("/oauth/login", async (c) => {
+  if (!await isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
+  if (!externalOAuthEnabled(c.env)) return c.json({ error: "private_alpha_only" }, 403);
+  return handleOAuthLogin(c.req.raw, c.env);
+});
+
+app.post("/oauth/login", async (c) => {
   if (!await isAuthorizationServerHost(c.req.url, c.env, c.req)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) return c.json({ error: "private_alpha_only" }, 403);
   return handleOAuthLogin(c.req.raw, c.env);

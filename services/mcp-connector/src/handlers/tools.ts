@@ -49,9 +49,11 @@ export type Bindings = {
   // Cloudflare Access OAuth
   CF_ACCESS_TEAM_DOMAIN?: string;
   CF_ACCESS_AUD?: string;
-  // Descope — authorization authority for outbound connections.
+  // Descope — outbound connection adapter only. Product sessions use Neon Auth.
   DESCOPE_PROJECT_ID?: string;
   DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
+  /** Product session issuer. JWKS is this URL plus /.well-known/jwks.json. */
+  NEON_AUTH_BASE_URL?: string;
   // Infisical — vault for declared host secret refs (internal fetch_secret_refs only)
   INFISICAL_TOKEN?: string | { get(): Promise<string> };
   INFISICAL_PROJECT_ID?: string;
@@ -1301,6 +1303,7 @@ export async function verifyAuth(
     OAUTH_HS256_SECRET?: string | { get(): Promise<string> };
     GATEWAY_CONNECTOR_AUTH_SECRET?: string;
     DESCOPE_PROJECT_ID?: string;
+    NEON_AUTH_BASE_URL?: string;
     DB?: D1Database;
   },
   tenantHeader: string | null,
@@ -1417,7 +1420,7 @@ export async function verifyAuth(
         env.OAUTH_RESOURCE?.trim() || "https://mcp.spineworkspace.com",
         verifyKey,
         (env as any).OAUTH_HS256_SECRET,
-        { descopeProjectId: env.DESCOPE_PROJECT_ID }
+        { descopeProjectId: env.DESCOPE_PROJECT_ID, neonAuthBaseUrl: env.NEON_AUTH_BASE_URL }
       );
       if (result.valid && result.payload) {
         log.info("SpineWorkspace OAuth token verification successful", {

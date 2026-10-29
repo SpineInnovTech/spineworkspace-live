@@ -273,6 +273,8 @@ export interface Env {
   TENANT0_ENDPOINTS?: DurableObjectNamespace<any>;
   /** Descope project id for server-side session validation. */
   DESCOPE_PROJECT_ID?: string;
+  /** Neon Auth (managed Better Auth) issuer. JWKS is this URL plus /.well-known/jwks.json. */
+  NEON_AUTH_BASE_URL?: string;
   /** Identity-provider project id alias used by the generic auth-provider branch. */
   AUTH_PROVIDER_PROJECT_ID?: string;
   /** JSON bundle from fabric:compile (bundle.json) — shadow/compiled boot (G-22). */
@@ -354,7 +356,7 @@ async function verifyMcpSurfaceJWT(
 ): ReturnType<typeof verifyJWT> {
   const descopeProjectId = resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID;
   const verified = await verifyJWT(token, surface.issuer, surface.resource,
-    oauthVerifyKey(env), env.OAUTH_HS256_SECRET, { descopeProjectId });
+    oauthVerifyKey(env), env.OAUTH_HS256_SECRET, { descopeProjectId, neonAuthBaseUrl: env.NEON_AUTH_BASE_URL });
   if (!verified.valid || !verified.payload) return verified;
   const payload = verified.payload;
   const audiences: unknown[] = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
@@ -2562,9 +2564,8 @@ const handler = {
         && nativeAudiences.includes(applicationAuth.audience);
       const nativeSemantic = nativeMcp || nativeApp;
 
-      // 1. Descope real auth — Flow D identity authority.
-      // Validates Descope session tokens (RS256/ES384) or host access keys.
-      if ((env.AUTH_PROVIDER_PROJECT_ID || env.DESCOPE_PROJECT_ID) && !nativeSemantic) {
+      // Product identity — Neon Auth session JWTs. A configured issuer never falls through to Descope.
+      if ((env.NEON_AUTH_BASE_URL || env.AUTH_PROVIDER_PROJECT_ID || env.DESCOPE_PROJECT_ID) && !nativeSemantic) {
         const descopePrincipal = await resolveIdentityPrincipal(bearerToken, env);
         if (!descopePrincipal) {
           return new Response(JSON.stringify({ error: "Invalid identity session token" }), {
@@ -2676,7 +2677,7 @@ const handler = {
           applicationAuth.audience,
           oauthVerifyKey(env),
           env.OAUTH_HS256_SECRET,
-          { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID }
+          { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID, neonAuthBaseUrl: env.NEON_AUTH_BASE_URL }
         );
 
         if (!result.valid || !result.payload) {

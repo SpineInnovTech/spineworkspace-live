@@ -105,13 +105,13 @@ export async function proxy(request: NextRequest) {
         request.headers.get("cookie")?.includes("iw_qa=true"));
 
     if (!isQaMode) {
-      // 1. Session gate: evaluate FIRST.
-      // When the identity authority is configured (production, test, or Descope project set),
-      // guarded surfaces require a session credential (iw_session platform cookie or the Descope DS cookie).
-      // Unauthenticated requests fail closed with a redirect (HTTP 307) to /login?next=... (never /onboarding).
+      // When identity is configured, guarded surfaces require iw_session
+      // (Neon Auth JWT) or a legacy DS cookie. Unauthenticated requests
+      // redirect to /login.
       const identityConfigured =
         process.env.NODE_ENV === "production" ||
         process.env.NODE_ENV === "test" ||
+        Boolean(process.env.NEON_AUTH_BASE_URL) ||
         Boolean(process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID);
       const hasSession = Boolean(
         request.cookies.get("iw_session")?.value ||

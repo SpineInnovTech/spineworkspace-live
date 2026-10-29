@@ -3,16 +3,18 @@ import { readFileSync } from "node:fs";
 import { URL as NodeURL } from "node:url";
 import { beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 import app from "./index";
-import { signJWT } from "../../gateway/src/lib/jwt";
 
 const AUTH = "https://auth.test.spineworkspace.com";
 const RESOURCE = "https://mcp.test.spineworkspace.com";
 const REDIRECT = "https://client.example.test/callback";
 const PID = "fixture-code-binding-project";
+const NEON_BASE = "https://auth.fixture.example/code-binding";
 const VERIFIER = "fixture-verifier-".repeat(4);
 const databases: DatabaseSync[] = [];
 let privateJwk: JsonWebKey;
 let publicJwk: JsonWebKey;
+let neonPrivate: CryptoKey;
+let neonPublicJwk: JsonWebKey;
 const challengeFor = async (verifier: string) =>
   Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))).toString(
     "base64url"
@@ -33,6 +35,10 @@ beforeAll(async () => {
   publicJwk = (await crypto.subtle.exportKey("jwk", pair.publicKey)) as JsonWebKey;
   Object.assign(privateJwk, { kid: "fixture-code-binding" });
   Object.assign(publicJwk, { kid: "fixture-code-binding" });
+  const neonPair = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"])) as CryptoKeyPair;
+  neonPrivate = neonPair.privateKey;
+  neonPublicJwk = (await crypto.subtle.exportKey("jwk", neonPair.publicKey)) as JsonWebKey;
+  (neonPublicJwk as { kid?: string }).kid = "fixture-neon";
 });
 afterEach(() => {
   databases.splice(0).forEach((db) => db.close());
@@ -98,30 +104,26 @@ function fixture() {
       store.delete(key);
     }),
   };
-  let oidcNonce = "";
   const descopeExchanges: URLSearchParams[] = [];
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
-  const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+  const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url = String(input instanceof Request ? input.url : input);
-    if (url === `https://api.descope.com/${PID}/.well-known/jwks.json`)
-      return Response.json({ keys: [publicJwk] });
-    if (url === `https://api.descope.com/oauth2/v1/${PID}/token`) {
-      descopeExchanges.push(new URLSearchParams(String(init?.body)));
-      return Response.json({
-        id_token: await signJWT(
-          {
-            iss: `https://api.descope.com/v1/apps/${PID}`,
-            aud: [PID],
-            sub: "fixture-person",
-            dct: "fixture-tenant",
-            nonce: oidcNonce,
-            exp: Math.floor(Date.now() / 1000) + 600,
-          },
-          JSON.stringify(privateJwk)
-        ),
-      });
+    if (url === `${NEON_BASE}/.well-known/jwks.json`) return Response.json({ keys: [neonPublicJwk] });
+    if (url === `${NEON_BASE}/sign-in/email` || url === `${NEON_BASE}/sign-up/email`) {
+      const header = { alg: "EdDSA", typ: "JWT", kid: "fixture-neon" };
+      const payload = {
+        iss: NEON_BASE,
+        sub: "fixture-person",
+        email: "person@example.test",
+        dct: "fixture-tenant",
+        exp: Math.floor(Date.now() / 1000) + 600,
+      };
+      const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+      const signingInput = `${encode(header)}.${encode(payload)}`;
+      const signature = await crypto.subtle.sign({ name: "Ed25519" }, neonPrivate, new TextEncoder().encode(signingInput));
+      return Response.json({ session: { access_token: `${signingInput}.${Buffer.from(signature).toString("base64url")}` } });
     }
     throw new Error(`External request blocked: ${url}`);
   });
@@ -133,6 +135,7 @@ function fixture() {
     OAUTH_RESOURCE: RESOURCE,
     OAUTH_STATE_KV: kv,
     DESCOPE_PROJECT_ID: PID,
+    NEON_AUTH_BASE_URL: NEON_BASE,
     OAUTH_PRIVATE_KEY: JSON.stringify(privateJwk),
     OAUTH_HS256_SECRET: "fixture-only-cookie-secret",
   };
@@ -183,23 +186,18 @@ function fixture() {
         : { code_challenge: await challengeFor(verifier), code_challenge_method: "S256" }
     );
     expect(response.status, await response.clone().text()).toBe(302);
-    const login = await request(
-      new URL(response.headers.get("Location")!).pathname +
-        new URL(response.headers.get("Location")!).search
-    );
-    expect(login.status).toBe(302);
-    const upstream = new URL(login.headers.get("Location")!);
-    oidcNonce = upstream.searchParams.get("nonce")!;
-    const callback = await request(
-      "/oauth/callback?" +
-        new URLSearchParams({
-          code: "fixture-descope-code",
-          state: upstream.searchParams.get("state")!,
-        })
-    );
-    expect(callback.status, await callback.clone().text()).toBe(302);
-    const cookie = callback.headers.get("Set-Cookie")!.split(";")[0];
-    const resumeUrl = new URL(callback.headers.get("Location")!);
+    const loginUrl = new URL(response.headers.get("Location")!);
+    const txn = loginUrl.searchParams.get("txn")!;
+    const login = await request(loginUrl.pathname + loginUrl.search);
+    expect(login.status).toBe(200);
+    const posted = await request("/oauth/login", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ txn, email: "person@example.test", password: "fixture-password", mode: "sign-in" }),
+    });
+    expect(posted.status, await posted.clone().text()).toBe(302);
+    const cookie = posted.headers.get("Set-Cookie")!.split(";")[0];
+    const resumeUrl = new URL(posted.headers.get("Location")!);
     const consent = await request(resumeUrl.pathname + resumeUrl.search, {
       headers: { Cookie: cookie },
     });
@@ -314,7 +312,7 @@ describe("MCP client authorization-code binding through real HTTP handlers", () 
       code_challenge_method: "S256",
     });
     expect(record).not.toHaveProperty("code_verifier");
-    expect(f.descopeExchanges[0].get("code_verifier")).not.toBe(VERIFIER);
+    expect(f.descopeExchanges).toEqual([]);
     const response = await f.exchange(client.client_id, code);
     expect(response.status).toBe(200);
     const body = (await response.json()) as { access_token: string };

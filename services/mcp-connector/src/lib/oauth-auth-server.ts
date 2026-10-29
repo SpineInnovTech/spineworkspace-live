@@ -4,13 +4,14 @@
  * Supports: authorization_code, client_credentials, refresh_token grants.
  * Client registry backed by D1 (oauth_clients table).
  *
- * User membership binding: Consent is bound to an authenticated Descope principal.
- * When MCP_EXTERNAL_OAUTH_ENABLED=true, user must provide valid Descope token
- * and belong to the workspace requested by the OAuth client.
+ * User membership binding: Consent is bound to an authenticated Neon Auth principal.
+ * When MCP_EXTERNAL_OAUTH_ENABLED=true, the browser signs in through Neon Auth
+ * and the verified session selects the workspace.
  */
 
 import { signJWT, PUBLIC_JWK } from "../../../gateway/src/lib/jwt";
 import { provisionExternalWorkspace } from "../../../gateway/src/external-workspace";
+import { normalizeNeonAuthBaseUrl, requestNeonSessionJwt, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { MCP_OAUTH_SCOPES } from "./oauth-constants";
 import {
   getClient,
@@ -45,6 +46,8 @@ export type OAuthAuthServerEnv = {
   DB?: D1Database;
   MCP_EXTERNAL_OAUTH_ENABLED?: string;
   DESCOPE_PROJECT_ID?: string;
+  /** Product sign-in issuer. JWKS is this URL plus /.well-known/jwks.json. */
+  NEON_AUTH_BASE_URL?: string;
 };
 
 function publicOAuthEnabled(env: OAuthAuthServerEnv): boolean {
@@ -95,6 +98,39 @@ function b64UrlToBytes(s: string): Uint8Array {
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return bytes;
+}
+
+async function verifyNeonProductSession(
+  token: string,
+  baseUrl: string
+): Promise<{ sub: string; email?: string; tenantId?: string } | null> {
+  const claims = await verifyNeonAuthJwt(token, baseUrl);
+  if (!claims) return null;
+  return { sub: claims.sub, email: claims.email, tenantId: claims.tenantId };
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch] ?? ch
+  ));
+}
+
+function renderNeonLoginHtml(txnId: string): string {
+  const txn = escapeHtml(txnId);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sign in</title></head>
+<body>
+  <h1>Sign in to SpineWorkspace</h1>
+  <form method="POST" action="/oauth/login">
+    <input type="hidden" name="txn" value="${txn}">
+    <label>Email <input name="email" type="email" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit" name="mode" value="sign-in">Sign in</button>
+    <button type="submit" name="mode" value="sign-up">Create account</button>
+  </form>
+</body>
+</html>`;
 }
 
 export async function verifyDescopeSessionToken(
@@ -531,87 +567,19 @@ export async function handleOAuthAuthorize(request: Request, env: OAuthAuthServe
   );
 }
 
-export async function handleOAuthLogin(request: Request, env: OAuthAuthServerEnv): Promise<Response> {
+async function txnIdFromLogin(request: Request): Promise<string> {
   const url = new URL(request.url);
-  const txns = await txnStore(env);
-  const txn = txns ? await txns.get(url.searchParams.get("txn") || "") : null;
-  if (!txn || !txns) {
-    return new Response("Authorization session expired — restart the flow.", { status: 400 });
-  }
-  const projectId = env.DESCOPE_PROJECT_ID;
-  if (!projectId) return new Response("Descope not configured", { status: 500 });
-
-  txn.oidc_state = randId("os");
-  txn.oidc_nonce = randId("on");
-  txn.pkce_verifier = b64urlEncode(crypto.getRandomValues(new Uint8Array(32)));
-  await txns.put(txn);
-  await oauthStore(env)!.put(`oauth_oidc:${txn.oidc_state}`, txn.txn_id, { expirationTtl: TXN_TTL_SECONDS });
-
-  const challenge = b64urlEncode(
-    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txn.pkce_verifier))
-  );
-  const issuer = issuerForRequest(url, env);
-  const authorize = new URL(`https://api.descope.com/oauth2/v1/${projectId}/authorize`);
-  authorize.searchParams.set("client_id", projectId);
-  authorize.searchParams.set("response_type", "code");
-  authorize.searchParams.set("redirect_uri", `${issuer}/oauth/callback`);
-  authorize.searchParams.set("scope", "openid email");
-  authorize.searchParams.set("state", txn.oidc_state);
-  authorize.searchParams.set("nonce", txn.oidc_nonce);
-  authorize.searchParams.set("code_challenge", challenge);
-  authorize.searchParams.set("code_challenge_method", "S256");
-  return Response.redirect(authorize.toString(), 302);
+  if (request.method !== "POST") return url.searchParams.get("txn") || "";
+  const form = await request.clone().formData();
+  return form.get("txn")?.toString() || url.searchParams.get("txn") || "";
 }
 
-export async function handleOAuthCallback(request: Request, env: OAuthAuthServerEnv): Promise<Response> {
-  const url = new URL(request.url);
-  const secure = url.protocol === "https:";
-  const code = url.searchParams.get("code");
-  const oidcState = url.searchParams.get("state");
-  if (!code || !oidcState) return new Response("Missing code or state", { status: 400 });
-
-  const store = oauthStore(env);
-  const txns = await txnStore(env);
-  if (!store || !txns) return new Response("OAuth session store unavailable", { status: 500 });
-  const txnId = await store.get(`oauth_oidc:${oidcState}`);
-  await store.delete(`oauth_oidc:${oidcState}`); // state is single-use
-  const txn = txnId ? await txns.get(txnId) : null;
-  if (!txn || !txn.pkce_verifier || !txn.oidc_nonce) {
-    return new Response("Authorization session expired — restart the flow.", { status: 400 });
-  }
-
-  const projectId = env.DESCOPE_PROJECT_ID || "";
-  const issuer = issuerForRequest(url, env);
-  const tokenRes = await fetch(`https://api.descope.com/oauth2/v1/${projectId}/token`, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "authorization_code",
-      client_id: projectId,
-      code,
-      redirect_uri: `${issuer}/oauth/callback`,
-      code_verifier: txn.pkce_verifier,
-    }),
-  });
-  if (!tokenRes.ok) return new Response("Identity exchange failed", { status: 401 });
-
-  const tokenBody = (await tokenRes.json()) as { id_token?: string; access_token?: string };
-  const principal = await verifyDescopeSessionToken(tokenBody.id_token || "", projectId)
-    || await verifyDescopeSessionToken(tokenBody.access_token || "", projectId);
-  if (principal && !principal.tenantId && env.DB) {
-    principal.tenantId = await resolveOrCreatePrincipalTenantFromDb(env.DB, principal);
-  }
-  if (!principal?.tenantId) {
-    return new Response("Could not verify your signed-in workspace.", { status: 401 });
-  }
-  // nonce must round-trip through the id_token
-  const idClaims = JSON.parse(
-    new TextDecoder().decode(b64UrlToBytes((tokenBody.id_token || "..").split(".")[1] || ""))
-  ) as { nonce?: string };
-  if (idClaims.nonce !== txn.oidc_nonce) {
-    return new Response("Session nonce mismatch", { status: 401 });
-  }
-
+async function openVerifiedBrowserSession(
+  env: OAuthAuthServerEnv,
+  requestUrl: URL,
+  txnId: string,
+  principal: { sub: string; email?: string; tenantId: string }
+): Promise<Response> {
   const sessionId = await createBrowserSession(env, {
     sub: principal.sub,
     email: principal.email,
@@ -621,15 +589,67 @@ export async function handleOAuthCallback(request: Request, env: OAuthAuthServer
   if (!sessionId) return new Response("OAuth session store unavailable", { status: 500 });
   const sealed = await sealCookie(env, sessionId);
   if (!sealed) return new Response("OAuth signing secret unavailable", { status: 500 });
-
+  const issuer = issuerForRequest(requestUrl, env);
   return new Response(null, {
     status: 302,
     headers: {
-      Location: `${issuer}/oauth/authorize?txn=${txn.txn_id}`,
-      "Set-Cookie": cookieHeader(COOKIE_SESSION, sealed, SESSION_TTL_SECONDS, secure),
+      Location: `${issuer}/oauth/authorize?txn=${txnId}`,
+      "Set-Cookie": cookieHeader(COOKIE_SESSION, sealed, SESSION_TTL_SECONDS, requestUrl.protocol === "https:"),
       "Cache-Control": "no-store",
     },
   });
+}
+
+export async function handleOAuthLogin(request: Request, env: OAuthAuthServerEnv): Promise<Response> {
+  const url = new URL(request.url);
+  const txns = await txnStore(env);
+  const txnId = await txnIdFromLogin(request);
+  const txn = txns ? await txns.get(txnId) : null;
+  if (!txn || !txns) {
+    return new Response("Authorization session expired — restart the flow.", { status: 400 });
+  }
+  const baseUrl = normalizeNeonAuthBaseUrl(env.NEON_AUTH_BASE_URL);
+  if (!baseUrl) return new Response("Neon Auth is not configured", { status: 500 });
+  if (request.method !== "POST") {
+    return new Response(renderNeonLoginHtml(txn.txn_id), {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+  const form = await request.formData();
+  const email = form.get("email")?.toString().trim() || "";
+  const password = form.get("password")?.toString() || "";
+  const mode = form.get("mode")?.toString() === "sign-up" ? "sign-up" : "sign-in";
+  if (!email || !password) return new Response("Email and password are required.", { status: 400 });
+  const signedIn = await requestNeonSessionJwt({
+    baseUrl,
+    email,
+    password,
+    mode,
+    origin: issuerForRequest(url, env),
+  });
+  if ("error" in signedIn) return new Response("Sign-in failed", { status: 401 });
+  const principal = await verifyNeonProductSession(signedIn.jwt, baseUrl);
+  if (principal && !principal.tenantId && env.DB) {
+    principal.tenantId = await resolveOrCreatePrincipalTenantFromDb(env.DB, principal);
+  }
+  if (!principal?.tenantId) return new Response("Could not verify your signed-in workspace.", { status: 401 });
+  return openVerifiedBrowserSession(env, url, txn.txn_id, {
+    sub: principal.sub,
+    email: principal.email,
+    tenantId: principal.tenantId,
+  });
+}
+
+export async function handleOAuthCallback(request: Request, env: OAuthAuthServerEnv): Promise<Response> {
+  const url = new URL(request.url);
+  const code = url.searchParams.get("code");
+  const oidcState = url.searchParams.get("state");
+  if (!code || !oidcState) return new Response("Missing code or state", { status: 400 });
+  if (normalizeNeonAuthBaseUrl(env.NEON_AUTH_BASE_URL)) {
+    return new Response("Sign in with Neon Auth at /oauth/login.", { status: 410 });
+  }
+  return new Response("Sign in with Neon Auth at /oauth/login.", { status: 410 });
 }
 
 export async function handleOAuthLogout(request: Request, env: OAuthAuthServerEnv): Promise<Response> {
@@ -700,14 +720,17 @@ export async function handleAuthorizeConfirm(
       }
     } else {
       const sessionToken = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      const neonBase = normalizeNeonAuthBaseUrl(env.NEON_AUTH_BASE_URL);
       const projectId = (env.DESCOPE_PROJECT_ID || "").trim();
-      if (!sessionToken || !projectId) {
+      if (!sessionToken || (!neonBase && !projectId)) {
         return new Response(
           "Public OAuth requires an authenticated session. Sign in and retry the authorization flow.",
           { status: 401 }
         );
       }
-      const principal = await verifyDescopeSessionToken(sessionToken, projectId);
+      const principal = neonBase
+        ? await verifyNeonProductSession(sessionToken, neonBase)
+        : await verifyDescopeSessionToken(sessionToken, projectId);
       if (principal && !principal.tenantId && env.DB) {
         principal.tenantId = await resolveOrCreatePrincipalTenantFromDb(env.DB, principal);
       }

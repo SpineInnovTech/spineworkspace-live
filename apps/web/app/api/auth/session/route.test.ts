@@ -3,8 +3,17 @@ import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const dependencies = vi.hoisted(() => ({ validate: vi.fn(), destination: vi.fn() }));
-vi.mock("@descope/nextjs-sdk/server", () => ({
-  createSdk: () => ({ validateSession: dependencies.validate }),
+vi.mock("@/lib/auth/neon-session", () => ({
+  verifyProductSessionJwt: async (token: string) => {
+    try {
+      await dependencies.validate(token);
+    } catch {
+      return null;
+    }
+    const part = token.split(".")[1];
+    const claims = JSON.parse(Buffer.from(part, "base64url").toString()) as { sub?: string; exp?: number };
+    return { userId: claims.sub ?? null, expiresAt: typeof claims.exp === "number" ? claims.exp : null };
+  },
 }));
 vi.mock("@/lib/auth/post-auth-destination", async (original) => ({
   ...await original<typeof import("@/lib/auth/post-auth-destination")>(),
@@ -21,7 +30,7 @@ describe("platform session after workspace resolution", () => {
   beforeEach(() => {
     dependencies.validate.mockReset();
     dependencies.destination.mockReset();
-    vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "unit-test-project");
+    vi.stubEnv("NEON_AUTH_BASE_URL", "https://auth.fixture.example/auth");
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-session-signing-key-with-no-authority");
     // Fixture at the SDK verification boundary, never a live credential.

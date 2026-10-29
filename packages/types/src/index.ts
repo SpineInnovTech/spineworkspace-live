@@ -54,4 +54,5 @@ export * from "./host-connector-projection";
 export * from "./tenant-authority";
 export * from "./tenant-membership";
 export * from "./memory-planes";
+export * from "./neon-auth";
 export { z } from "zod";

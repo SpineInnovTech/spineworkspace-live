@@ -1,6 +1,9 @@
 /**
- * Secure JWT Helper using Web Crypto APIs (RS256 & HS256 fallback)
+ * Secure JWT Helper using Web Crypto APIs.
+ * Product sessions are Neon Auth EdDSA JWTs. Gateway-issued tokens stay RS256/HS256.
  */
+
+import { normalizeNeonAuthBaseUrl, verifyNeonAuthJwt } from "@spineworkspace/types";
 
 export interface JWTPayload {
   iss: string;
@@ -171,6 +174,8 @@ export interface VerifyJWTOptions {
   /** Trusted Descope project (env DESCOPE_PROJECT_ID). Descope-issued tokens
    *  from any other project — or when unset — are rejected. */
   descopeProjectId?: string;
+  /** Product session issuer. JWKS is `${NEON_AUTH_BASE_URL}/.well-known/jwks.json`. */
+  neonAuthBaseUrl?: string;
 }
 
 /**
@@ -258,6 +263,26 @@ export async function verifyJWT(
     const [headerB64, payloadB64, signatureB64] = parts;
     const header = JSON.parse(base64UrlDecode(headerB64));
     const payload = JSON.parse(base64UrlDecode(payloadB64)) as JWTPayload;
+
+    if (header.alg === "EdDSA") {
+      const baseUrl = normalizeNeonAuthBaseUrl(options.neonAuthBaseUrl);
+      if (!baseUrl) return { valid: false, error: "Neon Auth issuer is not configured" };
+      const claims = await verifyNeonAuthJwt(token, baseUrl);
+      if (!claims) return { valid: false, error: "Invalid Neon Auth session" };
+      return {
+        valid: true,
+        payload: {
+          ...payload,
+          iss: claims.iss || baseUrl,
+          sub: claims.sub,
+          email: claims.email,
+          name: claims.name,
+          tenant_id: claims.tenantId || payload.tenant_id || "",
+          role: claims.role && claims.role !== "authenticated" ? claims.role : payload.role || "",
+          exp: claims.exp || payload.exp,
+        },
+      };
+    }
 
     // Verify standard claims
     const now = Math.floor(Date.now() / 1000);

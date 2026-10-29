@@ -434,7 +434,8 @@ describe("Public OAuth hardening — registration and machine-grant boundaries",
 
 describe("Consent chain E2E — session-bound authorization", () => {
   const PID = "P_test_suite";
-  let privateJwk: JsonWebKey;
+  const NEON_BASE = "https://auth.fixture.example/auth";
+  let neonPrivate: CryptoKey;
   let publicJwk: JsonWebKey;
 
   const clientRow = {
@@ -468,45 +469,36 @@ describe("Consent chain E2E — session-bound authorization", () => {
       MCP_EXTERNAL_OAUTH_ENABLED: "true",
       DB: genericDb,
       DESCOPE_PROJECT_ID: PID,
+      NEON_AUTH_BASE_URL: NEON_BASE,
       ...extra,
     });
   }
 
   async function makeSessionJwt(claims: Record<string, unknown> = {}) {
-    const { signJWT } = await import("../../gateway/src/lib/jwt");
-    return signJWT(
-      {
-        iss: `https://api.descope.com/v1/apps/${PID}`,
-        aud: [PID],
-        sub: "U_verified_user_1",
-        tenant_id: "",
-        role: "",
-        scope: "",
-        exp: Math.floor(Date.now() / 1000) + 600,
-        dct: "iw-customer-zero",
-        ...claims,
-      },
-      JSON.stringify(privateJwk)
-    );
+    const header = { alg: "EdDSA", typ: "JWT", kid: "fixture-neon" };
+    const payload: Record<string, unknown> = {
+      iss: NEON_BASE,
+      sub: "U_verified_user_1",
+      email: "human@example.com",
+      exp: Math.floor(Date.now() / 1000) + 600,
+      dct: "iw-customer-zero",
+      ...claims,
+    };
+    for (const [key, value] of Object.entries(payload)) {
+      if (value === undefined) delete payload[key];
+    }
+    const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    const signingInput = `${encode(header)}.${encode(payload)}`;
+    const signature = await crypto.subtle.sign({ name: "Ed25519" }, neonPrivate, new TextEncoder().encode(signingInput));
+    return `${signingInput}.${Buffer.from(signature).toString("base64url")}`;
   }
 
   let fetchSpy: ReturnType<typeof vi.spyOn> | any;
   beforeAll(async () => {
-    const pair = await crypto.subtle.generateKey(
-      {
-        name: "RSASSA-PKCS1-v1_5",
-        hash: "SHA-256",
-        modulusLength: 2048,
-        publicExponent: new Uint8Array([0x01, 0x00, 0x01]),
-      } as any,
-      true,
-      ["sign", "verify"]
-    );
-    const keyPair = pair as CryptoKeyPair;
-    privateJwk = (await crypto.subtle.exportKey("jwk", keyPair.privateKey)) as JsonWebKey;
-    publicJwk = (await crypto.subtle.exportKey("jwk", keyPair.publicKey)) as JsonWebKey;
-    (publicJwk as any).kid = "descope-test-kid";
-    (privateJwk as any).kid = "descope-test-kid";
+    const pair = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"])) as CryptoKeyPair;
+    neonPrivate = pair.privateKey;
+    publicJwk = (await crypto.subtle.exportKey("jwk", pair.publicKey)) as JsonWebKey;
+    (publicJwk as { kid?: string }).kid = "fixture-neon";
     fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(new Response(JSON.stringify({ keys: [publicJwk] }), { status: 200 }));
@@ -697,9 +689,10 @@ describe("Consent chain E2E — session-bound authorization", () => {
 
 describe("G-18 browser-bound consent flow", () => {
   const PID = "P_test_g18";
+  const NEON_BASE = "https://auth.fixture.example/g18";
   let privateJwk: JsonWebKey;
-  let publicJwk: JsonWebKey;
-  let lastTokenExchanges: URLSearchParams[];
+  let neonPrivate: CryptoKey;
+  let neonPublicJwk: JsonWebKey;
 
   const clientRow = {
     client_id: "test-consent-client",
@@ -736,6 +729,7 @@ describe("G-18 browser-bound consent flow", () => {
       OAUTH_RESOURCE: "https://mcp.test.spineworkspace.com",
       DB: db,
       DESCOPE_PROJECT_ID: PID,
+      NEON_AUTH_BASE_URL: NEON_BASE,
       OAUTH_STATE_KV: kv as any,
       OAUTH_PRIVATE_KEY: JSON.stringify(privateJwk),
       OAUTH_HS256_SECRET: "g18-test-hmac-secret",
@@ -743,20 +737,19 @@ describe("G-18 browser-bound consent flow", () => {
     } as any;
   }
 
-  async function makeIdToken(nonce: string) {
-    const { signJWT } = await import("../../gateway/src/lib/jwt");
-    return signJWT(
-      {
-        iss: `https://api.descope.com/v1/apps/${PID}`,
-        aud: [PID],
-        sub: "U_human_42",
-        email: "human@spineworkspace.dev",
-        dct: "iw-customer-zero",
-        nonce,
-        exp: Math.floor(Date.now() / 1000) + 600,
-      },
-      JSON.stringify(privateJwk)
-    );
+  async function sessionJwt() {
+    const header = { alg: "EdDSA", typ: "JWT", kid: "g18-neon" };
+    const payload = {
+      iss: NEON_BASE,
+      sub: "U_human_42",
+      email: "human@spineworkspace.dev",
+      dct: "iw-customer-zero",
+      exp: Math.floor(Date.now() / 1000) + 600,
+    };
+    const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    const signingInput = `${encode(header)}.${encode(payload)}`;
+    const signature = await crypto.subtle.sign({ name: "Ed25519" }, neonPrivate, new TextEncoder().encode(signingInput));
+    return `${signingInput}.${Buffer.from(signature).toString("base64url")}`;
   }
 
   let fetchSpy: any;
@@ -772,28 +765,18 @@ describe("G-18 browser-bound consent flow", () => {
       ["sign", "verify"]
     )) as CryptoKeyPair;
     privateJwk = (await crypto.subtle.exportKey("jwk", pair.privateKey)) as JsonWebKey;
-    publicJwk = (await crypto.subtle.exportKey("jwk", pair.publicKey)) as JsonWebKey;
-    (publicJwk as any).kid = "g18-kid";
-    (privateJwk as any).kid = "g18-kid";
+    const neonPair = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"])) as CryptoKeyPair;
+    neonPrivate = neonPair.privateKey;
+    neonPublicJwk = (await crypto.subtle.exportKey("jwk", neonPair.publicKey)) as JsonWebKey;
+    (neonPublicJwk as { kid?: string }).kid = "g18-neon";
 
-    lastTokenExchanges = [];
-    fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input: any, init?: any) => {
+    fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input: any) => {
       const u = typeof input === "string" ? input : input.url;
       if (u.includes("/.well-known/jwks.json")) {
-        return new Response(JSON.stringify({ keys: [publicJwk] }), { status: 200 });
+        return new Response(JSON.stringify({ keys: [neonPublicJwk] }), { status: 200 });
       }
-      if (u.includes("/oauth2/v1/") && u.endsWith("/token")) {
-        const params = new URLSearchParams(init?.body || "");
-        lastTokenExchanges.push(params);
-        const nonce = (globalThis as any).__g18_expected_nonce || "";
-        return new Response(
-          JSON.stringify({
-            access_token: "at-mock",
-            id_token: await makeIdToken(nonce),
-            token_type: "Bearer",
-          }),
-          { status: 200, headers: { "Content-Type": "application/json" } }
-        );
+      if (u.endsWith("/sign-in/email") || u.endsWith("/sign-up/email")) {
+        return Response.json({ session: { access_token: await sessionJwt() } });
       }
       return new Response("not found", { status: 404 });
     });
@@ -822,7 +805,7 @@ describe("G-18 browser-bound consent flow", () => {
     expect(txn.client_state).toBe("cstate1");
   });
 
-  it("login → 302 to Descope authorize with PKCE, state, nonce", async () => {
+  it("login form stays on the auth host and does not redirect to Descope", async () => {
     const authz = await startAuthorize();
     const txnId = (authz.headers.get("Location") || "").split("txn=")[1];
     const login = await app.request(
@@ -830,80 +813,42 @@ describe("G-18 browser-bound consent flow", () => {
       { redirect: "manual" },
       env()
     );
-    expect(login.status).toBe(302);
-    const dest = new URL(login.headers.get("Location") || "");
-    expect(dest.host).toBe("api.descope.com");
-    expect(dest.pathname).toContain("/authorize");
-    expect(dest.searchParams.get("client_id")).toBe(PID);
-    expect(dest.searchParams.get("code_challenge_method")).toBe("S256");
-    expect(dest.searchParams.get("code_challenge")).toBeTruthy();
-    expect(dest.searchParams.get("state")).toBeTruthy();
-    expect(dest.searchParams.get("nonce")).toBeTruthy();
-    expect(dest.searchParams.get("redirect_uri")).toBe(
-      "https://auth.test.spineworkspace.com/oauth/callback"
-    );
+    expect(login.status).toBe(200);
+    const html = await login.text();
+    expect(html).toContain("/oauth/login");
+    expect(html).toContain(txnId);
+    expect(html).not.toContain("descope");
   });
 
-  it("callback rejects unknown state", async () => {
+  it("callback no longer exchanges a Descope code", async () => {
     const res = await app.request(
       "https://auth.test.spineworkspace.com/oauth/callback?code=x&state=nonexistent",
       { redirect: "manual" },
       env()
     );
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(410);
   });
 
-  it("callback rejects nonce mismatch", async () => {
+  it("Neon Auth sign-in sets the session cookie and consent mints one code", async () => {
     const authz = await startAuthorize();
     const txnId = (authz.headers.get("Location") || "").split("txn=")[1];
     const login = await app.request(
-      `https://auth.test.spineworkspace.com/oauth/login?txn=${txnId}`,
-      { redirect: "manual" },
+      "https://auth.test.spineworkspace.com/oauth/login",
+      {
+        method: "POST",
+        redirect: "manual",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ txn: txnId, email: "human@spineworkspace.dev", password: "fixture-password", mode: "sign-in" }),
+      },
       env()
     );
-    const dest = new URL(login.headers.get("Location") || "");
-    const oidcState = dest.searchParams.get("state")!;
-    void oidcState;
-    (globalThis as any).__g18_expected_nonce = "WRONG-NONCE";
-    const cb = await app.request(
-      `https://auth.test.spineworkspace.com/oauth/callback?code=fakecode&state=${oidcState}`,
-      { redirect: "manual" },
-      env()
-    );
-    expect(cb.status).toBe(401);
-  });
-
-  it("valid callback → session cookie → consent renders w/o token field → confirm mints one-shot code", async () => {
-    const authz = await startAuthorize();
-    const txnId = (authz.headers.get("Location") || "").split("txn=")[1];
-    const login = await app.request(
-      `https://auth.test.spineworkspace.com/oauth/login?txn=${txnId}`,
-      { redirect: "manual" },
-      env()
-    );
-    const dest = new URL(login.headers.get("Location") || "");
-    const oidcState = dest.searchParams.get("state")!;
-    const nonce = dest.searchParams.get("nonce")!;
-    (globalThis as any).__g18_expected_nonce = nonce;
-
-    const cb = await app.request(
-      `https://auth.test.spineworkspace.com/oauth/callback?code=fakecode&state=${oidcState}`,
-      { redirect: "manual" },
-      env()
-    );
-    if (cb.status !== 302) console.log("CB BODY:", await cb.clone().text());
-    expect(cb.status).toBe(302);
-    const cookie = cb.headers.get("Set-Cookie") || "";
+    expect(login.status).toBe(302);
+    const cookie = login.headers.get("Set-Cookie") || "";
     expect(cookie).toContain("iw_oauth_sess=");
     expect(cookie).toContain("HttpOnly");
     expect(cookie).toContain("SameSite=Lax");
-    const backLoc = cb.headers.get("Location") || "";
+    const backLoc = login.headers.get("Location") || "";
     expect(backLoc).toContain(`/oauth/authorize?txn=${txnId}`);
-
-    // PKCE verifier actually went to Descope
-    const ex = lastTokenExchanges[0];
-    expect(ex.get("code_verifier")).toBeTruthy();
-    expect(ex.get("grant_type")).toBe("authorization_code");
 
     // resume authorize → consent page with nonce fields, NO token field
     const resume = await app.request(backLoc, { headers: { Cookie: cookie.split(";")[0] } }, env());

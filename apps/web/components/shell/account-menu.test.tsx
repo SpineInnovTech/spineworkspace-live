@@ -4,7 +4,6 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider } from "@/components/theme-provider";
-import { createContext, useContext } from "react";
 import { DescopeAuthProvider } from "@/components/providers/descope-auth-provider";
 import { IASidebar } from "./ia-sidebar";
 import { IAAppShell } from "./ia-app-shell";
@@ -12,21 +11,8 @@ import { IAAppShell } from "./ia-app-shell";
 const state = vi.hoisted(() => ({
   user: { name: "Alex Morgan", email: "alex@example.test", membershipRole: "member", accessibleDomains: [] },
   status: "authenticated",
-  replace: vi.fn(), refresh: vi.fn(), clearIdentity: vi.fn(), refreshIdentity: vi.fn(), navigateToSignIn: vi.fn(),
-  sdkLogout: vi.fn(), useDescope: vi.fn(),
+  replace: vi.fn(), refresh: vi.fn(), clearIdentity: vi.fn(), refreshIdentity: vi.fn(),   navigateToSignIn: vi.fn(),
 }));
-const sdkBoundary = createContext(false);
-vi.mock("@descope/nextjs-sdk", () => ({
-  AuthProvider: ({ children }: { children: React.ReactNode }) => <sdkBoundary.Provider value={true}>{children}</sdkBoundary.Provider>,
-}));
-vi.mock("@descope/nextjs-sdk/client", () => ({
-  useDescope: () => {
-    if (!useContext(sdkBoundary)) throw new Error("Descope SDK used outside its provider");
-    state.useDescope();
-    return { logout: state.sdkLogout };
-  },
-}));
-// jsdom cannot load another document; keep that browser boundary explicit.
 vi.mock("@/lib/auth/navigate-to-sign-in", () => ({ navigateToSignIn: state.navigateToSignIn }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/workspace/home",
@@ -50,8 +36,6 @@ vi.mock("./teleport-switcher", () => ({ TeleportSwitcher: () => null }));
 
 beforeEach(() => {
   state.status = "authenticated";
-  vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "");
-  state.sdkLogout.mockReset().mockResolvedValue({ ok: true });
   vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false, addListener: vi.fn(), removeListener: vi.fn() })));
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
 });
@@ -118,8 +102,8 @@ describe("Workbench account menu", () => {
   });
 
   it("waits for server logout before clearing identity and requesting a full sign-in navigation", async () => {
-    let finishLogout!: (response: { ok: boolean }) => void;
-    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { finishLogout = resolve; })));
+    const resolvers: Array<(response: { ok: boolean }) => void> = [];
+    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { resolvers.push(resolve); })));
     window.localStorage.setItem("iw_api_token", "legacy-token");
     window.localStorage.setItem("iw_auth_token", "legacy-token");
     window.localStorage.setItem("iw_tenant_id", "legacy-tenant");
@@ -132,15 +116,15 @@ describe("Workbench account menu", () => {
     expect(state.navigateToSignIn).not.toHaveBeenCalled();
     expect(state.clearIdentity).not.toHaveBeenCalled();
     expect(window.localStorage.getItem("iw_api_token")).toBe("legacy-token");
-    finishLogout({ ok: true });
+    resolvers[0]({ ok: true });
+    await waitFor(() => expect(resolvers.length).toBe(2));
+    resolvers[1]({ ok: true });
     await waitFor(() => expect(state.navigateToSignIn).toHaveBeenCalledOnce());
     expect(state.clearIdentity).toHaveBeenCalledTimes(1);
     expect(state.clearIdentity.mock.invocationCallOrder[0]).toBeLessThan(state.navigateToSignIn.mock.invocationCallOrder[0]);
     expect(state.replace).not.toHaveBeenCalled();
     expect(state.refresh).not.toHaveBeenCalled();
-    // Preview renders without an SDK provider and never invokes the SDK hook.
-    expect(state.useDescope).not.toHaveBeenCalled();
-    expect(state.sdkLogout).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledWith("/api/auth/neon/sign-out", { method: "POST", credentials: "same-origin" });
     expect(window.localStorage.getItem("iw_api_token")).toBeNull();
     expect(window.localStorage.getItem("iw_auth_token")).toBeNull();
     expect(window.localStorage.getItem("iw_tenant_id")).toBeNull();
@@ -158,34 +142,32 @@ describe("Workbench account menu", () => {
     expect(state.replace).not.toHaveBeenCalled();
     expect(state.navigateToSignIn).not.toHaveBeenCalled();
     expect(state.clearIdentity).not.toHaveBeenCalled();
-    expect(state.sdkLogout).not.toHaveBeenCalled();
     expect(window.localStorage.getItem("iw_api_token")).toBe("legacy-token");
   });
 
-  it("waits for remembered-session logout after server logout and before clearing identity", async () => {
-    vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "test-project");
-    let finishServerLogout!: (response: { ok: boolean }) => void;
-    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { finishServerLogout = resolve; })));
-    let finishSdkLogout!: (response: { ok: boolean }) => void;
-    state.sdkLogout.mockImplementation(() => new Promise((resolve) => { finishSdkLogout = resolve; }));
+  it("waits for issuer sign-out after server logout and before clearing identity", async () => {
+    const resolvers: Array<(response: { ok: boolean }) => void> = [];
+    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { resolvers.push(resolve); })));
     const menu = await openSidebarAccount();
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Log Out" }));
     expect(await screen.findByText("Logging out…")).toBeTruthy();
-    expect(state.sdkLogout).not.toHaveBeenCalled();
-    finishServerLogout({ ok: true });
-    await waitFor(() => expect(state.sdkLogout).toHaveBeenCalledOnce());
-    expect(state.sdkLogout.mock.invocationCallOrder[0]).toBeGreaterThan(vi.mocked(fetch).mock.invocationCallOrder[0]);
+    await waitFor(() => expect(resolvers.length).toBe(1));
+    resolvers[0]({ ok: true });
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/auth/neon/sign-out", { method: "POST", credentials: "same-origin" }));
     expect(screen.getByText("Logging out…")).toBeTruthy();
     expect(state.clearIdentity).not.toHaveBeenCalled();
     expect(state.navigateToSignIn).not.toHaveBeenCalled();
-    finishSdkLogout({ ok: true });
+    await waitFor(() => expect(resolvers.length).toBe(2));
+    resolvers[1]({ ok: true });
     await waitFor(() => expect(state.navigateToSignIn).toHaveBeenCalledOnce());
     expect(state.clearIdentity).toHaveBeenCalledOnce();
   });
 
-  it("keeps remembered-session logout failure retryable without navigating", async () => {
-    vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "test-project");
-    state.sdkLogout.mockRejectedValueOnce(new Error("Identity logout unavailable"));
+  it("keeps issuer sign-out failure retryable without navigating", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce({ ok: true })
+      .mockRejectedValueOnce(new Error("Identity logout unavailable"))
+      .mockResolvedValue({ ok: true }));
     const menu = await openSidebarAccount();
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Log Out" }));
     expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Couldn't log out. Try again.");
@@ -193,12 +175,13 @@ describe("Workbench account menu", () => {
     expect(state.navigateToSignIn).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("menuitem", { name: "Log Out" }));
     await waitFor(() => expect(state.navigateToSignIn).toHaveBeenCalledOnce());
-    expect(state.sdkLogout).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenCalledTimes(4);
   });
 
-  it("treats an unsuccessful SDK response as a logout failure", async () => {
-    vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "test-project");
-    state.sdkLogout.mockResolvedValue({ ok: false });
+  it("treats an unsuccessful issuer sign-out as a logout failure", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce({ ok: true })
+      .mockResolvedValueOnce({ ok: false, status: 503 }));
     const menu = await openSidebarAccount();
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Log Out" }));
     expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Couldn't log out. Try again.");

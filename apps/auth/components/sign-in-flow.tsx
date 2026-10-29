@@ -1,13 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import dynamic from "next/dynamic";
-
-// @descope/react-sdk registers a web component at module scope (extends
-// HTMLElement), which crashes under SSR — load it client-only.
-const Descope = dynamic(() => import("@descope/react-sdk").then((m) => m.Descope), {
-  ssr: false,
-});
 import { Banner, Button, Panel } from "@spineworkspace/one-access-ui";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { CLIENT_APPS, type RedirectState } from "../lib/fixtures";
@@ -48,9 +41,35 @@ const redirectStates: Record<
 export function SignInFlow() {
   const [step, setStep] = useState<Step>("sign-in");
   const [user, setUser] = useState<SignedInUser | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [pending, setPending] = useState(false);
   const [redirect, setRedirect] = useState<RedirectState>("safe");
   const client = CLIENT_APPS[0];
   const rs = redirectStates[redirect];
+
+  async function signIn(event: React.FormEvent) {
+    event.preventDefault();
+    setPending(true);
+    try {
+      const response = await fetch("/api/auth/neon/sign-in", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, password, returnPath: "/workspace" }),
+      });
+      const data = (await response.json().catch(() => null)) as { email?: string } | null;
+      if (!response.ok) {
+        setStep("error");
+        return;
+      }
+      setUser({ email: data?.email || email });
+      setStep("consent");
+    } catch {
+      setStep("error");
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 px-4 py-10 lg:grid-cols-2 lg:px-6">
@@ -60,22 +79,20 @@ export function SignInFlow() {
         description="Hosted central authentication for every approved client."
       >
         {step === "sign-in" && (
-          <div className="flex flex-col gap-4">
-            <Descope
-              flowId="sign-up-or-in"
-              theme="light"
-              onSuccess={(e) => {
-                const detail = e.detail as { user?: SignedInUser };
-                setUser(detail.user ?? null);
-                setStep("consent");
-              }}
-              onError={() => setStep("error")}
-            />
+          <form className="flex flex-col gap-4" onSubmit={(event) => void signIn(event)}>
+            <label className="text-sm">
+              Email
+              <input className="mt-1 w-full rounded-md border px-3 py-2" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            </label>
+            <label className="text-sm">
+              Password
+              <input className="mt-1 w-full rounded-md border px-3 py-2" type="password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+            </label>
+            <Button type="submit" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</Button>
             <p className="text-xs leading-5 text-muted-foreground">
-              Protected by the One Access Network. Your credentials are never shared with client
-              applications.
+              Protected by Neon Auth. Your credentials are never shared with client applications.
             </p>
-          </div>
+          </form>
         )}
 
         {step === "consent" && (
@@ -108,12 +125,8 @@ export function SignInFlow() {
             <div className="flex gap-2">
               <Button
                 className="flex-1"
-                onClick={async () => {
-                  // Session token is what downstream services (MCP gateway,
-                  // spine gateway) consume as a Bearer credential.
-                  const { getSessionToken } = await import("@descope/react-sdk");
-                  const token = getSessionToken();
-                  if (!token) {
+                onClick={() => {
+                  if (!user) {
                     setStep("error");
                     return;
                   }

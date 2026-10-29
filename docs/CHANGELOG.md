@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-29 — Replace product sign-in with Neon Auth
+
+- Verify product session JWTs with the issuer in `NEON_AUTH_BASE_URL` and its JWKS, and sign in through that issuer's email endpoints.
+- Keep the `iw_session` cookie. Workspace login, the auth-host OAuth login step, and bearer session checks use the same verifier.
+- Proof: gateway Neon session 2/2, MCP OAuth 67/67, web session and sign-in 38/38, store token authority 8/8. [Session evidence](evidence/2026-10-29/neon-auth-session-cutover.md). No publication. Path: SPINE-AUTH.
+
 ## 2026-10-29 — Repair step 113 unit suites
 
 - Route model-gateway imports used by web, platform, intelligence, and the agent runtime through the Cloudflare adapter so the unit runner can load them.
