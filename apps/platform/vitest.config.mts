@@ -10,6 +10,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL(".", import.meta.url)),
+      "@spineworkspace/cloudflare-adapters": path.resolve(__dirname, "../../packages/cloudflare-adapters/src/index.ts"),
     },
   },
 });

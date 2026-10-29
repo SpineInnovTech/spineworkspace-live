@@ -3,7 +3,7 @@ import {
   parseModelsDevCatalog,
   deriveHostModelRoutes,
   type ModelsDevCatalog,
-} from "@spineworkspace/model-gateway";
+} from "@spineworkspace/cloudflare-adapters";
 import { configuredGatewayOrigin, resolveGatewayFetcher } from "@/lib/server/gateway-transport";
 
 export interface DiscoverModelRoutesOptions {
