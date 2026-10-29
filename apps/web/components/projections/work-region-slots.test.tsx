@@ -402,7 +402,7 @@ describe("Recovered canonical Workbench modes", () => {
     } else {
       await screen.findByText("Saved quarter");
       expect((await screen.findByRole("alert")).textContent).toContain("Cancellation was not confirmed");
-      expect(screen.getByRole("button", { name: "Proposed" }).hasAttribute("disabled")).toBe(true);
+      expect((await screen.findByRole("button", { name: "Review pending action" })).hasAttribute("disabled")).toBe(true);
     }
     expect(apiFetch.mock.calls.filter(([path]) => path.endsWith("/cancel"))).toHaveLength(1);
     expect(apiFetch.mock.calls.filter(([path]) => path.endsWith("/invoke") || path.endsWith("/approve"))).toHaveLength(0);
