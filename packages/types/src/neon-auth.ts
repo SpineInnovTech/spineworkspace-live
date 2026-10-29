@@ -43,6 +43,20 @@ export function normalizeNeonAuthBaseUrl(value: string | undefined | null): stri
   return url.toString().replace(/\/$/, "");
 }
 
+const PRODUCT_AUTH_ORIGINS = [
+  "https://auth.spineworkspace.com",
+  "https://app.spineworkspace.com",
+  "https://spineworkspace.com",
+  "https://www.spineworkspace.com",
+] as const;
+
+/** Origin sent to Neon Auth. Only the configured product hosts are trusted. */
+export function productAuthOrigin(candidate?: string | null): string {
+  const value = (candidate ?? "").trim().replace(/\/$/, "");
+  if ((PRODUCT_AUTH_ORIGINS as readonly string[]).includes(value)) return value;
+  return "https://app.spineworkspace.com";
+}
+
 export function neonAuthJwksUrl(baseUrl: string): string {
   return `${baseUrl}/.well-known/jwks.json`;
 }
@@ -222,8 +236,11 @@ export async function requestNeonSessionJwt(input: {
   if (!baseUrl) return { error: "identity_not_configured" };
   const fetchImpl = input.fetchImpl ?? fetch;
   const mode = input.mode === "sign-up" ? "sign-up" : "sign-in";
-  const headers: Record<string, string> = { "content-type": "application/json", accept: "application/json" };
-  if (input.origin) headers.origin = input.origin;
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    accept: "application/json",
+    origin: productAuthOrigin(input.origin),
+  };
   let response: Response;
   try {
     response = await fetchImpl(`${baseUrl}/${mode}/email`, {
@@ -248,7 +265,7 @@ export async function requestNeonSessionJwt(input: {
   try {
     tokenResponse = await fetchImpl(`${baseUrl}/token`, {
       method: "GET",
-      headers: { accept: "application/json", cookie, ...(input.origin ? { origin: input.origin } : {}) },
+      headers: { accept: "application/json", cookie, origin: productAuthOrigin(input.origin) },
     });
   } catch {
     return { error: "sign_in_failed" };

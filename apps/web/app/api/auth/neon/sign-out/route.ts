@@ -1,4 +1,4 @@
-import { normalizeNeonAuthBaseUrl } from "@spineworkspace/types";
+import { normalizeNeonAuthBaseUrl, productAuthOrigin } from "@spineworkspace/types";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     await fetch(`${baseUrl}/sign-out`, {
       method: "POST",
       headers: {
-        origin: request.nextUrl.origin,
+        origin: productAuthOrigin(request.nextUrl.origin),
         ...(cookie ? { cookie } : {}),
       },
     });

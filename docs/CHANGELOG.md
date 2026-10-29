@@ -4,7 +4,8 @@
 
 - Verify product session JWTs with the issuer in `NEON_AUTH_BASE_URL` and its JWKS, and sign in through that issuer's email endpoints.
 - Keep the `iw_session` cookie. Workspace login, the auth-host OAuth login step, and bearer session checks use the same verifier.
-- Proof: gateway Neon session 2/2, MCP OAuth 67/67, web session and sign-in 38/38, store token authority 8/8. [Session evidence](evidence/2026-10-29/neon-auth-session-cutover.md). No publication. Path: SPINE-AUTH.
+- Sign-in sends only the four trusted product origins, and a configured Neon issuer does not fetch Descope JWKS for product sessions.
+- Proof: gateway Neon session 11/11 including the Descope project-binding suite, MCP OAuth 67/67, web session and sign-in 38/38, store token authority 8/8. [Session evidence](evidence/2026-10-29/neon-auth-session-cutover.md). No publication. Path: SPINE-AUTH.
 
 ## 2026-10-29 — Repair step 113 unit suites
 

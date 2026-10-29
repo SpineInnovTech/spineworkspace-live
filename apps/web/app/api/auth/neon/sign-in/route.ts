@@ -1,4 +1,4 @@
-import { normalizeNeonAuthBaseUrl, requestNeonSessionJwt, verifyNeonAuthJwt } from "@spineworkspace/types";
+import { normalizeNeonAuthBaseUrl, productAuthOrigin, requestNeonSessionJwt, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { NextRequest, NextResponse } from "next/server";
 import { exchangeSessionCredential } from "../../session/route";
 
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     password,
     name: typeof body.name === "string" ? body.name : undefined,
     mode: body.mode === "sign-up" ? "sign-up" : "sign-in",
-    origin: request.nextUrl.origin,
+    origin: productAuthOrigin(request.nextUrl.origin),
   });
   if ("error" in signedIn) {
     return NextResponse.json({ error: "sign_in_failed" }, { status: 401 });

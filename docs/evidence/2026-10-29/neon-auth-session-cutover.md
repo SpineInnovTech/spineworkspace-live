@@ -12,3 +12,5 @@ Tests use a local Ed25519 key and a mocked JWKS URL. They do not call the live i
 - Store token authority: 8/8
 
 No deploy, publication, or merge.
+
+Follow-up: product OAuth consent no longer calls Descope JWKS. Gateway verifier rejects a Descope issuer when NEON_AUTH_BASE_URL is set, without fetching that JWKS. Gateway tests 11/11. MCP OAuth tests 67/67.

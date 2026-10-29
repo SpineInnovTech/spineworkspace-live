@@ -127,9 +127,9 @@ ALLOWED_ORIGINS = "http://localhost:3099,http://localhost:5173,http://localhost:
 # marketing dev server. Never add localhost to the prod list.
 PUBLIC_FORM_ORIGINS = "http://localhost:3000"
 
-# Descope — canonical identity authority. The project ID is a public identifier
-# (also shipped to browsers as NEXT_PUBLIC_DESCOPE_PROJECT_ID); the management
-# key is bound from the Secrets Store above.
+# Product identity is Neon Auth. Set NEON_AUTH_BASE_URL in the worker env.
+# JWKS is ${NEON_AUTH_BASE_URL}/.well-known/jwks.json. Do not commit the host.
+# DESCOPE_PROJECT_ID remains for the outbound connection adapter only.
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 
 # Service bindings to sibling Workers (dev instances)

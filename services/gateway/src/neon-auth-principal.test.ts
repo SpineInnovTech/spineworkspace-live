@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { clearNeonAuthJwksCache, verifyNeonAuthJwt } from "@spineworkspace/types";
+import { clearNeonAuthJwksCache, productAuthOrigin, verifyNeonAuthJwt } from "@spineworkspace/types";
+import { verifyJWT } from "./lib/jwt";
 import { resolveNeonAuthPrincipal } from "./neon-auth-principal";
 
 const BASE = "https://auth.fixture.example/auth";
@@ -49,6 +50,33 @@ describe("Neon Auth session verification", () => {
     const principal = await resolveNeonAuthPrincipal(token, { NEON_AUTH_BASE_URL: BASE });
     expect(principal?.userId).toBe("user-1");
     expect(principal?.tenantId).toBe("");
+  });
+
+  it("sends only the trusted product origins to Neon Auth", () => {
+    expect(productAuthOrigin("https://auth.spineworkspace.com")).toBe("https://auth.spineworkspace.com");
+    expect(productAuthOrigin("https://www.spineworkspace.com/")).toBe("https://www.spineworkspace.com");
+    expect(productAuthOrigin("http://127.0.0.1:3000")).toBe("https://app.spineworkspace.com");
+  });
+
+  it("does not fetch Descope JWKS when the Neon issuer is configured", async () => {
+    const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+    const payload = Buffer.from(JSON.stringify({
+      iss: "https://api.descope.com/v1/apps/Pfixture",
+      sub: "user-1",
+      exp: Math.floor(Date.now() / 1000) + 600,
+    })).toString("base64url");
+    const token = `${header}.${payload}.sig`;
+    const calls: string[] = [];
+    fetchSpy.mockImplementation(async (input: unknown) => {
+      calls.push(String(input));
+      return new Response("not found", { status: 404 });
+    });
+    const result = await verifyJWT(token, undefined, undefined, undefined, undefined, {
+      descopeProjectId: "Pfixture",
+      neonAuthBaseUrl: BASE,
+    });
+    expect(result.valid).toBe(false);
+    expect(calls.some((url) => url.includes("descope.com"))).toBe(false);
   });
 
   it("rejects a token whose issuer is not the configured base", async () => {

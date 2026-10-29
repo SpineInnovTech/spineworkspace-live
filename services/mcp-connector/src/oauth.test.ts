@@ -308,7 +308,7 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
     const env = createOAuthEnv({
       MCP_EXTERNAL_OAUTH_ENABLED: "true",
       DB: createOAuthClientDb(),
-      DESCOPE_PROJECT_ID: "P_test",
+      NEON_AUTH_BASE_URL: "https://auth.fixture.example/auth",
     });
     const txn = await seedTxn(env);
     const res = await app.request(

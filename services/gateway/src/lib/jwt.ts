@@ -339,6 +339,9 @@ export async function verifyJWT(
     // Fetch Descope's public key when issuer is Descope
     let verificationKey = publicJwkOverride || PUBLIC_JWK;
     if (payload.iss && payload.iss.includes("descope")) {
+      if (normalizeNeonAuthBaseUrl(options.neonAuthBaseUrl)) {
+        return { valid: false, error: "Descope is not the product identity provider" };
+      }
       // Descope-issued tokens are trusted ONLY for the deployment's configured
       // project (env DESCOPE_PROJECT_ID). Previously the JWKS project was taken
       // from the token's own `iss`, so a JWT minted by ANY Descope project

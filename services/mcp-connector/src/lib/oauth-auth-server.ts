@@ -11,7 +11,7 @@
 
 import { signJWT, PUBLIC_JWK } from "../../../gateway/src/lib/jwt";
 import { provisionExternalWorkspace } from "../../../gateway/src/external-workspace";
-import { normalizeNeonAuthBaseUrl, requestNeonSessionJwt, verifyNeonAuthJwt } from "@spineworkspace/types";
+import { normalizeNeonAuthBaseUrl, productAuthOrigin, requestNeonSessionJwt, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { MCP_OAUTH_SCOPES } from "./oauth-constants";
 import {
   getClient,
@@ -69,37 +69,6 @@ function resourceForRequest(url: URL, env: OAuthAuthServerEnv): string {
   return `https://${host}`;
 }
 
-// ── Descope session verification ─────────────────────────────────────────────
-// Consent binds to a VERIFIED authenticated human — never a form field. The
-// session JWT is checked against Descope's project JWKS and the workspace is
-// read from its tenant claims (dct / tenants), not from request input.
-
-const DESCOPE_JWKS_TTL_MS = 60 * 60 * 1000;
-// Keyed per project — a shared cache across projectIds would let keys fetched
-// for one project poison signature verification for another.
-const descopeJwksCache = new Map<string, { keys: Map<string, JsonWebKey>; expiresAt: number }>();
-
-async function descopeJwks(projectId: string): Promise<Map<string, JsonWebKey>> {
-  const now = Date.now();
-  const cached = descopeJwksCache.get(projectId);
-  if (cached && cached.expiresAt > now) return cached.keys;
-  const res = await fetch(`https://api.descope.com/${projectId}/.well-known/jwks.json`);
-  if (!res.ok) throw new Error(`Descope JWKS fetch failed: ${res.status}`);
-  const body = (await res.json()) as { keys?: (JsonWebKey & { kid?: string })[] };
-  const keys = new Map<string, JsonWebKey>();
-  for (const k of body.keys || []) if (k.kid) keys.set(k.kid, k);
-  descopeJwksCache.set(projectId, { keys, expiresAt: now + DESCOPE_JWKS_TTL_MS });
-  return keys;
-}
-
-function b64UrlToBytes(s: string): Uint8Array {
-  const b64 = s.replace(/-/g, "+").replace(/_/g, "/");
-  const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return bytes;
-}
-
 async function verifyNeonProductSession(
   token: string,
   baseUrl: string
@@ -131,50 +100,6 @@ function renderNeonLoginHtml(txnId: string): string {
   </form>
 </body>
 </html>`;
-}
-
-export async function verifyDescopeSessionToken(
-  token: string,
-  projectId: string
-): Promise<{ sub: string; email?: string; tenantId?: string } | null> {
-  try {
-    const [h, p, sig] = token.split(".");
-    if (!h || !p || !sig) return null;
-    const header = JSON.parse(new TextDecoder().decode(b64UrlToBytes(h))) as {
-      alg?: string; kid?: string;
-    };
-    const payload = JSON.parse(new TextDecoder().decode(b64UrlToBytes(p))) as {
-      iss?: string; aud?: string | string[]; exp?: number; nbf?: number; sub?: string;
-      email?: string; dct?: string; tenants?: Record<string, unknown>;
-    };
-    if (header.alg !== "RS256" || !header.kid) return null;
-    const nowSec = Date.now() / 1000;
-    if (!payload.sub || !payload.exp || payload.exp < nowSec) return null;
-    if (payload.nbf && payload.nbf > nowSec) return null;
-    // Issuer is the project-scoped Descope apps issuer (strict suffix match —
-    // substring matching would admit issuers that merely contain the id).
-    const expectedIss = `https://api.descope.com/v1/apps/${projectId}`;
-    if (payload.iss !== expectedIss && payload.iss !== projectId) return null;
-    // Audience, when present, must include this project.
-    const auds = Array.isArray(payload.aud) ? payload.aud : payload.aud ? [payload.aud] : [];
-    if (auds.length > 0 && !auds.includes(projectId)) return null;
-
-    const jwk = (await descopeJwks(projectId)).get(header.kid);
-    if (!jwk) return null;
-    const key = await crypto.subtle.importKey(
-      "jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]
-    );
-    const ok = await crypto.subtle.verify(
-      "RSASSA-PKCS1-v1_5", key, b64UrlToBytes(sig).buffer as ArrayBuffer,
-      new TextEncoder().encode(`${h}.${p}`)
-    );
-    if (!ok) return null;
-    const tenantId =
-      payload.dct || Object.keys(payload.tenants || {})[0] || undefined;
-    return { sub: payload.sub, email: payload.email, tenantId };
-  } catch {
-    return null;
-  }
 }
 
 async function resolvePrincipalTenantFromDb(
@@ -626,7 +551,7 @@ export async function handleOAuthLogin(request: Request, env: OAuthAuthServerEnv
     email,
     password,
     mode,
-    origin: issuerForRequest(url, env),
+    origin: productAuthOrigin(issuerForRequest(url, env)),
   });
   if ("error" in signedIn) return new Response("Sign-in failed", { status: 401 });
   const principal = await verifyNeonProductSession(signedIn.jwt, baseUrl);
@@ -721,16 +646,13 @@ export async function handleAuthorizeConfirm(
     } else {
       const sessionToken = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
       const neonBase = normalizeNeonAuthBaseUrl(env.NEON_AUTH_BASE_URL);
-      const projectId = (env.DESCOPE_PROJECT_ID || "").trim();
-      if (!sessionToken || (!neonBase && !projectId)) {
+      if (!sessionToken || !neonBase) {
         return new Response(
           "Public OAuth requires an authenticated session. Sign in and retry the authorization flow.",
           { status: 401 }
         );
       }
-      const principal = neonBase
-        ? await verifyNeonProductSession(sessionToken, neonBase)
-        : await verifyDescopeSessionToken(sessionToken, projectId);
+      const principal = await verifyNeonProductSession(sessionToken, neonBase);
       if (principal && !principal.tenantId && env.DB) {
         principal.tenantId = await resolveOrCreatePrincipalTenantFromDb(env.DB, principal);
       }
