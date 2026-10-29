@@ -156,6 +156,18 @@ it("verified entry admits one run across concurrent mounts and returning session
   await f.start();
   expect(f.send).toHaveBeenCalledTimes(2);
 });
+it("rebuilds an admitted run after its KV status expires", async () => {
+  const f = fixture();
+  const first = await (await f.start()).json();
+  const jobId = first.providers[0].jobId as string;
+  f.kv.delete("sync:tenant-a:hubspot");
+  f.kv.delete(`sync-completed:tenant-a:hubspot:${jobId}`);
+  const again = await (await f.start()).json();
+  expect(again.providers[0].jobId).toBe(jobId);
+  expect(f.send).toHaveBeenCalledTimes(2);
+  await f.consume();
+  expect(f.state().status).toBeTruthy();
+});
 it("recovers a failed queue delivery after object restart without a new run ID", async () => {
   const f = fixture();
   f.send.mockRejectedValueOnce(new Error("queue unavailable"));

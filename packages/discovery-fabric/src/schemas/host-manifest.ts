@@ -28,7 +28,7 @@ export const hostManifestSpecSchema = z
               .object({
                 id: z.string().min(1),
                 relativePath: z.string().min(1),
-                surface: z.enum(["tools", "mcp", "plugins", "skills", "agents", "models", "workflows"]),
+                surface: z.enum(["host", "tools", "mcp", "plugins", "skills", "agents", "models", "workflows"]),
               })
               .strict(),
           )

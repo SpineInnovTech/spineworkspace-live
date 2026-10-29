@@ -10,6 +10,17 @@ const read = (name: string) => readFileSync(resolve(migrations, name), "utf8");
 
 const TENANT = "tenant-u3kp0tvmnupr6l9jp2zphwxzorbg";
 
+/** node:sqlite binds positional `?`. D1 numbered `?N` indexes are expanded first. */
+function sqliteBind(sql: string, params: unknown[]): { sql: string; params: unknown[] } {
+  if (!/\?\d+/.test(sql)) return { sql, params };
+  const ordered: unknown[] = [];
+  const rewritten = sql.replace(/\?(\d+)/g, (_match, digits: string) => {
+    ordered.push(params[Number(digits) - 1]);
+    return "?";
+  });
+  return { sql: rewritten, params: ordered };
+}
+
 /** Minimal D1 facade over node:sqlite (prepare/bind/run/all/first). */
 function d1(db: InstanceType<typeof DatabaseSync>): D1Database {
   return {
@@ -21,14 +32,17 @@ function d1(db: InstanceType<typeof DatabaseSync>): D1Database {
           return stmt;
         },
         async run() {
-          db.prepare(sql).run(...(params as never[]));
+          const bound = sqliteBind(sql, params);
+          db.prepare(bound.sql).run(...(bound.params as never[]));
           return { success: true };
         },
         async all() {
-          return { results: db.prepare(sql).all(...(params as never[])) };
+          const bound = sqliteBind(sql, params);
+          return { results: db.prepare(bound.sql).all(...(bound.params as never[])) };
         },
         async first() {
-          return db.prepare(sql).get(...(params as never[])) ?? null;
+          const bound = sqliteBind(sql, params);
+          return db.prepare(bound.sql).get(...(bound.params as never[])) ?? null;
         },
       };
       return stmt;

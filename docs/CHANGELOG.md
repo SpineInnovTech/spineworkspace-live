@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-10-29 — Repair step 113 unit suites
+
+- Route model-gateway imports used by web, platform, intelligence, and the agent runtime through the Cloudflare adapter so the unit runner can load them.
+- Align the sqlite D1 test binder, vault count, host-manifest surface, and connector display name with the contracts those suites assert.
+- Proof: web 13 files, connectors 8/8, discovery 1/1, conformance 24/24, context-fetch 2/2, intelligence 8/8, mcp-connector spine-mcp-server 5/5. [Unit evidence](evidence/2026-10-29/step-113-unit-tests.md). CI, promotion, schema upgrades, and publication remain pending. Path: SPINE-UI → SPINE-TWIN → SPINE-OPS.
+
+## 2026-10-28 — Keep production publication from dying on the release tag
+
+- Push the production tag with one GitHub authorization header. CircleCI's checkout header stays in git config; adding a second header makes GitHub reject the tag and cancels publication before any Worker mutation.
+- Keep automatic rollback moving when one Worker version cannot be read, including the saved frontend route snapshot.
+- Proof: release tag and prerequisite tests below. [Evidence](evidence/2026-10-28/golive-circleci-defects.md). Descope stays; `auth.spineworkspace.com` still has to be added to that project's trusted domains. No publication. Path: SPINE-OPS.
+
+## 2026-10-28 — Unblock the go-live gate and close two acceptance defects
+
+- Refuse a signal that is missing `source_service` or `event_data` before Pipeline or queue writes, and assign an id when the rest of the envelope is complete.
+- Rebuild a connector-sync admission after its KV status expires, keeping the same job id.
+- Stop the external-users worker from claiming `app`, `api`, `mcp`, or `*.spineworkspace.com`. Give the frozen install step 20 minutes, and narrow the gateway workspace mock so typecheck can see a defined workspace.
+- Proof: signals authority 39/39; connector-sync admission 5/5; CircleCI config validates. Gateway's full typecheck was not rerun as a clean package gate in this worktree. [Gate and defect evidence](evidence/2026-10-28/golive-gate-and-acceptance-defects.md). No publication, cutover, or live identity/provider journey. Path: SPINE-SIG → SPINE-CAP → SPINE-OPS.
+
 ## 2026-10-28 — Validate the consolidated source candidate
 
 - Complete migration-backed browser proposal reload, correct stale forwarding fixtures, and repair measured light/dark contrast plus mobile table keyboard access across the shared Workbench.

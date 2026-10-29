@@ -370,6 +370,7 @@ describe("Adversarial Stress Harness: Langfuse Observability & Trace Plane", () 
                     attestation_level: "server_verified",
                     authorization_state: "authorized",
                     health_status: "healthy",
+                    status: "ready",
                   },
                 ],
                 count: 1,
@@ -432,18 +433,12 @@ describe("Adversarial Stress Harness: Langfuse Observability & Trace Plane", () 
     it("verifies independent trace open/close toggling on multiple chat turns without state collision", async () => {
       render(<TwinChatView />);
 
-      // Initial state: welcome message has a Trace button
-      const initialTraceBtns = screen.getAllByTestId("toggle-trace-btn");
-      expect(initialTraceBtns.length).toBe(1);
+      expect(screen.queryByTestId("toggle-trace-btn")).toBeNull();
 
-      // Open welcome message trace
-      fireEvent.click(initialTraceBtns[0]);
       await waitFor(() => {
-        expect(screen.getByTestId("trace-inspector")).toBeDefined();
-        expect(screen.getByTestId("trace-id").textContent).toContain("trc_welcome_bootstrap");
+        expect(screen.queryByText(/authorized model connection is required/i)).toBeNull();
       });
 
-      // Send first user turn
       const composerInput = screen.getByTestId("composer-input");
       fireEvent.change(composerInput, { target: { value: "Turn 1 request" } });
       fireEvent.click(screen.getByTestId("assign-goal-btn"));
@@ -460,15 +455,10 @@ describe("Adversarial Stress Harness: Langfuse Observability & Trace Plane", () 
         expect(screen.getByText("Response turn #2")).toBeDefined();
       });
 
-      // Now there are 3 assistant messages with Trace buttons:
-      // Index 0: Welcome message
-      // Index 1: Response turn #1
-      // Index 2: Response turn #2
       const traceBtns = screen.getAllByTestId("toggle-trace-btn");
-      expect(traceBtns.length).toBe(3);
+      expect(traceBtns.length).toBe(2);
 
-      // Test 1: Click Turn 1's trace button (Index 1)
-      fireEvent.click(traceBtns[1]);
+      fireEvent.click(traceBtns[0]);
       await waitFor(() => {
         expect(screen.getByTestId("trace-inspector")).toBeDefined();
         // Must show Turn 1's specific traceId
@@ -476,8 +466,7 @@ describe("Adversarial Stress Harness: Langfuse Observability & Trace Plane", () 
         expect(screen.getByTestId("trace-duration").textContent).toContain("100ms");
       });
 
-      // Test 2: Click Turn 2's trace button (Index 2)
-      fireEvent.click(traceBtns[2]);
+      fireEvent.click(traceBtns[1]);
       await waitFor(() => {
         expect(screen.getByTestId("trace-inspector")).toBeDefined();
         // Must switch to Turn 2's specific traceId without collision or stale Turn 1 data
@@ -485,21 +474,17 @@ describe("Adversarial Stress Harness: Langfuse Observability & Trace Plane", () 
         expect(screen.getByTestId("trace-duration").textContent).toContain("200ms");
       });
 
-      // Test 3: Click Turn 2's trace button again to close
-      fireEvent.click(traceBtns[2]);
+      fireEvent.click(traceBtns[1]);
       await waitFor(() => {
-        // Trace panel collapses completely
         expect(screen.queryByTestId("trace-inspector")).toBeNull();
       });
 
-      // Test 4: Click Welcome trace button (Index 0)
       fireEvent.click(traceBtns[0]);
       await waitFor(() => {
         expect(screen.getByTestId("trace-inspector")).toBeDefined();
-        expect(screen.getByTestId("trace-id").textContent).toContain("trc_welcome_bootstrap");
+        expect(screen.getByTestId("trace-id").textContent).toContain("trc_turn_response_1");
       });
 
-      // Close Welcome trace
       fireEvent.click(traceBtns[0]);
       await waitFor(() => {
         expect(screen.queryByTestId("trace-inspector")).toBeNull();

@@ -17,6 +17,16 @@ try {
 }
 const integrationDescribe = DatabaseSync ? describe : describe.skip;
 
+function sqliteBind(sql: string, params: unknown[]): { sql: string; params: unknown[] } {
+  if (!/\?\d+/.test(sql)) return { sql, params };
+  const ordered: unknown[] = [];
+  const rewritten = sql.replace(/\?(\d+)/g, (_match, digits: string) => {
+    ordered.push(params[Number(digits) - 1]);
+    return "?";
+  });
+  return { sql: rewritten, params: ordered };
+}
+
 function makeD1(db: any): D1Database {
   return {
     prepare(sql: string) {
@@ -27,14 +37,17 @@ function makeD1(db: any): D1Database {
           return statement;
         },
         async run() {
-          db.prepare(sql).run(...params);
+          const bound = sqliteBind(sql, params);
+          db.prepare(bound.sql).run(...bound.params);
           return { success: true, meta: {} };
         },
         async first<T>() {
-          return (db.prepare(sql).get(...params) ?? null) as T | null;
+          const bound = sqliteBind(sql, params);
+          return (db.prepare(bound.sql).get(...bound.params) ?? null) as T | null;
         },
         async all<T>() {
-          return { results: db.prepare(sql).all(...params) as T[], success: true, meta: {} };
+          const bound = sqliteBind(sql, params);
+          return { results: db.prepare(bound.sql).all(...bound.params) as T[], success: true, meta: {} };
         },
       };
       return statement;

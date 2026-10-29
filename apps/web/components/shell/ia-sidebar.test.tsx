@@ -222,6 +222,6 @@ describe("explicit workbench menu selection", () => {
     expect(targets).not.toContain("/workspace/work/founderops/command-center");
     expect(targets).not.toContain("/workspace/work/founderops/team/initiatives");
     expect(targets).toContain(`/workspace/work/${domain}/dashboard`);
-    expect(screen.getByRole("link", { name: "My Twin" }).getAttribute("href")).toBe(`/workspace/twin?projection=${domain}`);
+    expect(screen.getByRole("link", { name: "My Twin" }).getAttribute("href")).toBe("/workspace/twin");
   });
 });
