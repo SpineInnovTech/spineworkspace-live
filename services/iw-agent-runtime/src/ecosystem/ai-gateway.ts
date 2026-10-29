@@ -6,6 +6,7 @@
  * provider binding as authority. Explicit CF models remain an adapter choice.
  * There is NO silent cross-provider fallback and no AI-issued approval.
  */
+import { hostProviderModel } from "@spineworkspace/cloudflare-adapters";
 import type { Env } from "../types";
 import { withChat } from "../tracing";
 
@@ -65,7 +66,7 @@ function getHostRouteCandidates(env: Env, requestedModel?: string): HostRouteCan
   if (env.GOOGLE_API_KEY) {
     candidates.push({
       provider: "google",
-      model: "gemini-1.5-flash",
+      model: hostProviderModel("google"),
       url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
       authHeader: { key: "authorization", value: `Bearer ${env.GOOGLE_API_KEY}` },
     });
@@ -74,7 +75,7 @@ function getHostRouteCandidates(env: Env, requestedModel?: string): HostRouteCan
   if (env.ANTHROPIC_API_KEY) {
     candidates.push({
       provider: "anthropic",
-      model: "claude-3-5-sonnet-20241022",
+      model: hostProviderModel("anthropic"),
       url: "https://api.anthropic.com/v1/messages",
       authHeader: { key: "x-api-key", value: env.ANTHROPIC_API_KEY },
       isAnthropic: true,

@@ -113,6 +113,7 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     dependencies.gatewayFetch.mockReset();
     vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "m4-challenge-project");
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-production-signing-key-with-no-authority");
     vi.stubEnv("IW_GATEWAY_URL", "https://gateway.test.spineworkspace.com");
 
     credential = `fixture.${Buffer.from(JSON.stringify({ sub: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url")}.fixture`;
