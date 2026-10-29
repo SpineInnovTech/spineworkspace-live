@@ -16,7 +16,8 @@ export interface NeonAuthClaims {
   tenantId?: string;
 }
 
-interface NeonJwk extends JsonWebKey {
+interface NeonJwk {
+  kty?: string;
   kid?: string;
   crv?: string;
   x?: string;
