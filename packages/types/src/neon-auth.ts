@@ -213,14 +213,13 @@ export function readNeonAccessToken(body: unknown, headers?: Headers): string | 
 }
 
 function setCookieHeader(response: Response): string {
-  const cookies =
-    typeof response.headers.getSetCookie === "function"
-      ? response.headers.getSetCookie()
-      : [];
-  const raw = cookies.length > 0 ? cookies : response.headers.get("set-cookie") ? [response.headers.get("set-cookie") as string] : [];
+  const withList = response.headers as Headers & { getSetCookie?: () => string[] };
+  const listed = typeof withList.getSetCookie === "function" ? withList.getSetCookie() : [];
+  const single = response.headers.get("set-cookie");
+  const raw = listed.length > 0 ? listed : single ? [single] : [];
   return raw
-    .map((cookie) => cookie.split(";")[0]?.trim())
-    .filter((part): part is string => Boolean(part))
+    .map((cookie) => cookie.split(";")[0]?.trim() ?? "")
+    .filter((part) => part.length > 0)
     .join("; ");
 }
 

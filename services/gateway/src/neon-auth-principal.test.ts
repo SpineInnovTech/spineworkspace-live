@@ -8,7 +8,10 @@ const BASE = "https://auth.fixture.example/auth";
 describe("Neon Auth session verification", () => {
   let privateKey: CryptoKey;
   let publicJwk: JsonWebKey;
-  let fetchSpy: ReturnType<typeof vi.spyOn>;
+  let fetchSpy: {
+    mockRestore: () => void;
+    mockImplementation: (impl: (input: unknown) => Promise<Response>) => unknown;
+  };
 
   beforeAll(async () => {
     const pair = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"])) as CryptoKeyPair;
@@ -16,13 +19,17 @@ describe("Neon Auth session verification", () => {
     publicJwk = (await crypto.subtle.exportKey("jwk", pair.publicKey)) as JsonWebKey;
     (publicJwk as { kid?: string }).kid = "fixture-neon";
     clearNeonAuthJwksCache();
-    fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = String(input);
       if (url === `${BASE}/.well-known/jwks.json`) {
         return Response.json({ keys: [publicJwk] });
       }
       return new Response("not found", { status: 404 });
     });
+    fetchSpy = {
+      mockRestore: () => spy.mockRestore(),
+      mockImplementation: (impl) => spy.mockImplementation((input) => impl(input)),
+    };
   });
 
   afterAll(() => fetchSpy.mockRestore());
