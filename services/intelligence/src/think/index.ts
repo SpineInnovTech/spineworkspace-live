@@ -12,7 +12,7 @@ import {
   type SuccessIntelligenceResponse,
   SignalAnalyzer,
 } from "@spineworkspace/types";
-import { createTenantModelGateway } from "@spineworkspace/model-gateway";
+import { createTenantModelGateway } from "@spineworkspace/cloudflare-adapters";
 
 type Bindings = {
   // Primary data source (truth database)

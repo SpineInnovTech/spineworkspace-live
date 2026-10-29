@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-29 — Repair step 113 unit suites
+
+- Route model-gateway imports used by web, platform, intelligence, and the agent runtime through the Cloudflare adapter so the unit runner can load them.
+- Align the sqlite D1 test binder, vault count, host-manifest surface, and connector display name with the contracts those suites assert.
+- Proof: web 13 files, connectors 8/8, discovery 1/1, conformance 24/24, context-fetch 2/2, intelligence 8/8, mcp-connector spine-mcp-server 5/5. [Unit evidence](evidence/2026-10-29/step-113-unit-tests.md). CI, promotion, schema upgrades, and publication remain pending. Path: SPINE-UI → SPINE-TWIN → SPINE-OPS.
+
+
 ## 2026-10-28 — Unblock the go-live gate and close two acceptance defects
 
 - Refuse a signal that is missing `source_service` or `event_data` before Pipeline or queue writes, and assign an id when the rest of the envelope is complete.

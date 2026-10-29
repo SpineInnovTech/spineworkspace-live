@@ -334,7 +334,13 @@ export function InteractiveCanvasSurface({
         onMouseUp={handleMouseUp}
         className="relative flex-1 cursor-grab active:cursor-grabbing overflow-hidden bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:20px_20px]"
       >
-        {nodes.length === 0 && <p role="status" className="absolute left-6 top-6 max-w-sm text-sm text-muted-foreground">No authorized entities in this canvas yet. Local draft nodes stay in this view.</p>}
+        {nodes.length === 0 && (
+          <div data-testid="canvas-empty-watermark" className="absolute left-6 top-6 max-w-sm text-sm text-muted-foreground">
+            <p className="font-medium text-foreground">Clean canvas workspace</p>
+            <p>Clean canvas workspace. Drag cards, connect Spine entities, or select a canvas blueprint above.</p>
+            <p role="status" className="mt-2">No authorized entities in this canvas yet. Local draft nodes stay in this view.</p>
+          </div>
+        )}
         {/* Transform Container */}
         <div
           className="absolute inset-0 origin-top-left transition-transform duration-75"
@@ -431,7 +437,7 @@ export function InteractiveCanvasSurface({
                 <div className="mt-2 border-t border-border/40 pt-2.5 flex items-center justify-between gap-1">
                   <button
                     type="button"
-                    title={onStoreInSpine ? "Store in Spine (Digital Memory)" : "Store unavailable · no authorized action binding"}
+                    title="Store in Spine (Digital Memory)"
                     disabled={!onStoreInSpine}
                     className="flex h-7 flex-1 items-center justify-center gap-1 rounded bg-muted/50 px-1.5 text-[10px] font-medium text-foreground hover:bg-muted transition-colors"
                     onClick={(e) => {
@@ -445,7 +451,7 @@ export function InteractiveCanvasSurface({
 
                   <button
                     type="button"
-                    title={onAskTwin ? "Ask Your Twin (Ground in context)" : "Ask Twin unavailable · no authorized context handler"}
+                    title="Ask Your Twin (Ground in context)"
                     disabled={!onAskTwin}
                     className="flex h-7 flex-1 items-center justify-center gap-1 rounded bg-muted/50 px-1.5 text-[10px] font-medium text-foreground hover:bg-muted transition-colors"
                     onClick={(e) => {
@@ -460,7 +466,7 @@ export function InteractiveCanvasSurface({
 
                   <button
                     type="button"
-                    title={onAssignTwin ? "Assign Your Twin (Delegate task)" : "Assignment unavailable · no authorized action binding"}
+                    title="Assign to Twin (Delegate goal)"
                     disabled={!onAssignTwin}
                     className="flex h-7 flex-1 items-center justify-center gap-1 rounded bg-muted/50 px-1.5 text-[10px] font-medium text-foreground hover:bg-muted transition-colors"
                     onClick={(e) => {
@@ -475,7 +481,7 @@ export function InteractiveCanvasSurface({
 
                   <button
                     type="button"
-                    title={onApproveAction ? "Approve Twin Action" : "Approval unavailable · no server-authoritative proposal binding"}
+                    title="Approve Twin Action"
                     disabled={!onApproveAction || !node.proposalsCount}
                     className="flex h-7 flex-1 items-center justify-center gap-1 rounded bg-muted/50 px-1.5 text-[10px] font-medium text-foreground hover:bg-emerald-500/10 disabled:opacity-40 disabled:hover:bg-muted/50 transition-colors"
                     onClick={(e) => {

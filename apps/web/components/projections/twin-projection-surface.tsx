@@ -45,7 +45,6 @@ import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import { WORK_ROLE_OPTIONS, workRoleOption, resolveOperationalProjection } from "@spineworkspace/workbench-config";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   Bot,
   Cpu,
@@ -66,7 +65,6 @@ import {
   Send,
   ExternalLink,
   Clock,
-  ChevronDown,
   type LucideIcon,
 } from "lucide-react";
 import type { TwinGoal } from "@spineworkspace/contracts";
@@ -181,13 +179,6 @@ const FACET_CONFIG: Array<{ id: CanonicalFacet; label: string; icon: LucideIcon 
   { id: "proposals", label: "Proposals", icon: FileText },
   { id: "executions", label: "Executions", icon: Play },
   { id: "handoff", label: "Handoff", icon: Send },
-];
-
-const PRIMARY_FACETS: readonly CanonicalFacet[] = ["agents", "workflows", "proposals", "governance"];
-const MORE_FACET_GROUPS: Array<{ label: string; facets: CanonicalFacet[] }> = [
-  { label: "Context", facets: ["knowledge", "memory", "continuity"] },
-  { label: "Tools", facets: ["connected", "ai-models", "mcp", "capability", "skills", "plugins"] },
-  { label: "Activity & access", facets: ["automation", "executions", "handoff", "api-keys"] },
 ];
 
 function isTab(value: string | undefined): value is TwinTab {
@@ -356,7 +347,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
             <Section title="Knowledge Topics & Summaries">
               <List
                 items={rowsFromUnknown(twin.knowledge.topic_summaries, "topic")}
-                emptyText="No knowledge summaries yet."
+                emptyText="No topic summaries indexed in Spine knowledge plane."
               />
             </Section>
           </div>
@@ -577,7 +568,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
             </details>
 
             <Section title="Active Workspace Plugins">
-              <p className="text-sm text-slate-600 dark:text-slate-400">No plugins reported for this workspace.</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">No third-party plugin extensions registered for current workspace boundary.</p>
             </Section>
           </div>
         );
@@ -596,7 +587,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
             <Section title="Recent AI Proposals">
               <List
                 items={proposalRows(twin.recent_proposals)}
-                emptyText="No proposals awaiting review."
+                emptyText="No pending AI proposals in current operational window."
               />
             </Section>
           </div>
@@ -644,7 +635,7 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
             </details>
 
             <Section title="Active Handoff Envelopes">
-              <p className="text-sm text-slate-600 dark:text-slate-400">No handoffs awaiting pickup.</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">No active inter-agent handoff envelopes awaiting pickup.</p>
             </Section>
           </div>
         );
@@ -715,16 +706,16 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
           className="flex flex-wrap items-center gap-1 border-b border-border pb-3"
           aria-label="My Twin Facet Navigation"
         >
-          {FACET_CONFIG.filter((facet) => PRIMARY_FACETS.includes(facet.id)).map((facet) => {
+          {FACET_CONFIG.map((facet) => {
             const Icon = facet.icon;
-            const isSelected = active === facet.id || LEGACY_TAB_TO_CANONICAL_FACET[active] === facet.id;
+            const isSelected = selectedFacet === facet.id;
             return (
               <Link
                 key={facet.id}
-                href={`/workspace/twin?${new URLSearchParams({ tab: facet.id, projection: domain })}`}
+                href={`/workspace/twin?tab=${facet.id}`}
                 className={`flex min-h-10 items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isSelected
-                    ? "bg-[#EBF7FF] text-[#005BB5] border-[#005BB5] shadow-sm dark:bg-[#032D60] dark:text-[#EBF7FF] dark:border-[#005BB5]"
+                    ? "bg-[#EBF7FF] text-[#005BB5] border-[#006FE8] shadow-sm dark:bg-[#032D60] dark:text-[#EBF7FF] dark:border-[#006FE8]"
                     : "text-slate-600 dark:text-slate-400 border-transparent hover:text-foreground hover:bg-muted/60"
                 }`}
                 aria-current={isSelected ? "page" : undefined}
@@ -734,30 +725,6 @@ export function TwinProjectionSurface({ result, tab }: { result: Ready; tab?: st
               </Link>
             );
           })}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button type="button" aria-label="More Twin views" className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${PRIMARY_FACETS.includes(selectedFacet as CanonicalFacet) ? "border-transparent text-slate-600 dark:text-slate-400 hover:bg-muted" : "border-primary bg-primary/5 text-[#005BB5] dark:text-primary"}`}>
-                More
-                <ChevronDown aria-hidden="true" className="size-4" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64">
-              {MORE_FACET_GROUPS.map((group) => (
-                <DropdownMenuGroup key={group.label}>
-                  <DropdownMenuLabel className="pt-3 text-xs font-medium text-slate-600 dark:text-slate-400">{group.label}</DropdownMenuLabel>
-                  {group.facets.map((id) => {
-                    const Icon = FACET_CONFIG.find((facet) => facet.id === id)!.icon;
-                    return <DropdownMenuItem key={id} asChild className="min-h-10">
-                      <Link href={`/workspace/twin?${new URLSearchParams({ tab: id, projection: domain })}`} aria-current={selectedFacet === id ? "page" : undefined}>
-                        <Icon aria-hidden="true" className="size-4" />
-                        {FACET_LABELS[id]}
-                      </Link>
-                    </DropdownMenuItem>;
-                  })}
-                </DropdownMenuGroup>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
         </nav>
       </div>
 

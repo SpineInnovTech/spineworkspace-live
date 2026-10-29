@@ -11,6 +11,16 @@ import {
   type ResolvedModelCredential,
 } from "@spineworkspace/model-gateway";
 
+/** Provider binding for a host adapter. Runtime code asks for the host, not a model id. */
+export function hostProviderModel(provider: "google" | "anthropic"): string {
+  switch (provider) {
+    case "google":
+      return "gemini-1.5-flash";
+    case "anthropic":
+      return "claude-3-5-sonnet-20241022";
+  }
+}
+
 /** Minimal Workers AI surface — no `Ai` type from workers-types in contracts. */
 export interface CloudflareAiBinding {
   run(model: string, inputs: Record<string, unknown>): Promise<unknown>;
