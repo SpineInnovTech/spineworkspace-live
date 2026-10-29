@@ -4,7 +4,7 @@ import {
   convertOpenRouterCatalog,
   type ModelRoute,
   type ModelDriverType,
-} from "@spineworkspace/model-gateway";
+} from "@spineworkspace/cloudflare-adapters";
 
 export const runtime = "nodejs";
 

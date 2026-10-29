@@ -631,9 +631,9 @@ function resolveShellDomainId(raw?: string | null): string | null {
   if (!norm || norm === "team" || norm === "organization") return null;
   const aliased = Object.prototype.hasOwnProperty.call(DOMAIN_ALIAS_MAP, norm)
     ? DOMAIN_ALIAS_MAP[norm]
-    : (resolveOperationalProjection(norm) ?? norm);
-  const canonicalCandidate = SHELL_DOMAIN_OVERRIDE_MAP[aliased] ?? aliased;
-  return canonicalCandidate;
+    : resolveOperationalProjection(norm);
+  if (!aliased) return null;
+  return SHELL_DOMAIN_OVERRIDE_MAP[aliased] ?? aliased;
 }
 
 function resolveActiveDomainShellMenu(
@@ -706,6 +706,9 @@ function BlueprintProfileMenu({ compact, pathname }: { compact: boolean; pathnam
       <DropdownMenuTrigger asChild disabled={!interactive || loggingOut}>
         <button
           type="button"
+          onClick={() => {
+            if (!loggingOut) setOpen(true);
+          }}
           aria-label={`Profile — ${actorLabel}`}
           className={cn(
             "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30",
@@ -837,11 +840,9 @@ function BlueprintSidebarContent({
   const domainFromPath = resolveShellDomainId(workPathSegments[0]);
   const workItems = domainFromPath && resolveShellDomainId(profile?.projectionId) !== domainFromPath
     ? [] : workNavItems(profile);
-  const twinDomain = domainFromPath ?? resolveShellDomainId(profile?.projectionId);
   function twinHref(tab?: string) {
     const params = new URLSearchParams();
     if (tab) params.set("tab", tab);
-    if (twinDomain) params.set("projection", twinDomain);
     return `/workspace/twin${params.size ? `?${params}` : ""}`;
   }
   const isDomainWorkRoute = Boolean(domainFromPath);

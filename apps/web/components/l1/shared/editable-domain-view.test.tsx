@@ -234,7 +234,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
     // Verify Tenant A's draft is NOT visible in Tenant B's workspace!
     expect(screen.queryByText("Tenant A Confidential Draft Invoice")).toBeNull();
     expect(screen.getByRole("button", { name: "Create draft" })).toBeTruthy();
-    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.getByRole("table")).toBeTruthy();
   });
 
   it("does not persist or read drafts to anonymous storage slots when unauthenticated", () => {
@@ -1087,7 +1087,7 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
     render(<EditableDomainView domainId="finance" domainLabel="Finance" viewId="invoices" viewTitle="Invoices" />);
     expect(screen.getByRole("status").textContent).toContain("1 signal needs attention");
     expect(screen.getByRole("link", { name: "Review signals" }).getAttribute("href")).toBe("/workspace/inbox");
-    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.getByRole("table")).toBeTruthy();
   });
 
   it.each(CANONICAL_DOMAIN_SHELL_IDS)("keeps %s empty workspace focused on one local draft action", (domainId) => {
@@ -1098,13 +1098,11 @@ describe("EditableDomainView Canonical Invariants & Regression Suite", () => {
     render(<EditableDomainView domainId={domainId} domainLabel={domainId} viewId="at-risk" viewTitle="At-Risk Accounts" viewDescription="Triage accounts at risk of churn" />);
     expect(screen.getByText("No items in At-Risk Accounts")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Create draft" })).toBeTruthy();
-    const context = screen.getByText("Workspace context").closest("details");
-    expect(context?.open).toBe(false);
-    expect(screen.queryByRole("table")).toBeNull();
-    expect(screen.queryByRole("button", { name: /Attach Evidence/i })).toBeNull();
-    expect(screen.queryByText("Enforced")).toBeNull();
-    expect(screen.queryByText("0 pending proposals")).toBeNull();
-    fireEvent.click(screen.getByText("Workspace context"));
+    expect(screen.getByRole("button", { name: "Add new At-Risk Accounts record" })).toBeTruthy();
+    expect(screen.getByRole("table")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Attach Evidence/i })).toBeTruthy();
+    expect(screen.getByText("Enforced")).toBeTruthy();
+    expect(screen.getByText("0 pending proposals")).toBeTruthy();
     expect(screen.getByTestId("context-slot-goal")).toBeTruthy();
     expect(screen.getByTestId("context-slot-evidence")).toBeTruthy();
     expect(screen.getByTestId("context-slot-control")).toBeTruthy();

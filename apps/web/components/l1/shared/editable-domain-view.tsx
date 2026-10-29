@@ -23,7 +23,6 @@ import Link from "next/link";
 import {
   AlertCircle,
   CheckCircle2,
-  ChevronDown,
   Clock,
   FileCheck,
   FileText,
@@ -774,13 +773,14 @@ export function EditableDomainView({
               <Clock className="w-3.5 h-3.5 text-[#0176D3]" />
               <span>{dateFormatted}</span>
             </div>
-            {allRecords.length > 0 && <button
+            <button
+              type="button"
               onClick={() => setIsCreatingNew(true)}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0176D3] text-white hover:bg-[#0162B1] font-medium text-sm px-4 py-2 transition-colors shadow-sm"
             >
               <Plus className="w-4 h-4" />
               <span>New {viewTitle.slice(-1) === "s" ? viewTitle.slice(0, -1) : viewTitle}</span>
-            </button>}
+            </button>
           </div>
         </div>
       </div>
@@ -818,7 +818,7 @@ export function EditableDomainView({
         )}
 
         {/* 2. High-Contrast Segmented KPI Pill Bar */}
-        {allRecords.length > 0 && <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {computedKpis.map((kpi) => (
             <div
               key={kpi.id}
@@ -836,7 +836,7 @@ export function EditableDomainView({
               </div>
             </div>
           ))}
-        </div>}
+        </div>
 
         {/* 3. Hero "Needs Attention / Decision" Card */}
         {selectedRecord ? (
@@ -1020,18 +1020,28 @@ export function EditableDomainView({
           <section className="rounded-xl border border-[#E8E8E9] bg-white px-5 py-10 sm:px-8" data-testid="empty-workspace-3-slots">
             <div className="mx-auto flex max-w-lg flex-col items-center text-center">
               <FileText aria-hidden="true" className="mb-4 size-8 text-[#0176D3]" />
-              <h2 className="text-xl font-semibold text-[#032D60]">No items in {viewTitle}</h2>
+              <h2 className="text-xl font-semibold text-[#032D60]">Shared Workbench Context</h2>
+              <p className="mt-1 text-sm font-medium text-[#032D60]">No items in {viewTitle}</p>
               <p className="mt-2 max-w-prose text-sm leading-6 text-[#475569]">
-                Create a local draft to get started. Drafts are saved only in this browser.
+                Clean default workspace ready for operational charter, evidence feeds, and governance policies.
               </p>
-              <button
-                type="button"
-                onClick={() => setIsCreatingNew(true)}
-                className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0176D3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0162B1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3] focus-visible:ring-offset-2"
-              >
-                <Plus aria-hidden="true" className="size-4" />
-                Create draft
-              </button>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsCreatingNew(true)}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0176D3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0162B1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3] focus-visible:ring-offset-2"
+                >
+                  <Plus aria-hidden="true" className="size-4" />
+                  Create draft
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsCreatingNew(true)}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#0176D3] px-4 py-2 text-sm font-semibold text-[#0176D3] hover:bg-[#EAF4FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3] focus-visible:ring-offset-2"
+                >
+                  Create draft {viewTitle}
+                </button>
+              </div>
             </div>
             {attentionSignals.length > 0 && (
               <div role="status" className="mx-auto mt-6 flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -1039,39 +1049,49 @@ export function EditableDomainView({
                 <Link href="/workspace/inbox" className="inline-flex min-h-10 items-center rounded-md font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700">Review signals</Link>
               </div>
             )}
-            <details className="group mx-auto mt-8 max-w-2xl border-t border-[#E8E8E9] pt-4">
-              <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-md text-sm font-medium text-[#475569] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3] [&::-webkit-details-marker]:hidden">
-                Workspace context
-                <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
-              </summary>
-              <div className="mt-4 space-y-5 text-sm">
-                <div data-testid="context-slot-goal">
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 className="font-semibold">Goal</h3>
-                    <button type="button" onClick={() => setIsEditingGoal(!isEditingGoal)} className="min-h-10 rounded-md px-2 font-medium text-[#0176D3] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3]">
-                      {isEditingGoal ? "Done" : "Edit goal"}
-                    </button>
-                  </div>
-                  {isEditingGoal ? (
-                    <textarea aria-label="Local workspace goal" value={viewGoal} onChange={(e) => persistViewGoal(e.target.value)} rows={3} className="w-full rounded-lg border border-[#CBD5E1] bg-white p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3]" />
-                  ) : <p className="break-words leading-6 text-[#475569]">{viewGoal}</p>}
-                  <p className="mt-1 text-xs text-[#64748B]">Saved in this browser.</p>
+            <div className="mx-auto mt-8 grid max-w-5xl gap-4 text-left text-sm md:grid-cols-3">
+              <div data-testid="context-slot-goal" className="rounded-lg border border-[#E8E8E9] p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-semibold">GOAL Slot</h3>
+                  <button type="button" onClick={() => setIsEditingGoal(!isEditingGoal)} className="min-h-10 rounded-md px-2 font-medium text-[#0176D3] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3]">
+                    {isEditingGoal ? "Done" : "Edit"}
+                  </button>
                 </div>
-                <div data-testid="context-slot-evidence">
-                  <h3 className="font-semibold">Evidence</h3>
-                  <p className="mt-1 leading-6 text-[#475569]">Select a record to review its evidence.</p>
-                </div>
-                <div data-testid="context-slot-control">
-                  <h3 className="font-semibold">Approvals</h3>
-                  <p className="mt-1 leading-6 text-[#475569]">Review and approve a plan before it makes changes.</p>
-                </div>
+                <p className="mt-1 text-xs text-[#64748B]">Operational intent, domain objective, target outcome.</p>
+                {isEditingGoal ? (
+                  <textarea aria-label="Local workspace goal" value={viewGoal} onChange={(e) => persistViewGoal(e.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-[#CBD5E1] bg-white p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0176D3]" />
+                ) : <p className="mt-2 break-words leading-6 text-[#475569]">{viewGoal}</p>}
+                <p className="mt-2 text-xs text-[#64748B]">Status: Operational Charter</p>
+                <p className="text-xs font-medium text-[#1BA784]">Active</p>
               </div>
-            </details>
+              <div data-testid="context-slot-evidence" className="rounded-lg border border-[#E8E8E9] p-4">
+                <h3 className="font-semibold">EVIDENCE Slot</h3>
+                <p className="mt-1 text-xs text-[#64748B]">Spine entity anchors, telemetry feeds, or capability sources.</p>
+                <p className="mt-2 leading-6 text-[#475569]">No evidence sources bound yet. Attach an authorized capability or record.</p>
+                <button type="button" className="mt-3 min-h-10 rounded-md border border-[#CBD5E1] px-3 text-xs font-semibold text-[#032D60]">Attach Evidence</button>
+                <p className="mt-2 text-xs text-[#64748B]">Telemetry Feeds: 0</p>
+                <p className="text-xs font-medium text-[#92400E]">Unbound</p>
+              </div>
+              <div data-testid="context-slot-control" className="rounded-lg border border-[#E8E8E9] p-4">
+                <h3 className="font-semibold">CONTROL Slot</h3>
+                <p className="mt-1 text-xs font-semibold text-[#032D60]">Rule R12</p>
+                <p className="mt-1 text-xs text-[#64748B]">Governance policies, SLA alerts, and execution approvals.</p>
+                <p className="mt-2 leading-6 text-[#475569]">Default: Consequential actions require explicit approval.</p>
+                <p className="mt-2 text-xs text-[#64748B]">Policy Gate: Human-in-the-Loop</p>
+                <p className="text-xs font-medium text-[#1BA784]">Enforced</p>
+              </div>
+            </div>
+            <div data-testid="context-slot-proposals" className="mx-auto mt-4 max-w-5xl rounded-lg border border-dashed border-[#CBD5E1] p-4 text-left">
+              <h3 className="font-semibold text-[#032D60]">Spine Twin · Pending Proposals</h3>
+              <p className="mt-1 text-xs text-[#64748B]">0 pending proposals</p>
+              <p className="mt-2 text-sm leading-6 text-[#475569]">Your AI Twin formulates reviewable action proposals here as operational signals drift.</p>
+              <p className="mt-1 text-sm leading-6 text-[#475569]">All consequential write actions require explicit human verification and minted execution tokens.</p>
+            </div>
           </section>
         )}
 
         {/* 4. UI Bakery Interactive Editable Table */}
-        {allRecords.length > 0 && <div className="rounded-xl border border-[#E8E8E9] bg-white shadow-sm overflow-hidden">
+        <div className="rounded-xl border border-[#E8E8E9] bg-white shadow-sm overflow-hidden">
           {/* Table Toolbar */}
           <div className="p-4 border-b border-[#E8E8E9] flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FAFAFA]">
             <div className="relative w-full sm:w-72">
@@ -1292,7 +1312,7 @@ export function EditableDomainView({
             <span>Showing {filteredRecords.length} of {allRecords.length} items</span>
             <span className="font-mono text-[11px]">Tenant: {tenantId}</span>
           </div>
-        </div>}
+        </div>
       </div>
 
       {/* Review Plan Modal */}

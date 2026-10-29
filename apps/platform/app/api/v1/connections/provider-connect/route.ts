@@ -6,7 +6,7 @@ import {
   convertOpenRouterCatalog,
   type ModelRoute,
   type ModelDriverType,
-} from "@spineworkspace/model-gateway";
+} from "@spineworkspace/cloudflare-adapters";
 
 export interface ProviderConnectRequestBody {
   provider_id: string;

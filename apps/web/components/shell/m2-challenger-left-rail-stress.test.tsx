@@ -485,7 +485,7 @@ describe("Milestone M2 Empirical Challenger: Left-Rail Navigation Stress Suite",
         { label: "Personal", href: "/workspace/personal" },
         { label: "Communications", href: "/workspace/communications" },
         { label: "My Work", href: "/workspace/work" },
-        { label: "My Twin", href: "/workspace/twin?projection=account-success" },
+        { label: "My Twin", href: "/workspace/twin" },
         { label: "Platform", href: "/platform" },
         { label: "Admin", href: "/admin" },
       ];
