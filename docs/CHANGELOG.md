@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-29 — Resolve cloudflare-adapters during agent-runtime typecheck
+
+- Export `@spineworkspace/cloudflare-adapters` from its TypeScript source so `services/iw-agent-runtime` can typecheck without a generated `dist` folder. The production validator stopped on that missing module.
+- Proof: `pnpm --filter @spineworkspace/agent-runtime exec tsc --noEmit` exit 0 with adapters `dist` absent. [Typecheck evidence](evidence/2026-10-29/runtime-adapters-typecheck.md). Full runtime-boundary script, promotion, and publication were not run. Path: SPINE-TWIN → SPINE-OPS.
+
 ## 2026-10-29 — Repair step 113 unit suites
 
 - Route model-gateway imports used by web, platform, intelligence, and the agent runtime through the Cloudflare adapter so the unit runner can load them.
