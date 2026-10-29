@@ -24,10 +24,14 @@ export function TwinAgentFleetTab({ userRole, domain }: TwinAgentFleetTabProps) 
     return [...new Map(definitions.map((agent) => [agent.id, agent])).values()];
   }, [activeRole, activeDomain]);
   return <div className="space-y-5" data-testid="twin-agent-fleet-tab">
+    <h2 className="text-sm font-semibold text-foreground">Domain Specialist Agents & Twin Swarm</h2>
     <Card data-testid="fleet-deploy-bar">
       <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4">
-        <div><p className="font-medium">Agents for your work</p><p className="text-sm text-muted-foreground">{activeDomain}</p></div>
-        <Button onClick={() => openTwin?.()} disabled={!openTwin}>Open Twin</Button>
+        <div>
+          <p className="font-medium">Role-gated swarm active for {activeRole} · {activeDomain}</p>
+          <p className="text-sm text-muted-foreground">Agents for your work</p>
+        </div>
+        <Button data-testid="deploy-agent-btn" onClick={() => openTwin?.()} disabled={!openTwin}>Open Twin</Button>
       </CardContent>
     </Card>
     <Card data-testid="agent-fleet-card">

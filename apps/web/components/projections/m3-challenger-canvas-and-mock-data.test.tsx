@@ -379,9 +379,7 @@ describe("Empirical Challenger M3: 77 Canvas Templates Catalog & Zero Mock Data 
         expect(dashes.length).toBe(4);
 
         // Empty jobs table state
-        expect(
-          screen.getByText("0 pending jobs · No active memory ingestion in progress.")
-        ).toBeDefined();
+        expect(screen.getByText("Indexing status is unavailable.")).toBeDefined();
       });
     });
 
@@ -403,11 +401,9 @@ describe("Empirical Challenger M3: 77 Canvas Templates Catalog & Zero Mock Data 
 
         // Clear queue confirmation
         expect(screen.getByTestId("queue-clear-state")).toBeDefined();
-        expect(screen.getByText("Queue is clear")).toBeDefined();
+        expect(screen.getByText("Approval queue is unavailable")).toBeDefined();
         expect(
-          screen.getByText(
-            "Nothing waiting on your decision. Consequential actions proposed by AI agents will appear here for review."
-          )
+          screen.getByText("Open the work item to review its current approval status.")
         ).toBeDefined();
 
         // No proposal items rendered

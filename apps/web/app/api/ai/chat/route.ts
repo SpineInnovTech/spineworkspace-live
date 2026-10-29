@@ -5,7 +5,7 @@ import {
   type ModelRoute,
   type ModelRoutingAuthority,
   type IntelligenceRequirements,
-} from "@spineworkspace/model-gateway";
+} from "@spineworkspace/cloudflare-adapters";
 import { discoverAvailableModelRoutes } from "@/lib/ai-model-discovery";
 import { bearerFromRequestHeaders } from "@/lib/session";
 

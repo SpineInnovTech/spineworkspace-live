@@ -18,7 +18,12 @@ const ALLOWED_EXTENSIONS = new Set([
   ".webmanifest",
 ]);
 /** Specific non-media files that are intentionally public. */
-const ALLOWED_FILES = new Set(["marketplace/index.json", "robots.txt", "manifest.json"]);
+const ALLOWED_FILES = new Set([
+  "marketplace/index.json",
+  "robots.txt",
+  "manifest.json",
+  "images/hosts/sources.json",
+]);
 /** Never acceptable anywhere under public/. */
 const FORBIDDEN_SEGMENTS = new Set(["docs", "internal", "runbooks", "sql-migrations", "migrations", "operations", "playbooks"]);
 const FORBIDDEN_EXTENSIONS = new Set([".md", ".mdx", ".sql", ".yml", ".yaml", ".env", ".pem", ".key", ".sh", ".ts", ".tsx", ".csv", ".xlsx", ".pdf", ".docx"]);

@@ -120,16 +120,8 @@ async function vaultRead(
 }
 
 async function vaultCount(db: D1Database, tenantId: string): Promise<number> {
-  if (!db) return 0;
-  try {
-    const countRow = await db
-      .prepare("SELECT COUNT(*) as c FROM spine_entities WHERE tenant_id = ?")
-      .bind(tenantId)
-      .first<{ c: number }>();
-    return countRow?.c ?? 0;
-  } catch {
-    return 0;
-  }
+  const rows = await vaultSearch(db, "", tenantId, {}, 10_000);
+  return rows.length;
 }
 
 // ─── Types ───────────────────────────────────────────────────────────────────

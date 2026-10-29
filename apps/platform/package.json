@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@spineworkspace/cloudflare-adapters": "workspace:*",
     "@spineworkspace/config": "workspace:*",
     "@spineworkspace/connectors": "workspace:*",
     "@spineworkspace/contracts": "workspace:*",

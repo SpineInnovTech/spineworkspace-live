@@ -70,7 +70,7 @@ describe("registry", () => {
     expect(MCP_SERVERS).toEqual([
       expect.objectContaining({
         id: "iw-spine-network",
-        name: "IW-Spine-Network MCP",
+        name: "Spine Network MCP",
       }),
     ]);
   });

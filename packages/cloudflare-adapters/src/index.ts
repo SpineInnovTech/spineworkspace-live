@@ -4,10 +4,26 @@ export {
 } from "./workflow-engine";
 export {
   createCloudflareModelGateway,
+  hostProviderModel,
   type CloudflareModelGatewayConfig,
   type CloudflareAiBinding,
   type AiSearchBinding,
 } from "./model-gateway";
+export {
+  convertOpenRouterCatalog,
+  convertStandardProviderCatalog,
+  createTenantModelGateway,
+  deriveHostModelRoutes,
+  parseModelsDevCatalog,
+  resolveConnectedModelRoute,
+} from "@spineworkspace/model-gateway";
+export type {
+  IntelligenceRequirements,
+  ModelDriverType,
+  ModelRoute,
+  ModelRoutingAuthority,
+  ModelsDevCatalog,
+} from "@spineworkspace/model-gateway";
 export {
   createCloudflareR2ObjectStore,
   type R2BucketBinding,
