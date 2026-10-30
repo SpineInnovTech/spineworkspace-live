@@ -13,7 +13,7 @@
 
 import { workProfileFromMetadata } from "@spineworkspace/workbench-config";
 import { verifiedOnboardingProgress } from "@/lib/onboarding/verified-progress";
-import { normalizeNeonAuthBaseUrl, verifyNeonAuthJwt } from "@spineworkspace/types";
+import { neonAuthBaseUrlFromEnv, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { NextRequest, NextResponse } from "next/server";
 import { PLATFORM_SESSION_COOKIE, readCookieValue } from "@/lib/session";
 import { ONBOARDING_COOKIE, OnboardingConfigurationError, assertOnboardingConfigured, encodeOnboardingState, onboardingCookieOptions } from "@/lib/onboarding/server-state";
@@ -32,7 +32,11 @@ interface SessionCredentialBody {
 async function validateCredential(
   credential: string
 ): Promise<{ userId: string | null; expiresAt: number | null } | null> {
-  const baseUrl = normalizeNeonAuthBaseUrl(process.env.NEON_AUTH_URL || process.env.NEON_AUTH_BASE_URL);
+  const baseUrl = neonAuthBaseUrlFromEnv({
+    NEON_AUTH_URL: process.env.NEON_AUTH_URL,
+    NEON_AUTH_BASE_URL: process.env.NEON_AUTH_BASE_URL,
+    NEXT_PUBLIC_NEON_AUTH_URL: process.env.NEXT_PUBLIC_NEON_AUTH_URL,
+  });
   if (!baseUrl) return null;
   const claims = await verifyNeonAuthJwt(credential, baseUrl);
   if (!claims?.sub) return null;

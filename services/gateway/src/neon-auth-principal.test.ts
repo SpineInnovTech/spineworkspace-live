@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clearNeonAuthJwksCache } from "@spineworkspace/types";
+import { clearNeonAuthJwksCache, neonAuthJwksUrl } from "@spineworkspace/types";
 import { resolveIdentityPrincipal } from "./identity-principal";
 
 const BASE = "https://auth.example.test/neondb/auth";
+const PRODUCT_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth";
 
 function b64url(value: ArrayBuffer | Uint8Array | string): string {
   const bytes = typeof value === "string" ? new TextEncoder().encode(value) : value instanceof Uint8Array ? value : new Uint8Array(value);
@@ -30,6 +31,10 @@ afterEach(() => {
 });
 
 describe("Neon Auth product sessions", () => {
+  it("builds the JWKS URL from the Neon Auth issuer", () => {
+    expect(neonAuthJwksUrl(PRODUCT_AUTH_URL)).toBe(`${PRODUCT_AUTH_URL}/.well-known/jwks.json`);
+  });
+
   it("fails closed and does not fetch JWKS when NEON_AUTH_URL is missing", async () => {
     const fetchImpl = vi.fn();
     vi.stubGlobal("fetch", fetchImpl);

@@ -3,6 +3,7 @@
 ## 2026-10-30 — Use Neon Auth for product sign-in
 
 - The web app signs in through the Neon Auth client. The gateway and the MCP bearer consent check verify that issuer's JWKS. A missing Neon Auth URL fails closed. Descope is not a fallback for product sessions.
+- The public issuer is the Neon Auth URL for `iw-evolutional-memory`. Trusted redirect domains are auth, app, apex, and www on spineworkspace.com.
 - Proof: gateway Neon JWT tests 3/3; web sign-in, session, account menu, and proxy tests pass. No production publish. Path: SPINE-AUTH.
 
 ## 2026-10-30 — Keep the production login smoke on a Next 16.4 Worker

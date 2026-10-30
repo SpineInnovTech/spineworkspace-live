@@ -51,8 +51,11 @@ export function normalizeNeonAuthBaseUrl(value: string | undefined | null): stri
 export function neonAuthBaseUrlFromEnv(env: {
   NEON_AUTH_URL?: string;
   NEON_AUTH_BASE_URL?: string;
+  NEXT_PUBLIC_NEON_AUTH_URL?: string;
 }): string | null {
-  return normalizeNeonAuthBaseUrl(env.NEON_AUTH_URL || env.NEON_AUTH_BASE_URL);
+  return normalizeNeonAuthBaseUrl(
+    env.NEON_AUTH_URL || env.NEON_AUTH_BASE_URL || env.NEXT_PUBLIC_NEON_AUTH_URL,
+  );
 }
 
 export function neonAuthJwksUrl(baseUrl: string): string {
