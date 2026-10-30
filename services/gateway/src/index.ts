@@ -39,7 +39,7 @@ import {
   DEFAULT_MODEL_CHAIN,
 } from "./lib/resilience";
 import { proxyContinuityRunRead } from "./continuity-run-proxy";
-import { SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
+import { neonAuthBaseUrlFromEnv, SQL_PRINCIPAL_MATCH } from "@spineworkspace/types";
 import {
   findTenantPrimaryWorkspaceId,
   ensurePrimaryWorkspace,
@@ -271,7 +271,11 @@ export interface Env {
   ENVIRONMENT?: string;
   APP_URL?: string;
   TENANT0_ENDPOINTS?: DurableObjectNamespace<any>;
-  /** Descope project id for server-side session validation. */
+  /** Neon Auth issuer. JWKS is `${NEON_AUTH_URL}/.well-known/jwks.json`. */
+  NEON_AUTH_URL?: string;
+  /** Same setting as NEON_AUTH_URL. Accepted so existing env names keep working. */
+  NEON_AUTH_BASE_URL?: string;
+  /** Descope project id. Product sessions do not use it. */
   DESCOPE_PROJECT_ID?: string;
   /** Identity-provider project id alias used by the generic auth-provider branch. */
   AUTH_PROVIDER_PROJECT_ID?: string;
@@ -2562,9 +2566,13 @@ const handler = {
         && nativeAudiences.includes(applicationAuth.audience);
       const nativeSemantic = nativeMcp || nativeApp;
 
-      // 1. Descope real auth — Flow D identity authority.
-      // Validates Descope session tokens (RS256/ES384) or host access keys.
-      if ((env.AUTH_PROVIDER_PROJECT_ID || env.DESCOPE_PROJECT_ID) && !nativeSemantic) {
+      // Product sessions resolve through Neon Auth. A configured identity
+      // issuer that does not verify fails closed. The resolver does not
+      // accept Descope JWTs.
+      const productIdentity = Boolean(
+        neonAuthBaseUrlFromEnv(env) || env.AUTH_PROVIDER_PROJECT_ID || env.DESCOPE_PROJECT_ID,
+      );
+      if (productIdentity && !nativeSemantic) {
         const descopePrincipal = await resolveIdentityPrincipal(bearerToken, env);
         if (!descopePrincipal) {
           return new Response(JSON.stringify({ error: "Invalid identity session token" }), {

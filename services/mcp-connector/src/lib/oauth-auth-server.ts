@@ -9,6 +9,7 @@
  * and belong to the workspace requested by the OAuth client.
  */
 
+import { neonAuthBaseUrlFromEnv, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { signJWT, PUBLIC_JWK } from "../../../gateway/src/lib/jwt";
 import { provisionExternalWorkspace } from "../../../gateway/src/external-workspace";
 import { MCP_OAUTH_SCOPES } from "./oauth-constants";
@@ -45,6 +46,8 @@ export type OAuthAuthServerEnv = {
   DB?: D1Database;
   MCP_EXTERNAL_OAUTH_ENABLED?: string;
   DESCOPE_PROJECT_ID?: string;
+  NEON_AUTH_URL?: string;
+  NEON_AUTH_BASE_URL?: string;
 };
 
 function publicOAuthEnabled(env: OAuthAuthServerEnv): boolean {
@@ -700,14 +703,17 @@ export async function handleAuthorizeConfirm(
       }
     } else {
       const sessionToken = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-      const projectId = (env.DESCOPE_PROJECT_ID || "").trim();
-      if (!sessionToken || !projectId) {
+      const neonAuthUrl = neonAuthBaseUrlFromEnv(env);
+      if (!sessionToken || !neonAuthUrl) {
         return new Response(
           "Public OAuth requires an authenticated session. Sign in and retry the authorization flow.",
           { status: 401 }
         );
       }
-      const principal = await verifyDescopeSessionToken(sessionToken, projectId);
+      const neonClaims = await verifyNeonAuthJwt(sessionToken, neonAuthUrl);
+      const principal = neonClaims
+        ? { sub: neonClaims.sub, email: neonClaims.email, tenantId: neonClaims.tenantId }
+        : null;
       if (principal && !principal.tenantId && env.DB) {
         principal.tenantId = await resolveOrCreatePrincipalTenantFromDb(env.DB, principal);
       }

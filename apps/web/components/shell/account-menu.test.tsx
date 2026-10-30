@@ -4,7 +4,6 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider } from "@/components/theme-provider";
-import { createContext, useContext } from "react";
 import { DescopeAuthProvider } from "@/components/providers/descope-auth-provider";
 import { IASidebar } from "./ia-sidebar";
 import { IAAppShell } from "./ia-app-shell";
@@ -13,18 +12,11 @@ const state = vi.hoisted(() => ({
   user: { name: "Alex Morgan", email: "alex@example.test", membershipRole: "member", accessibleDomains: [] },
   status: "authenticated",
   replace: vi.fn(), refresh: vi.fn(), clearIdentity: vi.fn(), refreshIdentity: vi.fn(), navigateToSignIn: vi.fn(),
-  sdkLogout: vi.fn(), useDescope: vi.fn(),
+  sdkLogout: vi.fn(),
 }));
-const sdkBoundary = createContext(false);
-vi.mock("@descope/nextjs-sdk", () => ({
-  AuthProvider: ({ children }: { children: React.ReactNode }) => <sdkBoundary.Provider value={true}>{children}</sdkBoundary.Provider>,
-}));
-vi.mock("@descope/nextjs-sdk/client", () => ({
-  useDescope: () => {
-    if (!useContext(sdkBoundary)) throw new Error("Descope SDK used outside its provider");
-    state.useDescope();
-    return { logout: state.sdkLogout };
-  },
+vi.mock("@/lib/auth/neon-client", () => ({
+  neonAuthConfigured: () => Boolean(process.env.NEXT_PUBLIC_NEON_AUTH_URL),
+  getNeonAuthClient: () => ({ auth: { signOut: () => state.sdkLogout() } }),
 }));
 // jsdom cannot load another document; keep that browser boundary explicit.
 vi.mock("@/lib/auth/navigate-to-sign-in", () => ({ navigateToSignIn: state.navigateToSignIn }));
@@ -50,7 +42,7 @@ vi.mock("./teleport-switcher", () => ({ TeleportSwitcher: () => null }));
 
 beforeEach(() => {
   state.status = "authenticated";
-  vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "");
+  vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "");
   state.sdkLogout.mockReset().mockResolvedValue({ ok: true });
   vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false, addListener: vi.fn(), removeListener: vi.fn() })));
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
@@ -139,7 +131,6 @@ describe("Workbench account menu", () => {
     expect(state.replace).not.toHaveBeenCalled();
     expect(state.refresh).not.toHaveBeenCalled();
     // Preview renders without an SDK provider and never invokes the SDK hook.
-    expect(state.useDescope).not.toHaveBeenCalled();
     expect(state.sdkLogout).not.toHaveBeenCalled();
     expect(window.localStorage.getItem("iw_api_token")).toBeNull();
     expect(window.localStorage.getItem("iw_auth_token")).toBeNull();
@@ -148,7 +139,7 @@ describe("Workbench account menu", () => {
   });
 
   it("keeps identity and a retryable error visible if logout fails", async () => {
-    vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "test-project");
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503 }));
     window.localStorage.setItem("iw_api_token", "legacy-token");
     const menu = await openSidebarAccount();
@@ -163,7 +154,7 @@ describe("Workbench account menu", () => {
   });
 
   it("waits for remembered-session logout after server logout and before clearing identity", async () => {
-    vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "test-project");
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
     let finishServerLogout!: (response: { ok: boolean }) => void;
     vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { finishServerLogout = resolve; })));
     let finishSdkLogout!: (response: { ok: boolean }) => void;
@@ -184,7 +175,7 @@ describe("Workbench account menu", () => {
   });
 
   it("keeps remembered-session logout failure retryable without navigating", async () => {
-    vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "test-project");
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
     state.sdkLogout.mockRejectedValueOnce(new Error("Identity logout unavailable"));
     const menu = await openSidebarAccount();
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Log Out" }));
@@ -197,7 +188,7 @@ describe("Workbench account menu", () => {
   });
 
   it("treats an unsuccessful SDK response as a logout failure", async () => {
-    vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "test-project");
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
     state.sdkLogout.mockResolvedValue({ ok: false });
     const menu = await openSidebarAccount();
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Log Out" }));

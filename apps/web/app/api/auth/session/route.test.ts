@@ -2,10 +2,11 @@ import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const dependencies = vi.hoisted(() => ({ validate: vi.fn(), destination: vi.fn() }));
-vi.mock("@descope/nextjs-sdk/server", () => ({
-  createSdk: () => ({ validateSession: dependencies.validate }),
-}));
+const dependencies = vi.hoisted(() => ({ verify: vi.fn(), destination: vi.fn() }));
+vi.mock("@spineworkspace/types", async (original) => {
+  const actual = await original<typeof import("@spineworkspace/types")>();
+  return { ...actual, verifyNeonAuthJwt: dependencies.verify };
+});
 vi.mock("@/lib/auth/post-auth-destination", async (original) => ({
   ...await original<typeof import("@/lib/auth/post-auth-destination")>(),
   resolvePostAuthReturnTo: dependencies.destination,
@@ -19,14 +20,17 @@ import { DELETE, GET, POST } from "./route";
 describe("platform session after workspace resolution", () => {
   let credential: string;
   beforeEach(() => {
-    dependencies.validate.mockReset();
+    dependencies.verify.mockReset();
     dependencies.destination.mockReset();
-    vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "unit-test-project");
+    vi.stubEnv("NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-session-signing-key-with-no-authority");
     // Fixture at the SDK verification boundary, never a live credential.
     credential = `fixture.${Buffer.from(JSON.stringify({ sub: randomUUID(), exp: Math.floor(Date.now()/1000)+600 })).toString("base64url")}.fixture`;
-    dependencies.validate.mockResolvedValue({ token: { jwt: credential } });
+    dependencies.verify.mockImplementation(async (token: string) => {
+      const payload = JSON.parse(Buffer.from(token.split(".")[1] || "", "base64url").toString("utf8")) as { sub?: string; exp?: number };
+      return { sub: payload.sub, exp: payload.exp };
+    });
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -107,7 +111,7 @@ describe("platform session after workspace resolution", () => {
   });
 
   it("rejects a credential that the SDK does not validate", async () => {
-    dependencies.validate.mockRejectedValue(new Error("invalid fixture"));
+    dependencies.verify.mockResolvedValue(null);
     const response = await POST(request());
     expect(response.status).toBe(401);
     expect(dependencies.destination).not.toHaveBeenCalled();
