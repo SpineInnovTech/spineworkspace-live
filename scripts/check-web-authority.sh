@@ -18,7 +18,7 @@ tests=(
   'app/api/onboarding/complete-membership/route.test.ts'
   'components/onboarding/workspace-initial-data.test.tsx'
   'components/onboarding/discover-onboarding.test.tsx'
-  'components/auth/descope-flow.test.tsx'
+  'components/auth/neon-auth-view.test.tsx'
   'proxy.adversarial.test.ts'
   'app/api/ai/chat/route.test.ts'
   'app/api/ai/chat/route.adversarial.test.ts'

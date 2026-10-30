@@ -89,7 +89,7 @@ export async function resolveRequestAuthority(
     return { ok: false, status: 401, code: "UNAUTHENTICATED", message: "Unauthorized" };
   }
 
-  // 2. Resolve principal from the verified session (Descope canonical).
+  // 2. Resolve principal from the verified Neon Auth session.
   const principal = await resolveIdentityPrincipal(token, env);
   if (!principal || !principal.userId) {
     return { ok: false, status: 401, code: "UNAUTHENTICATED", message: "Unauthorized" };

@@ -479,7 +479,7 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
       expect(res.headers.get("location")).toBeNull();
     });
 
-    it("allows access in production when both valid onboarding AND Descope DS cookie are present", async () => {
+    it("redirects to login in production when only a Descope DS cookie is present", async () => {
       process.env.NODE_ENV = "production";
 
       const validCompletedCookie = await encodeOnboardingState({
@@ -489,7 +489,6 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
         profile: null,
       });
 
-      // Presenting completed onboarding and Descope session
       const req = new NextRequest("https://app.spineworkspace.com/workspace/work/sales", {
         headers: {
           host: "app.spineworkspace.com",
@@ -498,9 +497,8 @@ describe("Adversarial Stress-Testing: Apps/Web Proxy & Onboarding Security", () 
       });
 
       const res = await proxy(req);
-      expect(res.status).toBe(200);
-      expect(res.headers.get("x-middleware-next")).toBe("1");
-      expect(res.headers.get("location")).toBeNull();
+      expect(res.status).toBe(307);
+      expect(res.headers.get("location")).toContain("/login");
     });
   });
 
