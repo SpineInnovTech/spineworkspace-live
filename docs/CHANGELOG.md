@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-29 — Keep an unconfirmed Workbench cancel on the pending review
+
+- When cancellation is not confirmed, keep the saved review and the disabled "Review pending action" control through the refresh that re-reads the pending plan.
+- Proof: `pnpm --filter @spineworkspace/web exec vitest run components/projections/work-region-slots.test.tsx` — 31/31 pass. No production approval, publication, or merge to main. Path: SPINE-UI → SPINE-WORK.
+
 ## 2026-10-29 — Resolve cloudflare-adapters during agent-runtime typecheck
 
 - Export `@spineworkspace/cloudflare-adapters` from its TypeScript source so `services/iw-agent-runtime` can typecheck without a generated `dist` folder. The production validator stopped on that missing module.
