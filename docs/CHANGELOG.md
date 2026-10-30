@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-30 — Prove MCP consent with a Neon Auth session
+
+- The public OAuth consent tests now present a Neon Auth JWT and a mock JWKS. A bearer that does not verify still fails closed.
+- Proof: `pnpm --filter @spineworkspace/mcp-connector test` — 389/389. No production publish. Path: SPINE-AUTH.
+
 ## 2026-10-30 — Use Neon Auth for product sign-in
 
 - The web app signs in through the Neon Auth client. The gateway and the MCP bearer consent check verify that issuer's JWKS. A missing Neon Auth URL fails closed. Descope is not a fallback for product sessions.

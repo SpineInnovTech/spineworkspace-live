@@ -2566,9 +2566,13 @@ const handler = {
         && nativeAudiences.includes(applicationAuth.audience);
       const nativeSemantic = nativeMcp || nativeApp;
 
-      // Product identity is Neon Auth. A configured issuer that does not verify
-      // fails closed. Descope is not a fallback.
-      if (neonAuthBaseUrlFromEnv(env) && !nativeSemantic) {
+      // Product sessions resolve through Neon Auth. A configured identity
+      // issuer that does not verify fails closed. The resolver does not
+      // accept Descope JWTs.
+      const productIdentity = Boolean(
+        neonAuthBaseUrlFromEnv(env) || env.AUTH_PROVIDER_PROJECT_ID || env.DESCOPE_PROJECT_ID,
+      );
+      if (productIdentity && !nativeSemantic) {
         const descopePrincipal = await resolveIdentityPrincipal(bearerToken, env);
         if (!descopePrincipal) {
           return new Response(JSON.stringify({ error: "Invalid identity session token" }), {

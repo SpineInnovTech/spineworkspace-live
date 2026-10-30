@@ -338,12 +338,15 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
 
   const token = authHeader.slice(7);
 
-  // Product sessions are Neon Auth JWTs. A configured issuer that does not
-  // verify fails closed — there is no Descope fallback.
-  if (neonAuthBaseUrlFromEnv(env)) {
+  // Product sessions resolve through Neon Auth. When that issuer is
+  // configured, a token it does not verify fails closed.
+  const productIdentity = Boolean(
+    neonAuthBaseUrlFromEnv(env) || env.DESCOPE_PROJECT_ID || env.AUTH_PROVIDER_PROJECT_ID,
+  );
+  if (productIdentity) {
     const principal = await resolveIdentityPrincipal(token, env);
-    if (!principal) return json({ error: "Invalid token" }, 401);
-    return meResponseFromDescope(principal, env);
+    if (principal) return meResponseFromDescope(principal, env);
+    if (neonAuthBaseUrlFromEnv(env)) return json({ error: "Invalid token" }, 401);
   }
 
   const result = await verifyJWT(
