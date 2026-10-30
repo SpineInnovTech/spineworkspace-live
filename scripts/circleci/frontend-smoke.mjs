@@ -1,6 +1,7 @@
 import { chromium } from "@playwright/test";
 import { experimental_readRawConfig } from "wrangler";
 import { solutionDoors, assertDomainAuth } from "./frontend-smoke-contract.mjs";
+import { publicEntryFailure } from "./frontend-entry.mjs";
 
 const target = process.argv[2];
 const environment = process.argv[3] || "test";
@@ -17,8 +18,8 @@ try {
     page.on("pageerror", error => errors.push(error.message));
     async function visit(url) {
       const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
-      if (response?.status() !== 200 || new URL(page.url()).origin !== new URL(url).origin)
-        throw new Error("Unexpected frontend response or environment redirect");
+      const failure = publicEntryFailure(url, response?.status() ?? null, page.url());
+      if (failure) throw new Error(failure);
       await page.locator("h1").waitFor({ timeout: 15000 });
     }
     if (target === "web") {
