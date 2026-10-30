@@ -71,6 +71,7 @@ MCP_EXTERNAL_OAUTH_ENABLED = "true"
 # Descope — authorization authority for outbound connections (Customer Zero).
 # Project ID is a public identifier (browser-shipped); management key is bound
 # from the Secrets Store above.
+# SpineWorkspace long-lake-80169625, branch main br-shiny-cake-aw351ziq.
 NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 # TENANT_ID, ORG_ID, CLIENT_ID: set per-environment in [env.test.vars] / [env.prod.vars]
@@ -263,6 +264,7 @@ MCP_OAUTH_REQUIRED = "true"
 # verified by the Gateway and bound server-side to the consent transaction.
 MCP_EXTERNAL_OAUTH_ENABLED = "true"
 # TEST lane identity. Dev and prod stay on the previous project until prod cutover.
+# SpineWorkspace long-lake-80169625, branch main br-shiny-cake-aw351ziq.
 NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 ORG_ID = "spineworkspace"
@@ -376,6 +378,7 @@ OAUTH_ISSUER = "https://auth.spineworkspace.com"
 OAUTH_RESOURCE = "https://mcp.spineworkspace.com"
 MCP_OAUTH_REQUIRED = "true"
 MCP_EXTERNAL_OAUTH_ENABLED = "true"
+# SpineWorkspace long-lake-80169625, branch main br-shiny-cake-aw351ziq.
 NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 ORG_ID = "spineworkspace"
