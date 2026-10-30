@@ -429,11 +429,10 @@ describe("Public OAuth hardening — registration and machine-grant boundaries",
 
 // ── Durable consent-chain E2E (2026-09-28) ───────────────────────────────────
 // The public OAuth boundary proved live on test; this suite makes it a
-// repeatable gate: real RSA keypair, mocked Descope JWKS, full
+// repeatable gate: real RSA keypair, mocked Neon Auth JWKS, full
 // consent → code → token → replay coverage.
 
 describe("Consent chain E2E — session-bound authorization", () => {
-  const PID = "P_test_suite";
   let privateJwk: JsonWebKey;
   let publicJwk: JsonWebKey;
 
