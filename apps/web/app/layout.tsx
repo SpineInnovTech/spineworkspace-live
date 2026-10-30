@@ -2,7 +2,7 @@ import type React from "react";
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
-import { DescopeAuthProvider } from "@/components/providers/descope-auth-provider";
+import { NeonAuthProvider } from "@/components/providers/descope-auth-provider";
 import "./globals.css";
 
 import { Inter, Fraunces, Atkinson_Hyperlegible } from "next/font/google";
@@ -49,8 +49,8 @@ export default async function RootLayout({
 }>) {
   const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
-  // Conditionally wrap with Clerk only when the key is present (legacy path —
-  // Descope is the canonical identity authority via DescopeAuthProvider).
+  // Conditionally wrap with Clerk only when the key is present (legacy path).
+  // Neon Auth is the product identity provider.
   if (clerkKey) {
     const { ClerkProvider } = await import("@clerk/nextjs");
     const { PlatformProvider } = await import("@/lib/platform");
@@ -66,7 +66,7 @@ export default async function RootLayout({
       >
             <body className="font-sans antialiased">
               <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-                <DescopeAuthProvider>{children}</DescopeAuthProvider>
+                <NeonAuthProvider>{children}</NeonAuthProvider>
                 <Toaster />
               </ThemeProvider>
             </body>
@@ -76,8 +76,8 @@ export default async function RootLayout({
     );
   }
 
-  // Canonical path: Descope identity context around every surface. When the
-  // project id is unset the provider degrades to passthrough (preview mode).
+  // Neon Auth session logout around every surface. When the public URL is
+  // unset the provider is a passthrough and login fails closed.
   return (
     <html
         lang="en"
@@ -86,7 +86,7 @@ export default async function RootLayout({
       >
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <DescopeAuthProvider>{children}</DescopeAuthProvider>
+          <NeonAuthProvider>{children}</NeonAuthProvider>
           <Toaster />
         </ThemeProvider>
       </body>

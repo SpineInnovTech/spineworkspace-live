@@ -53,5 +53,6 @@ export * from "./platform-stack";
 export * from "./host-connector-projection";
 export * from "./tenant-authority";
 export * from "./tenant-membership";
+export * from "./neon-auth";
 export * from "./memory-planes";
 export { z } from "zod";

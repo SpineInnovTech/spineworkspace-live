@@ -130,6 +130,10 @@ PUBLIC_FORM_ORIGINS = "http://localhost:3000"
 # Descope — canonical identity authority. The project ID is a public identifier
 # (also shipped to browsers as NEXT_PUBLIC_DESCOPE_PROJECT_ID); the management
 # key is bound from the Secrets Store above.
+# Public Neon Auth issuer for project SpineWorkspace (long-lake-80169625),
+# branch main (br-shiny-cake-aw351ziq). JWKS is this URL plus /.well-known/jwks.json.
+# Trusted redirect domains: auth, app, apex, and www on spineworkspace.com.
+NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 
 # Service bindings to sibling Workers (dev instances)
@@ -364,6 +368,10 @@ ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com
 # marketing.test is a workbench domain; marketing-site.test is the product site.
 PUBLIC_FORM_ORIGINS = "http://localhost:3000,https://marketing-site.test.spineworkspace.com"
 # TEST lane identity is Descope project P3KIm (2026-10-06). Dev and prod stay on P3HJ until prod cutover.
+# Public Neon Auth issuer for project SpineWorkspace (long-lake-80169625),
+# branch main (br-shiny-cake-aw351ziq). JWKS is this URL plus /.well-known/jwks.json.
+# Trusted redirect domains: auth, app, apex, and www on spineworkspace.com.
+NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 EFFECTIVE_CONFIG_AUTHORITY = "compiled"
 EFFECTIVE_CONFIG_USE_EMBEDDED = "true"
@@ -619,6 +627,10 @@ PUBLIC_FORM_ORIGINS = "https://spineworkspace.com,https://www.spineworkspace.com
 
 # Descope — canonical identity authority. Public project identifier;
 # management key bound from the Secrets Store below.
+# Public Neon Auth issuer for project SpineWorkspace (long-lake-80169625),
+# branch main (br-shiny-cake-aw351ziq). JWKS is this URL plus /.well-known/jwks.json.
+# Trusted redirect domains: auth, app, apex, and www on spineworkspace.com.
+NEON_AUTH_URL = "https://ep-aged-tooth-awmhna1n.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth"
 DESCOPE_PROJECT_ID = "P3KImUawqbaEhUX8Ihoep2ojGTNt"
 EFFECTIVE_CONFIG_AUTHORITY = "compiled"
 EFFECTIVE_CONFIG_USE_EMBEDDED = "true"
