@@ -308,7 +308,7 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
     const env = createOAuthEnv({
       MCP_EXTERNAL_OAUTH_ENABLED: "true",
       DB: createOAuthClientDb(),
-      DESCOPE_PROJECT_ID: "P_test",
+      NEON_AUTH_URL: "https://auth.example.test/neondb/auth",
     });
     const txn = await seedTxn(env);
     const res = await app.request(
@@ -463,11 +463,13 @@ describe("Consent chain E2E — session-bound authorization", () => {
     })),
   } as any;
 
+  const neonAuthUrl = "https://auth.example.test/neondb/auth";
+
   function e2eEnv(extra: Record<string, unknown> = {}) {
     return createOAuthEnv({
       MCP_EXTERNAL_OAUTH_ENABLED: "true",
       DB: genericDb,
-      DESCOPE_PROJECT_ID: PID,
+      NEON_AUTH_URL: neonAuthUrl,
       ...extra,
     });
   }
@@ -476,8 +478,8 @@ describe("Consent chain E2E — session-bound authorization", () => {
     const { signJWT } = await import("../../gateway/src/lib/jwt");
     return signJWT(
       {
-        iss: `https://api.descope.com/v1/apps/${PID}`,
-        aud: [PID],
+        iss: neonAuthUrl,
+        aud: [neonAuthUrl],
         sub: "U_verified_user_1",
         tenant_id: "",
         role: "",
@@ -541,7 +543,7 @@ describe("Consent chain E2E — session-bound authorization", () => {
     expect((await confirm(e2eEnv(), jwt)).status).toBe(401);
   });
 
-  it("302 — resolves tenant from D1 tenant_users when Descope JWT omits dct (EUJ-04)", async () => {
+  it("302 — resolves tenant from D1 tenant_users when the Neon Auth JWT omits dct (EUJ-04)", async () => {
     const jwt = await makeSessionJwt({ sub: "U_db_member", dct: undefined, tenants: {} });
     const dbWithMembership = {
       prepare: vi.fn((sql: string) => ({
