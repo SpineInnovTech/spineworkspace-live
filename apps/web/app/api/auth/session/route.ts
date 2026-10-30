@@ -1,12 +1,10 @@
 /**
  * Platform session exchange — POST /api/auth/session
  *
- * The browser submits ONLY an identity credential (a Descope session JWT —
- * Descope is the sole identity authority — or a gateway-issued JWT from a
- * brokered OAuth callback on non-Descope environments). This route validates
- * the credential with the identity authority server-side, then sets the
- * httpOnly `iw_session` cookie. Tenant/user/role are never accepted from the
- * client — the Gateway resolves them from the credential on every call.
+ * The browser submits ONLY a Neon Auth session JWT. This route verifies it
+ * against the Neon Auth JWKS, then sets the httpOnly `iw_session` cookie.
+ * Tenant/user/role are never accepted from the client — the Gateway resolves
+ * them from the credential on every call. A missing Neon Auth URL fails closed.
  *
  *   POST { credential, returnTo? } → { authenticated, userId, returnTo }
  *   DELETE → clears the session cookie
@@ -15,8 +13,8 @@
 
 import { workProfileFromMetadata } from "@spineworkspace/workbench-config";
 import { verifiedOnboardingProgress } from "@/lib/onboarding/verified-progress";
+import { normalizeNeonAuthBaseUrl, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { NextRequest, NextResponse } from "next/server";
-import { createSdk } from "@descope/nextjs-sdk/server";
 import { PLATFORM_SESSION_COOKIE, readCookieValue } from "@/lib/session";
 import { ONBOARDING_COOKIE, OnboardingConfigurationError, assertOnboardingConfigured, encodeOnboardingState, onboardingCookieOptions } from "@/lib/onboarding/server-state";
 import { resolvePostAuthDestination, WorkspaceEntryError } from "@/lib/auth/post-auth-destination";
@@ -31,49 +29,14 @@ interface SessionCredentialBody {
   returnTo?: string;
 }
 
-function decodeJwtPayload(token: string): Record<string, unknown> | null {
-  try {
-    const part = token.split(".")[1];
-    if (!part) return null;
-    const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
-    return JSON.parse(Buffer.from(b64, "base64").toString("utf8"));
-  } catch {
-    return null;
-  }
-}
-
-
-/**
- * Validate the credential. Descope session JWTs are verified against the
- * Descope key set via the server SDK; non-Descope credentials (legacy
- * gateway-issued JWTs) are validated structurally only — the Gateway remains
- * the authoritative verifier on every downstream call.
- */
 async function validateCredential(
   credential: string
 ): Promise<{ userId: string | null; expiresAt: number | null } | null> {
-  const payload = decodeJwtPayload(credential);
-  if (!payload) return null;
-
-  const projectId = process.env.DESCOPE_PROJECT_ID || process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
-  if (projectId) {
-    try {
-      const sdk = createSdk({ projectId });
-      const info = await sdk.validateSession(credential);
-      const claims = decodeJwtPayload(String(info?.token?.jwt || credential));
-      return {
-        userId: (claims?.sub as string) ?? null,
-        expiresAt: typeof claims?.exp === "number" ? claims.exp : null,
-      };
-    } catch {
-      return null;
-    }
-  }
-
-  // No identity authority configured — reject.
-  // Production certification requires Descope configuration.
-  // A structural-only JWT acceptance path is forbidden.
-  return null;
+  const baseUrl = normalizeNeonAuthBaseUrl(process.env.NEON_AUTH_URL || process.env.NEON_AUTH_BASE_URL);
+  if (!baseUrl) return null;
+  const claims = await verifyNeonAuthJwt(credential, baseUrl);
+  if (!claims?.sub) return null;
+  return { userId: claims.sub, expiresAt: typeof claims.exp === "number" ? claims.exp : null };
 }
 
 export async function POST(request: NextRequest) {
@@ -167,7 +130,6 @@ export async function GET(request: NextRequest) {
   const cookieHeader = request.headers.get("cookie");
   const authenticated =
     Boolean(readCookieValue(cookieHeader, PLATFORM_SESSION_COOKIE)) ||
-    Boolean(readCookieValue(cookieHeader, "DS")) ||
     Boolean(request.headers.get("authorization"));
   return NextResponse.json({ authenticated });
 }

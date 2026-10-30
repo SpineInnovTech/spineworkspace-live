@@ -21,7 +21,7 @@ import type { Env } from "./index";
 import { mapDescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
 import { resolveIdentityProjectIdForRuntime } from "./effective-config-boot";
 import { resolveIdentityPrincipal } from "./identity-principal";
-import { tenantMembershipRowId } from "@spineworkspace/types";
+import { neonAuthBaseUrlFromEnv, tenantMembershipRowId } from "@spineworkspace/types";
 import { profileFromMembershipRows } from "./tenant-membership-profile";
 import { canonicalDomainIds, WORK_ROLE_OPTIONS, workProfileFromMetadata, workProfileHomePath, workRoleOption } from "@spineworkspace/workbench-config";
 import { roleGrantFor } from "./domain-grants";
@@ -338,14 +338,12 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
 
   const token = authHeader.slice(7);
 
-  // When Descope is configured (gateway-test / prod), accept Descope sessions
-  // first so post-auth routing (apps/web resolvePostAuthReturnTo) works.
-  const descopeConfigured = Boolean(env.DESCOPE_PROJECT_ID || env.AUTH_PROVIDER_PROJECT_ID);
-  if (descopeConfigured) {
+  // Product sessions are Neon Auth JWTs. A configured issuer that does not
+  // verify fails closed — there is no Descope fallback.
+  if (neonAuthBaseUrlFromEnv(env)) {
     const principal = await resolveIdentityPrincipal(token, env);
-    if (principal) {
-      return meResponseFromDescope(principal, env);
-    }
+    if (!principal) return json({ error: "Invalid token" }, 401);
+    return meResponseFromDescope(principal, env);
   }
 
   const result = await verifyJWT(
@@ -617,11 +615,14 @@ async function updateWorkProfile(token: string, patch: Record<string, unknown>, 
   if (!db) return json({ error: "workspace_store_unavailable" }, 503);
   let principalId: string | undefined;
   let selectedTenantId: string | null = null;
+  const neonAuthConfigured = Boolean(neonAuthBaseUrlFromEnv(env));
   const principal = await resolveIdentityPrincipal(token, env);
   if (principal) {
     if (principal.needsTenantSelection) return json({ error: "tenant_selection_required" }, 409);
     principalId = principal.userId;
     selectedTenantId = principal.tenantId ?? null;
+  } else if (neonAuthConfigured) {
+    return json({ error: "authentication_required" }, 401);
   } else {
     const verified = await verifyJWT(token, authIssuer(env), authAudience(env), undefined, env.OAUTH_HS256_SECRET,
       { descopeProjectId: resolveIdentityProjectIdForRuntime(env) ?? env.DESCOPE_PROJECT_ID });
