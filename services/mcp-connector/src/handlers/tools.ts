@@ -49,9 +49,11 @@ export type Bindings = {
   // Cloudflare Access OAuth
   CF_ACCESS_TEAM_DOMAIN?: string;
   CF_ACCESS_AUD?: string;
-  // Descope — authorization authority for outbound connections.
+  // Descope — outbound adapter only; product identity uses Neon Auth.
   DESCOPE_PROJECT_ID?: string;
   DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
+  NEON_AUTH_URL?: string;
+  NEON_AUTH_BASE_URL?: string;
   // Infisical — vault for declared host secret refs (internal fetch_secret_refs only)
   INFISICAL_TOKEN?: string | { get(): Promise<string> };
   INFISICAL_PROJECT_ID?: string;
@@ -1300,7 +1302,6 @@ export async function verifyAuth(
     OAUTH_PUBLIC_JWK?: string;
     OAUTH_HS256_SECRET?: string | { get(): Promise<string> };
     GATEWAY_CONNECTOR_AUTH_SECRET?: string;
-    DESCOPE_PROJECT_ID?: string;
     DB?: D1Database;
   },
   tenantHeader: string | null,
@@ -1417,7 +1418,7 @@ export async function verifyAuth(
         env.OAUTH_RESOURCE?.trim() || "https://mcp.spineworkspace.com",
         verifyKey,
         (env as any).OAUTH_HS256_SECRET,
-        { descopeProjectId: env.DESCOPE_PROJECT_ID }
+        {}
       );
       if (result.valid && result.payload) {
         log.info("SpineWorkspace OAuth token verification successful", {
@@ -1443,6 +1444,10 @@ export async function verifyAuth(
       log.info("Not an SpineWorkspace OAuth token or verification error", { error: e.message });
     }
   }
+  // Neon Auth identifies a person only for /oauth/login and consent. An MCP
+  // resource caller must present the separately issued scoped OAuth grant (or
+  // an existing trusted Gateway, Access, or API-key authority). D1 membership
+  // alone does not authorize tool invocation.
   // --- End SpineWorkspace OAuth Verification ---
 
   // Triage bot API key: grants TriageBot role + write access to protected tools
@@ -3469,3 +3474,4 @@ export async function invokeHandler(c: Context) {
     );
   }
 }
+
