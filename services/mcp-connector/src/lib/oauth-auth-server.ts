@@ -11,7 +11,6 @@
 
 import { neonAuthBaseUrlFromEnv, normalizeNeonAuthBaseUrl, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { signJWT, PUBLIC_JWK } from "../../../gateway/src/lib/jwt";
-import { provisionExternalWorkspace } from "../../../gateway/src/external-workspace";
 import { MCP_OAUTH_SCOPES } from "./oauth-constants";
 import {
   getClient,
@@ -167,29 +166,14 @@ async function requestNeonSessionJwt(input: {
 }
 
 
-async function resolveOrCreatePrincipalTenantFromDb(
-  db: D1Database,
-  principal: { sub: string; email?: string }
-): Promise<string | undefined> {
-  if (!principal.sub) return undefined;
-  try {
-    const membership = await resolveAccessMembership(db, { subject: principal.sub, email: principal.email });
-    if (membership) return membership.tenant_id;
-    // An inactive or ambiguous prior identity must not be given a fresh tenant.
-    const email = principal.email?.trim().toLowerCase() || "";
-    const linked = await db.prepare(
-      "SELECT 1 AS present FROM tenant_users WHERE principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = '') OR (? <> '' AND lower(trim(email)) = ?) LIMIT 1"
-    ).bind(principal.sub, principal.sub, email, email).first();
-    if (linked) return undefined;
-    const provisioned = await provisionExternalWorkspace(db, {
-      userId: principal.sub,
-      email: principal.email || "",
-    });
-    return provisioned?.tenantId;
-  } catch (err) {
-    console.error("[oauth-auth-server] failed to resolve or create principal tenant:", err);
-    return undefined;
-  }
+// A verified Neon subject identifies the person; active D1 membership grants the workspace.
+// The JWT tenant claim is only a selector and never grants a tenant by itself.
+async function activeNeonMembership(
+  env: OAuthAuthServerEnv,
+  subject: string,
+  requestedTenant?: string
+) {
+  return resolveAccessMembership(env.DB, { subject, requestedTenant });
 }
 
 export function authorizationServerMetadata(url: URL, env: OAuthAuthServerEnv) {
@@ -289,7 +273,7 @@ export function renderAuthorizeConsentHtml(params: {
 // (PKCE + state + nonce), never from form fields. The consent POST carries only
 // an opaque server-minted nonce bound to the transaction record.
 
-const COOKIE_SESSION = "iw_oauth_sess";
+const COOKIE_SESSION = "iw_neon_oauth_sess";
 const TXN_TTL_SECONDS = 600; // 10 min — long enough for a human SSO hop
 const SESSION_TTL_SECONDS = 900; // 15 min — only needs to survive consent
 
@@ -525,6 +509,10 @@ export async function handleOAuthAuthorize(request: Request, env: OAuthAuthServe
     return Response.redirect(`${issuerForRequest(url, env)}/oauth/login?txn=${txn.txn_id}`, 302);
   }
 
+  // A consent cookie can outlive membership revocation; check D1 on each view.
+  const membership = await activeNeonMembership(env, session.sub, session.tenant_id);
+  if (!membership) return new Response("Workspace membership is no longer active. Sign in to the app and complete workspace onboarding.", { status: 403 });
+
   return new Response(
     renderAuthorizeConsentHtml({
       client_id: txn.client_id,
@@ -601,15 +589,13 @@ export async function handleOAuthLogin(request: Request, env: OAuthAuthServerEnv
   });
   if ("error" in signedIn) return new Response(renderNeonLoginHtml(txn.txn_id, "Sign-in failed. Verify your email in the app, then retry."), { status: 401, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   const claims = await verifyNeonAuthJwt(signedIn.jwt, baseUrl);
-  const principal = claims ? { sub: claims.sub, email: claims.email, tenantId: claims.tenantId } : null;
-  if (principal && !principal.tenantId && env.DB) {
-    principal.tenantId = await resolveOrCreatePrincipalTenantFromDb(env.DB, principal);
-  }
-  if (!principal?.tenantId) return new Response("Could not verify your signed-in workspace.", { status: 401 });
+  if (!claims) return new Response("Invalid or expired Neon Auth session.", { status: 401 });
+  const membership = await activeNeonMembership(env, claims.sub, claims.tenantId);
+  if (!membership) return new Response("No active workspace membership. Sign in at https://app.spineworkspace.com and complete onboarding, then restart this host connection.", { status: 403 });
   return openVerifiedBrowserSession(env, url, txn.txn_id, {
-    sub: principal.sub,
-    email: principal.email,
-    tenantId: principal.tenantId,
+    sub: membership.user_id,
+    email: claims.email,
+    tenantId: membership.tenant_id,
   });
 }
 
@@ -683,9 +669,11 @@ export async function handleAuthorizeConfirm(
     // Fallback: Authorization Bearer session token for non-browser consent.
     const session = await getBrowserSession(env, request);
     if (session) {
-      userSub = session.sub;
+      const membership = await activeNeonMembership(env, session.sub, session.tenant_id);
+      if (!membership) return new Response("Workspace membership is no longer active.", { status: 403 });
+      userSub = membership.user_id;
       try {
-        tenant_id = validateUserTenantAccess(client, session.tenant_id);
+        tenant_id = validateUserTenantAccess(client, membership.tenant_id);
       } catch (err) {
         const message = err instanceof Error ? err.message : "Tenant validation failed";
         return new Response(message, { status: 403 });
@@ -700,21 +688,18 @@ export async function handleAuthorizeConfirm(
         );
       }
       const neonClaims = await verifyNeonAuthJwt(sessionToken, neonAuthUrl);
-      const principal = neonClaims
-        ? { sub: neonClaims.sub, email: neonClaims.email, tenantId: neonClaims.tenantId }
+      const membership = neonClaims
+        ? await activeNeonMembership(env, neonClaims.sub, client.tenant_id || neonClaims.tenantId)
         : null;
-      if (principal && !principal.tenantId && env.DB) {
-        principal.tenantId = await resolveOrCreatePrincipalTenantFromDb(env.DB, principal);
-      }
-      if (!principal?.tenantId) {
+      if (!membership) {
         return new Response(
-          "Invalid or expired session — consent requires a signed-in workspace member.",
-          { status: 401 }
+          "No active workspace membership. Sign in at https://app.spineworkspace.com and complete onboarding, then restart this host connection.",
+          { status: neonClaims ? 403 : 401 }
         );
       }
-      userSub = principal.sub;
+      userSub = membership.user_id;
       try {
-        tenant_id = validateUserTenantAccess(client, principal.tenantId);
+        tenant_id = validateUserTenantAccess(client, membership.tenant_id);
       } catch (err) {
         const message = err instanceof Error ? err.message : "Tenant validation failed";
         return new Response(message, { status: 403 });
@@ -867,6 +852,9 @@ export async function handleTokenExchange(
         return jsonError(400, "invalid_grant", "Invalid code verifier");
       }
     }
+    // Revocation after consent must prevent the authorization code from minting a token.
+    const membership = await activeNeonMembership(env, cached.user_sub, cached.tenant_id);
+    if (!membership) return jsonError(400, "invalid_grant", "Workspace membership is no longer active");
     const currentScope = intersectAuthorizationScopes(cached.scope, client.allowed_scopes);
     if (!currentScope) return jsonError(400, "invalid_grant", "The consented scopes are no longer permitted");
     try {

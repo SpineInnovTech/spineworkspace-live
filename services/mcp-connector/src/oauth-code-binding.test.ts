@@ -51,6 +51,12 @@ function fixture() {
   sql.exec(
     readFileSync(new NodeURL("../migrations/0001_oauth_tables.sql", import.meta.url), "utf8")
   );
+  sql.exec(`CREATE TABLE tenant_users (
+    id TEXT PRIMARY KEY, principal_id TEXT, tenant_id TEXT NOT NULL,
+    status TEXT NOT NULL, role TEXT, email TEXT
+  )`);
+  sql.prepare("INSERT INTO tenant_users (id,principal_id,tenant_id,status,role,email) VALUES (?,?,?,?,?,?)")
+    .run("fixture-person", "fixture-person", "fixture-tenant", "active", "Member", "person@example.test");
   const flags = {
     failClaim: false,
     zeroClaim: false,
@@ -293,6 +299,47 @@ describe("MCP client authorization-code binding through real HTTP handlers", () 
     expect(response.status).toBe(400);
     expect(f.store.size).toBe(0);
     expect(f.fetch).not.toHaveBeenCalled();
+  });
+  it("refuses a signed tenant claim without active subject membership", async () => {
+    const f = fixture();
+    const client = await f.register();
+    f.sql.prepare("DELETE FROM tenant_users WHERE id=?").run("fixture-person");
+    const response = await f.authorize(client.client_id, {
+      code_challenge: await challengeFor(VERIFIER), code_challenge_method: "S256",
+    });
+    const txn = new URL(response.headers.get("Location")!).searchParams.get("txn")!;
+    const denied = await f.request("/oauth/login", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", origin: AUTH },
+      body: new URLSearchParams({ txn, email: "person@example.test", password: "fixture-password" }),
+    });
+    expect(denied.status).toBe(403);
+    expect(await denied.text()).toContain("onboarding");
+    expect(denied.headers.get("Set-Cookie")).toBeNull();
+    expect([...f.store.keys()].filter(key => key.startsWith("oauth_code:"))).toEqual([]);
+  });
+  it("refuses code redemption and refresh after active membership is revoked", async () => {
+    const f = fixture();
+    const client = await f.register();
+    const firstCode = await f.completeConsent(client.client_id);
+    f.sql.prepare("UPDATE tenant_users SET status='inactive' WHERE id=?").run("fixture-person");
+    const denied = await f.exchange(client.client_id, firstCode);
+    expect(denied.status).toBe(400);
+    expect(await denied.json()).toMatchObject({ error: "invalid_grant" });
+    expect(f.counts()).toEqual({ refresh: 0, claims: 0 });
+    f.sql.prepare("UPDATE tenant_users SET status='active' WHERE id=?").run("fixture-person");
+    const secondCode = await f.completeConsent(client.client_id);
+    const issued = await f.exchange(client.client_id, secondCode);
+    expect(issued.status).toBe(200);
+    const issuedBody = (await issued.json()) as { refresh_token: string };
+    expect(issuedBody.refresh_token).toBeTruthy();
+    f.sql.prepare("UPDATE tenant_users SET status='inactive' WHERE id=?").run("fixture-person");
+    const refresh = await f.request("/oauth/token", {
+      method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "refresh_token", client_id: client.client_id, refresh_token: issuedBody.refresh_token }),
+    });
+    expect(refresh.status).toBe(400);
+    expect(await refresh.json()).toMatchObject({ error: "invalid_grant" });
   });
   it("completes public MCP PKCE and mints only consented authority", async () => {
     const f = fixture();

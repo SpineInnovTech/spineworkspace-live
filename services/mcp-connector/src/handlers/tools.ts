@@ -1455,7 +1455,6 @@ export async function verifyAuth(
     if (claims) {
       const membership = await resolveAccessMembership(env.DB, {
         subject: claims.sub,
-        email: claims.email,
         requestedTenant: tenantHeader,
       });
       if (!membership) return null;
