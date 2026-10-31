@@ -14,8 +14,8 @@ export function onboardingEntryDomain(
   nextPath?: string | null
 ): string | null {
   return (
-    canonical(first(query.solution ?? query.entry_domain ?? query.domain)) ??
     domainFromWorkspaceEntryPath(nextPath) ??
+    canonical(first(query.solution ?? query.entry_domain ?? query.domain)) ??
     canonical(incoming.get("x-projection-id") || incoming.get("x-spine-domain"))
   );
 }
