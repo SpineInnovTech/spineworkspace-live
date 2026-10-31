@@ -31,7 +31,7 @@ describe("SpineWorkspace edge topology", () => {
     const response = await proxy(new NextRequest("https://app.spineworkspace.com/workspace/settings?section=membership", {
       headers: {
         host: "app.spineworkspace.com",
-        cookie: `DS=fixture; iw_onboarding=${validOnboarding}`,
+        cookie: `__session=fixture; iw_onboarding=${validOnboarding}`,
         "x-iw-request-path": "/admin",
       },
     }));
@@ -268,9 +268,9 @@ describe("workspace entry onboarding gate", () => {
   });
 
   it("allows guarded workspace when session exists and strict onboarding is false", async () => {
-    const prevDescope = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
+    const prevClerk = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
     const prevStrict = process.env.IW_WORK_ENTRY_STRICT_ONBOARDING;
-    process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID = "P-test";
+    process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_test_fixture";
     process.env.IW_WORK_ENTRY_STRICT_ONBOARDING = "false";
 
     const response = await proxy(
@@ -285,8 +285,8 @@ describe("workspace entry onboarding gate", () => {
     expect(response.headers.get("x-middleware-next")).toBe("1");
     expect(response.headers.get("location")).toBeNull();
 
-    if (prevDescope === undefined) delete process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
-    else process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID = prevDescope;
+    if (prevClerk === undefined) delete process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+    else process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = prevClerk;
     if (prevStrict === undefined) delete process.env.IW_WORK_ENTRY_STRICT_ONBOARDING;
     else process.env.IW_WORK_ENTRY_STRICT_ONBOARDING = prevStrict;
   });

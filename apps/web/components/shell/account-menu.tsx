@@ -12,7 +12,7 @@ import {
 import { useAuthenticatedUser, userInitials } from "@/lib/hooks/use-authenticated-user";
 import { endSession } from "@/lib/spineworkspace/auth";
 import { navigateToSignIn } from "@/lib/auth/navigate-to-sign-in";
-import { useDescopeSessionLogout } from "@/components/providers/descope-auth-provider";
+import { useIdentitySignOut } from "@/components/providers/clerk-auth-provider";
 import { cn } from "@/lib/utils";
 
 export const APPEARANCE_OPTIONS = [
@@ -27,7 +27,7 @@ export function AccountMenu({ variant = "sidebar", compact = false }: {
 }) {
   const { user, status, clearIdentity, refreshIdentity } = useAuthenticatedUser();
   const { theme = "system", setTheme } = useTheme();
-  const logoutIdentitySession = useDescopeSessionLogout();
+  const logoutIdentitySession = useIdentitySignOut();
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [error, setError] = useState<string | null>(null);

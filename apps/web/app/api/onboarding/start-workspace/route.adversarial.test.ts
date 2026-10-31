@@ -26,7 +26,7 @@ function createRequest(body: unknown, headers: Record<string, string> = {}) {
   return new NextRequest("https://app.test/api/onboarding/start-workspace", {
     method: "POST",
     headers: {
-      cookie: "DS=verified-session",
+      cookie: "__session=verified-session",
       "content-type": "application/json",
       ...headers,
     },

@@ -36,14 +36,14 @@ import {
 } from "@/lib/onboarding/server-state";
 import { proxy } from "@/proxy";
 
-// Mock descope and gateway for route tests
+// Mock Clerk and gateway for route tests
 const dependencies = vi.hoisted(() => ({
   validate: vi.fn(),
   gatewayFetch: vi.fn(),
 }));
 
-vi.mock("@descope/nextjs-sdk/server", () => ({
-  createSdk: () => ({ validateSession: dependencies.validate }),
+vi.mock("@clerk/nextjs/server", () => ({
+  verifyToken: dependencies.validate,
 }));
 
 vi.mock("@/lib/server/gateway-transport", async (original) => ({
@@ -111,7 +111,8 @@ describe("Milestone 4 Empirical Challenge: Returning Users with Work Profiles", 
     process.env = { ...originalEnv };
     dependencies.validate.mockReset();
     dependencies.gatewayFetch.mockReset();
-    vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "m4-challenge-project");
+    vi.stubEnv("CLERK_SECRET_KEY", "m4-challenge-clerk-secret");
+    vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-session-signing-key-with-no-authority");
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("IW_GATEWAY_URL", "https://gateway.test.spineworkspace.com");
 
@@ -436,13 +437,13 @@ describe("Milestone 4 Empirical Challenge: Start-Workspace Route Cookie Minting"
     expect(decoded?.profile?.role).toBe("founder");
   });
 
-  it("expires iw_onboarding, iw_session, DS, DSR on DELETE /api/auth/session with root path and secure flag", async () => {
+  it("expires iw_onboarding, iw_session, and Clerk session cookies on DELETE /api/auth/session with root path and secure flag", async () => {
     vi.stubEnv("NODE_ENV", "production");
     const res = await sessionDELETE();
     expect(res.status).toBe(200);
 
     const cookieNames = res.cookies.getAll().map((c) => c.name).sort();
-    expect(cookieNames).toEqual(["DS", "DSR", "iw_onboarding", "iw_session"].sort());
+    expect(cookieNames).toEqual(["__client", "__session", "iw_onboarding", "iw_session"].sort());
 
     for (const cookie of res.cookies.getAll()) {
       expect(cookie.value).toBe("");

@@ -83,7 +83,7 @@ export interface Tenant {
 export interface User {
   id: string;
   tenantId: string;
-  descopeUserId: string;
+  clerkUserId: string;
   name: string;
   email: string;
   avatarUrl?: string;
@@ -226,7 +226,7 @@ export interface TenantRepo {
 
 export interface UserRepo {
   get(userId: string): Promise<User | null>;
-  getByDescope(descopeUserId: string): Promise<User | null>;
+  getByClerk(clerkUserId: string): Promise<User | null>;
   create(user: Omit<User, "id" | "createdAt" | "updatedAt">): Promise<User>;
   update(userId: string, updates: Partial<User>): Promise<User | null>;
   listByTenant(tenantId: string): Promise<User[]>;

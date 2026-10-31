@@ -57,7 +57,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { endSession } from "@/lib/spineworkspace/auth";
 import { navigateToSignIn } from "@/lib/auth/navigate-to-sign-in";
-import { useDescopeSessionLogout } from "@/components/providers/descope-auth-provider";
+import { useIdentitySignOut } from "@/components/providers/clerk-auth-provider";
 import { useDepartment } from "@/components/providers/department-provider";
 import { useAuthenticatedUser } from "@/lib/hooks/use-authenticated-user";
 import { useWorkbenchNavSummary } from "@/lib/hooks/use-nav-summary";
@@ -661,7 +661,7 @@ function resolveActiveDomainShellMenu(
 
 function BlueprintProfileMenu({ compact, pathname }: { compact: boolean; pathname: string }) {
   const { user, status, clearIdentity } = useAuthenticatedUser();
-  const logoutIdentitySession = useDescopeSessionLogout();
+  const logoutIdentitySession = useIdentitySignOut();
   const [loggingOut, setLoggingOut] = useState(false);
   const [open, setOpen] = useState(false);
   // Pointer events on server-rendered Radix triggers are not replayed during

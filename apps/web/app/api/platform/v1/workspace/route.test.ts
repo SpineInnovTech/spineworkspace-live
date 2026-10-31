@@ -58,7 +58,7 @@ describe("GET /api/platform/v1/workspace", () => {
     const req = new NextRequest("https://app.test/api/platform/v1/workspace", {
       method: "GET",
       headers: {
-        cookie: "DS=valid-token",
+        cookie: "__session=valid-token",
         "x-tenant-id": "tenant-acme",
       },
     });

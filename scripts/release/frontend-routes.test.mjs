@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { routePlan, snapshotRoutes, applyRoutes, restoreRoutes, verifyRoutes, validateSnapshot } from "./frontend-routes.mjs";
+import { routePlan, snapshotRoutes, applyRoutes, restoreRoutes, verifyRoutes, validateSnapshot, cloudflareClient } from "./frontend-routes.mjs";
 
 const web = "spineworkspace-web", marketing = "spineworkspace-marketing";
 const domain = (hostname, service) => ({ hostname, service, id: hostname, zone_id: "zone", environment: "production", enabled: true, previews_enabled: false });
@@ -107,4 +107,33 @@ test("invalid snapshots fail before any route mutation", async () => {
     await assert.rejects(restoreRoutes(invalid, api.request));
     assert.equal(api.writes.length, 0);
   }
+});
+
+test("cloudflareClient retries transient 5xx/429 responses and fails closed on non-retryable or exhausted failures", async () => {
+  const env = { CLOUDFLARE_ACCOUNT_ID: "3b815e3cd31a7ce892c2c65ea8873387", CLOUDFLARE_API_TOKEN: "fixture-token" };
+  let calls = 0;
+  const recoverFetch = async () => {
+    calls += 1;
+    if (calls < 3) return new Response("error", { status: calls === 1 ? 500 : 429 });
+    return new Response(JSON.stringify({ success: true, result: { ok: true } }), { status: 200 });
+  };
+  const client = cloudflareClient(env, recoverFetch, { maxAttempts: 3, retryDelayMs: 0 });
+  assert.deepEqual(await client("PUT", "/domains", { hostname: "sales.spineworkspace.com" }), { ok: true });
+  assert.equal(calls, 3);
+
+  let nonRetryCalls = 0;
+  const client403 = cloudflareClient(env, async () => {
+    nonRetryCalls += 1;
+    return new Response("forbidden", { status: 403 });
+  }, { maxAttempts: 3, retryDelayMs: 0 });
+  await assert.rejects(client403("PUT", "/domains", {}), /HTTP 403/);
+  assert.equal(nonRetryCalls, 1);
+
+  let exhaustedCalls = 0;
+  const client500 = cloudflareClient(env, async () => {
+    exhaustedCalls += 1;
+    return new Response("server error", { status: 500 });
+  }, { maxAttempts: 3, retryDelayMs: 0 });
+  await assert.rejects(client500("PUT", "/domains", {}), /HTTP 500/);
+  assert.equal(exhaustedCalls, 3);
 });

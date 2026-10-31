@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Signup page — Descope is the sole identity authority.
+ * Signup page — Clerk is the identity authority.
  *
  * Marketing returns retain their authorized projection hint; no onboarding
  * wizard or unconfigured-identity preview can bypass the session gate.
@@ -12,16 +12,16 @@ import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { crossAuthLink, resolveMarketingAuthEntry } from "@/lib/auth/marketing-entry";
-import { DescopeSignIn } from "@/components/auth/descope-flow";
+import { ClerkWorkspaceAuth } from "@/components/auth/clerk-workspace-auth";
 import { AuthHeroShell } from "@/components/auth/auth-hero-shell";
 
 function SignupContent() {
   const searchParams = useSearchParams();
   const entry = resolveMarketingAuthEntry(searchParams);
   const next = entry.next;
-  const projectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
+  const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
-  if (!projectId) {
+  if (!publishableKey) {
     return (
       <AuthHeroShell caption="Your workspace account is protected by One Auth.">
         <div role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-5">
@@ -46,7 +46,7 @@ function SignupContent() {
         </div>
 
         <div className="space-y-4">
-          <DescopeSignIn next={next} />
+          <ClerkWorkspaceAuth mode="sign-up" next={next} />
         </div>
 
         <div className="text-center text-xs text-muted-foreground space-y-2">

@@ -37,19 +37,35 @@ export function routePlan(configs, current, targets) {
   });
 }
 
-export function cloudflareClient(env = process.env, fetchImpl = fetch) {
+const RETRYABLE_HTTP_STATUS = new Set([429, 500, 502, 503, 504]);
+
+export function cloudflareClient(
+  env = process.env,
+  fetchImpl = fetch,
+  { maxAttempts = 3, retryDelayMs = 250 } = {},
+) {
   if (env.CLOUDFLARE_ACCOUNT_ID !== ACCOUNT || !env.CLOUDFLARE_API_TOKEN)
     throw new Error("Expected production account authorization");
   return async (method, path, body) => {
-    const response = await fetchImpl(`https://api.cloudflare.com/client/v4${path}`, {
-      method, redirect: "error", signal: AbortSignal.timeout(30000),
-      headers: { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
-      ...(body ? { body: JSON.stringify(body) } : {}),
-    });
-    if (!response.ok) throw new Error(`Cloudflare route operation failed (HTTP ${response.status})`);
-    const data = await response.json();
-    if (!data.success) throw new Error("Cloudflare route operation rejected");
-    return data.result;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const response = await fetchImpl(`https://api.cloudflare.com/client/v4${path}`, {
+        method, redirect: "error", signal: AbortSignal.timeout(30000),
+        headers: { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      });
+      if (!response.ok) {
+        if (RETRYABLE_HTTP_STATUS.has(response.status) && attempt < maxAttempts) {
+          if (retryDelayMs > 0) {
+            await new Promise(resolveDelay => setTimeout(resolveDelay, retryDelayMs * attempt));
+          }
+          continue;
+        }
+        throw new Error(`Cloudflare route operation failed (HTTP ${response.status})`);
+      }
+      const data = await response.json();
+      if (!data.success) throw new Error("Cloudflare route operation rejected");
+      return data.result;
+    }
   };
 }
 const domainsPath = `/accounts/${ACCOUNT}/workers/domains`;

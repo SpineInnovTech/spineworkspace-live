@@ -27,7 +27,7 @@ describe("GET /api/projections/profile (BFF)", () => {
 
   it("promotes the DS cookie to Bearer and forwards query + requested domain", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ profile: { status: "configured" } }), { status: 200, headers: { "content-type": "application/json" } }));
-    const res = await GET(req({ cookie: "DS=session-jwt", "x-spine-domain": "account-success" }));
+    const res = await GET(req({ cookie: "__session=session-jwt", "x-spine-domain": "account-success" }));
     expect(res.status).toBe(200);
     const [target, init] = fetchMock.mock.calls[0];
     expect(String(target)).toBe("https://gateway.test.spineworkspace.com/api/v1/projections/profile?view=dashboard&projection=account-success");
@@ -39,7 +39,7 @@ describe("GET /api/projections/profile (BFF)", () => {
 
   it("passes the Gateway's denial through unchanged", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ error: "DOMAIN_NOT_PERMITTED" }), { status: 403 }));
-    const res = await GET(req({ cookie: "DS=session-jwt" }));
+    const res = await GET(req({ cookie: "__session=session-jwt" }));
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ error: "DOMAIN_NOT_PERMITTED" });
   });

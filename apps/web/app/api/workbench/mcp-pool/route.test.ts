@@ -30,7 +30,7 @@ describe("GET /api/workbench/mcp-pool", () => {
     upstream.fetch.mockRejectedValueOnce(new Error("Gateway down"));
 
     const req = new NextRequest("https://app.test/api/workbench/mcp-pool", {
-      headers: { cookie: "DS=verified-session" },
+      headers: { cookie: "__session=verified-session" },
     });
     const res = await route.GET(req);
     expect(res.status).toBe(502);

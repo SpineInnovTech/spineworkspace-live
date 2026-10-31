@@ -1,6 +1,6 @@
 "use client";
 
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/auth/index";
 import { useTenant } from "@/lib/context/tenant-context";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";

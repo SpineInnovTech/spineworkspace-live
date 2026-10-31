@@ -17,7 +17,7 @@ describe("Canvas stream uses the verified-session Workbench transport", () => {
     expect(gateway).not.toHaveBeenCalled();
   });
 
-  it.each(["DS", "iw_session"])("forwards the %s session and real Gateway events", async (cookie) => {
+  it.each(["__session", "iw_session"])("forwards the %s session and real Gateway events", async (cookie) => {
     const events = 'event: invalidation\ndata: {"tenant_id":"verified-tenant","entities":["work"]}\n\n';
     gateway.mockResolvedValue(new Response(events, { headers: { "content-type": "text/event-stream" } }));
     const response = await GET(request({ cookie: `${cookie}=fixture-session`, "x-tenant-id": "untrusted" }));
@@ -33,7 +33,7 @@ describe("Canvas stream uses the verified-session Workbench transport", () => {
 
   it.each([401, 403, 503])("preserves upstream %s without a fabricated init or heartbeat", async (status) => {
     gateway.mockResolvedValue(new Response("service unavailable", { status }));
-    const response = await GET(request({ cookie: "DS=fixture-session" }));
+    const response = await GET(request({ cookie: "__session=fixture-session" }));
     expect(response.status).toBe(status);
     expect(response.headers.get("content-type")).toContain("application/json");
     expect(await response.text()).not.toContain("event: init");
@@ -49,7 +49,7 @@ describe("Canvas stream uses the verified-session Workbench transport", () => {
   it("does not describe an HTML or bodyless success response as a connected stream", async () => {
     for (const upstream of [new Response("<h1>Sign in</h1>", { headers: { "content-type": "text/html" } }), new Response(null, { headers: { "content-type": "text/event-stream" } })]) {
       gateway.mockResolvedValueOnce(upstream);
-      expect((await GET(request({ cookie: "DS=fixture-session" }))).status).toBe(502);
+      expect((await GET(request({ cookie: "__session=fixture-session" }))).status).toBe(502);
     }
   });
 });

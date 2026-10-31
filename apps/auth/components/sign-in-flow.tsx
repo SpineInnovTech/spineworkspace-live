@@ -1,13 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import dynamic from "next/dynamic";
-
-// @descope/react-sdk registers a web component at module scope (extends
-// HTMLElement), which crashes under SSR — load it client-only.
-const Descope = dynamic(() => import("@descope/react-sdk").then((m) => m.Descope), {
-  ssr: false,
-});
+import { useEffect, useState } from "react";
+import { SignIn, useAuth, useUser } from "@clerk/nextjs";
 import { Banner, Button, Panel } from "@spineworkspace/one-access-ui";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { CLIENT_APPS, type RedirectState } from "../lib/fixtures";
@@ -46,11 +40,33 @@ const redirectStates: Record<
 };
 
 export function SignInFlow() {
+  if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+    return (
+      <p className="p-10 text-sm text-muted-foreground" role="alert">
+        Sign-in is temporarily unavailable. The identity provider is not configured.
+      </p>
+    );
+  }
+  return <SignInFlowReady />;
+}
+
+function SignInFlowReady() {
   const [step, setStep] = useState<Step>("sign-in");
+  const { isSignedIn, getToken } = useAuth();
+  const { user: clerkUser } = useUser();
   const [user, setUser] = useState<SignedInUser | null>(null);
   const [redirect, setRedirect] = useState<RedirectState>("safe");
   const client = CLIENT_APPS[0];
   const rs = redirectStates[redirect];
+
+  useEffect(() => {
+    if (!isSignedIn || !clerkUser || step !== "sign-in") return;
+    setUser({
+      name: clerkUser.fullName ?? undefined,
+      email: clerkUser.primaryEmailAddress?.emailAddress,
+    });
+    setStep("consent");
+  }, [isSignedIn, clerkUser, step]);
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 px-4 py-10 lg:grid-cols-2 lg:px-6">
@@ -61,16 +77,7 @@ export function SignInFlow() {
       >
         {step === "sign-in" && (
           <div className="flex flex-col gap-4">
-            <Descope
-              flowId="sign-up-or-in"
-              theme="light"
-              onSuccess={(e) => {
-                const detail = e.detail as { user?: SignedInUser };
-                setUser(detail.user ?? null);
-                setStep("consent");
-              }}
-              onError={() => setStep("error")}
-            />
+            <SignIn routing="hash" />
             <p className="text-xs leading-5 text-muted-foreground">
               Protected by the One Access Network. Your credentials are never shared with client
               applications.
@@ -111,8 +118,7 @@ export function SignInFlow() {
                 onClick={async () => {
                   // Session token is what downstream services (MCP gateway,
                   // spine gateway) consume as a Bearer credential.
-                  const { getSessionToken } = await import("@descope/react-sdk");
-                  const token = getSessionToken();
+                  const token = await getToken();
                   if (!token) {
                     setStep("error");
                     return;

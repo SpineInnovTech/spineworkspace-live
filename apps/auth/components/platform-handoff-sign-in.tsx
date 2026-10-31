@@ -1,20 +1,32 @@
 "use client";
 
-import { Suspense, useCallback, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Descope, getSessionToken } from "@descope/react-sdk";
+import { SignIn, SignUp, useAuth } from "@clerk/nextjs";
 import { pickReturnFromSearchParams } from "@spineworkspace/contracts";
 import { webAppOrigin } from "../lib/web-app-origin";
 
 interface PlatformHandoffSignInProps {
-  flowId?: string;
+  mode?: "sign-in" | "sign-up";
   title: string;
   subtitle?: string;
 }
 
-function HandoffInner({ flowId, title, subtitle }: PlatformHandoffSignInProps) {
+function HandoffInner({ mode = "sign-in", title, subtitle }: PlatformHandoffSignInProps) {
+  if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+    return (
+      <p className="text-sm text-muted-foreground" role="alert">
+        Sign-in is temporarily unavailable. The identity provider is not configured.
+      </p>
+    );
+  }
+  return <HandoffReady mode={mode} title={title} subtitle={subtitle} />;
+}
+
+function HandoffReady({ mode = "sign-in", title, subtitle }: PlatformHandoffSignInProps) {
   const params = useSearchParams();
   const [error, setError] = useState<string | null>(null);
+  const { isLoaded, isSignedIn, getToken } = useAuth();
   const returnPath = pickReturnFromSearchParams(params) ?? "/workspace/my-work";
 
   const handoff = useCallback(
@@ -27,6 +39,17 @@ function HandoffInner({ flowId, title, subtitle }: PlatformHandoffSignInProps) {
     [returnPath],
   );
 
+  useEffect(() => {
+    if (!isSignedIn) return;
+    void getToken().then((token) => {
+      if (!token) {
+        setError("Sign-in succeeded but no session token was issued.");
+        return;
+      }
+      handoff(token);
+    });
+  }, [isSignedIn, getToken, handoff]);
+
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-10">
       <div className="space-y-1">
@@ -34,19 +57,13 @@ function HandoffInner({ flowId, title, subtitle }: PlatformHandoffSignInProps) {
         {subtitle ? <p className="text-sm text-muted-foreground">{subtitle}</p> : null}
       </div>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
-      <Descope
-        flowId={flowId ?? "sign-up-or-in"}
-        theme="light"
-        onSuccess={() => {
-          const token = getSessionToken();
-          if (!token) {
-            setError("Sign-in succeeded but no session token was issued.");
-            return;
-          }
-          handoff(token);
-        }}
-        onError={() => setError("Sign-in failed. Please try again.")}
-      />
+      {!isLoaded ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : mode === "sign-up" ? (
+        <SignUp routing="hash" signInUrl="/login" />
+      ) : (
+        <SignIn routing="hash" signUpUrl="/signup" />
+      )}
     </div>
   );
 }

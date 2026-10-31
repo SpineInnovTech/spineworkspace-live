@@ -59,6 +59,8 @@
     "lib/agents/**/*.ts",
     "lib/customer-zero/**/*.ts",
     "lib/projection-registry/**/*.ts",
+    "lib/auth.ts",
+    "lib/auth-client.ts",
     "lib/entry-context.ts",
     "proxy.ts",
     "lib/department-context.ts",

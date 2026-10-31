@@ -421,9 +421,9 @@ class InMemoryUserRepo implements UserRepo {
     return storage.getUsers().get(userId) || null;
   }
 
-  async getByDescope(descopeUserId: string) {
+  async getByClerk(clerkUserId: string) {
     return (
-      Array.from(storage.getUsers().values()).find((u) => u.descopeUserId === descopeUserId) || null
+      Array.from(storage.getUsers().values()).find((u) => u.clerkUserId === clerkUserId) || null
     );
   }
 

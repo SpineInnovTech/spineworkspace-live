@@ -9,8 +9,8 @@ export async function GET(request: NextRequest) {
 
   for (const name of [
     PLATFORM_SESSION_COOKIE,
-    "DS",
-    "DSR",
+    "__session",
+    "__client",
     "iw_session",
     "iw_onboarding",
   ]) {

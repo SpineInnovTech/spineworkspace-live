@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>SpineWorkspace product demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #f4f7fb;
+      color: #032d60;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .frame {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      width: 1920px;
+      height: 1080px;
+    }
+    aside {
+      background: #fff;
+      border-right: 1px solid #d5deea;
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      padding: 0 12px 18px;
+      color: #032d60;
+    }
+    .brand span { color: #0b4f86; }
+    nav button {
+      display: flex;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      color: #1a3050;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    nav button.active {
+      background: #d9ebf8;
+      color: #0b4f86;
+    }
+    .group {
+      margin: 14px 12px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #1a3050;
+    }
+    main { display: flex; flex-direction: column; min-width: 0; }
+    header.top {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 36px;
+      background: #fff;
+      border-bottom: 1px solid #d5deea;
+    }
+    .crumb { font-size: 15px; color: #1a3050; font-weight: 600; }
+    .badge {
+      border: 1px solid #9ec3e4;
+      background: #e7f2fb;
+      color: #0b4f86;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .stage { flex: 1; padding: 32px 40px 128px; overflow: hidden; }
+    h1 { margin: 0 0 8px; font-size: 34px; letter-spacing: -0.03em; color: #032d60; }
+    .sub { margin: 0 0 22px; color: #1a3050; font-size: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .card, .row, .panel { background: #fff; border: 1px solid #d5deea; border-radius: 14px; }
+    .card { padding: 18px 18px 16px; }
+    .label { font-size: 13px; font-weight: 700; color: #0b4f86; margin-bottom: 10px; }
+    .label.follow { margin-top: 18px; }
+    .card h2, .panel h2 { margin: 0 0 8px; font-size: 18px; color: #032d60; }
+    .card p, .row p, .panel p, .row span { margin: 0; color: #1a3050; font-size: 16px; line-height: 1.45; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row {
+      display: grid;
+      grid-template-columns: 200px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 18px;
+    }
+    .row strong { color: #032d60; font-size: 16px; }
+    .src {
+      font-size: 13px;
+      color: #0b4f86;
+      background: #d9ebf8;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-weight: 700;
+    }
+    .split { display: grid; grid-template-columns: 460px 1fr; gap: 18px; }
+    .list { padding: 8px; }
+    .item { padding: 16px; border-radius: 12px; }
+    .item.on { background: #e7f2fb; }
+    .item .who, .item .subj { font-size: 16px; color: #032d60; }
+    .item .who { font-weight: 700; }
+    .item .subj { margin-top: 4px; }
+    .item .prev { margin-top: 6px; color: #1a3050; font-size: 15px; }
+    .panel { padding: 22px; }
+    .tag {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4a2f00;
+      background: #ffe8b0;
+      border-radius: 999px;
+      padding: 5px 10px;
+    }
+    .draft {
+      width: 100%;
+      border: 1px solid #b7c6d8;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font: inherit;
+      font-size: 17px;
+      line-height: 1.45;
+      color: #032d60;
+      background: #fff;
+    }
+    .actions { display: flex; gap: 10px; margin-top: 16px; }
+    button.primary, button.ghost {
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    button.primary { background: #0b4f86; color: #fff; border: 0; }
+    button.ghost { background: #fff; color: #032d60; border: 1px solid #8aa0b8; }
+    .ok {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #d8f3e3;
+      color: #064e28;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .caption {
+      position: absolute;
+      left: 288px;
+      right: 40px;
+      bottom: 28px;
+      background: #032d60;
+      color: #fff;
+      border-radius: 14px;
+      padding: 16px 22px;
+      font-size: 22px;
+      line-height: 1.35;
+    }
+    .title-stage, .end-stage {
+      height: 1080px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 140px;
+      background: #f4f7fb;
+    }
+    .title-stage h1 {
+      font-size: 64px;
+      line-height: 1.05;
+      margin: 0 0 22px;
+      color: #032d60;
+    }
+    .end-stage h1 {
+      font-size: 36px;
+      line-height: 1.25;
+      max-width: 1100px;
+      margin: 0 0 22px;
+      color: #032d60;
+    }
+    .title-stage p, .end-stage p {
+      font-size: 28px;
+      color: #1a3050;
+      max-width: 1000px;
+      margin: 0;
+      line-height: 1.35;
+    }
+    body[data-scene="title"] .frame,
+    body[data-scene="end"] .frame,
+    body[data-scene="title"] .caption,
+    body[data-scene="end"] .caption { display: none; }
+    body:not([data-scene="title"]) .title-stage,
+    body:not([data-scene="end"]) .end-stage { display: none; }
+    .only { display: none; }
+    body[data-scene="home"] .only-home,
+    body[data-scene="inbox"] .only-inbox,
+    body[data-scene="work"] .only-work,
+    body[data-scene="twin"] .only-twin,
+    body[data-scene="approve"] .only-approve,
+    body[data-scene="return"] .only-return { display: block; }
+    body[data-scene="return"] .only-home:not(.only-return) { display: none; }
+  </style>
+</head>
+<body>
+  <section class="title-stage">
+    <h1>Product demo</h1>
+    <p>SpineWorkspace. One decision. Your tools stay. The Twin prepares the next step. You decide.</p>
+  </section>
+  <section class="end-stage">
+    <h1>Your business tools. Your business context. Your decisions.</h1>
+    <p>AI acts with your approval.</p>
+  </section>
+  <div class="frame">
+    <aside>
+      <div class="brand">Spine<span>Workspace</span></div>
+      <nav id="nav">
+        <button type="button" data-on="home return">Home</button>
+        <button type="button" data-on="work">My Work</button>
+        <button type="button" data-on="inbox">Inbox</button>
+        <button type="button" data-on="approve">Approvals</button>
+        <button type="button" data-on="twin">Twin</button>
+        <div class="group">Workspace</div>
+        <button type="button">Communications</button>
+        <button type="button">Personal</button>
+      </nav>
+    </aside>
+    <main>
+      <header class="top">
+        <div class="crumb" id="crumb"></div>
+        <div class="badge">Product demo</div>
+      </header>
+      <div class="stage">
+        <div class="only only-home only-return">
+          <h1>Home</h1>
+          <p class="sub">What changed, what needs you, and what is waiting on someone else.</p>
+          <div class="grid">
+            <article class="card">
+              <div class="label">What matters</div>
+              <h2>This delivery</h2>
+              <p>The customer is waiting on an order that has not arrived.</p>
+            </article>
+            <article class="card">
+              <div class="label">Attention</div>
+              <h2>Needs you</h2>
+              <p>A message about the late delivery is ready for a decision.</p>
+            </article>
+            <article class="card">
+              <div class="label">Work</div>
+              <h2 id="work-title">Reply and follow-up</h2>
+              <p id="work-body">Waiting on your decision. Nothing has been sent.</p>
+            </article>
+          </div>
+        </div>
+        <div class="only only-inbox">
+          <h1>Inbox</h1>
+          <p class="sub">The message is with the work. The email app is unchanged.</p>
+          <div class="split">
+            <div class="card list">
+              <div class="item on">
+                <div class="who">Customer</div>
+                <div class="subj">The delivery is late</div>
+                <div class="prev">The order has not arrived. Can you tell us where it is?</div>
+              </div>
+            </div>
+            <article class="panel">
+              <div class="label">Placed with this work</div>
+              <h2>Late delivery</h2>
+              <p>This message needs a decision. It stays in the email app you already use. SpineWorkspace has not changed that app.</p>
+              <div class="tag">Needs a decision</div>
+            </article>
+          </div>
+        </div>
+        <div class="only only-work">
+          <h1>My Work</h1>
+          <p class="sub">Your prioritized work, context, and next steps.</p>
+          <div class="stack">
+            <div class="row"><strong>Order</strong><span>Order 1842 is still open</span><span class="src">Orders</span></div>
+            <div class="row"><strong>Delivery status</strong><span>Late. It has not arrived.</span><span class="src">Delivery</span></div>
+            <div class="row"><strong>Invoice</strong><span>Invoice 1842 is open</span><span class="src">Accounts</span></div>
+            <div class="row"><strong>Earlier complaint</strong><span>The last shipment was late too</span><span class="src">Support</span></div>
+            <div class="row"><strong>Owner</strong><span>You</span><span class="src">This workspace</span></div>
+          </div>
+        </div>
+        <div class="only only-twin">
+          <h1>Twin</h1>
+          <p class="sub">Recent AI proposals. Nothing has been sent.</p>
+          <article class="panel">
+            <div class="label">Reply</div>
+            <div class="draft">We are sorry the delivery is late. Order 1842 has not arrived. We are checking it with the delivery team and will write again today.</div>
+            <div class="label follow">Follow-up</div>
+            <p>Ask the delivery team for the current location of order 1842.</p>
+            <div class="label follow">Why</div>
+            <p>The order is open, the delivery status is late, the invoice is open, and there is an earlier complaint. Each fact is from the app that holds it.</p>
+            <div class="tag">Not sent</div>
+          </article>
+        </div>
+        <div class="only only-approve">
+          <h1>Approvals</h1>
+          <p class="sub">You edit the reply. You approve it.</p>
+          <article class="panel">
+            <div class="label">Edited reply</div>
+            <div class="draft">We are sorry the delivery is late. Order 1842 has not arrived. I have asked the delivery team for its location, and I will write again today.</div>
+            <div class="actions">
+              <button class="ghost" type="button">Edit</button>
+              <button class="primary" type="button">Approve</button>
+            </div>
+            <div class="ok">Approved. It goes out through the email app you already use. You can check that it went.</div>
+          </article>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="caption" id="caption"></div>
+  <script>
+    const scene = new URLSearchParams(location.search).get("scene") || "title";
+    document.body.dataset.scene = scene;
+    const captions = {
+      home: "Your business runs in many apps. Each one holds a piece of the story. This morning there is one brief: what changed, what needs you, and what is waiting on someone else.",
+      inbox: "A customer writes about a late delivery. That message is placed with their work, and you can see why it needs a decision. Their email app is unchanged.",
+      work: "The facts for this decision are already here: the order, the delivery status, the invoice, an earlier complaint, and who owns it. Each fact shows where it came from.",
+      twin: "The Twin drafts a reply and a follow-up for the delivery team, and shows why. Nothing has been sent.",
+      approve: "You edit the reply. You approve it. It goes out through the email app you already use, and you can check that it went.",
+      return: "The decision, who made it, and what happened stay with the work. Tomorrow, or a teammate, starts from that story. AI suggests. You decide."
+    };
+    const crumbs = {
+      home: "Home",
+      inbox: "Inbox",
+      work: "My Work",
+      twin: "Twin / Proposals",
+      approve: "Approvals",
+      return: "Home / Work"
+    };
+    const cap = document.getElementById("caption");
+    const crumb = document.getElementById("crumb");
+    if (captions[scene]) cap.textContent = captions[scene];
+    if (crumbs[scene]) crumb.textContent = crumbs[scene];
+    document.querySelectorAll("#nav button").forEach((button) => {
+      const on = (button.dataset.on || "").split(" ");
+      button.classList.toggle("active", on.includes(scene));
+    });
+    if (scene === "return") {
+      document.getElementById("work-title").textContent = "Decision kept";
+      document.getElementById("work-body").textContent = "You approved the reply. The follow-up sits with the delivery team. The story stays with this work.";
+    }
+  </script>
+</body>
+</html>

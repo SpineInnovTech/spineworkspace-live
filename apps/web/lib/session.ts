@@ -2,17 +2,16 @@
  * Platform session seam (server-side).
  *
  * `iw_session` is the canonical platform session cookie. It carries the
- * Descope session JWT (the sole identity authority) — or, on non-Descope
- * environments, a gateway-issued JWT. The browser never authors tenant,
- * user, role, or organization: the Gateway resolves the principal from
- * this credential on every call.
+ * Clerk session token. The browser never authors tenant, user, role, or
+ * organization: the Gateway resolves the principal from this credential
+ * on every call.
  *
- * `DS` is the Descope Web SDK's own session cookie — accepted here so
- * server-side forwards work even before `iw_session` is (re)established.
+ * `__session` is Clerk's own session cookie — accepted here so server-side
+ * forwards work even before `iw_session` is (re)established.
  */
 
 export const PLATFORM_SESSION_COOKIE = "iw_session";
-const SESSION_COOKIE_CANDIDATES = [PLATFORM_SESSION_COOKIE, "DS"] as const;
+const SESSION_COOKIE_CANDIDATES = [PLATFORM_SESSION_COOKIE, "__session"] as const;
 
 /** Read a single cookie value out of a raw `Cookie` header. */
 export function readCookieValue(

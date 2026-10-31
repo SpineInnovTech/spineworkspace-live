@@ -216,6 +216,8 @@ The repo has listing configs for ChatGPT, Claude and Perplexity (`config/marketp
 
 ## Demo video script (2–3 minutes)
 
+**Film [PRODUCT-DEMO-VIDEO.md](./PRODUCT-DEMO-VIDEO.md).** That script is one decision, told in plain language. Account pages stay off camera. The outline below is the earlier account-job version. Do not record it.
+
 Use real data, or label it as on your claim gate: *"Illustrative example with connected account evidence."*
 
 Show **one** account job end to end, then name the others in a sentence (QBR prep, onboarding plan, escalation follow-up). The example below uses an at-risk account because that job is already verified. If a design partner runs a different job, show theirs.

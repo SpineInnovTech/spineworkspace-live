@@ -2562,9 +2562,9 @@ const handler = {
         && nativeAudiences.includes(applicationAuth.audience);
       const nativeSemantic = nativeMcp || nativeApp;
 
-      // 1. Descope real auth — Flow D identity authority.
-      // Validates Descope session tokens (RS256/ES384) or host access keys.
-      if ((env.AUTH_PROVIDER_PROJECT_ID || env.DESCOPE_PROJECT_ID) && !nativeSemantic) {
+      // 1. Clerk identity authority.
+      // Validates Clerk session tokens. Legacy project-id flags still select this branch.
+      if ((env.CLERK_SECRET_KEY || env.AUTH_PROVIDER_PROJECT_ID || env.DESCOPE_PROJECT_ID) && !nativeSemantic) {
         const descopePrincipal = await resolveIdentityPrincipal(bearerToken, env);
         if (!descopePrincipal) {
           return new Response(JSON.stringify({ error: "Invalid identity session token" }), {

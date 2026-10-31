@@ -13,7 +13,7 @@ describe("workbench identity comes from verified Gateway membership", () => {
       tenant_id: "dynamically-provisioned", tenant: { id: "dynamically-provisioned", name: "Example organization" },
       work_profile: { role: "sales-rep", projectionId: "sales" }, allowed_domains: ["sales", "personal"], needs_work_profile: false,
     }));
-    const response = await GET(new Request("https://app.test/api/auth/me", { headers: { cookie: "DS=verified-fixture" } }));
+    const response = await GET(new Request("https://app.test/api/auth/me", { headers: { cookie: "__session=verified-fixture" } }));
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ authenticated: true, user: {
       userId: "principal-1", tenantId: "dynamically-provisioned", tenantName: "Example organization",

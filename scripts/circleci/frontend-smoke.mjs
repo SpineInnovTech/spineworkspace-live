@@ -15,7 +15,30 @@ try {
     const page = await browser.newPage();
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
+    async function waitForEdgeOrigin(url, maxAttempts = 15, delayMs = 3000) {
+      const targetOrigin = new URL(url).origin;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const probe = await fetch(url, {
+            redirect: "manual",
+            signal: AbortSignal.timeout(10000),
+          });
+          if (probe.status === 200) return;
+          const location = probe.headers.get("location");
+          const isStaleOriginRedirect =
+            Boolean(location) && new URL(location, url).origin !== targetOrigin;
+          const isEdgePropagating =
+            isStaleOriginRedirect
+            || [404, 502, 503, 504, 521, 522, 523, 524, 525, 526, 530].includes(probe.status);
+          if (!isEdgePropagating || attempt === maxAttempts) return;
+        } catch {
+          if (attempt === maxAttempts) return;
+        }
+        await new Promise(resolveDelay => setTimeout(resolveDelay, delayMs));
+      }
+    }
     async function visit(url) {
+      await waitForEdgeOrigin(url);
       const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
       if (response?.status() !== 200 || new URL(page.url()).origin !== new URL(url).origin)
         throw new Error("Unexpected frontend response or environment redirect");

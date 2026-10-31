@@ -1,7 +1,7 @@
 /**
  * Authentication utilities for SpineWorkspace.
  *
- * Canonical model: Descope is the sole identity authority. The browser holds
+ * Canonical model: Clerk is the identity authority. The browser holds
  * only an identity credential (session JWT); the httpOnly `iw_session` cookie
  * is set exclusively by the server-side /api/auth/session exchange, and the
  * Gateway resolves principal + tenant from that credential. The browser never

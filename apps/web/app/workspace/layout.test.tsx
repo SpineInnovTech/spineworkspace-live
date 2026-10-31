@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-const boundary = vi.hoisted(() => ({ read: vi.fn(), incoming: new Headers({ "x-iw-request-path": "/workspace/work/sales/dashboard", cookie: "DS=fixture" }) }));
+const boundary = vi.hoisted(() => ({ read: vi.fn(), incoming: new Headers({ "x-iw-request-path": "/workspace/work/sales/dashboard", cookie: "__session=fixture" }) }));
 vi.mock("next/headers", () => ({ headers: async () => boundary.incoming }));
 vi.mock("next/navigation", () => ({ redirect: (href: string) => { throw new Error(`REDIRECT:${href}`); } }));
 vi.mock("@/lib/server/workspace-identity", () => ({ readWorkspaceIdentity: boundary.read }));
@@ -44,7 +44,7 @@ describe("workspace membership and role gate", () => {
   });
   it("denies a revoked membership despite previously verified progress", async () => {
     const originalCookie=boundary.incoming.get("cookie")!;
-    boundary.incoming.set("cookie",`DS=fixture; iw_onboarding=${await encodeOnboardingState({completed:false,profileReady:true,principalId:actor.userId,tenantId:actor.tenantId,steps:{},profile:actor.workProfile})}`);
+    boundary.incoming.set("cookie",`__session=fixture; iw_onboarding=${await encodeOnboardingState({completed:false,profileReady:true,principalId:actor.userId,tenantId:actor.tenantId,steps:{},profile:actor.workProfile})}`);
     try {
       boundary.read.mockResolvedValue({status:403,user:null});
       render(await WorkspaceLayout({children:content}));

@@ -58,7 +58,7 @@ export async function artifactDigest(directory) {
       }
     }
   }
-  await visit(directory, ".open-next");
+  await visit(root, ".open-next");
   return hash.digest("hex");
 }
 export async function publishFrontend(target, environment, dryRun = "true", deps = {}) {

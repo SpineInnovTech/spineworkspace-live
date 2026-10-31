@@ -9,7 +9,7 @@ const identity = { user: { id: "dynamic-principal", role: "owner" }, tenant_id: 
   available_work_roles: [{ role: "sales-rep" }, { role: "personal" }], allowed_domains: ["personal"] };
 function request(body: unknown) {
   return new NextRequest("https://app.test/api/onboarding/start-workspace?next=/workspace/work/founderops/company-overview", {
-    method: "POST", headers: { cookie: "DS=verified-session", "content-type": "application/json" }, body: JSON.stringify(body),
+    method: "POST", headers: { cookie: "__session=verified-session", "content-type": "application/json" }, body: JSON.stringify(body),
   });
 }
 describe("durable role selection before discovery", () => {
@@ -17,13 +17,13 @@ describe("durable role selection before discovery", () => {
   afterEach(() => vi.unstubAllEnvs());
   it("loads only role options allowed by verified membership", async () => {
     upstream.fetch.mockResolvedValue(Response.json(identity));
-    const response = await routes.GET(new NextRequest("https://app.test/api/onboarding/start-workspace", { headers: { cookie: "DS=verified-session" } }));
+    const response = await routes.GET(new NextRequest("https://app.test/api/onboarding/start-workspace", { headers: { cookie: "__session=verified-session" } }));
     expect(await response.json()).toMatchObject({ availableWorkRoles: ["sales-rep", "personal"], workProfile: null });
     expect(upstream.fetch.mock.calls[0][0]).toContain("/api/v1/auth/me");
   });
   it("prepares automatic entry without waiting for optional organization preferences", async () => {
     upstream.fetch.mockResolvedValueOnce(Response.json(identity));
-    const response = await routes.GET(new NextRequest("https://app.test/api/onboarding/start-workspace?mode=entry", {headers:{cookie:"DS=verified-session"}}));
+    const response = await routes.GET(new NextRequest("https://app.test/api/onboarding/start-workspace?mode=entry", {headers:{cookie:"__session=verified-session"}}));
     expect(response.status).toBe(200);
     expect(upstream.fetch).toHaveBeenCalledTimes(1);
     expect(upstream.fetch.mock.calls[0][0]).toContain("/api/v1/auth/me");
@@ -45,7 +45,7 @@ describe("durable role selection before discovery", () => {
         available_work_roles: [{ role: "founder" }, { role: "sales-rep" }, { role: "personal" }],
         allowed_domains: ["personal"],
       }));
-    const response = await routes.GET(new NextRequest("https://app.test/api/onboarding/start-workspace", { headers: { cookie: "DS=verified-session" } }));
+    const response = await routes.GET(new NextRequest("https://app.test/api/onboarding/start-workspace", { headers: { cookie: "__session=verified-session" } }));
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       availableWorkRoles: ["founder", "sales-rep", "personal"],

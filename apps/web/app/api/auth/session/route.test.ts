@@ -3,8 +3,8 @@ import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const dependencies = vi.hoisted(() => ({ validate: vi.fn(), destination: vi.fn() }));
-vi.mock("@descope/nextjs-sdk/server", () => ({
-  createSdk: () => ({ validateSession: dependencies.validate }),
+vi.mock("@clerk/nextjs/server", () => ({
+  verifyToken: dependencies.validate,
 }));
 vi.mock("@/lib/auth/post-auth-destination", async (original) => ({
   ...await original<typeof import("@/lib/auth/post-auth-destination")>(),
@@ -21,7 +21,7 @@ describe("platform session after workspace resolution", () => {
   beforeEach(() => {
     dependencies.validate.mockReset();
     dependencies.destination.mockReset();
-    vi.stubEnv("NEXT_PUBLIC_DESCOPE_PROJECT_ID", "unit-test-project");
+    vi.stubEnv("CLERK_SECRET_KEY", "unit-test-clerk-secret");
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("IW_ONBOARDING_SECRET", "fixture-session-signing-key-with-no-authority");
     // Fixture at the SDK verification boundary, never a live credential.
@@ -124,7 +124,7 @@ describe("platform session logout", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true });
     expect(response.cookies.getAll().map((cookie) => cookie.name).sort()).toEqual(
-      ["iw_session", "DS", "DSR", "iw_onboarding"].sort()
+      ["iw_session", "__session", "__client", "iw_onboarding"].sort()
     );
     for (const cookie of response.cookies.getAll()) {
       expect(cookie.value).toBe("");
@@ -139,8 +139,8 @@ describe("platform session logout", () => {
   it("leaves the current app unauthenticated after applying logout cookie expirations", async () => {
     const jar = new Map([
       ["iw_session", "fixture-app-session"],
-      ["DS", "fixture-sdk-session"],
-      ["DSR", "fixture-refresh"],
+      ["__session", "fixture-sdk-session"],
+      ["__client", "fixture-refresh"],
       ["iw_onboarding", "fixture-progress"],
     ]);
     for (const cookie of (await DELETE()).cookies.getAll()) {

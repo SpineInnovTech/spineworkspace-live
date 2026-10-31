@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 const boundary = vi.hoisted(() => ({
   replace: vi.fn(),
   identity: vi.fn(),
-  incoming: new Headers({ cookie: "spine_entry_domain=account-success; DS=fixture" }),
+  incoming: new Headers({ cookie: "spine_entry_domain=account-success; __session=fixture" }),
 }));
 vi.mock("next/headers", () => ({ headers: async () => boundary.incoming }));
 vi.mock("next/navigation", () => ({

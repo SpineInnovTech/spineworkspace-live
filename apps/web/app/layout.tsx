@@ -2,7 +2,8 @@ import type React from "react";
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
-import { DescopeAuthProvider } from "@/components/providers/descope-auth-provider";
+import { ClerkAuthProvider } from "@/components/providers/clerk-auth-provider";
+import { PlatformProvider } from "@/lib/platform";
 import "./globals.css";
 
 import { Inter, Fraunces, Atkinson_Hyperlegible } from "next/font/google";
@@ -47,48 +48,21 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
-
-  // Conditionally wrap with Clerk only when the key is present (legacy path —
-  // Descope is the canonical identity authority via DescopeAuthProvider).
-  if (clerkKey) {
-    const { ClerkProvider } = await import("@clerk/nextjs");
-    const { PlatformProvider } = await import("@/lib/platform");
-
-  
-  return (
-      <ClerkProvider publishableKey={clerkKey}>
-        <PlatformProvider>
-          <html
-        lang="en"
-        className={`${inter.variable} ${display.variable} ${body.variable} bg-background`}
-        suppressHydrationWarning
-      >
-            <body className="font-sans antialiased">
-              <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-                <DescopeAuthProvider>{children}</DescopeAuthProvider>
-                <Toaster />
-              </ThemeProvider>
-            </body>
-          </html>
-        </PlatformProvider>
-      </ClerkProvider>
-    );
-  }
-
-  // Canonical path: Descope identity context around every surface. When the
-  // project id is unset the provider degrades to passthrough (preview mode).
   return (
     <html
-        lang="en"
-        className={`${inter.variable} ${display.variable} ${body.variable} bg-background`}
-        suppressHydrationWarning
-      >
+      lang="en"
+      className={`${inter.variable} ${display.variable} ${body.variable} bg-background`}
+      suppressHydrationWarning
+    >
       <body className="font-sans antialiased">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <DescopeAuthProvider>{children}</DescopeAuthProvider>
-          <Toaster />
-        </ThemeProvider>
+        <ClerkAuthProvider>
+          <PlatformProvider>
+            <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+              {children}
+              <Toaster />
+            </ThemeProvider>
+          </PlatformProvider>
+        </ClerkAuthProvider>
       </body>
     </html>
   );

@@ -34,7 +34,7 @@ beforeEach(async () => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("assembled-route Gateway transport", () => {
-  it.each(["DS", "iw_session"])("promotes the %s session cookie for profile and Fabric reads", async (cookieName) => {
+  it.each(["__session", "iw_session"])("promotes the %s session cookie for profile and Fabric reads", async (cookieName) => {
     const response = await GET(request({ cookie: `${cookieName}=fixture-session` }));
     const body = await response.json();
 
@@ -50,7 +50,7 @@ describe("assembled-route Gateway transport", () => {
   });
 
   it("keeps the explicit request credential authoritative over a session cookie", async () => {
-    const response = await GET(request({ authorization: "Bearer fixture-explicit", cookie: "DS=fixture-cookie" }));
+    const response = await GET(request({ authorization: "Bearer fixture-explicit", cookie: "__session=fixture-cookie" }));
 
     expect(response.status).toBe(200);
     for (const [, init] of gateway.mock.calls) {
@@ -68,7 +68,7 @@ describe("assembled-route Gateway transport", () => {
       return actual.assembleWorkbenchRoute(input);
     });
 
-    expect((await GET(request({ cookie: "DS=fixture-session" }))).status).toBe(200);
+    expect((await GET(request({ cookie: "__session=fixture-session" }))).status).toBe(200);
     const [, init] = gateway.mock.calls.find(([target]) => new URL(String(target)).pathname === "/transport-probe")!;
     const headers = new Headers(init.headers);
     expect(headers.get("x-correlation-id")).toBe("fixture-trace");
@@ -86,14 +86,14 @@ describe("assembled-route Gateway transport", () => {
       return actual.assembleWorkbenchRoute(input);
     });
 
-    expect((await GET(request({ cookie: "DS=fixture-session" }))).status).toBe(200);
+    expect((await GET(request({ cookie: "__session=fixture-session" }))).status).toBe(200);
     const [, init] = gateway.mock.calls.find(([target]) => new URL(String(target)).pathname === "/transport-probe")!;
     expect(new Headers(init.headers).get("x-correlation-id")).toBe("fixture-trace");
   });
 
   it("returns an identity denial without reading Fabric when the profile denies access", async () => {
     gateway.mockResolvedValueOnce(Response.json({ error: "not_authorized" }, { status: 403 }));
-    const response = await GET(request({ cookie: "DS=fixture-session" }));
+    const response = await GET(request({ cookie: "__session=fixture-session" }));
 
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ error: "identity_unavailable", authorization: "denied" });
@@ -102,7 +102,7 @@ describe("assembled-route Gateway transport", () => {
   });
   it("returns unavailable without assembling Fabric when the Gateway cannot be reached", async () => {
     gateway.mockRejectedValueOnce(new TypeError("fetch failed"));
-    const response = await GET(request({ cookie: "DS=fixture-session" }));
+    const response = await GET(request({ cookie: "__session=fixture-session" }));
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "identity_unavailable" });
     expect(gateway).toHaveBeenCalledOnce();
