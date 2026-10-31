@@ -39,18 +39,18 @@ describe("cross-site entry links", () => {
     expect(SITE_LINKS.corporate).toBe("https://spineinnovtech.com");
   });
 
-  it("exposes dedicated auth, app, and oneAccessAuthUrl targeting auth.spineworkspace.com", async () => {
+  it("keeps human auth links on app while retaining the API auth origin", async () => {
     vi.stubEnv("AUTH_ORIGIN", "https://auth.spineworkspace.com/");
     vi.stubEnv("WEB_APP_URL", "https://app.spineworkspace.com/");
     const { SITE_LINKS, oneAccessAuthUrl } = await import("./site-links");
 
     expect(SITE_LINKS.auth).toBe("https://auth.spineworkspace.com");
     expect(SITE_LINKS.app).toBe("https://app.spineworkspace.com");
-    expect(SITE_LINKS.authLogin).toBe("https://auth.spineworkspace.com/login");
-    expect(SITE_LINKS.authSignup).toBe("https://auth.spineworkspace.com/signup");
+    expect(SITE_LINKS.authLogin).toBe(SITE_LINKS.login);
+    expect(SITE_LINKS.authSignup).toBe(SITE_LINKS.signup);
 
     const authUrl = new URL(oneAccessAuthUrl("login", { returnTo: "/workspace/my-work", entryDomain: "sales" }));
-    expect(authUrl.origin).toBe("https://auth.spineworkspace.com");
+    expect(authUrl.origin).toBe("https://app.spineworkspace.com");
     expect(authUrl.pathname).toBe("/login");
     expect(authUrl.searchParams.get("next")).toBe("/workspace/my-work");
     expect(authUrl.searchParams.get("entry_domain")).toBe("sales");
