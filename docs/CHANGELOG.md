@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-31 — Bind MCP consent to Neon identity without granting tools
+
+- Authenticate email-verified people through Neon Auth for host consent and require active, subject-linked D1 membership. A signed tenant hint only narrows the membership lookup.
+- Keep direct Neon identity tokens out of the MCP resource and continuity tool verifier; separately scoped OAuth grants and the existing trusted channels remain authoritative. Render onboarding links from the target workbench binding.
+- Proof: isolated MCP Connector suite 399/399 and strict affected-source TypeScript check. [Evidence and rollout boundary](evidence/2026-10-31/neon-mcp-consent-boundary.md). Fresh CI, deployment, and live host outcome remain pending. Path: SPINE-AUTH → SPINE-CAP → SPINE-VERIFY.
+
 ## 2026-10-31 — Gate Neon sessions at MCP discovery
 
 - Verify managed Neon JWT identity against active D1 tenant membership, and expose only empty scoped discovery until a separate capability grant is verified. Deny Neon tool, resource, REST, upstream, direct connector and vault invocation without that grant; preserve legacy host paths.

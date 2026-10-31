@@ -3,16 +3,17 @@ import { readFileSync } from "node:fs";
 import { URL as NodeURL } from "node:url";
 import { beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 import app from "./index";
-import { signJWT } from "../../gateway/src/lib/jwt";
 
 const AUTH = "https://auth.test.spineworkspace.com";
 const RESOURCE = "https://mcp.test.spineworkspace.com";
 const REDIRECT = "https://client.example.test/callback";
-const PID = "fixture-code-binding-project";
+const NEON_BASE = "https://auth.fixture.example/code-binding";
 const VERIFIER = "fixture-verifier-".repeat(4);
 const databases: DatabaseSync[] = [];
 let privateJwk: JsonWebKey;
 let publicJwk: JsonWebKey;
+let neonPrivate: CryptoKey;
+let neonPublicJwk: JsonWebKey;
 const challengeFor = async (verifier: string) =>
   Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))).toString(
     "base64url"
@@ -33,6 +34,10 @@ beforeAll(async () => {
   publicJwk = (await crypto.subtle.exportKey("jwk", pair.publicKey)) as JsonWebKey;
   Object.assign(privateJwk, { kid: "fixture-code-binding" });
   Object.assign(publicJwk, { kid: "fixture-code-binding" });
+  const neonPair = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"])) as CryptoKeyPair;
+  neonPrivate = neonPair.privateKey;
+  neonPublicJwk = (await crypto.subtle.exportKey("jwk", neonPair.publicKey)) as JsonWebKey;
+  (neonPublicJwk as { kid?: string }).kid = "fixture-neon";
 });
 afterEach(() => {
   databases.splice(0).forEach((db) => db.close());
@@ -46,6 +51,12 @@ function fixture() {
   sql.exec(
     readFileSync(new NodeURL("../migrations/0001_oauth_tables.sql", import.meta.url), "utf8")
   );
+  sql.exec(`CREATE TABLE tenant_users (
+    id TEXT PRIMARY KEY, principal_id TEXT, tenant_id TEXT NOT NULL,
+    status TEXT NOT NULL, role TEXT, email TEXT
+  )`);
+  sql.prepare("INSERT INTO tenant_users (id,principal_id,tenant_id,status,role,email) VALUES (?,?,?,?,?,?)")
+    .run("fixture-person", "fixture-person", "fixture-tenant", "active", "Member", "person@example.test");
   const flags = {
     failClaim: false,
     zeroClaim: false,
@@ -98,30 +109,25 @@ function fixture() {
       store.delete(key);
     }),
   };
-  let oidcNonce = "";
-  const descopeExchanges: URLSearchParams[] = [];
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
-  const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+  const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url = String(input instanceof Request ? input.url : input);
-    if (url === `https://api.descope.com/${PID}/.well-known/jwks.json`)
-      return Response.json({ keys: [publicJwk] });
-    if (url === `https://api.descope.com/oauth2/v1/${PID}/token`) {
-      descopeExchanges.push(new URLSearchParams(String(init?.body)));
-      return Response.json({
-        id_token: await signJWT(
-          {
-            iss: `https://api.descope.com/v1/apps/${PID}`,
-            aud: [PID],
-            sub: "fixture-person",
-            dct: "fixture-tenant",
-            nonce: oidcNonce,
-            exp: Math.floor(Date.now() / 1000) + 600,
-          },
-          JSON.stringify(privateJwk)
-        ),
-      });
+    if (url === `${NEON_BASE}/.well-known/jwks.json`) return Response.json({ keys: [neonPublicJwk] });
+    if (url === `${NEON_BASE}/sign-in/email` || url === `${NEON_BASE}/sign-up/email`) {
+      const header = { alg: "EdDSA", typ: "JWT", kid: "fixture-neon" };
+      const payload = {
+        iss: NEON_BASE,
+        sub: "fixture-person",
+        email: "person@example.test",
+        dct: "fixture-tenant",
+        exp: Math.floor(Date.now() / 1000) + 600,
+      };
+      const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+      const signingInput = `${encode(header)}.${encode(payload)}`;
+      const signature = await crypto.subtle.sign({ name: "Ed25519" }, neonPrivate, new TextEncoder().encode(signingInput));
+      return Response.json({ user: { emailVerified: true }, session: { access_token: `${signingInput}.${Buffer.from(signature).toString("base64url")}` } });
     }
     throw new Error(`External request blocked: ${url}`);
   });
@@ -132,7 +138,7 @@ function fixture() {
     OAUTH_ISSUER: AUTH,
     OAUTH_RESOURCE: RESOURCE,
     OAUTH_STATE_KV: kv,
-    DESCOPE_PROJECT_ID: PID,
+    NEON_AUTH_URL: NEON_BASE,
     OAUTH_PRIVATE_KEY: JSON.stringify(privateJwk),
     OAUTH_HS256_SECRET: "fixture-only-cookie-secret",
   };
@@ -183,23 +189,18 @@ function fixture() {
         : { code_challenge: await challengeFor(verifier), code_challenge_method: "S256" }
     );
     expect(response.status, await response.clone().text()).toBe(302);
-    const login = await request(
-      new URL(response.headers.get("Location")!).pathname +
-        new URL(response.headers.get("Location")!).search
-    );
-    expect(login.status).toBe(302);
-    const upstream = new URL(login.headers.get("Location")!);
-    oidcNonce = upstream.searchParams.get("nonce")!;
-    const callback = await request(
-      "/oauth/callback?" +
-        new URLSearchParams({
-          code: "fixture-descope-code",
-          state: upstream.searchParams.get("state")!,
-        })
-    );
-    expect(callback.status, await callback.clone().text()).toBe(302);
-    const cookie = callback.headers.get("Set-Cookie")!.split(";")[0];
-    const resumeUrl = new URL(callback.headers.get("Location")!);
+    const loginUrl = new URL(response.headers.get("Location")!);
+    const txn = loginUrl.searchParams.get("txn")!;
+    const login = await request(loginUrl.pathname + loginUrl.search);
+    expect(login.status).toBe(200);
+    const posted = await request("/oauth/login", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", origin: AUTH },
+      body: new URLSearchParams({ txn, email: "person@example.test", password: "fixture-password" }),
+    });
+    expect(posted.status, await posted.clone().text()).toBe(302);
+    const cookie = posted.headers.get("Set-Cookie")!.split(";")[0];
+    const resumeUrl = new URL(posted.headers.get("Location")!);
     const consent = await request(resumeUrl.pathname + resumeUrl.search, {
       headers: { Cookie: cookie },
     });
@@ -266,7 +267,6 @@ function fixture() {
     exchange,
     request,
     counts,
-    descopeExchanges,
   };
 }
 
@@ -300,7 +300,48 @@ describe("MCP client authorization-code binding through real HTTP handlers", () 
     expect(f.store.size).toBe(0);
     expect(f.fetch).not.toHaveBeenCalled();
   });
-  it("completes public MCP PKCE separately from Descope PKCE and mints only consented authority", async () => {
+  it("refuses a signed tenant claim without active subject membership", async () => {
+    const f = fixture();
+    const client = await f.register();
+    f.sql.prepare("DELETE FROM tenant_users WHERE id=?").run("fixture-person");
+    const response = await f.authorize(client.client_id, {
+      code_challenge: await challengeFor(VERIFIER), code_challenge_method: "S256",
+    });
+    const txn = new URL(response.headers.get("Location")!).searchParams.get("txn")!;
+    const denied = await f.request("/oauth/login", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", origin: AUTH },
+      body: new URLSearchParams({ txn, email: "person@example.test", password: "fixture-password" }),
+    });
+    expect(denied.status).toBe(403);
+    expect(await denied.text()).toContain("onboarding");
+    expect(denied.headers.get("Set-Cookie")).toBeNull();
+    expect([...f.store.keys()].filter(key => key.startsWith("oauth_code:"))).toEqual([]);
+  });
+  it("refuses code redemption and refresh after active membership is revoked", async () => {
+    const f = fixture();
+    const client = await f.register();
+    const firstCode = await f.completeConsent(client.client_id);
+    f.sql.prepare("UPDATE tenant_users SET status='inactive' WHERE id=?").run("fixture-person");
+    const denied = await f.exchange(client.client_id, firstCode);
+    expect(denied.status).toBe(400);
+    expect(await denied.json()).toMatchObject({ error: "invalid_grant" });
+    expect(f.counts()).toEqual({ refresh: 0, claims: 0 });
+    f.sql.prepare("UPDATE tenant_users SET status='active' WHERE id=?").run("fixture-person");
+    const secondCode = await f.completeConsent(client.client_id);
+    const issued = await f.exchange(client.client_id, secondCode);
+    expect(issued.status).toBe(200);
+    const issuedBody = (await issued.json()) as { refresh_token: string };
+    expect(issuedBody.refresh_token).toBeTruthy();
+    f.sql.prepare("UPDATE tenant_users SET status='inactive' WHERE id=?").run("fixture-person");
+    const refresh = await f.request("/oauth/token", {
+      method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "refresh_token", client_id: client.client_id, refresh_token: issuedBody.refresh_token }),
+    });
+    expect(refresh.status).toBe(400);
+    expect(await refresh.json()).toMatchObject({ error: "invalid_grant" });
+  });
+  it("completes public MCP PKCE and mints only consented authority", async () => {
     const f = fixture();
     const client = await f.register();
     const code = await f.completeConsent(client.client_id);
@@ -314,7 +355,6 @@ describe("MCP client authorization-code binding through real HTTP handlers", () 
       code_challenge_method: "S256",
     });
     expect(record).not.toHaveProperty("code_verifier");
-    expect(f.descopeExchanges[0].get("code_verifier")).not.toBe(VERIFIER);
     const response = await f.exchange(client.client_id, code);
     expect(response.status).toBe(200);
     const body = (await response.json()) as { access_token: string };
