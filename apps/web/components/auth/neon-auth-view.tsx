@@ -1,10 +1,37 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AuthView, AccountView, NeonAuthUIProvider } from "@neondatabase/neon-js/auth/react/ui";
 import "@neondatabase/neon-js/ui/css";
 import { getNeonAuthClient, neonAuthConfigured, neonAuthPublicUrl } from "@/lib/auth/neon-client";
+
+type NeonAuthClient = NonNullable<ReturnType<typeof getNeonAuthClient>>;
+
+async function establishWorkspaceSession(next?: string): Promise<string> {
+  // The SDK's cached session token can be opaque. The JWT plugin returns the
+  // signed credential that the platform session exchange verifies.
+  const authUrl = neonAuthPublicUrl();
+  if (!authUrl) throw new Error("identity_url_unavailable");
+  const jwtResponse = await fetch(`${authUrl}/token`, {
+    method: "GET",
+    credentials: "include",
+    cache: "no-store",
+  });
+  if (!jwtResponse.ok) throw new Error("identity_token_unavailable");
+  const jwtBody = (await jwtResponse.json().catch(() => null)) as { token?: string } | null;
+  const token = jwtBody?.token;
+  if (!token || token.split(".").length !== 3) throw new Error("identity_token_unavailable");
+  const response = await fetch("/api/auth/session", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ credential: token, returnTo: next }),
+  });
+  if (!response.ok) throw new Error("workspace_session_unavailable");
+  const body = (await response.json().catch(() => null)) as { returnTo?: string } | null;
+  return body?.returnTo || next || "/workspace";
+}
 
 function Unavailable({ title }: { title: string }) {
   return (
@@ -21,7 +48,7 @@ function BoundSessionBridge({
   client,
   next,
 }: {
-  client: NonNullable<ReturnType<typeof getNeonAuthClient>>;
+  client: NeonAuthClient;
   next?: string;
 }) {
   const router = useRouter();
@@ -39,29 +66,7 @@ function BoundSessionBridge({
     setFailed(false);
     void (async () => {
       try {
-        // The pinned SDK's getJWTToken() can return its cached session token.
-        // Request the JWT plugin's /token response explicitly and never send
-        // an opaque Better Auth session ID to the platform exchange.
-        const authUrl = neonAuthPublicUrl();
-        if (!authUrl) throw new Error("identity_url_unavailable");
-        const jwtResponse = await fetch(`${authUrl}/token`, {
-          method: "GET",
-          credentials: "include",
-          cache: "no-store",
-        });
-        if (!jwtResponse.ok) throw new Error("identity_token_unavailable");
-        const jwtBody = (await jwtResponse.json().catch(() => null)) as { token?: string } | null;
-        const token = jwtBody?.token;
-        if (!token || token.split(".").length !== 3) throw new Error("identity_token_unavailable");
-        const response = await fetch("/api/auth/session", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ credential: token, returnTo: next }),
-        });
-        if (!response.ok) throw new Error("workspace_session_unavailable");
-        const body = (await response.json().catch(() => null)) as { returnTo?: string } | null;
-        router.replace(body?.returnTo || next || "/workspace");
+        router.replace(await establishWorkspaceSession(next));
       } catch {
         started.current = false;
         setFailed(true);
@@ -83,6 +88,144 @@ function BoundSessionBridge({
   ) : null;
 }
 
+function NeonEmailSignUp({ client, next, initialEmail = "" }: {
+  client: NeonAuthClient;
+  next?: string;
+  initialEmail?: string;
+}) {
+  const router = useRouter();
+  const [stage, setStage] = useState<"details" | "verify" | "workspace">(initialEmail ? "verify" : "details");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState(initialEmail);
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  async function openWorkspace() {
+    router.replace(await establishWorkspaceSession(next));
+  }
+
+  async function signUp(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    setPending(true);
+    setError(null);
+    setNotice(null);
+    let created = false;
+    try {
+      const result = await client.auth.signUp.email({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+      });
+      if (result.error) throw new Error("signup_rejected");
+      created = true;
+      setPassword("");
+      if (result.data?.token) {
+        setStage("workspace");
+        await openWorkspace();
+      } else {
+        setStage("verify");
+        setNotice("We sent a verification code to your email.");
+      }
+    } catch {
+      setError(created
+        ? "Account created, but your workspace is unavailable. Try opening it again."
+        : "Could not create your account. Check the details and try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function verify(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    setPending(true);
+    setError(null);
+    setNotice(null);
+    let verified = false;
+    try {
+      const result = await client.auth.emailOtp.verifyEmail({ email: email.trim(), otp: code.trim() });
+      if (result.error || !result.data?.status) throw new Error("verification_rejected");
+      verified = true;
+      setCode("");
+      setStage("workspace");
+      await openWorkspace();
+    } catch {
+      setError(verified
+        ? "Email verified, but your workspace is unavailable. Try opening it again."
+        : "That code could not be verified. Check the code or send a new one.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function resendCode() {
+    if (pending) return;
+    setPending(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await client.auth.emailOtp.sendVerificationOtp({
+        email: email.trim(),
+        type: "email-verification",
+      });
+      if (result.error) throw new Error("resend_rejected");
+      setNotice("A new verification code was sent.");
+    } catch {
+      setError("Could not send a new code yet. Try again shortly.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const fieldClass = "mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm";
+  return (
+    <div className="space-y-4">
+      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+      {notice ? <p role="status" className="text-sm text-muted-foreground">{notice}</p> : null}
+      {stage === "details" ? (
+        <form className="space-y-4" onSubmit={(event) => void signUp(event)}>
+          <label className="block text-sm">Name
+            <input className={fieldClass} autoComplete="name" required value={name} onChange={(event) => setName(event.target.value)} />
+          </label>
+          <label className="block text-sm">Email
+            <input className={fieldClass} type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+          </label>
+          <label className="block text-sm">Password
+            <input className={fieldClass} type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
+          </label>
+          <button type="submit" disabled={pending} className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">
+            {pending ? "Creating account…" : "Create account"}
+          </button>
+        </form>
+      ) : null}
+      {stage === "verify" ? (
+        <form className="space-y-4" onSubmit={(event) => void verify(event)}>
+          <p className="text-sm text-muted-foreground">Enter the six-digit code sent to {email}.</p>
+          <label className="block text-sm">Verification code
+            <input className={fieldClass} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={(event) => setCode(event.target.value)} />
+          </label>
+          <button type="submit" disabled={pending} className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">
+            {pending ? "Verifying…" : "Verify email and continue"}
+          </button>
+          <button type="button" disabled={pending} className="text-sm text-primary underline disabled:opacity-60" onClick={() => void resendCode()}>
+            Send a new code
+          </button>
+        </form>
+      ) : null}
+      {stage === "workspace" ? (
+        <button type="button" disabled={pending} className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+          onClick={() => { setPending(true); setError(null); void openWorkspace().catch(() => setError("Your workspace is unavailable. Try again.")).finally(() => setPending(false)); }}>
+          {pending ? "Opening workspace…" : "Open workspace"}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 function SessionBridge({ next }: { next?: string }) {
   const client = getNeonAuthClient();
   if (!client) return null;
@@ -94,12 +237,20 @@ export function NeonAuthSignIn({ next, mode }: { next?: string; mode: "sign-in" 
   if (!neonAuthConfigured() || !client) {
     return <Unavailable title={mode === "sign-up" ? "Sign-up is temporarily unavailable" : "Sign-in is temporarily unavailable"} />;
   }
+  if (mode === "sign-up") return <NeonEmailSignUp client={client} next={next} />;
   return (
-    <NeonAuthUIProvider authClient={client.auth}>
+    <NeonAuthUIProvider authClient={client.auth} emailVerification={{ otp: true }}>
       <AuthView path={mode} />
       <SessionBridge next={next} />
     </NeonAuthUIProvider>
   );
+}
+
+export function NeonAuthVerifyEmail({ email, next }: { email: string; next?: string }) {
+  const client = getNeonAuthClient();
+  if (!neonAuthConfigured() || !client) return <Unavailable title="Email verification is temporarily unavailable" />;
+  if (!email) return <Unavailable title="A verification email is required" />;
+  return <NeonEmailSignUp client={client} next={next} initialEmail={email} />;
 }
 
 export function NeonAccountView() {

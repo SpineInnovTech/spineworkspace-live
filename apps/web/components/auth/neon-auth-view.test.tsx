@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import React from "react";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NeonAuthSignIn } from "./neon-auth-view";
 
 const authMock = vi.hoisted(() => ({
   session: null as null | { data: { user: { id: string }; session: { token: string } } },
   replace: vi.fn(),
+  signUpEmail: vi.fn(),
+  verifyEmail: vi.fn(),
+  sendVerificationOtp: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => {
@@ -20,7 +23,12 @@ vi.mock("@neondatabase/neon-js/auth/react/ui", () => ({
 }));
 vi.mock("@neondatabase/neon-js/ui/css", () => ({}));
 vi.mock("@/lib/auth/neon-client", () => {
-  const client = { auth: { useSession: () => authMock.session, signOut: vi.fn() } };
+  const client = { auth: {
+    useSession: () => authMock.session,
+    signOut: vi.fn(),
+    signUp: { email: authMock.signUpEmail },
+    emailOtp: { verifyEmail: authMock.verifyEmail, sendVerificationOtp: authMock.sendVerificationOtp },
+  } };
   return {
     neonAuthConfigured: () => Boolean(process.env.NEXT_PUBLIC_NEON_AUTH_URL),
     neonAuthPublicUrl: () => process.env.NEXT_PUBLIC_NEON_AUTH_URL || null,
@@ -32,6 +40,9 @@ afterEach(() => {
   cleanup();
   authMock.session = null;
   authMock.replace.mockReset();
+  authMock.signUpEmail.mockReset();
+  authMock.verifyEmail.mockReset();
+  authMock.sendVerificationOtp.mockReset();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -48,6 +59,40 @@ describe("Neon Auth sign-in", () => {
     vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
     render(<NeonAuthSignIn next="/workspace" mode="sign-in" />);
     expect(screen.getByText("Neon auth sign-in")).toBeTruthy();
+  });
+
+  it("signs up with email, verifies the code, and opens the requested workspace", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    authMock.signUpEmail.mockResolvedValue({ data: { user: { id: "person-1" }, token: null }, error: null });
+    authMock.verifyEmail.mockResolvedValue({ data: { status: true }, error: null });
+    const request = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ token: "header.payload.signature" }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ returnTo: "/workspace/sales" }) });
+    vi.stubGlobal("fetch", request);
+
+    render(<NeonAuthSignIn mode="sign-up" next="/workspace/sales" />);
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Test User" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "test@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "strong-password-123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+
+    await waitFor(() => expect(screen.getByText(/We sent a verification code/)).toBeTruthy());
+    expect(authMock.signUpEmail).toHaveBeenCalledWith({
+      name: "Test User",
+      email: "test@example.com",
+      password: "strong-password-123",
+    });
+    fireEvent.change(screen.getByLabelText("Verification code"), { target: { value: "123456" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify email and continue" }));
+
+    await waitFor(() => expect(authMock.replace).toHaveBeenCalledWith("/workspace/sales"));
+    expect(authMock.verifyEmail).toHaveBeenCalledWith({ email: "test@example.com", otp: "123456" });
+    expect(request).toHaveBeenNthCalledWith(1, "https://auth.example.test/neondb/auth/token", expect.objectContaining({
+      method: "GET", credentials: "include",
+    }));
+    expect(request).toHaveBeenNthCalledWith(2, "/api/auth/session", expect.objectContaining({
+      method: "POST", credentials: "same-origin",
+    }));
   });
 
   it("exchanges a signed JWT when the Better Auth session ID is opaque", async () => {
