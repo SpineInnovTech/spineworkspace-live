@@ -1,55 +1,31 @@
-# Public marketing and One Access auth funnel
+# Public marketing and app auth funnel
 
-**Status:** BINDING (operational)  
-**SSOT:** `config/public-sites.yaml`  
-**Related:** [`HOST-MAP.md`](./HOST-MAP.md), [`../canon/PLATFORM-URL-BINDINGS.md`](../canon/PLATFORM-URL-BINDINGS.md)
+**Status:** Source contract; production handoff awaits the paired frontend release.  
+**SSOT:** `config/public-sites.yaml` for public hosts; `apps/{marketing,web}/wrangler.jsonc` for frontend Worker routes.  
+**Related:** [HOST-MAP](./HOST-MAP.md), [platform URL bindings](../canon/PLATFORM-URL-BINDINGS.md).
 
-## Repos and deploys
+## Route ownership
 
-| Surface | Repository | Deploy | Hosts |
-| --- | --- | --- | --- |
-| Parent company marketing | `spineinnovlabs-marketing` (external) | Cloudflare Worker + static `out/` | `spineinnovlabs.spineworkspace.com` → `spineinnovlabs.com` |
-| Workspace public marketing | `spineworkspace-live` / `apps/marketing` | Pages / Worker | `spineworkspace.com`, `{lens}.spineworkspace.com` |
-| One Access (login/signup) | `spineworkspace-live` | **Target:** `apps/auth` on `auth.*` · **Product pages today:** `apps/web` (`/login`, `/signup`, `POST /api/auth/session`) |
-| Workspace shell | `spineworkspace-live` / `apps/web` (+ workbench BFF) | Pages / Worker | `app.spineworkspace.com` |
-
-InnovLabs mirrors `public-sites.yaml` as `config.yaml` and generates `lib/generated/site-urls.json` at build time. No runtime API between repos.
-
-## Visitor funnel
-
-1. **Discover** on InnovLabs or Workspace apex / lens door (static HTML).
-2. **Authenticate** on `auth.spineworkspace.com` — Descope flow `sign-up-or-in` (same flow for sign-in and sign-up).
-3. **Exchange session** on the app host — `POST /api/auth/session` validates the Descope JWT and sets httpOnly `iw_session`.
-4. **Work** on `app.spineworkspace.com` (and projection hosts after routing). Lens doors pass `return=` → `/workspace/my-work?projection=<lens>`.
-
-### Middleware (`apps/marketing`)
-
-- Apex: `/login`, `/signup` → `AUTH_ORIGIN` (302).
-- Lens: `/` = door UI; `/login` → `lensSignInUrl(label)`; `/workspace/*` → `SPINE_WORKSPACE_APP`.
-- `spineinnovlabs` subdomain → 404 (parent is another Worker).
-
-### InnovLabs Worker
-
-- `/login`, `/signup` → `AUTH_ORIGIN` (302).
-- `/onboarding` → auth login with `return=` → app onboarding welcome.
-- `/workspace` → `SPINE_WORKSPACE_APP`.
-- `/request-access` → `/contact?intent=access`.
-- Header “Sign in” → `${AUTH_ORIGIN}/login`.
-
-## Auth-host convergence checklist
-
-| Step | Owner | Notes |
+| Surface | Owner | Hosts |
 | --- | --- | --- |
-| DNS `auth.*` → One Access deploy | Ops | Gateway also attaches `auth.*` for OAuth/OIDC callbacks — separate from HTML UI. |
-| Dedicated `apps/auth` Pages/Worker target in CI | Platform | `PAGES_TARGET=auth` runs **build-only** (dry-run) until static/OpenNext output is wired. |
-| Session exchange on auth vs app | Product | **Implemented:** `auth.*` `/login` and `/signup` hand off to `app…/auth/callback#token=` → `POST /api/auth/session` on app. |
-| Marketing `return=` query param | Product | **Implemented:** `@spineworkspace/contracts` `pickReturnFromSearchParams` / `normalizeReturnTo` on web login, signup, and callback. |
-| `NEXT_PUBLIC_DESCOPE_PROJECT_ID` per lane | Ops | TEST gateway may use P3KIm; web build must match for that lane. |
-| Logout | Product | **Implemented:** workspace shell clears session (`clearSession` → `DELETE /api/auth/session`) and Descope logout when configured; redirects to `auth.*` login. |
+| Parent company marketing | External corporate deploy | `spineinnovtech.com` and corporate aliases |
+| Public product site and solution DomainDoors | `apps/marketing` | `spineworkspace.com`, `www`, and configured solution hosts |
+| Product sign-in, onboarding, and workbench | `apps/web` | `app.spineworkspace.com` and configured application hosts |
+| API/OAuth boundary | Gateway | `auth.spineworkspace.com`; this host does not serve product login HTML |
 
-## Navigation loop
+The production route transfer from web to marketing for solution hosts is managed by `scripts/release/frontend-routes.mjs` after both Workers are activated. Until then, the deployed custom-domain map may differ from the source contract.
 
-- `navigation.innovlabs_product_cta` → Workspace apex.
-- `navigation.workspace_footer_parent` → InnovLabs site URL (`url_rules.spine_innovlabs_site`).
+## Visitor journey
 
-Evidence for deploy wiring: `docs/evidence/2026-10-07/platform-url-bindings-p2-plan.md`.
+1. Open the product apex or a solution DomainDoor. A generic entry retains My Work; a known solution carries its projection in a bounded `next` path and `entry_domain` hint.
+2. Sign in or sign up on `app.spineworkspace.com/login` or `/signup` using Neon Auth. Marketing `/login`, `/signup`, and legacy apex `/auth/*` shortcuts route to the app. The legacy callback path remains `/auth/callback` on the app.
+3. The app obtains a signed Neon Auth JWT and posts it to `/api/auth/session`. The server verifies the credential, resolves membership through the Gateway, and sets the httpOnly platform session. A marketing hint grants no tenant or role.
+4. The app opens the requested authorized workbench. A new account passes through onboarding to save and verify its work profile before entry. An explicit workbench destination takes precedence over a conflicting source-page hint.
+
+The marketing Worker must never be bound to an application or auth host: it returns 404 if misrouted there, avoiding a redirect loop. A solution host's `/workspace/*` link forwards to the app with its entry hint.
+
+## Separate connection boundary
+
+The Gateway's `auth.*` API/OAuth routes and the MCP connector's host authorization are separate from the product's HTML login. Host discovery and invoking authorized capabilities need their own verification. The MCP connector still has Descope dependencies for browser consent and managed outbound connections; removing those is a separate release item.
+
+The external corporate marketing deploy has its own navigation and must be audited separately before claiming the cross-site corporate funnel is complete.
