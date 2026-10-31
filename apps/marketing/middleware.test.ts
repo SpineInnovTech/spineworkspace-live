@@ -165,12 +165,20 @@ describe("marketing middleware — refined content-master route estate", () => {
     expect(innovtechWww.status).toBe(404);
   });
 
-  it("redirects /auth and /app shortcuts to their respective origins", async () => {
-    const auth = await middleware(requestFor("spineworkspace.com", "/auth/login"));
-    expect(auth.status).toBe(302);
-    expect(auth.headers.get("location")).toBe("https://auth.spineworkspace.com/login");
+  it("sends legacy apex auth shortcuts to the app and keeps the bounded return", async () => {
+    for (const [path, destination] of [
+      ["/auth", "/login"],
+      ["/auth/login", "/login"],
+      ["/auth/signup", "/signup"],
+      ["/auth/sign-up", "/signup"],
+      ["/auth/callback", "/auth/callback"],
+    ]) {
+      const response = middleware(requestFor("spineworkspace.com", `${path}?next=%2Fworkspace%2Fwork%2Fsales%2Fdashboard`));
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toBe(`https://app.spineworkspace.com${destination}?next=%2Fworkspace%2Fwork%2Fsales%2Fdashboard`);
+    }
 
-    const app = await middleware(requestFor("spineworkspace.com", "/app/workspace/work"));
+    const app = middleware(requestFor("spineworkspace.com", "/app/workspace/work"));
     expect(app.status).toBe(302);
     expect(app.headers.get("location")).toBe("https://app.spineworkspace.com/workspace/work");
   });
@@ -186,13 +194,11 @@ describe("marketing middleware — refined content-master route estate", () => {
     expect(response.status).toBe(404);
   });
 
-  it("redirects common-control hosts when they hit marketing", async () => {
-    const auth = await middleware(requestFor("auth.spineworkspace.com", "/login"));
-    expect(auth.status).toBe(302);
-    expect(auth.headers.get("location")).toBe("https://auth.spineworkspace.com/login");
-
-    const app = await middleware(requestFor("app.spineworkspace.com", "/"));
-    expect(app.status).toBe(302);
-    expect(app.headers.get("location")).toBe("https://app.spineworkspace.com/");
+  it("fails closed instead of looping when marketing is bound to a dedicated host", () => {
+    for (const host of ["auth.spineworkspace.com", "app.spineworkspace.com", "onboarding.spineworkspace.com", "activation.spineworkspace.com"]) {
+      const response = middleware(requestFor(host, "/login"));
+      expect(response.status).toBe(404);
+      expect(response.headers.get("location")).toBeNull();
+    }
   });
 });
