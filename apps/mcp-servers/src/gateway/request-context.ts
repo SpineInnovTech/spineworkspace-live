@@ -496,6 +496,12 @@ function base64UrlToBytes(input: string): Uint8Array {
   return bytes;
 }
 
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  return buffer;
+}
+
 function base64UrlDecode(input: string): string {
   return new TextDecoder().decode(base64UrlToBytes(input));
 }
@@ -566,7 +572,7 @@ async function verifyWithJwks(
 
   const verifyAlg = alg === "ES256" ? { name: "ECDSA", hash: "SHA-256" } : algorithm;
 
-  return crypto.subtle.verify(verifyAlg, key, signature, new TextEncoder().encode(signingInput));
+  return crypto.subtle.verify(verifyAlg, key, toArrayBuffer(signature), new TextEncoder().encode(signingInput));
 }
 
 async function verifyJWT(
@@ -595,11 +601,11 @@ async function verifyJWT(
       valid = await crypto.subtle.verify(
         "HMAC",
         key,
-        signature,
+        toArrayBuffer(signature),
         new TextEncoder().encode(signingInput)
       );
     } else if ((header.alg === "ES256" || header.alg === "RS256") && env.JWKS_URL) {
-      // JWKS_URL may be a comma-separated list of issuers (Descope, Stack/Neon Auth, ...)
+      // JWKS_URL may be a comma-separated list of legacy issuers (Descope, Stack, ...)
       for (const jwksUrl of env.JWKS_URL.split(",")
         .map((u) => u.trim())
         .filter(Boolean)) {

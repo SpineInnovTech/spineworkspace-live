@@ -30,7 +30,7 @@ function membershipDb(rows: Array<{ id?: string; principal_id?: string | null; t
   }));
   const all = vi.fn(async () => ({ results: withPrincipal }));
   const bind = vi.fn(() => ({ all }));
-  const prepare = vi.fn(() => ({ bind }));
+  const prepare = vi.fn((_sql: string) => ({ bind }));
   return { db: { prepare } as unknown as D1Database, prepare, bind };
 }
 
