@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AuthView, AccountView, NeonAuthUIProvider } from "@neondatabase/neon-js/auth/react/ui";
 import "@neondatabase/neon-js/ui/css";
-import { getNeonAuthClient, neonAuthConfigured } from "@/lib/auth/neon-client";
+import { getNeonAuthClient, neonAuthConfigured, neonAuthPublicUrl } from "@/lib/auth/neon-client";
 
 function Unavailable({ title }: { title: string }) {
   return (
@@ -39,9 +39,19 @@ function BoundSessionBridge({
     setFailed(false);
     void (async () => {
       try {
-        // Better Auth's session.token is opaque. The gateway accepts only the
-        // signed Neon Auth JWT obtained through the client token API.
-        const token = await client.auth.getJWTToken();
+        // The pinned SDK's getJWTToken() can return its cached session token.
+        // Request the JWT plugin's /token response explicitly and never send
+        // an opaque Better Auth session ID to the platform exchange.
+        const authUrl = neonAuthPublicUrl();
+        if (!authUrl) throw new Error("identity_url_unavailable");
+        const jwtResponse = await fetch(`${authUrl}/token`, {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+        });
+        if (!jwtResponse.ok) throw new Error("identity_token_unavailable");
+        const jwtBody = (await jwtResponse.json().catch(() => null)) as { token?: string } | null;
+        const token = jwtBody?.token;
         if (!token || token.split(".").length !== 3) throw new Error("identity_token_unavailable");
         const response = await fetch("/api/auth/session", {
           method: "POST",
