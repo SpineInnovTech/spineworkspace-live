@@ -413,6 +413,13 @@ test("MCP gateway activation checks the exact Neon issuer and Gateway D1 members
   assert.doesNotThrow(() => assertMcpGatewaySourceBindings(mcp, gateway));
   assert.throws(() => assertMcpGatewaySourceBindings(mcp, wrongGateway), /inconsistent with Gateway/);
   assert.throws(() => assertMcpGatewayBindings(version, mcp, wrongGateway), /inconsistent with Gateway/);
+  const wrongIssuer = structuredClone(gateway);
+  wrongIssuer.env.prod.vars.NEON_AUTH_URL = "https://different.neonauth.example/neondb/auth";
+  assert.throws(() => assertMcpGatewaySourceBindings(mcp, wrongIssuer), /inconsistent with Gateway/);
+  assert.throws(() => assertMcpGatewayBindings(version, mcp, wrongIssuer), /inconsistent with Gateway/);
+  const trailingSlash = structuredClone(gateway);
+  trailingSlash.env.prod.vars.NEON_AUTH_URL += "/";
+  assert.doesNotThrow(() => assertMcpGatewaySourceBindings(mcp, trailingSlash));
 });
 
 test("MCP gateway preflight rejects missing or conflicting custom-domain ownership", () => {

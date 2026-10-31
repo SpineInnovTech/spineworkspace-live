@@ -5,14 +5,26 @@ import { cloudflareClient } from "./frontend-routes.mjs";
 
 const binding = (version, name) => version?.resources?.bindings?.find(item => item.name === name);
 
+function normalizedAuthUrl(value) {
+  let url;
+  try { url = new URL(value); }
+  catch { throw new Error("MCP gateway and Gateway require a valid Neon Auth issuer URL"); }
+  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash)
+    throw new Error("MCP gateway and Gateway require an HTTPS Neon Auth issuer without credentials or query");
+  return url.toString().replace(/\/+$/, "");
+}
+
 /** Check source bindings against the Gateway before any production mutation. */
 export function assertMcpGatewaySourceBindings(mcpConfig, gatewayConfig) {
   const mcpLane = mcpConfig?.env?.production;
   const gatewayLane = gatewayConfig?.env?.prod;
   const expectedAuthUrl = mcpLane?.vars?.NEON_AUTH_URL;
+  const gatewayAuthUrl = gatewayLane?.vars?.NEON_AUTH_URL;
   const expectedDb = mcpLane?.d1_databases?.find(item => item.binding === "DB")?.database_id;
   const gatewayDb = gatewayLane?.d1_databases?.find(item => item.binding === "DB")?.database_id;
-  if (!expectedAuthUrl || !expectedDb || !gatewayDb || expectedDb !== gatewayDb)
+  if (!expectedAuthUrl || !gatewayAuthUrl
+    || normalizedAuthUrl(expectedAuthUrl) !== normalizedAuthUrl(gatewayAuthUrl)
+    || !expectedDb || !gatewayDb || expectedDb !== gatewayDb)
     throw new Error("MCP gateway source membership store or Neon issuer is inconsistent with Gateway");
   return { expectedAuthUrl, expectedDb };
 }
