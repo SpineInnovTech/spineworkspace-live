@@ -15,10 +15,15 @@ describe("onboarding domain continuity", () => {
   ])("current return %s wins over an old cookie", (next, domain) => {
     expect(onboardingEntryDomain({}, stale, next)).toBe(domain);
   });
-  it("keeps an explicit current solution and recognizes the host hint", () => {
+  it("uses the explicit destination before a conflicting solution hint", () => {
     expect(
       onboardingEntryDomain({ solution: "content" }, stale, "/workspace/work/sales/dashboard")
+    ).toBe("sales");
+    expect(
+      onboardingEntryDomain({ solution: "content" }, stale, "/workspace/my-work")
     ).toBe("content");
+  });
+  it("recognizes a current host hint without a specified destination", () => {
     expect(
       onboardingEntryDomain(
         {},

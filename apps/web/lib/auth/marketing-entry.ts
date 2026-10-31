@@ -52,18 +52,20 @@ function resolveCanonicalMarketingDomain(rawHint: string | null): string | null 
   return Object.hasOwn(ENTRY_DOMAINS, mapped) ? mapped : null;
 }
 
-/** Keep a trusted in-app return path through both Descope flows. */
+/** Keep a trusted in-app return path through sign-in and sign-up. */
 export function resolveMarketingAuthEntry(params: URLSearchParams): MarketingAuthEntry {
   const requested = pickReturnFromSearchParams(params);
-  const hint = params.get("solution") ?? params.get("entry_domain") ?? params.get("domain")
-    ?? domainFromWorkspaceEntryPath(requested);
+  // An explicit workbench destination owns its projection; source-page hints
+  // can only supply a domain when the destination is generic or absent.
+  const pathDomain = domainFromWorkspaceEntryPath(requested);
+  const hint = pathDomain ?? params.get("solution") ?? params.get("entry_domain") ?? params.get("domain");
   const canonicalDomain = resolveCanonicalMarketingDomain(hint);
   const defaultView = canonicalDomain ? (ENTRY_DOMAINS[canonicalDomain] ?? "dashboard") : "dashboard";
   const fallback = canonicalDomain === "personal" ? "/workspace/personal/notes" : canonicalDomain
     ? `/workspace/work/${canonicalDomain}/${defaultView}`
     : "/workspace/my-work";
   let next = requested ?? fallback;
-  if (requested && canonicalDomain && !domainFromWorkspaceEntryPath(requested)) {
+  if (requested && canonicalDomain && !pathDomain) {
     const destination = new URL(requested, "https://workspace-entry.invalid");
     if (["/workspace", "/workspace/my-work"].includes(destination.pathname)) {
       // Session exchange carries only `next`; keep the solution inside it so
