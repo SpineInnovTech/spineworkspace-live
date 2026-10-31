@@ -143,7 +143,10 @@ async function requestNeonSessionJwt(input: {
     return { error: "sign_in_failed" };
   }
   if (!response.ok) return { error: "sign_in_failed" };
-  const body = await response.json().catch(() => null);
+  const body = await response.json().catch(() => null) as {
+    user?: { emailVerified?: boolean };
+    data?: { user?: { emailVerified?: boolean } };
+  } | null;
   const user = body?.user ?? body?.data?.user;
   if (!user || user.emailVerified !== true) return { error: "sign_in_failed" };
   const direct = readNeonAccessToken(body, response.headers);
@@ -1066,3 +1069,4 @@ function jsonError(status: number, error: string, error_description: string) {
     headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
   });
 }
+

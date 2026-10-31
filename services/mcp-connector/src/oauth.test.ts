@@ -327,7 +327,7 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
     fetchSpy.mockRestore();
     expect(res.status).toBe(401);
     const text = await res.text();
-    expect(text).toContain("signed-in workspace member");
+    expect(text).toContain("No active workspace membership");
   });
 
   it("availability metadata reports 'enabled' when public OAuth is active", async () => {
@@ -1045,3 +1045,4 @@ describe("G-18 browser-bound consent flow", () => {
     expect(res.status).toBe(400);
   });
 });
+
