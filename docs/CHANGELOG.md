@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-31 — Gate Neon sessions at MCP discovery
+
+- Verify managed Neon JWT identity against active D1 tenant membership, and expose only empty scoped discovery until a separate capability grant is verified. Deny Neon tool, resource, REST, upstream, direct connector and vault invocation without that grant; preserve legacy host paths.
+- Proof: focused MCP gateway suite 16/16 and targeted resolver TypeScript check passed. The original PR head passed CircleCI; the evidence follow-up needs its own gate. [Source evidence and release/rollback boundary](evidence/2026-10-31/mcp-gateway-neon-auth-boundary.md). No production deployment or live capability grant. Path: SPINE-AUTH → SPINE-CAP → SPINE-OPS.
+
 ## 2026-10-30 — Prove MCP consent with a Neon Auth session
 
 - The public OAuth consent tests now present a Neon Auth JWT and a mock JWKS. A bearer that does not verify still fails closed.
