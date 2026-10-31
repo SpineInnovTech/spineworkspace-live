@@ -2,7 +2,7 @@
 import React from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { NeonAuthSignIn } from "./neon-auth-view";
+import { NeonAuthRecovery, NeonAuthSignIn } from "./neon-auth-view";
 
 const authMock = vi.hoisted(() => ({
   session: null as null | { data: { user: { id: string }; session: { token: string } } },
@@ -78,6 +78,14 @@ describe("Neon Auth sign-in", () => {
     authMock.push.mockClear();
     act(() => authMock.navigate?.("/"));
     expect(authMock.push).not.toHaveBeenCalled();
+  });
+
+  it("provides recovery views and removes a reset token before returning to sign-in", () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    render(<NeonAuthRecovery mode="reset-password" next="/workspace/sales" />);
+    expect(screen.getByText("Neon auth reset-password")).toBeTruthy();
+    act(() => authMock.navigate?.("/auth/sign-in?token=single-use-secret"));
+    expect(authMock.push).toHaveBeenCalledWith("/login?next=%2Fworkspace%2Fsales");
   });
 
   it("signs up with email, verifies the code, and opens the requested workspace", async () => {

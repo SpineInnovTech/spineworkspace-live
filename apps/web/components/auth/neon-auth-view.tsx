@@ -268,6 +268,32 @@ export function NeonAuthVerifyEmail({ email, next }: { email: string; next?: str
   return <NeonEmailSignUp client={client} next={next} initialEmail={email} />;
 }
 
+export function NeonAuthRecovery({ next, mode }: { next?: string; mode: "forgot-password" | "reset-password" }) {
+  const router = useRouter();
+  const client = getNeonAuthClient();
+  if (!neonAuthConfigured() || !client) return <Unavailable title="Password recovery is temporarily unavailable" />;
+  return (
+    <NeonAuthUIProvider
+      authClient={client.auth}
+      baseURL={typeof window === "undefined" ? "" : window.location.origin}
+      navigate={(href) => {
+        const url = new URL(href, window.location.origin);
+        if (url.origin !== window.location.origin) return;
+        if (next) url.searchParams.set("next", next);
+        // A reset token is single use and must not be carried to the login page.
+        if (url.pathname === "/auth/sign-in") {
+          url.pathname = "/login";
+          url.searchParams.delete("token");
+        }
+        if (url.pathname === "/auth/sign-up") url.pathname = "/signup";
+        router.push(url.pathname + url.search + url.hash);
+      }}
+    >
+      <AuthView path={mode} />
+    </NeonAuthUIProvider>
+  );
+}
+
 export function NeonAccountView() {
   const client = getNeonAuthClient();
   if (!neonAuthConfigured() || !client) {
