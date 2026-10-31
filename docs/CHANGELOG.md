@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-31 — Validate MCP auth bindings in the protected CircleCI release
+
+- Register the public MCP gateway as a distinct release target after MCP connector and before Gateway/Web/Marketing. Validate source Neon issuer and D1 membership bindings before publication, verify active Worker bindings after deployment, and guard the existing public MCP custom-domain owner.
+- Record one CircleCI production-batch plan/RUNNING/FAILED/SUCCESS marker around the approved publisher. A failed rollback keeps the attempted target marked live; successful publication writes the exact Git tag and release receipt before SUCCESS.
+- Proof: local release-plan suite 71/71 with Wrangler 4.76.0 and 20 target configs; shell/Node syntax and focused command checks passed. Boundary: CircleCI gate, live Cloudflare inventory, publication and rollback are not yet verified. Evidence: docs/evidence/2026-10-31/circleci-production-auth-release.md. Path: SPINE-AUTH → SPINE-CAP → SPINE-OPS.
+
 ## 2026-10-31 — Gate Neon sessions at MCP discovery
 
 - Verify managed Neon JWT identity against active D1 tenant membership, and expose only empty scoped discovery until a separate capability grant is verified. Deny Neon tool, resource, REST, upstream, direct connector and vault invocation without that grant; preserve legacy host paths.
