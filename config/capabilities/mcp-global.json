@@ -799,23 +799,24 @@
       "type": "mcp",
       "transport": "http",
       "endpoint": "https://mcp.descope.com/mcp",
-      "state": "configured",
-      "activation": "on_demand",
+      "state": "disabled",
+      "activation": "dormant",
       "exposed_globally": false,
-      "discoverable": true,
+      "discoverable": false,
       "owner_plane": "spine-capability",
       "capabilities": [
         "identity.project.manage",
         "identity.user.manage"
       ],
-      "notes": "Platform identity capability \u2014 pending auth stack decision as canonical provider.",
+      "notes": "Historical host MCP only. Neon Auth verifies product identity; a separate authorized connection route is required for actions.",
       "binding_key": "descope",
       "connected_hosts": [
         "claude-code",
         "codex",
         "cursor",
         "windsurf"
-      ]
+      ],
+      "state_reason": "Retired as product identity after Neon Auth cutover; no authorization or invocation route."
     },
     {
       "id": "exa-code",
