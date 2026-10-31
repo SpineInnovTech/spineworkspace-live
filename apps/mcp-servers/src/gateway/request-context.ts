@@ -5,6 +5,12 @@
  * identity, organization, account, work, permissions, connected connectors.
  */
 
+import {
+  neonAuthBaseUrlFromEnv,
+  SQL_PRINCIPAL_MATCH,
+  verifyNeonAuthJwt,
+} from "@spineworkspace/types";
+
 export type SpineAccessProfile = "dev" | "customerzero" | "external";
 
 export function resolveAccessProfile(
@@ -65,6 +71,10 @@ export async function resolveRequestContext(
   env: {
     AUTH_SECRET?: string;
     JWKS_URL?: string;
+    NEON_AUTH_URL?: string;
+    NEON_AUTH_BASE_URL?: string;
+    /** Shared Gateway membership projection. Distinct from the optional EDGE_DB capability cache. */
+    DB?: D1Database;
     EDGE_DB?: D1Database;
     DATABASE_URL?: string;
     /** JSON map { "<jwt sub or email>": "<tenant_id>" } — per-principal tenant overrides. */
@@ -87,7 +97,7 @@ export async function resolveRequestContext(
     throw new Error("Invalid Authorization format");
   }
 
-  // Resolve identity from token (JWT works without D1; api keys/service tokens need it)
+  // Verify identity. Neon sessions also require active tenant membership below.
   const identity = await resolveIdentity(token, env);
 
   // Extract optional context hints from headers
@@ -98,7 +108,20 @@ export async function resolveRequestContext(
   const headerClientId = request.headers.get("x-client-id") ?? undefined;
 
   // Enforce JWT/token claim precedence for security:
-  const tenantId = identity.tenantId || headerTenantId || "spineworkspace";
+  let tenantId: string;
+  if (identity.authProvider === "neon-auth") {
+    const membership = await resolveNeonMembership(
+      identity.userId,
+      headerTenantId?.trim() || identity.tenantId,
+      env.DB
+    );
+    tenantId = membership.tenantId;
+    // Only the durable tenant membership can grant an application role.
+    identity.roles = [membership.role];
+  } else {
+    // Preserve the legacy host/API-key boundary until its separate migration.
+    tenantId = identity.tenantId || headerTenantId || "spineworkspace";
+  }
   const orgId = identity.orgId ?? headerOrgId;
   const clientId = headerClientId;
   const accountId = headerAccountId ?? identity.defaultAccountId;
@@ -170,11 +193,47 @@ interface ResolvedIdentity {
   sessionId?: string;
 }
 
+/**
+ * Managed Neon Auth JWTs carry identity, not tenant grants. Reuse the Gateway's
+ * active tenant_users projection; a caller's x-tenant-id is only a selection
+ * among memberships already held by this verified sub.
+ */
+async function resolveNeonMembership(
+  userId: string,
+  selectedTenantId: string | undefined,
+  db: D1Database | undefined
+): Promise<{ tenantId: string; role: string }> {
+  if (!db) throw new Error("Membership store unavailable");
+  const rows = await db
+    .prepare(
+      `SELECT id, principal_id, tenant_id, role FROM tenant_users
+       WHERE ${SQL_PRINCIPAL_MATCH} AND status = 'active'`
+    )
+    .bind(userId, userId)
+    .all<{ id?: string; principal_id?: string | null; tenant_id: string | null; role?: string | null }>();
+  const active = (rows.results ?? []).filter(
+    (row): row is { tenant_id: string; role?: string | null } =>
+      typeof row.tenant_id === "string" &&
+      row.tenant_id.length > 0 &&
+      // A legacy row id can match sub only until principal_id is explicitly
+      // linked. Never let a conflicting principal_id be overridden by id.
+      (row.principal_id === userId || (!row.principal_id && row.id === userId))
+  );
+  if (active.length === 0) throw new Error("No active tenant membership");
+  const selected = selectedTenantId
+    ? active.find((row) => row.tenant_id === selectedTenantId)
+    : active.length === 1 ? active[0] : undefined;
+  if (!selected) throw new Error("Tenant selection is not an active membership");
+  return { tenantId: selected.tenant_id, role: selected.role || "member" };
+}
+
 async function resolveIdentity(
   token: string,
   env: {
     AUTH_SECRET?: string;
     JWKS_URL?: string;
+    NEON_AUTH_URL?: string;
+    NEON_AUTH_BASE_URL?: string;
     EDGE_DB?: D1Database;
     TENANT_OVERRIDES?: string;
     DESCOPE_PROJECT_ID?: string;
@@ -230,8 +289,34 @@ async function resolveIdentity(
     };
   }
 
+  const neonBaseUrl = neonAuthBaseUrlFromEnv(env);
+  if (neonBaseUrl && token.split(".").length === 3) {
+    const claims = await verifyNeonAuthJwt(token, neonBaseUrl);
+    if (claims) {
+      return {
+        userId: claims.sub,
+        tenantId: claims.tenantId ?? "",
+        roles: [],
+        permissions: [],
+        authMethod: "oauth",
+        authProvider: "neon-auth",
+      };
+    }
+    // Do not let a malformed or expired Neon session fall through to legacy
+    // JWKS validation if another issuer's key happens to accept its signature.
+    try {
+      const raw = JSON.parse(base64UrlDecode(token.split(".")[1])) as { iss?: unknown };
+      const issuer = raw.iss;
+      if (issuer === neonBaseUrl || issuer === new URL(neonBaseUrl).origin) {
+        throw new Error("Invalid Neon Auth token");
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message === "Invalid Neon Auth token") throw error;
+    }
+  }
+
   // Otherwise, treat as OAuth JWT — HS256 service tokens via AUTH_SECRET,
-  // asymmetric user tokens (Stack/Neon Auth, Descope) via JWKS_URL.
+  // asymmetric legacy user tokens (Stack, Descope) via JWKS_URL.
   let payload = await verifyJWT(token, env);
   let viaAccessKey = false;
 
@@ -542,3 +627,4 @@ async function verifyJWT(
     return null;
   }
 }
+
