@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
-import { frontendReleaseMessage, uploadedFrontendVersion } from "./frontend-version.mjs";
+import { assertFrontendVersionBindings, frontendReleaseMessage, uploadedFrontendVersion } from "./frontend-version.mjs";
 
 test("activation selects only the version uploaded for the immutable candidate", () => {
   const sha = "a".repeat(40), tag = "release-attempt";
@@ -13,6 +13,24 @@ test("activation selects only the version uploaded for the immutable candidate",
   assert.equal(uploadedFrontendVersion({items:[version]}, tag, sha), version.id);
   for (const items of [[], [version,version], [{...version,id:"invalid"}], [{...version,annotations:{"workers/tag":tag,"workers/message":"other commit"}}]])
     assert.throws(() => uploadedFrontendVersion({items}, tag, sha));
+});
+
+test("uploaded frontend versions carry the auth and route bindings before activation", () => {
+  const bindings = [
+    {name:"GATEWAY",type:"service"},
+    {name:"PROJECTION_CANVAS",type:"service"},
+    {name:"IW_ONBOARDING_SECRET",type:"secret_text"},
+    {name:"NEON_AUTH_URL",type:"plain_text"},
+    {name:"NEXT_PUBLIC_NEON_AUTH_URL",type:"plain_text"},
+  ];
+  assert.doesNotThrow(() => assertFrontendVersionBindings("web", {resources:{bindings}}));
+  for (const binding of bindings) {
+    const without = bindings.filter(item => item.name !== binding.name);
+    assert.throws(() => assertFrontendVersionBindings("web", {resources:{bindings:without}}), new RegExp(binding.name));
+  }
+  assert.throws(() => assertFrontendVersionBindings("web", {resources:{bindings:[...bindings.slice(0,-1),{name:"NEXT_PUBLIC_NEON_AUTH_URL",type:"secret_text"}]}}), /NEXT_PUBLIC_NEON_AUTH_URL/);
+  assert.doesNotThrow(() => assertFrontendVersionBindings("marketing", {resources:{bindings:[{name:"WEB_APP_URL",type:"plain_text"}]}}));
+  assert.throws(() => assertFrontendVersionBindings("marketing", {resources:{bindings:[]}}), /WEB_APP_URL/);
 });
 
 test("release annotations reject non-SHA shell input", () => {
