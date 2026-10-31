@@ -33,13 +33,11 @@ async function establishWorkspaceSession(next?: string): Promise<string> {
   return body?.returnTo || next || "/workspace";
 }
 
-function Unavailable({ title }: { title: string }) {
+function Unavailable({ title, message = "The identity provider is not configured for this environment. No workspace session has been created." }: { title: string; message?: string }) {
   return (
     <div role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-5">
       <h1 className="font-semibold text-foreground">{title}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        The identity provider is not configured for this environment. No workspace session has been created.
-      </p>
+      <p className="mt-2 text-sm text-muted-foreground">{message}</p>
     </div>
   );
 }
@@ -114,14 +112,18 @@ function NeonEmailSignUp({ client, next, initialEmail = "" }: {
     setError(null);
     setNotice(null);
     let created = false;
+    const signupEmail = email.trim();
     try {
       const result = await client.auth.signUp.email({
         name: name.trim(),
-        email: email.trim(),
+        email: signupEmail,
         password,
       });
       if (result.error) throw new Error("signup_rejected");
       created = true;
+      // Keep verification tied to the account that received this code even if
+      // the input changed while the signup request was in flight.
+      setEmail(signupEmail);
       setPassword("");
       if (result.data?.token) {
         setStage("workspace");
@@ -192,7 +194,7 @@ function NeonEmailSignUp({ client, next, initialEmail = "" }: {
             <input className={fieldClass} autoComplete="name" required value={name} onChange={(event) => setName(event.target.value)} />
           </label>
           <label className="block text-sm">Email
-            <input className={fieldClass} type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            <input className={fieldClass} type="email" autoComplete="email" required disabled={pending} value={email} onChange={(event) => setEmail(event.target.value)} />
           </label>
           <label className="block text-sm">Password
             <input className={fieldClass} type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
@@ -264,7 +266,7 @@ export function NeonAuthSignIn({ next, mode }: { next?: string; mode: "sign-in" 
 export function NeonAuthVerifyEmail({ email, next }: { email: string; next?: string }) {
   const client = getNeonAuthClient();
   if (!neonAuthConfigured() || !client) return <Unavailable title="Email verification is temporarily unavailable" />;
-  if (!email) return <Unavailable title="A verification email is required" />;
+  if (!email) return <Unavailable title="A verification email is required" message="Open the verification link from sign-in or return to sign-in and enter your email." />;
   return <NeonEmailSignUp client={client} next={next} initialEmail={email} />;
 }
 
@@ -272,10 +274,15 @@ export function NeonAuthRecovery({ next, mode }: { next?: string; mode: "forgot-
   const router = useRouter();
   const client = getNeonAuthClient();
   if (!neonAuthConfigured() || !client) return <Unavailable title="Password recovery is temporarily unavailable" />;
+  // The pinned ForgotPasswordForm builds redirectTo from this view path.
+  // Better Auth appends its reset token with URLSearchParams, retaining next.
   return (
     <NeonAuthUIProvider
       authClient={client.auth}
       baseURL={typeof window === "undefined" ? "" : window.location.origin}
+      viewPaths={mode === "forgot-password" && next
+        ? { RESET_PASSWORD: `reset-password?next=${encodeURIComponent(next)}` }
+        : undefined}
       navigate={(href) => {
         const url = new URL(href, window.location.origin);
         if (url.origin !== window.location.origin) return;
