@@ -23,6 +23,7 @@ fail() { echo "RELEASE BLOCKED: $*" >&2; exit 1; }
 config_for() {
   case "$1" in
     web|marketing) echo "apps/$1/wrangler.jsonc" ;;
+    mcp-gateway) echo "apps/mcp-servers/wrangler.toml" ;;
     *) echo "services/$1/wrangler.toml" ;;
   esac
 }
@@ -33,25 +34,36 @@ verify_live() {
       https://gateway.spineworkspace.com/health >/dev/null
   elif [[ "$1" == web || "$1" == marketing ]]; then
     node scripts/circleci/frontend-smoke.mjs "$1" prod
+  elif [[ "$1" == mcp-gateway ]]; then
+    curl --fail --silent --show-error --retry 5 --retry-delay 3 --max-time 20 \
+      https://mcp-gateway.spineworkspace.com/health | \
+      node -e 'let body="";process.stdin.on("data",chunk=>body+=chunk).on("end",()=>{const result=JSON.parse(body);if(result.status!=="healthy"||result.service!=="spine-mcp-gateway")process.exit(1)})'
   fi
+}
+
+deployment_env() {
+  if [[ "$1" == mcp-gateway ]]; then echo production; else echo prod; fi
 }
 
 rollback_service() {
   local service="$1" version="${2:-}"
-  local config
+  local config env
   config="$(config_for "$service")"
+  env="$(deployment_env "$service")"
   if [[ -n "$version" ]]; then
-    pnpm exec wrangler rollback "$version" -c "$config" --env prod --yes
+    pnpm exec wrangler rollback "$version" -c "$config" --env "$env" --yes
   else
-    pnpm exec wrangler rollback -c "$config" --env prod --yes
+    pnpm exec wrangler rollback -c "$config" --env "$env" --yes
   fi
 }
 
 worker_name() {
   local service="$1"
   if [[ "$service" == web || "$service" == marketing ]]; then echo "spineworkspace-$service"; return; fi
-  awk '
-    /^\[env\.prod\][[:space:]]*$/ { in_prod=1; next }
+  local env
+  env="$(deployment_env "$service")"
+  awk -v lane="$env" '
+    $0 ~ "^\\[env\\." lane "\\][[:space:]]*$" { in_prod=1; next }
     in_prod && /^\[/ { exit }
     in_prod && $1 == "name" { gsub(/"/, "", $3); print $3; exit }
   ' "$(config_for "$service")"
@@ -160,6 +172,10 @@ for service in "${TARGETS[@]}"; do
     context-fetch)
       bash scripts/cloudflare-workers-build.sh context-fetch prod build
       ;;
+    mcp-gateway)
+      pnpm --filter spine-mcp-gateway test
+      pnpm exec wrangler deploy -c apps/mcp-servers/wrangler.toml --env production --keep-vars --dry-run
+      ;;
     *)
       pnpm exec turbo run build --filter="./services/$service..."
       pnpm run release:check -- --environment prod --service "$service"
@@ -247,6 +263,9 @@ for service in "${TARGETS[@]}"; do
     context-fetch)
       pnpm exec wrangler deploy -c services/context-fetch/wrangler.toml --env prod --keep-vars
       ;;
+    mcp-gateway)
+      pnpm exec wrangler deploy -c apps/mcp-servers/wrangler.toml --env production --keep-vars
+      ;;
     *)
       pnpm run release:deploy -- --environment prod --service "$service" --confirm-production
       ;;
@@ -254,6 +273,8 @@ for service in "${TARGETS[@]}"; do
   # The Gateway health route can succeed without its Neon Auth issuer.
   if [[ "$service" == gateway ]]; then
     node scripts/release/gateway-version.mjs "$(active_version gateway)"
+  elif [[ "$service" == mcp-gateway ]]; then
+    node scripts/release/mcp-gateway-version.mjs "$(active_version mcp-gateway)"
   fi
   # Solution doors cannot be checked until both compatible frontends own their routes.
   if [[ "$service" != marketing ]]; then verify_live "$service"; fi
@@ -295,7 +316,7 @@ const deployments = targets.map((s) => ({
   service: s,
   previousVersionId: prevVersions[s] || null,
   deployedVersionId: depVersions[s] || null,
-  liveSmokeCheck: ["gateway", "web", "marketing"].includes(s) ? "PASS" : "NOT_RUN",
+  liveSmokeCheck: ["gateway", "mcp-gateway", "web", "marketing"].includes(s) ? "PASS" : "NOT_RUN",
 }));
 
 const rollbackManifest = {};

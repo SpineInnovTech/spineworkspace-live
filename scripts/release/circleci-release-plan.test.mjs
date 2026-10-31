@@ -14,6 +14,7 @@ import {
   readReleaseTargetConfigs,
   validateReleaseTargetConfigs,
 } from "./circleci-release-plan.mjs";
+import { assertMcpGatewayBindings } from "./mcp-gateway-version.mjs";
 
 describe("circleci-release-plan", () => {
   test("a documentation-only change does not rebuild or deploy", () => {
@@ -41,6 +42,11 @@ describe("circleci-release-plan", () => {
 
   test("web-only changes do not trigger backend deploys", () => {
     assert.deepEqual(selectTargets(["apps/web/app/page.tsx"]), ["web"]);
+  });
+
+  test("public MCP gateway source selects its own Worker, separate from internal mcp-pool", () => {
+    assert.deepEqual(selectTargets(["apps/mcp-servers/src/index.ts"]), ["mcp-gateway"]);
+    assert.deepEqual(selectTargets(["services/mcp-pool/src/index.ts"]), ["mcp-pool"]);
   });
 
   test("marketing changes select marketing and shared frontend changes retain both apps", () => {
@@ -148,6 +154,10 @@ test("backend and frontend targets resolve to their actual config types", () => 
     type: "backend",
     config: "services/signals/wrangler.toml",
   });
+  assert.deepEqual(releaseTarget("mcp-gateway"), {
+    type: "backend",
+    config: "apps/mcp-servers/wrangler.toml",
+  });
   assert.deepEqual(releaseTarget("marketing"), {
     type: "frontend",
     config: "apps/marketing/wrangler.jsonc",
@@ -164,6 +174,7 @@ test("every selected inventory target has explicit, distinct TEST and prod ident
   assert.deepEqual(validateReleaseTargetConfigs(configs, "test"), []);
   assert.deepEqual(validateReleaseTargetConfigs(configs, "prod"), []);
   assert.equal(configs.signals.env.prod.name, "spineworkspace-signals");
+  assert.equal(configs["mcp-gateway"].env.production.name, "spineworkspace-mcp-gateway");
 });
 
 test("legacy production table or root name cannot substitute for env.prod", () => {
@@ -336,6 +347,8 @@ name = "spineworkspace-signals"
 test("on-demand targets are bounded, explicit and coordinate frontend ownership", () => {
   assert.deepEqual(explicitReleaseTargets("marketing,web"), ["web", "marketing"]);
   assert.deepEqual(explicitReleaseTargets("gateway,spine"), ["spine", "gateway"]);
+  assert.deepEqual(explicitReleaseTargets("marketing,web,gateway,mcp-gateway,mcp-connector"),
+    ["mcp-connector", "mcp-gateway", "gateway", "web", "marketing"]);
   for (const invalid of ["", "unknown", "web", "marketing", "gateway,gateway", "gateway,", "../web"]) {
     assert.throws(() => explicitReleaseTargets(invalid));
   }
@@ -361,4 +374,58 @@ test("an explicitly null lane entrypoint cannot inherit a valid root main", () =
   assert.deepEqual(validateReleaseTargetConfigs({ signals: config }, "prod"), [
     "signals: missing Worker entry point",
   ]);
+});
+
+
+test("MCP gateway planner refuses a production version without Neon and D1 membership bindings", () => {
+  const config = readReleaseTargetConfigs(["mcp-gateway"], root)["mcp-gateway"];
+  const missingIssuer = structuredClone(config);
+  delete missingIssuer.env.production.vars.NEON_AUTH_URL;
+  assert.ok(validateReleaseTargetConfigs({ "mcp-gateway": missingIssuer }, "prod")
+    .includes("mcp-gateway: missing production Neon Auth issuer"));
+  const missingDb = structuredClone(config);
+  missingDb.env.production.d1_databases = [];
+  assert.ok(validateReleaseTargetConfigs({ "mcp-gateway": missingDb }, "prod")
+    .includes("mcp-gateway: missing production D1 membership binding"));
+});
+
+
+test("MCP gateway activation checks the exact Neon issuer and Gateway D1 membership store", () => {
+  const configs = readReleaseTargetConfigs(["mcp-gateway", "gateway"], root);
+  const mcp = configs["mcp-gateway"], gateway = configs.gateway;
+  const expectedAuth = mcp.env.production.vars.NEON_AUTH_URL;
+  const expectedDb = mcp.env.production.d1_databases.find(item => item.binding === "DB").database_id;
+  const version = { resources: { bindings: [
+    { name: "NEON_AUTH_URL", type: "plain_text", text: expectedAuth },
+    { name: "DB", type: "d1", database_id: expectedDb },
+  ] } };
+  assert.doesNotThrow(() => assertMcpGatewayBindings(version, mcp, gateway));
+  assert.throws(() => assertMcpGatewayBindings(
+    { resources: { bindings: version.resources.bindings.filter(item => item.name !== "NEON_AUTH_URL") } }, mcp, gateway), /NEON_AUTH_URL/);
+  assert.throws(() => assertMcpGatewayBindings(
+    { resources: { bindings: [version.resources.bindings[0], { name: "DB", type: "d1", database_id: "wrong" }] } }, mcp, gateway), /DB membership/);
+  const wrongGateway = structuredClone(gateway);
+  wrongGateway.env.prod.d1_databases.find(item => item.binding === "DB").database_id = "another-database";
+  assert.throws(() => assertMcpGatewayBindings(version, mcp, wrongGateway), /inconsistent with Gateway/);
+});
+
+
+test("public MCP gateway rollback uses the saved version and production Wrangler lane", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "mcp-release-rollback-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const functions = source.slice(source.indexOf("config_for() {"), source.indexOf("active_version() {"));
+  assert.ok(functions.includes("rollback_service()"));
+  const bin = join(directory, "bin");
+  await mkdir(bin);
+  await writeFile(join(bin, "pnpm"), "#!/bin/sh\nprintf \"%s\\n\" \"$*\" > \"$RELEASE_CALLS\"\n", { mode: 0o700 });
+  const calls = join(directory, "calls.txt");
+  const result = spawnSync("/bin/bash", ["-c",
+    `${functions}\ntest "$(worker_name mcp-gateway)" = spineworkspace-mcp-gateway\nrollback_service mcp-gateway 12345678-1234-1234-1234-123456789012`], {
+    cwd: root, encoding: "utf8",
+    env: { PATH: bin + ":/usr/bin:/bin", RELEASE_CALLS: calls },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal((await readFile(calls, "utf8")).trim(),
+    "exec wrangler rollback 12345678-1234-1234-1234-123456789012 -c apps/mcp-servers/wrangler.toml --env production --yes");
 });
