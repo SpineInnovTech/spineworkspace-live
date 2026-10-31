@@ -62,9 +62,16 @@ describe("marketing domain auth entry", () => {
     expect(crossAuthLink("signup", entry)).not.toContain("entry_domain");
   });
 
-  it("preserves an explicit workspace projection instead of replacing it with a source-page hint", () => {
-    for (const next of ["/workspace/my-work?projection=finance", "/workspace/work/legal/dashboard?filter=mine"])
-      expect(resolveMarketingAuthEntry(new URLSearchParams({next, entry_domain:"sales"})).next).toBe(next);
+  it("keeps an explicit workspace projection and its domain through both auth links", () => {
+    for (const [next, domain] of [
+      ["/workspace/my-work?projection=finance", "finance"],
+      ["/workspace/work/legal/dashboard?filter=mine", "legal"],
+    ]) {
+      const entry = resolveMarketingAuthEntry(new URLSearchParams({next, entry_domain:"sales"}));
+      expect(entry).toEqual({next, entryDomain: domain});
+      const crossLink = new URL(crossAuthLink("signup", entry), "https://app.spineworkspace.com");
+      expect(resolveMarketingAuthEntry(crossLink.searchParams)).toEqual(entry);
+    }
   });
 
   it.each([
