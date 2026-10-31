@@ -175,6 +175,9 @@ node scripts/check-evidence.mjs
 
 for service in "${TARGETS[@]}"; do
   echo "BUILD + PREFLIGHT $service"
+  if [[ "$service" == mcp-connector ]]; then
+    node scripts/release/mcp-connector-version.mjs source
+  fi
   case "$service" in
     web|marketing)
       if [[ "$service" == marketing ]]; then pnpm --filter @spineworkspace/marketing test; fi
@@ -315,6 +318,8 @@ for service in "${TARGETS[@]}"; do
     node scripts/release/gateway-version.mjs "$(active_version gateway)"
   elif [[ "$service" == mcp-gateway ]]; then
     node scripts/release/mcp-gateway-version.mjs "$(active_version mcp-gateway)"
+  elif [[ "$service" == mcp-connector ]]; then
+    node scripts/release/mcp-connector-version.mjs "$(active_version mcp-connector)"
   fi
   # Solution doors cannot be checked until both compatible frontends own their routes.
   if [[ "$service" != marketing ]]; then verify_live "$service"; fi
@@ -357,6 +362,7 @@ const deployments = targets.map((s) => ({
   previousVersionId: prevVersions[s] || null,
   deployedVersionId: depVersions[s] || null,
   liveSmokeCheck: ["gateway", "mcp-gateway", "web", "marketing"].includes(s) ? "PASS" : "NOT_RUN",
+  bindingCheck: ["gateway", "mcp-gateway", "mcp-connector"].includes(s) ? "PASS" : "NOT_RUN",
 }));
 
 const rollbackManifest = {};

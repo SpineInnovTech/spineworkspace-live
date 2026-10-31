@@ -19,6 +19,10 @@ import {
   assertMcpGatewayDomain,
   assertMcpGatewaySourceBindings,
 } from "./mcp-gateway-version.mjs";
+import {
+  assertMcpConnectorBindings,
+  assertMcpConnectorSourceBindings,
+} from "./mcp-connector-version.mjs";
 
 describe("circleci-release-plan", () => {
   test("a documentation-only change does not rebuild or deploy", () => {
@@ -435,6 +439,59 @@ test("MCP gateway preflight rejects missing or conflicting custom-domain ownersh
   const wrongRoute = structuredClone(mcp);
   wrongRoute.env.production.routes[0].pattern = "gateway.spineworkspace.com";
   assert.throws(() => assertMcpGatewayDomain([owner], wrongRoute), /does not match/);
+});
+
+test("MCP connector source and active version require Gateway's exact Neon issuer and D1 store", () => {
+  const configs = readReleaseTargetConfigs(["mcp-connector", "gateway"], root);
+  const connector = configs["mcp-connector"], gateway = configs.gateway;
+  const issuer = connector.env.prod.vars.NEON_AUTH_URL;
+  const db = connector.env.prod.d1_databases.find(item => item.binding === "DB").database_id;
+  const version = { resources: { bindings: [
+    { name: "NEON_AUTH_URL", type: "plain_text", text: issuer },
+    { name: "DB", type: "d1", database_id: db },
+  ] } };
+  assert.doesNotThrow(() => assertMcpConnectorSourceBindings(connector, gateway));
+  assert.doesNotThrow(() => assertMcpConnectorBindings(version, connector, gateway));
+  const wrongIssuer = structuredClone(gateway);
+  wrongIssuer.env.prod.vars.NEON_AUTH_URL = "https://different.neonauth.example/neondb/auth";
+  assert.throws(() => assertMcpConnectorSourceBindings(connector, wrongIssuer), /inconsistent with Gateway/);
+  const wrongDb = structuredClone(gateway);
+  wrongDb.env.prod.d1_databases.find(item => item.binding === "DB").database_id = "different-db";
+  assert.throws(() => assertMcpConnectorSourceBindings(connector, wrongDb), /inconsistent with Gateway/);
+  assert.throws(() => assertMcpConnectorBindings(
+    { resources: { bindings: version.resources.bindings.slice(1) } }, connector, gateway), /NEON_AUTH_URL/);
+  assert.throws(() => assertMcpConnectorBindings(
+    { resources: { bindings: [version.resources.bindings[0], { name: "DB", type: "d1", database_id: "wrong" }] } }, connector, gateway), /DB membership/);
+});
+
+test("MCP connector binding source check runs before its generic dry-run", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "mcp-connector-preflight-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const bin = join(directory, "bin");
+  await mkdir(bin);
+  for (const command of ["node", "pnpm"]) {
+    await writeFile(join(bin, command),
+      `#!/bin/sh\nprintf '${command} %s\\n' "$*" >> "$RELEASE_CALLS"\n`, { mode: 0o700 });
+  }
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const start = source.indexOf('for service in "${TARGETS[@]}"; do\n  echo "BUILD + PREFLIGHT');
+  const end = source.indexOf("\ndone", start) + 5;
+  assert.ok(start >= 0 && end > start);
+  const calls = join(directory, "calls.txt");
+  const result = spawnSync("/bin/bash", ["-c", `set -e\nTARGETS=(mcp-connector)\n${source.slice(start, end)}`], {
+    cwd: root, encoding: "utf8", env: { PATH: bin + ":/usr/bin:/bin", RELEASE_CALLS: calls },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual((await readFile(calls, "utf8")).trim().split("\n"), [
+    "node scripts/release/mcp-connector-version.mjs source",
+    "pnpm exec turbo run build --filter=./services/mcp-connector...",
+    "pnpm run release:check -- --environment prod --service mcp-connector",
+    "pnpm run release:deploy -- --environment prod --service mcp-connector --dry-run",
+  ]);
+  assert.ok(source.indexOf('node scripts/release/mcp-connector-version.mjs "$(active_version mcp-connector)"')
+    < source.indexOf('pnpm run release:verify'));
+  assert.match(source, /liveSmokeCheck: \["gateway", "mcp-gateway", "web", "marketing"\]/);
+  assert.match(source, /bindingCheck: \["gateway", "mcp-gateway", "mcp-connector"\]/);
 });
 
 test("MCP gateway preflight checks ownership, typecheck, tests and dry-run in order", async (t) => {

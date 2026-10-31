@@ -2,7 +2,7 @@
  * GENERATED FILE — do not edit. Regenerate with:
  *   node scripts/generate-mcp-routes.mjs
  * Source: config/capabilities/mcp-global.json (2026-09-18.freeze)
- * 48 proxiable HTTP upstreams, 42 skipped.
+ * 47 proxiable HTTP upstreams, 43 skipped.
  */
 export interface UpstreamRoute {
   endpoint: string;
@@ -92,10 +92,6 @@ export const UPSTREAM_ROUTES: Record<string, UpstreamRoute> = {
   },
   "customer-io": {
     "endpoint": "https://mcp.customer.io/mcp",
-    "headers": {}
-  },
-  "descope": {
-    "endpoint": "https://mcp.descope.com/mcp",
     "headers": {}
   },
   "exa-code": {
