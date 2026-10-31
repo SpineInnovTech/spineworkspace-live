@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-31 — Gate Neon sessions at MCP discovery
+
+- Verify managed Neon JWT identity against active D1 tenant membership, and expose only empty scoped discovery until a separate capability grant is verified. Deny Neon tool, resource, REST, upstream, direct connector and vault invocation without that grant; preserve legacy host paths.
+- Proof: focused MCP gateway suite 16/16 and targeted resolver TypeScript check passed. The original PR head passed CircleCI; the evidence follow-up needs its own gate. [Source evidence and release/rollback boundary](evidence/2026-10-31/mcp-gateway-neon-auth-boundary.md). No production deployment or live capability grant. Path: SPINE-AUTH → SPINE-CAP → SPINE-OPS.
+
 ## 2026-10-31 — Retire inactive Descope Web connection surfaces
 
 - Web stops injecting its unused Descope identity configuration and removes the unused Next.js SDK. The legacy Descope connection and callback endpoints now return HTTP 410 instead of a success response that never persisted a connection. The Gateway host access-key and outbound provider-token paths remain separate.
