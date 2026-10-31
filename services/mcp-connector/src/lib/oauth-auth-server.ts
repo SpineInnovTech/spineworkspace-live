@@ -692,7 +692,7 @@ export async function handleAuthorizeConfirm(
       }
       const neonClaims = await verifyNeonAuthJwt(sessionToken, neonAuthUrl);
       const membership = neonClaims
-        ? await activeNeonMembership(env, neonClaims.sub, client.tenant_id || neonClaims.tenantId)
+        ? await activeNeonMembership(env, neonClaims.sub, neonClaims.tenantId || client.tenant_id)
         : null;
       if (!membership) {
         return new Response(
