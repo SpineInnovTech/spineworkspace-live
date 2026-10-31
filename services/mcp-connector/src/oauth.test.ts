@@ -552,7 +552,7 @@ describe("Consent chain E2E — session-bound authorization", () => {
           ),
           all: vi.fn(async () =>
             sql.includes("FROM tenant_users") && binds[0] === "U_db_member"
-              ? { results: [{ tenant_id: "iw-customer-zero" }] }
+              ? { results: [{ user_id: "U_db_member", tenant_id: "iw-customer-zero", role: "member" }] }
               : { results: [] }
           ),
           run: vi.fn(async () => ({})),
@@ -561,6 +561,42 @@ describe("Consent chain E2E — session-bound authorization", () => {
     } as any;
     const env = e2eEnv({ DB: dbWithMembership });
     expect((await confirm(env, jwt)).status).toBe(302);
+  });
+
+  it("302 — reuses an unambiguous active membership by verified email", async () => {
+    const jwt = await makeSessionJwt({ sub: "U_neon_migrated", email: "member@example.com", dct: undefined, tenants: {} });
+    const dbWithMigratedMembership = {
+      prepare: vi.fn((sql: string) => ({
+        bind: vi.fn((...binds: unknown[]) => ({
+          first: vi.fn(async () =>
+            sql.includes("oauth_clients") && binds[0] === clientRow.client_id ? clientRow : null
+          ),
+          all: vi.fn(async () =>
+            sql.includes("FROM tenant_users") && binds[0] === "member@example.com"
+              ? { results: [{ user_id: "U_previous", tenant_id: "iw-customer-zero", role: "Member" }] }
+              : { results: [] }
+          ),
+        })),
+      })),
+    } as any;
+    expect((await confirm(e2eEnv({ DB: dbWithMigratedMembership }), jwt)).status).toBe(302);
+  });
+
+  it("401 — an inactive identity reference cannot acquire a fresh tenant", async () => {
+    const jwt = await makeSessionJwt({ sub: "U_neon_returned", email: "inactive@example.com", dct: undefined, tenants: {} });
+    const dbWithInactiveEmail = {
+      prepare: vi.fn((sql: string) => ({
+        bind: vi.fn((...binds: unknown[]) => ({
+          first: vi.fn(async () => {
+            if (sql.includes("oauth_clients") && binds[0] === clientRow.client_id) return clientRow;
+            if (sql.includes("SELECT 1 AS present FROM tenant_users")) return { present: 1 };
+            return null;
+          }),
+          all: vi.fn(async () => ({ results: [] })),
+        })),
+      })),
+    } as any;
+    expect((await confirm(e2eEnv({ DB: dbWithInactiveEmail }), jwt)).status).toBe(401);
   });
 
   it("302 — auto-provisions external tenant when new external user authorizes host first (EUJ-04)", async () => {
@@ -783,7 +819,7 @@ describe("G-18 browser-bound consent flow", () => {
         return new Response(JSON.stringify({ keys: [neonPublicJwk] }), { status: 200 });
       }
       if (u.endsWith("/sign-in/email") || u.endsWith("/sign-up/email")) {
-        return Response.json({ session: { access_token: await sessionJwt() } });
+        return Response.json({ user: { emailVerified: true }, session: { access_token: await sessionJwt() } });
       }
       return new Response("not found", { status: 404 });
     });
@@ -853,7 +889,7 @@ describe("G-18 browser-bound consent flow", () => {
     const txnId = (authz.headers.get("Location") || "").split("txn=")[1];
     fetchSpy.mockImplementationOnce(async (input: any) => {
       expect(String(typeof input === "string" ? input : input.url)).toContain("/sign-in/email");
-      return Response.json({ code: "EMAIL_NOT_VERIFIED" }, { status: 403 });
+      return Response.json({ user: { emailVerified: false }, session: { access_token: await sessionJwt() } });
     });
     const login = await app.request("https://auth.test.spineworkspace.com/oauth/login", {
       method: "POST",
@@ -870,7 +906,7 @@ describe("G-18 browser-bound consent flow", () => {
     const txnId = (authz.headers.get("Location") || "").split("txn=")[1];
     fetchSpy.mockImplementationOnce(async (input: any) => {
       expect(String(typeof input === "string" ? input : input.url)).toContain("/sign-in/email");
-      return new Response("{}", { status: 200, headers: { "set-cookie": "neon_auth_session=opaque; Path=/; HttpOnly" } });
+      return new Response(JSON.stringify({ user: { emailVerified: true } }), { status: 200, headers: { "set-cookie": "neon_auth_session=opaque; Path=/; HttpOnly" } });
     });
     fetchSpy.mockImplementationOnce(async (input: any, init?: RequestInit) => {
       expect(String(typeof input === "string" ? input : input.url)).toContain("/token");

@@ -121,7 +121,7 @@ function fixture() {
       const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
       const signingInput = `${encode(header)}.${encode(payload)}`;
       const signature = await crypto.subtle.sign({ name: "Ed25519" }, neonPrivate, new TextEncoder().encode(signingInput));
-      return Response.json({ session: { access_token: `${signingInput}.${Buffer.from(signature).toString("base64url")}` } });
+      return Response.json({ user: { emailVerified: true }, session: { access_token: `${signingInput}.${Buffer.from(signature).toString("base64url")}` } });
     }
     throw new Error(`External request blocked: ${url}`);
   });

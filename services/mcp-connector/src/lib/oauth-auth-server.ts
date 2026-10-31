@@ -9,7 +9,7 @@
  * and the verified session selects the workspace.
  */
 
-import { neonAuthBaseUrlFromEnv, verifyNeonAuthJwt } from "@spineworkspace/types";
+import { neonAuthBaseUrlFromEnv, normalizeNeonAuthBaseUrl, verifyNeonAuthJwt } from "@spineworkspace/types";
 import { signJWT, PUBLIC_JWK } from "../../../gateway/src/lib/jwt";
 import { provisionExternalWorkspace } from "../../../gateway/src/external-workspace";
 import { MCP_OAUTH_SCOPES } from "./oauth-constants";
@@ -145,6 +145,8 @@ async function requestNeonSessionJwt(input: {
   }
   if (!response.ok) return { error: "sign_in_failed" };
   const body = await response.json().catch(() => null);
+  const user = body?.user ?? body?.data?.user;
+  if (!user || user.emailVerified !== true) return { error: "sign_in_failed" };
   const direct = readNeonAccessToken(body, response.headers);
   if (direct) return { jwt: direct };
   const cookie = setCookieHeader(response);
@@ -165,38 +167,20 @@ async function requestNeonSessionJwt(input: {
 }
 
 
-async function resolvePrincipalTenantFromDb(
-  db: D1Database,
-  principalId: string
-): Promise<string | undefined> {
-  if (!principalId) return undefined;
-  try {
-    const rows =
-      (
-        await db
-          .prepare(
-            `SELECT DISTINCT tenant_id FROM tenant_users
-             WHERE (principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = ''))
-               AND status = 'active'`
-          )
-          .bind(principalId, principalId)
-          .all<{ tenant_id?: string }>()
-      ).results ?? [];
-    const tenantIds = rows.map((r) => r.tenant_id).filter((t): t is string => Boolean(t));
-    return tenantIds.length === 1 ? tenantIds[0] : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 async function resolveOrCreatePrincipalTenantFromDb(
   db: D1Database,
   principal: { sub: string; email?: string }
 ): Promise<string | undefined> {
   if (!principal.sub) return undefined;
   try {
-    const existing = await resolvePrincipalTenantFromDb(db, principal.sub);
-    if (existing) return existing;
+    const membership = await resolveAccessMembership(db, { subject: principal.sub, email: principal.email });
+    if (membership) return membership.tenant_id;
+    // An inactive or ambiguous prior identity must not be given a fresh tenant.
+    const email = principal.email?.trim().toLowerCase() || "";
+    const linked = await db.prepare(
+      "SELECT 1 AS present FROM tenant_users WHERE principal_id = ? OR (id = ? AND COALESCE(principal_id, '') = '') OR (? <> '' AND lower(trim(email)) = ?) LIMIT 1"
+    ).bind(principal.sub, principal.sub, email, email).first();
+    if (linked) return undefined;
     const provisioned = await provisionExternalWorkspace(db, {
       userId: principal.sub,
       email: principal.email || "",
