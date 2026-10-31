@@ -69,8 +69,11 @@ export function middleware(request: NextRequest) {
       return NextResponse.redirect(appAuthUrl("signup", { next: requestedNext ?? undefined }), 302);
     }
     if (url.pathname === "/auth" || url.pathname.startsWith("/auth/")) {
-      const dest = url.pathname.replace(/^\/auth/, "") || "/login";
-      return NextResponse.redirect(new URL(dest + url.search, AUTH_ORIGIN), 302);
+      const suffix = url.pathname.slice("/auth".length);
+      const dest = !suffix || suffix === "/" || suffix === "/login" ? "/login"
+        : suffix === "/signup" || suffix === "/sign-up" ? "/signup"
+        : url.pathname;
+      return NextResponse.redirect(new URL(dest + url.search, SPINE_WORKSPACE_APP), 302);
     }
     if (url.pathname === "/app" || url.pathname.startsWith("/app/")) {
       const dest = url.pathname.replace(/^\/app/, "") || "/";
@@ -134,6 +137,8 @@ export function middleware(request: NextRequest) {
 
   const dedicatedOrigin = dedicatedHostRedirects[subdomain];
   if (dedicatedOrigin) {
+    // If this Worker is accidentally bound to a dedicated host, do not loop.
+    if (new URL(dedicatedOrigin).host === bareHost) return new NextResponse(null, { status: 404 });
     return NextResponse.redirect(new URL(url.pathname + url.search, dedicatedOrigin), 302);
   }
 
