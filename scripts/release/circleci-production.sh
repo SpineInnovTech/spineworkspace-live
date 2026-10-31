@@ -111,7 +111,9 @@ plan_production_marker() {
     --component-name=production-batch --target-version="$SHA"
 }
 update_production_marker() {
-  circleci run release update "$PRODUCTION_MARKER_NAME" --status="$1"
+  local status="$1"
+  shift
+  circleci run release update "$PRODUCTION_MARKER_NAME" --status="$status" "$@"
 }
 
 if [[ "$MODE" == rollback ]]; then
@@ -264,7 +266,14 @@ rollback_published() {
       ' "$REPORT_DIR/release-receipt.json" || echo "CRITICAL: Could not correct failed release receipt" >&2
     fi
     if [[ "$MARKER_PLANNED" == true ]]; then
-      update_production_marker FAILED || echo "CRITICAL: Could not mark failed production batch in CircleCI" >&2
+      if [[ "$rollback_failed" -ne 0 ]]; then
+        # The attempted version may still be live. Never tell CircleCI the old
+        # batch was restored when a Worker or custom-domain restore failed.
+        update_production_marker FAILED --keep-target-version-live ||
+          echo "CRITICAL: Could not mark partially live failed production batch in CircleCI" >&2
+      else
+        update_production_marker FAILED || echo "CRITICAL: Could not mark failed production batch in CircleCI" >&2
+      fi
     fi
   elif [[ "$exit_code" -ne 0 ]]; then
     echo "CRITICAL: Release $TAG is live with a persisted tag and receipt; inspect and reconcile the CircleCI production-batch marker. Marker transport failure must not roll back a tagged release." >&2

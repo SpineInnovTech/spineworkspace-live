@@ -553,7 +553,7 @@ test("protected batch marker uses a distinct CircleCI identity and exact source 
   assert.ok(functions.includes("plan_production_marker()") && functions.includes("update_production_marker()"));
   const calls = join(directory, "calls.txt");
   const result = spawnSync("/bin/bash", ["-c",
-    `set -e\nSHA=1234567890abcdef1234567890abcdef12345678\n${functions}\nplan_production_marker\nupdate_production_marker RUNNING\nupdate_production_marker FAILED\nupdate_production_marker SUCCESS`], {
+    `set -e\nSHA=1234567890abcdef1234567890abcdef12345678\n${functions}\nplan_production_marker\nupdate_production_marker RUNNING\nupdate_production_marker FAILED\nupdate_production_marker FAILED --keep-target-version-live\nupdate_production_marker SUCCESS`], {
     cwd: root, encoding: "utf8",
     env: { PATH: bin + ":/usr/bin:/bin", MARKER_CALLS: calls },
   });
@@ -562,8 +562,45 @@ test("protected batch marker uses a distinct CircleCI identity and exact source 
     "run release plan spineworkspace-production-batch --environment-name=prod --namespace=spineworkspace --component-name=production-batch --target-version=1234567890abcdef1234567890abcdef12345678",
     "run release update spineworkspace-production-batch --status=RUNNING",
     "run release update spineworkspace-production-batch --status=FAILED",
+    "run release update spineworkspace-production-batch --status=FAILED --keep-target-version-live",
     "run release update spineworkspace-production-batch --status=SUCCESS",
   ]);
+});
+
+test("failed restore keeps the attempted batch live in CircleCI; completed restore does not", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "production-rollback-marker-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const trap = source.slice(source.indexOf("rollback_published() {"), source.indexOf("trap 'rollback_published"));
+  const previous = "12345678-1234-1234-1234-123456789012";
+  for (const [scenario, rollbackFails, routeFails, expected] of [
+    ["restored", false, false, "FAILED"],
+    ["worker-restore-failed", true, false, "FAILED --keep-target-version-live"],
+    ["route-restore-failed", false, true, "FAILED --keep-target-version-live"],
+  ]) {
+    const report = join(directory, scenario);
+    await mkdir(report);
+    if (routeFails) await writeFile(join(report, "frontend-routes.json"), "{}");
+    const calls = join(report, "marker.txt");
+    const result = spawnSync("/bin/bash", ["-c", `set -e
+REPORT_DIR="${report}"
+TAG=spine-release-20261031T000000Z-1234567890ab
+PUBLISHED=(gateway)
+declare -A PREVIOUS_VERSION=([gateway]="${previous}")
+MARKER_PLANNED=true
+TAG_PERSISTED=false
+rollback_service() { [[ "$ROLLBACK_FAILS" != true ]]; }
+active_version() { echo "${previous}"; }
+node() { return 1; }
+update_production_marker() { printf '%s' "$*" > "$MARKER_CALLS"; }
+${trap}
+rollback_published 7`], {
+      cwd: root, encoding: "utf8",
+      env: { MARKER_CALLS: calls, ROLLBACK_FAILS: String(rollbackFails) },
+    });
+    assert.equal(result.status, 7, result.stderr);
+    assert.equal(await readFile(calls, "utf8"), expected);
+  }
 });
 
 test("batch marker runs after validation and before publication; success follows receipt and tag", async () => {
