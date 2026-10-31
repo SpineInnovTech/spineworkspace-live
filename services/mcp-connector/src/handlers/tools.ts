@@ -13,6 +13,7 @@ import { getTraceId } from "../lib/logging";
 import { buildOrSyncDoc } from "../../../../packages/coda-pack/template";
 import { DescopeMcpAdapter, type ResultEmitter } from "../providers/descope";
 import { resolveAccessMembership } from "../lib/access-membership";
+import { neonAuthBaseUrlFromEnv, verifyNeonAuthJwt } from "@spineworkspace/types";
 
 export type Log = {
   info: (message: string, data?: Record<string, unknown>) => void;
@@ -49,9 +50,11 @@ export type Bindings = {
   // Cloudflare Access OAuth
   CF_ACCESS_TEAM_DOMAIN?: string;
   CF_ACCESS_AUD?: string;
-  // Descope — authorization authority for outbound connections.
+  // Descope — outbound adapter only; product identity uses Neon Auth.
   DESCOPE_PROJECT_ID?: string;
   DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
+  NEON_AUTH_URL?: string;
+  NEON_AUTH_BASE_URL?: string;
   // Infisical — vault for declared host secret refs (internal fetch_secret_refs only)
   INFISICAL_TOKEN?: string | { get(): Promise<string> };
   INFISICAL_PROJECT_ID?: string;
@@ -1300,7 +1303,8 @@ export async function verifyAuth(
     OAUTH_PUBLIC_JWK?: string;
     OAUTH_HS256_SECRET?: string | { get(): Promise<string> };
     GATEWAY_CONNECTOR_AUTH_SECRET?: string;
-    DESCOPE_PROJECT_ID?: string;
+    NEON_AUTH_URL?: string;
+    NEON_AUTH_BASE_URL?: string;
     DB?: D1Database;
   },
   tenantHeader: string | null,
@@ -1417,7 +1421,7 @@ export async function verifyAuth(
         env.OAUTH_RESOURCE?.trim() || "https://mcp.spineworkspace.com",
         verifyKey,
         (env as any).OAUTH_HS256_SECRET,
-        { descopeProjectId: env.DESCOPE_PROJECT_ID }
+        {}
       );
       if (result.valid && result.payload) {
         log.info("SpineWorkspace OAuth token verification successful", {
@@ -1441,6 +1445,25 @@ export async function verifyAuth(
       }
     } catch (e: any) {
       log.info("Not an SpineWorkspace OAuth token or verification error", { error: e.message });
+    }
+  }
+  // A Neon Auth JWT authenticates the human, while D1 selects a single active tenant.
+  // The requested tenant header only narrows an existing membership.
+  if (bearerToken) {
+    const neonUrl = neonAuthBaseUrlFromEnv(env);
+    const claims = neonUrl ? await verifyNeonAuthJwt(bearerToken, neonUrl) : null;
+    if (claims) {
+      const membership = await resolveAccessMembership(env.DB, {
+        subject: claims.sub,
+        email: claims.email,
+        requestedTenant: tenantHeader,
+      });
+      if (!membership) return null;
+      return {
+        tenant_id: membership.tenant_id,
+        user_id: membership.user_id,
+        roles: [membership.role],
+      };
     }
   }
   // --- End SpineWorkspace OAuth Verification ---
