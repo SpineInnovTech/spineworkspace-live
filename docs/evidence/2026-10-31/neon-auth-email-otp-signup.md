@@ -11,7 +11,7 @@ Date: 2026-10-31. Candidate: PR #721 (`fix/neon-email-otp-signup`). Trace: SPINE
 
 ## Rollout and independent acceptance
 
-Promote only a reviewed, green candidate through the repository's CircleCI release workflow. Validate the exact production `NEON_AUTH_URL` and inlined `NEXT_PUBLIC_NEON_AUTH_URL` against the intended branch, Gateway membership projection, and vault-backed onboarding signing binding. Capture active Web/Gateway versions and route owners before upload. The on-demand pipeline must reach `approve-production` before it activates the immutable candidate; record the resulting versions, custom-domain snapshot and `spine-release-<UTC>-<SHA>` receipt marker only after publication.
+Promote only a reviewed, green candidate through the repository's CircleCI release workflow. Validate the exact production `NEON_AUTH_URL` and inlined `NEXT_PUBLIC_NEON_AUTH_URL` against the intended branch, Gateway membership projection, and vault-backed onboarding signing binding. Capture active Web/Gateway versions and route owners before upload. The on-demand pipeline must reach `approve-production` before it activates the immutable candidate; record the resulting versions, custom-domain snapshot and `spine-release-YYYYMMDDTHHMMSSZ-<SHA12>` tag and `release-receipt.json` artifact only after publication.
 
 After activation, use a separate real account to verify marketing entry → signup → OTP → platform cookie → Gateway tenant/workspace membership → requested workbench, then sign out and sign in again. Verify any connected-host consent, capability grant, execution and independent readback separately. HTTP 200 and a green CI gate do not establish those outcomes.
 
