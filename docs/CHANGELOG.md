@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-10-31 — Retire inactive Descope Web connection surfaces
+
+- Web stops injecting its unused Descope identity configuration and removes the unused Next.js SDK. The legacy Descope connection and callback endpoints now return HTTP 410 instead of a success response that never persisted a connection. The Gateway host access-key and outbound provider-token paths remain separate.
+- Proof: two focused legacy-route tests passed in an isolated NextResponse setup; JSONC/package checks, TypeScript transpile and pnpm-lock YAML parse passed. [Source evidence](evidence/2026-10-31/retire-descope-web-bindings.md). Full Web build and live connection execution are not verified; no production publication. Path: SPINE-AUTH → SPINE-CAP → SPINE-OPS.
+
 ## 2026-10-30 — Prove MCP consent with a Neon Auth session
 
 - The public OAuth consent tests now present a Neon Auth JWT and a mock JWKS. A bearer that does not verify still fails closed.
