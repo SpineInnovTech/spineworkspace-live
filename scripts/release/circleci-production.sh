@@ -102,6 +102,18 @@ active_version() {
   }
 }
 
+# One marker describes this reviewed batch; the receipt lists its exact Workers.
+# A separate deploy name avoids the generic one-component validation marker.
+PRODUCTION_MARKER_NAME="spineworkspace-production-batch"
+plan_production_marker() {
+  circleci run release plan "$PRODUCTION_MARKER_NAME" \
+    --environment-name=prod --namespace=spineworkspace \
+    --component-name=production-batch --target-version="$SHA"
+}
+update_production_marker() {
+  circleci run release update "$PRODUCTION_MARKER_NAME" --status="$1"
+}
+
 if [[ "$MODE" == rollback ]]; then
   [[ -n "${RELEASE_REASON:-}" ]] || fail "Rollback requires incident/change reason"
   [[ -n "${ROLLBACK_VERSION_ID:-}" ]] || fail "Rollback requires a recorded target Worker version ID"
@@ -220,10 +232,12 @@ for service in "${TARGETS[@]}"; do
   PREVIOUS_VERSION["$service"]="$(active_version "$service")"
 done
 declare -A FRONTEND_VERSION=()
+MARKER_PLANNED=false
+TAG_PERSISTED=false
 rollback_published() {
   local exit_code="$1" rollback_failed=0 version
   trap - ERR EXIT
-  if [[ "$exit_code" -ne 0 && "${#PUBLISHED[@]}" -gt 0 ]]; then
+  if [[ "$exit_code" -ne 0 && "$TAG_PERSISTED" != true && "${#PUBLISHED[@]}" -gt 0 ]]; then
     echo "Production verification failed; rolling back changed Workers in reverse order" >&2
     for ((i=${#PUBLISHED[@]}-1; i>=0; i--)); do
       rollback_service "${PUBLISHED[$i]}" "${PREVIOUS_VERSION[${PUBLISHED[$i]}]}" || rollback_failed=1
@@ -237,9 +251,30 @@ rollback_published() {
       echo "CRITICAL: One or more automatic rollbacks failed. Manual incident response required." >&2
     fi
   fi
+  if [[ "$exit_code" -ne 0 && "$TAG_PERSISTED" != true ]]; then
+    if [[ -f "$REPORT_DIR/release-receipt.json" ]]; then
+      node -e '
+        const fs = require("fs"); const file = process.argv[1];
+        const receipt = JSON.parse(fs.readFileSync(file, "utf8"));
+        receipt.status = "FAILED";
+        fs.writeFileSync(file, JSON.stringify(receipt, null, 2) + "\n");
+      ' "$REPORT_DIR/release-receipt.json" || echo "CRITICAL: Could not correct failed release receipt" >&2
+    fi
+    if [[ "$MARKER_PLANNED" == true ]]; then
+      update_production_marker FAILED || echo "CRITICAL: Could not mark failed production batch in CircleCI" >&2
+    fi
+  elif [[ "$exit_code" -ne 0 ]]; then
+    echo "CRITICAL: Release $TAG is live with a persisted tag and receipt; inspect and reconcile the CircleCI production-batch marker. Marker transport failure must not roll back a tagged release." >&2
+  fi
   exit "$exit_code"
 }
 trap 'rollback_published $?' EXIT
+
+# All source, credential, route and active-version gates have passed. Create a
+# single aggregate marker immediately before the first Worker version upload.
+plan_production_marker
+MARKER_PLANNED=true
+update_production_marker RUNNING
 
 # Upload both artifacts without touching live versions or custom-domain owners.
 FRONTEND_TAG="${SHA:0:12}-${CIRCLE_WORKFLOW_ID:?CircleCI workflow identity required}"
@@ -362,4 +397,9 @@ fs.writeFileSync(process.argv[11], JSON.stringify(receipt, null, 2) + "\n");
   "$REPORT_DIR/release-receipt.json"
 
 push_release_tag origin "refs/tags/$TAG" || fail "Production tag could not be persisted"
+TAG_PERSISTED=true
+# A terminal marker update follows both the immutable tag and success receipt.
+# If CircleCI rejects this update, keep the verified tagged release live and
+# fail the job loudly for marker reconciliation rather than falsely rolling it back.
+update_production_marker SUCCESS
 echo "SUCCESS: immutable production release $TAG"

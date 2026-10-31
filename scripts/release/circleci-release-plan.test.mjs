@@ -483,3 +483,78 @@ test("public MCP gateway rollback uses the saved version and production Wrangler
   assert.equal((await readFile(calls, "utf8")).trim(),
     "exec wrangler rollback 12345678-1234-1234-1234-123456789012 -c apps/mcp-servers/wrangler.toml --env production --yes");
 });
+
+test("protected batch marker uses a distinct CircleCI identity and exact source SHA", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "production-marker-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const bin = join(directory, "bin");
+  await mkdir(bin);
+  await writeFile(join(bin, "circleci"),
+    '#!/bin/sh\nprintf "%s\\n" "$*" >> "$MARKER_CALLS"\n', { mode: 0o700 });
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const functions = source.slice(source.indexOf('PRODUCTION_MARKER_NAME="'), source.indexOf('if [[ "$MODE" == rollback ]]'));
+  assert.ok(functions.includes("plan_production_marker()") && functions.includes("update_production_marker()"));
+  const calls = join(directory, "calls.txt");
+  const result = spawnSync("/bin/bash", ["-c",
+    `set -e\nSHA=1234567890abcdef1234567890abcdef12345678\n${functions}\nplan_production_marker\nupdate_production_marker RUNNING\nupdate_production_marker FAILED\nupdate_production_marker SUCCESS`], {
+    cwd: root, encoding: "utf8",
+    env: { PATH: bin + ":/usr/bin:/bin", MARKER_CALLS: calls },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual((await readFile(calls, "utf8")).trim().split("\n"), [
+    "run release plan spineworkspace-production-batch --environment-name=prod --namespace=spineworkspace --component-name=production-batch --target-version=1234567890abcdef1234567890abcdef12345678",
+    "run release update spineworkspace-production-batch --status=RUNNING",
+    "run release update spineworkspace-production-batch --status=FAILED",
+    "run release update spineworkspace-production-batch --status=SUCCESS",
+  ]);
+});
+
+test("batch marker runs after validation and before publication; success follows receipt and tag", async () => {
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const at = (needle) => {
+    const offset = source.lastIndexOf(needle);
+    assert.ok(offset >= 0, `Missing ${needle}`);
+    return offset;
+  };
+  assert.ok(at('if [[ "${RELEASE_VALIDATE_ONLY:-false}" == true ]]') < at('plan_production_marker\nMARKER_PLANNED=true'));
+  assert.ok(at('push_release_tag --dry-run') < at('plan_production_marker\nMARKER_PLANNED=true'));
+  assert.ok(at('plan_production_marker\nMARKER_PLANNED=true') < at('update_production_marker RUNNING\n\n# Upload'));
+  assert.ok(at('update_production_marker RUNNING\n\n# Upload') < at('FRONTEND_TAG="'));
+  assert.ok(at('update_production_marker RUNNING\n\n# Upload') < at('echo "DEPLOY $service"'));
+  assert.ok(at('fs.writeFileSync(process.argv[11]') < at('push_release_tag origin'));
+  assert.ok(at('push_release_tag origin') < at('TAG_PERSISTED=true')
+    && at('TAG_PERSISTED=true') < at('update_production_marker SUCCESS\necho "SUCCESS'));
+  assert.match(source, /if \[\[ "\$MARKER_PLANNED" == true \]\]; then\s+update_production_marker FAILED/);
+  assert.match(source, /if \[\[ "\$exit_code" -ne 0 && "\$TAG_PERSISTED" != true/);
+});
+
+test("validation-only exits without a marker; a planned failure emits FAILED", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "production-marker-lifecycle-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const start = source.indexOf('if [[ "${RELEASE_VALIDATE_ONLY:-false}" == true ]]');
+  const end = source.indexOf('\nfi', start) + 3;
+  assert.ok(start >= 0 && end > start);
+  const dry = spawnSync("/bin/bash", ["-c",
+    `set -e\nRELEASE_VALIDATE_ONLY=true\nTARGETS=(mcp-gateway)\nactive_version() { echo 12345678-1234-1234-1234-123456789012; }\n${source.slice(start, end)}\nprintf 'unexpected marker\\n' > "$MARKER_CALLS"`], {
+    cwd: root, encoding: "utf8", env: { MARKER_CALLS: join(directory, "dry-marker.txt") },
+  });
+  assert.equal(dry.status, 0, dry.stderr);
+  await assert.rejects(readFile(join(directory, "dry-marker.txt"), "utf8"), /ENOENT/);
+
+  const trap = source.slice(source.indexOf("rollback_published() {"), source.indexOf("trap 'rollback_published"));
+  assert.ok(trap.includes("update_production_marker FAILED"));
+  for (const [tagPersisted, expected] of [[false, "FAILED"], [true, ""]]) {
+    const calls = join(directory, `failed-${tagPersisted}.txt`);
+    const result = spawnSync("/bin/bash", ["-c",
+      `set -e\nREPORT_DIR="${directory}"\nTAG=spine-release-20261031T000000Z-1234567890ab\nPUBLISHED=()\nMARKER_PLANNED=true\nTAG_PERSISTED=${tagPersisted}\nupdate_production_marker() { printf '%s' "$1" > "$MARKER_CALLS"; }\n${trap}\nrollback_published 7`], {
+      cwd: root, encoding: "utf8", env: { MARKER_CALLS: calls },
+    });
+    assert.equal(result.status, 7, result.stderr);
+    if (expected) assert.equal(await readFile(calls, "utf8"), expected);
+    else {
+      await assert.rejects(readFile(calls, "utf8"), /ENOENT/);
+      assert.match(result.stderr, /persisted tag and receipt/);
+    }
+  }
+});
