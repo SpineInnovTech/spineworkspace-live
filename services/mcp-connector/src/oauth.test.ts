@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from "vitest";
 import app from "./index";
 import { signJWT } from "./lib/oauth-jwt";
+import { verifyAuth } from "./handlers/tools";
 
 function createOAuthEnv(overrides: Record<string, unknown> = {}) {
   const store = new Map<string, string>();
@@ -765,6 +766,7 @@ describe("G-18 browser-bound consent flow", () => {
       OAUTH_RESOURCE: "https://mcp.test.spineworkspace.com",
       DB: db,
       NEON_AUTH_URL: NEON_BASE,
+      WEB_APP_URL: "https://app.test.spineworkspace.com",
       OAUTH_STATE_KV: kv as any,
       OAUTH_PRIVATE_KEY: JSON.stringify(privateJwk),
       OAUTH_HS256_SECRET: "g18-test-hmac-secret",
@@ -852,7 +854,59 @@ describe("G-18 browser-bound consent flow", () => {
     const html = await login.text();
     expect(html).toContain("/oauth/login");
     expect(html).toContain(txnId);
+    expect(html).toContain('href="https://app.test.spineworkspace.com/signup"');
+    expect(html).not.toContain('href="https://app.spineworkspace.com/signup"');
     expect(html).not.toContain("descope");
+  });
+
+  it("does not render an unsafe signup URL from a misconfigured binding", async () => {
+    const authz = await startAuthorize();
+    const txnId = (authz.headers.get("Location") || "").split("txn=")[1];
+    const login = await app.request(
+      `https://auth.test.spineworkspace.com/oauth/login?txn=${txnId}`,
+      { redirect: "manual" },
+      env({ WEB_APP_URL: "javascript:alert(1)" })
+    );
+    expect(login.status).toBe(200);
+    expect(await login.text()).toContain("Create and verify an account in the workbench");
+  });
+
+  it("treats Neon membership as consent identity, not MCP resource authority", async () => {
+    db.prepare.mockClear();
+    const jwt = await sessionJwt();
+    const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+    // Even an accidentally forwarded Neon URL cannot turn identity into a
+    // scoped grant at the common verifier, including when OAuth is optional.
+    expect(await verifyAuth(`Bearer ${jwt}`, null, false, log, env(), "iw-customer-zero", null)).toBeNull();
+
+    const protectedRoutes = [
+      ["/", { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "ask_twin", arguments: { question: "Hello" } } }],
+      ["/mcp", { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "ask_twin", arguments: { question: "Hello" } } }],
+      ["/sse/message", { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "ask_twin", arguments: { question: "Hello" } } }],
+      ["/v1/continuity-bridge/actions", { action: "ASK_YOUR_TWIN", message: "Hello" }],
+      ["/v1/continuity-bridge/tools/ask_twin", { arguments: { question: "Hello" } }],
+      ["/invoke", { tool: "ask_twin", arguments: { question: "Hello" } }],
+      ["/v1/mcp/save_session_memory", { tenant_id: "iw-customer-zero", session_id: "s1", memories: [] }],
+    ] as const;
+    for (const [path, body] of protectedRoutes) {
+      const response = await app.request(`https://mcp.test.spineworkspace.com${path}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${jwt}`, "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }, env({ MCP_OAUTH_REQUIRED: "true" }));
+      expect(response.status, path).toBe(401);
+    }
+    const discovery = await app.request("https://mcp.test.spineworkspace.com/tools", {
+      headers: { Authorization: `Bearer ${jwt}` },
+    }, env({ MCP_OAUTH_REQUIRED: "true" }));
+    expect(discovery.status).toBe(401);
+    const optionalOAuth = await app.request("https://mcp.test.spineworkspace.com/v1/continuity-bridge/actions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${jwt}`, "content-type": "application/json" },
+      body: JSON.stringify({ action: "ASK_YOUR_TWIN", message: "Hello" }),
+    }, env({ MCP_OAUTH_REQUIRED: "false" }));
+    expect(optionalOAuth.status).toBe(401);
+    expect(db.prepare).not.toHaveBeenCalled();
   });
 
   it("callback no longer exchanges a Descope code", async () => {
@@ -896,13 +950,15 @@ describe("G-18 browser-bound consent flow", () => {
   it("exchanges a Better Auth session cookie for a signed JWT", async () => {
     const authz = await startAuthorize();
     const txnId = (authz.headers.get("Location") || "").split("txn=")[1];
-    fetchSpy.mockImplementationOnce(async (input: any) => {
+    fetchSpy.mockImplementationOnce(async (input: any, init?: RequestInit) => {
       expect(String(typeof input === "string" ? input : input.url)).toContain("/sign-in/email");
+      expect((init?.headers as Record<string, string>)?.origin).toBe("https://auth.test.spineworkspace.com");
       return new Response(JSON.stringify({ user: { emailVerified: true } }), { status: 200, headers: { "set-cookie": "neon_auth_session=opaque; Path=/; HttpOnly" } });
     });
     fetchSpy.mockImplementationOnce(async (input: any, init?: RequestInit) => {
       expect(String(typeof input === "string" ? input : input.url)).toContain("/token");
       expect((init?.headers as Record<string, string>)?.cookie).toContain("neon_auth_session=opaque");
+      expect((init?.headers as Record<string, string>)?.origin).toBe("https://auth.test.spineworkspace.com");
       return Response.json({ token: await sessionJwt() });
     });
     const login = await app.request("https://auth.test.spineworkspace.com/oauth/login", {

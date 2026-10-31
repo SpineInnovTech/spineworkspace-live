@@ -139,7 +139,6 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
       OAUTH_PUBLIC_JWK: (c.env as any).OAUTH_PUBLIC_JWK,
       GATEWAY_CONNECTOR_AUTH_SECRET: c.env.GATEWAY_CONNECTOR_AUTH_SECRET,
       OAUTH_HS256_SECRET: (c.env as any).OAUTH_HS256_SECRET,
-      NEON_AUTH_URL: c.env.NEON_AUTH_URL,
       DB: c.env.DB,
     },
     c.req.header("x-tenant-id") || null,
@@ -1466,3 +1465,4 @@ app.onError((err, c) => {
 });
 
 export default app;
+

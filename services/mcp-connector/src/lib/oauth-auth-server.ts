@@ -40,6 +40,7 @@ export type OAuthAuthServerEnv = {
   MCP_EXTERNAL_OAUTH_ENABLED?: string;
   NEON_AUTH_URL?: string;
   NEON_AUTH_BASE_URL?: string;
+  WEB_APP_URL?: string;
 };
 
 function publicOAuthEnabled(env: OAuthAuthServerEnv): boolean {
@@ -68,8 +69,26 @@ function escapeHtml(value: string): string {
   ));
 }
 
-function renderNeonLoginHtml(txnId: string, error = ""): string {
+function webAppUrl(env: OAuthAuthServerEnv, path = ""): string | null {
+  if (!env.WEB_APP_URL) return null;
+  try {
+    const url = new URL(env.WEB_APP_URL);
+    const local = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
+    if ((url.protocol !== "https:" && !local) || url.username || url.password) return null;
+    return `${url.origin}${path}`;
+  } catch {
+    return null;
+  }
+}
+
+function onboardingGuidance(env: OAuthAuthServerEnv): string {
+  const appUrl = webAppUrl(env);
+  return `No active workspace membership. Sign in${appUrl ? ` at ${appUrl}` : " to the workbench"} and complete onboarding, then restart this host connection.`;
+}
+
+function renderNeonLoginHtml(txnId: string, env: OAuthAuthServerEnv, error = ""): string {
   const message = error ? '<p role="alert">' + escapeHtml(error) + '</p>' : "";
+  const signup = webAppUrl(env, "/signup");
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Sign in</title></head><body>' +
     '<h1>Sign in to SpineWorkspace</h1>' + message +
     '<form method="POST" action="/oauth/login">' +
@@ -77,7 +96,7 @@ function renderNeonLoginHtml(txnId: string, error = ""): string {
     '<label>Email <input name="email" type="email" autocomplete="username" required></label>' +
     '<label>Password <input name="password" type="password" autocomplete="current-password" required></label>' +
     '<button type="submit">Sign in</button></form>' +
-    '<p>New here? <a href="https://app.spineworkspace.com/signup">Create and verify an account</a>, then restart this connection.</p>' +
+    `<p>New here? ${signup ? `<a href="${escapeHtml(signup)}">Create and verify an account</a>` : "Create and verify an account in the workbench"}, then restart this connection.</p>` +
     '</body></html>';
 }
 
@@ -121,7 +140,7 @@ async function requestNeonSessionJwt(input: {
   baseUrl: string;
   email: string;
   password: string;
-  origin?: string;
+  origin: string;
   fetchImpl?: typeof fetch;
 }): Promise<{ jwt: string } | { error: "sign_in_failed" | "identity_not_configured" }> {
   const baseUrl = normalizeNeonAuthBaseUrl(input.baseUrl);
@@ -130,7 +149,7 @@ async function requestNeonSessionJwt(input: {
   const headers: Record<string, string> = {
     "content-type": "application/json",
     accept: "application/json",
-    origin: input.origin || "https://app.spineworkspace.com",
+    origin: input.origin,
   };
   let response: Response;
   try {
@@ -157,7 +176,7 @@ async function requestNeonSessionJwt(input: {
   try {
     tokenResponse = await fetchImpl(`${baseUrl}/token`, {
       method: "GET",
-      headers: { accept: "application/json", cookie, origin: input.origin || "https://app.spineworkspace.com" },
+      headers: { accept: "application/json", cookie, origin: input.origin },
     });
   } catch {
     return { error: "sign_in_failed" };
@@ -574,7 +593,7 @@ export async function handleOAuthLogin(request: Request, env: OAuthAuthServerEnv
   const baseUrl = neonAuthBaseUrlFromEnv(env);
   if (!baseUrl) return new Response("Neon Auth is not configured", { status: 500 });
   if (request.method !== "POST") {
-    return new Response(renderNeonLoginHtml(txn.txn_id), {
+    return new Response(renderNeonLoginHtml(txn.txn_id, env), {
       status: 200,
       headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
     });
@@ -590,11 +609,11 @@ export async function handleOAuthLogin(request: Request, env: OAuthAuthServerEnv
     password,
     origin: issuerForRequest(url, env),
   });
-  if ("error" in signedIn) return new Response(renderNeonLoginHtml(txn.txn_id, "Sign-in failed. Verify your email in the app, then retry."), { status: 401, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  if ("error" in signedIn) return new Response(renderNeonLoginHtml(txn.txn_id, env, "Sign-in failed. Verify your email in the app, then retry."), { status: 401, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   const claims = await verifyNeonAuthJwt(signedIn.jwt, baseUrl);
   if (!claims) return new Response("Invalid or expired Neon Auth session.", { status: 401 });
   const membership = await activeNeonMembership(env, claims.sub, claims.tenantId);
-  if (!membership) return new Response("No active workspace membership. Sign in at https://app.spineworkspace.com and complete onboarding, then restart this host connection.", { status: 403 });
+  if (!membership) return new Response(onboardingGuidance(env), { status: 403 });
   return openVerifiedBrowserSession(env, url, txn.txn_id, {
     sub: membership.user_id,
     email: claims.email,
@@ -696,7 +715,7 @@ export async function handleAuthorizeConfirm(
         : null;
       if (!membership) {
         return new Response(
-          "No active workspace membership. Sign in at https://app.spineworkspace.com and complete onboarding, then restart this host connection.",
+          onboardingGuidance(env),
           { status: neonClaims ? 403 : 401 }
         );
       }
