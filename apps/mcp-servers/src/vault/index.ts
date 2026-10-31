@@ -260,7 +260,11 @@ export async function handleVaultRequest(
     bearer && (bearer === env.GATEWAY_CONNECTOR_AUTH_SECRET || bearer === env.VAULT_ADMIN_TOKEN);
   if (!adminOk) {
     try {
-      await resolveRequestContext(request, env);
+      const principal = await resolveRequestContext(request, env);
+      // A Neon session plus tenant membership has no vault grant.
+      if (principal.authProvider === "neon-auth") {
+        return json({ error: "capability_grant_required" }, 403);
+      }
     } catch {
       return json({ error: "authentication_required" }, 401);
     }
@@ -317,3 +321,4 @@ export async function handleVaultRequest(
 
   return json({ error: "not_found" }, 404);
 }
+

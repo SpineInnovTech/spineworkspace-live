@@ -482,7 +482,11 @@ importers:
         specifier: 4.134.0
         version: 4.134.0(@cloudflare/workers-types@4.20260702.1)(@types/node@24.12.0)
 
-  apps/mcp-servers: {}
+  apps/mcp-servers:
+    dependencies:
+      '@spineworkspace/types':
+        specifier: workspace:*
+        version: link:../../packages/types
 
   apps/mobile:
     dependencies:
@@ -951,9 +955,6 @@ importers:
       '@clerk/nextjs':
         specifier: ^7.5.20
         version: 7.5.22(next@16.4.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
-      '@descope/nextjs-sdk':
-        specifier: 0.16.4
-        version: 0.16.4(@reduxjs/toolkit@2.12.0(react@19.2.0))(@types/react@18.3.28)(immer@11.1.18)(next@16.4.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(preact@10.28.4)(react@19.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
       '@hookform/resolvers':
         specifier: ^3.10.0
         version: 3.10.0(react-hook-form@7.71.2(react@19.2.0))
@@ -5512,13 +5513,6 @@ packages:
   '@descope/mcp-express@1.6.0':
     resolution: {integrity: sha512-x/V9/0/KgSQ81NJAY5hk3iPt2dIGUacyfO1zgNblIVVbPQOJzOouqI3fqeoFXowbYCEmwNEpJEXs5awQUY4PHA==}
     engines: {node: '>=18'}
-
-  '@descope/nextjs-sdk@0.16.4':
-    resolution: {integrity: sha512-4yCSWB9zBXsId1HUomZCArhHXm+HAL27FgArG1Rnnlz+loAYq9L84syGd1++J+0kizwQOfD/9fh3T95p5nD1Yg==}
-    peerDependencies:
-      '@types/react': ^18.3.0
-      next: 16.4.1
-      react: '>=18'
 
   '@descope/node-sdk@1.10.0':
     resolution: {integrity: sha512-v4kII4vcCdQO/ootlGpB97ovjTwE3Z2S0MmIF5j7kgXQIPTUM01fOsbAaPPUn5lXX7muD2VcsDs6Ic1k2yQjrA==}
@@ -21537,26 +21531,6 @@ snapshots:
       - '@cfworker/json-schema'
       - encoding
       - supports-color
-
-  '@descope/nextjs-sdk@0.16.4(@reduxjs/toolkit@2.12.0(react@19.2.0))(@types/react@18.3.28)(immer@11.1.18)(next@16.4.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(preact@10.28.4)(react@19.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)':
-    dependencies:
-      '@descope/core-js-sdk': 2.73.0
-      '@descope/node-sdk': 2.8.0
-      '@descope/react-sdk': 3.3.6(@reduxjs/toolkit@2.12.0(react@19.2.0))(@types/react@18.3.28)(immer@11.1.18)(preact@10.28.4)(react@19.2.0)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@descope/web-component': 4.4.2(@reduxjs/toolkit@2.12.0(react@19.2.0))(immer@11.1.18)(redux-thunk@3.1.0(redux@5.0.1))(redux@5.0.1)
-      '@types/react': 18.3.28
-      next: 16.4.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(@types/node@22.19.15)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
-      react: 19.2.0
-    optionalDependencies:
-      '@descope/web-js-sdk': 1.53.2
-    transitivePeerDependencies:
-      - '@reduxjs/toolkit'
-      - encoding
-      - immer
-      - preact
-      - react-redux
-      - redux
-      - redux-thunk
 
   '@descope/node-sdk@1.10.0':
     dependencies:
