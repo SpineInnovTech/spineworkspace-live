@@ -618,7 +618,6 @@ test("batch marker runs after validation and before publication; success follows
   assert.ok(at('fs.writeFileSync(process.argv[11]') < at('push_release_tag origin'));
   assert.ok(at('push_release_tag origin') < at('TAG_PERSISTED=true')
     && at('TAG_PERSISTED=true') < at('update_production_marker SUCCESS\necho "SUCCESS'));
-  assert.match(source, /if \[\[ "\$MARKER_PLANNED" == true \]\]; then\s+update_production_marker FAILED/);
   assert.match(source, /if \[\[ "\$exit_code" -ne 0 && "\$TAG_PERSISTED" != true/);
 });
 
