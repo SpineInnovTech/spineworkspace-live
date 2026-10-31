@@ -5,6 +5,11 @@
 - Web stops injecting its unused Descope identity configuration and removes the unused Next.js SDK. The legacy Descope connection and callback endpoints now return HTTP 410 instead of a success response that never persisted a connection. The Gateway host access-key and outbound provider-token paths remain separate.
 - Proof: two focused legacy-route tests passed in an isolated NextResponse setup; JSONC/package checks, TypeScript transpile and pnpm-lock YAML parse passed. [Source evidence](evidence/2026-10-31/retire-descope-web-bindings.md). Full Web build and live connection execution are not verified; no production publication. Path: SPINE-AUTH → SPINE-CAP → SPINE-OPS.
 
+## 2026-10-31 — Complete Neon Auth email signup and recovery
+
+- The Web sign-up flow now collects email/password details, verifies the managed Neon OTP, exchanges the signed token for a workspace session, and preserves the validated workbench destination. Password recovery and an unverified account's return have routes; reset links retain the requested destination without forwarding a single-use token to login.
+- Proof: real managed Neon test account completed signup, OTP, current-user readback, sign-out and sign-in; focused UI suite 10/10; isolated TypeScript check passed. [Source evidence](evidence/2026-10-31/neon-auth-email-otp-signup.md). The deployed application still rejected a valid Neon JWT at the session exchange. No production publication or live workbench acceptance. Path: SPINE-AUTH → SPINE-UI → SPINE-OPS.
+
 ## 2026-10-30 — Prove MCP consent with a Neon Auth session
 
 - The public OAuth consent tests now present a Neon Auth JWT and a mock JWKS. A bearer that does not verify still fails closed.
