@@ -137,7 +137,7 @@ if [[ "${#FRONTENDS[@]}" -gt 0 ]]; then
 fi
 pnpm run test:deployment-policy
 pnpm run check:deployment-policy
-node --test scripts/release/circleci-release-plan.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/release/push-release-tag.test.mjs
+node --test scripts/release/circleci-release-plan.test.mjs scripts/release/production-prerequisites.test.mjs scripts/release/frontend-routes.test.mjs scripts/release/frontend-version.test.mjs scripts/release/gateway-version.test.mjs scripts/circleci/frontend-entry.test.mjs scripts/circleci/opennext-preview-props.test.mjs scripts/release/push-release-tag.test.mjs
 pnpm run check:architecture
 node --test scripts/check-governed-wiring-bindings.test.mjs
 pnpm run check:governed-wiring-bindings
@@ -251,6 +251,10 @@ for service in "${TARGETS[@]}"; do
       pnpm run release:deploy -- --environment prod --service "$service" --confirm-production
       ;;
   esac
+  # The Gateway health route can succeed without its Neon Auth issuer.
+  if [[ "$service" == gateway ]]; then
+    node scripts/release/gateway-version.mjs "$(active_version gateway)"
+  fi
   # Solution doors cannot be checked until both compatible frontends own their routes.
   if [[ "$service" != marketing ]]; then verify_live "$service"; fi
 done
