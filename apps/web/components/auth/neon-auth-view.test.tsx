@@ -1,23 +1,28 @@
 // @vitest-environment jsdom
 import React from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NeonAuthSignIn } from "./neon-auth-view";
 
 const authMock = vi.hoisted(() => ({
   session: null as null | { data: { user: { id: string }; session: { token: string } } },
   replace: vi.fn(),
+  push: vi.fn(),
+  navigate: null as null | ((href: string) => void),
   signUpEmail: vi.fn(),
   verifyEmail: vi.fn(),
   sendVerificationOtp: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => {
-  const router = { replace: authMock.replace };
+  const router = { replace: authMock.replace, push: authMock.push };
   return { useRouter: () => router };
 });
 vi.mock("@neondatabase/neon-js/auth/react/ui", () => ({
-  NeonAuthUIProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  NeonAuthUIProvider: ({ children, navigate }: { children: React.ReactNode; navigate?: (href: string) => void }) => {
+    authMock.navigate = navigate || null;
+    return <div>{children}</div>;
+  },
   AuthView: ({ path }: { path?: string }) => <div>Neon auth {path}</div>,
   AccountView: () => <div>Account</div>,
 }));
@@ -40,6 +45,8 @@ afterEach(() => {
   cleanup();
   authMock.session = null;
   authMock.replace.mockReset();
+  authMock.push.mockReset();
+  authMock.navigate = null;
   authMock.signUpEmail.mockReset();
   authMock.verifyEmail.mockReset();
   authMock.sendVerificationOtp.mockReset();
@@ -59,6 +66,13 @@ describe("Neon Auth sign-in", () => {
     vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
     render(<NeonAuthSignIn next="/workspace" mode="sign-in" />);
     expect(screen.getByText("Neon auth sign-in")).toBeTruthy();
+  });
+
+  it("keeps the requested workbench destination through email verification", () => {
+    vi.stubEnv("NEXT_PUBLIC_NEON_AUTH_URL", "https://auth.example.test/neondb/auth");
+    render(<NeonAuthSignIn next="/workspace/sales" mode="sign-in" />);
+    act(() => authMock.navigate?.("/auth/email-verification?email=test%40example.com"));
+    expect(authMock.push).toHaveBeenCalledWith("/auth/email-verification?email=test%40example.com&next=%2Fworkspace%2Fsales");
   });
 
   it("signs up with email, verifies the code, and opens the requested workspace", async () => {

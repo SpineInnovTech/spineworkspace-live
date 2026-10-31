@@ -233,13 +233,28 @@ function SessionBridge({ next }: { next?: string }) {
 }
 
 export function NeonAuthSignIn({ next, mode }: { next?: string; mode: "sign-in" | "sign-up" }) {
+  const router = useRouter();
   const client = getNeonAuthClient();
   if (!neonAuthConfigured() || !client) {
     return <Unavailable title={mode === "sign-up" ? "Sign-up is temporarily unavailable" : "Sign-in is temporarily unavailable"} />;
   }
   if (mode === "sign-up") return <NeonEmailSignUp client={client} next={next} />;
   return (
-    <NeonAuthUIProvider authClient={client.auth} emailVerification={{ otp: true }}>
+    <NeonAuthUIProvider
+      authClient={client.auth}
+      emailVerification={{ otp: true }}
+      navigate={(href) => {
+        const url = new URL(href, window.location.origin);
+        if (url.origin !== window.location.origin) {
+          window.location.assign(href);
+          return;
+        }
+        if (url.pathname === "/auth/email-verification" && next) {
+          url.searchParams.set("next", next);
+        }
+        router.push(url.pathname + url.search + url.hash);
+      }}
+    >
       <AuthView path={mode} />
       <SessionBridge next={next} />
     </NeonAuthUIProvider>
