@@ -173,6 +173,8 @@ for service in "${TARGETS[@]}"; do
       bash scripts/cloudflare-workers-build.sh context-fetch prod build
       ;;
     mcp-gateway)
+      node scripts/release/mcp-gateway-version.mjs preflight
+      pnpm --filter spine-mcp-gateway typecheck
       pnpm --filter spine-mcp-gateway test
       pnpm exec wrangler deploy -c apps/mcp-servers/wrangler.toml --env production --keep-vars --dry-run
       ;;
@@ -252,6 +254,9 @@ for service in "${TARGETS[@]}"; do
   echo "DEPLOY $service"
   if [[ "$service" == web || "$service" == marketing ]]; then
     [[ "$(active_version "$service")" == "${PREVIOUS_VERSION[$service]}" ]] || fail "Concurrent frontend version change"
+  elif [[ "$service" == mcp-gateway ]]; then
+    [[ "$(active_version "$service")" == "${PREVIOUS_VERSION[$service]}" ]] || fail "Concurrent public MCP gateway version change"
+    node scripts/release/mcp-gateway-version.mjs preflight
   fi
   # Register before attempting publication: Wrangler can mutate a Worker and
   # subsequently return failure, so the rollback must still include it.

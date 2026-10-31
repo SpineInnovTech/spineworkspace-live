@@ -14,7 +14,11 @@ import {
   readReleaseTargetConfigs,
   validateReleaseTargetConfigs,
 } from "./circleci-release-plan.mjs";
-import { assertMcpGatewayBindings } from "./mcp-gateway-version.mjs";
+import {
+  assertMcpGatewayBindings,
+  assertMcpGatewayDomain,
+  assertMcpGatewaySourceBindings,
+} from "./mcp-gateway-version.mjs";
 
 describe("circleci-release-plan", () => {
   test("a documentation-only change does not rebuild or deploy", () => {
@@ -406,7 +410,50 @@ test("MCP gateway activation checks the exact Neon issuer and Gateway D1 members
     { resources: { bindings: [version.resources.bindings[0], { name: "DB", type: "d1", database_id: "wrong" }] } }, mcp, gateway), /DB membership/);
   const wrongGateway = structuredClone(gateway);
   wrongGateway.env.prod.d1_databases.find(item => item.binding === "DB").database_id = "another-database";
+  assert.doesNotThrow(() => assertMcpGatewaySourceBindings(mcp, gateway));
+  assert.throws(() => assertMcpGatewaySourceBindings(mcp, wrongGateway), /inconsistent with Gateway/);
   assert.throws(() => assertMcpGatewayBindings(version, mcp, wrongGateway), /inconsistent with Gateway/);
+});
+
+test("MCP gateway preflight rejects missing or conflicting custom-domain ownership", () => {
+  const mcp = readReleaseTargetConfigs(["mcp-gateway"], root)["mcp-gateway"];
+  const owner = { hostname: "mcp-gateway.spineworkspace.com",
+    service: "spineworkspace-mcp-gateway", environment: "production",
+    enabled: true, previews_enabled: false };
+  assert.doesNotThrow(() => assertMcpGatewayDomain([owner], mcp));
+  assert.throws(() => assertMcpGatewayDomain([], mcp), /absent or has an unexpected/);
+  assert.throws(() => assertMcpGatewayDomain([{ ...owner, service: "spineworkspace-web" }], mcp), /unexpected production owner/);
+  assert.throws(() => assertMcpGatewayDomain([{ ...owner, enabled: false }], mcp), /unexpected production owner/);
+  assert.throws(() => assertMcpGatewayDomain([owner, owner], mcp), /unexpected production owner/);
+  const wrongRoute = structuredClone(mcp);
+  wrongRoute.env.production.routes[0].pattern = "gateway.spineworkspace.com";
+  assert.throws(() => assertMcpGatewayDomain([owner], wrongRoute), /does not match/);
+});
+
+test("MCP gateway preflight checks ownership, typecheck, tests and dry-run in order", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "mcp-release-preflight-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const bin = join(directory, "bin");
+  await mkdir(bin);
+  for (const command of ["node", "pnpm"]) {
+    await writeFile(join(bin, command),
+      `#!/bin/sh\nprintf '${command} %s\\n' "$*" >> "$RELEASE_CALLS"\n`, { mode: 0o700 });
+  }
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const start = source.indexOf('for service in "${TARGETS[@]}"; do\n  echo "BUILD + PREFLIGHT');
+  const end = source.indexOf("\ndone", start) + 5;
+  assert.ok(start >= 0 && end > start);
+  const calls = join(directory, "calls.txt");
+  const result = spawnSync("/bin/bash", ["-c", `set -e\nTARGETS=(mcp-gateway)\n${source.slice(start, end)}`], {
+    cwd: root, encoding: "utf8", env: { PATH: bin + ":/usr/bin:/bin", RELEASE_CALLS: calls },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual((await readFile(calls, "utf8")).trim().split("\n"), [
+    "node scripts/release/mcp-gateway-version.mjs preflight",
+    "pnpm --filter spine-mcp-gateway typecheck",
+    "pnpm --filter spine-mcp-gateway test",
+    "pnpm exec wrangler deploy -c apps/mcp-servers/wrangler.toml --env production --keep-vars --dry-run",
+  ]);
 });
 
 
