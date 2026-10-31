@@ -245,13 +245,13 @@ export function NeonAuthSignIn({ next, mode }: { next?: string; mode: "sign-in" 
       emailVerification={{ otp: true }}
       navigate={(href) => {
         const url = new URL(href, window.location.origin);
-        if (url.origin !== window.location.origin) {
-          window.location.assign(href);
-          return;
-        }
-        if (url.pathname === "/auth/email-verification" && next) {
-          url.searchParams.set("next", next);
-        }
+        if (url.origin !== window.location.origin) return;
+        // The UI refetches the Neon session and then asks to navigate on
+        // success. Wait for SessionBridge to establish the platform cookie.
+        if (!url.pathname.startsWith("/auth/")) return;
+        if (next) url.searchParams.set("next", next);
+        if (url.pathname === "/auth/sign-up") url.pathname = "/signup";
+        if (url.pathname === "/auth/sign-in") url.pathname = "/login";
         router.push(url.pathname + url.search + url.hash);
       }}
     >

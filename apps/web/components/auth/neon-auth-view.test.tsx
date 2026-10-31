@@ -73,6 +73,11 @@ describe("Neon Auth sign-in", () => {
     render(<NeonAuthSignIn next="/workspace/sales" mode="sign-in" />);
     act(() => authMock.navigate?.("/auth/email-verification?email=test%40example.com"));
     expect(authMock.push).toHaveBeenCalledWith("/auth/email-verification?email=test%40example.com&next=%2Fworkspace%2Fsales");
+    act(() => authMock.navigate?.("/auth/sign-up"));
+    expect(authMock.push).toHaveBeenCalledWith("/signup?next=%2Fworkspace%2Fsales");
+    authMock.push.mockClear();
+    act(() => authMock.navigate?.("/"));
+    expect(authMock.push).not.toHaveBeenCalled();
   });
 
   it("signs up with email, verifies the code, and opens the requested workspace", async () => {
