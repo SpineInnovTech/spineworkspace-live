@@ -23,6 +23,7 @@ fail() { echo "RELEASE BLOCKED: $*" >&2; exit 1; }
 config_for() {
   case "$1" in
     web|marketing) echo "apps/$1/wrangler.jsonc" ;;
+    mcp-gateway) echo "apps/mcp-servers/wrangler.toml" ;;
     *) echo "services/$1/wrangler.toml" ;;
   esac
 }
@@ -33,25 +34,36 @@ verify_live() {
       https://gateway.spineworkspace.com/health >/dev/null
   elif [[ "$1" == web || "$1" == marketing ]]; then
     node scripts/circleci/frontend-smoke.mjs "$1" prod
+  elif [[ "$1" == mcp-gateway ]]; then
+    curl --fail --silent --show-error --retry 5 --retry-delay 3 --max-time 20 \
+      https://mcp-gateway.spineworkspace.com/health | \
+      node -e 'let body="";process.stdin.on("data",chunk=>body+=chunk).on("end",()=>{const result=JSON.parse(body);if(result.status!=="healthy"||result.service!=="spine-mcp-gateway")process.exit(1)})'
   fi
+}
+
+deployment_env() {
+  if [[ "$1" == mcp-gateway ]]; then echo production; else echo prod; fi
 }
 
 rollback_service() {
   local service="$1" version="${2:-}"
-  local config
+  local config env
   config="$(config_for "$service")"
+  env="$(deployment_env "$service")"
   if [[ -n "$version" ]]; then
-    pnpm exec wrangler rollback "$version" -c "$config" --env prod --yes
+    pnpm exec wrangler rollback "$version" -c "$config" --env "$env" --yes
   else
-    pnpm exec wrangler rollback -c "$config" --env prod --yes
+    pnpm exec wrangler rollback -c "$config" --env "$env" --yes
   fi
 }
 
 worker_name() {
   local service="$1"
   if [[ "$service" == web || "$service" == marketing ]]; then echo "spineworkspace-$service"; return; fi
-  awk '
-    /^\[env\.prod\][[:space:]]*$/ { in_prod=1; next }
+  local env
+  env="$(deployment_env "$service")"
+  awk -v lane="$env" '
+    $0 ~ "^\\[env\\." lane "\\][[:space:]]*$" { in_prod=1; next }
     in_prod && /^\[/ { exit }
     in_prod && $1 == "name" { gsub(/"/, "", $3); print $3; exit }
   ' "$(config_for "$service")"
@@ -88,6 +100,20 @@ active_version() {
     echo "RELEASE BLOCKED: No single active 100% Worker version for $service; require manual release review" >&2
     return 1
   }
+}
+
+# One marker describes this reviewed batch; the receipt lists its exact Workers.
+# A separate deploy name avoids the generic one-component validation marker.
+PRODUCTION_MARKER_NAME="spineworkspace-production-batch"
+plan_production_marker() {
+  circleci run release plan "$PRODUCTION_MARKER_NAME" \
+    --environment-name=prod --namespace=spineworkspace \
+    --component-name=production-batch --target-version="$SHA"
+}
+update_production_marker() {
+  local status="$1"
+  shift
+  circleci run release update "$PRODUCTION_MARKER_NAME" --status="$status" "$@"
 }
 
 if [[ "$MODE" == rollback ]]; then
@@ -151,6 +177,9 @@ node scripts/check-evidence.mjs
 
 for service in "${TARGETS[@]}"; do
   echo "BUILD + PREFLIGHT $service"
+  if [[ "$service" == mcp-connector ]]; then
+    node scripts/release/mcp-connector-version.mjs source
+  fi
   case "$service" in
     web|marketing)
       if [[ "$service" == marketing ]]; then pnpm --filter @spineworkspace/marketing test; fi
@@ -159,6 +188,12 @@ for service in "${TARGETS[@]}"; do
       ;;
     context-fetch)
       bash scripts/cloudflare-workers-build.sh context-fetch prod build
+      ;;
+    mcp-gateway)
+      node scripts/release/mcp-gateway-version.mjs preflight
+      pnpm --filter spine-mcp-gateway typecheck
+      pnpm --filter spine-mcp-gateway test
+      pnpm exec wrangler deploy -c apps/mcp-servers/wrangler.toml --env production --keep-vars --dry-run
       ;;
     *)
       pnpm exec turbo run build --filter="./services/$service..."
@@ -202,10 +237,12 @@ for service in "${TARGETS[@]}"; do
   PREVIOUS_VERSION["$service"]="$(active_version "$service")"
 done
 declare -A FRONTEND_VERSION=()
+MARKER_PLANNED=false
+TAG_PERSISTED=false
 rollback_published() {
   local exit_code="$1" rollback_failed=0 version
   trap - ERR EXIT
-  if [[ "$exit_code" -ne 0 && "${#PUBLISHED[@]}" -gt 0 ]]; then
+  if [[ "$exit_code" -ne 0 && "$TAG_PERSISTED" != true && "${#PUBLISHED[@]}" -gt 0 ]]; then
     echo "Production verification failed; rolling back changed Workers in reverse order" >&2
     for ((i=${#PUBLISHED[@]}-1; i>=0; i--)); do
       rollback_service "${PUBLISHED[$i]}" "${PREVIOUS_VERSION[${PUBLISHED[$i]}]}" || rollback_failed=1
@@ -219,9 +256,37 @@ rollback_published() {
       echo "CRITICAL: One or more automatic rollbacks failed. Manual incident response required." >&2
     fi
   fi
+  if [[ "$exit_code" -ne 0 && "$TAG_PERSISTED" != true ]]; then
+    if [[ -f "$REPORT_DIR/release-receipt.json" ]]; then
+      node -e '
+        const fs = require("fs"); const file = process.argv[1];
+        const receipt = JSON.parse(fs.readFileSync(file, "utf8"));
+        receipt.status = "FAILED";
+        fs.writeFileSync(file, JSON.stringify(receipt, null, 2) + "\n");
+      ' "$REPORT_DIR/release-receipt.json" || echo "CRITICAL: Could not correct failed release receipt" >&2
+    fi
+    if [[ "$MARKER_PLANNED" == true ]]; then
+      if [[ "$rollback_failed" -ne 0 ]]; then
+        # The attempted version may still be live. Never tell CircleCI the old
+        # batch was restored when a Worker or custom-domain restore failed.
+        update_production_marker FAILED --keep-target-version-live ||
+          echo "CRITICAL: Could not mark partially live failed production batch in CircleCI" >&2
+      else
+        update_production_marker FAILED || echo "CRITICAL: Could not mark failed production batch in CircleCI" >&2
+      fi
+    fi
+  elif [[ "$exit_code" -ne 0 ]]; then
+    echo "CRITICAL: Release $TAG is live with a persisted tag and receipt; inspect and reconcile the CircleCI production-batch marker. Marker transport failure must not roll back a tagged release." >&2
+  fi
   exit "$exit_code"
 }
 trap 'rollback_published $?' EXIT
+
+# All source, credential, route and active-version gates have passed. Create a
+# single aggregate marker immediately before the first Worker version upload.
+plan_production_marker
+MARKER_PLANNED=true
+update_production_marker RUNNING
 
 # Upload both artifacts without touching live versions or custom-domain owners.
 FRONTEND_TAG="${SHA:0:12}-${CIRCLE_WORKFLOW_ID:?CircleCI workflow identity required}"
@@ -236,6 +301,9 @@ for service in "${TARGETS[@]}"; do
   echo "DEPLOY $service"
   if [[ "$service" == web || "$service" == marketing ]]; then
     [[ "$(active_version "$service")" == "${PREVIOUS_VERSION[$service]}" ]] || fail "Concurrent frontend version change"
+  elif [[ "$service" == mcp-gateway ]]; then
+    [[ "$(active_version "$service")" == "${PREVIOUS_VERSION[$service]}" ]] || fail "Concurrent public MCP gateway version change"
+    node scripts/release/mcp-gateway-version.mjs preflight
   fi
   # Register before attempting publication: Wrangler can mutate a Worker and
   # subsequently return failure, so the rollback must still include it.
@@ -247,6 +315,9 @@ for service in "${TARGETS[@]}"; do
     context-fetch)
       pnpm exec wrangler deploy -c services/context-fetch/wrangler.toml --env prod --keep-vars
       ;;
+    mcp-gateway)
+      pnpm exec wrangler deploy -c apps/mcp-servers/wrangler.toml --env production --keep-vars
+      ;;
     *)
       pnpm run release:deploy -- --environment prod --service "$service" --confirm-production
       ;;
@@ -254,6 +325,10 @@ for service in "${TARGETS[@]}"; do
   # The Gateway health route can succeed without its Neon Auth issuer.
   if [[ "$service" == gateway ]]; then
     node scripts/release/gateway-version.mjs "$(active_version gateway)"
+  elif [[ "$service" == mcp-gateway ]]; then
+    node scripts/release/mcp-gateway-version.mjs "$(active_version mcp-gateway)"
+  elif [[ "$service" == mcp-connector ]]; then
+    node scripts/release/mcp-connector-version.mjs "$(active_version mcp-connector)"
   fi
   # Solution doors cannot be checked until both compatible frontends own their routes.
   if [[ "$service" != marketing ]]; then verify_live "$service"; fi
@@ -295,7 +370,8 @@ const deployments = targets.map((s) => ({
   service: s,
   previousVersionId: prevVersions[s] || null,
   deployedVersionId: depVersions[s] || null,
-  liveSmokeCheck: ["gateway", "web", "marketing"].includes(s) ? "PASS" : "NOT_RUN",
+  liveSmokeCheck: ["gateway", "mcp-gateway", "web", "marketing"].includes(s) ? "PASS" : "NOT_RUN",
+  bindingCheck: ["gateway", "mcp-gateway", "mcp-connector"].includes(s) ? "PASS" : "NOT_RUN",
 }));
 
 const rollbackManifest = {};
@@ -336,4 +412,9 @@ fs.writeFileSync(process.argv[11], JSON.stringify(receipt, null, 2) + "\n");
   "$REPORT_DIR/release-receipt.json"
 
 push_release_tag origin "refs/tags/$TAG" || fail "Production tag could not be persisted"
+TAG_PERSISTED=true
+# A terminal marker update follows both the immutable tag and success receipt.
+# If CircleCI rejects this update, keep the verified tagged release live and
+# fail the job loudly for marker reconciliation rather than falsely rolling it back.
+update_production_marker SUCCESS
 echo "SUCCESS: immutable production release $TAG"

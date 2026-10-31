@@ -14,6 +14,15 @@ import {
   readReleaseTargetConfigs,
   validateReleaseTargetConfigs,
 } from "./circleci-release-plan.mjs";
+import {
+  assertMcpGatewayBindings,
+  assertMcpGatewayDomain,
+  assertMcpGatewaySourceBindings,
+} from "./mcp-gateway-version.mjs";
+import {
+  assertMcpConnectorBindings,
+  assertMcpConnectorSourceBindings,
+} from "./mcp-connector-version.mjs";
 
 describe("circleci-release-plan", () => {
   test("a documentation-only change does not rebuild or deploy", () => {
@@ -41,6 +50,11 @@ describe("circleci-release-plan", () => {
 
   test("web-only changes do not trigger backend deploys", () => {
     assert.deepEqual(selectTargets(["apps/web/app/page.tsx"]), ["web"]);
+  });
+
+  test("public MCP gateway source selects its own Worker, separate from internal mcp-pool", () => {
+    assert.deepEqual(selectTargets(["apps/mcp-servers/src/index.ts"]), ["mcp-gateway"]);
+    assert.deepEqual(selectTargets(["services/mcp-pool/src/index.ts"]), ["mcp-pool"]);
   });
 
   test("marketing changes select marketing and shared frontend changes retain both apps", () => {
@@ -148,6 +162,10 @@ test("backend and frontend targets resolve to their actual config types", () => 
     type: "backend",
     config: "services/signals/wrangler.toml",
   });
+  assert.deepEqual(releaseTarget("mcp-gateway"), {
+    type: "backend",
+    config: "apps/mcp-servers/wrangler.toml",
+  });
   assert.deepEqual(releaseTarget("marketing"), {
     type: "frontend",
     config: "apps/marketing/wrangler.jsonc",
@@ -164,6 +182,7 @@ test("every selected inventory target has explicit, distinct TEST and prod ident
   assert.deepEqual(validateReleaseTargetConfigs(configs, "test"), []);
   assert.deepEqual(validateReleaseTargetConfigs(configs, "prod"), []);
   assert.equal(configs.signals.env.prod.name, "spineworkspace-signals");
+  assert.equal(configs["mcp-gateway"].env.production.name, "spineworkspace-mcp-gateway");
 });
 
 test("legacy production table or root name cannot substitute for env.prod", () => {
@@ -336,6 +355,8 @@ name = "spineworkspace-signals"
 test("on-demand targets are bounded, explicit and coordinate frontend ownership", () => {
   assert.deepEqual(explicitReleaseTargets("marketing,web"), ["web", "marketing"]);
   assert.deepEqual(explicitReleaseTargets("gateway,spine"), ["spine", "gateway"]);
+  assert.deepEqual(explicitReleaseTargets("marketing,web,gateway,mcp-gateway,mcp-connector"),
+    ["mcp-connector", "mcp-gateway", "gateway", "web", "marketing"]);
   for (const invalid of ["", "unknown", "web", "marketing", "gateway,gateway", "gateway,", "../web"]) {
     assert.throws(() => explicitReleaseTargets(invalid));
   }
@@ -361,4 +382,272 @@ test("an explicitly null lane entrypoint cannot inherit a valid root main", () =
   assert.deepEqual(validateReleaseTargetConfigs({ signals: config }, "prod"), [
     "signals: missing Worker entry point",
   ]);
+});
+
+
+test("MCP gateway planner refuses a production version without Neon and D1 membership bindings", () => {
+  const config = readReleaseTargetConfigs(["mcp-gateway"], root)["mcp-gateway"];
+  const missingIssuer = structuredClone(config);
+  delete missingIssuer.env.production.vars.NEON_AUTH_URL;
+  assert.ok(validateReleaseTargetConfigs({ "mcp-gateway": missingIssuer }, "prod")
+    .includes("mcp-gateway: missing production Neon Auth issuer"));
+  const missingDb = structuredClone(config);
+  missingDb.env.production.d1_databases = [];
+  assert.ok(validateReleaseTargetConfigs({ "mcp-gateway": missingDb }, "prod")
+    .includes("mcp-gateway: missing production D1 membership binding"));
+});
+
+
+test("MCP gateway activation checks the exact Neon issuer and Gateway D1 membership store", () => {
+  const configs = readReleaseTargetConfigs(["mcp-gateway", "gateway"], root);
+  const mcp = configs["mcp-gateway"], gateway = configs.gateway;
+  const expectedAuth = mcp.env.production.vars.NEON_AUTH_URL;
+  const expectedDb = mcp.env.production.d1_databases.find(item => item.binding === "DB").database_id;
+  const version = { resources: { bindings: [
+    { name: "NEON_AUTH_URL", type: "plain_text", text: expectedAuth },
+    { name: "DB", type: "d1", database_id: expectedDb },
+  ] } };
+  assert.doesNotThrow(() => assertMcpGatewayBindings(version, mcp, gateway));
+  assert.throws(() => assertMcpGatewayBindings(
+    { resources: { bindings: version.resources.bindings.filter(item => item.name !== "NEON_AUTH_URL") } }, mcp, gateway), /NEON_AUTH_URL/);
+  assert.throws(() => assertMcpGatewayBindings(
+    { resources: { bindings: [version.resources.bindings[0], { name: "DB", type: "d1", database_id: "wrong" }] } }, mcp, gateway), /DB membership/);
+  const wrongGateway = structuredClone(gateway);
+  wrongGateway.env.prod.d1_databases.find(item => item.binding === "DB").database_id = "another-database";
+  assert.doesNotThrow(() => assertMcpGatewaySourceBindings(mcp, gateway));
+  assert.throws(() => assertMcpGatewaySourceBindings(mcp, wrongGateway), /inconsistent with Gateway/);
+  assert.throws(() => assertMcpGatewayBindings(version, mcp, wrongGateway), /inconsistent with Gateway/);
+  const wrongIssuer = structuredClone(gateway);
+  wrongIssuer.env.prod.vars.NEON_AUTH_URL = "https://different.neonauth.example/neondb/auth";
+  assert.throws(() => assertMcpGatewaySourceBindings(mcp, wrongIssuer), /inconsistent with Gateway/);
+  assert.throws(() => assertMcpGatewayBindings(version, mcp, wrongIssuer), /inconsistent with Gateway/);
+  const trailingSlash = structuredClone(gateway);
+  trailingSlash.env.prod.vars.NEON_AUTH_URL += "/";
+  assert.doesNotThrow(() => assertMcpGatewaySourceBindings(mcp, trailingSlash));
+});
+
+test("MCP gateway preflight rejects missing or conflicting custom-domain ownership", () => {
+  const mcp = readReleaseTargetConfigs(["mcp-gateway"], root)["mcp-gateway"];
+  const owner = { hostname: "mcp-gateway.spineworkspace.com",
+    service: "spineworkspace-mcp-gateway", environment: "production",
+    enabled: true, previews_enabled: false };
+  assert.doesNotThrow(() => assertMcpGatewayDomain([owner], mcp));
+  assert.throws(() => assertMcpGatewayDomain([], mcp), /absent or has an unexpected/);
+  assert.throws(() => assertMcpGatewayDomain([{ ...owner, service: "spineworkspace-web" }], mcp), /unexpected production owner/);
+  assert.throws(() => assertMcpGatewayDomain([{ ...owner, enabled: false }], mcp), /unexpected production owner/);
+  assert.throws(() => assertMcpGatewayDomain([owner, owner], mcp), /unexpected production owner/);
+  const wrongRoute = structuredClone(mcp);
+  wrongRoute.env.production.routes[0].pattern = "gateway.spineworkspace.com";
+  assert.throws(() => assertMcpGatewayDomain([owner], wrongRoute), /does not match/);
+});
+
+test("MCP connector source and active version require Gateway's exact Neon issuer and D1 store", () => {
+  const configs = readReleaseTargetConfigs(["mcp-connector", "gateway"], root);
+  const connector = configs["mcp-connector"], gateway = configs.gateway;
+  const issuer = connector.env.prod.vars.NEON_AUTH_URL;
+  const db = connector.env.prod.d1_databases.find(item => item.binding === "DB").database_id;
+  const version = { resources: { bindings: [
+    { name: "NEON_AUTH_URL", type: "plain_text", text: issuer },
+    { name: "DB", type: "d1", database_id: db },
+  ] } };
+  assert.doesNotThrow(() => assertMcpConnectorSourceBindings(connector, gateway));
+  assert.doesNotThrow(() => assertMcpConnectorBindings(version, connector, gateway));
+  const wrongIssuer = structuredClone(gateway);
+  wrongIssuer.env.prod.vars.NEON_AUTH_URL = "https://different.neonauth.example/neondb/auth";
+  assert.throws(() => assertMcpConnectorSourceBindings(connector, wrongIssuer), /inconsistent with Gateway/);
+  const wrongDb = structuredClone(gateway);
+  wrongDb.env.prod.d1_databases.find(item => item.binding === "DB").database_id = "different-db";
+  assert.throws(() => assertMcpConnectorSourceBindings(connector, wrongDb), /inconsistent with Gateway/);
+  assert.throws(() => assertMcpConnectorBindings(
+    { resources: { bindings: version.resources.bindings.slice(1) } }, connector, gateway), /NEON_AUTH_URL/);
+  assert.throws(() => assertMcpConnectorBindings(
+    { resources: { bindings: [version.resources.bindings[0], { name: "DB", type: "d1", database_id: "wrong" }] } }, connector, gateway), /DB membership/);
+});
+
+test("MCP connector binding source check runs before its generic dry-run", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "mcp-connector-preflight-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const bin = join(directory, "bin");
+  await mkdir(bin);
+  for (const command of ["node", "pnpm"]) {
+    await writeFile(join(bin, command),
+      `#!/bin/sh\nprintf '${command} %s\\n' "$*" >> "$RELEASE_CALLS"\n`, { mode: 0o700 });
+  }
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const start = source.indexOf('for service in "${TARGETS[@]}"; do\n  echo "BUILD + PREFLIGHT');
+  const end = source.indexOf("\ndone", start) + 5;
+  assert.ok(start >= 0 && end > start);
+  const calls = join(directory, "calls.txt");
+  const result = spawnSync("/bin/bash", ["-c", `set -e\nTARGETS=(mcp-connector)\n${source.slice(start, end)}`], {
+    cwd: root, encoding: "utf8", env: { PATH: bin + ":/usr/bin:/bin", RELEASE_CALLS: calls },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual((await readFile(calls, "utf8")).trim().split("\n"), [
+    "node scripts/release/mcp-connector-version.mjs source",
+    "pnpm exec turbo run build --filter=./services/mcp-connector...",
+    "pnpm run release:check -- --environment prod --service mcp-connector",
+    "pnpm run release:deploy -- --environment prod --service mcp-connector --dry-run",
+  ]);
+  assert.ok(source.indexOf('node scripts/release/mcp-connector-version.mjs "$(active_version mcp-connector)"')
+    < source.indexOf('pnpm run release:verify'));
+  assert.match(source, /liveSmokeCheck: \["gateway", "mcp-gateway", "web", "marketing"\]/);
+  assert.match(source, /bindingCheck: \["gateway", "mcp-gateway", "mcp-connector"\]/);
+});
+
+test("MCP gateway preflight checks ownership, typecheck, tests and dry-run in order", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "mcp-release-preflight-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const bin = join(directory, "bin");
+  await mkdir(bin);
+  for (const command of ["node", "pnpm"]) {
+    await writeFile(join(bin, command),
+      `#!/bin/sh\nprintf '${command} %s\\n' "$*" >> "$RELEASE_CALLS"\n`, { mode: 0o700 });
+  }
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const start = source.indexOf('for service in "${TARGETS[@]}"; do\n  echo "BUILD + PREFLIGHT');
+  const end = source.indexOf("\ndone", start) + 5;
+  assert.ok(start >= 0 && end > start);
+  const calls = join(directory, "calls.txt");
+  const result = spawnSync("/bin/bash", ["-c", `set -e\nTARGETS=(mcp-gateway)\n${source.slice(start, end)}`], {
+    cwd: root, encoding: "utf8", env: { PATH: bin + ":/usr/bin:/bin", RELEASE_CALLS: calls },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual((await readFile(calls, "utf8")).trim().split("\n"), [
+    "node scripts/release/mcp-gateway-version.mjs preflight",
+    "pnpm --filter spine-mcp-gateway typecheck",
+    "pnpm --filter spine-mcp-gateway test",
+    "pnpm exec wrangler deploy -c apps/mcp-servers/wrangler.toml --env production --keep-vars --dry-run",
+  ]);
+});
+
+
+test("public MCP gateway rollback uses the saved version and production Wrangler lane", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "mcp-release-rollback-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const functions = source.slice(source.indexOf("config_for() {"), source.indexOf("active_version() {"));
+  assert.ok(functions.includes("rollback_service()"));
+  const bin = join(directory, "bin");
+  await mkdir(bin);
+  await writeFile(join(bin, "pnpm"), "#!/bin/sh\nprintf \"%s\\n\" \"$*\" > \"$RELEASE_CALLS\"\n", { mode: 0o700 });
+  const calls = join(directory, "calls.txt");
+  const result = spawnSync("/bin/bash", ["-c",
+    `${functions}\ntest "$(worker_name mcp-gateway)" = spineworkspace-mcp-gateway\nrollback_service mcp-gateway 12345678-1234-1234-1234-123456789012`], {
+    cwd: root, encoding: "utf8",
+    env: { PATH: bin + ":/usr/bin:/bin", RELEASE_CALLS: calls },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal((await readFile(calls, "utf8")).trim(),
+    "exec wrangler rollback 12345678-1234-1234-1234-123456789012 -c apps/mcp-servers/wrangler.toml --env production --yes");
+});
+
+test("protected batch marker uses a distinct CircleCI identity and exact source SHA", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "production-marker-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const bin = join(directory, "bin");
+  await mkdir(bin);
+  await writeFile(join(bin, "circleci"),
+    '#!/bin/sh\nprintf "%s\\n" "$*" >> "$MARKER_CALLS"\n', { mode: 0o700 });
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const functions = source.slice(source.indexOf('PRODUCTION_MARKER_NAME="'), source.indexOf('if [[ "$MODE" == rollback ]]'));
+  assert.ok(functions.includes("plan_production_marker()") && functions.includes("update_production_marker()"));
+  const calls = join(directory, "calls.txt");
+  const result = spawnSync("/bin/bash", ["-c",
+    `set -e\nSHA=1234567890abcdef1234567890abcdef12345678\n${functions}\nplan_production_marker\nupdate_production_marker RUNNING\nupdate_production_marker FAILED\nupdate_production_marker FAILED --keep-target-version-live\nupdate_production_marker SUCCESS`], {
+    cwd: root, encoding: "utf8",
+    env: { PATH: bin + ":/usr/bin:/bin", MARKER_CALLS: calls },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual((await readFile(calls, "utf8")).trim().split("\n"), [
+    "run release plan spineworkspace-production-batch --environment-name=prod --namespace=spineworkspace --component-name=production-batch --target-version=1234567890abcdef1234567890abcdef12345678",
+    "run release update spineworkspace-production-batch --status=RUNNING",
+    "run release update spineworkspace-production-batch --status=FAILED",
+    "run release update spineworkspace-production-batch --status=FAILED --keep-target-version-live",
+    "run release update spineworkspace-production-batch --status=SUCCESS",
+  ]);
+});
+
+test("failed restore keeps the attempted batch live in CircleCI; completed restore does not", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "production-rollback-marker-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const trap = source.slice(source.indexOf("rollback_published() {"), source.indexOf("trap 'rollback_published"));
+  const previous = "12345678-1234-1234-1234-123456789012";
+  for (const [scenario, rollbackFails, routeFails, expected] of [
+    ["restored", false, false, "FAILED"],
+    ["worker-restore-failed", true, false, "FAILED --keep-target-version-live"],
+    ["route-restore-failed", false, true, "FAILED --keep-target-version-live"],
+  ]) {
+    const report = join(directory, scenario);
+    await mkdir(report);
+    if (routeFails) await writeFile(join(report, "frontend-routes.json"), "{}");
+    const calls = join(report, "marker.txt");
+    const result = spawnSync("/bin/bash", ["-c", `set -e
+REPORT_DIR="${report}"
+TAG=spine-release-20261031T000000Z-1234567890ab
+PUBLISHED=(gateway)
+declare -A PREVIOUS_VERSION=([gateway]="${previous}")
+MARKER_PLANNED=true
+TAG_PERSISTED=false
+rollback_service() { [[ "$ROLLBACK_FAILS" != true ]]; }
+active_version() { echo "${previous}"; }
+node() { return 1; }
+update_production_marker() { printf '%s' "$*" > "$MARKER_CALLS"; }
+${trap}
+rollback_published 7`], {
+      cwd: root, encoding: "utf8",
+      env: { MARKER_CALLS: calls, ROLLBACK_FAILS: String(rollbackFails) },
+    });
+    assert.equal(result.status, 7, result.stderr);
+    assert.equal(await readFile(calls, "utf8"), expected);
+  }
+});
+
+test("batch marker runs after validation and before publication; success follows receipt and tag", async () => {
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const at = (needle) => {
+    const offset = source.lastIndexOf(needle);
+    assert.ok(offset >= 0, `Missing ${needle}`);
+    return offset;
+  };
+  assert.ok(at('if [[ "${RELEASE_VALIDATE_ONLY:-false}" == true ]]') < at('plan_production_marker\nMARKER_PLANNED=true'));
+  assert.ok(at('push_release_tag --dry-run') < at('plan_production_marker\nMARKER_PLANNED=true'));
+  assert.ok(at('plan_production_marker\nMARKER_PLANNED=true') < at('update_production_marker RUNNING\n\n# Upload'));
+  assert.ok(at('update_production_marker RUNNING\n\n# Upload') < at('FRONTEND_TAG="'));
+  assert.ok(at('update_production_marker RUNNING\n\n# Upload') < at('echo "DEPLOY $service"'));
+  assert.ok(at('fs.writeFileSync(process.argv[11]') < at('push_release_tag origin'));
+  assert.ok(at('push_release_tag origin') < at('TAG_PERSISTED=true')
+    && at('TAG_PERSISTED=true') < at('update_production_marker SUCCESS\necho "SUCCESS'));
+  assert.match(source, /if \[\[ "\$exit_code" -ne 0 && "\$TAG_PERSISTED" != true/);
+});
+
+test("validation-only exits without a marker; a planned failure emits FAILED", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "production-marker-lifecycle-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const start = source.indexOf('if [[ "${RELEASE_VALIDATE_ONLY:-false}" == true ]]');
+  const end = source.indexOf('\nfi', start) + 3;
+  assert.ok(start >= 0 && end > start);
+  const dry = spawnSync("/bin/bash", ["-c",
+    `set -e\nRELEASE_VALIDATE_ONLY=true\nTARGETS=(mcp-gateway)\nactive_version() { echo 12345678-1234-1234-1234-123456789012; }\n${source.slice(start, end)}\nprintf 'unexpected marker\\n' > "$MARKER_CALLS"`], {
+    cwd: root, encoding: "utf8", env: { MARKER_CALLS: join(directory, "dry-marker.txt") },
+  });
+  assert.equal(dry.status, 0, dry.stderr);
+  await assert.rejects(readFile(join(directory, "dry-marker.txt"), "utf8"), /ENOENT/);
+
+  const trap = source.slice(source.indexOf("rollback_published() {"), source.indexOf("trap 'rollback_published"));
+  assert.ok(trap.includes("update_production_marker FAILED"));
+  for (const [tagPersisted, expected] of [[false, "FAILED"], [true, ""]]) {
+    const calls = join(directory, `failed-${tagPersisted}.txt`);
+    const result = spawnSync("/bin/bash", ["-c",
+      `set -e\nREPORT_DIR="${directory}"\nTAG=spine-release-20261031T000000Z-1234567890ab\nPUBLISHED=()\nMARKER_PLANNED=true\nTAG_PERSISTED=${tagPersisted}\nupdate_production_marker() { printf '%s' "$1" > "$MARKER_CALLS"; }\n${trap}\nrollback_published 7`], {
+      cwd: root, encoding: "utf8", env: { MARKER_CALLS: calls },
+    });
+    assert.equal(result.status, 7, result.stderr);
+    if (expected) assert.equal(await readFile(calls, "utf8"), expected);
+    else {
+      await assert.rejects(readFile(calls, "utf8"), /ENOENT/);
+      assert.match(result.stderr, /persisted tag and receipt/);
+    }
+  }
 });
