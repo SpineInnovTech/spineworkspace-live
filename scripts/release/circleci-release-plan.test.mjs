@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   SERVICES,
   explicitReleaseTargets,
+  releaseBuildTargets,
   requireCommitSha,
   selectTargets,
   releaseTarget,
@@ -464,6 +465,43 @@ test("MCP connector source and active version require Gateway's exact Neon issue
     { resources: { bindings: [version.resources.bindings[0], { name: "DB", type: "d1", database_id: "wrong" }] } }, connector, gateway), /DB membership/);
 });
 
+test("frontend builds run Marketing then Web while activation retains its dependency order", () => {
+  const targets = explicitReleaseTargets("marketing,web,gateway,mcp-connector,mcp-gateway");
+  assert.deepEqual(targets.slice(-2), ["web", "marketing"]);
+  assert.deepEqual(releaseBuildTargets(targets), [
+    ...targets.slice(0, -2), "marketing", "web",
+  ]);
+  assert.deepEqual(releaseBuildTargets(["gateway"]), ["gateway"]);
+  assert.deepEqual(releaseBuildTargets(["marketing"]), ["marketing"]);
+  assert.deepEqual(releaseBuildTargets(["web"]), ["web"]);
+});
+
+test("the actual release build loop builds Marketing before Web", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "frontend-build-order-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const bin = join(directory, "bin");
+  await mkdir(bin);
+  await writeFile(join(bin, "pnpm"),
+    '#!/bin/sh\nprintf "%s\\n" "$*" >> "$RELEASE_CALLS"\n', { mode: 0o700 });
+  const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
+  const start = source.indexOf('for service in "${BUILD_TARGETS[@]}"; do\n  echo "BUILD + PREFLIGHT');
+  const end = source.indexOf("\ndone", start) + 5;
+  assert.ok(start >= 0 && end > start);
+  const calls = join(directory, "calls.txt");
+  const order = releaseBuildTargets(explicitReleaseTargets("web,marketing"));
+  const result = spawnSync("/bin/bash", ["-c", `set -e\nBUILD_TARGETS=(${order.join(" ")})\n${source.slice(start, end)}`], {
+    cwd: root, encoding: "utf8", env: { PATH: bin + ":/usr/bin:/bin", RELEASE_CALLS: calls },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual((await readFile(calls, "utf8")).trim().split("\n"), [
+    "--filter @spineworkspace/marketing test",
+    "--filter @spineworkspace/marketing build:cf:prod",
+    "exec wrangler deploy -c apps/marketing/wrangler.jsonc --env prod --dry-run",
+    "--filter @spineworkspace/web build:cf:prod",
+    "exec wrangler deploy -c apps/web/wrangler.jsonc --env prod --dry-run",
+  ]);
+});
+
 test("MCP connector binding source check runs before its generic dry-run", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "mcp-connector-preflight-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
@@ -474,11 +512,11 @@ test("MCP connector binding source check runs before its generic dry-run", async
       `#!/bin/sh\nprintf '${command} %s\\n' "$*" >> "$RELEASE_CALLS"\n`, { mode: 0o700 });
   }
   const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
-  const start = source.indexOf('for service in "${TARGETS[@]}"; do\n  echo "BUILD + PREFLIGHT');
+  const start = source.indexOf('for service in "${BUILD_TARGETS[@]}"; do\n  echo "BUILD + PREFLIGHT');
   const end = source.indexOf("\ndone", start) + 5;
   assert.ok(start >= 0 && end > start);
   const calls = join(directory, "calls.txt");
-  const result = spawnSync("/bin/bash", ["-c", `set -e\nTARGETS=(mcp-connector)\n${source.slice(start, end)}`], {
+  const result = spawnSync("/bin/bash", ["-c", `set -e\nBUILD_TARGETS=(mcp-connector)\n${source.slice(start, end)}`], {
     cwd: root, encoding: "utf8", env: { PATH: bin + ":/usr/bin:/bin", RELEASE_CALLS: calls },
   });
   assert.equal(result.status, 0, result.stderr);
@@ -504,11 +542,11 @@ test("MCP gateway preflight checks ownership, typecheck, tests and dry-run in or
       `#!/bin/sh\nprintf '${command} %s\\n' "$*" >> "$RELEASE_CALLS"\n`, { mode: 0o700 });
   }
   const source = await readFile(join(root, "scripts/release/circleci-production.sh"), "utf8");
-  const start = source.indexOf('for service in "${TARGETS[@]}"; do\n  echo "BUILD + PREFLIGHT');
+  const start = source.indexOf('for service in "${BUILD_TARGETS[@]}"; do\n  echo "BUILD + PREFLIGHT');
   const end = source.indexOf("\ndone", start) + 5;
   assert.ok(start >= 0 && end > start);
   const calls = join(directory, "calls.txt");
-  const result = spawnSync("/bin/bash", ["-c", `set -e\nTARGETS=(mcp-gateway)\n${source.slice(start, end)}`], {
+  const result = spawnSync("/bin/bash", ["-c", `set -e\nBUILD_TARGETS=(mcp-gateway)\n${source.slice(start, end)}`], {
     cwd: root, encoding: "utf8", env: { PATH: bin + ":/usr/bin:/bin", RELEASE_CALLS: calls },
   });
   assert.equal(result.status, 0, result.stderr);
@@ -629,7 +667,7 @@ test("validation-only exits without a marker; a planned failure emits FAILED", a
   const end = source.indexOf('\nfi', start) + 3;
   assert.ok(start >= 0 && end > start);
   const dry = spawnSync("/bin/bash", ["-c",
-    `set -e\nRELEASE_VALIDATE_ONLY=true\nTARGETS=(mcp-gateway)\nactive_version() { echo 12345678-1234-1234-1234-123456789012; }\n${source.slice(start, end)}\nprintf 'unexpected marker\\n' > "$MARKER_CALLS"`], {
+    `set -e\nRELEASE_VALIDATE_ONLY=true\nBUILD_TARGETS=(mcp-gateway)\nactive_version() { echo 12345678-1234-1234-1234-123456789012; }\n${source.slice(start, end)}\nprintf 'unexpected marker\\n' > "$MARKER_CALLS"`], {
     cwd: root, encoding: "utf8", env: { MARKER_CALLS: join(directory, "dry-marker.txt") },
   });
   assert.equal(dry.status, 0, dry.stderr);

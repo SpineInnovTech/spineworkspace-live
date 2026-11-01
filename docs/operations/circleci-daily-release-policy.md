@@ -38,6 +38,9 @@ CircleCI API CONNECT requests currently receive HTTP 403 from this execution env
 
 ## Frontend release and recovery
 
+Build and dry-run Marketing before Web (founder correction, 2026-11-01).
+The release plan records this build order separately from activation order.
+
 Build and dry-run both production artifacts first. Capture active Worker versions and custom-domain ownership before mutation. Upload both versions without changing routes; activate compatible code, then explicitly transfer the declared solution domains to Marketing. RevOps is created only if its DNS is free of conflicting records. Verify every canonical domain and alias after the handoff.
 
 Marketing owns apex/www and solution pages. Web owns workspace/authentication/onboarding surfaces. Gateway retains OAuth. Custom-domain ownership is independent of Worker versions: rollback restores both exact versions and the saved domain snapshot, including removal of newly created routes. Keep route and release receipts as CircleCI artifacts.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-01 — Build Marketing before Web during production releases
+
+- Record frontend build order separately from activation order. The shared release executor builds and dry-runs Marketing before Web, with existing backend dependencies and coordinated activation retained.
+- Proof: release plan assertions and execution of the actual shell build loop verify Marketing → Web. The full focused release suite has 173 passing tests.
+- The previous production validation was canceled before publication when the founder corrected the build order. The corrected candidate still requires CI, promotion and a new protected release. [Evidence](evidence/2026-11-01/github-production-release.md).
+- Trace: SPINE-OPS → SPINE-VERIFY → SPINE-UI.
+
 ## 2026-11-01 — Allow protected production releases through GitHub Actions
 
 - Reuse the current Worker production executor from a manual GitHub workflow, with exact candidate authorization, validation before the protected main-only publication job, release serialization, deployment markers and retained rollback evidence. Validation creates no production deployment record.

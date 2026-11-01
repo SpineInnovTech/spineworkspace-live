@@ -53,6 +53,18 @@ copied or reconfigured. The 171 focused tests passed again after this correction
 
 ## Rollout, rollback and handoff
 
+The founder subsequently required Marketing to build before Web. The shared
+release plan now records `buildServices` separately from activation `services`;
+both CI providers use the Marketing → Web frontend build order. Two additional
+tests verify the plan and execution of the real shell build loop (173 focused
+tests total). Backend dependency and coordinated activation order are retained.
+
+CircleCI API access was recovered using the existing vault credential, without
+browser sign-in. Pipeline 376 validated the original PR 732 candidate but was
+canceled before publication when the founder corrected the build order. Its
+workflow was `eec56868-7999-49f0-8b0a-d637659627fe`; no Workers were changed.
+Resume publication with the corrected candidate after CI and promotion.
+
 Promote through feature → dev → staging → main after the final candidate CI gate.
 Dispatch `release-production.yml` on main with its exact SHA, evidence for PR 732
 and this release-runner change, the five targets

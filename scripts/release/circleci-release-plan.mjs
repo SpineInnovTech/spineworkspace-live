@@ -220,6 +220,14 @@ export function explicitReleaseTargets(value) {
   return [...BACKEND_SERVICES, "web", "marketing"].filter(s => targets.includes(s));
 }
 
+export function releaseBuildTargets(targets) {
+  // Build Marketing first among the frontends, independently of activation order.
+  return [
+    ...targets.filter(service => service !== "web" && service !== "marketing"),
+    ...["marketing", "web"].filter(service => targets.includes(service)),
+  ];
+}
+
 function main() {
   const outputIndex = process.argv.indexOf("--output");
   const output =
@@ -272,6 +280,7 @@ function main() {
     baseline: null,
     baselineTag: null,
     services: targets,
+    buildServices: releaseBuildTargets(targets),
     changedFileCount: null,
     createdAt: new Date().toISOString(),
   };

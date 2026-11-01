@@ -158,6 +158,7 @@ fi
 
 RELEASE_MODE="$MODE" node scripts/release/circleci-release-plan.mjs --output "$REPORT_DIR/plan.json"
 mapfile -t TARGETS < <(node -e 'const p=require(process.argv[1]);for(const s of p.services)console.log(s)' "$REPORT_DIR/plan.json")
+mapfile -t BUILD_TARGETS < <(node -e 'const p=require(process.argv[1]);for(const s of p.buildServices)console.log(s)' "$REPORT_DIR/plan.json")
 SHA="$(git rev-parse HEAD)"
 [[ -z "$(git status --porcelain --untracked-files=all)" ]] || fail "Production requires clean source"
 
@@ -191,7 +192,7 @@ pnpm --filter @spineworkspace/signals typecheck
 pnpm --filter @spineworkspace/signals test
 node scripts/check-evidence.mjs
 
-for service in "${TARGETS[@]}"; do
+for service in "${BUILD_TARGETS[@]}"; do
   echo "BUILD + PREFLIGHT $service"
   if [[ "$service" == mcp-connector ]]; then
     node scripts/release/mcp-connector-version.mjs source
